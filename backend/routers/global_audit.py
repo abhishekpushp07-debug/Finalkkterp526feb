@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from deps import db, get_current_user
 from access_control.service import require_super
 from global_audit.service import clean
-from global_audit.names import id_names, records_named
+from global_audit.names import SEARCH_CAP, id_names, records_named
 from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api/global-audit", tags=["Global Audit"])
@@ -16,6 +16,7 @@ class AuditResponse(BaseModel):
     has_more: bool
     next_cursor: Optional[dict[str, str]]
     names: dict[str, str] = {}
+    note: Optional[str] = None
 
 
 class EffectsResponse(BaseModel):
@@ -53,11 +54,13 @@ async def history(module: Optional[str] = None, record_id: Optional[str] = None,
         if record_id: named = [r for r in named if r == record_id]
         if not named: return {"events": [], "has_more": False, "next_cursor": None, "names": {}}
         q["record_id"] = {"$in": named}
+        note = f"{SEARCH_CAP} or more records match. Showing the first {SEARCH_CAP}: type more of the name or number." if len(named) >= SEARCH_CAP else None
     if actor_id: q["user_id"] = actor_id
     if from_date and to_date and from_date > to_date: raise HTTPException(400, "Invalid date range")
     if from_date: q["created_at"] = {"$gte": from_date.isoformat()}
     if to_date: q.setdefault("created_at", {})["$lte"] = to_date.isoformat() + "T23:59:59.999999+00:00"
-    return await query_events(q, before_time, before_id, limit)
+    result = await query_events(q, before_time, before_id, limit)
+    return {**result, "note": note} if q_text and q_text.strip() else result
 
 
 @router.get("/record", response_model=AuditResponse)

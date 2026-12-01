@@ -9,7 +9,7 @@ UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 # Same order as the History title (frontend services/historyPlaces.js).
 NAME_KEYS = ("name", "title", "code", "fd_number", "bg_number", "company_challan_no", "challan_no", "bill_no", "invoice_no", "payment_no",
              "expense_no", "receipt_no", "transfer_no", "deal_no", "loan_no", "pc_no", "entry_no", "slip_no", "staff_name", "employee_name",
-             "vehicle_no", "party_name")
+             "vehicle_no", "party_name", "account_name", "bank_name")
 LOOKUP = ("sites", "projects", "parties", "items", "item_categories", "expense_categories", "units", "users", "bank_accounts", "vehicles",
           "labour_categories", "equipment", "hsn_codes", "bg_purposes", "fd_master", "bg_master", "salary_staff", "loans_v2",
           "roznamcha_wallets", "pc_officers", "designations", "challans", "bills", "payments", "p2_deals")
@@ -50,6 +50,10 @@ async def id_names(cid, events):
         return await db[collection].find({"company_id": cid, "id": {"$in": ids}}, fields).to_list(len(ids))
 
     names = {}
+    if cid in found:
+        company = await db.companies.find_one({"id": cid}, {"_id": 0, "name": 1})
+        if company and company.get("name"):
+            names[cid] = company["name"]
     for rows in await asyncio.gather(*(read(c) for c in LOOKUP)):
         for doc in rows:
             text = label(doc)
@@ -58,9 +62,12 @@ async def id_names(cid, events):
     return names
 
 
+SEARCH_CAP = 200
+
+
 async def records_named(base, text):
-    """Record ids (at most 200) whose saved name or number holds this text, so their whole History can be shown."""
+    """Record ids (at most SEARCH_CAP) whose saved name or number holds this text, so their whole History can be shown."""
     rx = {"$regex": re.escape(text), "$options": "i"}
     match = {**base, "$or": [{f"{side}.{k}": rx} for side in ("new_values", "old_values") for k in (*NAME_KEYS, "symbol")]}
-    rows = await db.audit_logs.aggregate([{"$match": match}, {"$group": {"_id": "$record_id"}}, {"$limit": 200}], maxTimeMS=10000).to_list(200)
+    rows = await db.audit_logs.aggregate([{"$match": match}, {"$group": {"_id": "$record_id"}}, {"$limit": SEARCH_CAP}], maxTimeMS=10000).to_list(SEARCH_CAP)
     return [r["_id"] for r in rows if r["_id"]]

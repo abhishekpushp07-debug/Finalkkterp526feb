@@ -19,7 +19,8 @@ export const actionWord = action => ACTIONS[action] || String(action || '').repl
 export const isDelete = action => action === 'deleted' || action === 'delete';
 
 const NAME_KEYS = ['name', 'title', 'code', 'fd_number', 'bg_number', 'company_challan_no', 'challan_no', 'bill_no', 'invoice_no', 'payment_no',
-  'expense_no', 'receipt_no', 'transfer_no', 'deal_no', 'loan_no', 'pc_no', 'entry_no', 'slip_no', 'staff_name', 'employee_name', 'vehicle_no', 'party_name'];
+  'expense_no', 'receipt_no', 'transfer_no', 'deal_no', 'loan_no', 'pc_no', 'entry_no', 'slip_no', 'staff_name', 'employee_name', 'vehicle_no', 'party_name',
+  'account_name', 'bank_name'];
 export const recordName = values => {
   if (!values || typeof values !== 'object') return '';
   const key = NAME_KEYS.find(k => typeof values[k] === 'string' && values[k].trim());

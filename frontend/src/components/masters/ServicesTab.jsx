@@ -97,7 +97,7 @@ const ServiceCard = ({ category, services, canAdd, onAdd, canEdit, onEdit, canDe
         {canAdd && category.status === 'active' && <Button size="sm" variant="outline" onClick={() => onAdd(category)} data-testid={`add-service-${category.id}`}><Plus className="w-3.5 h-3.5 mr-1" />Service</Button>}
         {canEdit && <Button size="icon" variant="ghost" data-access-action="edit" aria-label="Edit service category" onClick={() => onEdit(category)} data-testid={`edit-service-category-${category.id}`}><Edit className="w-4 h-4" /></Button>}
         <MasterRowActions module="item_categories" record={category} name={`service category ${category.name}`} permission="masters.item_category.delete" canDelete={canDelete}
-          deletePath={`/api/masters/item-categories/${category.id}`} inUse={inUse} onDeleted={onDeleted} testId={`service-category-${category.id}`} />
+          deletePath={`/api/masters/item-categories/${category.id}`} inUse={inUse} compactHistory onDeleted={onDeleted} testId={`service-category-${category.id}`} />
       </div>
     </div>
     <div className="mt-3 flex flex-wrap gap-1.5" data-testid={`service-list-${category.id}`}>

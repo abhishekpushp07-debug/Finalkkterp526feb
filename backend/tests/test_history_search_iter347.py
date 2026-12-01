@@ -38,7 +38,7 @@ def test_search_respects_module_and_misses(owner):
     d = owner.get(f"{BASE_URL}/api/global-audit", params={"q": "bag", "module": "challans"}, timeout=60).json()
     assert all(e["module_name"] == "challans" for e in d["events"])
     none = owner.get(f"{BASE_URL}/api/global-audit", params={"q": "zz-no-such-record-zz"}, timeout=60).json()
-    assert none == {"events": [], "has_more": False, "next_cursor": None, "names": {}}
+    assert none["events"] == [] and none["has_more"] is False and none["next_cursor"] is None and none["names"] == {}
     assert owner.get(f"{BASE_URL}/api/global-audit", params={"q": "x" * 61}, timeout=60).status_code == 422
 
 
@@ -65,3 +65,16 @@ def test_names_cover_ids_in_changes(owner):
 def test_checker_cannot_use_global_audit():
     s = _login("9111107303")
     assert s.get(f"{BASE_URL}/api/global-audit", params={"q": "bag"}, timeout=60).status_code == 403
+
+
+def test_bank_and_company_ids_are_named(owner):
+    d = owner.get(f"{BASE_URL}/api/global-audit", params={"module": "fd_master", "limit": 50}, timeout=60).json()
+    wanted = set()
+    for e in d["events"]:
+        for field in ("bank_account_id", "company_id"):
+            change = (e.get("changed_fields") or {}).get(field)
+            if isinstance(change, dict) and isinstance(change.get("new"), str):
+                wanted.add(change["new"])
+    if not wanted:
+        pytest.skip("no bank / company ids in FD changes")
+    assert wanted <= set(d["names"])

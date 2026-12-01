@@ -74,7 +74,7 @@ export const HistoryOverlayProvider = ({ children }) => {
   </HistoryOverlayContext.Provider>;
 };
 
-export const GlobalHistoryButton = ({ module, recordId, testId = 'global-record-history', standalone = false, inPopup = false, onDismiss }) => {
+export const GlobalHistoryButton = ({ module, recordId, testId = 'global-record-history', standalone = false, inPopup = false, compact = false, onDismiss }) => {
   const { user, hasPermission } = useAuth();
   const overlay = useContext(HistoryOverlayContext);
   const goTo = useGoToList();
@@ -91,7 +91,8 @@ export const GlobalHistoryButton = ({ module, recordId, testId = 'global-record-
   // Read once when the window opens, so the title can name the record and "Go to list" knows if it was deleted.
   useEffect(() => { if (open) load(); }, [open, module, recordId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!allowed || !module) return null;
-  const trigger = <Button type="button" size="sm" variant="outline" data-testid={testId} onClick={e => { const fromPopup = Boolean(e.currentTarget.closest('[role="dialog"]')); if (overlay && !standalone) overlay({ module, recordId, inPopup: fromPopup }); else { setTab(recordId ? 'effects' : 'history'); setOpen(true); } }}><History size={14} className="mr-1" />{recordId ? 'Effects & history' : 'History / Log'}</Button>;
+  const words = recordId ? 'Effects & history' : 'History / Log';
+  const trigger = <Button type="button" size={compact ? 'icon' : 'sm'} variant="outline" className={compact ? 'h-8 w-8 shrink-0' : undefined} aria-label={compact ? words : undefined} title={compact ? words : undefined} data-testid={testId} onClick={e => { const fromPopup = Boolean(e.currentTarget.closest('[role="dialog"]')); if (overlay && !standalone) overlay({ module, recordId, inPopup: fromPopup }); else { setTab(recordId ? 'effects' : 'history'); setOpen(true); } }}><History size={14} className={compact ? undefined : 'mr-1'} />{!compact && words}</Button>;
   if (overlay && !standalone) return trigger;
   const close = () => { setOpen(false); onDismiss?.(); };
   const latest = recordId ? events[0] : null;

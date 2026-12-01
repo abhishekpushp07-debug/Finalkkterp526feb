@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 347 (4 pockets) tested on ST7301 as owner 9111107301 and checker 9111107303. Backend: the 5 tests in test_history_search_iter347.py and the 9 in test_history_friendly_iter345.py pass (14 total). The 8 new tests in test_history_search_iter347b.py also pass. They cover: search ignores upper/lower case; A/118 finds challans; FD-SOON finds fd_master; regex characters are taken literally ('[a-z]' gives an empty list); 60 chars -> 200 and 61 -> 422; the search returns the whole record History (91 of the 93 bag events did not touch name or symbol); cursor paging returned 93 events with no repeats; q works together with record_id, module, dates and actor; bad date range -> 400; /record returns names; checker -> 403. UI: Pocket 1 passes (?q pre-fills the box, bag/A/118 searches, empty state, Earlier changes 25 -> 50, Show in list, Technical details). Pocket 4 passes on Global audit, Masters tab History, the unit row History tab, FD rows, BG rows and the challan detail History. Category ids show as names, dates and timestamps read in plain words, money shows as ₹1,00,000.00 and 'Original values' holds the raw ids. Two exceptions: bank account ids and company ids always show 'Unknown'. Pocket 2: the long TEST unit does not overlap its buttons at 1920 or 1366, but the card squeezes the name column (see design issues). Pocket 3 passes at 390x800: the dropdown lists all 9 tabs, each choice changes the tab and ?tab=, nothing overflows on the 9 tabs, and buttons go under the name. At 700px the tab strip shows and the dropdown is hidden. Regression: the faded Delete with 'Cannot delete unit bag' box, the delete dialog (No / Yes, delete), Go to list and Linked effects tabs, and the FD/BG reports page loading all work. The FD/BG Checking popup was not tested in this run.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/global-audit + /api/global-audit/record (names map)", "issue": "Bank account ids are never named. bank_accounts docs have bank_name / account_name, and neither key is in names.py NAME_KEYS, so label() returns '' and the UI shows 'Bank account: Unknown' on every FD and BG History. Checked: ST7301 bank account 655a7ef4... ('S4T19358 Bank'). Fix: in label() fall back to account_name / bank_name (e.g. 'S4T19358 Account (S4T19358 Bank)')."},
+      {"endpoint": "/api/global-audit (names map)", "issue": "company_id is never named because 'companies' is not in LOOKUP (and has no company_id field). Every create event shows 'Company: Unknown'. Name it from the companies collection by id == cid, or hide company_id rows."},
+      {"endpoint": "/api/global-audit (names map)", "issue": "UUIDs that are not records show 'Unknown' (e.g. challan page_session_id), as do ids of hard-deleted records (the 'ID' row of a deleted FD). Showing a short id or 'Deleted record' / '—' would read better than 'Unknown'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/settings/masters?tab=units at desktop 1920/1366 (Pocket 2)", "issues": ["No overlap, but the actions group (Edit + 148px 'Effects & history' + Delete, about 230px) stays on the right of the name inside a 330-350px card. This leaves the name column only 69-93px wide. Long names break every 5-6 characters into 8-10 lines (TESTL/ONGU/NITSY...). The amber 'Kisi category ne tick nahi kiya' note and the category chips also wrap one word per line, and 'bag230741' splits as 'bag23074 / 1'. The card's right side stays empty. Fix: let the actions drop under the name when the card is narrow (flex-wrap at all widths, or container queries), or make the history button icon-only in cards."]},
+      {"screen": "History Was/Now for long id lists", "issues": ["Item categories shows 90+ names in both Was and Now with no hint of what changed. Showing 'Added: X / Removed: Y' (or highlighting the difference) would be much clearer."]},
+      {"screen": "History field names / values", "issues": ["linked_bg_ids reads as 'Linked bgs' (plural is added before the upper-case step, so the UPPER regex misses 'bgs'); it should read 'Linked BGs'.", "Status / enum values stay raw: ACTIVE, unchecked, record_only, funded."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_history_search_iter347b.py", "/app/backend/tests/test_history_search_iter347.py", "/app/test_reports/pytest/iter347.xml"],
+  "action_items": [
+    "names.py: give bank_accounts a label (account_name / bank_name) so FD/BG 'Bank account' stops showing Unknown",
+    "names.py: name company_id from the companies collection, or hide the Company row",
+    "Unit / category / service cards on desktop: let the actions wrap under the name in narrow 3-column cards so the name column is not squeezed to ~80px",
+    "Optional: 'Linked BGs' wording; show added/removed for long id lists; plain words for status values; a better label than 'Unknown' for non-record UUIDs and deleted records"
+  ],
+  "critical_code_review_comments": [
+    "records_named caps matches at 200 record ids with no notice to the user: a very common search like 'a' silently drops records",
+    "GlobalAuditPage: 'Earlier changes' sends the current form filters. If the user edits a filter without pressing Apply and then pages, the cursor results come from a different filter and are added to the old list",
+    "id_names runs 25 collection queries for each History request. That is fine for now, but those collections need {company_id, id} indexes",
+    "MastersPage.js is 1005 lines (over the 700-line guideline)"
+  ],
+  "updated_files": ["/app/backend/tests/test_history_search_iter347b.py"],
+  "success_rate": {"backend": "100% (22/22)", "frontend": "~92% (all functional flows pass; 2 'Unknown' naming gaps and 1 desktop card layout issue)"},
+  "seed_data_creation": "Created TEST unit TESTLONGUNITSYMBOLWITHOUTSPACES123456 (id d7c8398e-3170-4ccd-bd5e-cfa37b1f75c2) through POST /api/masters/units and deleted it through the UI (Delete, then 'Yes, delete'); the card is gone. This leaves create and delete audit events, which is expected.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 owner token comes from POST /api/auth/login with PIN 4643. Unit 'bag' id d76f931d-07f5-4f2c-a296-99af823bf9c3 (93 events; in use, so Delete is blocked). The 'A/118' search finds challan CH00003/2026-27 (company challan no A/118-B). The unit create API is /api/masters/units. On challan detail the History button is labelled 'Effects & history'. FD/BG row buttons are fd-history-<id> / bg-history-<id>. On phone the masters dropdown option click needs a ~500ms wait after opening.",
+  "rca of the issue": "Bank account 'Unknown': global_audit/names.py label() only reads NAME_KEYS plus symbol, and a bank_accounts doc has only bank_name / account_name. Company 'Unknown': there is no companies entry in LOOKUP. Card squeeze: in MastersPage unit card, sm:flex-nowrap plus a shrink-0 actions group of about 230px inside about 340px lg 3-column cards."
+}

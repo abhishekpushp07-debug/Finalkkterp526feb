@@ -9,7 +9,7 @@ import { ConfirmYesNo } from '../ConfirmYesNo';
 import { CannotDeleteBox } from './CannotDeleteBox';
 import axios from '../../services/managedAxios';
 
-export const MasterRowActions = ({ module, record, name, permission, canDelete, deletePath, lockedReason, inUse, onDeleted, testId }) => {
+export const MasterRowActions = ({ module, record, name, permission, canDelete, deletePath, lockedReason, inUse, compactHistory = false, onDeleted, testId }) => {
   const [ask, setAsk] = useState(false);
   const [why, setWhy] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,7 @@ export const MasterRowActions = ({ module, record, name, permission, canDelete, 
   };
   return (
     <span className="inline-flex items-center gap-1" onClick={e => e.stopPropagation()} data-testid={`${testId}-actions`}>
-      <GlobalHistoryButton module={module} recordId={record.id} testId={`${testId}-history`} />
+      <GlobalHistoryButton module={module} recordId={record.id} compact={compactHistory} testId={`${testId}-history`} />
       {canDelete && <Button size="icon" variant="ghost" data-access-permission={permission} aria-label={blocked ? `${name} cannot be deleted` : `Delete ${name}`}
         aria-disabled={blocked ? 'true' : undefined} data-blocked={blocked ? 'true' : undefined} title={blocked ? 'Cannot be deleted now. Tap to see why.' : undefined}
         className={blocked ? 'opacity-40 grayscale hover:opacity-60' : ''} data-testid={`${testId}-delete`}

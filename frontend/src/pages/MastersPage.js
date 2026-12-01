@@ -187,7 +187,7 @@ const UnitsTab = ({ hasPermission }) => {
                     <Button data-access-action="edit" data-testid={`edit-unit-${unit.id}`} aria-label="Edit unit" size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
                   )}
                   <MasterRowActions module="units" record={unit} name={`unit ${unit.symbol}`} permission="masters.unit.delete" canDelete={hasPermission('masters.unit.delete')}
-                    deletePath={`${API}/units/${unit.id}`} inUse={inUse[unit.id]} onDeleted={loadUnits} testId={`unit-${unit.id}`} />
+                    deletePath={`${API}/units/${unit.id}`} inUse={inUse[unit.id]} compactHistory onDeleted={loadUnits} testId={`unit-${unit.id}`} />
                 </div>
               </div>
             </div>
@@ -325,7 +325,7 @@ const ItemCategoriesTab = ({ hasPermission, goTab }) => {
                     <Button data-testid={`edit-item-category-${cat.id}`} aria-label="Edit item category" size="icon" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>
                   )}
                   <MasterRowActions module="item_categories" record={cat} name={`category ${cat.name}`} permission="masters.item_category.delete" canDelete={hasPermission('masters.item_category.delete')}
-                    deletePath={`${API}/item-categories/${cat.id}`} inUse={inUse[cat.id]} onDeleted={loadCategories} testId={`item-category-${cat.id}`} />
+                    deletePath={`${API}/item-categories/${cat.id}`} inUse={inUse[cat.id]} compactHistory onDeleted={loadCategories} testId={`item-category-${cat.id}`} />
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
