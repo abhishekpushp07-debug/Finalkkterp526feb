@@ -18341,5 +18341,19 @@
     "owner": "CannotDeleteBox",
     "line": 16,
     "code": "onClick={onClose}"
+  },
+  "pages/MastersPage.js:MastersPage:Select:11078dc5cf6c": {
+    "action": "local",
+    "file": "pages/MastersPage.js",
+    "owner": "MastersPage",
+    "line": 979,
+    "code": "onValueChange={setActiveTab}"
+  },
+  "pages/GlobalAuditPage.jsx:GlobalAuditPage:Input:57666b5ac1e6": {
+    "action": "local",
+    "file": "pages/GlobalAuditPage.jsx",
+    "owner": "GlobalAuditPage",
+    "line": 17,
+    "code": "onChange={e => set('q', e.target.value)}"
   }
 }

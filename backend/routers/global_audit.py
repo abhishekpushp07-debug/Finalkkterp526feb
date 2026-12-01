@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from deps import db, get_current_user
 from access_control.service import require_super
 from global_audit.service import clean
+from global_audit.names import id_names, records_named
 from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api/global-audit", tags=["Global Audit"])
@@ -14,6 +15,7 @@ class AuditResponse(BaseModel):
     events: list[dict[str, Any]]
     has_more: bool
     next_cursor: Optional[dict[str, str]]
+    names: dict[str, str] = {}
 
 
 class EffectsResponse(BaseModel):
@@ -31,17 +33,26 @@ async def query_events(query, before_time, before_id, limit):
     if before_time: query["$or"] = [{"created_at": {"$lt": before_time}}, {"created_at": before_time, "id": {"$lt": before_id}}]
     rows = await db.audit_logs.find(query, {"_id": 0}).sort([("created_at", -1), ("id", -1)]).limit(limit + 1).max_time_ms(10000).to_list(limit + 1)
     more, rows = len(rows) > limit, rows[:limit]
-    return {"events": clean(rows), "has_more": more, "next_cursor": {"before_time": rows[-1]["created_at"], "before_id": rows[-1]["id"]} if more else None}
+    events = clean(rows)
+    return {"events": events, "has_more": more, "next_cursor": {"before_time": rows[-1]["created_at"], "before_id": rows[-1]["id"]} if more else None,
+            "names": await id_names(query["company_id"], events)}
 
 
 @router.get("", response_model=AuditResponse)
 async def history(module: Optional[str] = None, record_id: Optional[str] = None, actor_id: Optional[str] = None,
                   from_date: Optional[date] = None, to_date: Optional[date] = None, before_time: Optional[str] = None,
-                  before_id: Optional[str] = None, limit: int = Query(25, ge=1, le=100), user=Depends(get_current_user)):
+                  before_id: Optional[str] = None, limit: int = Query(25, ge=1, le=100), q_text: Optional[str] = Query(None, alias="q", max_length=60),
+                  user=Depends(get_current_user)):
     require_super(user)
     q = {"company_id": user["company_id"], "audit_version": 2}
     if module: q["module_name"] = module
     if record_id: q["record_id"] = record_id
+    if q_text and q_text.strip():
+        # A record's name or number finds its whole History, also the edits that did not touch the name.
+        named = await records_named(dict(q), q_text.strip())
+        if record_id: named = [r for r in named if r == record_id]
+        if not named: return {"events": [], "has_more": False, "next_cursor": None, "names": {}}
+        q["record_id"] = {"$in": named}
     if actor_id: q["user_id"] = actor_id
     if from_date and to_date and from_date > to_date: raise HTTPException(400, "Invalid date range")
     if from_date: q["created_at"] = {"$gte": from_date.isoformat()}

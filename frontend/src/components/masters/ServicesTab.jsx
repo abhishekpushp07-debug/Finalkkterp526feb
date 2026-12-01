@@ -87,9 +87,9 @@ const NewService = ({ category, onClose, onSaved }) => {
 };
 
 const ServiceCard = ({ category, services, canAdd, onAdd, canEdit, onEdit, canDelete, inUse, onDeleted }) => (
-  <div className={`rounded-xl border p-4 ${category.status === 'active' ? 'bg-white border-slate-200' : 'bg-slate-50 border-dashed border-slate-300'}`} data-testid={`service-category-card-${category.id}`}>
-    <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0">
+  <div className={`min-w-0 rounded-xl border p-4 ${category.status === 'active' ? 'bg-white border-slate-200' : 'bg-slate-50 border-dashed border-slate-300'}`} data-testid={`service-category-card-${category.id}`}>
+    <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
+      <div className="min-w-0 flex-1 basis-40 sm:flex-initial sm:basis-auto">
         <p className="font-semibold text-slate-900 truncate">{category.name}{category.status !== 'active' && <span className="ml-2 text-[10px] uppercase text-slate-500">inactive</span>}</p>
         <p className="text-xs text-slate-600" data-testid={`service-category-units-${category.id}`}>Units: {(category.units || []).map(u => u.symbol).join(', ') || '—'} · {category.counts?.parties || 0} parties</p>
       </div>

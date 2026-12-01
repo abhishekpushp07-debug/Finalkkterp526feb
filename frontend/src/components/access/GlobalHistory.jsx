@@ -7,10 +7,10 @@ import { canVisitPage } from '../../services/pagePolicies';
 import { actionWord, isDelete, listPlace, moduleName, recordName, withHighlight } from '../../services/historyPlaces';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { ChangeRow } from './ChangeRow';
 import { RecordEffects } from './RecordEffects';
 import { RecordHighlighter } from './RecordHighlighter';
 
-const valueText = value => value == null ? '—' : typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
 const when = time => new Date(time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 const TECH = [['record_id', 'Record ID'], ['ip_address', 'IP address'], ['user_id', 'Person ID'], ['request_id', 'Request ID'], ['command_id', 'Command ID'], ['actor_type', 'Done as'], ['collection', 'Stored in']];
 const valuesOf = e => e?.new_values || e?.old_values;
@@ -39,7 +39,7 @@ const deletedRecords = events => {
   return new Set([...latest].filter(([, action]) => isDelete(action)).map(([id]) => id));
 };
 
-export const AuditTimeline = ({ events, single = false, canJump = true, onLeave }) => {
+export const AuditTimeline = ({ events, names = {}, single = false, canJump = true, onLeave }) => {
   const goTo = useGoToList();
   const gone = useMemo(() => deletedRecords(events), [events]);
   return <div className="divide-y">{events.map(e => {
@@ -54,7 +54,7 @@ export const AuditTimeline = ({ events, single = false, canJump = true, onLeave 
         <p className="text-xs text-slate-500" data-testid={`audit-when-${e.id}`}>{when(e.created_at)}</p>
         <TechBox e={e} />
       </header>
-      <details><summary className="text-xs text-teal-700 cursor-pointer" data-testid={`audit-expand-${e.id}`}>{Object.keys(e.changed_fields || {}).length} changed fields</summary><div className="space-y-2 mt-2">{Object.entries(e.changed_fields || {}).map(([field, change]) => <div key={field} className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs border-l-2 pl-3"><p className="sm:col-span-2 font-semibold break-all">{field}</p><pre className="whitespace-pre-wrap break-all p-2 bg-red-50 text-red-800 max-h-44 overflow-y-auto" data-testid={`audit-old-${e.id}-${field}`}>{valueText(change.old)}</pre><pre className="whitespace-pre-wrap break-all p-2 bg-emerald-50 text-emerald-800 max-h-44 overflow-y-auto" data-testid={`audit-new-${e.id}-${field}`}>{valueText(change.new)}</pre></div>)}</div></details>
+      <details><summary className="text-xs text-teal-700 cursor-pointer" data-testid={`audit-expand-${e.id}`}>{Object.keys(e.changed_fields || {}).length} changed fields</summary><div className="space-y-3 mt-2">{Object.entries(e.changed_fields || {}).map(([field, change]) => <ChangeRow key={field} eventId={e.id} field={field} change={change} names={names} />)}</div></details>
     </article>;
   })}</div>;
 };
@@ -78,14 +78,14 @@ export const GlobalHistoryButton = ({ module, recordId, testId = 'global-record-
   const { user, hasPermission } = useAuth();
   const overlay = useContext(HistoryOverlayContext);
   const goTo = useGoToList();
-  const [open, setOpen] = useState(standalone); const [events, setEvents] = useState([]); const [cursor, setCursor] = useState(null);
+  const [open, setOpen] = useState(standalone); const [events, setEvents] = useState([]); const [names, setNames] = useState({}); const [cursor, setCursor] = useState(null);
   const [error, setError] = useState(''); const [loading, setLoading] = useState(false); const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState(recordId ? 'effects' : 'history');
   const admin = user?.is_owner || user?.is_super_admin;
   const allowed = admin || (recordId && hasPermission('audit.history.view'));
   const load = async (next = null) => {
     setLoading(true); setError('');
-    try { const r = await api.get(recordId ? '/api/global-audit/record' : '/api/global-audit', { params: { module, record_id: recordId, ...(next || {}) } }); setEvents(p => next ? [...p, ...r.data.events] : r.data.events); setCursor(r.data.next_cursor); }
+    try { const r = await api.get(recordId ? '/api/global-audit/record' : '/api/global-audit', { params: { module, record_id: recordId, ...(next || {}) } }); setEvents(p => next ? [...p, ...r.data.events] : r.data.events); setNames(p => ({ ...(next ? p : {}), ...(r.data.names || {}) })); setCursor(r.data.next_cursor); }
     catch (e) { setError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'History could not be loaded'); } finally { setLoading(false); setLoaded(true); }
   };
   // Read once when the window opens, so the title can name the record and "Go to list" knows if it was deleted.
@@ -103,6 +103,6 @@ export const GlobalHistoryButton = ({ module, recordId, testId = 'global-record-
       {jump && <Button type="button" size="sm" variant="outline" className="border-teal-200 text-teal-800 hover:bg-teal-50" data-testid="history-go-to-list" onClick={() => { jump(); close(); }}><ListChecks size={14} className="mr-1" />Go to list</Button>}
     </div></DialogHeader>
     {recordId && <div className="flex gap-2 border-b pb-3" role="tablist" aria-label="Record details"><Button role="tab" aria-selected={tab === 'effects'} variant={tab === 'effects' ? 'default' : 'outline'} data-testid="record-effects-tab" onClick={() => setTab('effects')}>Linked effects</Button><Button role="tab" aria-selected={tab === 'history'} variant={tab === 'history' ? 'default' : 'outline'} data-testid="record-history-tab" onClick={() => setTab('history')}>History</Button></div>}
-    {recordId && tab === 'effects' ? <RecordEffects module={module} recordId={recordId} /> : <>{error && <p role="alert" className="text-red-700 text-sm" data-testid="history-error">{error}</p>}{loading && <p data-testid="history-loading">Loading…</p>}<AuditTimeline events={events} single={Boolean(recordId)} canJump={!inPopup} onLeave={close} />{!events.length && !loading && <p className="text-sm text-slate-500" data-testid="history-empty">No tracked changes since global history was enabled.</p>}{cursor && <Button variant="outline" disabled={loading} onClick={() => load(cursor)} data-testid="history-more">Earlier changes</Button>}</>}
+    {recordId && tab === 'effects' ? <RecordEffects module={module} recordId={recordId} /> : <>{error && <p role="alert" className="text-red-700 text-sm" data-testid="history-error">{error}</p>}{loading && <p data-testid="history-loading">Loading…</p>}<AuditTimeline events={events} names={names} single={Boolean(recordId)} canJump={!inPopup} onLeave={close} />{!events.length && !loading && <p className="text-sm text-slate-500" data-testid="history-empty">No tracked changes since global history was enabled.</p>}{cursor && <Button variant="outline" disabled={loading} onClick={() => load(cursor)} data-testid="history-more">Earlier changes</Button>}</>}
   </DialogContent></Dialog></>;
 };

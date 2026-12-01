@@ -144,13 +144,13 @@ const UnitsTab = ({ hasPermission }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:flex-none">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="pl-10 w-48" data-testid="search-units" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="pl-10 w-full sm:w-48" data-testid="search-units" />
           </div>
           <Select value={typeFilter || "all"} onValueChange={(v) => setTypeFilter(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-40"><SelectValue placeholder="All Types" /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="All Types" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Types</SelectItem>
               {UNIT_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}
@@ -171,10 +171,10 @@ const UnitsTab = ({ hasPermission }) => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.map(unit => (
-            <div key={unit.id} className="bg-white rounded-lg border p-3 hover:shadow-md transition-shadow" data-testid={`unit-card-${unit.id}`}>
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 space-y-1.5">
-                  <p><span className="font-bold text-lg text-sky-600">{unit.symbol}</span><span className="ml-2 text-sm text-slate-600">{unit.name}</span></p>
+            <div key={unit.id} className="min-w-0 bg-white rounded-lg border p-3 hover:shadow-md transition-shadow" data-testid={`unit-card-${unit.id}`}>
+              <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
+                <div className="min-w-0 flex-1 basis-40 space-y-1.5 sm:flex-initial sm:basis-auto">
+                  <p className="[overflow-wrap:anywhere]" data-testid={`unit-title-${unit.id}`}><span className="font-bold text-lg text-sky-600">{unit.symbol}</span><span className="ml-2 text-sm text-slate-600">{unit.name}</span></p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-500 capitalize">{unit.unit_type}</span>
                     {unit.base_unit_symbol && <span className="text-xs font-medium text-slate-700" data-testid={`unit-conversion-${unit.id}`}>1 {unit.symbol} = {unit.conversion_factor} {unit.base_unit_symbol}</span>}
@@ -311,9 +311,9 @@ const ItemCategoriesTab = ({ hasPermission, goTab }) => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {categories.map(cat => (
-            <div key={cat.id} className={`rounded-xl border p-4 transition-shadow hover:shadow-md ${cat.status === 'active' ? 'bg-white border-slate-200' : 'bg-slate-50 border-dashed border-slate-300'}`} data-testid={`category-card-${cat.id}`}>
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 space-y-1.5">
+            <div key={cat.id} className={`min-w-0 rounded-xl border p-4 transition-shadow hover:shadow-md ${cat.status === 'active' ? 'bg-white border-slate-200' : 'bg-slate-50 border-dashed border-slate-300'}`} data-testid={`category-card-${cat.id}`}>
+              <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
+                <div className="min-w-0 flex-1 basis-40 space-y-1.5 sm:flex-initial sm:basis-auto">
                   <p className={`font-semibold truncate ${cat.status === 'active' ? 'text-slate-900' : 'text-slate-500'}`}>{cat.name}{cat.code && <span className="ml-2 text-xs font-normal text-slate-500">{cat.code}</span>}</p>
                   <KindBadge kind={cat.kind} />
                   <p className="text-xs text-slate-600" data-testid={`category-counts-${cat.id}`}>{cat.counts?.items || 0} items · {cat.counts?.units || 0} units · {cat.counts?.parties || 0} parties</p>
@@ -975,7 +975,13 @@ const MastersPage = () => {
           <div style={{ padding: '16px 20px' }}>
             <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', services:'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes', 'bg-purposes':'bg_purposes' }[visibleTab]} testId="master-tab-history" /></div>
             <Tabs value={visibleTab} onValueChange={setActiveTab}>
-              <TabsList className="mb-6 flex flex-wrap h-auto gap-1">
+              <div className="mb-4 sm:hidden" data-testid="masters-tab-picker">
+                <Select value={visibleTab} onValueChange={setActiveTab}>
+                  <SelectTrigger className="h-11 w-full font-semibold" aria-label="Choose a master" data-testid="masters-tab-select"><SelectValue /></SelectTrigger>
+                  <SelectContent>{allowedTabs.map(([value, , label, Icon]) => <SelectItem key={value} value={value} data-testid={`masters-tab-option-${value}`}><span className="flex items-center gap-2"><Icon size={16} />{label}</span></SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <TabsList className="mb-6 hidden sm:flex flex-wrap h-auto gap-1">
                 {allowedTabs.map(([value, feature, label, Icon]) => <TabsTrigger key={value} value={value} data-testid={`tab-${value}`} className="flex items-center gap-1"><Icon size={16} /><span>{label}</span></TabsTrigger>)}
               </TabsList>
 
