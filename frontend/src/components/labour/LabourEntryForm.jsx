@@ -45,7 +45,7 @@ const Lines = ({ kind, lines, services, onChange, testId, rateOf }) => {
               </select>}
           <input type="number" min="0" step="any" className={`${fieldClass} col-span-4 sm:col-span-2`} placeholder={kind === 'attendance' ? 'Ginti' : 'Matra'}
             value={kind === 'attendance' ? line.count : line.quantity} onChange={e => set(i, kind === 'attendance' ? { count: e.target.value } : { quantity: e.target.value })} data-testid={`${testId}-qty-${i}`} />
-          <input type="number" min="0" step="any" className={`${fieldClass} col-span-4 sm:col-span-2 ${rateOf ? 'bg-slate-100 text-slate-600' : ''}`} placeholder="Rate" readOnly={Boolean(rateOf)} title={rateOf ? 'Theke ka rate' : undefined}
+          <input type="number" min="0" step="any" className={`${fieldClass} col-span-4 sm:col-span-2 ${rateOf ? 'cursor-not-allowed !border-dashed !bg-slate-100 !text-slate-500' : ''}`} placeholder="Rate" readOnly={Boolean(rateOf)} title={rateOf ? 'Theke ka rate (yahan badalta nahi)' : undefined}
             value={rate(line)} onChange={e => set(i, { rate: e.target.value })} data-testid={`${testId}-rate-${i}`} />
           <div className="col-span-10 whitespace-nowrap text-right text-sm font-bold tabular-nums text-slate-800 sm:col-span-2" data-testid={`${testId}-amount-${i}`}>{formatCurrency(amountOf({ ...line, rate: rate(line) }, kind))}</div>
           <button type="button" aria-label="Line hatao" className="col-span-2 flex justify-center text-slate-400 transition-colors hover:text-rose-600 sm:col-span-1" onClick={() => onChange(lines.filter((_, j) => j !== i))} data-testid={`${testId}-remove-${i}`}><Trash2 className="h-4 w-4" /></button>

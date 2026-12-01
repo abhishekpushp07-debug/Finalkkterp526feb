@@ -1,0 +1,38 @@
+{
+  "summary": "Tested Theka Print (PDF sheet) and S4 (Labour Register entries under a theka) in ST7301 on TEST P13 Photo Site with Ramesh hz24270, through the API (pytest + in-process) and the UI (Playwright). Backend: 10/10 new tests pass (tests/test_subcontract_s4_iter352.py). Regression: 31/31 pass (test_subcontract_s4, test_subcontract_s2_s3, test_labour_register_iter268, test_register_bill_iter270, test_labour_deals_iter333). PDF: exactly 1 A4 page (595x842). It has the company, THEKA SHEET, site, work, contractor, theka-from date, planned qty 35 bag, Fixed Rs 5,00,000.00 with 'Rupees Five Lakh Only', the milestones table (total 90% plus the note about the remaining 10%), and the Work and Attendance rate tables. Plaster shows 600 from 01 Nov till 30 Nov 2026, then 650 'onwards'. The note line and both signature boxes (CONTRACTOR with name, FOR STEP ONE TEST CO) are there. The file name is right, Step Checker gets 403, an empty theka prints the short note, and an unknown id gives 404. S4 API: no choice gives 400 (POST and PUT). With work_id: charge_on is 'both', work_name, subcontract_id and sc_line_id are set, the server uses the theka rates for the entry date and ignores the client rate, half day = 0.5, total = haazri + kaam. outside_theka works the old way. Early dates give Rs 0, warnings and sc_record, and such an entry is not in billed=false. A line with no theka rate is Rs 0 with a warning. work_id + deal_part_id gives 400, a wrong work_id gives 404. A closed theka refuses new entries (409) but its old entries can still be edited. A used rate line cannot be removed (409) and a used theka cannot be deleted (409). Plan check: warning above plan, no warning at exactly the plan on edit (the entry's own qty is not counted twice), 409 when the rule is block, and cancelled entries do not count. Edits move an entry from one theka to another, back outside, and reprice it when the date changes. A charge_on sent with a theka is ignored. register_billing.bill_lines includes both sides. UI: the Sheet PDF button downloads 'Theka Ramesh hz24270 TEST WP 7F2B Foundation.pdf' with a toast. The Kaam select shows both works and 'Theke ke bahar'. The Hissa field and the charge toggle hide once a work is chosen. Rows fill in, rates are read-only, amounts and total are right (Nov 936, Dec 1,011), and the early-date warning shows. Saving with no Kaam gives an error toast, and server warnings show as warning toasts. Rows show 'Kaam: ...' and the 'Record (theka)' chip. An old outside entry opens with 'Theke ke bahar'. Register se bill lists the theka entry with 'work: haazri + kaam', and the Rs 0 record entry is not listed (no bill was created). Checking detail shows 'Work name' and the line marks. Regression UI: a contractor with no theka gets no Kaam field, and the charge toggle works (1,000 vs 30). The Mahine ki table, Deals, Contractor report, Shaam 8 baje, Subcontract and Entries tabs all load with no page errors. No blocking bugs found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST/PUT /api/labour-register/entries (warnings)", "issue": "Warning texts show ISO dates ('2026-11-01') instead of the app's date format (01 Nov 2026). Early-date entries also get 1 warning per line plus 1 start warning (3 toasts for one save)."},
+      {"endpoint": "GET /api/checking/labour_register/{id}/detail", "issue": "Fields show the raw code 'Charge on: both'. For an entry dated before the rate's first date, the line is marked 'sirf record (theke me rate nahi)' although the theka has a rate that starts later, so the reason is shown wrong."},
+      {"endpoint": "subcontracts.price_entry over_plan block", "issue": "The plan check reads measured() and inserts without any lock, so 2 entries saved at the same moment can both pass a 'block' rule. This is a small risk."},
+      {"endpoint": "GET /subcontracts/{id}/pdf (very large theka)", "issue": "KeepInFrame shrink keeps a 100-line theka on one page, but the text becomes unreadable. Tables stay centred while the paragraphs wrap at full width, so they look misaligned (rendered in-process: 24 lines x 4 versions + 10 milestones). Consider hAlign='LEFT' on the tables and a minimum scale or a second page. Normal thekas look clean."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Labour entry form (theka work chosen)", "issues": ["The read-only theka rate boxes (lr-att-rate-*, lr-work-rate-*) look the same as editable boxes (white background). Add a grey background or a lock hint."]},
+      {"screen": "Subcontract theka card", "issues": ["On the Haazri line that has 2 versions, the 'Rate badlo / Band / Hatao' buttons wrap to a second line under the name, while the Kaam line keeps them inline."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_subcontract_s4_iter352.py", "/app/backend/tests/tools/pdf_render_iter352.py", "/app/test_reports/pytest/iter352_s4.xml", "/app/test_reports/pytest/regress_352.xml"],
+  "action_items": [
+    "Optional: format the dates in S4 warning texts (nice date) and merge the per-line 'rate starts later' warnings when the entry is before the theka start",
+    "Optional: in checking_types.register_lines, separate 'rate starts later' from 'theke me rate nahi', and show a readable charge_on value ('Haazri + kaam (theka)')",
+    "Optional: make the read-only theka rate inputs look read-only",
+    "Optional: PDF tables hAlign LEFT and a minimum shrink scale for very large thekas"
+  ],
+  "critical_code_review_comments": [
+    "entry_fields: outside = body.outside_theka or bool(deal_part_id). A Deal-part entry for a theka contractor skips the Kaam choice. This looks intended, but it is not documented in the UI.",
+    "subcontracts.used() counts cancelled entries, so a theka whose entries are all cancelled can never be deleted (expected per the brief, but residue builds up in tests).",
+    "The plan check is not atomic (see minor backend issue)."
+  ],
+  "updated_files": ["/app/backend/tests/test_subcontract_s4_iter352.py", "/app/backend/tests/tools/pdf_render_iter352.py"],
+  "success_rate": {"backend": "100% (10/10 new + 31/31 regression)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "On TEST P13 Photo Site: site works 'TEST i352 AttOnly 70a34', 'TEST i352 Close 70a34' and 'TEST i352 Plan 70a34', each with a CLOSED theka of Ramesh hz24270 that is used by cancelled entries. They cannot be deleted (409, expected). 'TEST i352 Empty 70a34' and its theka were deleted. Every entry I created (LR00190s-LR00203) was cancelled with reason 'TEST iter352 ...'. No bills were created. The fixture thekas were not changed, apart from the new cancelled entries.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && pytest tests/test_subcontract_s4_iter352.py tests/test_subcontract_s4.py -p no:xdist. Each run of iter352 adds 3 TEST i352 works with closed thekas (they cannot be deleted). The server date is IST, and future-dated entries get 400 'Aage ki tareekh'. The Playwright browser is in UTC, so the Entries list defaults to the browser's date: set lr-period-from / lr-period-to. Checker detail API: GET /api/checking/labour_register/{id}/detail. Theka line remove: POST /subcontracts/{id}/lines/{line}/remove. Kaam Progress and S5 are not built yet."
+}

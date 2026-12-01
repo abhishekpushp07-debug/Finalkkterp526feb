@@ -5,16 +5,17 @@ import { Button } from '../../ui/button';
 import { KIND_LABEL, OVER_LABEL, ReasonBox, scApi } from './scKit';
 import { ThekaHistory } from './ThekaHistory';
 import { ThekaPdfButton } from './ThekaPdfButton';
+import { ThekaProgress } from './ThekaProgress';
 
 const Chip = ({ on, testId }) => <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`} data-testid={testId}>{on ? 'Chalu' : 'Band'}</span>;
 
 const LineRow = ({ theka, line, manage, onRate, onAsk }) => (
   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-100 py-2 last:border-0" data-testid={`sc-line-${line.id}`}>
     <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${line.kind === 'work' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}`}>{KIND_LABEL[line.kind]}</span>
-    <span className="min-w-[120px] flex-1 text-sm font-semibold text-slate-800">{line.item_name}</span>
+    <span className="min-w-[120px] flex-1 text-sm font-semibold text-slate-800">{line.item_name}
+      {line.versions.length > 1 && <span className="block text-[11px] font-normal text-slate-500" data-testid={`sc-line-versions-count-${line.id}`}>{line.versions.length} rate (tareekh se)</span>}</span>
     <span className="text-sm font-bold text-slate-900" data-testid={`sc-line-rate-${line.id}`}>
       {line.rate_now != null ? `${formatRate(line.rate_now)} / ${line.unit}` : `${formatRate(line.versions[0].rate)} / ${line.unit} · ${formatDate(line.starts_on)} se`}</span>
-    {line.versions.length > 1 && <span className="text-[11px] text-slate-500" data-testid={`sc-line-versions-count-${line.id}`}>{line.versions.length} rate (tareekh se)</span>}
     <Chip on={line.status === 'active'} testId={`sc-line-status-${line.id}`} />
     {manage && <span className="flex gap-1.5">
       <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => onRate(line)} data-testid={`sc-line-rate-btn-${line.id}`}>Rate badlo</Button>
@@ -64,6 +65,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, onEdit, onAddLine, o
       </div>
       {money && theka.worth?.by_plan > 0 && <Worth theka={theka} />}
       {money && theka.fixed && <Fixed theka={theka} />}
+      <ThekaProgress theka={theka} />
       <div>{theka.lines.length ? theka.lines.map(l => <LineRow key={l.id} theka={theka} line={l} manage={manage} onRate={line => onRate(theka, line)} onAsk={setAsk} />)
         : <p className="text-xs text-slate-500" data-testid={`sc-no-lines-${theka.id}`}>Koi Kaam / Haazri rate nahi: is theke ki haazri aur kaam sirf record (₹0) rahenge.</p>}</div>
       {box && <ReasonBox {...box} testId={`sc-ask-${theka.id}`} onClose={() => setAsk(null)} onDone={() => { setAsk(null); onChanged(); }} />}

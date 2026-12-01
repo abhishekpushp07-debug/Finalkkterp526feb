@@ -13,6 +13,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Image, KeepInFrame, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from company_logo import logo_bytes
@@ -35,6 +36,7 @@ def till(versions, i):
 
 
 def style(table, head=True, total=False):
+    table.hAlign = "LEFT"
     rules = [("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("BOX", (0, 0), (-1, -1), 0.6, LINE), ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE),
              ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]
     if head:
@@ -87,7 +89,7 @@ def fixed_block(fixed):
     for i, m in enumerate(milestones, 1):
         rows.append([p(str(i), 9), p(escape(m["name"]), 9.5), p(f"{m['percent']:g}%", 9.5, right=True), p(inr(money(fixed["amount"] * m["percent"] / 100)), 9.5, right=True)])
     rows.append([p("", 9), p("Total", 9.5, True), p(f"{total:g}%", 9.5, True, right=True), p(inr(money(fixed["amount"] * total / 100)), 9.5, True, right=True)])
-    out += [Spacer(1, 6), style(Table(rows, colWidths=[WIDTH * 0.07, WIDTH * 0.53, WIDTH * 0.15, WIDTH * 0.25]), total=True)]
+    out += [Spacer(1, 6), style(Table(rows, colWidths=[WIDTH * 0.07, WIDTH * 0.53, WIDTH * 0.15, WIDTH * 0.25], repeatRows=1), total=True)]
     if total < 100:
         out += [Spacer(1, 3), p(f"Milestones cover {total:g}%; the rest ({100 - total:g}%) is billed in installments.", 8, False, MUTED)]
     return out + [Spacer(1, 10)]
@@ -103,7 +105,7 @@ def rates_block(lines, kind, title):
                          p(nice_date(v["from_date"]), 9), p(till(line["versions"], i), 9, color=MUTED)])
     if len(rows) == 1:
         return []
-    return [p(title, 8, True, MUTED), Spacer(1, 3), style(Table(rows, colWidths=[WIDTH * 0.34, WIDTH * 0.14, WIDTH * 0.16, WIDTH * 0.18, WIDTH * 0.18])), Spacer(1, 10)]
+    return [p(title, 8, True, MUTED), Spacer(1, 3), style(Table(rows, colWidths=[WIDTH * 0.34, WIDTH * 0.14, WIDTH * 0.16, WIDTH * 0.18, WIDTH * 0.18], repeatRows=1)), Spacer(1, 10)]
 
 
 def sign_block(company, party):
@@ -135,7 +137,9 @@ def theka_pdf(company, logo, theka, work, party, site):
     out = io.BytesIO()
     doc = SimpleDocTemplate(out, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm,
                             title=f"Theka - {party.get('name') or ''} - {work.get('name') or ''}", author=company.get("name") or "")
-    doc.build([KeepInFrame(WIDTH, HEIGHT - 6 * mm, story, mode="shrink")])   # always one page: a long theka is made smaller, never cut
+    page = KeepInFrame(WIDTH, HEIGHT - 6 * mm, story, mode="shrink")
+    page.wrapOn(Canvas(io.BytesIO()), WIDTH, HEIGHT - 6 * mm)
+    doc.build([page] if getattr(page, "_scale", 1) <= 1.6 else story)   # one page, made a little smaller if needed; a huge theka goes on more pages, never unreadable
     return out.getvalue()
 
 

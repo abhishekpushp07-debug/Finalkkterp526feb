@@ -98,3 +98,22 @@ def test_over_plan_warn_then_block(fx):
 
 def test_used_theka_cannot_be_deleted(fx):
     assert fx["s"].post(f"{SC}/{fx['theka']['id']}/delete", json={"reason": "TEST try"}, timeout=60).status_code == 409
+
+
+def _progress(fx):
+    thekas = fx["s"].get(f"{SC}/site/{fx['site']['id']}", timeout=60).json()["thekas"]
+    p = next(t for t in thekas if t["id"] == fx["theka"]["id"])["progress"]
+    work = next((w for w in p["work"] if w["item_id"] == fx["w"]["item_id"]), {"quantity": 0, "plan_pct": 0})
+    days = next((a for a in p["attendance"] if a["item_id"] == fx["a"]["item_id"]), {"days": 0})
+    return p["entries"], work, days["days"]
+
+
+def test_progress_counts_only_live_entries(fx):
+    n0, w0, d0 = _progress(fx)
+    e = _save(fx, _body(fx, work_id=fx["work"]["id"], work=[{"item_id": fx["w"]["item_id"], "unit": fx["w"]["units"][0], "quantity": 7, "rate": 0}])).json()["entry"]
+    n1, w1, d1 = _progress(fx)
+    assert n1 == n0 + 1 and round(w1["quantity"] - w0["quantity"], 4) == 7 and d1 - d0 == 1
+    assert w1["plan_pct"] == round(w1["quantity"] * 100 / 100, 1) and w1["over"] == (w1["plan_pct"] > 100)
+    assert fx["s"].post(f"{LR}/entries/{e['id']}/cancel", json={"reason": "TEST S4 progress"}, timeout=60).status_code == 200
+    n2, w2, _ = _progress(fx)
+    assert n2 == n0 and w2["quantity"] == w0["quantity"]

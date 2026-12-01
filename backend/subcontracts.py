@@ -210,7 +210,8 @@ async def site_view(user, site_id):
     works = await works_of(cid, [site_id])
     thekas = await db.subcontracts.find({"company_id": cid, "site_id": site_id, "status": GONE}, PUBLIC).sort("created_at", 1).to_list(2000)
     money_view = sees_money(user)
-    return {"site": site, "works": list(works.values()), "thekas": [shown(t, works, money_view) for t in thekas],
+    progress = await progress_of(cid, thekas, works)
+    return {"site": site, "works": list(works.values()), "thekas": [{**shown(t, works, money_view), "progress": progress[t["id"]]} for t in thekas],
             "can_manage": boss(user), "sees_money": money_view}
 
 
@@ -222,7 +223,9 @@ async def party_view(user, party_id):
     works = await works_of(cid, {t["site_id"] for t in thekas})
     sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid, "id": {"$in": list({t["site_id"] for t in thekas})}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000)}
     money_view = sees_money(user)
-    return {"thekas": [{**shown(t, works, money_view), "site_name": sites.get(t["site_id"])} for t in thekas], "can_manage": boss(user), "sees_money": money_view}
+    progress = await progress_of(cid, thekas, works)
+    return {"thekas": [{**shown(t, works, money_view), "site_name": sites.get(t["site_id"]), "progress": progress[t["id"]]} for t in thekas],
+            "can_manage": boss(user), "sees_money": money_view}
 
 
 async def create(user, body):
@@ -361,6 +364,7 @@ async def ensure_indexes():
     await db.subcontracts.create_index([("company_id", 1), ("site_id", 1), ("work_id", 1)], name="subcontract_site_work")
     await db.subcontracts.create_index([("company_id", 1), ("live_key", 1)], unique=True, name="subcontract_live_one",
                                        partialFilterExpression={"live_key": {"$exists": True}})
+    await db.labour_register.create_index([("company_id", 1), ("subcontract_id", 1), ("status", 1)], name="lr_theka")
 
 
 # ── S4: a register entry under a theka ─────────────────────────────────────────
@@ -381,12 +385,53 @@ async def entry_theka(cid, site_id, party_id, work_id, outside, kept=None):
     return None
 
 
-async def measured(cid, theka_id, skip_entry=None):
-    """{sc_line_id: quantity} of the theka's live entries (work lines), leaving out one entry (the one being edited)."""
-    match = {"company_id": cid, "subcontract_id": theka_id, "status": "active", **({"id": {"$ne": skip_entry}} if skip_entry else {})}
-    rows = await db.labour_register.aggregate([{"$match": match}, {"$unwind": "$work"}, {"$match": {"work.sc_line_id": {"$exists": True}}},
-                                               {"$group": {"_id": "$work.sc_line_id", "q": {"$sum": "$work.quantity"}}}]).to_list(None)
-    return {r["_id"]: r["q"] for r in rows}
+def unit_key(unit):
+    return (unit or "").strip().lower()
+
+
+async def measured(cid, theka_ids, skip_entry=None):
+    """{(theka_id, item_id, unit): quantity} of the live entries' kaam lines (with or without a theka rate), leaving out one entry."""
+    match = {"company_id": cid, "subcontract_id": {"$in": list(theka_ids)}, "status": "active", **({"id": {"$ne": skip_entry}} if skip_entry else {})}
+    rows = await db.labour_register.aggregate([{"$match": match}, {"$unwind": "$work"},
+                                               {"$group": {"_id": {"t": "$subcontract_id", "i": "$work.item_id", "u": "$work.unit"}, "q": {"$sum": "$work.quantity"},
+                                                           "n": {"$first": "$work.item_name"}}}]).to_list(None)
+    out = {}
+    for r in rows:
+        key = (r["_id"]["t"], r["_id"]["i"], unit_key(r["_id"]["u"]))
+        q, n, u = out.get(key, (0, r["n"], r["_id"]["u"]))
+        out[key] = (q + r["q"], n, u)
+    return out
+
+
+async def progress_of(cid, thekas, works):
+    """Ab tak, per theka: kaam matra per service and unit (with % of the work's plan when the unit is the plan unit), haazri din, entries."""
+    from labour_register import DAY_TYPES
+    ids = [t["id"] for t in thekas]
+    if not ids:
+        return {}
+    work_rows = await measured(cid, ids)
+    match = {"company_id": cid, "subcontract_id": {"$in": ids}, "status": "active"}
+    days = await db.labour_register.aggregate([{"$match": match}, {"$unwind": "$attendance"},
+                                               {"$group": {"_id": {"t": "$subcontract_id", "i": "$attendance.item_id", "d": "$attendance.day_type"},
+                                                           "c": {"$sum": "$attendance.count"}, "n": {"$first": "$attendance.item_name"}}}]).to_list(None)
+    entries = {r["_id"]: r for r in await db.labour_register.aggregate([{"$match": match}, {"$group": {"_id": "$subcontract_id", "n": {"$sum": 1},
+                                                                                                         "last": {"$max": "$entry_date"}}}]).to_list(None)}
+    out = {t: {"entries": (entries.get(t) or {}).get("n", 0), "last_date": (entries.get(t) or {}).get("last"), "work": [], "attendance": []} for t in ids}
+    plan = {t["id"]: works.get(t["work_id"]) or {} for t in thekas}
+    for (tid, item_id, unit), (qty, name, shown_unit) in sorted(work_rows.items(), key=lambda kv: kv[1][1] or ""):
+        work = plan[tid]
+        pct = round(qty * 100 / work["planned_qty"], 1) if work.get("planned_qty") and unit == unit_key(work.get("unit_symbol")) else None
+        out[tid]["work"].append({"item_id": item_id, "item_name": name, "unit": shown_unit, "quantity": round(qty, 4), "plan_pct": pct, "over": pct is not None and pct > 100})
+    people = {}
+    for r in days:
+        row = people.setdefault((r["_id"]["t"], r["_id"]["i"]), {"item_id": r["_id"]["i"], "item_name": r["n"], "days": 0.0, "overtime": 0.0})
+        if r["_id"]["d"] == "overtime":
+            row["overtime"] += r["c"]
+        else:
+            row["days"] += r["c"] * DAY_TYPES.get(r["_id"]["d"], ("", 1.0))[1]
+    for (tid, _), row in sorted(people.items(), key=lambda kv: kv[1]["item_name"] or ""):
+        out[tid]["attendance"].append({**row, "days": round(row["days"], 4), "overtime": round(row["overtime"], 4)})
+    return out
 
 
 def plain_qty(value):
@@ -397,10 +442,11 @@ async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=No
     """Theka rates on the entry's date for every matching line (the client's rate is never used). A line the theka has no
     rate for is a record only (Rs 0). Returns the warnings; raises when the measured quantity would pass the plan and the rule is Rokna."""
     from labour_register import DAY_TYPES
+    from statement_files import nice_date
     usable = [l for l in theka["lines"] if l["status"] == "active" or l["id"] in kept_lines]
-    warnings = []
+    warnings, later = [], {}
     if theka.get("start_date") and day < theka["start_date"]:
-        warnings.append(f"Entry theke ki shuruaat ({theka['start_date']}) se pehle ki hai")
+        warnings.append(f"Entry theke ki shuruaat ({nice_date(theka['start_date'])}) se pehle ki hai")
     for kind, rows in (("attendance", attendance), ("work", work_lines)):
         for row in rows:
             line = next((l for l in usable if l["kind"] == kind and l["item_id"] == row["item_id"] and (kind == "attendance" or l["unit"] == row["unit"])), None)
@@ -408,18 +454,20 @@ async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=No
             if line:
                 row["sc_line_id"] = line["id"]
                 if rate is None:
-                    warnings.append(f"{row['item_name']}: theke ka rate {line['versions'][0]['from_date']} se hai; yeh line sirf record (Rs 0)")
+                    later.setdefault(line["versions"][0]["from_date"], []).append(row["item_name"])
             else:
                 warnings.append(f"{row['item_name']}: theke me {'haazri' if kind == 'attendance' else 'is unit ka kaam'} rate nahi; sirf record (Rs 0)")
             row["rate"] = rate or 0.0
             row["amount"] = money(row["count"] * row["rate"] * DAY_TYPES[row["day_type"]][1]) if kind == "attendance" else money(row["quantity"] * row["rate"])
-    qty, unit = work.get("planned_qty"), (work.get("unit_symbol") or "").strip().lower()
-    rule = theka.get("over_plan") or work.get("over_plan") or "warn"
+    warnings += [f"Theke ka rate {nice_date(start)} se lagta hai; {', '.join(dict.fromkeys(names))} sirf record (Rs 0)" for start, names in sorted(later.items())]
+    qty, unit = work.get("planned_qty"), unit_key(work.get("unit_symbol"))
+    rule = theka.get("over_plan") or work.get("over_plan") or "warn"     # saves of one company run one at a time (business lock), so this check cannot race
     if qty and unit and rule != "none":
-        done = await measured(cid, theka["id"], entry_id)
-        for row in work_lines:
-            if row.get("sc_line_id") and row["unit"].strip().lower() == unit:
-                done[row["sc_line_id"]] = total = done.get(row["sc_line_id"], 0) + row["quantity"]
+        done = {key: q for key, (q, *_) in (await measured(cid, [theka["id"]], entry_id)).items()}
+        for row in work_lines:      # per service, with or without a theka rate: the same numbers the card's "Ab tak" shows
+            key = (theka["id"], row["item_id"], unit_key(row["unit"]))
+            if key[2] == unit:
+                done[key] = total = done.get(key, 0) + row["quantity"]
                 if total > qty + 1e-9:
                     words = f"{row['item_name']}: kul naap {plain_qty(total)} {row['unit']} plan {plain_qty(qty)} {row['unit']} se zyada"
                     if rule == "block":
