@@ -2,7 +2,7 @@ import React from 'react';
 import { formatCurrency, formatDate } from '../../../services/api';
 import { OVER_LABEL } from './scKit';
 
-const WORDS = { start_date: 'Kab se', note: 'Note', over_plan: 'Plan se zyada naap', fixed: 'Fixed', status: 'Haal' };
+const WORDS = { start_date: 'Kab se', note: 'Note', over_plan: 'Plan se zyada naap', fixed: 'Fixed', status: 'Haal', rates_moved: 'Nayi shuruaat par aaye rate' };
 const fixedText = f => (f ? `${formatCurrency(f.amount)}${f.milestones?.length ? ` (${f.milestones.map(m => `${m.name} ${m.percent}%`).join(', ')})` : ''}` : '—');
 const value = (key, v) => {
   if (key === 'fixed') return fixedText(v);
@@ -12,7 +12,7 @@ const value = (key, v) => {
   if (key === 'start_date') return formatDate(v);
   return String(v);
 };
-const changeText = changes => Object.entries(changes || {}).map(([k, v]) => `${WORDS[k] || k}: ${value(k, v?.from)} → ${value(k, v?.to)}`).join(' · ');
+const changeText = changes => Object.entries(changes || {}).map(([k, v]) => (k === 'rates_moved' ? `${WORDS[k]}: ${v?.to}` : `${WORDS[k] || k}: ${value(k, v?.from)} → ${value(k, v?.to)}`)).join(' · ');
 
 export const ThekaHistory = ({ theka }) => (
   <ol className="space-y-2 border-l-2 border-amber-200 pl-3" data-testid={`sc-history-${theka.id}`}>

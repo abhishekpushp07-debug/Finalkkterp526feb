@@ -137,3 +137,8 @@ Har pocket ke baad testing agent. Pocket tabhi aage jaayegi jab pichli pass ho.
 - Bills me retention pehle se hai (`bill_retention_events`, `routers/bill_settlements.py`, transactions `retention_amount`). Isliye Subcontract bill isi ko use karega.
 - Backup har collection apne-aap copy karta hai. Naye collections (`site_works`, `subcontracts`) ko sirf sahi module label dena hai. Company reset bhi sab collections apne-aap leta hai.
 - Bill total (`grand_total`) 300+ jagah padha jaata hai. Isliye bill ka formula **nahi badlega**: katauti = discount, retention = `retention_amount`.
+
+## 8. Haal (2026-12-03)
+- S0, S1, S2, S3: **ban gaye, preview me jaanche gaye** (iteration 349, 350, 351). Live nahi.
+- Data jaisa bana: `subcontracts.lines[]` (kind work / attendance, item_id, unit, versions[{rate, from_date, reason, from_start?}], status), `fixed {amount, milestones[{id, name, percent}]}`, `over_plan` (khali = kaam ka niyam), `live_key` (ek contractor ka ek kaam par ek hi chalu theka).
+- S4 se pehle faisla: (a) jo pehla rate apni tareekh ke bina bana woh theke ki shuruaat ke saath chalta hai; shuruaat badalne par entries ho to kya kare. (b) usi tareekh ka rate dobara likhne par woh "shuruaat ke saath chalna" chhod deta hai.

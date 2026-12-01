@@ -283,6 +283,9 @@ async def edit(user, theka_id, body):
     for key in ("start_date", "note", "over_plan", "fixed", "status"):
         if after.get(key) != before.get(key):
             changes[key] = {"from": before.get(key), "to": after.get(key)}
+    moved = [l["item_name"] for l, was in zip(after["lines"], before["lines"]) if l["versions"][0]["from_date"] != was["versions"][0]["from_date"]]
+    if moved:
+        changes["rates_moved"] = {"from": None, "to": ", ".join(moved)}
     if not changes:
         raise HTTPException(400, "Kuch nahi badla")
     return await save(user, before, after, event(user, "Theka badla", reason=reason, changes=changes))

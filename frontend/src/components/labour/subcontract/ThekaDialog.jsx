@@ -68,7 +68,7 @@ export const ThekaDialog = ({ mode, work, theka, siteId, contractors, taken, onC
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
           <p className="text-xs text-slate-500" data-testid="sc-theka-hint">{problem || 'Sab optional hai: jo chahiye wahi bhariye. Har badlaav theke ki history me jaata hai.'}</p>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={onClose} data-testid="sc-theka-close">Band karo</Button>
+            <Button type="button" variant="outline" onClick={onClose} data-testid="sc-theka-close">Wapas</Button>
             <Button type="button" onClick={save} disabled={busy || Boolean(problem)} className="bg-slate-900 text-white hover:bg-slate-800" data-testid="sc-theka-save">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Save className="mr-1 h-4 w-4" />Save</>}</Button>
           </div>

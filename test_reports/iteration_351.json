@@ -1,0 +1,51 @@
+{
+  "summary": "I retested all 7 fixes from iteration_350 and ran a quick S2/S3 regression in ST7301 on TEST P13 Photo Site, through the API and the UI. All 7 fixes are confirmed. Backend: 24/24 pytest passed (18 in the new test_subcontract_s2_s3_iter351.py + the 6 author tests in test_subcontract_s2_s3.py). The updated test_dup_stages_then_link_both now passes. UI checks: (1) The sync dialog shows the same-name stages as first 'New' and second 'Skipped' with a why text; after linking it shows ''TEST i351 UI Dup' kaam doosre stage se juda hai'. (2) All rows start unticked on both sides (in 0/5, out 0/8), Copy 0 is disabled, and Select all N / Clear toggle correctly. Ticking only Out1 copied only Out1 (Out2 stayed 'New'). After each Copy both sides were unticked again. The info line mentions a stage deleted in WP. (3) The toasts read 'Rate band ho gaya' and 'Rate chalu ho gaya'. (4) The Theke ki kimat strip shows '₹1,01,850.00 = Fixed ₹1,00,000.00 + plan matra × aaj ka rate ₹1,850.00'. There is no strip when there is no plan, and a rate-only theka shows '₹200.00 = plan matra × aaj ka rate ₹200.00' with no Fixed. The strip hides after the line is set to Band. (5) The 'Aaj ka rate' chip is on today's version, not on the future version. (6) Changing start_date moves the first rate of lines that had no date of their own, including lines added later. Lines with their own date stay put. It returns 409 when a later version is on or before the new start, and the data stays unchanged. Setting a start on a theka that had none also works, and the history has the reason. (7) Fixed 100.555 and 2000.999 get 400 on create and on edit; 100.55 and 1234567.89 are accepted. Regression: a theka with Fixed + milestone + Kaam + Haazri was made through the UI. Two contractors on one work, duplicate 409, race, checker 403 and rate versions are all in pytest. Data Masters blocks delete with 'still in use — Subcontract thekas: Ramesh hz24270'. The Entries, Mahine ki table, Deals, Contractor report and Shaam 8 baje tabs load with no errors. Everything I created was cleaned up.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "ThekaDialog / FixedFields",
+        "issues": [
+          "Fixed amount 100.555 is not caught on the client: the hint stays 'Sab optional hai' and Save is enabled; the server 400 toast ('Fixed rakam paise tak likhiye') appears instead. Optional: add the same 2-decimal check (isRate-style) to fixedProblem."
+        ]
+      },
+      {
+        "screen": "LineDialog / ThekaDialog",
+        "issues": [
+          "The cancel button says 'Band karo', which is the same word as the rate/theka 'Band' (close) action. It could be confused; consider 'Rehne do' / 'Wapas', as in ReasonBox. Low priority."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_subcontract_s2_s3_iter351.py",
+    "/app/backend/tests/test_subcontract_s2_s3.py",
+    "/app/backend/tests/tools/sc_ui_fixture_iter351.py",
+    "/app/backend/tests/tools/sc_residue_iter351.py",
+    "/app/test_reports/pytest/iter351_sc.xml"
+  ],
+  "action_items": [
+    "None blocking. Optional: client-side 2-decimal check for the Fixed amount; rename the 'Band karo' cancel button in the theka/line dialogs."
+  ],
+  "critical_code_review_comments": [
+    "subcontracts.change_line: a same-date rate change that replaces a line's first version drops its from_start flag. After that, that line no longer follows a later start_date change. This is probably right (the owner gave the date on purpose), but decide it before S4.",
+    "import-from-wp: if the owner ticks only the second same-name stage (the 'skip' row), nothing is created. This is correct by the plan, and the UI cannot tick skip rows, so it is not reachable from the UI.",
+    "edit(): moving the start_date also rewrites lines[].versions, but changes{} records only start_date. The history does not list which rates moved. Optional: add the moved line names to the changes."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_subcontract_s2_s3_iter351.py",
+    "/app/backend/tests/tools/sc_ui_fixture_iter351.py",
+    "/app/backend/tests/tools/sc_residue_iter351.py"
+  ],
+  "success_rate": {"backend": "100% (24/24)", "frontend": "100% (all retest + regression flows pass; 2 low-priority design notes)"},
+  "test_credentials": "ST7301 Step1 Owner 9111107301, Step Checker 9111107303, PIN 4643 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Only temporary 'TEST i351 ...' works, stages and thekas on TEST P13 Photo Site. All were deleted (thekas soft-deleted with reason 'TEST i351 cleanup'). Afterwards the site has only the 3 'TEST WP 7F2B' works and stages and the 'Unstaged' stage, and no live thekas.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "S2/S3 retest done in iter351. Run: cd /app/backend && pytest tests/test_subcontract_s2_s3_iter351.py tests/test_subcontract_s2_s3.py -p no:xdist. Both clean up after themselves. The server's today() is IST (Asia/Kolkata); tests use the IST date. UI fixture: tests/tools/sc_ui_fixture_iter351.py setup|cleanup (writes /tmp/sc_ui_iter351.json). Contractor 'Ramesh hz24270' has 2 services (Mistri, Plaster). Data Masters delete for an in-use work is aria-disabled; use click(force=True) to see the 'still in use' box. S4/S5 (entries/bills on thekas) are not built yet."
+}

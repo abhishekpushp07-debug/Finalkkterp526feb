@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { formatCurrency } from '../../../services/api';
 import { Button } from '../../ui/button';
 import { fieldClass } from '../lrKit';
+import { isRate } from './scKit';
 
 export const blankFixed = () => ({ on: false, amount: '', milestones: [] });
 export const fromFixed = fixed => (fixed ? { on: true, amount: String(fixed.amount || ''), milestones: (fixed.milestones || []).map(m => ({ id: m.id, name: m.name, percent: String(m.percent) })) } : blankFixed());
@@ -11,6 +12,7 @@ const total = f => f.milestones.reduce((sum, m) => sum + (Number(m.percent) || 0
 export const fixedProblem = f => {
   if (!f.on) return '';
   if (!(Number(f.amount) > 0)) return 'Fixed rakam likhiye';
+  if (!isRate(f.amount)) return 'Fixed rakam paise tak likhiye (point ke baad 2 ank)';
   if (f.milestones.some(m => m.name.trim().length < 2 || !(Number(m.percent) > 0) || Number(m.percent) > 100)) return 'Har milestone ka naam aur % (0 se 100) likhiye';
   if (total(f) > 100.0001) return 'Milestones ka jod 100% se zyada hai';
   return '';

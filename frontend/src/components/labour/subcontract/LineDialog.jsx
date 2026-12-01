@@ -53,7 +53,7 @@ export const LineDialog = ({ mode, theka, line, contractors, onClose, onSaved })
           <label className="block text-xs font-bold text-slate-600">Wajah (zaroori; history me rahegi)<input className={fieldClass} maxLength={300} value={change.reason} onChange={e => setChange({ ...change, reason: e.target.value })} data-testid="sc-rate-reason" /></label>
         </>}
         <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
-          <Button type="button" variant="outline" onClick={onClose} data-testid="sc-line-close">Band karo</Button>
+          <Button type="button" variant="outline" onClick={onClose} data-testid="sc-line-close">Wapas</Button>
           <Button type="button" onClick={save} disabled={busy || !ready} className="bg-slate-900 text-white hover:bg-slate-800" data-testid="sc-line-save">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Save className="mr-1 h-4 w-4" />Save</>}</Button>
         </div>

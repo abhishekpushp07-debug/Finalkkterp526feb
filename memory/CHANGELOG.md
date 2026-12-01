@@ -965,3 +965,8 @@
 - Money 2-decimal display, Challan list fit, popup guard, BG Purposes + required free FD, FD/BG Edit/Delete, Masters Edit/Delete/History, Android Yes/No + guide zip 3.1.0. Tests iter343 + iter344 pass.
 
 ## 2026-12-02 — Masters early delete warning, friendly History + Go to list, friendly FD/BG Checking popup, single Apply on FD&BG Reports (PREVIEW ONLY). Tests iter345 + iter346 pass.
+
+## 2026-12-03 — Subcontract S2 (Site Works <-> Work Programme sync) + S3 (Subcontract tab, theka design)
+- New: routers/site_works_wp.py, subcontracts.py, routers/subcontracts.py, components/masters/WpSyncDialog.jsx, components/labour/subcontract/* (9 files), tests/test_subcontract_s2_s3.py.
+- Changed (additive): routers/site_works.py (add_work, /site-works/in-use), master_changes.py (site_works in-use check, in_use_map match), server.py (router + indexes), backup_service.py, record_scope.py, global_audit/names.py, route_policies.json (+12), controlPolicyManifest.json, historyPlaces.js, SiteWorksTab.jsx, LabourRegisterPage.js (new tab).
+- Verified: iteration_350 + iteration_351 (100%).
