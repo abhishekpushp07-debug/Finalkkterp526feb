@@ -13,6 +13,7 @@ import { useItemCategories } from './ItemIdentity';
 import { CategoryUnitPicker } from './CategoryUnits';
 import { ServiceRateList } from './ServiceRateList';
 import { MasterRowActions } from './MasterRowActions';
+import { useInUse } from './useInUse';
 
 // Services = the service kind of the one item list: Service Category → Service, with the category's units.
 const errorText = (e, fallback) => e?.response?.data?.detail || fallback;
@@ -85,7 +86,7 @@ const NewService = ({ category, onClose, onSaved }) => {
   );
 };
 
-const ServiceCard = ({ category, services, canAdd, onAdd, canEdit, onEdit, canDelete, onDeleted }) => (
+const ServiceCard = ({ category, services, canAdd, onAdd, canEdit, onEdit, canDelete, inUse, onDeleted }) => (
   <div className={`rounded-xl border p-4 ${category.status === 'active' ? 'bg-white border-slate-200' : 'bg-slate-50 border-dashed border-slate-300'}`} data-testid={`service-category-card-${category.id}`}>
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
@@ -96,7 +97,7 @@ const ServiceCard = ({ category, services, canAdd, onAdd, canEdit, onEdit, canDe
         {canAdd && category.status === 'active' && <Button size="sm" variant="outline" onClick={() => onAdd(category)} data-testid={`add-service-${category.id}`}><Plus className="w-3.5 h-3.5 mr-1" />Service</Button>}
         {canEdit && <Button size="icon" variant="ghost" data-access-action="edit" aria-label="Edit service category" onClick={() => onEdit(category)} data-testid={`edit-service-category-${category.id}`}><Edit className="w-4 h-4" /></Button>}
         <MasterRowActions module="item_categories" record={category} name={`service category ${category.name}`} permission="masters.item_category.delete" canDelete={canDelete}
-          deletePath={`/api/masters/item-categories/${category.id}`} onDeleted={onDeleted} testId={`service-category-${category.id}`} />
+          deletePath={`/api/masters/item-categories/${category.id}`} inUse={inUse} onDeleted={onDeleted} testId={`service-category-${category.id}`} />
       </div>
     </div>
     <div className="mt-3 flex flex-wrap gap-1.5" data-testid={`service-list-${category.id}`}>
@@ -110,6 +111,7 @@ const ServiceCard = ({ category, services, canAdd, onAdd, canEdit, onEdit, canDe
 export const ServicesTab = ({ hasPermission }) => {
   const { categories, loading, reload } = useItemCategories(true);
   const serviceCats = categories.filter(c => c.kind === 'service');
+  const inUse = useInUse('/api/masters/item-categories/in-use', hasPermission('masters.item_category.delete'), categories);
   const [services, setServices] = useState({});
   const [adding, setAdding] = useState(null);
   const [newCategory, setNewCategory] = useState(false);
@@ -135,7 +137,7 @@ export const ServicesTab = ({ hasPermission }) => {
       {loading ? <div className="flex h-40 items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
         : serviceCats.length === 0 ? <p className="rounded-lg bg-sky-50 px-4 py-6 text-center text-sm text-sky-900" data-testid="services-empty">Abhi koi service category nahi. Jaise Labour (Din) ya Plaster (Sq ft) banaiye.</p>
         : <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{serviceCats.map(c => <ServiceCard key={c.id} category={c} services={services[c.id] ?? null} canAdd={hasPermission('master_item')} onAdd={setAdding}
-          canEdit={hasPermission('masters.item_category.edit')} onEdit={cat => { setEditingCategory(cat); setNewCategory(true); }} canDelete={hasPermission('masters.item_category.delete')} onDeleted={refresh} />)}</div>}
+          canEdit={hasPermission('masters.item_category.edit')} onEdit={cat => { setEditingCategory(cat); setNewCategory(true); }} canDelete={hasPermission('masters.item_category.delete')} inUse={inUse[c.id]} onDeleted={refresh} />)}</div>}
       <NewServiceCategory open={newCategory} editing={editingCategory} onClose={() => { setNewCategory(false); setEditingCategory(null); }} onSaved={refresh} canAddUnit={hasPermission('masters.unit.create')} />
       <NewService category={adding} onClose={() => setAdding(null)} onSaved={refresh} />
       <ServiceRateList canEdit={hasPermission('master_item') || hasPermission('masters.rate_contract.edit')} />

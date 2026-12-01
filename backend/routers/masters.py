@@ -12,7 +12,7 @@ import re
 
 from deps import db, get_current_user, require_permission, serialize_doc, create_audit_log
 from access_control.service import require_super
-from master_changes import delete_master, live
+from master_changes import delete_master, in_use_map, live
 from item_identity import (unit_fields, category_fields, category_counts, party_categories, describe_items,
                            last_purchase, units_by_category, unit_choice, category_unit_ids, link_units, category_units)
 
@@ -180,6 +180,12 @@ async def delete_unit(unit_id: str, user: dict = Depends(require_permission("mas
     return await delete_master("units", "unit", "Unit", user["company_id"], unit_id, user)
 
 
+@router.get("/units/in-use")
+async def units_in_use(user: dict = Depends(get_current_user)):
+    """Units that cannot be deleted now, and why: the Delete button says it before any Yes / No."""
+    return await in_use_map("units", "Unit", user["company_id"])
+
+
 @router.get("/order-status")
 async def order_status(user: dict = Depends(get_current_user)):
     """Masters ka kram (owner rule): Units -> Item Categories -> Items -> Parties. How many of each exist, and which one to make next."""
@@ -282,6 +288,12 @@ async def toggle_item_category_status(category_id: str, user: dict = Depends(req
 async def delete_item_category(category_id: str, user: dict = Depends(require_permission("master_item"))):
     """Item / service category delete: blocked while items, parties or sub-categories still use it."""
     return await delete_master("item_categories", "item_category", "Category", user["company_id"], category_id, user)
+
+
+@router.get("/item-categories/in-use")
+async def item_categories_in_use(user: dict = Depends(get_current_user)):
+    """Item / service categories that cannot be deleted now, and why."""
+    return await in_use_map("item_categories", "Category", user["company_id"])
 
 # ==================== Retired Item Mapping Routes ====================
 # Item-unit and item-supplier mappings were replaced by item categories (owner decision 2026-11-19).
@@ -519,6 +531,12 @@ async def delete_expense_category(category_id: str, user: dict = Depends(require
     """Kharch category delete; "Payment" (Individual wallet spends) is never deleted."""
     return await delete_master("expense_categories", "expense_category", "Kharch category", user["company_id"], category_id, user,
                                protected=lambda c: "Payment category is never deleted: it is the default of Individual wallet spends" if c.get("individual_only") else None)
+
+
+@router.get("/expense-categories/in-use")
+async def expense_categories_in_use(user: dict = Depends(get_current_user)):
+    """Kharch categories that cannot be deleted now (they have sub-categories), and why."""
+    return await in_use_map("expense_categories", "Kharch category", user["company_id"])
 
 # ==================== Vehicle Routes ====================
 
@@ -916,6 +934,12 @@ async def update_hsn_code(hsn_id: str, request: HSNCodeRequest, user: dict = Dep
 @router.delete("/hsn-codes/{hsn_id}")
 async def delete_hsn_code(hsn_id: str, user: dict = Depends(require_permission("master_item"))):
     return await delete_master("hsn_codes", "hsn_code", "HSN code", user["company_id"], hsn_id, user)
+
+
+@router.get("/hsn-codes/in-use")
+async def hsn_codes_in_use(user: dict = Depends(get_current_user)):
+    """HSN codes that cannot be deleted now, and why."""
+    return await in_use_map("hsn_codes", "HSN code", user["company_id"])
 
 # ==================== BG Purpose Routes ====================
 

@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException
 
 from deps import db
+from checking_fdbg_view import day as _day, fd_bg_view, linked_fd_number
 
 HEAVY = {"_id": 0, "page_session_id": 0}
 STOCK_LABELS = {"grn": "GRN", "grn_receive": "GRN", "consumption": "Consumption", "issue": "Consumption", "transfer_out": "Stock transfer",
@@ -231,13 +232,6 @@ def salary_tds_lines(doc):
             for li in doc.get("lines") or []]
 
 
-def _day(value):
-    try:
-        return datetime.strptime(str(value)[:10], "%Y-%m-%d").strftime("%d %b %Y")
-    except ValueError:
-        return value
-
-
 DELETED_FD = (("fd_number", "FD number"), ("bank_name", "Bank"), ("principal_amount", "Principal"), ("funding_basis", "Funding basis"),
               ("start_date", "Start date"), ("maturity_date", "Maturity date"), ("interest_rate", "Interest rate %"), ("notes", "Notes"))
 DELETED_BG = (("bg_number", "BG number"), ("bank_name", "Bank"), ("bg_amount", "BG amount"), ("beneficiary_name", "Beneficiary"), ("purpose_name", "Purpose"),
@@ -255,11 +249,7 @@ async def deleted_fields(doc):
             value = {"record_only": "Record only", "funded": "Funded", "opening_balance": "Opening balance"}.get(value, value)
         rows.append((label, _day(value) if key.endswith("_date") else value))
     if doc.get("source") == "bg_master" and record.get("linked_fd_id"):
-        fd = await db.fd_master.find_one({"company_id": doc["company_id"], "id": record["linked_fd_id"]}, {"_id": 0, "fd_number": 1})
-        if not fd:
-            gone = await db.fd_bg_deleted.find_one({"company_id": doc["company_id"], "source": "fd_master", "source_id": record["linked_fd_id"]}, {"_id": 0, "ref": 1})
-            fd = {"fd_number": f"{gone['ref']} (deleted)"} if gone else None
-        rows.append(("Linked FD", (fd or {}).get("fd_number") or "—"))
+        rows.append(("Linked FD", await linked_fd_number(doc["company_id"], record["linked_fd_id"])))
     return [{"label": label, "value": value} for label, value in rows if value not in ("", None)]
 
 
@@ -267,16 +257,19 @@ async def detail(user, kind, entry_id):
     """Everything saved on the entry, in plain rows, for the checker's window."""
     doc = await load(user, kind, entry_id)
     (doc,) = await decorate(user["company_id"], kind, [doc])
-    fields = [{"label": words(k), "value": v} for k, v in doc.items()
-              if not k.startswith("_") and k not in HIDDEN and not k.endswith("_id") and isinstance(v, (str, int, float, bool)) and v not in ("", None)]
+    plain = [k for k, v in doc.items()
+             if not k.startswith("_") and k not in HIDDEN and not k.endswith("_id") and isinstance(v, (str, int, float, bool)) and v not in ("", None)]
+    fields, more = [{"label": words(k), "value": doc[k]} for k in plain], []
     if kind == "fd_bg_deleted":
         fields = await deleted_fields(doc)
+    if kind in ("fd_master", "bg_master"):
+        fields, more = await fd_bg_view(kind, doc, plain, words)
     if TYPES[kind].get("strict"):
         fields = [{"label": label, "value": doc[key]} for key, label in DRIVE_FIELDS if doc.get(key) not in ("", None)]
         doc = slim(kind, doc)
     lines = doc.get("line_items") or doc.get("items") or (salary_tds_lines(doc) if kind == "salary_tds_deposits" else register_lines(doc))
     files = doc.get("attachments") or ([doc["attachment"]] if doc.get("attachment") else [])
-    return {"entry": {k: v for k, v in doc.items() if k not in ("line_items", "items", "receipts", "returns", "lines")}, "fields": fields,
+    return {"entry": {k: v for k, v in doc.items() if k not in ("line_items", "items", "receipts", "returns", "lines")}, "fields": fields, "more": more,
             "lines": [li for li in lines if isinstance(li, dict)][:200], "attachments": files}
 
 

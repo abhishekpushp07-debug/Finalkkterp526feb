@@ -18327,5 +18327,19 @@
     "owner": "ConfirmYesNo",
     "line": 19,
     "code": "onClick={onYes}"
+  },
+  "components/masters/MasterRowActions.jsx:MasterRowActions:Button:cfe2dd6165cd": {
+    "action": "explicit",
+    "file": "components/masters/MasterRowActions.jsx",
+    "owner": "MasterRowActions",
+    "line": 29,
+    "code": "onClick={e => { e.stopPropagation(); if (blocked) setWhy(blocked); else setAsk(true); }}"
+  },
+  "components/masters/CannotDeleteBox.jsx:CannotDeleteBox:button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/masters/CannotDeleteBox.jsx",
+    "owner": "CannotDeleteBox",
+    "line": 16,
+    "code": "onClick={onClose}"
   }
 }

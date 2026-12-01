@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
-import { Landmark, Shield, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet, FileText } from 'lucide-react';
-import { Button } from '../components/ui/button';
+import { Landmark, Shield, ArrowLeft, ChevronRight, ChevronDown, Loader2, FileSpreadsheet, FileText } from 'lucide-react';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
@@ -116,19 +115,15 @@ const FDBGReportsPage = () => {
           onDateFromChange={v => setFilters(f => ({...f, date_from: v}))}
           onDateToChange={v => setFilters(f => ({...f, date_to: v}))}
           onApply={() => loadReport(active)}
+          extraFilters={isBgReport(active) && purposes.length > 0 && <div style={{ minWidth: 220 }} data-testid="fdbg-purpose-filter">
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>BG Purpose</label>
+            <MultiSelectDropdown options={[...purposes.map(p => ({ value: p.id, label: p.name })), { value: 'none', label: 'No purpose (old BG)' }]}
+              selected={filters.purpose_ids ? filters.purpose_ids.split(',').filter(Boolean) : []} onChange={v => setFilters(f => ({ ...f, purpose_ids: v.join(',') }))}
+              placeholder="All purposes" allLabel="All purposes" data-testid="fdbg-purpose-select" />
+          </div>}
           palette={PALETTE[6]}
           testId="fdbg-report-filter-panel"
         />
-
-      {isBgReport(active) && purposes.length > 0 && <div className="flex flex-wrap items-end gap-3" data-testid="fdbg-purpose-filter">
-        <div style={{ minWidth: 220 }}>
-          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>BG Purpose</label>
-          <MultiSelectDropdown options={[...purposes.map(p => ({ value: p.id, label: p.name })), { value: 'none', label: 'No purpose (old BG)' }]}
-            selected={filters.purpose_ids ? filters.purpose_ids.split(',').filter(Boolean) : []} onChange={v => setFilters(f => ({ ...f, purpose_ids: v.join(',') }))}
-            placeholder="All purposes" allLabel="All purposes" data-testid="fdbg-purpose-select" />
-        </div>
-        <Button size="sm" variant="outline" onClick={() => loadReport(active)} data-testid="fdbg-purpose-apply"><Filter className="w-4 h-4 mr-1" />Apply</Button>
-      </div>}
 
       {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
         config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}

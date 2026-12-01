@@ -1,0 +1,11 @@
+[
+ {
+  "match": [
+   "components/masters/MasterRowActions.jsx|MasterRowActions|Button|",
+   "setWhy(blocked)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ }
+]

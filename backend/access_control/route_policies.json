@@ -8887,5 +8887,49 @@
   "kind": "self",
   "endpoint": "routers.owner_app_phone.app_guide",
   "note": "Owner plan 2026-12-01 (Phase 1, Android app page): the App Agent guide (docs/owner-app) as one .zip. The handler itself refuses anyone who is not the Owner; no existing right is given or changed. The guide holds no PIN, code, phone number or company data."
+ },
+ "GET /api/masters/units/in-use": {
+  "kind": "business",
+  "permission": "masters.unit.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "unit",
+  "action": "delete",
+  "endpoint": "routers.masters.units_in_use"
+ },
+ "GET /api/masters/item-categories/in-use": {
+  "kind": "business",
+  "permission": "masters.item_category.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "item_category",
+  "action": "delete",
+  "endpoint": "routers.masters.item_categories_in_use"
+ },
+ "GET /api/masters/expense-categories/in-use": {
+  "kind": "business",
+  "permission": "masters.expense_category.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "expense_category",
+  "action": "delete",
+  "endpoint": "routers.masters.expense_categories_in_use"
+ },
+ "GET /api/masters/hsn-codes/in-use": {
+  "kind": "business",
+  "permission": "masters.hsn_code.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "hsn_code",
+  "action": "delete",
+  "endpoint": "routers.masters.hsn_codes_in_use"
  }
 }

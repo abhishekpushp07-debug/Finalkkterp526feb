@@ -27,6 +27,7 @@ import { ServicesTab } from '../components/masters/ServicesTab';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { MasterRowActions } from '../components/masters/MasterRowActions';
 import { BGPurposesTab } from '../components/masters/BGPurposesTab';
+import { useInUse } from '../components/masters/useInUse';
 
 const API = `/api/masters`;
 
@@ -88,6 +89,7 @@ const UnitsTab = ({ hasPermission }) => {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const { categories } = useItemCategories(true);
+  const inUse = useInUse(`${API}/units/in-use`, hasPermission('masters.unit.delete'), units);
   const emptyForm = { name: '', symbol: '', unit_type: 'count', conversion_factor: 1, base_unit_id: '', item_category_ids: [] };
   const [form, setForm] = useState(emptyForm);
 
@@ -185,7 +187,7 @@ const UnitsTab = ({ hasPermission }) => {
                     <Button data-access-action="edit" data-testid={`edit-unit-${unit.id}`} aria-label="Edit unit" size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
                   )}
                   <MasterRowActions module="units" record={unit} name={`unit ${unit.symbol}`} permission="masters.unit.delete" canDelete={hasPermission('masters.unit.delete')}
-                    deletePath={`${API}/units/${unit.id}`} onDeleted={loadUnits} testId={`unit-${unit.id}`} />
+                    deletePath={`${API}/units/${unit.id}`} inUse={inUse[unit.id]} onDeleted={loadUnits} testId={`unit-${unit.id}`} />
                 </div>
               </div>
             </div>
@@ -242,6 +244,7 @@ const UnitsTab = ({ hasPermission }) => {
 // Item Categories Tab Component: made after units. Material keeps stock, Service does not; its unit ticks are the mapping.
 const ItemCategoriesTab = ({ hasPermission, goTab }) => {
   const { categories, loading, reload: loadCategories } = useItemCategories(true);
+  const inUse = useInUse(`${API}/item-categories/in-use`, hasPermission('masters.item_category.delete'), categories);
   const [units, setUnits] = useState([]);
   useEffect(() => { mastersAPI.getUnits().then(res => setUnits(res.data.units || [])).catch(() => {}); }, []);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -322,7 +325,7 @@ const ItemCategoriesTab = ({ hasPermission, goTab }) => {
                     <Button data-testid={`edit-item-category-${cat.id}`} aria-label="Edit item category" size="icon" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>
                   )}
                   <MasterRowActions module="item_categories" record={cat} name={`category ${cat.name}`} permission="masters.item_category.delete" canDelete={hasPermission('masters.item_category.delete')}
-                    deletePath={`${API}/item-categories/${cat.id}`} onDeleted={loadCategories} testId={`item-category-${cat.id}`} />
+                    deletePath={`${API}/item-categories/${cat.id}`} inUse={inUse[cat.id]} onDeleted={loadCategories} testId={`item-category-${cat.id}`} />
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
@@ -385,6 +388,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
   const [saving, setSaving] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState(blankKharch());
+  const inUse = useInUse(`${API}/expense-categories/in-use`, hasPermission('masters.expense_category.delete'), categories);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -457,7 +461,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
                   </td>
                   <td className="whitespace-nowrap">{hasPermission('masters.expense_category.edit') && <Button data-access-action="edit" data-testid={`edit-expense-category-${cat.id}`} aria-label="Edit kharch category" size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}
                     <MasterRowActions module="expense_categories" record={cat} name={`kharch category ${cat.name}`} permission="masters.expense_category.delete" canDelete={hasPermission('masters.expense_category.delete')}
-                      deletePath={`${API}/expense-categories/${cat.id}`} lockedReason={cat.individual_only ? 'Payment category is never deleted: it is the default of Individual wallet spends' : ''} onDeleted={loadCategories} testId={`kharch-category-${cat.id}`} /></td>
+                      deletePath={`${API}/expense-categories/${cat.id}`} lockedReason={cat.individual_only ? 'Payment category is never deleted: it is the default of Individual wallet spends' : ''} inUse={inUse[cat.id]} onDeleted={loadCategories} testId={`kharch-category-${cat.id}`} /></td>
                 </tr>
               ))}
             </tbody>
@@ -848,6 +852,7 @@ const HSNCodesTab = ({ hasPermission }) => {
   const [search, setSearch] = useState('');
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ code: '', description: '', gst_rate: 18 });
+  const inUse = useInUse(`${API}/hsn-codes/in-use`, hasPermission('masters.hsn_code.delete'), codes);
 
   const loadCodes = useCallback(async () => {
     setLoading(true);
@@ -902,7 +907,7 @@ const HSNCodesTab = ({ hasPermission }) => {
                     {hasPermission('masters.hsn_code.edit') && <Button size="sm" variant="ghost" data-access-action="edit" aria-label="Edit HSN code" data-testid={`edit-hsn-${hsn.id}`}
                       onClick={() => { setEditItem(hsn); setForm({ code: hsn.code, description: hsn.description || '', gst_rate: hsn.gst_rate ?? 0 }); setDialogOpen(true); }}><Edit className="w-4 h-4" /></Button>}
                     <MasterRowActions module="hsn_codes" record={hsn} name={`HSN ${hsn.code}`} permission="masters.hsn_code.delete" canDelete={hasPermission('masters.hsn_code.delete')}
-                      deletePath={`${API}/hsn-codes/${hsn.id}`} onDeleted={loadCodes} testId={`hsn-${hsn.id}`} />
+                      deletePath={`${API}/hsn-codes/${hsn.id}`} inUse={inUse[hsn.id]} onDeleted={loadCodes} testId={`hsn-${hsn.id}`} />
                   </td>
                 </tr>
               ))}
