@@ -32,6 +32,8 @@ class EntryBody(BaseModel):
     work: List[WorkLine] = Field(default=[], max_length=50)
     charge_on: Optional[str] = None
     deal_part_id: Optional[str] = None
+    work_id: Optional[str] = None
+    outside_theka: bool = False
     workers: List[str] = Field(default=[], max_length=100)
     remarks: Optional[str] = ""
     reason: Optional[str] = ""

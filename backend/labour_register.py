@@ -170,9 +170,10 @@ def lines_of(rows, services, kind):
 
 
 DEAL_KEYS = ("deal_id", "deal_part_id", "deal_part_name", "deal_method", "fixed_deal")   # only on an entry put under a deal's part
+THEKA_KEYS = ("work_id", "work_name", "subcontract_id", "sc_record")    # only on an entry put under a Subcontract theka (S4)
 
 
-async def entry_fields(user, body, kept_part=None):
+async def entry_fields(user, body, kept_part=None, before=None):
     from material_movements import valid_site
     cid = user["company_id"]
     if not body.site_id:
@@ -183,11 +184,23 @@ async def entry_fields(user, body, kept_part=None):
     attendance, work = lines_of(body.attendance, services, "attendance"), lines_of(body.work, services, "work")
     if not any(l["count"] for l in attendance) and not any(l["quantity"] for l in work):
         raise HTTPException(400, "Kam se kam ek line me haazri ki ginti ya kaam ki matra bhariye")
+    from subcontracts import entry_theka, price_entry
+    if body.work_id and body.deal_part_id:
+        raise HTTPException(400, "Entry ya to Deal ke hisse me hogi ya theke ke kaam me, dono me nahi")
+    before = before or {}
+    under = await entry_theka(cid, site["id"], party["id"], body.work_id, body.outside_theka or bool(body.deal_part_id), before.get("subcontract_id"))
     deal = part = None
-    if body.deal_part_id:       # no part chosen = "Bina deal": exactly as before deals existed
+    warnings = []
+    if under:       # theka: its own rates on the entry's date, haazri + kaam both make the amount
+        theka, work_doc = under
+        kept_lines = {l.get("sc_line_id") for side in ("attendance", "work") for l in before.get(side) or []} if before.get("subcontract_id") == theka["id"] else set()
+        warnings = await price_entry(cid, theka, work_doc, valid_date(body.entry_date), attendance, work, before.get("id"), kept_lines)
+    elif body.deal_part_id:       # no part chosen = "Bina deal": exactly as before deals existed
         from labour_deals import part_for_entry
         deal, part = await part_for_entry(cid, site["id"], party["id"], body.deal_part_id, kept_part)
-    if part and part["method"] == "fixed":      # Fixed part: haazri and kaam are both a record only; the money comes from the installment bills
+    if under:
+        charge_on, total = "both", money(sum(l["amount"] for l in attendance + work))
+    elif part and part["method"] == "fixed":      # Fixed part: haazri and kaam are both a record only; the money comes from the installment bills
         charge_on, total = "fixed", 0.0
     else:
         charge_on = (part["method"] if part else body.charge_on) or ("attendance" if attendance else "work")
@@ -202,19 +215,23 @@ async def entry_fields(user, body, kept_part=None):
               "remarks": clean(body.remarks, 500, "Remarks"), "total_amount": total}
     if part:
         fields.update(deal_id=deal["id"], deal_part_id=part["id"], deal_part_name=part["name"], deal_method=part["method"], fixed_deal=part["method"] == "fixed")
+    if under:
+        fields.update(work_id=theka["work_id"], work_name=work_doc.get("name") or theka.get("work_name"), subcontract_id=theka["id"], sc_record=total == 0)
+    fields["_warnings"] = warnings
     return fields
 
 
 async def create_entry(user, body):
     cid = user["company_id"]
     fields = await entry_fields(user, body)
+    warnings = fields.pop("_warnings")
     now = stamp()
     doc = {"id": str(uuid4()), "company_id": cid, "entry_no": await get_next_number(cid, "labour_register", "LR"), **fields,
            "status": "active", "bill_id": None, "checked_status": "unchecked", "created_by": user["id"],
            "created_by_name": user.get("name", ""), "created_at": now, "updated_at": now}
     await db.labour_register.insert_one(dict(doc))
     await create_audit_log(cid, "labour_register", doc["id"], "create", user["id"], user.get("name", ""), after_data=doc)
-    return doc
+    return {**doc, "warnings": warnings}
 
 
 async def load_entry(user, entry_id):
@@ -236,15 +253,16 @@ def editable(doc):
 async def edit_entry(user, entry_id, body):
     before = await load_entry(user, entry_id)
     editable(before)
-    fields = await entry_fields(user, body, before.get("deal_part_id"))
-    keys = ("entry_date", "site_id", "party_id", "attendance", "work", "charge_on", "workers", "remarks", "total_amount", "deal_part_id", "deal_part_name")
+    fields = await entry_fields(user, body, before.get("deal_part_id"), before)
+    warnings = fields.pop("_warnings")
+    keys = ("entry_date", "site_id", "party_id", "attendance", "work", "charge_on", "workers", "remarks", "total_amount", "deal_part_id", "deal_part_name", "work_id")
     changed = {k: {"from": before.get(k), "to": fields.get(k)} for k in keys if before.get(k) != fields.get(k)}
     if not changed:
         raise HTTPException(409, "Kuch badla nahi hai")
     now = stamp()
     edit = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "reason": clean(body.reason, 300, "Wajah"),
             "changes": sorted(changed), "was_status": before.get("checked_status") or "unchecked"}
-    left_deal = {k: "" for k in DEAL_KEYS if k in before and k not in fields}     # moved to "Bina deal"
+    left_deal = {k: "" for k in DEAL_KEYS + THEKA_KEYS if k in before and k not in fields}     # moved to "Bina deal" / "Theke ke bahar"
     result = await db.labour_register.update_one(
         {"company_id": user["company_id"], "id": entry_id, "status": "active", "bill_id": {"$in": [None, ""]}},
         {"$set": {**fields, "checked_status": "unchecked", "updated_at": now, "updated_by": user["id"]}, "$unset": {**UNCHECK, **left_deal}, "$push": {"edits": edit}})
@@ -252,7 +270,7 @@ async def edit_entry(user, entry_id, body):
         raise HTTPException(409, "Entry abhi badal nahi sakti (bill ban gaya ya cancel ho gayi)")
     after = await load_entry(user, entry_id)
     await create_audit_log(user["company_id"], "labour_register", entry_id, "update", user["id"], user.get("name", ""), before_data=before, after_data=after)
-    return after
+    return {**after, "warnings": warnings}
 
 
 async def cancel_entry(user, entry_id, reason):
@@ -288,6 +306,7 @@ def query_of(user, date_from=None, date_to=None, site_ids=None, party_id=None, s
         q["bill_id"] = {"$nin": [None, ""]} if billed else {"$in": [None, ""]}
         if not billed:
             q["fixed_deal"] = {"$ne": True}     # a Fixed part's entry is a Rs 0 record: never "Bill baaki", never in a bill made from entries
+            q["sc_record"] = {"$ne": True}      # same for a theka entry that makes Rs 0 (Fixed-only theka, or no rate on its lines)
     if checked_status:
         q["checked_status"] = checked_status
     return q

@@ -41,6 +41,7 @@ export const StateChips = ({ entry, testId }) => {
   if (entry.status === 'cancelled') chips.push(['Cancel', 'bg-rose-100 text-rose-700']);
   else if (entry.bill_id) chips.push([`Bill ${entry.bill_no || 'bana'}`, 'bg-emerald-100 text-emerald-800']);
   else if (entry.fixed_deal) chips.push(['Fixed deal', 'bg-indigo-100 text-indigo-800']);
+  else if (entry.sc_record) chips.push(['Record (theka)', 'bg-sky-100 text-sky-800']);
   else chips.push(['Bill baaki', 'bg-amber-100 text-amber-800']);
   const check = { checked: ['Checked', 'bg-emerald-50 text-emerald-700'], rejected: ['Rejected', 'bg-rose-50 text-rose-700'], flagged: ['Flagged', 'bg-amber-50 text-amber-800'] }[entry.checked_status]
     || ['Unchecked', 'bg-slate-100 text-slate-600'];

@@ -19,8 +19,8 @@ def bill_lines(entries):
     """Charged side of every entry, grouped by service, day kind / unit and rate."""
     groups = {}
     for entry in entries:
-        side = entry.get("charge_on") or "attendance"
-        for line in entry.get(side) or []:
+        charged = entry.get("charge_on") or "attendance"
+        for side, line in ((s, l) for s in (("attendance", "work") if charged == "both" else (charged,)) for l in entry.get(s) or []):
             if not line.get("amount"):
                 continue
             if side == "attendance":
@@ -60,7 +60,7 @@ async def make_bill(user, body):
         raise HTTPException(400, "GST 0 se 28% tak")
     bill_id, now = str(uuid4()), stamp()
     claim = await db.labour_register.update_many(
-        {"company_id": cid, "id": {"$in": ids}, "status": "active", "bill_id": {"$in": [None, ""]}, "fixed_deal": {"$ne": True},
+        {"company_id": cid, "id": {"$in": ids}, "status": "active", "bill_id": {"$in": [None, ""]}, "fixed_deal": {"$ne": True}, "sc_record": {"$ne": True},
          "site_id": site["id"], "party_id": party["id"], "entry_date": {"$lte": bill_date}},
         {"$set": {"bill_id": bill_id, "billed_at": now, "bill_date": bill_date}})
     if claim.modified_count != len(ids):

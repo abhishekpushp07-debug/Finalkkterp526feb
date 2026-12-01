@@ -25,7 +25,7 @@ const EntryPicker = ({ rows, chosen, onToggle, onAll }) => (
           <input type="checkbox" className="mt-1" checked={chosen.has(e.id)} onChange={() => onToggle(e.id)} data-testid={`rb-check-${e.id}`} />
           <span className="min-w-0 flex-1">
             <span className="font-bold text-slate-900">{e.entry_no}</span> <span className="text-slate-500">· {formatDate(e.entry_date)}</span>
-            <span className="block truncate text-xs text-slate-600">{e.charge_on === 'work' ? workText(e.work) : attendanceText(e.attendance)}</span>
+            <span className="block truncate text-xs text-slate-600">{e.charge_on === 'both' ? `${e.work_name ? `${e.work_name}: ` : ''}${[attendanceText(e.attendance), workText(e.work)].filter(t => t !== '—').join(' + ')}` : e.charge_on === 'work' ? workText(e.work) : attendanceText(e.attendance)}</span>
           </span>
           <span className="whitespace-nowrap font-black tabular-nums">{formatCurrency(e.total_amount)}</span>
         </label>

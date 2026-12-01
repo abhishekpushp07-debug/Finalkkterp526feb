@@ -18789,5 +18789,33 @@
     "owner": "Side",
     "line": 21,
     "code": "onClick={() => onPickAll(open, !all)}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:select:dcdbae78dd83": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 133,
+    "code": "onChange={e => set({ site_id: e.target.value, deal_part_id: '', work_id: '' })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:select:6e6de63200a8": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 135,
+    "code": "onChange={e => set({ party_id: e.target.value, attendance: [], work: [], deal_part_id: '', work_id: '' })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:ThekaPick:d17b346c7a92": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 138,
+    "code": "onChange={pickWork}"
+  },
+  "components/labour/subcontract/entryTheka.jsx:ThekaPick:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/labour/subcontract/entryTheka.jsx",
+    "owner": "ThekaPick",
+    "line": 44,
+    "code": "onChange={e => onChange(e.target.value)}"
   }
 }

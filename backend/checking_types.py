@@ -205,7 +205,7 @@ async def load(user, kind, entry_id):
     return doc
 
 
-HIDDEN = {"id", "company_id", "created_by", "updated_by", "checked_by", "flagged_by", "opened_by", "open_count", "first_opened_at", "is_deleted",
+HIDDEN = {"sc_record", "id", "company_id", "created_by", "updated_by", "checked_by", "flagged_by", "opened_by", "open_count", "first_opened_at", "is_deleted",
           "financial_contract_version", "attachments", "attachment", "items", "line_items", "receipts", "returns", "project_id"}
 
 
@@ -215,13 +215,15 @@ def words(key):
 
 def register_lines(doc):
     """Labour Register: haazri and kaam lines in the checker's columns; the side that makes the amount is marked."""
-    def mark(side):
+    def mark(side, line=None):
         if doc.get("fixed_deal"):
             return " · sirf record (Fixed deal: rakam kist ke bill se)"
+        if doc.get("charge_on") == "both":     # theka entry: every line with a theka rate makes money
+            return " · theke ka rate" if (line or {}).get("amount") else " · sirf record (theke me rate nahi)"
         return " · rakam isi par" if doc.get("charge_on") == side else " · sirf record"
-    return ([{"item_name": f"Haazri: {li.get('item_name')} ({li.get('day_label')}){mark('attendance')}", "quantity": li.get("count"),
+    return ([{"item_name": f"Haazri: {li.get('item_name')} ({li.get('day_label')}){mark('attendance', li)}", "quantity": li.get("count"),
               "unit": "din", "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("attendance") or []]
-            + [{"item_name": f"Kaam: {li.get('item_name')}{mark('work')}", "quantity": li.get("quantity"), "unit": li.get("unit"),
+            + [{"item_name": f"Kaam: {li.get('item_name')}{mark('work', li)}", "quantity": li.get("quantity"), "unit": li.get("unit"),
                 "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("work") or []])
 
 

@@ -27,9 +27,10 @@ const Row = ({ entry, onOpen }) => (
     <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700">{formatDate(entry.entry_date)}</td>
     <td className="whitespace-nowrap px-4 py-3 font-bold text-slate-900">{entry.entry_no}</td>
     <td className="px-4 py-3 text-slate-700">{entry.site_name}</td>
-    <td className="px-4 py-3 font-semibold text-slate-900">{entry.party_name}{entry.deal_part_name && <p className="text-[11px] font-medium text-slate-500" data-testid={`lr-row-part-${entry.id}`}>Hissa: {entry.deal_part_name}</p>}</td>
-    <td className={`px-4 py-3 ${entry.charge_on === 'attendance' ? 'text-slate-900' : 'text-slate-500'}`}>{attendanceText(entry.attendance)}</td>
-    <td className={`px-4 py-3 ${entry.charge_on === 'work' ? 'text-slate-900' : 'text-slate-500'}`}>{workText(entry.work)}</td>
+    <td className="px-4 py-3 font-semibold text-slate-900">{entry.party_name}{entry.deal_part_name && <p className="text-[11px] font-medium text-slate-500" data-testid={`lr-row-part-${entry.id}`}>Hissa: {entry.deal_part_name}</p>}
+      {entry.work_name && <p className="text-[11px] font-medium text-sky-700" data-testid={`lr-row-work-${entry.id}`}>Kaam: {entry.work_name}</p>}</td>
+    <td className={`px-4 py-3 ${['attendance', 'both'].includes(entry.charge_on) ? 'text-slate-900' : 'text-slate-500'}`}>{attendanceText(entry.attendance)}</td>
+    <td className={`px-4 py-3 ${['work', 'both'].includes(entry.charge_on) ? 'text-slate-900' : 'text-slate-500'}`}>{workText(entry.work)}</td>
     <td className={`whitespace-nowrap px-4 py-3 text-right font-black tabular-nums ${entry.status === 'cancelled' ? 'line-through' : ''}`} data-testid={`lr-row-amount-${entry.id}`}>{formatCurrency(entry.total_amount)}</td>
     <td className="px-4 py-3"><StateChips entry={entry} testId={`lr-row-state-${entry.id}`} /></td>
     <td className="whitespace-nowrap px-4 py-3 text-slate-500">{entry.created_by_name}</td>

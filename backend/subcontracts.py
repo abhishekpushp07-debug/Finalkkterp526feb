@@ -361,3 +361,68 @@ async def ensure_indexes():
     await db.subcontracts.create_index([("company_id", 1), ("site_id", 1), ("work_id", 1)], name="subcontract_site_work")
     await db.subcontracts.create_index([("company_id", 1), ("live_key", 1)], unique=True, name="subcontract_live_one",
                                        partialFilterExpression={"live_key": {"$exists": True}})
+
+
+# ── S4: a register entry under a theka ─────────────────────────────────────────
+
+async def entry_theka(cid, site_id, party_id, work_id, outside, kept=None):
+    """(theka, work) an entry goes under, or None for "Theke ke bahar" (priced as before).
+    A contractor with a live theka on the site must choose one of the two; a closed theka keeps only its own old entries."""
+    if work_id:
+        theka = await db.subcontracts.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "work_id": work_id, "status": GONE}, PUBLIC)
+        if not theka:
+            raise HTTPException(404, "Is kaam par is contractor ka theka nahi mila (Subcontract tab)")
+        if theka["status"] != "active" and theka["id"] != kept:
+            raise HTTPException(409, f"'{theka['work_name']}' ka theka band hai; nayi entry nahi banti")
+        work = await db.site_works.find_one({"company_id": cid, "id": work_id}, PUBLIC) or {}
+        return theka, work
+    if not outside and await db.subcontracts.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "status": "active"}, {"_id": 1}):
+        raise HTTPException(400, "Is contractor ka is site par theka hai: Kaam chuniye ya 'Theke ke bahar'")
+    return None
+
+
+async def measured(cid, theka_id, skip_entry=None):
+    """{sc_line_id: quantity} of the theka's live entries (work lines), leaving out one entry (the one being edited)."""
+    match = {"company_id": cid, "subcontract_id": theka_id, "status": "active", **({"id": {"$ne": skip_entry}} if skip_entry else {})}
+    rows = await db.labour_register.aggregate([{"$match": match}, {"$unwind": "$work"}, {"$match": {"work.sc_line_id": {"$exists": True}}},
+                                               {"$group": {"_id": "$work.sc_line_id", "q": {"$sum": "$work.quantity"}}}]).to_list(None)
+    return {r["_id"]: r["q"] for r in rows}
+
+
+def plain_qty(value):
+    return f"{value:,.4f}".rstrip("0").rstrip(".")
+
+
+async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=None, kept_lines=()):
+    """Theka rates on the entry's date for every matching line (the client's rate is never used). A line the theka has no
+    rate for is a record only (Rs 0). Returns the warnings; raises when the measured quantity would pass the plan and the rule is Rokna."""
+    from labour_register import DAY_TYPES
+    usable = [l for l in theka["lines"] if l["status"] == "active" or l["id"] in kept_lines]
+    warnings = []
+    if theka.get("start_date") and day < theka["start_date"]:
+        warnings.append(f"Entry theke ki shuruaat ({theka['start_date']}) se pehle ki hai")
+    for kind, rows in (("attendance", attendance), ("work", work_lines)):
+        for row in rows:
+            line = next((l for l in usable if l["kind"] == kind and l["item_id"] == row["item_id"] and (kind == "attendance" or l["unit"] == row["unit"])), None)
+            rate = rate_on(line, day) if line else None
+            if line:
+                row["sc_line_id"] = line["id"]
+                if rate is None:
+                    warnings.append(f"{row['item_name']}: theke ka rate {line['versions'][0]['from_date']} se hai; yeh line sirf record (Rs 0)")
+            else:
+                warnings.append(f"{row['item_name']}: theke me {'haazri' if kind == 'attendance' else 'is unit ka kaam'} rate nahi; sirf record (Rs 0)")
+            row["rate"] = rate or 0.0
+            row["amount"] = money(row["count"] * row["rate"] * DAY_TYPES[row["day_type"]][1]) if kind == "attendance" else money(row["quantity"] * row["rate"])
+    qty, unit = work.get("planned_qty"), (work.get("unit_symbol") or "").strip().lower()
+    rule = theka.get("over_plan") or work.get("over_plan") or "warn"
+    if qty and unit and rule != "none":
+        done = await measured(cid, theka["id"], entry_id)
+        for row in work_lines:
+            if row.get("sc_line_id") and row["unit"].strip().lower() == unit:
+                done[row["sc_line_id"]] = total = done.get(row["sc_line_id"], 0) + row["quantity"]
+                if total > qty + 1e-9:
+                    words = f"{row['item_name']}: kul naap {plain_qty(total)} {row['unit']} plan {plain_qty(qty)} {row['unit']} se zyada"
+                    if rule == "block":
+                        raise HTTPException(409, f"{words}; is kaam par plan se zyada naap rokna hai")
+                    warnings.append(words)
+    return warnings

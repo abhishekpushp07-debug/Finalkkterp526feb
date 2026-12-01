@@ -4,6 +4,7 @@ import { formatCurrency, formatDate, formatRate } from '../../../services/api';
 import { Button } from '../../ui/button';
 import { KIND_LABEL, OVER_LABEL, ReasonBox, scApi } from './scKit';
 import { ThekaHistory } from './ThekaHistory';
+import { ThekaPdfButton } from './ThekaPdfButton';
 
 const Chip = ({ on, testId }) => <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`} data-testid={testId}>{on ? 'Chalu' : 'Band'}</span>;
 
@@ -73,6 +74,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, onEdit, onAddLine, o
           <Button size="sm" variant="outline" onClick={() => setAsk({ kind: 'status' })} data-testid={`sc-theka-toggle-${theka.id}`}>{theka.status === 'active' ? 'Band' : 'Chalu'}</Button>
           <Button size="sm" variant="outline" className="text-rose-700" onClick={() => setAsk({ kind: 'delete' })} data-testid={`sc-theka-delete-${theka.id}`}>Delete</Button>
         </>}
+        {money && <ThekaPdfButton theka={theka} />}
         {money && <Button size="sm" variant="ghost" onClick={() => setHistory(h => !h)} data-testid={`sc-theka-history-${theka.id}`}><History className="mr-1 h-3.5 w-3.5" />History</Button>}
       </div>
       {history && <ThekaHistory theka={theka} />}

@@ -70,6 +70,12 @@ async def party_thekas(party_id: str, user: dict = Depends(get_current_user)):
     return await sc.party_view(user, party_id)
 
 
+@router.get("/{theka_id}/pdf")
+async def theka_sheet_pdf(theka_id: str, user: dict = Depends(get_current_user)):
+    from subcontract_pdf import theka_response
+    return await theka_response(user, theka_id)
+
+
 @router.post("")
 async def create_theka(body: ThekaBody, user: dict = Depends(get_current_user)):
     return {"message": "Theka ban gaya", "theka": await sc.create(user, body)}

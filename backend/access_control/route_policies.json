@@ -9107,5 +9107,14 @@
   "feature": "site_work",
   "action": "delete",
   "endpoint": "routers.site_works.site_works_in_use"
+ },
+ "GET /api/labour-register/subcontracts/{theka_id}/pdf": {
+  "kind": "business",
+  "permission": "operations.labour_register.export",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "export",
+  "endpoint": "routers.subcontracts.theka_sheet_pdf"
  }
 }
