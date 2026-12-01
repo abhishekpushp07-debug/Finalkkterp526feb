@@ -1,0 +1,27 @@
+{
+  "summary": "Small retest (iter344) of the 2 fixes made after iter343, plus quick regression. ALL PASS. (1) Android app page (WA2606 owner): Approve WK Checker -> LINK CODE panel with countdown -> Cancel -> 'Yes, cancel code': the panel disappears (no countdown is left), the toast reads 'Code cancelled. It no longer works.', and the count shows 0 of 5. Approve again -> Unlink all -> 'Yes, unlink all': the panel clears, the toast reads '1 phone unlinked.' and the count shows 0 of 5. (2) Checking popup (ST7301 checker 9111107303) for BG DELETE TEST-T1-BG2 and FD DELETE TEST-T1-FD2 shows only friendly rows. BG2: What, Site, Delete date 01 Dec 2026, Reason, Deleted by, BG number, Bank, BG amount Rs500.25, Purpose Tender, Issue/Expiry date 01 Dec 2026 / 30 Nov 2027, FD lien amount Rs1,000.50, Linked FD 'TEST-T1-FD2 (deleted)'. FD2: Principal Rs1,000.50, Funding basis 'Record only', Start/Maturity date in '01 Dec 2026' form. Neither popup shows bg_master, Checked status, record_only or an ISO date. The API check covers all 8 pending fd_bg_deleted entries, and all of them are friendly. (3) Regression: the normal BG (TEST292-64152380-BG-SOON) and FD (TEST292-64152380-FD-SOON) Checking popups still open with their fields and change history. Challan CH00243/2026-27 detail shows rate Rs8.49 (3 x 8.49 = Rs25.47), Rs8.5 and grand total Rs42.47.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Checking popup of a normal FD / BG entry (not deleted). Existed before; not in this fix's scope", "issues": ["It still shows the raw generic fields: 'CHECKED STATUS unchecked', 'CREATED AT/UPDATED AT/CLOSED AT' ISO timestamps, 'CLOSED BY <uuid>', 'FUNDING BASIS record_only', and Issue/Start/Maturity/Close dates as '2026-10-02'. The same friendly treatment that deleted_fields() gives could be applied to fd_master/bg_master."]},
+      {"screen": "Android app > Unlink all when only a waiting code exists", "issues": ["The toast says '1 phone unlinked.' although only a waiting code was cancelled (cosmetic)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_phase1_retest_iter344.py", "/app/test_reports/pytest/iter344.xml"],
+  "action_items": [
+    "Optional: make the Checking popup of normal FD/BG entries friendly as well (hide Checked status, created/updated/closed timestamps and closed_by uuid; show dates as '01 Dec 2026' and 'Record only').",
+    "Optional: when Unlink all only cancels waiting codes, word the toast as 'code(s) cancelled'."
+  ],
+  "critical_code_review_comments": [
+    "AndroidAppPage unlink(): the cancel path always runs setShown(null). If the shown code belongs to person B and the owner cancels person A's waiting code, B's still-valid code panel is also hidden. Minor; could compare by phone/user id.",
+    "checking_types.detail(): for fd_bg_deleted it first builds the generic fields list and then overwrites it. This is harmless but wasted work."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase1_retest_iter344.py"],
+  "success_rate": {"backend": "100% (2/2)", "frontend": "100% (all requested flows)"},
+  "seed_data_creation": "None kept. A WA2606 waiting link code for WK Checker was made twice and cancelled both times (the company ends with 0 phones, the same as at the start).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login uses PIN 4643. The checker's Checking search box (filter-search) finds entries by ref; the 'Verify' button (data-testid^=verify) opens the popup. CH00243/2026-27 is converted into BILL00224/2026-27, so it does not appear on its own in Checking; its detail is at /challans/98a2c517-201d-4a4c-815a-4a6b7151a14e. The Android page is at /settings/android-app; WK Checker id is 0df4f233-1058-43ee-9183-233d85403f77."
+}

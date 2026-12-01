@@ -26,3 +26,6 @@ Owner rule: small perfect pockets, never disturb another pocket, protect what is
 - Guide 3.1.0 (GUIDE_VERSION), docs + samples regenerated live: 04-MILAAN all 4 companies "sab OK", 0 FARQ.
 - Self checks: `tests/tools/p1_fdbg_journey.py` and `tests/tools/p1_masters_journey.py` (ST7301) all PASS; iter290/291/292 updated (BG now linked to FD + purpose, close BG before FD) 30 pass; owner app p2/p3 pass (one stale log line 500 from an old fixed r_history bug); 933 routes, 0 unreviewed.
 - Pre-existing unrelated failures: tests using deleted creds (XX0000, old test_fd_bg_module/iter116/core_masters_audit login 401).
+
+## 2026-12-01 — Final
+- iter343 ALL PASS (user Challan 8.49 bug FIXED). Fixes after it: AndroidAppPage cancel-code clears LINK CODE panel + toast "Code cancelled. It no longer works."; Unlink all clears panel; `checking_types.deleted_fields()` friendly rows for fd_bg_deleted (dates 01 Dec 2026, Record only, Linked FD incl. deleted). iter344 ALL PASS.

@@ -458,3 +458,14 @@ Changes vs the discussion note above (owner's later answers):
 - Owner must do on Live: deploy, "Save to GitHub", set the real Lock / Open codes himself in Settings -> Security (never in chat), give the App Agent the guide folder + the Live address.
 - Open for the owner to decide: CEO panel is not blanked by a lock (F13); filters missing on some website reports (06-FINDINGS, "Global list" section); Reports Hub catalog reports not in the pipeline (N1).
 
+
+
+## 2026-12-01 — Plan Phase 1 (paise display / Challan list / popup guard / BG needs FD + BG Purposes / FD-BG Edit+Delete / Masters Edit+Delete+History / Android Yes-No + guide zip) — DONE IN PREVIEW, NOT LIVE
+- Only Phase 1 built. Phase 2 (reject + accounting reversal) and Phase 3 (Ultra Global History) NOT started.
+- Money everywhere = full Indian grouping, 2 decimals, no L/Cr. Rates / qty keep typed decimals (8.49, 8.5). Challan 8.49 bug = display only; saved values unchanged.
+- Challan list fits 1366/1920 without side scroll; phone keeps cards. Popups with fields close only by X / Cancel / Close (closeGuard.js in dialog / alert-dialog / sheet).
+- New BG: Purpose (Tender, Performance Guarantee, APG, Material Advance, Retention Swap, Others + note) and a free FD of the same site (any bank, Record only allowed). FD/BG Edit (back to Checking) and Delete (reason + big Yes/No; full record kept in `fd_bg_deleted`, shown in Checking as FD DELETE / BG DELETE with friendly rows).
+- Data Masters (Units, Item Categories, Services, Kharch Categories, Vehicles, Labour, Equipment, HSN, BG Purposes): Edit, soft Delete (blocked when used; Payment and Others never deleted), row + tab History.
+- Android app page: big Yes/No for Cancel code / Unlink / Unlink all; "Download guide (.zip)" with START-HERE (guide 3.1.0).
+- Testing agent: iteration_343 (full Phase 1, user bug FIXED) + iteration_344 (Android cancel-code panel/toast + friendly FD/BG delete popup) ALL PASS.
+- Open (optional, owner to decide): normal FD/BG Checking popup still shows generic raw fields; History dialog title shows module key + IP; unit-in-use block shows after Yes; native date inputs in FD/BG forms; second Apply for BG Purpose filter in FD&BG Reports; Unlink all toast wording when only a code is waiting.

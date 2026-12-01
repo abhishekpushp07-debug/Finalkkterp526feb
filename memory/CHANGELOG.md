@@ -960,3 +960,6 @@
 - NEW `backend/party_dues_card.py`. `routers/reports_simple.py` Dues cards + `total_party_dues` rewritten on it (cache `company:detailed-v7`; lender interest-only override removed). `routers/kpi_drilldown.py` dues_by_type on it.
 - `components/insights/TotalDuesModal.jsx` rewritten; `components/PaymentDuesModals.js` DuesByTypeModal.
 - Tests `tests/test_party_dues_ledger_iter340.py` (7), `tests/test_party_dues_bill_tds_iter339.py` (5, rewritten).
+
+## 2026-12-01 — Plan Phase 1 complete (PREVIEW ONLY)
+- Money 2-decimal display, Challan list fit, popup guard, BG Purposes + required free FD, FD/BG Edit/Delete, Masters Edit/Delete/History, Android Yes/No + guide zip 3.1.0. Tests iter343 + iter344 pass.
