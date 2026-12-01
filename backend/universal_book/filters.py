@@ -28,7 +28,7 @@ class BookState(BaseModel):
     compare: Literal["none", "month", "quarter", "year", "custom"] = "none"
     compare_from: Optional[str] = None
     compare_to: Optional[str] = None
-    unit: Literal["auto", "cr", "lakh", "exact"] = "auto"
+    unit: Literal["auto", "cr", "lakh", "exact"] = "exact"   # kept for old saved views; every amount prints in full, to the paisa
     sections: List[str] = Field(default_factory=list, max_length=40)
     order: List[str] = Field(default_factory=list, max_length=40)   # the builder's own chapter order; empty = the usual order
     card_site_ids: List[str] = Field(default_factory=list, max_length=2000)   # sites whose card is printed in Current Status; empty = every site
@@ -98,7 +98,7 @@ def describe(state, masters, parts=("sites", "period")):
         if state.positions:
             out.append("Position: " + ", ".join(p.title() for p in state.positions))
         if state.due_above:
-            out.append(f"Due above ₹{state.due_above:,.0f}")
+            out.append(f"Due above ₹{state.due_above:,.2f}")
         if state.unpaid_days:
             out.append(f"Not paid for {state.unpaid_days}+ days")
     if "items" in parts:

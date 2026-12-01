@@ -78,7 +78,7 @@ App number ko **sirf format** karta hai; badalta nahi.
 | `kind` | Kaise dikhana hai | Namoona |
 |---|---|---|
 | `money2` | Rupaye, paise ke saath, Indian dhang | `163415` → `₹1,63,415.00`; minus: `-₹1,200.50` |
-| `money` | Rupaye, bina paise (half-up), Indian dhang | `163415.6` → `₹1,63,416` |
+| `money` | Rupaye, bina paise (half-up), Indian dhang. **3.1.0 se koi report `money` nahi bhejti** (har rakam `money2`); purane app ke liye dhang yahi rahe | `163415.6` → `₹1,63,416` |
 | `count` | Poora number, Indian dhang | `12345` → `12,345` |
 | `qty` | Maatra, 3 dashamlav tak | `12.5` → `12.5` |
 | `pct` | Pratishat, 1 dashamlav | `42.37` → `42.4 %` |
@@ -190,7 +190,7 @@ Universal Report website ka apna book-maker hai. Book pehle banti hai, phir chap
    | `date_from`, `date_to` | Period (khaali = 1 April se aaj) | date |
    | `include_idle` | Bina activity wali sites bhi | true / false |
    | `compare`, `compare_from`, `compare_to` | `none` / `month` / `quarter` / `year` / `custom` (custom me dono tareekh zaroori) | `options.compare` |
-   | `unit` | `auto` / `cr` / `lakh` / `exact` | `options.units` |
+   | `unit` | `exact` (purane `auto` / `cr` / `lakh` bhi maane jaate hain, par rakam hamesha poori, paise tak) | `options.units` |
 
    `pickers` batata hai kaun sa field kis global list se bharta hai. Anjaan field ya galat maan par `400` aur website ki apni line.
 3. `POST /universal/estimate` (body = state) → `{ pages, sites, parties, items, period }`: book banane se pehle owner ko dikhao.

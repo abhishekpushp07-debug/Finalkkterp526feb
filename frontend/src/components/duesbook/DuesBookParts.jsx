@@ -151,7 +151,7 @@ const Tile = ({ tone, label, value, sub, testId }) => (
   <div data-testid={testId} className="relative min-w-0 overflow-hidden rounded-xl px-3.5 pb-3 pt-3 text-white shadow-[0_6px_16px_rgba(16,27,63,0.22)] ring-1 ring-inset ring-white/40"
     style={{ backgroundImage: `linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.09) 40%, rgba(255,255,255,0.09) 60%, transparent 60%), linear-gradient(135deg, ${TILE[tone][0]}, ${TILE[tone][1]})` }}>
     <p className="text-[9px] font-semibold uppercase leading-tight tracking-[0.12em] text-white/85">{label}</p>
-    <p className="mt-1 truncate text-xl font-extrabold leading-tight tabular-nums sm:text-2xl" data-testid={`${testId}-value`}>{value}</p>
+    <p className="mt-1 break-words text-lg font-extrabold leading-tight tabular-nums sm:text-xl" style={{ overflowWrap: 'anywhere' }} data-testid={`${testId}-value`}>{value}</p>
     <p className="mt-0.5 truncate text-[11px] text-white/80">{sub}</p>
   </div>
 );

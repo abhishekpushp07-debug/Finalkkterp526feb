@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite, useTransferTargets } from '../context/SiteContext';
-import { siteTransferAPI, formatCurrency } from '../services/api';
+import { siteTransferAPI, formatCurrency, formatRate } from '../services/api';
 import {
   ArrowLeftRight, ArrowLeft, Plus, Trash2, Loader2, Save, Search, AlertTriangle, TrendingDown, TrendingUp, Info
 } from 'lucide-react';
@@ -211,7 +211,7 @@ const SiteTransferFormPage = () => {
           }
           return { ...f, line_items: updated };
         });
-        toast.info(`Rate: ${formatCurrency(r.data.latest_rate)} from ${r.data.rate_source}`);
+        toast.info(`Rate: ${formatRate(r.data.latest_rate)} from ${r.data.rate_source}`);
       } else {
         toast.warning('No purchase bill found for this item. Enter rate manually.');
       }

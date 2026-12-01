@@ -4,7 +4,7 @@ import { Landmark } from 'lucide-react';
 export const KIND_LABEL = { payment: 'Payment', payment_tds: 'Payment + Individual TDS', tds_only: 'Only Individual TDS' };
 export const kindOf = entry => entry?.payment_kind || 'payment';
 export const hasTds = entry => kindOf(entry) !== 'payment';
-export const rupees = value => { const n = Number(value || 0); return `${n < 0 ? '-' : ''}₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`; };
+export const rupees = value => { const n = Number(value || 0); return `${n < 0 ? '-' : ''}₹${Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; };
 
 // The one TDS identity used in the list, ledger, Bank Book and Checking.
 export const TdsChip = ({ kind = 'payment_tds', label, testId, className = '' }) => (

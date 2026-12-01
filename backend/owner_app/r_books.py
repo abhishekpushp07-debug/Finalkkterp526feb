@@ -6,7 +6,7 @@ from . import kit, views
 from .kit import F, b, cols, open_link
 from .views import chip, count, money
 
-M, W = "money2", "money"   # to the paisa / whole rupees, as that screen writes it
+M = W = "money2"   # every screen writes money to the paisa (owner rule 2026-12-01)
 DUES = "/api/dues-advance-book"
 SOURCE = "/api/source-reports"
 CASH = "/api/reports/cash-day-book"

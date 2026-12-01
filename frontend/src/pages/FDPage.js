@@ -9,7 +9,7 @@ import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import {
   Plus, Loader2, Building2, Eye, Lock, Unlock, X, ArrowLeft,
-  Filter, Landmark, Shield, Link2, Download
+  Filter, Landmark, Shield, Link2, Download, Pencil, Trash2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -25,11 +25,17 @@ import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { todayIST } from '../utils/istDate';
+import { DeleteWithReason } from '../components/fdbg/DeleteWithReason';
 
 const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
+const freshForm = () => ({ site_id: '', bank_account_id: '', fd_number: '', principal_amount: '', start_date: todayIST(), maturity_date: '', interest_rate: '', notes: '' });
+const editForm = f => ({ site_id: f.site_id || '', bank_account_id: f.bank_account_id || '', fd_number: f.fd_number || '', principal_amount: String(f.principal_amount ?? ''), start_date: f.start_date || '',
+  maturity_date: f.maturity_date || '', interest_rate: f.interest_rate == null ? '' : String(f.interest_rate), maturity_amount: f.maturity_amount && f.maturity_amount !== f.principal_amount ? f.maturity_amount : null, notes: f.notes || '', funding_basis: f.funding_basis || 'funded' });
+const deleteBlock = f => (f.status !== 'ACTIVE' ? 'This FD is broken, closed or released: it cannot be deleted'
+  : f.active_bg_numbers?.length ? `This FD is linked to BG ${f.active_bg_numbers.join(', ')}. First change that BG's FD` : '');
 const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-slate-100 text-slate-600', MATURED: 'bg-blue-100 text-blue-700', BROKEN: 'bg-amber-100 text-amber-700', EXPIRED: 'bg-red-100 text-red-600', CLAIMED: 'bg-red-100 text-red-700' };
 
 const FDPage = () => {
@@ -46,9 +52,11 @@ const FDPage = () => {
   const [banks, setBanks] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [showClose, setShowClose] = useState(null);
+  const [editFd, setEditFd] = useState(null);
+  const [deleting, setDeleting] = useState(null);
   const photos = useFormPhotos();
   const [filters, setFilters] = useState({ site_id: '', status: '' });
-  const [form, setForm] = useState({ site_id: '', bank_account_id: '', fd_number: '', principal_amount: '', start_date: todayIST(), maturity_date: '', interest_rate: '', notes: '' });
+  const [form, setForm] = useState(freshForm);
   const [closeForm, setCloseForm] = useState({ amount_received: '', interest_earned: '0', close_date: todayIST(), interest_to_site: true });
 
   const load = async () => {
@@ -79,13 +87,31 @@ const FDPage = () => {
     return () => { cancelled = true; };
   }, [requestedSource]);
 
-  const createFD = async (e) => {
+  const openNew = () => { setEditFd(null); setForm(freshForm()); setShowForm(true); };
+  const openEdit = f => { setEditFd(f); setForm(editForm(f)); setShowForm(true); };
+  const openingFd = editFd?.funding_basis === 'opening_balance';
+
+  const saveFD = async (e) => {
     e.preventDefault();
     if (!form.site_id || !form.bank_account_id || !form.fd_number || !form.principal_amount) { toast.error('Fill required fields'); return; }
+    const body = { ...form, principal_amount: parseFloat(form.principal_amount), interest_rate: form.interest_rate === '' ? null : parseFloat(form.interest_rate) };
     try {
-      const res = await api.post('/api/fd-bg/fd', { ...form, principal_amount: parseFloat(form.principal_amount), interest_rate: parseFloat(form.interest_rate) || null });
+      if (editFd) {
+        await api.put(`/api/fd-bg/fd/${editFd.id}`, body);
+        toast.success('FD updated · sent to Checking'); setShowForm(false); load();
+        return;
+      }
+      const res = await api.post('/api/fd-bg/fd', body);
       toast.success('FD created'); await photos.saveTo('fd_master', res.data?.fd?.id); setShowForm(false); load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
+  };
+
+  const askDelete = f => { const block = deleteBlock(f); if (block) { toast.error(block); return; } setDeleting(f); };
+  const deleteFD = async reason => {
+    try {
+      const r = await api.post(`/api/fd-bg/fd/${deleting.id}/delete`, { reason });
+      toast.success(r.data?.message || 'FD deleted'); load(); return true;
+    } catch (err) { toast.error(err.response?.data?.detail || 'Delete failed'); return false; }
   };
 
   const closeFD = async (e) => {
@@ -111,7 +137,7 @@ const FDPage = () => {
           <div><h1 className="text-2xl font-bold text-slate-900">Fixed Deposits</h1><p className="text-sm text-slate-500">Asset tracking — NOT expense</p></div>
           <DriveShortcut root="fd" label="FD ka Drive folder" />
         </div>
-        <Button onClick={() => setShowForm(true)} className="bg-cyan-600 hover:bg-cyan-700" data-testid="new-fd-btn"><Plus className="w-4 h-4 mr-2" />New FD</Button>
+        <Button onClick={openNew} className="bg-cyan-600 hover:bg-cyan-700" data-testid="new-fd-btn"><Plus className="w-4 h-4 mr-2" />New FD</Button>
       </div>
 
       <IntentBar page="fd" intent={intent} onPick={setIntent} refreshKey={intentKey} haalPick={haalPick} onHaal={setHaalPick} />
@@ -159,7 +185,11 @@ const FDPage = () => {
             { key: 'haal', label: 'Abhi ka haal', priority: 1, render: f => <HaalChip kind="fd" record={f} /> },
             { key: 'intent', label: 'Plan', priority: 1, render: f => <div><IntentSwitch kind="fd" record={f} onChanged={load} />{f.status === 'ACTIVE' && <p className="mt-1 text-[11px] text-slate-500" data-testid={`fd-bgs-${f.id}`}>{f.active_bg_numbers?.length ? `BG: ${f.active_bg_numbers.join(', ')}` : 'Koi BG nahi'}</p>}</div> },
             { key: 'history', label: '', priority: 1, render: f => <div className="flex items-center gap-1"><AttachmentHeartBadge entityType="fd_master" entityId={f.id} count={f.attachments?.length || 0} title={`FD ${f.fd_number} photos`} /><GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /></div> },
-            { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
+            { key: 'action', label: '', priority: 1, render: f => <div className="flex items-center gap-1">
+              {f.status === 'ACTIVE' && <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button>}
+              {f.status === 'ACTIVE' && <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); openEdit(f); }} data-testid={`fd-edit-${f.id}`} aria-label={`Edit fixed deposit ${f.fd_number}`}><Pencil className="w-4 h-4 text-slate-600" /></Button>}
+              <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.delete" onClick={e => { e.stopPropagation(); askDelete(f); }} data-testid={`fd-delete-${f.id}`} aria-label={`Delete fixed deposit ${f.fd_number}`}><Trash2 className="w-4 h-4 text-rose-600" /></Button>
+            </div> },
           ]}
           data={byDaysLeft(fds.filter(f => matchesIntent(f, intent) && matchesHaal(f, haalPick)))}
           testIdPrefix="fd"
@@ -171,14 +201,15 @@ const FDPage = () => {
       <ReportModal
         open={showForm}
         onClose={() => setShowForm(false)}
-        title="Create Fixed Deposit"
-        subtitle="Asset tracking — NOT an expense"
+        title={editFd ? `Edit FD ${editFd.fd_number}` : 'Create Fixed Deposit'}
+        subtitle={editFd ? 'Saving sends this FD back to Checking' : 'Asset tracking — NOT an expense'}
         palette={PALETTE[6]}
         size="md"
         testId="fd-form-modal"
       >
-        <form onSubmit={createFD} className="space-y-3">
-              <DepositFundingField value={form.funding_basis} onFundingChange={value => setForm(f => ({ ...f, funding_basis: value }))} />
+        <form onSubmit={saveFD} data-access-permission={editFd ? 'finance.fd_bg.edit' : 'finance.fd_bg.create'} className="space-y-3">
+              {openingFd ? <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600" data-testid="fd-opening-note">From Opening Balances: its amount, bank, site and start date are changed there.</p>
+                : <DepositFundingField value={form.funding_basis} onFundingChange={value => setForm(f => ({ ...f, funding_basis: value }))} />}
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="fd-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="fd-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id} data-testid={`fd-bank-option-${b.id}`}>{bankAccountLabel(b)}</SelectItem>)}</SelectContent></Select></div>
@@ -192,10 +223,10 @@ const FDPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Start Date *</label><Input type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Maturity Date *</label><Input type="date" value={form.maturity_date} onChange={e => setForm(f => ({ ...f, maturity_date: e.target.value }))} data-testid="fd-maturity" /></div>
               </div>
-              <FormPhotos photos={photos} siteId={form.site_id} />
+              {!editFd && <FormPhotos photos={photos} siteId={form.site_id} />}
               <div className="flex justify-end gap-3 pt-2">
-                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-                <Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="create-fd-btn">Create FD</Button>
+                <Button type="button" variant="outline" onClick={() => setShowForm(false)} data-testid="fd-cancel-btn">Cancel</Button>
+                <Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="create-fd-btn">{editFd ? 'Save changes' : 'Create FD'}</Button>
               </div>
         </form>
       </ReportModal>
@@ -221,6 +252,8 @@ const FDPage = () => {
               </div>
         </form>
       </ReportModal>
+
+      <DeleteWithReason open={!!deleting} what="FD" name={deleting?.fd_number} onClose={() => setDeleting(null)} onDelete={deleteFD} testId="fd-delete-dialog" />
     </div>
   );
 };

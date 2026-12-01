@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.0.0",
+ "guide_version": "3.1.0",
  "report": {
   "id": "dues-advance-book",
   "name": "Dues & Advance Book",
@@ -79,7 +79,7 @@
     {
      "label": "Kul Dues · humein dena hai",
      "value": 197750.36,
-     "kind": "money",
+     "kind": "money2",
      "tone": "rose",
      "sub": "6 individuals ko",
      "was": null
@@ -87,7 +87,7 @@
     {
      "label": "Kul Advance · unse lena hai",
      "value": 0.0,
-     "kind": "money",
+     "kind": "money2",
      "tone": "teal",
      "sub": "0 individuals ke paas",
      "was": null

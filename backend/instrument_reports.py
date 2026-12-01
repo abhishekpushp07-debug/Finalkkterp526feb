@@ -37,7 +37,7 @@ def charge_summary(rows):
         "period_gst": known_sum(rows, "gst_amount"), "period_total_charges": known_sum(rows, "total_amount")}
 
 
-async def instrument_report(user, kind="fd_summary", start=None, end=None, site_ids=None, *, statuses=None, keyword=None, minimum=None, maximum=None):
+async def instrument_report(user, kind="fd_summary", start=None, end=None, site_ids=None, *, statuses=None, keyword=None, minimum=None, maximum=None, purposes=None):
     end, previous = period_bounds(start, end)
     if minimum is not None and maximum is not None and minimum > maximum:
         raise HTTPException(400, "Minimum amount cannot exceed maximum amount")
@@ -93,7 +93,7 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
         row = {"source_id": bg["id"], "source_type": "bg", "bg_no": bg.get("bg_number", ""), "site_id": bg.get("site_id"),
             "issue_date": bg["issue_date"], "expiry_date": bg.get("expiry_date"), "status_as_of": status,
             "recorded_amount": money(bg["bg_amount"]), "active_exposure": money(bg["bg_amount"]) if status == "ACTIVE" else 0 if status == "CLOSED" else None,
-            "held_lien": held, "linked_fd_id": bg.get("linked_fd_id")}
+            "held_lien": held, "linked_fd_id": bg.get("linked_fd_id"), "purpose_id": bg.get("purpose_id"), "purpose": bg.get("purpose_name") or "—"}
         bg_positions.append(row)
         if bg.get("linked_fd_id"):
             linked_fd = next((r for r in fd_positions if r["source_id"] == bg["linked_fd_id"]), None)
@@ -103,7 +103,11 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
                 missing.append({"source_id": bg["id"], "status": "Linked collateral source unavailable in the authorized selected scope"})
         if held is None or status == "MISSING_CLOSE_DATE":
             missing.append({"source_id": bg["id"], "status": "Dated guarantee/collateral history missing"})
+    chosen = {p.strip() for p in (purposes or "").split(",") if p.strip()}
+
     def matches(row):
+        if chosen and row.get("source_type") == "bg" and (row.get("purpose_id") or "none") not in chosen:
+            return False
         if keyword and keyword.casefold() not in " ".join(str(row.get(k, "")) for k in ("source_id", "fd_no", "bg_no", "bank")).casefold():
             return False
         nominal = row.get("recorded_principal", row.get("recorded_amount", 0))

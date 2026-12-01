@@ -5,7 +5,7 @@ import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { EquipmentAssignmentFields } from '../components/access/SourceFields';
 import { 
   Plus, Edit, Search, X, Save, Loader2, Package, Scale, Truck, Users, 
-  Folder, Receipt, Wrench, Building2, FileText, RefreshCw, Database
+  Folder, Receipt, Wrench, Building2, FileText, RefreshCw, Database, Shield
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -17,6 +17,7 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { formatRate } from '../services/reportMoney';
 import { Switch } from '../components/ui/switch';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { useItemCategories, CategoryChips, CategoryNames, KindBadge } from '../components/masters/ItemIdentity';
@@ -24,6 +25,8 @@ import { CategoryUnitPicker, RetiredMappingsNotice } from '../components/masters
 import { MastersOrderBar } from '../components/masters/MastersOrderBar';
 import { ServicesTab } from '../components/masters/ServicesTab';
 import { ScopedControl } from '../components/access/ScopedControl';
+import { MasterRowActions } from '../components/masters/MasterRowActions';
+import { BGPurposesTab } from '../components/masters/BGPurposesTab';
 
 const API = `/api/masters`;
 
@@ -49,12 +52,15 @@ const mastersAPI = {
   // Labour Categories
   getLabourCategories: () => axios.get(`${API}/labour-categories`),
   createLabourCategory: (data) => axios.post(`${API}/labour-categories`, data),
+  updateLabourCategory: (id, data) => axios.put(`${API}/labour-categories/${id}`, data),
   // Equipment
   getEquipment: (type) => axios.get(`${API}/equipment`, { params: { equipment_type: type } }),
   createEquipment: (data) => axios.post(`${API}/equipment`, data),
+  updateEquipment: (id, data) => axios.put(`${API}/equipment/${id}`, data),
   // HSN Codes
   getHSNCodes: (search) => axios.get(`${API}/hsn-codes`, { params: { search } }),
   createHSNCode: (data) => axios.post(`${API}/hsn-codes`, data),
+  updateHSNCode: (id, data) => axios.put(`${API}/hsn-codes/${id}`, data),
   // Departments
   getDepartments: () => axios.get(`${API}/departments`),
   createDepartment: (data) => axios.post(`${API}/departments`, data),
@@ -174,9 +180,13 @@ const UnitsTab = ({ hasPermission }) => {
                   <CategoryNames ids={unit.item_category_ids} categories={categories} testId={`unit-categories-${unit.id}`} />
                   {!unit.item_category_ids?.length && <p className="text-xs font-medium text-amber-700" data-testid={`unit-no-category-${unit.id}`}>Kisi category ne tick nahi kiya: abhi kahin chunne ko nahi aayega</p>}
                 </div>
-                {hasPermission('masters.unit.edit') && (
-                  <Button data-access-action="edit" data-testid={`edit-unit-${unit.id}`} aria-label="Edit unit" size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
-                )}
+                <div className="flex shrink-0 items-center">
+                  {hasPermission('masters.unit.edit') && (
+                    <Button data-access-action="edit" data-testid={`edit-unit-${unit.id}`} aria-label="Edit unit" size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
+                  )}
+                  <MasterRowActions module="units" record={unit} name={`unit ${unit.symbol}`} permission="masters.unit.delete" canDelete={hasPermission('masters.unit.delete')}
+                    deletePath={`${API}/units/${unit.id}`} onDeleted={loadUnits} testId={`unit-${unit.id}`} />
+                </div>
               </div>
             </div>
           ))}
@@ -307,9 +317,13 @@ const ItemCategoriesTab = ({ hasPermission, goTab }) => {
                   {cat.units?.length ? <p className="text-xs font-medium text-slate-700 break-words" data-testid={`category-units-${cat.id}`}>Units: {cat.units.map(u => u.symbol).join(', ')}</p>
                     : <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800" data-testid={`category-no-units-${cat.id}`}>unit nahi</span>}
                 </div>
-                {hasPermission('masters.item_category.edit') && (
-                  <Button data-testid={`edit-item-category-${cat.id}`} aria-label="Edit item category" size="icon" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>
-                )}
+                <div className="flex shrink-0 items-center">
+                  {hasPermission('masters.item_category.edit') && (
+                    <Button data-testid={`edit-item-category-${cat.id}`} aria-label="Edit item category" size="icon" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>
+                  )}
+                  <MasterRowActions module="item_categories" record={cat} name={`category ${cat.name}`} permission="masters.item_category.delete" canDelete={hasPermission('masters.item_category.delete')}
+                    deletePath={`${API}/item-categories/${cat.id}`} onDeleted={loadCategories} testId={`item-category-${cat.id}`} />
+                </div>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
                 <span className={`text-xs font-semibold ${cat.status === 'active' ? 'text-emerald-700' : 'text-slate-500'}`} data-testid={`category-status-${cat.id}`}>{cat.status === 'active' ? 'Active' : 'Inactive'}</span>
@@ -441,7 +455,9 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
                     {cat.is_reimbursable && <span className="px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs mr-1">Reimb.</span>}
                     {cat.requires_approval && <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-700 text-xs">Approval</span>}
                   </td>
-                  <td>{hasPermission('masters.expense_category.edit') && <Button data-access-action="edit" data-testid={`edit-expense-category-${cat.id}`} aria-label="Edit kharch category" size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}</td>
+                  <td className="whitespace-nowrap">{hasPermission('masters.expense_category.edit') && <Button data-access-action="edit" data-testid={`edit-expense-category-${cat.id}`} aria-label="Edit kharch category" size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}
+                    <MasterRowActions module="expense_categories" record={cat} name={`kharch category ${cat.name}`} permission="masters.expense_category.delete" canDelete={hasPermission('masters.expense_category.delete')}
+                      deletePath={`${API}/expense-categories/${cat.id}`} lockedReason={cat.individual_only ? 'Payment category is never deleted: it is the default of Individual wallet spends' : ''} onDeleted={loadCategories} testId={`kharch-category-${cat.id}`} /></td>
                 </tr>
               ))}
             </tbody>
@@ -576,6 +592,9 @@ const VehiclesTab = ({ hasPermission }) => {
                     <span className={`px-2 py-0.5 rounded ${v.owner_type === 'own' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{v.owner_type}</span>
                   </div>
                 </div>
+                {hasPermission('masters.vehicle.edit') && <Button size="icon" variant="ghost" data-access-action="edit" aria-label="Edit vehicle" data-testid={`edit-vehicle-${v.id}`} onClick={e => { e.stopPropagation(); openEdit(v); }}><Edit className="w-4 h-4" /></Button>}
+                <MasterRowActions module="vehicles" record={v} name={`vehicle ${v.vehicle_no}`} permission="masters.vehicle.delete" canDelete={hasPermission('masters.vehicle.delete')}
+                  deletePath={`${API}/vehicles/${v.id}`} onDeleted={loadVehicles} testId={`vehicle-${v.id}`} />
               </div>
             </div>
           ))}
@@ -622,6 +641,7 @@ const LabourCategoriesTab = ({ hasPermission }) => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ name: '', code: '', daily_rate: 0, overtime_rate: 0 });
 
   const loadCategories = useCallback(async () => {
@@ -639,8 +659,8 @@ const LabourCategoriesTab = ({ hasPermission }) => {
     if (!form.name) { toast.error('Name is required'); return; }
     setSaving(true);
     try {
-      await mastersAPI.createLabourCategory(form);
-      toast.success('Category created');
+      if (editItem) { await mastersAPI.updateLabourCategory(editItem.id, form); toast.success('Category updated'); }
+      else { await mastersAPI.createLabourCategory(form); toast.success('Category created'); }
       setDialogOpen(false);
       loadCategories();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
@@ -652,7 +672,7 @@ const LabourCategoriesTab = ({ hasPermission }) => {
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{categories.length} labour categories</p>
         {hasPermission('masters.labour_category.create') && (
-          <Button onClick={() => { setForm({ name: '', code: '', daily_rate: 0, overtime_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
+          <Button onClick={() => { setEditItem(null); setForm({ name: '', code: '', daily_rate: 0, overtime_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary" data-testid="new-labour-category-btn">
             <Plus className="w-4 h-4 mr-1" />Add Category
           </Button>
         )}
@@ -663,14 +683,20 @@ const LabourCategoriesTab = ({ hasPermission }) => {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full table-glossy">
-            <thead><tr><th>Code</th><th>Name</th><th className="text-right">Daily Rate</th><th className="text-right">OT Rate</th></tr></thead>
+            <thead><tr><th>Code</th><th>Name</th><th className="text-right">Daily Rate</th><th className="text-right">OT Rate</th><th>Actions</th></tr></thead>
             <tbody>
               {categories.map(cat => (
-                <tr key={cat.id}>
+                <tr key={cat.id} data-testid={`labour-category-row-${cat.id}`}>
                   <td className="font-medium text-slate-500">{cat.code || '-'}</td>
                   <td className="font-medium text-slate-800">{cat.name}</td>
-                  <td className="text-right">₹{cat.daily_rate?.toLocaleString('en-IN')}</td>
-                  <td className="text-right">₹{cat.overtime_rate?.toLocaleString('en-IN')}/hr</td>
+                  <td className="text-right">{formatRate(cat.daily_rate)}</td>
+                  <td className="text-right">{formatRate(cat.overtime_rate)}/hr</td>
+                  <td className="whitespace-nowrap">
+                    {hasPermission('masters.labour_category.edit') && <Button size="sm" variant="ghost" data-access-action="edit" aria-label="Edit labour category" data-testid={`edit-labour-category-${cat.id}`}
+                      onClick={() => { setEditItem(cat); setForm({ name: cat.name, code: cat.code || '', daily_rate: cat.daily_rate || 0, overtime_rate: cat.overtime_rate || 0 }); setDialogOpen(true); }}><Edit className="w-4 h-4" /></Button>}
+                    <MasterRowActions module="labour_categories" record={cat} name={`labour category ${cat.name}`} permission="masters.labour_category.delete" canDelete={hasPermission('masters.labour_category.delete')}
+                      deletePath={`${API}/labour-categories/${cat.id}`} onDeleted={loadCategories} testId={`labour-category-${cat.id}`} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -679,10 +705,11 @@ const LabourCategoriesTab = ({ hasPermission }) => {
       )}
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Labour Category" palette={PALETTE[0]} size="md" testId="masters-dialog">
-          <DialogHeader><DialogTitle>New Labour Category</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit Labour Category' : 'New Labour Category'}</DialogTitle></DialogHeader>
+          {editItem && <GlobalHistoryButton module="labour_categories" recordId={editItem.id} testId="labour-category-edit-history" />}
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Mistry / Mason" /></div>
+              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Mistry / Mason" data-testid="labour-category-name" /></div>
               <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="MSTY" /></div>
               <div className="space-y-2"><Label>Daily Rate (₹)</Label><Input type="number" value={form.daily_rate} onChange={(e) => setForm({ ...form, daily_rate: parseFloat(e.target.value) || 0 })} /></div>
               <div className="col-span-2 space-y-2"><Label>Overtime Rate (₹/hr)</Label><Input type="number" value={form.overtime_rate} onChange={(e) => setForm({ ...form, overtime_rate: parseFloat(e.target.value) || 0 })} /></div>
@@ -690,8 +717,8 @@ const LabourCategoriesTab = ({ hasPermission }) => {
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-labour-category-btn">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
           </div>
       </ReportModal>
@@ -705,6 +732,7 @@ const EquipmentTab = ({ hasPermission }) => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ name: '', code: '', equipment_type: 'heavy', owner_type: 'own', hourly_rate: 0, daily_rate: 0 });
 
   const loadEquipment = useCallback(async () => {
@@ -722,8 +750,8 @@ const EquipmentTab = ({ hasPermission }) => {
     if (!form.name) { toast.error('Name is required'); return; }
     setSaving(true);
     try {
-      await mastersAPI.createEquipment(form);
-      toast.success('Equipment created');
+      if (editItem) { await mastersAPI.updateEquipment(editItem.id, form); toast.success('Equipment updated'); }
+      else { await mastersAPI.createEquipment(form); toast.success('Equipment created'); }
       setDialogOpen(false);
       loadEquipment();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
@@ -735,7 +763,7 @@ const EquipmentTab = ({ hasPermission }) => {
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{equipment.length} equipment items</p>
         {hasPermission('masters.equipment.create') && (
-          <Button onClick={() => { setForm({ name: '', code: '', equipment_type: 'heavy', owner_type: 'own', hourly_rate: 0, daily_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
+          <Button onClick={() => { setEditItem(null); setForm({ name: '', code: '', equipment_type: 'heavy', owner_type: 'own', hourly_rate: 0, daily_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary" data-testid="new-equipment-btn">
             <Plus className="w-4 h-4 mr-1" />Add Equipment
           </Button>
         )}
@@ -748,7 +776,7 @@ const EquipmentTab = ({ hasPermission }) => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {equipment.map(eq => (
-            <div key={eq.id} className="bg-white rounded-lg border p-3">
+            <div key={eq.id} className="bg-white rounded-lg border p-3" data-testid={`equipment-card-${eq.id}`}>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center">
                   <Wrench className="w-5 h-5 text-emerald-600" />
@@ -759,9 +787,14 @@ const EquipmentTab = ({ hasPermission }) => {
                     <span className="px-2 py-0.5 rounded bg-slate-100 capitalize">{eq.equipment_type}</span>
                     <span className={`px-2 py-0.5 rounded ${eq.owner_type === 'own' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{eq.owner_type}</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">₹{eq.hourly_rate}/hr • ₹{eq.daily_rate}/day</p>
+                  <p className="text-xs text-slate-500 mt-1">{formatRate(eq.hourly_rate)}/hr • {formatRate(eq.daily_rate)}/day</p>
                   <p className="text-xs text-slate-500" data-testid={`equipment-current-site-${eq.id}`}>{eq.current_site_name || 'Unassigned'}</p>
-                  <GlobalHistoryButton module="equipment" recordId={eq.id} testId={`equipment-history-${eq.id}`} />
+                </div>
+                <div className="flex shrink-0 items-center self-start">
+                  {hasPermission('masters.equipment.edit') && <Button size="icon" variant="ghost" data-access-action="edit" aria-label="Edit equipment" data-testid={`edit-equipment-${eq.id}`}
+                    onClick={() => { setEditItem(eq); setForm({ name: eq.name, code: eq.code || '', equipment_type: eq.equipment_type || 'heavy', owner_type: eq.owner_type || 'own', owner_party_id: eq.owner_party_id || null, hourly_rate: eq.hourly_rate || 0, daily_rate: eq.daily_rate || 0, current_site_id: eq.current_site_id || null }); setDialogOpen(true); }}><Edit className="w-4 h-4" /></Button>}
+                  <MasterRowActions module="equipment" record={eq} name={`equipment ${eq.name}`} permission="masters.equipment.delete" canDelete={hasPermission('masters.equipment.delete')}
+                    deletePath={`${API}/equipment/${eq.id}`} onDeleted={loadEquipment} testId={`equipment-${eq.id}`} />
                 </div>
               </div>
             </div>
@@ -770,11 +803,12 @@ const EquipmentTab = ({ hasPermission }) => {
       )}
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Equipment" palette={PALETTE[0]} size="md" testId="masters-dialog">
-          <DialogHeader><DialogTitle>New Equipment</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit Equipment' : 'New Equipment'}</DialogTitle></DialogHeader>
+          {editItem && <GlobalHistoryButton module="equipment" recordId={editItem.id} testId="equipment-edit-history" />}
           <EquipmentAssignmentFields form={form} onAssignmentChange={setForm} />
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="JCB / Excavator" /></div>
+              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="JCB / Excavator" data-testid="equipment-name" /></div>
               <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="JCB1" /></div>
               <div className="space-y-2">
                 <Label>Type</Label>
@@ -796,8 +830,8 @@ const EquipmentTab = ({ hasPermission }) => {
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-equipment-btn">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
           </div>
       </ReportModal>
@@ -812,6 +846,7 @@ const HSNCodesTab = ({ hasPermission }) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
+  const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ code: '', description: '', gst_rate: 18 });
 
   const loadCodes = useCallback(async () => {
@@ -829,8 +864,8 @@ const HSNCodesTab = ({ hasPermission }) => {
     if (!form.code || !form.description) { toast.error('Code and description are required'); return; }
     setSaving(true);
     try {
-      await mastersAPI.createHSNCode(form);
-      toast.success('HSN code created');
+      if (editItem) { await mastersAPI.updateHSNCode(editItem.id, form); toast.success('HSN code updated'); }
+      else { await mastersAPI.createHSNCode(form); toast.success('HSN code created'); }
       setDialogOpen(false);
       loadCodes();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
@@ -845,7 +880,7 @@ const HSNCodesTab = ({ hasPermission }) => {
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search HSN..." className="pl-10 w-48" />
         </div>
         {hasPermission('masters.hsn_code.create') && (
-          <Button onClick={() => { setForm({ code: '', description: '', gst_rate: 18 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
+          <Button onClick={() => { setEditItem(null); setForm({ code: '', description: '', gst_rate: 18 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary" data-testid="new-hsn-btn">
             <Plus className="w-4 h-4 mr-1" />Add HSN Code
           </Button>
         )}
@@ -856,13 +891,19 @@ const HSNCodesTab = ({ hasPermission }) => {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full table-glossy">
-            <thead><tr><th>HSN Code</th><th>Description</th><th className="text-right">GST Rate</th></tr></thead>
+            <thead><tr><th>HSN Code</th><th>Description</th><th className="text-right">GST Rate</th><th>Actions</th></tr></thead>
             <tbody>
               {codes.map(hsn => (
-                <tr key={hsn.id}>
+                <tr key={hsn.id} data-testid={`hsn-row-${hsn.id}`}>
                   <td className="font-bold text-sky-600">{hsn.code}</td>
                   <td className="text-slate-700">{hsn.description}</td>
                   <td className="text-right"><span className="px-2 py-0.5 rounded bg-amber-100 text-amber-700">{hsn.gst_rate}%</span></td>
+                  <td className="whitespace-nowrap">
+                    {hasPermission('masters.hsn_code.edit') && <Button size="sm" variant="ghost" data-access-action="edit" aria-label="Edit HSN code" data-testid={`edit-hsn-${hsn.id}`}
+                      onClick={() => { setEditItem(hsn); setForm({ code: hsn.code, description: hsn.description || '', gst_rate: hsn.gst_rate ?? 0 }); setDialogOpen(true); }}><Edit className="w-4 h-4" /></Button>}
+                    <MasterRowActions module="hsn_codes" record={hsn} name={`HSN ${hsn.code}`} permission="masters.hsn_code.delete" canDelete={hasPermission('masters.hsn_code.delete')}
+                      deletePath={`${API}/hsn-codes/${hsn.id}`} onDeleted={loadCodes} testId={`hsn-${hsn.id}`} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -871,16 +912,17 @@ const HSNCodesTab = ({ hasPermission }) => {
       )}
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="HSN Code" palette={PALETTE[0]} size="md" testId="masters-dialog">
-          <DialogHeader><DialogTitle>New HSN Code</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit HSN Code' : 'New HSN Code'}</DialogTitle></DialogHeader>
+          {editItem && <GlobalHistoryButton module="hsn_codes" recordId={editItem.id} testId="hsn-edit-history" />}
           <div className="space-y-4">
-            <div className="space-y-2"><Label>HSN Code *</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="2523" /></div>
+            <div className="space-y-2"><Label>HSN Code *</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="2523" data-testid="hsn-code" /></div>
             <div className="space-y-2"><Label>Description *</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Portland cement" /></div>
             <div className="space-y-2"><Label>GST Rate (%)</Label><Input type="number" value={form.gst_rate} onChange={(e) => setForm({ ...form, gst_rate: parseFloat(e.target.value) || 0 })} /></div>
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-hsn-btn">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
           </div>
       </ReportModal>
@@ -897,7 +939,7 @@ const MastersPage = () => {
   const [retired, setRetired] = useState(0);
   const isOwner = Boolean(user?.is_owner || user?.is_super_admin);
   useEffect(() => { if (isOwner) axios.get(`${API}/retired-mappings`).then(res => setRetired(res.data.total || 0)).catch(() => {}); }, [isOwner]);
-  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['services','item_category','Services',Wrench],['expense-categories','expense_category','Kharch Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
+  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['services','item_category','Services',Wrench],['expense-categories','expense_category','Kharch Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText],['bg-purposes','bg_purpose','BG Purposes',Shield]];
   const allowedTabs = tabs.filter(([, feature]) => hasPermission(`masters.${feature}.view`));
   const visibleTab = allowedTabs.some(([value]) => value === activeTab) ? activeTab : allowedTabs[0]?.[0];
 
@@ -926,7 +968,7 @@ const MastersPage = () => {
 
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '16px 20px' }}>
-            <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', services:'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes' }[visibleTab]} testId="master-tab-history" /></div>
+            <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', services:'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes', 'bg-purposes':'bg_purposes' }[visibleTab]} testId="master-tab-history" /></div>
             <Tabs value={visibleTab} onValueChange={setActiveTab}>
               <TabsList className="mb-6 flex flex-wrap h-auto gap-1">
                 {allowedTabs.map(([value, feature, label, Icon]) => <TabsTrigger key={value} value={value} data-testid={`tab-${value}`} className="flex items-center gap-1"><Icon size={16} /><span>{label}</span></TabsTrigger>)}
@@ -940,6 +982,7 @@ const MastersPage = () => {
               <TabsContent data-access-resource="masters.labour_category" value="labour"><LabourCategoriesTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.equipment" value="equipment"><EquipmentTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.hsn_code" value="hsn"><HSNCodesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.bg_purpose" value="bg-purposes"><BGPurposesTab hasPermission={hasPermission} /></TabsContent>
             </Tabs>
           </div>
         </FloatCard>

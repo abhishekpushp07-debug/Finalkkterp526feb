@@ -509,11 +509,11 @@ const BillFormPage = () => {
 
                 <div className="flex items-center justify-between pt-2">
                   <span className="text-sm text-slate-500">
-                    Amt: ₹{(line.amount || 0).toLocaleString('en-IN')} + Tax: ₹{(line.tax_amount || 0).toLocaleString('en-IN')}
+                    Amt: {formatCurrency(line.amount || 0)} + Tax: {formatCurrency(line.tax_amount || 0)}
                   </span>
                   <div className="flex items-center gap-4">
                     <span className="text-lg font-semibold text-slate-800">
-                      ₹{(line.total_amount || 0).toLocaleString('en-IN')}
+                      {formatCurrency(line.total_amount || 0)}
                     </span>
                     {formData.line_items.length > 1 && (
                       <Button type="button" variant="ghost" size="sm" onClick={() => removeLine(i)} className="text-red-500">

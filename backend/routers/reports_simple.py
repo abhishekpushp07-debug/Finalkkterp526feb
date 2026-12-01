@@ -1566,7 +1566,7 @@ async def company_detailed_analysis(
 
     kpis.append({"no": n, "group": "Loans", "label": f"Loan Aggregate Report ({len(loan_summaries)} active loans)", "value": len(loan_summaries), "type": "number", "drilldown_type": "loan_aggregate",
         "details": detail(f"All active loans from Loan Module — principal, interest schedule, outstanding, next due",
-            "Loan Module v2 (loans_v2 + loan_schedule_v2)", f"{len(loan_summaries)} active loan(s). Total outstanding principal: ₹{total_outstanding_all:,.0f}. Total interest due unpaid: ₹{total_int_due_all:,.0f}.",
+            "Loan Module v2 (loans_v2 + loan_schedule_v2)", f"{len(loan_summaries)} active loan(s). Total outstanding principal: ₹{total_outstanding_all:,.2f}. Total interest due unpaid: ₹{total_int_due_all:,.2f}.",
             [],
             [{"title": "Summary", "rows": [
                 {"label": "Active Loans",             "value": len(loan_summaries)},

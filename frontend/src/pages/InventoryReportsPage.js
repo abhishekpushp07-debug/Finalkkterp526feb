@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
-import { inventoryAPI } from '../services/api';
+import { inventoryAPI, formatCurrency, formatRate, formatQty } from '../services/api';
 import { 
   ArrowLeft, Package, BarChart3, Loader2, Download, Filter,
   TrendingUp, TrendingDown, ArrowLeftRight, FileSpreadsheet, IndianRupee
@@ -60,11 +60,11 @@ const ValuationReportTab = ({ sites }) => {
         </div>
         <div style={{ padding: 14, background: "linear-gradient(145deg,#f0fdf4,#ccfbf1)", borderRadius: 12, border: "1px solid rgba(5,150,105,0.1)" }}>
           <p className="text-sm text-slate-500">Total Quantity</p>
-          <p className="text-2xl font-bold text-emerald-600">{totals.totalQty.toLocaleString('en-IN')}</p>
+          <p className="text-2xl font-bold text-emerald-600">{formatQty(totals.totalQty)}</p>
         </div>
         <div style={{ padding: 14, background: "linear-gradient(145deg,#fff7ed,#fef9c3)", borderRadius: 12, border: "1px solid rgba(202,138,4,0.1)" }}>
           <p className="text-sm text-slate-500">Total Value</p>
-          <p className="text-2xl font-bold text-amber-600">₹{totals.totalValue.toLocaleString('en-IN')}</p>
+          <p className="text-2xl font-bold text-amber-600">{formatCurrency(totals.totalValue)}</p>
         </div>
       </div>
 
@@ -105,14 +105,14 @@ const ValuationReportTab = ({ sites }) => {
                     <td className="px-4 py-3 text-sm text-slate-600">{item.category || '-'}</td>
                     <td className="px-4 py-3 text-sm text-slate-600">{item.site_name || 'All'}</td>
                     <td className="px-4 py-3 text-right font-semibold text-slate-800">
-                      {(item.quantity || 0).toLocaleString('en-IN')}
+                      {formatQty(item.quantity || 0)}
                     </td>
                     <td className="px-4 py-3 text-sm text-slate-500">{item.unit || '-'}</td>
                     <td className="px-4 py-3 text-right text-slate-600">
-                      ₹{(item.avg_rate || 0).toLocaleString('en-IN')}
+                      {formatRate(item.avg_rate || 0)}
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-emerald-600">
-                      ₹{(item.value || (item.quantity || 0) * (item.avg_rate || 0)).toLocaleString('en-IN')}
+                      {formatCurrency(item.value || (item.quantity || 0) * (item.avg_rate || 0))}
                     </td>
                   </tr>
                 ))}
@@ -121,12 +121,12 @@ const ValuationReportTab = ({ sites }) => {
                 <tr>
                   <td colSpan="3" className="px-4 py-3 font-bold text-slate-700">Total</td>
                   <td className="px-4 py-3 text-right font-bold text-slate-800">
-                    {totals.totalQty.toLocaleString('en-IN')}
+                    {formatQty(totals.totalQty)}
                   </td>
                   <td></td>
                   <td></td>
                   <td className="px-4 py-3 text-right font-bold text-emerald-600">
-                    ₹{totals.totalValue.toLocaleString('en-IN')}
+                    {formatCurrency(totals.totalValue)}
                   </td>
                 </tr>
               </tfoot>
@@ -225,16 +225,16 @@ const MovementReportTab = ({ sites }) => {
                     </td>
                     <td className="px-4 py-3 text-sm text-slate-600">{item.site_name || 'All'}</td>
                     <td className="px-4 py-3 text-right text-slate-600">
-                      {(item.opening_qty || item.opening || 0).toLocaleString('en-IN')}
+                      {formatQty(item.opening_qty || item.opening || 0)}
                     </td>
                     <td className="px-4 py-3 text-right font-semibold text-emerald-600">
-                      +{(item.qty_in || item.inward || 0).toLocaleString('en-IN')}
+                      +{formatQty(item.qty_in || item.inward || 0)}
                     </td>
                     <td className="px-4 py-3 text-right font-semibold text-red-600">
-                      -{(item.qty_out || item.outward || 0).toLocaleString('en-IN')}
+                      -{formatQty(item.qty_out || item.outward || 0)}
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-slate-800">
-                      {(item.closing_qty || item.closing || 0).toLocaleString('en-IN')}
+                      {formatQty(item.closing_qty || item.closing || 0)}
                     </td>
                   </tr>
                 ))}

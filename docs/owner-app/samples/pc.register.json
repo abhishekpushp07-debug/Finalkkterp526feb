@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.0.0",
+ "guide_version": "3.1.0",
  "report": {
   "id": "pc.register",
   "name": "PC Register",
@@ -46,7 +46,7 @@
     {
      "label": "PC total",
      "value": 0,
-     "kind": "money",
+     "kind": "money2",
      "tone": "teal",
      "sub": "",
      "was": null
@@ -54,7 +54,7 @@
     {
      "label": "Cash",
      "value": 0,
-     "kind": "money",
+     "kind": "money2",
      "tone": "green",
      "sub": "",
      "was": null
@@ -62,7 +62,7 @@
     {
      "label": "Cash nahi",
      "value": 0,
-     "kind": "money",
+     "kind": "money2",
      "tone": "blue",
      "sub": "",
      "was": null

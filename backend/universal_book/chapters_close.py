@@ -21,7 +21,7 @@ WORDS = [
     ("Purchased material", BOUGHT_BASIS),
     ("Budget, Spent, Special Expense", BUDGET_BASIS),
     ("Work done % (WP)", "Progress entered in the Work Programme, against the planned programme of the same stages."),
-    ("Amounts", "Auto writes large figures in Cr (crore) or L (lakh) on tiles and charts, and full rupees in tables. Exact writes every rupee everywhere."),
+    ("Amounts", "Every amount is written in full, to the paisa, on tiles, charts and tables alike. No figure is shortened to Cr or Lakh."),
 ]
 EVERY = ("sites", "party", "items", "period")
 

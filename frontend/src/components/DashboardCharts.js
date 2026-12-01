@@ -38,7 +38,7 @@ const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKE
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke={tk.grid} vertical={false} />
                   <XAxis dataKey="month" tick={tick} axisLine={{ stroke: tk.grid }} tickLine={false} />
-                  <YAxis tick={tick} axisLine={{ stroke: tk.grid }} tickLine={false} tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(0)}L` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
+                  <YAxis tick={tick} axisLine={{ stroke: tk.grid }} tickLine={false} width={96} tickFormatter={v => Number(v).toLocaleString('en-IN')} />
                   <Tooltip contentStyle={tip} cursor={{ fill: tk.inset }} formatter={v => formatCurrency(v)} />
                   <Legend wrapperStyle={{ fontSize: 11, fontFamily: FONT_SANS, color: tk.muted }} />
                   <Area type="monotone" dataKey="bills" name="Bills" stroke="#e11d48" fill="url(#gBills)" strokeWidth={2} />
@@ -58,7 +58,7 @@ const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKE
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={analytics.site_spending} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke={tk.grid} horizontal={false} />
-                  <XAxis type="number" tick={tick} axisLine={{ stroke: tk.grid }} tickLine={false} tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(0)}L` : `${(v/1000).toFixed(0)}K`} />
+                  <XAxis type="number" tick={tick} axisLine={{ stroke: tk.grid }} tickLine={false} tickFormatter={v => Number(v).toLocaleString('en-IN')} />
                   <YAxis dataKey="name" type="category" tick={{ ...tick, fill: tk.textSoft, fontWeight: 600 }} axisLine={false} tickLine={false} width={80} />
                   <Tooltip contentStyle={tip} cursor={{ fill: tk.inset }} formatter={v => formatCurrency(v)} />
                   <Bar dataKey="bills" name="Bills" fill="#e11d48" radius={[0, 6, 6, 0]} />

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
-import { inventoryAPI, formatCurrency } from '../services/api';
+import { inventoryAPI, formatCurrency, formatRate } from '../services/api';
 import { Package, Search, Filter, Eye } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -61,7 +61,7 @@ const InventoryStockPage = () => {
                     <td>{s.site_name || '-'}</td>
                     <td><span className="px-2 py-0.5 rounded bg-slate-100 text-xs">{s.unit}</span></td>
                     <td className="text-right font-bold text-lg">{s.quantity?.toLocaleString('en-IN')}</td>
-                    <td className="text-right">{formatCurrency(s.avg_rate || 0)}</td>
+                    <td className="text-right">{formatRate(s.avg_rate || 0)}</td>
                     <td className="text-right font-medium text-emerald-600">{formatCurrency(s.value || 0)}</td>
                     <td><Button size="sm" variant="ghost" onClick={() => navigate(`/inventory/ledger/${s.item_id}?site_id=${s.site_id}`)} data-testid={`view-ledger-${s.item_id}`}><Eye className="w-4 h-4" /></Button></td>
                   </tr>

@@ -4,7 +4,7 @@ import { Check, PencilLine, Trash2 } from 'lucide-react';
 import { entryLink, historyLink } from '../tracking/entryLinks';
 import { whenText } from '../drive/driveFormat';
 
-const money = v => (typeof v === 'number' ? `₹${v.toLocaleString('en-IN')}` : null);
+const money = v => (typeof v === 'number' ? `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : null);
 const words = key => key.replace(/[._]/g, ' ');
 const linkOf = a => (a.module === 'uploaded_files' ? '/drive?tab=history' : entryLink(a.module, a.record_id, a.parent_id));
 

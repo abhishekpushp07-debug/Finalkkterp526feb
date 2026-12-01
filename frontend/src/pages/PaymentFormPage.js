@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
-import { paymentAPI, partyAPI, bankAPI, billAPI, partyTypeAPI } from '../services/api';
+import { paymentAPI, partyAPI, bankAPI, billAPI, partyTypeAPI, formatCurrency } from '../services/api';
 import { usePaymentTypes } from '../hooks/useMasterTypes';
 import { ArrowLeft, Save, Loader2, Banknote, Plus, Upload, Link2, Wallet } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
@@ -389,7 +389,7 @@ const PaymentFormPage = () => {
                           {loan.loan_no && <span className="text-xs text-slate-500 ml-2">{loan.loan_no}</span>}
                         </div>
                         <div className="text-right">
-                          {loan.outstanding_amount != null && <p className="font-bold text-blue-700">₹{Number(loan.outstanding_amount).toLocaleString('en-IN')}</p>}
+                          {loan.outstanding_amount != null && <p className="font-bold text-blue-700">{formatCurrency(loan.outstanding_amount)}</p>}
                           <p className="text-xs text-slate-500">Outstanding</p>
                         </div>
                       </div>
@@ -435,7 +435,7 @@ const PaymentFormPage = () => {
                           <span className="text-xs text-slate-500 ml-2">{slip.month}</span>
                         </div>
                         <div className="text-right">
-                          <p className="font-bold text-amber-700">₹{Number(slip.balance).toLocaleString('en-IN')}</p>
+                          <p className="font-bold text-amber-700">{formatCurrency(slip.balance)}</p>
                           <p className="text-xs text-slate-500">Balance due</p>
                         </div>
                       </div>
@@ -471,7 +471,7 @@ const PaymentFormPage = () => {
               <p className="text-sm font-medium text-slate-700 mb-3">Pending Bills for this Party</p>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {pendingBills.slice(0, 5).map(bill => (
-                  <div key={bill.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-sm"><span className="font-medium">{bill.bill_no}</span><span className="text-slate-600">₹{bill.total_amount?.toLocaleString('en-IN')}</span></div>
+                  <div key={bill.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-sm"><span className="font-medium">{bill.bill_no}</span><span className="text-slate-600">{formatCurrency(bill.total_amount)}</span></div>
                 ))}
               </div>
             </div>

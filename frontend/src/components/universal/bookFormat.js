@@ -13,16 +13,11 @@ const grouped = (whole) => {
   return [...parts, text.slice(-3)].join(',');
 };
 
-export const moneyText = (value, unit = 'exact', compact = false) => {
+// Every amount in full, to the paisa (owner rule): no Cr / Lakh short form, whatever unit an old saved view carries.
+export const moneyText = (value) => {
   const number = Number(value || 0);
-  for (const [word, size, wanted] of [[' Cr', 1e7, 'cr'], [' L', 1e5, 'lakh']]) {
-    if (unit === wanted || (unit === 'auto' && compact && Math.abs(number) >= size)) {
-      const digits = halfUp(number / size, 2);
-      return `${minus(number, digits)}₹${grouped(Math.floor(digits / 100))}.${String(digits % 100).padStart(2, '0')}${word}`;
-    }
-  }
-  const digits = halfUp(number);
-  return `${minus(number, digits)}₹${grouped(digits)}`;
+  const digits = halfUp(number, 2);
+  return `${minus(number, digits)}₹${grouped(Math.floor(digits / 100))}.${String(digits % 100).padStart(2, '0')}`;
 };
 
 export const fmt = (value, kind = 'text', unit = 'auto', compact = false) => {
@@ -33,7 +28,7 @@ export const fmt = (value, kind = 'text', unit = 'auto', compact = false) => {
   }
   if (kind === 'month') { const [y, m] = String(value).split('-'); return MONTHS[m - 1] && y ? `${MONTHS[m - 1]} ${y}` : String(value); }
   if (kind === 'text' || !Number.isFinite(Number(value))) return String(value);
-  if (kind === 'money') return moneyText(value, unit, compact);
+  if (kind === 'money') return moneyText(value);
   if (kind === 'rupee') { const digits = halfUp(value, 2); return `${minus(value, digits)}${grouped(Math.floor(digits / 100))}.${String(digits % 100).padStart(2, '0')}`; }
   if (kind === 'qty' || kind === 'num') {
     const digits = halfUp(value, 3), part = String(digits % 1000).padStart(3, '0').replace(/0+$/, '');

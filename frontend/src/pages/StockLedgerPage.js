@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency } from '../services/api';
+import { formatCurrency, formatRate } from '../services/api';
 import {
   ArrowLeft, Package, Search, Loader2, ArrowDownToLine, ArrowUpFromLine,
   ArrowLeftRight, RefreshCw, Filter, ChevronDown, ChevronUp, X, Check, ChevronsUpDown
@@ -474,7 +474,7 @@ const StockLedgerPage = () => {
                         ? <span className="font-semibold text-red-600">−{e.qty_out.toLocaleString('en-IN')}</span>
                         : <span className="text-slate-200">—</span>}
                     </td>
-                    <td className="px-3 py-2 text-right text-xs">{e.rate > 0 ? formatCurrency(e.rate) : '—'}</td>
+                    <td className="px-3 py-2 text-right text-xs">{e.rate > 0 ? formatRate(e.rate) : '—'}</td>
                     <td className="px-3 py-2 text-right font-bold text-slate-800">
                       {(e.running_balance || 0).toLocaleString('en-IN')}
                     </td>

@@ -1,7 +1,7 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.0.0",
- "id": "a30e8c9f-99c1-4a50-9a04-4d0923dce09d",
+ "guide_version": "3.1.0",
+ "id": "759c7b3f-b3db-4636-8abf-f097d71eb039",
  "state": {
   "site_ids": [],
   "party_types": [],
@@ -35,19 +35,19 @@
   "scope": "Sites: all (4)",
   "period": {
    "from": "2026-04-01",
-   "to": "2026-11-30",
-   "text": "01 Apr 2026 to 30 Nov 2026"
+   "to": "2026-12-01",
+   "text": "01 Apr 2026 to 01 Dec 2026"
   },
-  "as_of": "2026-11-30",
-  "as_of_text": "30 Nov 2026",
+  "as_of": "2026-12-01",
+  "as_of_text": "01 Dec 2026",
   "compare": null,
   "unit": "auto",
-  "generated_at": "01 Dec 2026, 12:20 AM",
+  "generated_at": "01 Dec 2026, 09:24 PM",
   "generated_by": "Full175 Owner",
-  "ref": "1E6A758E56",
+  "ref": "83C700DB37",
   "checks": null,
   "failed": [],
-  "took_ms": 93,
+  "took_ms": 47,
   "stable": true
  },
  "sections": [
@@ -64,5 +64,5 @@
  ],
  "month": null,
  "files": {},
- "created": "2026-11-30T18:50:06.516000+00:00"
+ "created": "2026-12-01T15:54:37.137000+00:00"
 }

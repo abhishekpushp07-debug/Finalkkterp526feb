@@ -30,18 +30,18 @@ async def fd_ledger(site_ids: Optional[str] = None, date_from: Optional[str] = N
 
 
 @router.get("/bg-summary")
-async def bg_summary(site_ids: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, amount_min: Optional[float] = None, amount_max: Optional[float] = None, keyword: Optional[str] = None, user=Depends(get_current_user)):
-    return await instrument_report(user, "bg_summary", date_from, date_to, site_ids, minimum=amount_min, maximum=amount_max, keyword=keyword)
+async def bg_summary(site_ids: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, amount_min: Optional[float] = None, amount_max: Optional[float] = None, keyword: Optional[str] = None, purpose_ids: Optional[str] = None, user=Depends(get_current_user)):
+    return await instrument_report(user, "bg_summary", date_from, date_to, site_ids, minimum=amount_min, maximum=amount_max, keyword=keyword, purposes=purpose_ids)
 
 
 @router.get("/bg-charges")
-async def bg_charges_register(site_ids: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, amount_min: Optional[float] = None, amount_max: Optional[float] = None, keyword: Optional[str] = None, user=Depends(get_current_user)):
-    return await instrument_report(user, "bg_charges", date_from, date_to, site_ids, minimum=amount_min, maximum=amount_max, keyword=keyword)
+async def bg_charges_register(site_ids: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, amount_min: Optional[float] = None, amount_max: Optional[float] = None, keyword: Optional[str] = None, purpose_ids: Optional[str] = None, user=Depends(get_current_user)):
+    return await instrument_report(user, "bg_charges", date_from, date_to, site_ids, minimum=amount_min, maximum=amount_max, keyword=keyword, purposes=purpose_ids)
 
 
 @router.get("/fd-bg-linked")
-async def fd_bg_linked(site_ids: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, amount_min: Optional[float] = None, amount_max: Optional[float] = None, keyword: Optional[str] = None, user=Depends(get_current_user)):
-    return await instrument_report(user, "links", date_from, date_to, site_ids, minimum=amount_min, maximum=amount_max, keyword=keyword)
+async def fd_bg_linked(site_ids: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, amount_min: Optional[float] = None, amount_max: Optional[float] = None, keyword: Optional[str] = None, purpose_ids: Optional[str] = None, user=Depends(get_current_user)):
+    return await instrument_report(user, "links", date_from, date_to, site_ids, minimum=amount_min, maximum=amount_max, keyword=keyword, purposes=purpose_ids)
 
 
 @router.get("/catalog")

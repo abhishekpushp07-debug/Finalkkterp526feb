@@ -20,6 +20,7 @@ from financial_access import fd_bg_access
 from fd_bg_haal import haal, fd_money, watch, card_block, SOON_DAYS
 from control_sources import today_ist
 from site_status import counted_sites
+import fd_bg_changes as changes
 
 router = APIRouter(prefix="/api/fd-bg", tags=["FD & BG"], dependencies=[Depends(fd_bg_access)])
 
@@ -59,6 +60,14 @@ class BGCreate(BaseModel):
     linked_fd_id: Optional[str] = None
     notes: Optional[str] = None
     lien_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    purpose_id: Optional[str] = None
+    purpose_note: Optional[str] = Field(default=None, max_length=300)
+
+class FDEdit(FDCreate):
+    funding_basis: Literal["funded", "record_only", "opening_balance"] = "funded"
+
+class DeleteRequest(BaseModel):
+    reason: str = Field(min_length=3, max_length=500)
 
 class BGChargeCreate(BaseModel):
     charge_date: str
@@ -113,6 +122,28 @@ async def create_fd(req: FDCreate, user: dict = Depends(get_current_user)):
     await create_audit_log(cid, "fd", fd["id"], "create", user["id"], user["name"],
                            after_data={"fd_number": req.fd_number, "principal": req.principal_amount, "site": site["name"]})
     return {"message": "FD created", "fd": serialize_doc(fd)}
+
+
+@router.put("/fd/{fd_id}")
+async def update_fd(fd_id: str, req: FDEdit, user: dict = Depends(get_current_user)):
+    return await changes.edit_fd(fd_id, req, user)
+
+
+@router.post("/fd/{fd_id}/delete")
+async def delete_fd(fd_id: str, req: DeleteRequest, user: dict = Depends(get_current_user)):
+    return await changes.delete_fd(fd_id, req, user)
+
+
+@router.get("/free-fds")
+async def free_fds(site_id: str, bg_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """FDs a BG of this site may stand on: running, any bank, used by no other BG."""
+    rows = await changes.free_fds(user, site_id, bg_id)
+    return {"fds": rows, "message": None if rows else changes.NO_FREE_FD}
+
+
+@router.get("/purposes")
+async def bg_purposes(user: dict = Depends(get_current_user)):
+    return {"purposes": await changes.list_purposes(user["company_id"])}
 
 
 @router.get("/fd")
@@ -288,24 +319,11 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="Site not found")
     bank = await db.bank_accounts.find_one({"id": req.bank_account_id, "company_id": cid}, {"_id": 0, "bank_name": 1})
 
-    # Validate linked FD
-    if req.linked_fd_id:
-        fd = await db.fd_master.find_one({"id": req.linked_fd_id, "company_id": cid, "status": "ACTIVE"}, {"_id": 0})
-        if not fd:
-            raise HTTPException(status_code=400, detail="Linked FD not found or not active")
-        if fd.get("funding_basis") == "record_only":
-            raise HTTPException(409, "A record-only deposit is not funded collateral")
-        assert_site_access(user, fd["site_id"])
-        if fd["bank_account_id"] != req.bank_account_id:
-            raise HTTPException(409, "Linked FD and guarantee must use the same issuing bank")
-        if req.issue_date < fd["start_date"]:
-            raise HTTPException(400, "Guarantee cannot predate its linked FD")
-        from deposit_positions import deposit_position, lien_total
-        lien = req.lien_amount if req.lien_amount is not None else fd["principal_amount"]
-        if money(lien) != lien or lien + await lien_total(fd) > (await deposit_position(fd))["principal_remaining"]:
-            raise HTTPException(409, "Linked collateral exceeds remaining unpledged FD principal")
-    elif req.lien_amount:
-        raise HTTPException(400, "Collateral amount needs a linked FD")
+    # Owner rule 2026-12-01: a new BG stands on a free FD of the same site (any bank, record-only allowed) and has a Purpose.
+    if not req.linked_fd_id:
+        raise HTTPException(400, "Linked FD is required" if await changes.free_fds(user, req.site_id) else changes.NO_FREE_FD)
+    _, lien = await changes.checked_fd(user, req.linked_fd_id, req.site_id, req.issue_date, req.lien_amount)
+    purpose = await changes.purpose_fields(cid, req.purpose_id, req.purpose_note, required=True)
 
     now = datetime.now(timezone.utc).isoformat()
     bg = {
@@ -318,7 +336,8 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
         "bg_amount": req.bg_amount,
         "issue_date": req.issue_date, "expiry_date": req.expiry_date,
         "linked_fd_id": req.linked_fd_id,
-        "lien_amount": lien if req.linked_fd_id else 0,
+        "lien_amount": lien,
+        **purpose,
         "total_charges": 0, "status": "ACTIVE",
         "notes": req.notes, "checked_status": "unchecked",
         "created_by": user["id"], "created_by_name": user["name"],
@@ -340,13 +359,14 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
 @router.get("/bg")
 async def list_bgs(site_id: Optional[str] = None, status: Optional[str] = None,
                    bank_account_id: Optional[str] = None, linked_fd_id: Optional[str] = None,
-                   date_from: Optional[str] = None, date_to: Optional[str] = None,
+                   date_from: Optional[str] = None, date_to: Optional[str] = None, purpose_id: Optional[str] = None,
                    user: dict = Depends(get_current_user)):
     validate_period(date_from, date_to)
     q = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if status and status != "all": q["status"] = status
     if bank_account_id: q["bank_account_id"] = bank_account_id
     if linked_fd_id: q["linked_fd_id"] = linked_fd_id
+    if purpose_id: q["purpose_id"] = None if purpose_id == "none" else purpose_id
     if date_from: q["issue_date"] = {"$gte": date_from}
     if date_to: q.setdefault("issue_date", {})["$lte"] = date_to
     bgs = await db.bg_master.find(q, {"_id": 0}).sort("issue_date", -1).to_list(500)
@@ -378,6 +398,16 @@ async def get_bg(bg_id: str, user: dict = Depends(get_current_user)):
     if bg.get("linked_fd_id"):
         linked_fd = await db.fd_master.find_one({"id": bg["linked_fd_id"], "company_id": cid, **site_scope(user)}, {"_id": 0, "fd_number": 1, "principal_amount": 1, "status": 1})
     return {"bg": bg, "charges": charges, "linked_fd": linked_fd}
+
+
+@router.put("/bg/{bg_id}")
+async def update_bg(bg_id: str, req: BGCreate, user: dict = Depends(get_current_user)):
+    return await changes.edit_bg(bg_id, req, user)
+
+
+@router.post("/bg/{bg_id}/delete")
+async def delete_bg(bg_id: str, req: DeleteRequest, user: dict = Depends(get_current_user)):
+    return await changes.delete_bg(bg_id, req, user)
 
 
 @router.post("/bg/{bg_id}/close")

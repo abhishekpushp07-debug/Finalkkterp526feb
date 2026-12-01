@@ -160,9 +160,11 @@ def test_new_records_show_in_the_block_and_no_card_number_moves(st):
                                                       "funding_basis": "record_only", "notes": "TEST291 card block"})
             assert r.status_code == 200, r.text
             made_fd.append(r.json()["fd"]["id"])
+        # Owner rule 2026-12-01: a new BG stands on a free FD of its own site and has a BG Purpose.
+        tender = st["call"]("GET", "/fd-bg/purposes").json()["purposes"][0]["id"]
         r = st["call"]("POST", "/fd-bg/bg", json={"site_id": st["site"], "bank_account_id": st["bank"], "bg_number": f"{TAG}-BG-SOON", "bg_amount": 500,
                                                   "issue_date": (today - timedelta(days=60)).isoformat(), "expiry_date": (today + timedelta(days=5)).isoformat(),
-                                                  "notes": "TEST291 card block"})
+                                                  "linked_fd_id": made_fd[0], "purpose_id": tender, "notes": "TEST291 card block"})
         assert r.status_code == 200, r.text
         made_bg.append(r.json()["bg"]["id"])
         assert st["call"]("POST", f"/fd-bg/fd/{made_fd[1]}/intent", json={"intent": "to_be_broken", "note": "TEST291"}).status_code == 200
@@ -178,10 +180,10 @@ def test_new_records_show_in_the_block_and_no_card_number_moves(st):
         assert plain(totals_now) == plain(totals_before) and sites_now == sites_before
         assert totals_now["bg_amount"] == now["company"]["bg"]["amount"]
     finally:
-        for key in made_fd:
-            assert st["call"]("POST", f"/fd-bg/fd/{key}/close", json={"amount_received": 0, "interest_earned": 0, "close_date": today.isoformat(), "reason": "TEST291 cleanup"}).status_code == 200
         for key in made_bg:
             assert st["call"]("POST", f"/fd-bg/bg/{key}/close").status_code == 200
+        for key in made_fd:
+            assert st["call"]("POST", f"/fd-bg/fd/{key}/close", json={"amount_received": 0, "interest_earned": 0, "close_date": today.isoformat(), "reason": "TEST291 cleanup"}).status_code == 200
     after, (totals_after, sites_after) = blocks(st), card(st)
     assert (after["company"], after["sites"]) == (before["company"], before["sites"])
     assert plain(totals_after) == plain(totals_before) and sites_after == sites_before

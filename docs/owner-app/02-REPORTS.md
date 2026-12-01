@@ -1,6 +1,6 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.0.0 · 01 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.1.0 · 01 Dec 2026.
 
 Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 
@@ -482,7 +482,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
    | `compare` | Comparison | diye gaye me se ek | `none`, `month`, `quarter`, `year`, `custom` | owner chunta hai |  |
    | `compare_from` | Comparison From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `compare_to` | Comparison To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `unit` | Amount unit | diye gaye me se ek | `auto`, `cr`, `lakh`, `exact` | owner chunta hai |  |
+   | `unit` | Amount unit | diye gaye me se ek | `exact` | owner chunta hai |  |
    | `sections` | Chapters | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Book ke chapters (`/universal/options` ke `books[].sections` / `chapters[].key`). Khaali = saare 14. |
    | `order` | Chapter order | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Chapters ka apna kram. Khaali = company ka usual order. |
    | `card_site_ids` | Site cards (Current Status) | kai chun sakte hain | global list `sites` | owner chunta hai | Current Status chapter me kin sites ke card chhapen. Khaali = har site. |

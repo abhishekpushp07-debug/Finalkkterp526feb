@@ -62,6 +62,8 @@ Section 3, 4, 5 ke saare pate Phase 3 me ban chuke hain aur test company me jaan
 
 Settings → **"Android app"** (sirf Owner): Owner company ka ek approve kiya hua user chunta hai → **Approve** → ek baar ka **8-digit Link code** dikhta hai
 (10 minute, ek hi baar, dobara nahi dikhta). Neeche "Linked phones": kis user ka, kab juda, aakhri baar kab khula; har ek ke saamne **Unlink**, aur **Unlink all**.
+**Unlink**, **Cancel** (code ka intezaar) aur **Unlink all** ek bade **Yes / No** box ke baad hi hote hain; box sirf **No** ya **X** se band hota hai (bahar click ya Esc se nahi).
+Usi panne par **Download guide (.zip)**: yahi guide, upar `START-HERE.md` ke saath (sirf Owner).
 Ek approve = ek phone. Ek company me zyada se zyada 5 phone (jude + code ka intezaar kar rahe).
 
 ### App ke pate

@@ -144,7 +144,7 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
     workbook = xlsxwriter.Workbook(output, {'in_memory': True})
     worksheet = workbook.add_worksheet(report_type.replace('-', ' ').title())
     header_fmt = workbook.add_format({'bold': True, 'bg_color': '#0EA5E9', 'font_color': 'white', 'border': 1})
-    money_fmt = workbook.add_format({'num_format': '#,##0', 'border': 1})
+    money_fmt = workbook.add_format({'num_format': '#,##0.00', 'border': 1})
     cell_fmt = workbook.add_format({'border': 1})
     company_id = user["company_id"]
     query = {"company_id": company_id}
@@ -228,9 +228,9 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
             # CANONICAL FIX: grand_total includes tax+freight+other charges (Flag: LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2)
             from feature_flags import flag_enabled
             bill_amt = b.get("grand_total", b.get("total_amount", 0)) if flag_enabled("LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2") else b.get("total_amount", 0)
-            data.append([b.get("bill_no",""), b.get("bill_date",""), b.get("bill_type","").replace("_"," ").title(), site["name"] if site else "", party["name"] if party else "", f"Rs {bill_amt:,.0f}", b.get("checked_status","")])
+            data.append([b.get("bill_no",""), b.get("bill_date",""), b.get("bill_type","").replace("_"," ").title(), site["name"] if site else "", party["name"] if party else "", f"Rs {bill_amt:,.2f}", b.get("checked_status","")])
         total_amt = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills) if flag_enabled("LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2") else sum(b.get("total_amount", 0) for b in bills)
-        data.append(["", "", "", "", "TOTAL", f"Rs {total_amt:,.0f}", ""])
+        data.append(["", "", "", "", "TOTAL", f"Rs {total_amt:,.2f}", ""])
     elif report_type == "dues-summary":
         party_q = {"company_id": company_id, "status": "active"}
         if party_type: party_q["party_type"] = party_type
@@ -244,7 +244,7 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
             if p.get("opening_balance_type") == "dr": opening = -opening
             outstanding = opening + billed - paid
             if billed > 0 or paid > 0 or abs(outstanding) > 0:
-                data.append([p["name"], p.get("party_type","").replace("_"," ").title(), f"Rs {billed:,.0f}", f"Rs {paid:,.0f}", f"Rs {outstanding:,.0f}"])
+                data.append([p["name"], p.get("party_type","").replace("_"," ").title(), f"Rs {billed:,.2f}", f"Rs {paid:,.2f}", f"Rs {outstanding:,.2f}"])
     else:
         data = [["Report type not supported for PDF export"]]
     if len(data) > 1:

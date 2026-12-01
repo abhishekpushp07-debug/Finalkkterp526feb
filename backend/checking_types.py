@@ -29,6 +29,7 @@ TYPES = {
     "fd_cash_movements": dict(label="FD close / release", date="movement_date", ref="fd_number", amount="amount", site="site_id", view="finance.fd_bg.view"),
     "bg_master": dict(label="BG", date="issue_date", ref="bg_number", amount="bg_amount", site="site_id", party="beneficiary_name", view="finance.fd_bg.view"),
     "bg_charges": dict(label="BG charge", date="charge_date", ref="bg_number", amount="total_amount", site="site_id", view="finance.fd_bg.view"),
+    "fd_bg_deleted": dict(label="FD / BG delete", date="delete_date", ref="ref", amount="amount", site="site_id", party="party_name", view="finance.fd_bg.view"),
     "other_income": dict(label="Other income", date="income_date", ref="entry_no", amount="total_amount", site="site_id", party="received_from", view="operations.other_income.view"),
     "site_transfers_v2": dict(label="Site transfer", date="transfer_date", ref="transfer_no", amount="total_amount", site="source_site_id",
                               party="destination_site_name", view="operations.site_transfer.view"),
@@ -111,6 +112,8 @@ def label_of(kind, doc):
         return "FD release reversal"
     if kind == "bg_master" and doc.get("status") == "CLOSED":
         return "BG close"
+    if kind == "fd_bg_deleted":
+        return doc.get("entry_label") or "FD / BG delete"
     if kind == "p2_deals" and doc.get("status") == "CANCELLED":
         return "P2 deal cancel"
     if kind == "p2_receipts" and doc.get("reverses_receipt_id"):

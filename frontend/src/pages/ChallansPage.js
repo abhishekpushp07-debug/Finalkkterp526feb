@@ -129,7 +129,7 @@ const ChallansPage = () => {
   const columns = [
     { key: 'company_challan_no', label: 'Company Challan No', priority: 1, render: r => <span data-testid={`challan-company-no-${r.id}`} className="inline-block min-w-[5.5rem] max-w-[12rem] break-words font-semibold text-slate-800"><span className="mr-1 text-[10px] font-normal uppercase text-slate-400 md:hidden">Company No</span>{r.company_challan_no || '—'}</span> },
     { key: 'challan_no', label: 'System Challan No', priority: 1, render: r => <span data-testid={`challan-system-no-${r.id}`} className="whitespace-nowrap font-medium text-slate-600 font-mono text-xs"><span className="mr-1 font-sans text-[10px] font-normal uppercase text-slate-400 md:hidden">System No</span>{r.challan_no}</span> },
-    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`challan-amount-${r.id}`} className="font-semibold text-slate-900">{formatReportMoney(r.grand_total ?? r.total_amount ?? 0)}</span> },
+    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`challan-amount-${r.id}`} className="break-words font-semibold text-slate-900">{formatReportMoney(r.grand_total ?? r.total_amount ?? 0)}</span> },
     { key: 'challan_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.challan_date)}</span> },
     { key: 'status', label: 'Status', priority: 1, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
@@ -137,13 +137,36 @@ const ChallansPage = () => {
     { key: 'vehicle_no', label: 'Vehicle No', priority: 3, render: r => <span data-testid={`challan-vehicle-no-${r.id}`} className="inline-block min-w-[5rem] max-w-[10rem] break-words text-slate-600 text-xs">{r.vehicle_no || '—'}</span> },
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
     { key: 'actions', label: '', priority: 1, render: r => (
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-end gap-1">
         <AttachmentHeartBadge entityType="challan" entityId={r.id} count={(r.attachments || []).length} />
         <Button size="sm" variant="ghost" title="View challan" data-testid={`view-challan-${r.id}`} onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}`); }}><FileText className="w-4 h-4" /></Button>
         {hasPermission('challan_edit') && <Button size="sm" variant="ghost" title="Edit challan" data-testid={`edit-challan-${r.id}`} onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
         {hasPermission('challan_convert') && ['approved', 'partially_invoiced'].includes(r.status) && <Button size="sm" variant="ghost" title="Convert to bill" data-testid={`convert-challan-${r.id}`} disabled={conversionLoadingId === r.id} className="text-sky-600" onClick={e => { e.stopPropagation(); openConversion(r); }}><ArrowRightCircle className="w-4 h-4" /></Button>}
       </div>
     )},
+  ];
+  const byKey = Object.fromEntries(columns.map(c => [c.key, c]));
+  // Laptop / desktop: every column at once, two lines per cell, no sideways scroll. Phone keeps the cards above.
+  const desktopColumns = [
+    { key: 'challan_nos', label: 'Company No / System No', width: '22%', render: r => (
+      <div className="min-w-0 space-y-0.5">
+        <p data-testid={`challan-company-no-${r.id}`} className="break-words font-semibold text-slate-800">{r.company_challan_no || '—'}</p>
+        <p data-testid={`challan-system-no-${r.id}`} className="break-all font-mono text-[11px] text-slate-500">{r.challan_no}</p>
+        <p data-testid={`challan-vehicle-no-${r.id}`} className="break-words text-[11px] text-slate-500"><span className="text-[10px] uppercase text-slate-400">Vehicle </span>{r.vehicle_no || '—'}</p>
+      </div>) },
+    { key: 'challan_date', label: 'Date', width: '11%', render: byKey.challan_date.render },
+    { key: 'party_site', label: 'Party / Site', width: '25%', render: r => (
+      <div className="min-w-0 space-y-0.5">
+        <p data-testid={`challan-party-${r.id}`} className="break-words text-slate-700">{r.party_name || '-'}</p>
+        <p data-testid={`challan-site-${r.id}`} className="break-words text-xs text-slate-500">{r.site_name || '-'}</p>
+      </div>) },
+    { key: 'amount', label: 'Amount', width: '14%', align: 'right', render: byKey.amount.render },
+    { key: 'status_check', label: 'Status / Check', width: '12%', render: r => (
+      <div className="min-w-0 space-y-1">
+        <span data-testid={`challan-status-${r.id}`} className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span>
+        <p data-testid={`challan-check-${r.id}`} className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</p>
+      </div>) },
+    { key: 'actions', label: '', width: '16%', render: byKey.actions.render },
   ];
 
   return (
@@ -299,7 +322,7 @@ const ChallansPage = () => {
         <StableBlock deps={[listLoading, listRows, pagination.page, pagination.pages, pagination.total, pagination.limit, conversionLoadingId]}>
         {listLoading ? <SkeletonTable rows={8} cols={6} /> : (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#2563eb" shadow="37,99,235">
-            <ResponsiveTable columns={columns} data={listRows} testIdPrefix="challans" emptyMessage="No challans found"
+            <ResponsiveTable columns={columns} desktopColumns={desktopColumns} data={listRows} testIdPrefix="challans" emptyMessage="No challans found"
               remarkKey="remarks"
               onRowClick={r => navigate(`/challans/${r.id}`)}
               footer={pagination.total > 0 && (

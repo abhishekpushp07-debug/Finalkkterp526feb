@@ -1,13 +1,14 @@
 // Settings > Android app (Owner only): approve a phone for the "धर्म" app, see linked phones, unlink.
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, LockKeyhole, RefreshCw, Smartphone, Unlink } from 'lucide-react';
+import { Download, Loader2, LockKeyhole, RefreshCw, Smartphone, Unlink } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/managedAxios';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { LinkCodeCard, PhoneRow, apiWords } from '../components/ownerApp/PhoneParts';
+import { ConfirmYesNo } from '../components/ConfirmYesNo';
 
 export const OwnerOnlyCard = ({ words, testId }) => (
   <div className="flex min-h-[60vh] items-center justify-center px-4">
@@ -28,6 +29,7 @@ export default function AndroidAppPage() {
   const [busy, setBusy] = useState('');
   const [personId, setPersonId] = useState('');
   const [shown, setShown] = useState(null);
+  const [asking, setAsking] = useState(null);
 
   const load = useCallback(async () => {
     if (!owner) return;
@@ -45,12 +47,27 @@ export default function AndroidAppPage() {
   };
   const approve = () => act('approve', () => api.post('/api/owner-app-links', { user_id: personId }),
     d => { setShown({ code: d.code, until: Date.now() + d.expires_in * 1000 }); setPersonId(''); });
-  const unlink = phone => window.confirm(phone.status === 'linked'
-    ? `Unlink the phone of ${phone.name || 'this person'}? The app on that phone closes at once. To use it again you approve it again.`
-    : `Cancel the Link code made for ${phone.name || 'this person'}?`)
-    && act(phone.id, () => api.post(`/api/owner-app-links/${phone.id}/unlink`), d => toast.success(d.message));
-  const unlinkAll = () => window.confirm('Unlink all phones? The app closes on every phone at once.')
-    && act('all', () => api.post('/api/owner-app-links/unlink-all'), d => toast.success(d.message));
+  const unlink = phone => setAsking(phone.status === 'linked'
+    ? { title: `Unlink the phone of ${phone.name || 'this person'}?`, message: 'The app on that phone closes at once. To use it again you approve it again.', yes: 'Yes, unlink',
+        run: () => act(phone.id, () => api.post(`/api/owner-app-links/${phone.id}/unlink`), d => toast.success(d.message)) }
+    : { title: `Cancel the Link code made for ${phone.name || 'this person'}?`, message: 'The code stops working at once. You can approve the phone again later.', yes: 'Yes, cancel code',
+        run: () => act(phone.id, () => api.post(`/api/owner-app-links/${phone.id}/unlink`), d => toast.success(d.message)) });
+  const unlinkAll = () => setAsking({ title: 'Unlink all phones?', message: 'The app closes on every phone at once. Each phone must be approved again to use it.', yes: 'Yes, unlink all',
+    run: () => act('all', () => api.post('/api/owner-app-links/unlink-all'), d => toast.success(d.message)) });
+  const answerYes = async () => { const job = asking; setAsking(null); await job.run(); };
+  const downloadGuide = async () => {
+    if (busy) return;
+    setBusy('guide');
+    try {
+      const res = await api.get('/api/owner-app-links/guide', { responseType: 'blob' });
+      const name = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '')?.[1] || 'dharm-app-guide.zip';
+      const url = URL.createObjectURL(new Blob([res.data], { type: 'application/zip' }));
+      const link = document.createElement('a');
+      link.href = url; link.download = name; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success('Guide downloaded');
+    } catch (e) { toast.error(apiWords(e, 'The guide could not be downloaded.')); } finally { setBusy(''); }
+  };
 
   if (!owner) return <OwnerOnlyCard words="Only the company owner can approve or unlink a phone." testId="android-app-owner-only" />;
   const phones = data?.phones || [];
@@ -64,7 +81,12 @@ export default function AndroidAppPage() {
           <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl" data-testid="android-app-title">Android app</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">Approve a phone for the owner app. It opens with that person&apos;s own 4-digit PIN and shows only the reports that person can see here. The app can read; it cannot change anything.</p>
         </div>
-        <Button variant="outline" onClick={load} disabled={!!busy} data-testid="android-app-refresh"><RefreshCw className={`mr-2 h-4 w-4 ${busy === 'load' ? 'animate-spin' : ''}`} />Refresh</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={downloadGuide} disabled={!!busy} data-testid="android-app-guide-download">
+            {busy === 'guide' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}Download guide (.zip)
+          </Button>
+          <Button variant="outline" onClick={load} disabled={!!busy} data-testid="android-app-refresh"><RefreshCw className={`mr-2 h-4 w-4 ${busy === 'load' ? 'animate-spin' : ''}`} />Refresh</Button>
+        </div>
       </header>
 
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" data-testid="android-app-error">{error}</p>}
@@ -98,6 +120,8 @@ export default function AndroidAppPage() {
         {data && !phones.length && <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500" data-testid="android-app-empty">No phone is linked yet.</p>}
         <ul className="space-y-3">{phones.map(phone => <PhoneRow key={phone.id} phone={phone} busy={busy === phone.id} onUnlink={unlink} />)}</ul>
       </section>
+      <ConfirmYesNo open={!!asking} title={asking?.title} message={asking?.message} yesLabel={asking?.yes} noLabel="No"
+        onYes={answerYes} onNo={() => setAsking(null)} testId="android-app-confirm" />
     </div>
   );
 }

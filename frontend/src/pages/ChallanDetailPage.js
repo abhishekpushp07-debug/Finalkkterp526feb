@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { challanAPI, formatCurrency, formatDate } from '../services/api';
+import { challanAPI, formatCurrency, formatDate, formatRate } from '../services/api';
 import { 
   ArrowLeft, FileText, CheckCircle, ArrowRightCircle, Edit, 
   MapPin, Truck, User, Calendar, AlertCircle, Loader2
@@ -109,7 +109,7 @@ const ChallanDetailPage = () => {
                   <td className="font-medium text-slate-800">{item.item_name}</td>
                   <td>{item.unit}</td>
                   <td className="text-right">{item.quantity}</td>
-                  <td className="text-right">{formatCurrency(item.rate)}</td>
+                  <td className="text-right" data-testid={`challan-line-rate-${i}`}>{formatRate(item.rate)}</td>
                   <td className="text-right font-medium">{formatCurrency(item.amount)}</td>
                   <td className="text-sm text-slate-500">{item.remarks || '-'}</td>
                 </tr>

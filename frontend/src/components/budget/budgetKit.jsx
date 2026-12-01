@@ -1,7 +1,7 @@
 import React from 'react';
 import { QuickRange, presetRange, RANGE_PRESETS } from '../reports/rangeExportKit';
 
-export const money = v => { const n = Number(v) || 0; return `${n < 0 ? '-' : ''}₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`; };
+export const money = v => { const n = Number(v) || 0; return `${n < 0 ? '-' : ''}₹${Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; };
 export const monthRange = () => presetRange(RANGE_PRESETS.find(p => p.key === 'month'));
 export const todayIso = () => presetRange(RANGE_PRESETS.find(p => p.key === 'today'))[0];
 

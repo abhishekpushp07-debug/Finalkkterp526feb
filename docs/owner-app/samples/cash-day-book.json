@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.0.0",
+ "guide_version": "3.1.0",
  "report": {
   "id": "cash-day-book",
   "name": "Cash Day Book",
@@ -41,7 +41,7 @@
     {
      "label": "Cash aaya",
      "value": 0.0,
-     "kind": "money",
+     "kind": "money2",
      "tone": "green",
      "sub": "",
      "was": null
@@ -49,7 +49,7 @@
     {
      "label": "Cash gaya",
      "value": 0.0,
-     "kind": "money",
+     "kind": "money2",
      "tone": "rose",
      "sub": "",
      "was": null
@@ -57,7 +57,7 @@
     {
      "label": "Net cash",
      "value": 0.0,
-     "kind": "money",
+     "kind": "money2",
      "tone": "teal",
      "sub": "",
      "was": null
@@ -86,7 +86,7 @@
     {
      "key": "opening",
      "label": "Opening",
-     "kind": "money"
+     "kind": "money2"
     },
     "... 5 more"
    ],

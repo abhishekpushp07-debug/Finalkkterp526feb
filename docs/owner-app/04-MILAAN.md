@@ -129,11 +129,11 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Debits (Dr): pipeline = website | 114312.48 | 114312.48 | OK |
+| Debits (Dr): pipeline = website | 114332.21 | 114332.21 | OK |
 | Credits (Cr): pipeline = website | 38850.0 | 38850.0 | OK |
-| Closing Balance: pipeline = website | 75462.48 | 75462.48 | OK |
-| Opening + Debits − Credits = Closing | 75462.48 | 75462.48 | OK |
-| Debits: every entry added = card | 114312.48 | 114312.48 | OK |
+| Closing Balance: pipeline = website | 75482.21 | 75482.21 | OK |
+| Opening + Debits − Credits = Closing | 75482.21 | 75482.21 | OK |
+| Debits: every entry added = card | 114332.21 | 114332.21 | OK |
 | Credits: every entry added = card | 38850.0 | 38850.0 | OK |
 
 ### Lender Statements (monthly) (`lender-statements`) — khuli: haan
@@ -856,7 +856,7 @@ Poora nateeja: **sab OK**
 | Open Deals: pipeline = website | 19 | 19 | OK |
 | Total Pending: pipeline = website | 139420.0 | 139420.0 | OK |
 | Excess Collection: pipeline = website | 0.0 | 0.0 | OK |
-| Oldest Days: pipeline = website | 2 | 2 | OK |
+| Oldest Days: pipeline = website | 3 | 3 | OK |
 | Total Pending: every line added = tile | 139420.0 | 139420.0 | OK |
 | Records: pipeline = website | 19 | 19 | OK |
 
@@ -1033,11 +1033,11 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Unchecked: pipeline = website | 1560 | 1560 | OK |
-| All Pending: pipeline = website | 1366 | 1366 | OK |
+| Unchecked: pipeline = website | 1562 | 1562 | OK |
+| All Pending: pipeline = website | 1368 | 1368 | OK |
 | 2nd Opinion: pipeline = website | 8 | 8 | OK |
-| Type-wise: every type added = website | 1560 | 1560 | OK |
-| List (All Pending): entries on the pipeline = website | 1366 | 1366 | OK |
+| Type-wise: every type added = website | 1562 | 1562 | OK |
+| List (All Pending): entries on the pipeline = website | 1368 | 1368 | OK |
 
 ## Test company: Test company D, wallet + PC (Owner)
 

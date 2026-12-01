@@ -3,11 +3,10 @@ import api from './managedAxios';
 
 export const showcaseApi = { figures: () => api.get('/api/home/showcase').then(r => r.data) };
 
+// Full amount to the paisa: no Lakh / Crore short form (owner rule).
 export const shortInr = (value) => {
-  const n = Number(value || 0), a = Math.abs(n), sign = n < 0 ? '-' : '';
-  if (a >= 1e7) return `${sign}₹${(a / 1e7).toFixed(2)} Cr`;
-  if (a >= 1e5) return `${sign}₹${(a / 1e5).toFixed(2)} L`;
-  return `${sign}₹${a.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  const n = Number(value || 0), a = Math.abs(n), sign = n < 0 && a >= 0.005 ? '-' : '';
+  return `${sign}₹${a.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;

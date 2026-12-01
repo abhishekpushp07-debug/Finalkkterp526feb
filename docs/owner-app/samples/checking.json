@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.0.0",
+ "guide_version": "3.1.0",
  "report": {
   "id": "checking",
   "name": "Checking dashboard (sirf dekhna)",
@@ -43,7 +43,7 @@
      "id": "payments",
      "name": "Payment (25)"
     },
-    "... 24 more"
+    "... 25 more"
    ],
    "sites": [
     {

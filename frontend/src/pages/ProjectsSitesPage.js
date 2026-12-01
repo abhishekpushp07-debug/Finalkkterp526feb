@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DriveShortcut } from '../components/drive/DriveShortcut';
-import { projectAPI, siteAPI } from '../services/api';
+import { projectAPI, siteAPI, formatCurrency } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { Link } from 'react-router-dom';
@@ -202,7 +202,7 @@ const ProjectsSitesPage = () => {
                 <div className="flex items-center gap-2">
                   {project.work_order_value && (
                     <span className="px-3 py-1 rounded-full text-sm font-bold" style={{ background: `rgba(${PALETTE[idx % PALETTE.length].shadow}, 0.1)`, color: PALETTE[idx % PALETTE.length].accent }}>
-                      ₹{parseFloat(project.work_order_value).toLocaleString('en-IN')}
+                      {formatCurrency(parseFloat(project.work_order_value))}
                     </span>
                   )}
                   {hasPermission('masters.project.edit') && (

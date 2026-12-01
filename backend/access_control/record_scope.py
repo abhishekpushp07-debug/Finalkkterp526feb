@@ -14,7 +14,7 @@ SOURCES = {
     "parties": "masters.party", "items": "masters.item", "units": "masters.unit", "vehicles": "masters.vehicle",
     "equipment": "masters.equipment", "bank_accounts": "masters.bank", "designations": "masters.designation",
     "item_categories": "masters.item_category", "expense_categories": "masters.expense_category",
-    "labour_categories": "masters.labour_category", "hsn_codes": "masters.hsn_code",
+    "labour_categories": "masters.labour_category", "hsn_codes": "masters.hsn_code", "bg_purposes": "masters.bg_purpose",
     "item_unit_mappings": "masters.item_unit_mapping", "item_supplier_mappings": "masters.item_supplier_mapping",
 }
 
@@ -33,7 +33,7 @@ async def authorized_record(user, module, record_id, allow_deleted=False):
     deleted = False
     if not row and allow_deleted:
         event = await db.audit_logs.find_one({"company_id": user["company_id"], "audit_version": 2,
-            "module_name": module, "record_id": record_id, "action": "delete"}, {"_id": 0, "old_values": 1})
+            "module_name": module, "record_id": record_id, "action": {"$in": ["delete", "deleted"]}}, {"_id": 0, "old_values": 1})
         row = (event or {}).get("old_values")
         deleted = bool(row)
     if not row:

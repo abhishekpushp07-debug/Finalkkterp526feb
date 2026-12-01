@@ -157,15 +157,19 @@ def test_past_date_and_next_30_days_show_and_no_money_moves(st):
         made_fd.append(r.json()["fd"]["id"])
         return r.json()["fd"]["id"]
 
-    def bg(tag, start, end):
+    tender = st["call"]("GET", "/fd-bg/purposes").json()["purposes"][0]["id"]
+
+    def bg(tag, start, end, fd_id):
+        # Owner rule 2026-12-01: a new BG stands on a free FD of its own site and has a BG Purpose.
         r = st["call"]("POST", "/fd-bg/bg", json={"site_id": st["site"], "bank_account_id": st["bank"], "bg_number": f"{TAG}-{tag}", "bg_amount": 500,
                                                   "issue_date": (today + timedelta(days=start)).isoformat(), "expiry_date": (today + timedelta(days=end)).isoformat(),
-                                                  "notes": "TEST290 haal"})
+                                                  "linked_fd_id": fd_id, "purpose_id": tender, "notes": "TEST290 haal"})
         assert r.status_code == 200, r.text
         made_bg.append(r.json()["bg"]["id"])
         return r.json()["bg"]["id"]
     try:
-        late_fd, soon_fd, late_bg, soon_bg = fd("FD-LATE", -60, -9), fd("FD-SOON", -60, 10), bg("BG-LATE", -60, -3), bg("BG-SOON", -60, 5)
+        late_fd, soon_fd = fd("FD-LATE", -60, -9), fd("FD-SOON", -60, 10)
+        late_bg, soon_bg = bg("BG-LATE", -60, -3, late_fd), bg("BG-SOON", -60, 5, soon_fd)
         fds, bgs, s = lists(st)
         row = lambda rows, key: next(r for r in rows if r["id"] == key)["haal"]  # noqa: E731
         assert (row(fds, late_fd)["state"], row(fds, late_fd)["days"]) == ("overdue", -9)
@@ -180,11 +184,11 @@ def test_past_date_and_next_30_days_show_and_no_money_moves(st):
         plan = row(lists(st)[0], soon_fd)
         assert (plan["state"], plan["date"], plan["days"], plan["marked"]) == ("to_be_broken", (today + timedelta(days=4)).isoformat(), 10, True)
     finally:
+        for key in made_bg:
+            assert st["call"]("POST", f"/fd-bg/bg/{key}/close").status_code == 200
         for key in made_fd:
             r = st["call"]("POST", f"/fd-bg/fd/{key}/close", json={"amount_received": 0, "interest_earned": 0, "close_date": today.isoformat(), "reason": "TEST290 cleanup"})
             assert r.status_code == 200, r.text
-        for key in made_bg:
-            assert st["call"]("POST", f"/fd-bg/bg/{key}/close").status_code == 200
     fds, bgs, s = lists(st)
     for key in made_fd:
         h = next(f for f in fds if f["id"] == key)["haal"]

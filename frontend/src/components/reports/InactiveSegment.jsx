@@ -6,7 +6,7 @@ import { groupSum, segmentRows } from './siteSegments';
 const Tile = ({ label, value, tone, testId }) => (
   <div className={`min-w-0 rounded-xl border px-3 py-2 ${tone}`}>
     <p className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">{label}</p>
-    <p className="truncate text-sm font-black tabular-nums" data-testid={testId}>{formatLedgerMoney(value)}</p>
+    <p className="break-words text-sm font-black tabular-nums" style={{ overflowWrap: 'anywhere' }} data-testid={testId}>{formatLedgerMoney(value)}</p>
   </div>
 );
 

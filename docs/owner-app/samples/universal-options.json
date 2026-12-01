@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.0.0",
+ "guide_version": "3.1.0",
  "company": "Full175 Fictional Company",
  "books": [
   {
@@ -73,18 +73,9 @@
  ],
  "units": [
   {
-   "id": "auto",
-   "name": "Auto"
-  },
-  {
-   "id": "cr",
-   "name": "Cr"
-  },
-  {
-   "id": "lakh",
-   "name": "Lakh"
-  },
-  "... 1 more"
+   "id": "exact",
+   "name": "Exact (to the paisa)"
+  }
  ],
  "positions": [
   {
@@ -102,7 +93,7 @@
  ],
  "period": {
   "from": "2026-04-01",
-  "to": "2026-11-30"
+  "to": "2026-12-01"
  },
  "views": [],
  "usual_order": {

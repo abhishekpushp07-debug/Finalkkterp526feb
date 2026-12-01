@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useSite } from '../context/SiteContext';
-import { ledgerAPI, formatDate } from '../services/api';
+import { ledgerAPI, formatDate, formatRate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { usePartyTypes } from '../hooks/useMasterTypes';
 import {
@@ -228,7 +228,7 @@ const InlineDetailCard = ({ entry, onClose }) => {
                           <td style={{padding:'6px 10px',fontWeight:600,color:'#1e293b'}}>{item.item_name}</td>
                           <td style={{padding:'6px 10px',color:'#64748b'}}>{item.unit||'-'}</td>
                           <td style={{padding:'6px 10px',textAlign:'right',color:'#1e293b'}}>{item.quantity}</td>
-                          <td style={{padding:'6px 10px',textAlign:'right',color:'#1e293b'}}>{formatCurrency(item.rate)}</td>
+                          <td style={{padding:'6px 10px',textAlign:'right',color:'#1e293b'}}>{formatRate(item.rate)}</td>
                           <td style={{padding:'6px 10px',textAlign:'right',fontWeight:700,color:'#1e293b'}}>{formatCurrency(item.amount)}</td>
                         </tr>
                       ))}

@@ -142,10 +142,12 @@ def test_create_close_record_only_no_bank_move(owner):
         assert r.status_code == 200, r.text
         made_fd.append(r.json()["fd"]["id"])
 
+        # Owner rule 2026-12-01: a new BG stands on a free FD of its own site and has a BG Purpose.
+        tender = owner.get(f"{BASE_URL}/api/fd-bg/purposes").json()["purposes"][0]["id"]
         r = owner.post(f"{BASE_URL}/api/fd-bg/bg", json={
             "site_id": s1["id"], "bank_account_id": bank_id, "bg_number": f"{tag}-BG-SOON",
             "bg_amount": 500, "issue_date": (today - timedelta(days=60)).isoformat(),
-            "expiry_date": (today + timedelta(days=5)).isoformat(), "notes": "TEST292"})
+            "expiry_date": (today + timedelta(days=5)).isoformat(), "linked_fd_id": made_fd[1], "purpose_id": tender, "notes": "TEST292"})
         assert r.status_code == 200, r.text
         made_bg.append(r.json()["bg"]["id"])
 
@@ -165,13 +167,13 @@ def test_create_close_record_only_no_bank_move(owner):
         assert now["sites"][s1["id"]]["fd"]["record_only"] == 2
         assert now["sites"][s1["id"]]["fd"]["amount"] == 0.0   # record-only is counted, not amounted
     finally:
+        for key in made_bg:
+            rr = owner.post(f"{BASE_URL}/api/fd-bg/bg/{key}/close", json={})
+            assert rr.status_code == 200, rr.text
         for key in made_fd:
             rr = owner.post(f"{BASE_URL}/api/fd-bg/fd/{key}/close", json={
                 "amount_received": 0, "interest_earned": 0,
                 "close_date": today.isoformat(), "reason": "TEST292 cleanup"})
-            assert rr.status_code == 200, rr.text
-        for key in made_bg:
-            rr = owner.post(f"{BASE_URL}/api/fd-bg/bg/{key}/close", json={})
             assert rr.status_code == 200, rr.text
 
     after = owner.get(f"{BASE_URL}/api/fd-bg/intent-summary").json()["watch"]

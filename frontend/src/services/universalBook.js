@@ -6,7 +6,7 @@ const BASE = '/api/universal-report';
 
 export const EMPTY = {
   site_ids: [], party_types: [], party_ids: [], category_ids: [], item_ids: [], positions: [], due_above: null, unpaid_days: null,
-  date_from: null, date_to: null, include_idle: false, compare: 'none', compare_from: null, compare_to: null, unit: 'auto', sections: [], order: [], card_site_ids: [],
+  date_from: null, date_to: null, include_idle: false, compare: 'none', compare_from: null, compare_to: null, unit: 'exact', sections: [], order: [], card_site_ids: [],
 };
 
 // Every chapter key in a full order: the ones `order` names first, the rest after them in the built-in order.

@@ -44,9 +44,12 @@ const FDBGReportsPage = () => {
   const [active, setActive] = useState(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids: '' });
+  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids: '', purpose_ids: '' });
+  const [purposes, setPurposes] = useState([]);
+  const isBgReport = rpt => Number(rpt?.id) >= 4;
 
   useEffect(() => { api.get('/api/fd-bg-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed')); }, []);
+  useEffect(() => { api.get('/api/fd-bg/purposes').then(r => setPurposes(r.data.purposes || [])).catch(() => setPurposes([])); }, []);
 
   const loadReport = useCallback(async (rpt) => {
     setLoading(true); setData(null);
@@ -56,6 +59,7 @@ const FDBGReportsPage = () => {
       if (filters.date_to) params.date_to = filters.date_to;
       if (filters.site_ids) params.site_ids = filters.site_ids;
       ['amount_min', 'amount_max', 'keyword'].forEach(key => { if (filters[key] !== '' && filters[key] != null) params[key] = filters[key]; });
+      if (isBgReport(rpt) && filters.purpose_ids) params.purpose_ids = filters.purpose_ids;
       const r = await api.get(`/api/fd-bg-reports${rpt.endpoint}`, { params });
       setData(r.data);
     } catch (error) { toast.error(error.response?.data?.detail || 'Failed to load report'); }
@@ -115,6 +119,16 @@ const FDBGReportsPage = () => {
           palette={PALETTE[6]}
           testId="fdbg-report-filter-panel"
         />
+
+      {isBgReport(active) && purposes.length > 0 && <div className="flex flex-wrap items-end gap-3" data-testid="fdbg-purpose-filter">
+        <div style={{ minWidth: 220 }}>
+          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>BG Purpose</label>
+          <MultiSelectDropdown options={[...purposes.map(p => ({ value: p.id, label: p.name })), { value: 'none', label: 'No purpose (old BG)' }]}
+            selected={filters.purpose_ids ? filters.purpose_ids.split(',').filter(Boolean) : []} onChange={v => setFilters(f => ({ ...f, purpose_ids: v.join(',') }))}
+            placeholder="All purposes" allLabel="All purposes" data-testid="fdbg-purpose-select" />
+        </div>
+        <Button size="sm" variant="outline" onClick={() => loadReport(active)} data-testid="fdbg-purpose-apply"><Filter className="w-4 h-4 mr-1" />Apply</Button>
+      </div>}
 
       {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
         config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}

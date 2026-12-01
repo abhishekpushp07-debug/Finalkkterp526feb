@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 — Paise tak rakam, Yes / No, guide zip
+
+- Har rakam paise tak: Books ke `bank-book`, `cash-day-book`, `dues-advance-book` waghaira, Checking dashboard aur PC reports ab rakam `money2` me bhejte hain (pehle kuch `money`, bina paise). App number ko sirf format karta hai, badalta nahi.
+- Universal Report: `unit` me ab sirf `exact` (paise tak). Purane `auto` / `cr` / `lakh` maange jaayein to bhi rakam poori aati hai; "Lakh" / "Cr" jaisa chhota roop kahin nahi.
+- Website: Settings → "Android app" par Unlink, Cancel aur Unlink all ab bade Yes / No box ke baad hi hote hain (sirf No ya X se band). App ke niyam me koi badlaav nahi.
+- Website: Settings → "Android app" par **Download guide (.zip)** (sirf Owner) — yahi folder, upar `START-HERE.md` ke saath.
+- Pate, filters, levels, global lists, sign-in: **koi badlaav nahi**.
+
 ## 3.0.0 — Phase 3
 
 - Phone jodna: `POST /phone/link` (8-digit Link code → `device_key`), `POST /phone/open` (`device_key` + PIN → `token`, 8 ghante), `POST /phone/unlink`, `GET /alive`.

@@ -12,8 +12,8 @@ export const CHARGES = [
 const GST_FIELDS = ['gst_percent', ...CHARGES.map(({ key }) => `${key}_gst_percent`)];
 const chargeGst = form => sum(CHARGES.map(({ key }) => money(form[`${key}_charge`]).times(decimal(form[`${key}_gst_percent`])).dividedBy(100)));
 
-// ₹1,021.20 / ₹900: paise are shown only when there are any.
-export const rupees = value => `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(Number(value || 0)) ? 0 : 2, maximumFractionDigits: 2 })}`;
+// ₹1,021.20 / ₹900.00: always to the paisa (owner rule).
+export const rupees = value => `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const priceBillLine = line => {
   const amount = money(decimal(line.quantity).times(decimal(line.rate)));

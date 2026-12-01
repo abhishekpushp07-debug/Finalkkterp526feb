@@ -67,7 +67,7 @@ export const useLastRates = (partyId, lines = []) => {
   return rates;
 };
 
-const money = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const money = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 6 });
 const day = d => { const t = d ? new Date(`${String(d).slice(0, 10)}T00:00:00`) : null; return t && !Number.isNaN(t.getTime()) ? t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 
 export const LastRateHint = ({ last, testId }) => (last ? (

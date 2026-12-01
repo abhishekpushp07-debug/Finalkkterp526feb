@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { History, Loader2, Pencil, Plus, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
-import { formatCurrency, formatDate } from '../../services/api';
+import { formatCurrency, formatDate, formatRate } from '../../services/api';
 import { errText, fieldClass, lrApi, METHOD_LABEL } from './lrKit';
 import { DealDialog } from './DealDialog';
 
@@ -11,7 +11,7 @@ const show = (key, v) => (Array.isArray(v) ? v.map(r => (r?.item_name ? `${r.ite
   : v == null || v === '' ? '—' : key === 'method' ? METHOD_LABEL[v] || v : key === 'fixed_amount' ? formatCurrency(v) : String(v));
 const changeText = changes => Object.entries(changes || {}).map(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) && 'from' in v
   ? `${WORDS[k] || k}: ${show(k, v.from)} → ${show(k, v.to)}` : `${WORDS[k] || k}: ${show(k, v)}`)).join(' · ');
-const ratesText = p => (p.rates || []).map(r => `${r.item_name} ${formatCurrency(r.rate)}/${r.unit}`).join(', ');
+const ratesText = p => (p.rates || []).map(r => `${r.item_name} ${formatRate(r.rate)}/${r.unit}`).join(', ');
 
 const StatusBox = ({ deal, part, onDone, onClose }) => {
   const [reason, setReason] = useState('');

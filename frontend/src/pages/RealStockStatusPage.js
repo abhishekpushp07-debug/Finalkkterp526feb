@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency } from '../services/api';
+import { formatCurrency, formatRate } from '../services/api';
 import {
   ArrowLeft, Package, Loader2, ChevronDown, ChevronUp, Filter, X,
   ArrowUpRight, ArrowDownLeft,
@@ -359,7 +359,7 @@ const ItemDetailCard = ({ card, idx = 0 }) => {
           <div style={{ display: 'flex', gap: 16 }}>
             <div><p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 2px' }}>Quantity</p><p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{card.total_bought_qty?.toLocaleString('en-IN')} {card.unit}</p></div>
             <div><p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 2px' }}>Value</p><p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{formatCurrency(card.total_bought_value)}</p></div>
-            <div><p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 2px' }}>Avg Rate</p><p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{formatCurrency(card.avg_rate)}/{card.unit}</p></div>
+            <div><p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 2px' }}>Avg Rate</p><p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{formatRate(card.avg_rate)}/{card.unit}</p></div>
           </div>
         </div>
 

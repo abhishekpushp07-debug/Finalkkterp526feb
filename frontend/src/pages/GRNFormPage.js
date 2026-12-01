@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
-import { inventoryAPI } from '../services/api';
+import { inventoryAPI, formatCurrency } from '../services/api';
 import { ArrowLeft, ArrowDownToLine, Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -204,7 +204,7 @@ const GRNFormPage = () => {
                   <div className="md:col-span-2 flex items-end justify-between">
                     <div className="text-right">
                       <span className="text-xs text-slate-500">Amount</span>
-                      <p className="text-lg font-bold text-emerald-600">₹{(line.amount || 0).toLocaleString('en-IN')}</p>
+                      <p className="text-lg font-bold text-emerald-600">{formatCurrency(line.amount || 0)}</p>
                     </div>
                     {form.items.length > 1 && (
                       <Button type="button" variant="ghost" size="sm" onClick={() => removeLine(i)} className="text-red-500">
@@ -219,7 +219,7 @@ const GRNFormPage = () => {
           <div className="mt-4 pt-4 border-t flex justify-end">
             <div className="text-right">
               <span className="text-slate-500">Total Value</span>
-              <p className="text-2xl font-bold text-emerald-600" data-testid="grn-total">₹{total.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-emerald-600" data-testid="grn-total">{formatCurrency(total)}</p>
             </div>
           </div>
           </>}

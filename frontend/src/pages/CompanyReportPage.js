@@ -290,7 +290,7 @@ const GrandBanner = ({ gt, fmt, color, title }) => (
 );
 
 const DrillPanel = ({ drill, onClose, color, titleKey, typeKey }) => {
-  const fmt = v => v===0?'₹0':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})}`:`₹${v.toLocaleString('en-IN',{maximumFractionDigits:0})}`);
+  const fmt = v => v===0?'₹0.00':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`₹${v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
   if (!drill) return null;
   return (
     <div style={{ position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }} onClick={onClose}>
@@ -325,7 +325,7 @@ const ConcurrentSupplierModal = ({ onClose, period }) => {
   const [expanded, setExpanded] = useState({});
   const [drill, setDrill] = useState(null);
   const COLOR = '#0f766e';
-  const fmt = v => v===0?'₹0':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})}`:`₹${v.toLocaleString('en-IN',{maximumFractionDigits:0})}`);
+  const fmt = v => v===0?'₹0.00':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`₹${v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
   const filtered = (data?.suppliers||[]).filter(s=>!search||s.supplier_name.toLowerCase().includes(search.toLowerCase()));
 
   return (
@@ -402,7 +402,7 @@ const ConcurrentPartyModal = ({ onClose, period }) => {
   const [expanded, setExpanded] = useState({});
   const [drill, setDrill] = useState(null);
   const COLOR = '#4f46e5';
-  const fmt = v => v===0?'₹0':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})}`:`₹${v.toLocaleString('en-IN',{maximumFractionDigits:0})}`);
+  const fmt = v => v===0?'₹0.00':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`₹${v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
   const getPTC = pt => ({ supplier:'#0f766e',staff:'#7c3aed',lender:'#ca8a04',contractor:'#0891b2',labour:'#ea580c' }[pt?.toLowerCase()]||'#475569');
   const filtered = (data?.parties||[]).filter(p=>!search||p.party_name.toLowerCase().includes(search.toLowerCase()));
 
@@ -482,7 +482,7 @@ const LoanAggregateModal = ({ kpi, onClose }) => {
   const loans = kpi?.loan_summaries || [];
   const [search, setSearch] = useState('');
   const filtered = loans.filter(l => !search || l.loan_name.toLowerCase().includes(search.toLowerCase()) || l.lender_name.toLowerCase().includes(search.toLowerCase()));
-  const fmt = v => v === 0 ? '₹0' : (v < 0 ? `-₹${Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})}` : `₹${v.toLocaleString('en-IN',{maximumFractionDigits:0})}`);
+  const fmt = v => v === 0 ? '₹0.00' : (v < 0 ? `-₹${Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}` : `₹${v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
   const pct = (a, b) => b > 0 ? (a/b*100).toFixed(1)+'%' : '—';
 
   const totalOutstanding = loans.reduce((s,l)=>s+l.principal_outstanding,0);
@@ -614,7 +614,7 @@ const LoanAggregateModal = ({ kpi, onClose }) => {
 // ── Expense Aggregate Modal (KPI #41) ─────────────────────────────────────────
 const ExpenseAggregateModal = ({ kpi, onClose }) => {
   const eb = kpi?.expense_breakdown || {};
-  const fmt = v => v===0?'₹0':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})}`:`₹${v.toLocaleString('en-IN',{maximumFractionDigits:0})}`);
+  const fmt = v => v===0?'₹0.00':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`₹${v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
   const total = eb.total || 0;
   const pct = v => total > 0 ? (v/total*100).toFixed(1) : '0.0';
 
@@ -754,8 +754,8 @@ const PartyAggModal = ({ onClose, period }) => {
   }, [period]);
 
   const fmt = v => {
-    if (v === 0) return '₹0';
-    const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    if (v === 0) return '₹0.00';
+    const abs = Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return v < 0 ? `-₹${abs}` : `₹${abs}`;
   };
 
@@ -1037,8 +1037,8 @@ const SupplierAggModal = ({ onClose, period }) => {
   }, [period]);
 
   const fmt = v => {
-    if (v === 0) return '₹0';
-    const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    if (v === 0) return '₹0.00';
+    const abs = Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return v < 0 ? `-₹${abs}` : `₹${abs}`;
   };
 
@@ -2129,7 +2129,7 @@ const CompanyReportPage = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12, paddingTop: 16, borderTop: '1px solid #f1f5f9' }}>
               {[
                 { label: 'Recognised Income', value: formatCurrency((g.effective_revenue||0)+(g.income_from_source||0)), color: '#059669', shadow: '5,150,105',
-                  sub: g.total_other_income > 0 ? `incl. ₹${Math.round((g.total_other_income||0)/100000*10)/10}L other income` : null },
+                  sub: g.total_other_income > 0 ? `incl. ${formatCurrency(g.total_other_income || 0)} other income` : null },
                 { label: 'Total Expense', value: formatCurrency(g.total_expense ?? 0), color: '#dc2626', shadow: '220,38,38',
                   sub: `Bills + supplier advance + payments + other + transfer kharcha` },
                 { label: 'Current Status', value: formatCurrency(gStatus), color: gStatus>=0?'#059669':'#dc2626', shadow: gStatus>=0?'5,150,105':'220,38,38',

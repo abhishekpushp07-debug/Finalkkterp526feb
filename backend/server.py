@@ -578,7 +578,7 @@ ID_LOOKUP_COLLECTIONS = (
     "payment_types", "roznamcha_entries", "roznamcha_wallets", "salary_payments", "site_transfers_v2",
     "staff_advance_settlements", "staff_advances", "units", "wp_stage", "wp_stage_material_plan",
     "wp_stage_plan_monthly", "salary_slips", "salary_staff", "p2_deals", "sites", "projects", "parties", "items",
-    "special_expenses", "monthly_budgets", "fd_cash_movements", "govt_receipts",
+    "special_expenses", "monthly_budgets", "fd_cash_movements", "govt_receipts", "bg_purposes", "fd_bg_deleted",
 )
 
 

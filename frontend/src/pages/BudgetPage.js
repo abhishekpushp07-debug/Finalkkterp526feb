@@ -26,7 +26,7 @@ api.interceptors.request.use(c => {
 
 const fmt = v => {
   if (v === null || v === undefined) return '—';
-  const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  const abs = Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `-₹${abs}` : `₹${abs}`;
 };
 
@@ -191,7 +191,7 @@ const AddCategoryModal = ({ onClose, onAdded }) => {
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-      onClick={onClose}>
+      data-testid="budget-add-category-overlay">
       <div data-fs-panel="" onClick={e => e.stopPropagation()}
         style={{ width: '90%', maxWidth: 400, background: '#fff', borderRadius: 20, overflow: 'hidden', boxShadow: '0 -8px 48px rgba(0,0,0,0.2)' }}>
         <div style={{ background: 'linear-gradient(135deg,#0d9488,#0891b2)', padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

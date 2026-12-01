@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import {
-  Plus, Loader2, Eye, X, Filter, Shield, Link2, DollarSign, Download
+  Plus, Loader2, Eye, X, Filter, Shield, Link2, DollarSign, Download, Pencil, Trash2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -17,7 +17,8 @@ import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
 import { IntentBar, IntentSwitch, FdBreakWarning, matchesIntent } from '../components/fdbg/BreakIntent';
 import { HaalChip, byDaysLeft, matchesHaal } from '../components/fdbg/Haal';
-import { BGLienField } from '../components/access/SourceFields';
+import { BGPurposeField, BGFreeFdField, purposeText } from '../components/fdbg/BGFormFields';
+import { DeleteWithReason } from '../components/fdbg/DeleteWithReason';
 import { bankAccountLabel, loadBankOptions } from '../services/bankOptions';
 import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
@@ -33,6 +34,11 @@ const CHARGE_TYPES = ["COMMISSION", "STAMP", "SWIFT", "PROCESSING", "GST", "OTHE
 const CHARGE_LABELS = { COMMISSION: 'Commission', STAMP: 'Stamp duty', SWIFT: 'SWIFT / transmission', PROCESSING: 'Processing fee', GST: 'GST only', OTHER: 'Other' };
 const freshCharge = () => ({ charge_date: todayIST(), charge_type: 'COMMISSION', amount: '', gst_amount: '0', payment_reference: '', remarks: '' });
 const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-slate-100 text-slate-600', EXPIRED: 'bg-red-100 text-red-600', CLAIMED: 'bg-red-100 text-red-700' };
+const freshForm = () => ({ site_id: '', bg_number: '', bank_account_id: '', beneficiary_name: '', bg_amount: '', issue_date: todayIST(), expiry_date: '', linked_fd_id: '', lien_amount: '', purpose_id: '', purpose_note: '', notes: '' });
+const editForm = b => ({ site_id: b.site_id || '', bg_number: b.bg_number || '', bank_account_id: b.bank_account_id || '', beneficiary_name: b.beneficiary_name || '', bg_amount: String(b.bg_amount ?? ''),
+  issue_date: b.issue_date || '', expiry_date: b.expiry_date || '', linked_fd_id: b.linked_fd_id || '', lien_amount: b.linked_fd_id && b.lien_amount != null ? String(b.lien_amount) : '',
+  purpose_id: b.purpose_id || '', purpose_note: b.purpose_note || '', notes: b.notes || '' });
+const deleteBlock = b => (b.status !== 'ACTIVE' ? 'This BG is closed: it cannot be deleted' : Number(b.total_charges) > 0 ? 'This BG has charges: it cannot be deleted' : '');
 
 const BGPage = () => {
   const navigate = useNavigate();
@@ -43,8 +49,11 @@ const BGPage = () => {
   const requestedSource = sourceParams.get('source');
   const { sites } = useSite();
   const [bgs, setBgs] = useState([]);
-  const [fds, setFds] = useState([]);
+  const [purposes, setPurposes] = useState([]);
   const [banks, setBanks] = useState([]);
+  const [editBg, setEditBg] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const [purposePick, setPurposePick] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [showCharge, setShowCharge] = useState(null);
@@ -53,7 +62,7 @@ const BGPage = () => {
   const chargePhotos = useFormPhotos();
   const [detailData, setDetailData] = useState(null);
   const [filters, setFilters] = useState({ site_id: '', status: '' });
-  const [form, setForm] = useState({ site_id: '', bg_number: '', bank_account_id: '', beneficiary_name: '', bg_amount: '', issue_date: todayIST(), expiry_date: '', linked_fd_id: '', notes: '' });
+  const [form, setForm] = useState(freshForm);
   const [chargeForm, setChargeForm] = useState(freshCharge);
 
   const load = async () => {
@@ -65,11 +74,11 @@ const BGPage = () => {
       const bgR = await api.get('/api/fd-bg/bg', { params });
       setBgs(bgR.data.bgs || []); setIntentKey(k => k + 1);
       // Optional create-form selectors must not suppress authorized BG reads.
-      const [fdR, bankR] = await Promise.allSettled([
-        api.get('/api/fd-bg/fd', { params: { status: 'ACTIVE' } }),
+      const [purposeR, bankR] = await Promise.allSettled([
+        api.get('/api/fd-bg/purposes'),
         loadBankOptions(),
       ]);
-      setFds(fdR.status === 'fulfilled' ? fdR.value.data.fds || [] : []);
+      setPurposes(purposeR.status === 'fulfilled' ? purposeR.value.data.purposes || [] : []);
       setBanks(bankR.status === 'fulfilled' ? bankR.value : []);
     } catch { toast.error('Failed to load'); }
     finally { setLoading(false); }
@@ -78,13 +87,37 @@ const BGPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, []);
 
-  const createBG = async (e) => {
+  const openNew = () => { setEditBg(null); setForm(freshForm()); setShowForm(true); };
+  const openEdit = b => { setEditBg(b); setForm(editForm(b)); setShowForm(true); };
+  const oldWithoutFd = Boolean(editBg && !editBg.linked_fd_id);
+  const purposeNeeded = !editBg || Boolean(editBg.purpose_id);
+
+  const saveBG = async (e) => {
     e.preventDefault();
     if (!form.site_id || !form.bg_number || !form.bank_account_id || !form.bg_amount) { toast.error('Fill required fields'); return; }
+    if (!form.linked_fd_id && !oldWithoutFd) { toast.error('Choose the Linked FD'); return; }
+    if (purposeNeeded && !form.purpose_id) { toast.error('Choose the BG Purpose'); return; }
+    if (purposes.find(p => p.id === form.purpose_id)?.is_others && !form.purpose_note.trim()) { toast.error('Write a short note for Others'); return; }
+    const body = { ...form, bg_amount: parseFloat(form.bg_amount), linked_fd_id: form.linked_fd_id || null, lien_amount: form.linked_fd_id && form.lien_amount !== '' && form.lien_amount != null ? Number(form.lien_amount) : null,
+      purpose_id: form.purpose_id || null, purpose_note: form.purpose_note.trim() || null };
     try {
-      const res = await api.post('/api/fd-bg/bg', { ...form, bg_amount: parseFloat(form.bg_amount), linked_fd_id: form.linked_fd_id || null, lien_amount: form.linked_fd_id && form.lien_amount !== '' && form.lien_amount != null ? Number(form.lien_amount) : null });
+      if (editBg) {
+        await api.put(`/api/fd-bg/bg/${editBg.id}`, body);
+        toast.success('BG updated · sent to Checking'); setShowForm(false); load();
+        if (showDetail === editBg.id) loadDetail(editBg.id);
+        return;
+      }
+      const res = await api.post('/api/fd-bg/bg', body);
       toast.success('BG created'); await photos.saveTo('bg_master', res.data?.bg?.id); setShowForm(false); load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
+  };
+
+  const askDelete = b => { const block = deleteBlock(b); if (block) { toast.error(block); return; } setDeleting(b); };
+  const deleteBG = async reason => {
+    try {
+      const r = await api.post(`/api/fd-bg/bg/${deleting.id}/delete`, { reason });
+      toast.success(r.data?.message || 'BG deleted'); if (showDetail === deleting.id) setShowDetail(null); load(); return true;
+    } catch (err) { toast.error(err.response?.data?.detail || 'Delete failed'); return false; }
   };
 
   const addCharge = async (e) => {
@@ -121,7 +154,7 @@ const BGPage = () => {
   const chargeTotal = Math.round(((Number(chargeForm.amount) || 0) + (Number(chargeForm.gst_amount) || 0)) * 100) / 100;
   const activeBGs = bgs.filter(b => b.status === 'ACTIVE');
   const totalCharges = bgs.reduce((s, b) => s + (b.total_charges || 0), 0);
-  const filteredFDs = fds.filter(f => f.funding_basis !== 'record_only' && (!form.bank_account_id || f.bank_account_id === form.bank_account_id));
+  const purposeOk = b => !purposePick.length || purposePick.includes(b.purpose_id || 'none');
 
   return (
     <div className="space-y-5" data-testid="bg-page">
@@ -131,7 +164,7 @@ const BGPage = () => {
           <div><h1 className="text-2xl font-bold text-slate-900">Bank Guarantees</h1><p className="text-sm text-slate-500">BG tracking — charges ARE site expenses</p></div>
           <DriveShortcut root="bg" label="BG ka Drive folder" />
         </div>
-        <Button onClick={() => setShowForm(true)} className="bg-violet-600 hover:bg-violet-700" data-testid="new-bg-btn"><Plus className="w-4 h-4 mr-2" />New BG</Button>
+        <Button onClick={openNew} className="bg-violet-600 hover:bg-violet-700" data-testid="new-bg-btn"><Plus className="w-4 h-4 mr-2" />New BG</Button>
       </div>
 
       <IntentBar page="bg" intent={intent} onPick={setIntent} refreshKey={intentKey} haalPick={haalPick} onHaal={setHaalPick} />
@@ -161,6 +194,10 @@ const BGPage = () => {
             <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Status</label>
             <Select value={filters.status || 'all'} onValueChange={v => setFilters(f => ({ ...f, status: v === 'all' ? '' : v }))}><SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="ACTIVE">Active</SelectItem><SelectItem value="CLOSED">Closed</SelectItem></SelectContent></Select>
           </div>
+          <div style={{ minWidth: 180 }}>
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Purpose</label>
+            <MultiSelectDropdown options={[...purposes.map(p => ({ value: p.id, label: p.name })), { value: 'none', label: 'No purpose (old BG)' }]} selected={purposePick} onChange={setPurposePick} placeholder="All purposes" allLabel="All purposes" data-testid="filter-purpose" />
+          </div>
           <button onClick={load} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PALETTE[1].accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PALETTE[1].shadow},0.08)`, border: `1px solid rgba(${PALETTE[1].shadow},0.2)`, marginTop: 20 }}>
             <Filter style={{ width: 13, height: 13 }} />Apply
           </button>
@@ -173,6 +210,7 @@ const BGPage = () => {
             { key: 'bg_number', label: 'BG No', priority: 1, render: b => <span className="font-mono text-violet-700 font-medium">{b.bg_number}</span> },
             { key: 'bg_amount', label: 'BG Amount', priority: 1, align: 'right', render: b => <span className="font-semibold">{formatCurrency(b.bg_amount)}</span> },
             { key: 'site_name', label: 'Site', priority: 2, render: b => <span className="text-slate-700">{b.site_name}</span> },
+            { key: 'purpose', label: 'Purpose', priority: 2, render: b => <span className="text-xs text-slate-700" data-testid={`bg-purpose-${b.id}`}>{purposeText(b)}</span> },
             { key: 'bank_name', label: 'Bank', priority: 3, render: b => <span className="text-slate-600 text-xs">{b.bank_name}</span> },
             { key: 'total_charges', label: 'Charges', priority: 2, align: 'right', render: b => <span className="text-red-600">{formatCurrency(b.total_charges)}</span> },
             { key: 'expiry_date', label: 'Expiry', priority: 3, render: b => <span className="text-slate-600 text-xs">{formatDate(b.expiry_date)}</span> },
@@ -186,10 +224,12 @@ const BGPage = () => {
                 <GlobalHistoryButton module="bg_master" recordId={b.id} testId={`bg-history-${b.id}`} />
                 <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); loadDetail(b.id); }} data-testid={`bg-view-${b.id}`} aria-label={`View bank guarantee ${b.bg_number}`}><Eye className="w-4 h-4" /></Button>
                 {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); openCharge(b.id); }} data-access-permission="finance.fd_bg.create" data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
+                {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); openEdit(b); }} data-access-permission="finance.fd_bg.edit" data-testid={`bg-edit-${b.id}`} aria-label={`Edit bank guarantee ${b.bg_number}`}><Pencil className="w-4 h-4 text-slate-600" /></Button>}
+                <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); askDelete(b); }} data-access-permission="finance.fd_bg.delete" data-testid={`bg-delete-${b.id}`} aria-label={`Delete bank guarantee ${b.bg_number}`}><Trash2 className="w-4 h-4 text-rose-600" /></Button>
               </div>
             )},
           ]}
-          data={byDaysLeft(bgs.filter(b => matchesIntent(b, intent) && matchesHaal(b, haalPick)))}
+          data={byDaysLeft(bgs.filter(b => matchesIntent(b, intent) && matchesHaal(b, haalPick) && purposeOk(b)))}
           testIdPrefix="bg"
           emptyMessage="No Bank Guarantees"
         />
@@ -199,21 +239,21 @@ const BGPage = () => {
       <ReportModal
         open={showForm}
         onClose={() => setShowForm(false)}
-        title="Create Bank Guarantee"
-        subtitle="New BG instrument entry"
+        title={editBg ? `Edit BG ${editBg.bg_number}` : 'Create Bank Guarantee'}
+        subtitle={editBg ? 'Saving sends this BG back to Checking' : 'New BG instrument entry'}
         palette={PALETTE[1]}
         size="md"
         testId="bg-form-modal"
         footer={
           <>
             <ReportModalBtn label="Cancel" variant="secondary" palette={PALETTE[1]} onClick={() => setShowForm(false)} testId="bg-cancel-btn" />
-            <ReportModalBtn label="Create BG" variant="primary" palette={PALETTE[1]} onClick={() => document.getElementById('bg-create-form')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))} testId="create-bg-btn" />
+            <ReportModalBtn label={editBg ? 'Save changes' : 'Create BG'} variant="primary" palette={PALETTE[1]} onClick={() => document.getElementById('bg-create-form')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))} testId="create-bg-btn" />
           </>
         }
       >
-        <form id="bg-create-form" onSubmit={createBG} data-access-permission="finance.fd_bg.create" className="space-y-3">
+        <form id="bg-create-form" onSubmit={saveBG} data-access-permission={editBg ? 'finance.fd_bg.edit' : 'finance.fd_bg.create'} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="bg-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v, ...(v !== f.site_id ? { linked_fd_id: '', lien_amount: '' } : {}) }))}><SelectTrigger data-testid="bg-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="bg-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id} data-testid={`bg-bank-option-${b.id}`}>{bankAccountLabel(b)}</SelectItem>)}</SelectContent></Select></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -225,14 +265,9 @@ const BGPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Issue Date</label><Input type="date" value={form.issue_date} onChange={e => setForm(f => ({ ...f, issue_date: e.target.value }))} /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Expiry Date *</label><Input type="date" value={form.expiry_date} onChange={e => setForm(f => ({ ...f, expiry_date: e.target.value }))} data-testid="bg-expiry" /></div>
               </div>
-              <div><label className="text-xs text-slate-500 block mb-1">Linked FD (optional)</label>
-                {form.linked_fd_id && <BGLienField value={form.lien_amount} onLienChange={value => setForm(f => ({ ...f, lien_amount: value }))} />}
-                <Select value={form.linked_fd_id || 'none'} onValueChange={v => setForm(f => ({ ...f, linked_fd_id: v === 'none' ? '' : v }))}>
-                  <SelectTrigger data-testid="bg-linked-fd"><SelectValue placeholder="None" /></SelectTrigger>
-                  <SelectContent><SelectItem value="none">None</SelectItem>{filteredFDs.map(f => <SelectItem key={f.id} value={f.id} data-testid={`bg-fd-option-${f.id}`}>{f.fd_number} · {f.site_name} · {formatCurrency(f.principal_remaining ?? f.principal_amount)}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-          <FormPhotos photos={photos} siteId={form.site_id} />
+              <BGPurposeField purposes={purposes} value={form.purpose_id} note={form.purpose_note} required={purposeNeeded} onChange={part => setForm(f => ({ ...f, ...part }))} />
+              <BGFreeFdField siteId={form.site_id} bgId={editBg?.id} value={form.linked_fd_id} lien={form.lien_amount} allowNone={oldWithoutFd} onChange={part => setForm(f => ({ ...f, ...part }))} />
+          {!editBg && <FormPhotos photos={photos} siteId={form.site_id} />}
         </form>
       </ReportModal>
 
@@ -280,6 +315,8 @@ const BGPage = () => {
         testId="bg-detail-modal"
         footer={detailData?.bg?.status === 'ACTIVE' ? (
           <>
+            <ReportModalBtn label="Delete" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.delete" onClick={() => askDelete(detailData.bg)} testId="bg-detail-delete-btn" />
+            <ReportModalBtn label="Edit" variant="secondary" palette={PALETTE[1]} data-access-permission="finance.fd_bg.edit" onClick={() => openEdit(detailData.bg)} testId="bg-detail-edit-btn" />
             <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.create" onClick={() => openCharge(showDetail)} testId="bg-add-charge-btn" />
             <ReportModalBtn label="Close BG" variant="primary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.edit" onClick={() => closeBG(showDetail)} testId="bg-close-btn" />
           </>
@@ -293,6 +330,7 @@ const BGPage = () => {
               <div style={{ background: 'rgba(5,150,105,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">Linked FD</p><p className="font-bold">{detailData.linked_fd ? detailData.linked_fd.fd_number : 'None'}</p></div>
               <div style={{ background: 'rgba(13,148,136,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">Status</p><p className="font-bold">{detailData.bg.status}</p></div>
             </div>
+            <p className="mb-4 text-sm text-slate-600" data-testid="bg-detail-purpose">Purpose: <b className="text-slate-800">{purposeText(detailData.bg)}</b></p>
             <h3 className="font-semibold text-slate-700 mb-2">Charges ({detailData.charges.length})</h3>
             {detailData.charges.length === 0 ? <p className="text-sm text-slate-400">No charges yet</p> : (
               <table className="w-full text-sm">
@@ -306,6 +344,8 @@ const BGPage = () => {
           </>
         )}
       </ReportModal>
+
+      <DeleteWithReason open={!!deleting} what="BG" name={deleting?.bg_number} onClose={() => setDeleting(null)} onDelete={deleteBG} testId="bg-delete-dialog" />
     </div>
   );
 };

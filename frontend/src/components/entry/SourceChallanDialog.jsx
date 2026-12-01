@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { billAPI, formatCurrency, formatDate } from '../../services/api';
+import { billAPI, formatCurrency, formatDate, formatRate } from '../../services/api';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { ChallanRefsTable } from './ChallanNumbers';
 
@@ -45,7 +45,7 @@ export const SourceChallanDialog = ({ billId, onClose }) => {
                     <tr key={i} className="border-t border-slate-100">
                       <td className="break-words py-2 pr-3 text-slate-800">{line.item_name || '—'}</td>
                       <td className="whitespace-nowrap py-2 pr-3 text-right">{line.quantity} {line.unit}</td>
-                      <td className="whitespace-nowrap py-2 pr-3 text-right">{formatCurrency(line.rate)}</td>
+                      <td className="whitespace-nowrap py-2 pr-3 text-right">{formatRate(line.rate)}</td>
                       <td className="whitespace-nowrap py-2 text-right font-semibold">{formatCurrency(line.amount)}</td>
                     </tr>
                   ))}

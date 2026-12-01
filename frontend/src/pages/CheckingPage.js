@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo, useDeferredValue, memo } from 'react';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { useAuth } from '../context/AuthContext';
-import { checkingAPI, formatCurrency, formatDate } from '../services/api';
+import { checkingAPI, formatCurrency, formatDate, formatRate } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
 import { EntryFields } from '../components/checking/EntryFields';
@@ -72,7 +72,7 @@ const BillDetail = ({ detail }) => (
                   <td style={{ padding:'8px 10px',fontWeight:600,color:'#0f172a' }}>{item.item_name}</td>
                   <td style={{ padding:'8px 10px',color:'#64748b' }}>{item.unit||'-'}</td>
                   <td style={{ padding:'8px 10px',textAlign:'right',color:'#0f172a' }}>{item.quantity}</td>
-                  <td style={{ padding:'8px 10px',textAlign:'right',color:'#0f172a' }}>{formatCurrency(item.rate)}</td>
+                  <td style={{ padding:'8px 10px',textAlign:'right',color:'#0f172a' }} data-testid={`popup-line-rate-${i}`}>{formatRate(item.rate)}</td>
                   <td style={{ padding:'8px 10px',textAlign:'right',fontWeight:700,color:'#0f172a' }}>{formatCurrency(item.amount)}</td>
                 </tr>
               ))}

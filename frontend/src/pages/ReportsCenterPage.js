@@ -185,7 +185,7 @@ const MiniChart = ({ data, xKey = 'month', yKey = 'amount' }) => {
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis dataKey={xKey} tick={{ fontSize: 11 }} />
-          <YAxis tick={{ fontSize: 11 }} tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(1)}L` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
+          <YAxis tick={{ fontSize: 11 }} width={96} tickFormatter={v => Number(v).toLocaleString('en-IN')} />
           <Tooltip formatter={v => formatCurrency(v)} />
           {Object.keys(data[0]).filter(k => k !== xKey && typeof data[0][k] === 'number').slice(0, 3).map((key, i) => (
             <Bar key={key} dataKey={key} fill={COLORS[i % COLORS.length]} radius={[4, 4, 0, 0]} />

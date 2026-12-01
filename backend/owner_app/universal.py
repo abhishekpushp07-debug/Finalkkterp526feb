@@ -6,7 +6,7 @@ from . import kit
 from .kit import F, b, cols
 
 BASE = "/api/universal-report"
-UNITS = [{"id": "auto", "name": "Auto"}, {"id": "cr", "name": "Cr"}, {"id": "lakh", "name": "Lakh"}, {"id": "exact", "name": "Exact"}]
+UNITS = [{"id": "exact", "name": "Exact (to the paisa)"}]   # owner rule 2026-12-01: no Cr / Lakh short form anywhere
 POSITIONS = [{"id": "DUE", "name": "Due"}, {"id": "ADVANCE", "name": "Advance"}, {"id": "SETTLED", "name": "Settled"}]
 # The pickers of the builder, and the global list each one is filled from (the website sends all names at once; the app reads them 50 at a time).
 PICKERS = {"site_ids": "sites", "card_site_ids": "sites", "party_types": "party-types", "party_ids": "parties", "category_ids": "item-categories", "item_ids": "items"}
@@ -88,7 +88,7 @@ REPORTS = [
                  F("date_from", "From", "date"), F("date_to", "To", "date"), F("include_idle", "Include sites with no activity", "flag"),
                  F("compare", "Comparison", "choice", choices=[{"id": "none", "name": "None"}, {"id": "month", "name": "one month earlier"}, {"id": "quarter", "name": "three months earlier"},
                                                               {"id": "year", "name": "one year earlier"}, {"id": "custom", "name": "chosen dates"}], default="none"),
-                 F("compare_from", "Comparison From", "date"), F("compare_to", "Comparison To", "date"), F("unit", "Amount unit", "choice", choices=UNITS, default="auto"),
+                 F("compare_from", "Comparison From", "date"), F("compare_to", "Comparison To", "date"), F("unit", "Amount unit", "choice", choices=UNITS, default="exact"),
                  F("sections", "Chapters", "multi", about="Book ke chapters (`/universal/options` ke `books[].sections` / `chapters[].key`). Khaali = saare 14.", web="haan — saare 14 chapters"),
                  F("order", "Chapter order", "multi", about="Chapters ka apna kram. Khaali = company ka usual order.", web="haan — saare 14 chapters"),
                  F("card_site_ids", "Site cards (Current Status)", "multi", "sites", "Current Status chapter me kin sites ke card chhapen. Khaali = har site.", web=SITES_ALL)],

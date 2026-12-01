@@ -18032,5 +18032,300 @@
     "owner": "CodeBox",
     "line": 64,
     "code": "onChange={e => onChange(e.target.value.replace(/\\D/g, '').slice(0, size))}"
+  },
+  "pages/BGPage.js:BGPage:Button:b74d481e2478": {
+    "action": "create",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 167,
+    "code": "onClick={openNew}"
+  },
+  "pages/BGPage.js:BGPage:MultiSelectDropdown:8d4dc6b5585b": {
+    "action": "local",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 199,
+    "code": "onChange={setPurposePick}"
+  },
+  "pages/BGPage.js:BGPage:Button:059ec370ddc8": {
+    "action": "explicit",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 227,
+    "code": "onClick={e => { e.stopPropagation(); openEdit(b); }}"
+  },
+  "pages/BGPage.js:BGPage:Button:9e37359dd3d0": {
+    "action": "explicit",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 228,
+    "code": "onClick={e => { e.stopPropagation(); askDelete(b); }}"
+  },
+  "pages/BGPage.js:BGPage:form:59fe1faf4591": {
+    "action": "explicit",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 254,
+    "code": "onSubmit={saveBG}"
+  },
+  "pages/BGPage.js:BGPage:Select:1ac79e207173": {
+    "action": "local",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 256,
+    "code": "onValueChange={v => setForm(f => ({ ...f, site_id: v, ...(v !== f.site_id ? { linked_fd_id: '', lien_amount: '' } : {}) }))}"
+  },
+  "pages/BGPage.js:BGPage:BGPurposeField:90da26253ff6": {
+    "action": "local",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 268,
+    "code": "onChange={part => setForm(f => ({ ...f, ...part }))}"
+  },
+  "pages/BGPage.js:BGPage:BGFreeFdField:90da26253ff6": {
+    "action": "local",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 269,
+    "code": "onChange={part => setForm(f => ({ ...f, ...part }))}"
+  },
+  "pages/BGPage.js:BGPage:ReportModalBtn:0bcb2cc3e1a1": {
+    "action": "explicit",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 318,
+    "code": "onClick={() => askDelete(detailData.bg)}"
+  },
+  "pages/BGPage.js:BGPage:ReportModalBtn:ca85979f66b0": {
+    "action": "explicit",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 319,
+    "code": "onClick={() => openEdit(detailData.bg)}"
+  },
+  "pages/FDPage.js:FDPage:Button:b74d481e2478": {
+    "action": "create",
+    "file": "pages/FDPage.js",
+    "owner": "FDPage",
+    "line": 140,
+    "code": "onClick={openNew}"
+  },
+  "pages/FDPage.js:FDPage:Button:73c8b55545ee": {
+    "action": "explicit",
+    "file": "pages/FDPage.js",
+    "owner": "FDPage",
+    "line": 190,
+    "code": "onClick={e => { e.stopPropagation(); openEdit(f); }}"
+  },
+  "pages/FDPage.js:FDPage:Button:40e0431466d2": {
+    "action": "explicit",
+    "file": "pages/FDPage.js",
+    "owner": "FDPage",
+    "line": 191,
+    "code": "onClick={e => { e.stopPropagation(); askDelete(f); }}"
+  },
+  "pages/FDPage.js:FDPage:form:dd3a6764deda": {
+    "action": "explicit",
+    "file": "pages/FDPage.js",
+    "owner": "FDPage",
+    "line": 210,
+    "code": "onSubmit={saveFD}"
+  },
+  "pages/MastersPage.js:VehiclesTab:Button:f2980b04bdb4": {
+    "action": "edit",
+    "resource": "masters.vehicle",
+    "file": "pages/MastersPage.js",
+    "owner": "VehiclesTab",
+    "line": 595,
+    "code": "onClick={e => { e.stopPropagation(); openEdit(v); }}"
+  },
+  "pages/MastersPage.js:LabourCategoriesTab:Button:5cdff27c2d25": {
+    "action": "create",
+    "resource": "masters.labour_category",
+    "file": "pages/MastersPage.js",
+    "owner": "LabourCategoriesTab",
+    "line": 675,
+    "code": "onClick={() => { setEditItem(null); setForm({ name: '', code: '', daily_rate: 0, overtime_rate: 0 }); setDialogOpen(true); }}"
+  },
+  "pages/MastersPage.js:LabourCategoriesTab:Button:5d09cb276b1c": {
+    "action": "edit",
+    "resource": "masters.labour_category",
+    "file": "pages/MastersPage.js",
+    "owner": "LabourCategoriesTab",
+    "line": 695,
+    "code": "onClick={() => { setEditItem(cat); setForm({ name: cat.name, code: cat.code || '', daily_rate: cat.daily_rate || 0, overtime_rate: cat.overtime_rate || 0 }); setDialogOpen(true); }}"
+  },
+  "pages/MastersPage.js:EquipmentTab:Button:485ee604fe86": {
+    "action": "create",
+    "resource": "masters.equipment",
+    "file": "pages/MastersPage.js",
+    "owner": "EquipmentTab",
+    "line": 766,
+    "code": "onClick={() => { setEditItem(null); setForm({ name: '', code: '', equipment_type: 'heavy', owner_type: 'own', hourly_rate: 0, daily_rate: 0 }); setDialogOpen(true); }}"
+  },
+  "pages/MastersPage.js:EquipmentTab:Button:1421859ac814": {
+    "action": "edit",
+    "resource": "masters.equipment",
+    "file": "pages/MastersPage.js",
+    "owner": "EquipmentTab",
+    "line": 794,
+    "code": "onClick={() => { setEditItem(eq); setForm({ name: eq.name, code: eq.code || '', equipment_type: eq.equipment_type || 'heavy', owner_type: eq.owner_type || 'own', owner_party_id: eq.owner_party_id || null, hourly_rate: eq.hourly_rate || 0, daily_rate: eq.daily_rate || 0, current_site_id: eq.current_site_id || null }); setDialogOpen(true); }}"
+  },
+  "pages/MastersPage.js:HSNCodesTab:Button:70f7d3c6b5d9": {
+    "action": "create",
+    "resource": "masters.hsn_code",
+    "file": "pages/MastersPage.js",
+    "owner": "HSNCodesTab",
+    "line": 883,
+    "code": "onClick={() => { setEditItem(null); setForm({ code: '', description: '', gst_rate: 18 }); setDialogOpen(true); }}"
+  },
+  "pages/MastersPage.js:HSNCodesTab:Button:87d48d519b94": {
+    "action": "edit",
+    "resource": "masters.hsn_code",
+    "file": "pages/MastersPage.js",
+    "owner": "HSNCodesTab",
+    "line": 902,
+    "code": "onClick={() => { setEditItem(hsn); setForm({ code: hsn.code, description: hsn.description || '', gst_rate: hsn.gst_rate ?? 0 }); setDialogOpen(true); }}"
+  },
+  "pages/AndroidAppPage.jsx:AndroidAppPage:Button:859e3f9d70da": {
+    "action": "local",
+    "file": "pages/AndroidAppPage.jsx",
+    "owner": "AndroidAppPage",
+    "line": 85,
+    "code": "onClick={downloadGuide}"
+  },
+  "pages/FDBGReportsPage.js:FDBGReportsPage:MultiSelectDropdown:317641631c19": {
+    "action": "local",
+    "file": "pages/FDBGReportsPage.js",
+    "owner": "FDBGReportsPage",
+    "line": 126,
+    "code": "onChange={v => setFilters(f => ({ ...f, purpose_ids: v.join(',') }))}"
+  },
+  "pages/FDBGReportsPage.js:FDBGReportsPage:Button:a9aea1046d96": {
+    "action": "local",
+    "file": "pages/FDBGReportsPage.js",
+    "owner": "FDBGReportsPage",
+    "line": 130,
+    "code": "onClick={() => loadReport(active)}"
+  },
+  "components/masters/ServicesTab.jsx:ServiceCard:Button:54cb0015803c": {
+    "action": "edit",
+    "resource": "masters.item_category",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "ServiceCard",
+    "line": 97,
+    "code": "onClick={() => onEdit(category)}"
+  },
+  "components/masters/ServicesTab.jsx:ServicesTab:Button:e9ea87fffde4": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "ServicesTab",
+    "line": 133,
+    "code": "onClick={() => { setEditingCategory(null); setNewCategory(true); }}"
+  },
+  "components/masters/BGPurposesTab.jsx:BGPurposesTab:Button:b74d481e2478": {
+    "action": "explicit",
+    "file": "components/masters/BGPurposesTab.jsx",
+    "owner": "BGPurposesTab",
+    "line": 49,
+    "code": "onClick={openNew}"
+  },
+  "components/masters/BGPurposesTab.jsx:BGPurposesTab:Button:5f914b45d194": {
+    "action": "explicit",
+    "file": "components/masters/BGPurposesTab.jsx",
+    "owner": "BGPurposesTab",
+    "line": 60,
+    "code": "onClick={() => openEdit(row)}"
+  },
+  "components/masters/BGPurposesTab.jsx:BGPurposesTab:Input:41fa9a6b9dd8": {
+    "action": "local",
+    "file": "components/masters/BGPurposesTab.jsx",
+    "owner": "BGPurposesTab",
+    "line": 70,
+    "code": "onChange={e => setName(e.target.value)}"
+  },
+  "components/masters/BGPurposesTab.jsx:BGPurposesTab:Button:cfeec55afc3b": {
+    "action": "local",
+    "file": "components/masters/BGPurposesTab.jsx",
+    "owner": "BGPurposesTab",
+    "line": 73,
+    "code": "onClick={() => setOpen(false)}"
+  },
+  "components/masters/BGPurposesTab.jsx:BGPurposesTab:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/masters/BGPurposesTab.jsx",
+    "owner": "BGPurposesTab",
+    "line": 74,
+    "code": "onClick={save}"
+  },
+  "components/masters/MasterRowActions.jsx:MasterRowActions:span:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/masters/MasterRowActions.jsx",
+    "owner": "MasterRowActions",
+    "line": 23,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/masters/MasterRowActions.jsx:MasterRowActions:Button:01ec3766abfc": {
+    "action": "explicit",
+    "file": "components/masters/MasterRowActions.jsx",
+    "owner": "MasterRowActions",
+    "line": 25,
+    "code": "onClick={e => { e.stopPropagation(); if (lockedReason) toast.error(lockedReason); else setAsk(true); }}"
+  },
+  "components/fdbg/BGFormFields.jsx:BGPurposeField:Select:59520d732832": {
+    "action": "local",
+    "file": "components/fdbg/BGFormFields.jsx",
+    "owner": "BGPurposeField",
+    "line": 17,
+    "code": "onValueChange={v => onChange({ purpose_id: v })}"
+  },
+  "components/fdbg/BGFormFields.jsx:BGPurposeField:Input:61c061045f01": {
+    "action": "local",
+    "file": "components/fdbg/BGFormFields.jsx",
+    "owner": "BGPurposeField",
+    "line": 23,
+    "code": "onChange={e => onChange({ purpose_note: e.target.value })}"
+  },
+  "components/fdbg/BGFormFields.jsx:BGFreeFdField:Select:8e8e5838631f": {
+    "action": "local",
+    "file": "components/fdbg/BGFormFields.jsx",
+    "owner": "BGFreeFdField",
+    "line": 44,
+    "code": "onValueChange={v => onChange({ linked_fd_id: v === 'none' ? '' : v, lien_amount: '' })}"
+  },
+  "components/fdbg/DeleteWithReason.jsx:DeleteWithReason:ReportModalBtn:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/fdbg/DeleteWithReason.jsx",
+    "owner": "DeleteWithReason",
+    "line": 24,
+    "code": "onClick={onClose}"
+  },
+  "components/fdbg/DeleteWithReason.jsx:DeleteWithReason:ReportModalBtn:4c5ddf083a3a": {
+    "action": "local",
+    "file": "components/fdbg/DeleteWithReason.jsx",
+    "owner": "DeleteWithReason",
+    "line": 25,
+    "code": "onClick={() => setAsk(true)}"
+  },
+  "components/fdbg/DeleteWithReason.jsx:DeleteWithReason:textarea:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/fdbg/DeleteWithReason.jsx",
+    "owner": "DeleteWithReason",
+    "line": 28,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/ConfirmYesNo.jsx:ConfirmYesNo:button:02133396051d": {
+    "action": "local",
+    "file": "components/ConfirmYesNo.jsx",
+    "owner": "ConfirmYesNo",
+    "line": 17,
+    "code": "onClick={onNo}"
+  },
+  "components/ConfirmYesNo.jsx:ConfirmYesNo:button:ae259f49fed0": {
+    "action": "local",
+    "file": "components/ConfirmYesNo.jsx",
+    "owner": "ConfirmYesNo",
+    "line": 19,
+    "code": "onClick={onYes}"
   }
 }

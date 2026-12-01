@@ -8,6 +8,7 @@ import { apiError } from '../services/driveApi';
 import { canPermission } from '../services/pagePolicies';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
+import { formatReportMoney } from '../services/reportMoney';
 import { fyChoices, fyOf, quarterOf, tdsRegisterApi } from '../services/tdsRegister';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { SortableTable } from '../components/reports/SortableTable';
@@ -43,7 +44,7 @@ const Body = ({ data, onChanged }) => (
     </TabsContent>
     <TabsContent value="bills" className="space-y-5" data-testid="tds-panel-bills">
       {data.tiles.not_in_audit_bills > 0 && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900" data-testid="tds-not-in-audit">
-        {data.tiles.not_in_audit_bills} bill ka Individual TDS ₹{data.tiles.not_in_audit_tds.toLocaleString('en-IN')} In Audit nahi hai: CA ki TDS sheet use chhodti hai, register me woh bhi hai. Bill par Audit switch ON karein.</p>}
+        {data.tiles.not_in_audit_bills} bill ka Individual TDS {formatReportMoney(data.tiles.not_in_audit_tds)} In Audit nahi hai: CA ki TDS sheet use chhodti hai, register me woh bhi hai. Bill par Audit switch ON karein.</p>}
       <SortableTable id="tds-bills" rows={data.from_bills} columns={BILL_COLS} emptyText="Is period ke kisi bill par Individual TDS nahi kata." />
       <h3 className="pt-2 text-sm font-bold text-slate-800">Deposits in this period (challan-wise)</h3>
       <SortableTable id="tds-deposits" rows={data.deposits} columns={DEPOSIT_COLS} emptyText="Is period me bill ka koi Individual TDS jama nahi hua." />

@@ -8701,5 +8701,191 @@
   "kind": "public",
   "endpoint": "routers.owner_app_phone.app_alive",
   "note": "Owner plan 2026-11-30 (Emergency Lock): the once-a-minute check of an open screen. Reads only the sign-in token and the company's lock state; returns no company data."
+ },
+ "PUT /api/fd-bg/fd/{fd_id}": {
+  "kind": "business",
+  "permission": "finance.fd_bg.edit",
+  "legacy_permissions": [
+   "fd_manage"
+  ],
+  "module": "finance",
+  "feature": "fd_bg",
+  "action": "edit",
+  "endpoint": "routers.fd_bg.update_fd"
+ },
+ "POST /api/fd-bg/fd/{fd_id}/delete": {
+  "kind": "business",
+  "permission": "finance.fd_bg.delete",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "fd_bg",
+  "action": "delete",
+  "endpoint": "routers.fd_bg.delete_fd"
+ },
+ "GET /api/fd-bg/free-fds": {
+  "kind": "business",
+  "permission": "finance.fd_bg.view",
+  "legacy_permissions": [
+   "bg_view"
+  ],
+  "module": "finance",
+  "feature": "fd_bg",
+  "action": "view",
+  "endpoint": "routers.fd_bg.free_fds"
+ },
+ "GET /api/fd-bg/purposes": {
+  "kind": "business",
+  "permission": "finance.fd_bg.view",
+  "legacy_permissions": [
+   "bg_view"
+  ],
+  "module": "finance",
+  "feature": "fd_bg",
+  "action": "view",
+  "endpoint": "routers.fd_bg.bg_purposes"
+ },
+ "PUT /api/fd-bg/bg/{bg_id}": {
+  "kind": "business",
+  "permission": "finance.fd_bg.edit",
+  "legacy_permissions": [
+   "bg_manage"
+  ],
+  "module": "finance",
+  "feature": "fd_bg",
+  "action": "edit",
+  "endpoint": "routers.fd_bg.update_bg"
+ },
+ "POST /api/fd-bg/bg/{bg_id}/delete": {
+  "kind": "business",
+  "permission": "finance.fd_bg.delete",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "fd_bg",
+  "action": "delete",
+  "endpoint": "routers.fd_bg.delete_bg"
+ },
+ "DELETE /api/masters/item-categories/{category_id}": {
+  "kind": "business",
+  "permission": "masters.item_category.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "item_category",
+  "action": "delete",
+  "endpoint": "routers.masters.delete_item_category"
+ },
+ "DELETE /api/masters/expense-categories/{category_id}": {
+  "kind": "business",
+  "permission": "masters.expense_category.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "expense_category",
+  "action": "delete",
+  "endpoint": "routers.masters.delete_expense_category"
+ },
+ "DELETE /api/masters/vehicles/{vehicle_id}": {
+  "kind": "business",
+  "permission": "masters.vehicle.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "vehicle",
+  "action": "delete",
+  "endpoint": "routers.masters.delete_vehicle"
+ },
+ "DELETE /api/masters/labour-categories/{category_id}": {
+  "kind": "business",
+  "permission": "masters.labour_category.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "labour_category",
+  "action": "delete",
+  "endpoint": "routers.masters.delete_labour_category"
+ },
+ "DELETE /api/masters/equipment/{equipment_id}": {
+  "kind": "business",
+  "permission": "masters.equipment.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "equipment",
+  "action": "delete",
+  "endpoint": "routers.masters.delete_equipment"
+ },
+ "DELETE /api/masters/hsn-codes/{hsn_id}": {
+  "kind": "business",
+  "permission": "masters.hsn_code.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "hsn_code",
+  "action": "delete",
+  "endpoint": "routers.masters.delete_hsn_code"
+ },
+ "DELETE /api/masters/bg-purposes/{purpose_id}": {
+  "kind": "business",
+  "permission": "masters.bg_purpose.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "bg_purpose",
+  "action": "delete",
+  "endpoint": "routers.masters.delete_bg_purpose"
+ },
+ "PUT /api/masters/hsn-codes/{hsn_id}": {
+  "kind": "business",
+  "permission": "masters.hsn_code.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "hsn_code",
+  "action": "edit",
+  "endpoint": "routers.masters.update_hsn_code"
+ },
+ "GET /api/masters/bg-purposes": {
+  "kind": "business",
+  "permission": "masters.bg_purpose.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "bg_purpose",
+  "action": "view",
+  "endpoint": "routers.masters.get_bg_purposes"
+ },
+ "POST /api/masters/bg-purposes": {
+  "kind": "business",
+  "permission": "masters.bg_purpose.create",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "bg_purpose",
+  "action": "create",
+  "endpoint": "routers.masters.create_bg_purpose"
+ },
+ "PUT /api/masters/bg-purposes/{purpose_id}": {
+  "kind": "business",
+  "permission": "masters.bg_purpose.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "bg_purpose",
+  "action": "edit",
+  "endpoint": "routers.masters.update_bg_purpose"
+ },
+ "GET /api/owner-app-links/guide": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.app_guide",
+  "note": "Owner plan 2026-12-01 (Phase 1, Android app page): the App Agent guide (docs/owner-app) as one .zip. The handler itself refuses anyone who is not the Owner; no existing right is given or changed. The guide holds no PIN, code, phone number or company data."
  }
 }

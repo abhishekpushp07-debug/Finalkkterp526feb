@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { partyAPI, partyTypeAPI } from '../services/api';
+import { partyAPI, partyTypeAPI, formatCurrency } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { Plus, Users, Building2, Truck, UserCog, Landmark, Edit, Search, MapPin, Zap, HardHat, ArrowLeft } from 'lucide-react';
@@ -375,7 +375,7 @@ const PartiesPage = () => {
                       )}
                       {party.opening_balance > 0 && (
                         <p className="font-medium">
-                          Opening: ₹{party.opening_balance.toLocaleString('en-IN')} {party.opening_balance_type.toUpperCase()}
+                          Opening: {formatCurrency(party.opening_balance)} {party.opening_balance_type.toUpperCase()}
                         </p>
                       )}
                     </div>

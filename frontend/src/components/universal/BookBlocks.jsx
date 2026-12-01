@@ -33,7 +33,7 @@ const Tile = ({ item, unit, testId }) => {
     <div data-testid={testId} className="relative min-w-0 overflow-hidden rounded-xl px-3 pb-2.5 pt-2.5 text-white shadow-[0_6px_16px_rgba(16,27,63,0.22)] ring-1 ring-inset ring-white/40"
       style={{ backgroundImage: `linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.09) 40%, rgba(255,255,255,0.09) 60%, transparent 60%), linear-gradient(135deg, ${dark}, ${light})` }}>
       <p className="line-clamp-2 text-[9px] font-semibold uppercase leading-tight tracking-[0.12em] text-white/85">{item.label}</p>
-      <p className="mt-1 truncate text-lg font-extrabold leading-tight tabular-nums sm:text-xl" data-testid={`${testId}-value`}>{fmt(item.value, item.kind, unit, true)}</p>
+      <p className="mt-1 break-words text-base font-extrabold leading-tight tabular-nums sm:text-lg" style={{ overflowWrap: 'anywhere' }} data-testid={`${testId}-value`}>{fmt(item.value, item.kind, unit, true)}</p>
       <p className="mt-0.5 min-h-[14px] truncate text-[10px] text-white/80">{under}</p>
     </div>
   );

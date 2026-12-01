@@ -28,6 +28,7 @@ export const ResponsiveTable = ({
   footer,
   remarkKey = null,
   useVirtualization = false,
+  desktopColumns = null,   // optional compact columns for laptop / desktop; phone cards keep `columns`
 }) => {
   const [expandedRows, setExpandedRows] = useState(new Set());
   const [virtualFailed, setVirtualFailed] = useState(false);
@@ -47,6 +48,8 @@ export const ResponsiveTable = ({
     });
   };
 
+  const wide = desktopColumns || columns;
+  const fitted = wide.some(c => c.width);
   const priorityCols = (maxPriority) => columns.filter(c => (c.priority || 1) <= maxPriority);
   const mobileCols = priorityCols(1);
   const hiddenOnMobile = columns.filter(c => (c.priority || 1) > 1);
@@ -78,7 +81,7 @@ export const ResponsiveTable = ({
         onClick={() => onRowClick?.(row)}
         data-testid={`${testIdPrefix}-vrow-${index}`}
       >
-        {columns.map((col) => (
+        {wide.map((col) => (
           <div
             key={col.key}
             style={{ flex: '1 1 0', minWidth: 80, padding: '0 16px', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: col.align === 'right' ? 'right' : 'left' }}
@@ -89,7 +92,7 @@ export const ResponsiveTable = ({
         ))}
       </div>
     );
-  }, [data, columns, onRowClick, testIdPrefix]);
+  }, [data, wide, onRowClick, testIdPrefix]);
 
   // Error handler for virtualization
   const handleVirtualError = useCallback(() => {
@@ -106,10 +109,10 @@ export const ResponsiveTable = ({
       {desktop && <div className="overflow-x-auto">
         {/* Sticky Header */}
         <div className="flex border-b border-slate-200 bg-slate-50" style={{ minHeight: 40, alignItems: 'center' }}>
-          {columns.map(col => (
+          {wide.map(col => (
             <div
               key={col.key}
-              style={{ flex: '1 1 0', minWidth: 80, padding: '0 16px', fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: col.align === 'right' ? 'right' : 'left' }}
+              style={{ flex: col.width ? `0 0 ${col.width}` : '1 1 0', minWidth: col.width ? 0 : 80, padding: '0 16px', fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: col.align === 'right' ? 'right' : 'left' }}
               className={`${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:flex' : ''}`}
             >
               {col.label}
@@ -130,9 +133,9 @@ export const ResponsiveTable = ({
             </VirtualList>
           </VirtualErrorBoundary>
         ) : (
-          <table className="w-full text-sm" data-testid={`${testIdPrefix}-desktop`}>
+          <table className={`w-full text-sm ${fitted ? 'table-fixed' : ''}`} data-testid={`${testIdPrefix}-desktop`}>
             <thead className="sr-only">
-              <tr>{columns.map(col => <th key={col.key}>{col.label}</th>)}</tr>
+              <tr>{wide.map(col => <th key={col.key} style={col.width ? { width: col.width } : undefined}>{col.label}</th>)}</tr>
             </thead>
             <tbody>
               {data.map((row, i) => (
@@ -142,10 +145,11 @@ export const ResponsiveTable = ({
                   onClick={() => onRowClick?.(row)}
                   data-testid={`${testIdPrefix}-row-${i}`}
                 >
-                  {columns.map((col, ci) => (
+                  {wide.map((col, ci) => (
                     <td
                       key={col.key}
-                      className={`py-3 px-4 ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:table-cell' : ''}`}
+                      style={col.width ? { width: col.width } : undefined}
+                      className={`py-3 px-4 ${col.width ? 'break-words align-top' : ''} ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:table-cell' : ''}`}
                     >
                       {getCellValue(row, col)}
                       {ci === 0 && remarkKey && row[remarkKey] && (

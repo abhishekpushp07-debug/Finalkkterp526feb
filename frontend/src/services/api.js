@@ -433,15 +433,10 @@ export const savedFiltersAPI = {
 // Token Refresh
 export const refreshToken = () => api.post(`${API}/auth/refresh`);
 
-// Helper function to format currency
-export const formatCurrency = (amount) => {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  }).format(amount || 0);
-};
+// Every rupee amount to the paisa (owner rule "Always perfect, no manipulation"); rates and quantities as entered.
+const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const formatCurrency = (amount) => { const n = Number(amount || 0); return INR.format(Number.isFinite(n) && Math.abs(n) >= 0.005 ? n : 0); };
+export { formatRate, formatQty } from './reportMoney';
 
 // Helper function to format date
 export const formatDate = (dateStr) => {

@@ -1,11 +1,11 @@
 """Owner app "धर्म", Phase 3: the Owner's two Settings pages (Android app, Security) and the app's own link / open / unlink calls."""
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
 import emergency_lock
 from deps import get_current_user
-from owner_app import GUIDE_VERSION, PIPELINE, phone
+from owner_app import GUIDE_VERSION, PIPELINE, guide_zip, phone
 
 router = APIRouter(prefix="/api", tags=["Owner app: phones and Emergency Lock"])
 
@@ -50,6 +50,14 @@ async def linked_phones(user: dict = Depends(get_current_user)):
 @router.post("/owner-app-links")
 async def approve_phone(body: Approve, user: dict = Depends(get_current_user)):
     return await phone.approve(user, body.user_id)
+
+
+@router.get("/owner-app-links/guide")
+async def app_guide(user: dict = Depends(get_current_user)):
+    """The App Agent guide as one .zip (START-HERE.md on top), for the Owner to hand over."""
+    phone.owner_only(user)
+    return Response(guide_zip.guide_zip(), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{guide_zip.FOLDER}.zip"'})
 
 
 @router.post("/owner-app-links/unlink-all")

@@ -12,10 +12,10 @@ const API = process.env.REACT_APP_BACKEND_URL;
 
 // ═══ FORMATTERS ═══
 export const fmt = v => {
-  if (v === null || v === undefined) return '₹0';
+  if (v === null || v === undefined) return '₹0.00';
   if (typeof v === 'string') { const n = parseFloat(v); if (isNaN(n)) return v; if (v.includes('%')) return v; v = n; }
-  if (typeof v !== 'number' || v === 0) return '₹0';
-  const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  if (typeof v !== 'number' || v === 0) return '₹0.00';
+  const abs = Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `-₹${abs}` : `₹${abs}`;
 };
 

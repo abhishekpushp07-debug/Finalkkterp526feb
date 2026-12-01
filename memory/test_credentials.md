@@ -153,3 +153,8 @@ TEST_OPEN_CODE_WA2606: `8203914657`
 - If WA2606 is ever left locked in preview: type the Open code in the PIN box of the sign-in screen (company code and phone may stay empty).
 - Android app links of WA2606 are unlinked at the end of every run (Settings -> Android app shows none).
 - A sign-in now also carries the company's lock count (token claim `ce`; it goes up at every Lock, so sign-ins made before a lock stop). `test_owner_app_p3.py` puts WA2606's count back to its starting value (0) when it ends, so in-process tests that mint a token for WA2606 keep working. If a test ever leaves it above 0, such tests answer 401 "Please sign in again.": add `"ce": <company_emergency.epoch>` to the minted token (as with `pv`).
+
+## Phase 1 of plan 2026-12-01 (paise / BG-FD / masters) — test data, preview ST7301 only
+- `backend/tests/tools/p1_fdbg_journey.py` and `p1_masters_journey.py` (run from /app/backend; token in /tmp/tok = ST7301 owner 9111107301) make TEST FD/BG/master rows and delete them again; FD/BG deletes leave "FD / BG delete" lines in ST7301 Checking (archive `fd_bg_deleted`), master deletes leave status "deleted" rows. Nothing else is touched.
+- New BG needs a free FD of the same site (any bank) and a BG Purpose. Old tests that made a BG without FD were changed to link a record-only FD and close the BG before the FD.
+- Android app page Yes/No + Download guide (.zip): use WA2606 owner 9111102606 only (Owner-only page).

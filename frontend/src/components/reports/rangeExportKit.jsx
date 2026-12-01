@@ -48,7 +48,11 @@ export const ExportButtons = ({ onExport, disabled = false, testId = 'export' })
 
 // The PDF font has no rupee sign, arrows or emoji.
 const clean = v => String(v ?? '').replace(/₹/g, 'Rs ').replace(/→/g, 'to').replace(/[−–]/g, '-').replace(/↳/g, '-').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').trim();
-const pdfCell = v => (typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : clean(v));
+// A money column (by its heading) prints to the paisa; counts, hours and percentages stay as they are.
+const COUNT_HEAD = /(entries|deals|ginti|employees|laal|checks|edits|photos|minutes|hours|days|\bdin\b|baar|count|loans|heads|%|rate|frequency|qty|quantity|litre|#|working|present|absent)/i;
+const MONEY_HEAD = /(amount|amt|total|paid|due|balance|bill|tds|commission|received|outstanding|principal|disbursed|interest|budget|kharch|spend|spent|expense|cash|cheque|bank|aaya|gaya|pending|value|status|advance|charge|income|cost|net|special|bacha|salary|payment)/i;
+const moneyHead = h => MONEY_HEAD.test(String(h ?? '')) && !COUNT_HEAD.test(String(h ?? ''));
+const pdfCell = (v, money = false) => (typeof v === 'number' ? v.toLocaleString('en-IN', money ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 2 }) : clean(v));
 const width = (part, i) => Math.min(60, Math.max(10, String(part.head[i]).length + 2, ...part.rows.slice(0, 500).map(r => String(r[i] ?? '').length + 2)));
 
 // One file, two parts: Summary first, then the entry-wise detail. Excel = two sheets, PDF = two tables.
@@ -78,11 +82,11 @@ export const exportSummaryDetail = async (format, { filename, title, period, not
     doc.setFontSize(11); doc.setTextColor(15, 23, 42); doc.text(label, 14, y + 4);
     y += 7;
     if (part.totals?.length) {
-      autoTable(doc, { body: part.totals.map(r => r.map(pdfCell)), startY: y, theme: 'plain', tableWidth: 150, styles: { fontSize: 9, cellPadding: 1.2 }, columnStyles: { 0: { fontStyle: 'bold' } } });
+      autoTable(doc, { body: part.totals.map(r => r.map((v, i) => pdfCell(v, i > 0 && moneyHead(r[0])))), startY: y, theme: 'plain', tableWidth: 150, styles: { fontSize: 9, cellPadding: 1.2 }, columnStyles: { 0: { fontStyle: 'bold' } } });
       y = doc.lastAutoTable.finalY + 3;
     }
     autoTable(doc, {
-      head: [table.head], body: table.rows.map(r => r.map(pdfCell)), startY: y, styles: { fontSize: 8, cellPadding: 1.8, overflow: 'linebreak' },
+      head: [table.head], body: table.rows.map(r => r.map((v, i) => pdfCell(v, moneyHead(table.head[i])))), startY: y, styles: { fontSize: 8, cellPadding: 1.8, overflow: 'linebreak' },
       headStyles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], fontStyle: 'bold' },
       columnStyles: Object.fromEntries(table.head.map((_, i) => [i, table.rows.some(r => typeof r[i] === 'number') ? { halign: 'right' } : {}])),
       didParseCell: data => {

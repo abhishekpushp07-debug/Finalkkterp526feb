@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { formatCurrency } from '../services/api';
+import { formatCurrency, formatRate } from '../services/api';
 import { ArrowLeft, Plus, Loader2, Package, Lock, ChevronDown, ChevronRight, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -95,7 +95,7 @@ const WP_BOQPage = () => {
                     {items.map(b => (
                       <tr key={b.id} className="border-b border-slate-50">
                         <td className="p-2 font-medium">{b.item_name}</td><td className="p-2 text-center">{b.uom || b.unit}</td>
-                        <td className="p-2 text-right">{b.planned_qty ?? b.quantity ?? 0}</td><td className="p-2 text-right">{formatCurrency(rateOf(b))}</td>
+                        <td className="p-2 text-right">{b.planned_qty ?? b.quantity ?? 0}</td><td className="p-2 text-right">{formatRate(rateOf(b))}</td>
                         <td className="p-2 text-right font-bold">{formatCurrency(b.planned_amt || 0)}</td>
                         <td className="p-2"><button onClick={() => deleteItem(s.id, b.id)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></td>
                       </tr>

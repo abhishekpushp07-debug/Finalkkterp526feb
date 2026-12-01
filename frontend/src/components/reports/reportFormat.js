@@ -1,3 +1,4 @@
+import { formatRate } from '../../services/reportMoney';
 // Shared value formatting for source-position reports, tables and insight screens.
 export const label = key => key.replace(/_/g, ' ');
 // Internal identifiers stay in exports and source links, not in the reading view.
@@ -7,7 +8,7 @@ const COUNTISH = /count|days|index|periods|order|transfers$|positions|items|tran
 const QTY_BRIDGE = ['opening', 'opening_introduced', 'increases', 'decreases', 'closing', 'calculated_closing', 'difference'];
 
 export const inr = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
-export const qty = (value, unit) => `${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}${unit && unit !== 'INR' ? ' ' + unit : ''}`;
+export const qty = (value, unit) => `${value.toLocaleString('en-IN', { maximumFractionDigits: 6 })}${unit && unit !== 'INR' ? ' ' + unit : ''}`;
 
 export const display = (key, value, unit = null) => {
   if (value == null) return 'Not available';
@@ -17,6 +18,7 @@ export const display = (key, value, unit = null) => {
   if (/quantity|qty|^reorder_level$|^min_stock$|^deficit$/.test(key) || (unit && unit !== 'INR' && QTY_BRIDGE.includes(key))) return qty(value, unit);
   if ((COUNTISH.test(key) && !MONEYISH.test(key)) || ['total_staff', 'total_slips', 'total_wallets', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
   if (/pct|percent|interest_rate/.test(key)) return `${value.toLocaleString('en-IN')}%`;
+  if (/(^|_)(rate|price)$/.test(key)) return formatRate(value);
   return inr(value);
 };
 

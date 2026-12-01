@@ -2,7 +2,7 @@
 from . import kit
 from .kit import F, b, cols, open_link
 
-W = "money"   # this screen writes whole rupees
+W = "money2"   # this screen writes money to the paisa (owner rule 2026-12-01)
 BASE = "/api/pc/reports"
 STATUS = {"checked": "Checked", "rejected": "Rejected", "flagged": "Flagged"}
 EMPTY = "Is period me koi PC entry nahi."

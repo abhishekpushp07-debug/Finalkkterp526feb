@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency, formatDate } from '../services/api';
+import { formatCurrency, formatDate, formatRate } from '../services/api';
 import axios from '../services/managedAxios';
 import {
   TrendingUp, TrendingDown, Minus, Search, Filter,
@@ -73,7 +73,7 @@ const ItemRateCard = ({ item }) => {
           </div>
           <div style={{ textAlign:'right',flexShrink:0 }}>
             <p style={{ fontSize:18,fontWeight:900,color:'#0f172a',margin:0,letterSpacing:'-0.02em' }}>
-              {latest.rate ? formatCurrency(latest.rate) : '—'}
+              {latest.rate ? formatRate(latest.rate) : '—'}
             </p>
             <div style={{ display:'flex',alignItems:'center',gap:5,justifyContent:'flex-end',marginTop:2 }}>
               <span style={{ fontSize:9,color:'#94a3b8',fontWeight:600 }}>per {item.unit}</span>
@@ -133,7 +133,7 @@ const ItemRateCard = ({ item }) => {
                   </span>
                   <span style={{ fontSize:12,fontWeight:{0:900,1:700,2:600}[i]||600,
                     color: i===0?'#0f172a':'#64748b', fontFamily:'monospace' }}>
-                    {formatCurrency(r.rate)}
+                    {formatRate(r.rate)}
                   </span>
                   <span style={{ fontSize:10,color:'#94a3b8' }}>{r.quantity} {item.unit}</span>
                 </div>

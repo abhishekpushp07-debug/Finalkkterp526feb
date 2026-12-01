@@ -219,7 +219,7 @@ def test_checking_dashboard_is_read_only_and_ties(owner):
 def test_universal_report_door(owner, accountant):
     options = get(owner, "/universal/options").json()
     assert [k["key"] for k in options["books"]] == ["whole", "finance", "site", "stock", "party"] and len(options["chapters"]) == 14
-    assert [u["id"] for u in options["units"]] == ["auto", "cr", "lakh", "exact"] and [c["key"] for c in options["compare"]] == ["month", "quarter", "year", "custom"]
+    assert [u["id"] for u in options["units"]] == ["exact"] and [c["key"] for c in options["compare"]] == ["month", "quarter", "year", "custom"]
     assert get(accountant, "/universal/options").status_code == 403
     state = {**options["empty_state"], "sections": ["summary"], "unit": "lakh"}
     assert owner.post(DOOR + "/universal/estimate", json=state, timeout=120).json()["pages"] == owner.post(SITE + "/universal-report/estimate", json=state, timeout=120).json()["pages"]

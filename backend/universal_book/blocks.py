@@ -100,13 +100,10 @@ def minus(value, digits):
 
 
 def money_text(value, unit="exact", compact=False):
+    """Every amount in full, to the paisa (owner rule 2026-12-01): no Cr / Lakh short form, whatever unit an old saved view carries."""
     value = float(value or 0)
-    for word, size, wanted in ((" Cr", 1e7, "cr"), (" L", 1e5, "lakh")):
-        if unit == wanted or (unit == "auto" and compact and abs(value) >= size):
-            digits = half_up(value / size, 2)
-            return f"{minus(value, digits)}₹{grouped(digits // 100)}.{digits % 100:02d}{word}"
-    digits = half_up(value)
-    return f"{minus(value, digits)}₹{grouped(digits)}"
+    digits = half_up(value, 2)
+    return f"{minus(value, digits)}₹{grouped(digits // 100)}.{digits % 100:02d}"
 
 
 def fmt(value, kind="text", unit="auto", compact=False):

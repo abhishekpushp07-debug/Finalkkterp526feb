@@ -8,7 +8,6 @@ import { SiteCardsPick } from './SiteCardsPick';
 
 const FIRST = 150;
 const POSITIONS = [{ id: 'DUE', label: 'Due' }, { id: 'ADVANCE', label: 'Advance' }, { id: 'SETTLED', label: 'Settled' }];
-const UNITS = [{ key: 'auto', label: 'Auto' }, { key: 'cr', label: '₹ Cr' }, { key: 'lakh', label: '₹ L' }, { key: 'exact', label: 'Exact' }];
 const INPUT = 'h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-teal-600';
 const CAPTION = 'mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500';
 const chip = on => `rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-[#101B3F] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
@@ -79,7 +78,7 @@ const Dates = ({ options, state, onPatch }) => {
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
         <Field label="Compare with"><Chips items={[{ key: 'none', label: 'No comparison' }, ...options.compare.map(c => ({ key: c.key, label: c.label.replace(/^./, s => s.toUpperCase()) }))]}
           value={state.compare} onPick={c => onPatch({ compare: c.key })} testId="ub-compare" /></Field>
-        <Field label="Amounts"><Chips items={UNITS} value={state.unit} onPick={u => onPatch({ unit: u.key })} testId="ub-unit" /></Field>
+        <Field label="Amounts"><p className="text-xs font-semibold text-slate-700" data-testid="ub-unit">In full, to the paisa (no Cr / Lakh)</p></Field>
       </div>
       {state.compare === 'custom' && (
         <div className="grid gap-3 sm:grid-cols-[1fr_1fr_2fr]">

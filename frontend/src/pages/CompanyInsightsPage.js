@@ -123,7 +123,7 @@ const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance']);
 
 const formatValue = (value, type) => {
   if (value === null || value === undefined) return '--';
-  if (type === 'currency') return `${Number(value) < 0 ? '−' : ''}₹${Math.abs(Number(value)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  if (type === 'currency') return `${Number(value) < 0 ? '−' : ''}₹${Math.abs(Number(value)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (type === 'percent') return `${Number(value) < 0 ? '−' : ''}${Math.abs(Number(value)).toFixed(1)}%`;
   if (type === 'number' || type === 'count') return Number(value).toLocaleString('en-IN');
   return String(value);
@@ -208,7 +208,7 @@ const fmtCurrency = (v) => {
   if (v === null || v === undefined) return '--';
   const n = Number(v);
   const prefix = n < 0 ? '-' : '';
-  return `${prefix}₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  return `${prefix}₹${Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
 const ModalSection = ({ icon, title, accent, shadow, children }) => (

@@ -394,7 +394,7 @@ const WP_OverviewPage = () => {
 
       {/* Config Dialog */}
       {showConfig && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" onClick={() => setShowConfig(false)}>
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" data-testid="wp-config-overlay">
           <div data-fs-panel="" className="relative bg-white rounded-xl p-6 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
             <FullscreenToggle className="absolute right-3 top-3" testId="wp-config-fullscreen" />
             <h3 className="text-lg font-bold text-slate-800 mb-4">Project Settings</h3>
@@ -406,7 +406,7 @@ const WP_OverviewPage = () => {
               </div>
             </div>
             <div className="flex gap-2 mt-6">
-              <Button variant="outline" onClick={() => setShowConfig(false)} className="flex-1">Cancel</Button>
+              <Button variant="outline" onClick={() => setShowConfig(false)} className="flex-1" data-testid="wp-config-cancel">Cancel</Button>
               <Button onClick={saveConfig} className="flex-1 bg-violet-600 hover:bg-violet-700">Save</Button>
             </div>
           </div>

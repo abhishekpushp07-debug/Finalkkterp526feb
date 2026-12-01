@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, ExternalLink, Loader2, Package, Truck } from 'lucide-react';
 import axios from '../../services/managedAxios';
-import { formatCurrency, formatDate } from '../../services/api';
+import { formatCurrency, formatDate, formatRate, formatQty } from '../../services/api';
 
 const api = axios.create({ baseURL: '' });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const qty = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 3 });
-const rate = n => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const qty = n => formatQty(Number(n || 0));
+const rate = n => formatRate(Number(n || 0));
 const Busy = ({ text, testId }) => <p role="status" data-testid={testId} className="flex items-center gap-2 px-3 py-3 text-xs text-slate-500 m-0"><Loader2 size={14} className="animate-spin text-teal-600" />{text}</p>;
 
 // Third level: every challan / bill behind one party + material line.

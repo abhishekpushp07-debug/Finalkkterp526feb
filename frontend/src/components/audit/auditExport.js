@@ -8,6 +8,7 @@ const STATUS = { checked: 'Checked', rejected: 'Rejected', flagged: 'Flagged', u
 const value = (row, [field, , type]) => (type === 'money' ? Number(row[field]) || 0 : field === 'status' ? STATUS[row[field]] || '' : row[field] ?? '');
 const clean = v => String(v ?? '').replace(/₹/g, 'Rs ').replace(/[−–]/g, '-').trim();
 const pdfCell = v => (typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : clean(v));
+const pdfMoney = v => (typeof v === 'number' ? v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : clean(v));
 const widths = (head, rows) => head.map((h, i) => ({ wch: Math.min(48, Math.max(10, String(h).length + 2, ...rows.slice(0, 400).map(r => String(r[i] ?? '').length + 2))) }));
 
 const summaryRows = data => {
@@ -50,17 +51,17 @@ export const exportAuditBook = async (format, data, siteText) => {
   const teal = [15, 118, 110];
   doc.setFontSize(15); doc.setTextColor(...teal); doc.text(title, 14, 14);
   doc.setFontSize(9); doc.setTextColor(100, 116, 139); doc.text(clean(stamp), 14, 20);
-  autoTable(doc, { body: summaryRows(data).map(r => r.map(pdfCell)), startY: 24, theme: 'plain', tableWidth: 130, styles: { fontSize: 9, cellPadding: 1.2 }, columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } } });
-  autoTable(doc, { head: [table.head], body: table.rows.map(r => r.map(pdfCell)), startY: doc.lastAutoTable.finalY + 5, styles: { fontSize: 8, cellPadding: 1.8 },
+  autoTable(doc, { body: summaryRows(data).map(r => r.map((v, i) => (i && v != null ? pdfMoney(Number(v)) : pdfCell(v)))), startY: 24, theme: 'plain', tableWidth: 130, styles: { fontSize: 9, cellPadding: 1.2 }, columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } } });
+  autoTable(doc, { head: [table.head], body: table.rows.map(r => r.map((v, i) => (i === 2 ? pdfMoney(v) : pdfCell(v)))), startY: doc.lastAutoTable.finalY + 5, styles: { fontSize: 8, cellPadding: 1.8 },
     headStyles: { fillColor: teal, textColor: [255, 255, 255] }, columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } } });
   data.sections.filter(s => s.rows.length).forEach(s => {
     doc.addPage();
     doc.setFontSize(12); doc.setTextColor(15, 23, 42); doc.text(clean(s.title), 14, 14);
     doc.setFontSize(8); doc.setTextColor(100, 116, 139); doc.text(clean(`${s.rule}  ${stamp}`), 14, 19);
     const cols = s.columns.filter(c => !['status', 'site', 'gstin'].includes(c[0]) || s.columns.length <= 9);
-    autoTable(doc, { head: [cols.map(c => c[1])], body: s.rows.map(r => cols.map(c => pdfCell(value(r, c)))), startY: 23, styles: { fontSize: 7.5, cellPadding: 1.5, overflow: 'linebreak' },
+    autoTable(doc, { head: [cols.map(c => c[1])], body: s.rows.map(r => cols.map(c => (c[2] === 'money' ? pdfMoney : pdfCell)(value(r, c)))), startY: 23, styles: { fontSize: 7.5, cellPadding: 1.5, overflow: 'linebreak' },
       headStyles: { fillColor: teal, textColor: [255, 255, 255], fontStyle: 'bold' }, columnStyles: Object.fromEntries(cols.map((c, i) => [i, c[2] === 'money' ? { halign: 'right' } : {}])),
-      foot: [cols.map((c, i) => (i === 0 ? 'Total' : c[0] === 'amount' ? pdfCell(s.in.total) : s.in[c[0]] !== undefined && c[2] === 'money' ? pdfCell(s.in[c[0]]) : ''))],
+      foot: [cols.map((c, i) => (i === 0 ? 'Total' : c[0] === 'amount' ? pdfMoney(s.in.total) : s.in[c[0]] !== undefined && c[2] === 'money' ? pdfMoney(s.in[c[0]]) : ''))],
       footStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', halign: 'right' } });
   });
   doc.save(`${file}.pdf`);

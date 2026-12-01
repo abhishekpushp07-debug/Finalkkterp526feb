@@ -12,6 +12,7 @@ import re
 
 from deps import db, get_current_user, require_permission, serialize_doc, create_audit_log
 from access_control.service import require_super
+from master_changes import delete_master, live
 from item_identity import (unit_fields, category_fields, category_counts, party_categories, describe_items,
                            last_purchase, units_by_category, unit_choice, category_unit_ids, link_units, category_units)
 
@@ -98,6 +99,9 @@ class HSNCodeRequest(BaseModel):
     description: str
     gst_rate: float = 18.0
 
+class BGPurposeRequest(BaseModel):
+    name: str
+
 class DepartmentRequest(BaseModel):
     name: str
     code: Optional[str] = None
@@ -123,9 +127,7 @@ async def get_units(
     user: dict = Depends(get_current_user)
 ):
     """Units of the company; each carries the item categories it belongs to."""
-    query = {"company_id": user["company_id"]}
-    if not include_inactive:
-        query["status"] = "active"
+    query = {"company_id": user["company_id"], "status": "active" if not include_inactive else {"$ne": "deleted"}}
     if unit_type:
         query["unit_type"] = unit_type
     if category_id:
@@ -160,7 +162,7 @@ async def create_unit(request: UnitRequest, user: dict = Depends(require_permiss
 @router.put("/units/{unit_id}")
 async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
     """Update a unit; status 'active'/'inactive' switches it on or off."""
-    before = await db.units.find_one({"id": unit_id, "company_id": user["company_id"]}, {"_id": 0})
+    before = await db.units.find_one({"id": unit_id, "company_id": user["company_id"], "status": {"$ne": "deleted"}}, {"_id": 0})
     if not before:
         raise HTTPException(status_code=404, detail="Unit not found")
     changes = {**await unit_fields(user["company_id"], request, before), "updated_at": datetime.now(timezone.utc).isoformat()}
@@ -174,15 +176,8 @@ async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(r
 
 @router.delete("/units/{unit_id}")
 async def delete_unit(unit_id: str, user: dict = Depends(require_permission("master_item"))):
-    """Soft delete unit"""
-    unit = await db.units.find_one({"id": unit_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not unit:
-        raise HTTPException(status_code=404, detail="Unit not found")
-    if unit.get("status") == "active":
-        await assert_unit_free(user["company_id"], unit)
-    await db.units.update_one({"id": unit_id, "company_id": user["company_id"]},
-                              {"$set": {"status": "inactive", "updated_at": datetime.now(timezone.utc).isoformat()}})
-    return {"message": "Unit deleted"}
+    """Delete keeps the unit (status deleted): not offered in new entries, old entries keep it. Blocked while a category ticks it."""
+    return await delete_master("units", "unit", "Unit", user["company_id"], unit_id, user)
 
 
 @router.get("/order-status")
@@ -208,9 +203,7 @@ async def get_item_categories(
     user: dict = Depends(get_current_user)
 ):
     """Item categories: the single list used by items, units, parties and entry forms."""
-    query = {"company_id": user["company_id"]}
-    if not include_inactive:
-        query["status"] = "active"
+    query = {"company_id": user["company_id"], "status": "active" if not include_inactive else {"$ne": "deleted"}}
     if parent_id and not tree:
         query["parent_id"] = parent_id
 
@@ -252,7 +245,7 @@ async def create_item_category(request: ItemCategoryRequest, user: dict = Depend
 @router.put("/item-categories/{category_id}")
 async def update_item_category(category_id: str, request: ItemCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Update item category; a new name follows through to its items."""
-    before = await db.item_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    before = await db.item_categories.find_one({"id": category_id, "company_id": user["company_id"], "status": {"$ne": "deleted"}}, {"_id": 0})
     if not before:
         raise HTTPException(status_code=404, detail="Category not found")
     changes = {**await category_fields(user["company_id"], request, before), "updated_at": datetime.now(timezone.utc).isoformat()}
@@ -270,7 +263,7 @@ async def update_item_category(category_id: str, request: ItemCategoryRequest, u
 
 @router.patch("/item-categories/{category_id}/status")
 async def toggle_item_category_status(category_id: str, user: dict = Depends(require_permission("master_item"))):
-    cat = await db.item_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    cat = await db.item_categories.find_one({"id": category_id, "company_id": user["company_id"], "status": {"$ne": "deleted"}}, {"_id": 0})
     if not cat:
         raise HTTPException(404, "Item category not found")
     new_status = "inactive" if cat.get("status") == "active" else "active"
@@ -284,6 +277,11 @@ async def toggle_item_category_status(category_id: str, user: dict = Depends(req
         if item_count:
             result["warning"] = f"{item_count} items of this category will not show in new entries until it is activated again"
     return result
+
+@router.delete("/item-categories/{category_id}")
+async def delete_item_category(category_id: str, user: dict = Depends(require_permission("master_item"))):
+    """Item / service category delete: blocked while items, parties or sub-categories still use it."""
+    return await delete_master("item_categories", "item_category", "Category", user["company_id"], category_id, user)
 
 # ==================== Retired Item Mapping Routes ====================
 # Item-unit and item-supplier mappings were replaced by item categories (owner decision 2026-11-19).
@@ -453,7 +451,7 @@ async def delete_site_party_mapping(mapping_id: str, user: dict = Depends(requir
 async def get_expense_categories(tree: bool = False, include_inactive: bool = False, user: dict = Depends(get_current_user)):
     """Kharch Category master: the six defaults are always there; FIX C016 hierarchy tree kept."""
     from daily_kharch import list_categories
-    categories = await list_categories(user["company_id"], include_inactive=include_inactive)
+    categories = [c for c in await list_categories(user["company_id"], include_inactive=include_inactive) if c.get("status") != "deleted"]
     if tree:
         cat_map = {c["id"]: {**c, "children": []} for c in categories}
         roots = []
@@ -499,7 +497,7 @@ async def create_expense_category(request: ExpenseCategoryRequest, user: dict = 
 async def update_expense_category(category_id: str, request: ExpenseCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Update expense category; old entries keep the name they were saved with."""
     from daily_kharch import assert_unique
-    before = await db.expense_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    before = await db.expense_categories.find_one({"id": category_id, "company_id": user["company_id"], "status": {"$ne": "deleted"}}, {"_id": 0})
     if not before:
         raise HTTPException(status_code=404, detail="Category not found")
     key = await assert_unique(user["company_id"], request.name, exclude_id=category_id)
@@ -515,6 +513,12 @@ async def update_expense_category(category_id: str, request: ExpenseCategoryRequ
     await create_audit_log(user["company_id"], "expense_category", category_id, "update", user["id"], user.get("name", ""),
                            before_data=before, after_data={**before, **change})
     return {"message": "Category updated"}
+
+@router.delete("/expense-categories/{category_id}")
+async def delete_expense_category(category_id: str, user: dict = Depends(require_permission("master_item"))):
+    """Kharch category delete; "Payment" (Individual wallet spends) is never deleted."""
+    return await delete_master("expense_categories", "expense_category", "Kharch category", user["company_id"], category_id, user,
+                               protected=lambda c: "Payment category is never deleted: it is the default of Individual wallet spends" if c.get("individual_only") else None)
 
 # ==================== Vehicle Routes ====================
 
@@ -582,7 +586,7 @@ async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = 
     validate_enum_field(request.vehicle_type, VALID_VEHICLE_TYPES, "vehicle_type")
     validate_enum_field(request.owner_type, VALID_OWNER_TYPES, "owner_type")
     result = await db.vehicles.update_one(
-        {"id": vehicle_id, "company_id": user["company_id"]},
+        {"id": vehicle_id, "company_id": user["company_id"], "status": {"$ne": "deleted"}},
         {"$set": {
             "vehicle_no": request.vehicle_no.upper(),
             "vehicle_type": request.vehicle_type,
@@ -592,7 +596,7 @@ async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = 
             "updated_at": datetime.now(timezone.utc).isoformat()
         }}
     )
-    if result.modified_count == 0:
+    if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Vehicle not found")
     return {"message": "Vehicle updated"}
 
@@ -604,6 +608,10 @@ async def toggle_vehicle_status(vehicle_id: str, user: dict = Depends(require_pe
     new_status = "inactive" if vehicle.get("status") == "active" else "active"
     await db.vehicles.update_one({"id": vehicle_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
     return {"message": f"Vehicle status changed to {new_status}", "status": new_status}
+
+@router.delete("/vehicles/{vehicle_id}")
+async def delete_vehicle(vehicle_id: str, user: dict = Depends(require_permission("master_item"))):
+    return await delete_master("vehicles", "vehicle", "Vehicle", user["company_id"], vehicle_id, user)
 
 # ==================== Labour Category Routes ====================
 
@@ -644,14 +652,14 @@ async def create_labour_category(request: LabourCategoryRequest, user: dict = De
 async def update_labour_category(category_id: str, request: LabourCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Update labour category"""
     result = await db.labour_categories.update_one(
-        {"id": category_id, "company_id": user["company_id"]},
+        {"id": category_id, "company_id": user["company_id"], "status": {"$ne": "deleted"}},
         {"$set": {
             "name": request.name, "code": request.code,
             "daily_rate": request.daily_rate, "overtime_rate": request.overtime_rate,
             "updated_at": datetime.now(timezone.utc).isoformat()
         }}
     )
-    if result.modified_count == 0:
+    if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Labour category not found")
     return {"message": "Category updated"}
 
@@ -663,6 +671,10 @@ async def toggle_labour_category_status(category_id: str, user: dict = Depends(r
     new_status = "inactive" if cat.get("status") == "active" else "active"
     await db.labour_categories.update_one({"id": category_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
     return {"message": f"Labour category status changed to {new_status}", "status": new_status}
+
+@router.delete("/labour-categories/{category_id}")
+async def delete_labour_category(category_id: str, user: dict = Depends(require_permission("master_item"))):
+    return await delete_master("labour_categories", "labour_category", "Labour category", user["company_id"], category_id, user)
 
 # ==================== Equipment Routes ====================
 
@@ -745,7 +757,7 @@ async def update_equipment(equipment_id: str, request: EquipmentRequest, user: d
     validate_enum_field(request.equipment_type, VALID_EQUIPMENT_TYPES, "equipment_type")
     validate_enum_field(request.owner_type, VALID_OWNER_TYPES, "owner_type")
     from equipment_sources import validate_equipment, record_assignment
-    previous = await db.equipment.find_one({"company_id": user["company_id"], "id": equipment_id}, {"_id": 0})
+    previous = await db.equipment.find_one({"company_id": user["company_id"], "id": equipment_id, "status": {"$ne": "deleted"}}, {"_id": 0})
     if not previous:
         raise HTTPException(404, "Equipment not found")
     await validate_equipment(request, user, previous)
@@ -773,6 +785,10 @@ async def toggle_equipment_status(equipment_id: str, user: dict = Depends(requir
     new_status = "inactive" if equip.get("status") == "active" else "active"
     await db.equipment.update_one({"id": equipment_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
     return {"message": f"Equipment status changed to {new_status}", "status": new_status}
+
+@router.delete("/equipment/{equipment_id}")
+async def delete_equipment(equipment_id: str, user: dict = Depends(require_permission("master_item"))):
+    return await delete_master("equipment", "equipment", "Equipment", user["company_id"], equipment_id, user)
 
 # FIX F009: Expense category lifecycle
 @router.patch("/expense-categories/{category_id}/status")
@@ -886,6 +902,59 @@ async def create_hsn_code(request: HSNCodeRequest, user: dict = Depends(require_
     }
     await db.hsn_codes.insert_one(hsn)
     return {"message": "HSN code created", "hsn_code": {k: v for k, v in hsn.items() if k != "_id"}}
+
+@router.put("/hsn-codes/{hsn_id}")
+async def update_hsn_code(hsn_id: str, request: HSNCodeRequest, user: dict = Depends(require_permission("master_item"))):
+    before = await live("hsn_codes", user["company_id"], hsn_id, "HSN code")
+    change = {"code": request.code.strip(), "description": request.description.strip(), "gst_rate": request.gst_rate, "updated_at": datetime.now(timezone.utc).isoformat()}
+    if not change["code"] or not change["description"]:
+        raise HTTPException(400, "Code and description are required")
+    await db.hsn_codes.update_one({"company_id": user["company_id"], "id": hsn_id}, {"$set": change})
+    await create_audit_log(user["company_id"], "hsn_code", hsn_id, "update", user["id"], user.get("name", ""), before_data=before, after_data={**before, **change})
+    return {"message": "HSN code updated"}
+
+@router.delete("/hsn-codes/{hsn_id}")
+async def delete_hsn_code(hsn_id: str, user: dict = Depends(require_permission("master_item"))):
+    return await delete_master("hsn_codes", "hsn_code", "HSN code", user["company_id"], hsn_id, user)
+
+# ==================== BG Purpose Routes ====================
+
+@router.get("/bg-purposes")
+async def get_bg_purposes(user: dict = Depends(get_current_user)):
+    from fd_bg_changes import list_purposes
+    return {"purposes": await list_purposes(user["company_id"])}
+
+@router.post("/bg-purposes")
+async def create_bg_purpose(request: BGPurposeRequest, user: dict = Depends(require_permission("master_item"))):
+    from fd_bg_changes import ensure_purposes, assert_purpose_name, _key
+    cid = user["company_id"]
+    await ensure_purposes(cid)
+    name = await assert_purpose_name(cid, request.name)
+    last = await db.bg_purposes.find({"company_id": cid}, {"_id": 0, "sort_order": 1}).sort("sort_order", -1).limit(1).to_list(1)
+    now = datetime.now(timezone.utc).isoformat()
+    purpose = {"id": str(uuid.uuid4()), "company_id": cid, "name": name, "name_key": _key(name), "sort_order": ((last[0].get("sort_order") or 0) if last else 0) + 1,
+               "is_others": False, "status": "active", "created_by": user["id"], "created_at": now, "updated_at": now}
+    await db.bg_purposes.insert_one(purpose)
+    await create_audit_log(cid, "bg_purpose", purpose["id"], "create", user["id"], user.get("name", ""), after_data={k: v for k, v in purpose.items() if k != "_id"})
+    return {"message": "BG Purpose added", "purpose": {k: v for k, v in purpose.items() if k != "_id"}}
+
+@router.put("/bg-purposes/{purpose_id}")
+async def update_bg_purpose(purpose_id: str, request: BGPurposeRequest, user: dict = Depends(require_permission("master_item"))):
+    from fd_bg_changes import assert_purpose_name, _key
+    cid = user["company_id"]
+    before = await live("bg_purposes", cid, purpose_id, "BG Purpose")
+    if before.get("is_others"):
+        raise HTTPException(409, "Others always stays as it is")
+    name = await assert_purpose_name(cid, request.name, exclude_id=purpose_id)
+    change = {"name": name, "name_key": _key(name), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.bg_purposes.update_one({"company_id": cid, "id": purpose_id}, {"$set": change})
+    await create_audit_log(cid, "bg_purpose", purpose_id, "update", user["id"], user.get("name", ""), before_data=before, after_data={**before, **change})
+    return {"message": "BG Purpose updated · old BGs keep the name they were saved with"}
+
+@router.delete("/bg-purposes/{purpose_id}")
+async def delete_bg_purpose(purpose_id: str, user: dict = Depends(require_permission("master_item"))):
+    return await delete_master("bg_purposes", "bg_purpose", "BG Purpose", user["company_id"], purpose_id, user,
+                               protected=lambda p: "Others is never deleted" if p.get("is_others") else None)
 
 # ==================== Department Routes ====================
 

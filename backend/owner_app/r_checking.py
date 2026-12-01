@@ -2,7 +2,7 @@
 from . import kit
 from .kit import F, b, cols, open_link
 
-W = "money"   # this screen writes whole rupees
+W = "money2"   # this screen writes money to the paisa (owner rule 2026-12-01)
 PENDING = "/api/checking/pending"
 LABELS = {"bills": "Bill", "challans": "Challan", "payments": "Payment", "expenses": "Expense", "govt_receipts": "Receipt", "uploaded_files": "Drive file"}
 KINDS = {"payment_tds": "Payment + Individual TDS", "tds_only": "Only Individual TDS"}
