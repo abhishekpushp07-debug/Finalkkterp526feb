@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BarChart3, BellRing, CalendarDays, Layers, ListChecks, Loader2, Plus, Receipt } from 'lucide-react';
+import { BarChart3, BellRing, CalendarDays, HardHat, Layers, ListChecks, Loader2, Plus, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
@@ -13,6 +13,7 @@ import { RegisterBillDialog } from '../components/labour/RegisterBillDialog';
 import { ContractorReport } from '../components/labour/ContractorReport';
 import { HaazriSettings } from '../components/labour/HaazriSettings';
 import { DealsTab } from '../components/labour/DealsTab';
+import { SubcontractTab } from '../components/labour/subcontract/SubcontractTab';
 import { KistBillDialog } from '../components/labour/KistBillDialog';
 import { attendanceText, errText, fieldClass, LR, LrShell, lrApi, StateChips, workText } from '../components/labour/lrKit';
 
@@ -89,7 +90,7 @@ const Entries = ({ sites, contractors, onOpen, version }) => {
 export default function LabourRegisterPage() {
   const { sites } = useSite();
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState(() => (params.get('tab') === 'deals' ? 'deals' : 'entries'));
+  const [tab, setTab] = useState(() => (['deals', 'subcontract'].includes(params.get('tab')) ? params.get('tab') : 'entries'));
   const [kist, setKist] = useState(null);
   const [contractors, setContractors] = useState([]);
   const [rights, setRights] = useState({});
@@ -105,8 +106,8 @@ export default function LabourRegisterPage() {
   return (
     <LrShell testId="labour-register-page" title="Labour Register" subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai). Contractor se deal ho to 'Deals' me uske hisse likhiye: Fixed amount, Haazri par ya Kaam par; Fixed hisse ka bill kist me banta hai."
       actions={<>
-        {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays], ['deals', 'Deals', Layers], ['report', 'Contractor report', BarChart3], ['summary', 'Shaam 8 baje', BellRing]].map(([k, label, Icon]) => (
-          <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
+        {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays], ['subcontract', 'Subcontract', HardHat], ['deals', 'Deals', Layers], ['report', 'Contractor report', BarChart3], ['summary', 'Shaam 8 baje', BellRing]].map(([k, label, Icon]) => (
+          <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : k === 'subcontract' ? 'border-amber-400 font-bold text-amber-800 hover:bg-amber-50' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
         ))}
         {rights.bill && <Button variant="outline" onClick={() => setBilling(true)} data-access-permission="finance.bill.create" className="rounded-full border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-testid="lr-bill-btn"><Receipt className="mr-2 h-4 w-4" />Register se bill</Button>}
         {rights.bill && <Button variant="outline" onClick={() => setKist({})} data-access-permission="finance.bill.create" className="rounded-full border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-testid="lr-kist-btn"><Receipt className="mr-2 h-4 w-4" />Fixed deal ki kist</Button>}
@@ -115,6 +116,7 @@ export default function LabourRegisterPage() {
       {tab === 'entries' && <Entries sites={siteList} contractors={contractors} onOpen={e => setForm({ entry: e })} version={version} />}
       {tab === 'month' && <LabourMonthTable sites={siteList} contractors={contractors} canCreate={rights.create} onFill={preset => setForm({ preset })} onOpen={e => setForm({ entry: e })} version={version} />}
       {tab === 'deals' && <DealsTab sites={siteList} contractors={contractors} canBill={rights.bill} version={version} onKist={setKist} />}
+      {tab === 'subcontract' && <SubcontractTab sites={siteList} contractors={contractors} />}
       {tab === 'report' && <ContractorReport sites={siteList} contractors={contractors} />}
       {tab === 'summary' && <HaazriSettings />}
       <RegisterBillDialog open={billing} sites={siteList.filter(s => s.status !== 'inactive')} contractors={contractors} onClose={() => setBilling(false)} onDone={() => setVersion(v => v + 1)} />

@@ -14,7 +14,7 @@ SOURCES = {
     "parties": "masters.party", "items": "masters.item", "units": "masters.unit", "vehicles": "masters.vehicle",
     "equipment": "masters.equipment", "bank_accounts": "masters.bank", "designations": "masters.designation",
     "item_categories": "masters.item_category", "expense_categories": "masters.expense_category",
-    "labour_categories": "masters.labour_category", "hsn_codes": "masters.hsn_code", "bg_purposes": "masters.bg_purpose", "site_works": "masters.site_work",
+    "labour_categories": "masters.labour_category", "hsn_codes": "masters.hsn_code", "bg_purposes": "masters.bg_purpose", "site_works": "masters.site_work", "subcontracts": "operations.labour_register",
     "item_unit_mappings": "masters.item_unit_mapping", "item_supplier_mappings": "masters.item_supplier_mapping",
 }
 

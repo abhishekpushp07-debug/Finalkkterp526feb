@@ -1,0 +1,102 @@
+"""Subcontract API (owner plan 2026-12-02, S3): theka design on a site's works. Logic in subcontracts.py."""
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from deps import get_current_user
+import subcontracts as sc
+
+router = APIRouter(prefix="/api/labour-register/subcontracts", tags=["Subcontract"])
+
+
+class LineBody(BaseModel):
+    kind: str
+    item_id: str
+    unit: Optional[str] = ""
+    rate: float = Field(ge=0, allow_inf_nan=False)
+    from_date: Optional[str] = None
+
+
+class MilestoneBody(BaseModel):
+    id: Optional[str] = None
+    name: str
+    percent: float = Field(gt=0, le=100, allow_inf_nan=False)
+
+
+class FixedBody(BaseModel):
+    amount: float = Field(default=0, ge=0, allow_inf_nan=False)
+    milestones: List[MilestoneBody] = Field(default=[], max_length=sc.MAX_MILESTONES)
+
+
+class ThekaBody(BaseModel):
+    site_id: str
+    work_id: str
+    party_id: str
+    start_date: Optional[str] = None
+    note: Optional[str] = ""
+    over_plan: Optional[str] = None
+    fixed: Optional[FixedBody] = None
+    lines: List[LineBody] = Field(default=[], max_length=sc.MAX_LINES)
+
+
+class ThekaEdit(BaseModel):
+    start_date: Optional[str] = None
+    note: Optional[str] = None
+    over_plan: Optional[str] = None
+    fixed: Optional[FixedBody] = None
+    status: Optional[str] = None
+    reason: str = ""
+
+
+class LineChange(BaseModel):
+    action: str
+    rate: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    from_date: Optional[str] = None
+    reason: str = ""
+
+
+class ReasonBody(BaseModel):
+    reason: str = ""
+
+
+@router.get("/site/{site_id}")
+async def site_thekas(site_id: str, user: dict = Depends(get_current_user)):
+    return await sc.site_view(user, site_id)
+
+
+@router.get("")
+async def party_thekas(party_id: str, user: dict = Depends(get_current_user)):
+    return await sc.party_view(user, party_id)
+
+
+@router.post("")
+async def create_theka(body: ThekaBody, user: dict = Depends(get_current_user)):
+    return {"message": "Theka ban gaya", "theka": await sc.create(user, body)}
+
+
+@router.put("/{theka_id}")
+async def edit_theka(theka_id: str, body: ThekaEdit, user: dict = Depends(get_current_user)):
+    return {"message": "Theka badal gaya · history me likha hai", "theka": await sc.edit(user, theka_id, body)}
+
+
+@router.post("/{theka_id}/delete")
+async def delete_theka(theka_id: str, body: ReasonBody, user: dict = Depends(get_current_user)):
+    return await sc.delete(user, theka_id, body.reason)
+
+
+@router.post("/{theka_id}/lines")
+async def add_theka_line(theka_id: str, body: LineBody, user: dict = Depends(get_current_user)):
+    return {"message": "Rate jud gaya", "theka": await sc.add_line(user, theka_id, body)}
+
+
+@router.put("/{theka_id}/lines/{line_id}")
+async def change_theka_line(theka_id: str, line_id: str, body: LineChange, user: dict = Depends(get_current_user)):
+    if body.action == "rate" and (body.rate is None or not body.from_date):
+        raise HTTPException(400, "Naya rate aur tareekh dono bhariye")
+    return {"message": "Rate badal gaya · history me likha hai", "theka": await sc.change_line(user, theka_id, line_id, body)}
+
+
+@router.post("/{theka_id}/lines/{line_id}/remove")
+async def remove_theka_line(theka_id: str, line_id: str, body: ReasonBody, user: dict = Depends(get_current_user)):
+    return {"message": "Rate hat gaya", "theka": await sc.remove_line(user, theka_id, line_id, body.reason)}

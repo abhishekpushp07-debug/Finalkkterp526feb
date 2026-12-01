@@ -1,0 +1,3 @@
+[
+ {"match": ["SiteWorksTab.jsx|SiteWorksTab|Button|", "setSyncing(true)"], "decision": {"action": "explicit"}}
+]

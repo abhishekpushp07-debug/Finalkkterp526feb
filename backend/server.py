@@ -320,6 +320,9 @@ app.include_router(masters_router)
 from routers.site_works import router as site_works_router
 app.include_router(site_works_router)
 
+from routers.site_works_wp import router as site_works_wp_router
+app.include_router(site_works_wp_router)
+
 from routers.reports_comprehensive import router as reports_comprehensive_router
 app.include_router(reports_comprehensive_router)
 
@@ -437,6 +440,9 @@ from routers.rule_v26_sheet import router as rule_v26_router
 app.include_router(rule_v26_router)
 from routers.labour_register import router as labour_register_router
 app.include_router(labour_register_router)
+
+from routers.subcontracts import router as subcontracts_router
+app.include_router(subcontracts_router)
 from routers.supplier_invoices import router as supplier_invoices_router
 app.include_router(supplier_invoices_router)
 from routers.morning_mail import router as morning_mail_router
@@ -864,6 +870,8 @@ async def command_and_settlement_indexes():
     await lr_indexes()
     from labour_deals import ensure_indexes as deal_indexes
     await deal_indexes()
+    from subcontracts import ensure_indexes as subcontract_indexes
+    await subcontract_indexes()
     from bill_switch import ensure_indexes as switch_indexes
     await switch_indexes()
     from haazri_summary import ensure_indexes as haazri_indexes

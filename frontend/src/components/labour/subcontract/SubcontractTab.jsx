@@ -1,0 +1,55 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { errText, fieldClass } from '../lrKit';
+import { LineDialog } from './LineDialog';
+import { scApi } from './scKit';
+import { ThekaCard } from './ThekaCard';
+import { ThekaDialog } from './ThekaDialog';
+import { WorkBlock } from './WorkBlock';
+
+const Empty = ({ children, testId }) => <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-4 py-10 text-center text-sm text-slate-500" data-testid={testId}>{children}</div>;
+
+// Labour Register > Subcontract (S3): site chuno -> kaam -> har kaam ke theke. Contractor chuno to uske saare theke (sab sites).
+export const SubcontractTab = ({ sites, contractors }) => {
+  const [params, setParams] = useSearchParams();
+  const [siteId, setSiteId] = useState(() => params.get('site') || '');
+  const [partyId, setPartyId] = useState('');
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [dialog, setDialog] = useState(null);
+  const load = useCallback(() => {
+    if (!siteId && !partyId) { setData(null); return; }
+    setLoading(true);
+    (siteId ? scApi.site(siteId) : scApi.party(partyId)).then(setData).catch(e => { setData(null); toast.error(errText(e, 'Subcontract load nahi hua')); }).finally(() => setLoading(false));
+  }, [siteId, partyId]);
+  useEffect(() => { load(); }, [load]);
+  const pickSite = id => { setSiteId(id); const next = new URLSearchParams(params); if (id) next.set('site', id); else next.delete('site'); setParams(next, { replace: true }); };
+  const saved = () => { setDialog(null); load(); };
+  const thekas = (data?.thekas || []).filter(t => !partyId || t.party_id === partyId);
+  const cardProps = { onEdit: t => setDialog({ kind: 'theka', mode: 'edit', theka: t }), onAddLine: t => setDialog({ kind: 'line', mode: 'add', theka: t }),
+    onRate: (t, line) => setDialog({ kind: 'line', mode: 'rate', theka: t, line }), onChanged: load };
+  const works = siteId ? (data?.works || []).filter(w => w.status === 'active' || thekas.some(t => t.work_id === w.id)) : [];
+  return (
+    <div className="space-y-4" data-testid="sc-tab">
+      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_1fr_2fr]">
+        <label className="text-xs font-bold text-slate-600">Site<select className={fieldClass} value={siteId} onChange={e => pickSite(e.target.value)} data-testid="sc-filter-site">
+          <option value="">{partyId ? 'Sab sites' : 'Site chuniye'}</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+        <label className="text-xs font-bold text-slate-600">Contractor<select className={fieldClass} value={partyId} onChange={e => setPartyId(e.target.value)} data-testid="sc-filter-party">
+          <option value="">Sab contractor</option>{contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <p className="self-center text-xs text-slate-500">Theka = ek kaam par ek contractor ki shart: Fixed (milestones ke saath ya bina), Kaam rate (sq ft, rft, nos...), Haazri rate. Sab optional, koi bhi mix. Kaam ke naam Data Masters → Site Works me bante hain.</p>
+      </div>
+      {loading ? <Empty testId="sc-loading"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></Empty>
+        : !data ? <Empty testId="sc-pick">Site chuniye (ya contractor chuniye: uske saare theke sab sites par dikhenge).</Empty>
+        : siteId ? (works.length ? works.map(w => <WorkBlock key={w.id} work={w} thekas={thekas.filter(t => t.work_id === w.id)} money={data.sees_money} manage={data.can_manage}
+            onNew={work => setDialog({ kind: 'theka', mode: 'new', work })} cardProps={cardProps} />)
+          : <Empty testId="sc-no-works">Is site par abhi koi kaam nahi. <Link className="font-bold text-amber-700 underline" to={`/settings/masters?tab=site-works&site=${encodeURIComponent(siteId)}`} data-testid="sc-go-site-works">Data Masters → Site Works</Link> me kaam jodiye (ya Work Programme ke stages se laaiye).</Empty>)
+        : thekas.length ? <div className="grid gap-3 xl:grid-cols-2">{thekas.map(t => <ThekaCard key={t.id} theka={t} money={data.sees_money} manage={data.can_manage} showWork {...cardProps} />)}</div>
+        : <Empty testId="sc-party-empty">Is contractor ka abhi koi theka nahi.</Empty>}
+      <ThekaDialog mode={dialog?.kind === 'theka' ? dialog.mode : null} work={dialog?.work} theka={dialog?.theka} siteId={siteId} contractors={contractors}
+        taken={dialog?.work ? (data?.thekas || []).filter(t => t.work_id === dialog.work.id).map(t => t.party_id) : []} onClose={() => setDialog(null)} onSaved={saved} />
+      <LineDialog mode={dialog?.kind === 'line' ? dialog.mode : null} theka={dialog?.theka} line={dialog?.line} contractors={contractors} onClose={() => setDialog(null)} onSaved={saved} />
+    </div>
+  );
+};

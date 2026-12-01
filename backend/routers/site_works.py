@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from deps import create_audit_log, db, get_current_user, require_permission
-from master_changes import GONE, delete_master, live
+from master_changes import GONE, delete_master, in_use_map, live
 from transaction_queries import assert_site_access, site_scope
 
 router = APIRouter(prefix="/api/masters", tags=["Site Works"])
@@ -97,6 +97,22 @@ async def with_units(cid, works):
     return [{**w, "unit_symbol": units.get(w.get("unit_id")) or w.get("unit_symbol")} for w in works]
 
 
+async def with_wp(cid, works):
+    """The linked Work Programme stage: linked (same name), renamed (names differ now) or missing (stage deleted in Work Programme)."""
+    ids = [w["wp_stage_id"] for w in works if w.get("wp_stage_id")]
+    stages = {s["id"]: s["stage_name"] for s in await db.wp_stage.find({"company_id": cid, "id": {"$in": ids}}, {"_id": 0, "id": 1, "stage_name": 1}).to_list(len(ids))} if ids else {}
+    def state(w):
+        if not w.get("wp_stage_id"):
+            return None
+        name = stages.get(w["wp_stage_id"])
+        return "missing" if name is None else "linked" if name_key(name) == name_key(w["name"]) else "renamed"
+    return [{**w, "wp_stage_name": stages.get(w.get("wp_stage_id")), "wp_state": state(w)} for w in works]
+
+
+def name_key(text):
+    return re.sub(r"\s+", " ", text or "").strip().lower()
+
+
 @router.get("/site-works/sites")
 async def site_works_sites(user: dict = Depends(get_current_user)):
     """The sites this person may open, with how many works each has."""
@@ -108,30 +124,44 @@ async def site_works_sites(user: dict = Depends(get_current_user)):
     return {"sites": [{**s, "works": counts.get(s["id"], 0)} for s in sites if s.get("status") != "deleted"]}
 
 
+@router.get("/site-works/in-use")
+async def site_works_in_use(site_id: str, user: dict = Depends(get_current_user)):
+    """This site's works that cannot be deleted now (a theka is on them), and why."""
+    await site_of(user, site_id)
+    return await in_use_map("site_works", "Site work", user["company_id"], {"site_id": site_id})
+
+
 @router.get("/site-works")
 async def list_site_works(site_id: str, user: dict = Depends(get_current_user)):
     site = await site_of(user, site_id)
     works = await db.site_works.find({"company_id": user["company_id"], "site_id": site_id, "status": GONE}, PUBLIC).sort([("seq_no", 1), ("name", 1)]).to_list(MAX_WORKS)
-    return {"site": site, "works": await with_units(user["company_id"], works)}
+    return {"site": site, "works": await with_wp(user["company_id"], await with_units(user["company_id"], works))}
+
+
+async def add_work(user, site_id, name, fields):
+    """One new work at the end of the site's list (also used by the Work Programme import)."""
+    cid = user["company_id"]
+    await unique(cid, site_id, name)
+    if await db.site_works.count_documents({"company_id": cid, "site_id": site_id, "status": GONE}) >= MAX_WORKS:
+        raise HTTPException(409, f"Ek site par {MAX_WORKS} se zyada kaam nahi")
+    last = await db.site_works.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "seq_no": 1}).sort("seq_no", -1).limit(1).to_list(1)
+    stamp = now()
+    work = {"id": str(uuid.uuid4()), "company_id": cid, "site_id": site_id, "name": name, "name_key": name.lower(),
+            "seq_no": ((last[0].get("seq_no") or 0) if last else 0) + 1, "planned_qty": None, "unit_id": None, "unit_symbol": None,
+            "note": None, "over_plan": "warn", "status": "active", "wp_stage_id": None, **fields,
+            "created_by": user["id"], "created_by_name": user.get("name"), "created_at": stamp, "updated_at": stamp}
+    await db.site_works.insert_one(dict(work))
+    await create_audit_log(cid, "site_work", work["id"], "create", user["id"], user.get("name", ""), after_data=work)
+    return {k: v for k, v in work.items() if k not in PUBLIC}
 
 
 @router.post("/site-works")
 async def create_site_work(body: SiteWorkBody, user: dict = Depends(require_permission("master_item"))):
-    cid = user["company_id"]
     site = await site_of(user, body.site_id, write=True)
     name = name_of(body.name)
-    await unique(cid, site["id"], name)
-    if await db.site_works.count_documents({"company_id": cid, "site_id": site["id"], "status": GONE}) >= MAX_WORKS:
-        raise HTTPException(409, f"Ek site par {MAX_WORKS} se zyada kaam nahi")
-    last = await db.site_works.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "seq_no": 1}).sort("seq_no", -1).limit(1).to_list(1)
-    stamp = now()
-    work = {"id": str(uuid.uuid4()), "company_id": cid, "site_id": site["id"], "name": name, "name_key": name.lower(),
-            "seq_no": ((last[0].get("seq_no") or 0) if last else 0) + 1, **await plan_fields(cid, body.planned_qty, body.unit_id),
-            "note": (body.note or "").strip() or None, "over_plan": body.over_plan, "status": "active",
-            "created_by": user["id"], "created_by_name": user.get("name"), "created_at": stamp, "updated_at": stamp}
-    await db.site_works.insert_one(dict(work))
-    await create_audit_log(cid, "site_work", work["id"], "create", user["id"], user.get("name", ""), after_data=work)
-    return {"message": f"Kaam '{name}' jud gaya", "work": {k: v for k, v in work.items() if k not in PUBLIC}}
+    work = await add_work(user, site["id"], name, {**await plan_fields(user["company_id"], body.planned_qty, body.unit_id),
+                                                   "note": (body.note or "").strip() or None, "over_plan": body.over_plan})
+    return {"message": f"Kaam '{name}' jud gaya", "work": work}
 
 
 @router.put("/site-works/{work_id}")

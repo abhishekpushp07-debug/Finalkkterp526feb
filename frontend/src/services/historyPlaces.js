@@ -3,7 +3,7 @@ import { recordForPage } from './accessPolicy';
 
 const NAMES = {
   units: 'Units', item_categories: 'Item Categories', expense_categories: 'Kharch Categories', vehicles: 'Vehicles', labour_categories: 'Labour',
-  equipment: 'Equipment', hsn_codes: 'HSN Codes', bg_purposes: 'BG Purposes', site_works: 'Site Works', fd_master: 'FD', bg_master: 'BG', fd_bg_deleted: 'Deleted FD / BG',
+  equipment: 'Equipment', hsn_codes: 'HSN Codes', bg_purposes: 'BG Purposes', site_works: 'Site Works', subcontracts: 'Subcontract', fd_master: 'FD', bg_master: 'BG', fd_bg_deleted: 'Deleted FD / BG',
   bg_charges: 'BG Charges', challans: 'Challans', bills: 'Bills', payments: 'Payments', expenses: 'Expenses', govt_receipts: 'Receipts',
   site_transfers_v2: 'Site Transfers', p2_deals: 'P2 Deals', p2_receipts: 'P2 Collections', salary_slips: 'Salary Slips', salary_staff: 'Salary Staff',
   salary_payments: 'Salary Payments', loans_v2: 'Loans', staff_advances: 'Advances', other_income: 'Other Income', roznamcha_wallets: 'Wallets',
@@ -39,7 +39,7 @@ const LISTS = {
   roznamcha_expenses: '/roznamcha/expenses', pc_entries: '/pc', pc_officers: '/pc/officers', labour_register: '/labour-register',
   monthly_budgets: '/budget', special_expenses: '/budget', parties: '/settings/parties', items: '/settings/items', sites: '/settings/sites',
   projects: '/settings/projects', bank_accounts: '/settings/banks', users: '/settings/users', designations: '/settings/designations',
-  opening_balances: '/settings/opening-balances',
+  opening_balances: '/settings/opening-balances', subcontracts: '/labour-register?tab=subcontract',
 };
 const LIST_PATHS = new Set(Object.values(LISTS));
 const UUID = /^[a-f\d]{8}-[a-f\d-]{27}$/i;
@@ -60,6 +60,7 @@ export const listPlace = (module, { pathname, search }, values) => {
     return `/settings/masters?tab=${module === 'item_categories' && values?.kind === 'service' ? 'services' : MASTER_TABS[module]}${site}`;
   }
   if (!LISTS[module]) return null;
+  if (module === 'subcontracts') return `${LISTS[module]}${values?.site_id ? `&site=${encodeURIComponent(values.site_id)}` : ''}`;
   if (recordForPage(pathname).module === module) {
     const parts = pathname.split('/').filter(Boolean);
     const cut = parts.findIndex(part => UUID.test(part));

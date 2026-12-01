@@ -8993,5 +8993,119 @@
   "feature": "site_work",
   "action": "delete",
   "endpoint": "routers.site_works.delete_site_work"
+ },
+ "GET /api/masters/site-works/wp-sync": {
+  "kind": "business",
+  "permission": "masters.site_work.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "view",
+  "endpoint": "routers.site_works_wp.wp_sync_plan"
+ },
+ "POST /api/masters/site-works/import-from-wp": {
+  "kind": "business",
+  "permission": "masters.site_work.create",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "create",
+  "endpoint": "routers.site_works_wp.import_from_wp"
+ },
+ "POST /api/masters/site-works/export-to-wp": {
+  "kind": "business",
+  "permission": "masters.site_work.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "edit",
+  "endpoint": "routers.site_works_wp.export_to_wp"
+ },
+ "GET /api/labour-register/subcontracts/site/{site_id}": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.subcontracts.site_thekas"
+ },
+ "GET /api/labour-register/subcontracts": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.subcontracts.party_thekas"
+ },
+ "POST /api/labour-register/subcontracts": {
+  "kind": "business",
+  "permission": "operations.labour_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "create",
+  "endpoint": "routers.subcontracts.create_theka"
+ },
+ "PUT /api/labour-register/subcontracts/{theka_id}": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.edit_theka"
+ },
+ "POST /api/labour-register/subcontracts/{theka_id}/delete": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.delete_theka"
+ },
+ "POST /api/labour-register/subcontracts/{theka_id}/lines": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.add_theka_line"
+ },
+ "PUT /api/labour-register/subcontracts/{theka_id}/lines/{line_id}": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.change_theka_line"
+ },
+ "POST /api/labour-register/subcontracts/{theka_id}/lines/{line_id}/remove": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.remove_theka_line"
+ },
+ "GET /api/masters/site-works/in-use": {
+  "kind": "business",
+  "permission": "masters.site_work.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "delete",
+  "endpoint": "routers.site_works.site_works_in_use"
  }
 }

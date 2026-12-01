@@ -18453,5 +18453,334 @@
     "owner": "SiteWorkForm",
     "line": 61,
     "code": "onClick={save}"
+  },
+  "components/masters/SiteWorksTab.jsx:SiteWorksTab:Button:fb8c7b982fb2": {
+    "action": "explicit",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "SiteWorksTab",
+    "line": 89,
+    "code": "onClick={() => setSyncing(true)}"
+  },
+  "components/masters/WpSyncDialog.jsx:Side:Button:69d78c730a2b": {
+    "action": "local",
+    "file": "components/masters/WpSyncDialog.jsx",
+    "owner": "Side",
+    "line": 20,
+    "code": "onClick={onCopy}"
+  },
+  "components/masters/WpSyncDialog.jsx:Side:input:5976013f8a95": {
+    "action": "local",
+    "file": "components/masters/WpSyncDialog.jsx",
+    "owner": "Side",
+    "line": 28,
+    "code": "onChange={() => onPick(r.id)}"
+  },
+  "components/masters/WpSyncDialog.jsx:WpSyncDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/masters/WpSyncDialog.jsx",
+    "owner": "WpSyncDialog",
+    "line": 65,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/FixedFields.jsx:FixedFields:input:b1eebfb0680e": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixedFields.jsx",
+    "owner": "FixedFields",
+    "line": 27,
+    "code": "onChange={e => set({ on: e.target.checked })}"
+  },
+  "components/labour/subcontract/FixedFields.jsx:FixedFields:input:8480afb73a9c": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixedFields.jsx",
+    "owner": "FixedFields",
+    "line": 31,
+    "code": "onChange={e => set({ amount: e.target.value })}"
+  },
+  "components/labour/subcontract/FixedFields.jsx:FixedFields:input:a91988f46583": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixedFields.jsx",
+    "owner": "FixedFields",
+    "line": 36,
+    "code": "onChange={e => setRow(i, { name: e.target.value })}"
+  },
+  "components/labour/subcontract/FixedFields.jsx:FixedFields:input:305bc81ff4b2": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixedFields.jsx",
+    "owner": "FixedFields",
+    "line": 37,
+    "code": "onChange={e => setRow(i, { percent: e.target.value })}"
+  },
+  "components/labour/subcontract/FixedFields.jsx:FixedFields:button:63a3492295b2": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixedFields.jsx",
+    "owner": "FixedFields",
+    "line": 39,
+    "code": "onClick={() => set({ milestones: value.milestones.filter((_, j) => j !== i) })}"
+  },
+  "components/labour/subcontract/FixedFields.jsx:FixedFields:Button:c5a26c0b9e28": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixedFields.jsx",
+    "owner": "FixedFields",
+    "line": 42,
+    "code": "onClick={() => set({ milestones: [...value.milestones, { name: '', percent: '' }] })}"
+  },
+  "components/labour/subcontract/LineDialog.jsx:LineDialog:RateLineFields:07641b5f0beb": {
+    "action": "local",
+    "file": "components/labour/subcontract/LineDialog.jsx",
+    "owner": "LineDialog",
+    "line": 42,
+    "code": "onChange={setRow}"
+  },
+  "components/labour/subcontract/LineDialog.jsx:LineDialog:input:e8fab2fe3203": {
+    "action": "local",
+    "file": "components/labour/subcontract/LineDialog.jsx",
+    "owner": "LineDialog",
+    "line": 46,
+    "code": "onChange={e => setChange({ ...change, rate: e.target.value })}"
+  },
+  "components/labour/subcontract/LineDialog.jsx:LineDialog:input:46e07a6212f8": {
+    "action": "local",
+    "file": "components/labour/subcontract/LineDialog.jsx",
+    "owner": "LineDialog",
+    "line": 47,
+    "code": "onChange={e => setChange({ ...change, from_date: e.target.value })}"
+  },
+  "components/labour/subcontract/LineDialog.jsx:LineDialog:input:823627713912": {
+    "action": "local",
+    "file": "components/labour/subcontract/LineDialog.jsx",
+    "owner": "LineDialog",
+    "line": 49,
+    "code": "onChange={e => setChange({ ...change, reason: e.target.value })}"
+  },
+  "components/labour/subcontract/LineDialog.jsx:LineDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/subcontract/LineDialog.jsx",
+    "owner": "LineDialog",
+    "line": 52,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/LineDialog.jsx:LineDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/LineDialog.jsx",
+    "owner": "LineDialog",
+    "line": 53,
+    "code": "onClick={save}"
+  },
+  "components/labour/subcontract/RateLineFields.jsx:RateLineFields:select:1b099573fe66": {
+    "action": "local",
+    "file": "components/labour/subcontract/RateLineFields.jsx",
+    "owner": "RateLineFields",
+    "line": 20,
+    "code": "onChange={e => onChange({ ...blankLine(e.target.value), item_id: line.item_id, rate: line.rate, from_date: line.from_date, unit: e.target.value === 'work' ? (units[0] || '') : '' })}"
+  },
+  "components/labour/subcontract/RateLineFields.jsx:RateLineFields:select:7bad11eeccc0": {
+    "action": "local",
+    "file": "components/labour/subcontract/RateLineFields.jsx",
+    "owner": "RateLineFields",
+    "line": 22,
+    "code": "onChange={e => pick(e.target.value)}"
+  },
+  "components/labour/subcontract/RateLineFields.jsx:RateLineFields:select:da43312f697f": {
+    "action": "local",
+    "file": "components/labour/subcontract/RateLineFields.jsx",
+    "owner": "RateLineFields",
+    "line": 25,
+    "code": "onChange={e => set({ unit: e.target.value })}"
+  },
+  "components/labour/subcontract/RateLineFields.jsx:RateLineFields:input:f6a58e74d79a": {
+    "action": "local",
+    "file": "components/labour/subcontract/RateLineFields.jsx",
+    "owner": "RateLineFields",
+    "line": 28,
+    "code": "onChange={e => set({ rate: e.target.value })}"
+  },
+  "components/labour/subcontract/RateLineFields.jsx:RateLineFields:input:96bc2726ebe5": {
+    "action": "local",
+    "file": "components/labour/subcontract/RateLineFields.jsx",
+    "owner": "RateLineFields",
+    "line": 29,
+    "code": "onChange={e => set({ from_date: e.target.value })}"
+  },
+  "components/labour/subcontract/SubcontractTab.jsx:SubcontractTab:select:a88ad2a38a7b": {
+    "action": "local",
+    "file": "components/labour/subcontract/SubcontractTab.jsx",
+    "owner": "SubcontractTab",
+    "line": 37,
+    "code": "onChange={e => pickSite(e.target.value)}"
+  },
+  "components/labour/subcontract/SubcontractTab.jsx:SubcontractTab:select:cb98791d9470": {
+    "action": "local",
+    "file": "components/labour/subcontract/SubcontractTab.jsx",
+    "owner": "SubcontractTab",
+    "line": 39,
+    "code": "onChange={e => setPartyId(e.target.value)}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:LineRow:Button:f2e6b0d7f554": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "LineRow",
+    "line": 19,
+    "code": "onClick={() => onRate(line)}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:LineRow:Button:f5b9dbdfb893": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "LineRow",
+    "line": 20,
+    "code": "onClick={() => onAsk({ kind: 'line', line })}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:LineRow:Button:e71db7127d1e": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "LineRow",
+    "line": 21,
+    "code": "onClick={() => onAsk({ kind: 'remove', line })}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:ThekaCard:Button:7417aefb4bbd": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "ThekaCard",
+    "line": 72,
+    "code": "onClick={() => onAddLine(theka)}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:ThekaCard:Button:31f0664cece9": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "ThekaCard",
+    "line": 73,
+    "code": "onClick={() => onEdit(theka)}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:ThekaCard:Button:08be13bd6f64": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "ThekaCard",
+    "line": 74,
+    "code": "onClick={() => setAsk({ kind: 'status' })}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:ThekaCard:Button:ff15e7560db2": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "ThekaCard",
+    "line": 75,
+    "code": "onClick={() => setAsk({ kind: 'delete' })}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:ThekaCard:Button:1f832262f4a1": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "ThekaCard",
+    "line": 77,
+    "code": "onClick={() => setHistory(h => !h)}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:select:1e817b682e9a": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 45,
+    "code": "onChange={e => { setHead({ ...head, party_id: e.target.value }); setLines([]); }}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:input:4299726a0b70": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 47,
+    "code": "onChange={e => setHead({ ...head, start_date: e.target.value })}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:select:1a115ed2e7df": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 48,
+    "code": "onChange={e => setHead({ ...head, over_plan: e.target.value })}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:input:cd9ea64f6246": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 51,
+    "code": "onChange={e => setHead({ ...head, note: e.target.value })}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:FixedFields:d0950b642c6e": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 52,
+    "code": "onChange={setFixed}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:RateLineFields:377e0080b23b": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 58,
+    "code": "onChange={v => setLines(list => list.map((x, j) => (j === i ? v : x)))}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:button:e22bbf21007a": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 59,
+    "code": "onClick={() => setLines(list => list.filter((_, j) => j !== i))}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:Button:09a13d97b351": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 63,
+    "code": "onClick={() => setLines(list => [...list, blankLine('work')])}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:Button:dfb5fd530919": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 64,
+    "code": "onClick={() => setLines(list => [...list, blankLine('attendance')])}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 67,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 71,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/ThekaDialog.jsx:ThekaDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaDialog.jsx",
+    "owner": "ThekaDialog",
+    "line": 72,
+    "code": "onClick={save}"
+  },
+  "components/labour/subcontract/WorkBlock.jsx:WorkBlock:Button:5a8b11a74368": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/WorkBlock.jsx",
+    "owner": "WorkBlock",
+    "line": 18,
+    "code": "onClick={() => onNew(work)}"
+  },
+  "components/labour/subcontract/scKit.jsx:ReasonBox:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/subcontract/scKit.jsx",
+    "owner": "ReasonBox",
+    "line": 40,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/subcontract/scKit.jsx:ReasonBox:Button:39559139bbda": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/scKit.jsx",
+    "owner": "ReasonBox",
+    "line": 41,
+    "code": "onClick={go}"
+  },
+  "components/labour/subcontract/scKit.jsx:ReasonBox:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/subcontract/scKit.jsx",
+    "owner": "ReasonBox",
+    "line": 43,
+    "code": "onClick={onClose}"
   }
 }

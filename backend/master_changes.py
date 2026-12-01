@@ -18,6 +18,7 @@ CHECKS = {
                         ("Sub-categories", "item_categories", "parent_id", "id", "name")),
     "expense_categories": (("Sub-categories", "expense_categories", "parent_id", "id", "name"),),
     "hsn_codes": (("Items", "items", "hsn_code", "code", "name"),),
+    "site_works": (("Subcontract thekas", "subcontracts", "work_id", "id", "party_name"),),
 }
 
 
@@ -66,10 +67,10 @@ def in_use_text(label, found):
     return f"{label} is still in use — {'; '.join(found)}. Remove it there first, then delete."
 
 
-async def in_use_map(collection, label, cid):
+async def in_use_map(collection, label, cid, match=None):
     """Every live master of this kind that cannot be deleted now, with the same words the Delete would answer."""
     fields = {"_id": 0, "id": 1, **{own: 1 for *_, own, _ in CHECKS.get(collection, ())}}
-    docs = await db[collection].find({"company_id": cid, "status": GONE}, fields).to_list(5000)
+    docs = await db[collection].find({"company_id": cid, "status": GONE, **(match or {})}, fields).to_list(5000)
     found = await uses(collection, cid, docs)
     return {"in_use": {record_id: in_use_text(label, rows) for record_id, rows in found.items() if rows}}
 
