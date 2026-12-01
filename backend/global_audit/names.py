@@ -12,7 +12,7 @@ NAME_KEYS = ("name", "title", "code", "fd_number", "bg_number", "company_challan
              "vehicle_no", "party_name", "account_name", "bank_name")
 LOOKUP = ("sites", "projects", "parties", "items", "item_categories", "expense_categories", "units", "users", "bank_accounts", "vehicles",
           "labour_categories", "equipment", "hsn_codes", "bg_purposes", "fd_master", "bg_master", "salary_staff", "loans_v2",
-          "roznamcha_wallets", "pc_officers", "designations", "challans", "bills", "payments", "p2_deals")
+          "roznamcha_wallets", "pc_officers", "designations", "challans", "bills", "payments", "p2_deals", "site_works")
 MAX_IDS = 400
 
 

@@ -1,0 +1,6 @@
+[
+ {"match": ["SiteWorksTab.jsx|WorkRow|Button|", "onMove("], "decision": {"action": "explicit"}},
+ {"match": ["SiteWorksTab.jsx|WorkRow|Button|", "onEdit(work)"], "decision": {"action": "explicit"}},
+ {"match": ["SiteWorksTab.jsx|SiteWorksTab|Button|", "setForm({})"], "decision": {"action": "explicit"}},
+ {"match": ["SiteWorkForm.jsx|SiteWorkForm|Button|", "onClick={save}"], "decision": {"action": "explicit"}}
+]

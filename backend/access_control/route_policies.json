@@ -8931,5 +8931,67 @@
   "feature": "hsn_code",
   "action": "delete",
   "endpoint": "routers.masters.hsn_codes_in_use"
+ },
+ "GET /api/masters/site-works/sites": {
+  "kind": "business",
+  "permission": "masters.site_work.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "view",
+  "endpoint": "routers.site_works.site_works_sites"
+ },
+ "GET /api/masters/site-works": {
+  "kind": "business",
+  "permission": "masters.site_work.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "view",
+  "endpoint": "routers.site_works.list_site_works"
+ },
+ "POST /api/masters/site-works": {
+  "kind": "business",
+  "permission": "masters.site_work.create",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "create",
+  "endpoint": "routers.site_works.create_site_work"
+ },
+ "PUT /api/masters/site-works/{work_id}": {
+  "kind": "business",
+  "permission": "masters.site_work.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "edit",
+  "endpoint": "routers.site_works.update_site_work"
+ },
+ "POST /api/masters/site-works/reorder": {
+  "kind": "business",
+  "permission": "masters.site_work.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "edit",
+  "endpoint": "routers.site_works.reorder_site_works"
+ },
+ "DELETE /api/masters/site-works/{work_id}": {
+  "kind": "business",
+  "permission": "masters.site_work.delete",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "delete",
+  "endpoint": "routers.site_works.delete_site_work"
  }
 }

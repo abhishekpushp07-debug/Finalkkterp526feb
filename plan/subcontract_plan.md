@@ -123,7 +123,17 @@ Har pocket ke baad testing agent. Pocket tabhi aage jaayegi jab pichli pass ho.
 5. Theke wale contractor ki entry me "Kaam" chunna zaroori, saath me "Theke ke bahar" ka option.
 6. Deals: Subcontract poora pass hone ke baad naya Deal band, purane sirf dekhna.
 
-## 6. Approval se pehle owner pakka kare
-- **Katauti GST se pehle** (discount jaisi, recommended) ya GST ke baad?
-- **Retention kab chhoota hai**: owner ke button se (recommended) ya tay tareekh par apne-aap?
-- **Plan matra se zyada naap**: sirf chetavni (recommended) ya entry rokna?
+## 6. Owner ke pakke faisle (2026-12-02): "sab possible, sab optional, kuch compulsory nahi"
+- **Katauti aur GST**: har katauti line par chuno: **GST se pehle** (taxable rakam ghatti hai) ya **GST ke baad** (GST poori rakam par, katauti baad me). Default: GST se pehle. Dono me bill ka total aaj ke discount wale raaste se hi banta hai (GST ka base = subtotal - "GST se pehle" wali katauti).
+- **Retention chhootna**: teeno tareeke possible:
+  - owner ka button, kabhi bhi,
+  - poora ya thoda-thoda,
+  - optional "chhootne ki tareekh": us din ke baad woh apne-aap "chhootne layak" dikhta hai.
+  Bill me pehle se **retention ka system hai** (`retention_amount` + "Retention release" events, jo cash nahi hai). S6 usi ko use karega, naya nahi banayega.
+- **Plan se zyada naap**: har kaam / theke par chuno: **Chetavni** (default), **Rokna**, ya **Kuch nahi**.
+- Theke ki har cheez optional hai: Fixed, milestones, kaam rate, haazri rate, plan matra, katauti, retention.
+
+## 7. S0 ki jaanch se mili baatein
+- Bills me retention pehle se hai (`bill_retention_events`, `routers/bill_settlements.py`, transactions `retention_amount`). Isliye Subcontract bill isi ko use karega.
+- Backup har collection apne-aap copy karta hai. Naye collections (`site_works`, `subcontracts`) ko sirf sahi module label dena hai. Company reset bhi sab collections apne-aap leta hai.
+- Bill total (`grand_total`) 300+ jagah padha jaata hai. Isliye bill ka formula **nahi badlega**: katauti = discount, retention = `retention_amount`.

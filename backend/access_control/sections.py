@@ -30,7 +30,7 @@ SECTIONS = {
     "Masters": ("masters.bank", "masters.bill_type", "masters.cost_center", "masters.department", "masters.designation", "masters.equipment", "masters.expense_category",
                 "masters.hsn_code", "masters.item", "masters.item_category", "masters.labour_category", "masters.opening_balance", "masters.party", "masters.party_type",
                 "masters.payment_type", "masters.project", "masters.rate_contract", "masters.site", "masters.site_party_mapping", "masters.unit", "masters.vehicle",
-                "masters.bg_purpose"),
+                "masters.bg_purpose", "masters.site_work"),
     "Company Drive": ("operations.drive", "operations.drive_remove"),
     "Settings & Access": ("admin.user", "admin.employee_tracking", "audit.history", "operations.saved_filters", "operations.support"),
 }
@@ -59,7 +59,7 @@ PART_LABELS = {
     "finance.expense": "Daily Kharch (expense)", "operations.other_expenses": "Other expenses", "finance.roznamcha": "Wallet / Roznamcha",
     "operations.inventory": "Stock (GRN, consumption, adjustment)", "operations.site_transfer": "Site transfer", "operations.site_transfer_kpi": "Site transfer KPI",
     "operations.stock_count": "Stock count", "finance.salary": "Salary", "finance.advance": "Staff advance", "operations.staff": "Staff list",
-    "finance.loan": "Loans", "finance.fd_bg": "FD & BG entry", "masters.bg_purpose": "BG Purposes", "operations.fd": "FD", "operations.bg": "BG", "finance.p2": "P2 entry", "finance.pc": "PC entry aur reports",
+    "finance.loan": "Loans", "finance.fd_bg": "FD & BG entry", "masters.bg_purpose": "BG Purposes", "masters.site_work": "Site Works (har site ke kaam)", "operations.fd": "FD", "operations.bg": "BG", "finance.p2": "P2 entry", "finance.pc": "PC entry aur reports",
     "finance.audit_book": "Audit (CA) book",
     "reports.dues_advance_book": "Dues & Advance Book (kisko dena, kisse lena)",
     "workflow.checking": "Checking screen", "operations.ledgers": "Ledgers", "operations.market": "Market rates", "operations.work_programme": "Work Programme",

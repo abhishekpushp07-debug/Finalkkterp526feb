@@ -18355,5 +18355,103 @@
     "owner": "GlobalAuditPage",
     "line": 17,
     "code": "onChange={e => set('q', e.target.value)}"
+  },
+  "components/masters/SiteWorksTab.jsx:SitePicker:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "SitePicker",
+    "line": 16,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/masters/SiteWorksTab.jsx:WorkRow:Button:cca860e2e204": {
+    "action": "explicit",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "WorkRow",
+    "line": 32,
+    "code": "onClick={() => onMove(index, -1)}"
+  },
+  "components/masters/SiteWorksTab.jsx:WorkRow:Button:a0785ea6f903": {
+    "action": "explicit",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "WorkRow",
+    "line": 33,
+    "code": "onClick={() => onMove(index, 1)}"
+  },
+  "components/masters/SiteWorksTab.jsx:WorkRow:Button:000b3b2fc889": {
+    "action": "explicit",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "WorkRow",
+    "line": 34,
+    "code": "onClick={() => onEdit(work)}"
+  },
+  "components/masters/SiteWorksTab.jsx:SiteWorksTab:SitePicker:97e1b68f0be1": {
+    "action": "local",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "SiteWorksTab",
+    "line": 73,
+    "code": "onChange={pickSite}"
+  },
+  "components/masters/SiteWorksTab.jsx:SiteWorksTab:Button:d7eef00bfb30": {
+    "action": "explicit",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "SiteWorksTab",
+    "line": 76,
+    "code": "onClick={() => setForm({})}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:Input:9335b8f57dae": {
+    "action": "local",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 40,
+    "code": "onChange={e => set('name', e.target.value)}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:Input:1342ac77f8b4": {
+    "action": "local",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 42,
+    "code": "onChange={e => set('planned_qty', e.target.value)}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:select:20fe8ea4a855": {
+    "action": "local",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 44,
+    "code": "onChange={e => set('unit_id', e.target.value)}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:select:83e34897b83b": {
+    "action": "local",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 49,
+    "code": "onChange={e => set('over_plan', e.target.value)}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:Input:4f113e36004e": {
+    "action": "local",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 52,
+    "code": "onChange={e => set('note', e.target.value)}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:select:cd0bc2101b29": {
+    "action": "local",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 54,
+    "code": "onChange={e => set('status', e.target.value)}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 60,
+    "code": "onClick={onClose}"
+  },
+  "components/masters/SiteWorkForm.jsx:SiteWorkForm:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/masters/SiteWorkForm.jsx",
+    "owner": "SiteWorkForm",
+    "line": 61,
+    "code": "onClick={save}"
   }
 }

@@ -14,7 +14,7 @@ SOURCES = {
     "parties": "masters.party", "items": "masters.item", "units": "masters.unit", "vehicles": "masters.vehicle",
     "equipment": "masters.equipment", "bank_accounts": "masters.bank", "designations": "masters.designation",
     "item_categories": "masters.item_category", "expense_categories": "masters.expense_category",
-    "labour_categories": "masters.labour_category", "hsn_codes": "masters.hsn_code", "bg_purposes": "masters.bg_purpose",
+    "labour_categories": "masters.labour_category", "hsn_codes": "masters.hsn_code", "bg_purposes": "masters.bg_purpose", "site_works": "masters.site_work",
     "item_unit_mappings": "masters.item_unit_mapping", "item_supplier_mappings": "masters.item_supplier_mapping",
 }
 
@@ -54,6 +54,8 @@ async def authorized_record(user, module, record_id, allow_deleted=False):
         raise HTTPException(403, "Site is outside assigned sites")
     elif allowed and module == "equipment" and row.get("current_site_id") not in allowed:
         raise HTTPException(403, "Equipment is outside assigned sites")
+    elif allowed and module == "site_works" and row.get("site_id") not in allowed:
+        raise HTTPException(403, "Site work is outside assigned sites")
     if module == "payments" and row.get("source_salary_slip_id"):
         salary = await db.salary_slips.find_one({"company_id": user["company_id"], "id": row["source_salary_slip_id"]}, {"_id": 0})
         if not salary:

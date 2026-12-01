@@ -3,7 +3,7 @@ import { recordForPage } from './accessPolicy';
 
 const NAMES = {
   units: 'Units', item_categories: 'Item Categories', expense_categories: 'Kharch Categories', vehicles: 'Vehicles', labour_categories: 'Labour',
-  equipment: 'Equipment', hsn_codes: 'HSN Codes', bg_purposes: 'BG Purposes', fd_master: 'FD', bg_master: 'BG', fd_bg_deleted: 'Deleted FD / BG',
+  equipment: 'Equipment', hsn_codes: 'HSN Codes', bg_purposes: 'BG Purposes', site_works: 'Site Works', fd_master: 'FD', bg_master: 'BG', fd_bg_deleted: 'Deleted FD / BG',
   bg_charges: 'BG Charges', challans: 'Challans', bills: 'Bills', payments: 'Payments', expenses: 'Expenses', govt_receipts: 'Receipts',
   site_transfers_v2: 'Site Transfers', p2_deals: 'P2 Deals', p2_receipts: 'P2 Collections', salary_slips: 'Salary Slips', salary_staff: 'Salary Staff',
   salary_payments: 'Salary Payments', loans_v2: 'Loans', staff_advances: 'Advances', other_income: 'Other Income', roznamcha_wallets: 'Wallets',
@@ -30,7 +30,7 @@ export const recordName = values => {
 };
 
 const MASTER_TABS = { units: 'units', item_categories: 'item-categories', expense_categories: 'expense-categories', vehicles: 'vehicles',
-  labour_categories: 'labour', equipment: 'equipment', hsn_codes: 'hsn', bg_purposes: 'bg-purposes' };
+  labour_categories: 'labour', equipment: 'equipment', hsn_codes: 'hsn', bg_purposes: 'bg-purposes', site_works: 'site-works' };
 const TAB_MODULE = { ...Object.fromEntries(Object.entries(MASTER_TABS).map(([module, tab]) => [tab, module])), services: 'item_categories' };
 const LISTS = {
   challans: '/challans', bills: '/bills', payments: '/payments', expenses: '/expenses', govt_receipts: '/receipts', site_transfers_v2: '/site-transfers',
@@ -55,8 +55,9 @@ const withoutJump = search => {
 export const listPlace = (module, { pathname, search }, values) => {
   if (MASTER_TABS[module]) {
     const tab = new URLSearchParams(search).get('tab');
-    if (pathname === '/settings/masters' && TAB_MODULE[tab] === module) return `/settings/masters?tab=${tab}`;
-    return `/settings/masters?tab=${module === 'item_categories' && values?.kind === 'service' ? 'services' : MASTER_TABS[module]}`;
+    const site = module === 'site_works' && values?.site_id ? `&site=${encodeURIComponent(values.site_id)}` : '';
+    if (pathname === '/settings/masters' && TAB_MODULE[tab] === module) return `/settings/masters?tab=${tab}${site}`;
+    return `/settings/masters?tab=${module === 'item_categories' && values?.kind === 'service' ? 'services' : MASTER_TABS[module]}${site}`;
   }
   if (!LISTS[module]) return null;
   if (recordForPage(pathname).module === module) {

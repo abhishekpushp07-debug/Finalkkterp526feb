@@ -43,7 +43,7 @@ MODULES = [
     ("Work programme", ("wp_", "monthly_budgets", "budget_")),
     ("Masters & openings", ("sites", "projects", "parties", "items", "bank_accounts", "units", "party_types", "payment_types", "bill_types",
                             "opening_balances", "item_", "site_party_mappings", "rate_contracts", "service_rates", "hsn_codes", "cost_centers", "departments",
-                            "expense_categories", "labour_categories", "vehicles", "equipment", "profit_settings", "saved_filters")),
+                            "expense_categories", "labour_categories", "vehicles", "equipment", "profit_settings", "saved_filters", "site_works")),
     ("Team & access", ("users", "roles", "role_has_permissions", "user_has_", "permissions", "designations", "user_settings")),
     ("History & system", ("audit_logs", "business_commands", "daily_summary", "number_series", "master_audit_trails", "companies")),
 ]
