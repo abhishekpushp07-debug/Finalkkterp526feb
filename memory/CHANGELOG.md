@@ -963,3 +963,5 @@
 
 ## 2026-12-01 — Plan Phase 1 complete (PREVIEW ONLY)
 - Money 2-decimal display, Challan list fit, popup guard, BG Purposes + required free FD, FD/BG Edit/Delete, Masters Edit/Delete/History, Android Yes/No + guide zip 3.1.0. Tests iter343 + iter344 pass.
+
+## 2026-12-02 — Masters early delete warning, friendly History + Go to list, friendly FD/BG Checking popup, single Apply on FD&BG Reports (PREVIEW ONLY). Tests iter345 + iter346 pass.

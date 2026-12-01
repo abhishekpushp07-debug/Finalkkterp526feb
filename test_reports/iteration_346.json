@@ -1,0 +1,22 @@
+{
+  "summary": "Small retest of the iteration_345 fixes on ST7301 (owner 9111107301, checker 9111107303). All PASS. HIGH fix: the History window opened inside the Edit Unit, Item Categories and Projects edit popups is now on top. Its content has z 10051 and its overlay has z 10050. elementFromPoint over record-effects-tab and record-history-tab finds the tabs themselves. Technical details opens. Esc and X each close only the history window, and the parent popup stays open. No Go to list is shown inside a popup. Low fixes: (1) We slowed /api/global-audit/record by 3 s: history-go-to-list was missing while loading and appeared after load. Clicking it highlighted the row. On the Masters tab history, 'Show in list' on a Deleted event of a TEST unit showed the toast 'This record was deleted, so it is not in the list now...'. (2) The challan detail history title is now 'Challans · P14BRK-gFuture-brk88496e', which is company_challan_no and not the vehicle number. Audit-log lines also show challan numbers such as 'A/118-B'. (3) The checker's BG/FD detail 'More details': every '... by' row (57 rows) is a name, never a uuid. 'Closed by' shows 'Step1 Owner'. Regression: a faded Delete on a used unit opens the 'Cannot delete unit bag' box. The FD & BG Reports page has one Apply, and BG Summary with the Tender purpose goes from 58 rows to 4.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_fdbg_closed_by_iter346.py",
+    "/app/backend/tests/test_history_friendly_iter345.py",
+    "/app/backend/tests/test_masters_inuse_iter345.py",
+    "/app/test_reports/pytest/iter346.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The low design items from iteration_345 were not part of this retest and are still open: long unit names overlap the card buttons, the mobile Masters page scrolls sideways, and audit-logs uses the browser's own date input.",
+    "test_masters_inuse_iter345.py needs REACT_APP_BACKEND_URL exported or it errors at collection; the other iter345 file reads frontend/.env as fallback."
+  ],
+  "updated_files": ["/app/backend/tests/test_fdbg_closed_by_iter346.py"],
+  "success_rate": {"backend": "100% (13 passed, 2 skipped)", "frontend": "100%"},
+  "seed_data_creation": "None. A POST to create a TEST unit failed with 422 (unit_type is required), so nothing was created. The deleted-record toast was checked on an existing deleted TEST unit (TEST Unit 5AD5B).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "FD&BG reports route is /reports/fd-bg. Masters unit delete testid is unit-<id>-delete (aria-disabled when in use). Run pytest with REACT_APP_BACKEND_URL exported."
+}

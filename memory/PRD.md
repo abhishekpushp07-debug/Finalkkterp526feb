@@ -469,3 +469,12 @@ Changes vs the discussion note above (owner's later answers):
 - Android app page: big Yes/No for Cancel code / Unlink / Unlink all; "Download guide (.zip)" with START-HERE (guide 3.1.0).
 - Testing agent: iteration_343 (full Phase 1, user bug FIXED) + iteration_344 (Android cancel-code panel/toast + friendly FD/BG delete popup) ALL PASS.
 - Open (optional, owner to decide): normal FD/BG Checking popup still shows generic raw fields; History dialog title shows module key + IP; unit-in-use block shows after Yes; native date inputs in FD/BG forms; second Apply for BG Purpose filter in FD&BG Reports; Unlink all toast wording when only a code is waiting.
+
+
+## 2026-12-02 — 5 small pockets after Phase 1 — DONE IN PREVIEW, NOT LIVE
+- Early Delete Warning (Data Masters): `GET /api/masters/{units|item-categories|expense-categories|hsn-codes}/in-use` (same permission as the DELETE; `master_changes.uses()` = one read per check, same words as the 409). In-use / never-deleted masters show a faded Delete; tap -> "Cannot delete ..." box with only Close (`components/masters/CannotDeleteBox.jsx`, `useInUse.js`).
+- Friendly History (every window, `components/access/GlobalHistory.jsx` + `services/historyPlaces.js`): title = module name + record name ("Units · Bag (bag)"), event line = person · Created/Edited/Deleted · module · name + friendly date; record id / IP / request ids inside a "Technical details" click box. A history opened inside another popup now sits above it.
+- Go to list: record windows `history-go-to-list`, module windows / Global audit page `audit-show-in-list-<event>`; opens the list (Masters keeps tab) and `RecordHighlighter` lights the row (`.record-highlight`); deleted record -> toast "This record was deleted...". Hidden inside popups and until history loads.
+- Friendly FD/BG Checking popup (`backend/checking_fdbg_view.py`): main rows (FD/BG number, Site, Bank, amounts, Record only, dates "02 Oct 2026", Status, Linked FD, Made by) + "More details" click box (Checked status, Created/Updated/Closed at in IST, Closed by name).
+- FD & BG Reports: BG Purpose filter inside the main filter panel, one Apply.
+- Tests: iteration_345 (all 5 pockets) + iteration_346 (fixes) ALL PASS; `backend/tests/test_history_friendly_iter345.py` (9 pass).
