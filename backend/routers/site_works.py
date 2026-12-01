@@ -57,7 +57,7 @@ def name_of(text):
 
 async def site_of(user, site_id, write=False):
     assert_site_access(user, site_id)
-    site = await db.sites.find_one({"company_id": user["company_id"], "id": site_id}, {"_id": 0, "id": 1, "name": 1, "status": 1})
+    site = await db.sites.find_one({"company_id": user["company_id"], "id": site_id, "status": GONE}, {"_id": 0, "id": 1, "name": 1, "status": 1})
     if not site:
         raise HTTPException(404, "Site not found")
     if write:
@@ -75,15 +75,16 @@ async def unique(cid, site_id, name, exclude_id=None):
         raise HTTPException(409, f"Is site par '{same['name']}' kaam pehle se hai")
 
 
-async def plan_fields(cid, planned_qty, unit_id):
-    """Planned quantity and its unit go together; both may stay empty."""
+async def plan_fields(cid, planned_qty, unit_id, before=None):
+    """Planned quantity and its unit go together; both may stay empty. A unit already saved on the work stays usable even if it was deleted later."""
     if planned_qty is None and not unit_id:
         return {"planned_qty": None, "unit_id": None, "unit_symbol": None}
     if planned_qty is None or not unit_id:
         raise HTTPException(400, "Plan ki matra aur unit dono bhariye (ya dono khaali chhodiye)")
     if not math.isfinite(planned_qty) or planned_qty <= 0 or planned_qty > 1e9:
         raise HTTPException(400, "Plan ki matra 0 se zyada ho")
-    unit = await db.units.find_one({"company_id": cid, "id": unit_id, "status": GONE}, {"_id": 0, "id": 1, "symbol": 1})
+    kept = before and before.get("unit_id") == unit_id
+    unit = {"id": unit_id, "symbol": before.get("unit_symbol")} if kept else await db.units.find_one({"company_id": cid, "id": unit_id, "status": GONE}, {"_id": 0, "id": 1, "symbol": 1})
     if not unit:
         raise HTTPException(400, "Unit not found")
     return {"planned_qty": round(planned_qty, 4), "unit_id": unit["id"], "unit_symbol": unit.get("symbol")}
@@ -146,7 +147,7 @@ async def update_site_work(work_id: str, body: SiteWorkEdit, user: dict = Depend
         change.update(name=name, name_key=name.lower())
     if sent & {"planned_qty", "unit_id"}:
         change.update(await plan_fields(cid, body.planned_qty if "planned_qty" in sent else before.get("planned_qty"),
-                                        body.unit_id if "unit_id" in sent else before.get("unit_id")))
+                                        body.unit_id if "unit_id" in sent else before.get("unit_id"), before))
     if "note" in sent:
         change["note"] = (body.note or "").strip() or None
     if body.over_plan:
@@ -179,5 +180,5 @@ async def reorder_site_works(body: ReorderBody, user: dict = Depends(require_per
 @router.delete("/site-works/{work_id}")
 async def delete_site_work(work_id: str, user: dict = Depends(require_permission("master_item"))):
     work = await live("site_works", user["company_id"], work_id, "Site work")
-    await site_of(user, work["site_id"])
+    await site_of(user, work["site_id"], write=True)
     return await delete_master("site_works", "site_work", "Site work", user["company_id"], work_id, user)

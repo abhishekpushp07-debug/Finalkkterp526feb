@@ -489,3 +489,11 @@ Changes vs the discussion note above (owner's later answers):
 ## 2026-12-02 — Subcontract (Labour Register) — PLAN ONLY, waiting for owner "Go"
 - Plan: /app/plan/subcontract_plan.md (owner answers: works list in Data Masters "Site Works" AND Work Programme stages, two-way import; many contractors per work; Fixed billed by milestone % AND free kist; Deals decision left to agent -> keep untouched, retire for new use at the end; katauti Retention / Material / Penalty all optional; NO advance katauti (ledger logic: bill one side, money other side)).
 - Pockets S0-S9 in the plan. Nothing coded yet.
+
+
+## 2026-12-02 (c) — Subcontract S0 + S1 DONE IN PREVIEW (owner approved plan; choices: everything optional / everything possible)
+- Plan /app/plan/subcontract_plan.md section 6 = owner's confirmed choices: katauti per line "before GST" (default) or "after GST"; retention via EXISTING bill retention (`retention_amount` + `bill_retention_events`), release by button / partial / optional release date; above-plan measure per work: warn (default) / block / none.
+- S0: /app/plan/subcontract_S0_before_after.md + read-only `backend/tests/tools/subcontract_snapshot.py` (snapshots in /app/memory/subcontract_snapshots/; before_S1 vs after_S1_code = only site_works changed).
+- S1: Data Masters > "Site Works" tab (`components/masters/SiteWorksTab.jsx`, `SiteWorkForm.jsx`; backend `routers/site_works.py`, collection `site_works`): site picker (?site= in URL), add / edit (name, planned qty + unit together, above-plan rule, note, Active / Band), up / down order, soft Delete (Yes/No), row + tab History, permission `masters.site_work.*` (sections + catalog + record scope with site check), backup label, names lookup. Units used by a site work cannot be deleted.
+- Tests: iteration_349 ALL PASS + tests/test_site_works_s1.py (+_iter349).
+- NEXT: S2 (Work Programme <-> Site Works import, two-way link), then S3 (Subcontract tab: theka design).

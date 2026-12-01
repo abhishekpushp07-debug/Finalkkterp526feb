@@ -11,7 +11,8 @@ GONE = {"$ne": "deleted"}
 # (shown as, other collection, its field, this master's field, name shown) — "other.field" holds "this.field".
 CHECKS = {
     "units": (("Item Categories", "item_categories", "id", "item_category_ids", "name"),
-              ("Units (as base unit)", "units", "base_unit_id", "id", "symbol")),
+              ("Units (as base unit)", "units", "base_unit_id", "id", "symbol"),
+              ("Site Works", "site_works", "unit_id", "id", "name")),
     "item_categories": (("Items / Services", "items", "category_id", "id", "name"),
                         ("Parties", "parties", "item_category_ids", "id", "name"),
                         ("Sub-categories", "item_categories", "parent_id", "id", "name")),

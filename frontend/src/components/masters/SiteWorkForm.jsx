@@ -43,6 +43,7 @@ export const SiteWorkForm = ({ siteId, work, onClose, onSaved }) => {
           <div className="space-y-1"><Label>Unit</Label>
             <select className={FIELD} value={f.unit_id} onChange={e => set('unit_id', e.target.value)} data-testid="site-work-unit">
               <option value="">—</option>{units.map(u => <option key={u.id} value={u.id}>{u.symbol}{u.name && u.name !== u.symbol ? ` · ${u.name}` : ''}</option>)}
+              {work?.unit_id && units.length > 0 && !units.some(u => u.id === work.unit_id) && <option value={work.unit_id}>{work.unit_symbol || 'Saved unit'} (no longer in Units)</option>}
             </select></div>
         </div>
         <div className="space-y-1"><Label>Measured above plan</Label>

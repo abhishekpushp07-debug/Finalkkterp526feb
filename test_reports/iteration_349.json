@@ -1,0 +1,35 @@
+{
+  "summary": "Subcontract pocket S1 (Data Masters > Site Works) tested in ST7301 (preview, TEST data only). Backend: E1's tests/test_site_works_s1.py 2/2 pass; my new tests/test_site_works_s1_iter349.py 6 pass + 1 skip (the site-scoped supervisor 9111107302 has no masters.site_work.view grant, so he gets 403 and the site-scope filter could not be run live; I only read the code). The race probe (6 parallel creates of the same name) made 1 work: 1x200, 2x409, 3x423 lock, so no duplicate. S0 snapshot compare (before_S1 vs now) shows only ST7301 site_works changed. Nothing else changed in bills, register, payments, deals, WP stages or rates. UI (1920 + 390): the tab shows; the site picker and its ?site= URL survive a reload; Add work works with qty+unit+above-plan+note; the qty-without-unit guard toast shows; up/down reorder saves; Edit loads the saved values, rename + Band works and shows the BAND badge; a duplicate name on edit gives a 409 toast; row Effects & history and tab History/Log show create/edit/delete (reorder appears as an edit); Delete Yes/No removes the row and updates the site count. On mobile there is no page overflow and the table scrolls inside its card.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/masters/site-works/{id}", "issue": "If the work's unit was later deleted, editing only planned_qty re-checks the saved unit_id against live units and fails with 400 'Unit not found'. In the edit form the select drops that unit (it shows '—' but still sends the old id), so the user must pick a new unit. The units in-use CHECKS do not list site_works, so such a unit can be deleted."},
+      {"endpoint": "DELETE /api/masters/site-works/{id}", "issue": "site_of() is called without write=True, so Delete is allowed on an inactive or locked site while create, edit and reorder are blocked. Check that this difference is on purpose."},
+      {"endpoint": "DELETE /api/masters/site-works/{id}", "issue": "master_changes.CHECKS has no site_works entry yet, so there is no in-use block and SiteWorksTab sends no inUse to MasterRowActions. This is fine for S1 (no theka or entry exists yet), but it must be added in S3/S4 as the plan says."},
+      {"endpoint": "GET /api/masters/site-works?site_id=<deleted site>", "issue": "site_of() does not filter deleted sites, so a deleted site's works still list by direct id. /sites hides them. Low impact."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Site Works table", "issues": ["Minor: a BAND (inactive) row stays in the normal order with arrows enabled. That is fine, just noting it."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_site_works_s1.py", "/app/backend/tests/test_site_works_s1_iter349.py", "/app/backend/tests/tools/iter349_site_work_race_probe.py", "/app/test_reports/pytest/iter349_site_works.xml"],
+  "action_items": [
+    "Optional: add site_works to the units in-use CHECKS (units -> site_works.unit_id), or let an edit keep a deleted unit unchanged",
+    "Decide if Delete should also respect guard_site_active (write=True) like create/edit",
+    "S3/S4: add a site_works in-use check (subcontracts.work_id, labour_register.work_id) so the 'still in use' box works"
+  ],
+  "critical_code_review_comments": [
+    "site_works.py is small and clean; Pydantic validates the body; _id is excluded; history goes through create_audit_log and the global journal.",
+    "The name check is not backed by a unique index, but the company write lock (423) stopped the parallel duplicate in the probe."
+  ],
+  "updated_files": ["/app/backend/tests/test_site_works_s1_iter349.py", "/app/backend/tests/tools/iter349_site_work_race_probe.py"],
+  "success_rate": {"backend": "100% (8/8 run, 1 skipped)", "frontend": "100%"},
+  "seed_data_creation": "Only TEST_ site works in ST7301 Lock Test Site / first active site, all soft-deleted after the run (soft delete keeps the rows by design). E1's 'TEST SW 1st Floor' was left as it was.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "S1 passed. Login is ST7301 owner 9111107301 with PIN 4643. Run the snapshot tool before and after each pocket (tests/tools/subcontract_snapshot.py --compare). The site-scoped check needs a user with a masters.site_work.view grant. Next is S2 (Work Programme <-> Site Works import)."
+}
