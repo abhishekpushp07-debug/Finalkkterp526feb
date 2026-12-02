@@ -980,3 +980,8 @@
 - backend/subcontract_billing.py, routers/subcontract_bills.py (billable / preview / create / edit, no delete); subcontracts.py reprice preview/apply (Owner/Super Admin); corrections.py + transactions.py guards (generic edit / adjustment blocked for subcontract bills); Fixed-change guard on theka edit; Hinglish refusal when retention already released.
 - Frontend: ScBillDialog + BillEntriesPick / BillFixedPick / BillKatautiFields / BillRetentionFields / BillSummary, ThekaBills (last 3 + 'Sab N bills dikhao'), RetentionReleaseDialog, RepriceDialog, ScBillFacts (Bill page + Checking, held/released), PaymentFormPage retention note.
 - Tested: iteration_354 (backend 59/59, frontend all flows). Cleaned probe data on iter352 fixture theka (TEST rate version removed, entries cancelled, BILL00237 entry removed).
+
+## 2026-12-03 Subcontract S7 report
+- backend/subcontract_report.py + GET /api/labour-register/subcontracts/report (route policy: labour_register view; handler needs money view). Shared bills split by kaam + Fixed share (paise exact); bina-bill as of To uses the bill's own date; ledger from supplier_report.
+- Frontend: pages/SubcontractReportPage.js, components/labour/subcontract/report/{scReportKit.js, ScReportFilters, ScReportTiles, ContractorSegment, ThekaReportCard}; App route + pagePolicies; SC7 row in ProgressReportsSection; 'Report' link in SubcontractTab.
+- Tested: iteration_355 (backend 28/28, frontend all flows); follow-ups fixed (bina-bill as of To, period labels on ledger strip, no 5000 cap, no filters on a no-permission screen).

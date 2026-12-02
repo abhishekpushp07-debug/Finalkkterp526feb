@@ -1,0 +1,36 @@
+{
+  "summary": "S7 Subcontract Report tested end to end (ST7301). Backend: the main agent's 5 tests pass, my 11 new read-only tests pass (totals add up to the paisa from theka to contractor to summary, party/site/status/work filters, From does not change the as-of-To values, ledger limits, 400s for bad status/date/From>To, 401 with no token, old subcontract endpoints) and the S5/S6 regression suites pass (12). Frontend: the report loads for the Owner with all filters, 8 tiles, contractor segment, ledger strip, theka cards, kaam block, bills toggle with 15 bill links (shared bills marked 'kai theke (hissa)'), and a bill link opens /bills/<id>. Client filters work: only-retention (3 thekas, kimat tile re-added), only-unbilled (empty state shown, export disabled), search (tiles re-add to the single theka's ₹15,170.81), sort, collapse/expand. Server filters work: status Band reloads to 24 thekas, Aaj / Shuru se chips. Excel download has Summary + Detail sheets; PDF download is a 2-page PDF. Entry points work: the Subcontract tab 'Report' link carries ?from=lr&site=..; the back arrow returns to /labour-register?tab=subcontract; Reports SC7 row opens the page and back returns to /reports. Permissions work: Step Checker gets the 'Access not assigned' page and does not see SC7; S1 Supervisor with Labour Register view only (granted for the test, then restored to [] exactly) sees the error 'Theke ki rakam dekhne ki ijazat nahi...', has no Report link on the Subcontract tab and no SC7 row. No console page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/labour-register/subcontracts/report", "issue": "Bina-bill entries 'as of To' only check whether the entry has a bill_id now. Take an entry dated on or before To that was billed by a bill dated after To: it counts as billed although on the To date it was not. This comes from reading the code (entry_facts); there was no such data in ST7301 to show it, because all TEST bills are dated the same day as their entries."},
+      {"endpoint": "GET /api/labour-register/subcontracts/report", "issue": "Contractor ledger billed and paid come from period_invoice_face and period_cash_paid, so with a From date they are amounts for the period, while balance, held and payable are as of To. The tile text says this ('Shuru se X tak · ledger se'), but the 'Sab bills (ledger)' strip mixes period and as-of numbers. Owner should confirm this is wanted."},
+      {"endpoint": "GET /api/labour-register/subcontracts/report", "issue": "db.subcontracts.find(...).to_list(5000) cuts off silently above 5000 thekas, and the result does not say it was cut."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Subcontract Report filters", "issues": ["From/To use the browser's native date picker (the existing BudgetPeriod kit) instead of a shadcn calendar. It matches other report pages."]},
+      {"screen": "Subcontract Report mobile 390px", "issues": ["The 8 tiles stack one per row, which makes a long scroll before the contractor list; 2 per row would be tighter. No horizontal overflow (scrollWidth 390)."]},
+      {"screen": "Subcontract Report without the bill right", "issues": ["The filter card still shows above the no-permission error box. A small point; a plain no-access card would be clearer."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_subcontract_s7_report.py", "/app/backend/tests/test_subcontract_s7_report_iter355.py", "/app/test_reports/pytest/iter355_s7.xml"],
+  "action_items": [
+    "Optional: count an entry as bina-bill as of To when its bill_date > To (entry_facts: look up the bill dates), so the as-of-To rule holds exactly.",
+    "Optional: confirm with the Owner whether ledger billed/paid in the strip should be period or as of To; at least label them clearly."
+  ],
+  "critical_code_review_comments": [
+    "subcontract_report.entry_facts: the unbilled test uses only the current bill_id, not the bill date compared with To.",
+    "subcontract_report.split: when every share is 0 (bill with no theka_id refs or sc_parts), the whole amount goes to the last theka in subcontract_ids, which is arbitrary but adds up.",
+    "Silent to_list(5000) limit on thekas."
+  ],
+  "updated_files": ["/app/backend/tests/test_subcontract_s7_report_iter355.py"],
+  "success_rate": {"backend": "100% (28/28: 5 main-agent + 11 new + 12 regression)", "frontend": "100% of flows tested"},
+  "seed_data_creation": "None by me. Running test_subcontract_s7_report.py adds one TEST shared bill (plus 2 entries) on the TEST S5/S4 fixture works each time, by design. S1 Supervisor direct keys were set to [LR view] for the test and restored to [] (checked).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 owner 9111107301 PIN 4643. Report page /labour-register/subcontract-report. Fixture: site deb974e0-..., party Ramesh 75781069-..., S5 theka 175df923-.... Whole company: 1 contractor, 27 thekas (24 closed); bill net ₹81,295.21, retention ₹4,724.62; ledger balance ₹88,595.21 for the company and ₹81,295.21 with the site filter. Each S7 test run adds a TEST bill, so the amounts grow. To grant and restore S1 LR view use /tmp/grant.py style PUT /api/access-control/users/{id} with expected_revision."
+}

@@ -63,9 +63,11 @@ async def entry_facts(cid, ids, start, end):
     out = {t: {"kaam": {}, "haazri": {}, "entries": 0, "haazri_amount": Decimal(0), "kaam_amount": Decimal(0), "unbilled": 0, "unbilled_amount": Decimal(0)} for t in ids}
     rows = await db.labour_register.find({"company_id": cid, "subcontract_id": {"$in": ids}, "status": "active", "entry_date": {"$lte": end}},
                                          ENTRY_FIELDS).to_list(None)
+    billed_by = {b["id"]: b["bill_date"] for b in await db.bills.find({"company_id": cid, "id": {"$in": list({e["bill_id"] for e in rows if e.get("bill_id")})}},
+                                                                     {"_id": 0, "id": 1, "bill_date": 1}).to_list(None)}
     for e in rows:
         f, inside = out[e["subcontract_id"]], not start or e["entry_date"] >= start
-        if not e.get("bill_id"):
+        if not e.get("bill_id") or billed_by.get(e["bill_id"], "") > end:  # billed only after To: on To it was still bina-bill
             f["unbilled"] += 1
             f["unbilled_amount"] += dec(e.get("total_amount"))
         for w in e.get("work") or []:
@@ -166,8 +168,8 @@ async def report(user, site_ids=None, party_ids=None, work_ids=None, status=None
     query = {"company_id": cid, "status": status if status in STATUSES else GONE, **scope,
              **({"party_id": {"$in": parties}} if parties else {}), **({"work_id": {"$in": works_wanted}} if works_wanted else {})}
     thekas, every = await asyncio.gather(
-        db.subcontracts.find(query, PUBLIC).sort("created_at", 1).to_list(5000),
-        db.subcontracts.find({"company_id": cid, "status": GONE, **scope}, {"_id": 0, "party_id": 1, "work_id": 1, "site_id": 1}).to_list(5000))
+        db.subcontracts.find(query, PUBLIC).sort("created_at", 1).to_list(None),
+        db.subcontracts.find({"company_id": cid, "status": GONE, **scope}, {"_id": 0, "party_id": 1, "work_id": 1, "site_id": 1}).to_list(None))
     ids, party_set = [t["id"] for t in thekas], list(dict.fromkeys(t["party_id"] for t in thekas))
     all_sites = {t["site_id"] for t in every}
     works, site_rows, party_rows, entries, bills = await asyncio.gather(

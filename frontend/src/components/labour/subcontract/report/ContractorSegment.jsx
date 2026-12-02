@@ -12,7 +12,8 @@ const Fig = ({ label, value, tone = 'text-slate-900', testId }) => (
 );
 
 // One contractor: own ledger position (paid lives only here), theka totals, then a card for every theka.
-export const ContractorSegment = ({ c, open, onToggle }) => {
+// ranged: a From date is set, so ledger bills / paid are for the period while held / payable / balance stay as of To.
+export const ContractorSegment = ({ c, open, onToggle, ranged }) => {
   const l = c.ledger;
   const sites = new Set(c.thekas.map(t => t.site_id)).size;
   return (
@@ -26,8 +27,8 @@ export const ContractorSegment = ({ c, open, onToggle }) => {
           <span className="block text-lg font-black tabular-nums text-slate-900" data-testid={`sc-report-balance-${c.party_id}`}>{l ? formatCurrency(l.balance) : '—'}</span></span>
       </button>
       <div className="grid grid-cols-2 gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:grid-cols-3 lg:grid-cols-6" data-testid={`sc-report-ledger-${c.party_id}`}>
-        <Fig label="Sab bills (ledger)" value={l ? formatCurrency(l.billed) : '—'} testId={`sc-report-l-billed-${c.party_id}`} />
-        <Fig label="Paid" value={l ? formatCurrency(l.paid) : '—'} tone="text-emerald-800" testId={`sc-report-l-paid-${c.party_id}`} />
+        <Fig label={ranged ? 'Bills (is period)' : 'Sab bills (ledger)'} value={l ? formatCurrency(l.billed) : '—'} testId={`sc-report-l-billed-${c.party_id}`} />
+        <Fig label={ranged ? 'Paid (is period)' : 'Paid'} value={l ? formatCurrency(l.paid) : '—'} tone="text-emerald-800" testId={`sc-report-l-paid-${c.party_id}`} />
         <Fig label="Retention roka" value={l ? formatCurrency(l.retention_held) : '—'} tone="text-amber-700" testId={`sc-report-l-held-${c.party_id}`} />
         <Fig label="Payable now" value={l ? formatCurrency(l.payable_now) : '—'} tone="text-rose-700" testId={`sc-report-l-payable-${c.party_id}`} />
         <Fig label="Advance" value={l ? formatCurrency(l.advance) : '—'} testId={`sc-report-l-advance-${c.party_id}`} />

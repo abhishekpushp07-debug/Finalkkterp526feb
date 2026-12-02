@@ -23,7 +23,7 @@ export default function SubcontractReportPage() {
   const [pick, setPick] = useState(() => ({ sites: params.get('site') ? [params.get('site')] : [], parties: params.get('party') ? [params.get('party')] : [], works: [], status: 'all' }));
   const [view, setView] = useState({ q: '', retention: false, unbilled: false, sort: 'name' });
   const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState({});
 
@@ -33,8 +33,8 @@ export default function SubcontractReportPage() {
     try {
       setData(await loadScReport({ ...(from ? { date_from: from } : {}), date_to: to, ...csv('site_ids', pick.sites), ...csv('party_ids', pick.parties), ...csv('work_ids', pick.works),
         ...(pick.status !== 'all' ? { status: pick.status } : {}) }));
-      setError('');
-    } catch (e) { setData(null); setError(e.response?.data?.detail || 'Subcontract Report load nahi hui'); }
+      setError(null);
+    } catch (e) { setData(null); setError({ text: e.response?.data?.detail || 'Subcontract Report load nahi hui', denied: e.response?.status === 403 }); }
     finally { setLoading(false); }
   }, [from, to, pick]);
   useEffect(() => { load(); }, [load]);
@@ -48,9 +48,9 @@ export default function SubcontractReportPage() {
     <ReportShell inset wide title="Subcontract Report" subtitle="Har contractor ke theke: kimat, kaam, bill, katauti, retention, baaki · contractor ka paid aur balance" palette={PALETTE[3]}
       breadcrumbs={['Reports', 'Subcontract Report']} testId="sc-report" icon={HardHat} onBack={() => navigate(params.get('from') === 'lr' ? '/labour-register?tab=subcontract' : '/reports')}
       actions={<ExportButtons testId="sc-report-export" disabled={loading || !contractors.length} onExport={format => exportScReport(format, contractors, label, data?.basis)} />}>
-      <ScReportFilters sites={sites} options={data?.options} from={from} to={to} onRange={(a, b) => setRange([a, b])} pick={pick} setPick={setPick} view={view} setView={setView} />
+      {!error?.denied && <ScReportFilters sites={sites} options={data?.options} from={from} to={to} onRange={(a, b) => setRange([a, b])} pick={pick} setPick={setPick} view={view} setView={setView} />}
       {loading && !data ? <Box testId="sc-report-loading"><Loader2 className="mx-auto h-6 w-6 animate-spin" /></Box>
-        : error ? <Box testId="sc-report-error">{error}</Box>
+        : error ? <Box testId="sc-report-error">{error.text}</Box>
         : <>
           <ScReportTiles contractors={contractors} period={period} />
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -60,7 +60,7 @@ export default function SubcontractReportPage() {
               <button type="button" className="hover:underline" onClick={() => setAll(false)} data-testid="sc-report-close-all">Sab band karo</button></div>}
           </div>
           <div className="space-y-3" data-testid="sc-report-list">
-            {contractors.map(c => <ContractorSegment key={c.party_id} c={c} open={isOpen(c)} onToggle={() => setOpen(o => ({ ...o, [c.party_id]: !isOpen(c) }))} />)}
+            {contractors.map(c => <ContractorSegment key={c.party_id} c={c} ranged={!!period.from} open={isOpen(c)} onToggle={() => setOpen(o => ({ ...o, [c.party_id]: !isOpen(c) }))} />)}
             {!contractors.length && <Box testId="sc-report-empty">In filters me koi theka nahi mila.</Box>}
           </div>
           {data?.basis && <p className="text-xs text-slate-500" data-testid="sc-report-basis">{data.basis}</p>}

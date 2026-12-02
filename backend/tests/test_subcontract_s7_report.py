@@ -1,7 +1,7 @@
 """Subcontract S7 report (2026-12-03): GET /api/labour-register/subcontracts/report. Read only; ST7301 TEST P13 Photo Site / Ramesh hz24270.
 One test makes a TEST bill shared by two thekas (S5 + S4 fixture works) to check the split; bills are never deleted, entries billed stay."""
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -89,9 +89,9 @@ def test_period_and_filters(fx):
         assert fx["s"].get(REP, params=bad, timeout=60).status_code == 400
 
 
-def _entry(fx, theka, qty):
+def _entry(fx, theka, qty, day=TODAY):
     w, a = fx["party"]["services"][0], fx["party"]["services"][1]
-    body = {"entry_date": TODAY, "site_id": fx["site"]["id"], "party_id": fx["party"]["id"], "remarks": "TEST S7", "work_id": theka["work_id"],
+    body = {"entry_date": day, "site_id": fx["site"]["id"], "party_id": fx["party"]["id"], "remarks": "TEST S7", "work_id": theka["work_id"],
             "attendance": [{"item_id": a["item_id"], "day_type": "full", "count": 1, "rate": 1}] if theka is fx["s5"] else [],
             "work": [{"item_id": w["item_id"], "unit": w["units"][0], "quantity": qty, "rate": 1}]}
     r = fx["s"].post(f"{LR}/entries", json=body, timeout=60)
@@ -117,6 +117,21 @@ def test_shared_bill_split_adds_up(fx):
     assert big[1]["bill_net"] >= small[1]["bill_net"] and small[1]["bill_net"] > 0
     unbilled = _theka(d, fx["s4"]["id"])["unbilled"]
     assert unbilled["count"] == 0
+
+
+def test_unbilled_as_of_to(fx):
+    day = (datetime.fromisoformat(TODAY) - timedelta(days=1)).date().isoformat()
+    e = _entry(fx, fx["s4"], 1, day)
+    r = fx["s"].post(SB, json={"site_id": fx["site"]["id"], "party_id": fx["party"]["id"], "bill_date": TODAY, "entry_ids": [e["id"]], "remarks": "TEST S7 billed after To"}, timeout=60)
+    assert r.status_code == 200, r.text
+    dates = {b["id"]: b["bill_date"] for b in DB.bills.find({"subcontract_ids": fx["s4"]["id"]}, {"_id": 0, "id": 1, "bill_date": 1})}
+    rows = list(DB.labour_register.find({"subcontract_id": fx["s4"]["id"], "status": "active", "entry_date": {"$lte": day}}, {"_id": 0, "bill_id": 1, "total_amount": 1}))
+    want = [x for x in rows if not x.get("bill_id") or dates.get(x["bill_id"], "") > day]
+    t = _theka(_rep(fx, date_to=day, work_ids=fx["s4"]["work_id"]), fx["s4"]["id"])
+    assert t["unbilled"] == {"count": len(want), "amount": round(sum(x["total_amount"] for x in want), 2)} and len(want) >= 1
+    now = _theka(_rep(fx, work_ids=fx["s4"]["work_id"]), fx["s4"]["id"])
+    assert now["unbilled"]["count"] == DB.labour_register.count_documents({"subcontract_id": fx["s4"]["id"], "status": "active", "entry_date": {"$lte": TODAY},
+                                                                         "bill_id": {"$in": [None, ""]}})
 
 
 def test_money_rights_and_site_scope(fx):
