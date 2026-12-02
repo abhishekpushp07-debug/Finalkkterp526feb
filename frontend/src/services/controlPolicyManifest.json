@@ -18817,5 +18817,327 @@
     "owner": "ThekaPick",
     "line": 44,
     "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/labour/subcontract/BillEntriesPick.jsx:BillEntriesPick:button:293843691aaa": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillEntriesPick.jsx",
+    "owner": "BillEntriesPick",
+    "line": 13,
+    "code": "onClick={() => onAll(theka.entries.map(e => e.id), !all)}"
+  },
+  "components/labour/subcontract/BillEntriesPick.jsx:BillEntriesPick:input:ec0bdc3125ad": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillEntriesPick.jsx",
+    "owner": "BillEntriesPick",
+    "line": 18,
+    "code": "onChange={() => onToggle(e.id)}"
+  },
+  "components/labour/subcontract/BillFixedPick.jsx:Row:input:95f222dd3e59": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillFixedPick.jsx",
+    "owner": "Row",
+    "line": 10,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/labour/subcontract/BillFixedPick.jsx:Row:button:d993e4ab42e0": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillFixedPick.jsx",
+    "owner": "Row",
+    "line": 11,
+    "code": "onClick={() => onChange(String(left))}"
+  },
+  "components/labour/subcontract/BillFixedPick.jsx:BillFixedPick:Row:908bf9ad429a": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillFixedPick.jsx",
+    "owner": "BillFixedPick",
+    "line": 23,
+    "code": "onChange={v => set(partKey(theka.id, m.id), v)}"
+  },
+  "components/labour/subcontract/BillFixedPick.jsx:BillFixedPick:Row:73bb6392ed57": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillFixedPick.jsx",
+    "owner": "BillFixedPick",
+    "line": 25,
+    "code": "onChange={v => set(partKey(theka.id), v)}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:select:44ff541689b1": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 22,
+    "code": "onChange={e => set(i, { kind: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:input:006d28f1e391": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 24,
+    "code": "onChange={e => set(i, { name: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:select:865a55f71c2a": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 25,
+    "code": "onChange={e => set(i, { when: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:button:542efda530aa": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 27,
+    "code": "onClick={() => onChange(rows.filter((_, j) => j !== i))}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:input:34f9d971952f": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 30,
+    "code": "onChange={e => set(i, { byQty: e.target.checked })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:input:56451513bcee": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 32,
+    "code": "onChange={e => set(i, { quantity: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:input:cafa30b709dd": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 33,
+    "code": "onChange={e => set(i, { unit: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:input:285fd5b39de1": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 34,
+    "code": "onChange={e => set(i, { rate: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:input:e333639aad82": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 35,
+    "code": "onChange={e => set(i, { amount: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:input:6bc14f99f6a4": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 37,
+    "code": "onChange={e => set(i, { note: e.target.value })}"
+  },
+  "components/labour/subcontract/BillKatautiFields.jsx:BillKatautiFields:Button:9b1c4412f100": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillKatautiFields.jsx",
+    "owner": "BillKatautiFields",
+    "line": 41,
+    "code": "onClick={() => onChange([...rows, blankKatauti(v)])}"
+  },
+  "components/labour/subcontract/BillRetentionFields.jsx:BillRetentionFields:input:016537fe8885": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillRetentionFields.jsx",
+    "owner": "BillRetentionFields",
+    "line": 18,
+    "code": "onChange={e => set({ percent: e.target.value })}"
+  },
+  "components/labour/subcontract/BillRetentionFields.jsx:BillRetentionFields:input:8480afb73a9c": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillRetentionFields.jsx",
+    "owner": "BillRetentionFields",
+    "line": 19,
+    "code": "onChange={e => set({ amount: e.target.value })}"
+  },
+  "components/labour/subcontract/BillRetentionFields.jsx:BillRetentionFields:select:1f7dde7b56ae": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillRetentionFields.jsx",
+    "owner": "BillRetentionFields",
+    "line": 20,
+    "code": "onChange={e => set({ on: e.target.value })}"
+  },
+  "components/labour/subcontract/BillRetentionFields.jsx:BillRetentionFields:input:dcefb5c7c188": {
+    "action": "local",
+    "file": "components/labour/subcontract/BillRetentionFields.jsx",
+    "owner": "BillRetentionFields",
+    "line": 22,
+    "code": "onChange={e => set({ release_on: e.target.value })}"
+  },
+  "components/labour/subcontract/RepriceDialog.jsx:RepriceDialog:input:b42af62cea69": {
+    "action": "local",
+    "file": "components/labour/subcontract/RepriceDialog.jsx",
+    "owner": "RepriceDialog",
+    "line": 36,
+    "code": "onChange={e => setFrom(e.target.value)}"
+  },
+  "components/labour/subcontract/RepriceDialog.jsx:RepriceDialog:input:5e5594c43f9a": {
+    "action": "local",
+    "file": "components/labour/subcontract/RepriceDialog.jsx",
+    "owner": "RepriceDialog",
+    "line": 41,
+    "code": "onChange={() => toggle(r.id)}"
+  },
+  "components/labour/subcontract/RepriceDialog.jsx:RepriceDialog:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/subcontract/RepriceDialog.jsx",
+    "owner": "RepriceDialog",
+    "line": 48,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/subcontract/RepriceDialog.jsx:RepriceDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/subcontract/RepriceDialog.jsx",
+    "owner": "RepriceDialog",
+    "line": 51,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/RepriceDialog.jsx:RepriceDialog:Button:d31cad9d7ba3": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/RepriceDialog.jsx",
+    "owner": "RepriceDialog",
+    "line": 52,
+    "code": "onClick={apply}"
+  },
+  "components/labour/subcontract/RetentionReleaseDialog.jsx:RetentionReleaseDialog:input:b077172bc260": {
+    "action": "local",
+    "file": "components/labour/subcontract/RetentionReleaseDialog.jsx",
+    "owner": "RetentionReleaseDialog",
+    "line": 27,
+    "code": "onChange={e => setForm({ ...form, amount: e.target.value })}"
+  },
+  "components/labour/subcontract/RetentionReleaseDialog.jsx:RetentionReleaseDialog:input:aff3e3153278": {
+    "action": "local",
+    "file": "components/labour/subcontract/RetentionReleaseDialog.jsx",
+    "owner": "RetentionReleaseDialog",
+    "line": 28,
+    "code": "onChange={e => setForm({ ...form, effective_date: e.target.value })}"
+  },
+  "components/labour/subcontract/RetentionReleaseDialog.jsx:RetentionReleaseDialog:input:325a23d42dc5": {
+    "action": "local",
+    "file": "components/labour/subcontract/RetentionReleaseDialog.jsx",
+    "owner": "RetentionReleaseDialog",
+    "line": 29,
+    "code": "onChange={e => setForm({ ...form, reason: e.target.value })}"
+  },
+  "components/labour/subcontract/RetentionReleaseDialog.jsx:RetentionReleaseDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/subcontract/RetentionReleaseDialog.jsx",
+    "owner": "RetentionReleaseDialog",
+    "line": 32,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/RetentionReleaseDialog.jsx:RetentionReleaseDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/RetentionReleaseDialog.jsx",
+    "owner": "RetentionReleaseDialog",
+    "line": 33,
+    "code": "onClick={save}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:input:045473e7158a": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 73,
+    "code": "onChange={e => setHead({ ...head, bill_date: e.target.value })}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:input:adbfbbe761ac": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 74,
+    "code": "onChange={e => setHead({ ...head, due_date: e.target.value })}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:input:b232806eb369": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 75,
+    "code": "onChange={e => setHead({ ...head, contractor_bill_no: e.target.value })}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:input:1abc18eeb64b": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 76,
+    "code": "onChange={e => setHead({ ...head, gst_percent: e.target.value })}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:BillFixedPick:88769338200b": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 82,
+    "code": "onChange={setParts}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:BillKatautiFields:33aef1d0d5c8": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 85,
+    "code": "onChange={setKatauti}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:BillRetentionFields:69b1d8f32d22": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 86,
+    "code": "onChange={setRetention}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:input:b750311aa54c": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 87,
+    "code": "onChange={e => setHead({ ...head, remarks: e.target.value })}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:input:7387eb0339e8": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 88,
+    "code": "onChange={e => setHead({ ...head, reason: e.target.value })}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 91,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 92,
+    "code": "onClick={save}"
+  },
+  "components/labour/subcontract/ThekaBills.jsx:BillRow:Button:9f60524a74dd": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaBills.jsx",
+    "owner": "BillRow",
+    "line": 26,
+    "code": "onClick={() => onEdit(b)}"
+  },
+  "components/labour/subcontract/ThekaBills.jsx:BillRow:Button:0c087fa11997": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaBills.jsx",
+    "owner": "BillRow",
+    "line": 27,
+    "code": "onClick={() => onRelease(b)}"
+  },
+  "components/labour/subcontract/ThekaBills.jsx:ThekaBills:Button:bc4b5f5f553a": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaBills.jsx",
+    "owner": "ThekaBills",
+    "line": 44,
+    "code": "onClick={() => onBill(theka)}"
+  },
+  "components/labour/subcontract/ThekaCard.jsx:ThekaCard:Button:054c2be5a310": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/ThekaCard.jsx",
+    "owner": "ThekaCard",
+    "line": 80,
+    "code": "onClick={() => setReprice(true)}"
   }
 }

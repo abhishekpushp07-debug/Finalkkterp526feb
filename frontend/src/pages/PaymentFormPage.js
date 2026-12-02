@@ -40,6 +40,7 @@ const PaymentFormPage = () => {
   const [loadingData, setLoadingData] = useState(isEdit);
   const [banks, setBanks] = useState([]);
   const [pendingBills, setPendingBills] = useState([]);
+  const [heldRetention, setHeldRetention] = useState(0);
   const [paymentTypes, setPaymentTypes] = useState([]);
   const [newTypeDialogOpen, setNewTypeDialogOpen] = useState(false);
   const [newTypeForm, setNewTypeForm] = useState({ name: '', code: '' });
@@ -111,7 +112,7 @@ const PaymentFormPage = () => {
     let targetPartyType = partyTypeMap[type] || hookGetPartyType(type) || (pt?.applicable_party_types?.[0]) || 'supplier';
     setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '', party_bank_account_id: '',
       source_loan_id: '', source_salary_slip_id: '', bill_references: [], loan_allocation_principal: '', loan_allocation_interest: '' });
-    setLinkedLoans([]); setLinkedSlips([]); setPendingBills([]);
+    setLinkedLoans([]); setLinkedSlips([]); setPendingBills([]); setHeldRetention(0);
   };
 
   const handleCreateNewType = async () => {
@@ -139,8 +140,9 @@ const PaymentFormPage = () => {
       if (partyId && isSettlementParty(formData.party_type)) {
         const r = await axios.get(`${API}/api/supplier-settlements/${partyId}`, { params: { site_id: formData.site_id || undefined, limit: 100 } });
         setPendingBills((r.data.bills || []).filter(b => b.payable_now > 0).map(b => ({ ...b, total_amount: b.payable_now })));
-      } else setPendingBills([]);
-    } catch { setPendingBills([]); }
+        setHeldRetention((r.data.bills || []).reduce((t, b) => t + (b.retention_held || 0), 0));
+      } else { setPendingBills([]); setHeldRetention(0); }
+    } catch { setPendingBills([]); setHeldRetention(0); }
 
     // Cross-module linking: fetch active loans / pending slips
     if (!partyId) return;
@@ -471,10 +473,13 @@ const PaymentFormPage = () => {
               <p className="text-sm font-medium text-slate-700 mb-3">Pending Bills for this Party</p>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {pendingBills.slice(0, 5).map(bill => (
-                  <div key={bill.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-sm"><span className="font-medium">{bill.bill_no}</span><span className="text-slate-600">{formatCurrency(bill.total_amount)}</span></div>
+                  <div key={bill.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-sm"><span className="font-medium">{bill.bill_no}</span><span className="text-slate-600">{formatCurrency(bill.total_amount)}{bill.retention_held > 0 && <span className="ml-2 text-xs text-amber-700" data-testid={`payment-bill-retention-${bill.id}`}>· retention roka {formatCurrency(bill.retention_held)}</span>}</span></div>
                 ))}
               </div>
             </div>
+          )}
+          {kind !== 'tds_only' && heldRetention > 0 && (
+            <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="payment-retention-held">Is party ka retention roka hai: <b>{formatCurrency(heldRetention)}</b> — yeh abhi dena nahi; bill par "Retention chhodo" ke baad hi payment me aata hai.</p>
           )}
         </div>
 

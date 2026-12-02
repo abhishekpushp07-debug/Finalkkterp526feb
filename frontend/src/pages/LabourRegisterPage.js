@@ -117,7 +117,7 @@ export default function LabourRegisterPage() {
       {tab === 'entries' && <Entries sites={siteList} contractors={contractors} onOpen={e => setForm({ entry: e })} version={version} />}
       {tab === 'month' && <LabourMonthTable sites={siteList} contractors={contractors} canCreate={rights.create} onFill={preset => setForm({ preset })} onOpen={e => setForm({ entry: e })} version={version} />}
       {tab === 'deals' && <DealsTab sites={siteList} contractors={contractors} canBill={rights.bill} version={version} onKist={setKist} />}
-      {tab === 'subcontract' && <SubcontractTab sites={siteList} contractors={contractors} version={version} />}
+      {tab === 'subcontract' && <SubcontractTab sites={siteList} contractors={contractors} version={version} canBill={rights.bill} />}
       {tab === 'report' && <ContractorReport sites={siteList} contractors={contractors} />}
       {tab === 'summary' && <HaazriSettings />}
       <RegisterBillDialog open={billing} sites={siteList.filter(s => s.status !== 'inactive')} contractors={contractors} onClose={() => setBilling(false)} onDone={() => setVersion(v => v + 1)} />

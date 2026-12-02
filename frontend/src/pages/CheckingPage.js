@@ -5,6 +5,7 @@ import { checkingAPI, formatCurrency, formatDate, formatRate } from '../services
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
 import { EntryFields } from '../components/checking/EntryFields';
+import { ScBillFacts } from '../components/labour/subcontract/ScBillFacts';
 import { EntryChanges } from '../components/checking/EntryChanges';
 import { ReceiptCheckDetail } from '../components/checking/ReceiptCheckDetail';
 import {
@@ -304,6 +305,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module==='challans' && detail && <ChallanRefsTable testId="popup-challan-numbers" refs={[{ company_challan_no: detail.company_challan_no, system_challan_no: detail.challan_no, vehicle_no: detail.vehicle_no }]} />}
               {entry._module==='bills' && detail?.challan_refs?.length > 0 && <ChallanRefsTable testId="popup-challan-numbers" refs={detail.challan_refs} />}
               {(entry._module==='bills'||entry._module==='challans') && detail && <BillDetail detail={detail} />}
+              {entry._module==='bills' && detail?.subcontract_bill && <ScBillFacts bill={detail} showLink={false} />}
               {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
               {entry._module === 'uploaded_files' && <DriveFilePeek file={entry} />}
               {entry._generic && detail && <EntryFields detail={detail} />}

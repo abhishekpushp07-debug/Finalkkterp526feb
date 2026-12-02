@@ -443,6 +443,9 @@ app.include_router(labour_register_router)
 
 from routers.subcontracts import router as subcontracts_router
 app.include_router(subcontracts_router)
+
+from routers.subcontract_bills import router as subcontract_bills_router
+app.include_router(subcontract_bills_router)
 from routers.supplier_invoices import router as supplier_invoices_router
 app.include_router(supplier_invoices_router)
 from routers.morning_mail import router as morning_mail_router

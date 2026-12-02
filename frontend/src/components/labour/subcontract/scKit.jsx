@@ -19,6 +19,17 @@ export const scApi = {
   removeLine: (id, lineId, reason) => data(axios.post(`${BASE}/${id}/lines/${lineId}/remove`, { reason })),
 };
 
+const BILLS = '/api/labour-register/subcontract-bills';
+export const billApi = {
+  billable: (siteId, partyId, billId) => data(axios.get(`${BILLS}/billable`, { params: { site_id: siteId, party_id: partyId, bill_id: billId || undefined } })),
+  preview: (body, billId) => data(axios.post(`${BILLS}/preview`, body, { params: { bill_id: billId || undefined } })),
+  save: (body, billId) => data(billId ? axios.put(`${BILLS}/${billId}`, body) : axios.post(BILLS, body)),
+  bill: billId => data(axios.get(`/api/bills/${billId}`)).then(d => d.bill),
+  release: (billId, body) => data(axios.post(`/api/supplier-settlements/bills/${billId}/retention`, body)),
+  repricePreview: (thekaId, fromDate) => data(axios.get(`${BASE}/${thekaId}/reprice`, { params: { from_date: fromDate || undefined } })),
+  reprice: (thekaId, body) => data(axios.post(`${BASE}/${thekaId}/reprice`, body)),
+};
+
 export const KIND_LABEL = { work: 'Kaam rate', attendance: 'Haazri rate' };
 export const OVER_LABEL = { warn: 'Chetavni', block: 'Rokna', none: 'Kuch nahi' };
 export const today = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);

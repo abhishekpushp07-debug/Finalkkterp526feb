@@ -17,6 +17,8 @@ def protect_invoiced_receipt(before):
 
 
 def protect_linked_invoice(before, request):
+    if before.get("subcontract_bill"):     # owner rule 2026-12-03: a Subcontract bill is edited only from its own screen (with a reason)
+        raise HTTPException(409, "Subcontract bill: badlaav Labour Register > Subcontract me 'Bill badlo' se kariye")
     if before.get("document_type") == "site_to_site" or before.get("bill_type") == "site_transfer_bill":
         raise HTTPException(409, "Correct internal transfer documents through their physical transfer journey")
     from_register = before.get("register_entry_ids") or before.get("deal_part_id")     # made from register entries, or a Fixed deal installment

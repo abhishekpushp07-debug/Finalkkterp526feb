@@ -7,18 +7,21 @@ import { LineDialog } from './LineDialog';
 import { scApi } from './scKit';
 import { ThekaCard } from './ThekaCard';
 import { ThekaDialog } from './ThekaDialog';
+import { ScBillDialog } from './ScBillDialog';
 import { WorkBlock } from './WorkBlock';
 
 const Empty = ({ children, testId }) => <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-4 py-10 text-center text-sm text-slate-500" data-testid={testId}>{children}</div>;
 
 // Labour Register > Subcontract (S3): site chuno -> kaam -> har kaam ke theke. Contractor chuno to uske saare theke (sab sites).
-export const SubcontractTab = ({ sites, contractors, version }) => {
+export const SubcontractTab = ({ sites, contractors, version, canBill }) => {
   const [params, setParams] = useSearchParams();
   const [siteId, setSiteId] = useState(() => params.get('site') || '');
   const [partyId, setPartyId] = useState('');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [dialog, setDialog] = useState(null);
+  const [bill, setBill] = useState(null);
+  const closeBill = useCallback(() => setBill(null), []);
   const load = useCallback(() => {
     if (!siteId && !partyId) { setData(null); return; }
     setLoading(true);
@@ -28,7 +31,8 @@ export const SubcontractTab = ({ sites, contractors, version }) => {
   const pickSite = id => { setSiteId(id); const next = new URLSearchParams(params); if (id) next.set('site', id); else next.delete('site'); setParams(next, { replace: true }); };
   const saved = () => { setDialog(null); load(); };
   const thekas = (data?.thekas || []).filter(t => !partyId || t.party_id === partyId);
-  const cardProps = { onEdit: t => setDialog({ kind: 'theka', mode: 'edit', theka: t }), onAddLine: t => setDialog({ kind: 'line', mode: 'add', theka: t }),
+  const openBill = (t, billId) => setBill({ thekaId: t.id, siteId: t.site_id, partyId: t.party_id, partyName: t.party_name, siteName: sites.find(s => s.id === t.site_id)?.name || t.site_name || '', billId });
+  const cardProps = { canBill, onBill: openBill, onEdit: t => setDialog({ kind: 'theka', mode: 'edit', theka: t }), onAddLine: t => setDialog({ kind: 'line', mode: 'add', theka: t }),
     onRate: (t, line) => setDialog({ kind: 'line', mode: 'rate', theka: t, line }), onChanged: load };
   const works = siteId ? (data?.works || []).filter(w => w.status === 'active' || thekas.some(t => t.work_id === w.id)) : [];
   return (
@@ -49,6 +53,7 @@ export const SubcontractTab = ({ sites, contractors, version }) => {
         : <Empty testId="sc-party-empty">Is contractor ka abhi koi theka nahi.</Empty>}
       <ThekaDialog mode={dialog?.kind === 'theka' ? dialog.mode : null} work={dialog?.work} theka={dialog?.theka} siteId={siteId} contractors={contractors}
         taken={dialog?.work ? (data?.thekas || []).filter(t => t.work_id === dialog.work.id).map(t => t.party_id) : []} onClose={() => setDialog(null)} onSaved={saved} />
+      <ScBillDialog target={bill} onClose={closeBill} onSaved={() => { setBill(null); load(); }} />
       <LineDialog mode={dialog?.kind === 'line' ? dialog.mode : null} theka={dialog?.theka} line={dialog?.line} contractors={contractors} onClose={() => setDialog(null)} onSaved={saved} />
     </div>
   );

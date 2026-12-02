@@ -9116,5 +9116,71 @@
   "feature": "labour_register",
   "action": "export",
   "endpoint": "routers.subcontracts.theka_sheet_pdf"
+ },
+ "GET /api/labour-register/subcontract-bills/billable": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.subcontract_bills.subcontract_billable",
+  "note": "Subcontract S5: open entries + Fixed room for the bill screen; the handler also needs the money view."
+ },
+ "POST /api/labour-register/subcontract-bills/preview": {
+  "kind": "business",
+  "permission": "finance.bill.view",
+  "legacy_permissions": [
+   "bill_view"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "view",
+  "endpoint": "routers.subcontract_bills.subcontract_bill_preview",
+  "note": "Subcontract S5: numbers of a bill before saving; writes nothing. The handler needs the bill create (new) or edit (bill_id) right."
+ },
+ "POST /api/labour-register/subcontract-bills": {
+  "kind": "business",
+  "permission": "finance.bill.create",
+  "legacy_permissions": [
+   "bill_create"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "create",
+  "endpoint": "routers.subcontract_bills.create_subcontract_bill",
+  "note": "Subcontract S5: same right as a bill made from the register. No new right."
+ },
+ "PUT /api/labour-register/subcontract-bills/{bill_id}": {
+  "kind": "business",
+  "permission": "finance.bill.edit",
+  "legacy_permissions": [
+   "bill_edit"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "edit",
+  "endpoint": "routers.subcontract_bills.edit_subcontract_bill",
+  "note": "Subcontract S5: edit with a reason (bill goes back to Checking); same right as editing any bill (owner rule: edit, never delete)."
+ },
+ "GET /api/labour-register/subcontracts/{theka_id}/reprice": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.subcontracts.reprice_preview",
+  "note": "Rate re-apply (owner 2026-12-03): Owner / Super Admin only (handler), un-billed theka entries only."
+ },
+ "POST /api/labour-register/subcontracts/{theka_id}/reprice": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.reprice_apply",
+  "note": "Rate re-apply (owner 2026-12-03): Owner / Super Admin only (handler), un-billed theka entries only."
  }
 }

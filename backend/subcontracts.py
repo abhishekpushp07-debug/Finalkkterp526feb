@@ -142,13 +142,21 @@ def over_plan_of(value):
     return value
 
 
+async def bills_view(cid, thekas, money_view):
+    """Bills and Fixed room on each card, only for those who see money (S5)."""
+    if not money_view:
+        return {}
+    from subcontract_billing import theka_bills
+    return {tid: {"billing": row} for tid, row in (await theka_bills(cid, thekas)).items()}
+
+
 async def used(cid, theka_id, line_id=None):
     """Entries (S4) and bills (S5) that already use this theka (or one of its rate lines)."""
     query = {"company_id": cid, "subcontract_id": theka_id}
     if line_id:
         query["$or"] = [{"attendance.sc_line_id": line_id}, {"work.sc_line_id": line_id}]
     entries = await db.labour_register.count_documents(query)
-    bills = 0 if line_id else await db.bills.count_documents({"company_id": cid, "subcontract_id": theka_id})
+    bills = 0 if line_id else await db.bills.count_documents({"company_id": cid, "subcontract_ids": theka_id})
     return entries + bills
 
 
@@ -211,7 +219,8 @@ async def site_view(user, site_id):
     thekas = await db.subcontracts.find({"company_id": cid, "site_id": site_id, "status": GONE}, PUBLIC).sort("created_at", 1).to_list(2000)
     money_view = sees_money(user)
     progress = await progress_of(cid, thekas, works)
-    return {"site": site, "works": list(works.values()), "thekas": [{**shown(t, works, money_view), "progress": progress[t["id"]]} for t in thekas],
+    billing = await bills_view(cid, thekas, money_view)
+    return {"site": site, "works": list(works.values()), "thekas": [{**shown(t, works, money_view), "progress": progress[t["id"]], **billing.get(t["id"], {})} for t in thekas],
             "can_manage": boss(user), "sees_money": money_view}
 
 
@@ -224,7 +233,8 @@ async def party_view(user, party_id):
     sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid, "id": {"$in": list({t["site_id"] for t in thekas})}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000)}
     money_view = sees_money(user)
     progress = await progress_of(cid, thekas, works)
-    return {"thekas": [{**shown(t, works, money_view), "site_name": sites.get(t["site_id"]), "progress": progress[t["id"]]} for t in thekas],
+    billing = await bills_view(cid, thekas, money_view)
+    return {"thekas": [{**shown(t, works, money_view), "site_name": sites.get(t["site_id"]), "progress": progress[t["id"]], **billing.get(t["id"], {})} for t in thekas],
             "can_manage": boss(user), "sees_money": money_view}
 
 
@@ -279,6 +289,9 @@ async def edit(user, theka_id, body):
         after["over_plan"] = over_plan_of(body.over_plan)
     if "fixed" in sent:
         after["fixed"] = fixed_of(body.fixed, before.get("fixed"))
+        if after["fixed"] != before.get("fixed"):
+            from subcontract_billing import check_fixed_change
+            await check_fixed_change(user["company_id"], before, after["fixed"])
     if "status" in sent and body.status:
         if body.status not in ("active", "closed"):
             raise HTTPException(400, "Haal: active ya closed")
@@ -440,17 +453,17 @@ def plain_qty(value):
     return f"{value:,.4f}".rstrip("0").rstrip(".")
 
 
-async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=None, kept_lines=()):
+def price_lines(theka, day, attendance, work_lines, kept_lines=()):
     """Theka rates on the entry's date for every matching line (the client's rate is never used). A line the theka has no
-    rate for is a record only (Rs 0). Returns the warnings; raises when the measured quantity would pass the plan and the rule is Rokna."""
+    rate for is a record only (Rs 0). Lines are priced in place; returns the warnings."""
     from labour_register import DAY_TYPES
     from statement_files import nice_date
     usable = [l for l in theka["lines"] if l["status"] == "active" or l["id"] in kept_lines]
     warnings, later = [], {}
-    if theka.get("start_date") and day < theka["start_date"]:
-        warnings.append(f"Entry theke ki shuruaat ({nice_date(theka['start_date'])}) se pehle ki hai")
     for kind, rows in (("attendance", attendance), ("work", work_lines)):
         for row in rows:
+            row.pop("sc_line_id", None)
+            row.pop("sc_rate_later", None)
             line = next((l for l in usable if l["kind"] == kind and l["item_id"] == row["item_id"] and (kind == "attendance" or l["unit"] == row["unit"])), None)
             rate = rate_on(line, day) if line else None
             if line:
@@ -462,7 +475,16 @@ async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=No
                 warnings.append(f"{row['item_name']}: theke me {'haazri' if kind == 'attendance' else 'is unit ka kaam'} rate nahi; sirf record (Rs 0)")
             row["rate"] = rate or 0.0
             row["amount"] = money(row["count"] * row["rate"] * DAY_TYPES[row["day_type"]][1]) if kind == "attendance" else money(row["quantity"] * row["rate"])
-    warnings += [f"Theke ka rate {nice_date(start)} se lagta hai; {', '.join(dict.fromkeys(names))} sirf record (Rs 0)" for start, names in sorted(later.items())]
+    return warnings + [f"Theke ka rate {nice_date(start)} se lagta hai; {', '.join(dict.fromkeys(names))} sirf record (Rs 0)" for start, names in sorted(later.items())]
+
+
+async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=None, kept_lines=()):
+    """price_lines, plus the start-date warning and the plan check (Rokna raises; Chetavni warns)."""
+    from statement_files import nice_date
+    warnings = []
+    if theka.get("start_date") and day < theka["start_date"]:
+        warnings.append(f"Entry theke ki shuruaat ({nice_date(theka['start_date'])}) se pehle ki hai")
+    warnings += price_lines(theka, day, attendance, work_lines, kept_lines)
     qty, unit = work.get("planned_qty"), unit_key(work.get("unit_symbol"))
     rule = theka.get("over_plan") or work.get("over_plan") or "warn"     # saves of one company run one at a time (business lock), so this check cannot race
     if qty and unit and rule != "none":
@@ -477,3 +499,68 @@ async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=No
                         raise HTTPException(409, f"{words}; is kaam par plan se zyada naap rokna hai")
                     warnings.append(words)
     return warnings
+
+
+# ── Rate re-apply (owner 2026-12-03): un-billed entries priced again on today's theka rates, after a preview ──
+
+async def reprice_rows(user, theka_id, from_date=None):
+    """Every un-billed live entry of the theka whose amount or rates would change, with the old and new figures per line."""
+    from copy import deepcopy
+    need_boss(user)
+    theka = await load(user, theka_id)
+    if from_date:
+        a_date(from_date, "Kab se")
+    query = {"company_id": user["company_id"], "subcontract_id": theka_id, "status": "active", "bill_id": {"$in": [None, ""]},
+             **({"entry_date": {"$gte": from_date}} if from_date else {})}
+    rows = []
+    for entry in await db.labour_register.find(query, PUBLIC).sort([("entry_date", 1), ("created_at", 1)]).to_list(2000):
+        kept = {l.get("sc_line_id") for side in ("attendance", "work") for l in entry.get(side) or []}
+        attendance, work = deepcopy(entry.get("attendance") or []), deepcopy(entry.get("work") or [])
+        price_lines(theka, entry["entry_date"], attendance, work, kept)
+        total = money(sum(l["amount"] for l in attendance + work))
+        lines = [{"kind": kind, "item_name": new["item_name"], "unit": new.get("unit") or new.get("day_label") or "", "old_rate": old.get("rate", 0), "new_rate": new["rate"],
+                  "old_amount": old.get("amount", 0), "new_amount": new["amount"]}
+                 for kind, olds, news in (("attendance", entry.get("attendance") or [], attendance), ("work", entry.get("work") or [], work))
+                 for old, new in zip(olds, news) if old.get("rate") != new["rate"] or old.get("amount") != new["amount"]]
+        if lines or total != entry.get("total_amount"):
+            rows.append({"id": entry["id"], "entry_no": entry["entry_no"], "entry_date": entry["entry_date"], "old_total": entry.get("total_amount") or 0,
+                         "new_total": total, "lines": lines, "checked_status": entry.get("checked_status"), "_new": (attendance, work, total), "_before": entry})
+    return theka, rows
+
+
+def reprice_view(rows):
+    shown = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
+    return {"rows": shown, "count": len(shown), "old_total": money(sum(r["old_total"] for r in rows)), "new_total": money(sum(r["new_total"] for r in rows))}
+
+
+async def reprice_preview(user, theka_id, from_date=None):
+    return reprice_view((await reprice_rows(user, theka_id, from_date))[1])
+
+
+async def reprice_apply(user, theka_id, entry_ids, reason, from_date=None):
+    """Only the entries the owner ticked in the preview, only while still un-billed and unchanged; each goes back to Checking."""
+    from labour_register import UNCHECK
+    reason = clean(reason, 300, "Wajah")
+    if len(reason) < 3:
+        raise HTTPException(400, "Rate dobara lagane ki wajah likhiye")
+    theka, rows = await reprice_rows(user, theka_id, from_date)
+    wanted = set(entry_ids)
+    done = skipped = 0
+    for row in (r for r in rows if r["id"] in wanted):
+        attendance, work, total = row["_new"]
+        before, now = row["_before"], stamp()
+        edit = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "reason": f"Rate dobara lagaya: {reason}",
+                "changes": ["attendance", "total_amount", "work"], "was_status": before.get("checked_status") or "unchecked"}
+        result = await db.labour_register.update_one(
+            {"company_id": user["company_id"], "id": row["id"], "status": "active", "bill_id": {"$in": [None, ""]}, "updated_at": before.get("updated_at")},
+            {"$set": {"attendance": attendance, "work": work, "total_amount": total, "sc_record": total == 0, "checked_status": "unchecked",
+                      "updated_at": now, "updated_by": user["id"]}, "$unset": UNCHECK, "$push": {"edits": edit}})
+        if not result.modified_count:
+            skipped += 1
+            continue
+        done += 1
+        after = await db.labour_register.find_one({"company_id": user["company_id"], "id": row["id"]}, PUBLIC)
+        await create_audit_log(user["company_id"], "labour_register", row["id"], "update", user["id"], user.get("name", ""), before_data=before, after_data=after)
+    missing = len(wanted - {r["id"] for r in rows})
+    return {"message": f"{done} entries naye rate par · dobara Checking me" + (f" · {skipped + missing} chhodi (badal gayi ya bill ban gaya)" if skipped + missing else ""),
+            "updated": done, "skipped": skipped + missing}

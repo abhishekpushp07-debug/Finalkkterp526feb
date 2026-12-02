@@ -1,12 +1,155 @@
 [
- {"match": ["subcontract/ThekaDialog.jsx|ThekaDialog|Button|", "onClick={save}"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/LineDialog.jsx|LineDialog|Button|", "onClick={save}"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/scKit.jsx|ReasonBox|Button|", "onClick={go}"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/WorkBlock.jsx|WorkBlock|Button|", "onNew(work)"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/ThekaCard.jsx|LineRow|Button|", "onRate(line)"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/ThekaCard.jsx|LineRow|Button|", "onAsk({"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/ThekaCard.jsx|ThekaCard|Button|", "onAddLine(theka)"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/ThekaCard.jsx|ThekaCard|Button|", "onEdit(theka)"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/ThekaCard.jsx|ThekaCard|Button|", "setAsk({ kind: 'status' })"], "decision": {"action": "explicit"}},
- {"match": ["subcontract/ThekaCard.jsx|ThekaCard|Button|", "setAsk({ kind: 'delete' })"], "decision": {"action": "explicit"}}
+ {
+  "match": [
+   "subcontract/ThekaDialog.jsx|ThekaDialog|Button|",
+   "onClick={save}"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/LineDialog.jsx|LineDialog|Button|",
+   "onClick={save}"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/scKit.jsx|ReasonBox|Button|",
+   "onClick={go}"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/WorkBlock.jsx|WorkBlock|Button|",
+   "onNew(work)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaCard.jsx|LineRow|Button|",
+   "onRate(line)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaCard.jsx|LineRow|Button|",
+   "onAsk({"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaCard.jsx|ThekaCard|Button|",
+   "onAddLine(theka)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaCard.jsx|ThekaCard|Button|",
+   "onEdit(theka)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaCard.jsx|ThekaCard|Button|",
+   "setAsk({ kind: 'status' })"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaCard.jsx|ThekaCard|Button|",
+   "setAsk({ kind: 'delete' })"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ScBillDialog.jsx|ScBillDialog|Button|",
+   "onClick={save}"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/RepriceDialog.jsx|RepriceDialog|Button|",
+   "onClick={apply}"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/RetentionReleaseDialog.jsx|RetentionReleaseDialog|Button|",
+   "onClick={save}"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaBills.jsx|BillRow|Button|",
+   "onEdit(b)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaBills.jsx|BillRow|Button|",
+   "onRelease(b)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaBills.jsx|ThekaBills|Button|",
+   "onBill(theka)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ },
+ {
+  "match": [
+   "subcontract/ThekaCard.jsx|ThekaCard|Button|",
+   "setReprice(true)"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
+ }
 ]

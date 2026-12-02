@@ -60,6 +60,12 @@ class ReasonBody(BaseModel):
     reason: str = ""
 
 
+class RepriceBody(BaseModel):
+    entry_ids: List[str] = Field(default=[], max_length=2000)
+    reason: str = ""
+    from_date: Optional[str] = None
+
+
 @router.get("/site/{site_id}")
 async def site_thekas(site_id: str, user: dict = Depends(get_current_user)):
     return await sc.site_view(user, site_id)
@@ -74,6 +80,16 @@ async def party_thekas(party_id: str, user: dict = Depends(get_current_user)):
 async def theka_sheet_pdf(theka_id: str, user: dict = Depends(get_current_user)):
     from subcontract_pdf import theka_response
     return await theka_response(user, theka_id)
+
+
+@router.get("/{theka_id}/reprice")
+async def reprice_preview(theka_id: str, from_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    return await sc.reprice_preview(user, theka_id, from_date)
+
+
+@router.post("/{theka_id}/reprice")
+async def reprice_apply(theka_id: str, body: RepriceBody, user: dict = Depends(get_current_user)):
+    return await sc.reprice_apply(user, theka_id, body.entry_ids, body.reason, body.from_date)
 
 
 @router.post("")

@@ -508,7 +508,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         adjustment_parent = await db.bills.find_one({"id": request.adjustment_of_bill_id, "company_id": user["company_id"], **external_bill_query()}, {"_id": 0})
         if not adjustment_parent or adjustment_parent["site_id"] != request.site_id or adjustment_parent["party_id"] != request.party_id:
             raise HTTPException(400, "Adjustment must preserve its source supplier and site")
-        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id"):
+        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill"):
             raise HTTPException(409, "Labour Register se bane bill ka adjustment nahi banta; register entries hi iska aadhaar hain")
         if len((request.correction_reason or "").strip()) < 3:
             raise HTTPException(400, "A linked adjustment needs a correction reason")

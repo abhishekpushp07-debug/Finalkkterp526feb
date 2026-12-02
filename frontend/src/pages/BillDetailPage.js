@@ -18,6 +18,7 @@ import { BillLiabilityPanel } from '../components/BillLiabilityPanel';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { SourceChallanDialog } from '../components/entry/SourceChallanDialog';
 import { RegisterRefsCard } from '../components/labour/RegisterRefsCard';
+import { ScBillFacts } from '../components/labour/subcontract/ScBillFacts';
 import { InvoiceGroupCard } from '../components/bills/InvoiceGroupCard';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { ChargeGstNote } from '../components/entry/PricingParts';
@@ -73,9 +74,9 @@ const BillDetailPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {hasPermission('bill_create') && bill.document_type !== 'site_to_site' && bill.bill_type !== 'site_transfer_bill' && !bill.register_entry_ids?.length && !bill.deal_part_id && <Button variant="outline" onClick={() => navigate(`/bills/new?adjustment_of=${id}`)} data-testid="bill-linked-adjustment-button">Linked adjustment</Button>}
+          {hasPermission('bill_create') && bill.document_type !== 'site_to_site' && bill.bill_type !== 'site_transfer_bill' && !bill.register_entry_ids?.length && !bill.deal_part_id && !bill.subcontract_bill && <Button variant="outline" onClick={() => navigate(`/bills/new?adjustment_of=${id}`)} data-testid="bill-linked-adjustment-button">Linked adjustment</Button>}
           <AttachmentHeartBadge entityType="bill" entityId={id} count={(bill.attachments || []).length} size="md" />
-          {hasPermission('bill_edit') && (
+          {hasPermission('bill_edit') && !bill.subcontract_bill && (
             <Button variant="outline" onClick={() => navigate(`/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
           )}
         </div>
@@ -120,6 +121,7 @@ const BillDetailPage = () => {
         </div>
       )}
       {bill.register_refs?.length > 0 && <RegisterRefsCard refs={bill.register_refs} />}
+      <ScBillFacts bill={bill} />
       {bill.deal_part_id && (
         <div className="glass-card border-l-4 border-indigo-400 bg-indigo-50/40 p-4" data-testid="bill-kist-card">
           <h2 className="text-base font-semibold text-slate-800">Fixed deal ki kist · Hissa: {bill.deal_part_name}</h2>

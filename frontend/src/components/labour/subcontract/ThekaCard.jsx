@@ -6,6 +6,8 @@ import { KIND_LABEL, OVER_LABEL, ReasonBox, scApi } from './scKit';
 import { ThekaHistory } from './ThekaHistory';
 import { ThekaPdfButton } from './ThekaPdfButton';
 import { ThekaProgress } from './ThekaProgress';
+import { ThekaBills } from './ThekaBills';
+import { RepriceDialog } from './RepriceDialog';
 
 const Chip = ({ on, testId }) => <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`} data-testid={testId}>{on ? 'Chalu' : 'Band'}</span>;
 
@@ -50,8 +52,9 @@ const ASK = {
   delete: t => ({ text: 'Theka delete hoga (History me sab rahega). Entry ya bill bana ho to delete nahi hoga; tab Band kariye.', confirm: 'Haan, delete karo', tone: 'rose', run: r => scApi.remove(t.id, r) }),
 };
 
-export const ThekaCard = ({ theka, money, manage, showWork, onEdit, onAddLine, onRate, onChanged }) => {
+export const ThekaCard = ({ theka, money, manage, showWork, canBill, onBill, onEdit, onAddLine, onRate, onChanged }) => {
   const [ask, setAsk] = useState(null);
+  const [reprice, setReprice] = useState(false);
   const [history, setHistory] = useState(false);
   const box = ask && ASK[ask.kind](theka, ask);
   return (
@@ -66,6 +69,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, onEdit, onAddLine, o
       {money && theka.worth?.by_plan > 0 && <Worth theka={theka} />}
       {money && theka.fixed && <Fixed theka={theka} />}
       <ThekaProgress theka={theka} />
+      {money && <ThekaBills theka={theka} canBill={canBill} onBill={onBill} onChanged={onChanged} />}
       <div>{theka.lines.length ? theka.lines.map(l => <LineRow key={l.id} theka={theka} line={l} manage={manage} onRate={line => onRate(theka, line)} onAsk={setAsk} />)
         : <p className="text-xs text-slate-500" data-testid={`sc-no-lines-${theka.id}`}>Koi Kaam / Haazri rate nahi: is theke ki haazri aur kaam sirf record (₹0) rahenge.</p>}</div>
       {box && <ReasonBox {...box} testId={`sc-ask-${theka.id}`} onClose={() => setAsk(null)} onDone={() => { setAsk(null); onChanged(); }} />}
@@ -73,6 +77,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, onEdit, onAddLine, o
         {manage && <>
           <Button size="sm" variant="outline" onClick={() => onAddLine(theka)} data-testid={`sc-theka-add-line-${theka.id}`}><Plus className="mr-1 h-3.5 w-3.5" />Rate jodo</Button>
           <Button size="sm" variant="outline" onClick={() => onEdit(theka)} data-testid={`sc-theka-edit-${theka.id}`}><Pencil className="mr-1 h-3.5 w-3.5" />Badlo</Button>
+          {theka.lines.length > 0 && <Button size="sm" variant="outline" onClick={() => setReprice(true)} data-testid={`sc-theka-reprice-${theka.id}`}>Rate dobara lagao</Button>}
           <Button size="sm" variant="outline" onClick={() => setAsk({ kind: 'status' })} data-testid={`sc-theka-toggle-${theka.id}`}>{theka.status === 'active' ? 'Band' : 'Chalu'}</Button>
           <Button size="sm" variant="outline" className="text-rose-700" onClick={() => setAsk({ kind: 'delete' })} data-testid={`sc-theka-delete-${theka.id}`}>Delete</Button>
         </>}
@@ -80,6 +85,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, onEdit, onAddLine, o
         {money && <Button size="sm" variant="ghost" onClick={() => setHistory(h => !h)} data-testid={`sc-theka-history-${theka.id}`}><History className="mr-1 h-3.5 w-3.5" />History</Button>}
       </div>
       {history && <ThekaHistory theka={theka} />}
+      {reprice && <RepriceDialog theka={theka} onClose={() => setReprice(false)} onDone={() => { setReprice(false); onChanged(); }} />}
     </div>
   );
 };
