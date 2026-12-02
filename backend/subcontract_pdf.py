@@ -101,7 +101,7 @@ def rates_block(lines, kind, title):
         unit = "per day" if kind == "attendance" else line["unit"]
         closed = " (closed)" if line.get("status") != "active" else ""
         for i, v in enumerate(line["versions"]):
-            rows.append([p(escape(line["item_name"] + closed) if i == 0 else "", 9.5, i == 0), p(escape(unit), 9), p(inr(v["rate"]), 9.5, right=True),
+            rows.append([p(escape(line["item_name"] + closed), 9.5, True) if i == 0 else p(escape(line["item_name"]), 8, False, MUTED), p(escape(unit), 9), p(inr(v["rate"]), 9.5, right=True),
                          p(nice_date(v["from_date"]), 9), p(till(line["versions"], i), 9, color=MUTED)])
     if len(rows) == 1:
         return []

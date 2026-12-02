@@ -1,0 +1,164 @@
+{
+ "ST7301": {
+  "labour_register": {
+   "count": 297,
+   "sum": 507019.0
+  },
+  "labour_register_active": {
+   "count": 109,
+   "sum": 251100.0
+  },
+  "labour_register_billed": {
+   "count": 107,
+   "sum": 249300.0
+  },
+  "register_bills": {
+   "count": 85,
+   "sum": 264724.0
+  },
+  "kist_bills": {
+   "count": 0,
+   "sum": 0
+  },
+  "all_bills": {
+   "count": 236,
+   "sum": 6517393.87
+  },
+  "all_bills_retention": {
+   "count": 236,
+   "sum": 0.0
+  },
+  "all_payments": {
+   "count": 686,
+   "sum": 5560088.0
+  },
+  "labour_deals": {
+   "count": 9,
+   "sum": 0
+  },
+  "wp_stage": {
+   "count": 9,
+   "sum": 6
+  },
+  "service_rates": {
+   "count": 14,
+   "sum": 11850.0
+  },
+  "labour_categories": {
+   "count": 2,
+   "sum": 1625.0
+  },
+  "site_works": {
+   "count": 197,
+   "sum": 14829
+  }
+ },
+ "WA2606": {
+  "labour_register": {
+   "count": 0,
+   "sum": 0
+  },
+  "labour_register_active": {
+   "count": 0,
+   "sum": 0
+  },
+  "labour_register_billed": {
+   "count": 0,
+   "sum": 0
+  },
+  "register_bills": {
+   "count": 0,
+   "sum": 0
+  },
+  "kist_bills": {
+   "count": 0,
+   "sum": 0
+  },
+  "all_bills": {
+   "count": 100,
+   "sum": 36988.0
+  },
+  "all_bills_retention": {
+   "count": 100,
+   "sum": 0.0
+  },
+  "all_payments": {
+   "count": 90,
+   "sum": 11885.0
+  },
+  "labour_deals": {
+   "count": 0,
+   "sum": 0
+  },
+  "wp_stage": {
+   "count": 1,
+   "sum": 0
+  },
+  "service_rates": {
+   "count": 0,
+   "sum": 0
+  },
+  "labour_categories": {
+   "count": 0,
+   "sum": 0
+  },
+  "site_works": {
+   "count": 0,
+   "sum": 0
+  }
+ },
+ "JO2026": {
+  "labour_register": {
+   "count": 0,
+   "sum": 0
+  },
+  "labour_register_active": {
+   "count": 0,
+   "sum": 0
+  },
+  "labour_register_billed": {
+   "count": 0,
+   "sum": 0
+  },
+  "register_bills": {
+   "count": 0,
+   "sum": 0
+  },
+  "kist_bills": {
+   "count": 0,
+   "sum": 0
+  },
+  "all_bills": {
+   "count": 0,
+   "sum": 0
+  },
+  "all_bills_retention": {
+   "count": 0,
+   "sum": 0
+  },
+  "all_payments": {
+   "count": 8,
+   "sum": 97400.0
+  },
+  "labour_deals": {
+   "count": 0,
+   "sum": 0
+  },
+  "wp_stage": {
+   "count": 2,
+   "sum": 0
+  },
+  "service_rates": {
+   "count": 0,
+   "sum": 0
+  },
+  "labour_categories": {
+   "count": 0,
+   "sum": 0
+  },
+  "site_works": {
+   "count": 0,
+   "sum": 0
+  }
+ }
+}

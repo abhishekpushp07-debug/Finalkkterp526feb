@@ -158,3 +158,5 @@ TEST_OPEN_CODE_WA2606: `8203914657`
 - `backend/tests/tools/p1_fdbg_journey.py` and `p1_masters_journey.py` (run from /app/backend; token in /tmp/tok = ST7301 owner 9111107301) make TEST FD/BG/master rows and delete them again; FD/BG deletes leave "FD / BG delete" lines in ST7301 Checking (archive `fd_bg_deleted`), master deletes leave status "deleted" rows. Nothing else is touched.
 - New BG needs a free FD of the same site (any bank) and a BG Purpose. Old tests that made a BG without FD were changed to link a record-only FD and close the BG before the FD.
 - Android app page Yes/No + Download guide (.zip): use WA2606 owner 9111102606 only (Owner-only page).
+
+- Subcontract fixtures (2026-12-03, ST7301, site "TEST P13 Photo Site", contractor "Ramesh hz24270"): theka on work "TEST WP 7F2B Foundation" (Fixed 5,00,000 + milestones, plan 35 bag) and theka on "TEST S4 Fixture Work" (plan 100 bag) used by `tests/test_subcontract_s4.py`. Both have only cancelled TEST entries, so they cannot be deleted (expected). Closed TEST i352 thekas on that site are residue of iteration 352.

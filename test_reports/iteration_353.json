@@ -1,0 +1,37 @@
+{
+  "summary": "Tested Kaam Progress ('Ab tak' on theka cards) and the fixes for iteration_352 in ST7301, on TEST P13 Photo Site with Ramesh hz24270 and the Foundation theka (plan 35 bag). I used the API (pytest), in-process PDF rendering and the UI (Playwright with Owner + Step Checker). Backend: 5/5 new tests pass (tests/test_subcontract_progress_iter353.py). Regression: 42/42 pass (test_subcontract_s4 (6), s4_iter352, s2_s3, labour_register_iter268, register_bill_iter270, labour_deals_iter333). Progress API (site view and ?party_id): entries and last_date are right, and kaam qty is shown per service+unit. A record-only Plaster kaam line counts (5 bag = 14.3%). plan_pct is right (20/35 = 57.1, 40/35 = 114.3, over=true). Haazri din = full + 0.5 x half (2.5), and overtime is counted on its own (3). The party view gives the same numbers. Cancelling entries puts the numbers back exactly to 0 entries. Plan check: it is per service (Plaster 36 warns, Mistri 6 does not). Record-only lines count. An edit does not count its own qty twice. The block rule gives 409 with the service name, while a service under plan still saves. The rule was set back afterwards. Fix 1: the early entry gets exactly 2 warnings: 'Entry theke ki shuruaat (01 Nov 2026) se pehle ki hai' and ONE merged 'Theke ka rate 01 Nov 2026 se lagta hai; Plaster hz24270, Mistri hz24270 sirf record (Rs 0)'. No ISO dates appear (API and UI toasts). Fix 2: the Checking API and the Checker UI popup show 'Haazri + kaam (theka)'. Lines are marked ' · theke ka rate', ' · sirf record (theke me rate nahi)' (Plaster kaam), and ' · sirf record (theke ka rate baad me shuru)' (early entry). Fix 3: lr-att-rate-0 / lr-work-rate-0 are readOnly with background slate-100, a dashed border and cursor not-allowed. Fix 4: '2 rate (tareekh se)' now sits under the service name, and Rate badlo/Band/Hatao stay inline on both lines (same y as the rate). Fix 5: the Foundation sheet is 1 page (API and UI download, filename correct). A synthetic theka with 40 services x 4 versions + 10 milestones goes to more pages, is readable, has left-aligned tables, and repeats the SERVICE/UNIT/RATE header on page 2. UI 'Ab tak': all testids are present. The rose warning reads 'Plan se zyada: Mistri hz24270 114.3%'. The bar is rose at 100% width when over and emerald at 11.4% for Plaster. The empty theka shows 'Abhi koi entry nahi'. The contractor view (no site) shows progress on all 11 cards. After a cancel and a reload, it shows 32 bag · 91.4% and the warning is gone. On mobile (390) the card is clean. No page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "subcontracts.progress_of", "issue": "'over' is computed from the ROUNDED plan_pct (pct > 100 after round(...,1)), while the save check uses the raw total > plan. Example: plan 35, measured 35.01 gives plan_pct 100.0 and over=false (no rose card warning), but the save returns 'kul naap ... plan se zyada'. Use the raw qty > planned_qty for 'over'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Subcontract tab + Nayi entry", "issue": "If you save a new entry from 'Nayi entry' while the Subcontract tab is open, the 'Ab tak' box does not refresh. It still showed 2 entry / 40 bag after the save made 42 bag. It updates only after a reload or a filter change. SubcontractTab has no reload hook from LabourRegisterPage.saved().", "affected_selectors": ["sc-progress-<thekaId>", "lr-save"]}
+    ],
+    "design_issues": [
+      {"screen": "Theka card 'Ab tak'", "issues": ["When one service is both a kaam line and a haazri line (Plaster), 2 rows show the same name 'Plaster hz24270'. Only the unit (bag vs din) tells them apart. Consider a small Kaam/Haazri tag like the rate lines have."]},
+      {"screen": "Theka Sheet PDF (huge theka, page 2)", "issues": ["A service's versions can split across pages. The continued rows on page 2 have an empty SERVICE cell (no '(contd.)' name), so the reader has to look back to page 1. This is cosmetic."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_subcontract_progress_iter353.py", "/app/backend/tests/tools/ui_entries_iter353.py", "/app/backend/tests/tools/probe_iter353.py", "/app/test_reports/pytest/iter353_progress.xml", "/app/test_reports/pytest/regress_353.xml"],
+  "action_items": [
+    "Optional: compute progress 'over' from the raw quantity (qty > planned_qty), not the rounded %",
+    "Optional: refresh the SubcontractTab data after a LabourEntryForm save (or when the tab regains focus)",
+    "Optional: tag Kaam vs Haazri rows in 'Ab tak' when the names are the same",
+    "Optional: repeat the service name (contd.) on PDF continuation rows"
+  ],
+  "critical_code_review_comments": [
+    "ThekaProgress work rows use key `${item_id}-${unit}`, but data-testid is sc-progress-work-<theka>-<item> without the unit. If one service has 2 units, the testids are duplicated.",
+    "checking_types.register_lines mark(): a priced line whose amount is 0 (for example a rate-0 version or qty 0) shows as 'sirf record (theke ka rate baad me shuru)', because the mark is based on amount, not on rate presence. This is an edge case.",
+    "progress_of runs 3 aggregations per call on site/party view. That is fine now, and it uses the lr_theka index."
+  ],
+  "updated_files": ["/app/backend/tests/test_subcontract_progress_iter353.py", "/app/backend/tests/tools/ui_entries_iter353.py", "/app/backend/tests/tools/probe_iter353.py"],
+  "success_rate": {"backend": "100% (5/5 new + 42/42 regression)", "frontend": "100% of tested flows (1 minor stale-refresh note)"},
+  "seed_data_creation": "No new works or thekas. Every entry I created (pytest + UI LR00271-LR00273/2026-27 and others) was cancelled with a 'TEST iter353 ...' reason. Both fixture thekas are back to progress entries=0. The Foundation over_plan rule was set to block during the test and restored to its original value (unset = work rule).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && pytest tests/test_subcontract_progress_iter353.py -p no:xdist (it expects the Foundation theka to start at 0 live entries). Server 'today' is IST (2026-12-02 during this run). Future dates get 400. Entry edits with no change get 409 'Kuch badla nahi hai'. Checker UI: /checking, search 'TEST iter353', verify-<entryId> opens verify-modal with the line marks. tools/ui_entries_iter353.py make|cancel creates/cancels 2 UI fixture entries (ids in /tmp/i353_ui_ids.json). S5 (subcontract bill) is not built yet."
+}

@@ -12,7 +12,7 @@ import { WorkBlock } from './WorkBlock';
 const Empty = ({ children, testId }) => <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-4 py-10 text-center text-sm text-slate-500" data-testid={testId}>{children}</div>;
 
 // Labour Register > Subcontract (S3): site chuno -> kaam -> har kaam ke theke. Contractor chuno to uske saare theke (sab sites).
-export const SubcontractTab = ({ sites, contractors }) => {
+export const SubcontractTab = ({ sites, contractors, version }) => {
   const [params, setParams] = useSearchParams();
   const [siteId, setSiteId] = useState(() => params.get('site') || '');
   const [partyId, setPartyId] = useState('');
@@ -23,7 +23,7 @@ export const SubcontractTab = ({ sites, contractors }) => {
     if (!siteId && !partyId) { setData(null); return; }
     setLoading(true);
     (siteId ? scApi.site(siteId) : scApi.party(partyId)).then(setData).catch(e => { setData(null); toast.error(errText(e, 'Subcontract load nahi hua')); }).finally(() => setLoading(false));
-  }, [siteId, partyId]);
+  }, [siteId, partyId, version]);     // version: a register entry was saved, so "Ab tak" reads again
   useEffect(() => { load(); }, [load]);
   const pickSite = id => { setSiteId(id); const next = new URLSearchParams(params); if (id) next.set('site', id); else next.delete('site'); setParams(next, { replace: true }); };
   const saved = () => { setDialog(null); load(); };

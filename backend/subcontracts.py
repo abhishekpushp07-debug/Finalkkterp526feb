@@ -420,8 +420,10 @@ async def progress_of(cid, thekas, works):
     plan = {t["id"]: works.get(t["work_id"]) or {} for t in thekas}
     for (tid, item_id, unit), (qty, name, shown_unit) in sorted(work_rows.items(), key=lambda kv: kv[1][1] or ""):
         work = plan[tid]
-        pct = round(qty * 100 / work["planned_qty"], 1) if work.get("planned_qty") and unit == unit_key(work.get("unit_symbol")) else None
-        out[tid]["work"].append({"item_id": item_id, "item_name": name, "unit": shown_unit, "quantity": round(qty, 4), "plan_pct": pct, "over": pct is not None and pct > 100})
+        in_plan = bool(work.get("planned_qty")) and unit == unit_key(work.get("unit_symbol"))
+        pct = round(qty * 100 / work["planned_qty"], 1) if in_plan else None
+        out[tid]["work"].append({"item_id": item_id, "item_name": name, "unit": shown_unit, "quantity": round(qty, 4), "plan_pct": pct,
+                                 "over": in_plan and qty > work["planned_qty"] + 1e-9})
     people = {}
     for r in days:
         row = people.setdefault((r["_id"]["t"], r["_id"]["i"]), {"item_id": r["_id"]["i"], "item_name": r["n"], "days": 0.0, "overtime": 0.0})
@@ -454,6 +456,7 @@ async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=No
             if line:
                 row["sc_line_id"] = line["id"]
                 if rate is None:
+                    row["sc_rate_later"] = True
                     later.setdefault(line["versions"][0]["from_date"], []).append(row["item_name"])
             else:
                 warnings.append(f"{row['item_name']}: theke me {'haazri' if kind == 'attendance' else 'is unit ka kaam'} rate nahi; sirf record (Rs 0)")

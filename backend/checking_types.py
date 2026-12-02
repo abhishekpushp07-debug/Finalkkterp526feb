@@ -220,7 +220,9 @@ def register_lines(doc):
             return " · sirf record (Fixed deal: rakam kist ke bill se)"
         if doc.get("charge_on") == "both":     # theka entry: every line with a theka rate makes money
             line = line or {}
-            return " · theke ka rate" if line.get("amount") else " · sirf record (theke ka rate baad me shuru)" if line.get("sc_line_id") else " · sirf record (theke me rate nahi)"
+            if not line.get("sc_line_id"):
+                return " · sirf record (theke me rate nahi)"
+            return " · sirf record (theke ka rate baad me shuru)" if line.get("sc_rate_later") else " · theke ka rate"
         return " · rakam isi par" if doc.get("charge_on") == side else " · sirf record"
     return ([{"item_name": f"Haazri: {li.get('item_name')} ({li.get('day_label')}){mark('attendance', li)}", "quantity": li.get("count"),
               "unit": "din", "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("attendance") or []]

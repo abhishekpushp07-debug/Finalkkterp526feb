@@ -142,3 +142,7 @@ Har pocket ke baad testing agent. Pocket tabhi aage jaayegi jab pichli pass ho.
 - S0, S1, S2, S3: **ban gaye, preview me jaanche gaye** (iteration 349, 350, 351). Live nahi.
 - Data jaisa bana: `subcontracts.lines[]` (kind work / attendance, item_id, unit, versions[{rate, from_date, reason, from_start?}], status), `fixed {amount, milestones[{id, name, percent}]}`, `over_plan` (khali = kaam ka niyam), `live_key` (ek contractor ka ek kaam par ek hi chalu theka).
 - S4 se pehle faisla: (a) jo pehla rate apni tareekh ke bina bana woh theke ki shuruaat ke saath chalta hai; shuruaat badalne par entries ho to kya kare. (b) usi tareekh ka rate dobara likhne par woh "shuruaat ke saath chalna" chhod deta hai.
+- 2026-12-03: **Theka sheet PDF, S4 (entry me Kaam + theke ke rate), Kaam Progress ("Ab tak")** ban gaye, preview me jaanche (iteration 352, 353).
+  - Entry data: `work_id`, `work_name`, `subcontract_id`, `charge_on: "both"`, lines `sc_line_id` (+ `sc_rate_later` jab rate baad me shuru), `sc_record` (rakam 0).
+  - Plan check aur "Ab tak": har service + unit ki matra (bina rate wali record lines bhi), sirf chalu entries.
+  - Abhi baaki: S5 Subcontract bill, S6 Retention, S7 Reports, S8 Deals, S9 Owner app; "naye rate par dobara gino" button (owner) bhi baaki.
