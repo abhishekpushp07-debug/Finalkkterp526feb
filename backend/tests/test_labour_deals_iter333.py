@@ -17,6 +17,8 @@ TODAY, DAY, MONTH = NOW.date().isoformat(), (NOW.date() - datetime.timedelta(day
 LR_KEYS = {"operations.labour_register.view", "operations.labour_register.create", "operations.labour_register.edit"}
 MONEY = ("fixed_amount", "billed", "balance", "bills", "compare_attendance", "compare_work", "month_kist")
 W = {"entries": []}
+# S8 (owner 2026-12-03): Deals are frozen, so this file can no longer make deals / parts / kist. Freeze rules: test_labour_deals_frozen_s8.py
+pytestmark = pytest.mark.skip(reason="S8: Labour Register Deals frozen by the owner (2026-12-03)")
 
 
 def access(owner, uid):

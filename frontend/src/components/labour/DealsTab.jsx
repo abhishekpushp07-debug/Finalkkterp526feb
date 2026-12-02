@@ -145,13 +145,14 @@ export const DealsTab = ({ sites, contractors, canBill, version, onKist }) => {
       <div className="grid grid-cols-1 items-end gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3" data-testid="lr-deals-filters">
         <label className="text-xs font-bold text-slate-600">Site<select className={fieldClass} value={f.site} onChange={e => setF({ ...f, site: e.target.value })} data-testid="lr-deals-site"><option value="">Sab sites</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <label className="text-xs font-bold text-slate-600">Contractor<select className={fieldClass} value={f.party} onChange={e => setF({ ...f, party: e.target.value })} data-testid="lr-deals-party"><option value="">Sab contractor</option>{contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-        {data?.can_manage && <Button onClick={() => setDialog({ mode: 'new' })} className="h-10 rounded-lg bg-slate-900 text-white hover:bg-slate-800" data-testid="lr-deal-new"><Plus className="mr-2 h-4 w-4" />Naya deal</Button>}
+        {data?.can_manage && !data.frozen && <Button onClick={() => setDialog({ mode: 'new' })} className="h-10 rounded-lg bg-slate-900 text-white hover:bg-slate-800" data-testid="lr-deal-new"><Plus className="mr-2 h-4 w-4" />Naya deal</Button>}
       </div>
-      <p className="text-xs text-slate-500" data-testid="lr-deals-note">Deal = ek site + ek contractor. Har hissa Fixed amount, Haazri par ya Kaam par. Deal banana zaroori nahi: bina deal ke register aaj jaisa chalta hai. Deal aur hisse sirf Owner / Super Admin banate aur badalte hain.</p>
+      {data?.frozen ? <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="lr-deals-frozen">Deals ab band hain: purane deals, unki entries aur kist bills sirf dekhne ke liye hain. Naya deal, hissa, badlaav, Band / Chalu, kist ya deal me nayi entry nahi banti. Naya kaam <b>Subcontract</b> me theka bana kar kariye.</p>
+        : <p className="text-xs text-slate-500" data-testid="lr-deals-note">Deal = ek site + ek contractor. Har hissa Fixed amount, Haazri par ya Kaam par. Deal banana zaroori nahi: bina deal ke register aaj jaisa chalta hai. Deal aur hisse sirf Owner / Super Admin banate aur badalte hain.</p>}
       {loading ? <div className="flex justify-center py-14"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
-        : deals.length ? deals.map(d => <DealCard key={d.id} deal={d} money={data.sees_money} manage={data.can_manage} canBill={canBill} onKist={onKist} onChanged={load}
+        : deals.length ? deals.map(d => <DealCard key={d.id} deal={d} money={data.sees_money} manage={data.can_manage && !data.frozen} canBill={canBill && !data.frozen} onKist={onKist} onChanged={load}
             onAdd={deal => setDialog({ mode: 'add', deal })} onEdit={(deal, part) => setDialog({ mode: 'edit', deal, part })} />)
-        : <p className="rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center text-slate-500" data-testid="lr-deals-empty">Abhi koi deal nahi. Sab entries &quot;Bina deal&quot; hain.</p>}
+        : <p className="rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center text-slate-500" data-testid="lr-deals-empty">{data?.frozen ? 'Koi purana deal nahi.' : <>Abhi koi deal nahi. Sab entries &quot;Bina deal&quot; hain.</>}</p>}
       <DealDialog mode={dialog?.mode} deal={dialog?.deal} part={dialog?.part} sites={sites.filter(s => s.status !== 'inactive')} contractors={contractors}
         onClose={() => setDialog(null)} onSaved={() => { setDialog(null); load(); }} />
     </div>

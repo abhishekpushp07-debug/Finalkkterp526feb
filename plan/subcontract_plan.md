@@ -145,7 +145,12 @@ Har pocket ke baad testing agent. Pocket tabhi aage jaayegi jab pichli pass ho.
 - 2026-12-03: **Theka sheet PDF, S4 (entry me Kaam + theke ke rate), Kaam Progress ("Ab tak")** ban gaye, preview me jaanche (iteration 352, 353).
   - Entry data: `work_id`, `work_name`, `subcontract_id`, `charge_on: "both"`, lines `sc_line_id` (+ `sc_rate_later` jab rate baad me shuru), `sc_record` (rakam 0).
   - Plan check aur "Ab tak": har service + unit ki matra (bina rate wali record lines bhi), sirf chalu entries.
-  - Abhi baaki: S8 Deals, S9 Owner app.
+  - Abhi baaki: S9 Owner app; Contractor Statement PDF (owner ne maanga, S8 ke baad).
+- 2026-12-03 S8 Deals freeze (owner: option B, "abhi testing mode hai, freeze kar do"):
+  - `labour_deals.py` FROZEN = True: naya deal, hissa jodna, hissa badalna, Band / Chalu -> 409 "Deals ab band hain..."; `labour_kist.py` kist bill -> 409; `part_for_entry`: nayi entry ya doosre hisse me le jaana -> 409, jo entry pehle se hisse me hai woh usi me sudhar sakti hai (ya 'Bina deal' ho sakti hai). `GET /deals` -> frozen: true, can_manage: false.
+  - Frontend: tab "Purane Deals" + amber note; Naya deal / Hissa jodo / Badlo / Band / Kist ka bill buttons hate; upar ka "Fixed deal ki kist" button hata; entry form me nayi entry ke liye Hissa nahi dikhta, purani deal entry ka apna hissa dikhta hai. Subtitle ab Subcontract batata hai.
+  - Kuch delete / migrate nahi hua: deals, entries, kist bills, ledger, reports wahi. P2 Deals (alag module) nahi chhua.
+  - Tests: `backend/tests/test_labour_deals_frozen_s8.py` (4). `test_labour_deals_iter333.py` skip (woh naye deals banata tha).
 - 2026-12-03 S7 Subcontract Report (owner choices: paid sirf contractor ka; har contractor ka segment aur uske theke cards me; dono jagah khule - Subcontract tab "Report" + Reports > Progress > Resources & Contractors "SC7"; global filters; Excel + PDF; jo theke ki rakam dekh sakte hain):
   - `backend/subcontract_report.py`, `GET /api/labour-register/subcontracts/report` (site_ids, party_ids, work_ids, status, date_from, date_to). Read only. Bill / katauti / GST / kaam / haazri chuni tareekhon ke beech; retention roka, baaki, bina-bill entries, ledger 'Tak' par. Ledger = supplier report (Ledgers / Dues jaise hi numbers). Kai theke wala bill kaam + Fixed ke hisse se baanta, paisa-paisa milta hai.
   - Page `/labour-register/subcontract-report` (`pages/SubcontractReportPage.js`, `components/labour/subcontract/report/*`): filters (Shuru se / Aaj / hafta / mahina / saal / From-To, sites, contractors, kaam, Chalu / Band), dhoondho, sirf retention / bina-bill, kram; tiles; contractor segments; theka cards; Excel + PDF.

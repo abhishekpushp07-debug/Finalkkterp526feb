@@ -13,6 +13,15 @@ from supplier_settlement import money
 
 METHODS = {"fixed": "Fixed amount", "attendance": "Haazri par", "work": "Kaam par"}
 MAX_PARTS = 40
+# S8 (owner 2026-12-03, option B): Deals are frozen. Old deals, their entries and kist bills stay as they are and can be seen;
+# no new deal, part, change, Band / Chalu, kist or new entry under a part. New work goes to Labour Register > Subcontract (theka).
+FROZEN = True
+FROZEN_TEXT = "Deals ab band hain (sirf dekhne ke liye). Naya kaam Labour Register > Subcontract me theka bana kar kariye"
+
+
+def not_frozen():
+    if FROZEN:
+        raise HTTPException(409, FROZEN_TEXT)
 
 
 def boss(user):
@@ -156,7 +165,7 @@ async def list_deals(user, site_id=None, party_id=None):
     deals = await scoped(user, [site_id] if site_id else None, party_id)
     usage = await usage_of(user["company_id"], [p["id"] for d in deals for p in d["parts"]])
     money_view = sees_money(user)
-    return {"deals": [shown(d, usage, money_view) for d in deals], "can_manage": boss(user), "sees_money": money_view, "methods": METHODS}
+    return {"deals": [shown(d, usage, money_view) for d in deals], "can_manage": boss(user) and not FROZEN, "frozen": FROZEN, "sees_money": money_view, "methods": METHODS}
 
 
 async def one(user, deal_id):
@@ -166,6 +175,7 @@ async def one(user, deal_id):
 
 async def create_deal(user, body):
     from material_movements import valid_site
+    not_frozen()
     need_boss(user)
     cid = user["company_id"]
     site = await valid_site(user, body.site_id)
@@ -196,6 +206,7 @@ async def save_parts(user, before, parts, happened):
 
 
 async def add_part(user, deal_id, body):
+    not_frozen()
     need_boss(user)
     deal = await load_deal(user, deal_id)
     if len(deal["parts"]) >= MAX_PARTS:
@@ -207,6 +218,7 @@ async def add_part(user, deal_id, body):
 
 
 async def edit_part(user, deal_id, part_id, body):
+    not_frozen()
     need_boss(user)
     reason = reason_of(body.reason)
     cid = user["company_id"]
@@ -229,6 +241,7 @@ async def edit_part(user, deal_id, part_id, body):
 
 
 async def set_status(user, deal_id, part_id, status, text):
+    not_frozen()
     need_boss(user)
     reason = reason_of(text)
     if status not in ("open", "closed"):
@@ -242,7 +255,10 @@ async def set_status(user, deal_id, part_id, status, text):
 
 
 async def part_for_entry(cid, site_id, party_id, part_id, kept=None):
-    """The part an entry is put under: of this site + contractor's deal, and open (an entry already in a closed part may stay there)."""
+    """The part an entry is put under: of this site + contractor's deal, and open (an entry already in a closed part may stay there).
+    Frozen: only an entry already in this part may stay in it; nothing new goes under a part."""
+    if FROZEN and part_id != kept:
+        raise HTTPException(409, "Deals ab band hain; nayi entry kisi Deal ke hisse me nahi jaati. 'Bina deal' rakhiye ya theke ka Kaam chuniye")
     deal = await db.labour_deals.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "parts.id": part_id}, PUBLIC)
     if not deal:
         raise HTTPException(400, "Yeh hissa is site aur contractor ke deal ka nahi hai")

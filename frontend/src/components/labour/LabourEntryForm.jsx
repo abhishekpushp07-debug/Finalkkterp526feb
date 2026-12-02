@@ -86,11 +86,12 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
   useEffect(() => {
     if (!open || !form.site_id || !form.party_id) { setDeal(null); return undefined; }
     let live = true;
-    lrApi.deals({ site_id: form.site_id, party_id: form.party_id }).then(d => live && setDeal(d.deals?.[0] || null)).catch(() => live && setDeal(null));
+    lrApi.deals({ site_id: form.site_id, party_id: form.party_id }).then(d => live && setDeal(d.deals?.[0] ? { ...d.deals[0], frozen: d.frozen } : null)).catch(() => live && setDeal(null));
     return () => { live = false; };
   }, [open, form.site_id, form.party_id]);
   const set = patch => setForm(f => ({ ...f, ...patch }));
-  const parts = useMemo(() => (deal?.parts || []).filter(p => p.status === 'open' || p.id === entry?.deal_part_id), [deal, entry]);
+  // Deals frozen: only an entry already in a part keeps it (it may also leave to "Bina deal"); a new entry never goes under a part.
+  const parts = useMemo(() => (deal?.parts || []).filter(p => p.id === entry?.deal_part_id || (!deal.frozen && p.status === 'open')), [deal, entry]);
   const part = parts.find(p => p.id === form.deal_part_id);
   const services = useMemo(() => contractors.find(c => c.id === form.party_id)?.services || [], [contractors, form.party_id]);
   const partServices = useMemo(() => services.map(s => priced(s, part)), [services, part]);

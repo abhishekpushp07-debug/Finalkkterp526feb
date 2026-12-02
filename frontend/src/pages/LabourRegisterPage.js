@@ -105,13 +105,12 @@ export default function LabourRegisterPage() {
   const close = () => { setForm(null); if (wanted) setParams({}, { replace: true }); };
   const saved = () => { close(); setVersion(v => v + 1); };
   return (
-    <LrShell testId="labour-register-page" title="Labour Register" subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai). Contractor se deal ho to 'Deals' me uske hisse likhiye: Fixed amount, Haazri par ya Kaam par; Fixed hisse ka bill kist me banta hai."
+    <LrShell testId="labour-register-page" title="Labour Register" subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai). Contractor se shart ho to 'Subcontract' me kaam ka theka banaiye: Fixed (milestones / kist), Kaam rate, Haazri rate. Purane Deals sirf dekhne ke liye hain."
       actions={<>
-        {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays], ['subcontract', 'Subcontract', HardHat], ['deals', 'Deals', Layers], ['report', 'Contractor report', BarChart3], ['summary', 'Shaam 8 baje', BellRing]].map(([k, label, Icon]) => (
+        {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays], ['subcontract', 'Subcontract', HardHat], ['deals', 'Purane Deals', Layers], ['report', 'Contractor report', BarChart3], ['summary', 'Shaam 8 baje', BellRing]].map(([k, label, Icon]) => (
           <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : k === 'subcontract' ? 'border-amber-400 font-bold text-amber-800 hover:bg-amber-50' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
         ))}
         {rights.bill && <Button variant="outline" onClick={() => setBilling(true)} data-access-permission="finance.bill.create" className="rounded-full border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-testid="lr-bill-btn"><Receipt className="mr-2 h-4 w-4" />Register se bill</Button>}
-        {rights.bill && <Button variant="outline" onClick={() => setKist({})} data-access-permission="finance.bill.create" className="rounded-full border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-testid="lr-kist-btn"><Receipt className="mr-2 h-4 w-4" />Fixed deal ki kist</Button>}
         {rights.create && <Button onClick={() => setForm({ preset: {} })} data-access-permission={LR.create} className="rounded-full bg-amber-600 text-white hover:bg-amber-700" data-testid="lr-new-btn"><Plus className="mr-2 h-4 w-4" />Nayi entry</Button>}
       </>}>
       {tab === 'entries' && <Entries sites={siteList} contractors={contractors} onOpen={e => setForm({ entry: e })} version={version} />}

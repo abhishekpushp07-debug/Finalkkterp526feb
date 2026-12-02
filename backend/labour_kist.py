@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from deps import create_audit_log, db, get_next_number, serialize_doc
-from labour_deals import load_deal, part_in, usage_of
+from labour_deals import load_deal, not_frozen, part_in, usage_of
 from labour_register import can, clean, contractor, number, rights, stamp, valid_date
 from materialization import on_bill_create
 from register_billing import BILL_TYPE
@@ -16,6 +16,7 @@ from supplier_settlement import money
 async def make_kist_bill(user, body):
     from material_movements import valid_site
     cid = user["company_id"]
+    not_frozen()
     if not can(user, "view"):
         raise HTTPException(403, "Labour Register dekhne ki permission chahiye")
     if not rights(user)["bill"]:
