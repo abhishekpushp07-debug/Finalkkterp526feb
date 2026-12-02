@@ -1,0 +1,39 @@
+{
+  "summary": "Tested Subcontract S5 (theka bill), S6 (retention hold and release) and Rate re-apply in ST7301 on TEST P13 Photo Site / Ramesh hz24270 / TEST S5 Fixture Work, using the API (pytest) and the UI (Playwright, Owner + Step Checker). Backend: the author's 7 S5/S6 tests and the 27 older subcontract tests pass (34/34). My 5 new tests also pass (tests/test_subcontract_s5_s6_iter354.py). They cover: the billable list shape and Fixed room; preview rules (penalty with no reason 400, retention above the bill 400, empty bill 400, bad katauti kind 400, kist above what is left 409); the maths for a kist part with 18% GST, after-GST katauti and retention of 10% on the full bill + Rs 5 (462 / 51.20 / 410.80, correct); a partial milestone and kist bill lowering 'left' correctly; edit with a 2-char reason 400; changing the site on edit 409; adding an entry on edit (revision+1, entry claimed with the bill no); a billed entry cannot be cancelled; lowering the theka's Fixed below the billed amount 409 and removing a billed milestone 409; linked adjustment refused; no DELETE route; checker gets 403 on reprice POST and on bill create; reprice GET shape and an empty apply. Regression: labour_register_iter268, register_bill_iter270 and labour_deals_iter333 pass (20/20). UI (all OK): BILLS block on the theka card, with Fixed billed status, bill rows, retention lines, 'Bill badlo' / 'Retention chhodo' and the total held. Bill dialog: only billable thekas are listed (S5 + Foundation, both with Fixed room); Save stays disabled until the preview is valid (it stays disabled while a penalty has no reason); live summary maths are correct (291 - 10 = 281, GST 50.58, after-GST katauti 4, grand 327.58, retention 5% = 14.05, payable 313.53). I made BILL00244 from the UI. The edit dialog fills in everything from the bill (entries, milestone amount, GST, katauti, retention, contractor no, remarks). Saving it with a reason re-figured retention to 5% of the full bill + Rs 2 = 18.38. The Retention chhodo dialog is blocked while the bill is unchecked ('Pehle yeh bill Checking me check ho...'). After the bill was marked checked in Mongo, releasing Rs 5 worked: it went to Checking and the card showed 13.38 held (5.00 released). Bill detail /bills/<id> shows sc-bill-facts and has no edit-bill-btn, no Linked adjustment and no delete. Checking (Step Checker) shows sc-bill-facts in verify-modal. On the payment form, each bill shows its retention and the party note shows 4,154.53 held; this matches the API sum across all 8 bills, including BILL00237 (Foundation, 3300). Rate dobara lagao preview showed the row (Rs 7 -> 20, 264 -> 290, difference +26). Apply stays disabled until a reason is given; after apply the entry is 290, unchecked, with an edit row 'Rate dobara lagaya: ...'. No critical or major bugs found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/labour-register/subcontract-bills (via guard_allocated_bill_edit)", "issue": "After a retention release, any edit that changes grand_total / retention / bill_date is refused with an English message 'Released/remitted invoice terms need a source-linked correction, not a rewrite'. The UI labels are in Hinglish; give a Hinglish message that tells the user what to do (e.g. reverse the release first)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Bill detail / Checking sc-bill-facts", "issues": ["'Retention roka' shows the bill's original retention (18.38) even after a part release (13.38 still held, 5 released). Show held / released as the theka card does.", "A penalty with no name shows 'Penalty: Penalty'. Hide the repeated label when the name is the default."]},
+      {"screen": "Theka card BILLS block", "issues": ["Every bill is listed with 2 buttons each, so after several bills the card gets very long (7 bills already on TEST S5). Consider collapsing to the last N bills with a 'sab dikhao' link."]},
+      {"screen": "Bill dialog / Retention / Reprice dialogs", "issues": ["Dates use the browser's native date input (mm/dd/yyyy shown in Chrome) instead of a shadcn calendar. Same pattern as the rest of the app, so low priority."]},
+      {"screen": "Payment form", "issues": ["The pending bills list shows only the first 5 (slice(0,5)) while 8 bills are pending. The held-retention total uses limit=100, so it may read low for a party with more than 100 bills. Both behaviours were there before this change."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_subcontract_s5_s6_iter354.py", "/app/backend/tests/test_subcontract_s5_s6.py", "/app/backend/tests/tools/ui_s5_iter354.py", "/app/test_reports/pytest/iter354.xml"],
+  "action_items": [
+    "Optional: Hinglish message for edits refused after a retention release.",
+    "Optional: show retention held / released in ScBillFacts and drop the duplicate 'Penalty: Penalty' label.",
+    "Optional: collapse the bill list on the theka card when it is long.",
+    "Housekeeping: unbilled TEST entry LR00303/2026-27 (id b2488b89-d644-4eff-860b-31d9efcecf54, remarks 'TEST S5', 560) is left active on TEST S5 Fixture Work from an earlier run (it was not made by this agent). Cancel it if it is not needed; it shows up in the bill dialog."
+  ],
+  "critical_code_review_comments": [
+    "subcontract_billing.edit: entries removed from the bill are released before db.bills.update_one. If the update fails, the entries are un-billed but the bill still lists them. Low risk; doing the release after the update is safer.",
+    "subcontract_billing.create: the rollback on Fixed overflow hard-deletes the just-inserted bill (delete_one). It is fine as an internal rollback, but it is the only bill delete path; keep it that way.",
+    "Edit dialog: Save is enabled when nothing changed (the server answers 'Kuch nahi badla'). Acceptable, but it could be disabled on the client.",
+    "Permission gating is right: the reprice button shows only under manage (boss); the backend need_boss returns 403 for the checker; the checker gets 403 on bill create; bill edit / release buttons are gated by bill_edit."
+  ],
+  "updated_files": ["/app/backend/tests/test_subcontract_s5_s6_iter354.py", "/app/backend/tests/tools/ui_s5_iter354.py"],
+  "success_rate": {"backend": "100% (59/59: 34 subcontract + 5 new + 20 regression)", "frontend": "100% of tested flows"},
+  "test_credentials": "ST7301 Step1 Owner 9111107301 / Step Checker 9111107303, PIN 4643 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "TEST bills on TEST S5 Fixture Work. BILL00243 (API, 563.75 after edit, retention 3, rev 2, unchecked). BILL00244 (UI, 327.58, retention 18.38 with Rs 5 released; I set checked_status=checked directly in Mongo to test the release, so it is now unchecked again and the release event waits in Checking). TEST entries billed into them: 3 from pytest and LR00384 from the UI. The UI reprice entry LR00385 was cancelled. Theka Fixed / milestones were not changed (the edits were refused with 409 as expected).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "S5/S6/reprice tested in iteration_354. Run: cd /app/backend && pytest tests/test_subcontract_s5_s6.py tests/test_subcontract_s5_s6_iter354.py -p no:xdist (each run adds 1-2 small TEST bills; bills are never deleted). The theka card's sc-filter-site is a native <select> (use select_option); the payment form needs the 'Payment' kind card clicked first, then a shadcn site select, payment-party-type-option-labour_contractor and payment-party-search / payment-party-option-<partyId>. Step Checker has no Labour Register access (sees 'Access not assigned'). The theka id for TEST S5 is 175df923-3f3b-4db7-a8d8-caf2329f1ca9 and the party id is 75781069-e88d-4795-a3ab-a9d3648a7933. tools/ui_s5_iter354.py make|cancel creates / cancels one UI fixture entry."
+}

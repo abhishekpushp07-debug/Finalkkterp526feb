@@ -34,6 +34,7 @@ const BillRow = ({ b, canEdit, canRelease, onEdit, onRelease }) => {
 export const ThekaBills = ({ theka, canBill, onBill, onChanged }) => {
   const { hasPermission } = useAuth();
   const [release, setRelease] = useState(null);
+  const [all, setAll] = useState(false);
   const b = theka.billing;
   if (!b) return null;
   const held = b.bills.reduce((s, x) => s + (x.retention_held || 0), 0);
@@ -44,7 +45,8 @@ export const ThekaBills = ({ theka, canBill, onBill, onChanged }) => {
         {canBill && <Button size="sm" className="h-7 bg-emerald-700 px-2 text-xs text-white hover:bg-emerald-800" onClick={() => onBill(theka)} data-testid={`sc-theka-bill-${theka.id}`}><Receipt className="mr-1 h-3 w-3" />Bill banao</Button>}
       </div>
       {b.fixed && <Fixed fixed={b.fixed} />}
-      {b.bills.length ? b.bills.map(x => <BillRow key={x.id} b={x} canEdit={hasPermission('bill_edit')} canRelease={hasPermission('bill_edit')} onEdit={bill => onBill(theka, bill.id)} onRelease={setRelease} />)
+      {b.bills.length > 3 && <button type="button" className="text-[11px] font-semibold text-emerald-800 hover:underline" onClick={() => setAll(!all)} data-testid={`sc-bills-all-${theka.id}`}>{all ? 'Sirf naye 3 bills dikhao' : `Sab ${b.bills.length} bills dikhao`}</button>}
+      {b.bills.length ? (all ? b.bills : b.bills.slice(-3)).map(x => <BillRow key={x.id} b={x} canEdit={hasPermission('bill_edit')} canRelease={hasPermission('bill_edit')} onEdit={bill => onBill(theka, bill.id)} onRelease={setRelease} />)
         : <p className="text-[11px] text-slate-500">Abhi koi bill nahi.</p>}
       <RetentionReleaseDialog bill={release} onClose={() => setRelease(null)} onDone={() => { setRelease(null); onChanged(); }} />
     </div>

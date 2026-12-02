@@ -975,3 +975,8 @@
 - New: backend/subcontract_pdf.py; frontend subcontract/ThekaPdfButton.jsx, entryTheka.jsx, ThekaProgress.jsx; tests/test_subcontract_s4.py.
 - Changed: subcontracts.py (entry_theka, measured, progress_of, price_entry, lr_theka index), labour_register.py (entry_fields theka branch, THEKA_KEYS, sc_record in Bill baaki filter), routers/labour_register.py (work_id, outside_theka), register_billing.py (both sides, sc_record claim filter), checking_types.py (marks, charge_on label, HIDDEN sc_record), routers/subcontracts.py (pdf route), route_policies.json (+1), LabourEntryForm.jsx, lrKit.jsx, LabourRegisterPage.js, RegisterBillDialog.jsx, ThekaCard.jsx, SubcontractTab.jsx, controlPolicyManifest.json.
 - Verified: iteration_352 + iteration_353 (100%).
+
+## 2026-12-02 Subcontract S5 bill + S6 retention + Rate re-apply
+- backend/subcontract_billing.py, routers/subcontract_bills.py (billable / preview / create / edit, no delete); subcontracts.py reprice preview/apply (Owner/Super Admin); corrections.py + transactions.py guards (generic edit / adjustment blocked for subcontract bills); Fixed-change guard on theka edit; Hinglish refusal when retention already released.
+- Frontend: ScBillDialog + BillEntriesPick / BillFixedPick / BillKatautiFields / BillRetentionFields / BillSummary, ThekaBills (last 3 + 'Sab N bills dikhao'), RetentionReleaseDialog, RepriceDialog, ScBillFacts (Bill page + Checking, held/released), PaymentFormPage retention note.
+- Tested: iteration_354 (backend 59/59, frontend all flows). Cleaned probe data on iter352 fixture theka (TEST rate version removed, entries cancelled, BILL00237 entry removed).

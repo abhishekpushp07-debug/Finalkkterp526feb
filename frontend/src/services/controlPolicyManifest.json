@@ -19139,5 +19139,12 @@
     "owner": "ThekaCard",
     "line": 80,
     "code": "onClick={() => setReprice(true)}"
+  },
+  "components/labour/subcontract/ThekaBills.jsx:ThekaBills:button:47e816f5fb54": {
+    "action": "local",
+    "file": "components/labour/subcontract/ThekaBills.jsx",
+    "owner": "ThekaBills",
+    "line": 48,
+    "code": "onClick={() => setAll(!all)}"
   }
 }

@@ -384,13 +384,16 @@ async def edit(user, bill_id, body):
         plain = lambda doc, k: [{x: y for x, y in r.items() if x != "id"} for r in doc.get(k) or []] if k == "sc_katauti" else doc.get(k)  # noqa: E731
         if all(plain(values, k) == plain(before, k) for k in SAME):
             raise HTTPException(400, "Kuch nahi badla")
+        if any(values[k] != before.get(k, 0) for k in ("grand_total", "retention_amount", "bill_date")) and \
+                await db.bill_retention_events.find_one({"company_id": cid, "bill_id": bill_id}, {"_id": 0, "id": 1}):
+            raise HTTPException(409, "Is bill ka retention chhoda ja chuka hai; ab iski rakam, retention aur tareekh nahi badalti (baaki cheezein badal sakti hain)")
         await guard_allocated_bill_edit(user, before, ns)
     except BaseException:
         await release(cid, bill_id, added)
         raise
-    await release(cid, bill_id, old - set(ids))
     values.update(correction_reason=reason, updated_by=user["id"], revision=before.get("revision", 1) + 1)
     await db.bills.update_one({"company_id": cid, "id": bill_id}, recheck_update(values))
+    await release(cid, bill_id, old - set(ids))
     await db.labour_register.update_many({"company_id": cid, "bill_id": bill_id}, {"$set": {"bill_no": before["bill_no"], "bill_date": body.bill_date}})
     after = await db.bills.find_one({"company_id": cid, "id": bill_id}, {"_id": 0})
     await create_audit_log(cid, "bill", bill_id, "update_from_subcontract", user["id"], user.get("name", ""), before_data=before, after_data=after)
