@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HardHat, Loader2 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
-import { todayIso } from '../components/budget/budgetKit';
+import { todayIST } from '../utils/istDate';
 import { ExportButtons } from '../components/reports/rangeExportKit';
 import { ReportShell } from '../components/ReportShell.jsx';
 import { PALETTE } from '../components/Theme.jsx';
@@ -19,7 +19,7 @@ export default function SubcontractReportPage() {
   const navigate = useNavigate();
   const { sites } = useSite();
   const [params] = useSearchParams();
-  const [[from, to], setRange] = useState(() => ['', todayIso()]);
+  const [[from, to], setRange] = useState(() => ['', todayIST()]);
   const [pick, setPick] = useState(() => ({ sites: params.get('site') ? [params.get('site')] : [], parties: params.get('party') ? [params.get('party')] : [], works: [], status: 'all' }));
   const [view, setView] = useState({ q: '', retention: false, unbilled: false, sort: 'name' });
   const [data, setData] = useState(null);

@@ -44,14 +44,15 @@ const useWide = () => {
 };
 
 // One part of a deal: a table row on a wide screen, a stacked block on a phone (same words, same buttons).
-const PartRow = ({ deal, p, money, manage, canBill, wide, onEdit, onStatus, onKist }) => {
+const PartRow = ({ deal, p, money, manage, canBill, frozen, wide, onEdit, onStatus, onKist }) => {
   const fixed = p.method === 'fixed';
   const rupees = key => (fixed ? formatCurrency(p[key]) : '—');
   const notes = <>
     {ratesText(p) && <p className="text-[11px] text-slate-500">Rate: {ratesText(p)}</p>}
     {money && fixed && <p className="text-[11px] text-slate-500" data-testid={`deal-part-compare-${p.id}`}>Tulna (sirf jaankari): haazri ke hisaab se {formatCurrency(p.compare_attendance)} · kaam ke hisaab se {formatCurrency(p.compare_work)}</p>}
   </>;
-  const chip = <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${p.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`} data-testid={`deal-part-status-${p.id}`}>{p.status === 'open' ? 'Chalu' : 'Band'}</span>;
+  const live = p.status === 'open' && !frozen;     // frozen deals: an open part reads "Ruka hua" (nothing new goes in)
+  const chip = <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${live ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`} data-testid={`deal-part-status-${p.id}`}>{live ? 'Chalu' : p.status === 'open' ? 'Ruka hua' : 'Band'}</span>;
   const actions = <>
     {canBill && fixed && p.status === 'open' && p.balance > 0 && <Button size="sm" variant="outline" className="border-emerald-300 text-emerald-800" data-access-permission="finance.bill.create" onClick={() => onKist({ site_id: deal.site_id, party_id: deal.party_id, part_id: p.id })} data-testid={`deal-part-kist-${p.id}`}><Receipt className="mr-1 h-3.5 w-3.5" />Kist ka bill</Button>}
     {manage && <Button size="sm" variant="outline" onClick={() => onEdit(p)} data-testid={`deal-part-edit-${p.id}`}><Pencil className="mr-1 h-3.5 w-3.5" />Badlo</Button>}
@@ -90,11 +91,11 @@ const PartRow = ({ deal, p, money, manage, canBill, wide, onEdit, onStatus, onKi
   );
 };
 
-const DealCard = ({ deal, money, manage, canBill, onAdd, onEdit, onKist, onChanged }) => {
+const DealCard = ({ deal, money, manage, canBill, frozen, onAdd, onEdit, onKist, onChanged }) => {
   const [toggling, setToggling] = useState(null);
   const [history, setHistory] = useState(false);
   const wide = useWide();
-  const rows = deal.parts.map(p => <PartRow key={p.id} deal={deal} p={p} money={money} manage={manage} canBill={canBill} wide={wide} onEdit={part => onEdit(deal, part)} onStatus={setToggling} onKist={onKist} />);
+  const rows = deal.parts.map(p => <PartRow key={p.id} deal={deal} p={p} money={money} manage={manage} canBill={canBill} frozen={frozen} wide={wide} onEdit={part => onEdit(deal, part)} onStatus={setToggling} onKist={onKist} />);
   const head = ['Hissa', 'Tareeka', ...(money ? ['Fixed rakam', 'Bill bana', 'Baaki'] : []), 'Entries', 'Haal', ''];
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid={`deal-card-${deal.id}`}>
@@ -150,7 +151,7 @@ export const DealsTab = ({ sites, contractors, canBill, version, onKist }) => {
       {data?.frozen ? <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="lr-deals-frozen">Deals ab band hain: purane deals, unki entries aur kist bills sirf dekhne ke liye hain. Naya deal, hissa, badlaav, Band / Chalu, kist ya deal me nayi entry nahi banti. Naya kaam <b>Subcontract</b> me theka bana kar kariye.</p>
         : <p className="text-xs text-slate-500" data-testid="lr-deals-note">Deal = ek site + ek contractor. Har hissa Fixed amount, Haazri par ya Kaam par. Deal banana zaroori nahi: bina deal ke register aaj jaisa chalta hai. Deal aur hisse sirf Owner / Super Admin banate aur badalte hain.</p>}
       {loading ? <div className="flex justify-center py-14"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
-        : deals.length ? deals.map(d => <DealCard key={d.id} deal={d} money={data.sees_money} manage={data.can_manage && !data.frozen} canBill={canBill && !data.frozen} onKist={onKist} onChanged={load}
+        : deals.length ? deals.map(d => <DealCard key={d.id} deal={d} money={data.sees_money} manage={data.can_manage && !data.frozen} canBill={canBill && !data.frozen} frozen={data.frozen} onKist={onKist} onChanged={load}
             onAdd={deal => setDialog({ mode: 'add', deal })} onEdit={(deal, part) => setDialog({ mode: 'edit', deal, part })} />)
         : <p className="rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center text-slate-500" data-testid="lr-deals-empty">{data?.frozen ? 'Koi purana deal nahi.' : <>Abhi koi deal nahi. Sab entries &quot;Bina deal&quot; hain.</>}</p>}
       <DealDialog mode={dialog?.mode} deal={dialog?.deal} part={dialog?.part} sites={sites.filter(s => s.status !== 'inactive')} contractors={contractors}

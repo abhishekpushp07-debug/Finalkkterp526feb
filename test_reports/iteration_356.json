@@ -1,0 +1,21 @@
+{
+  "summary": "S8 Labour Register Deals freeze (option B) tested backend + frontend in ST7301 as Owner (plus Checker/Supervisor for list/refusals). All requested items pass. Backend: GET /deals returns frozen:true, can_manage:false for Owner/Checker/Supervisor; all 10 old deals listed with parts, entries, fixed_amount/billed/balance. POST deals / add part / edit part / status (Band and Chalu) / kist-bill all 409 'Deals ab band hain'; deal doc + kist bill count unchanged. New entry with deal_part_id 409; move to other part 409; same-part edit 200 stays in part and goes to unchecked; plain entry saves (cancelled). /api/p2/deals still 200. Frontend: tab 'Purane Deals', lr-kist-btn gone, lr-bill-btn + lr-new-btn present, subtitle mentions Subcontract; frozen amber note shown, no Naya deal/Hissa jodo/Badlo/Band-Chalu/Kist buttons, 10 deal cards + History expands. Nayi entry for S1 Site 230741 + TEST Screen Petidar sc74565: no Hissa picker, saved as plain entry LR00472 (cancelled via API). Existing LR00148 shows Hissa picker with only 'Pehli chhat' + 'Bina deal'. Regression: Subcontract tab (theka cards on TEST P13 Photo Site), Register se bill dialog, Contractor report, Mahine ki table, Entries, Subcontract Report page all load; S7 report tests 17/17 pass.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Purane Deals tab", "issues": ["Parts still show green 'Chalu' status badge although the whole deal is frozen; could confuse user (consider grey 'Frozen'/'Sirf dekhne' badge). Cosmetic only."]},
+      {"screen": "Subcontract Report (S7, not S8)", "issues": ["Default 'To' date shows 2026-12-02 while Nayi entry / Register se bill default to 2026-12-03 (IST) at ~02:20 IST - report default looks UTC-based. Minor, pre-existing."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_labour_deals_frozen_s8.py", "/app/backend/tests/test_labour_deals_frozen_s8_iter356.py", "/app/test_reports/pytest/iter356.xml"],
+  "action_items": ["Optional: show a neutral 'frozen' badge instead of 'Chalu' on Purane Deals parts", "Optional: check Subcontract Report default To-date uses IST today"],
+  "critical_code_review_comments": ["Guards are server-side (not_frozen() first in every write path incl. kist), so UI hiding is not the only protection - good.", "not_frozen() runs before permission checks, so a non-owner gets 409 instead of 403; acceptable.", "Moving an old deal entry to 'Bina deal' is still allowed (part_for_entry not called when deal_part_id empty) - matches the form comment; confirm owner wants this."],
+  "updated_files": ["/app/backend/tests/test_labour_deals_frozen_s8_iter356.py"],
+  "success_rate": {"backend": "100% (11/11 S8 + 17/17 S7 regression)", "frontend": "100%"},
+  "seed_data_creation": "None kept. UI made TEST entry LR00472/2026-27 (id 1a671bdd-...) and it was cancelled; s8 test made/cancelled one plain entry and toggled LR00148 remarks 'TEST S8 frozen edit A/B' (now unchecked).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301 owner 9111107301 PIN 4643. Deal fixture: 'TEST Screen Petidar sc74565' on S1 Site 230741 (site 4784f552..., party 5729bb7d...), entries LR00148 (Pehli chhat) and LR00149 (Plinth) active unbilled. Labour deals FROZEN flag in backend/labour_deals.py."
+}

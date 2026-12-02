@@ -985,3 +985,7 @@
 - backend/subcontract_report.py + GET /api/labour-register/subcontracts/report (route policy: labour_register view; handler needs money view). Shared bills split by kaam + Fixed share (paise exact); bina-bill as of To uses the bill's own date; ledger from supplier_report.
 - Frontend: pages/SubcontractReportPage.js, components/labour/subcontract/report/{scReportKit.js, ScReportFilters, ScReportTiles, ContractorSegment, ThekaReportCard}; App route + pagePolicies; SC7 row in ProgressReportsSection; 'Report' link in SubcontractTab.
 - Tested: iteration_355 (backend 28/28, frontend all flows); follow-ups fixed (bina-bill as of To, period labels on ledger strip, no 5000 cap, no filters on a no-permission screen).
+
+## 2026-12-03 S8 Labour Deals freeze
+- backend/labour_deals.py (FROZEN, not_frozen, part_for_entry rule, list frozen flag), backend/labour_kist.py (kist refused). Frontend: LabourRegisterPage (tab 'Purane Deals', kist top button removed, subtitle), DealsTab (frozen note, no write buttons, 'Ruka hua' chip), LabourEntryForm (no part picker for new entries). S7 report default To = IST today.
+- Tested: iteration_356 (backend 11/11, frontend 100%).
