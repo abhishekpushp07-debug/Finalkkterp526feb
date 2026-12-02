@@ -5,7 +5,7 @@ const specs = [
   ['challans|challans/:id', 'operations.challan'],
   ['challans/new', 'operations.challan', 'create'],
   ['challans/:id/edit', 'operations.challan', 'edit'],
-  ['labour-register', 'operations.labour_register'],
+  ['labour-register|labour-register/subcontract-report', 'operations.labour_register'],
   ['bills|bills/:id', 'finance.bill'], ['bills/new', 'finance.bill', 'create'], ['bills/:id/edit', 'finance.bill', 'edit'],
   ['payments|payments/:id', 'finance.payment'], ['payments/new', 'finance.payment', 'create'], ['payments/:id/edit', 'finance.payment', 'edit'],
   ['expenses|expenses/:id', 'finance.expense'], ['expenses/new', 'finance.expense', 'create'], ['expenses/:id/edit', 'finance.expense', 'edit'],

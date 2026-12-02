@@ -9182,5 +9182,15 @@
   "action": "edit",
   "endpoint": "routers.subcontracts.reprice_apply",
   "note": "Rate re-apply (owner 2026-12-03): Owner / Super Admin only (handler), un-billed theka entries only."
+ },
+ "GET /api/labour-register/subcontracts/report": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.subcontracts.subcontract_report",
+  "note": "S7 Subcontract report (owner 2026-12-03): read only; money view (Owner / Super Admin / bill makers) checked in the handler."
  }
 }

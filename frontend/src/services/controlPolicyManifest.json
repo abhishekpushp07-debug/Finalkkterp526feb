@@ -19146,5 +19146,110 @@
     "owner": "ThekaBills",
     "line": 48,
     "code": "onClick={() => setAll(!all)}"
+  },
+  "pages/SubcontractReportPage.js:SubcontractReportPage:button:02cc1c0eaa03": {
+    "action": "local",
+    "file": "pages/SubcontractReportPage.js",
+    "owner": "SubcontractReportPage",
+    "line": 59,
+    "code": "onClick={() => setAll(true)}"
+  },
+  "pages/SubcontractReportPage.js:SubcontractReportPage:button:24a9c18b5dab": {
+    "action": "local",
+    "file": "pages/SubcontractReportPage.js",
+    "owner": "SubcontractReportPage",
+    "line": 60,
+    "code": "onClick={() => setAll(false)}"
+  },
+  "components/labour/subcontract/report/ContractorSegment.jsx:ContractorSegment:button:38b31dcb1bae": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ContractorSegment.jsx",
+    "owner": "ContractorSegment",
+    "line": 20,
+    "code": "onClick={onToggle}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:Chip:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "Chip",
+    "line": 9,
+    "code": "onClick={onClick}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:Chip:931674a67530": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 21,
+    "code": "onClick={() => onRange('', to)}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:BudgetPeriod:369c94ec8e31": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 22,
+    "code": "onChange={onRange}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:MultiSelectDropdown:6f7a11939654": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 25,
+    "code": "onChange={one('sites')}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:MultiSelectDropdown:eafc9b0e04b1": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 26,
+    "code": "onChange={one('parties')}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:MultiSelectDropdown:8595890418b3": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 27,
+    "code": "onChange={one('works')}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:Chip:9291d5a98acf": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 29,
+    "code": "onClick={() => setPick(p => ({ ...p, status: k }))}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:input:c65ca4cbb148": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 34,
+    "code": "onChange={e => setView(v => ({ ...v, q: e.target.value }))}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:Chip:d1e069d3beae": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 37,
+    "code": "onClick={toggle('retention')}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:Chip:2cfe4a939363": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 38,
+    "code": "onClick={toggle('unbilled')}"
+  },
+  "components/labour/subcontract/report/ScReportFilters.jsx:ScReportFilters:select:6ee3b62cadb2": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ScReportFilters.jsx",
+    "owner": "ScReportFilters",
+    "line": 40,
+    "code": "onChange={e => setView(v => ({ ...v, sort: e.target.value }))}"
+  },
+  "components/labour/subcontract/report/ThekaReportCard.jsx:Bills:button:074f240fe676": {
+    "action": "local",
+    "file": "components/labour/subcontract/report/ThekaReportCard.jsx",
+    "owner": "Bills",
+    "line": 35,
+    "code": "onClick={() => setOpen(!open)}"
   }
 }

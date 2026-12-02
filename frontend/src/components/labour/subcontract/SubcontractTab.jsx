@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { BarChart3, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { errText, fieldClass } from '../lrKit';
 import { LineDialog } from './LineDialog';
@@ -42,7 +42,11 @@ export const SubcontractTab = ({ sites, contractors, version, canBill }) => {
           <option value="">{partyId ? 'Sab sites' : 'Site chuniye'}</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <label className="text-xs font-bold text-slate-600">Contractor<select className={fieldClass} value={partyId} onChange={e => setPartyId(e.target.value)} data-testid="sc-filter-party">
           <option value="">Sab contractor</option>{contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-        <p className="self-center text-xs text-slate-500">Theka = ek kaam par ek contractor ki shart: Fixed (milestones ke saath ya bina), Kaam rate (sq ft, rft, nos...), Haazri rate. Sab optional, koi bhi mix. Kaam ke naam Data Masters → Site Works me bante hain.</p>
+        <div className="flex items-center justify-between gap-3 self-center">
+          <p className="text-xs text-slate-500">Theka = ek kaam par ek contractor ki shart: Fixed (milestones ke saath ya bina), Kaam rate (sq ft, rft, nos...), Haazri rate. Sab optional, koi bhi mix. Kaam ke naam Data Masters → Site Works me bante hain.</p>
+          {canBill && <Link to={`/labour-register/subcontract-report?from=lr${siteId ? `&site=${encodeURIComponent(siteId)}` : ''}${partyId ? `&party=${encodeURIComponent(partyId)}` : ''}`}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition-colors duration-150 hover:bg-emerald-100" data-testid="sc-open-report"><BarChart3 className="h-4 w-4" />Report</Link>}
+        </div>
       </div>
       {loading ? <Empty testId="sc-loading"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></Empty>
         : !data ? <Empty testId="sc-pick">Site chuniye (ya contractor chuniye: uske saare theke sab sites par dikhenge).</Empty>

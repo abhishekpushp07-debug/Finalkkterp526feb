@@ -76,6 +76,13 @@ async def party_thekas(party_id: str, user: dict = Depends(get_current_user)):
     return await sc.party_view(user, party_id)
 
 
+@router.get("/report")
+async def subcontract_report(site_ids: Optional[str] = None, party_ids: Optional[str] = None, work_ids: Optional[str] = None, status: Optional[str] = None,
+                             date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from subcontract_report import report
+    return await report(user, site_ids, party_ids, work_ids, status, date_from, date_to)
+
+
 @router.get("/{theka_id}/pdf")
 async def theka_sheet_pdf(theka_id: str, user: dict = Depends(get_current_user)):
     from subcontract_pdf import theka_response
