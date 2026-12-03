@@ -9219,5 +9219,115 @@
   "kind": "self",
   "endpoint": "routers.owner_app.subcontract_statement_file",
   "note": "Owner plan 2026-12-03 (owner app 'धर्म' S9): passes the website's own Subcontractor Statement PDF address (/api/labour-register/subcontracts/statement/{party_id}) through with the person's own sign-in, so that address's own rules (Labour Register export, subcontract money view, Ledger view) decide. No new right; nothing is written."
+ },
+ "GET /api/client-portal/clients": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.client_list",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): client company names for the Sites / Individuals lists and their filter; contact details only for Owner / Super Admin"
+ },
+ "POST /api/client-portal/clients": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.client_create",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): Data Masters → Client Companies: add. Owner / Super Admin only (handler)."
+ },
+ "PUT /api/client-portal/clients/{client_id}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.client_update",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): Data Masters → Client Companies: edit. Owner / Super Admin only (handler)."
+ },
+ "DELETE /api/client-portal/clients/{client_id}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.client_delete",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): Data Masters → Client Companies: remove (soft; blocked while a site or Individual is tagged). Owner / Super Admin only (handler)."
+ },
+ "PUT /api/client-portal/tag/{kind}/{record_id}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.client_tag",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): the Client company tag on one site or Individual; History keeps the change. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/overview": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_overview",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): Settings → Client Portal. Owner / Super Admin only (handler)."
+ },
+ "PUT /api/client-portal/admin/switch": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_switch",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): the company's Client Portal On / Off. Owner / Super Admin only (handler)."
+ },
+ "PUT /api/client-portal/admin/clients/{client_id}/portal": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_settings",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): one client: On / Off, ticked client-ready reports, Downloads, website address. Owner / Super Admin only (handler)."
+ },
+ "POST /api/client-portal/admin/clients/{client_id}/keys/{action}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_key",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): the client's secret key: create / rotate (old one 24 h more) / revoke. The key is shown once and never kept. Owner / Super Admin only (handler)."
+ },
+ "POST /api/client-portal/admin/clients/{client_id}/resume/{report_id}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_resume",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): turn a report the guard stopped back On. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/clients/{client_id}/log": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_log",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): the client's access log. Owner / Super Admin only (handler)."
+ },
+ "POST /api/client-portal/admin/clients/{client_id}/preview": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_preview",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): Owner sees the portal as the client (a one-time link). Owner / Super Admin only (handler)."
+ },
+ "POST /api/client-portal/admin/clients/{client_id}/check": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_check",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): run the client's Check now. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/guide.zip": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_guide",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): guide zip for the client's booking-website agent. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/app": {
+  "kind": "public",
+  "endpoint": "routers.client_portal.portal_page",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): the light read-only page; it holds no data, every read needs the client's session; frame only on the client's own website (CSP)."
+ },
+ "POST /api/client-portal/v1/open-link": {
+  "kind": "public",
+  "endpoint": "routers.client_portal.portal_open_link",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): called by the client's own server with its secret key: a one-time open link (5 minutes)."
+ },
+ "POST /api/client-portal/v1/session": {
+  "kind": "public",
+  "endpoint": "routers.client_portal.portal_session",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): the page trades the one-time code for a read-only client session."
+ },
+ "GET /api/client-portal/v1/me": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_me",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): client session only: its portal name, its sites, its ticked reports."
+ },
+ "GET /api/client-portal/v1/lists/{key}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_list",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): client session only: its own sites / Individuals for filters."
+ },
+ "GET /api/client-portal/v1/reports/{report_id}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_report",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): client session only: a ticked report through the Android app's pipeline as the client's site-limited reader; looked at by the guard."
+ },
+ "GET /api/client-portal/v1/reports/{report_id}/download/{fmt}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_download",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): client session only, Downloads On: the same clean page as Excel / PDF."
+ },
+ "GET /api/client-portal/v1/files/subcontract-statement/{party_id}": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_statement",
+  "note": "Owner plan 2026-12-03 (SitePe Client Portal): client session only, Downloads On: the website's Subcontractor Statement PDF with only the client's sites."
  }
 }

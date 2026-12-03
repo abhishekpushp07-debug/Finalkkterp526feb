@@ -19258,5 +19258,236 @@
     "owner": "WpCell",
     "line": 32,
     "code": "onClick={() => onUnlink(work)}"
+  },
+  "components/clientPortal/CheckPanel.jsx:CheckPanel:Button:df709967c7a0": {
+    "action": "explicit",
+    "file": "components/clientPortal/CheckPanel.jsx",
+    "owner": "CheckPanel",
+    "line": 46,
+    "code": "onClick={() => resume(rid)}"
+  },
+  "components/clientPortal/CheckPanel.jsx:CheckPanel:Button:41bd615b2d40": {
+    "action": "explicit",
+    "file": "components/clientPortal/CheckPanel.jsx",
+    "owner": "CheckPanel",
+    "line": 51,
+    "code": "onClick={runCheck}"
+  },
+  "components/clientPortal/CheckPanel.jsx:CheckPanel:Button:a3a3af5d3ba7": {
+    "action": "explicit",
+    "file": "components/clientPortal/CheckPanel.jsx",
+    "owner": "CheckPanel",
+    "line": 52,
+    "code": "onClick={openLog}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientForm:Input:5933e2b74493": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientForm",
+    "line": 20,
+    "code": "onChange={e => setForm({ ...form, name: e.target.value })}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientForm:Input:abe5bbf99a81": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientForm",
+    "line": 21,
+    "code": "onChange={e => setForm({ ...form, portal_name: e.target.value })}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientForm:Input:0fed55b81f24": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientForm",
+    "line": 22,
+    "code": "onChange={e => setForm({ ...form, contact_name: e.target.value })}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientForm:Input:956f7a23b1d1": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientForm",
+    "line": 23,
+    "code": "onChange={e => setForm({ ...form, contact_phone: e.target.value })}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientForm:Select:ec3024b5bdb2": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientForm",
+    "line": 25,
+    "code": "onValueChange={v => setForm({ ...form, status: v })}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientCompaniesTab:Button:b74d481e2478": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientCompaniesTab",
+    "line": 57,
+    "code": "onClick={openNew}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientCompaniesTab:Button:5f914b45d194": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientCompaniesTab",
+    "line": 73,
+    "code": "onClick={() => openEdit(row)}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientCompaniesTab:Button:cfeec55afc3b": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientCompaniesTab",
+    "line": 86,
+    "code": "onClick={() => setOpen(false)}"
+  },
+  "components/clientPortal/ClientCompaniesTab.jsx:ClientCompaniesTab:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientCompaniesTab.jsx",
+    "owner": "ClientCompaniesTab",
+    "line": 87,
+    "code": "onClick={save}"
+  },
+  "components/clientPortal/ClientPicker.jsx:ClientPicker:Select:53dcf694670d": {
+    "action": "local",
+    "file": "components/clientPortal/ClientPicker.jsx",
+    "owner": "ClientPicker",
+    "line": 10,
+    "code": "onValueChange={onChange}"
+  },
+  "components/clientPortal/ClientPicker.jsx:ClientFilter:Select:53dcf694670d": {
+    "action": "local",
+    "file": "components/clientPortal/ClientPicker.jsx",
+    "owner": "ClientFilter",
+    "line": 24,
+    "code": "onValueChange={onChange}"
+  },
+  "components/clientPortal/ClientPortalCard.jsx:Ticks:Checkbox:f74e336ff70d": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientPortalCard.jsx",
+    "owner": "Ticks",
+    "line": 24,
+    "code": "onCheckedChange={on => onChange(on ? [...value, r.id] : value.filter(x => x !== r.id))}"
+  },
+  "components/clientPortal/ClientPortalCard.jsx:ClientPortalCard:Switch:1264e386debe": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientPortalCard.jsx",
+    "owner": "ClientPortalCard",
+    "line": 77,
+    "code": "onCheckedChange={flip}"
+  },
+  "components/clientPortal/ClientPortalCard.jsx:ClientPortalCard:Ticks:2ca1f161954d": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientPortalCard.jsx",
+    "owner": "ClientPortalCard",
+    "line": 82,
+    "code": "onChange={reports => setForm({ ...form, reports })}"
+  },
+  "components/clientPortal/ClientPortalCard.jsx:ClientPortalCard:Switch:2f2a9c7273d2": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientPortalCard.jsx",
+    "owner": "ClientPortalCard",
+    "line": 85,
+    "code": "onCheckedChange={v => setForm({ ...form, downloads: v })}"
+  },
+  "components/clientPortal/ClientPortalCard.jsx:ClientPortalCard:Input:430887b4cf46": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientPortalCard.jsx",
+    "owner": "ClientPortalCard",
+    "line": 86,
+    "code": "onChange={e => setForm({ ...form, website: e.target.value })}"
+  },
+  "components/clientPortal/ClientPortalCard.jsx:ClientPortalCard:Button:1f54cf4ce69a": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientPortalCard.jsx",
+    "owner": "ClientPortalCard",
+    "line": 89,
+    "code": "onClick={() => save()}"
+  },
+  "components/clientPortal/ClientPortalCard.jsx:ClientPortalCard:Button:a86ad20fb7e2": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientPortalCard.jsx",
+    "owner": "ClientPortalCard",
+    "line": 90,
+    "code": "onClick={preview}"
+  },
+  "components/clientPortal/KeyPanel.jsx:KeyPanel:Button:26a728c2b107": {
+    "action": "explicit",
+    "file": "components/clientPortal/KeyPanel.jsx",
+    "owner": "KeyPanel",
+    "line": 40,
+    "code": "onClick={() => run('create')}"
+  },
+  "components/clientPortal/KeyPanel.jsx:KeyPanel:Button:a68080f82e43": {
+    "action": "explicit",
+    "file": "components/clientPortal/KeyPanel.jsx",
+    "owner": "KeyPanel",
+    "line": 42,
+    "code": "onClick={() => setAsking('rotate')}"
+  },
+  "components/clientPortal/KeyPanel.jsx:KeyPanel:Button:e0ed3dfbbcd5": {
+    "action": "explicit",
+    "file": "components/clientPortal/KeyPanel.jsx",
+    "owner": "KeyPanel",
+    "line": 44,
+    "code": "onClick={() => setAsking('revoke')}"
+  },
+  "components/clientPortal/KeyPanel.jsx:KeyPanel:Button:1d921702a711": {
+    "action": "explicit",
+    "file": "components/clientPortal/KeyPanel.jsx",
+    "owner": "KeyPanel",
+    "line": 58,
+    "code": "onClick={copy}"
+  },
+  "components/clientPortal/KeyPanel.jsx:KeyPanel:Button:74cb6a07e32d": {
+    "action": "explicit",
+    "file": "components/clientPortal/KeyPanel.jsx",
+    "owner": "KeyPanel",
+    "line": 59,
+    "code": "onClick={() => setShown(null)}"
+  },
+  "pages/ClientPortalPage.jsx:ClientPortalPage:Button:1b1f2f469b97": {
+    "action": "explicit",
+    "file": "pages/ClientPortalPage.jsx",
+    "owner": "ClientPortalPage",
+    "line": 54,
+    "code": "onClick={guide}"
+  },
+  "pages/ClientPortalPage.jsx:ClientPortalPage:Button:9e7acce8d27a": {
+    "action": "explicit",
+    "file": "pages/ClientPortalPage.jsx",
+    "owner": "ClientPortalPage",
+    "line": 55,
+    "code": "onClick={load}"
+  },
+  "pages/ClientPortalPage.jsx:ClientPortalPage:Switch:eb2b31c4ff84": {
+    "action": "explicit",
+    "file": "pages/ClientPortalPage.jsx",
+    "owner": "ClientPortalPage",
+    "line": 63,
+    "code": "onCheckedChange={on => (on ? flip(true) : setAskOff(true))}"
+  },
+  "pages/ProjectsSitesPage.js:ProjectsSitesPage:ClientFilter:a670d2c21760": {
+    "action": "local",
+    "file": "pages/ProjectsSitesPage.js",
+    "owner": "ProjectsSitesPage",
+    "line": 177,
+    "code": "onChange={setClientFilter}"
+  },
+  "pages/ProjectsSitesPage.js:ProjectsSitesPage:ClientPicker:aab109ffad38": {
+    "action": "local",
+    "file": "pages/ProjectsSitesPage.js",
+    "owner": "ProjectsSitesPage",
+    "line": 423,
+    "code": "onChange={setSiteClient}"
+  },
+  "pages/PartiesPage.js:PartiesPage:ClientFilter:a670d2c21760": {
+    "action": "local",
+    "file": "pages/PartiesPage.js",
+    "owner": "PartiesPage",
+    "line": 336,
+    "code": "onChange={setClientFilter}"
+  },
+  "pages/PartiesPage.js:PartiesPage:ClientPicker:2b7ba8a93bdd": {
+    "action": "local",
+    "file": "pages/PartiesPage.js",
+    "owner": "PartiesPage",
+    "line": 538,
+    "code": "onChange={setPartyClient}"
   }
 }

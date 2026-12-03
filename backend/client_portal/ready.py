@@ -1,0 +1,93 @@
+"""Which pipeline reports are client-ready (built and checked for a client), and their client shape.
+A client shape only takes things away (FD / BG, company-only tiles, wallet balances); it never adds or works out a figure."""
+from owner_app import registry
+
+READY = {
+    "current-status": {"levels": ["current-status.entries"], "reads": ["reports.simple_reports.view"],   # the entries level reads the drill-down
+                       "about": "Aapki sites ka poora haal ek card me: kitna bill, kitna kharcha, kitna aaya, aur ant me Status (income − expense)."},
+    "site-cost": {"levels": []},
+    "cash-day-book": {"levels": ["cash-day-book.site"],
+                      "about": "Din bhar ka cash, sirf aapki sites ka: kis wallet se, kisko, kis kaam ke liye. Wallet ka opening / closing yahan nahi (ek wallet kai sites ka hota hai)."},
+    "subcontract.report": {"levels": ["subcontract.contractor"], "file": "subcontract-statement",
+                           "extra": ["operations.ledgers.view", "operations.labour_register.export"]},   # the statement PDF, website rule
+    "subcontract.cards": {"levels": []},
+}
+LIST_RIGHTS = {"sites": "masters.site.view", "site-cost-sites": "reports.site_cost.view", "parties": "masters.party.view"}   # a filter's own list
+WRITE = (".create", ".edit", ".delete", ".approve", ".manage", ".update", ".reject", ".reopen")
+MONEY_VIEW = {"finance.bill.create"}   # the website's own sign of "sees subcontract money"; every client call is a GET, so it only reads
+COMPANY_ONLY_TILES = {"p2_receivables", "bg_amount", "total_interest_accrued"}
+CASH_GONE_TILES = {"Opening (wallets)", "Closing (wallets)"}
+
+
+def state(spec):
+    """For the tick list: ready / company-wide / not ready yet."""
+    if spec["id"] in READY:
+        return "ready"
+    return "company" if spec.get("wide") or spec.get("boss") else "not_ready"
+
+
+def tickable():
+    return [rid for rid in READY if rid in registry.REPORTS]
+
+
+def opened(ticks):
+    """Every report id a client may open: the ticked ones and their own levels."""
+    out = set()
+    for rid in ticks:
+        if rid in READY:
+            out.add(rid)
+            out.update(READY[rid]["levels"])
+    return out
+
+
+def rights(ticks, downloads):
+    """The read rights of the client's reader: the website page rights of the ticked reports, nothing else."""
+    keys = set()
+    for rid in opened(ticks):
+        spec = registry.REPORTS[rid]
+        keys.update(spec["rights"])
+        keys.update(spec.get("also") or [])
+        keys.update(LIST_RIGHTS[f["list"]] for f in spec["filters"] if f.get("list") in LIST_RIGHTS)
+    for rid in ticks:
+        keys.update(READY.get(rid, {}).get("reads") or [])
+        if downloads and READY.get(rid, {}).get("file"):
+            keys.update(READY[rid].get("extra") or [])
+    return sorted(k for k in keys if not k.endswith(WRITE) or k in MONEY_VIEW)
+
+
+def _status(section):
+    keep = []
+    for blk in section.get("blocks") or []:
+        if not blk:
+            continue
+        if blk.get("type") == "tiles":
+            if (blk.get("title") or "").startswith("FD / BG"):
+                continue
+            blk = {**blk, "items": [t for t in blk["items"] if t.get("key") not in COMPANY_ONLY_TILES]}
+        if blk.get("type") == "table":
+            blk = {**blk, "columns": [c for c in blk["columns"] if c["key"] not in COMPANY_ONLY_TILES]}
+        keep.append(blk)
+    pages = [{**e, "blocks": [x for x in e["blocks"] if not (x and x.get("type") == "tiles" and (x.get("title") or "").startswith("FD / BG"))]}
+             for e in section.get("entities") or []]
+    return {**section, "blocks": keep, **({"entities": pages} if section.get("entities") is not None else {})}
+
+
+def _cash(section):
+    keep = []
+    for blk in section.get("blocks") or []:
+        if not blk or (blk.get("type") == "note" and (blk.get("text") or "").startswith("Aapko sirf wahi")):
+            continue
+        if blk.get("type") == "table" and (blk.get("title") or "").startswith("Wallet-wise"):
+            continue
+        if blk.get("type") == "tiles":
+            blk = {**blk, "items": [t for t in blk["items"] if t.get("label") not in CASH_GONE_TILES]}
+        keep.append(blk)
+    return {**section, "blocks": keep}
+
+
+SHAPES = {"current-status": _status, "cash-day-book": _cash}
+
+
+def shape(report_id, section):
+    fn = SHAPES.get(report_id)
+    return fn(section) if fn else section

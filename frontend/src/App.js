@@ -63,6 +63,7 @@ const PartiesPage            = lazyRetry(() => import('./pages/PartiesPage'));
 const ProjectsSitesPage      = lazyRetry(() => import('./pages/ProjectsSitesPage'));
 const InactiveSitesPage      = lazyRetry(() => import('./pages/InactiveSitesPage'));
 const AndroidAppPage         = lazyRetry(() => import('./pages/AndroidAppPage'));
+const ClientPortalPage       = lazyRetry(() => import('./pages/ClientPortalPage'));
 const SecurityPage           = lazyRetry(() => import('./pages/SecurityPage'));
 const ItemsPage              = lazyRetry(() => import('./pages/ItemsPage'));
 const BanksPage              = lazyRetry(() => import('./pages/BanksPage'));
@@ -471,6 +472,7 @@ function AppRoutes() {
         <Route path="settings/sites" element={<PermissionGate permission="master_site"><ProjectsSitesPage /></PermissionGate>} />
         <Route path="settings/inactive-sites" element={<InactiveSitesPage />} />
         <Route path="settings/android-app" element={<AndroidAppPage />} />
+        <Route path="settings/client-portal" element={<ClientPortalPage />} />
         <Route path="settings/security" element={<SecurityPage />} />
         <Route path="settings/parties" element={<PermissionGate permission="master_party"><PartiesPage /></PermissionGate>} />
         <Route path="settings/items" element={<PermissionGate permission="master_item"><ItemsPage /></PermissionGate>} />

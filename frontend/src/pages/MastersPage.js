@@ -29,6 +29,7 @@ import { MasterRowActions } from '../components/masters/MasterRowActions';
 import { BGPurposesTab } from '../components/masters/BGPurposesTab';
 import { useInUse } from '../components/masters/useInUse';
 import { SiteWorksTab } from '../components/masters/SiteWorksTab';
+import { ClientCompaniesTab } from '../components/clientPortal/ClientCompaniesTab';
 
 const API = `/api/masters`;
 
@@ -946,7 +947,8 @@ const MastersPage = () => {
   const isOwner = Boolean(user?.is_owner || user?.is_super_admin);
   useEffect(() => { if (isOwner) axios.get(`${API}/retired-mappings`).then(res => setRetired(res.data.total || 0)).catch(() => {}); }, [isOwner]);
   const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['services','item_category','Services',Wrench],['expense-categories','expense_category','Kharch Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText],['bg-purposes','bg_purpose','BG Purposes',Shield],['site-works','site_work','Site Works',Layers]];
-  const allowedTabs = tabs.filter(([, feature]) => hasPermission(`masters.${feature}.view`));
+  // Client Companies (owner plan 2026-12-03): Owner / Super Admin only, the server refuses anyone else.
+  const allowedTabs = [...tabs.filter(([, feature]) => hasPermission(`masters.${feature}.view`)), ...(isOwner ? [['client-companies', 'client_company', 'Client Companies', Building2]] : [])];
   const visibleTab = allowedTabs.some(([value]) => value === activeTab) ? activeTab : allowedTabs[0]?.[0];
 
   return (
@@ -974,7 +976,7 @@ const MastersPage = () => {
 
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '16px 20px' }}>
-            <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', services:'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes', 'bg-purposes':'bg_purposes', 'site-works':'site_works' }[visibleTab]} testId="master-tab-history" /></div>
+            <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', services:'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes', 'bg-purposes':'bg_purposes', 'site-works':'site_works', 'client-companies':'client_companies' }[visibleTab]} testId="master-tab-history" /></div>
             <Tabs value={visibleTab} onValueChange={setActiveTab}>
               <div className="mb-4 sm:hidden" data-testid="masters-tab-picker">
                 <Select value={visibleTab} onValueChange={setActiveTab}>
@@ -996,6 +998,7 @@ const MastersPage = () => {
               <TabsContent data-access-resource="masters.hsn_code" value="hsn"><HSNCodesTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.bg_purpose" value="bg-purposes"><BGPurposesTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.site_work" value="site-works"><SiteWorksTab hasPermission={hasPermission} /></TabsContent>
+              {isOwner && <TabsContent value="client-companies"><ClientCompaniesTab /></TabsContent>}
             </Tabs>
           </div>
         </FloatCard>

@@ -136,7 +136,7 @@ export const siteAPI = {
 
 // Party API
 export const partyAPI = {
-  getParties: (partyType, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/parties`, { params: { party_type: partyType, search, limit, cursor, sort_by, sort_dir } }),
+  getParties: (partyType, search, { limit = 50, cursor, sort_by, sort_dir, client_company_id } = {}) => api.get(`${API}/parties`, { params: { party_type: partyType, search, limit, cursor, sort_by, sort_dir, client_company_id } }),
   getParty: (id) => api.get(`${API}/parties/${id}`),
   createParty: (data) => api.post(`${API}/parties`, data),
   updateParty: (id, data) => api.put(`${API}/parties/${id}`, data),

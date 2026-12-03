@@ -27,6 +27,8 @@ import {
 import { toast } from 'sonner';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { FloatCard, PALETTE, PAGE_BG, HEADER_CARD } from '../components/Theme.jsx';
+import { NONE, clientName, saveClientTag, useClients, words } from '../components/clientPortal/clientApi';
+import { ClientChip, ClientFilter, ClientPicker } from '../components/clientPortal/ClientPicker';
 
 const ProjectsSitesPage = () => {
   const { hasPermission, user } = useAuth();
@@ -45,6 +47,11 @@ const ProjectsSitesPage = () => {
   const [siteForm, setSiteForm] = useState({
     project_id: '', name: '', code: '', address: '', is_office: false
   });
+  // Client Portal tag (owner plan 2026-12-03): Owner / Super Admin set it; everyone who sees sites sees the name and filter.
+  const boss = Boolean(user?.is_owner || user?.is_super_admin);
+  const { clients } = useClients(hasPermission('masters.site.view'));
+  const [siteClient, setSiteClient] = useState(NONE);
+  const [clientFilter, setClientFilter] = useState('all');
 
   useEffect(() => {
     loadData();
@@ -87,12 +94,17 @@ const ProjectsSitesPage = () => {
   const handleSiteSubmit = async (e) => {
     e.preventDefault();
     try {
+      let siteId = editSite?.id;
       if (editSite) {
         await siteAPI.updateSite(editSite.id, siteForm);
         toast.success('Site updated!');
       } else {
-        await siteAPI.createSite(siteForm);
+        siteId = (await siteAPI.createSite(siteForm)).data?.site?.id;
         toast.success('Site created!');
+      }
+      if (boss) {
+        try { const said = await saveClientTag('site', siteId, editSite?.client_company_id, siteClient); if (said) toast.success(said); }
+        catch (tagError) { toast.error(words(tagError, 'Client company nahi lagi')); }
       }
       setShowSiteDialog(false);
       resetSiteForm();
@@ -125,6 +137,7 @@ const ProjectsSitesPage = () => {
       address: site.address || '',
       is_office: site.is_office || false
     });
+    setSiteClient(site.client_company_id || NONE);
     setShowSiteDialog(true);
   };
 
@@ -136,10 +149,12 @@ const ProjectsSitesPage = () => {
   const resetSiteForm = () => {
     setEditSite(null);
     setSiteForm({ project_id: '', name: '', code: '', address: '', is_office: false });
+    setSiteClient(NONE);
   };
 
   const getSitesByProject = (projectId) => {
-    return sites.filter(s => s.project_id === projectId);
+    const tagged = s => clientFilter === 'all' || (clientFilter === NONE ? !s.client_company_id : s.client_company_id === clientFilter);
+    return sites.filter(s => s.project_id === projectId && tagged(s));
   };
 
   if (loading) {
@@ -159,6 +174,7 @@ const ProjectsSitesPage = () => {
           <div>
             <h1 className="text-2xl font-black text-slate-800 tracking-tight">Projects & Sites</h1>
             <p className="text-sm text-slate-500 mt-1">{projects.length} Projects, {sites.length} Sites</p>
+            {clients.length > 0 && <div className="mt-2"><ClientFilter clients={clients} value={clientFilter} onChange={setClientFilter} testId="sites-client-filter" /></div>}
           </div>
           <div className="flex gap-2">
             {hasPermission('masters.project.create') && (
@@ -240,6 +256,7 @@ const ProjectsSitesPage = () => {
                         {site.is_office && (
                           <span className="text-xs bg-pink-200 text-pink-700 px-2 py-0.5 rounded flex-shrink-0">Office</span>
                         )}
+                        <ClientChip name={clientName(clients, site.client_company_id)} testId={`site-client-${site.id}`} />
                         {status !== 'active' && (
                           <span className={`text-xs px-2 py-0.5 rounded flex-shrink-0 ${badgeStyles[status]}`} data-testid={`site-status-${site.id}`}>
                             {status === 'inactive' ? 'Inactive' : 'Archived'}
@@ -403,6 +420,7 @@ const ProjectsSitesPage = () => {
                 onCheckedChange={(v) => setSiteForm({ ...siteForm, is_office: v })}
               />
             </div>
+            {boss && <ClientPicker clients={clients} value={siteClient} onChange={setSiteClient} testId="site-client-picker" />}
             <DialogFooter className="flex-col gap-2 sm:flex-col">
               {editSite && !editSite.is_office && (
                 <div className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-left" data-testid="site-lifecycle-controls">

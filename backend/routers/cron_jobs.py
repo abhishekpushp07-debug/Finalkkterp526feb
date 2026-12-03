@@ -101,6 +101,12 @@ async def lender_statements(request: Request, authorization: str | None = Header
         finally:
             await archive_night(run)   # 120-day archive: after the delete work, never beside it
     await start(photo_night, f"{run_id}:photos" if run_id else "photo-night", "photo-night")
+    # Client Portal's nightly Check (owner plan 2026-12-03): no cron slot is free (max 5), so it starts here too.
+    from client_portal.checker import run_night as client_night
+
+    async def client_check(run):
+        await client_night(run, request.app)
+    await start(client_check, f"{run_id}:client-portal" if run_id else "client-portal-night", "client-portal-night")
     return {"accepted": True}
 
 

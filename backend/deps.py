@@ -143,6 +143,11 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
     user_id = payload.get("user_id")
 
+    if payload.get("cps"):   # Client Portal session (owner plan 2026-12-03): read-only, site-limited, never a users row
+        from business_commands.context import request_context as client_context
+        from client_portal.door import session_user
+        return await session_user(payload, client_context.get())
+
     # ── CEO Fast-lane: skip DB lookup for CEO token ───────────────────────
     if payload.get("is_ceo") and user_id == "ceo-sitepe-system":
         ceo_user = {

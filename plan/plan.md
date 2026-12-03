@@ -1,187 +1,256 @@
-# SitePe: paise tak sahi rakam, BG–FD niyam, Masters edit/delete, Reject ka 2nd Opinion raasta, Ultra Global History
+# SitePe Client Portal: client company ki sites ki reports, unki apni website par
 
-Har rakam app mein paise tak bilkul wahi dikhegi jo entry mein daali gayi thi: na round off, na chhota karke. BG bina FD ke nahi banega. FD, BG aur saare Data Masters mein Edit/Delete aayega aur har kaam ki history banegi.
-Reject hui entry apne aap 2nd Opinion mein jayegi. Wahan bhi reject hui to har hisaab se hat jayegi, aur sab reject ek hi screen par filters ke saath milenge. Global History har vyakti ka har khola hua page aur har kaam dikhayegi, Owner ka bhi.
+Entry SitePe me hamari company me hi hogi. Har site aur har Individual par likha hoga ki woh kis client company (jaise "ABC Realty Pvt Ltd") ka hai.
+Client ki booking website par ek button se SitePe ke halke, sirf-padhne wale report pages khulenge. Unme sirf usi client ka live data hoga, aur sirf wahi reports jo Owner ne tick ki hain.
 
 ## Kiske liye
-- **Owner aur Super Admin:** poori history, saare reject, aur masters, FD aur BG ka control.
-- **Checker (Checking right wale):** pehla reject, aur 2nd Opinion mein final faisla.
-- **Entry banane wale staff:** apni reject hui entries dekh sakenge. Lambe popup form beech mein band hone ka dar nahi rahega.
+- **Owner aur Super Admin (SitePe me):**
+  - client banana;
+  - sites aur Individuals par client ka tag lagana;
+  - reports tick karna;
+  - client ki nazar se khud dekhna;
+  - key dena, badalna aur band karna;
+  - log aur Check dekhna.
+- **Client company ke log (jaise ABC Realty ke owner aur staff):** apni booking website se apni sites ka haal dekhna. Sirf padhna.
+- **Booking website ka Emergent agent:** wahan sirf ek button aur ek chhota server step banana. Screens wahan nahi banengi.
+
+## Neev ka niyam (sabse zaroori)
+- **Client = sirf-padhne wala site-limited vyakti:** client ko theek wahi dikhega jo hamare us staff ko dikhta jise sirf un sites ka aur sirf reports padhne ka haq ho.
+  - Yeh site-limited niyam SitePe me pehle se bana hai, har report me laga hai aur jaancha hua hai.
+  - Iska anjaan raasta apne aap band rehta hai. Kisi report ka data padhne ka niyam tay na ho, to woh data nahi deta, poori company ka bhi nahi.
+- **Portal ka koi apna hisaab nahi:** portal koi naya hisaab ya formula nahi banata. Woh wahi pipeline padhta hai jo Android app padhta hai.
+- **Upar ke sirf teen client wale niyam:**
+  1. Client ki site aur bahar ki kisi site ke beech ka transfer, doosri site ke naam ke saath (aapki pasand).
+  2. Jo staff client se juda nahi, uska naam kabhi nahi.
+  3. Andar ki baatein kabhi nahi (niche list).
 
 ## Core features aur experience
 
-### 1. Har rakam paise tak, poore app mein (Owner ka niyam: "Always perfect, no manipulation")
-- **Rakam:** har screen, list, card, popup, report, PDF, Excel, CSV, print aur mail mein ₹ rakam hamesha 2 decimal tak dikhegi, jaise ₹8.49, ₹8.50, ₹1,23,456.75.
-- **Rate aur quantity:** jitne decimal daale gaye, utne hi dikhenge, jaise 8.5, 8.49, 12.125.
-- **Kuch bhi chhota nahi hoga:** "₹1.2 L" ya "₹3 Cr" jaisa chhota roop kahin nahi aayega, poori rakam aayegi. Card mein jagah kam ho to number agli line mein jayega ya thoda chhota likha jayega, par kata nahi jayega.
-- **Challan ka bug theek hoga:**
-  - Entry ke waqt, save ke baad list mein, detail mein, Checking popup mein, Edit mein, aur challan se bane Bill mein rate aur Grand Total ek jaisa aur paise tak sahi dikhega.
-  - Aaj ka galat dikhna sirf dikhane ki galti hai. Save hui rakam sahi hai: approval ke baad Edit mein rate sahi dikhta hai, yahi iska saboot hai.
-  - Isliye kisi entry ka asli number nahi badlega.
+### 1. Client Companies master (Data Masters → Client Companies)
+- **Har client ki line:**
+  - naam;
+  - portal par dikhne wala naam;
+  - contact vyakti aur phone;
+  - status: Active ya Band. Band karte hi uska portal bhi band.
+- Add, Edit aur Delete, poori history ke saath.
+- Jis client se koi site ya Individual juda hai, woh delete nahi hoga.
 
-### 2. Challan list ek nazar mein
-- Laptop aur desktop par list ke saare columns ek saath dikhenge, bina daayein-baayein scroll ke.
-- Column chhote aur do line wale banenge:
-  - Company No ke neeche System No.
-  - Party ke neeche Site.
-  - Challan No ke saath Vehicle No.
-  - Status aur Check ek hi khane mein.
-- Phone par list pehle ki tarah card ke roop mein rahegi.
+### 2. Site par client ka tag
+- Site add/edit form me naya khana **"Client company"** hoga. Pehle se **"None (apni site)"** chuna rahega.
+- Ek site ek hi client ki hogi.
+- Sites list me client ka naam dikhega aur client ke hisaab se filter hoga.
+- Tag lagana aur badalna sirf Owner aur Super Admin kar sakte hain. Har badlav history me jayega.
 
-### 3. Popup sirf cut (X) se band ho
-- Jis popup mein bharne wale khane hain (New Party, New Bank, BG/FD form, Charge, Master add/edit, aur saare aise popup), woh bahar click karne se ya Esc dabane se band nahi hoga.
-- Band sirf X, Cancel ya Close dabane se hoga, taaki aadhi bhari entry gum na ho.
-- Chhoti dropdown list aur tareekh chunne wala calendar pehle ki tarah bahar click karne par band honge, kyunki unme kuch bhara nahi jaata.
+### 3. Har Individual par client ka tag
+- Har Individual type (Staff, Supplier, Labour Contractor, Subcontractor aur baaki sab) ke form me naya khana **"Client company"** hoga. Pehle se "None" chuna rahega.
+- Individuals list me client ka naam dikhega aur client ke hisaab se filter hoga.
+- **Staff par asar (Phase 1):**
+  - **Juda hua staff:** uska naam aur salary client ko dikhega.
+    - Yeh tab, jab uski salary poori client ki sites par lagi ho.
+    - Agar salary client ki site aur hamari kisi doosri site me bati hai, to us staff ki salary slip client ko nahi dikhegi. Yeh SitePe ka maujooda niyam hai. Us salary ka client ki site wala hissa site ke kul kharche me juda rahega.
+  - **Bina tag wala staff:** naam kabhi nahi dikhega.
+    - Uski jagah **"Other staff"** likha aayega: table, wallet ke naam, ya kisi line ke beech me bhi.
+    - Rakam wahi rahegi, taaki site ka kharcha sahi rahe.
+- **Baaki Individuals par asar (Phase 2):**
+  - Party reports me juda hua Individual apni bina-site entries bhi client ko dikhayega, jaise opening balance ya bina site ka advance.
+  - Phase 1 me in par tag lagaya ja sakta hai, par asar Phase 2 se hoga.
 
-### 4. BG ke naye niyam (Very important)
-- **FD zaroori:** naya BG bina Linked FD ke save nahi hoga.
-- **Linked FD ki list mein kya aayega:**
-  - Company ki saari chalti FD jo kisi BG se judi nahi hain.
-  - FD kisi bhi bank ki ho sakti hai.
-  - Sirf wahi FD jo BG ki chuni hui site ki hai.
-- **Site ka niyam:** FD aur BG ki site ek honi chahiye. Site badalne par chuni hui FD hat jayegi.
-- **Bank ka niyam:** bank alag ho sakta hai, isliye aaj wala "BG ke bank ki hi FD dikhe" niyam hatega.
-- **Koi FD na mile to:** sandesh aayega "Is site par koi khaali FD nahi hai. Pehle FD banaiye", saath mein FD page ka link.
-- **Ek FD, ek BG:** ek FD ek hi BG se judegi.
-- **BG ka Purpose (zaroori):** list Data Masters ke naye tab **BG Purposes** se aayegi. Shuru mein yeh 6 honge, isi kram mein:
-  1. Tender
-  2. Performance Guarantee
-  3. APG
-  4. Material Advance
-  5. Retention Swap
-  6. Others
-- "Others" chunne par ek chhota note likhna zaroori hoga.
-- Purpose BG list, BG detail aur BG reports ke filter mein dikhega.
+### 4. Client ko kya kabhi nahi dikhega
+- **Doosri sites:** hamari koi doosri site, ya kisi doosre client ki koi cheez. Akela apvaad: transfer ki line me doosri site ka naam, par us site me andar jaane ka raasta nahi.
+- **Poori company ke hisaab:** bank balance, loan, FD/BG, office kharcha, CA audit aur TDS. Yeh tabhi aa sakte hain jab aap kabhi kahen, aur unka apna pocket bane.
+- **Hamare logon ki pehchaan:**
+  - bina tag wale staff ka naam;
+  - entry kisne banayi, kisne check ya reject ki.
+- **Andar ka kaam:** Checking ka haal, andar ke remarks, edit history aur Global History.
+- **Files aur number:** photos aur attachments; phone, PAN, Aadhaar aur bank khata number.
+- **Filters ki list:**
+  - Site list me sirf client ki sites.
+  - Individual list me sirf woh log jo upar ke niyam se dikh sakte hain.
+  - Item list me sirf client ki sites par aaye items.
 
-### 5. FD aur BG mein Edit aur Delete
-- **Kaun:** FD/BG list aur detail mein Edit (FD & BG ka Edit right) aur Delete (FD & BG ka Delete right).
-- **Edit:** jo kuch banate waqt bhara tha, sab badla ja sakta hai. Naye entry wale saare niyam lagenge (site same, FD khaali, lien FD se zyada nahi).
-- **Delete:**
-  - Pehle reason maanga jayega, phir bada Yes/No box aayega.
-  - Entry har list aur har hisaab se hat jayegi, par mitegi nahi. History mein hamesha rahegi.
-- **Delete kab nahi hoga (saaf wajah ke saath):**
-  - FD kisi BG se judi hai: pehle BG ki FD badliye.
-  - FD tooti, band ya release ho chuki hai.
-  - BG par charges lage hain ya BG band ho chuka hai.
-- Har Edit/Delete Checking mein jayega aur history mein purana aur naya value dikhega.
+### 5. Suraksha: chaar deewar
+1. **Dayra:** client ka pravesh sirf uski sites aur ticked reports tak hai. Yeh SitePe ka maujooda site-limited niyam lagata hai.
+2. **Sirf padhna:** client ka session sirf portal ke padhne wale raste khol sakta hai. Entry, edit, approve, delete aur settings ke raste nahi. Iske upar client ke paas sirf report padhne ka haq hai.
+3. **Bhejne se pehle jaanch:** har page client ko jaane se pehle jaancha jaata hai.
+   - **Bina tag wala staff:** naam "Other staff" se badal diya jaata hai.
+   - **Bahar ki site:** transfer ki line ke alawa kahin aaye, to page nahi jaata. Client ko "Yeh page abhi nahi khul sakta" dikhta hai aur Owner ko laal alert.
+4. **Apne aap ruk jaana:** chhupi cheez kisi page me pakdi jaaye (bahar ki site ya bina tag staff ka naam), to woh report us client ke liye turant ruk jaati hai, jab tak Owner use theek karke dobara On na kare.
 
-### 6. Data Masters: har tab mein Edit aur Delete, aur history
-- **Tabs:** Units, Item Categories, Services, Kharch Categories, Vehicles, Labour, Equipment, HSN Codes aur naya BG Purposes. Har line par Edit aur Delete hoga (masters ke apne rights ke hisaab se).
-- **Delete ka matlab:**
-  - Woh cheez nayi entry ki list mein nahi aayegi.
-  - Purani entries mein uska naam aur unki rakam bilkul nahi badlegi.
-- **Delete kab rukega:** agar woh kisi doosre master mein abhi bhi lagi hai (jaise Unit kisi Item Category mein ticked hai), to delete nahi hoga aur batayega kahan lagi hai.
-- **Kabhi delete nahi honge:** "Payment" kharch category aur "Others" BG purpose.
-- **History:** har add, edit aur delete ki history banegi, Owner aur Super Admin ki bhi: kisne, kab, kya badla (purana → naya). Har line aur har tab par History button hoga.
+### 6. Client Portal settings (Settings → Client Portal, sirf Owner aur Super Admin)
+- **Switch:** poori company ka Client Portal On/Off, aur har client ka On/Off.
+- **Reports tick list:**
+  - Android app wali report list, unhi groups me.
+  - **Tick sirf client-ready report par:** wahi report tick hoti hai jiska client wala pocket ban kar jaanch ho chuka hai.
+  - Baaki reports dhundhli dikhengi: "Client ke liye abhi taiyaar nahi" ya "Poori company ki report".
+- **Downloads:** har client ke liye On/Off. Pehle se On.
+- **Website address:** page frame me sirf client ki likhi website par khulta hai.
+- **Secret key:**
+  - **Create:** key sirf ek baar dikhti hai.
+  - **Rotate:** nayi key banti hai, purani 24 ghante aur chalti hai.
+  - **Revoke:** key turant band.
+  - Key history me kabhi nahi aati.
+- **Client ki nazar se dekho:** Owner ek click me wahi portal kholta hai jo client dekhega.
+- **Check:** har ticked report ke liye ✔ ya ✖. Isme yeh jaanch hai:
+  1. Portal ke number = website ke number (client ki nazar se), paise tak.
+  2. Koi bahar ki site nahi aati (transfer ki line chhod kar).
+  3. Bina tag staff ka koi naam nahi aata. Hidden column (remarks, kisne banaya, Checking) nahi aate.
+  4. **Farq ki wajah (sirf Owner ko):** client ke number hamari usi sites wali report se kahan alag hain, kitni rakam aur kyon. Jaise: bati hui salary ki slip list me nahi, ya bina-site entry.
+- **Check kab chalta hai:**
+  - Har raat apne aap.
+  - Jab kisi report me badlav aaye, to us report ka Check bhi apne aap. Android app ke liye kisi report me badlav aaya, to client ke liye uski jaanch bhi ho jaati hai.
+  - Jaanch 2 ya 3 fail ho, to report ruk jaati hai. Jaanch 1 fail ho, to Owner ko laal nishaan dikhta hai.
+- **Access log:**
+  - kab khula, kis staff ne (jo naam client ki website bheje), kaunsi report, kaunse filter, kaunsa download;
+  - yahi Global History me "Client Portal" nishaan ke saath bhi dikhta hai;
+  - client kabhi SitePe ka user nahi banta. Users list, staff list, Employee Tracking aur ginti me nahi aata.
 
-### 7. Reject ka naya raasta (Very important)
-- **Pehla Reject:**
-  - Checker reason likh kar Reject karta hai. Entry apne aap **2nd Opinion** tab mein chali jaati hai.
-  - Wahan dikhega: "Rejected once", kisne kiya aur reason.
-  - Is waqt data mein kuch nahi badlega.
-- **2nd Opinion ka faisla:** Checking right wala koi doosra vyakti hi karega. Entry banane wala aur pehla reject karne wala yeh faisla nahi kar sakte.
-  - **Verify:** entry normal checked ho jaati hai.
-  - **Final Reject:** reason zaroori hai.
-- **Final Reject ke baad:**
-  - **Nayi entry** (Bill, Challan, Payment, Expense, Receipt, P2, Salary, Loan, stock, wallet, FD/BG banana, waghaira):
-    - Har jagah se hat jayegi: individual ledger, party ledger, bank book, wallet, stock, site kharch, reports aur saare totals.
-    - Entry khud mitegi nahi. Rejected screen aur history mein rahegi.
-  - **Badli hui entry (Edit):** entry apne purane value par wapas aa jayegi.
-  - **Haal badalne wale kaam** (FD todna/band/release, BG band, P2 deal cancel, collection cancel, TDS deposit cancel, aur aise saare kaam):
-    - Check hone tak FD/BG/deal ka haal nahi badlega. Woh "Band karne ki maang: check baaki" dikhayegi.
-    - Verify par hi haal badlega aur paisa maang wali tareekh se chalega.
-    - Final reject par maang khatam ho jaati hai aur FD/BG pehle jaisi khuli rehti hai.
-- **Aaj ki rejected entries:** jo entries aaj "rejected" hain (purane niyam se), woh apne aap 2nd Opinion mein aa jayengi. Jab tak koi faisla na kare, unki rakam nahi badlegi.
-- **Sab entry types ki jaanch:** har entry type ko jaanch kar likha jayega ki uska "pehle jaisa haal" kya hai, taaki koi type chhoot na jaye.
+### 7. Client Portal pages (SitePe par, sirf padhna)
+- **Halka page:** alag, poora SitePe app load nahi hota. Isliye frame aur phone me bhi tez.
+- **Upar:**
+  - client ka portal naam aur "Prepared by <hamari company>";
+  - "Read only";
+  - "Live: abhi ka data".
+- **Report list:** sirf ticked reports, Android app jaise groups me.
+- **Report page:** isme hoga:
+  - filters (sites, tareekh, aur report ke apne filters);
+  - tiles, tables aur cards;
+  - andar jaana (Company → Site → Entry);
+  - search aur paging.
+  Rakam paise tak, hamari website jaisi.
+- **Downloads (agar On):**
+  - har table ka Excel;
+  - page ka PDF;
+  - report ki apni PDF (jaise Subcontractor Statement).
+  Inme wahi aata hai jo client ko screen par dikh raha hai.
+- **Session:** usi tab me refresh par chalta rehta hai.
+- **Saaf sandesh:**
+  - "Session khatam. Apni website se dobara kholiye."
+  - "Portal abhi band hai."
+  - "Thoda ruk kar kholiye."
+  - "Yeh report abhi uplabdh nahi."
+  - "Abhi aapki koi site nahi."
 
-### 8. Rejected screen: saare reject ek jagah
-- **Do tab:**
-  - **Rejected once (2nd Opinion mein):** jinka final faisla abhi baaki hai.
-  - **Finally rejected:** jo final reject ho chuki hain.
-- **Filters:** entry ka type, site, party, kisne banayi, kisne reject ki, entry ki tareekh, reject ki tareekh, rakam ki range, aur number ya reason se search.
-- **Upar ginti aur kul rakam.** Jo dikh raha hai uska Excel/PDF.
-- **Kaun kya dekhega:**
-  - Owner, Super Admin aur Checking right wale: apni sites aur apne rights ke andar sab.
-  - Entry banane wala: sirf apni reject hui entries, taaki use pata chale entry kahan gayi.
+### 8. Phase 1 ki reports: har report me client ko kya milega
+- **Current Status:**
+  - client ki har site ka card, aur unka jod company card ki jagah;
+  - har tab ki entries;
+  - bahar ki site se transfer doosri site ke naam ke saath.
+  - FD/BG wala hissa nahi hoga.
+- **Site Cost:** client ki ek site: kharid ka kharcha, bacha stock, fuel.
+- **Cash Day Book:**
+  - client ki sites ki cash entries;
+  - wallet ka opening aur closing nahi hoga, kyunki woh poore wallet ka hota hai aur usme doosri sites ka cash bhi hota hai;
+  - bina tag staff wala wallet "Other staff" ke naam se dikhega.
+- **Subcontract:**
+  - Subcontract Report, ek subcontractor ka hisaab aur Subcontract cards;
+  - Subcontractor Statement PDF, sirf client ki sites ke saath.
+  - Subcontractor ka paid aur balance sirf client ki sites ke bills aur payments se.
 
-### 9. Ultra Global History
-- **Har vyakti ka har kaam, ek timeline mein.** Owner aur Super Admin bhi shamil hain.
-  - **Aana-jaana:** Sign in, Sign out, galat PIN.
-  - **Kya khola:** kaunsa page khola aur kitni der rahe; kaunsi entry kholi (jaise kaunsa Bill ya Challan); kaunsi report kis filter ke saath kholi.
-  - **Kya bahar nikala:** Download, Print, Export.
-  - **Entry ke kaam:** Add, Edit (har khane ka purana → naya), Delete, Approve, Convert.
-  - **Checking ke kaam:** Verify, Tag for Review, Reject, 2nd Opinion faisla.
-  - **Settings ke kaam:** rights/settings badalna, phone Link/Unlink, Lock/Open.
-  - **Android app:** app ("धर्म") se kholi gayi reports bhi dikhengi, "Android app" nishaan ke saath.
-- **Filters:** vyakti (kai ek saath), kaam ka type (kai), module (kai), site (kai), party, entry number, tareekh aur samay ki range (Aaj, Kal, Is hafte, Is mahine, apni range), web ya Android app, aur kisi bhi shabd se search. Filter save karke dobara chalaye ja sakenge.
-- **Chaar tarah se dekhna:**
-  - **Timeline:** sab kuch samay ke kram mein.
-  - **Vyakti ka din:** ek vyakti ne ek din mein kya-kya kiya, kram se aur kitni der.
-  - **Entry ki kahani:** kisne banayi → kis-kis ne kholi → kisne badla → kisne check ya reject kiya.
-  - **Saar:** kaun sabse zyada khol raha hai, kaun sabse zyada badal raha hai, kis module mein sabse zyada kaam ho raha hai.
-- **Tez:** 50-50 karke aata jayega aur neeche scroll karte hi agla aayega. Saalon purani history mein bhi search chalega.
-- **Excel/PDF** mein wahi aayega jo filter mein dikh raha hai.
-- **History koi badal ya mita nahi sakta,** Owner bhi nahi. PIN, code aur token kabhi nahi dikhenge.
-- **Kaun dekhega:**
-  - Owner aur Super Admin sab dekhenge, ek-doosre ka bhi.
-  - Baaki log entry ki apni History button se sirf us entry ki history dekhenge, jaise aaj (History right ke saath).
-
-### 10. Pichli baat (Android app page)
-- Unlink, Cancel aur Unlink all par bada Yes/No box aayega. Yeh bhi sirf No ya X se band hoga.
-- Owner ke liye **Download guide (.zip)** button aayega, START-HERE note ke saath. Guide mein naya Unlink rule likha jayega.
-- GitHub ke liye: chat ke "Save to Github" se `docs/owner-app/` folder ka link builder ko diya ja sakta hai.
+### 9. Client ki booking website par kya banana hai (bahut chhota)
+- Key wahan ke server me secret ke roop me rakhi jaati hai. Browser me kabhi nahi.
+- **"Site Reports" button:**
+  1. Wahan ka server SitePe se ek kholne ka link maangta hai. Saath me apne staff ka naam bhi bhej sakta hai.
+  2. Link 5 minute me ek hi baar khulta hai.
+  3. Page frame me khulta hai. Frame na chale to naye tab me.
+- Button kise dikhe, yeh wahan ki website tay karegi.
+- **Guide zip:** us project ke agent ke liye. Usme hoga:
+  - exact steps;
+  - Preview aur Live ke address;
+  - test ka tareeka;
+  - har error ka matlab.
 
 ## User flow
-1. **Challan:** staff rate 8.49 daalta hai. Save ke baad list, detail, Checking aur Bill mein ₹8.49 aur sahi Grand Total paise tak dikhta hai.
-2. **BG:** Owner naya BG banata hai, site chunta hai, us site ki khaali FD (kisi bhi bank ki) chunta hai, Purpose chunta hai aur save karta hai.
-3. **Galti theek karna:** Owner FD ya BG kholta hai aur Edit ya Delete karta hai. Delete se pehle reason aur bada Yes/No aata hai. Badlav history mein dikhta hai.
-4. **Masters:** kisi bhi tab mein line ke aage Edit ya Delete. History button se kisne kya kiya dikhta hai.
-5. **Reject:**
-   - Checker A Bill reject karta hai, Bill 2nd Opinion mein jaata hai.
-   - Checker B dekh kar Verify karta hai, ya Final Reject karta hai.
-   - Final Reject par Bill har hisaab se hat jaata hai aur Rejected screen mein dikhta hai.
-6. **FD todna:** staff FD todne ki entry daalta hai. FD "Band karne ki maang: check baaki" dikhati hai. Verify par FD tootti hai, final reject par khuli rehti hai.
-7. **History:** Owner Global History kholta hai, "Ramesh, Kal" chunta hai aur dekhta hai Ramesh ne kab kya khola aur kya badla.
+1. **Owner:** Data Masters → Client Companies → "ABC Realty Pvt Ltd" jodta hai.
+2. **Owner, sites:** ABC ki 3 sites par Client company "ABC Realty" lagata hai.
+3. **Owner, Individuals:** ABC ke liye rakhe 2 staff par bhi "ABC Realty" lagata hai.
+4. **Owner, settings:** Settings → Client Portal → ABC Realty:
+   - Current Status, Site Cost, Cash Day Book aur Subcontract tick karta hai;
+   - website address daalta hai.
+5. **Owner, jaanch:**
+   - **Client ki nazar se dekho:** sirf 3 sites dikhti hain. ABC ke 2 staff naam se dikhte hain, baaki "Other staff".
+   - **Check:** sab ✔. "Farq ki wajah" me ek bati hui salary ka hissa dikhta hai.
+6. **Owner:** **Create key** dabata hai, key aur guide zip booking website ke project me deta hai, aur **On** karta hai.
+7. **ABC ka staff:**
+   - apni website par **Site Reports** dabata hai;
+   - Current Status me 3 sites dekhta hai;
+   - ek site ki entries kholta hai aur PDF leta hai.
+8. **Nayi entry:** supervisor ABC ki site par entry daalta hai. ABC ka staff agli baar kholta hai, to entry wahan dikhti hai.
+9. **Owner, nigrani:** Access log aur raat ka Check dekhta hai. Kuch galat pakda jaaye to report khud ruki milti hai, laal nishaan ke saath.
+10. **Band karna:** Owner Off ya Revoke dabata hai. ABC ki website par agli click par "Portal abhi band hai" dikhta hai.
 
 ## UI/UX feel
-- App ka abhi wala look aur rang wahi rahenge. Sirf naye hisse usi andaaz mein judenge.
-- Rakam saaf, seedhi line mein, paise ke saath. Badi rakam ke liye card mein number agli line mein jayega, kata nahi jayega.
-- Khatre wale kaam (Delete, Final Reject, Unlink) par bada saaf Yes/No box: Yes laal, No saada.
-- Rejected aur History screens par upar filters, beech mein ginti aur kul rakam, neeche list. Phone par bhi poore filters milenge.
-- Saare labels English mein.
+- Halka, tez aur saaf, SitePe aur Android app jaisa hi andaaz. Pehle tiles, phir table.
+- Rakam paise tak, seedhi line me, kahin kati nahi.
+- Client ka naam aur "Read only" hamesha upar.
+- Phone par ek kolam aur badi tappable lines. Frame me bhi scroll theek.
+- **Settings:**
+  - har client ka ek card: On/Off, ticks, key, Check ka nateeja, ruki hui reports, log;
+  - khatre wale kaam (Off, Rotate, Revoke) par bada Yes/No box: Yes laal, No saada.
+- Saare labels English me, chhote Hinglish hint ke saath.
 
 ## Implementation phases
-Har phase pichle phase ki jaanch poori hone ke baad banega. Pehle se bani cheezon ko (rakam, rights, sign in, purani entries) nahi chhuna hai. Kaam chhote alag-alag hisson mein hoga taaki ek hissa doosre ko na bigaade.
+Har pocket alag hai aur pichla pocket poora jaanch ke baad hi agla banega.
 
-- **Phase 1 (MVP, abhi banega):**
-  - Poore app mein paise tak rakam aur Challan ka bug.
-  - Challan list ek screen mein.
-  - Popup sirf X se band.
-  - BG ke naye niyam (FD zaroori, khaali FD, same site, koi bhi bank) aur BG Purposes master.
-  - FD/BG Edit + Delete.
-  - Data Masters ke saare tabs mein Edit + Delete + history.
-  - Android app page ka Yes/No aur Guide zip.
+**Kya waise hi rahega:**
+- entries aur hisaab;
+- sign-in (company code + phone + PIN, phone link);
+- staff ke rights aur site-limited niyam;
+- Android app;
+- website ki maujooda screens aur reports.
+
+**Naye pockets ka asar:**
+- Naye tag aur settings kisi aur jagah asar nahi karte. Unhe sirf portal padhta hai.
+- Client ka darwaza naya aur alag hai. Purane sign-in ke raste nahi badalte.
+- Sirf ek pocket (bahar ki site ka transfer) SitePe ke padhne ke niyam ko chhuta hai. Woh bhi sirf client ke liye.
+  - Uski shart: hamare har site-limited staff ki har report badlav se pehle aur baad me bilkul ek jaisi rahe.
+
+- **Phase 1 (MVP, abhi banega), 12 pockets:**
+  1. Client Companies master; site aur Individual par client tag; history.
+  2. Client Portal settings: switch, ticks, Downloads, website address, key Create/Rotate/Revoke.
+  3. **Client ka darwaza:**
+     - 5 minute ka ek-baar ka link;
+     - sirf-padhne wala session;
+     - client ka dayra (sites aur ticked reports);
+     - client user nahi banta.
+  4. **Portal pages:** halka page, filters, levels, downloads, frame aur phone.
+  5. **Bhejne se pehle jaanch:** "Other staff", hidden column, bahar ki site ka pehra, apne aap rukna, khulne ki seema.
+  6. **Check:** chaaron jaanch, raat ki aur badlav ke baad wali jaanch, Access log, aur Global History ka nishaan.
+  7. **Bahar ki site ka transfer:** naam ke saath, sirf client ke liye.
+  8. Current Status (client wala roop).
+  9. Site Cost (client wala roop).
+  10. Cash Day Book (client wala roop).
+  11. Subcontract: report, ek subcontractor, cards aur Statement PDF (client wala roop).
+  12. Booking website ke agent ke liye guide zip.
 - **Phase 2:**
-  - Reject ka naya raasta: pehla reject 2nd Opinion mein, final reject har hisaab se hatana, Edit ka wapas purane par aana, FD/BG aur aise kaamon ka check tak haal na badalna.
-  - Aaj ki rejected entries 2nd Opinion mein.
-  - Rejected screen filters ke saath.
+  - **Party reports, har ek apna pocket:** Total Party Dues, Dues & Advance Book, Individual ledgers, Company Insights ke site aur party wale hisse. Saath me jude hue Individuals ki bina-site entries ka niyam.
+  - **Naye pipeline reports:** Real Stock Status (bahar ki site ke stock transfer ke saath) aur Work Programme. Yeh client portal aur Android app dono me aayenge.
+  - **Client Universal Book:** sirf client ki sites aur Individuals ki books.
 - **Phase 3:**
-  - Ultra Global History: har khola hua page, entry aur report; har kaam; chaar tarah ke view; saare filters; Excel/PDF; Android app ke kholne ka record bhi.
+  - client ka logo aur rang;
+  - har mahine apne aap PDF pack (email ya WhatsApp);
+  - client ke andar alag log ke liye alag reports;
+  - photos aur attachments ka On/Off;
+  - Owner ki website aur Android app me "Client company" filter aur Client Portal ka log;
+  - aap kahen to Bank, Loan, CA jaisi reports ke client wale pocket.
 
 ## Assumptions (bina pooche liye gaye faisle)
-- **Rakam:** "Poore app mein paise tak" ka matlab hai Lakh/Crore wale chhote roop bhi hatenge, har jagah poori rakam aayegi. Kisi entry ka save hua number nahi badlega, sirf dikhane ka tareeka badlega.
-- **Challan list** laptop/desktop par bina scroll ke banegi. Phone par card wali list rahegi.
-- **Popup:** Esc bhi popup band nahi karega. Dropdown aur calendar pehle jaise rahenge.
-- **BG:**
-  - Purane BG jinme FD nahi hai, waise hi rahenge. Unhe Edit karte waqt FD zabardasti nahi maangi jayegi.
-  - Linked FD list mein "record only" wali FD bhi aayegi, "Record only" nishaan ke saath.
-  - Ek FD sirf ek BG se judegi.
-  - Purane BG ka Purpose "—" dikhega.
-- **BG Purposes:** 6 tayyar milenge. Owner naye jod sakta hai aur naam badal sakta hai. "Others" hamesha rahega.
-- **FD/BG Delete:** sirf list se hatna hai, mitna nahi. Charges wale BG aur tooti/band FD delete nahi honge.
-- **Data Masters** ka matlab Data Masters page ke tabs hain. Items aur Parties ke apne alag page is kaam mein nahi hain.
-- **Final Reject wapas nahi hoga.** Galti theek karne ke liye nayi entry banegi.
-- **Final reject ke baad entry har hisaab se hategi.** Sirf party ledger se nahi, taaki bank, stock aur ledger aapas mein milte rahein.
-- **"Check tak haal na badle"** wala niyam haal badalne wale kaamon par lagega (FD todna/band/release, BG band, cancel wale kaam). Naye Bill, Payment jaisi entries pehle ki tarah turant hisaab mein aayengi aur final reject par hategi.
-- **History** hamesha rakhi jayegi, kuch purana mitaya nahi jayega.
-- **Sab Preview mein banega.** Live par Owner ke deploy karne ke baad hi jayega. Aaj ki rejected entries ko 2nd Opinion mein laana Live par deploy ke baad apne aap hoga.
+- **Pages Android app jaise honge,** hamari website ki screens nahi. Website ki screens par Edit, Delete, Checking jaise kaam ke button hain. Unhe client ke liye chhupana jokhim hai, isliye wahi pipeline aur ek halka page.
+- **Number:**
+  - Client ke number hamari website ke usi niyam se aate hain jo site-limited staff par lagta hai.
+  - Hamari site-filter wali report se kahin farq ho, to Owner ko Check me har farq rakam aur wajah ke saath dikhta hai.
+- **Bati hui salary:** jis staff ki salary client ki site aur hamari doosri site me bati hai, uski slip client ko nahi dikhti. Uska hissa site ke kul kharche me rehta hai. Yeh SitePe ka aaj ka niyam hai aur badla nahi ja raha.
+- **Checking:** check baaki wali entries bhi dikhti hain (aapki pasand), par Checking ka koi nishaan nahi. Final reject hui entry har jagah se hat jaati hai, jaise website par.
+- **Remarks:** andar ke remarks client ko nahi jaate. Yahi niyam Subcontractor Statement PDF me pehle se hai.
+- **Tag badalne ka asar:**
+  - Site ya Individual ka client badalte hi uski poori purani history naye client ko dikhti hai, aur purane se turant hat jaati hai.
+  - Tag hatane par dikhna band.
+- **Band site:** client ki band (inactive) site "Band" nishaan ke saath dikhti hai.
+- **Projects master** se alag: client company naya master hai.
+- **Live padhna, copy nahi:** client ke server par hamara data jama nahi hota. Off ya Revoke karte hi sab band.
+- **Session:** 60 minute kuch na karne par, ya 12 ghante baad, band.
+- **Seema:** ek client ek minute me 60 report khol sakta hai.
+- **Client ke staff ka naam** wahi likha jaata hai jo unki website bheje. Hum use jaanch nahi sakte.
+- **Pvt Ltd ko SitePe login nahi milega.**
+- **Kaun sambhalega:** client, tags, ticks, key aur ruki report ko dobara On karna, sab sirf Owner aur Super Admin.
+- **Feature sabke liye:** har SitePe company me hoga, par tab tak band rahega jab tak Owner koi client na banaye.
+- **Preview aur Live alag:** sab Preview me banega. Live par Owner ke deploy ke baad jayega. Live ki key Live SitePe me hi banegi.

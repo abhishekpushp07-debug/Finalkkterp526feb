@@ -17,6 +17,8 @@ import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEn
 import { MastersOrderBar } from '../components/masters/MastersOrderBar';
 import { PartyBankEditor, partyBanksOf, partyBanksToSend, partyBankLabel } from '../components/parties/PartyBankAccounts';
 import { cleanPan, panError } from '../components/parties/panRule';
+import { NONE, clientName, saveClientTag, useClients, words } from '../components/clientPortal/clientApi';
+import { ClientChip, ClientFilter, ClientPicker } from '../components/clientPortal/ClientPicker';
 
 const ICON_MAP = { Truck, Building2, UserCog, Users, Landmark, Zap, HardHat };
 const getIconComponent = (iconName) => ICON_MAP[iconName] || Users;
@@ -38,8 +40,13 @@ const formOf = (party) => ({
 });
 
 const PartiesPage = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const { sites } = useSite();
+  // Client Portal tag (owner plan 2026-12-03): Owner / Super Admin set it; the list shows the name and filters by it.
+  const boss = Boolean(user?.is_owner || user?.is_super_admin);
+  const { clients } = useClients();
+  const [partyClient, setPartyClient] = useState(NONE);
+  const [clientFilter, setClientFilter] = useState('all');
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const editId = params.get('edit');
@@ -98,6 +105,7 @@ const PartiesPage = () => {
       const party = res.data.party;
       setActiveTab(party.party_type);
       setEditParty(party);
+      setPartyClient(party.client_company_id || NONE);
       setFormData(formOf(party));
       setBanksChanged(false);
       setShowDialog(true);
@@ -118,7 +126,7 @@ const PartiesPage = () => {
     setHasMore(false);
     loadParties(null, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, debouncedSearch]);
+  }, [activeTab, debouncedSearch, clientFilter]);
 
   const loadParties = useCallback(async (cursor = null, isReset = false) => {
     // Cancel in-flight request on filter change
@@ -133,6 +141,7 @@ const PartiesPage = () => {
       const response = await partyAPI.getParties(activeTab, debouncedSearch || undefined, {
         limit: PAGE_SIZE,
         cursor: cursor || undefined,
+        client_company_id: clientFilter === 'all' ? undefined : clientFilter,
       });
       const d = response.data;
       const rows = d.data || [];
@@ -156,7 +165,7 @@ const PartiesPage = () => {
       setLoadingMore(false);
       setInitialLoad(false);
     }
-  }, [activeTab, debouncedSearch]);
+  }, [activeTab, debouncedSearch, clientFilter]);
 
   // Infinite scroll handler
   const handleScroll = useCallback(() => {
@@ -178,14 +187,21 @@ const PartiesPage = () => {
       // Bank accounts go only when they were touched here: an untouched party keeps what it has.
       const { bank_accounts: bankRows, ...fields } = formData;
       const banks = banksChanged || !editParty ? { bank_accounts: partyBanksToSend(bankRows) } : {};
+      const tag = async id => {
+        if (!boss) return;
+        try { const said = await saveClientTag('party', id, editParty?.client_company_id, partyClient); if (said) toast.success(said); }
+        catch (tagError) { toast.error(words(tagError, 'Client company nahi lagi')); }
+      };
       if (editParty) {
         if (returnTo && !formData.item_category_ids.length) { toast.error('Kam se kam ek item category chuniye'); return; }
         await partyAPI.updateParty(editParty.id, { ...fields, ...banks, party_type: editParty.party_type });
         toast.success('Party updated successfully!');
+        await tag(editParty.id);
         if (returnTo) { navigate(returnTo.back); return; }
       } else {
-        await partyAPI.createParty({ ...fields, ...banks, party_type: activeTab });
+        const made = await partyAPI.createParty({ ...fields, ...banks, party_type: activeTab });
         toast.success('Party created successfully!');
+        await tag(made.data?.party?.id);
       }
       setShowDialog(false);
       resetForm();
@@ -201,6 +217,7 @@ const PartiesPage = () => {
 
   const openEditDialog = (party) => {
     setEditParty(party);
+    setPartyClient(party.client_company_id || NONE);
     setFormData(formOf(party));
     setBanksChanged(false);
     setShowDialog(true);
@@ -213,6 +230,7 @@ const PartiesPage = () => {
 
   const resetForm = () => {
     setEditParty(null);
+    setPartyClient(NONE);
     setBanksChanged(false);
     setFormData({
       party_type: activeTab,
@@ -315,6 +333,7 @@ const PartiesPage = () => {
                 data-testid="search-parties"
                 style={{ width: '100%', height: 36, paddingLeft: 30, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} />
             </div>
+            {clients.length > 0 && <div style={{ marginBottom: 12 }}><ClientFilter clients={clients} value={clientFilter} onChange={setClientFilter} testId="parties-client-filter" /></div>}
 
           {loading ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0' }}><div style={{ width: 28, height: 28, borderRadius: '50%', border: '3px solid rgba(37,99,235,0.2)', borderTopColor: '#2563eb', animation: 'spin 0.8s linear infinite' }} /></div>
@@ -342,6 +361,7 @@ const PartiesPage = () => {
                         <div>
                           <h3 className="font-semibold text-slate-800">{party.name}</h3>
                           {party.code && <p className="text-xs text-slate-500">{party.code}</p>}
+                          <ClientChip name={clientName(clients, party.client_company_id)} testId={`party-client-${party.id}`} />
                         </div>
                       </div>
                       {hasPermission('master_party') && (
@@ -515,6 +535,8 @@ const PartiesPage = () => {
                 </div>
               )}
             </div>
+            {boss && <ClientPicker clients={clients} value={partyClient} onChange={setPartyClient} noneLabel="None (apna)" testId="party-client-picker"
+              hint="Client Portal ke liye. Client wale staff ka naam client ko dikhta hai; baaki staff 'Other staff' dikhte hain." />}
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
               <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="save-party-btn">{editParty ? 'Update' : 'Create'}</Button>

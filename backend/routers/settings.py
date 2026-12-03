@@ -386,6 +386,7 @@ async def get_parties(
     cursor: Optional[str] = None,
     sort_by: str = "name_lower",
     sort_dir: str = "asc",
+    client_company_id: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
     import time as _t
@@ -414,6 +415,8 @@ async def get_parties(
         filters["status"] = status
     if search:
         filters["name_lower"] = {"$regex": re.escape(search.lower().strip()), "$options": "i"}
+    if client_company_id:   # Client Portal tag filter: "none" = Individuals with no client company
+        filters["client_company_id"] = {"$in": [None, ""]} if client_company_id == "none" else client_company_id
 
     fh = make_filters_hash(filters)
     query = {**filters}

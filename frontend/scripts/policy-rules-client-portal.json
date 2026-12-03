@@ -1,0 +1,7 @@
+[
+  {"match": ["components/clientPortal/ClientPortalCard.jsx|"], "decision": {"action": "explicit"}},
+  {"match": ["components/clientPortal/KeyPanel.jsx|"], "decision": {"action": "explicit"}},
+  {"match": ["components/clientPortal/CheckPanel.jsx|"], "decision": {"action": "explicit"}},
+  {"match": ["components/clientPortal/ClientCompaniesTab.jsx|"], "decision": {"action": "explicit"}},
+  {"match": ["pages/ClientPortalPage.jsx|"], "decision": {"action": "explicit"}}
+]

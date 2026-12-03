@@ -43,6 +43,8 @@ const specs = [
   ['settings/backups', 'operations.admin'], ['settings/seed-center', 'operations.seed'], ['settings/ci-pipeline', 'operations.ci'],
   // Owner only (the page and the server both refuse anyone else): phones of the Android app, and the Emergency Lock codes.
   ['settings/android-app|settings/security', 'admin.access_control'],
+  // Owner / Super Admin only (owner plan 2026-12-03): the Client Portal (the page and the server both refuse anyone else).
+  ['settings/client-portal', 'admin.access_control'],
   ['work-programme|work-programme/matrix/:siteId|work-programme/stage/:stageId|work-programme/boq/:siteId|work-programme/materials/:siteId|work-programme/reconciliation/:siteId|work-programme/approvals|work-programme/templates', 'operations.work_programme'],
   ['work-programme/reports|work-programme/reports/real-stock-status', 'reports.wp_reports'],
   ['reports', 'reports.simple_reports'], ['reports/expenses', 'reports.expense_reports'], ['reports/inventory', 'reports.inventory_reports'],

@@ -509,6 +509,9 @@ app.include_router(owner_app_router)
 # Phase 3: linking a phone, and the Emergency Lock's Settings pages
 from routers.owner_app_phone import router as owner_app_phone_router
 app.include_router(owner_app_phone_router)
+# SitePe Client Portal (owner plan 2026-12-03): a client company reads its own sites from its own website, read only
+from routers.client_portal import router as client_portal_router
+app.include_router(client_portal_router)
 
 # ── CI Pipeline Router ──
 from routers.ci import router as ci_router
@@ -885,6 +888,18 @@ async def command_and_settlement_indexes():
     await emergency_indexes()
     from owner_app.phone import ensure_indexes as phone_indexes
     await phone_indexes()
+    from client_portal.store import ensure_indexes as client_portal_indexes
+    await client_portal_indexes()
+    # Client Portal: when a report's own code changed, every client's Check runs again by itself (in the background).
+    from client_portal.checker import after_change
+
+    async def client_check_later():
+        await asyncio.sleep(90)
+        try:
+            await after_change(app)
+        except Exception:   # noqa: BLE001  a check never stops the server
+            logging.getLogger(__name__).exception("CLIENT_PORTAL_AFTER_CHANGE")
+    asyncio.get_running_loop().create_task(client_check_later())
     # A11: free companies whose save died with a server (lease lapsed); then keep checking in the background.
     from business_commands.recovery import sweep_forever
     asyncio.get_running_loop().create_task(sweep_forever(raw_db))
