@@ -38,7 +38,7 @@ def pair(owner, site):
 
 def test_owner_disconnects_both_stay_and_same_name_links_again(owner, site, pair):
     w, stage_id = pair["work"], pair["stage_id"]
-    assert owner.post(f"{SW}/{w['id']}/unlink-wp", json={"reason": "x"}, timeout=60).status_code == 422
+    assert owner.post(f"{SW}/{w['id']}/unlink-wp", json={"reason": "x"}, timeout=60).status_code == 400
     r = owner.post(f"{SW}/{w['id']}/unlink-wp", json={"reason": "TEST galat stage se juda"}, timeout=60)
     assert r.status_code == 200 and "juda nahi" in r.json()["message"], r.text
     doc = DB.site_works.find_one({"id": w["id"]}, {"_id": 0})

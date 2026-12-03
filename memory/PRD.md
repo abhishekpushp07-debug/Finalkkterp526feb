@@ -520,3 +520,9 @@ Changes vs the discussion note above (owner's later answers):
 
 ## Working method (owner 2026-12-03)
 - Every agent on this project follows /app/memory/product/lean-context/SKILL.md (+ ctx.py helpers, EMERGENT_NOTES.md). Golden rules and testing rules stay first.
+
+## 2026-12-03 — Subcontract pockets complete (S0-S9) + Statement PDF + Work Disconnect (Preview)
+- Subcontractor Statement PDF (report filters; total paid; subcontracts; bills; full ledger running balance; nothing internal), Download + phone share; also from the owner app.
+- Work Disconnect (Owner / Super Admin, reason, both sides kept; same name relinks on the next sync).
+- S9 owner app: Subcontract Report, one-subcontractor level, Subcontract cards; read only; guide 3.2.0.
+- Details: /app/plan/subcontract_plan.md section 8, /app/memory/OWNER_APP_PROGRESS.md, test_reports/iteration_358.json.

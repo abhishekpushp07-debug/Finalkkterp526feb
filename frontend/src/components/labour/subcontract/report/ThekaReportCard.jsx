@@ -52,7 +52,7 @@ const Bills = ({ t }) => {
 export const ThekaReportCard = ({ t }) => {
   const m = t.money;
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm" data-testid={`sc-report-theka-${t.id}`}>
+    <div className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm" data-testid={`sc-report-theka-${t.id}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-[11px] font-semibold text-slate-500">{t.site_name}{t.start_date && ` · ${formatDate(t.start_date)} se`}</p>

@@ -1,0 +1,32 @@
+{
+  "summary": "Tested 3 pockets on Preview (ST7301 / TEST P13 Photo Site / Ramesh hz24270). BACKEND: the existing tests pass: test_subcontract_statement (4), test_work_disconnect (2), test_owner_app_s9_subcontract (4). One test was first skipped by the 429 sign-in limit and passed on rerun. A new edge file, test_iter358_statement_disconnect_s9.py, passes 6/6. It checks: a from..to statement ties to /ledgers X-Statement-Closing and cash_paid_net; filename uses 2026-11-01_to_<today> and start_to_<today>; the all-sites PDF has none of the internal words; unknown party gives 404; from>to gives 400; a bad date gives 400/422; no sign-in gives 401/403; the catalog puts 'subcontract' right after 'pc'; unknown filter gives 400 on report and cards; /check opens and is ok; the owner-app file with date_from is the same as the website PDF (filename + page count); the owner-app file with from>to gives 400; POST on the read-only report gives 404/405; supervisor and checker catalogs do not list subcontract.report; unlink on an unknown work gives 404; unlink on an unlinked work gives 409; a reason that is only spaces + 1 char gives 400; an empty body gives 422. FRONTEND: Statement PDF button on the Subcontract Report downloads Subcontractor_Statement_Ramesh_hz24270_start_to_2026-12-03.pdf and shows the toast 'Ramesh hz24270 statement downloaded'. With 'Is mahine' + site TEST P13, the request carries date_from=2026-12-01&date_to=2026-12-03&site_ids=<site>. Desktop has no Share button (as expected). On a phone viewport with navigator.share stubbed, 'WhatsApp / Share' shows and shares the PDF. Existing Excel/PDF exports still download and tiles still render. Work Disconnect UI as Owner: Disconnect button in the WP cell; confirm is disabled at 0 and 2 chars and enabled at 3+; the success toast shows; the cell turns '—'; the row stays; 'Rehne do' cancels. All TEST works and stages made are deleted.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SiteWorksTab ReasonBox (Work Disconnect)", "issue": "The reason box is drawn above the Works table, not next to the row. On a site with many works (TEST P13 has 61), clicking 'Disconnect' on a row further down opens the box about 2476px above the viewport (bounding box y=-2476). The user sees nothing happen and has to scroll up to find it.", "selector": "[data-testid=site-work-unlink-box]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Subcontract Report (390px phone)", "issues": ["Subcontract cards inside the contractor segment look clipped on the right edge ('Chalu' chip, amount and '14% plan' cut at the viewport edge). Probably from before this work (S7), but worth checking with overflow / min-w-0."]},
+      {"screen": "Subcontract Report filters", "issues": ["From/To use the browser's native date input (BudgetPeriod, existing), not the shadcn calendar."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter358_statement_disconnect_s9.py", "/app/backend/tests/test_subcontract_statement.py", "/app/backend/tests/test_work_disconnect.py", "/app/backend/tests/test_owner_app_s9_subcontract.py", "/app/test_reports/pytest/iter358_new.xml", "/app/test_reports/pytest/iter358_extra.xml"],
+  "action_items": [
+    "SiteWorksTab: after Disconnect is clicked, scroll the ReasonBox into view and focus its input (or show it as a dialog / inline under the row)",
+    "Optional: check horizontal clipping of subcontract cards on the 390px phone view of the Subcontract Report"
+  ],
+  "critical_code_review_comments": [
+    "Who may get the statement is decided in three places: route policy = labour_register.export, handler = boss or ledgers.view, report() = sees_money (boss or bill maker). The owner-app statement_file shows the block only with ledgers.view AND labour_register.export, but the website button checks only export (ScopedControl). So a bill maker with export but without ledgers.view sees the website button and gets a 403 toast. Consider also hiding the button without ledgers.view, or document this.",
+    "unlink_wp: reason length is checked after whitespace is collapsed (good), but Pydantic min_length is checked on the raw string, so '   a   ' returns 400 while 'x' returns 422. Two codes for the same mistake; minor.",
+    "subcontract_statement.busy() mixes 'and' and 'or' without brackets (t['kaam'] and any(...) or ...). It is correct today because 'and' binds tighter, but brackets would make it clear.",
+    "The supervisor (9111107302) cannot open Data Masters > Site Works, so hiding the Disconnect button for non-Owners was checked only in code (boss = is_owner || is_super_admin) and by the backend 403, not in the UI."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter358_statement_disconnect_s9.py"],
+  "success_rate": {"backend": "100% (16/16 incl. new edges)", "frontend": "95% (all flows work; 1 UX issue with where the reason box appears)"},
+  "seed_data_creation": "Temporary only: TEST WD/I358/UI WD works + WP stages made through the API and deleted afterwards (DB check: 0 left). No bills or payments made.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Sign-in is rate limited (~10/min, then 5 min 429). The new test file caches tokens in /tmp/iter358_tokens.json. The UI uses localStorage token + /settings/masters?tab=site-works (select data-testid site-works-site) and /labour-register/subcontract-report. Party Ramesh hz24270 id 75781069-e88d-4795-a3ab-a9d3648a7933, site TEST P13 Photo Site id deb974e0-4e0b-4090-aeaf-5a6a9a5b902f. Fixture works 'test wp 7F2B plinth', 'TEST WP 7F2B 1st Floor', 'TEST WP 7F2B Foundation' are linked: do not disconnect them.",
+  "test_credentials": "ST7301 9111107301 (owner), 9111107302 (supervisor), 9111107303 (checker), PIN from /app/memory/test_credentials.md"
+}

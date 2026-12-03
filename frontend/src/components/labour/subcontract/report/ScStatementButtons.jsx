@@ -3,6 +3,7 @@ import { Download, Loader2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../../../../services/managedAxios';
 import { ScopedControl } from '../../../access/ScopedControl';
+import { useAuth } from '../../../../context/AuthContext';
 import { deliver, download, fileName } from '../../../reports/PartyStatementButton';
 import { errText } from '../../lrKit';
 import { readError } from '../ThekaPdfButton';
@@ -15,6 +16,8 @@ const pill = 'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 t
 // One subcontractor's statement (report's dates and sites): total paid, subcontracts, bills, full ledger with running balance.
 export const ScStatementButtons = ({ partyId, partyName, period, siteIds }) => {
   const [busy, setBusy] = useState('');
+  const { user, hasPermission } = useAuth();
+  if (!(user?.is_owner || user?.is_super_admin || hasPermission('operations.ledgers.view'))) return null;   // the statement is the full ledger: the website's own Ledger right
   const make = async how => {
     setBusy(how);
     try {

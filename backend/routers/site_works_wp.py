@@ -19,7 +19,7 @@ class SyncBody(BaseModel):
 
 
 class UnlinkBody(BaseModel):
-    reason: str = Field(min_length=3, max_length=300)
+    reason: str = Field(default="", max_length=300)   # length checked after spaces are folded: one 400 for every too-short reason
 
 
 async def sides(cid, site_id):

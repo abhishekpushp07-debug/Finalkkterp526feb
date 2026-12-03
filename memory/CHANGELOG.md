@@ -995,3 +995,9 @@
 
 ## 2026-12-03 Names: Work / Subcontract / Subcontractor / Old Deals
 - Wording sweep across Subcontract pocket (tab, cards, dialogs, entry picker, bills, report, Excel/PDF, theka PDF -> SUBCONTRACT SHEET), Site Works master, Old Deals tab + backend messages. No data / API / testid change. subcontracts.shown() shows stored 'Theka ...' history rows as 'Subcontract ...'. rangeExportKit: optional detail.title (default unchanged). Tests updated (iter352, iter353) + new test_subcontract_wording_iter357.py. iteration_357 passed.
+
+## 2026-12-03 — Subcontractor Statement PDF, Work Disconnect, S9 Owner app Subcontract (Preview)
+- Statement: `backend/subcontract_statement.py`, `GET /api/labour-register/subcontracts/statement/{party_id}`; buttons `ScStatementButtons.jsx` on each S7 contractor segment (Download; phone WhatsApp / Share). Ties to /ledgers statement closing to the paisa; no Checking / remarks / Fixed plan.
+- Work Disconnect: `POST /api/masters/site-works/{work_id}/unlink-wp` (Owner / Super Admin, reason); Site Works WP cell 'Disconnect'. Same name relinks on next sync (owner choice).
+- S9: `owner_app/r_subcontract.py` (subcontract.report / .contractor / .cards), `/files/subcontract-statement/{party_id}`, `registry.allowed` `also`; guide 3.2.0 (58 reports).
+- Tests: test_subcontract_statement (4), test_work_disconnect (2), test_owner_app_s9_subcontract (4), test_iter358_statement_disconnect_s9 (6); iteration_358.

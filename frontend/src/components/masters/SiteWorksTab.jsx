@@ -1,6 +1,6 @@
 // Data Masters > Site Works (Subcontract S1): each site's own list of works (Foundation, Plinth, 1st Floor...).
 // It grows any time; only the name is needed. Labour Register's Subcontract tab picks its works from here.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeftRight, ArrowUp, Edit, Layers, Loader2, Plus, Unlink } from 'lucide-react';
 import { toast } from 'sonner';
@@ -62,9 +62,15 @@ export const SiteWorksTab = ({ hasPermission }) => {
   const [form, setForm] = useState(null);
   const [syncing, setSyncing] = useState(false);
   const [unlinking, setUnlinking] = useState(null);
+  const unlinkBox = useRef(null);
   const { user } = useAuth();
   const boss = Boolean(user?.is_owner || user?.is_super_admin);
   const siteId = params.get('site') || '';
+  useEffect(() => {   // the box sits above the table: bring it to the eye from a row far down
+    if (!unlinking || !unlinkBox.current) return;
+    unlinkBox.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    unlinkBox.current.querySelector('input')?.focus({ preventScroll: true });
+  }, [unlinking]);
   const sync = { in: can => can.create && hasPermission('operations.work_programme.view'), out: can => can.edit && hasPermission('operations.work_programme.create') };
   const can = { create: hasPermission('masters.site_work.create'), edit: hasPermission('masters.site_work.edit'), delete: hasPermission('masters.site_work.delete') };
   const inUse = useInUse(`${API}/in-use?site_id=${encodeURIComponent(siteId)}`, Boolean(siteId) && can.delete, works);
@@ -103,9 +109,9 @@ export const SiteWorksTab = ({ hasPermission }) => {
         : loading ? <div className="flex h-32 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-sky-500" /></div>
         : !works.length ? <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500" data-testid="site-works-empty">Is site par abhi koi Work nahi. "Add work" se jodiye, pehle din poori list zaroori nahi.</p>
         : <div className="space-y-3 overflow-x-auto">
-          {unlinking && <ReasonBox testId="site-work-unlink-box" confirm="Disconnect karo" onClose={() => setUnlinking(null)} onDone={() => { setUnlinking(null); changed(); }}
+          {unlinking && <div ref={unlinkBox}><ReasonBox testId="site-work-unlink-box" confirm="Disconnect karo" onClose={() => setUnlinking(null)} onDone={() => { setUnlinking(null); changed(); }}
             text={`'${unlinking.name}' ko Work Programme stage${unlinking.wp_stage_name ? ` '${unlinking.wp_stage_name}'` : ''} se todna hai? Dono delete nahi honge: Work, uske Subcontract aur entries yahin rahenge, stage aur uska plan Work Programme me. Naam same raha to agli 'Work Programme sync' inhe dobara jod degi.`}
-            run={reason => axios.post(`${API}/${unlinking.id}/unlink-wp`, { reason }).then(r => r.data)} />}
+            run={reason => axios.post(`${API}/${unlinking.id}/unlink-wp`, { reason }).then(r => r.data)} /></div>}
           <table className="w-full table-glossy" data-testid="site-works-table">
             <thead><tr><th>#</th><th>Work</th><th>Plan</th><th>Above plan</th><th>Note</th><th>Work Programme</th><th>Actions</th></tr></thead>
             <tbody>{works.map((w, i) => <WorkRow key={w.id} work={w} index={i} total={works.length} can={can} inUse={inUse[w.id]} onEdit={setForm} onMove={move} onDeleted={changed} onUnlink={boss ? setUnlinking : null} />)}</tbody>

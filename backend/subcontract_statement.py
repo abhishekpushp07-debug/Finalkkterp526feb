@@ -57,7 +57,8 @@ def grid(cols, rows, width, total=None, shade=()):
 
 def busy(t):
     """Shown: an open subcontract, or one with work, attendance or a bill / held retention in the period."""
-    return t["status"] == "active" or t["kaam"] and any(k["qty"] for k in t["kaam"]) or t["haazri"] or any(t["money"][k] for k in ("billed_gross", "retention_held"))
+    return (t["status"] == "active" or any(k["qty"] for k in t["kaam"]) or bool(t["haazri"])
+            or any(t["money"][k] for k in ("billed_gross", "retention_held")))
 
 
 def subcontract_table(c, width):
