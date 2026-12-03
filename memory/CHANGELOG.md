@@ -989,3 +989,6 @@
 ## 2026-12-03 S8 Labour Deals freeze
 - backend/labour_deals.py (FROZEN, not_frozen, part_for_entry rule, list frozen flag), backend/labour_kist.py (kist refused). Frontend: LabourRegisterPage (tab 'Purane Deals', kist top button removed, subtitle), DealsTab (frozen note, no write buttons, 'Ruka hua' chip), LabourEntryForm (no part picker for new entries). S7 report default To = IST today.
 - Tested: iteration_356 (backend 11/11, frontend 100%).
+
+## 2026-12-03 Lean Context skill saved
+- /app/memory/product/lean-context/{SKILL.md, ctx.py, EMERGENT_NOTES.md}. ctx.py run in this pod: email, 3 phones (IN/US/UK), card, Aadhaar, PAN masked and restored exactly; date, amount, year, IP left alone; run() keeps tail + exit code; poll() survives errors; note()/changed()/wipe_pii() work. No app code changed.
