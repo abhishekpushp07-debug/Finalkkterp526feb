@@ -30,6 +30,7 @@ export const PackSummary = ({ client, p }) => (
         </div>
       ))}
     </div>
+    {p.visible === false && <p className="mt-2 text-xs font-semibold text-rose-700" data-testid={`pack-summary-hidden-${client.id}`}>Client ko yeh pack abhi nahi dikh raha: iski koi report ab Off hai, ya site badli, ya pack Off hai. Pack dobara banaiye.</p>}
     {p.skipped.length > 0 && <p className="mt-2 text-xs font-semibold text-amber-800" data-testid={`pack-summary-skipped-${client.id}`}>Pack me nahi aayi: {p.skipped.join('; ')}</p>}
   </div>
 );

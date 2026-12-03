@@ -76,7 +76,7 @@ def asked_reports(body):
         return None
     if not isinstance(asked, list) or len(asked) > MOST_REPORTS or not all(isinstance(r, str) for r in asked):
         raise HTTPException(400, "reports: report ID ki list bhejiye (guide: 04-REPORTS.md)")
-    unknown = sorted(set(asked) - set(ready.tickable()))
+    unknown = sorted(set(asked) - set(ready.tickable()) - {ready.BOOK_ID})
     if unknown:
         raise HTTPException(400, f"Yeh report ID SitePe me nahi: {', '.join(unknown[:5])}")
     return sorted(set(asked))
@@ -102,7 +102,7 @@ async def open_link(request, raw_key, body):
     if not await site_ids_of(row["company_id"], row["client_id"]):
         raise HTTPException(403, NO_SITE)
     reports = asked_reports(body)
-    if reports is not None and not set(reports) & set(portal_of(client)["reports"]):
+    if reports is not None and not set(reports) & {*portal_of(client)["reports"], ready.BOOK_ID}:
         raise HTTPException(403, NO_REPORT)
     code = await make_code(row["company_id"], row["client_id"], row["id"], staff_name((body or {}).get("staff_name")),
                            role=staff_name((body or {}).get("role"))[:60], reports=reports)
@@ -186,7 +186,7 @@ async def session_user(payload, context):
             "permission_keys": rights, "permissions": sorted(set(aliases_for(rights))), "assigned_site_ids": sorted(sites), "roles": [], "role_ids": [],
             "direct_permission_keys": [], "phone": "",
             "client_portal": {"client_id": client["id"], "session_id": s["id"], "staff_name": s.get("staff_name") or "", "role": s.get("role") or "",
-                              "restricted": allowed is not None,
+                              "book": allowed is None or ready.BOOK_ID in allowed,
                               "preview": bool(s.get("preview")),
                               "ticks": ticks, "downloads": p["downloads"], "paused": p["paused"]}}
     context["resolved_user"] = user

@@ -44,8 +44,10 @@ Answer (200): `{{"url": "https://.../api/client-portal/app?c=...", "expires_in":
 - **Role-wise reports**: your admin decides which reports each role sees (list of ids in `04-REPORTS.md`, or live from
   `GET {{SITEPE_BASE_URL}}/api/client-portal/v1/reports-catalog` with the same `X-SitePe-Key` header, server only).
   Send that person's ids in `reports` and their role name in `role` (shown in SitePe's access log, max 60 characters).
-  SitePe shows only those reports, and only the ones the SitePe owner has turned On for you. No `reports` = every report that is On.
-  The person's monthly pack shows in the portal only when every report in it is one of their own.
+  SitePe shows only those reports, and only the ones the SitePe owner has turned On for you. No `reports` = every report that is On
+  (and the Universal Book); an empty list `[]` = nothing (the link is refused).
+  The person's monthly pack shows in the portal only when every report in it is one of their own; the monthly Universal Book only when
+  their list has `universal-book`.
 
 ## 3. The button (your frontend)
 - Label: **Site Reports**.
@@ -120,7 +122,8 @@ def reports_md():
     """04-REPORTS.md: the complete report setup for the client's admin (owner rule 2026-12-03: their admin puts role access on these)."""
     rows = ready.catalog()
     lines = ["# 04 — Every SitePe report (for your admin's role-wise access)", "",
-             f"{len(rows)} reports. Send a person's ids in `reports` (see 01-STEPS.md). The pages inside a report open with it.", "",
+             f"{len(rows) - 1} reports and the monthly Universal Book. Send a person's ids in `reports` (see 01-STEPS.md); the pages inside a report open",
+             "with it. No `reports` = everything the SitePe owner turned On; an empty list = nothing.", "",
              "| # | id | Report | Group | What it shows | Pages inside |", "|---|---|---|---|---|---|"]
     lines += [f"| {i} | `{r['id']}` | {r['name']} | {r['group']} | {r['about']} | {', '.join(r['inside']) or '—'} |" for i, r in enumerate(rows, 1)]
     lines += ["", "## Role examples (a starting point; your admin decides)", ""]

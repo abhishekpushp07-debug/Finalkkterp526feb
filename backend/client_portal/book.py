@@ -54,7 +54,6 @@ from .store import (
 logger = logging.getLogger(__name__)
 books = raw_db.client_portal_books
 CHAPTERS = ["status", "sites", "stock", "items", "wp", "purchases", "dues", "register", "parties", "definitions", "checks"]
-NEEDS = {"current-status", "real-stock-status", "work-programme", "total-party-dues"}   # a person with a role sees the book only with all of these
 PARTY_KEEPS = ("id", "name", "party_type")
 NOT_HERE = {"Budget, Spent, Special Expense", "Company Insights card"}
 COMPANY_ONLY = {"P2 Receivables", "BG Amount", "Interest Accrued"}   # the portal's Current Status leaves these out too (ready.COMPANY_ONLY_TILES)
@@ -247,7 +246,7 @@ async def make_now(user, app, client_id):
     _running.add(task)
     task.add_done_callback(_running.discard)
     await history(cid, client_id, "Universal Book banayi", uid, name, month=month)
-    return {"message": f"{client['name']}: {month_words(month)} ki Universal Book ban rahi hai (2-3 minute). Ban kar list me dikhegi" +
+    return {"message": f"{client['name']}: {month_words(month)} ki Universal Book ban rahi hai (1-3 minute). Ban kar list me dikhegi" +
                        (" aur mail jayegi." if book_of(client)["enabled"] else ".")}
 
 
@@ -263,16 +262,16 @@ def view(row, owner=False):
 
 async def owner_list(user, client_id):
     need_boss(user)
-    await client_of(user["company_id"], client_id)
+    client = await client_of(user["company_id"], client_id)
     await books.update_many({"company_id": user["company_id"], "client_id": client_id, "status": "making", "made_at": {"$lt": now() - timedelta(minutes=STUCK_MINUTES)}},
                             {"$set": {"status": "failed", "error": "Banate waqt server ruk gaya. Dobara banaiye."}})
     rows = await books.find({"company_id": user["company_id"], "client_id": client_id}, {"_id": 0}).sort("made_at", -1).to_list(24)
-    return {"books": [view(r, owner=True) for r in rows]}
+    return {"books": [{**view(r, owner=True), "visible": r["status"] == "ready" and not r.get("replaced") and await still_fine(client, r)} for r in rows]}
 
 
 async def still_fine(client, row, person=None):
-    """Given out only while the book is On and its sites are still the client's (and, for a person with a role, all of NEEDS are theirs)."""
-    if not book_of(client)["enabled"] or (person is not None and person.get("restricted") and not NEEDS <= set(person["ticks"])):
+    """Given out only while the book is On and its sites are still the client's (and, for a person with a role, when the role's list names it)."""
+    if not book_of(client)["enabled"] or (person is not None and not person.get("book")):
         return False
     return set(row.get("site_ids") or ["-"]) <= set(await site_ids_of(client["company_id"], client["id"]))
 

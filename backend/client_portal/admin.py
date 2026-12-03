@@ -90,7 +90,7 @@ async def overview(user):
                     "portal": {**p, "paused": {k: {**v, "at": iso(v.get("at"))} for k, v in p["paused"].items()}},
                     "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites],
                     "individuals": await raw_db.parties.count_documents({"company_id": cid, "client_company_id": c["id"]}),
-                    "keys": [key_view(k) for k in ks], "last_open": {"at": iso(last["at"]), "staff_name": last.get("staff_name")} if last else None})
+                    "keys": [key_view(k) for k in ks], "last_open": {"at": iso(last["at"]), "staff_name": last.get("staff_name"), "role": last.get("role") or ""} if last else None})
     return {"enabled": bool(on.get("enabled")), "clients": out, "reports": tick_list()}
 
 

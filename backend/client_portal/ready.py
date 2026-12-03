@@ -77,10 +77,13 @@ ROLE_EXAMPLES = {
     "Director": "all",
     "Super Admin": "all",
     "Accountant": ["current-status", "site-cost", "cash-day-book", "subcontract.report", "total-party-dues", "dues-advance-book", "ledger",
-                   "company-insights.suppliers", "company-insights.parties", "company-insights.site-parties"],
+                   "company-insights.suppliers", "company-insights.parties", "company-insights.site-parties", "universal-book"],
     "Project Manager": ["current-status", "site-cost", "real-stock-status", "work-programme", "subcontract.report", "subcontract.cards",
                         "company-insights.site-suppliers"],
 }
+
+
+BOOK_ID = "universal-book"   # not a report page: the client's monthly Universal Book (PDF); a role gets it only when its list names it
 
 
 def catalog():
@@ -92,6 +95,8 @@ def catalog():
         inside = [registry.REPORTS[x]["name"] for x in sorted(opened([rid]) - {rid}) if x in registry.REPORTS]
         out.append({"id": rid, "name": spec["name"], "group": groups.get(spec["group"], spec["group"]), "about": READY[rid].get("about") or spec.get("meaning") or "",
                     "inside": inside})
+    out.append({"id": BOOK_ID, "name": "Universal Book (monthly PDF)", "group": "Monthly files",
+                "about": "Har mahine pichhle mahine ki Universal Report book, sirf aapki sites ki (jab SitePe owner ise On rakhe).", "inside": []})
     return out
 
 

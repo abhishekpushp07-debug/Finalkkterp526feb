@@ -1,0 +1,40 @@
+{
+  "summary": "Tested Client Portal roles (role/reports on open-link), reports catalog + guide zip, pack summary card, client Universal Book (make/mail/PDF privacy/client+role access/mail-link rules) and the UI on the live TEST client 'TEST CP Alpha Infra Pvt Ltd' (FU1750). New suite test_client_portal_roles_book_alpha_iter362.py: 13 tests, 12 pass + 1 real failure (overview last_open has no role). The first catalog failure was the test's own mistake (json \\u2212 escape) and is fixed. Owner Universal Report regression test_universal_report_iter261.py: 16/16 pass. UI: pack summary card, Universal Book panel (switch, make, spinner, row info/mail, PDF download), access log '(role)', client page header ' · name (Role)', Universal Book group and PDF download, and a restricted link (reports=['real-stock-status']: one report, no packs/books) all work. Alpha state restored: ticks unchanged, portal On, book On, pack On, Office + Site A tagged to Alpha, company switch On.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/client-portal/admin/overview", "issue": "clients[].last_open only has {at, staff_name} and no role (client_portal/admin.py line 93). ClientPortalCard.jsx line 73 reads client.last_open.role, so the card's 'Last open (name · role)' never shows the role. The brief says overview last_open carries role. Fix: add \"role\": last.get(\"role\") to the dict."},
+      {"endpoint": "GET /api/client-portal/v1/packs", "issue": "Not a code bug, but confusing. Alpha's live November pack (34cddc64) was made with 12 reports (Site Cost, Cash Day Book, Total Party Dues ...). The Owner now ticks only 7. pack.still_fine therefore hides it from every client session, even Director with no list. On the client page cp-packs is missing, yet the Owner's pack summary card still shows 'Mail gayi' with no sign the client cannot see it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ClientPortalCard 'Last open' line", "issue": "The role is never shown because the backend does not send last_open.role (see backend minor issue).", "selector": "ClientPortalCard.jsx line 73", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Settings → Client Portal → Monthly pack", "issues": ["When the live pack has a report that is now unticked, add a short note on the pack summary card, e.g. 'Client ko nahi dikh raha: report Off, pack dobara banaiye'."]},
+      {"screen": "Universal Book make message", "issues": ["The toast says '2-3 minute', but in preview the book was ready in about 4 s. Wording only."]},
+      {"screen": "Client page", "issues": ["Real Stock Status is listed under the 'WORK PROGRAMME' group heading, both for Director and for the restricted person. Check that this grouping is intended."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_client_portal_roles_book_alpha_iter362.py", "/app/backend/tests/tools/iter362_make_links.py", "/app/test_reports/pytest/iter362_roles_book.xml"],
+  "action_items": [
+    "client_portal/admin.py overview: add role to last_open ({'at','staff_name','role'}).",
+    "Optional: show a hint on the pack summary card when the live pack is hidden from the client because its reports are no longer all ticked (still_fine is false).",
+    "Product check: the Book includes Dues/Party pages for a session with no role list even when the Owner did not tick total-party-dues (Alpha). For the same client, a person with a role list can never see the book, because NEEDS needs total-party-dues and Alpha does not tick it. Confirm this asymmetry is intended."
+  ],
+  "critical_code_review_comments": [
+    "book.still_fine checks NEEDS only for restricted persons. Unrestricted sessions get dues and party chapters regardless of the portal ticks. The Book's own switch may be the intended gate, but the rule is inconsistent with the role path.",
+    "door.open_link: reports=[] gives 403 NO_REPORT. Reasonable, but say in 04-REPORTS.md that an empty list means 'nothing', not 'all'.",
+    "Each key rotation leaves an old key working for 24h. Test runs pile up many 'Purani' keys in the UI list (cosmetic in preview).",
+    "test_universal_report_iter261.py imports backend.tests.* and must be run from /app, not /app/backend."
+  ],
+  "updated_files": ["/app/backend/tests/test_client_portal_roles_book_alpha_iter362.py", "/app/backend/tests/tools/iter362_make_links.py"],
+  "success_rate": {"backend": "92% (12/13; one real minor failure) + regression 16/16", "frontend": "100% of the listed flows (role in the Owner card's last-open line missing because of the backend issue)"},
+  "seed_data_creation": "No seed data. Made two new November books for Alpha (mail to delivered@resend.dev only); the older ones are marked replaced. Rotated Alpha's key 2 times (old keys stay valid 24h). Portal sessions/log rows made for TEST_Ravi / TEST_Dir / TEST_PM. The DB test-link hash/expiry was set on a book row that is now replaced. Nothing hard-deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use test_client_portal_roles_book_alpha_iter362.py (run from /app/backend with -p no:xdist). It works on the Alpha client directly and restores ticks, book, Site A tag and switch. Alpha ticks: 4 company-insights + current-status + real-stock-status + work-programme (no total-party-dues, so a role person never gets the book). tools/iter362_make_links.py prints 2 fresh one-time links (Director / PM with real-stock-status). The cron endpoint was not called.",
+  "rca of the issue": "last_open role missing: admin.overview builds last_open from the newest log row but copies only at and staff_name. The role is stored in the log row (door.start) but not copied."
+}

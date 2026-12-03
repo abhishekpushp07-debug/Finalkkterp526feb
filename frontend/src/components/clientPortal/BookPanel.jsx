@@ -28,6 +28,7 @@ const BookRow = ({ base, r }) => {
       <div className="min-w-0">
         <p className="font-bold text-slate-900">{r.month_words} · {STATE[r.status] || r.status}{r.status === 'ready' ? ` · ${r.pages} pages` : ''}</p>
         <p data-testid={`book-row-info-${r.id}`}>{when(r.made_at)} · {r.by}{r.status === 'ready' ? ` · ${r.sites.join(', ')} · checks ${r.checks.passed ?? 0}/${r.checks.total ?? 0} tie` : ''}{r.error ? ` · ${r.error}` : ''}</p>
+        {r.visible === false && !r.replaced && r.status === 'ready' && <p className="font-semibold text-rose-700" data-testid={`book-row-hidden-${r.id}`}>Client ko abhi nahi dikh rahi (book Off hai ya site badli).</p>}
         {r.status === 'ready' && <p className={r.mail?.status === 'failed' ? 'font-semibold text-rose-700' : ''} data-testid={`book-row-mail-${r.id}`}>{r.mail ? `${MAIL[r.mail.status] || r.mail.status} · ${r.mail.to}` : 'Mail nahi bheji'} · link {r.opens} baar khula{r.failed.length ? ` · nahi padhe: ${r.failed.join(', ')}` : ''}</p>}
       </div>
       {r.status === 'ready' && <Button size="sm" variant="outline" onClick={get} disabled={busy} data-testid={`book-row-download-${r.id}`}>{busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}PDF</Button>}

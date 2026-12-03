@@ -250,11 +250,12 @@ async def make_now(user, app, client_id):
 
 async def owner_list(user, client_id):
     need_boss(user)
-    await client_of(user["company_id"], client_id)
+    client = await client_of(user["company_id"], client_id)
     await packs.update_many({"company_id": user["company_id"], "client_id": client_id, "status": "making", "made_at": {"$lt": now() - timedelta(minutes=STUCK_MINUTES)}},
                             {"$set": {"status": "failed", "error": "Banate waqt server ruk gaya. Dobara banaiye."}})   # a restart mid-way never leaves it "making"
     rows = await packs.find({"company_id": user["company_id"], "client_id": client_id}, {"_id": 0}).sort("made_at", -1).to_list(24)
-    return {"packs": [{**view(r, owner=True), "replaced": bool(r.get("replaced"))} for r in rows]}
+    return {"packs": [{**view(r, owner=True), "replaced": bool(r.get("replaced")),
+                       "visible": r["status"] == "ready" and not r.get("replaced") and pack_of(client)["enabled"] and await still_fine(client, r)} for r in rows]}
 
 
 async def still_fine(client, row, person=None):

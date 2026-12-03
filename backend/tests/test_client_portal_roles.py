@@ -70,7 +70,7 @@ def menu(s):
 def test_catalog_for_the_website_admin(setup):
     assert requests.get(f"{CP}/v1/reports-catalog", headers={"X-SitePe-Key": "spk_wrong"}).status_code == 401
     got = j(requests.get(f"{CP}/v1/reports-catalog", headers={"X-SitePe-Key": setup["key"]}))
-    assert len(got["reports"]) == 14 and got["portal_on"] is True and got["client"]
+    assert len(got["reports"]) == 15 and got["reports"][-1]["id"] == "universal-book" and got["portal_on"] is True and got["client"]
     assert {r["id"] for r in got["reports"] if r["on"]} == set(TICKS)
     assert set(got["role_examples"]) == {"Director", "Super Admin", "Accountant", "Project Manager"}
     assert "value" not in json.dumps(got).lower() or all("value" not in r for r in got["reports"])   # names only, no figures
@@ -132,5 +132,5 @@ def test_guide_has_the_complete_report_setup(owner):
     names = z.namelist()
     assert "sitepe-client-portal/04-REPORTS.md" in names and "sitepe-client-portal/reports.json" in names
     listed = json.loads(z.read("sitepe-client-portal/reports.json"))
-    assert len(listed["reports"]) == 14 and "`company-insights.site-suppliers`" in z.read("sitepe-client-portal/04-REPORTS.md").decode()
+    assert len(listed["reports"]) == 15 and "`company-insights.site-suppliers`" in z.read("sitepe-client-portal/04-REPORTS.md").decode()
     assert '"reports"' in z.read("sitepe-client-portal/01-STEPS.md").decode()

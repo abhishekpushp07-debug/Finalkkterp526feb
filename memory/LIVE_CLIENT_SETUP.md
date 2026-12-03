@@ -33,7 +33,7 @@ Owner Live deploy karta hai. Uske baad, **Live website** par Owner login se (Pre
     Abhi dekhna ho to **Pichhle mahine ka pack abhi banaye** (mail bhi jayegi).
 13. **Universal Book** → On (mail Monthly pack wale email par jati hai; pack Off ho tab bhi). Har mahine 1–5 tareekh raat ko pichhle mahine ki book,
     sirf KKT ki sites: Current Status + site pages, stock + item pages, Work Programme, purchases, dues, register, party pages, Definitions, Data checks.
-14. **Website guide (.zip)** me `04-REPORTS.md` + `reports.json`: poori 14 report list (id, naam, kya dikhata hai) aur role examples
+14. **Website guide (.zip)** me `04-REPORTS.md` + `reports.json`: poori 14 report list + `universal-book` (id, naam, kya dikhata hai) aur role examples
     (Director, Super Admin, Accountant, Project Manager). billpe.com ka admin har role ki reports khud tay karega; website har person ke saath
     `role` aur `reports` bhejegi. Kuch na bheje = saari ticked reports.
 

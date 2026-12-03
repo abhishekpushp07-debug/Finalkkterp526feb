@@ -103,17 +103,21 @@ def test_book_made_only_from_the_clients_sites(owner, setup):
     setup["book"], setup["pdf"] = r, pdf.content
 
 
-def test_client_and_role_access(setup):
+def test_client_and_role_access(owner, setup):
     key, r = setup["key"], setup["book"]
     everyone = person(key, role="Director")
     assert j(everyone.get(f"{CP}/v1/books"))["books"][0]["id"] == r["id"]
     got = everyone.get(f"{CP}/v1/books/{r['id']}/pdf")
     assert got.status_code == 200 and got.content == setup["pdf"]
     assert "mail" not in j(everyone.get(f"{CP}/v1/books"))["books"][0]
-    narrow = person(key, role="Project Manager", reports=["real-stock-status", "work-programme"])
+    narrow = person(key, role="Project Manager", reports=TICKS)   # every report, but the role's list does not name the book
     assert j(narrow.get(f"{CP}/v1/books"))["books"] == [] and narrow.get(f"{CP}/v1/books/{r['id']}/pdf").status_code == 404
-    full = person(key, role="Accountant", reports=TICKS)
-    assert j(full.get(f"{CP}/v1/books"))["books"][0]["id"] == r["id"]
+    named = person(key, role="Accountant", reports=["real-stock-status", "universal-book"])
+    assert j(named.get(f"{CP}/v1/books"))["books"][0]["id"] == r["id"]
+    only_book = person(key, role="Director", reports=["universal-book"])
+    assert j(only_book.get(f"{CP}/v1/books"))["books"][0]["id"] == r["id"] and not [x for g in j(only_book.get(f"{CP}/v1/me"))["groups"] for x in g["reports"]]
+    rows = j(owner.get(f"{CP}/admin/clients/{setup['cid']}/books"))["books"]
+    assert rows[0]["visible"] is True
 
 
 def test_mail_link_rules(owner, setup):
