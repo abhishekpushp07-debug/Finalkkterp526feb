@@ -1,7 +1,9 @@
 """Guide zip for the client's booking-website agent (Settings → Client Portal → Download guide): one button and one small server step."""
 import io
+import json
 import zipfile
 
+from . import ready
 from .door import base_url
 
 README = """# SitePe Client Portal — guide for the booking website's agent
@@ -13,7 +15,8 @@ SitePe shows this client's own construction sites (live, read only) on SitePe's 
 
 Do not build report screens. Do not copy SitePe data into your database. Your website decides who sees the button.
 
-Files: `01-STEPS.md` (exact steps), `02-ERRORS.md` (every answer and what to do), `03-TEST.md` (how to test), `server_fastapi.py`, `server_node.js`.
+Files: `01-STEPS.md` (exact steps), `02-ERRORS.md` (every answer and what to do), `03-TEST.md` (how to test), `04-REPORTS.md` + `reports.json`
+(every report id, for your admin's role-wise access), `server_fastapi.py`, `server_node.js`.
 
 SitePe address for this guide: **{base}** (the SitePe owner gives you the Live address after their deploy; the Live key is made in Live SitePe).
 """
@@ -32,12 +35,17 @@ Call SitePe from your server:
 POST {{SITEPE_BASE_URL}}/api/client-portal/v1/open-link
 Header: X-SitePe-Key: {{SITEPE_CLIENT_KEY}}
 Header: Content-Type: application/json
-Body:   {{"staff_name": "<name of your signed-in staff member>"}}
+Body:   {{"staff_name": "<name of your signed-in staff member>", "role": "<their role, e.g. Accountant>", "reports": ["current-status", "site-cost"]}}
 ```
 
 Answer (200): `{{"url": "https://.../api/client-portal/app?c=...", "expires_in": 300, "one_time": true}}`
 - The link opens **once**, within **5 minutes**. Ask for a new one on every button press. Do not store it.
 - `staff_name` is optional; SitePe writes it in its access log exactly as you send it (max 80 characters).
+- **Role-wise reports**: your admin decides which reports each role sees (list of ids in `04-REPORTS.md`, or live from
+  `GET {{SITEPE_BASE_URL}}/api/client-portal/v1/reports-catalog` with the same `X-SitePe-Key` header, server only).
+  Send that person's ids in `reports` and their role name in `role` (shown in SitePe's access log, max 60 characters).
+  SitePe shows only those reports, and only the ones the SitePe owner has turned On for you. No `reports` = every report that is On.
+  The person's monthly pack shows in the portal only when every report in it is one of their own.
 
 ## 3. The button (your frontend)
 - Label: **Site Reports**.
@@ -56,6 +64,9 @@ ERRORS = """# 02 — Answers from SitePe and what to do
 | 401 | Key sahi nahi hai, ya band ho chuki hai | Wrong key, or the owner revoked / rotated it (old key works 24 h after a rotate) | Tell the staff: "Site Reports abhi band hai"; ask the SitePe owner for the new key |
 | 403 | Portal abhi band hai. | The owner turned the portal Off (company or this client) or the client company is inactive | Show "Portal abhi band hai" |
 | 403 | Abhi aapki koi site nahi. | No site is tagged to this client yet | Show the same line |
+| 400 | reports: report ID ki list bhejiye (guide: 04-REPORTS.md) | `reports` is not a list of text ids | Send a list like `["current-status"]` |
+| 400 | Yeh report ID SitePe me nahi: ... | An id that is not in `04-REPORTS.md` | Fix the id in your role setup |
+| 403 | Is person ki koi report abhi On nahi. | None of the person's reports is On for this client | Tell your admin / the SitePe owner |
 | 429 | Thoda ruk kar kholiye. | More than 30 links in a minute from this key | Wait 60 seconds (`Retry-After`) |
 | 5xx | — | SitePe could not answer | Try again later |
 
@@ -85,7 +96,7 @@ router = APIRouter()
 async def site_reports_open(user=Depends(current_staff_user)):   # your own sign-in check
     async with httpx.AsyncClient(timeout=15) as client:
         r = await client.post(f"{os.environ['SITEPE_BASE_URL']}/api/client-portal/v1/open-link",
-                              headers={"X-SitePe-Key": os.environ["SITEPE_CLIENT_KEY"]}, json={"staff_name": user.name})
+                              headers={"X-SitePe-Key": os.environ["SITEPE_CLIENT_KEY"]}, json={"staff_name": user.name, "role": user.role, "reports": user.site_reports})   # your own role setup
     if r.status_code != 200:
         raise HTTPException(r.status_code, r.json().get("detail", "Site Reports abhi nahi khul sakti"))
     return {"url": r.json()["url"]}
@@ -96,7 +107,7 @@ app.post("/api/site-reports/open", requireStaff, async (req, res) => {
   const r = await fetch(`${process.env.SITEPE_BASE_URL}/api/client-portal/v1/open-link`, {
     method: "POST",
     headers: { "X-SitePe-Key": process.env.SITEPE_CLIENT_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ staff_name: req.user.name }),
+    body: JSON.stringify({ staff_name: req.user.name, role: req.user.role, reports: req.user.siteReports }),   // your own role setup
   });
   const body = await r.json();
   if (!r.ok) return res.status(r.status).json({ detail: body.detail || "Site Reports abhi nahi khul sakti" });
@@ -105,11 +116,27 @@ app.post("/api/site-reports/open", requireStaff, async (req, res) => {
 '''
 
 
+def reports_md():
+    """04-REPORTS.md: the complete report setup for the client's admin (owner rule 2026-12-03: their admin puts role access on these)."""
+    rows = ready.catalog()
+    lines = ["# 04 — Every SitePe report (for your admin's role-wise access)", "",
+             f"{len(rows)} reports. Send a person's ids in `reports` (see 01-STEPS.md). The pages inside a report open with it.", "",
+             "| # | id | Report | Group | What it shows | Pages inside |", "|---|---|---|---|---|---|"]
+    lines += [f"| {i} | `{r['id']}` | {r['name']} | {r['group']} | {r['about']} | {', '.join(r['inside']) or '—'} |" for i, r in enumerate(rows, 1)]
+    lines += ["", "## Role examples (a starting point; your admin decides)", ""]
+    names = {r["id"]: r["name"] for r in rows}
+    for role, ids in ready.ROLE_EXAMPLES.items():
+        lines.append(f"- **{role}**: " + ("every report (send no `reports`)" if ids == "all" else ", ".join(f"{names[i]} (`{i}`)" for i in ids)))
+    return "\n".join(lines) + "\n"
+
+
 def make_zip(request):
     base, out = base_url(request), io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for name, text in (("README.md", README), ("01-STEPS.md", STEPS), ("02-ERRORS.md", ERRORS), ("03-TEST.md", TEST)):
             z.writestr(f"sitepe-client-portal/{name}", text.format(base=base))
+        z.writestr("sitepe-client-portal/04-REPORTS.md", reports_md())
+        z.writestr("sitepe-client-portal/reports.json", json.dumps({"reports": ready.catalog(), "role_examples": ready.ROLE_EXAMPLES}, indent=1, ensure_ascii=False))
         z.writestr("sitepe-client-portal/server_fastapi.py", FASTAPI)
         z.writestr("sitepe-client-portal/server_node.js", NODE)
     return out.getvalue()

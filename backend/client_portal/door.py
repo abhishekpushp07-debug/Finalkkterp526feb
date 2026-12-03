@@ -37,6 +37,8 @@ CODE_MINUTES, IDLE_MINUTES, SESSION_HOURS, LINKS_A_MINUTE = 5, 60, 12, 30
 ENDED = "Session khatam. Apni website se dobara kholiye."
 CLOSED = "Portal abhi band hai."
 NO_SITE = "Abhi aapki koi site nahi."
+NO_REPORT = "Is person ki koi report abhi On nahi."
+MOST_REPORTS = 100
 
 
 def digest(text):
@@ -67,9 +69,22 @@ async def key_row(raw_key):
     return row
 
 
-async def make_code(cid, client_id, key_id, who, preview=False):
+def asked_reports(body):
+    """The person's own reports, as the client's website sends them (its admin's role setup). None = every report the Owner ticked."""
+    asked = (body or {}).get("reports")
+    if asked is None:
+        return None
+    if not isinstance(asked, list) or len(asked) > MOST_REPORTS or not all(isinstance(r, str) for r in asked):
+        raise HTTPException(400, "reports: report ID ki list bhejiye (guide: 04-REPORTS.md)")
+    unknown = sorted(set(asked) - set(ready.tickable()))
+    if unknown:
+        raise HTTPException(400, f"Yeh report ID SitePe me nahi: {', '.join(unknown[:5])}")
+    return sorted(set(asked))
+
+
+async def make_code(cid, client_id, key_id, who, preview=False, role="", reports=None):
     code = secrets.token_urlsafe(24)
-    await codes.insert_one({"hash": digest(code), "company_id": cid, "client_id": client_id, "key_id": key_id, "staff_name": who,
+    await codes.insert_one({"hash": digest(code), "company_id": cid, "client_id": client_id, "key_id": key_id, "staff_name": who, "role": role, "reports": reports,
                             "preview": preview, "created_at": now(), "expires_at": now() + timedelta(minutes=CODE_MINUTES), "used": False})
     return code
 
@@ -86,7 +101,11 @@ async def open_link(request, raw_key, body):
         raise HTTPException(429, "Thoda ruk kar kholiye.", headers={"Retry-After": "60"})
     if not await site_ids_of(row["company_id"], row["client_id"]):
         raise HTTPException(403, NO_SITE)
-    code = await make_code(row["company_id"], row["client_id"], row["id"], staff_name((body or {}).get("staff_name")))
+    reports = asked_reports(body)
+    if reports is not None and not set(reports) & set(portal_of(client)["reports"]):
+        raise HTTPException(403, NO_REPORT)
+    code = await make_code(row["company_id"], row["client_id"], row["id"], staff_name((body or {}).get("staff_name")),
+                           role=staff_name((body or {}).get("role"))[:60], reports=reports)
     await keys.update_one({"id": row["id"]}, {"$set": {"last_used_at": now()}})
     return {"url": f"{base_url(request)}/api/client-portal/app?c={code}", "expires_in": CODE_MINUTES * 60, "one_time": True}
 
@@ -109,13 +128,15 @@ async def start(code):
         raise HTTPException(403, CLOSED)
     sid = str(uuid.uuid4())
     await sessions.insert_one({"id": sid, "company_id": cid, "client_id": client_id, "key_id": row.get("key_id"), "staff_name": row.get("staff_name") or "",
+                               "role": row.get("role") or "", "reports": row.get("reports"),
                                "preview": bool(row.get("preview")), "status": "open", "created_at": now(), "last_seen": now()})
     token = create_access_token({"cps": sid, "user_id": f"client:{client_id}", "company_id": cid, "ce": await emergency_lock.epoch(cid)},
                                 timedelta(hours=SESSION_HOURS))
     await log.insert_one({"id": str(uuid.uuid4()), "company_id": cid, "client_id": client_id, "session_id": sid, "kind": "open",
-                          "staff_name": row.get("staff_name") or "", "preview": bool(row.get("preview")), "at": now()})
+                          "staff_name": row.get("staff_name") or "", "role": row.get("role") or "", "preview": bool(row.get("preview")), "at": now()})
     await history(cid, client_id, "Owner ne client ki tarah dekha" if row.get("preview") else "Portal khula", f"client:{client_id}",
-                  f"Client Portal · {row.get('staff_name') or client['portal_name']}", client=client["name"], staff_name=row.get("staff_name"))
+                  f"Client Portal · {row.get('staff_name') or client['portal_name']}", client=client["name"], staff_name=row.get("staff_name"),
+                  role=row.get("role") or None, reports=row.get("reports"))
     return {"token": token, "client": client_id, "expires_in": SESSION_HOURS * 3600}
 
 
@@ -157,15 +178,30 @@ async def session_user(payload, context):
     if s["last_seen"].replace(tzinfo=now().tzinfo) < now() - timedelta(seconds=60):
         await sessions.update_one({"id": s["id"]}, {"$set": {"last_seen": now()}})
     p = portal_of(client)
-    ticks = [r for r in p["reports"] if r in ready.READY]
+    allowed = s.get("reports")   # the person's role, from the client's website; None = every ticked report
+    ticks = [r for r in p["reports"] if r in ready.READY and (allowed is None or r in allowed)]
     rights = ready.rights(ticks, p["downloads"])
     user = {"id": f"client:{client['id']}", "name": f"Client Portal · {client.get('portal_name') or client['name']}", "company_id": cid,
             "status": "approved", "is_owner": False, "is_admin": False, "is_super_admin": False, "rbac_version": 2, "legacy_access": False,
             "permission_keys": rights, "permissions": sorted(set(aliases_for(rights))), "assigned_site_ids": sorted(sites), "roles": [], "role_ids": [],
             "direct_permission_keys": [], "phone": "",
-            "client_portal": {"client_id": client["id"], "session_id": s["id"], "staff_name": s.get("staff_name") or "", "preview": bool(s.get("preview")),
+            "client_portal": {"client_id": client["id"], "session_id": s["id"], "staff_name": s.get("staff_name") or "", "role": s.get("role") or "",
+                              "restricted": allowed is not None,
+                              "preview": bool(s.get("preview")),
                               "ticks": ticks, "downloads": p["downloads"], "paused": p["paused"]}}
     context["resolved_user"] = user
     context["actor"] = {"id": user["id"], "name": user["name"], "company_id": cid}
     context["wallet_grant"] = (user["id"], {"use": set(wallets), "balance": set()})   # entries of every wallet, only on the client's sites; no balance
     return user
+
+
+async def report_list(raw_key):
+    """For the client's website admin (server, with the key): every client-ready report, which are On for this client, and role examples."""
+    row = await key_row(raw_key)
+    if not row:
+        raise HTTPException(401, "Key sahi nahi hai, ya band ho chuki hai")
+    client = await client_of(row["company_id"], row["client_id"])
+    on = set(portal_of(client)["reports"])
+    return {"client": client.get("portal_name") or client["name"], "portal_on": await is_open(row["company_id"], client),
+            "reports": [{**r, "on": r["id"] in on} for r in ready.catalog()], "role_examples": ready.ROLE_EXAMPLES}
+

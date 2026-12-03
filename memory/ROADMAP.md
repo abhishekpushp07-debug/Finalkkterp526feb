@@ -128,8 +128,8 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 ## Client Portal (owner plan 2026-12-03)
 - DONE Phase 1 in Preview (see PRD 2026-12-03 (c)). Owner deploys Live, then makes Live keys in Live and gives the guide zip to the booking-website agent.
 - Phase 2 DONE in Preview: Total Party Dues, Dues & Advance Book, Individual ledgers (site-driven; owner said no no-site entries).
-- Phase 3 DONE in Preview: client logo, Real Stock Status + Work Programme (portal + Android), site-wise / party-wise Company Insights, Monthly Client Pack (mail link + portal). Still open (ask owner): client Universal Book.
-- Live: first real client KKT Constructions Private Limited · Veena Vatika · https://billpe.com — checklist in LIVE_CLIENT_SETUP.md (Owner deploys).
+- Phase 3 DONE in Preview: client logo, Real Stock Status + Work Programme (portal + Android), site-wise / party-wise Company Insights, Monthly Client Pack (mail link + portal). Client Universal Book, pack summary card and role-wise reports DONE in Preview (2026-12-03 f).
+- Live (January): company Krishna Kant Thakur signs up, client KKT Constructions Pvt Ltd · https://billpe.com — checklist in LIVE_CLIENT_SETUP.md (Owner deploys).
 - Small open bug in the Android pipeline pocket: total-party-dues.type/.party without type = 500.
-- Later (not started): WhatsApp pack, per-client-person report roles, photos/attachments toggle, client filters/logs in Owner website/Android, bank/loan/CA pockets only if asked.
+- Later (not started): WhatsApp pack, photos/attachments toggle, client filters/logs in Owner website/Android, bank/loan/CA pockets only if asked.
 - Known, deliberate: outside site names shorter than 8 letters are caught only as a whole cell (avoids stopping reports on words like "Office"); client reader carries the website's "sees subcontract money" sign (finance.bill.create) but every client call is GET-only and portal/pipeline-only.

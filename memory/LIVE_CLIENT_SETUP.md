@@ -1,12 +1,19 @@
-# Live Client Setup — pehla real client (owner plan 2026-12-03)
+# Live Client Setup — January 2027 (owner plan, updated 2026-12-03)
 
-Client: **KKT Constructions Private Limited** · Site: **Veena Vatika** · Booking website: **https://billpe.com** (kabhi bhi badal sakte hain)
+**Abhi sirf team testing kar rahi hai. Live par koi company nahi bani.** January me:
+- Main company (SitePe me sign up): **Krishna Kant Thakur**
+- Pehla client (Data Masters → Client Companies): **KKT Constructions Pvt Ltd** (Owner ki real estate company)
+- Sites: jo Krishna Kant Thakur Live par banayenge (neeche "Veena Vatika" sirf misaal hai)
+- Client ki website: **https://billpe.com** (kabhi bhi badal sakte hain)
+
+Kram (order): **Deploy → Live par Krishna Kant Thakur sign up (Owner) → sites banaiye → client banaiye + site par tag → portal.**
+Preview me kuch bhi banaya Live me nahi jata; Live ki key Live me hi banti hai. Code me kisi client ya site ka naam likha nahi hai.
 
 Owner Live deploy karta hai. Uske baad, **Live website** par Owner login se (Preview ki key Live me nahi chalti):
 
 1. **Data Masters → Client Companies → Add Client Company**
-   - Name: `KKT Constructions Private Limited` · Portal display name: `KKT Constructions` · Status: Active → **Create**
-2. **Settings → Sites → Veena Vatika → Edit → Client company** = KKT Constructions Private Limited → **Update**
+   - Name: `KKT Constructions Pvt Ltd` · Portal display name: `KKT Constructions` · Status: Active → **Create**
+2. **Settings → Sites → (KKT ki har site, jaise Veena Vatika) → Edit → Client company** = KKT Constructions Pvt Ltd → **Update**
    (site card par client ka naam dikhega)
 3. **Settings → Client Portal → Company switch On**
 4. KKT card par:
@@ -24,6 +31,11 @@ Owner Live deploy karta hai. Uske baad, **Live website** par Owner login se (Pre
 12. **Monthly pack** → On · email `Mailtokktoffice@gmail.com` · site Veena Vatika (ya khaali = saari KKT sites) → **Save**.
     Har mahine 1 tareekh raat 2:30 baje pichhle mahine ka PDF banta hai, mail me sirf download link (30 din), aur portal me "Monthly packs".
     Abhi dekhna ho to **Pichhle mahine ka pack abhi banaye** (mail bhi jayegi).
+13. **Universal Book** → On (mail Monthly pack wale email par jati hai; pack Off ho tab bhi). Har mahine 1–5 tareekh raat ko pichhle mahine ki book,
+    sirf KKT ki sites: Current Status + site pages, stock + item pages, Work Programme, purchases, dues, register, party pages, Definitions, Data checks.
+14. **Website guide (.zip)** me `04-REPORTS.md` + `reports.json`: poori 14 report list (id, naam, kya dikhata hai) aur role examples
+    (Director, Super Admin, Accountant, Project Manager). billpe.com ka admin har role ki reports khud tay karega; website har person ke saath
+    `role` aur `reports` bhejegi. Kuch na bheje = saari ticked reports.
 
 Baad me:
 - Website badli → Settings → Client Portal → website likhkar **Save** (nayi key nahi chahiye).

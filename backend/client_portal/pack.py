@@ -70,7 +70,8 @@ def view(row, owner=False):
            "made_at": row["made_at"].isoformat() if row.get("made_at") else None, "sites": row.get("sites") or [], "reports": row.get("reports") or [],
            "size": row.get("size") or 0}
     if owner:
-        out.update({"error": row.get("error"), "skipped": row.get("skipped") or [], "by": row.get("by"), "mail": row.get("mail"), "opens": row.get("opens") or 0})
+        out.update({"error": row.get("error"), "skipped": row.get("skipped") or [], "by": row.get("by"), "mail": row.get("mail"), "opens": row.get("opens") or 0,
+                    "summary": row.get("summary") or []})
     return out
 
 
@@ -99,6 +100,16 @@ def queries(spec, sites, start, end):
     if "site" in keys:
         return [{**base, "site": s} for s in sites]
     return [{**base, "sites": ",".join(sites)} if "sites" in keys else base]
+
+
+def summary_of(pages):
+    """The Owner's card: every page of the pack with its first few figures, exactly as printed (the page's own tiles)."""
+    out = []
+    for title, page in pages:
+        first = next((b for b in page.get("blocks") or [] if b and b.get("type") == "tiles"), None)
+        figures = [{"label": t["label"], "value": t.get("value"), "kind": t.get("kind") or "text"} for t in (first or {}).get("items", [])[:4]]
+        out.append({"title": title, "figures": figures})
+    return out
 
 
 def heading(page):
@@ -155,7 +166,7 @@ async def make(app, cid, client_id, month, start, end, by):
         path = await driver(store).put(f"client-packs/{cid}/{client_id}/{row['id']}.pdf", body, "application/pdf")
         done = {"status": "ready", "driver": store, "path": path, "size": len(body), "sites": [names.get(s, "") for s in sites], "site_ids": sites,
                 "reports": list(dict.fromkeys(p["report"]["name"] for _, p in pages)), "report_ids": list(dict.fromkeys(p["report"]["id"] for _, p in pages)),
-                "skipped": skipped}
+                "skipped": skipped, "summary": summary_of(pages)}
         await packs.update_one({"id": row["id"]}, {"$set": done})
         await packs.update_many({"company_id": cid, "client_id": client_id, "month": month, "id": {"$ne": row["id"]}, "status": "ready"},
                                 {"$set": {"replaced": True}})
@@ -246,9 +257,10 @@ async def owner_list(user, client_id):
     return {"packs": [{**view(r, owner=True), "replaced": bool(r.get("replaced"))} for r in rows]}
 
 
-async def still_fine(client, row):
-    """A pack is given out only while everything in it is still the client's: its sites, and its reports ticked and not stopped."""
-    if "site_ids" not in row:
+async def still_fine(client, row, person=None):
+    """A pack is given out only while everything in it is still the client's: its sites, and its reports ticked and not stopped
+    (and, for one person of the client, every report in it is one of that person's own)."""
+    if "site_ids" not in row or (person is not None and not set(row.get("report_ids") or []) <= set(person)):
         return False
     p = portal_of(client)
     sites = set(await site_ids_of(client["company_id"], client["id"]))
@@ -267,7 +279,7 @@ async def client_list(user):
         return {"packs": []}
     rows = await packs.find({"company_id": user["company_id"], "client_id": c["client_id"], "status": "ready", "replaced": {"$ne": True}},
                             {"_id": 0}).sort("month", -1).to_list(12)
-    return {"packs": [view(r) for r in rows if await still_fine(client, r)]}
+    return {"packs": [view(r) for r in rows if await still_fine(client, r, c["ticks"])]}
 
 
 async def _file(row):
@@ -293,7 +305,7 @@ async def client_file(user, pack_id):
     c = views.who(user)
     row = await packs.find_one({"company_id": user["company_id"], "client_id": c["client_id"], "id": pack_id, "status": "ready", "replaced": {"$ne": True}}, {"_id": 0})
     client = await pack_on(user) if row else None
-    if not client or not await still_fine(client, row):
+    if not client or not await still_fine(client, row, c["ticks"]):
         raise HTTPException(404, "Pack nahi mila")
     await views.pace(user)
     content = await _file(row)

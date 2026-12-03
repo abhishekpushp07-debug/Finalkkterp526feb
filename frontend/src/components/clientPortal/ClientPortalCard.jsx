@@ -14,6 +14,7 @@ import { CheckPanel } from './CheckPanel';
 import { KeyPanel } from './KeyPanel';
 import { ClientLogoPanel } from './ClientLogoPanel';
 import { MonthlyPackPanel } from './MonthlyPackPanel';
+import { BookPanel } from './BookPanel';
 import { STATE_WORDS, openLink, when } from './portalWords';
 
 const Ticks = ({ groups, value, onChange, testId }) => (
@@ -69,7 +70,7 @@ export const ClientPortalCard = ({ client, groups, companyOn, onChanged }) => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-black text-slate-900" data-testid={`portal-client-name-${client.id}`}>{client.name}</h2>
-          <p className="text-xs text-slate-500">Portal par: {client.portal_name} · {client.individuals} Individual{client.status !== 'active' ? ' · Client Closed (portal band)' : ''}{client.last_open ? ` · Last open ${when(client.last_open.at)}${client.last_open.staff_name ? ` (${client.last_open.staff_name})` : ''}` : ''}</p>
+          <p className="text-xs text-slate-500">Portal par: {client.portal_name} · {client.individuals} Individual{client.status !== 'active' ? ' · Client Closed (portal band)' : ''}{client.last_open ? ` · Last open ${when(client.last_open.at)}${client.last_open.staff_name ? ` (${client.last_open.staff_name}${client.last_open.role ? ` · ${client.last_open.role}` : ''})` : ''}` : ''}</p>
           <div className="mt-2 flex flex-wrap gap-1.5" data-testid={`portal-client-sites-${client.id}`}>
             {client.sites.length ? client.sites.map(s => <span key={s.id} className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">{s.name}{s.inactive ? ' · Band' : ''}</span>)
               : <span className="text-xs font-semibold text-amber-700">Koi site nahi. <Link to="/settings/sites" className="underline" data-testid={`portal-client-add-site-${client.id}`}>Site par Client company lagaiye</Link></span>}
@@ -93,6 +94,7 @@ export const ClientPortalCard = ({ client, groups, companyOn, onChanged }) => {
       </div>
       <Section title="Logo" hint="Client ke portal ke upar uska logo (rang SitePe wale hi rahte hain). JPG / PNG / WebP, 3 MB tak."><ClientLogoPanel client={client} onChanged={onChanged} /></Section>
       <Section title="Monthly pack" hint="Har mahine ki 1 tareekh ko pichhle mahine ki PDF: tick ki hui reports, chuni hui sites. Mail me sirf download link (30 din); pack portal me bhi rehta hai."><MonthlyPackPanel client={client} onChanged={onChanged} /></Section>
+      <Section title="Universal Book" hint="Har mahine pichhle mahine ki Universal Report, sirf is client ki sites ki: Current Status, site pages, stock, Work Programme, purchases, dues aur party pages. Alag PDF, alag mail (Monthly pack wale email par), portal me bhi."><BookPanel client={client} onChanged={onChanged} /></Section>
       <Section title="Secret key" hint="Booking website ka server is key se ek-baar ka link maangta hai (5 minute). Key browser me kabhi nahi jaati."><KeyPanel client={client} onChanged={onChanged} /></Section>
       <Section title="Check and log" hint="Har raat aur report badalne par apne aap bhi chalta hai."><CheckPanel client={client} names={names} onChanged={onChanged} /></Section>
       <ConfirmYesNo open={askOff} title={`${client.name} ka portal band kare?`} message="Client ka portal turant band ho jayega, khule page bhi. Settings aur key waise hi rahengi."

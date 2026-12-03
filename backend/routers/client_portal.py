@@ -18,9 +18,10 @@ from fastapi import (
 from fastapi.responses import HTMLResponse, Response
 
 from client_portal import admin, checker, files, masters, views
+from client_portal import book as client_book
 from client_portal import logo as client_logo
 from client_portal import pack as client_pack
-from client_portal.door import code_client, open_link, start
+from client_portal.door import code_client, open_link, report_list, start
 from client_portal.store import clients, need_boss
 from company_logo import MAX_BYTES as LOGO_BYTES
 from deps import get_current_user
@@ -153,6 +154,27 @@ async def portal_pack_owner_pdf(client_id: str, pack_id: str, user: dict = Depen
     return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})
 
 
+@router.put("/admin/clients/{client_id}/book")
+async def portal_book_settings(client_id: str, body: client_book.BookBody, user: dict = Depends(staff)):
+    return await client_book.set_book(user, client_id, body)
+
+
+@router.get("/admin/clients/{client_id}/books")
+async def portal_book_list(client_id: str, user: dict = Depends(staff)):
+    return await client_book.owner_list(user, client_id)
+
+
+@router.post("/admin/clients/{client_id}/books/make")
+async def portal_book_make(client_id: str, request: Request, user: dict = Depends(staff)):
+    return await client_book.make_now(user, request.app, client_id)
+
+
+@router.get("/admin/clients/{client_id}/books/{book_id}/pdf")
+async def portal_book_owner_pdf(client_id: str, book_id: str, user: dict = Depends(staff)):
+    content, name = await client_book.owner_file(user, client_id, book_id)
+    return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})
+
+
 @router.get("/admin/guide.zip")
 async def portal_guide(request: Request, user: dict = Depends(staff)):
     need_boss(user)
@@ -178,6 +200,12 @@ async def portal_page(c: str = "", k: str = ""):
 @router.post("/v1/open-link")
 async def portal_open_link(request: Request, body: dict = Body(default_factory=dict), x_sitepe_key: str = Header("")):
     return await open_link(request, x_sitepe_key, body)
+
+
+@router.get("/v1/reports-catalog")
+async def portal_report_catalog(x_sitepe_key: str = Header("")):
+    """For the client's website admin (its server, with the key): every report id to set role-wise access with. No figures."""
+    return await report_list(x_sitepe_key)
 
 
 @router.post("/v1/session")
@@ -232,6 +260,25 @@ async def portal_packs(user: dict = Depends(client)):
 async def portal_pack_pdf(pack_id: str, user: dict = Depends(client)):
     content, name = await client_pack.client_file(user, pack_id)
     return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})
+
+
+@router.get("/v1/books")
+async def portal_books(user: dict = Depends(client)):
+    return await client_book.client_list(user)
+
+
+@router.get("/v1/books/{book_id}/pdf")
+async def portal_book_pdf(book_id: str, user: dict = Depends(client)):
+    content, name = await client_book.client_file(user, book_id)
+    return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})
+
+
+@router.get("/book/{token}")
+async def portal_book_link(token: str):
+    """The Universal Book mail's download link (no sign-in: the long random link is the key; 30 days, 30 opens, stops when the book or portal is Off)."""
+    content, name = await client_book.link_file(token)
+    return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store",
+                                                                    "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex"})
 
 
 @router.get("/pack/{token}")

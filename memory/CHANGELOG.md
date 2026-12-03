@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-03 — Client Portal: pack summary card, role-wise reports, client Universal Book (Preview)
+- See PRD 2026-12-03 (f). January Live plan: Krishna Kant Thakur (company) → KKT Constructions Pvt Ltd (client).
+
 ## 2026-12-03 — Client Portal Phase 3 (Preview)
 - Client logo on the portal header and pack cover; Real Stock Status + Work Programme (Android group `work-programme`, guide 3.3.0) for portal and app; 4 site-wise / party-wise Company Insights for the client (`sites_ok`, `types_out`); Monthly Client Pack (PDF in portal + mail link, nights 1–5). Guard: site-wallet owner names not masked. See PRD 2026-12-03 (e). iteration_361.
 

@@ -72,6 +72,29 @@ def tickable():
     return [rid for rid in READY if rid in registry.REPORTS]
 
 
+# Role-wise reports (owner rule 2026-12-03): the client's own website admin decides each role's reports; these are only a starting point.
+ROLE_EXAMPLES = {
+    "Director": "all",
+    "Super Admin": "all",
+    "Accountant": ["current-status", "site-cost", "cash-day-book", "subcontract.report", "total-party-dues", "dues-advance-book", "ledger",
+                   "company-insights.suppliers", "company-insights.parties", "company-insights.site-parties"],
+    "Project Manager": ["current-status", "site-cost", "real-stock-status", "work-programme", "subcontract.report", "subcontract.cards",
+                        "company-insights.site-suppliers"],
+}
+
+
+def catalog():
+    """Every client-ready report for the client's website admin: id, name, group, what it shows, and the pages inside it."""
+    groups = dict(registry.GROUPS)
+    out = []
+    for rid in tickable():
+        spec = registry.REPORTS[rid]
+        inside = [registry.REPORTS[x]["name"] for x in sorted(opened([rid]) - {rid}) if x in registry.REPORTS]
+        out.append({"id": rid, "name": spec["name"], "group": groups.get(spec["group"], spec["group"]), "about": READY[rid].get("about") or spec.get("meaning") or "",
+                    "inside": inside})
+    return out
+
+
 def opened(ticks):
     """Every report id a client may open: the ticked ones and their own levels."""
     out = set()

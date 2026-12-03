@@ -167,7 +167,9 @@ def test_pack_made_mailed_and_downloaded(owner, setup):
     pdf = owner.get(f"{CP}/admin/clients/{cid}/packs/{p['id']}/pdf")
     assert pdf.status_code == 200 and pdf.content[:5] == b"%PDF-"
     mine = j(s.get(f"{CP}/v1/packs"))["packs"]
-    assert mine[0]["id"] == p["id"] and "mail" not in mine[0] and "skipped" not in mine[0]
+    assert mine[0]["id"] == p["id"] and "mail" not in mine[0] and "skipped" not in mine[0] and "summary" not in mine[0]
+    stock = next(x for x in p["summary"] if x["title"].startswith("Real Stock Status"))   # the Owner's card: each page with its own first figures
+    assert len(p["summary"]) >= len(p["reports"]) and {f["label"] for f in stock["figures"]} >= {"Stock value"}
     got = s.get(f"{CP}/v1/packs/{p['id']}/pdf")
     assert got.status_code == 200 and got.content == pdf.content
     setup["pack"] = p

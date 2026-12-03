@@ -60,7 +60,7 @@ export const CheckPanel = ({ client, names = {}, onChanged }) => {
         <ul className="max-h-[60vh] space-y-1 overflow-y-auto text-xs">{(log || []).map(r => (
           <li key={r.id} className="grid grid-cols-[7.5rem_1fr] gap-2 border-b border-slate-100 py-1.5" data-testid={`portal-log-row-${r.id}`}>
             <span className="text-slate-500">{when(r.at)}</span>
-            <span className="min-w-0 break-words text-slate-700"><b className={r.kind === 'alert' ? 'text-rose-700' : ''}>{KIND_WORDS[r.kind] || r.kind}</b>{r.report_name ? ` · ${r.report_name}` : ''}{r.file ? ` · ${r.file}` : ''}{r.staff_name ? ` · ${r.staff_name}` : ''}{r.preview ? ' · Owner preview' : ''}{r.why ? ` · ${r.why}` : ''}</span>
+            <span className="min-w-0 break-words text-slate-700"><b className={r.kind === 'alert' ? 'text-rose-700' : ''}>{KIND_WORDS[r.kind] || r.kind}</b>{r.report_name ? ` · ${r.report_name}` : ''}{r.file ? ` · ${r.file}` : ''}{r.staff_name ? ` · ${r.staff_name}` : ''}{r.role ? ` (${r.role})` : ''}{r.preview ? ' · Owner preview' : ''}{r.why ? ` · ${r.why}` : ''}</span>
           </li>
         ))}</ul>
       </ReportModal>

@@ -10,6 +10,7 @@ import { Switch } from '../ui/switch';
 import api from '../../services/managedAxios';
 import { words } from './clientApi';
 import { when } from './portalWords';
+import { PackSummary } from './PackSummary';
 
 const MAIL = { sent: 'Mail gayi', failed: 'Mail nahi gayi', sending: 'Mail ja rahi hai' };
 
@@ -82,6 +83,7 @@ export const MonthlyPackPanel = ({ client, onChanged }) => {
         <Button onClick={() => run('save', () => api.put(`${base}/pack`, form))} disabled={!dirty || !!busy} className="bg-teal-700 hover:bg-teal-800" data-testid={`pack-save-${client.id}`}>{busy === 'save' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Save</Button>
         <Button variant="outline" onClick={() => run('make', () => api.post(`${base}/packs/make`))} disabled={!!busy || dirty || !client.sites.length} data-testid={`pack-make-${client.id}`}>{busy === 'make' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Pichhle mahine ka pack abhi banaye</Button>
       </div>
+      {(() => { const top = list.find(p => p.status === 'ready' && !p.replaced && p.summary?.length); return top ? <PackSummary client={client} p={top} /> : null; })()}
       <div className="space-y-2" data-testid={`pack-list-${client.id}`}>
         {watch && <p className="flex items-center text-xs text-slate-500" data-testid={`pack-making-${client.id}`}><Loader2 className="mr-1 h-3 w-3 animate-spin" />Pack ban raha hai...</p>}
         {list.length ? list.filter(p => old || !p.replaced).map(p => <PackRow key={p.id} client={client} p={p} />) : <p className="text-xs text-slate-400" data-testid={`pack-list-empty-${client.id}`}>Abhi koi pack nahi bana.</p>}

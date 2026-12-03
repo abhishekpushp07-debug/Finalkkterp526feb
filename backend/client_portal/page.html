@@ -75,7 +75,7 @@ function start(){var params=new URLSearchParams(location.search),code=params.get
  var ready=code?fetch(API+"/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})}).then(function(r){return r.json().then(function(b){if(!r.ok)throw new Error(b.detail||ENDED);return b;});})
   .then(function(b){mem=b.token;try{sessionStorage.setItem(KEY,b.token);}catch(e){} history.replaceState(null,"",location.pathname+"?k="+encodeURIComponent(b.client));}):Promise.resolve();
  ready.then(function(){if(!token())throw new Error(ENDED);return call("/me");}).then(function(m){me=m;document.getElementById("name").textContent=m.portal_name||"Site Reports";
-  document.getElementById("by").textContent="Prepared by "+(m.prepared_by||"")+(m.staff_name?" · "+m.staff_name:"");document.title=(m.portal_name||"")+" · Site Reports";
+  document.getElementById("by").textContent="Prepared by "+(m.prepared_by||"")+(m.staff_name?" · "+m.staff_name:"")+(m.role?" ("+m.role+")":"");document.title=(m.portal_name||"")+" · Site Reports";
   if(m.logo)call("/logo",{blob:true}).then(function(r){return r.blob();}).then(function(b){var img=document.getElementById("logo");img.src=URL.createObjectURL(b);img.alt=m.portal_name||"";img.hidden=false;}).catch(function(){});
   home();})
  .catch(function(e){say(e.message===ENDED?ENDED:e.message);});}
@@ -84,7 +84,10 @@ function home(){stack=[];app.innerHTML="";if(!me.sites.length){say("Abhi aapki k
  if(!me.groups.length){say("Abhi koi report nahi.","Owner ne abhi koi report nahi di.");return;}
  me.groups.forEach(function(g){var box=el("div",{"class":"group"},[el("h2",{text:g.name})]);
   g.reports.filter(function(r){return !r.level_of;}).forEach(function(r){box.appendChild(el("div",{"class":"report","data-testid":"cp-report-"+slug(r.id),on:{click:function(){if(!r.paused)open(r.id,{},r.name);}}},
-   [el("div",{},[el("b",{text:r.name}),el("p",{text:r.paused?"Yeh report abhi uplabdh nahi.":r.about})]),el("span",{"class":"muted",text:r.paused?"":"›"})]));});app.appendChild(box);});packs();}
+   [el("div",{},[el("b",{text:r.name}),el("p",{text:r.paused?"Yeh report abhi uplabdh nahi.":r.about})]),el("span",{"class":"muted",text:r.paused?"":"›"})]));});app.appendChild(box);});packs();books();}
+function books(){call("/books").then(function(r){if(!r.books||!r.books.length||stack.length)return;var box=el("div",{"class":"group","data-testid":"cp-books"},[el("h2",{text:"Universal Book"})]);
+ r.books.forEach(function(k){box.appendChild(el("div",{"class":"report","data-testid":"cp-book-"+k.month},[el("div",{},[el("b",{text:k.month_words}),el("p",{text:(k.sites||[]).join(", ")+" · "+(k.pages||0)+" pages · PDF"})]),
+  el("button",{"class":"primary","data-testid":"cp-book-download-"+k.month,on:{click:function(){download("/books/"+encodeURIComponent(k.id)+"/pdf",this);}}},["PDF"])]));});app.appendChild(box);}).catch(function(){});}
 function packs(){call("/packs").then(function(r){if(!r.packs||!r.packs.length||stack.length)return;var box=el("div",{"class":"group","data-testid":"cp-packs"},[el("h2",{text:"Monthly packs"})]);
  r.packs.forEach(function(p){box.appendChild(el("div",{"class":"report","data-testid":"cp-pack-"+p.month},[el("div",{},[el("b",{text:p.month_words}),el("p",{text:(p.sites||[]).join(", ")+" · "+(p.reports||[]).length+" reports · PDF"})]),
   el("button",{"class":"primary","data-testid":"cp-pack-download-"+p.month,on:{click:function(){download("/packs/"+encodeURIComponent(p.id)+"/pdf",this);}}},["PDF"])]));});app.appendChild(box);}).catch(function(){});}

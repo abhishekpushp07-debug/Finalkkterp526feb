@@ -9384,5 +9384,45 @@
   "kind": "self",
   "endpoint": "routers.client_portal.portal_pack_settings",
   "note": "Owner rule 2026-12-03 (Monthly Client Pack): On / Off, the client's email and the pack's sites. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/v1/reports-catalog": {
+  "kind": "public",
+  "endpoint": "routers.client_portal.portal_report_catalog",
+  "note": "Owner rule 2026-12-03 (role-wise reports): called by the client's own server with its secret key: the client-ready report list (ids, names, which are On) and role examples. No figures."
+ },
+ "PUT /api/client-portal/admin/clients/{client_id}/book": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_book_settings",
+  "note": "Owner rule 2026-12-03 (Client Universal Book): On / Off (mail goes to the Monthly pack's email). Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/clients/{client_id}/books": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_book_list",
+  "note": "Owner rule 2026-12-03 (Client Universal Book): the client's books with mail status. Owner / Super Admin only (handler)."
+ },
+ "POST /api/client-portal/admin/clients/{client_id}/books/make": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_book_make",
+  "note": "Owner rule 2026-12-03 (Client Universal Book): make last month's book now (and mail it when the book is On). Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/clients/{client_id}/books/{book_id}/pdf": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_book_owner_pdf",
+  "note": "Owner rule 2026-12-03 (Client Universal Book): a book's PDF for the Owner. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/v1/books": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_books",
+  "note": "Owner rule 2026-12-03 (Client Universal Book): client session only: its own ready books (only while the book is On)."
+ },
+ "GET /api/client-portal/v1/books/{book_id}/pdf": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_book_pdf",
+  "note": "Owner rule 2026-12-03 (Client Universal Book): client session only: one of its own books as PDF."
+ },
+ "GET /api/client-portal/book/{token}": {
+  "kind": "public",
+  "endpoint": "routers.client_portal.portal_book_link",
+  "note": "Owner rule 2026-12-03 (Client Universal Book): the mail's download link: a long random one-book link, 30 days / 30 opens, closed when the book, client or portal is Off."
  }
 }

@@ -113,6 +113,12 @@ async def lender_statements(request: Request, authorization: str | None = Header
     async def client_packs(run):
         await pack_night(run, request.app)
     await start(client_packs, f"{run_id}:client-pack" if run_id else "client-pack-night", "client-pack-night")
+    # Client Universal Book (owner rule 2026-12-03): its own PDF and mail, the same nights 1-5.
+    from client_portal.book import run_night as book_night
+
+    async def client_books(run):
+        await book_night(run, request.app)
+    await start(client_books, f"{run_id}:client-book" if run_id else "client-book-night", "client-book-night")
     return {"accepted": True}
 
 

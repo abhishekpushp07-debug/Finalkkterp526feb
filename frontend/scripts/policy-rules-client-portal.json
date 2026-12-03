@@ -54,5 +54,13 @@
   "decision": {
    "action": "explicit"
   }
+ },
+ {
+  "match": [
+   "components/clientPortal/BookPanel.jsx|"
+  ],
+  "decision": {
+   "action": "explicit"
+  }
  }
 ]

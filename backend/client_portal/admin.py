@@ -12,6 +12,7 @@ from deps import raw_db
 from owner_app import registry
 
 from . import ready
+from .book import book_of
 from .door import base_url, digest, make_code
 from .logo import info as logo_info
 from .pack import pack_of
@@ -83,8 +84,8 @@ async def overview(user):
     for c in rows:
         sites = await raw_db.sites.find({"company_id": cid, "id": {"$in": await site_ids_of(cid, c["id"])}}, {"_id": 0, "id": 1, "name": 1, "status": 1}).to_list(None)
         ks = await keys.find({"company_id": cid, "client_id": c["id"]}, {"_id": 0, "hash": 0}).sort("created_at", -1).to_list(10)
-        last = await log.find_one({"company_id": cid, "client_id": c["id"], "kind": "open", "preview": False}, {"_id": 0, "at": 1, "staff_name": 1}, sort=[("at", -1)])
-        p = {**portal_of(c), "check": checks.get(c["id"]), "logo": logo_info(c), "pack": {k: v for k, v in pack_of(c).items() if k != "base"}}
+        last = await log.find_one({"company_id": cid, "client_id": c["id"], "kind": "open", "preview": False}, {"_id": 0, "at": 1, "staff_name": 1, "role": 1}, sort=[("at", -1)])
+        p = {**portal_of(c), "check": checks.get(c["id"]), "logo": logo_info(c), "pack": {k: v for k, v in pack_of(c).items() if k != "base"}, "book": book_of(c)}
         out.append({"id": c["id"], "name": c["name"], "portal_name": c.get("portal_name") or c["name"], "status": c.get("status", "active"),
                     "portal": {**p, "paused": {k: {**v, "at": iso(v.get("at"))} for k, v in p["paused"].items()}},
                     "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites],

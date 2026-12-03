@@ -24,7 +24,7 @@ def who(user):
 async def note(user, kind, **extra):
     c = who(user)
     await log.insert_one({"id": str(uuid.uuid4()), "company_id": user["company_id"], "client_id": c["client_id"], "session_id": c["session_id"],
-                          "staff_name": c["staff_name"], "preview": c["preview"], "kind": kind, "at": now(), **extra})
+                          "staff_name": c["staff_name"], "role": c.get("role") or "", "preview": c["preview"], "kind": kind, "at": now(), **extra})
     if kind == "alert" or (kind == "download" and not c["preview"]):
         words = {"alert": "Guard ne report roki", "download": "Download"}[kind]
         await history(user["company_id"], c["client_id"], words, user["id"], f"Client Portal · {c['staff_name'] or user['name']}",
@@ -46,7 +46,7 @@ async def me(user):
         if rows:
             groups.append({"key": key, "name": name, "reports": rows})
     return {"portal_name": (client or {}).get("portal_name") or (client or {}).get("name"), "prepared_by": (company or {}).get("name") or "",
-            "logo": bool(((client or {}).get("portal") or {}).get("logo")), "read_only": True, "live": True, "downloads": c["downloads"], "staff_name": c["staff_name"], "preview": c["preview"], "guide_version": GUIDE_VERSION,
+            "logo": bool(((client or {}).get("portal") or {}).get("logo")), "read_only": True, "live": True, "downloads": c["downloads"], "staff_name": c["staff_name"], "role": c.get("role") or "", "preview": c["preview"], "guide_version": GUIDE_VERSION,
             "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites], "groups": groups}
 
 

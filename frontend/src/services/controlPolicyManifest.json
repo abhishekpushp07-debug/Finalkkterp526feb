@@ -19566,5 +19566,26 @@
     "owner": "MonthlyPackPanel",
     "line": 88,
     "code": "onClick={() => setOld(!old)}"
+  },
+  "components/clientPortal/BookPanel.jsx:BookRow:Button:7b8787c824e9": {
+    "action": "explicit",
+    "file": "components/clientPortal/BookPanel.jsx",
+    "owner": "BookRow",
+    "line": 33,
+    "code": "onClick={get}"
+  },
+  "components/clientPortal/BookPanel.jsx:BookPanel:Switch:e0cfd86c1e22": {
+    "action": "explicit",
+    "file": "components/clientPortal/BookPanel.jsx",
+    "owner": "BookPanel",
+    "line": 65,
+    "code": "onCheckedChange={v => run('save', () => api.put(`${base}/book`, { enabled: v }))}"
+  },
+  "components/clientPortal/BookPanel.jsx:BookPanel:Button:db9c8d37ff80": {
+    "action": "explicit",
+    "file": "components/clientPortal/BookPanel.jsx",
+    "owner": "BookPanel",
+    "line": 66,
+    "code": "onClick={() => run('make', () => api.post(`${base}/books/make`))}"
   }
 }

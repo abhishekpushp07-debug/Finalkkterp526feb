@@ -105,9 +105,10 @@ async def read(chapter, ctx):
     return section
 
 
-async def build(user, state):
+async def build(user, state, ctx=None):
+    """ctx: a ready (already checked) reader; the client portal's book brings its own narrowed one."""
     started = time.perf_counter()
-    ctx = await verify(user, state)
+    ctx = ctx or await verify(user, state)
     masters = await ctx.masters()
     sections = list(await asyncio.gather(*(read(c, ctx) for c in arranged(state))))
     now = datetime.now(IST)
