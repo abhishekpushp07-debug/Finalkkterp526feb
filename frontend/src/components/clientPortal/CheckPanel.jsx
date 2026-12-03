@@ -50,9 +50,10 @@ export const CheckPanel = ({ client, names = {}, onChanged }) => {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={runCheck} disabled={!!busy} data-testid={`portal-run-check-${client.id}`}>{busy === 'check' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}Run check</Button>
         <Button size="sm" variant="outline" onClick={openLog} disabled={!!busy} data-testid={`portal-open-log-${client.id}`}>{busy === 'log' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <History className="mr-2 h-4 w-4" />}Access log</Button>
-        {check && <span className={`text-xs font-bold ${check.ok ? 'text-emerald-700' : 'text-rose-700'}`} data-testid={`portal-check-state-${client.id}`}>{check.ok ? 'Check: sab theek' : 'Check: dikkat'} · {when(check.at)}</span>}
+        {busy === 'check' ? <span className="text-xs font-bold text-slate-500" data-testid={`portal-check-running-${client.id}`}>Check chal raha hai…</span>
+          : check && <span className={`text-xs font-bold ${check.ok ? 'text-emerald-700' : 'text-rose-700'}`} data-testid={`portal-check-state-${client.id}`}>{check.ok ? 'Check: sab theek' : 'Check: dikkat'} · {when(check.at)}</span>}
       </div>
-      {check && <ul className="space-y-2">{(check.reports || []).map(r => <CheckRow key={r.id} r={r} />)}</ul>}
+      {check && busy !== 'check' && <ul className="space-y-2">{(check.reports || []).map(r => <CheckRow key={r.id} r={r} />)}</ul>}
       {check?.reasons && <p className="text-[11px] text-slate-500">{check.reasons}</p>}
       <ReportModal open={!!log} onClose={() => setLog(null)} title={`${client.name} · Access log`} palette={PALETTE[0]} size="lg" testId={`portal-log-${client.id}`}>
         {log && !log.length && <p className="text-sm text-slate-500" data-testid="portal-log-empty">Abhi kuch nahi.</p>}

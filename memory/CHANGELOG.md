@@ -1007,3 +1007,9 @@
 - 12 pockets of the approved plan: Client Companies master + tags; Settings → Client Portal (switches, ticks, downloads, website, keys); one-time link door + read-only session; light page `/api/client-portal/app` (filters, drill-down, Excel / PDF, mobile); guard + auto-stop + rate limit; Check (manual / nightly / after code change) + access log + Global History "Client Portal" lines; client transfer lines (outside site name only there); Current Status, Site Cost, Cash Day Book (no wallet opening / closing), Subcontract report / ledger / cards / Statement PDF; guide zip.
 - Fixes after iteration_359: View as client opened two tabs (one-time code used by the Settings tab) → one tab only; Check time stale (read from raw doc); site chip squeezing the name → own row; rotated old key now ends its open pages at expiry.
 - Tests: 25 passed (p1 11, guard 4, agent extra 10).
+
+
+## 2026-12-03 — Client Portal Phase 2 (Preview)
+- Total Party Dues, Dues & Advance Book, Individual ledger for clients; Individuals only from the client's sites; lender / bank / government hidden; party / type gates; site-driven lists.
+- After iteration_360: missing type → 400; p1_extra teardown keeps P13's own tag; p2_extra fixture makes and removes its own client (no key file); unique repeated testids; Check rows hidden while running.
+- Tests: 57 passed (guard 4, p1 11, p1_extra 10, p2 5, p2_extra 27).

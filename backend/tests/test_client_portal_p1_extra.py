@@ -272,7 +272,7 @@ def test_rotated_key_session_after_expiry(owner, setup):
 def test_st7301_subcontract_statement_pdf():
     st = login_session("ST7301", "9111107301")
     made = j(st.post(f"{CP}/clients", json={"name": "TEST CP Statement Probe", "portal_name": "Statement Probe"}))["client"]
-    cid = made["id"]
+    cid, was = made["id"], DB.sites.find_one({"id": P13}).get("client_company_id")   # put P13's own client back at the end
     try:
         j(st.put(f"{CP}/tag/site/{P13}", json={"client_id": cid}))
         j(st.put(f"{CP}/admin/clients/{cid}/portal", json={"enabled": True, "reports": ["subcontract.report"], "downloads": True, "website": ""}))
@@ -290,7 +290,7 @@ def test_st7301_subcontract_statement_pdf():
         assert x.status_code == 200 and x.content[:2] == b"PK"
     finally:
         st.post(f"{CP}/admin/clients/{cid}/keys/revoke")
-        st.put(f"{CP}/tag/site/{P13}", json={"client_id": None})
+        st.put(f"{CP}/tag/site/{P13}", json={"client_id": was if was and DB.client_companies.find_one({"id": was, "deleted": {"$ne": True}}) else None})
         st.delete(f"{CP}/clients/{cid}")
         st.put(f"{CP}/admin/switch", json={"enabled": False})
         assert DB.sites.find_one({"id": P13})["status"] == "active"

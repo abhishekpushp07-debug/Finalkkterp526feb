@@ -1,0 +1,28 @@
+# Live Client Setup — pehla real client (owner plan 2026-12-03)
+
+Client: **KKT Constructions Private Limited** · Site: **Veena Vatika** · Booking website: **https://billpe.com** (kabhi bhi badal sakte hain)
+
+Owner Live deploy karta hai. Uske baad, **Live website** par Owner login se (Preview ki key Live me nahi chalti):
+
+1. **Data Masters → Client Companies → Add Client Company**
+   - Name: `KKT Constructions Private Limited` · Portal display name: `KKT Constructions` · Status: Active → **Create**
+2. **Settings → Sites → Veena Vatika → Edit → Client company** = KKT Constructions Private Limited → **Update**
+   (site card par client ka naam dikhega)
+3. **Settings → Client Portal → Company switch On**
+4. KKT card par:
+   - Switch **On**
+   - Reports tick: Current Status, Site Cost, Cash Day Book, Subcontract Report, Subcontract cards, Total Party Dues, Dues & Advance Book, Individual ledger
+   - Downloads On · Website: `https://billpe.com` (www.billpe.com apne aap chalega) → **Save**
+5. **View as client** → Veena Vatika ke numbers dekh lijiye.
+6. **Run check** → "Check: sab theek" aana chahiye.
+7. **Secret key → Create key** → key ek hi baar dikhegi → copy karke billpe.com ke **server** ke secret me rakhiye (naam: `SITEPE_CLIENT_KEY`). Browser / page code me kabhi nahi. → "Done, maine rakh li".
+8. **Website guide (.zip)** download karke billpe.com banane wale agent ko dijiye. Usme Live address pehle se likha hota hai
+   (zip Live website se download kijiye).
+9. billpe.com se kholkar dekhiye: upar "KKT Constructions", sirf Veena Vatika.
+
+Baad me:
+- Website badli → Settings → Client Portal → website likhkar **Save** (nayi key nahi chahiye).
+- Key leak / badalni → **Rotate** (purani 24 ghante aur chalegi) · turant band → **Revoke**.
+- Nayi site KKT ki bani → us site par Client company lagaiye; portal me apne aap aa jayegi.
+- Individuals (supplier / contractor / staff) apne aap aate hain jab unki entry KKT ki site par ho; sirf us site ki entries dikhti hain.
+  Party par Client company sirf yeh tay karta hai ki **hamare staff** ka naam client ko dikhe ya "Other staff".

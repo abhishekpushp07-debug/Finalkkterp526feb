@@ -39,7 +39,9 @@ async def only_types(user, query, spec, reader):
             query = {**query, "party_types": ",".join(allowed)}
         elif not set(chosen) <= set(allowed):
             raise HTTPException(403, "Yeh type client ke liye nahi")
-    if "type" in keys and query.get("type") and query["type"] not in allowed:
+    if "type" in keys and not query.get("type"):   # every level below the top needs its type (never a company-wide read)
+        raise HTTPException(400, "Individual type chuniye")
+    if "type" in keys and query["type"] not in allowed:
         raise HTTPException(403, "Yeh type client ke liye nahi")
     return query
 

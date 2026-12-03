@@ -1,0 +1,38 @@
+{
+  "summary": "Client Portal Phase 2 (Total Party Dues, Dues & Advance Book, Individual ledger) tested end to end on preview with ST7301 Beta. Backend: the main agent's suites pass: test_client_portal_p2.py plus guard 9/9, p1 plus p1_extra 21/21. My new suite tests/test_client_portal_p2_extra.py passes 27/27. It covers: the parties list is exactly Ramesh hz24270 and TEST P10 TDS Supplier; party-types are only supplier and labour_contractor; 9 gate cases return 403 (Suresh hz51751 on ledger, tpd.party, dab.party and in a mixed parties list; lender / bank / government in party_types or type); an outside site in sites returns 403. Ledger with all_time=1 closes at 92,077.28, the same as the website's ?site_ids=P13. 99,377.28 never appears, and transactions show only TEST P13 Photo Site. A privacy walk over 8 drill pages found no Lock Test Site or S1 Site, no phone numbers, no remarks / checked_by / created_by, and no lender / bank / government choices. Excel and PDF download for all 3 reports. Tagging Ramesh to another client and then to Beta leaves the tiles unchanged. All 5 Phase 1 reports open. Run check is ok for all 8. The CSP allows https://billpe.com https://www.billpe.com. Frontend (Playwright): Settings → Client Portal shows the 3 new ticks next to Phase 1; untick → Save → reload keeps the change, and re-tick works. 'View as client' opens exactly one new tab (8 reports) and Settings stays on /settings/client-portal. The client page works: Total Party Dues → cp-row-party-types-0 → individual page with Bill / TDS / Paid / Status / Remark tiles and the site card. The Dues & Advance Book chain type → individual → Site-wise row opens the Individual ledger. In the ledger: cp-filter-party (select) → cp-filter-all-time (checkbox) → Apply gives Closing ₹92,077.28 and the transactions table. Excel and PDF download. At 390px there is no horizontal overflow. Phase 1 UI and the Subcontractor Statement PDF still work. Run check in the UI shows 8 green rows.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/client-portal/v1/reports/total-party-dues.type and total-party-dues.party with no 'type' param", "issue": "Returns 500 instead of 400. The traceback is owner_app/r_dues.py:25 load(): ','.join([None]) TypeError. This is the shared pipeline, so the Android owner-app path probably fails the same way. The UI always sends type, so it does not reach this. Fix: kit.need() on the hidden TYPE filter, or a 400 when type is missing. dues-advance-book.party with no party already returns a clean 400."},
+      {"endpoint": "tests/test_client_portal_p1_extra.py (written by the previous testing agent, line ~293)", "issue": "Teardown untags P13 without a condition (client_id None), and the p2 suite turns the ST7301 switch Off. Running the regression suites wiped the live fixture: Beta's P13 tag was gone. The p1_extra teardown should put back the P13 tag it found ('was')."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "page.html Total Party Dues individual page", "issue": "The tile testids appear twice (cp-tile-bill-ledger-bill-side and others show up 2x) because the site entity card repeats the same tiles. Selectors need .first.", "selector": "[data-testid^=cp-tile-]", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Settings Run check", "issue": "While a new check runs (spinner), the card still shows the previous result rows and its timestamp. A tester can mistake them for the new result. Low priority.", "affected_selectors": ["portal-run-check-<id>", "portal-check-state-<id>"]}
+    ],
+    "design_issues": [
+      {"screen": "Client page at 390px", "issues": ["Filters and cards are single column, but the tiles grid is 2 columns at 390px (left 10 / 200). This is acceptable, but it is not strictly 'single column'.", "Date filters use the browser's native mm/dd/yyyy picker. The static page has no shadcn, so this is acceptable."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_client_portal_p2_extra.py", "/app/test_reports/pytest/cp_p2_extra.xml", "/app/test_reports/pytest/cp_p2_existing.xml", "/app/test_reports/pytest/cp_p1_regress.xml"],
+  "action_items": [
+    "Return 400 (not 500) for total-party-dues.type / .party when the 'type' param is missing (owner_app/r_dues.py load / TYPE filter)",
+    "Make the test_client_portal_p1_extra.py teardown put back P13's earlier client tag instead of always setting it to None",
+    "Optional: give the repeated tiles on the entity card unique testids, and clear the old check rows while a check runs"
+  ],
+  "critical_code_review_comments": [
+    "views.read: the party gate works for 'party' and 'parties' (list='parties'). The type gate is skipped when 'type' is empty, and then the pipeline returns 500 (see above). No leak.",
+    "people.site_parties counts an Individual as the client's when its home or an entry is on the site. TEST P10 TDS Supplier is listed with 0 entries on P13 (all 115 are on S1 Site) and its ledger shows 0.00 Settled. This is correct under the rule, but the owner should know an Individual can appear with an empty ledger.",
+    "Rotate keeps the old keys valid for 24h ('Purani'). The final 'revoke' killed them all: open-link with the key now fails."
+  ],
+  "updated_files": ["/app/backend/tests/test_client_portal_p2_extra.py"],
+  "success_rate": {"backend": "100% (57/57 including the new suite; 1 minor 500 on a param combination the UI does not send)", "frontend": "100% of the requested flows"},
+  "seed_data_creation": "None kept. A temporary client 'TEST CP Iter360 Other' was made and deleted inside the test. Ramesh's party tag is back to none.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Cleanup done as asked: Beta keys revoked, P13 untagged (still active; its photo-delete switch was not touched), Beta client deleted, ST7301 switch Off, Alpha keys revoked, FU1750 switch Off. Alpha is still tagged to Site B. To test again, the p2_extra fixture re-tags P13 to BETA id 79a77073… so make that client again first. It creates or rotates a key and writes it to /tmp/cp_beta_key. Run the suites one after another (-p no:xdist): they share P13. Client page testids: cp-report-<slug>, cp-row-<table-slug>-<i>, cp-filter-party (select), cp-filter-all-time (checkbox input), cp-apply, cp-download-xlsx/pdf, cp-table-transactions-<n>."
+}

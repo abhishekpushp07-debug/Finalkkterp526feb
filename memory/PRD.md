@@ -539,3 +539,15 @@ Changes vs the discussion note above (owner's later answers):
 - Code: `backend/client_portal/{store,masters,door,ready,guard,views,files,admin,checker,guide}.py`, `page.html`, `routers/client_portal.py`, `deps.py` (cps), `route_policies.json` (22), `routers/settings.py` (party filter), `routers/cron_jobs.py`; frontend `pages/ClientPortalPage.jsx`, `components/clientPortal/*`, Sites / Parties / Masters / Layout / App / pagePolicies.
 - Tests: `tests/test_client_portal_p1.py` (11), `test_client_portal_guard.py` (4), agent `test_client_portal_p1_extra.py` (10) = 25 passed; iteration_359 (frontend all flows; View-as-client double tab fixed after).
 - Booking-website side: guide zip (Settings → Client Portal → Website guide). Live keys are made in Live after the Owner deploys.
+
+
+## 2026-12-03 (d) — Client Portal Phase 2 (party reports) — DONE IN PREVIEW, NOT LIVE
+- Owner rule: **a site belongs to one client; an Individual (supplier / contractor / staff / any type) can work for many clients.** So Individuals and their money come ONLY from the client's sites (canonical site-limited reader `report_reader(...).parties`: entry or home on the site), never from the Individual tag. Only the client's sites' entries count (no no-site opening / advance / payment), tagged or not.
+- New client-ready reports: Total Party Dues (+ type, + individual), Dues & Advance Book (+ type, + individual), Individual ledger (har type). Same Android pipeline; numbers = website's own with site filter (Ramesh hz24270: 92,077.28 on P13, never his 99,377.28 all-sites).
+- Our own money matters stay hidden: Individual types lender, bank, government (OURS_ONLY) never listed, never chosen (403), removed from filter choices. Missing `type` on a level → 400.
+- Party gate: a party param outside the client's sites → 403. Lists `/v1/lists/parties` (site-driven; untagged staff left out, they read "Other staff") and `/v1/lists/party-types`.
+- Individual tag on Parties now only decides whether **our staff** name shows to the client (else "Other staff").
+- Page: flag filters are checkboxes; table rows `cp-row-<table>-<i>`; repeated tile/table testids get `-2`, `-3`. Frame allows the www twin (billpe.com ⇄ www.billpe.com). Settings Check hides old rows while running.
+- Code: `client_portal/people.py` (new), `ready.py`, `views.py`, `page.html`, `routers/client_portal.py`, `frontend/.../CheckPanel.jsx`. Tests: `test_client_portal_p2.py` (5), agent `test_client_portal_p2_extra.py` (27) — all 5 portal suites 57 passed. iteration_360.
+- Live setup checklist for the first real client (KKT Constructions Private Limited · Veena Vatika · https://billpe.com): `/app/memory/LIVE_CLIENT_SETUP.md`. Owner deploys; key is made in Live.
+- Known, not changed (other pocket): Android owner-app `total-party-dues.type` / `.party` without `type` returns 500 (r_dues.load); the portal now refuses that call with 400 before the pipeline.
