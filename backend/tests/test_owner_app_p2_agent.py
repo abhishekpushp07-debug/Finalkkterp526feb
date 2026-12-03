@@ -84,7 +84,7 @@ def test_catalog_shape_for_every_owner(owners, key):
         "ledgers", "p2", "pc", "subcontract", "govt-money", "employee-tracking", "global-history", "checking",
     ], key
     reports = [r for g in groups for r in g["reports"]]
-    assert len(reports) == 58, (key, len(reports))   # 55 + S9 Subcontract (2026-12-03)
+    assert len(reports) == 60, (key, len(reports))   # 55 + S9 Subcontract + Work Programme (2026-12-03)
     assert all(r["built"] and r["available"] for r in reports), key
     universal_ids = [r["id"] for r in reports if r["door"] == "universal"]
     assert universal_ids == ["universal-report"], key

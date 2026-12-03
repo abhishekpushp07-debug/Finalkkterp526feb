@@ -107,6 +107,12 @@ async def lender_statements(request: Request, authorization: str | None = Header
     async def client_check(run):
         await client_night(run, request.app)
     await start(client_check, f"{run_id}:client-portal" if run_id else "client-portal-night", "client-portal-night")
+    # Monthly Client Pack (owner rule 2026-12-03): no cron slot is free (max 5); nights 1-5 of a month, once per client and month.
+    from client_portal.pack import run_night as pack_night
+
+    async def client_packs(run):
+        await pack_night(run, request.app)
+    await start(client_packs, f"{run_id}:client-pack" if run_id else "client-pack-night", "client-pack-night")
     return {"accepted": True}
 
 

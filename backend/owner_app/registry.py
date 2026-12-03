@@ -15,14 +15,15 @@ from . import (
     r_status,
     r_subcontract,
     r_tracking,
+    r_wp,
     universal,
 )
 from .kit import Ask
 
 GROUPS = [("current-status", "Current Status"), ("total-party-dues", "Total Party Dues"), ("company-insights", "Company Insights"),
-          ("universal-report", "Universal Report"), ("books", "Books"), ("ledgers", "Individual ledgers"), ("p2", "P2 reports"), ("pc", "PC reports"), ("subcontract", "Subcontract"),
+          ("universal-report", "Universal Report"), ("books", "Books"), ("ledgers", "Individual ledgers"), ("p2", "P2 reports"), ("pc", "PC reports"), ("subcontract", "Subcontract"), ("work-programme", "Work Programme"),
           ("govt-money", "Government money"), ("employee-tracking", "Employee tracking"), ("global-history", "Global history"), ("checking", "Checking dashboard")]
-MODULES = (r_status, r_dues, r_insights, universal, r_books, r_ledgers, r_p2, r_pc, r_subcontract, r_govt, r_tracking, r_history, r_checking)
+MODULES = (r_status, r_dues, r_insights, universal, r_books, r_ledgers, r_p2, r_pc, r_subcontract, r_wp, r_govt, r_tracking, r_history, r_checking)
 REPORTS = {spec["id"]: spec for module in MODULES for spec in module.REPORTS}
 REPORTS.update({spec["id"]: spec for spec in planned.REPORTS if spec["id"] not in REPORTS})   # not built yet: in the guide, not in the app
 PHASE = {"current-status": 1, "total-party-dues": 1}   # every other group is Phase 2
@@ -33,7 +34,7 @@ def allowed(user, spec):
     """The same rule as the website's page: Owner / Super Admin, or any one of the page's rights."""
     if user.get("is_owner") or user.get("is_super_admin") or spec.get("anyone"):   # anyone = the website opens this page for every signed-in person
         return True
-    if spec.get("wide") and user.get("assigned_site_ids") and not user.get("is_admin"):   # the website's own rule: company-wide reports are not for a site-limited person
+    if spec.get("wide") and user.get("assigned_site_ids") and not user.get("is_admin") and not (spec.get("sites_ok") and user.get("client_portal")):   # the website's own rule: company-wide reports are not for a site-limited person
         return False
     keys = user.get("permission_keys", [])
     also = spec.get("also")   # a second right the website also asks for (Subcontract money: a bill maker)

@@ -12,6 +12,8 @@ import api from '../../services/managedAxios';
 import { words } from './clientApi';
 import { CheckPanel } from './CheckPanel';
 import { KeyPanel } from './KeyPanel';
+import { ClientLogoPanel } from './ClientLogoPanel';
+import { MonthlyPackPanel } from './MonthlyPackPanel';
 import { STATE_WORDS, openLink, when } from './portalWords';
 
 const Ticks = ({ groups, value, onChange, testId }) => (
@@ -89,6 +91,8 @@ export const ClientPortalCard = ({ client, groups, companyOn, onChanged }) => {
         <Button onClick={() => save()} disabled={!dirty || !!busy} className="bg-teal-700 hover:bg-teal-800" data-testid={`portal-save-${client.id}`}>{busy === 'save' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Save</Button>
         <Button variant="outline" onClick={preview} disabled={!!busy || !client.sites.length} data-testid={`portal-preview-${client.id}`}>{busy === 'preview' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Eye className="mr-2 h-4 w-4" />}View as client</Button>
       </div>
+      <Section title="Logo" hint="Client ke portal ke upar uska logo (rang SitePe wale hi rahte hain). JPG / PNG / WebP, 3 MB tak."><ClientLogoPanel client={client} onChanged={onChanged} /></Section>
+      <Section title="Monthly pack" hint="Har mahine ki 1 tareekh ko pichhle mahine ki PDF: tick ki hui reports, chuni hui sites. Mail me sirf download link (30 din); pack portal me bhi rehta hai."><MonthlyPackPanel client={client} onChanged={onChanged} /></Section>
       <Section title="Secret key" hint="Booking website ka server is key se ek-baar ka link maangta hai (5 minute). Key browser me kabhi nahi jaati."><KeyPanel client={client} onChanged={onChanged} /></Section>
       <Section title="Check and log" hint="Har raat aur report badalne par apne aap bhi chalta hai."><CheckPanel client={client} names={names} onChanged={onChanged} /></Section>
       <ConfirmYesNo open={askOff} title={`${client.name} ka portal band kare?`} message="Client ka portal turant band ho jayega, khule page bhi. Settings aur key waise hi rahengi."

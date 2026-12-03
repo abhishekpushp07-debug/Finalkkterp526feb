@@ -9329,5 +9329,60 @@
   "kind": "self",
   "endpoint": "routers.client_portal.portal_statement",
   "note": "Owner plan 2026-12-03 (SitePe Client Portal): client session only, Downloads On: the website's Subcontractor Statement PDF with only the client's sites."
+ },
+ "DELETE /api/client-portal/admin/clients/{client_id}/logo": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_logo_remove",
+  "note": "Owner rule 2026-12-03 (Client Portal logo): remove the client's logo (the file stays in storage). Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/clients/{client_id}/logo": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_logo_image",
+  "note": "Owner rule 2026-12-03 (Client Portal logo): the client's logo picture for Settings. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/clients/{client_id}/packs": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_pack_list",
+  "note": "Owner rule 2026-12-03 (Monthly Client Pack): the client's packs with mail status. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/admin/clients/{client_id}/packs/{pack_id}/pdf": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_pack_owner_pdf",
+  "note": "Owner rule 2026-12-03 (Monthly Client Pack): a pack's PDF for the Owner. Owner / Super Admin only (handler)."
+ },
+ "GET /api/client-portal/pack/{token}": {
+  "kind": "public",
+  "endpoint": "routers.client_portal.portal_pack_link",
+  "note": "Owner rule 2026-12-03 (Monthly Client Pack): the mail's download link: a long random one-pack link, 30 days / 30 opens, closed when the pack, client or portal is Off."
+ },
+ "GET /api/client-portal/v1/logo": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_logo",
+  "note": "Owner rule 2026-12-03 (Client Portal logo): client session only: its own logo for the portal header."
+ },
+ "GET /api/client-portal/v1/packs": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_packs",
+  "note": "Owner rule 2026-12-03 (Monthly Client Pack): client session only: its own ready packs (only while the pack is On)."
+ },
+ "GET /api/client-portal/v1/packs/{pack_id}/pdf": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_pack_pdf",
+  "note": "Owner rule 2026-12-03 (Monthly Client Pack): client session only: one of its own packs as PDF."
+ },
+ "POST /api/client-portal/admin/clients/{client_id}/packs/make": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_pack_make",
+  "note": "Owner rule 2026-12-03 (Monthly Client Pack): make last month's pack now (and mail it when the pack is On). Owner / Super Admin only (handler)."
+ },
+ "PUT /api/client-portal/admin/clients/{client_id}/logo": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_logo_save",
+  "note": "Owner rule 2026-12-03 (Client Portal logo): set the client's logo (JPG/PNG/WebP up to 3 MB, kept as PNG in photo storage). Owner / Super Admin only (handler)."
+ },
+ "PUT /api/client-portal/admin/clients/{client_id}/pack": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_pack_settings",
+  "note": "Owner rule 2026-12-03 (Monthly Client Pack): On / Off, the client's email and the pack's sites. Owner / Super Admin only (handler)."
  }
 }

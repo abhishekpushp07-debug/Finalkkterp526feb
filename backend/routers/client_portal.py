@@ -4,12 +4,25 @@
 /api/client-portal/v1/*, /app         the client's own read-only door (key → one-time link → session) and its light page"""
 from pathlib import Path
 
-from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, Request
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+)
 from fastapi.responses import HTMLResponse, Response
 
 from client_portal import admin, checker, files, masters, views
+from client_portal import logo as client_logo
+from client_portal import pack as client_pack
 from client_portal.door import code_client, open_link, start
 from client_portal.store import clients, need_boss
+from company_logo import MAX_BYTES as LOGO_BYTES
 from deps import get_current_user
 
 router = APIRouter(prefix="/api/client-portal", tags=["Client Portal"])
@@ -99,6 +112,47 @@ async def portal_check(client_id: str, request: Request, user: dict = Depends(st
     return {"message": "Check: sab theek" if result["ok"] else "Check: kuch report me dikkat", "check": result}
 
 
+@router.get("/admin/clients/{client_id}/logo")
+async def portal_logo_image(client_id: str, user: dict = Depends(staff)):
+    need_boss(user)
+    data = await client_logo.image(user["company_id"], client_id)
+    if not data:
+        raise HTTPException(404, "Is client ka koi logo nahi hai")
+    return Response(content=data, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+@router.put("/admin/clients/{client_id}/logo")
+async def portal_logo_save(client_id: str, file: UploadFile = File(...), user: dict = Depends(staff)):
+    need_boss(user)
+    return await client_logo.save(user, client_id, await file.read(LOGO_BYTES + 1))
+
+
+@router.delete("/admin/clients/{client_id}/logo")
+async def portal_logo_remove(client_id: str, user: dict = Depends(staff)):
+    return await client_logo.remove(user, client_id)
+
+
+@router.put("/admin/clients/{client_id}/pack")
+async def portal_pack_settings(client_id: str, body: client_pack.PackBody, request: Request, user: dict = Depends(staff)):
+    return await client_pack.set_pack(user, request, client_id, body)
+
+
+@router.get("/admin/clients/{client_id}/packs")
+async def portal_pack_list(client_id: str, user: dict = Depends(staff)):
+    return await client_pack.owner_list(user, client_id)
+
+
+@router.post("/admin/clients/{client_id}/packs/make")
+async def portal_pack_make(client_id: str, request: Request, user: dict = Depends(staff)):
+    return await client_pack.make_now(user, request.app, client_id)
+
+
+@router.get("/admin/clients/{client_id}/packs/{pack_id}/pdf")
+async def portal_pack_owner_pdf(client_id: str, pack_id: str, user: dict = Depends(staff)):
+    content, name = await client_pack.owner_file(user, client_id, pack_id)
+    return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})
+
+
 @router.get("/admin/guide.zip")
 async def portal_guide(request: Request, user: dict = Depends(staff)):
     need_boss(user)
@@ -116,7 +170,7 @@ async def portal_page(c: str = "", k: str = ""):
     host = site.removeprefix("https://")
     twin = f"https://{host[4:]}" if host.startswith("www.") else f"https://www.{host}" if host.count(".") == 1 else ""   # billpe.com = www.billpe.com
     frame = f"frame-ancestors 'self' {site} {twin}".strip() if site else "frame-ancestors 'self'"
-    policy = f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; {frame}"
+    policy = f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; {frame}"
     return HTMLResponse(PAGE, headers={"Content-Security-Policy": policy, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
                                        "X-Content-Type-Options": "nosniff"})
 
@@ -134,6 +188,14 @@ async def portal_session(body: dict = Body(default_factory=dict)):
 @router.get("/v1/me")
 async def portal_me(user: dict = Depends(client)):
     return await views.me(user)
+
+
+@router.get("/v1/logo")
+async def portal_logo(user: dict = Depends(client)):
+    data = await client_logo.image(user["company_id"], views.who(user)["client_id"])
+    if not data:
+        raise HTTPException(404, "Logo nahi hai")
+    return Response(content=data, media_type="image/png", headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("/v1/lists/{key}")
@@ -159,6 +221,25 @@ async def portal_download(report_id: str, fmt: str, request: Request, user: dict
     await views.note(user, "download", report=report_id, file=fmt.upper(), filters=dict(request.query_params))
     media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" if fmt == "xlsx" else "application/pdf"
     return Response(body, media_type=media, headers={"Content-Disposition": f'attachment; filename="{files.name_of(page, fmt)}"', "Cache-Control": "private, no-store"})
+
+
+@router.get("/v1/packs")
+async def portal_packs(user: dict = Depends(client)):
+    return await client_pack.client_list(user)
+
+
+@router.get("/v1/packs/{pack_id}/pdf")
+async def portal_pack_pdf(pack_id: str, user: dict = Depends(client)):
+    content, name = await client_pack.client_file(user, pack_id)
+    return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})
+
+
+@router.get("/pack/{token}")
+async def portal_pack_link(token: str):
+    """The monthly mail's download link (no sign-in: the long random link is the key; 30 days, 30 opens, stops when the pack or portal is Off)."""
+    content, name = await client_pack.link_file(token)
+    return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store",
+                                                                    "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex"})
 
 
 @router.get("/v1/files/subcontract-statement/{party_id}")

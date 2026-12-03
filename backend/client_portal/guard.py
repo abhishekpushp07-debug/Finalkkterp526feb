@@ -49,6 +49,7 @@ async def lens_for(cid, client_id, own_sites, opened):
     shown = {norm(p["name"]) for p in parties if p["id"] in mine} | {norm(s["name"]) for s in sites if s["id"] in own}
     people = set(users) | {p["name"] for p in parties if p.get("party_type") == "staff" and p["id"] not in mine}
     people |= {n for w in wallets if w.get("owner_id") not in mine for n in (w.get("name"), w.get("owner_name")) if n}
+    shown |= {norm(s["name"]) for s in sites}  # a site wallet's owner is the site itself, not a person
     return Lens(own, [s for s in sites if s["id"] not in own], [n for n in people if norm(n) not in shown], opened)
 
 

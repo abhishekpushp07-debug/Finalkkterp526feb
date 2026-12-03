@@ -13,6 +13,8 @@ from owner_app import registry
 
 from . import ready
 from .door import base_url, digest, make_code
+from .logo import info as logo_info
+from .pack import pack_of
 from .store import (
     LIVE,
     actor,
@@ -58,7 +60,7 @@ def tick_list():
     out = []
     for key, name in registry.GROUPS:
         items = [{"id": s["id"], "name": s["name"], "state": ready.state(s), "levels": [registry.REPORTS[x]["name"] for x in ready.READY.get(s["id"], {}).get("levels", [])]}
-                 for s in registry.REPORTS.values() if s["group"] == key and s.get("read") and not s.get("child_of")]
+                 for s in registry.REPORTS.values() if s["group"] == key and s.get("read") and (not s.get("child_of") or ready.READY.get(s["id"], {}).get("own"))]
         if items:
             out.append({"key": key, "name": name, "reports": items})
     return out
@@ -82,7 +84,7 @@ async def overview(user):
         sites = await raw_db.sites.find({"company_id": cid, "id": {"$in": await site_ids_of(cid, c["id"])}}, {"_id": 0, "id": 1, "name": 1, "status": 1}).to_list(None)
         ks = await keys.find({"company_id": cid, "client_id": c["id"]}, {"_id": 0, "hash": 0}).sort("created_at", -1).to_list(10)
         last = await log.find_one({"company_id": cid, "client_id": c["id"], "kind": "open", "preview": False}, {"_id": 0, "at": 1, "staff_name": 1}, sort=[("at", -1)])
-        p = {**portal_of(c), "check": checks.get(c["id"])}
+        p = {**portal_of(c), "check": checks.get(c["id"]), "logo": logo_info(c), "pack": {k: v for k, v in pack_of(c).items() if k != "base"}}
         out.append({"id": c["id"], "name": c["name"], "portal_name": c.get("portal_name") or c["name"], "status": c.get("status", "active"),
                     "portal": {**p, "paused": {k: {**v, "at": iso(v.get("at"))} for k, v in p["paused"].items()}},
                     "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites],

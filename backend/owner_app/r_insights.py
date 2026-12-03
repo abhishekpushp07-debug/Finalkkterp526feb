@@ -257,12 +257,22 @@ def site_choices(rows):
     return list({x.get("site_id"): {"id": x.get("site_id") or "unassigned", "name": x.get("site_name") or "Unassigned"} for x in rows}.values())
 
 
+async def site_offer(ask, rows):
+    """The report's own sites; a chosen site of the reader with nothing in the report stays chosen (it simply has no line)."""
+    own = site_choices(rows)
+    extra = [v for v in ask["sites"] if v not in {o["id"] for o in own}]
+    if extra:
+        names = await ask.names("sites")
+        own += [{"id": v, "name": names[v]} for v in extra if v in names]
+    return ask.offer("sites", own)
+
+
 async def suppliers(ask):
     """Concurrent Supplier Report: each supplier with its sites."""
     data, word = await positions(ask, "supplier-aggregate")
     everyone = data.get("suppliers") or []
     names = ask.offer("suppliers", [{"id": s["supplier_id"], "name": s["supplier_name"]} for s in everyone])
-    sites = ask.offer("sites", site_choices([x for s in everyone for x in s.get("rows") or []]))
+    sites = await site_offer(ask, [x for s in everyone for x in s.get("rows") or []])
     await ask.say("suppliers", "All Suppliers", names)
     await ask.say("sites", "All Sites", sites)
     lines = []
@@ -283,10 +293,11 @@ async def parties(ask):
     """Concurrent Party (Except Suppliers): every non-supplier party, by party type."""
     data, word = await positions(ask, "party-individual-aggregate")
     kinds = [k for k in data.get("party_types") or [] if "supplier" not in k["party_type"].lower()]
+    kinds = [k for k in kinds if k["party_type"] not in ask["types_out"]]
     type_names = ask.offer("party_types", [{"id": k["party_type"], "name": type_name(k["party_type"])} for k in kinds])
     in_type = [k for k in kinds if not ask["party_types"] or k["party_type"] in ask["party_types"]]
     people = ask.offer("individuals", [{"id": i["party_id"], "name": i["party_name"]} for k in in_type for i in k["individuals"]])
-    sites = ask.offer("sites", site_choices([x for k in kinds for i in k["individuals"] for x in i.get("rows") or []]))
+    sites = await site_offer(ask, [x for k in kinds for i in k["individuals"] for x in i.get("rows") or []])
     await ask.say("party_types", "All Party Types", type_names)
     await ask.say("individuals", "All Individuals", people)
     await ask.say("sites", "All Sites", sites)
@@ -342,10 +353,10 @@ async def site_parties(ask):
     """Concurrent Party (site-wise): every party with its site-wise position; the site filter is applied by the server."""
     await ask.say("sites", "All Sites")
     data, word = await positions(ask, "concurrent-parties", {"site_ids": ",".join(ask["sites"]) or "all"})
-    shown = [p for p in data.get("parties") or [] if has(p["party_name"], word)]
+    shown = [p for p in data.get("parties") or [] if has(p["party_name"], word) and (p.get("party_type") or "other") not in ask["types_out"]]
     lines = [(p["party_id"], p["party_name"] + (f" · Ledger error: {p['ledger_error']}" if p.get("ledger_error") else ""), type_name(p.get("party_type")), p,
               [(x.get("site_name") or "Unassigned", x) for x in p.get("site_breakdown") or []]) for p in shown]
-    grand = add(shown) if word else data["grand_total"]
+    grand = add(shown) if word or ask["types_out"] else data["grand_total"]
     return shape_positions(ask, "company-insights.site-parties", "Concurrent Party",
                            f"Site-wise · {data['period']['from']} → {data['period']['to']} · {b.many(len(shown), 'party', 'parties')}", grand,
                            ("Matching “" + (ask.chosen.get("q") or "").strip() + "”" if word else "All") + " · " + (b.many(len(ask["sites"]), "site") if ask["sites"] else "All Sites"),
@@ -412,6 +423,9 @@ NO = F("no", "Card number", "number", hidden=True)
 OPEN = F("open", "Opened line", "text", hidden=True)
 Q = F("q", "Search", "text", about="Popup ka apna search box.")
 PAGE = [f for f in kit.PAGING if f["key"] != "q"]
+OUT = F("types_out", "Types left out", "multi", None, "Yeh party types report me nahi aate (client portal: lender / bank / government); total dikhayi gayi parties ka jod.",
+        hidden=True)
+SITES_OK = {"sites_ok": True}   # the website reads this one for the reader's own sites: a client's portal (always site-limited) may open it
 GROUP = {"group": "company-insights", "rights": ["reports.simple_reports.view"], "wide": True}   # wide: the website refuses a site-limited person here
 SAME = "Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number."
 REPORTS = [
@@ -440,7 +454,7 @@ REPORTS = [
                    "Revenue (6), Cost (6), Profit (4), Payments (2), Dues by type, Salary, Finance (FD, BG, Interest), Analysis, Income (2), Material rates.",
      "errors": "Galat card kind par saaf error. Loan ka schedule bahut lamba ho to website khud 409 deti hai: wahi line aati hai. " + SAME},
     {**GROUP, "source": ["/api/simple-reports/company/supplier-aggregate"], "id": "company-insights.suppliers", "name": "Concurrent Supplier Report", "website": "Company Insights → 'Concurrent Supplier Report' / 'Total Supplier Bills' card",
-     "read": suppliers, "child_of": "company-insights",
+     "read": suppliers, "child_of": "company-insights", **SITES_OK,
      "filters": [*DATES, F("suppliers", "Suppliers", "multi", None, "Report ke apne suppliers (jawab ke 'choices' me)."),
                  F("sites", "Sites", "multi", None, "Report ki apni sites (jawab ke 'choices' me)."), Q, OPEN, *PAGE],
      "levels": ["Company (grand total)", "Supplier", "Site"],
@@ -450,9 +464,9 @@ REPORTS = [
                    "Grand Total dikhaye gaye suppliers ka jod hai (website ki screen khud jodti hai; pipeline wahi jod deta hai).",
      "errors": "Jis party ka ledger na ban sake uska naam 'not included in totals' line me. " + SAME},
     {**GROUP, "source": ["/api/simple-reports/company/party-individual-aggregate"], "id": "company-insights.parties", "name": "Concurrent Party (Except Suppliers)", "website": "Company Insights → 'Concurrent Party (Except Suppliers)' card",
-     "read": parties, "child_of": "company-insights",
+     "read": parties, "child_of": "company-insights", **SITES_OK,
      "filters": [*DATES, F("party_types", "Party Types", "multi", None, "Report ke apne types (supplier ko chhod kar)."),
-                 F("individuals", "Individuals", "multi", None, "Chune hue types ke Individuals."), F("sites", "Sites", "multi", None, "Report ki apni sites."), Q, OPEN, *PAGE],
+                 F("individuals", "Individuals", "multi", None, "Chune hue types ke Individuals."), F("sites", "Sites", "multi", None, "Report ki apni sites."), Q, OPEN, OUT, *PAGE],
      "levels": ["Company (grand total)", "Individual type", "Individual", "Site"],
      "meaning": "Supplier ke alawa har party (staff, lender, contractor ...) ka period ka hisaab, type ke hisaab se.",
      "intent": "Dekhna ki staff, lender, contractor me kis ka kitna bana, kitna diya gaya aur kitna baaki hai.",
@@ -460,7 +474,7 @@ REPORTS = [
                    "Grand Total types ka jod (website ki screen khud jodti hai).",
      "errors": "Ledger error wale Individual ke naam ke saath 'Ledger error' likha aata hai. " + SAME},
     {**GROUP, "source": ["/api/simple-reports/company/concurrent-suppliers"], "id": "company-insights.site-suppliers", "name": "Concurrent Site Report", "website": "Company Insights → 'Concurrent Site Report (Site-wise)' card",
-     "read": site_suppliers, "child_of": "company-insights",
+     "read": site_suppliers, "child_of": "company-insights", **SITES_OK,
      "filters": [*DATES, F("suppliers", "Suppliers", "multi", None, "Report ke apne suppliers."), F("sites", "Sites", "multi", None, "Report ki apni sites."), Q, OPEN, *PAGE],
      "levels": ["Company (grand total)", "Site", "Supplier"],
      "meaning": "Har site par kaam kar rahe suppliers ka hisaab: site ka total aur us ke andar har supplier.",
@@ -468,8 +482,8 @@ REPORTS = [
      "understand": "Site ka total us site ke suppliers ka jod; Grand Total sites ka jod (website ki screen khud jodti hai). Transfer bill isme nahi.",
      "errors": SAME},
     {**GROUP, "source": ["/api/simple-reports/company/concurrent-parties"], "id": "company-insights.site-parties", "name": "Concurrent Party Report (Site-wise)", "website": "Company Insights → 'Concurrent Party Report (Site-wise)' card",
-     "read": site_parties, "child_of": "company-insights",
-     "filters": [*DATES, F("sites", "Sites", "multi", "sites", "Site filter server lagata hai."), Q, OPEN, *PAGE], "levels": ["Company (grand total)", "Individual", "Site"],
+     "read": site_parties, "child_of": "company-insights", **SITES_OK,
+     "filters": [*DATES, F("sites", "Sites", "multi", "sites", "Site filter server lagata hai."), Q, OPEN, OUT, *PAGE], "levels": ["Company (grand total)", "Individual", "Site"],
      "meaning": "Har party (har type) ka period ka hisaab, aur us ke andar site-wise.",
      "intent": "Ek hi list me saari parties: kis par kitna baaki, kis ke paas advance.",
      "understand": "Grand Total server ka apna number hai; search karne par dikhayi gayi parties ka jod (website jaisa).",

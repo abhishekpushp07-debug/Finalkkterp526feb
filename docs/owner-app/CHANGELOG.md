@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.0 — Work Programme (Real Stock Status, Work Programme)
+
+- Naya group **Work Programme** (`work-programme`), sirf padhna: `real-stock-status` (site par abhi kitna maal, keemat, kharida, aaya-gaya; ek site chunne par site transfer) aur
+  `work-programme` (ek site ke har stage ki plan start / end, ab tak plan aur kaam %, gap, status). Kul 60 report / level.
+- Haq website jaisa: Real Stock Status = WP Reports dekhne wale (`reports.wp_reports.view`), Work Programme = `operations.work_programme.view`.
+  Site-limited person ko sirf apni sites (koi site na chune to bhi); doosri site chunne par 400.
+- `company-insights.parties` aur `company-insights.site-parties` me naya chhupa filter `types_out` (multi): in party types ko report se bahar rakhta hai, total dikhayi gayi parties ka jod.
+  App ko ise bhejne ki zarurat nahi (khaali = pehle jaisa).
+- Baaki pate, filters, levels, global lists, sign-in: **koi badlaav nahi**.
+
 ## 3.2.0 — Subcontract (S9)
 
 - Naya group **Subcontract** (`subcontract`), sirf padhna: `subcontract.report` (Subcontract Report: har subcontractor ka ledger aur subcontracts ki kimat / bill / katauti / retention / baaki),

@@ -1,8 +1,8 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.2.0 · 03 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.3.0 · 03 Dec 2026.
 
-Kul 58 report / level: 58 ki pipeline bani hai, 0 abhi baaki.
+Kul 60 report / level: 60 ki pipeline bani hai, 0 abhi baaki.
 
 ## Suchi
 
@@ -51,6 +51,8 @@ Kul 58 report / level: 58 ki pipeline bani hai, 0 abhi baaki.
 | Subcontract | Subcontract Report | `subcontract.report` | 2 | bani hai |
 | Subcontract | Subcontract Report · one subcontractor | `subcontract.contractor` | 2 | bani hai |
 | Subcontract | Subcontract cards | `subcontract.cards` | 2 | bani hai |
+| Work Programme | Real Stock Status | `real-stock-status` | 2 | bani hai |
+| Work Programme | Work Programme | `work-programme` | 2 | bani hai |
 | Government money | TDS Register | `tds-register` | 2 | bani hai |
 | Government money | Salary TDS — Govt ko dena baaki | `salary-tds-pending` | 2 | bani hai |
 | Government money | Tax Summary (GST + TDS) | `tax-summary` | 2 | bani hai |
@@ -340,6 +342,7 @@ Kul 58 report / level: 58 ki pipeline bani hai, 0 abhi baaki.
    | `sites` | Sites | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Report ki apni sites. |
    | `q` | Search | likha hua | — | owner chunta hai | Popup ka apna search box. |
    | `open` | Opened line | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `types_out` | Types left out | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | app khud bhejta hai (tap se) | Yeh party types report me nahi aate (client portal: lender / bank / government); total dikhayi gayi parties ka jod. |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
    | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
@@ -398,6 +401,7 @@ Kul 58 report / level: 58 ki pipeline bani hai, 0 abhi baaki.
    | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Site filter server lagata hai. |
    | `q` | Search | likha hua | — | owner chunta hai | Popup ka apna search box. |
    | `open` | Opened line | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `types_out` | Types left out | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | app khud bhejta hai (tap se) | Yeh party types report me nahi aate (client portal: lender / bank / government); total dikhayi gayi parties ka jod. |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
    | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
@@ -1209,6 +1213,58 @@ Kul 58 report / level: 58 ki pipeline bani hai, 0 abhi baaki.
    - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Site na chuni ho to 'Select site'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+## Work Programme
+
+### Real Stock Status
+
+`real-stock-status` · group: Work Programme · Phase 2
+
+1. **Naam:** Real Stock Status
+2. **Pata:** website par: /work-programme/reports/real-stock-status. Pipeline: `GET /api/owner-app/v1/reports/real-stock-status`. Website ka apna address (jahan se number aata hai): `/api/wp-reports/real-stock-status`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Site par abhi kitna maal hai (quantity aur keemat), kitna kharida, kitna aaya-gaya, aur ek site chunne par site transfer.
+5. **Iraada:** Site ke stock par nazar.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Khaali = aapki saari sites. |
+   | `date_from` | Movement from | tareekh (YYYY-MM-DD) | — | owner chunta hai | Aaya-gaya maal is din se (stock aaj tak ka). |
+   | `date_to` | Movement to | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Stock value = abhi pada maal × uska rate. Aaya / Gaya = chune samay ki movement. Site transfer sirf ek site chunne par.
+8. **Global lists aur levels:** levels: Sites.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Report check: Stock value aur Items in stock = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Work Programme
+
+`work-programme` · group: Work Programme · Phase 2
+
+1. **Naam:** Work Programme
+2. **Pata:** website par: /work-programme. Pipeline: `GET /api/owner-app/v1/reports/work-programme`. Website ka apna address (jahan se number aata hai): `/api/work-programme/site-config`, `/api/work-programme/sites/{site_id}/timeline-grid`, `/api/work-programme/sites/{site_id}/progress-snapshot`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek site ke har kaam (stage) ki plan ki tarikhen, ab tak ka plan aur kaam, gap aur status.
+5. **Iraada:** Kaam samay par chal raha hai ya nahi.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Zaroori: ek site. |
+   | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Plan start / end = plan ke pehle aur aakhri mahine (WP start date se). Plan till now / Achieved = is mahine tak. Gap = Achieved − Plan.
+8. **Global lists aur levels:** levels: Site → Stage.
+   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Site na chuni ho to 'Site chuniye'. WP na bana ho to saaf likha aata hai. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Government money
 

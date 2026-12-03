@@ -1,6 +1,6 @@
 # 03 — Global lists aur "Global list check"
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.2.0 · 03 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.3.0 · 03 Dec 2026.
 
 ## Global lists
 
@@ -91,6 +91,8 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Subcontract Report · one subcontractor | Subcontractors | report ki apni list | report ki apni list: jin ke subcontract hain | website jaisa (wahi naam) |
 | Subcontract Report · one subcontractor | Works | report ki apni list | report ki apni list: jin works par subcontract hain | website jaisa (wahi naam) |
 | Subcontract cards | Site | `sites` | haan | haan |
+| Real Stock Status | Sites | `sites` | haan | haan |
+| Work Programme | Site | `sites` | haan | haan |
 | TDS Register | Sites | `sites` | haan | haan |
 | Salary TDS — Govt ko dena baaki | Salary month | report ki apni list | sirf woh mahine jinka Salary TDS baaki hai | website jaisa (wahi naam) |
 | Employee Tracking · Monday report | Hafta (Monday se Sunday) | report ki apni list | chalta hafta + pichhle 12 hafte | website jaisa (wahi naam) |
@@ -129,6 +131,8 @@ Jahan website ki report me koi zaroori global list filter me nahi hai, woh `06-F
 | PC Summary | haan | nahi | nahi | nahi | nahi |
 | Subcontract Report | haan | nahi | apni list | nahi | nahi |
 | Subcontract cards | haan | nahi | nahi | nahi | nahi |
+| Real Stock Status | haan | nahi | nahi | nahi | nahi |
+| Work Programme | haan | nahi | nahi | nahi | nahi |
 | TDS Register | haan | nahi | nahi | nahi | nahi |
 | Salary TDS — Govt ko dena baaki | nahi | nahi | nahi | nahi | nahi |
 | Tax Summary (GST + TDS) | nahi | nahi | nahi | nahi | nahi |

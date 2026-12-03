@@ -11,7 +11,7 @@ DOOR = f"{BASE_URL}/api/owner-app/v1"
 SITE = BASE_URL + "/api"
 OWNERS = {"FU": ("FU1750", "9017532522"), "JO": ("JO2026", "9000000201"), "ST": ("ST7301", "9111107301")}
 SITE_USER, NO_ACCESS, ACCOUNTANT = ("FU1750", "9017532602"), ("JO2026", "9000000209"), ("JO2026", "9000000202")
-GROUPS = ["current-status", "total-party-dues", "company-insights", "universal-report", "books", "ledgers", "p2", "pc", "subcontract", "govt-money", "employee-tracking",
+GROUPS = ["current-status", "total-party-dues", "company-insights", "universal-report", "books", "ledgers", "p2", "pc", "subcontract", "work-programme", "govt-money", "employee-tracking",
           "global-history", "checking"]
 
 
@@ -65,7 +65,7 @@ def test_every_group_of_the_owners_list_is_built(owner):
     groups = get(owner, "/catalog").json()["groups"]
     assert [g["key"] for g in groups] == GROUPS and all(g["reports"] for g in groups)
     reports = [r for g in groups for r in g["reports"]]
-    assert len(reports) == 58 and all(r["built"] and r["available"] for r in reports)   # 55 + S9 Subcontract (2026-12-03)
+    assert len(reports) == 60 and all(r["built"] and r["available"] for r in reports)   # 55 + S9 Subcontract + Work Programme (2026-12-03)
     assert {r["door"] for r in reports} == {"reports", "universal"} and [r["id"] for r in reports if r["door"] == "universal"] == ["universal-report"]
 
 
@@ -85,7 +85,7 @@ def test_report_check_is_ok_in_all_three_companies(owners):
         body = get(session, "/check").json()
         bad = [(r["report"]["id"], c["name"], c["left"], c["right"]) for r in body["reports"] for c in r["checks"] if not c["ok"]]
         closed = [(r["report"]["id"], r["error"]) for r in body["reports"] if not r["opens"]]
-        assert body["ok"] and not bad and not closed and len(body["reports"]) == 33, (key, bad, closed)   # 31 + S9 report and cards
+        assert body["ok"] and not bad and not closed and len(body["reports"]) == 35, (key, bad, closed)   # 31 + S9 report and cards + Real Stock Status, Work Programme
         assert all(r["checks"] for r in body["reports"]), key   # every report has its own tie to the website
 
 

@@ -58,7 +58,7 @@ async def owner_reader(app, cid):
 
 def scoped(user, rid, query):
     keys = [f["key"] for f in registry.REPORTS[rid]["filters"]]
-    return views.own_sites(user, dict(query), "sites") if "sites" in keys else dict(query)
+    return ready.fixed(rid, views.own_sites(user, dict(query), "sites") if "sites" in keys else dict(query))
 
 
 def tile_values(section):
@@ -117,7 +117,7 @@ async def differences(app, cid, user, request, rid):
     owner, person = await owner_reader(app, cid)
     if not owner or "sites" not in [f["key"] for f in registry.REPORTS[rid]["filters"]]:
         return []
-    same = {"sites": ",".join(user["assigned_site_ids"])}
+    same = ready.fixed(rid, {"sites": ",".join(user["assigned_site_ids"])})
     mine = (await registry.run(Reader(request), user, rid, same))[0]
     ours = (await registry.run(Reader(owner), person, rid, same))[0]
     a, b = tile_values(mine), tile_values(ours)

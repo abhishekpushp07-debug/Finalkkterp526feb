@@ -33,19 +33,20 @@ async def note(user, kind, **extra):
 
 async def me(user):
     c, cid = who(user), user["company_id"]
-    client = await clients.find_one({"company_id": cid, "id": c["client_id"]}, {"_id": 0, "name": 1, "portal_name": 1})
+    client = await clients.find_one({"company_id": cid, "id": c["client_id"]}, {"_id": 0, "name": 1, "portal_name": 1, "portal.logo.id": 1})
     company = await raw_db.companies.find_one({"id": cid}, {"_id": 0, "name": 1})
     sites = await raw_db.sites.find({"company_id": cid, "id": {"$in": user["assigned_site_ids"]}}, {"_id": 0, "id": 1, "name": 1, "status": 1}).sort("name", 1).to_list(None)
     opened = ready.opened(c["ticks"])
     groups = []
     for key, name in registry.GROUPS:
         rows = [registry.public(spec, user) for spec in registry.REPORTS.values() if spec["group"] == key and spec["id"] in opened]
-        rows = [{**r, "about": ready.READY.get(r["id"], {}).get("about") or r["about"], "paused": r["id"] in c["paused"] or (r["level_of"] or "") in c["paused"]}
+        rows = [{**r, "level_of": None if ready.READY.get(r["id"], {}).get("own") else r["level_of"],
+                 "about": ready.READY.get(r["id"], {}).get("about") or r["about"], "paused": ready.top_of(r["id"]) in c["paused"] or r["id"] in c["paused"]}
                 for r in rows if r["available"]]
         if rows:
             groups.append({"key": key, "name": name, "reports": rows})
     return {"portal_name": (client or {}).get("portal_name") or (client or {}).get("name"), "prepared_by": (company or {}).get("name") or "",
-            "read_only": True, "live": True, "downloads": c["downloads"], "staff_name": c["staff_name"], "preview": c["preview"], "guide_version": GUIDE_VERSION,
+            "logo": bool(((client or {}).get("portal") or {}).get("logo")), "read_only": True, "live": True, "downloads": c["downloads"], "staff_name": c["staff_name"], "preview": c["preview"], "guide_version": GUIDE_VERSION,
             "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites], "groups": groups}
 
 
@@ -68,7 +69,7 @@ async def pace(user):
 
 
 async def pause(user, report_id, why):
-    top = registry.REPORTS[report_id].get("child_of") or report_id
+    top = ready.top_of(report_id)
     await clients.update_one({"company_id": user["company_id"], "id": who(user)["client_id"]},
                              {"$set": {f"portal.paused.{top.replace('.', '~')}": {"at": now(), "why": why[:300], "report": report_id}}})
 
@@ -77,7 +78,7 @@ async def read(request, user, report_id, query, count=True):
     c = who(user)
     if report_id not in ready.opened(c["ticks"]) or report_id not in registry.REPORTS:
         raise HTTPException(404, NOT_HERE)
-    top = registry.REPORTS[report_id].get("child_of") or report_id
+    top = ready.top_of(report_id)
     if top in c["paused"] or report_id in c["paused"]:
         raise HTTPException(423, NOT_HERE)
     if count:
@@ -86,6 +87,7 @@ async def read(request, user, report_id, query, count=True):
     for f in spec["filters"]:
         if f["key"] in ("sites", "site") or f.get("list") in ("sites", "site-cost-sites"):
             query = own_sites(user, query, f["key"])
+    query = ready.fixed(report_id, query)
     if report_id in ready.PARTY_REPORTS:
         query = await people.only_types(user, query, spec, Reader(request))
     wanted = {i for f in spec["filters"] if f.get("list") == "parties" for i in str(query.get(f["key"]) or "").split(",") if i}

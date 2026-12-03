@@ -19489,5 +19489,75 @@
     "owner": "PartiesPage",
     "line": 538,
     "code": "onChange={setPartyClient}"
+  },
+  "components/clientPortal/ClientLogoPanel.jsx:ClientLogoPanel:input:c22a5b7db6b2": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientLogoPanel.jsx",
+    "owner": "ClientLogoPanel",
+    "line": 47,
+    "code": "onChange={choose}"
+  },
+  "components/clientPortal/ClientLogoPanel.jsx:ClientLogoPanel:Button:696b98d2bb24": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientLogoPanel.jsx",
+    "owner": "ClientLogoPanel",
+    "line": 48,
+    "code": "onClick={() => picker.current?.click()}"
+  },
+  "components/clientPortal/ClientLogoPanel.jsx:ClientLogoPanel:Button:983ecc812877": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientLogoPanel.jsx",
+    "owner": "ClientLogoPanel",
+    "line": 49,
+    "code": "onClick={() => run('save')}"
+  },
+  "components/clientPortal/ClientLogoPanel.jsx:ClientLogoPanel:Button:e0a856a8b4c7": {
+    "action": "explicit",
+    "file": "components/clientPortal/ClientLogoPanel.jsx",
+    "owner": "ClientLogoPanel",
+    "line": 50,
+    "code": "onClick={() => run('remove')}"
+  },
+  "components/clientPortal/MonthlyPackPanel.jsx:PackRow:Button:7b8787c824e9": {
+    "action": "explicit",
+    "file": "components/clientPortal/MonthlyPackPanel.jsx",
+    "owner": "PackRow",
+    "line": 34,
+    "code": "onClick={get}"
+  },
+  "components/clientPortal/MonthlyPackPanel.jsx:MonthlyPackPanel:Switch:55d2d64d96f7": {
+    "action": "explicit",
+    "file": "components/clientPortal/MonthlyPackPanel.jsx",
+    "owner": "MonthlyPackPanel",
+    "line": 57,
+    "code": "onCheckedChange={v => setForm({ ...form, enabled: v })}"
+  },
+  "components/clientPortal/MonthlyPackPanel.jsx:MonthlyPackPanel:Input:8ce215619649": {
+    "action": "explicit",
+    "file": "components/clientPortal/MonthlyPackPanel.jsx",
+    "owner": "MonthlyPackPanel",
+    "line": 58,
+    "code": "onChange={e => setForm({ ...form, email: e.target.value })}"
+  },
+  "components/clientPortal/MonthlyPackPanel.jsx:MonthlyPackPanel:Checkbox:ff9955d05ee4": {
+    "action": "explicit",
+    "file": "components/clientPortal/MonthlyPackPanel.jsx",
+    "owner": "MonthlyPackPanel",
+    "line": 61,
+    "code": "onCheckedChange={on => tick(s.id, on)}"
+  },
+  "components/clientPortal/MonthlyPackPanel.jsx:MonthlyPackPanel:Button:84d705afbf55": {
+    "action": "explicit",
+    "file": "components/clientPortal/MonthlyPackPanel.jsx",
+    "owner": "MonthlyPackPanel",
+    "line": 66,
+    "code": "onClick={() => run('save', () => api.put(`${base}/pack`, form))}"
+  },
+  "components/clientPortal/MonthlyPackPanel.jsx:MonthlyPackPanel:Button:d2ba62a12211": {
+    "action": "explicit",
+    "file": "components/clientPortal/MonthlyPackPanel.jsx",
+    "owner": "MonthlyPackPanel",
+    "line": 67,
+    "code": "onClick={() => run('make', () => api.post(`${base}/packs/make`))}"
   }
 }

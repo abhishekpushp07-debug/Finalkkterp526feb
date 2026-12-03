@@ -2,6 +2,8 @@
 A client shape only takes things away (FD / BG, company-only tiles, wallet balances); it never adds or works out a figure."""
 from owner_app import registry
 
+from .people import OURS_ONLY
+
 READY = {
     "current-status": {"levels": ["current-status.entries"], "reads": ["reports.simple_reports.view"],   # the entries level reads the drill-down
                        "about": "Aapki sites ka poora haal ek card me: kitna bill, kitna kharcha, kitna aaya, aur ant me Status (income − expense)."},
@@ -18,7 +20,20 @@ READY = {
                           "about": "Dues aur Advance alag-alag, type-wise aur individual-wise, sirf aapki sites ki entries se."},
     "ledger": {"levels": [],
                "about": "Ek individual ka khata: aapki sites ke har bill aur payment, running balance ke saath."},
+    # Client Stock View (owner rule 2026-12-03): quantity and value like everyone; plan dates of the Work Programme too.
+    "real-stock-status": {"levels": [], "about": "Aapki sites par abhi kitna maal hai, uski keemat, kitna kharida aur kitna aaya-gaya."},
+    "work-programme": {"levels": [], "about": "Aapki site ke har kaam (stage) ki plan ki tarikhen, ab tak ka plan aur kaam, gap aur status."},
+    # Client Site Insights (owner rule 2026-12-03): Company Insights' site-wise and party-wise popups, only from the client's sites.
+    "company-insights.site-suppliers": {"levels": [], "own": True,
+                                        "about": "Site-wise: aapki har site par kaam kar rahe suppliers / contractors ka bill, diya, aur baaki ya advance."},
+    "company-insights.site-parties": {"levels": [], "own": True,
+                                      "about": "Site-wise: aapki sites par har party (har type) ka hisaab, aur us ke andar site-wise."},
+    "company-insights.suppliers": {"levels": [], "own": True,
+                                   "about": "Party-wise: har supplier / contractor ka hisaab aapki sites par, kholne par site-wise."},
+    "company-insights.parties": {"levels": [], "own": True,
+                                 "about": "Party-wise: supplier ke alawa har party (type-wise) ka hisaab aapki sites par."},
 }
+INSIGHTS = {"company-insights.site-suppliers", "company-insights.site-parties", "company-insights.suppliers", "company-insights.parties"}
 PARTY_REPORTS = {"total-party-dues", "total-party-dues.type", "total-party-dues.party", "dues-advance-book", "dues-advance-book.type",
                  "dues-advance-book.party", "ledger"}   # Phase 2: Individuals only from the client's sites, only client types
 LIST_RIGHTS = {"sites": "masters.site.view", "site-cost-sites": "reports.site_cost.view", "parties": "masters.party.view",
@@ -27,6 +42,23 @@ WRITE = (".create", ".edit", ".delete", ".approve", ".manage", ".update", ".reje
 MONEY_VIEW = {"finance.bill.create"}   # the website's own sign of "sees subcontract money"; every client call is a GET, so it only reads
 COMPANY_ONLY_TILES = {"p2_receivables", "bg_amount", "total_interest_accrued"}
 CASH_GONE_TILES = {"Opening (wallets)", "Closing (wallets)"}
+
+
+def top_of(rid):
+    """The report a level belongs to (an "own" one stands by itself in the client's list)."""
+    return rid if READY.get(rid, {}).get("own") else registry.REPORTS[rid].get("child_of") or rid
+
+
+def fixed(rid, query):
+    """Insights for a client: always with dates (the page's own period otherwise needs company-wide access) and never our own money's types."""
+    if rid not in INSIGHTS:
+        return query
+    from current_status_comparisons import period_of
+    start, end = period_of(query.get("date_from") or None, query.get("date_to") or None)
+    out = {**query, "date_from": start, "date_to": end}
+    if any(f["key"] == "types_out" for f in registry.REPORTS[rid]["filters"]):
+        out["types_out"] = ",".join(sorted(OURS_ONLY))
+    return out
 
 
 def state(spec):
