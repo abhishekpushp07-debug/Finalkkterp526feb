@@ -19,6 +19,11 @@ Owner Live deploy karta hai. Uske baad, **Live website** par Owner login se (Pre
 8. **Website guide (.zip)** download karke billpe.com banane wale agent ko dijiye. Usme Live address pehle se likha hota hai
    (zip Live website se download kijiye).
 9. billpe.com se kholkar dekhiye: upar "KKT Constructions", sirf Veena Vatika.
+10. (Phase 3) KKT card: Reports me Real Stock Status, Work Programme aur 4 Company Insights (Concurrent Site / Party (Site-wise) / Supplier / Party (Except Suppliers)) bhi tick → **Save**.
+11. **Logo** → KKT ka logo chuniye → **Save logo** (rang SitePe wale hi rahenge).
+12. **Monthly pack** → On · email `Mailtokktoffice@gmail.com` · site Veena Vatika (ya khaali = saari KKT sites) → **Save**.
+    Har mahine 1 tareekh raat 2:30 baje pichhle mahine ka PDF banta hai, mail me sirf download link (30 din), aur portal me "Monthly packs".
+    Abhi dekhna ho to **Pichhle mahine ka pack abhi banaye** (mail bhi jayegi).
 
 Baad me:
 - Website badli → Settings → Client Portal → website likhkar **Save** (nayi key nahi chahiye).

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,6 +88,7 @@ function home(){stack=[];app.innerHTML="";if(!me.sites.length){say("Abhi aapki k
 function packs(){call("/packs").then(function(r){if(!r.packs||!r.packs.length||stack.length)return;var box=el("div",{"class":"group","data-testid":"cp-packs"},[el("h2",{text:"Monthly packs"})]);
  r.packs.forEach(function(p){box.appendChild(el("div",{"class":"report","data-testid":"cp-pack-"+p.month},[el("div",{},[el("b",{text:p.month_words}),el("p",{text:(p.sites||[]).join(", ")+" · "+(p.reports||[]).length+" reports · PDF"})]),
   el("button",{"class":"primary","data-testid":"cp-pack-download-"+p.month,on:{click:function(){download("/packs/"+encodeURIComponent(p.id)+"/pdf",this);}}},["PDF"])]));});app.appendChild(box);}).catch(function(){});}
+function band(id){return me.sites.some(function(s){return s.id===id&&s.inactive;});}
 function spec(id){for(var i=0;i<me.groups.length;i++)for(var j=0;j<me.groups[i].reports.length;j++)if(me.groups[i].reports[j].id===id)return me.groups[i].reports[j];return null;}
 function open(id, q, title){stack.push({id:id,q:Object.assign({},q),title:title});load();}
 function load(){var top=stack[stack.length-1];app.innerHTML="";app.appendChild(el("div",{"class":"msg"},[el("b",{text:"Khul raha hai..."})]));
@@ -109,7 +110,7 @@ function filters(s,top,page){var box=el("div",{"class":"filters","data-testid":"
   if(f.kind==="date"){input=el("input",{type:"date",value:now});input.addEventListener("change",function(){q[f.key]=input.value;});}
   else if(f.kind==="choice"){input=el("select",{});(f.choices||[]).forEach(function(c){input.appendChild(el("option",{value:c.id,text:c.name}));});input.value=now||f.default||"";input.addEventListener("change",function(){q[f.key]=input.value;});}
   else if(f.kind==="multi"||f.kind==="one"){input=el("select",f.kind==="multi"?{multiple:"multiple"}:{});if(f.kind==="one")input.appendChild(el("option",{value:"",text:"— chuniye —"}));
-   var fill=function(items){items.forEach(function(it){var o=el("option",{value:it.id,text:it.name+(it.inactive?" (Band)":"")});if(String(now).split(",").indexOf(it.id)>=0)o.selected=true;input.appendChild(o);});};
+   var fill=function(items){items.forEach(function(it){var o=el("option",{value:it.id,text:it.name+(it.inactive||band(it.id)?" (Band)":"")});if(String(now).split(",").indexOf(it.id)>=0)o.selected=true;input.appendChild(o);});};
    if(f.list){(lists[f.list]?Promise.resolve(lists[f.list]):call("/lists/"+f.list).then(function(r){lists[f.list]=r.items;return r.items;})).then(fill).catch(function(){});}else fill(choices[f.key]||[]);
    input.addEventListener("change",function(){q[f.key]=Array.prototype.filter.call(input.options,function(o){return o.selected&&o.value;}).map(function(o){return o.value;}).join(",");});}
   else if(f.kind==="flag"){input=el("input",{type:"checkbox"});input.checked=!!now&&now!=="0"&&now!=="false";input.addEventListener("change",function(){if(input.checked)q[f.key]="1";else delete q[f.key];});}

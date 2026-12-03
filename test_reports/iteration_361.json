@@ -1,0 +1,40 @@
+{
+  "summary": "Client Portal Phase 3 (logo, Real Stock Status + Work Programme, site-wise Company Insights, Monthly Client Pack) tested on the real TEST client 'TEST CP Alpha Infra Pvt Ltd' (FU1750, Office + Site A). New pytest file has 11 tests, all passing (after I fixed 3 mistakes in my own test). Website Settings → Client Portal (logo, monthly pack save / bad email / make / list / PDF download) and the client light page (logo header, menu, Real Stock Status, Work Programme with site filter, Concurrent Supplier with drill-down / Back, PDF + Excel, Monthly packs download) all work. Privacy checks pass: Site B shows only on transfer lines, no lender / bank / government rows (types_out cannot be overridden), no Unassigned rows, Site B returns 403, company-insights returns 404, and 'Other staff' appears in the pack PDF. No critical bugs found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "pack.make (background task)", "issue": "If the backend restarts while a pack is being made, the row stays status='making' forever (nothing clears it or marks it failed). The owner list then shows 'Ban raha hai' for good."},
+      {"endpoint": "GET /v1/packs/{id}/pdf + /pack/{token}", "issue": "A pack is not checked against the client's current ticks. If the Owner unticks a report after a pack was made, that report can still be downloaded inside the current pack until the next remake. Decide whether that is acceptable."},
+      {"endpoint": "POST /admin/clients/{id}/keys/rotate", "issue": "Each rotate keeps the old keys alive for 24 h. Repeated rotations during testing left about 9 live keys on Alpha, all expiring by 2026-12-04 17:00 UTC. This is by design; mention it to the Owner."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Pichhle mahine ka pack abhi banaye", "issue": "The list reloads only once, 8 s after the click, and there is no polling. A pack that takes longer stays hidden (or shows 'Ban raha hai') until the page is reloaded. In this run the packs finished in about 4 s, so it worked.", "affected_selectors": ["pack-make-<clientId>", "pack-list-<clientId>"]}
+    ],
+    "design_issues": [
+      {"screen": "Settings → Client Portal → Monthly pack list", "issues": ["Replaced ('purana') packs pile up: 7 rows for Nov 2026 in this run. Consider folding older ones away. Their faded PDF buttons look disabled but still work."]},
+      {"screen": "Client light page", "issues": ["Date filters use the browser's native mm/dd/yyyy picker (plain HTML page). Indian users expect dd/mm.", "In Work Programme the site options say 'Full175 Site A (Band)', but the Concurrent Supplier sites list shows 'Full175 Site A' without '(Band)'.", "Concurrent Supplier drill-down for T1 Rakesh Traders (Sites=1) shows the Bill side / Paid side tables twice (cp-table-bill-side-...-2). Check whether the second set is a deliberate site-wise section or a duplicate."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_client_portal_p3_alpha_iter361.py", "/app/test_reports/pytest/iter361_cp_p3.xml"],
+  "action_items": [
+    "Optional: on startup, or when a pack is older than about 10 min, mark stale 'making' pack rows as failed",
+    "Optional: poll the pack list after 'make' until the new row is no longer 'making'",
+    "Optional: decide whether pack downloads should respect the current ticks",
+    "Optional UX: collapse replaced packs; use the same '(Band)' label everywhere; check the doubled drill-down tables in the Concurrent Supplier popup"
+  ],
+  "critical_code_review_comments": [
+    "pack.make: an exception during read leaves no partial file, which is good, but a process crash leaves a stuck 'making' row",
+    "MonthlyPackPanel PackRow: URL.revokeObjectURL is called right after a.click(). Safari / Firefox can cancel the download; revoke inside a setTimeout instead",
+    "ClientLogoPanel: the object URL made for a picked file is never revoked (small leak)",
+    "link_file: the open count goes up before the file is fetched, so a storage 503 still uses up one of the 30 opens"
+  ],
+  "updated_files": ["/app/backend/tests/test_client_portal_p3_alpha_iter361.py"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% of the tested flows"},
+  "seed_data_creation": "No seed. New Nov-2026 pack rows were made for Alpha through the normal API / UI (older ones marked replaced; the current one is a 7-report pack made from the UI). Mails went only to delivered@resend.dev. The Alpha logo was replaced and removed, then the original PNG was put back. Ticks and pack settings were changed for the test and restored to {enabled:true, email:delivered@resend.dev, sites:[]} with the original 7 ticks. Keys were rotated (old keys expire in 24 h). Company switch left ON.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use tests/test_client_portal_p3_alpha_iter361.py (run with -p no:xdist, about 45 s). It works on the real Alpha client (id 83ad063d-...) and restores its state; it never re-tags sites. Note: tests/test_client_portal_p3.py teardown turns the company switch OFF, while E1 wants it left ON. Website Real Stock Status API = /api/wp-reports/real-stock-status. Client page back button = cp-home ('‹ Reports'); cp-back appears only inside a drill-down. Website UI login: fetch /api/auth/login, then put token + user in localStorage."
+}

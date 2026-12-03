@@ -38,7 +38,7 @@ from .store import (
 logger = logging.getLogger(__name__)
 packs = raw_db.client_portal_packs
 IST = timezone(timedelta(hours=5, minutes=30))
-NIGHTS, LINK_DAYS, LINK_OPENS = 5, 30, 30
+NIGHTS, LINK_DAYS, LINK_OPENS, STUCK_MINUTES = 5, 30, 30, 15
 SKIP = {"ledger"}   # one Individual at a time: the pack keeps the summaries
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.IGNORECASE)
 GONE = "Yeh link ab nahi chalta. Apne portal me 'Monthly packs' se download kijiye."
@@ -153,8 +153,9 @@ async def make(app, cid, client_id, month, start, end, by):
         if not store:
             raise HTTPException(503, "File storage abhi jawab nahi de raha")
         path = await driver(store).put(f"client-packs/{cid}/{client_id}/{row['id']}.pdf", body, "application/pdf")
-        done = {"status": "ready", "driver": store, "path": path, "size": len(body), "sites": [names.get(s, "") for s in sites],
-                "reports": list(dict.fromkeys(p["report"]["name"] for _, p in pages)), "skipped": skipped}
+        done = {"status": "ready", "driver": store, "path": path, "size": len(body), "sites": [names.get(s, "") for s in sites], "site_ids": sites,
+                "reports": list(dict.fromkeys(p["report"]["name"] for _, p in pages)), "report_ids": list(dict.fromkeys(p["report"]["id"] for _, p in pages)),
+                "skipped": skipped}
         await packs.update_one({"id": row["id"]}, {"$set": done})
         await packs.update_many({"company_id": cid, "client_id": client_id, "month": month, "id": {"$ne": row["id"]}, "status": "ready"},
                                 {"$set": {"replaced": True}})
@@ -239,22 +240,34 @@ async def make_now(user, app, client_id):
 async def owner_list(user, client_id):
     need_boss(user)
     await client_of(user["company_id"], client_id)
+    await packs.update_many({"company_id": user["company_id"], "client_id": client_id, "status": "making", "made_at": {"$lt": now() - timedelta(minutes=STUCK_MINUTES)}},
+                            {"$set": {"status": "failed", "error": "Banate waqt server ruk gaya. Dobara banaiye."}})   # a restart mid-way never leaves it "making"
     rows = await packs.find({"company_id": user["company_id"], "client_id": client_id}, {"_id": 0}).sort("made_at", -1).to_list(24)
     return {"packs": [{**view(r, owner=True), "replaced": bool(r.get("replaced"))} for r in rows]}
 
 
+async def still_fine(client, row):
+    """A pack is given out only while everything in it is still the client's: its sites, and its reports ticked and not stopped."""
+    if "site_ids" not in row:
+        return False
+    p = portal_of(client)
+    sites = set(await site_ids_of(client["company_id"], client["id"]))
+    return set(row.get("site_ids") or []) <= sites and all(r in p["reports"] and ready.top_of(r) not in p["paused"] for r in row.get("report_ids") or [])
+
+
 async def pack_on(user):
-    client = await clients.find_one({"company_id": user["company_id"], "id": views.who(user)["client_id"], **LIVE}, {"_id": 0, "portal.pack": 1})
-    return bool(client) and pack_of(client)["enabled"]
+    client = await clients.find_one({"company_id": user["company_id"], "id": views.who(user)["client_id"], **LIVE}, {"_id": 0})
+    return client if client and pack_of(client)["enabled"] else None
 
 
 async def client_list(user):
     c = views.who(user)
-    if not await pack_on(user):
+    client = await pack_on(user)
+    if not client:
         return {"packs": []}
     rows = await packs.find({"company_id": user["company_id"], "client_id": c["client_id"], "status": "ready", "replaced": {"$ne": True}},
                             {"_id": 0}).sort("month", -1).to_list(12)
-    return {"packs": [view(r) for r in rows]}
+    return {"packs": [view(r) for r in rows if await still_fine(client, r)]}
 
 
 async def _file(row):
@@ -279,7 +292,8 @@ async def owner_file(user, client_id, pack_id):
 async def client_file(user, pack_id):
     c = views.who(user)
     row = await packs.find_one({"company_id": user["company_id"], "client_id": c["client_id"], "id": pack_id, "status": "ready", "replaced": {"$ne": True}}, {"_id": 0})
-    if not row or not await pack_on(user):
+    client = await pack_on(user) if row else None
+    if not client or not await still_fine(client, row):
         raise HTTPException(404, "Pack nahi mila")
     await views.pace(user)
     content = await _file(row)
@@ -294,12 +308,12 @@ async def link_file(token):
         raise HTTPException(404, GONE)
     cid = row["company_id"]
     client = await clients.find_one({"company_id": cid, "id": row["client_id"], **LIVE}, {"_id": 0})
-    if not client or not pack_of(client)["enabled"] or not await is_open(cid, client):
+    if not client or not pack_of(client)["enabled"] or not await is_open(cid, client) or not await still_fine(client, row):
         raise HTTPException(403, "Yeh pack abhi band hai.")
     if (row.get("opens") or 0) >= LINK_OPENS:
         raise HTTPException(429, GONE)
+    content = await _file(row)   # a storage hiccup does not use up an open
     await packs.update_one({"id": row["id"]}, {"$inc": {"opens": 1}})
-    content = await _file(row)
     await log.insert_one({"id": str(uuid.uuid4()), "company_id": cid, "client_id": row["client_id"], "session_id": None, "staff_name": "Email link",
                           "preview": False, "kind": "download", "file": "Monthly pack PDF", "month": row["month"], "at": now()})
     await history(cid, row["client_id"], "Download", "client-pack-link", "Client Portal · Email link", file="Monthly pack PDF", month=row["month"])

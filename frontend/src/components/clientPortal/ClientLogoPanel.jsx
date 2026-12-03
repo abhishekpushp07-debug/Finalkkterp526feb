@@ -15,9 +15,12 @@ export const ClientLogoPanel = ({ client, onChanged }) => {
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState('');
   const picker = useRef(null);
+  const local = useRef('');
+  const drop = () => { if (local.current) { URL.revokeObjectURL(local.current); local.current = ''; } };
+  useEffect(() => drop, []);
   useEffect(() => {
     let url = '';
-    setFile(null);
+    drop(); setFile(null);
     if (logo) api.get(base, { responseType: 'blob', params: { v: logo.id } }).then(r => { url = URL.createObjectURL(r.data); setShown(url); }).catch(() => setShown(''));
     else setShown('');
     return () => { if (url) URL.revokeObjectURL(url); };
@@ -27,7 +30,8 @@ export const ClientLogoPanel = ({ client, onChanged }) => {
     e.target.value = '';
     if (!picked) return;
     if (picked.size > LIMIT) { toast.error('Logo picture 3 MB tak ki ho sakti hai'); return; }
-    setFile(picked); setShown(URL.createObjectURL(picked));
+    drop(); local.current = URL.createObjectURL(picked);
+    setFile(picked); setShown(local.current);
   };
   const run = async (kind) => {
     setBusy(kind);

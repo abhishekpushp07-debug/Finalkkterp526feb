@@ -7,7 +7,7 @@ import io
 import os
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import requests
@@ -16,7 +16,7 @@ from PIL import Image
 from pymongo import MongoClient
 
 sys.path.insert(0, os.path.dirname(__file__))
-from auth_session_helper import BASE_URL, login_session  # noqa: E402
+from auth_session_helper import BASE_URL, login_session
 
 CP = f"{BASE_URL}/api/client-portal"
 OFFICE, SITE_A, SITE_B = "043c81f8-38ac-4a8a-b99a-c4312b2f4244", "784cea58-f95f-4a1a-9ecb-b02c01269803", "773bec4c-ef2f-417a-a70d-353efdfb07d7"
@@ -60,6 +60,7 @@ def setup(owner):
     found = next((c for c in j(owner.get(f"{CP}/clients"))["clients"] if c["name"] == NAME), None)
     cid = found["id"] if found else j(owner.post(f"{CP}/clients", json={"name": NAME}))["client"]["id"]
     was = {s: DB.sites.find_one({"id": s}).get("client_company_id") for s in (OFFICE, SITE_A, SITE_B)}
+    switch_was = bool((DB.client_portal.find_one({"_id": DB.sites.find_one({"id": OFFICE})["company_id"]}) or {}).get("enabled"))
     for s, val in ((OFFICE, cid), (SITE_A, cid), (SITE_B, None)):
         j(owner.put(f"{CP}/tag/site/{s}", json={"client_id": val}))
     j(owner.put(f"{CP}/admin/clients/{cid}/portal", json={"enabled": True, "reports": TICKS, "downloads": True, "website": "billpe.com"}))
@@ -78,7 +79,7 @@ def setup(owner):
     for site, old in was.items():
         if old and DB.client_companies.find_one({"id": old, "deleted": {"$ne": True}}):
             j(owner.put(f"{CP}/tag/site/{site}", json={"client_id": old}))
-    j(owner.put(f"{CP}/admin/switch", json={"enabled": False}))
+    j(owner.put(f"{CP}/admin/switch", json={"enabled": switch_was}))
 
 
 def test_logo_set_shown_and_removed(owner, setup):
@@ -176,7 +177,7 @@ def test_mail_link_rules(owner, setup):
     cid, p = setup["cid"], setup["pack"]
     token = "test-link-" + hashlib.sha256(cid.encode()).hexdigest()[:32]
     DB.client_portal_packs.update_one({"id": p["id"]}, {"$set": {"link_hash": hashlib.sha256(token.encode()).hexdigest(),
-                                                                "link_until": datetime.now(timezone.utc) + timedelta(days=1), "opens": 0}})
+                                                                "link_until": datetime.now(UTC) + timedelta(days=1), "opens": 0}})
     assert requests.get(f"{CP}/pack/{token}").content[:5] == b"%PDF-"
     assert requests.get(f"{CP}/pack/wrong-{token}").status_code == 404
     j(owner.put(f"{CP}/admin/clients/{cid}/pack", json={"enabled": False, "email": TEST_MAIL, "sites": []}))
@@ -185,7 +186,15 @@ def test_mail_link_rules(owner, setup):
     j(owner.put(f"{CP}/admin/switch", json={"enabled": False}))
     assert requests.get(f"{CP}/pack/{token}").status_code == 403
     j(owner.put(f"{CP}/admin/switch", json={"enabled": True}))
-    DB.client_portal_packs.update_one({"id": p["id"]}, {"$set": {"link_until": datetime.now(timezone.utc) - timedelta(minutes=1)}})
+    shown = {"enabled": True, "reports": TICKS, "downloads": True, "website": "billpe.com"}
+    j(owner.put(f"{CP}/admin/clients/{cid}/portal", json={**shown, "reports": [r for r in TICKS if r != "real-stock-status"]}))
+    assert requests.get(f"{CP}/pack/{token}").status_code == 403 and j(setup["s"].get(f"{CP}/v1/packs"))["packs"] == []   # unticked: the old pack stops
+    j(owner.put(f"{CP}/admin/clients/{cid}/portal", json=shown))
+    j(owner.put(f"{CP}/tag/site/{SITE_A}", json={"client_id": None}))
+    assert requests.get(f"{CP}/pack/{token}").status_code == 403   # a site moved away: its data leaves with it
+    j(owner.put(f"{CP}/tag/site/{SITE_A}", json={"client_id": cid}))
+    assert requests.get(f"{CP}/pack/{token}").content[:5] == b"%PDF-"
+    DB.client_portal_packs.update_one({"id": p["id"]}, {"$set": {"link_until": datetime.now(UTC) - timedelta(minutes=1)}})
     assert requests.get(f"{CP}/pack/{token}").status_code == 404
     log = j(owner.get(f"{CP}/admin/clients/{cid}/log"))
     rows = log.get("rows") or log.get("log") or []
