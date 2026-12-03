@@ -200,7 +200,8 @@ def test_party_and_site_tag_survive_edits(owner, setup):
     assert r.status_code == 200, r.text[:300]
     assert DB.parties.find_one({"id": PARTY})["client_company_id"] == cid
     s, _ = client_session(setup["key"])
-    assert PARTY in [i["id"] for i in j(s.get(f"{CP}/v1/lists/parties"))["items"]]
+    # Phase 2 owner rule 2026-12-03: Individuals come from the client's sites, never from the tag ("Hhhh" has nothing on Site B)
+    assert PARTY not in [i["id"] for i in j(s.get(f"{CP}/v1/lists/parties"))["items"]]
     j(owner.put(f"{CP}/tag/party/{PARTY}", json={"client_id": None}))
     assert "client_company_id" not in DB.parties.find_one({"id": PARTY})
     site = DB.sites.find_one({"id": SITE_B}, {"_id": 0})

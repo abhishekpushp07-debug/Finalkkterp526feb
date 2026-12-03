@@ -11,8 +11,18 @@ READY = {
     "subcontract.report": {"levels": ["subcontract.contractor"], "file": "subcontract-statement",
                            "extra": ["operations.ledgers.view", "operations.labour_register.export"]},   # the statement PDF, website rule
     "subcontract.cards": {"levels": []},
+    # Phase 2 (owner rule 2026-12-03): Individuals and their money come only from the client's sites (people.py).
+    "total-party-dues": {"levels": ["total-party-dues.type", "total-party-dues.party"],
+                         "about": "Aapki sites par har individual ka hisaab: kitna bill, kitna diya, aaj kitna dena (dues) ya unke paas (advance). Sirf aapki sites ki entries."},
+    "dues-advance-book": {"levels": ["dues-advance-book.type", "dues-advance-book.party"],
+                          "about": "Dues aur Advance alag-alag, type-wise aur individual-wise, sirf aapki sites ki entries se."},
+    "ledger": {"levels": [],
+               "about": "Ek individual ka khata: aapki sites ke har bill aur payment, running balance ke saath."},
 }
-LIST_RIGHTS = {"sites": "masters.site.view", "site-cost-sites": "reports.site_cost.view", "parties": "masters.party.view"}   # a filter's own list
+PARTY_REPORTS = {"total-party-dues", "total-party-dues.type", "total-party-dues.party", "dues-advance-book", "dues-advance-book.type",
+                 "dues-advance-book.party", "ledger"}   # Phase 2: Individuals only from the client's sites, only client types
+LIST_RIGHTS = {"sites": "masters.site.view", "site-cost-sites": "reports.site_cost.view", "parties": "masters.party.view",
+               "party-types": "masters.party_type.view"}   # a filter's own list
 WRITE = (".create", ".edit", ".delete", ".approve", ".manage", ".update", ".reject", ".reopen")
 MONEY_VIEW = {"finance.bill.create"}   # the website's own sign of "sees subcontract money"; every client call is a GET, so it only reads
 COMPANY_ONLY_TILES = {"p2_receivables", "bg_amount", "total_interest_accrued"}

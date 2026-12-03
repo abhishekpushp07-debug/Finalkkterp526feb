@@ -113,7 +113,9 @@ async def portal_page(c: str = "", k: str = ""):
     """The light page. It may sit in a frame only on the client's own website (the address the Owner wrote)."""
     row = await code_client(c) if c else (await clients.find_one({"id": k, "deleted": {"$ne": True}}, {"_id": 0, "portal": 1}) if k else None)
     site = ((row or {}).get("portal") or {}).get("website") or ""
-    frame = f"frame-ancestors 'self' {site}" if site else "frame-ancestors 'self'"
+    host = site.removeprefix("https://")
+    twin = f"https://{host[4:]}" if host.startswith("www.") else f"https://www.{host}" if host.count(".") == 1 else ""   # billpe.com = www.billpe.com
+    frame = f"frame-ancestors 'self' {site} {twin}".strip() if site else "frame-ancestors 'self'"
     policy = f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; {frame}"
     return HTMLResponse(PAGE, headers={"Content-Security-Policy": policy, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
                                        "X-Content-Type-Options": "nosniff"})

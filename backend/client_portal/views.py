@@ -9,7 +9,7 @@ from deps import raw_db
 from owner_app import GUIDE_VERSION, registry
 from owner_app.inner import Reader
 
-from . import guard, ready
+from . import guard, people, ready
 from .store import clients, history, log, now, site_ids_of
 
 A_MINUTE = 60
@@ -86,12 +86,18 @@ async def read(request, user, report_id, query, count=True):
     for f in spec["filters"]:
         if f["key"] in ("sites", "site") or f.get("list") in ("sites", "site-cost-sites"):
             query = own_sites(user, query, f["key"])
+    if report_id in ready.PARTY_REPORTS:
+        query = await people.only_types(user, query, spec, Reader(request))
+    wanted = {i for f in spec["filters"] if f.get("list") == "parties" for i in str(query.get(f["key"]) or "").split(",") if i}
+    if wanted and not wanted <= await people.allowed_ids(user):   # an Individual with nothing on the client's sites is not the client's
+        raise HTTPException(403, "Yeh individual aapki sites par nahi hai")
     section, ask = await registry.run(Reader(request), user, report_id, query)
     section = ready.shape(report_id, section)
     opened = ready.opened(c["ticks"])
     lens = await guard.lens_for(user["company_id"], c["client_id"], user["assigned_site_ids"], opened)
     transfer_ok = report_id == "current-status.entries" and query.get("field") in guard.TRANSFER_FIELDS
-    clean, leaks = guard.scrub({"section": section, "applied": {"filters": ask.words, "period": ask.period, "choices": ask.choices}}, lens, transfer_ok)
+    choices = {k: [o for o in v if k != "party_types" or o["id"] not in people.OURS_ONLY] for k, v in ask.choices.items()}
+    clean, leaks = guard.scrub({"section": section, "applied": {"filters": ask.words, "period": ask.period, "choices": choices}}, lens, transfer_ok)
     if leaks:
         await pause(user, report_id, f"Bahar ki site dikh rahi thi: {leaks[0]}")
         await note(user, "alert", report=report_id, why=leaks[0][:120], filters=query)
@@ -109,9 +115,13 @@ async def lists(user, key, query):
     if key in ("sites", "site-cost-sites"):
         rows = await raw_db.sites.find({"company_id": cid, "id": {"$in": mine}}, {"_id": 0, "id": 1, "name": 1, "status": 1}).sort("name", 1).to_list(None)
         items = [{"id": r["id"], "name": r["name"], "inactive": r.get("status") == "inactive"} for r in rows]
-    elif key == "parties":
-        rows = await raw_db.parties.find({"company_id": cid, "client_company_id": who(user)["client_id"]}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None)
+    elif key == "parties":   # Phase 2: from the client's sites, not from a tag
+        rows = sorted(await people.pick_list(user, who(user)["client_id"]), key=lambda r: r["name"].lower())
         items = [{"id": r["id"], "name": r["name"], "type": r.get("party_type") or "other"} for r in rows]
+    elif key == "party-types":
+        codes = {r.get("party_type") for r in await people.site_parties(user) if r.get("party_type")} & set(await people.client_types(cid))
+        rows = await raw_db.party_types.find({"company_id": cid, "code": {"$in": sorted(codes)}}, {"_id": 0, "code": 1, "name": 1, "label": 1, "sort_order": 1}).sort("sort_order", 1).to_list(100)
+        items = [{"id": r["code"], "name": r.get("label") or r.get("name") or r["code"]} for r in rows]
     else:
         raise HTTPException(404, "Yeh list client ke liye nahi")
     items = [i for i in items if not word or word in i["name"].lower()]
