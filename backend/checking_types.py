@@ -221,8 +221,8 @@ def register_lines(doc):
         if doc.get("charge_on") == "both":     # theka entry: every line with a theka rate makes money
             line = line or {}
             if not line.get("sc_line_id"):
-                return " · sirf record (theke me rate nahi)"
-            return " · sirf record (theke ka rate baad me shuru)" if line.get("sc_rate_later") else " · theke ka rate"
+                return " · sirf record (subcontract me rate nahi)"
+            return " · sirf record (subcontract ka rate baad me shuru)" if line.get("sc_rate_later") else " · subcontract ka rate"
         return " · rakam isi par" if doc.get("charge_on") == side else " · sirf record"
     return ([{"item_name": f"Haazri: {li.get('item_name')} ({li.get('day_label')}){mark('attendance', li)}", "quantity": li.get("count"),
               "unit": "din", "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("attendance") or []]
@@ -264,7 +264,7 @@ async def detail(user, kind, entry_id):
     (doc,) = await decorate(user["company_id"], kind, [doc])
     plain = [k for k, v in doc.items()
              if not k.startswith("_") and k not in HIDDEN and not k.endswith("_id") and isinstance(v, (str, int, float, bool)) and v not in ("", None)]
-    fields, more = [{"label": words(k), "value": "Haazri + kaam (theka)" if k == "charge_on" and doc[k] == "both" else doc[k]} for k in plain], []
+    fields, more = [{"label": words(k), "value": "Haazri + kaam (subcontract)" if k == "charge_on" and doc[k] == "both" else doc[k]} for k in plain], []
     if kind == "fd_bg_deleted":
         fields = await deleted_fields(doc)
     if kind in ("fd_master", "bg_master"):

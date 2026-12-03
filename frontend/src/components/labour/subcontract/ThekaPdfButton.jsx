@@ -22,13 +22,13 @@ export const ThekaPdfButton = ({ theka }) => {
       const response = await api.get(`/api/labour-register/subcontracts/${theka.id}/pdf`, { responseType: 'blob' });
       const file = new File([response.data], fileName(response.headers['content-disposition']), { type: 'application/pdf' });
       const result = await deliver(file);
-      if (result === 'needs-tap') toast.success('Theka sheet ready', { duration: 20000, action: { label: 'Share', onClick: () => deliver(file) } });
-      if (result === 'downloaded') toast.success('Theka sheet downloaded');
-    } catch (e) { toast.error(errText(await readError(e), 'Theka sheet nahi bani. Dobara koshish kariye.')); } finally { setBusy(false); }
+      if (result === 'needs-tap') toast.success('Subcontract sheet ready', { duration: 20000, action: { label: 'Share', onClick: () => deliver(file) } });
+      if (result === 'downloaded') toast.success('Subcontract sheet downloaded');
+    } catch (e) { toast.error(errText(await readError(e), 'Subcontract sheet nahi bani. Dobara koshish kariye.')); } finally { setBusy(false); }
   };
   return (
     <ScopedControl type="button" policy={{ permission: 'operations.labour_register.export' }} onClick={make} disabled={busy}
-      title="Theka sheet PDF: rates, Fixed, milestones and signature space" className={LOOK} data-testid={`sc-theka-pdf-${theka.id}`}>
+      title="Subcontract sheet PDF: rates, Fixed, milestones and signature space" className={LOOK} data-testid={`sc-theka-pdf-${theka.id}`}>
       {busy ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <FileDown size={13} aria-hidden="true" />}Sheet PDF
     </ScopedControl>
   );

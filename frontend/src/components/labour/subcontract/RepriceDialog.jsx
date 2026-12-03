@@ -32,9 +32,9 @@ export const RepriceDialog = ({ theka, onClose, onDone }) => {
   return (
     <ReportModal open onClose={onClose} title="Rate dobara lagao" subtitle={`${theka.party_name} · ${theka.work_name}`} size="lg" testId="sc-reprice-modal">
       <div className="space-y-3 overflow-y-auto p-5">
-        <p className="text-xs text-slate-600">Sirf bina bill wali entries. Har entry apni tareekh ka theke ka rate leti hai. Badli entries dobara Checking me jaati hain.</p>
+        <p className="text-xs text-slate-600">Sirf bina bill wali entries. Har entry apni tareekh ka subcontract ka rate leti hai. Badli entries dobara Checking me jaati hain.</p>
         <label className="block max-w-xs text-xs font-bold text-slate-600">Is tareekh se (optional)<input type="date" className={fieldClass} value={from} onChange={e => setFrom(e.target.value)} data-testid="sc-reprice-from" /></label>
-        {!plan ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : !rows.length ? <p className="rounded-lg bg-emerald-50 px-3 py-3 text-sm text-emerald-900" data-testid="sc-reprice-none">Sab entries pehle se theke ke rate par hain; kuch nahi badlega.</p> : <>
+        {!plan ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : !rows.length ? <p className="rounded-lg bg-emerald-50 px-3 py-3 text-sm text-emerald-900" data-testid="sc-reprice-none">Sab entries pehle se subcontract ke rate par hain; kuch nahi badlega.</p> : <>
           <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200" data-testid="sc-reprice-rows">
             {rows.map(r => (
               <label key={r.id} className="flex cursor-pointer items-start gap-2 px-3 py-2 text-xs hover:bg-amber-50/60" data-testid={`sc-reprice-row-${r.id}`}>

@@ -160,7 +160,7 @@ def add_up(rows, keys):
 
 async def report(user, site_ids=None, party_ids=None, work_ids=None, status=None, date_from=None, date_to=None):
     if not sees_money(user):
-        raise HTTPException(403, "Theke ki rakam dekhne ki ijazat nahi (Owner, Super Admin ya bill banane wale)")
+        raise HTTPException(403, "Subcontract ki rakam dekhne ki ijazat nahi (Owner, Super Admin ya bill banane wale)")
     if status not in (None, "", "all", *STATUSES):
         raise HTTPException(400, "Status: active, closed ya all")
     cid, (start, end) = user["company_id"], period_of(date_from, date_to)
@@ -188,7 +188,7 @@ async def report(user, site_ids=None, party_ids=None, work_ids=None, status=None
         totals = {**add_up([r["money"] for r in rows], MONEY_KEYS), "kimat": add_up([r["kimat"] for r in rows], ("total",))["total"],
                   "unbilled": add_up([r["unbilled"] for r in rows], ("amount",))["amount"],
                   "baaki": add_up([r["money"] for r in rows if r["money"]["baaki"] is not None], ("baaki",))["baaki"]}
-        contractors.append({"party_id": pid, "party_name": (names.get(pid) or {}).get("name", "Contractor nahi mila"), "party_type": (names.get(pid) or {}).get("party_type"),
+        contractors.append({"party_id": pid, "party_name": (names.get(pid) or {}).get("name", "Subcontractor nahi mila"), "party_type": (names.get(pid) or {}).get("party_type"),
                             "thekas": rows, "totals": totals, "ledger": ledger.get(pid)})
     contractors.sort(key=lambda c: c["party_name"].lower())
     summary = {**add_up([c["totals"] for c in contractors], (*MONEY_KEYS, "kimat", "unbilled", "baaki")),
@@ -199,4 +199,4 @@ async def report(user, site_ids=None, party_ids=None, work_ids=None, status=None
                                key=lambda o: (o["site_name"].lower(), o["name"].lower()))}
     return {"period": {"from": start, "to": end}, "summary": summary, "contractors": contractors, "options": options,
             "basis": "Bill / katauti / GST / kaam / haazri: chuni tareekhon ke beech. Retention roka, baaki, bina-bill entries aur ledger: 'Tak' tareekh par. "
-                     "Paid sirf contractor ka (payment contractor ko hota hai, theke ko nahi). Kai theke wala bill har theke ke kaam + Fixed ke hisse se baanta gaya."}
+                     "Paid sirf subcontractor ka (payment subcontractor ko hota hai, subcontract ko nahi). Kai subcontracts wala bill har subcontract ke kaam + Fixed ke hisse se baanta gaya."}

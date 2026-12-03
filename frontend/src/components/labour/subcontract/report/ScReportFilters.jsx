@@ -23,15 +23,15 @@ export const ScReportFilters = ({ sites, options, from, to, onRange, pick, setPi
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div><Label>Site</Label><MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: siteLabel(s) }))} selected={pick.sites} onChange={one('sites')} placeholder="Sab sites" allLabel="Sab sites" data-testid="sc-report-sites" /></div>
-        <div><Label>Contractor</Label><MultiSelectDropdown options={(options?.parties || []).map(p => ({ value: p.id, label: p.name }))} selected={pick.parties} onChange={one('parties')} placeholder="Sab contractor" allLabel="Sab contractor" data-testid="sc-report-parties" /></div>
-        <div><Label>Kaam</Label><MultiSelectDropdown options={(options?.works || []).map(w => ({ value: w.id, label: `${w.name} · ${w.site_name}` }))} selected={pick.works} onChange={one('works')} placeholder="Sab kaam" allLabel="Sab kaam" data-testid="sc-report-works" /></div>
-        <div><Label>Theka</Label>
+        <div><Label>Subcontractor</Label><MultiSelectDropdown options={(options?.parties || []).map(p => ({ value: p.id, label: p.name }))} selected={pick.parties} onChange={one('parties')} placeholder="Sab subcontractor" allLabel="Sab subcontractor" data-testid="sc-report-parties" /></div>
+        <div><Label>Work</Label><MultiSelectDropdown options={(options?.works || []).map(w => ({ value: w.id, label: `${w.name} · ${w.site_name}` }))} selected={pick.works} onChange={one('works')} placeholder="Sab works" allLabel="Sab works" data-testid="sc-report-works" /></div>
+        <div><Label>Subcontract</Label>
           <div className="flex flex-wrap gap-2">{[['all', 'Sab'], ['active', 'Chalu'], ['closed', 'Band']].map(([k, l]) => <Chip key={k} on={pick.status === k} onClick={() => setPick(p => ({ ...p, status: k }))} testId={`sc-report-status-${k}`}>{l}</Chip>)}</div></div>
       </div>
       <div className="flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
         <label className="relative min-w-[220px] flex-1"><Label>Dhoondho</Label>
           <Search className="pointer-events-none absolute bottom-2.5 left-3 h-4 w-4 text-slate-400" />
-          <input value={view.q} onChange={e => setView(v => ({ ...v, q: e.target.value }))} placeholder="Contractor, kaam ya site" data-testid="sc-report-search"
+          <input value={view.q} onChange={e => setView(v => ({ ...v, q: e.target.value }))} placeholder="Subcontractor, Work ya site" data-testid="sc-report-search"
             className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none" /></label>
         <div><Label>Sirf dikhao</Label><div className="flex flex-wrap gap-2">
           <Chip on={view.retention} onClick={toggle('retention')} testId="sc-report-only-retention">Retention roka</Chip>

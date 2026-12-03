@@ -39,14 +39,14 @@ async def scope(user, site_id, party_id, before=None):
     cid = user["company_id"]
     if before:
         if (site_id, party_id) != (before["site_id"], before["party_id"]):
-            raise HTTPException(409, "Bill ki site aur contractor nahi badalte")
+            raise HTTPException(409, "Bill ki site aur subcontractor nahi badalte")
         party = await db.parties.find_one({"company_id": cid, "id": party_id}, PUBLIC) or {}
     else:
         party = await contractor(cid, party_id)
     site = await valid_site(user, site_id)
     thekas = await db.subcontracts.find({"company_id": cid, "site_id": site_id, "party_id": party_id, "status": GONE}, PUBLIC).to_list(500)
     if not thekas:
-        raise HTTPException(404, "Is site par is contractor ka koi theka nahi")
+        raise HTTPException(404, "Is site par is subcontractor ka koi Subcontract nahi")
     return site, party, {t["id"]: t for t in thekas}
 
 
@@ -84,7 +84,7 @@ async def check_fixed_change(cid, theka, new_fixed):
         return
     room = fixed_room({**theka, "fixed": new_fixed}, billed) if new_fixed else None
     if not room:
-        raise HTTPException(409, "Is theke ke Fixed ka bill ban chuka hai; Fixed hataya nahi ja sakta")
+        raise HTTPException(409, "Is subcontract ke Fixed ka bill ban chuka hai; Fixed hataya nahi ja sakta")
     known = {m["id"] for m in room["milestones"]}
     for (_, mid), done in billed.items():
         if mid is not None and mid not in known:
@@ -168,7 +168,7 @@ def parts_of(body_parts, thekas, billed):
         theka = thekas.get(tid)
         room = fixed_room(theka, billed) if theka else None
         if not room:
-            raise HTTPException(400, "Is theke me Fixed rakam nahi hai")
+            raise HTTPException(400, "Is subcontract me Fixed rakam nahi hai")
         if mid:
             m = next((x for x in room["milestones"] if x["id"] == mid), None)
             if not m:
@@ -273,7 +273,7 @@ def bill_values(body, party, f):
                 "tax_amount": t["gst"], "grand_total": t["grand_total"], "rounding_adjustment": t["rounding"], "is_audit": t["gst"] > 0,
                 "register_entry_ids": [r["entry_id"] for r in f["refs"]], "register_refs": f["refs"], "subcontract_ids": f["theka_ids"],
                 "sc_parts": f["parts"], "sc_katauti": f["katauti"], "sc_retention": f["retention"], "sc_totals": t,
-                "supplier_invoice_no": clean(body.contractor_bill_no, 60, "Contractor ka bill no") or None,
+                "supplier_invoice_no": clean(body.contractor_bill_no, 60, "Subcontractor ka bill no") or None,
                 "remarks": clean(body.remarks, 500, "Remarks") or f"Subcontract: {', '.join(f['works'][:10])}", **invoice_fields(ns)}
 
 

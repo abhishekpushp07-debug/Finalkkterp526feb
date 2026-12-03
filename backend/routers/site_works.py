@@ -51,7 +51,7 @@ def now():
 def name_of(text):
     name = re.sub(r"\s+", " ", text or "").strip()
     if not name:
-        raise HTTPException(400, "Kaam ka naam likhiye")
+        raise HTTPException(400, "Work ka naam likhiye")
     return name
 
 
@@ -72,7 +72,7 @@ async def unique(cid, site_id, name, exclude_id=None):
         query["id"] = {"$ne": exclude_id}
     same = await db.site_works.find_one(query, {"_id": 0, "name": 1})
     if same:
-        raise HTTPException(409, f"Is site par '{same['name']}' kaam pehle se hai")
+        raise HTTPException(409, f"Is site par '{same['name']}' Work pehle se hai")
 
 
 async def plan_fields(cid, planned_qty, unit_id, before=None):
@@ -143,7 +143,7 @@ async def add_work(user, site_id, name, fields):
     cid = user["company_id"]
     await unique(cid, site_id, name)
     if await db.site_works.count_documents({"company_id": cid, "site_id": site_id, "status": GONE}) >= MAX_WORKS:
-        raise HTTPException(409, f"Ek site par {MAX_WORKS} se zyada kaam nahi")
+        raise HTTPException(409, f"Ek site par {MAX_WORKS} se zyada Works nahi")
     last = await db.site_works.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "seq_no": 1}).sort("seq_no", -1).limit(1).to_list(1)
     stamp = now()
     work = {"id": str(uuid.uuid4()), "company_id": cid, "site_id": site_id, "name": name, "name_key": name.lower(),
@@ -161,7 +161,7 @@ async def create_site_work(body: SiteWorkBody, user: dict = Depends(require_perm
     name = name_of(body.name)
     work = await add_work(user, site["id"], name, {**await plan_fields(user["company_id"], body.planned_qty, body.unit_id),
                                                    "note": (body.note or "").strip() or None, "over_plan": body.over_plan})
-    return {"message": f"Kaam '{name}' jud gaya", "work": work}
+    return {"message": f"Work '{name}' jud gaya", "work": work}
 
 
 @router.put("/site-works/{work_id}")
@@ -189,7 +189,7 @@ async def update_site_work(work_id: str, body: SiteWorkEdit, user: dict = Depend
     change["updated_at"] = now()
     await db.site_works.update_one({"company_id": cid, "id": work_id}, {"$set": change})
     await create_audit_log(cid, "site_work", work_id, "update", user["id"], user.get("name", ""), before_data=before, after_data={**before, **change})
-    return {"message": "Kaam badal gaya · purane records apna naam rakhte hain"}
+    return {"message": "Work badal gaya · purane records apna naam rakhte hain"}
 
 
 @router.post("/site-works/reorder")

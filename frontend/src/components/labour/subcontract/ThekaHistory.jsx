@@ -6,7 +6,7 @@ const WORDS = { start_date: 'Kab se', note: 'Note', over_plan: 'Plan se zyada na
 const fixedText = f => (f ? `${formatCurrency(f.amount)}${f.milestones?.length ? ` (${f.milestones.map(m => `${m.name} ${m.percent}%`).join(', ')})` : ''}` : '—');
 const value = (key, v) => {
   if (key === 'fixed') return fixedText(v);
-  if (v == null || v === '') return key === 'over_plan' ? 'Kaam ka niyam' : '—';
+  if (v == null || v === '') return key === 'over_plan' ? 'Work ka niyam' : '—';
   if (key === 'over_plan') return OVER_LABEL[v] || v;
   if (key === 'status') return v === 'active' ? 'Chalu' : v === 'closed' ? 'Band' : v;
   if (key === 'start_date') return formatDate(v);

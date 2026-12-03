@@ -45,7 +45,7 @@ export default function SubcontractReportPage() {
   const period = data?.period || { from, to };
   const label = period.from ? `${period.from} to ${period.to}` : `Shuru se ${period.to} tak`;
   return (
-    <ReportShell inset wide title="Subcontract Report" subtitle="Har contractor ke theke: kimat, kaam, bill, katauti, retention, baaki · contractor ka paid aur balance" palette={PALETTE[3]}
+    <ReportShell inset wide title="Subcontract Report" subtitle="Har subcontractor ke subcontracts: kimat, kaam, bill, katauti, retention, baaki · subcontractor ka paid aur balance" palette={PALETTE[3]}
       breadcrumbs={['Reports', 'Subcontract Report']} testId="sc-report" icon={HardHat} onBack={() => navigate(params.get('from') === 'lr' ? '/labour-register?tab=subcontract' : '/reports')}
       actions={<ExportButtons testId="sc-report-export" disabled={loading || !contractors.length} onExport={format => exportScReport(format, contractors, label, data?.basis)} />}>
       {!error?.denied && <ScReportFilters sites={sites} options={data?.options} from={from} to={to} onRange={(a, b) => setRange([a, b])} pick={pick} setPick={setPick} view={view} setView={setView} />}
@@ -54,14 +54,14 @@ export default function SubcontractReportPage() {
         : <>
           <ScReportTiles contractors={contractors} period={period} />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-500" data-testid="sc-report-count">{contractors.length} contractor · {contractors.reduce((n, c) => n + c.thekas.length, 0)} theke{loading && ' · load ho raha hai...'}</p>
+            <p className="text-xs text-slate-500" data-testid="sc-report-count">{contractors.length} subcontractor · {contractors.reduce((n, c) => n + c.thekas.length, 0)} subcontracts{loading && ' · load ho raha hai...'}</p>
             {contractors.length > 1 && <div className="flex gap-3 text-xs font-bold text-emerald-800">
               <button type="button" className="hover:underline" onClick={() => setAll(true)} data-testid="sc-report-open-all">Sab kholo</button>
               <button type="button" className="hover:underline" onClick={() => setAll(false)} data-testid="sc-report-close-all">Sab band karo</button></div>}
           </div>
           <div className="space-y-3" data-testid="sc-report-list">
             {contractors.map(c => <ContractorSegment key={c.party_id} c={c} ranged={!!period.from} open={isOpen(c)} onToggle={() => setOpen(o => ({ ...o, [c.party_id]: !isOpen(c) }))} />)}
-            {!contractors.length && <Box testId="sc-report-empty">In filters me koi theka nahi mila.</Box>}
+            {!contractors.length && <Box testId="sc-report-empty">In filters me koi subcontract nahi mila.</Box>}
           </div>
           {data?.basis && <p className="text-xs text-slate-500" data-testid="sc-report-basis">{data.basis}</p>}
         </>}

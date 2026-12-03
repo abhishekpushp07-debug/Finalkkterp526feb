@@ -40,21 +40,21 @@ export const SubcontractTab = ({ sites, contractors, version, canBill }) => {
       <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_1fr_2fr]">
         <label className="text-xs font-bold text-slate-600">Site<select className={fieldClass} value={siteId} onChange={e => pickSite(e.target.value)} data-testid="sc-filter-site">
           <option value="">{partyId ? 'Sab sites' : 'Site chuniye'}</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-        <label className="text-xs font-bold text-slate-600">Contractor<select className={fieldClass} value={partyId} onChange={e => setPartyId(e.target.value)} data-testid="sc-filter-party">
-          <option value="">Sab contractor</option>{contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label className="text-xs font-bold text-slate-600">Subcontractor<select className={fieldClass} value={partyId} onChange={e => setPartyId(e.target.value)} data-testid="sc-filter-party">
+          <option value="">Sab subcontractor</option>{contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <div className="flex items-center justify-between gap-3 self-center">
-          <p className="text-xs text-slate-500">Theka = ek kaam par ek contractor ki shart: Fixed (milestones ke saath ya bina), Kaam rate (sq ft, rft, nos...), Haazri rate. Sab optional, koi bhi mix. Kaam ke naam Data Masters → Site Works me bante hain.</p>
+          <p className="text-xs text-slate-500">Subcontract = ek Work par ek Subcontractor ki shart: Fixed (milestones ke saath ya bina), Kaam rate (sq ft, rft, nos...), Haazri rate. Sab optional, koi bhi mix. Works Data Masters → Site Works me bante hain.</p>
           {canBill && <Link to={`/labour-register/subcontract-report?from=lr${siteId ? `&site=${encodeURIComponent(siteId)}` : ''}${partyId ? `&party=${encodeURIComponent(partyId)}` : ''}`}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition-colors duration-150 hover:bg-emerald-100" data-testid="sc-open-report"><BarChart3 className="h-4 w-4" />Report</Link>}
         </div>
       </div>
       {loading ? <Empty testId="sc-loading"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></Empty>
-        : !data ? <Empty testId="sc-pick">Site chuniye (ya contractor chuniye: uske saare theke sab sites par dikhenge).</Empty>
+        : !data ? <Empty testId="sc-pick">Site chuniye (ya subcontractor chuniye: uske saare subcontracts sab sites par dikhenge).</Empty>
         : siteId ? (works.length ? works.map(w => <WorkBlock key={w.id} work={w} thekas={thekas.filter(t => t.work_id === w.id)} money={data.sees_money} manage={data.can_manage}
             onNew={work => setDialog({ kind: 'theka', mode: 'new', work })} cardProps={cardProps} />)
-          : <Empty testId="sc-no-works">Is site par abhi koi kaam nahi. <Link className="font-bold text-amber-700 underline" to={`/settings/masters?tab=site-works&site=${encodeURIComponent(siteId)}`} data-testid="sc-go-site-works">Data Masters → Site Works</Link> me kaam jodiye (ya Work Programme ke stages se laaiye).</Empty>)
+          : <Empty testId="sc-no-works">Is site par abhi koi Work nahi. <Link className="font-bold text-amber-700 underline" to={`/settings/masters?tab=site-works&site=${encodeURIComponent(siteId)}`} data-testid="sc-go-site-works">Data Masters → Site Works</Link> me Work jodiye (ya Work Programme ke stages se laaiye).</Empty>)
         : thekas.length ? <div className="grid gap-3 xl:grid-cols-2">{thekas.map(t => <ThekaCard key={t.id} theka={t} money={data.sees_money} manage={data.can_manage} showWork {...cardProps} />)}</div>
-        : <Empty testId="sc-party-empty">Is contractor ka abhi koi theka nahi.</Empty>}
+        : <Empty testId="sc-party-empty">Is subcontractor ka abhi koi subcontract nahi.</Empty>}
       <ThekaDialog mode={dialog?.kind === 'theka' ? dialog.mode : null} work={dialog?.work} theka={dialog?.theka} siteId={siteId} contractors={contractors}
         taken={dialog?.work ? (data?.thekas || []).filter(t => t.work_id === dialog.work.id).map(t => t.party_id) : []} onClose={() => setDialog(null)} onSaved={saved} />
       <ScBillDialog target={bill} onClose={closeBill} onSaved={() => { setBill(null); load(); }} />

@@ -44,9 +44,9 @@ def plan(stages, works):
             row = {"action": "link", "with_id": same["id"], "with_name": same["name"]}
             taken_works.add(same["id"])
         elif same:
-            row = {"action": "skip", "why": f"'{same['name']}' kaam doosre stage se juda hai"}
+            row = {"action": "skip", "why": f"'{same['name']}' Work doosre stage se juda hai"}
         elif key in new_names:
-            row = {"action": "skip", "why": "Isi naam ka doosra stage upar hai; ek hi kaam banega"}
+            row = {"action": "skip", "why": "Isi naam ka doosra stage upar hai; ek hi Work banega"}
         else:
             row = {"action": "create"}
             new_names.add(key)
@@ -57,12 +57,12 @@ def plan(stages, works):
         if w.get("wp_stage_id") in by_stage:
             row = {"action": "linked", "with_id": w["wp_stage_id"], "with_name": by_stage[w["wp_stage_id"]]["stage_name"]}
         elif w.get("status") != "active":
-            row = {"action": "skip", "why": "Kaam band hai"}
+            row = {"action": "skip", "why": "Work band hai"}
         elif same and same["id"] not in taken_stages:
             row = {"action": "link", "with_id": same["id"], "with_name": same["stage_name"]}
             taken_stages.add(same["id"])
         elif same:
-            row = {"action": "skip", "why": f"Work Programme me '{same['stage_name']}' doosre kaam se juda hai"}
+            row = {"action": "skip", "why": f"Work Programme me '{same['stage_name']}' doosre Work se juda hai"}
         else:
             row = {"action": "create"}
         to_wp.append({"id": w["id"], "name": w["name"], **row})
@@ -107,7 +107,7 @@ async def import_from_wp(body: SyncBody, user: dict = Depends(require_permission
             done["linked"] += 1
         else:
             done["already" if row["action"] == "linked" else "skipped"] += 1
-    return {"message": f"Work Programme se: {done['created']} naye kaam, {done['linked']} jode, {done['already']} pehle se jude, {done['skipped']} chhode", **done}
+    return {"message": f"Work Programme se: {done['created']} naye Works, {done['linked']} jode, {done['already']} pehle se jude, {done['skipped']} chhode", **done}
 
 
 @router.post("/site-works/export-to-wp")
@@ -131,5 +131,5 @@ async def export_to_wp(body: SyncBody, user: dict = Depends(require_permission("
         else:
             done["already" if row["action"] == "linked" else "skipped"] += 1
     if not rows:
-        raise HTTPException(409, "Chune gaye kaam is site par nahi mile; list dobara kholiye")
+        raise HTTPException(409, "Chune gaye Works is site par nahi mile; list dobara kholiye")
     return {"message": f"Work Programme me: {done['created']} naye stage, {done['linked']} jode, {done['already']} pehle se jude, {done['skipped']} chhode", **done}

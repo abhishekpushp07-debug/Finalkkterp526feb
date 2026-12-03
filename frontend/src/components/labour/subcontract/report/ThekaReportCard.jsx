@@ -39,7 +39,7 @@ const Bills = ({ t }) => {
         {t.bills.map(b => (
           <div key={b.id} className={`flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 text-xs ${b.in_period ? '' : 'opacity-60'}`}>
             <span><Link to={`/bills/${b.id}`} className="font-bold text-emerald-800 hover:underline" data-testid={`sc-report-bill-${t.id}-${b.id}`}>{b.bill_no}</Link>
-              <span className="ml-1.5 text-slate-500">{formatDate(b.bill_date)}{!b.in_period && ' · period se pehle'}{b.shared && ' · kai theke (hissa)'}{b.checked_status !== 'checked' && ' · Checking baaki'}</span></span>
+              <span className="ml-1.5 text-slate-500">{formatDate(b.bill_date)}{!b.in_period && ' · period se pehle'}{b.shared && ' · kai subcontracts (hissa)'}{b.checked_status !== 'checked' && ' · Checking baaki'}</span></span>
             <span className="tabular-nums text-slate-700">{formatCurrency(b.bill_net)}{b.retention_held > 0 && <span className="ml-1.5 text-amber-700">· roka {formatCurrency(b.retention_held)}</span>}</span>
           </div>
         ))}

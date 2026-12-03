@@ -26,7 +26,7 @@ export const RateLineFields = ({ line, services, onChange, testId }) => {
             {!units.length && <option value="">Unit</option>}{units.map(u => <option key={u} value={u}>{u}</option>)}</select>
         : <span className="flex h-10 items-center rounded-lg bg-slate-100 px-3 text-sm text-slate-600" data-testid={`${testId}-unit`}>/ din</span>}
       <input className={fieldClass} inputMode="decimal" placeholder="Rate ₹" value={line.rate} onChange={e => set({ rate: e.target.value })} data-testid={`${testId}-rate`} />
-      <input type="date" className={fieldClass} title="Rate kab se (khali = theke ki shuruaat)" value={line.from_date} onChange={e => set({ from_date: e.target.value })} data-testid={`${testId}-from`} />
+      <input type="date" className={fieldClass} title="Rate kab se (khali = subcontract ki shuruaat)" value={line.from_date} onChange={e => set({ from_date: e.target.value })} data-testid={`${testId}-from`} />
     </div>
   );
 };

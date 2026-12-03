@@ -28,7 +28,7 @@ const GROUPS = [
     ['J31', 'Labour Analysis', 'Labour contractors: billed, paid, due', pj(31)],
     ['J32', 'Equipment Utilization', 'Charges and assignment history', pj(32)],
     ['J33', 'Subcontractor Performance', 'Billed, paid, retention, due', pj(33)],
-    ['SC7', 'Subcontract Report', 'Theka-wise kimat, kaam %, bill, retention, baaki + contractor paid / balance', '/labour-register/subcontract-report']] },
+    ['SC7', 'Subcontract Report', 'Subcontract-wise kimat, kaam %, bill, retention, baaki + subcontractor paid / balance', '/labour-register/subcontract-report']] },
 ];
 
 export const ProgressReportsSection = () => <ReportLinksSection prefix="progress" eyebrow="Work Programme & Progress" title="Progress, material and resources"

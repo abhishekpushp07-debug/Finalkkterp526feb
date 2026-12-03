@@ -139,8 +139,8 @@ def test_early_entry_merged_nice_warnings(fx):
     e = _save(fx, _body(fx, att=att, work=[_w(fx["m"], 2)], entry_date="2026-10-20")).json()["entry"]
     w = e["warnings"]
     assert not any(ISO.search(x) for x in w), w
-    assert "Entry theke ki shuruaat (01 Nov 2026) se pehle ki hai" in w, w
-    merged = [x for x in w if x.startswith("Theke ka rate")]
+    assert "Entry subcontract ki shuruaat (01 Nov 2026) se pehle ki hai" in w, w
+    merged = [x for x in w if x.startswith("Subcontract ka rate")]
     assert len(merged) == 1 and "01 Nov 2026" in merged[0] and "Plaster hz24270" in merged[0] and "Mistri hz24270" in merged[0], w
     assert len(w) == 2 and e["total_amount"] == 0
     fx["early"] = e["id"]
@@ -154,15 +154,15 @@ def test_checking_detail_marks(fx):
     d = s.get(f"{BASE_URL}/api/checking/labour_register/{e['id']}/detail", timeout=60)
     assert d.status_code == 200, d.text
     d = d.json()
-    assert any(f["value"] == "Haazri + kaam (theka)" for f in d["fields"]), d["fields"]
+    assert any(f["value"] == "Haazri + kaam (subcontract)" for f in d["fields"]), d["fields"]
     names = [li["item_name"] for li in d["lines"]]
-    assert any(n.startswith("Haazri: Plaster") and n.endswith(" · theke ka rate") for n in names), names
-    assert any(n.startswith("Kaam: Mistri") and n.endswith(" · theke ka rate") for n in names), names
-    assert any(n.startswith("Kaam: Plaster") and n.endswith(" · sirf record (theke me rate nahi)") for n in names), names
+    assert any(n.startswith("Haazri: Plaster") and n.endswith(" · subcontract ka rate") for n in names), names
+    assert any(n.startswith("Kaam: Mistri") and n.endswith(" · subcontract ka rate") for n in names), names
+    assert any(n.startswith("Kaam: Plaster") and n.endswith(" · sirf record (subcontract me rate nahi)") for n in names), names
     early = fx.get("early")
     if early:
         names = [li["item_name"] for li in s.get(f"{BASE_URL}/api/checking/labour_register/{early}/detail", timeout=60).json()["lines"]]
-        assert all(n.endswith(" · sirf record (theke ka rate baad me shuru)") for n in names), names
+        assert all(n.endswith(" · sirf record (subcontract ka rate baad me shuru)") for n in names), names
 
 
 # Fix 5: normal theka 1 page; huge theka -> more pages, repeated headers

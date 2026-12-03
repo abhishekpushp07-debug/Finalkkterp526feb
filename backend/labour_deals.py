@@ -16,7 +16,7 @@ MAX_PARTS = 40
 # S8 (owner 2026-12-03, option B): Deals are frozen. Old deals, their entries and kist bills stay as they are and can be seen;
 # no new deal, part, change, Band / Chalu, kist or new entry under a part. New work goes to Labour Register > Subcontract (theka).
 FROZEN = True
-FROZEN_TEXT = "Deals ab band hain (sirf dekhne ke liye). Naya kaam Labour Register > Subcontract me theka bana kar kariye"
+FROZEN_TEXT = "Deals ab band hain (sirf dekhne ke liye). Naya kaam Labour Register > Subcontract tab me Work par Subcontract bana kar kariye"
 
 
 def not_frozen():
@@ -258,7 +258,7 @@ async def part_for_entry(cid, site_id, party_id, part_id, kept=None):
     """The part an entry is put under: of this site + contractor's deal, and open (an entry already in a closed part may stay there).
     Frozen: only an entry already in this part may stay in it; nothing new goes under a part."""
     if FROZEN and part_id != kept:
-        raise HTTPException(409, "Deals ab band hain; nayi entry kisi Deal ke hisse me nahi jaati. 'Bina deal' rakhiye ya theke ka Kaam chuniye")
+        raise HTTPException(409, "Deals ab band hain; nayi entry kisi Deal ke hisse me nahi jaati. 'Bina deal' rakhiye ya Subcontract ka Work chuniye")
     deal = await db.labour_deals.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "parts.id": part_id}, PUBLIC)
     if not deal:
         raise HTTPException(400, "Yeh hissa is site aur contractor ke deal ka nahi hai")

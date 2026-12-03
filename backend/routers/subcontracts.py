@@ -101,12 +101,12 @@ async def reprice_apply(theka_id: str, body: RepriceBody, user: dict = Depends(g
 
 @router.post("")
 async def create_theka(body: ThekaBody, user: dict = Depends(get_current_user)):
-    return {"message": "Theka ban gaya", "theka": await sc.create(user, body)}
+    return {"message": "Subcontract ban gaya", "theka": await sc.create(user, body)}
 
 
 @router.put("/{theka_id}")
 async def edit_theka(theka_id: str, body: ThekaEdit, user: dict = Depends(get_current_user)):
-    return {"message": "Theka badal gaya · history me likha hai", "theka": await sc.edit(user, theka_id, body)}
+    return {"message": "Subcontract badal gaya · history me likha hai", "theka": await sc.edit(user, theka_id, body)}
 
 
 @router.post("/{theka_id}/delete")

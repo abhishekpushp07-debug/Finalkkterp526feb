@@ -22,7 +22,7 @@ export const SiteWorkForm = ({ siteId, work, onClose, onSaved }) => {
   useEffect(() => { axios.get('/api/masters/units').then(r => setUnits((Array.isArray(r.data) ? r.data : r.data.units || []).filter(u => u.status !== 'inactive'))).catch(() => setUnits([])); }, []);
 
   const save = async () => {
-    if (!f.name.trim()) { toast.error('Kaam ka naam likhiye'); return; }
+    if (!f.name.trim()) { toast.error('Work ka naam likhiye'); return; }
     const plan = f.planned_qty === '' ? null : Number(f.planned_qty);
     if ((plan === null) !== !f.unit_id) { toast.error('Plan ki matra aur unit dono bhariye (ya dono khaali chhodiye)'); return; }
     const body = { name: f.name, planned_qty: plan, unit_id: f.unit_id || null, over_plan: f.over_plan, note: f.note };

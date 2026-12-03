@@ -19,7 +19,7 @@ const BillRow = ({ b, canEdit, canRelease, onEdit, onRelease }) => {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 py-1.5 text-xs last:border-0" data-testid={`sc-bill-${b.id}`}>
       <Link to={`/bills/${b.id}`} className="font-bold text-teal-700 hover:underline" data-testid={`sc-bill-link-${b.id}`}>{b.bill_no}</Link>
       <span className="text-slate-500">{formatDate(b.bill_date)} · {b.checked_status === 'checked' ? 'Checked' : 'Checking baaki'}</span>
-      <span className="ml-auto font-semibold tabular-nums">{formatCurrency(b.shared ? b.share : b.grand_total)}{b.shared && <span className="font-normal text-slate-500"> (is kaam ka; bill {formatCurrency(b.grand_total)})</span>}</span>
+      <span className="ml-auto font-semibold tabular-nums">{formatCurrency(b.shared ? b.share : b.grand_total)}{b.shared && <span className="font-normal text-slate-500"> (is Work ka; bill {formatCurrency(b.grand_total)})</span>}</span>
       {b.retention_amount > 0 && <span className={`w-full rounded px-1.5 py-0.5 ${due ? 'bg-rose-100 text-rose-800' : 'bg-violet-100 text-violet-800'}`} data-testid={`sc-bill-retention-${b.id}`}>
         Retention roka {formatCurrency(b.retention_held)}{b.retention_held < b.retention_amount ? ` (${formatCurrency(b.retention_amount - b.retention_held)} chhoota)` : ''}{b.release_on ? ` · chhootne ki tareekh ${formatDate(b.release_on)}${due ? ' · chhootne layak' : ''}` : ''}</span>}
       <span className="flex gap-1.5">

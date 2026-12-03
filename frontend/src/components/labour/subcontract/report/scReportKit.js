@@ -47,23 +47,23 @@ export const exportScReport = (format, contractors, period, note) => {
   const tt = thekaTotals(all);
   const lt = ledgerTotals(contractors);
   return exportSummaryDetail(format, {
-    filename: `Subcontract_Report_${period.replace(/\s+/g, '_')}`, title: 'Subcontract Report (theka-wise + contractor ledger)', period, note: note && `Period: ${period} · ${note}`,
+    filename: `Subcontract_Report_${period.replace(/\s+/g, '_')}`, title: 'Subcontract Report (subcontract-wise + subcontractor ledger)', period, note: note && `Period: ${period} · ${note}`,
     summary: {
-      totals: [['Contractors', contractors.length], ['Theke', all.length], ['Theke ki kimat', tt.kimat], ['Bill (net)', tt.bill_net], ['Retention roka', tt.retention_held],
-        ['Baaki (kimat - ab tak bill)', tt.baaki], ['Contractor paid', lt.paid], ['Contractor balance', lt.balance]],
-      head: ['Contractor', 'Theke', 'Theke ki kimat', 'Bill (kaam + Fixed)', 'Katauti', 'GST', 'Bill (net)', 'Retention roka', 'Baaki (kimat - bill)', 'Bina-bill rakam',
+      totals: [['Subcontractors', contractors.length], ['Subcontracts', all.length], ['Subcontract ki kimat', tt.kimat], ['Bill (net)', tt.bill_net], ['Retention roka', tt.retention_held],
+        ['Baaki (kimat - ab tak bill)', tt.baaki], ['Subcontractor paid', lt.paid], ['Subcontractor balance', lt.balance]],
+      head: ['Subcontractor', 'Subcontracts', 'Subcontract ki kimat', 'Bill (kaam + Fixed)', 'Katauti', 'GST', 'Bill (net)', 'Retention roka', 'Baaki (kimat - bill)', 'Bina-bill rakam',
         'Sab bills (ledger)', 'Paid', 'Payable now', 'Advance', 'Balance'],
       rows: contractors.map(c => [c.party_name, c.thekas.length, c.totals.kimat, c.totals.billed_gross, c.totals.katauti, c.totals.gst, c.totals.bill_net, c.totals.retention_held,
         c.totals.baaki, c.totals.unbilled, c.ledger?.billed ?? '', c.ledger?.paid ?? '', c.ledger?.payable_now ?? '', c.ledger?.advance ?? '', c.ledger?.balance ?? '']),
     },
     detail: {
-      head: ['Contractor', 'Site', 'Kaam', 'Status', 'Kimat', 'Fixed', 'Kaam matra', 'Haazri', 'Entries ki rakam', 'Bill (kaam + Fixed)', 'Katauti', 'GST', 'Bill (net)',
+      head: ['Subcontractor', 'Site', 'Work', 'Status', 'Kimat', 'Fixed', 'Kaam matra', 'Haazri', 'Entries ki rakam', 'Bill (kaam + Fixed)', 'Katauti', 'GST', 'Bill (net)',
         'Retention rakha', 'Retention roka', 'Ab tak bill', 'Baaki', 'Bina-bill entries', 'Bina-bill rakam'],
       rows: contractors.flatMap(c => c.thekas.map(t => [c.party_name, t.site_name, t.work_name, STATUS[t.status] || t.status, t.kimat.total, t.kimat.fixed, kaamText(t), haazriText(t),
         t.entry_amount.total, t.money.billed_gross, t.money.katauti, t.money.gst, t.money.bill_net, t.money.retention_kept, t.money.retention_held, t.money.billed_gross_to_date,
         t.money.baaki ?? '', t.unbilled.count, t.unbilled.amount])),
       pdf: {
-        head: ['Contractor', 'Site', 'Kaam', 'Kimat', 'Bill (net)', 'Katauti', 'Retention roka', 'Ab tak bill', 'Baaki', 'Bina-bill rakam'],
+        head: ['Subcontractor', 'Site', 'Work', 'Kimat', 'Bill (net)', 'Katauti', 'Retention roka', 'Ab tak bill', 'Baaki', 'Bina-bill rakam'],
         rows: contractors.flatMap(c => c.thekas.map(t => [c.party_name, t.site_name, t.work_name, t.kimat.total, t.money.bill_net, t.money.katauti, t.money.retention_held,
           t.money.billed_gross_to_date, t.money.baaki ?? '', t.unbilled.amount])),
       },

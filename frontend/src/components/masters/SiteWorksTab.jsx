@@ -17,7 +17,7 @@ const qty = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 4 })
 const SitePicker = ({ sites, value, onChange }) => (
   <select className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 sm:w-80" value={value} onChange={e => onChange(e.target.value)} aria-label="Site" data-testid="site-works-site">
     <option value="">Site chuniye</option>
-    {sites.map(s => <option key={s.id} value={s.id}>{s.name}{s.code ? ` · ${s.code}` : ''} ({s.works} kaam){s.status && s.status !== 'active' ? ` · ${s.status}` : ''}</option>)}
+    {sites.map(s => <option key={s.id} value={s.id}>{s.name}{s.code ? ` · ${s.code}` : ''} ({s.works} works){s.status && s.status !== 'active' ? ` · ${s.status}` : ''}</option>)}
   </select>
 );
 
@@ -85,7 +85,7 @@ export const SiteWorksTab = ({ hasPermission }) => {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
           <SitePicker sites={sites} value={siteId} onChange={pickSite} />
-          <p className="text-xs text-slate-500">Har site ke kaam: Foundation, Plinth, 1st Floor... Kabhi bhi jodiye; sirf naam zaroori hai.</p>
+          <p className="text-xs text-slate-500">Har site ke Works: Foundation, Plinth, 1st Floor... Kabhi bhi jodiye; sirf naam zaroori hai.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {siteId && (sync.in(can) || sync.out(can)) && <Button onClick={() => setSyncing(true)} size="sm" variant="outline" data-access-permission="masters.site_work.view" data-testid="site-works-wp-sync-btn"><ArrowLeftRight className="mr-1 h-4 w-4" />Work Programme sync</Button>}
@@ -94,7 +94,7 @@ export const SiteWorksTab = ({ hasPermission }) => {
       </div>
       {!siteId ? <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500" data-testid="site-works-pick-site">Pehle site chuniye.</p>
         : loading ? <div className="flex h-32 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-sky-500" /></div>
-        : !works.length ? <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500" data-testid="site-works-empty">Is site par abhi koi kaam nahi. "Add work" se jodiye, pehle din poori list zaroori nahi.</p>
+        : !works.length ? <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500" data-testid="site-works-empty">Is site par abhi koi Work nahi. "Add work" se jodiye, pehle din poori list zaroori nahi.</p>
         : <div className="overflow-x-auto">
           <table className="w-full table-glossy" data-testid="site-works-table">
             <thead><tr><th>#</th><th>Work</th><th>Plan</th><th>Above plan</th><th>Note</th><th>Work Programme</th><th>Actions</th></tr></thead>

@@ -40,16 +40,16 @@ export const startLines = (theka, services) => {
 
 export const ThekaPick = ({ thekas, value, onChange, theka, day }) => (
   <div className="space-y-2" data-testid="lr-theka-field">
-    <label className="block text-xs font-bold text-slate-600">Kaam (is site par is contractor ke theke)
+    <label className="block text-xs font-bold text-slate-600">Work (is site par is subcontractor ke subcontracts)
       <select className={fieldClass} value={value} onChange={e => onChange(e.target.value)} data-testid="lr-theka-work">
-        <option value="">Kaam chuniye</option>
-        {thekas.map(t => <option key={t.id} value={t.work_id}>{t.work_name}{t.status !== 'active' ? ' (theka band)' : ''}</option>)}
-        <option value={OUTSIDE}>Theke ke bahar (rate list ka rate)</option>
+        <option value="">Work chuniye</option>
+        {thekas.map(t => <option key={t.id} value={t.work_id}>{t.work_name}{t.status !== 'active' ? ' (subcontract band)' : ''}</option>)}
+        <option value={OUTSIDE}>Subcontract ke bahar (rate list ka rate)</option>
       </select>
     </label>
     {theka && <p className="rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900" data-testid="lr-theka-note">
-      Theka "{theka.work_name}": rate theke se aate hain ({formatDate(day)} ke). Haazri aur kaam dono ki rakam judti hai. Jis line ka theke me rate nahi, woh sirf record (₹0).
-      {theka.start_date && day < theka.start_date && <span className="mt-1 block font-semibold text-amber-800" data-testid="lr-theka-early">Chetavni: entry theke ki shuruaat ({formatDate(theka.start_date)}) se pehle ki hai.</span>}
+      Subcontract "{theka.work_name}": rate subcontract se aate hain ({formatDate(day)} ke). Haazri aur kaam dono ki rakam judti hai. Jis line ka subcontract me rate nahi, woh sirf record (₹0).
+      {theka.start_date && day < theka.start_date && <span className="mt-1 block font-semibold text-amber-800" data-testid="lr-theka-early">Chetavni: entry subcontract ki shuruaat ({formatDate(theka.start_date)}) se pehle ki hai.</span>}
     </p>}
   </div>
 );

@@ -76,13 +76,13 @@ export const ScBillDialog = ({ target, onClose, onSaved }) => {
           <div className="grid gap-3 sm:grid-cols-4">
             <Field label="Bill ki tareekh"><input type="date" className={fieldClass} value={head.bill_date} max={today()} onChange={e => setHead({ ...head, bill_date: e.target.value })} data-testid="scb-bill-date" /></Field>
             <Field label="Due date (optional)"><input type="date" className={fieldClass} value={head.due_date} onChange={e => setHead({ ...head, due_date: e.target.value })} data-testid="scb-due-date" /></Field>
-            <Field label="Contractor ka bill no (optional)"><input className={fieldClass} maxLength={60} value={head.contractor_bill_no} onChange={e => setHead({ ...head, contractor_bill_no: e.target.value })} data-testid="scb-contractor-no" /></Field>
+            <Field label="Subcontractor ka bill no (optional)"><input className={fieldClass} maxLength={60} value={head.contractor_bill_no} onChange={e => setHead({ ...head, contractor_bill_no: e.target.value })} data-testid="scb-contractor-no" /></Field>
             <Field label="GST % (optional)"><input className={fieldClass} inputMode="decimal" placeholder="0" value={head.gst_percent} onChange={e => setHead({ ...head, gst_percent: e.target.value })} data-testid="scb-gst" /></Field>
           </div>
-          {!thekas.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="scb-nothing">Is contractor ka is site par bill ke liye kuch baaki nahi.</p>}
+          {!thekas.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="scb-nothing">Is subcontractor ka is site par bill ke liye kuch baaki nahi.</p>}
           {thekas.map(t => (
             <section key={t.id} className="space-y-2 rounded-xl border border-slate-200 p-3" data-testid={`scb-theka-${t.id}`}>
-              <p className="text-sm font-black text-slate-900">{t.work_name}{t.status !== 'active' && <span className="ml-2 text-xs font-semibold text-slate-500">(theka band)</span>}</p>
+              <p className="text-sm font-black text-slate-900">{t.work_name}{t.status !== 'active' && <span className="ml-2 text-xs font-semibold text-slate-500">(subcontract band)</span>}</p>
               <BillEntriesPick theka={t} picked={picked} onToggle={toggle} onAll={pickAll} />
               <BillFixedPick theka={t} parts={parts} onChange={setParts} />
             </section>

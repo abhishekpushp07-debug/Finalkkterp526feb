@@ -186,7 +186,7 @@ async def entry_fields(user, body, kept_part=None, before=None):
         raise HTTPException(400, "Kam se kam ek line me haazri ki ginti ya kaam ki matra bhariye")
     from subcontracts import entry_theka, price_entry
     if body.work_id and body.deal_part_id:
-        raise HTTPException(400, "Entry ya to Deal ke hisse me hogi ya theke ke kaam me, dono me nahi")
+        raise HTTPException(400, "Entry ya to Deal ke hisse me hogi ya Subcontract ke Work me, dono me nahi")
     before = before or {}
     under = await entry_theka(cid, site["id"], party["id"], body.work_id, body.outside_theka or bool(body.deal_part_id), before.get("subcontract_id"))
     deal = part = None

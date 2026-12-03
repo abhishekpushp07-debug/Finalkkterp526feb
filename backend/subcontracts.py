@@ -26,7 +26,7 @@ MAX_LINES, MAX_MILESTONES = 100, 30
 
 def need_boss(user):
     if not boss(user):
-        raise HTTPException(403, "Theka sirf Owner ya Super Admin banate / badalte hain")
+        raise HTTPException(403, "Subcontract sirf Owner ya Super Admin banate / badalte hain")
 
 
 def a_date(value, what="Tareekh"):
@@ -84,7 +84,7 @@ def line_of(user, row, services, start):
         raise HTTPException(400, "Rate: Kaam rate ya Haazri rate")
     service = services.get(row.item_id)
     if not service:
-        raise HTTPException(400, "Theke ka rate sirf is contractor ki service par likha jaata hai")
+        raise HTTPException(400, "Subcontract ka rate sirf is subcontractor ki service par likha jaata hai")
     unit = "din"
     if row.kind == "work":
         unit = clean(row.unit, 20) or service["rate_unit"]
@@ -164,7 +164,7 @@ async def load(user, theka_id):
     from transaction_queries import assert_site_access
     theka = await db.subcontracts.find_one({"company_id": user["company_id"], "id": theka_id, "status": GONE}, PUBLIC)
     if not theka:
-        raise HTTPException(404, "Theka nahi mila")
+        raise HTTPException(404, "Subcontract nahi mila")
     assert_site_access(user, theka["site_id"])
     return theka
 
@@ -176,7 +176,7 @@ async def save(user, before, after, happened, unset=None):
     change = {"$set": {k: v for k, v in after.items() if k != "id"}, **({"$unset": {k: "" for k in unset}} if unset else {})}
     done = await db.subcontracts.update_one({"company_id": user["company_id"], "id": before["id"], "updated_at": before.get("updated_at")}, change)
     if not done.matched_count:
-        raise HTTPException(409, "Theka abhi kisi aur ne badla hai; list dobara khol kar phir kariye")
+        raise HTTPException(409, "Subcontract abhi kisi aur ne badla hai; list dobara khol kar phir kariye")
     await create_audit_log(user["company_id"], "subcontract", before["id"], "update", user["id"], user.get("name", ""), before_data=before, after_data=after)
     return after
 
@@ -245,13 +245,13 @@ async def create(user, body):
     site = await valid_site(user, body.site_id)
     work = await db.site_works.find_one({"company_id": cid, "site_id": site["id"], "id": body.work_id, "status": GONE}, PUBLIC)
     if not work:
-        raise HTTPException(404, "Kaam nahi mila (Data Masters > Site Works)")
+        raise HTTPException(404, "Work nahi mila (Data Masters > Site Works)")
     if work.get("status") != "active":
-        raise HTTPException(409, f"Kaam '{work['name']}' band hai; pehle Site Works me chalu kariye")
+        raise HTTPException(409, f"Work '{work['name']}' band hai; pehle Site Works me chalu kariye")
     party, services = await services_for(cid, body.party_id)
     if await db.subcontracts.find_one({"company_id": cid, "work_id": work["id"], "party_id": party["id"], "status": GONE}, {"_id": 1}):
-        raise HTTPException(409, f"{party['name']} ka '{work['name']}' par theka pehle se hai; usi me rate jodiye")
-    start = a_date(body.start_date, "Theka kab se") if body.start_date else None
+        raise HTTPException(409, f"{party['name']} ka '{work['name']}' par Subcontract pehle se hai; usi me rate jodiye")
+    start = a_date(body.start_date, "Subcontract kab se") if body.start_date else None
     lines = []
     for row in body.lines or []:
         line = line_of(user, row, services, start)
@@ -259,17 +259,17 @@ async def create(user, body):
             raise HTTPException(409, f"{line['item_name']} ({line['unit']}) ka {KINDS[line['kind']]} do baar hai")
         lines.append(line)
     if len(lines) > MAX_LINES:
-        raise HTTPException(400, f"Ek theke me {MAX_LINES} se zyada rate nahi")
+        raise HTTPException(400, f"Ek subcontract me {MAX_LINES} se zyada rate nahi")
     now = stamp()
     theka = {"id": str(uuid4()), "company_id": cid, "site_id": site["id"], "site_name": site["name"], "work_id": work["id"], "work_name": work["name"],
              "party_id": party["id"], "party_name": party["name"], "start_date": start, "note": clean(body.note, 300, "Note") or None,
              "over_plan": over_plan_of(body.over_plan), "fixed": fixed_of(body.fixed), "lines": lines, "status": "active",
-             "history": [event(user, "Theka bana")], "created_at": now, "created_by": user["id"], "created_by_name": user.get("name", ""), "updated_at": now,
+             "history": [event(user, "Subcontract bana")], "created_at": now, "created_by": user["id"], "created_by_name": user.get("name", ""), "updated_at": now,
              "live_key": f"{work['id']}:{party['id']}"}
     try:
         await db.subcontracts.insert_one(dict(theka))
     except DuplicateKeyError:
-        raise HTTPException(409, f"{party['name']} ka '{work['name']}' par theka pehle se hai; usi me rate jodiye") from None
+        raise HTTPException(409, f"{party['name']} ka '{work['name']}' par Subcontract pehle se hai; usi me rate jodiye") from None
     await create_audit_log(cid, "subcontract", theka["id"], "create", user["id"], user.get("name", ""), after_data=theka)
     return theka
 
@@ -280,7 +280,7 @@ async def edit(user, theka_id, body):
     reason = reason_of(body.reason)
     sent, after, changes = body.model_fields_set, dict(before), {}
     if "start_date" in sent:
-        after["start_date"] = a_date(body.start_date, "Theka kab se") if body.start_date else None
+        after["start_date"] = a_date(body.start_date, "Subcontract kab se") if body.start_date else None
         if after["start_date"] and after["start_date"] != before.get("start_date"):
             after["lines"] = moved_to(before["lines"], after["start_date"])
     if "note" in sent:
@@ -304,7 +304,7 @@ async def edit(user, theka_id, body):
         changes["rates_moved"] = {"from": None, "to": ", ".join(moved)}
     if not changes:
         raise HTTPException(400, "Kuch nahi badla")
-    return await save(user, before, after, event(user, "Theka badla", reason=reason, changes=changes))
+    return await save(user, before, after, event(user, "Subcontract badla", reason=reason, changes=changes))
 
 
 async def add_line(user, theka_id, row):
@@ -315,7 +315,7 @@ async def add_line(user, theka_id, row):
     if any(same_line(line, l) and l["status"] == "active" for l in before["lines"]):
         raise HTTPException(409, f"{line['item_name']} ({line['unit']}) ka {KINDS[line['kind']]} pehle se hai; uska rate badliye")
     if len(before["lines"]) >= MAX_LINES:
-        raise HTTPException(400, f"Ek theke me {MAX_LINES} se zyada rate nahi")
+        raise HTTPException(400, f"Ek subcontract me {MAX_LINES} se zyada rate nahi")
     return await save(user, before, {**before, "lines": [*before["lines"], line]}, event(user, f"{KINDS[line['kind']]} juda", line))
 
 
@@ -365,11 +365,11 @@ async def delete(user, theka_id, reason_text):
     before = await load(user, theka_id)
     reason = reason_of(reason_text)
     if await used(user["company_id"], theka_id):
-        raise HTTPException(409, "Is theke par entries ya bill bane hain; ise Band kariye")
+        raise HTTPException(409, "Is subcontract par entries ya bill bane hain; ise Band kariye")
     now = stamp()
     after = {**before, "status": "deleted", "deleted_at": now, "deleted_by": user["id"], "deleted_by_name": user.get("name", ""), "delete_reason": reason}
-    await save(user, before, after, event(user, "Theka delete", reason=reason), unset=("live_key",))
-    return {"message": "Theka delete ho gaya · History me sab hai"}
+    await save(user, before, after, event(user, "Subcontract delete", reason=reason), unset=("live_key",))
+    return {"message": "Subcontract delete ho gaya · History me sab hai"}
 
 
 async def ensure_indexes():
@@ -388,13 +388,13 @@ async def entry_theka(cid, site_id, party_id, work_id, outside, kept=None):
     if work_id:
         theka = await db.subcontracts.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "work_id": work_id, "status": GONE}, PUBLIC)
         if not theka:
-            raise HTTPException(404, "Is kaam par is contractor ka theka nahi mila (Subcontract tab)")
+            raise HTTPException(404, "Is Work par is subcontractor ka Subcontract nahi mila (Subcontract tab)")
         if theka["status"] != "active" and theka["id"] != kept:
-            raise HTTPException(409, f"'{theka['work_name']}' ka theka band hai; nayi entry nahi banti")
+            raise HTTPException(409, f"'{theka['work_name']}' ka Subcontract band hai; nayi entry nahi banti")
         work = await db.site_works.find_one({"company_id": cid, "id": work_id}, PUBLIC) or {}
         return theka, work
     if not outside and await db.subcontracts.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "status": "active"}, {"_id": 1}):
-        raise HTTPException(400, "Is contractor ka is site par theka hai: Kaam chuniye ya 'Theke ke bahar'")
+        raise HTTPException(400, "Is subcontractor ka is site par Subcontract hai: Work chuniye ya 'Subcontract ke bahar'")
     return None
 
 
@@ -472,10 +472,10 @@ def price_lines(theka, day, attendance, work_lines, kept_lines=()):
                     row["sc_rate_later"] = True
                     later.setdefault(line["versions"][0]["from_date"], []).append(row["item_name"])
             else:
-                warnings.append(f"{row['item_name']}: theke me {'haazri' if kind == 'attendance' else 'is unit ka kaam'} rate nahi; sirf record (Rs 0)")
+                warnings.append(f"{row['item_name']}: subcontract me {'haazri' if kind == 'attendance' else 'is unit ka kaam'} rate nahi; sirf record (Rs 0)")
             row["rate"] = rate or 0.0
             row["amount"] = money(row["count"] * row["rate"] * DAY_TYPES[row["day_type"]][1]) if kind == "attendance" else money(row["quantity"] * row["rate"])
-    return warnings + [f"Theke ka rate {nice_date(start)} se lagta hai; {', '.join(dict.fromkeys(names))} sirf record (Rs 0)" for start, names in sorted(later.items())]
+    return warnings + [f"Subcontract ka rate {nice_date(start)} se lagta hai; {', '.join(dict.fromkeys(names))} sirf record (Rs 0)" for start, names in sorted(later.items())]
 
 
 async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=None, kept_lines=()):
@@ -483,7 +483,7 @@ async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=No
     from statement_files import nice_date
     warnings = []
     if theka.get("start_date") and day < theka["start_date"]:
-        warnings.append(f"Entry theke ki shuruaat ({nice_date(theka['start_date'])}) se pehle ki hai")
+        warnings.append(f"Entry subcontract ki shuruaat ({nice_date(theka['start_date'])}) se pehle ki hai")
     warnings += price_lines(theka, day, attendance, work_lines, kept_lines)
     qty, unit = work.get("planned_qty"), unit_key(work.get("unit_symbol"))
     rule = theka.get("over_plan") or work.get("over_plan") or "warn"     # saves of one company run one at a time (business lock), so this check cannot race
@@ -496,7 +496,7 @@ async def price_entry(cid, theka, work, day, attendance, work_lines, entry_id=No
                 if total > qty + 1e-9:
                     words = f"{row['item_name']}: kul naap {plain_qty(total)} {row['unit']} plan {plain_qty(qty)} {row['unit']} se zyada"
                     if rule == "block":
-                        raise HTTPException(409, f"{words}; is kaam par plan se zyada naap rokna hai")
+                        raise HTTPException(409, f"{words}; is Work par plan se zyada naap rokna hai")
                     warnings.append(words)
     return warnings
 

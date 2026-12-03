@@ -89,12 +89,12 @@ class TestThekaPdf:
     def test_foundation_sheet_one_page_full_content(self, fx):
         r = fx["s"].get(f"{SC}/{fx['ftheka']['id']}/pdf", timeout=60)
         assert r.status_code == 200 and r.headers["content-type"].startswith("application/pdf")
-        assert "Theka Ramesh hz24270 TEST WP 7F2B Foundation.pdf" in r.headers.get("content-disposition", "")
+        assert "Subcontract Ramesh hz24270 TEST WP 7F2B Foundation.pdf" in r.headers.get("content-disposition", "")
         pages, rect, text = _pdf_text(r.content)
         assert pages == 1 and round(rect.width) == 595 and round(rect.height) == 842
         up = text.upper()
-        for want in ("THEKA SHEET", "TEST P13 PHOTO SITE", "TEST WP 7F2B FOUNDATION", "RAMESH HZ24270", "THEKA FROM", "PLANNED QUANTITY",
-                     "FIXED AMOUNT", "5,00,000.00", "KHUDAI", "PCC", "RAFT", "WORK RATES", "ATTENDANCE RATES", "ONWARDS",
+        for want in ("SUBCONTRACT SHEET", "TEST P13 PHOTO SITE", "TEST WP 7F2B FOUNDATION", "RAMESH HZ24270", "SUBCONTRACT FROM", "PLANNED QUANTITY",
+                     "FIXED AMOUNT", "5,00,000.00", "KHUDAI", "PCC", "RAFT", "QUANTITY RATES", "ATTENDANCE RATES", "ONWARDS",
                      "CONTRACTOR", "FOR STEP ONE TEST CO", "SIGNATURE"):
             assert want in up, f"missing {want}\n{text}"
         assert "35" in text and "LAKH" in up               # planned qty 35 + amount in words
@@ -112,7 +112,7 @@ class TestThekaPdf:
         r = fx["s"].get(f"{SC}/{t['id']}/pdf", timeout=60)
         assert r.status_code == 200
         pages, _, text = _pdf_text(r.content)
-        assert pages == 1 and "No Fixed amount and no rates" in text and "WORK RATES" not in text
+        assert pages == 1 and "No Fixed amount and no rates" in text and "QUANTITY RATES" not in text
         assert fx["s"].get(f"{SC}/nope-{TAG}/pdf", timeout=60).status_code == 404
 
 
@@ -135,7 +135,7 @@ class TestS4Entries:
 
     def test_no_choice_400_put_too(self, fx):
         r = _save(fx, _body(fx))
-        assert r.status_code == 400 and "Kaam chuniye" in r.text
+        assert r.status_code == 400 and "Work chuniye" in r.text
         e = _save(fx, _body(fx, outside_theka=True, charge_on="attendance")).json()["entry"]
         assert e["charge_on"] == "attendance" and e["total_amount"] > 0 and "subcontract_id" not in e
         assert _save(fx, _body(fx, remarks="TEST x", reason="TEST"), e["id"]).status_code == 400

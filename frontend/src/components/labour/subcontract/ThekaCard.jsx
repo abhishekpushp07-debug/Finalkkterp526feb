@@ -29,7 +29,7 @@ const LineRow = ({ theka, line, manage, onRate, onAsk }) => (
 
 const Worth = ({ theka }) => (
   <div className="flex flex-wrap gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid={`sc-worth-${theka.id}`}>
-    <span>Theke ki kimat: <b>{formatCurrency(theka.worth.total)}</b></span>
+    <span>Subcontract ki kimat: <b>{formatCurrency(theka.worth.total)}</b></span>
     <span className="text-amber-800/80">= {theka.fixed ? `Fixed ${formatCurrency(theka.worth.fixed)} + ` : ''}plan matra × aaj ka rate {formatCurrency(theka.worth.by_plan)}</span>
   </div>
 );
@@ -46,10 +46,10 @@ const Fixed = ({ theka }) => (
 const ASK = {
   line: (t, a) => ({ text: a.line.status === 'active' ? `"${a.line.item_name}" ka rate band hoga: nayi entry me nahi aayega. Purani entries waisi hi rahengi.` : `"${a.line.item_name}" ka rate dobara chalu hoga.`,
     confirm: a.line.status === 'active' ? 'Haan, band karo' : 'Haan, chalu karo', run: r => scApi.changeLine(t.id, a.line.id, { action: a.line.status === 'active' ? 'close' : 'open', reason: r }) }),
-  remove: (t, a) => ({ text: `"${a.line.item_name}" ka rate theke se hatega. Kisi entry me laga ho to nahi hatega (tab Band kariye).`, confirm: 'Haan, hatao', tone: 'rose', run: r => scApi.removeLine(t.id, a.line.id, r) }),
-  status: t => ({ text: t.status === 'active' ? 'Theka band hoga: isme nayi entry nahi banegi. Sab rate aur history dikhti rahegi.' : 'Theka dobara chalu hoga.',
+  remove: (t, a) => ({ text: `"${a.line.item_name}" ka rate subcontract se hatega. Kisi entry me laga ho to nahi hatega (tab Band kariye).`, confirm: 'Haan, hatao', tone: 'rose', run: r => scApi.removeLine(t.id, a.line.id, r) }),
+  status: t => ({ text: t.status === 'active' ? 'Subcontract band hoga: isme nayi entry nahi banegi. Sab rate aur history dikhti rahegi.' : 'Subcontract dobara chalu hoga.',
     confirm: t.status === 'active' ? 'Haan, band karo' : 'Haan, chalu karo', run: r => scApi.edit(t.id, { status: t.status === 'active' ? 'closed' : 'active', reason: r }) }),
-  delete: t => ({ text: 'Theka delete hoga (History me sab rahega). Entry ya bill bana ho to delete nahi hoga; tab Band kariye.', confirm: 'Haan, delete karo', tone: 'rose', run: r => scApi.remove(t.id, r) }),
+  delete: t => ({ text: 'Subcontract delete hoga (History me sab rahega). Entry ya bill bana ho to delete nahi hoga; tab Band kariye.', confirm: 'Haan, delete karo', tone: 'rose', run: r => scApi.remove(t.id, r) }),
 };
 
 export const ThekaCard = ({ theka, money, manage, showWork, canBill, onBill, onEdit, onAddLine, onRate, onChanged }) => {
@@ -62,7 +62,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, canBill, onBill, onE
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-base font-black text-slate-900" data-testid={`sc-theka-party-${theka.id}`}>{theka.party_name}{showWork && <span className="font-semibold text-slate-500"> · {theka.site_name ? `${theka.site_name} · ` : ''}{theka.work_name}</span>}</p>
-          <p className="text-xs text-slate-500">{theka.start_date ? `${formatDate(theka.start_date)} se` : 'Shuruaat ki tareekh nahi'} · Plan se zyada naap: {OVER_LABEL[theka.over_plan_used]}{theka.over_plan ? '' : ' (kaam ka niyam)'}{theka.note ? ` · ${theka.note}` : ''}</p>
+          <p className="text-xs text-slate-500">{theka.start_date ? `${formatDate(theka.start_date)} se` : 'Shuruaat ki tareekh nahi'} · Plan se zyada naap: {OVER_LABEL[theka.over_plan_used]}{theka.over_plan ? '' : ' (Work ka niyam)'}{theka.note ? ` · ${theka.note}` : ''}</p>
         </div>
         <Chip on={theka.status === 'active'} testId={`sc-theka-status-${theka.id}`} />
       </div>
@@ -71,7 +71,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, canBill, onBill, onE
       <ThekaProgress theka={theka} />
       {money && <ThekaBills theka={theka} canBill={canBill} onBill={onBill} onChanged={onChanged} />}
       <div>{theka.lines.length ? theka.lines.map(l => <LineRow key={l.id} theka={theka} line={l} manage={manage} onRate={line => onRate(theka, line)} onAsk={setAsk} />)
-        : <p className="text-xs text-slate-500" data-testid={`sc-no-lines-${theka.id}`}>Koi Kaam / Haazri rate nahi: is theke ki haazri aur kaam sirf record (₹0) rahenge.</p>}</div>
+        : <p className="text-xs text-slate-500" data-testid={`sc-no-lines-${theka.id}`}>Koi Kaam / Haazri rate nahi: is subcontract ki haazri aur kaam sirf record (₹0) rahenge.</p>}</div>
       {box && <ReasonBox {...box} testId={`sc-ask-${theka.id}`} onClose={() => setAsk(null)} onDone={() => { setAsk(null); onChanged(); }} />}
       <div className="flex flex-wrap gap-2">
         {manage && <>

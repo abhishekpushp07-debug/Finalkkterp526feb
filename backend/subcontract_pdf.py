@@ -57,7 +57,7 @@ def head_band(company, logo, theka):
         except Exception:  # a logo that cannot be drawn never stops the sheet: the name alone is printed
             pass
     state = "Active" if theka.get("status") == "active" else "Closed"
-    band = Table([[name, [p("THEKA SHEET", 12, True, right=True), p(f"Work contract · {state}", 9, False, MUTED, True)]]], colWidths=[WIDTH * 0.62, WIDTH * 0.38])
+    band = Table([[name, [p("SUBCONTRACT SHEET", 12, True, right=True), p(f"Work contract · {state}", 9, False, MUTED, True)]]], colWidths=[WIDTH * 0.62, WIDTH * 0.38])
     band.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "BOTTOM"), ("LINEBELOW", (0, 0), (-1, 0), 1.2, INK), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
                               ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
     return band
@@ -68,8 +68,8 @@ def who_block(theka, work, party, site):
     contact = " · ".join(x for x in (party.get("phone"), party.get("address")) if x) or "—"
     cell = lambda label, value: [p(label, 7, True, MUTED), p(escape(value), 10)]  # noqa: E731
     rows = [[cell("SITE", site.get("name") or theka.get("site_name") or "—"), cell("WORK", work.get("name") or theka.get("work_name") or "—")],
-            [cell("CONTRACTOR", party.get("name") or theka.get("party_name") or "—"), cell("CONTACT", contact)],
-            [cell("THEKA FROM", nice_date(theka.get("start_date")) if theka.get("start_date") else "—"), cell("PLANNED QUANTITY", plan)]]
+            [cell("SUBCONTRACTOR", party.get("name") or theka.get("party_name") or "—"), cell("CONTACT", contact)],
+            [cell("SUBCONTRACT FROM", nice_date(theka.get("start_date")) if theka.get("start_date") else "—"), cell("PLANNED QUANTITY", plan)]]
     table = Table(rows, colWidths=[WIDTH * 0.5, WIDTH * 0.5])
     table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
     return table
@@ -112,7 +112,7 @@ def sign_block(company, party):
     def box(label, name):
         return [p(label, 7.5, True, MUTED), Spacer(1, 26), p("Signature ______________________________", 9), Spacer(1, 5),
                 p(f"Name: {escape(name)}" if name else "Name: ______________________________", 9), Spacer(1, 5), p("Date: ________________", 9)]
-    table = Table([[box("CONTRACTOR", party.get("name") or ""), box(f"FOR {escape((company.get('name') or 'COMPANY').upper())}", "")]], colWidths=[WIDTH * 0.5, WIDTH * 0.5])
+    table = Table([[box("SUBCONTRACTOR", party.get("name") or ""), box(f"FOR {escape((company.get('name') or 'COMPANY').upper())}", "")]], colWidths=[WIDTH * 0.5, WIDTH * 0.5])
     table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOX", (0, 0), (0, 0), 0.6, LINE), ("BOX", (1, 0), (1, 0), 0.6, LINE),
                                ("LEFTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 10)]))
     return table
@@ -122,10 +122,10 @@ def theka_pdf(company, logo, theka, work, party, site):
     lines = theka.get("lines") or []
     story = [head_band(company, logo, theka), Spacer(1, 10), who_block(theka, work, party, site), Spacer(1, 6)]
     story += fixed_block(theka.get("fixed"))
-    story += rates_block(lines, "work", "WORK RATES (quantity x rate)")
+    story += rates_block(lines, "work", "QUANTITY RATES (quantity x rate)")
     story += rates_block(lines, "attendance", "ATTENDANCE RATES (per day; half day and overtime as per company rules)")
     if not theka.get("fixed") and not lines:
-        story += [p("No Fixed amount and no rates are set on this theka yet.", 9, False, AMBER), Spacer(1, 10)]
+        story += [p("No Fixed amount and no rates are set on this subcontract yet.", 9, False, AMBER), Spacer(1, 10)]
     elif not lines:
         story += [p("No work or attendance rates: daily entries on this work are a record only.", 8.5, False, MUTED), Spacer(1, 10)]
     over = theka.get("over_plan") or work.get("over_plan") or "warn"
@@ -136,7 +136,7 @@ def theka_pdf(company, logo, theka, work, party, site):
               Spacer(1, 10), p(f"Made on {datetime.now(IST).strftime('%d %b %Y')}", 7.5, False, MUTED)]
     out = io.BytesIO()
     doc = SimpleDocTemplate(out, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm,
-                            title=f"Theka - {party.get('name') or ''} - {work.get('name') or ''}", author=company.get("name") or "")
+                            title=f"Subcontract - {party.get('name') or ''} - {work.get('name') or ''}", author=company.get("name") or "")
     page = KeepInFrame(WIDTH, HEIGHT - 6 * mm, story, mode="shrink")
     page.wrapOn(Canvas(io.BytesIO()), WIDTH, HEIGHT - 6 * mm)
     doc.build([page] if getattr(page, "_scale", 1) <= 1.6 else story)   # one page, made a little smaller if needed; a huge theka goes on more pages, never unreadable
@@ -145,13 +145,13 @@ def theka_pdf(company, logo, theka, work, party, site):
 
 def file_name(theka, work):
     clean = lambda text: re.sub(r"[^A-Za-z0-9 ]+", "", text or "").strip()  # noqa: E731
-    return f"Theka {clean(theka.get('party_name')) or 'Contractor'} {clean(work.get('name') or theka.get('work_name')) or 'Work'}.pdf"
+    return f"Subcontract {clean(theka.get('party_name')) or 'Subcontractor'} {clean(work.get('name') or theka.get('work_name')) or 'Work'}.pdf"
 
 
 async def theka_response(user, theka_id):
     from subcontracts import load
     if not sees_money(user):
-        raise HTTPException(403, "Theka sheet me Fixed rakam hai; sirf paisa dekhne wale nikal sakte hain")
+        raise HTTPException(403, "Subcontract sheet me Fixed rakam hai; sirf paisa dekhne wale nikal sakte hain")
     cid = user["company_id"]
     theka = await load(user, theka_id)
     work = await db.site_works.find_one({"company_id": cid, "id": theka["work_id"]}, {"_id": 0}) or {}

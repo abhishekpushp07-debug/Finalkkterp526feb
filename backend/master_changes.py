@@ -18,7 +18,7 @@ CHECKS = {
                         ("Sub-categories", "item_categories", "parent_id", "id", "name")),
     "expense_categories": (("Sub-categories", "expense_categories", "parent_id", "id", "name"),),
     "hsn_codes": (("Items", "items", "hsn_code", "code", "name"),),
-    "site_works": (("Subcontract thekas", "subcontracts", "work_id", "id", "party_name"),),
+    "site_works": (("Subcontracts", "subcontracts", "work_id", "id", "party_name"),),
 }
 
 
