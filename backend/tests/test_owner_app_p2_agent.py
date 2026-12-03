@@ -81,10 +81,10 @@ def test_catalog_shape_for_every_owner(owners, key):
     groups = body["groups"]
     assert [g["key"] for g in groups] == [
         "current-status", "total-party-dues", "company-insights", "universal-report", "books",
-        "ledgers", "p2", "pc", "govt-money", "employee-tracking", "global-history", "checking",
+        "ledgers", "p2", "pc", "subcontract", "govt-money", "employee-tracking", "global-history", "checking",
     ], key
     reports = [r for g in groups for r in g["reports"]]
-    assert len(reports) == 55, (key, len(reports))
+    assert len(reports) == 58, (key, len(reports))   # 55 + S9 Subcontract (2026-12-03)
     assert all(r["built"] and r["available"] for r in reports), key
     universal_ids = [r["id"] for r in reports if r["door"] == "universal"]
     assert universal_ids == ["universal-report"], key
@@ -95,7 +95,7 @@ def test_report_check_ok_for_every_owner(owners, key):
     body = get(owners[key], "/check").json()
     bad = [(r["report"]["id"], c["name"]) for r in body["reports"] for c in r["checks"] if not c["ok"]]
     closed = [(r["report"]["id"], r.get("error")) for r in body["reports"] if not r["opens"]]
-    assert body["ok"] and not bad and not closed and len(body["reports"]) == 31, (key, bad, closed)
+    assert body["ok"] and not bad and not closed and len(body["reports"]) == 33, (key, bad, closed)   # 31 + S9 report and cards
 
 
 # ------------------------------------------------------------- Independent paisa ties, 2 companies

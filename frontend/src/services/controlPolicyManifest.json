@@ -19251,5 +19251,12 @@
     "owner": "Bills",
     "line": 35,
     "code": "onClick={() => setOpen(!open)}"
+  },
+  "components/masters/SiteWorksTab.jsx:WpCell:button:15710b1791f3": {
+    "action": "local",
+    "file": "components/masters/SiteWorksTab.jsx",
+    "owner": "WpCell",
+    "line": 32,
+    "code": "onClick={() => onUnlink(work)}"
   }
 }

@@ -57,6 +57,14 @@ async def one_report(report_id: str, request: Request, user: dict = Depends(pers
     return out
 
 
+@router.get("/files/subcontract-statement/{party_id}")
+async def subcontract_statement_file(party_id: str, request: Request, sites: str = "", date_from: str = "", date_to: str = "", user: dict = Depends(person)):
+    """The website's own Subcontractor Statement PDF (block `file` of subcontract.contractor), passed through untouched."""
+    content, media, name = await Reader(request).file(f"/api/labour-register/subcontracts/statement/{party_id}",
+                                                      {"site_ids": sites, "date_from": date_from, "date_to": date_to})
+    return Response(content, media_type=media, headers={"Content-Disposition": name, "Cache-Control": "private, no-store"})
+
+
 @router.get("/check")
 async def check_all(request: Request, user: dict = Depends(person)):
     """Report check of every report this person may open: does it open, and does it tie back to its source?"""

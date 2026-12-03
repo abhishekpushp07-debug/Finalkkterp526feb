@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.2.0 — Subcontract (S9)
+
+- Naya group **Subcontract** (`subcontract`), sirf padhna: `subcontract.report` (Subcontract Report: har subcontractor ka ledger aur subcontracts ki kimat / bill / katauti / retention / baaki),
+  uska level `subcontract.contractor` (ek subcontractor: ledger, totals, Statement PDF, har subcontract ka card) aur `subcontract.cards` (Labour Register → Subcontract: ek site ke Works aur har subcontract ka card).
+  Kul 58 report / level.
+- Haq website jaisa: cards Labour Register dekhne walon ko; Subcontract Report aur rakam sirf Owner, Super Admin aur bill banane walon ko (catalog me naya `also` niyam: doosra haq bhi chahiye).
+- Naya block `file` aur naya pata `GET /files/subcontract-statement/{party_id}` (Subcontractor Statement PDF, website ki apni file). Ledger dekhne ka haq ho tabhi block aata hai.
+- Baaki pate, filters, levels, global lists, sign-in: **koi badlaav nahi**.
+
 ## 3.1.0 — Paise tak rakam, Yes / No, guide zip
 
 - Har rakam paise tak: Books ke `bank-book`, `cash-day-book`, `dues-advance-book` waghaira, Checking dashboard aur PC reports ab rakam `money2` me bhejte hain (pehle kuch `money`, bina paise). App number ko sirf format karta hai, badalta nahi.

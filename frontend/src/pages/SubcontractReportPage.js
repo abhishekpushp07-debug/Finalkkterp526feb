@@ -60,7 +60,7 @@ export default function SubcontractReportPage() {
               <button type="button" className="hover:underline" onClick={() => setAll(false)} data-testid="sc-report-close-all">Sab band karo</button></div>}
           </div>
           <div className="space-y-3" data-testid="sc-report-list">
-            {contractors.map(c => <ContractorSegment key={c.party_id} c={c} ranged={!!period.from} open={isOpen(c)} onToggle={() => setOpen(o => ({ ...o, [c.party_id]: !isOpen(c) }))} />)}
+            {contractors.map(c => <ContractorSegment key={c.party_id} c={c} ranged={!!period.from} period={period} siteIds={pick.sites} open={isOpen(c)} onToggle={() => setOpen(o => ({ ...o, [c.party_id]: !isOpen(c) }))} />)}
             {!contractors.length && <Box testId="sc-report-empty">In filters me koi subcontract nahi mila.</Box>}
           </div>
           {data?.basis && <p className="text-xs text-slate-500" data-testid="sc-report-basis">{data.basis}</p>}

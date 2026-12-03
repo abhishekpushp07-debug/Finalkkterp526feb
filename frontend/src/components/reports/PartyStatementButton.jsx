@@ -9,7 +9,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const fileName = header => /filename="([^"]+)"/.exec(header || '')?.[1] || 'Statement.pdf';
 const phone = () => window.matchMedia('(pointer: coarse)').matches;
 
-const download = file => {
+export const download = file => {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url; link.download = file.name; link.click();

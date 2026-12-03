@@ -24,6 +24,7 @@ Pipeline sirf padhta hai. Har number website ke apne address se, usi sign-in ke 
 | `GET /universal/books/{id}/chapters/{key}/page?index=0` | Chapter ka ek page (site / party / item / head / card) |
 | `POST /universal/books/{id}/files/{pdf\|xlsx}` | PDF / Excel banana shuru; dobara bulane par haal (`running` / `done` / `failed`) |
 | `GET /universal/books/{id}/files/{pdf\|xlsx}` | Bani hui file (bytes) — phone ke share box se bhejo, phone par save mat rakho |
+| `GET /files/subcontract-statement/{party_id}?sites=&date_from=&date_to=` | Subcontractor Statement PDF (bytes): block `file` ka `path` + `params` — app khud nahi banata |
 | `POST /phone/link` | (bina token) 8-digit Link code → `device_key`. Ek baar. |
 | `POST /phone/open` | (bina token) `device_key` + 4-digit PIN → `token` (8 ghante tak) |
 | `POST /phone/unlink` | (bina token) `device_key` → phone Unlink |
@@ -68,6 +69,10 @@ aur Universal Report ke `samples/universal-options.json`, `universal-estimate.js
 | `bullets` | Points | `items[]` |
 | `note` | Ek line ki tippani | `text` |
 | `bars`, `donut`, `columns` | Chart (Universal Report me) | `title`, `kind`, `rows` / `slices` / `categories` + `series` |
+| `file` | Ek file ka button (3.2.0 se; abhi sirf Subcontract Report ke ek subcontractor par) | `title`, `about`, `format` (`pdf`), `path`, `params` |
+
+`file` block: button par `title`, neeche chhota `about`. Tap → `GET /api/owner-app/v1{path}?{params}` (params jaise hain waise) → file ke bytes (`Content-Disposition` me naam).
+File phone ke share box se bhejo (WhatsApp waghaira) — section `05-APP-RULES.md` 6. Block tabhi aata hai jab is user ko website par bhi yeh file banane ka haq ho; purana app anjaan block chhod de.
 
 Tile ke khaas nishaan: `role: "info"` = sirf jaankari (kisi jod me nahi); `role: "sum"` = upar ke tiles ka jod; `lock: true` = "Sirf total": number dikhta hai par us ke peeche ki entries is user ko nahi khultin (website par bhi chhota taala hai); `open` khaali aata hai.
 

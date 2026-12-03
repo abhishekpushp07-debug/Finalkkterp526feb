@@ -10,7 +10,7 @@ import { errText } from '../lrKit';
 
 const LOOK = 'inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors duration-150 hover:border-amber-400 hover:bg-amber-50 disabled:opacity-60';
 
-const readError = async e => {
+export const readError = async e => {
   try { return { response: { data: JSON.parse(await e.response.data.text()) } }; } catch { return e; }
 };
 

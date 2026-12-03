@@ -1,8 +1,8 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.1.0 · 01 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.2.0 · 03 Dec 2026.
 
-Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
+Kul 58 report / level: 58 ki pipeline bani hai, 0 abhi baaki.
 
 ## Suchi
 
@@ -48,6 +48,9 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 | PC reports | Officer-wise PC | `pc.officer-wise` | 2 | bani hai |
 | PC reports | PC Summary | `pc.summary` | 2 | bani hai |
 | PC reports | PC · one site / officer | `pc.group` | 2 | bani hai |
+| Subcontract | Subcontract Report | `subcontract.report` | 2 | bani hai |
+| Subcontract | Subcontract Report · one subcontractor | `subcontract.contractor` | 2 | bani hai |
+| Subcontract | Subcontract cards | `subcontract.cards` | 2 | bani hai |
 | Government money | TDS Register | `tds-register` | 2 | bani hai |
 | Government money | Salary TDS — Govt ko dena baaki | `salary-tds-pending` | 2 | bani hai |
 | Government money | Tax Summary (GST + TDS) | `tax-summary` | 2 | bani hai |
@@ -1123,6 +1126,89 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
    - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
 9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Na mile to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+## Subcontract
+
+### Subcontract Report
+
+`subcontract.report` · group: Subcontract · Phase 2
+
+1. **Naam:** Subcontract Report
+2. **Pata:** website par: /labour-register/subcontract-report. Pipeline: `GET /api/owner-app/v1/reports/subcontract.report`. Website ka apna address (jahan se number aata hai): `/api/labour-register/subcontracts/report`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har subcontractor: ledger (bills, paid, retention roka, payable now, advance, balance) aur uske subcontracts ki kimat, bill, katauti, baaki.
+5. **Iraada:** Kis subcontractor ka kitna bana, kitna diya, kitna baaki.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `parties` | Subcontractors | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Naam report khud deti hai (applied.choices). Khaali = sab. |
+   | `works` | Works | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Naam report khud deti hai (applied.choices). Khaali = sab. |
+   | `status` | Status | diye gaye me se ek | `all`, `active`, `closed` | owner chunta hai |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+   | `q` | Search in rows | likha hua | — | owner chunta hai | The website's own search box for this table. |
+
+7. **Kya samajhna hai:** Bill / katauti / GST / kaam / haazri: chuni tareekhon ke beech. Retention roka, baaki, bina-bill entries aur ledger: 'To' tareekh par. Paid sirf subcontractor ka (payment subcontractor ko hota hai, subcontract ko nahi). Kimat = Fixed + plan matra × aaj ka rate.
+8. **Global lists aur levels:** levels: Company → Subcontractor → Subcontract.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `parties` (Subcontractors): report ki apni list — website par: **report ki apni list: jin ke subcontract hain**; pipeline me: **wahi naam** (`applied.choices`).
+   - `works` (Works): report ki apni list — website par: **report ki apni list: jin works par subcontract hain**; pipeline me: **wahi naam** (`applied.choices`).
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Subcontract na ho to 'In filters me koi subcontract nahi mila.' Report check: tiles = website; har subcontract ka Bill (net) jod = total; har subcontractor ka balance jod = total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Subcontract Report · one subcontractor
+
+`subcontract.contractor` · group: Subcontract · Phase 2 · level of `subcontract.report`
+
+1. **Naam:** Subcontract Report · one subcontractor
+2. **Pata:** website par: /labour-register/subcontract-report. Pipeline: `GET /api/owner-app/v1/reports/subcontract.contractor`. Website ka apna address (jahan se number aata hai): `/api/labour-register/subcontracts/report`, `/api/labour-register/subcontracts/statement/{party_id}`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek subcontractor: ledger, subcontracts ke total, Subcontractor Statement PDF (block `file`), phir har subcontract ka card (kaam, haazri, bills).
+5. **Iraada:** Ek subcontractor ka poora hisaab aur statement.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `party` | Subcontractor | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `parties` | Subcontractors | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Naam report khud deti hai (applied.choices). Khaali = sab. |
+   | `works` | Works | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Naam report khud deti hai (applied.choices). Khaali = sab. |
+   | `status` | Status | diye gaye me se ek | `all`, `active`, `closed` | owner chunta hai |  |
+
+7. **Kya samajhna hai:** Bill / katauti / GST / kaam / haazri: chuni tareekhon ke beech. Retention roka, baaki, bina-bill entries aur ledger: 'To' tareekh par. Paid sirf subcontractor ka (payment subcontractor ko hota hai, subcontract ko nahi). Kimat = Fixed + plan matra × aaj ka rate.
+8. **Global lists aur levels:** levels: Subcontractor → Subcontract.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `parties` (Subcontractors): report ki apni list — website par: **report ki apni list: jin ke subcontract hain**; pipeline me: **wahi naam** (`applied.choices`).
+   - `works` (Works): report ki apni list — website par: **report ki apni list: jin works par subcontract hain**; pipeline me: **wahi naam** (`applied.choices`).
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Na mile to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Subcontract cards
+
+`subcontract.cards` · group: Subcontract · Phase 2
+
+1. **Naam:** Subcontract cards
+2. **Pata:** website par: /labour-register?tab=subcontract. Pipeline: `GET /api/owner-app/v1/reports/subcontract.cards`. Website ka apna address (jahan se number aata hai): `/api/labour-register/subcontracts/site/{site_id}`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek site ke Works aur har subcontract ka card: subcontractor, rates (aaj ka rate, kab se), ab tak kaam / haazri, plan %; rakam dekhne walon ko Fixed, kimat aur bills bhi.
+5. **Iraada:** Kis Work par kaun kis rate par kaam kar raha hai.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Zaroori. Website par bhi pehle site chunte hain. |
+
+7. **Kya samajhna hai:** Rakam ka haq website jaisa: Owner, Super Admin, bill banane wale.
+8. **Global lists aur levels:** levels: Site → Subcontract.
+   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Site na chuni ho to 'Select site'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Government money
 

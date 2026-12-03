@@ -18,6 +18,10 @@ class SyncBody(BaseModel):
     ids: list[str] = Field(min_length=1, max_length=MAX_WORKS)
 
 
+class UnlinkBody(BaseModel):
+    reason: str = Field(min_length=3, max_length=300)
+
+
 async def sides(cid, site_id):
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_system": {"$ne": True}},
                                     {"_id": 0, "id": 1, "stage_name": 1, "seq_no": 1, "is_active": 1}).sort("seq_no", 1).to_list(500)
@@ -133,3 +137,29 @@ async def export_to_wp(body: SyncBody, user: dict = Depends(require_permission("
     if not rows:
         raise HTTPException(409, "Chune gaye Works is site par nahi mile; list dobara kholiye")
     return {"message": f"Work Programme me: {done['created']} naye stage, {done['linked']} jode, {done['already']} pehle se jude, {done['skipped']} chhode", **done}
+
+
+@router.post("/site-works/{work_id}/unlink-wp")
+async def unlink_wp(work_id: str, body: UnlinkBody, user: dict = Depends(get_current_user)):
+    """Work Disconnect (owner rule 2026-12-03): the Work and its Work Programme stage stop being one; both stay as they are.
+    Only Owner / Super Admin. Same name on the same site => the next copy (either way) links them again (owner's choice)."""
+    if not (user.get("is_owner") or user.get("is_super_admin")):
+        raise HTTPException(403, "Work ko Work Programme se sirf Owner ya Super Admin tod sakte hain")
+    cid, reason = user["company_id"], " ".join(body.reason.split())
+    if len(reason) < 3:
+        raise HTTPException(400, "Wajah likhiye (kam se kam 3 akshar)")
+    before = await db.site_works.find_one({"company_id": cid, "id": work_id, "status": GONE}, {"_id": 0})
+    if not before:
+        raise HTTPException(404, "Work nahi mila")
+    await site_of(user, before["site_id"], write=True)
+    stage_id = before.get("wp_stage_id")
+    if not stage_id:
+        raise HTTPException(409, "Yeh Work kisi Work Programme stage se juda nahi hai")
+    note = {"stage_id": stage_id, "at": now(), "by": user["id"], "by_name": user.get("name", ""), "reason": reason}
+    done = await db.site_works.update_one({"company_id": cid, "id": work_id, "wp_stage_id": stage_id},
+                                          {"$unset": {"wp_stage_id": ""}, "$set": {"wp_unlinked": note, "updated_at": note["at"]}})
+    if not done.modified_count:
+        raise HTTPException(409, "Isi waqt kisi aur ne badla; list dobara kholiye")
+    after = {**{k: v for k, v in before.items() if k != "wp_stage_id"}, "wp_unlinked": note, "updated_at": note["at"]}
+    await create_audit_log(cid, "site_work", work_id, "update", user["id"], user.get("name", ""), before_data=before, after_data=after)
+    return {"message": f"'{before['name']}' ab Work Programme se juda nahi · dono jagah sab waise hi hai"}

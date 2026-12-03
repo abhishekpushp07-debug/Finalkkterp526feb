@@ -9192,5 +9192,32 @@
   "action": "view",
   "endpoint": "routers.subcontracts.subcontract_report",
   "note": "S7 Subcontract report (owner 2026-12-03): read only; money view (Owner / Super Admin / bill makers) checked in the handler."
+ },
+ "POST /api/masters/site-works/{work_id}/unlink-wp": {
+  "kind": "business",
+  "permission": "masters.site_work.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "site_work",
+  "action": "edit",
+  "endpoint": "routers.site_works_wp.unlink_wp",
+  "note": "Work Disconnect (owner 2026-12-03): Owner / Super Admin only, checked in the handler."
+ },
+ "GET /api/labour-register/subcontracts/statement/{party_id}": {
+  "kind": "business",
+  "permission": "operations.labour_register.export",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "export",
+  "endpoint": "routers.subcontracts.subcontractor_statement",
+  "note": "Subcontractor Statement PDF (owner 2026-12-03): read only; subcontract money view and Ledger view (handler). Report's dates and sites; no Checking status, remarks or Fixed plan."
+ },
+ "GET /api/owner-app/v1/files/subcontract-statement/{party_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.subcontract_statement_file",
+  "note": "Owner plan 2026-12-03 (owner app 'धर्म' S9): passes the website's own Subcontractor Statement PDF address (/api/labour-register/subcontracts/statement/{party_id}) through with the person's own sign-in, so that address's own rules (Labour Register export, subcontract money view, Ledger view) decide. No new right; nothing is written."
  }
 }

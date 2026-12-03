@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { formatCurrency } from '../../../../services/api';
 import { PARTY_TYPE } from './scReportKit';
 import { ThekaReportCard } from './ThekaReportCard';
+import { ScStatementButtons } from './ScStatementButtons';
 
 const Fig = ({ label, value, tone = 'text-slate-900', testId }) => (
   <div className="min-w-0" data-testid={testId}>
@@ -13,7 +14,7 @@ const Fig = ({ label, value, tone = 'text-slate-900', testId }) => (
 
 // One contractor: own ledger position (paid lives only here), theka totals, then a card for every theka.
 // ranged: a From date is set, so ledger bills / paid are for the period while held / payable / balance stay as of To.
-export const ContractorSegment = ({ c, open, onToggle, ranged }) => {
+export const ContractorSegment = ({ c, open, onToggle, ranged, period, siteIds }) => {
   const l = c.ledger;
   const sites = new Set(c.thekas.map(t => t.site_id)).size;
   return (
@@ -39,6 +40,7 @@ export const ContractorSegment = ({ c, open, onToggle, ranged }) => {
         <Fig label="Baaki (kimat − bill)" value={formatCurrency(c.totals.baaki)} testId={`sc-report-t-baaki-${c.party_id}`} />
         <Fig label="Bina-bill entries" value={`${formatCurrency(c.totals.unbilled)} (${c.totals.unbilled_count})`} tone={c.totals.unbilled_count ? 'text-amber-700' : 'text-slate-900'} testId={`sc-report-t-unbilled-${c.party_id}`} />
       </div>
+      <ScStatementButtons partyId={c.party_id} partyName={c.party_name} period={period} siteIds={siteIds} />
       {open && <div className="grid gap-3 border-t border-slate-100 p-4 xl:grid-cols-2" data-testid={`sc-report-thekas-${c.party_id}`}>{c.thekas.map(t => <ThekaReportCard key={t.id} t={t} />)}</div>}
     </section>
   );

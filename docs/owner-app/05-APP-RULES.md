@@ -157,6 +157,7 @@ App ki Settings me ek hi cheez: **Unlink** (ek baar "Unlink this phone?" poochh 
 - Website jaisa rang-dhang aur wahi English labels, taaki dono ek hi cheez lagen. Tile ka `tone` (navy, teal, blue, green, purple, rose, gold, slate) rang ka ishaara hai.
 - Report ke neeche ek chhota "Report check" button: `/check/{id}` ka nateeja.
 - PDF / Excel (Universal Report): file ko app ke apne cache folder me banao, phone ke share box se bhejo, aur share box band hote hi (aur har Darshan par) mita do.
+- Block `file` (jaise Subcontractor Statement PDF): ek button. Tap par file maango, wahi cache folder, share box (WhatsApp), phir turant mita do. Ruke to "Ban raha hai..." dikhao; error par `detail`.
 
 ## 7. Phone par kya rehta hai, kya nahi (App Agent ki zimmedari)
 
