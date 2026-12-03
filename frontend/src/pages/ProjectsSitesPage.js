@@ -247,7 +247,7 @@ const ProjectsSitesPage = () => {
                     return (
                     <div 
                       key={site.id}
-                      className={`p-3 rounded-xl flex items-center justify-between ${site.is_office ? 'bg-pink-50 border border-pink-200' : status === 'archived' ? 'bg-slate-50 opacity-60' : status === 'inactive' ? 'bg-amber-50/50 border border-amber-200' : 'bg-slate-50'}`}
+                      className={`p-3 rounded-xl flex flex-wrap items-center justify-between ${site.is_office ? 'bg-pink-50 border border-pink-200' : status === 'archived' ? 'bg-slate-50 opacity-60' : status === 'inactive' ? 'bg-amber-50/50 border border-amber-200' : 'bg-slate-50'}`}
                       data-testid={`site-${site.id}`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -256,7 +256,6 @@ const ProjectsSitesPage = () => {
                         {site.is_office && (
                           <span className="text-xs bg-pink-200 text-pink-700 px-2 py-0.5 rounded flex-shrink-0">Office</span>
                         )}
-                        <ClientChip name={clientName(clients, site.client_company_id)} testId={`site-client-${site.id}`} />
                         {status !== 'active' && (
                           <span className={`text-xs px-2 py-0.5 rounded flex-shrink-0 ${badgeStyles[status]}`} data-testid={`site-status-${site.id}`}>
                             {status === 'inactive' ? 'Inactive' : 'Archived'}
@@ -269,6 +268,7 @@ const ProjectsSitesPage = () => {
                           <Edit className="w-3 h-3" />
                         </Button>
                       )}
+                      {site.client_company_id && <div className="basis-full pl-6 pt-1"><ClientChip name={clientName(clients, site.client_company_id)} testId={`site-client-${site.id}`} /></div>}
                     </div>
                     );
                   })}

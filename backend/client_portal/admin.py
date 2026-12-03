@@ -75,12 +75,14 @@ async def overview(user):
     cid = user["company_id"]
     on = await switch.find_one({"_id": cid}, {"_id": 0, "enabled": 1}) or {}
     rows = await clients.find({"company_id": cid, **LIVE}, {"_id": 0}).sort("name", 1).to_list(500)
+    checks = {r["id"]: (r.get("portal") or {}).get("check") for r in await raw_db.client_companies.find(   # the Check writes outside History
+        {"company_id": cid, **LIVE}, {"_id": 0, "id": 1, "portal.check": 1}).to_list(500)}
     out = []
     for c in rows:
         sites = await raw_db.sites.find({"company_id": cid, "id": {"$in": await site_ids_of(cid, c["id"])}}, {"_id": 0, "id": 1, "name": 1, "status": 1}).to_list(None)
         ks = await keys.find({"company_id": cid, "client_id": c["id"]}, {"_id": 0, "hash": 0}).sort("created_at", -1).to_list(10)
         last = await log.find_one({"company_id": cid, "client_id": c["id"], "kind": "open", "preview": False}, {"_id": 0, "at": 1, "staff_name": 1}, sort=[("at", -1)])
-        p = portal_of(c)
+        p = {**portal_of(c), "check": checks.get(c["id"])}
         out.append({"id": c["id"], "name": c["name"], "portal_name": c.get("portal_name") or c["name"], "status": c.get("status", "active"),
                     "portal": {**p, "paused": {k: {**v, "at": iso(v.get("at"))} for k, v in p["paused"].items()}},
                     "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites],

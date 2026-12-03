@@ -123,3 +123,10 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 ## Added 2026-11-30 (latest) — Total Party Dues = ledger DONE in Preview
 - Removed from owner decisions: Total Party Dues card for Lender / Staff / opening baaki.
 - P0 (owner decisions still open): bill Individual TDS deposit future date + cancel; rejected P2 cancel stuck; CA Master Book Bank Book check line for P2 bank / UPI; BG/FD minimum FD %; rejected kist bill in "bill bana"; Deep API Audit; test leftovers delete.
+
+
+## Client Portal (owner plan 2026-12-03)
+- DONE Phase 1 in Preview (see PRD 2026-12-03 (c)). Owner deploys Live, then makes Live keys in Live and gives the guide zip to the booking-website agent.
+- Phase 2 (not started, ask owner): Total Party Dues, Dues & Advance Book, Individual ledgers, site/party Company Insights; tagged Individuals' no-site entries; Real Stock Status and Work Programme for portal and Android; client Universal Book.
+- Phase 3 (not started): logo/colours, monthly PDF packs by email/WhatsApp, per-client-person report roles, photos/attachments toggle, client filters/logs in Owner website/Android, bank/loan/CA pockets only if asked.
+- Known, deliberate: outside site names shorter than 8 letters are caught only as a whole cell (avoids stopping reports on words like "Office"); client reader carries the website's "sees subcontract money" sign (finance.bill.create) but every client call is GET-only and portal/pipeline-only.

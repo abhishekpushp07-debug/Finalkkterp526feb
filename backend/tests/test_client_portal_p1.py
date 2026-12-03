@@ -58,6 +58,7 @@ def setup(owner):
     rows = j(owner.get(f"{CP}/clients"))["clients"]
     found = next((c for c in rows if c["name"] == NAME), None)
     cid = found["id"] if found else j(owner.post(f"{CP}/clients", json={"name": NAME, "portal_name": "Pytest Infra"}))["client"]["id"]
+    before = {s: (DB.sites.find_one({"id": s}) or {}).get("client_company_id") for s in (SITE_A, SITE_B)}   # put back at the end
     for site in (SITE_A, SITE_B):   # another TEST client may hold them from a probe
         j(owner.put(f"{CP}/tag/site/{site}", json={"client_id": None}))
     j(owner.put(f"{CP}/tag/site/{SITE_B}", json={"client_id": cid}))
@@ -69,6 +70,9 @@ def setup(owner):
     j(owner.post(f"{CP}/admin/clients/{cid}/keys/revoke"))
     j(owner.put(f"{CP}/tag/site/{SITE_B}", json={"client_id": None}))
     j(owner.delete(f"{CP}/clients/{cid}"))
+    for site, was in before.items():
+        if was and DB.client_companies.find_one({"id": was, "deleted": {"$ne": True}}):
+            j(owner.put(f"{CP}/tag/site/{site}", json={"client_id": was}))
     j(owner.put(f"{CP}/admin/switch", json={"enabled": False}))
 
 
@@ -206,6 +210,9 @@ def test_rotate_then_revoke(owner, setup):
     assert abs((old_row["expires_at"].replace(tzinfo=UTC) - datetime.now(UTC)) - timedelta(hours=24)) < timedelta(minutes=2)
     old_s, _ = client_session(setup["key"])
     new_s, _ = client_session(new["key"])
+    DB.client_portal_keys.update_one({"_id": old_row["_id"]}, {"$set": {"expires_at": datetime.now(UTC) - timedelta(seconds=1)}})
+    assert old_s.get(f"{CP}/v1/me").status_code == 403   # a page opened with the old key ends with that key
+    assert new_s.get(f"{CP}/v1/me").status_code == 200
     j(owner.post(f"{CP}/admin/clients/{setup['cid']}/keys/revoke"))
     for s in (old_s, new_s):
         assert s.get(f"{CP}/v1/me").status_code in (401, 403)

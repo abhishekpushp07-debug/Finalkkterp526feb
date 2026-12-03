@@ -13,7 +13,9 @@ export const STATE_WORDS = {
 
 export const KIND_WORDS = { open: 'Portal khula', report: 'Report dekhi', download: 'Download', alert: 'Guard ne roka' };
 
+// A one-time link opens in exactly one tab: a new tab, or this one only when the browser blocked the new tab.
 export const openLink = (url) => {
-  const win = window.open(url, '_blank', 'noopener');
-  if (!win) window.location.assign(url);
+  const win = window.open(url, '_blank');
+  if (win) win.opener = null;
+  else window.location.assign(url);
 };

@@ -146,7 +146,8 @@ async def session_user(payload, context):
     client = await clients.find_one({"company_id": cid, "id": s["client_id"], **LIVE}, {"_id": 0})
     if not client:
         raise HTTPException(401, ENDED)
-    key_ok = s.get("preview") or await keys.find_one({"id": s.get("key_id"), "revoked_at": None}, {"_id": 1})
+    key_ok = s.get("preview") or await keys.find_one({"id": s.get("key_id"), "revoked_at": None,   # a rotated key's pages end with the key
+                                                      "$or": [{"expires_at": None}, {"expires_at": {"$gt": now()}}]}, {"_id": 1})
     if not s.get("preview") and (not key_ok or not await is_open(cid, client)):
         raise HTTPException(403, CLOSED)
     sites, wallets = await asyncio.gather(site_ids_of(cid, client["id"]),

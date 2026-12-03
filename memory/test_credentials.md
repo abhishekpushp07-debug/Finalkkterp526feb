@@ -46,6 +46,7 @@ TEST_LOGIN_PIN: `4643`
 | Neha No-Access Employee | JO2026 | 9000000209 | approved employee with NO roles/grants (replaces deleted XX0000/9000000126 "nogrant" actor; every report path → 403). Created 2026-11-15 via normal signup + owner approve |
 
 - Cross-company actor for FU1750 tests = JO2026 owner 9000000201 (replaces deleted XX0000/1).
+- Client Portal (2026-12-03): FU1750 TEST client 'TEST CP Alpha Infra Pvt Ltd' is tagged to Full175 Site B (portal On, 5 ready reports, keys revoked, company switch Off). Client keys are made by the Owner in Settings → Client Portal and shown once; never write a key here. Tests: `tests/test_client_portal_p1.py` (+ `_extra`, `_guard`).
 
 ## Throwaway step-test company ST7301 "Step One Test Co" (created 2026-11-20 by normal signup, preview only)
 

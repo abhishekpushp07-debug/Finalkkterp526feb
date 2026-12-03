@@ -1001,3 +1001,9 @@
 - Work Disconnect: `POST /api/masters/site-works/{work_id}/unlink-wp` (Owner / Super Admin, reason); Site Works WP cell 'Disconnect'. Same name relinks on next sync (owner choice).
 - S9: `owner_app/r_subcontract.py` (subcontract.report / .contractor / .cards), `/files/subcontract-statement/{party_id}`, `registry.allowed` `also`; guide 3.2.0 (58 reports).
 - Tests: test_subcontract_statement (4), test_work_disconnect (2), test_owner_app_s9_subcontract (4), test_iter358_statement_disconnect_s9 (6); iteration_358.
+
+
+## 2026-12-03 — Client Portal Phase 1 (Preview)
+- 12 pockets of the approved plan: Client Companies master + tags; Settings → Client Portal (switches, ticks, downloads, website, keys); one-time link door + read-only session; light page `/api/client-portal/app` (filters, drill-down, Excel / PDF, mobile); guard + auto-stop + rate limit; Check (manual / nightly / after code change) + access log + Global History "Client Portal" lines; client transfer lines (outside site name only there); Current Status, Site Cost, Cash Day Book (no wallet opening / closing), Subcontract report / ledger / cards / Statement PDF; guide zip.
+- Fixes after iteration_359: View as client opened two tabs (one-time code used by the Settings tab) → one tab only; Check time stale (read from raw doc); site chip squeezing the name → own row; rotated old key now ends its open pages at expiry.
+- Tests: 25 passed (p1 11, guard 4, agent extra 10).
