@@ -992,3 +992,6 @@
 
 ## 2026-12-03 Lean Context skill saved
 - /app/memory/product/lean-context/{SKILL.md, ctx.py, EMERGENT_NOTES.md}. ctx.py run in this pod: email, 3 phones (IN/US/UK), card, Aadhaar, PAN masked and restored exactly; date, amount, year, IP left alone; run() keeps tail + exit code; poll() survives errors; note()/changed()/wipe_pii() work. No app code changed.
+
+## 2026-12-03 Names: Work / Subcontract / Subcontractor / Old Deals
+- Wording sweep across Subcontract pocket (tab, cards, dialogs, entry picker, bills, report, Excel/PDF, theka PDF -> SUBCONTRACT SHEET), Site Works master, Old Deals tab + backend messages. No data / API / testid change. subcontracts.shown() shows stored 'Theka ...' history rows as 'Subcontract ...'. rangeExportKit: optional detail.title (default unchanged). Tests updated (iter352, iter353) + new test_subcontract_wording_iter357.py. iteration_357 passed.

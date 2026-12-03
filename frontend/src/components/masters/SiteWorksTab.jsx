@@ -17,7 +17,7 @@ const qty = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 4 })
 const SitePicker = ({ sites, value, onChange }) => (
   <select className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 sm:w-80" value={value} onChange={e => onChange(e.target.value)} aria-label="Site" data-testid="site-works-site">
     <option value="">Site chuniye</option>
-    {sites.map(s => <option key={s.id} value={s.id}>{s.name}{s.code ? ` · ${s.code}` : ''} ({s.works} works){s.status && s.status !== 'active' ? ` · ${s.status}` : ''}</option>)}
+    {sites.map(s => <option key={s.id} value={s.id}>{s.name}{s.code ? ` · ${s.code}` : ''} ({s.works} work{s.works === 1 ? '' : 's'}){s.status && s.status !== 'active' ? ` · ${s.status}` : ''}</option>)}
   </select>
 );
 

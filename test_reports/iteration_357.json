@@ -1,0 +1,43 @@
+{
+  "summary": "Wording sweep (Theka->Subcontract, Contractor->Subcontractor inside the Subcontract pocket, Site Works kaam->Work, Purane Deals->Old Deals) tested in ST7301 as Owner (backend + UI). Nearly everything passes. Backend: 62 passed and 1 skipped across the 7 existing subcontract / site-works / deals-frozen suites; the new wording file passes 6/6. All requested UI strings appear exactly as specified on: LR subtitle, the Old Deals tab and its frozen note; Subcontract tab (filter, help, Work blocks, empty Work text, cards, Band/Delete confirms, the jodo/badlo dialogs, Rate dobara lagao, bill dialog, PDF tooltip and file name); the entry form picker, its options, its note and the no-choice toast; Subcontract Report (subtitle, filters, tiles, segment strip, count line, Excel + PDF headers); Data Masters > Site Works. The built bundle has no 'Purane Deals' and no visible Theka/Theke. One visible leftover comes from stored data: older Subcontract History rows still read 'Theka bana' / 'Theka badla' / 'Theka delete' because the action text was saved at write time.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/labour-register/subcontracts/report as S1 Site Supervisor 9111107302", "issue": "Returns 403 'Permission denied: operations.labour_register.view' (generic guard), not the renamed money message. In ST7301 the S1 Supervisor and Step Checker now have no labour_register.view, so the 'Subcontract ki rakam dekhne ki ijazat nahi...' path cannot be reached over HTTP with the given accounts. Checked in-process instead (sees_money patched False -> 403 with the renamed text) - PASS."},
+      {"endpoint": "routers/site_works.py:203", "issue": "Leftover old wording: 409 'Kaamon ki list badal gayi hai; list dobara kholiye' refers to the site's Works list. Suggest 'Works ki list badal gayi hai...'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Subcontract card History (ThekaHistory.jsx, h.action from subcontracts.history)", "issue": "Older history rows show 'Theka bana' / 'Theka badla' / 'Theka delete'. The action text is stored in the DB: in subcontracts.history there are 151 'Theka bana', 119 'Theka badla' and 121 'Theka delete' vs 43/46/31 new 'Subcontract ...'; audit_logs holds 284 more. For example, the TEST WP 7F2B Foundation / Ramesh hz24270 card History has 15 'Theka ...' rows. Suggested names-only fix with no data change: map 'Theka ' -> 'Subcontract ' at display time (frontend WORDS map or API serializer).", "selector": "[data-testid^='sc-theka-history-']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Data Masters > Site Works", "issues": ["Site option reads '(1 works)' for one work (grammar): use '(1 work)'", "New work dialog is in English ('New work', 'Work name', 'Measured above plan: Warn only / Stop the entry'), while the Subcontract dialog says 'Chetavni / Rokna'. Existing behaviour, only noting the mix"]},
+      {"screen": "Subcontract Report segment header", "issues": ["Party type shows 'Labour Contractor · 42 subcontracts' (party type label from the Parties master). Acceptable as data, but it reads mixed next to 'Subcontractor'"]},
+      {"screen": "Subcontract Report PDF", "issues": ["Detail section title is the generic 'Entry-wise detail', although the rows are subcontract-wise. Consider 'Subcontract-wise detail'"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_subcontract_wording_iter357.py",
+    "/app/test_reports/pytest/iter357_wording.xml",
+    "/app/test_reports/pytest/iter357_regress.xml"
+  ],
+  "action_items": [
+    "LOW: show old history action text with the new names at display time ('Theka bana/badla/delete' -> 'Subcontract ...'). Do not migrate the stored data unless the owner approves",
+    "LOW: routers/site_works.py:203 'Kaamon ki list badal gayi hai' -> 'Works ki list badal gayi hai'",
+    "LOW: Site Works option '(1 works)' -> '(1 work)'",
+    "Optional: Subcontract Report PDF detail title 'Entry-wise detail' -> 'Subcontract-wise detail'"
+  ],
+  "critical_code_review_comments": [
+    "Source and build were grepped: the remaining 'theka' text in the frontend is identifiers, comments, API keys and testids only (intended). In the backend, every user-facing string is renamed; 'theka' remains only in comments/docstrings and in labour_register.py:265 (a comment).",
+    "Messages that stay as intended: 'Kaam rate', 'Kaam hua', 'Haazri aur kaam', 'Plan se zyada naap'. The general Labour Register entry form and Register se bill still say 'Contractor' (as specified). The page eyebrow 'CONTRACTOR · HAAZRI AUR KAAM' and the 'Contractor report' tab are the general LR (as specified)."
+  ],
+  "updated_files": ["/app/backend/tests/test_subcontract_wording_iter357.py (new)"],
+  "success_rate": {"backend": "100% (68/68 run, 1 skipped by existing suite)", "frontend": "~97% (all requested strings PASS; 1 low leftover from stored history text)"},
+  "seed_data_creation": "None. No entries, bills or subcontracts were created: the entry POST was refused (400) as expected and the bill dialog was only previewed (preview API) then closed. The DB was only read.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 Owner 9111107301 PIN 4643. Fixture: site TEST P13 Photo Site (56 works), party Ramesh hz24270, Foundation subcontract id 69e81d81-0847-4608-a895-ba206c72f1b0 (Fixed 5,00,000, 1 bill BILL00237). S1 Supervisor (9111107302) and Step Checker (9111107303) currently lack operations.labour_register.view, so they get the generic 403 on all subcontract endpoints. The Subcontract Report shows 1 subcontractor · 42 subcontracts. Run the suites with REACT_APP_BACKEND_URL exported and -p no:xdist.",
+  "rca of the issue": "The 'Theka ...' text in History is stored data: subcontracts.py writes the action string into history at write time. The rename changed only new writes, so old rows keep the old words. A display-time mapping fixes it without changing any data."
+}

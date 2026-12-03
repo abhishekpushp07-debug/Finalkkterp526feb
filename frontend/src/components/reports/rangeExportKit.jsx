@@ -76,7 +76,7 @@ export const exportSummaryDetail = async (format, { filename, title, period, not
   doc.setFontSize(15); doc.setTextColor(15, 118, 110); doc.text(clean(title), 14, 14);
   let y = 19;
   if (stamp) { doc.setFontSize(9); doc.setTextColor(100, 116, 139); doc.text(clean(stamp), 14, y + 1); y += 6; }
-  [['Summary', summary], ['Entry-wise detail', detail]].forEach(([label, part]) => {
+  [['Summary', summary], [detail.title || 'Entry-wise detail', detail]].forEach(([label, part]) => {
     const table = part.pdf || part;
     if (y > 170) { doc.addPage(); y = 14; }
     doc.setFontSize(11); doc.setTextColor(15, 23, 42); doc.text(label, 14, y + 4);

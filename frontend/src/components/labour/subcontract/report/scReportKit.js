@@ -57,6 +57,7 @@ export const exportScReport = (format, contractors, period, note) => {
         c.totals.baaki, c.totals.unbilled, c.ledger?.billed ?? '', c.ledger?.paid ?? '', c.ledger?.payable_now ?? '', c.ledger?.advance ?? '', c.ledger?.balance ?? '']),
     },
     detail: {
+      title: 'Subcontract-wise detail',
       head: ['Subcontractor', 'Site', 'Work', 'Status', 'Kimat', 'Fixed', 'Kaam matra', 'Haazri', 'Entries ki rakam', 'Bill (kaam + Fixed)', 'Katauti', 'GST', 'Bill (net)',
         'Retention rakha', 'Retention roka', 'Ab tak bill', 'Baaki', 'Bina-bill entries', 'Bina-bill rakam'],
       rows: contractors.flatMap(c => c.thekas.map(t => [c.party_name, t.site_name, t.work_name, STATUS[t.status] || t.status, t.kimat.total, t.kimat.fixed, kaamText(t), haazriText(t),

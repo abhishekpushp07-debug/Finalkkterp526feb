@@ -200,7 +200,7 @@ async def reorder_site_works(body: ReorderBody, user: dict = Depends(require_per
     ids = list(dict.fromkeys(body.ids))
     live_ids = {w["id"] for w in await db.site_works.find({"company_id": cid, "site_id": body.site_id, "status": GONE}, {"_id": 0, "id": 1}).to_list(MAX_WORKS)}
     if len(ids) != len(body.ids) or set(ids) != live_ids:
-        raise HTTPException(409, "Kaamon ki list badal gayi hai; list dobara kholiye")
+        raise HTTPException(409, "Works ki list badal gayi hai; list dobara kholiye")
     stamp = now()
     for seq, work_id in enumerate(ids, start=1):
         await db.site_works.update_one({"company_id": cid, "id": work_id, "seq_no": {"$ne": seq}}, {"$set": {"seq_no": seq, "updated_at": stamp}})

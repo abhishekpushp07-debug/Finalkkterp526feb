@@ -199,6 +199,8 @@ def shown(theka, works, money_view):
     out.pop("live_key", None)
     if money_view:
         out["worth"] = worth(theka, lines, work)
+        # rows saved before the 2026-12-03 rename say "Theka ..."; shown with today's name, stored text untouched
+        out["history"] = [{**h, "action": re.sub(r"^Theka\b", "Subcontract", h.get("action") or "")} for h in theka.get("history") or []]
     else:
         out.pop("fixed", None)
         out.pop("history", None)
