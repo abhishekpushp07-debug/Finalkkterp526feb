@@ -6,7 +6,7 @@ SITE_FIELDS = ("site_id", "source_site_id", "destination_site_id", "office_site_
 # Marks a reader or a checker leaves on an entry: they move no account, so they stay open.
 OPEN_FIELDS = {"first_opened_at", "opened_by", "open_count", "page_session_id", "last_opened_at", "checked_status", "checked_at", "checked_by",
                "checked_by_name", "checker_comment", "flag_reason", "flagged_at", "flagged_by", "flagged_by_name", "flag_cleared_at", "flag_cleared_by",
-               "updated_at"}
+               "flag_kind", "updated_at"}
 # The site status door itself, backup restore / company reset, scheduled jobs and the platform panel are not entries.
 FREE_PATHS = ("/api/site-inactive/", "/api/admin/", "/api/cron/", "/api/ceo/")
 _entries = None

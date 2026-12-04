@@ -61,7 +61,7 @@ def test_approve_payment(h):
     assert not any(r.get("check_id") == row["check_id"] for r in waiting(h))
 
 
-# Reject path: server must refuse a reject with no reason; with reason -> correction stage
+# Reject path: server must refuse a reject with no reason; with reason -> 2nd Opinion (stage "senior review")
 def test_reject_needs_reason(h):
     row = pick(waiting(h), "expenses")
     p = f"{BASE}/api/checking/expenses/{row['check_id']}"
@@ -77,4 +77,4 @@ def test_reject_needs_reason(h):
     ok = requests.post(f"{p}/verify", headers=h["checker"], json={"checked_status": "rejected", "checkbox_confirmed": True, "comment": "TEST277 wrong amount"}, timeout=60)
     assert ok.status_code == 200, ok.text
     after = [r for r in waiting(h) if r.get("source_id") == row["source_id"]]
-    assert after and after[0]["stage"] == "correction"
+    assert after and after[0]["stage"] == "senior review"   # owner rule 2026-12: a first reject waits for the 2nd Opinion

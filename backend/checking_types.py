@@ -144,7 +144,7 @@ async def decorate(company_id, kind, docs):
         ids = list({d.get(parent[1]) for d in docs if d.get(parent[1])})
         parents = {p["id"]: p for p in await db[parent[0]].find({"company_id": company_id, "id": {"$in": ids}}, {"_id": 0, "id": 1, parent[2]: 1, parent[3]: 1, "site_id": 1}).to_list(len(ids) or 1)}
     site_ids = list({d.get(cfg.get("site") or "site_id") for d in docs} - {None})
-    user_ids = list({d.get("created_by") for d in docs} - {None})
+    user_ids = list(({d.get("created_by") for d in docs} | {d.get("flagged_by") for d in docs if d.get("checked_status") == "flagged"}) - {None})
 
     async def none():
         return []
@@ -165,6 +165,8 @@ async def decorate(company_id, kind, docs):
         d["site_name"] = d.get("site_name") or sites.get(d["_site_id"])
         d["party_name"] = (d.get(cfg["party"]) if cfg.get("party") else None) or ((up or {}).get(parent[3]) if parent else None) or d.get("party_name")
         d["operator_name"] = users.get(d.get("created_by")) or d.get("created_by_name") or ""
+        if d.get("checked_status") == "flagged" and d.get("flagged_by"):
+            d["flagged_by_name"] = d.get("flagged_by_name") or users.get(d["flagged_by"]) or ""
     return docs
 
 
@@ -206,7 +208,7 @@ async def load(user, kind, entry_id):
 
 
 HIDDEN = {"sc_record", "id", "company_id", "created_by", "updated_by", "checked_by", "flagged_by", "opened_by", "open_count", "first_opened_at", "is_deleted",
-          "financial_contract_version", "attachments", "attachment", "items", "line_items", "receipts", "returns", "project_id"}
+          "financial_contract_version", "attachments", "attachment", "items", "line_items", "receipts", "returns", "project_id", "flag_kind", "flagged_by_name"}
 
 
 def words(key):

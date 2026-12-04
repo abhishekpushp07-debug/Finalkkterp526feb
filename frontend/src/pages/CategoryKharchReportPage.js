@@ -12,7 +12,7 @@ import { ReportShell } from '../components/ReportShell.jsx';
 import { PALETTE } from '../components/Theme.jsx';
 
 const TH = 'px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500';
-const STATUS = { checked: 'Checked', rejected: 'Rejected', flagged: 'Flagged', unchecked: 'Unchecked' };
+const STATUS = { checked: 'Checked', rejected: 'Rejected', flagged: '2nd Opinion', unchecked: 'Unchecked' };
 const ENTRY_HEAD = ['Category', 'Date', 'Kahan se', 'Ref', 'Wallet', 'Naam', 'Site', 'Amount', 'Remarks', 'Checking'];
 const entryRow = (category, r) => [category, r.date, r.source, r.ref || '', r.wallet, r.paid_to, r.site_name, r.amount, r.remarks, STATUS[r.checked_status] || r.checked_status];
 

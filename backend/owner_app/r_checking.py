@@ -38,6 +38,14 @@ def tds_text(e):
     return KINDS.get(kind, "Individual TDS") + (f" · Individual TDS {'-' if value < 0 else ''}₹{b.grouped(b.half_up(value))}" if kind == "payment_tds" else "")
 
 
+def first_text(e):
+    """Who sent it to 2nd Opinion, and whether he rejected or flagged it."""
+    if e.get("checked_status") != "flagged":
+        return ""
+    who = e.get("flagged_by_name") or ""
+    return f"{'Reject' if e.get('flag_kind') == 'reject' else 'Flag'}{' · ' + who if who else ''}: "
+
+
 def line(e):
     extra = e.get("company_challan_no") or e.get("company_challan_nos")
     vehicle = e.get("vehicle_no") or e.get("vehicle_nos")
@@ -45,7 +53,7 @@ def line(e):
     return {"type": e.get("_label") or LABELS.get(e.get("_module"), e.get("_module")), "status": "2nd Opinion Needed" if e.get("checked_status") == "flagged" else "Unchecked", "ref": ref(e),
             "challan": f"{extra}{' · Vehicle ' + str(vehicle) if vehicle else ''}" if extra else "", "party": e.get("party_name") or "", "site": e.get("site_name") or "",
             "by": e.get("operator_name") or "", "date": (e.get("created_at") or "")[:10] or None, "amount": amount(e), "tds": tds_text(e),
-            "note": e.get("flag_reason") or (f"{remarks[:60]}{'…' if len(remarks) > 60 else ''}" if remarks else "")}
+            "note": (first_text(e) + e["flag_reason"]) if e.get("flag_reason") and e.get("checked_status") == "flagged" else e.get("flag_reason") or (f"{remarks[:60]}{'…' if len(remarks) > 60 else ''}" if remarks else "")}
 
 
 async def checking(ask):
@@ -83,7 +91,7 @@ async def checking(ask):
     pending, flagged = sum(1 for e in entries if e.get("checked_status") == "unchecked"), sum(1 for e in entries if e.get("checked_status") == "flagged")
     table = b.table(f"{len(rows)} entries · sabse purani pehle", cols(("type", "Type"), ("status", "Status"), ("ref", "Ref no"), ("challan", "Company Challan No"), ("party", "Party"),
                                                                     ("site", "Site"), ("by", "By"), ("date", "Date", "date"), ("amount", "Amount", W), ("tds", "TDS"),
-                                                                    ("note", "Flag reason / remarks")), shown)
+                                                                    ("note", "2nd Opinion reason / remarks")), shown)
     table["page"] = page
     kinds = [{"label": t["label"], "count": t["count"], "_open": open_link("checking", t["label"], **carry, module=t["key"])} for t in data["types"] if t["count"] or t["key"] == module]
     empty = ("No entries need 2nd opinion right now." if view == "flagged" else "No unchecked entries pending verification.")
@@ -107,13 +115,13 @@ REPORTS = [
                  F("module", "Module", "one", "modules", "Khaali = All Modules. Jawab ke `applied.choices.module` me har type ke saath uski ginti bhi hai.", web="haan — har entry type, ginti ke saath"),
                  F("sites", "Sites", "multi", about="Khaali = All Sites. Chunne ke liye `applied.choices.sites`: aapki sites + waiting entries ki sites.",
                    web="aapki sites + jin sites ki entry waiting hai"),
-                 F("q", "Search ref no, party...", "text", about="Ref no, challan / vehicle no, party, site, remarks, flag reason."), F("date_from", "From", "date"), F("date_to", "To", "date"),
+                 F("q", "Search ref no, party...", "text", about="Ref no, challan / vehicle no, party, site, remarks, 2nd Opinion reason."), F("date_from", "From", "date"), F("date_to", "To", "date"),
                  F("legacy", "Purani: check nahi hui", "flag", about="Purani entries jo checking ka niyam aane se pehle ki hain."),
                  F("offset", "Rows to skip", "number", hidden=True), F("limit", "Rows per page (50)", "number", default=50.0, hidden=True)],
      "levels": ["Company (ginti)", "Module", "Entry (list)"],
      "meaning": "Kitni entries check hona baaki hain: kul ginti, 'All Pending' (unchecked) aur '2nd Opinion' (flagged) alag, type-wise ginti, aur list — sabse purani pehle.",
      "intent": "Checking ka bojh dekhna: kya atka hai, kab se, kis site aur kis type ka.",
-     "understand": "'All Pending' me sirf unchecked; flag hui entries sirf '2nd Opinion' me. Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. "
+     "understand": "'All Pending' me sirf unchecked; pehla Reject ya Flag hui entries sirf '2nd Opinion' me (doosra checker faisla karta hai). Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. "
                    "List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.",
      "errors": "Kuch na ho to 'No unchecked entries pending verification.' / 'No entries need 2nd opinion right now.' Report check: Unchecked ki ginti, All Pending, 2nd Opinion aur type-wise ginti = website."},
 ]

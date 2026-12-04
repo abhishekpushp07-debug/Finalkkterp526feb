@@ -91,7 +91,9 @@ async def reverse_entry(entry_id: str, body: ReverseBody, user: dict = Depends(g
 @router.post("/entries/{entry_id}/check")
 async def check_entry(entry_id: str, body: CheckBody, user: dict = Depends(get_current_user)):
     doc = await pc.check_entry(user, entry_id, body)
-    return {"message": f"PC entry {doc['checked_status']} ho gayi", "entry": pc.shaped(doc, user)}
+    words = "Reject 2nd Opinion me gaya. Doosra checker faisla karega." if body.status == "rejected" and doc["checked_status"] == "flagged" else \
+        f"PC entry {doc['checked_status']} ho gayi"
+    return {"message": words, "entry": pc.shaped(doc, user)}
 
 
 @router.get("/reports/{kind}")

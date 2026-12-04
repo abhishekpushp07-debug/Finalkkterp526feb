@@ -4,7 +4,7 @@ from .kit import F, b, cols, open_link
 
 W = "money2"   # this screen writes money to the paisa (owner rule 2026-12-01)
 BASE = "/api/pc/reports"
-STATUS = {"checked": "Checked", "rejected": "Rejected", "flagged": "Flagged"}
+STATUS = {"checked": "Checked", "rejected": "Rejected", "flagged": "2nd Opinion"}
 EMPTY = "Is period me koi PC entry nahi."
 ENTRY = [("date", "Date", "date"), ("pc_no", "PC No"), ("site", "Site"), ("officer", "Officer"), ("amount", "Amount", W), ("cash", "Cash"), ("given_by", "Given by"),
          ("remarks", "Remarks"), ("checking", "Checking"), ("by", "Kisne bhari")]

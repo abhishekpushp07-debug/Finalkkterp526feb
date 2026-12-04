@@ -11,7 +11,7 @@ const WHAT = {
   removed: { file: 'ne file hatayi', folder: 'ne folder hataya', icon: Trash2, tone: 'bg-red-100 text-red-700' },
   checked: { file: 'ne file check ki', folder: '', icon: CheckCircle2, tone: 'bg-emerald-100 text-emerald-700' },
   rejected: { file: 'ne file reject ki', folder: '', icon: XCircle, tone: 'bg-red-100 text-red-700' },
-  flagged: { file: 'ne file par flag lagaya', folder: '', icon: Flag, tone: 'bg-amber-100 text-amber-800' },
+  flagged: { file: 'ne file 2nd Opinion me bheji', folder: '', icon: Flag, tone: 'bg-amber-100 text-amber-800' },
 };
 
 // Kisne kya daala, badla, hataya ya check kiya: read from the same record as Global History.

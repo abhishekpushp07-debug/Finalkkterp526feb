@@ -398,7 +398,8 @@ class TestRoznamchaModule:
         # Reject the expense
         response = requests.post(f"{BASE_URL}/api/roznamcha/expenses/{expense_id}/check?status=rejected", headers=headers)
         assert response.status_code == 200, f"Failed to reject expense: {response.text}"
-        assert response.json().get("message") == "Expense rejected"
+        # Owner rule 2026-12: one person never rejects alone, a first reject waits for the 2nd Opinion
+        assert response.json().get("checked_status") == "flagged", response.text
         print(f"Rejected expense: {expense_id}")
     
     # ═══════════════════════════════════════

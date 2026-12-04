@@ -155,7 +155,7 @@ async def load_entry(user, entry_id):
 
 
 UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "page_session_id": "",
-           "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": ""}
+           "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
 
 
 async def edit_entry(user, entry_id, body):
@@ -222,6 +222,7 @@ async def reverse_entry(user, entry_id, body):
 
 async def check_entry(user, entry_id, body):
     from maker_checker import assert_not_maker
+    import second_opinion
     if body.status not in ("checked", "rejected", "flagged"):
         raise HTTPException(400, "Status checked, rejected ya flagged hona chahiye")
     entry = await load_entry(user, entry_id)
@@ -230,13 +231,16 @@ async def check_entry(user, entry_id, body):
     if body.status != "checked" and len(comment) < 3:
         raise HTTPException(400, "Reject ya flag karne ki wajah likhiye")
     now = stamp()
-    fields = {"checked_status": "flagged", "flagged_by": user["id"], "flagged_at": now, "flag_reason": comment} if body.status == "flagged" else \
-        {"checked_status": body.status, "checked_by": user["id"], "checked_by_name": user.get("name", ""), "checked_at": now, "checker_comment": comment}
+    stage = "second_opinion" if entry.get("checked_status") == second_opinion.WAITING else "first"
+    fields, outcome = second_opinion.decide(entry, body.status, user, comment, now)
+    if outcome != second_opinion.WAITING:
+        fields["checked_by_name"] = user.get("name", "")
     await pc_cash.guard(user, {**entry, **fields})
-    await db.pc_entries.update_one({"company_id": user["company_id"], "id": entry_id}, {"$set": fields})
-    await after_check(user["company_id"], entry, body.status, user)
+    if not (await db.pc_entries.update_one({"company_id": user["company_id"], "id": entry_id, **second_opinion.unchanged(entry)}, {"$set": fields})).matched_count:
+        raise HTTPException(409, second_opinion.RACE)
+    await after_check(user["company_id"], entry, outcome, user)
     await db.verification_audit.insert_one({"id": str(uuid4()), "request_id": str(uuid4()), "company_id": user["company_id"], "operator_id": user["id"],
-        "operator_name": user.get("name", ""), "module": "pc_entries", "entity_id": entry_id,
+        "operator_name": user.get("name", ""), "module": "pc_entries", "entity_id": entry_id, "stage": stage, "outcome": outcome,
         "action": "flag" if body.status == "flagged" else body.status, "result": "success", "comment": comment, "created_at": now})
     return {**entry, **fields}
 
@@ -257,11 +261,13 @@ def counted(doc):
 
 
 def shaped(doc, user):
+    from second_opinion import first_mine
     makers = {doc.get("created_by"), doc.get("updated_by")} - {None, ""}
     live = not doc.get("reversal_id") and not doc.get("reverses_pc_id")
+    mine_first = first_mine(doc, user)
     return {**doc, "kind": "reversal" if doc.get("reverses_pc_id") else "reversed" if doc.get("reversal_id") else "entry", "counted": counted(doc),
-            "can_edit": live and can(user, "edit"), "can_reverse": live and counted(doc) and can(user, "edit"),
-            "can_check": can(user, "approve") and user.get("id") not in makers and (doc.get("checked_status") or "unchecked") in ("unchecked", "flagged")}
+            "can_edit": live and can(user, "edit"), "can_reverse": live and counted(doc) and can(user, "edit"), "first_mine": mine_first,
+            "can_check": can(user, "approve") and user.get("id") not in makers and not mine_first and (doc.get("checked_status") or "unchecked") in ("unchecked", "flagged")}
 
 
 async def find_entries(user, date_from=None, date_to=None, site_ids=None, officer_id=None, is_cash=None, checked_status=None, q=None, limit=5000):
@@ -341,7 +347,7 @@ async def report(user, kind, date_from=None, date_to=None, site_ids=None, office
             return sorted(({"name": k, **totals_of(v)} for k, v in parts.items()), key=lambda x: (-x["total"], x["name"]))
         status_parts = defaultdict(list)
         for r in rows:
-            status_parts[{"checked": "Checked", "rejected": "Rejected (total me nahi)", "flagged": "Flagged"}.get(r.get("checked_status"), "Unchecked")].append(r)
+            status_parts[{"checked": "Checked", "rejected": "Rejected (total me nahi)", "flagged": "2nd Opinion"}.get(r.get("checked_status"), "Unchecked")].append(r)
         checking = sorted(({"name": k, "total": money(sum(r["amount"] for r in v)), "entries": len(v)} for k, v in status_parts.items()),
                           key=lambda x: (-x["total"], x["name"]))
         return {**base, "months": months, "site_month": site_month,

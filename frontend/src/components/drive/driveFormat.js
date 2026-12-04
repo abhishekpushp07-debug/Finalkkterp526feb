@@ -25,6 +25,6 @@ export const canPreview = file => ['photo', 'pdf'].includes(file.kind);
 export const CHECK = {
   checked: { label: 'Checked', chip: 'bg-emerald-100 text-emerald-800' },
   rejected: { label: 'Reject hui', chip: 'bg-red-100 text-red-800' },
-  flagged: { label: 'Flag lagi', chip: 'bg-amber-100 text-amber-900' },
+  flagged: { label: '2nd Opinion', chip: 'bg-amber-100 text-amber-900' },
   unchecked: { label: 'Check baaki', chip: 'bg-slate-100 text-slate-600' },
 };

@@ -15,6 +15,7 @@ export const CheckFromReport = ({ row, testId, onDone }) => {
   if (!row.check_module || !canVisitPage(user, '/checking')) return null;
   if (done) return <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700" data-testid={`${testId}-done`}><CheckCircle2 size={14} />Ho gaya</span>;
   if (row.check_mine) return <span className="text-xs font-medium text-slate-400" title="Apni entry khud check nahi hoti" data-testid={`${testId}-mine`}>Aapki entry</span>;
+  if (row.check_first_mine) return <span className="text-xs font-medium text-amber-700" title="2nd Opinion koi doosra checker dega" data-testid={`${testId}-first-mine`}>Pehla faisla aapka</span>;
   const entry = { _module: row.check_module, _label: row.check_label, id: row.check_id, _ref: row.ref, amount: row.amount, site_name: row.site, party_name: row.party,
     created_at: row.date, checked_status: row.stage === 'senior review' ? 'flagged' : 'unchecked' };
   // Clicks and keys inside the popup must not reach the row (the row opens the entry in a new tab).

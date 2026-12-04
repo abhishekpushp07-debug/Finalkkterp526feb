@@ -556,23 +556,25 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
         raise HTTPException(status_code=400, detail="Status must be 'checked' or 'rejected'")
     from maker_checker import assert_not_maker
     assert_not_maker(user, entry)
+    import second_opinion
     stamp_now = datetime.now(timezone.utc).isoformat()
-    r = await db.roznamcha_expenses.update_one(
-        {"id": expense_id, "company_id": cid},
-        {"$set": {"checked_status": status, "checked_by": user["id"], "checked_at": stamp_now}}
-    )
+    fields, outcome = second_opinion.decide(entry, status, user, None, stamp_now)
+    r = await db.roznamcha_expenses.update_one({"id": expense_id, "company_id": cid, **second_opinion.unchanged(entry)}, {"$set": fields})
+    if r.matched_count == 0:
+        raise HTTPException(status_code=409, detail=second_opinion.RACE)
     # Also update the linked roznamcha entry
     await db.roznamcha_entries.update_one(
         {"expense_id": expense_id, "company_id": cid},
-        {"$set": {"checked_status": status}}
+        {"$set": {"checked_status": outcome}}
     )
     from wallet_payments import sync_check
-    await sync_check(cid, wallet_expense=entry, fields={"checked_status": status, "checked_by": user["id"], "checked_at": stamp_now})
+    await sync_check(cid, wallet_expense=entry, fields=fields)
     if r.matched_count == 0:
         raise HTTPException(status_code=404, detail="Expense not found")
     await create_audit_log(cid, "roznamcha_expense", expense_id, status, user["id"], user["name"],
-                           before_data={"checked_status": entry.get("checked_status")}, after_data={"checked_status": status})
-    return {"message": f"Expense {status}"}
+                           before_data={"checked_status": entry.get("checked_status")}, after_data={"checked_status": outcome})
+    return {"message": "Reject 2nd Opinion me gaya. Doosra checker faisla karega." if outcome == "flagged" else f"Expense {outcome}",
+            "checked_status": outcome}
 
 
 # ═══════════════════════════════════════

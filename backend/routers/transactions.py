@@ -1087,6 +1087,7 @@ PENDING_CAP = 500
 # Light list for the Checking screen (?light=true): only what its card, search, filters and popup header read; the popup loads the rest itself.
 PENDING_LIGHT_KEYS = frozenset((
     "id", "_module", "_label", "_generic", "_ref", "_amount", "_site_id", "site_id", "checked_status", "flag_reason", "remarks",
+    "flagged_by", "flagged_by_name", "flagged_at", "flag_kind",
     "created_at", "created_by", "updated_by", "operator_name", "site_name", "party_name", "challan_no", "bill_no", "payment_no", "expense_no",
     "receipt_no", "advance_no", "reference_no", "ra_bill_no", "cheque_no", "supplier_invoice_no", "company_challan_no", "vehicle_no",
     "company_challan_nos", "system_challan_nos", "vehicle_nos", "grand_total", "total_amount", "amount", "net_amount", "bill_date", "challan_date",
@@ -1173,7 +1174,7 @@ async def _pending_module_entries(user, company_id, modules_to_check, search="")
     # ONE batch lookup for all unique IDs across all modules
     all_sids = {d.get("site_id") for d in entries if d.get("site_id")}
     all_pids = {d.get("party_id") for d in entries if d.get("party_id")}
-    all_uids = {d.get("created_by") for d in entries if d.get("created_by")}
+    all_uids = {d.get("created_by") for d in entries if d.get("created_by")} | {d.get("flagged_by") for d in entries if d.get("checked_status") == "flagged" and d.get("flagged_by")}
 
     async def _empty(): return []
     sm_task = db.sites.find({"id": {"$in": list(all_sids)}, "company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_sids else _empty()
@@ -1189,6 +1190,7 @@ async def _pending_module_entries(user, company_id, modules_to_check, search="")
         if doc.get("site_id"): doc["site_name"] = sm.get(doc["site_id"])
         if doc.get("party_id"): doc["party_name"] = pm.get(doc["party_id"])
         if doc.get("created_by"): doc["operator_name"] = um.get(doc["created_by"], "")
+        if doc.get("checked_status") == "flagged" and doc.get("flagged_by"): doc["flagged_by_name"] = doc.get("flagged_by_name") or um.get(doc["flagged_by"], "")
 
     # DEDUPE: If a bill has source_challan_id, remove that challan from queue (bill supersedes)
     bill_source_challans = {e.get("source_challan_id") for e in entries if e.get("_module") == "bills" and e.get("source_challan_id")}
@@ -1328,17 +1330,20 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         raise HTTPException(status_code=400, detail="Please add a reason")   # same rule as the Checking popup
     from maker_checker import assert_not_maker
     assert_not_maker(user, entry)
+    import second_opinion
+    stage = "second_opinion" if entry.get("checked_status") == second_opinion.WAITING else "first"
+    fields, outcome = second_opinion.decide(entry, request.checked_status, user, (request.comment or "").strip() or None, now.isoformat())
     if module == "pc_entries":
         from pc_cash import guard as pc_guard
-        await pc_guard(user, {**entry, "checked_status": request.checked_status})
+        await pc_guard(user, {**entry, "checked_status": outcome})
 
     # For flagged: skip timer + checkbox enforcement (operator just wants to tag)
     if request.checked_status == "flagged":
-        await collection.update_one({"id": entry_id}, {"$set": {
-            "checked_status": "flagged",
-            "flagged_by": user["id"], "flagged_at": now.isoformat(),
-            "flag_reason": request.comment or "Flagged for senior review",
-        }})
+        if not (await collection.update_one({"id": entry_id, **second_opinion.unchanged(entry)}, {"$set": fields})).matched_count:
+            raise HTTPException(status_code=409, detail=second_opinion.RACE)
+        if module == "payments" and entry.get("source_module") == "wallet_spend":
+            from wallet_payments import sync_check
+            await sync_check(user["company_id"], payment=entry, fields=fields)
         if module == "pc_entries":
             from pc_cash import settle as pc_settle
             await pc_settle(user, entry_id)
@@ -1346,12 +1351,12 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         await db.verification_audit.insert_one({
             "id": str(uuid.uuid4()), "request_id": request_id,
             "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
-            "module": module, "entity_id": entry_id, "action": "flag",
+            "module": module, "entity_id": entry_id, "action": "flag", "stage": stage, "outcome": outcome,
             "result": "success", "time_spent_seconds": time_spent,
             "comment": request.comment, "created_at": now.isoformat()
         })
-        await on_source_change(user["company_id"], module, entry, {**entry, "checked_status": "flagged"})
-        return {"message": "Entry flagged for review", "request_id": request_id}
+        await on_source_change(user["company_id"], module, entry, {**entry, "checked_status": outcome})
+        return {"message": second_opinion.said(request.checked_status, outcome), "checked_status": outcome, "request_id": request_id}
 
     # Timer enforcement for checked/rejected: the 30 seconds count only for the person who opened it
     if first_opened_at and entry.get("opened_by") and entry["opened_by"] != user["id"]:
@@ -1404,30 +1409,27 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         })
         raise HTTPException(status_code=400, detail="You must confirm the checkbox before verifying.")
 
-    # Execute verification
-    await collection.update_one({"id": entry_id}, {"$set": {
-        "checked_status": request.checked_status,
-        "checked_by": user["id"], "checked_at": now.isoformat(),
-        "checker_comment": request.comment
-    }})
+    # Execute verification (a first Reject goes to 2nd Opinion; the 2nd Opinion's decision is final)
+    if not (await collection.update_one({"id": entry_id, **second_opinion.unchanged(entry)}, {"$set": fields})).matched_count:
+        raise HTTPException(status_code=409, detail=second_opinion.RACE)
     if module == "payments" and entry.get("source_module") == "wallet_spend":
         from wallet_payments import sync_check
-        await sync_check(user["company_id"], payment=entry, fields={"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": now.isoformat()})
+        await sync_check(user["company_id"], payment=entry, fields=fields)
     if module == "pc_entries":
         from pc_entries import after_check
-        await after_check(user["company_id"], entry, request.checked_status, user)
+        await after_check(user["company_id"], entry, outcome, user)
 
     # Audit log: successful verification
     await db.verification_audit.insert_one({
         "id": str(uuid.uuid4()), "request_id": request_id,
         "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
-        "module": module, "entity_id": entry_id, "action": request.checked_status,
+        "module": module, "entity_id": entry_id, "action": request.checked_status, "stage": stage, "outcome": outcome,
         "result": "success", "time_spent_seconds": time_spent,
         "comment": request.comment, "created_at": now.isoformat()
     })
 
-    await on_source_change(user["company_id"], module, entry, {**entry, "checked_status": request.checked_status})
-    return {"message": f"Entry marked as {request.checked_status}", "request_id": request_id}
+    await on_source_change(user["company_id"], module, entry, {**entry, "checked_status": outcome})
+    return {"message": second_opinion.said(request.checked_status, outcome), "checked_status": outcome, "request_id": request_id}
 
 
 @router.get("/checking/audit")

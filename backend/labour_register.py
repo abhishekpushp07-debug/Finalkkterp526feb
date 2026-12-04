@@ -19,7 +19,7 @@ DAY_TYPES = {"full": ("Poora din", 1.0), "half": ("Aadha din", 0.5), "overtime":
 NOT_CONTRACTOR = ("supplier", "staff", "lender")
 PUBLIC = {"_id": 0}
 UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "page_session_id": "",
-           "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": ""}
+           "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
 
 
 def stamp():

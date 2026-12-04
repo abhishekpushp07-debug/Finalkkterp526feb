@@ -794,7 +794,7 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                 "description": "Workflow tracking, audit trails, and compliance monitoring",
                 "reports": [
                     {"id": 49, "name": "Challan Register", "endpoint": "/operations/challan-register", "description": "Complete challan register"},
-                    {"id": 50, "name": "Checking Status", "endpoint": "/operations/checking-status", "description": "Checked, unchecked, flagged and rejected by module, site, checker and month"},
+                    {"id": 50, "name": "Checking Status", "endpoint": "/operations/checking-status", "description": "Checked, unchecked, 2nd opinion and rejected by module, site, checker and month"},
                     {"id": 51, "name": "Approval Workflow", "endpoint": "/operations/approval-workflow", "description": "Everything waiting for a decision, oldest first (on the To date)"},
                     {"id": 52, "name": "Audit Trail", "endpoint": "/operations/audit-trail", "description": "Who changed what and when: every saved change"},
                     {"id": 53, "name": "User Activity", "endpoint": "/operations/user-activity", "description": "Logins, entries and checking decisions per user"},

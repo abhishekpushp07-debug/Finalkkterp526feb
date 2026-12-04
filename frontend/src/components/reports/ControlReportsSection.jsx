@@ -12,7 +12,7 @@ const GROUPS = [
   { id: 'checking', title: 'Checking & Approvals', icon: ClipboardCheck, accent: 'text-rose-700 bg-rose-50 border-rose-200', reports: [
     ['O60', 'Operations Summary', 'Alerts, approvals and exceptions on one page', op(60)],
     ['O51', 'Approval Workflow', 'Everything waiting for a decision, oldest first', op(51)],
-    ['O50', 'Checking Status', 'Passed, unchecked, flagged, rejected + checkers', op(50)],
+    ['O50', 'Checking Status', 'Passed, unchecked, 2nd opinion, rejected + checkers', op(50)],
     ['O55', 'Document Aging', 'How long entries have waited for the checker', op(55)],
     ['Q05', 'Supplier Unchecked List', 'Supplier challans, bills, payments not passed', '/reports?open=suppliers/unchecked'],
     ['L08', 'Checking Summary', 'All history, entry type by entry type', '/reports/old?open=checking-summary']] },

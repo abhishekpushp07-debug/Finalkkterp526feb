@@ -17,12 +17,12 @@ const severity = (label, words) => ({ key: 'severity', label, status: true, get:
 const ALERT_WORDS = { high: 'act now', medium: 'look today', low: 'for info' }, PRIORITY = { high: 'high', medium: 'medium', low: 'good to have' };
 
 // ── Checking ──
-const statusCols = (key, name) => [text(key, name), count('count', 'Entries'), count('checked', 'Passed'), count('unchecked', 'Unchecked'), count('flagged', 'Flagged'),
+const statusCols = (key, name) => [text(key, name), count('count', 'Entries'), count('checked', 'Passed'), count('unchecked', 'Unchecked'), count('flagged', '2nd opinion'),
   count('rejected', 'Rejected'), pct('checked_pct', 'Checked %'), money('amount', 'Value'), money('checked_amount', 'Passed value'), money('pending_amount', 'Waiting value')];
-const pendingCols = (key, name) => [text(key, name), count('count', 'Entries'), count('unchecked', 'Unchecked'), count('flagged', 'Flagged'), count('rejected', 'Rejected'),
+const pendingCols = (key, name) => [text(key, name), count('count', 'Entries'), count('unchecked', 'Unchecked'), count('flagged', '2nd opinion'), count('rejected', 'Rejected'),
   money('amount', 'Value'), money('pending_amount', 'Waiting value'), days('oldest_days', 'Oldest (days)', 30)];
 const checkTiles = [['checked_pct', 'Checked', 'pct'], ['entry_count', 'Entries', 'count'], ['checked_count', 'Passed', 'count'], ['unchecked_count', 'Unchecked', 'count', 'warn'],
-  ['flagged_count', 'Flagged', 'count', 'warn'], ['rejected_count', 'Rejected', 'count', 'bad'], ['total_amount', 'Value of entries'], ['checked_amount', 'Passed value'],
+  ['flagged_count', '2nd opinion', 'count', 'warn'], ['rejected_count', 'Rejected', 'count', 'bad'], ['total_amount', 'Value of entries'], ['checked_amount', 'Passed value'],
   ['pending_amount', 'Waiting value'], ['module_count', 'Entry types', 'count'], ['site_count', 'Sites', 'count']];
 const entryCols = [text('ref', 'Ref'), text('company_challan_no', 'Company Challan No'), text('party', 'Party'), text('kind', 'Type'), text('date', 'Date'), text('site', 'Site'), text('entered_on', 'Entered on'),
   text('entered_by', 'Entered by')];
@@ -41,7 +41,7 @@ export const CONTROL_VIEWS = {
     { entries: 'Not passed by the checker yet — tap a row to open the entry', by_supplier: 'By supplier', by_kind: 'By entry type', by_site: 'By site' },
     { entries: [...entryCols, days('age_days', 'Age (days)', 30), money('amount', 'Amount'), chip('checked_status', 'Checking')],
       by_supplier: pendingCols('party', 'Supplier'), by_kind: pendingCols('kind', 'Type'), by_site: pendingCols('site', 'Site') },
-    [['total_amount', 'Not passed (value)'], ['entry_count', 'Entries', 'count'], ['unchecked_count', 'Unchecked', 'count', 'warn'], ['flagged_count', 'Flagged', 'count', 'warn'],
+    [['total_amount', 'Not passed (value)'], ['entry_count', 'Entries', 'count'], ['unchecked_count', 'Unchecked', 'count', 'warn'], ['flagged_count', '2nd opinion', 'count', 'warn'],
       ['rejected_count', 'Rejected', 'count', 'bad'], ['pending_amount', 'Waiting for checker'], ['supplier_count', 'Suppliers', 'count'], ['oldest_days', 'Oldest (days)', 'count'],
       ['bills_count', 'Bills', 'count'], ['challans_count', 'Challans', 'count'], ['payments_count', 'Payments', 'count']], { tableLinks: ['entries'] }),
   'Checking Summary': base(['by_module', 'by_site'], { by_module: 'All recorded history — by entry type', by_site: 'By site' },
@@ -49,7 +49,7 @@ export const CONTROL_VIEWS = {
   'Checking Status': base(['by_module', 'by_site', 'by_checker', 'by_month', 'recent_checks'],
     { by_module: 'By entry type', by_site: 'By site', by_checker: 'Checkers — decisions and time spent', by_month: 'Month by month', recent_checks: 'Latest checking decisions — tap to open the entry' },
     { by_module: statusCols('kind', 'Type'), by_site: statusCols('site', 'Site'), by_month: statusCols('month', 'Month'),
-      by_checker: [text('checker', 'Checker'), count('decisions', 'Decisions'), count('checked', 'Passed'), count('rejected', 'Rejected'), count('flagged', 'Flagged'),
+      by_checker: [text('checker', 'Checker'), count('decisions', 'Decisions'), count('checked', 'Passed'), count('rejected', 'Rejected'), count('flagged', '2nd opinion'),
         count('blocked', 'Blocked (too fast)'), text('avg_seconds', 'Avg seconds'), text('last_check', 'Last check')],
       recent_checks: [text('ref', 'Ref'), text('party', 'Party'), text('when', 'When'), text('checker', 'Checker'), text('kind', 'Type'), text('site', 'Site'),
         money('amount', 'Amount', loose), text('seconds', 'Seconds'), text('comment', 'Comment', { wrap: true }), chip('result', 'Result')] },
@@ -60,7 +60,7 @@ export const CONTROL_VIEWS = {
     { buckets: [text('bucket', 'Waiting'), count('count', 'Entries'), money('amount', 'Value')], by_module: ageCols('kind', 'Type'), by_site: ageCols('site', 'Site'),
       pending: [...entryCols, days('age_days', 'Waiting (days)', 30), text('bucket', 'Age band'), money('amount', 'Amount'), chip('waiting', 'Waiting')] },
     [['pending_count', 'Waiting for checker', 'count'], ['pending_amount', 'Waiting value'], ['avg_days', 'Average wait (days)', 'text'], ['oldest_days', 'Oldest (days)', 'count'],
-      ['over_30_count', 'Over 30 days', 'count', 'warn'], ['over_30_amount', 'Over 30 days (value)'], ['over_90_count', 'Over 90 days', 'count', 'bad'], ['flagged_count', 'Flagged', 'count', 'warn']],
+      ['over_30_count', 'Over 30 days', 'count', 'warn'], ['over_30_amount', 'Over 30 days (value)'], ['over_90_count', 'Over 90 days', 'count', 'bad'], ['flagged_count', '2nd opinion', 'count', 'warn']],
     { tableLinks: ['pending'] }),
 
   // ── Approvals & exceptions ──
@@ -68,7 +68,7 @@ export const CONTROL_VIEWS = {
     { by_stage: stageCols, waiting: [text('ref', 'Entry'), text('party', 'Party / route'), text('site', 'Site'), text('date', 'Date'), text('step', 'Next step'),
       text('decider', 'Who decides'), days('waiting_days', 'Waiting (days)', 30), money('amount', 'Value'), chip('stage', 'Stage')] },
     [['waiting_count', 'Waiting for a decision', 'count'], ['oldest_days', 'Oldest wait (days)', 'count'], ['over_7_count', 'Waiting 7+ days', 'count', 'warn'],
-      ['checking_count', 'To check', 'count', 'warn'], ['flagged_count', 'Senior review', 'count', 'warn'], ['rejected_count', 'Back for correction', 'count', 'bad'],
+      ['checking_count', 'To check', 'count', 'warn'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['rejected_count', 'Back for correction', 'count', 'bad'],
       ['billing_count', 'Challans to bill', 'count'], ['to_bill_amount', 'Value to bill'], ['transfer_count', 'Transfers mid-way', 'count'], ['stock_count_count', 'Stock counts', 'count'],
       ['opening_count', 'Openings to verify', 'count'], ['new_user_count', 'New users waiting', 'count', 'warn']],
     { tableLinks: ['waiting'], actions: { waiting: checkAction }, actionLabels: { waiting: 'Check' } }),
@@ -79,7 +79,7 @@ export const CONTROL_VIEWS = {
         days('days_late', 'Days late', 30), money('amount', 'Amount', loose), text('reason', 'Why caught', { wrap: true }), chip('rule', 'Rule'), chip('checked_status', 'Checking')] },
     [['exception_count', 'Exceptions', 'count'], ['entry_count', 'Entries caught', 'count'], ['exception_amount', 'Value of caught entries'],
       ['duplicate_count', 'Possible duplicates', 'count', 'bad'], ['late_count', 'Late entries', 'count', 'warn'], ['biggest_count', 'Biggest 5%', 'count'],
-      ['rejected_count', 'Rejected', 'count', 'bad'], ['flagged_count', 'Flagged', 'count', 'warn'], ['reversal_count', 'Cancelled / reversed', 'count', 'warn'],
+      ['rejected_count', 'Rejected', 'count', 'bad'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['reversal_count', 'Cancelled / reversed', 'count', 'warn'],
       ['deleted_count', 'Deleted', 'count', 'bad'], ['checked_entry_count', 'Entries looked at', 'count']], { tableLinks: ['exceptions'] }),
 
   // ── Audit & users ──

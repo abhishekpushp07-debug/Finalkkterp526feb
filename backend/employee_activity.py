@@ -15,7 +15,7 @@ NOT_EDITS = ["report_versions", "inventory_stock", "uploaded_files", "verificati
 NOISE_FIELDS = ["revision", "pending", "updated_at", "updated_by", "updated_by_name", "access_revision", "first_opened_at",
                 "opened_by", "open_count", "page_session_id", "last_opened_at", "name_key", "name_lower", "native_source_id",
                 "attachments", "checked_status", "checked_at", "checked_by", "checked_by_name", "checker_comment",
-                "flag_reason", "flagged_at", "flagged_by", "flagged_by_name", "flag_cleared_at", "flag_cleared_by",
+                "flag_reason", "flagged_at", "flagged_by", "flagged_by_name", "flag_cleared_at", "flag_cleared_by", "flag_kind",
                 "current_balance", "avg_rate", "status_change_at"]
 # When one save touched several records, the first of these is the entry shown.
 PRIMARY = ("bills", "challans", "payments", "expenses", "other_expenses", "roznamcha_expenses", "pc_entries", "govt_receipts", "p2_deals", "p2_receipts",

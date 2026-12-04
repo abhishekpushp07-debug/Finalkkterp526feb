@@ -1,6 +1,6 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.3.0 · 03 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.3.0 · 04 Dec 2026.
 
 Kul 60 report / level: 60 ki pipeline bani hai, 0 abhi baaki.
 
@@ -1638,14 +1638,14 @@ Kul 60 report / level: 60 ki pipeline bani hai, 0 abhi baaki.
    | `view` | All Pending / 2nd Opinion | diye gaye me se ek | `all`, `flagged` | owner chunta hai |  |
    | `module` | Module | ek chunna hai | global list `modules` | owner chunta hai | Khaali = All Modules. Jawab ke `applied.choices.module` me har type ke saath uski ginti bhi hai. |
    | `sites` | Sites | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Khaali = All Sites. Chunne ke liye `applied.choices.sites`: aapki sites + waiting entries ki sites. |
-   | `q` | Search ref no, party... | likha hua | — | owner chunta hai | Ref no, challan / vehicle no, party, site, remarks, flag reason. |
+   | `q` | Search ref no, party... | likha hua | — | owner chunta hai | Ref no, challan / vehicle no, party, site, remarks, 2nd Opinion reason. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `legacy` | Purani: check nahi hui | haan / nahi (1 / 0) | — | owner chunta hai | Purani entries jo checking ka niyam aane se pehle ki hain. |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
    | `limit` | Rows per page (50) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** 'All Pending' me sirf unchecked; flag hui entries sirf '2nd Opinion' me. Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.
+7. **Kya samajhna hai:** 'All Pending' me sirf unchecked; pehla Reject ya Flag hui entries sirf '2nd Opinion' me (doosra checker faisla karta hai). Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.
 8. **Global lists aur levels:** levels: Company (ginti) → Module → Entry (list).
    - `module` (Module): global list `modules` — website par poori: **haan — har entry type, ginti ke saath**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): report ki apni list — website par: **aapki sites + jin sites ki entry waiting hai**; pipeline me: **wahi naam** (`applied.choices`).

@@ -11,8 +11,8 @@ from supplier_settlement import money
 
 STEPS = {  # stage -> (step, who decides)
     "checking": ("Check the entry", "Checker"),
-    "senior_review": ("Senior review of a flagged entry", "Owner / senior checker"),
-    "correction": ("Correct and send again (rejected)", "Entry operator"),
+    "senior_review": ("2nd opinion of a first reject or flag", "Another checker (not the maker, not the first checker)"),
+    "correction": ("Correct and send again (rejected after 2nd opinion)", "Entry operator"),
     "billing": ("Make the bill for this challan", "Purchase / accounts"),
     "transfer_approval": ("Approve the site transfer", "Owner / approver"),
     "transfer_dispatch": ("Dispatch from the source site", "Source site"),
@@ -51,7 +51,8 @@ async def checking_items(user, end, site_ids, rows=None):
         out.append(row(stage, f"{r['kind']} {r['ref']}".strip(), r["party"], r["site"], r["date"], end, r["amount"], r["source_type"], r["source_id"], since, r["source_entry_id"]))
         if stage != "correction" and r["module"] in checkable:
             # owner plan 13: Check straight from this report (the maker's own entry is marked, never checkable by him)
-            out[-1].update(check_module=r["module"], check_id=r["entry_id"], check_label=r["kind"], check_mine=user["id"] in (r.get("_makers") or ()))
+            out[-1].update(check_module=r["module"], check_id=r["entry_id"], check_label=r["kind"], check_mine=user["id"] in (r.get("_makers") or ()),
+                           check_first_mine=bool(r.get("_first")) and r.get("_first") == user["id"])
     return out
 
 
@@ -107,6 +108,7 @@ async def approval_workflow(user, end=None, site_ids=None, rows=None):
                "transfer_count": count("transfer approval", "transfer dispatch", "transfer receipt", "transfer close", "stock transfer"),
                "stock_count_count": count("stock count"), "opening_count": count("opening"), "new_user_count": count("new user")}
     return report("Approval Workflow", None, end, summary, by_stage=sorted(stages.values(), key=lambda g: -g["oldest_days"]), waiting=rows,
-                  basis=(f"Everything waiting for a decision on {end}, oldest first. Checking = entries not yet looked at; senior review = "
-                         "flagged by the checker; correction = rejected back to the operator (waiting since the rejection). Billing = challan "
+                  basis=(f"Everything waiting for a decision on {end}, oldest first. Checking = entries not yet looked at; 2nd opinion = "
+                         "a first checker rejected or flagged it and another checker decides; correction = rejected after the 2nd opinion, back "
+                         "with the operator (waiting since the rejection). Billing = challan "
                          "value still to be invoiced. Transfers wait at the step they are on. Waiting days = days since it reached that step."))

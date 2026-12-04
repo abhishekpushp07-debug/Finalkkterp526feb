@@ -55,7 +55,7 @@ def biggest(rows):
 
 
 def checker(rows):
-    words = {"rejected": "Rejected by the checker — back with the operator", "flagged": "Flagged by the checker for senior review"}
+    words = {"rejected": "Rejected by the checker — back with the operator", "flagged": "Waiting for 2nd opinion (a first checker rejected or flagged it)"}
     return [hit(r["checked_status"], r, words[r["checked_status"]] + (f" ({r['checked_by']})" if r["checked_by"] else "")) for r in rows if r["checked_status"] in words]
 
 

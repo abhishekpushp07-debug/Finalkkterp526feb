@@ -12,7 +12,9 @@ import { InactiveBand, InactiveChip, InactiveHeadingRow } from './InactiveSegmen
 import { isInactiveRow, segmentRows } from './siteSegments';
 
 // Table/tile report view driven by a config: { tiles, tables, columns | tableColumns, link, sources, hero, sticky }.
-const label = key => key.replace(/_/g, ' ');
+// Stored Checking words shown in the owner's words: 'flagged' / 'senior review' = waiting for the 2nd opinion.
+const SHOWN = { flagged: '2nd opinion', 'senior review': '2nd opinion' };
+const label = key => SHOWN[key.toLowerCase()] || key.replace(/_/g, ' ');
 const paiseSum = (rows, key) => rows.some(r => r[key] == null) ? null : rows.reduce((t, r) => t + Math.round(Number(r[key]) * 100), 0) / 100;
 const GOOD = 'bg-emerald-50 text-emerald-700 border-emerald-200/70', WAIT = 'bg-amber-50 text-amber-700 border-amber-200/70',
   BAD = 'bg-rose-50 text-rose-700 border-rose-200/70', INFO = 'bg-sky-50 text-sky-700 border-sky-200/70', MUTED = 'bg-slate-100 text-slate-600 border-slate-200';

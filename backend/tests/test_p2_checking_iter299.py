@@ -80,6 +80,7 @@ def deal_of(owner, deal_id):
 @pytest.fixture(scope="module")
 def w():
     owner, checker = login_session("ST7301", "9111107301"), login_session("ST7301", "9111107303")
+    second = login_session("ST7301", "9111107304")   # owner rule 2026-12: a reject is final only after a 2nd Opinion by another checker
     box = {"owner": owner, "checker": checker, "left": [],
            "checker_id": next(u["id"] for u in get(owner, "/api/access-control/users", limit=100)["users"] if u["phone"] == "9111107303"),
            "wallet": get(owner, "/api/p2/collection-options")["wallets"][0]["id"],
@@ -109,6 +110,7 @@ def w():
     decide(checker, [("p2_deals", box["a"]["id"], "checked"), ("p2_deals", box["b"]["id"], "checked"), ("p2_deals", box["c"]["id"], "checked"),
                      ("p2_receipts", box["b_full"]["id"], "checked"), ("p2_receipts", box["c_cash"]["id"], "checked"),
                      ("p2_receipts", box["c_bank"]["id"], "checked"), ("p2_receipts", box["c_bad"]["id"], "rejected")], "first round")
+    decide(second, [("p2_receipts", box["c_bad"]["id"], "rejected")], "second opinion")
     yield box
     if box["left"]:   # nothing made here stays waiting in the test company
         decide(checker, [(module, entry, "checked") for module, entry in box["left"]], "tidy")

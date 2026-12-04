@@ -17,7 +17,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { useAuth } from '../context/AuthContext';
 import { useWalletKharchCategories } from '../components/wallet/KharchCategoryPicker';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
-import { isMyEntry, MAKER_NOTE } from '../services/makerChecker';
+import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker, firstOpinionText } from '../services/makerChecker';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -56,8 +56,8 @@ const ExpenseReviewPage = () => {
 
   const checkExpense = async (id, status) => {
     try {
-      await api.post(`/api/roznamcha/expenses/${id}/check?status=${status}`);
-      toast.success(`Expense ${status}`);
+      const res = await api.post(`/api/roznamcha/expenses/${id}/check?status=${status}`);
+      toast.success(res.data?.message || `Expense ${status}`);
       load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
@@ -88,6 +88,7 @@ const ExpenseReviewPage = () => {
             <SelectContent>
               <SelectItem value="all_status">All</SelectItem>
               <SelectItem value="unchecked">Unchecked</SelectItem>
+              <SelectItem value="flagged">2nd Opinion</SelectItem>
               <SelectItem value="checked">Checked</SelectItem>
               <SelectItem value="rejected">Rejected</SelectItem>
             </SelectContent>
@@ -160,11 +161,17 @@ const ExpenseReviewPage = () => {
                       {e.checked_status === 'checked' && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Checked</span>}
                       {e.checked_status === 'unchecked' && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Unchecked</span>}
                       {e.checked_status === 'rejected' && <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700">Rejected</span>}
+                      {e.checked_status === 'flagged' && <span className="inline-flex flex-col items-center gap-0.5" data-testid={`second-opinion-${i}`}>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">2nd Opinion</span>
+                        <span className="text-[10px] font-semibold text-amber-700" data-testid={`first-opinion-${i}`}>1st: {firstOpinionText(e)}</span>
+                      </span>}
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       <div className="flex flex-wrap items-center justify-center gap-1">
                       {e.checked_status === 'unchecked' && isMyEntry(e, user) && <span className="text-[10px] font-semibold text-slate-500" data-testid={`maker-note-${i}`}>{MAKER_NOTE}</span>}
-                      {e.checked_status === 'unchecked' && !isMyEntry(e, user) && (
+                      {e.checked_status === 'flagged' && !isMyEntry(e, user) && isFirstChecker(e, user) && <span className="text-[10px] font-semibold text-amber-700" data-testid={`first-note-${i}`}>{FIRST_NOTE}</span>}
+                      {e.checked_status === 'flagged' && isMyEntry(e, user) && <span className="text-[10px] font-semibold text-slate-500" data-testid={`maker-note-${i}`}>{MAKER_NOTE}</span>}
+                      {(e.checked_status === 'unchecked' || (e.checked_status === 'flagged' && !isFirstChecker(e, user))) && !isMyEntry(e, user) && (
                         <div className="flex justify-center gap-1">
                           <Button size="sm" variant="ghost" onClick={() => checkExpense(e.id, 'checked')} className="text-emerald-600 hover:text-emerald-700 h-7 px-2" data-testid={`check-${i}`}><CheckCircle className="w-4 h-4" /></Button>
                           <Button size="sm" variant="ghost" onClick={() => checkExpense(e.id, 'rejected')} className="text-red-600 hover:text-red-700 h-7 px-2" data-testid={`reject-${i}`}><XCircle className="w-4 h-4" /></Button>

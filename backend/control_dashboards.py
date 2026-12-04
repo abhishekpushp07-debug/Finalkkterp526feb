@@ -89,7 +89,7 @@ async def operations_summary(user, start=None, end=None, site_ids=None):
     alerts = [(sev, area, text, n) for sev, area, text, n in (
         ("high", "Checking", "Entries waiting for checking for over 30 days", len(old)),
         ("high", "Checking", "Rejected entries waiting for the operator to correct", a["rejected_count"]),
-        ("medium", "Checking", "Flagged entries waiting for senior review", a["flagged_count"]),
+        ("medium", "Checking", "Entries waiting for 2nd opinion", a["flagged_count"]),
         ("medium", "Purchase", f"Challans still to be billed (₹{a['to_bill_amount']:,.2f})", a["billing_count"]),
         ("medium", "Transfers", "Site / stock transfers waiting at a step", a["transfer_count"]),
         ("medium", "Masters", "Opening balances waiting to be verified", a["opening_count"]),

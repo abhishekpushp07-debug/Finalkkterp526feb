@@ -104,7 +104,7 @@ export default function PcPage() {
             <Pick testId="pc-filter-officer" value={filters.officer} onChange={v => setFilter('officer', v)} options={[[ALL, 'Sab officers'], ...officers.map(o => [o.id, o.name])]} />
             <Pick testId="pc-filter-cash" width="w-full sm:w-36" value={filters.cash} onChange={v => setFilter('cash', v)} options={[[ALL, 'Cash + Cash nahi'], ['cash', 'Cash'], ['noncash', 'Cash nahi']]} />
             <Pick testId="pc-filter-status" width="w-full sm:w-36" value={filters.status} onChange={v => setFilter('status', v)}
-              options={[[ALL, 'Har status'], ['unchecked', 'Unchecked'], ['checked', 'Checked'], ['flagged', 'Flagged'], ['rejected', 'Rejected']]} />
+              options={[[ALL, 'Har status'], ['unchecked', 'Unchecked'], ['checked', 'Checked'], ['flagged', '2nd Opinion'], ['rejected', 'Rejected']]} />
             <div className="relative min-w-[200px] flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input value={q} onChange={e => setQ(e.target.value)} placeholder="PC no, officer, site, given by, remarks..." data-testid="pc-search"

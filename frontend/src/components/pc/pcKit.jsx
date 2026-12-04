@@ -21,7 +21,7 @@ export const cashText = flag => (flag ? 'Cash' : 'Cash nahi');
 const STATUS = {
   checked: ['Checked', 'border-emerald-200 bg-emerald-50 text-emerald-700'],
   rejected: ['Rejected', 'border-rose-200 bg-rose-50 text-rose-700'],
-  flagged: ['Flagged', 'border-amber-200 bg-amber-50 text-amber-800'],
+  flagged: ['2nd Opinion', 'border-amber-200 bg-amber-50 text-amber-800'],
   unchecked: ['Unchecked', 'border-slate-200 bg-slate-50 text-slate-600'],
 };
 export const statusText = status => (STATUS[status] || STATUS.unchecked)[0];

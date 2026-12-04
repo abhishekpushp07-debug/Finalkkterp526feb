@@ -6,7 +6,7 @@ import re
 from deps import raw_db
 
 OTHER = "Other staff"
-HIDDEN = re.compile(r"remark|narration|\bnote|^note|created_by|entered_by|made_by|maker|updated_by|edited|check(ed|er|ing)|verif|reject|approv|photo|attach"
+HIDDEN = re.compile(r"remark|narration|\bnote|^note|created_by|entered_by|made_by|maker|updated_by|edited|check(ed|er|ing)|verif|reject|approv|flag|opinion|photo|attach"
                     r"|image|url|phone|mobile|^pan$|\bpan\b|aadh|account_no|account_number|ifsc|upi|history", re.IGNORECASE)
 TRANSFER_TITLES = ("Site transfer", "Wallet se wallet transfer")
 TRANSFER_FIELDS = {"transfer_kharcha", "transfer_income"}

@@ -28,7 +28,8 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { PHOTO_MODULES } from '../services/documentPipeline';
 import { DriveFilePeek } from '../components/drive/DriveFilePeek';
-import { isMyEntry, MAKER_NOTE } from '../services/makerChecker';
+import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker } from '../services/makerChecker';
+import { FirstOpinion } from '../components/checking/FirstOpinion';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -214,14 +215,14 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
     }
     setVerifying(true);
     try {
-      await checkingAPI.verifyEntry(entry._module, entry.id, {
+      const res = await checkingAPI.verifyEntry(entry._module, entry.id, {
         checked_status: status,
         comment: comment || null,
         checkbox_confirmed: confirmed,
         request_id: requestIdRef.current
       });
-      const msgs = { checked:'Entry verified', rejected:'Entry rejected', flagged:'Tagged for senior review' };
-      toast.success(msgs[status]);
+      const msgs = { checked:'Entry verified', rejected:'Entry rejected', flagged:'Sent for 2nd opinion' };
+      toast.success(res?.data?.message || msgs[status]);
       onVerified();
     } catch (e) {
       const msg = e?.response?.data?.detail || 'Failed';
@@ -235,6 +236,13 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
 
   const mine        = isMyEntry(entry, user);
   const blockedMaker = mine || isMyEntry(detail, user);
+  // 2nd Opinion: the first checker's facts come with the list row; a report row or receipt page may only have them in the detail.
+  const waiting    = entry.checked_status === 'flagged';
+  const first      = { ...entry, flagged_by: entry.flagged_by || detail?.entry?.flagged_by || detail?.flagged_by,
+    flagged_by_name: entry.flagged_by_name || detail?.entry?.flagged_by_name || detail?.flagged_by_name, flag_kind: entry.flag_kind || detail?.entry?.flag_kind || detail?.flag_kind,
+    flagged_at: entry.flagged_at || detail?.entry?.flagged_at || detail?.flagged_at, flag_reason: entry.flag_reason || detail?.entry?.flag_reason || detail?.flag_reason };
+  const firstMine  = !blockedMaker && isFirstChecker(first, user);
+  const blocked    = blockedMaker || firstMine;
   const sl         = secondsLeft ?? MIN_REVIEW_SECONDS;
   const canVerify  = secondsLeft !== null && secondsLeft === 0;
   const progressPct = secondsLeft === null ? 0 : Math.round(((MIN_REVIEW_SECONDS - sl) / MIN_REVIEW_SECONDS) * 100);
@@ -257,7 +265,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
                 <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
                 <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,
                   background:'rgba(245,158,11,0.1)',color:'#d97706',textTransform:'uppercase' }}>
-                  {entry.checked_status==='flagged' ? 'Flagged — 2nd Opinion' : 'Pending Verification'}
+                  {waiting ? '2nd Opinion' : 'Pending Verification'}
                 </span>
               </div>
               <h2 style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:'2px 0 0' }} data-testid="popup-entry-no">{entryNo}</h2>
@@ -273,7 +281,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
             {entry.operator_name && <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><Building2 style={{width:10,height:10}}/>By: {entry.operator_name}</div>}
             <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><Clock style={{width:10,height:10}}/>{formatDate(entry.created_at)}</div>
           </div>
-          {entry.flag_reason && (
+          {waiting ? <FirstOpinion entry={first} testId="popup-first-opinion" /> : entry.flag_reason && (
             <div style={{ marginTop:7,padding:'6px 10px',background:'rgba(245,158,11,0.08)',borderRadius:8,borderLeft:'3px solid #f59e0b',display:'flex',gap:5 }}>
               <Flag style={{ width:10,height:10,color:'#d97706',flexShrink:0,marginTop:2 }} />
               <p style={{ fontSize:11,fontWeight:600,color:'#92400e',margin:0 }}>{entry.flag_reason}</p>
@@ -354,8 +362,14 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               <span style={{ fontSize:12,fontWeight:600,color:'#3730a3',lineHeight:1.4 }}>Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti — koi doosra check karega.</span>
             </div>
           )}
+          {firstMine && (
+            <div data-testid="first-checker-banner" style={{ display:'flex',alignItems:'flex-start',gap:8,marginBottom:10,padding:'8px 10px',background:'rgba(245,158,11,0.08)',border:'1.5px solid rgba(245,158,11,0.3)',borderRadius:8 }}>
+              <ShieldCheck style={{ width:14,height:14,color:'#d97706',flexShrink:0,marginTop:1 }} />
+              <span style={{ fontSize:12,fontWeight:600,color:'#92400e',lineHeight:1.4 }}>{FIRST_NOTE}</span>
+            </div>
+          )}
           {/* Confirmation checkbox — must tick before verify/reject */}
-          {canVerify && !blockedMaker && (
+          {canVerify && !blocked && (
             <label data-testid="confirm-checkbox-label"
               style={{ display:'flex',alignItems:'flex-start',gap:8,marginBottom:10,padding:'8px 10px',
                 background: confirmed ? 'rgba(5,150,105,0.06)' : 'rgba(100,116,139,0.04)',
@@ -370,9 +384,9 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
             </label>
           )}
 
-          {(actionMode || canVerify) && (
+          {!blocked && (actionMode || canVerify) && (
             <Textarea value={comment} onChange={e => setComment(e.target.value)}
-              placeholder={actionMode==='reject'?'Rejection reason (required)...':actionMode==='flag'?'Flag reason (required)...':'Verification note (optional)...'}
+              placeholder={actionMode==='reject'?(waiting?'Final rejection reason (required)...':'Rejection reason (required) — goes to 2nd opinion...'):actionMode==='flag'?'Flag reason (required)...':'Verification note (optional)...'}
               rows={2} className="mb-2" data-testid="verify-comment" style={{ fontSize:12 }} />
           )}
 
@@ -384,18 +398,18 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
                 <Edit3 style={{width:12,height:12}}/>Edit
               </button>
             )}
-            {!blockedMaker && <>
-            <button disabled={verifying}
+            {!blocked && <>
+            {!waiting && <button disabled={verifying}
               onClick={() => { if(actionMode!=='flag'){setActionMode('flag');setComment('');}else if(comment.trim())handleAction('flagged');else toast.error('Add a reason'); }}
               data-testid="flag-btn"
               style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(245,158,11,0.4)',background:actionMode==='flag'?'rgba(245,158,11,0.12)':'rgba(245,158,11,0.06)',fontSize:12,fontWeight:700,color:'#d97706',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
               <Flag style={{width:12,height:12}}/>{actionMode==='flag'&&comment.trim()?'Confirm Flag':'Tag for Review'}
-            </button>
+            </button>}
             <button disabled={!canVerify||verifying||!confirmed}
               onClick={() => { if(actionMode!=='reject'){setActionMode('reject');setComment('');}else if(comment.trim())handleAction('rejected');else toast.error('Add reason'); }}
               data-testid="reject-btn"
               style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(225,29,72,0.3)',background:actionMode==='reject'?'rgba(225,29,72,0.1)':'rgba(225,29,72,0.05)',fontSize:12,fontWeight:700,color:'#e11d48',cursor:canVerify&&confirmed?'pointer':'not-allowed',opacity:canVerify&&confirmed?1:0.4,display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
-              <XCircle style={{width:12,height:12}}/>{actionMode==='reject'&&comment.trim()?'Confirm Reject':'Reject'}
+              <XCircle style={{width:12,height:12}}/>{actionMode==='reject'&&comment.trim()?(waiting?'Confirm Final Reject':'Confirm Reject'):(waiting?'Final Reject':'Reject')}
             </button>
             <button disabled={!canVerify||verifying||!!actionMode||!confirmed}
               onClick={() => handleAction('checked')} data-testid="approve-btn"
@@ -457,8 +471,9 @@ const EntryCardView = ({ entry, user, canCheck, onVerify }) => {
                           {entry.operator_name && <span style={{ fontSize:11,color:'#94a3b8',display:'flex',alignItems:'center',gap:3 }}><Building2 style={{ width:10,height:10 }} />By: {entry.operator_name}</span>}
                           <span style={{ fontSize:11,color:'#94a3b8' }}>{formatDate(entry.created_at)}</span>
                         </div>
-                        {/* Flag reason — prominent in 2nd Opinion view */}
-                        {entry.flag_reason && (
+                        {/* 1st opinion — prominent in 2nd Opinion view */}
+                        {entry.checked_status==='flagged' && <FirstOpinion entry={entry} testId={`entry-first-opinion-${entry.id}`} />}
+                        {entry.checked_status!=='flagged' && entry.flag_reason && (
                           <div style={{ marginTop:7,padding:'6px 10px',
                             background:'linear-gradient(135deg,rgba(245,158,11,0.08),rgba(251,191,36,0.05))',
                             borderRadius:8,borderLeft:'3px solid #f59e0b',
@@ -488,7 +503,13 @@ const EntryCardView = ({ entry, user, canCheck, onVerify }) => {
                           <ShieldCheck style={{width:13,height:13,flexShrink:0}}/>{MAKER_NOTE}
                         </span>
                       )}
-                      {canCheck && !isMyEntry(entry, user) && (
+                      {canCheck && !isMyEntry(entry, user) && isFirstChecker(entry, user) && (
+                        <span data-testid={`first-note-${entry.id}`} title="2nd Opinion: pehla faisla karne wala dobara faisla nahi karta"
+                          style={{ display:'inline-flex',alignItems:'center',gap:5,padding:'6px 10px',borderRadius:10,background:'rgba(245,158,11,0.1)',color:'#92400e',fontSize:11,fontWeight:700,maxWidth:190,lineHeight:1.3 }}>
+                          <ShieldCheck style={{width:13,height:13,flexShrink:0}}/>{FIRST_NOTE}
+                        </span>
+                      )}
+                      {canCheck && !isMyEntry(entry, user) && !isFirstChecker(entry, user) && (
                         <button
                           onClick={() => onVerify(entry)}
                           data-testid={`verify-${entry.id}`}
@@ -770,7 +791,7 @@ const CheckingPage = () => {
                 ? <Flag style={{ width:48,height:48,color:'#d97706',margin:'0 auto 14px' }} />
                 : <CheckCircle style={{ width:48,height:48,color:'#059669',margin:'0 auto 14px' }} />}
               <h2 style={{ fontSize:16,fontWeight:900,color:'#0f172a',margin:'0 0 6px' }}>
-                {listView === 'flagged' ? 'No Flagged Entries' : 'All Caught Up!'}
+                {listView === 'flagged' ? 'No 2nd Opinion Entries' : 'All Caught Up!'}
               </h2>
               <p style={{ fontSize:13,color:'#94a3b8',margin:0 }}>
                 {listView === 'flagged' ? 'No entries need 2nd opinion right now.' : 'No unchecked entries pending verification.'}
