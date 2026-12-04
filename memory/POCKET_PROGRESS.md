@@ -255,3 +255,8 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Tests: `tests/test_party_dues_ledger_iter340.py` 7/7 (card = book in 5 companies, every party = ledger, opening, no double staff, lender principal / interest = lender statement, type popups = cards, site-limited view); `tests/test_party_dues_bill_tds_iter339.py` rewritten to the new rule 5/5; iter336/337/338 19/19.
 - Independent tester iteration_338: backend 38/38 (added `tests/test_party_dues_public_iter340.py` 7, read-only), frontend 100% (desktop + 390 px), nothing written. Fixed after it: popup types keep party-type master order; lender principal / interest tiles add only lenders we owe (= their dues); type-popup parties DUE first then ADVANCE (book order); grand title follows Types / Sites / search; "1 party / 1 type" wording; empty "Paid side" heading hidden. Rerun 19/19.
 - Left as is (old shared parts, would disturb other screens): Insights card shows 1 decimal (₹22,15,542.4); card label uses the raw code ("Dues — Labour_Contractor"); drill-down tiles round to whole rupees; Types / Sites pick list stays open after a choice; at 390 px the grand box / type cards are a bit wider than the screen.
+
+## 2026-12-04 — Checking Golden Rule Phase 1 (2nd Opinion) — done in Preview
+- Shared rule `backend/second_opinion.py` (decide / first_mine / unchanged / said). Paths: `routers/transactions.py` verify, `pc_entries.check_entry`, `routers/roznamcha.py` check_expense. Frontend: CheckingPage, FirstOpinion.jsx, makerChecker.js, CheckFromReport, PcEntryDialog, RoznamchaExpenseReviewPage, report labels.
+- Old `tests/tools/p9_*` journeys predate the rule (single reject now = 2nd Opinion; final reject needs 9111107304).
+- Next: Phase 2 / Phase 3 only after owner approval.

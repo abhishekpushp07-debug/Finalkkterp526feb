@@ -237,8 +237,8 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const mine        = isMyEntry(entry, user);
   const blockedMaker = mine || isMyEntry(detail, user);
   // 2nd Opinion: the first checker's facts come with the list row; a report row or receipt page may only have them in the detail.
-  const waiting    = entry.checked_status === 'flagged';
-  const first      = { ...entry, flagged_by: entry.flagged_by || detail?.entry?.flagged_by || detail?.flagged_by,
+  const waiting    = (detail?.entry?.checked_status || detail?.checked_status || entry.checked_status) === 'flagged';
+  const first      = { ...entry, checked_status: waiting ? 'flagged' : entry.checked_status, flagged_by: entry.flagged_by || detail?.entry?.flagged_by || detail?.flagged_by,
     flagged_by_name: entry.flagged_by_name || detail?.entry?.flagged_by_name || detail?.flagged_by_name, flag_kind: entry.flag_kind || detail?.entry?.flag_kind || detail?.flag_kind,
     flagged_at: entry.flagged_at || detail?.entry?.flagged_at || detail?.flagged_at, flag_reason: entry.flag_reason || detail?.entry?.flag_reason || detail?.flag_reason };
   const firstMine  = !blockedMaker && isFirstChecker(first, user);

@@ -9,7 +9,7 @@ from supplier_settlement import money
 COVERS = ("Entries covered: challans (a challan that became a bill is checked on its bill), bills, payments, other expenses, govt receipts, "
           "staff advances, salary slips, Roznamcha, and (from the day they were switched on) P2, salary payments, loan drawdowns / repayments / rate changes, "
           "FD, BG, other income, site transfers, stock entries, wallet top-ups / transfers and opening balances — the same entries the Checking screen shows. ")
-STATES = ("Checked = passed by the checker; flagged = 2nd opinion (a first checker rejected or flagged it, another checker decides); "
+STATES = ("Checked = passed by the checker; 2nd opinion = a first checker rejected or flagged it, another checker decides; "
           "rejected = rejected after the 2nd opinion, back with the operator; unchecked = not looked at yet. ")
 BUCKETS = ((7, "0–7 days"), (15, "8–15 days"), (30, "16–30 days"), (60, "31–60 days"), (90, "61–90 days"), (None, "90+ days"))
 

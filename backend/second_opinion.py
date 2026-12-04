@@ -44,5 +44,5 @@ def said(wanted, outcome):
     if outcome == WAITING and wanted == "rejected":
         return "Reject 2nd Opinion me gaya. Doosra checker faisla karega."
     if outcome == WAITING:
-        return "Entry flagged for review"
+        return "Flag 2nd Opinion me gaya. Doosra checker faisla karega."
     return f"Entry marked as {outcome}"

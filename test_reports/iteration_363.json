@@ -1,0 +1,40 @@
+{
+  "summary": "Frontend-only test of Checking Golden Rule Phase 1 (2nd Opinion), done in ST7301 and on one WA2606 expense (backend pytest not re-run, as asked). Each person signed in once by API and the token was put in localStorage. A) Step Checker Two, 2nd Opinion tab: count 8, '2nd Opinion Needed' badges, first-opinion blocks ('1st opinion: Flag · <name> · date' + reason). The Review popup shows the '2nd Opinion' chip and the first-opinion block, has no flag-btn, labels the reject button 'Final Reject', and keeps the 30s timer and the checkbox. B) Full 3-person journey in the UI on a fresh TEST Rs1 challan CH00250 made by S1 Site Supervisor. Step Checker: Review, 30s, checkbox, Reject + reason. Toast read 'Reject 2nd Opinion me gaya. Doosra checker faisla karega.' The entry left All Pending and moved to the 2nd Opinion tab, where Step Checker sees first-note-<id> ('Pehla faisla aapka — 2nd Opinion koi doosra checker dega') and no Review button. Step1 Owner: 2nd Opinion tab, Review, 30s, checkbox, Verify. Result: checked, and the tab count went 9 -> 8. C) CH00251: the first reject was done by API as Step Checker. Step Checker Two then gave the Final Reject in the UI ('Final rejection reason (required)' placeholder, 'Add reason' toast when empty, 'Confirm Final Reject' label). The entry is gone from both Checking tabs and shows as 'Correct and send again (rejected after 2nd opinion)' in Approval Workflow. Approving it as it is by API returns 409. D) Owner: Approval Workflow, Checking Status and Exception Report all say '2nd opinion'/'2nd Opinion' (no 'Flagged' or 'senior review' labels). The first-mine note ('Pehla faisla aapka') shows on CH00252, which the Owner first-flagged. E) WA2606 WK Checker on /roznamcha/expenses: the status filter has a '2nd Opinion' option. The row shows second-opinion-0, first-opinion-0 ('1st: Reject · WK Checker') and first-note-0, with no check/reject buttons. F) Skipped: ST7301 has 0 PC entries (GET /api/pc/entries returns []). /pc loads with no errors. G) Regression: the timer counts down 30 -> 0 for real. The checkbox only appears after the timer and Verify stays disabled until it is ticked. 42 maker-note-<id> notes show for the Owner. /checking, /pc, /reports and /reports/hub load with no console errors (except 403s for Step Checker on the Reports Hub).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/checking/{module}/{id}/verify (checked_status=flagged)", "issue": "The first Flag returns the message 'Entry flagged for review', which does not say it went to the 2nd Opinion. The first Reject does say 'Reject 2nd Opinion me gaya...'. The frontend shows the server message first, so the user never sees the 'Sent for 2nd opinion' fallback."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "VerifyPopup reject/flag buttons", "issue": "Two-step action: the first click on Reject or Tag for Review calls setComment(''). Any reason already typed in the note box is wiped and the user must type it again. Low impact, but confusing.", "selector": "[data-testid='reject-btn'], [data-testid='flag-btn']", "priority": "LOW"},
+      {"component": "Reports Hub for Step Checker / Step Checker Two", "issue": "The sidebar shows 'Reports Hub', but the page shows '0 reports across 0 sections' and the console logs 4x 403. Because of this, a checker can never reach the CheckFromReport first-mine path. This is a permissions matter (pre-existing), so CheckFromReport's first-mine was checked only as the Owner.", "selector": "/reports/hub", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Approval Workflow table", "issues": ["'Who decides' cell text is cut off ('Another checker (not the mak...') next to the Check column."]},
+      {"screen": "Expense Review (/roznamcha/expenses)", "issues": ["From/To filters use the browser's native date input (mm/dd/yyyy), not the shadcn calendar (pre-existing)."]},
+      {"screen": "Checking Status report", "issues": ["The explanation text still uses the stored word 'flagged = 2nd opinion ...'. It is fine as an explanation, but the owner asked to show the word '2nd opinion'."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/tools/so_ui_prep_iter364.py"],
+  "action_items": [
+    "Optional: change the server message for a first Flag to a 2nd-Opinion wording (e.g. 'Flag 2nd Opinion me gaya. Doosra checker faisla karega.'), to match the Reject message.",
+    "Optional: keep the typed reason when switching to Reject/Flag mode in VerifyPopup.",
+    "Optional: widen or wrap the 'Who decides' column in the Approval Workflow table.",
+    "Owner to decide: the final-rejected challan CH00251 is listed both under 'Correct and send again' and under 'Make the bill for this challan' (Billing) in Approval Workflow. This may be expected in Phase 1 (no amounts change), but a rejected challan waiting to be billed is odd."
+  ],
+  "critical_code_review_comments": [
+    "CheckingPage.js is 829 lines (>700). VerifyPopup should move to its own module, especially as CheckFromReport and ReceiptDetailPage already import it from the page.",
+    "VerifyPopup takes 'waiting' only from the entry prop (entry.checked_status==='flagged'). If a caller passes a stale status (e.g. CheckFromReport maps only stage==='senior review' to flagged), the popup shows the Flag button and a plain 'Reject' even when the server state is flagged. The server still enforces the rules (403/409), so this only affects labels. Consider also reading detail.checked_status.",
+    "first-checker-banner (popup opened by the first checker) could not be reached in the UI: on the Checking tab the card shows first-note instead of Review, and CheckFromReport shows first-mine. The code path (firstMine -> blocked -> no action buttons) was reviewed and looks correct."
+  ],
+  "updated_files": ["/app/backend/tests/tools/so_ui_prep_iter364.py (new helper: paced logins + 2 TEST challans)"],
+  "success_rate": {"backend": "not run (frontend-only request)", "frontend": "100% of reachable flows (A, B, C, D, E, G pass; F skipped: no PC data; first-checker-banner not reachable)"},
+  "seed_data_creation": "ST7301: 3 TEST Rs1 challans by S1 Site Supervisor, remark 'TEST second opinion ui84810'. CH00250 (TEST ui84810-1, id a7034477-42a2-4322-950b-227f2a2bdcf1): Step Checker reject -> Owner approve -> checked. CH00251 (TEST ui84810-2, id 32a40912-2c92-4dcc-bbf6-76d90b639e49): Step Checker reject -> Step Checker Two final reject; left under 'Correct and send again' on purpose. CH00252 (TEST ui84810-3, id 59a05882-b4f6-402a-884f-79974f94dd14): Owner flag -> Step Checker Two approve -> checked. Not deleted (no hard delete; same as the iter363 fixtures). WA2606 expense 40fe4cf6 was only viewed, not changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: POST /api/auth/login {company_code, phone, pin:4643}, then localStorage.setItem('token'). /tmp/so_prep.json held the tokens. VerifyPopup reject is two-step: the first click on reject-btn enters reject mode and clears the comment; type in verify-comment, then click reject-btn again ('Confirm Reject' / 'Confirm Final Reject'). confirm-checkbox only renders after the 30s timer, so page.check auto-waits (use timeout=40000). Report deep links: /reports/advanced?open=operations/51 (Approval Workflow), /50 (Checking Status), /56 (Exception Report). The Expense Review route is /roznamcha/expenses. ST7301 has no PC entries.",
+  "test_credentials": "From /app/memory/test_credentials.md: ST7301 9111107301/02/03/04 and WA2606 9111102607, PIN 4643. One login per person, no lockouts."
+}

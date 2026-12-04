@@ -28,7 +28,7 @@ const entryCols = [text('ref', 'Ref'), text('company_challan_no', 'Company Chall
   text('entered_by', 'Entered by')];
 const ageCols = (key, name) => [text(key, name), count('count', 'Entries'), money('amount', 'Value'), count('b0', '0–7 d'), count('b1', '8–15 d'), count('b2', '16–30 d'),
   count('b3', '31–60 d'), count('b4', '61–90 d'), count('b5', '90+ d'), days('oldest_days', 'Oldest (days)', 30), text('avg_days', 'Avg (days)')];
-const stageCols = [text('step', 'Next step'), text('decider', 'Who decides'), chip('stage', 'Stage'), count('count', 'Items'), money('amount', 'Value'), days('oldest_days', 'Oldest (days)', 30)];
+const stageCols = [text('step', 'Next step'), text('decider', 'Who decides', { wrap: true }), chip('stage', 'Stage'), count('count', 'Items'), money('amount', 'Value'), days('oldest_days', 'Oldest (days)', 30)];
 const ruleCols = [chip('rule', 'Rule'), count('count', 'Hits', null), count('entries', 'Entries', null), money('amount', 'Value', loose)];
 const groupCols = (key, name) => [text(key, name), count('count', 'Hits'), count('entries', 'Entries'), money('amount', 'Value')];
 
@@ -66,7 +66,7 @@ export const CONTROL_VIEWS = {
   // ── Approvals & exceptions ──
   'Approval Workflow': base(['by_stage', 'waiting'], { by_stage: 'Where things are stuck', waiting: 'Waiting for a decision — oldest first, tap a row to open the entry' },
     { by_stage: stageCols, waiting: [text('ref', 'Entry'), text('party', 'Party / route'), text('site', 'Site'), text('date', 'Date'), text('step', 'Next step'),
-      text('decider', 'Who decides'), days('waiting_days', 'Waiting (days)', 30), money('amount', 'Value'), chip('stage', 'Stage')] },
+      text('decider', 'Who decides', { wrap: true }), days('waiting_days', 'Waiting (days)', 30), money('amount', 'Value'), chip('stage', 'Stage')] },
     [['waiting_count', 'Waiting for a decision', 'count'], ['oldest_days', 'Oldest wait (days)', 'count'], ['over_7_count', 'Waiting 7+ days', 'count', 'warn'],
       ['checking_count', 'To check', 'count', 'warn'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['rejected_count', 'Back for correction', 'count', 'bad'],
       ['billing_count', 'Challans to bill', 'count'], ['to_bill_amount', 'Value to bill'], ['transfer_count', 'Transfers mid-way', 'count'], ['stock_count_count', 'Stock counts', 'count'],
