@@ -8,3 +8,5 @@ Owner gave full technical authority. Only new cost / irreversible steps go to hi
 - "We are at the end of production": never break while building new.
 - Preview ONLY until owner says redeploy.
 - Decision 2026-11-28: supplier many challans -> one bill = same supplier, ANY site.
+- CHECKING GOLDEN RULE (owner, 2026-12): one rule for EVERY entry of every kind. Approve = value counts. Reject = goes to second opinion first; second opinion also rejects = final "Rejected": entry still shows (named Rejected) but its value is NOT counted anywhere. Flag = straight to second opinion. Today (before this work) only PC follows it; elsewhere reject = back to operator and still counted. Never again ask the owner module-wise technical questions about rejection.
+
