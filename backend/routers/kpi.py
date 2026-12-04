@@ -77,7 +77,7 @@ async def get_kpi_pack(
     # ── Run ALL queries in parallel ──────────────────────────────────────
     async def _stats():
         """Core counts + totals — 11 queries."""
-        ch_q, bl_q, py_q, ex_q, rc_q = counting(_q("challan_date")), _q("bill_date"), counting(_q("payment_date")), _q("expense_date"), _q("receipt_date")
+        ch_q, bl_q, py_q, ex_q, rc_q = counting(_q("challan_date")), _q("bill_date"), counting(_q("payment_date")), counting(_q("expense_date")), _q("receipt_date")
         (
             ch_total, ch_unchk, ch_amt,
             bl_total, bl_unchk, bl_amt,
@@ -137,7 +137,7 @@ async def get_kpi_pack(
             return []
 
         bl_match = {**_q("bill_date"), "site_id": {"$in": site_ids_list}}
-        ex_match = {"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}}
+        ex_match = counting({"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}})
         py_match = counting({"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}})
 
         bl_grp, ex_grp, py_grp = await asyncio.gather(
@@ -162,7 +162,7 @@ async def get_kpi_pack(
         bl_match = _q("bill_date")
         py_match = counting({"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}})
         rc_match = {"company_id": cid, "receipt_date": {"$gte": fd, "$lte": td}}
-        ex_match = {"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}}
+        ex_match = counting({"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}})
         if sites:
             for m in [bl_match, py_match, rc_match, ex_match]:
                 m["site_id"] = {"$in": sites}
@@ -205,7 +205,7 @@ async def get_kpi_pack(
 
     async def _expense_categories():
         """Expense categories — 1 query."""
-        ex_q = _q("expense_date")
+        ex_q = counting(_q("expense_date"))
         cats = await db.expenses.aggregate([
             {"$match": ex_q},
             {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},

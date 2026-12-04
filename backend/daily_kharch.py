@@ -10,6 +10,7 @@ from fastapi import HTTPException
 
 from deps import db, get_next_number, create_audit_log
 from supplier_settlement import money
+from rejected_rule import counting
 
 DEFAULTS = ("Payment", "Diesel", "Food", "Mess", "Petty", "Site", "Other")
 PAYMENT = "Payment"  # owner rule: only for Individual wallet spends (money given to a party); first and pre-selected there
@@ -146,19 +147,27 @@ async def wallet_kharch_fields(user, request):
 
 
 async def kharch_edit(user, before, request):
-    """Naam, site, category and remarks can be corrected (history keeps both); money, date and wallet only by Reverse."""
+    """Naam, site, category and remarks can be corrected (history keeps both); money, date and wallet only by Reverse.
+    A Rejected Daily Kharch is fixed in full (owner 2026-12-05): its cash is already back in the wallet, so the wallet must hold the new rakam."""
+    from rejected_rule import counts
     if before.get("reversal_id") or before.get("reverses_expense_id"):
         raise HTTPException(409, "Reverse hui Daily Kharch badli nahi jaati")
-    if money(request.amount) != money(before["amount"]) or request.expense_date != before["expense_date"] or \
-            (request.wallet_id and request.wallet_id != before.get("wallet_id")):
+    fixing = not counts(before)
+    if not fixing and (money(request.amount) != money(before["amount"]) or request.expense_date != before["expense_date"] or
+                       (request.wallet_id and request.wallet_id != before.get("wallet_id"))):
         raise HTTPException(409, "Rakam, tareekh ya wallet badalna ho to yeh Daily Kharch Reverse karke nayi entry banaiye")
     paid_to = " ".join((request.paid_to or "").split())
     if not paid_to:
         raise HTTPException(400, "Naam likhiye: kisko diya / kis cheez par kharch hua")
     require_remarks(request.remarks)
     cat = await kharch_category(user["company_id"], request.kharch_category_id, "daily_kharch")
-    return {"paid_to": paid_to, "description": (request.description or "").strip() or paid_to, "kharch_category_id": cat["id"],
-            "category": cat["name"], "remarks": request.remarks.strip()}
+    fields = {"paid_to": paid_to, "description": (request.description or "").strip() or paid_to, "kharch_category_id": cat["id"],
+              "category": cat["name"], "remarks": request.remarks.strip()}
+    if fixing:
+        wallet = await spend_wallet(user, request.wallet_id or before.get("wallet_id"), money(request.amount), request.expense_date)
+        fields.update({"amount": money(request.amount), "expense_date": request.expense_date, "wallet_id": wallet["id"],
+                       "wallet_name": wallet["name"], "cash_wallet_id": wallet["id"]})
+    return fields
 
 
 def wallet_kharch_options(source):
@@ -169,7 +178,9 @@ async def reverse_daily_kharch(source, req, user):
     """Full reversal: a minus Daily Kharch + the same cash back into the same wallet; the original stays."""
     from source_corrections import dated
     from factory_cash import refresh_balance
+    from kharch_rejects import guard_reverse
     cid = user["company_id"]
+    guard_reverse(source, await db.expenses.find_one({"company_id": cid, "reverses_expense_id": source["id"]}, {"_id": 0, "checked_status": 1}))
     if not wallet_kharch_options(source):
         raise HTTPException(409, "Sirf wallet se bana, chalu Daily Kharch reverse hota hai")
     leg = await db.roznamcha_entries.find_one({"company_id": cid, "source_expense_id": source["id"], "sub_type": "CASH_PAYMENT"}, {"_id": 0})
@@ -245,7 +256,7 @@ async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, cat
     if can(user, "finance.expense.view"):
         q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "salary_payment_id": {"$exists": False}, "is_deleted": {"$ne": True},
              **scope, **by_wallet, **({"expense_date": when} if when else {})}
-        for e in await db.expenses.find(q, {"_id": 0, "id": 1, "expense_no": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
+        for e in await db.expenses.find(counting(q), {"_id": 0, "id": 1, "expense_no": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
                                             "amount": 1, "site_id": 1, "paid_to": 1, "description": 1, "wallet_name": 1, "remarks": 1,
                                             "checked_status": 1, "reverses_expense_id": 1}).to_list(None):
             rows.append({"source": "Daily Kharch", "source_id": e["id"], "ref": e.get("expense_no"), "date": e["expense_date"],
@@ -256,7 +267,7 @@ async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, cat
                          "link": f"/expenses/{e.get('reverses_expense_id') or e['id']}"})
     if can(user, "finance.roznamcha.view"):
         q = {"company_id": cid, **scope, **by_wallet, **({"expense_date": when} if when else {})}
-        for e in await db.roznamcha_expenses.find(q, {"_id": 0, "id": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
+        for e in await db.roznamcha_expenses.find(counting(q), {"_id": 0, "id": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
                                                       "amount": 1, "site_id": 1, "paid_to": 1, "wallet_name": 1, "wallet_id": 1, "remarks": 1,
                                                       "checked_status": 1, "reverses_expense_id": 1, "spend_type": 1, "party_id": 1,
                                                       "roznamcha_entry_id": 1, "wallet_payment_id": 1}).to_list(None):

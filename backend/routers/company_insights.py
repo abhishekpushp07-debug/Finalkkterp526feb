@@ -1058,10 +1058,10 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
             top_party_outstanding = 0.0
 
         # ── KPI #27: top_site_expenditure ─────────────────────────────────
-        expenses_by_site = await db.expenses.aggregate([
+        expenses_by_site = await db.expenses.aggregate(counted([
             {"$match": {"company_id": company_id, "expense_date": {"$gte": from_date, "$lte": to_date}}},
             {"$group": {"_id": "$site_id", "expenses": {"$sum": "$amount"}}},
-        ]).to_list(1000)
+        ])).to_list(1000)
         extra_dbq += 1
 
         expense_map = {r["_id"]: r["expenses"] for r in expenses_by_site}
@@ -1342,7 +1342,7 @@ async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date, sche
     highest_expense_amount = None
     expense_category_count = None
     try:
-        exp_facet = await db.expenses.aggregate([
+        exp_facet = await db.expenses.aggregate(counted([
             {"$match": {
                 "company_id": company_id,
                 "expense_date": {"$gte": from_date, "$lte": to_date},
@@ -1359,7 +1359,7 @@ async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date, sche
                     {"$count": "total"},
                 ],
             }},
-        ]).to_list(1)
+        ])).to_list(1)
         extra_dbq += 1
 
         if exp_facet:

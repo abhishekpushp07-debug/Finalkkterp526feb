@@ -160,7 +160,7 @@ const ExpenseReviewPage = () => {
                     <td className="py-2.5 px-3 text-center">
                       {e.checked_status === 'checked' && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Checked</span>}
                       {e.checked_status === 'unchecked' && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Unchecked</span>}
-                      {e.checked_status === 'rejected' && <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700">Rejected</span>}
+                      {e.checked_status === 'rejected' && <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700" title="Kisi total mein nahi; paisa wallet mein wapas" data-testid={`rejected-chip-${i}`}>Rejected · paisa wapas</span>}
                       {e.checked_status === 'flagged' && <span className="inline-flex flex-col items-center gap-0.5" data-testid={`second-opinion-${i}`}>
                         <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">2nd Opinion</span>
                         <span className="text-[10px] font-semibold text-amber-700" data-testid={`first-opinion-${i}`}>1st: {firstOpinionText(e)}</span>
@@ -177,7 +177,7 @@ const ExpenseReviewPage = () => {
                           <Button size="sm" variant="ghost" onClick={() => checkExpense(e.id, 'rejected')} className="text-red-600 hover:text-red-700 h-7 px-2" data-testid={`reject-${i}`}><XCircle className="w-4 h-4" /></Button>
                         </div>
                       )}
-                      {canReverse && e.amount > 0 && !e.reversal_id && !e.reverses_expense_id && <ReverseButton compact onClick={() => setReversing(e)} testId={`reverse-${i}`} />}
+                      {canReverse && e.amount > 0 && !e.reversal_id && !e.reverses_expense_id && e.checked_status !== 'rejected' && <ReverseButton compact onClick={() => setReversing(e)} testId={`reverse-${i}`} />}
                       </div>
                     </td>
                   </tr>

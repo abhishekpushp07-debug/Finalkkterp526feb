@@ -158,10 +158,10 @@ async def ceo_overview(
             {"$match": _seg_match("challan_date")},
             {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
         ]).to_list(200),
-        db.expenses.aggregate([
+        db.expenses.aggregate(counted([
             {"$match": _seg_match("expense_date")},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.govt_receipts.aggregate([
             {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
         ]).to_list(200),
@@ -483,9 +483,9 @@ async def ceo_company_kpis(
         db.payments.aggregate(counted([{"$match": pq},
             {"$group": {"_id": None, "count":{"$sum":1}, "total":{"$sum":"$amount"}}}
         ])).to_list(1),
-        db.expenses.aggregate([{"$match": eq},
+        db.expenses.aggregate(counted([{"$match": eq},
             {"$group": {"_id": None, "count":{"$sum":1}, "total":{"$sum":"$amount"}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.challans.count_documents({"company_id": company_id, "challan_date": {"$gte": _from, "$lte": _to}}),
         db.parties.count_documents({"company_id": company_id}),
         db.items.count_documents({"company_id": company_id}),

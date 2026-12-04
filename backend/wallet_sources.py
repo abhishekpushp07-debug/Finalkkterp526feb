@@ -56,8 +56,9 @@ def validate_cash(amount, entry_date, wallet):
 
 
 async def balance_of(wallet, company_id):
+    from rejected_cash import live
     totals = await db.roznamcha_entries.aggregate([
-        {"$match": {"wallet_id": wallet["id"], "company_id": company_id}},
+        {"$match": live({"wallet_id": wallet["id"], "company_id": company_id})},
         {"$group": {"_id": None, "net": {"$sum": {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, "$amount", {"$multiply": ["$amount", -1]}]}}}},
         {"$project": {"_id": 0, "net": 1}},
     ], maxTimeMS=10000).to_list(1)
@@ -68,7 +69,8 @@ async def require_available(user, wallet, amount, entry_date, exclude_id=None):
     validate_cash(amount, entry_date, wallet)
     # Daily prefixes are sufficient for date-only records; new debits follow all
     # existing events on that date. Later committed payments remain solvent too.
-    match = {"wallet_id": wallet["id"], "company_id": user["company_id"]}
+    from rejected_cash import live
+    match = live({"wallet_id": wallet["id"], "company_id": user["company_id"]})
     if exclude_id:
         match["id"] = {"$ne": exclude_id}
     rows = await db.roznamcha_entries.aggregate([

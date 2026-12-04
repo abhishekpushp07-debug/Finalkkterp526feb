@@ -9,7 +9,9 @@ from supplier_settlement import money
 
 
 async def reverse_cash_expense(source, request, user):
+    from wallet_spend_rejects import guard_reverse
     cid = user["company_id"]
+    guard_reverse(source, await db.roznamcha_expenses.find_one({"company_id": cid, "reverses_expense_id": source["id"]}, {"_id": 0, "checked_status": 1}))
     if source.get("reverses_expense_id") or source.get("amount", 0) <= 0:
         raise HTTPException(409, "Only an original positive cash expense can be reversed")
     wallet = await get_wallet_source(user, source["wallet_id"], active=False)

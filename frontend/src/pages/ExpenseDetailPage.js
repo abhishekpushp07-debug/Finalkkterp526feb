@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
+import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const ExpenseDetailPage = () => {
   const { id } = useParams();
@@ -69,7 +70,7 @@ const ExpenseDetailPage = () => {
 
   if (!expense) return null;
   const reversed = Boolean(expense.reversal_id), isReversal = Boolean(expense.reverses_expense_id);
-  const canReverse = expense.wallet_kharch && expense.amount > 0 && !reversed && !isReversal && hasPermission('finance.expense.edit');
+  const canReverse = expense.wallet_kharch && expense.amount > 0 && !reversed && !isReversal && expense.checked_status !== 'rejected' && hasPermission('finance.expense.edit');
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff7ed 0%,#fed7aa 50%,#f8fafc 100%)' }}>
@@ -88,12 +89,11 @@ const ExpenseDetailPage = () => {
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCategoryBadge(expense.category)}`}>
                 {formatCategory(expense.category)}
               </span>
-              <span className={expense.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
-                {expense.checked_status}
-              </span>
+              <CheckStatusBadge status={expense.checked_status} testId="expense-check-status" />
               {reversed && <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700" data-testid="expense-reversed-badge">Reversed {formatDate(expense.reversal_date)}</span>}
               {isReversal && <button type="button" onClick={() => navigate(`/expenses/${expense.reverses_expense_id}`)} className="px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 hover:bg-teal-200" data-testid="expense-reversal-of">Reverse entry · asli entry dekhiye</button>}
             </div>
+            <RejectedNote status={expense.checked_status} testId="expense-rejected-note" />
           </div>
         </div>
         <div className="flex items-center gap-2">

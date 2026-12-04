@@ -146,8 +146,9 @@ async def cash_day_book(user, date_from=None, date_to=None, site_ids=None):
     query = scoped(user, site_ids)
     balances = await all_visible_wallets(user, start, end)
     wallet_ids = [b["source_id"] for b in balances]
-    entries = await complete("roznamcha_entries", {"company_id": cid, "wallet_id": {"$in": wallet_ids},
-                                                   "entry_date": {"$gte": start, "$lte": end}}) if wallet_ids else []
+    from rejected_cash import live
+    entries = await complete("roznamcha_entries", live({"company_id": cid, "wallet_id": {"$in": wallet_ids},
+                                                        "entry_date": {"$gte": start, "$lte": end}})) if wallet_ids else []
     look = {"payments": await name_map("payments", cid, [e.get("source_payment_id") for e in entries]),
             "pcs": await name_map("pc_entries", cid, [e.get("source_pc_id") for e in entries]),
             "deals": await name_map("p2_deals", cid, [e.get("p2_deal_id") for e in entries]),

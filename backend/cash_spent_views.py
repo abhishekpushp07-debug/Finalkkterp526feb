@@ -4,6 +4,7 @@ from financial_report_common import complete, scoped, period_bounds, report
 from material_report_sources import ids
 from supplier_settlement import money
 from report_row_filters import matches
+from rejected_rule import counting
 
 STATUSES = ("checked", "unchecked", "rejected")
 BASIS = ("Cash spent = wallet expense entries dated in the period; a reversal is a negative dated row, so net = spent − reversed. "
@@ -49,7 +50,7 @@ async def cash_spent_view(view, user, filters):
               and (view != "staff-expenses" or w["wallet_type"] == "STAFF") and (not staff or w.get("owner_id") in staff)]
     if staff or filters.get("wallet_type") or view == "staff-expenses":
         q["wallet_id"] = {"$in": [w["id"] for w in wanted]}
-    expenses = await complete("roznamcha_expenses", q)
+    expenses = await complete("roznamcha_expenses", counting(q))
     by_id = {x["id"]: x for x in expenses}
     outside = list({x["reverses_expense_id"] for x in expenses if x.get("reverses_expense_id") and x["reverses_expense_id"] not in by_id})
     originals = {**by_id, **({x["id"]: x for x in await complete("roznamcha_expenses",

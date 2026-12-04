@@ -1002,7 +1002,10 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
         update_data = {**await kharch_edit(user, before, request), **await equipment_charge_fields(request, user, previous=before),
                        "site_id": request.site_id, "project_id": site["project_id"], "updated_by": user["id"], "checked_status": "unchecked"}
         await db.expenses.update_one({"id": expense_id, "company_id": user["company_id"]}, recheck_update(update_data))
-        if request.site_id != before.get("site_id") and before.get("cash_wallet_entry_id"):
+        if "amount" in update_data:   # a Rejected Daily Kharch fixed in full: its wallet line follows and counts again
+            from rejected_cash import fix_kharch
+            await fix_kharch(user, before, {**before, **update_data})
+        elif request.site_id != before.get("site_id") and before.get("cash_wallet_entry_id"):
             await db.roznamcha_entries.update_one({"company_id": user["company_id"], "id": before["cash_wallet_entry_id"]},
                                                   {"$set": {"source_site_id": request.site_id, "updated_at": datetime.now(timezone.utc).isoformat()}})
         await on_source_change(user["company_id"], "expenses", before, {**before, **update_data})
@@ -1338,6 +1341,18 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "payments":
         from payment_rejects import guard_check
         guard_check(entry, request.checked_status)
+    if module == "expenses":
+        from kharch_rejects import guard_check as kharch_guard
+        kharch_guard(entry, request.checked_status)
+    if module in ("payments", "expenses"):
+        from rejected_cash import guard as cash_guard
+        await cash_guard(user, module, entry, outcome)
+    spend = None
+    if module == "payments" and entry.get("source_module") == "wallet_spend":
+        from wallet_spend_rejects import of_payment, before_check as spend_before
+        spend = await of_payment(user["company_id"], entry)
+        if spend:
+            await spend_before(user, spend, request.checked_status, outcome)
     if module == "pc_entries":
         from pc_cash import guard as pc_guard
         await pc_guard(user, {**entry, "checked_status": outcome})
@@ -1423,6 +1438,15 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "payments":
         from payment_rejects import after_check as payment_after_check
         await payment_after_check(user["company_id"], entry, outcome, user)
+    if module == "expenses":
+        from kharch_rejects import after_check as kharch_after_check
+        await kharch_after_check(user["company_id"], entry, outcome, user)
+    if module in ("payments", "expenses"):
+        from rejected_cash import follow as cash_follow
+        await cash_follow(user, module, entry, outcome)
+    if spend:
+        from wallet_spend_rejects import after_check as spend_after
+        await spend_after(user, spend, outcome)
     if module == "pc_entries":
         from pc_entries import after_check
         await after_check(user["company_id"], entry, outcome, user)

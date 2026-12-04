@@ -30,8 +30,9 @@ async def wallet_view(view, user, filters):
         and (not staff or (w["wallet_type"] == "STAFF" and w.get("owner_id") in staff))]
     selected.sort(key=lambda w: not w.get("active", True))   # disabled wallets last: listed, never in a total
     chosen = {w["id"]: w for w in selected}
-    entries = await complete("roznamcha_entries", {"company_id": user["company_id"],
-        "wallet_id": {"$in": list(chosen)}, "entry_date": {"$lte": end}}) if chosen else []
+    from rejected_cash import live
+    entries = await complete("roznamcha_entries", live({"company_id": user["company_id"],
+        "wallet_id": {"$in": list(chosen)}, "entry_date": {"$lte": end}})) if chosen else []
     grouped = defaultdict(list)
     for e in entries:
         try:

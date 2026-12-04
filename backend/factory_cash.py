@@ -195,7 +195,8 @@ async def resync_cash(user, before, after, kind="payments"):
         await check_wallet_cash(user, wallet, after["amount"], after[date_key], exclude_id=leg["id"])
         change = {"amount": money(after["amount"]), "entry_date": after[date_key], "source_site_id": after.get("site_id"),
                   "party_id": after.get("party_id"), "updated_at": stamp()}
-        await db.roznamcha_entries.update_one({"company_id": cid, "id": leg["id"]}, {"$set": change})
+        # an edit sends the entry to Checking again: a Rejected entry's cash (back in the wallet) goes out again
+        await db.roznamcha_entries.update_one({"company_id": cid, "id": leg["id"]}, {"$set": change, "$unset": {"source_rejected": ""}})
         action, links = "source_edit", {"cash_wallet_id": wallet["id"], "cash_wallet_entry_id": leg["id"]}
     else:
         from wallet_sources import assert_enabled

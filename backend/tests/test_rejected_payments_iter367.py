@@ -31,11 +31,11 @@ def owner():
     return login_session("ST7301", "9111107301")
 
 
-def test_payments_switched_on_expenses_not_yet():
+def test_payments_switched_on():
     q = {"company_id": "c"}
     assert {"bills", "challans", "payments"} <= RULE_ON
     assert counting_for("payments", q) == counting(q)
-    assert counting_for("expenses", q) is q
+    assert counting_for("govt_receipts", q) is q   # a module whose pocket has not come yet
 
 
 def test_guards():
@@ -100,3 +100,9 @@ def test_reversed_payment_cannot_be_rejected(owner):
                      json={"checked_status": "rejected", "checkbox_confirmed": True, "comment": "TEST iter367 must be refused"})
     assert r.status_code == 409 and "reverse ho chuka" in r.json()["detail"]
     assert owner.get(f"{API}/payments/{PAY678}").json()["payment"]["checked_status"] == "unchecked"
+
+
+def test_rejected_payment_allocation_refused(owner):
+    r = owner.put(f"{API}/supplier-settlements/payments/{PAY580}/allocations", json={"allocations": [], "reason": "TEST iter367 must be refused"})
+    assert r.status_code == 409 and "Edit kariye" in r.json()["detail"]
+    assert owner.get(f"{API}/payments/{PAY580}").json()["payment"]["checked_status"] == "rejected"

@@ -42,11 +42,11 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
      (interest, unknown), openings, remittances) = await asyncio.gather(
         kharcha_live.expense_rows(user["company_id"], start, end, scope, list(names), names),   # owner rule 2026-11-26
         complete("payments", counting({**scope, "payment_date": date_query})),
-        complete("expenses", {**scope, "expense_date": date_query, "expense_type": {"$ne": "salary"}}),
+        complete("expenses", counting({**scope, "expense_date": date_query, "expense_type": {"$ne": "salary"}})),
         salary_components(user["company_id"], start or "0001-01-01", end, list(names), user),
-        complete("roznamcha_expenses", {**scope, "$expr": {"$and": [
+        complete("roznamcha_expenses", counting({**scope, "$expr": {"$and": [
             {"$lte": [{"$ifNull": ["$entry_date", "$expense_date"]}, end]},
-            {"$gte": [{"$ifNull": ["$entry_date", "$expense_date"]}, start or "0001-01-01"]}]}}),
+            {"$gte": [{"$ifNull": ["$entry_date", "$expense_date"]}, start or "0001-01-01"]}]}})),
         commission_components(user["company_id"], start, end, list(names)),
         complete("bg_expenses", {**scope, "expense_date": date_query}),
         complete("govt_receipts", {**scope, "receipt_date": date_query}),

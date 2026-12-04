@@ -10,6 +10,7 @@ from rejected_rule import REJECTED, counts
 REVERSED = ("Yeh payment reverse ho chuka hai, isliye pehle hi cancel hai. Reject nahi hota: Approve kariye. "
             "Reverse galat ho to us reverse entry ko Reject kariye.")
 NO_REVERSE = "Reject hua payment pehle hi hisaab se bahar hai; reverse ki zaroorat nahi. Sudhaar ke liye Edit kariye."
+REJECTED_ALLOCATION = "Reject hua payment hisaab se bahar hai; iska bill se jod nahi badalta. Sudhaar ke liye Edit kariye (phir Checking)."
 REVERSE_REJECTED = "Is payment ka reverse Reject hua tha, isliye payment khada hai. Badlaav ke liye payment ko Edit kariye."
 
 

@@ -207,18 +207,18 @@ async def pipeline_expense_summary(
     bq = counting(_build_match(cid, "bill_date",    site_filter, from_date, to_date))
 
     by_cat, by_site, total_r = await asyncio.gather(
-        db.expenses.aggregate([
+        db.expenses.aggregate(counted([
             {"$match": eq},
             {"$group": {"_id": "$expense_type", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
-        ]).to_list(500),
-        db.expenses.aggregate([
+        ])).to_list(500),
+        db.expenses.aggregate(counted([
             {"$match": eq},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}
-        ]).to_list(500),
-        db.expenses.aggregate([
+        ])).to_list(500),
+        db.expenses.aggregate(counted([
             {"$match": eq},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
-        ]).to_list(1),
+        ])).to_list(1),
     )
     total = total_r[0] if total_r else {}
     return {
@@ -436,10 +436,10 @@ async def pipeline_site_cost_split(
                 "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}
             }}
         ]).to_list(2000),
-        db.expenses.aggregate([
+        db.expenses.aggregate(counted([
             {"$match": eq},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}
-        ]).to_list(500),
+        ])).to_list(500),
         db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
@@ -666,19 +666,19 @@ async def pipeline_where_money_went(
                               {"$ifNull": ["$grand_total", "$total_amount"]}, 0]}}
             }}
         ]).to_list(20),
-        db.expenses.aggregate([
+        db.expenses.aggregate(counted([
             {"$match": eq},
             {"$group": {"_id": "$category", "amount": {"$sum": "$amount"},
                        "unchecked": {"$sum": {"$cond": [{"$ne": ["$checked_status", "checked"]}, "$amount", 0]}}}}
-        ]).to_list(100),
+        ])).to_list(100),
         db.salary_payments.aggregate([
             {"$match": spq},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}
         ]).to_list(1),
-        db.roznamcha_expenses.aggregate([
+        db.roznamcha_expenses.aggregate(counted([
             {"$match": {"company_id": cid, "party_id": {"$in": [None, ""]}, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.p2_deals.aggregate([
             {"$match": _build_match(cid, "deal_date", site_filter, from_date, to_date)},
             {"$group": {"_id": None, "amount": {"$sum": "$commission_amount"}}}
@@ -740,11 +740,11 @@ async def pipeline_cashflow(
         db.other_income.aggregate([{"$match": oiq}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1),
         db.payments.aggregate(counted([{"$match": pq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}])).to_list(1),
         db.salary_payments.aggregate([{"$match": spq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
-        db.expenses.aggregate([{"$match": eq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
-        db.roznamcha_expenses.aggregate([
+        db.expenses.aggregate(counted([{"$match": eq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}])).to_list(1),
+        db.roznamcha_expenses.aggregate(counted([
             {"$match": {"company_id": cid, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.bg_expenses.aggregate([
             {"$match": _build_match(cid, "expense_date", site_filter, from_date, to_date)},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
@@ -1011,7 +1011,7 @@ async def pipeline_financial_summary(
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date)
     bills_by_type, exps_by_cat = await asyncio.gather(
         db.bills.aggregate([{"$match": bq}, {"$group": {"_id": "$bill_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(20),
-        db.expenses.aggregate([{"$match": eq}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}}}]).to_list(100),
+        db.expenses.aggregate(counted([{"$match": eq}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}}}])).to_list(100),
     )
 
     return {

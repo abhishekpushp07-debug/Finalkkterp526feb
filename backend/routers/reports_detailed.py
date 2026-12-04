@@ -7,6 +7,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from deps import db, get_current_user
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/detailed-reports", tags=["Detailed Reports"])
 
@@ -193,7 +194,7 @@ async def detailed_roznamcha(
     q = {"company_id": cid}
     if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
     if pm(categories): q["category"] = {"$in": pm(categories)}
-    all_docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
+    all_docs = await db.roznamcha_expenses.find(counting(q), {"_id": 0}).to_list(None)
     # Date filter on entry_date or expense_date
     if date_from or date_to:
         def dr(d):

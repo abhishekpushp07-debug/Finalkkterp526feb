@@ -10,7 +10,8 @@ from ledger_periods import validate_period
 from transaction_queries import assert_site_access
 from bill_settlement_core import positions, liability_expression
 from routers.bill_settlements import router as bill_settlements_router
-from rejected_rule import counting
+from rejected_rule import counting, counts
+from payment_rejects import REJECTED_ALLOCATION
 
 router = APIRouter(prefix="/api/supplier-settlements", tags=["Supplier settlement"])
 router.include_router(bill_settlements_router)
@@ -30,6 +31,8 @@ async def change_allocations(payment_id: str, request: AllocationChange,
     assert_site_access(user, before["site_id"])
     if before.get("source_module") or before.get("reversal_id") or before.get("amount", 0) <= 0:
         raise HTTPException(409, "Only active manual supplier payments can be allocated here")
+    if not counts(before):
+        raise HTTPException(409, REJECTED_ALLOCATION)
     from payment_tds import kind_of, ONLY_TDS
     if kind_of(before) == ONLY_TDS and request.allocations:
         raise HTTPException(409, "Only Individual TDS cannot be linked to a bill, salary slip or loan")

@@ -333,7 +333,7 @@ async def canonical_daily_kharch(
             "count": {"$sum": 1},
         }},
     ]
-    agg_result = await db.expenses.aggregate(agg_pipeline).to_list(500)
+    agg_result = await db.expenses.aggregate(counted(agg_pipeline)).to_list(500)
     total = sum(r["total"] for r in agg_result)
     doc_count = sum(r["count"] for r in agg_result)
     by_cat = {r["_id"]: round(r["total"], 2) for r in agg_result}
@@ -437,7 +437,7 @@ async def canonical_roznamcha(
         if date_to:   date_cond["$lte"] = date_to
         pipeline.append({"$match": {"_eff_date": date_cond}})
     pipeline.append({"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}})
-    agg = await db.roznamcha_expenses.aggregate(pipeline).to_list(1)
+    agg = await db.roznamcha_expenses.aggregate(counted(pipeline)).to_list(1)
     total = round(agg[0]["total"] if agg else 0, 2)
     doc_count = agg[0]["count"] if agg else 0
     return total, {

@@ -54,7 +54,7 @@ async def calculate_profit(
         eq["expense_date"] = {}
         if date_from: eq["expense_date"]["$gte"] = date_from
         if date_to:   eq["expense_date"]["$lte"] = date_to
-    exps = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(None)
+    exps = await db.expenses.find(counting(eq), {"_id": 0, "amount": 1, "category": 1}).to_list(None)
     dk_by_cat = defaultdict(float)
     for e in exps:
         dk_by_cat[e.get("category", "Other")] += e.get("amount", 0)

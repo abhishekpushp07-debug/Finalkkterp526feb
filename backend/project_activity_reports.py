@@ -113,7 +113,7 @@ async def equipment_utilization(user, start=None, end=None):
     cid, scope = user["company_id"], scoped(user)
     machines, moves, charges, sites = await asyncio.gather(
         complete("equipment", {"company_id": cid}), complete("equipment_assignments", {"company_id": cid, "effective_date": {"$lte": end}}),
-        complete("expenses", {**scope, "equipment_id": {"$nin": [None, ""]}, "expense_date": {"$gte": start, "$lte": end}}),
+        complete("expenses", counting({**scope, "equipment_id": {"$nin": [None, ""]}, "expense_date": {"$gte": start, "$lte": end}})),
         complete("sites", {"company_id": cid}, projection={"_id": 0, "id": 1, "name": 1}))
     names = {s["id"]: s["name"] for s in sites}
     allowed = set(scope.get("site_id", {}).get("$in", [])) or None

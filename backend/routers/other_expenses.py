@@ -8,6 +8,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 from deps import db, get_current_user
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/other-expenses", tags=["Other Expenses"])
 
@@ -54,7 +55,7 @@ async def other_expenses_summary(
         eq = {"company_id": cid, "site_id": {"$in": filter_sids},
               "expense_date": {"$gte": df, "$lte": dt},
               "expense_type": {"$ne": "salary"}}   # ← exclude salary to avoid double-count
-        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(None)
+        expenses = await db.expenses.find(counting(eq), {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(None)
         by_site = defaultdict(float)
         by_cat  = defaultdict(float)
         total   = 0
@@ -164,7 +165,7 @@ async def other_expenses_summary(
         rq = {"company_id": cid, "party_id": {"$in": [None, ""]}}  # owner rule: money given to a party from a wallet is a payment, not an expense
         if s_ids:
             rq["site_id"] = {"$in": s_ids}
-        roz_expenses = await db.roznamcha_expenses.find(rq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1, "entry_date": 1, "expense_date": 1}).to_list(None)
+        roz_expenses = await db.roznamcha_expenses.find(counting(rq), {"_id": 0, "amount": 1, "site_id": 1, "category": 1, "entry_date": 1, "expense_date": 1}).to_list(None)
         # Filter by date if set (handle both entry_date and expense_date fields, and missing dates)
         if df or dt:
             filtered = []

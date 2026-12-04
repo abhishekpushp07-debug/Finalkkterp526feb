@@ -19,7 +19,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const allowed = hasPermission('ledger_view');
-  const editable = payment && !payment.reversal_id && !payment.source_module && payment.amount > 0 && hasPermission('operations.supplier_settlements.edit');
+  const editable = payment && !payment.reversal_id && !payment.source_module && payment.amount > 0 && payment.checked_status !== 'rejected' && hasPermission('operations.supplier_settlements.edit');
   const load = useCallback(async (cursor) => {
     if (!allowed || !partyId) return;
     setBusy(true); setError('');

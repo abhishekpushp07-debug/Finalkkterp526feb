@@ -15,7 +15,8 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
         return await own_entries(user, hidden(wallet), date_from, date_to, page, limit)
     wallet = {**wallet, "balance_hidden": False}
     base = {"company_id": user["company_id"], "wallet_id": wallet_id}
-    delta = {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, "$amount", {"$multiply": ["$amount", -1]}]}
+    from rejected_cash import AMOUNT   # a Rejected entry's line stays in the book at 0 (its cash is back)
+    delta = {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, AMOUNT, {"$multiply": [AMOUNT, -1]}]}
     prior = 0
     if date_from:
         previous = await db.roznamcha_entries.aggregate([
@@ -37,8 +38,8 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
     result = await db.roznamcha_entries.aggregate([
         {"$match": query}, {"$facet": {
             "summary": [{"$group": {"_id": None, "total": {"$sum": 1},
-                "credit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, "$amount", 0]}},
-                "debit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "DEBIT"]}, "$amount", 0]}},
+                "credit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, AMOUNT, 0]}},
+                "debit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "DEBIT"]}, AMOUNT, 0]}},
                 "expense": {"$sum": {"$cond": ["$is_expense", {"$multiply": [delta, -1]}, 0]}}}}, {"$project": {"_id": 0}}],
             "entries": [{"$setWindowFields": {"sortBy": {"entry_date": 1, "created_at": 1, "id": 1},
                 "output": {"_running": {"$sum": delta, "window": {"documents": ["unbounded", "current"]}}}}},

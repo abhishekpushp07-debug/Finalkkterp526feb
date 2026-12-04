@@ -144,13 +144,13 @@ async def compute_partb_site_table(
             {"$match": pay_match},
             {"$group": {"_id": "$site_id", "non_supplier_cost": {"$sum": "$amount"}, "count": {"$sum": 1}}},
         ])).to_list(500),
-        db.expenses.aggregate([
+        db.expenses.aggregate(counted([
             {"$match": dk_match},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
-        ]).to_list(500),
+        ])).to_list(500),
         # Earned cost and actual cash retain immutable original source allocations.
         salary_components(company_id, df, dt, active_site_ids, actor),
-        db.roznamcha_expenses.find(roz_match, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1,
+        db.roznamcha_expenses.find(counting(roz_match), {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1,
                                                "party_id": 1, "party_type": 1}).to_list(None),
         commission_components(company_id, df, dt, active_site_ids),
         db.bg_expenses.aggregate([

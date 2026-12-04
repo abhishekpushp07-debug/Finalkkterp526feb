@@ -143,7 +143,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
             rows.append({"source": row["source"], "source_id": row["id"], "date": row["date"],
                 "category": row["category"], "site": names[row["site_id"]], "entry_count": 1,
                 "total_amount": row["amount"], "basis": row["basis"]})
-        wallet = await bounded(db.roznamcha_expenses.find({**base, **WALLET_KHARCH}, {"_id": 0}))
+        wallet = await bounded(db.roznamcha_expenses.find(counting({**base, **WALLET_KHARCH}), {"_id": 0}))
         for row in wallet:
             when = row.get("entry_date") or row.get("expense_date") or ""
             if start <= when <= end:

@@ -208,7 +208,7 @@ async def get_dashboard_analytics(
 
     bills_by_site_t, exp_by_site_t, pay_by_site_t = await _aio.gather(
         db.bills.aggregate([{"$match": bills_match}, {"$group": {"_id": "$site_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(500),
-        db.expenses.aggregate([{"$match": exp_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}]).to_list(500),
+        db.expenses.aggregate(counted([{"$match": exp_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}])).to_list(500),
         db.payments.aggregate(counted([{"$match": pay_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}])).to_list(500),
     )
     b_map = {r["_id"]: r["total"] for r in bills_by_site_t}
@@ -263,7 +263,7 @@ async def get_dashboard_analytics(
 
     # Expense categories
     ex_q = _base_q("expense_date")
-    expense_cats = await db.expenses.aggregate([{"$match": ex_q}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}]).to_list(50)
+    expense_cats = await db.expenses.aggregate(counted([{"$match": ex_q}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}])).to_list(50)
     category_data = sorted([{"name": c["_id"] or "Other", "value": c["total"], "count": c["count"]} for c in expense_cats if c["total"] > 0], key=lambda x: x["value"], reverse=True)
 
     # Party distribution

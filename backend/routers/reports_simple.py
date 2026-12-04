@@ -721,9 +721,9 @@ async def company_detailed_analysis(
         "bills": lambda: db.bills.find(counting(bill_q), {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None),
         "payments": lambda: db.payments.find(counting(pay_q), {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None),
         "dues": _dues,
-        "expenses": lambda: db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
+        "expenses": lambda: db.expenses.find(counting(dk_q), {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
         "wallet": lambda: db.roznamcha_expenses.find(
-            roz_q, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}).to_list(None),
+            counting(roz_q), {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}).to_list(None),
         "salary_paid": lambda: db.salary_payments.find(sal_q, {"_id": 0, "amount": 1}).to_list(None),
         "salary": lambda: salary_components(cid, df, dt, active_site_ids, user),
         "advances": lambda: advance_rows(user, df, dt, _sites_csv),
@@ -1944,14 +1944,14 @@ async def partb_drilldown(
 
         # DK + Salary expenses by category/type
         exps = await db.expenses.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
-             "expense_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
+             "expense_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "amount": 1, "category": 1, "expense_type": 1, "site_id": 1, "description": 1}
         ).to_list(None)
 
         # Wallet/Roznamcha — date-filtered
         roz = await db.roznamcha_expenses.find(
-            {"company_id": cid, "site_id": {"$in": target_sites}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites}}),
             {"_id": 0, "expense_date": 1, "entry_date": 1, "amount": 1, "category": 1, "site_id": 1}
         ).to_list(None)
         roz = [r for r in roz
@@ -2181,7 +2181,7 @@ async def partb_drilldown(
         party_ids2 = set(p.get("party_id","") for p in pays)
         pm2 = await get_party_names(party_ids2)
         exps2 = await db.expenses.find(
-            {"company_id": cid, "site_id": {"$in": target_sites}, "expense_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites}, "expense_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "expense_date": 1, "amount": 1, "category": 1, "site_id": 1, "description": 1}
         ).sort("expense_date", -1).to_list(1000)
         rows = (
@@ -2216,7 +2216,7 @@ async def partb_drilldown(
         ).sort("payment_date", -1).to_list(1000)
         # Other expenses
         exps_te = await db.expenses.find(
-            {"company_id": cid, "site_id": {"$in": target_sites}, "expense_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites}, "expense_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "expense_date": 1, "amount": 1, "category": 1, "site_id": 1, "description": 1}
         ).sort("expense_date", -1).to_list(1000)
         rows = (

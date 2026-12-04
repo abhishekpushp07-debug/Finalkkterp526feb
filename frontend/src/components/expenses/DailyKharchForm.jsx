@@ -65,6 +65,8 @@ export const DailyKharchForm = ({ expense }) => {
   const [saving, setSaving] = useState(false);
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
   const locked = Boolean(expense);
+  const fixing = locked && expense.checked_status === 'rejected';   // owner 2026-12-05: a Rejected Daily Kharch is fixed in full
+  const frozen = locked && !fixing;   // rakam / tareekh / wallet
   const listed = orderCategories(opts.categories, false);
   const categories = expense?.kharch_category_id && !listed.some(c => c.id === expense.kharch_category_id)
     ? [...listed, { id: expense.kharch_category_id, name: expense.category }] : listed;
@@ -106,7 +108,7 @@ export const DailyKharchForm = ({ expense }) => {
       <div className="glass-card p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-4">Daily Kharch</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="md:col-span-2"><WalletField expense={expense} opts={opts} value={form.wallet_id} onChange={v => set('wallet_id', v)} amount={form.amount} /></div>
+          <div className="md:col-span-2"><WalletField expense={frozen ? expense : null} opts={opts} value={form.wallet_id} onChange={v => set('wallet_id', v)} amount={form.amount} /></div>
           <div className="md:col-span-2 space-y-2"><Label>Naam (kisko diya / kis cheez par) *</Label>
             <Input value={form.paid_to} onChange={e => set('paid_to', e.target.value)} placeholder="Jaise: Ramesh chai wala, JCB diesel" data-testid="kharch-paid-to" /></div>
           <div className="space-y-2"><Label>Site *</Label>
@@ -119,10 +121,11 @@ export const DailyKharchForm = ({ expense }) => {
             onAdded={cat => opts.reload().then(() => { if (cat.show_in_daily_kharch) set('kharch_category_id', cat.id); })} /></div>
           <div className="space-y-2"><Label>Rakam *</Label>
             <div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
-              <Input type="number" min="0" step="0.01" value={form.amount} disabled={locked} onChange={e => set('amount', e.target.value)} className="input-glossy !pl-8 text-xl font-bold" data-testid="kharch-amount" /></div></div>
+              <Input type="number" min="0" step="0.01" value={form.amount} disabled={frozen} onChange={e => set('amount', e.target.value)} className="input-glossy !pl-8 text-xl font-bold" data-testid="kharch-amount" /></div></div>
           <div className="space-y-2"><Label>Tareekh *</Label>
-            <Input type="date" value={form.expense_date} disabled={locked} onChange={e => set('expense_date', e.target.value)} className="input-glossy" data-testid="kharch-date" /></div>
-          {locked && <p className="md:col-span-2 -mt-3 flex items-center gap-1.5 text-xs text-slate-500" data-testid="kharch-locked-note"><Lock className="h-3 w-3" />Rakam, tareekh ya wallet badalna ho to yeh entry Reverse karke nayi banaiye.</p>}
+            <Input type="date" value={form.expense_date} disabled={frozen} onChange={e => set('expense_date', e.target.value)} className="input-glossy" data-testid="kharch-date" /></div>
+          {frozen && <p className="md:col-span-2 -mt-3 flex items-center gap-1.5 text-xs text-slate-500" data-testid="kharch-locked-note"><Lock className="h-3 w-3" />Rakam, tareekh ya wallet badalna ho to yeh entry Reverse karke nayi banaiye.</p>}
+          {fixing && <p className="md:col-span-2 -mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800" data-testid="kharch-fix-note">Yeh entry Reject hui thi, iska paisa wallet mein wapas hai. Rakam, tareekh aur wallet bhi theek kar sakte hain; save karne par paisa phir se katega aur entry dobara Checking mein jaayegi.</p>}
           <div className="md:col-span-2 space-y-2"><Label>Remarks *</Label>
             <Textarea rows={3} value={form.remarks} onChange={e => set('remarks', e.target.value)} placeholder="Kya aur kyun..." data-testid="kharch-remarks" /></div>
           <EquipmentChargeField value={form.equipment_id} onEquipmentChange={value => set('equipment_id', value)} />

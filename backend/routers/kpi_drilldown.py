@@ -253,7 +253,7 @@ async def _drilldown_revenue_deduction(cid, df, dt, s_filter, site_map, site_lis
 async def _drilldown_cost_dk(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.expenses.find(q, {"_id": 0}).to_list(None)
+    docs = await db.expenses.find(counting(q), {"_id": 0}).to_list(None)
     by_cat = defaultdict(list)
     for d in docs: by_cat[d.get("category", "Uncategorized")].append(d)
     total = sum(d.get("amount", 0) for d in docs)
@@ -274,7 +274,7 @@ async def _drilldown_cost_dk(cid, df, dt, s_filter, site_map, site_list, *_a, **
 async def _drilldown_cost_wallet(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     q = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}, "party_id": {"$in": [None, ""]}}  # category kharch only (same as the KPI)
     if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
+    docs = await db.roznamcha_expenses.find(counting(q), {"_id": 0}).to_list(None)
     by_site = defaultdict(list)
     for d in docs: by_site[d.get("site_id", "")].append(d)
     total = sum(d.get("amount", 0) for d in docs)

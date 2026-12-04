@@ -1,0 +1,27 @@
+{
+  "summary": "Checked Golden Rule Phase 2 pockets 2.2 Challans and 2.3 Payments on ST7301 (preview). Backend: the existing 45 tests pass (iter364/365 bills, iter366 challans, iter367 payments). This includes the reversed PAY00678 Reject being refused with 409 'reverse ho chuka' after the 31 s wait, with the status staying unchecked. I added 11 new tests (tests/test_rejected_challans_payments_iter368.py) and all 11 pass. They cover: the response shapes; CH00024 convert-to-bill returning 409 'Rejected challan ka bill nahi banta...' with the bills total unchanged and the challan not converted; the challan register leaving out rejected challans, with its summary matching its rows; /dashboard/stats; /simple-reports/payments/summary and /reports/payment-register leaving out the rejected payments and REV00616 while including PAY00615; rejected payments listed only when checked=rejected is asked for; audit-book bank_check.matches=true; PAY00615 present in its party ledger and the bank book, with REV00616 and the rejected payments absent; the two reverse refusals (409 with the exact Hindi text). DB cross-check (read-only): dashboard payments 698 / Rs 56,15,088 equals the sum of non-rejected payments exactly (the 5 rejected = Rs 2,06,000 are left out). Dashboard challans 249 / Rs 65,79,508.02 equals checked plus unchecked (the 8 rejected are left out). Frontend (production build, desktop, logged in as owner): PAY00580 page shows the Rejected badge, the red note and Edit, with no Cancel button. The Payments filter has All/Unchecked/Checked/2nd Opinion/Rejected, and Rejected gives 5 rows, all saying 'Rejected'. CH00024 and CH00019 pages show the Rejected badge, the note and Edit, with no convert button. The Challans filter has 2nd Opinion and Rejected, and Rejected lists 8 challans including CH00024 and CH00019. No console errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/payments/{id}/allocations", "issue": "Not blocked for a final Rejected payment. The page of rejected PAY00580 still shows the Party settlement allocation box. Saving an allocation sets checked_status='unchecked', which un-rejects the payment without going through Edit; the payment then counts again. The change needs the payment_edit right and is audit-logged, so this may be intended, but please confirm. If it is not intended, refuse with 409 or hide the box for rejected payments."},
+      {"endpoint": "POST /api/roznamcha/expenses/{id}/check -> wallet_payments.sync_check", "issue": "Copies a rejected status onto the linked wallet_spend payment without payment_rejects.guard_check. This is the wallet pocket, which is out of scope here and next in line. Note it for that pocket."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_rejected_challans_payments_iter368.py", "/app/backend/tests/test_rejected_payments_iter367.py", "/app/backend/tests/test_rejected_challans_iter366.py", "/app/test_reports/pytest/pytest_iter368.xml"],
+  "action_items": [
+    "Decide whether changing allocations on a final Rejected payment should be refused (409) or hidden on PaymentDetailPage. Today it quietly makes the payment unchecked, so it counts again.",
+    "For the wallet/expenses pocket: run payment_rejects.guard_check on the payment that sync_check links from roznamcha check_expense."
+  ],
+  "critical_code_review_comments": [
+    "Code review: rejected_rule.counting/counted is used across about 60 modules. Every aggregation over db.payments and db.challans I checked uses it: kpi, dashboard, outstanding, supplier_settlements, company_report_v1 and report_pipelines. Some aggregations in ceo.py do not: all_pmts_recent at line 93 (its pmt_total is never used), and the challan and payment counts at lines 157/295/601/1094. These are activity counts for the CEO panel only, so they are low risk.",
+    "verify_entry calls guard_check before the update and after_check after it. after_check updates only on a matching reversal_id, so running it again is harmless.",
+    "register_reports.checked_query('unchecked') returns $ne 'checked', which would include rejected entries. counting() is always added, so this is safe today, but it is a fragile coupling."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_challans_payments_iter368.py"],
+  "success_rate": {"backend": "100% (56/56)", "frontend": "100%"},
+  "seed_data_creation": "None. Writes made: the refused 409 calls (convert CH00024; reverse PAY00580 and PAY00615) and the Checking 'open' of PAY00678 by Step Checker, which is part of the existing iter367 test.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 has no flagged (2nd Opinion) payments or challans today, so 'flagged still counts' was checked only with the counts() rule unit test. Unchecked payments are checked through the API totals. Supplier P19 (e6611284) has only rejected payments, so use the party of PAY00615 for live-entry spot checks. Company id is c3e85d16-fede-4ce2-ab36-468fde877400. Audit book needs date_from/date_to. The payment summary is at /api/simple-reports/payments/summary. Login: PIN input data-testid login-pin; click it and type the PIN."
+}

@@ -203,14 +203,15 @@ const RoznamchaLedgerPage = () => {
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${TYPE_STYLES[e.sub_type] || 'bg-slate-100 text-slate-600'}`} data-testid={`ledger-type-${i}`}>
                       {typeLabel(e.sub_type)}
                     </span>
+                    {e.source_rejected && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700" data-testid={`ledger-rejected-${i}`}>Rejected: cash wapas</span>}
                     {e.is_expense && e.entry_type === 'DEBIT' && e.expense_id && e.reversed && <span className="ml-1.5 text-[10px] font-bold text-red-700" data-testid={`ledger-reversed-${i}`}>REVERSED</span>}
-                    {canReverse && e.is_expense && e.entry_type === 'DEBIT' && e.expense_id && !e.reversed && (
+                    {canReverse && e.is_expense && e.entry_type === 'DEBIT' && e.expense_id && !e.reversed && !e.source_rejected && (
                       <span className="ml-1.5 inline-block align-middle"><ReverseButton compact testId={`ledger-reverse-${i}`}
                         onClick={() => setReversing({ id: e.expense_id, entry_no: e.entry_no, amount: e.amount, expense_date: e.entry_date, paid_to: e.narration, category: 'Wallet Spend', wallet_name: wallet?.name })} /></span>
                     )}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-semibold text-emerald-700">{e.entry_type === 'CREDIT' ? formatCurrency(e.amount) : ''}</td>
-                  <td className="py-2.5 px-3 text-right font-semibold text-red-700">{e.entry_type === 'DEBIT' ? formatCurrency(e.amount) : ''}</td>
+                  <td className={`py-2.5 px-3 text-right font-semibold text-emerald-700 ${e.source_rejected ? 'line-through opacity-50' : ''}`}>{e.entry_type === 'CREDIT' ? formatCurrency(e.amount) : ''}</td>
+                  <td className={`py-2.5 px-3 text-right font-semibold text-red-700 ${e.source_rejected ? 'line-through opacity-50' : ''}`}>{e.entry_type === 'DEBIT' ? formatCurrency(e.amount) : ''}</td>
                   {!balanceHidden && <td className={`py-2.5 px-3 text-right font-bold ${(e.running_balance || 0) >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(e.running_balance)}</td>}
                 </tr>
               ))}

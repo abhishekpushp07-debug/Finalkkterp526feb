@@ -365,7 +365,7 @@ async def _section_site_comparison(cid: str, f: dict) -> tuple:
     bills_by_site, pays_by_site, exps_by_site, sites = await asyncio.gather(
         db.bills.aggregate(bill_pipe).to_list(200),
         db.payments.aggregate(counted(pay_pipe)).to_list(200),
-        db.expenses.aggregate(exp_pipe).to_list(200),
+        db.expenses.aggregate(counted(exp_pipe)).to_list(200),
         db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(200),
     )
     smap = {s["id"]: s["name"] for s in sites}
@@ -444,7 +444,7 @@ async def _section_monthly_trend(cid: str, f: dict) -> tuple:
     bills_m, pays_m, exps_m = await asyncio.gather(
         db.bills.aggregate(b_pipe).to_list(24),
         db.payments.aggregate(counted(p_pipe)).to_list(24),
-        db.expenses.aggregate(e_pipe).to_list(24),
+        db.expenses.aggregate(counted(e_pipe)).to_list(24),
     )
 
     months: dict = {}
@@ -621,7 +621,7 @@ async def _section_expense_analysis(cid: str, f: dict) -> tuple:
         {"$sort": {"exp_total": -1, "_id": 1}},
         {"$limit": 50},
     ]
-    cats = await db.expenses.aggregate(pipe).to_list(50)
+    cats = await db.expenses.aggregate(counted(pipe)).to_list(50)
 
     rows = []
     grand = 0.0
@@ -644,7 +644,7 @@ async def _section_expense_analysis_legacy(cid: str, f: dict) -> tuple:
         {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
         {"$sort": {"total": -1}},
     ]
-    cats = await db.expenses.aggregate(pipe).to_list(100)
+    cats = await db.expenses.aggregate(counted(pipe)).to_list(100)
     categories = [{"category": r["_id"] or "Uncategorized",
                    "total": round(r["total"], 2), "count": r["count"]} for r in cats]
     grand = sum(c["total"] for c in categories)

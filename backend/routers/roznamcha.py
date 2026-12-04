@@ -559,6 +559,8 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
     import second_opinion
     stamp_now = datetime.now(timezone.utc).isoformat()
     fields, outcome = second_opinion.decide(entry, status, user, None, stamp_now)
+    from wallet_spend_rejects import before_check, after_check
+    await before_check(user, entry, status, outcome)
     r = await db.roznamcha_expenses.update_one({"id": expense_id, "company_id": cid, **second_opinion.unchanged(entry)}, {"$set": fields})
     if r.matched_count == 0:
         raise HTTPException(status_code=409, detail=second_opinion.RACE)
@@ -569,6 +571,7 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
     )
     from wallet_payments import sync_check
     await sync_check(cid, wallet_expense=entry, fields=fields)
+    await after_check(user, entry, outcome)
     if r.matched_count == 0:
         raise HTTPException(status_code=404, detail="Expense not found")
     await create_audit_log(cid, "roznamcha_expense", expense_id, status, user["id"], user["name"],
