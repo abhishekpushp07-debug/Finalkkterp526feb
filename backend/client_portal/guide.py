@@ -17,15 +17,16 @@ Do not build report screens. Do not copy SitePe data into your database. Your we
 
 Files: `01-STEPS.md` (exact steps), `02-ERRORS.md` (every answer and what to do), `03-TEST.md` (how to test), `04-REPORTS.md` + `reports.json`
 (every report id, for your admin's role-wise access), `server_fastapi.py`, `server_node.js`.
+Short version with pictures: folder `docs/sitepe-client-portal-guide/` in SitePe's GitHub copy.
 
-SitePe address for this guide: **{base}** (the SitePe owner gives you the Live address after their deploy; the Live key is made in Live SitePe).
+SitePe address for this guide: **{base}** (the SitePe owner confirms the Live address; a key works only on the SitePe address it was made on).
 """
 
 STEPS = """# 01 — Steps
 
 ## 1. Keep the key on the server
 - The SitePe owner gives you a key that starts with `spk_`. Save it as a server secret named `SITEPE_CLIENT_KEY`.
-- Save the SitePe address as `SITEPE_BASE_URL` (Preview: `{base}`; Live: the address the owner gives).
+- Save the SitePe address as `SITEPE_BASE_URL`: `{base}` (the address this guide was made on; the SitePe owner confirms the Live one).
 - Never send the key to the browser, never log it, never put it in frontend code.
 
 ## 2. Server step (your backend): `POST /api/site-reports/open` (your own route, signed-in staff only)
@@ -133,13 +134,18 @@ def reports_md():
     return "\n".join(lines) + "\n"
 
 
+def files(base):
+    """name -> text of every guide file in the zip."""
+    out = {name: text.format(base=base) for name, text in (("README.md", README), ("01-STEPS.md", STEPS), ("02-ERRORS.md", ERRORS), ("03-TEST.md", TEST))}
+    out["04-REPORTS.md"] = reports_md()
+    out["reports.json"] = json.dumps({"reports": ready.catalog(), "role_examples": ready.ROLE_EXAMPLES}, indent=1, ensure_ascii=False)
+    out["server_fastapi.py"], out["server_node.js"] = FASTAPI, NODE
+    return out
+
+
 def make_zip(request):
-    base, out = base_url(request), io.BytesIO()
+    out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for name, text in (("README.md", README), ("01-STEPS.md", STEPS), ("02-ERRORS.md", ERRORS), ("03-TEST.md", TEST)):
-            z.writestr(f"sitepe-client-portal/{name}", text.format(base=base))
-        z.writestr("sitepe-client-portal/04-REPORTS.md", reports_md())
-        z.writestr("sitepe-client-portal/reports.json", json.dumps({"reports": ready.catalog(), "role_examples": ready.ROLE_EXAMPLES}, indent=1, ensure_ascii=False))
-        z.writestr("sitepe-client-portal/server_fastapi.py", FASTAPI)
-        z.writestr("sitepe-client-portal/server_node.js", NODE)
+        for name, text in files(base_url(request)).items():
+            z.writestr(f"sitepe-client-portal/{name}", text)
     return out.getvalue()
