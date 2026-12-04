@@ -12,6 +12,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from deps import create_audit_log, db, get_next_number, serialize_doc
+from rejected_rule import counting
 from labour_register import PUBLIC, clean, contractor, rights, stamp
 from master_changes import GONE
 from register_billing import BILL_TYPE, bill_lines
@@ -52,7 +53,7 @@ async def scope(user, site_id, party_id, before=None):
 
 async def billed_fixed(cid, theka_ids, skip_bill=None):
     """{(theka_id, milestone_id or None): Rs} already billed from Fixed, on all bills except one (the bill being edited)."""
-    query = {"company_id": cid, "subcontract_ids": {"$in": list(theka_ids)}, "status": {"$ne": "cancelled"}, **({"id": {"$ne": skip_bill}} if skip_bill else {})}
+    query = counting({"company_id": cid, "subcontract_ids": {"$in": list(theka_ids)}, "status": {"$ne": "cancelled"}, **({"id": {"$ne": skip_bill}} if skip_bill else {})})
     out = defaultdict(Decimal)
     async for bill in db.bills.find(query, {"_id": 0, "sc_parts": 1}):
         for part in bill.get("sc_parts") or []:
@@ -407,7 +408,7 @@ async def theka_bills(cid, thekas):
     ids = [t["id"] for t in thekas]
     if not ids:
         return {}
-    bills = await db.bills.find({"company_id": cid, "subcontract_ids": {"$in": ids}, "status": {"$ne": "cancelled"}},
+    bills = await db.bills.find(counting({"company_id": cid, "subcontract_ids": {"$in": ids}, "status": {"$ne": "cancelled"}}),
                                 {"_id": 0, "id": 1, "bill_no": 1, "bill_date": 1, "grand_total": 1, "retention_amount": 1, "withholding_amount": 1,
                                  "checked_status": 1, "sc_parts": 1, "register_refs": 1, "subcontract_ids": 1, "sc_retention": 1, "site_id": 1}).sort("bill_date", 1).to_list(2000)
     pos = await positions(cid, bills)

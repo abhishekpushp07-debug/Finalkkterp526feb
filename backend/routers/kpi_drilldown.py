@@ -20,6 +20,7 @@ from datetime import datetime, timezone, timedelta, date
 from collections import defaultdict
 from deps import db, get_current_user
 from site_status import counted_sites
+from rejected_rule import counting
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -487,7 +488,7 @@ async def _drilldown_analysis_bill_pct(cid, df, dt, s_filter, site_map, site_lis
     recs = await db.govt_receipts.find(rq, {"_id":0,"site_id":1,"net_amount":1}).to_list(None)
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
     if s_filter: bq["site_id"] = {"$in": s_filter}
-    bills = await db.bills.find(bq, {"_id":0,"site_id":1,"grand_total":1}).to_list(None)
+    bills = await db.bills.find(counting(bq), {"_id":0,"site_id":1,"grand_total":1}).to_list(None)
     rec_by_site = defaultdict(float)
     for r in recs: rec_by_site[r.get("site_id","")] += r.get("net_amount",0)
     bill_by_site = defaultdict(float)
@@ -517,8 +518,8 @@ async def _drilldown_analysis_bill_pct(cid, df, dt, s_filter, site_map, site_lis
 # Same source as Insights card #36: line items of supplier bills in the period, newest first.
 async def _drilldown_material_rates(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     site_ids = s_filter or [s["id"] for s in await _active_sites(cid)]
-    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt},
-                                 "site_id": {"$in": site_ids}},
+    bills = await db.bills.find(counting({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt},
+                                 "site_id": {"$in": site_ids}}),
                                 {"_id": 0, "bill_date": 1, "bill_no": 1, "site_id": 1, "party_id": 1, "line_items": 1}).to_list(None)
     parties = {p["id"]: p.get("name", "") for p in await db.parties.find(
         {"company_id": cid, "id": {"$in": list({b.get("party_id") for b in bills if b.get("party_id")})}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)}

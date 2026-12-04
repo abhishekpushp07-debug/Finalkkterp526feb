@@ -133,6 +133,7 @@ async def tax_report(user, start=None, end=None, site_ids=None):
             "document_total": money(bill.get("grand_total") if bill.get("grand_total") is not None else bill.get("total_amount", 0))})
         if conflict:
             conflicts.append({"source_id": bill["id"], "status": "Conflicting tax aliases; no sum inferred"})
+    documents.sort(key=lambda d: (d["date"], d["bill_no"]), reverse=True)   # newest first, never the database's own order
     totals = suppliers["tiles"]
     staff_tds = await salary_tds.period_figures(user, start, end, site_ids)
     summary = {"recorded_purchase_tax": known_sum(documents, "document_tax"),

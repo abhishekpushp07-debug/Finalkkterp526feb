@@ -27,7 +27,7 @@ def liability_expression():
 
 
 async def get_invoice(user, bill_id):
-    row = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"], **external_bill_query()}, {"_id": 0})
+    row = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"], **external_bill_query(with_rejected=True)}, {"_id": 0})
     if not row:
         from opening_adapters import opening_by_id, supplier_document, SUPPLIER_KINDS
         entry = await opening_by_id(user["company_id"], bill_id, SUPPLIER_KINDS)

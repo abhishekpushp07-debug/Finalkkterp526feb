@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 import time
 import json
 import hashlib
+from rejected_rule import counted
 
 router = APIRouter(prefix="/api/dashboard/company-insights", tags=["company-insights"])
 
@@ -704,7 +705,7 @@ async def _build_financial_kpis(company_id, company_totals, from_date, to_date, 
                 ],
             }},
         ]
-        agg_result = await db.bills.aggregate(pipeline).to_list(1)
+        agg_result = await db.bills.aggregate(counted(pipeline)).to_list(1)
         extra_dbq += 1
         if agg_result:
             all_data = agg_result[0].get("all_bills", [])
@@ -999,7 +1000,7 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
 
     try:
         # Single $facet query for bills grouped by party AND by site
-        bills_facet = await db.bills.aggregate([
+        bills_facet = await db.bills.aggregate(counted([
             {"$match": {
                 "company_id": company_id,
                 "bill_type": {"$ne": "site_transfer_bill"},
@@ -1021,7 +1022,7 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
                     {"$sort": {"billed": -1}},
                 ],
             }},
-        ]).to_list(1)
+        ])).to_list(1)
         extra_dbq += 1
 
         bills_by_party = bills_facet[0]["by_party"] if bills_facet else []
@@ -1178,14 +1179,14 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
     ret_meta = {"source": "schema_pending", "db_queries": 0, "note": "bills lack retention_amount field"}
     if schema_on:
         try:
-            ret_result = await db.bills.aggregate([
+            ret_result = await db.bills.aggregate(counted([
                 {"$match": {
                     "company_id": company_id,
                     "bill_date": {"$gte": from_date, "$lte": to_date},
                     "bill_type": {"$ne": "site_transfer_bill"},
                 }},
                 {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$retention_amount", 0]}}}},
-            ]).to_list(1)
+            ])).to_list(1)
             extra_dbq += 1
             retention_money = round(ret_result[0]["total"], 2) if ret_result and ret_result[0].get("total") else 0.0
             ret_meta = {"source": "bills_aggregate", "db_queries": 1}
@@ -1237,7 +1238,7 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
     if schema_on:
         try:
             as_of = to_date
-            overdue_result = await db.bills.aggregate([
+            overdue_result = await db.bills.aggregate(counted([
                 {"$match": {
                     "company_id": company_id,
                     "bill_type": {"$ne": "site_transfer_bill"},
@@ -1254,7 +1255,7 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
                     "count_result": [{"$count": "n"}],
                     "sum_result": [{"$group": {"_id": None, "amount": {"$sum": "$_outstanding"}}}],
                 }},
-            ]).to_list(1)
+            ])).to_list(1)
             extra_dbq += 1
 
             if overdue_result:
@@ -1384,7 +1385,7 @@ async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date, sche
         prev_month_end = (d_to_date.replace(day=1) - __import__('datetime').timedelta(days=1)).isoformat()
         prev_month_start = date.fromisoformat(prev_month_end).replace(day=1).isoformat()
 
-        mom_result = await db.bills.aggregate([
+        mom_result = await db.bills.aggregate(counted([
             {"$match": {
                 "company_id": company_id,
                 "bill_type": {"$ne": "site_transfer_bill"},
@@ -1400,7 +1401,7 @@ async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date, sche
                     {"$group": {"_id": None, "total": {"$sum": "$grand_total"}}},
                 ],
             }},
-        ]).to_list(1)
+        ])).to_list(1)
         extra_dbq += 1
 
         if mom_result:

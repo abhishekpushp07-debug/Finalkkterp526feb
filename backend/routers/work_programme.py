@@ -12,6 +12,7 @@ import uuid as uuid_mod
 
 from deps import db, get_current_user, create_audit_log
 from transaction_queries import assert_site_access, site_scope
+from rejected_rule import counting
 
 
 async def _wp_site_guard(request: Request, user: dict = Depends(get_current_user)):
@@ -650,7 +651,7 @@ async def helper_latest_rate(item_id: str, site_id: Optional[str] = None, user: 
     # 1. Site latest purchase
     if site_id:
         pipeline = [
-            {"$match": {"company_id": cid, "site_id": site_id}},
+            {"$match": counting({"company_id": cid, "site_id": site_id})},
             {"$sort": {"bill_date": -1, "created_at": -1}},
             {"$unwind": "$line_items"},
             {"$match": {"$or": [{"line_items.item_id": item_id}, {"line_items.item_name": item_id}]}},
@@ -666,7 +667,7 @@ async def helper_latest_rate(item_id: str, site_id: Optional[str] = None, user: 
 
     # 2. Company latest purchase (any site)
     pipeline = [
-        {"$match": {"company_id": cid}},
+        {"$match": counting({"company_id": cid})},
         {"$sort": {"bill_date": -1, "created_at": -1}},
         {"$unwind": "$line_items"},
         {"$match": {"$or": [{"line_items.item_id": item_id}, {"line_items.item_name": item_id}]}},

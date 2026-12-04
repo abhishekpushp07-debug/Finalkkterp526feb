@@ -9,6 +9,7 @@ S3_PROFIT_ENGINE_ORACLE_V1 = ENABLED (legacy path removed).
 """
 from collections import defaultdict
 from deps import db, get_payable_party_types
+from rejected_rule import counting
 from site_status import counted_sites
 from report_logic_canonical.oracle import canonical_snapshot
 
@@ -40,7 +41,7 @@ async def calculate_profit(
         if date_from: bq_all["bill_date"]["$gte"] = date_from
         if date_to:   bq_all["bill_date"]["$lte"] = date_to
     all_bills = await db.bills.find(
-        bq_all, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1}
+        counting(bq_all), {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1}
     ).to_list(None)
     bills_by_type = defaultdict(float)
     for b in all_bills:

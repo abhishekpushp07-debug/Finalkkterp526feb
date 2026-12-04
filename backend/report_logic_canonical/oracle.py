@@ -41,6 +41,7 @@ from typing import Optional, List, Tuple
 from collections import defaultdict
 from payment_mirrors import CASH_MIRROR_MODULES
 from deps import db
+from rejected_rule import counting
 
 CANONICAL_VERSION = "2.0.0"
 
@@ -190,7 +191,7 @@ async def canonical_bills(
 
     # Use aggregate to avoid to_list(10000) truncation on large collections
     agg_pipeline = [
-        {"$match": q},
+        {"$match": counting(q)},
         {"$group": {
             "_id": {"$ifNull": ["$bill_type", "other"]},
             "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
@@ -224,7 +225,7 @@ async def canonical_transfer_bills(
     _sq(q, site_ids)
     _dq(q, "bill_date", date_from, date_to)
     agg = await db.bills.aggregate([
-        {"$match": q},
+        {"$match": counting(q)},
         {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
     ]).to_list(1)
     total = round(agg[0]["total"] if agg else 0, 2)
@@ -647,7 +648,7 @@ async def canonical_party_outstanding(
         (date_from and bq["bill_date"].__setitem__("$gte", date_from)) or None; \
         (date_to   and bq["bill_date"].__setitem__("$lte", date_to))   or None
     bills_agg = await db.bills.aggregate([
-        {"$match": bq},
+        {"$match": counting(bq)},
         {"$group": {"_id": "$party_id", "total": {"$sum": {"$subtract": [{"$ifNull": ["$grand_total", "$total_amount"]}, {"$ifNull": ["$withholding_amount", 0]}]}}}},
     ]).to_list(None)
     bills_by_party: dict = {r["_id"]: r["total"] for r in bills_agg}

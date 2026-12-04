@@ -24,6 +24,7 @@ import asyncio
 import time
 import json
 import logging
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/dashboard/company-report", tags=["dashboard-widgets"])
 logger = logging.getLogger("dashboard_widgets")
@@ -136,7 +137,7 @@ async def compute_partb_site_table(
     (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, transfer_moves),
      rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid, live_parts) = await asyncio.gather(
         asyncio.sleep(0, []) if live_rule else db.bills.aggregate([
-            {"$match": bill_match},
+            {"$match": counting(bill_match)},
             {"$group": {"_id": "$site_id", "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
         ]).to_list(500),
         asyncio.sleep(0, []) if live_rule else db.payments.aggregate([

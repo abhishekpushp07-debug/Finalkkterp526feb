@@ -1,0 +1,26 @@
+"""Checking golden rule, Phase 2 (owner 2026-12): a final Rejected entry stays in its own list, entry page, Checking and history
+(named Rejected), but its value counts nowhere: no total, balance, ledger, due, GST / TDS, stock, export, owner app or client portal."""
+REJECTED = "rejected"
+# "$nor" (not a checked_status key), so merging it into a query never overwrites that query's own checked filter
+COUNTS = {"$nor": [{"checked_status": REJECTED}]}
+# Modules whose Rejected entries already count nowhere (Phase 2 goes module by module; each pocket adds its collections)
+RULE_ON = frozenset({"bills"})
+
+
+def counts(doc):
+    return (doc or {}).get("checked_status") != REJECTED
+
+
+def counting(query):
+    """The same Mongo query, without final Rejected entries."""
+    return {"$and": [query, COUNTS]} if "$nor" in query else {**query, **COUNTS}
+
+
+def counting_for(collection, query):
+    """For code that reads many modules by name: the rule applies to the modules already switched on."""
+    return counting(query) if collection in RULE_ON else query
+
+
+def counted(pipeline):
+    """An aggregation pipeline that first leaves out final Rejected entries."""
+    return [{"$match": COUNTS}, *pipeline]

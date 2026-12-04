@@ -12,6 +12,7 @@ from fastapi import HTTPException
 
 from bill_settlement_core import positions
 from deps import db
+from rejected_rule import counting
 from labour_deals import sees_money
 from labour_register import DAY_TYPES, PUBLIC, today
 from master_changes import GONE
@@ -63,7 +64,7 @@ async def entry_facts(cid, ids, start, end):
     out = {t: {"kaam": {}, "haazri": {}, "entries": 0, "haazri_amount": Decimal(0), "kaam_amount": Decimal(0), "unbilled": 0, "unbilled_amount": Decimal(0)} for t in ids}
     rows = await db.labour_register.find({"company_id": cid, "subcontract_id": {"$in": ids}, "status": "active", "entry_date": {"$lte": end}},
                                          ENTRY_FIELDS).to_list(None)
-    billed_by = {b["id"]: b["bill_date"] for b in await db.bills.find({"company_id": cid, "id": {"$in": list({e["bill_id"] for e in rows if e.get("bill_id")})}},
+    billed_by = {b["id"]: b["bill_date"] for b in await db.bills.find(counting({"company_id": cid, "id": {"$in": list({e["bill_id"] for e in rows if e.get("bill_id")})}}),
                                                                      {"_id": 0, "id": 1, "bill_date": 1}).to_list(None)}
     for e in rows:
         f, inside = out[e["subcontract_id"]], not start or e["entry_date"] >= start
@@ -92,7 +93,7 @@ async def entry_facts(cid, ids, start, end):
 async def bill_facts(cid, ids, start, end):
     """Per theka: its share of every subcontract bill up to To (money for From..To, retention held as of To) and the bill list."""
     out = {t: {"money": defaultdict(Decimal), "bills": []} for t in ids}
-    bills = await db.bills.find({"company_id": cid, "subcontract_ids": {"$in": ids}, "status": {"$ne": "cancelled"}, "bill_date": {"$lte": end}},
+    bills = await db.bills.find(counting({"company_id": cid, "subcontract_ids": {"$in": ids}, "status": {"$ne": "cancelled"}, "bill_date": {"$lte": end}}),
                                 BILL_FIELDS).sort("bill_date", 1).to_list(None)
     pos = await positions(cid, bills, end)
     for b in bills:

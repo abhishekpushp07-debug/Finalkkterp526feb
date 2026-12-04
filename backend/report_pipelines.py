@@ -13,6 +13,7 @@ from typing import Optional
 from deps import db
 from site_status import counted_sites
 from feature_flags import flag_enabled
+from rejected_rule import counting
 
 
 def _bill_transfer_exclude():
@@ -57,7 +58,7 @@ async def pipeline_money_summary(
     With: 4 parallel $group aggregations
     Sort rule: table sorted by net desc (matches old Python sort)
     """
-    bq = _build_match(cid, "bill_date",    site_filter, from_date, to_date, _bill_transfer_exclude())
+    bq = counting(_build_match(cid, "bill_date",    site_filter, from_date, to_date, _bill_transfer_exclude()))
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
     rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date)
@@ -154,7 +155,7 @@ async def pipeline_due_summary(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace to_list(50k) bills + to_list(50k) payments with $group per party."""
-    bq = _build_match(cid, "bill_date",    site_filter, from_date, to_date, _bill_transfer_exclude())
+    bq = counting(_build_match(cid, "bill_date",    site_filter, from_date, to_date, _bill_transfer_exclude()))
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
 
     bills_by_party, pmts_by_party, parties = await asyncio.gather(
@@ -203,7 +204,7 @@ async def pipeline_expense_summary(
 ) -> dict:
     """Replace to_list(10k) expenses with $group by category + site."""
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date)
-    bq = _build_match(cid, "bill_date",    site_filter, from_date, to_date)
+    bq = counting(_build_match(cid, "bill_date",    site_filter, from_date, to_date))
 
     by_cat, by_site, total_r = await asyncio.gather(
         db.expenses.aggregate([
@@ -270,7 +271,7 @@ async def pipeline_bills_detail(
     cursor_date: str = None, cursor_id: str = None
 ) -> dict:
     """Cursor-based bills list — already uses indexes, add projection."""
-    q = _build_match(cid, "bill_date", site_filter, from_date, to_date)
+    q = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date))
     if cursor_date and cursor_id:
         q["$or"] = [{"bill_date": {"$lt": cursor_date}},
                     {"bill_date": cursor_date, "_id": {"$lt": cursor_id}}]
@@ -292,7 +293,7 @@ async def pipeline_supplier_due_summary(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace N+1 party loop with single $group aggregation."""
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude())
+    bq = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude()))
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
     if supplier_filter:
         bq["party_id"] = {"$in": supplier_filter}
@@ -363,7 +364,7 @@ async def pipeline_site_money_snapshot(
 ) -> dict:
     """Replace N site loops with 3 parallel $group aggregations."""
     rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude())
+    bq = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude()))
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
 
     rcpts_by_site, bills_by_site, pmts_by_site, sites = await asyncio.gather(
@@ -424,7 +425,7 @@ async def pipeline_site_cost_split(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace N site loops with $group by site + bill_type."""
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude())
+    bq = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude()))
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date, {"expense_type": {"$ne": "salary"}})
 
     bills_agg, exps_agg, sites = await asyncio.gather(
@@ -488,7 +489,7 @@ async def pipeline_site_cost_split(
 # ══ RPT-B4: sites/due-snapshot ═══════════════════════════════════════════
 async def pipeline_site_due_snapshot(cid: str, site_filter: list) -> dict:
     """Replace N site loops with $group by site + type."""
-    bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}
+    bq = counting({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}})
     pq = {"company_id": cid}
     if site_filter:
         bq["site_id"] = {"$in": site_filter}
@@ -594,7 +595,7 @@ async def pipeline_party_summary(
     if party_type_filter:
         pq["party_type"] = {"$in": party_type_filter}
 
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}})
+    bq = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}}))
     payq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
 
     bills_agg, pmts_agg, parties = await asyncio.gather(
@@ -651,7 +652,7 @@ async def pipeline_where_money_went(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace 6+ to_list calls with parallel $group aggregations."""
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date)
+    bq = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date))
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date, {"expense_type": {"$ne": "salary"}})
     spq = _build_match(cid, "payment_date", None, from_date, to_date)
 
@@ -862,7 +863,7 @@ async def pipeline_due_vs_paid(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace N party loops with parallel $group aggregations."""
-    bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}
+    bq = counting({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}})
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
     if site_filter:
         bq["site_id"] = {"$in": site_filter}
@@ -955,7 +956,7 @@ async def pipeline_detailed_analysis(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Detailed financial analysis with breakdowns."""
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date)
+    bq = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date))
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
     rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
 
@@ -1006,7 +1007,7 @@ async def pipeline_financial_summary(
     total_expense = v["bills_external"] + v["daily_kharch"] + v["salary"] + v["roznamcha"] + v["bg_charges"] + v["p2_commission"]
 
     # Still need per-type and per-category breakdowns (oracle doesn't provide)
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}})
+    bq = counting(_build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}}))
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date)
     bills_by_type, exps_by_cat = await asyncio.gather(
         db.bills.aggregate([{"$match": bq}, {"$group": {"_id": "$bill_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(20),

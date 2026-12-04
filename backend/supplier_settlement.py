@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from deps import db
+from rejected_rule import COUNTS
 from transaction_queries import assert_site_access
 
 
@@ -20,9 +21,11 @@ def unreversed_at(cutoff):
     return {"$or": [{"$eq": [reversal_date, None]}, {"$gt": [reversal_date, cutoff]}]}
 
 
-def external_bill_query():
-    return {"bill_type": {"$ne": "site_transfer_bill"},
-            "document_type": {"$ne": "site_to_site"}, "status": {"$ne": "cancelled"}}
+def external_bill_query(with_rejected=False):
+    """Supplier / labour bills that count. A final Rejected bill counts nowhere (rejected_rule); a list or an entry page
+    passes with_rejected=True, so the bill stays visible there, named Rejected."""
+    query = {"bill_type": {"$ne": "site_transfer_bill"}, "document_type": {"$ne": "site_to_site"}, "status": {"$ne": "cancelled"}}
+    return query if with_rejected else {**query, **COUNTS}
 
 
 class PaymentAllocation(BaseModel):

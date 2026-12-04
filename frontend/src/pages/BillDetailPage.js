@@ -22,6 +22,7 @@ import { ScBillFacts } from '../components/labour/subcontract/ScBillFacts';
 import { InvoiceGroupCard } from '../components/bills/InvoiceGroupCard';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { ChargeGstNote } from '../components/entry/PricingParts';
+import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -69,8 +70,9 @@ const BillDetailPage = () => {
             {bill.supplier_invoice_no && <p className="text-sm text-slate-600 break-all" data-testid="bill-supplier-invoice-no">Supplier invoice no: <b className="text-slate-800">{bill.supplier_invoice_no}</b></p>}
             <div className="flex items-center gap-3 mt-1">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeInfo.style}`}>{typeInfo.label}</span>
-              <span className={bill.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{bill.checked_status}</span>
+              <CheckStatusBadge status={bill.checked_status} testId="bill-check-status" />
             </div>
+            <RejectedNote status={bill.checked_status} testId="bill-rejected-note" />
           </div>
         </div>
         <div className="flex items-center gap-2">

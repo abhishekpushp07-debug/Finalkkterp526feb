@@ -7,6 +7,7 @@ from supplier_settlement import money
 from status_salary import salary_components, bounded
 from status_commission import commission_components
 from profit_rules import (advance_rows, supplier_advance_rows, govt_cost, independent_payment_query, WALLET_KHARCH, pc_match)
+from rejected_rule import counting_for
 
 LABELS = {"non_supplier_cost": "Non-supplier payments", "other_cost": "Other cost", "pc_cost": "PC", "total_cost": "Total expense excl suppl",
           "total_expense": "Total Expense", "supplier_payment": "Supplier payment (sirf jaankari)", "bill_value": "Bill Value (supplier)",
@@ -80,7 +81,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
                          "basis": f"Aaya {money(p['received'])} · Bheja {money(p['sent'])} · farak {p['counted_as']}"})
 
     async def add(collection, date_field, amount_field, source, extra=None):
-        docs = await bounded(db[collection].find({**base, date_field: {"$gte": start, "$lte": end}, **(extra or {})}, {"_id": 0}))
+        docs = await bounded(db[collection].find(counting_for(collection, {**base, date_field: {"$gte": start, "$lte": end}, **(extra or {})}), {"_id": 0}))
         for doc in docs:
             amount = doc.get(amount_field)
             if collection == "bills":

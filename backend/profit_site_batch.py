@@ -9,6 +9,7 @@ from collections import defaultdict
 from deps import db
 from profit_rules import GOVT_INCOME_EXPR, GOVT_COST_EXPR, COST_MIRROR_MODULES, WALLET_SPEND, OWN_ENGINE_TYPES, pc_by_site
 from report_logic_canonical.oracle import _dq
+from rejected_rule import counting_for
 
 
 def _q(company_id, site_ids, field, date_from, date_to, **extra):
@@ -20,7 +21,7 @@ def _q(company_id, site_ids, field, date_from, date_to, **extra):
 async def _by_site(collection, match, sums, extra_key=None, before_group=()):
     """Totals per site. With extra_key the rows keep the oracle's own sub-groups, added up per site as the oracle adds them."""
     key = {"site": "$site_id", "sub": extra_key} if extra_key is not None else "$site_id"
-    rows = await db[collection].aggregate([{"$match": match}, *before_group, {"$group": {"_id": key, **sums}}]).to_list(None)
+    rows = await db[collection].aggregate([{"$match": counting_for(collection, match)}, *before_group, {"$group": {"_id": key, **sums}}]).to_list(None)
     out = defaultdict(lambda: {name: 0 for name in sums})
     for row in rows:
         site = row["_id"]["site"] if extra_key is not None else row["_id"]

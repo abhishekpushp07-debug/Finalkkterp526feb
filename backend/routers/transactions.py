@@ -432,7 +432,7 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     if party_id: query["party_id"] = party_id
     if bill_type: query["bill_type"] = bill_type
     if not include_internal and bill_type != "site_transfer_bill":
-        query.update(external_bill_query())
+        query.update(external_bill_query(with_rejected=True))
         if bill_type: query["bill_type"] = bill_type
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["bill_date"] = {"$gte": from_date}
@@ -505,7 +505,9 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         raise HTTPException(409, "Internal transfers are not supplier purchase invoices")
     adjustment_parent = None
     if request.adjustment_of_bill_id:
-        adjustment_parent = await db.bills.find_one({"id": request.adjustment_of_bill_id, "company_id": user["company_id"], **external_bill_query()}, {"_id": 0})
+        adjustment_parent = await db.bills.find_one({"id": request.adjustment_of_bill_id, "company_id": user["company_id"], **external_bill_query(with_rejected=True)}, {"_id": 0})
+        if adjustment_parent and adjustment_parent.get("checked_status") == "rejected":
+            raise HTTPException(409, "Rejected bill ka adjustment nahi banta; pehle bill Edit karke Checking se pass karaiye")
         if not adjustment_parent or adjustment_parent["site_id"] != request.site_id or adjustment_parent["party_id"] != request.party_id:
             raise HTTPException(400, "Adjustment must preserve its source supplier and site")
         if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill"):

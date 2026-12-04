@@ -17,6 +17,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, HTTPException
 
 from deps import db, get_current_user, get_payable_party_types
+from rejected_rule import counting, counting_for
 
 logger = logging.getLogger("company_report")
 
@@ -114,7 +115,7 @@ async def _live_summary_totals(company_id: str, from_date: str, to_date: str,
         pay_match["party_type"] = party_type
 
     async def _sum(coll, match, field):
-        pipe = [{"$match": match}, {"$group": {"_id": None, "t": {"$sum": f"${field}"}, "c": {"$sum": 1}}}]
+        pipe = [{"$match": counting_for(coll, match)}, {"$group": {"_id": None, "t": {"$sum": f"${field}"}, "c": {"$sum": 1}}}]
         r = await db[coll].aggregate(pipe).to_list(1)
         return (r[0]["t"], r[0]["c"]) if r else (0.0, 0)
 
@@ -270,7 +271,7 @@ async def _section_cost_breakup(cid: str, f: dict) -> tuple:
         match["party_type"] = f["party_type"]
 
     pipe = [
-        {"$match": match},
+        {"$match": counting(match)},
         {"$group": {
             "_id": None,
             "material_total": {"$sum": "$total_amount"},
@@ -303,7 +304,7 @@ async def _section_party_summary(cid: str, f: dict) -> tuple:
         match["party_type"] = f["party_type"]
 
     bill_pipe = [
-        {"$match": match},
+        {"$match": counting(match)},
         {"$group": {"_id": "$party_id", "billed": {"$sum": "$grand_total"},
                     "bill_count": {"$sum": 1}}},
         {"$sort": {"billed": -1}}, {"$limit": 50},
@@ -354,7 +355,7 @@ async def _section_site_comparison(cid: str, f: dict) -> tuple:
     exp_match = {**match_base, "expense_date": {"$gte": f["from"], "$lte": f["to"]}}
 
     grp = {"_id": "$site_id"}
-    bill_pipe = [{"$match": bill_match},
+    bill_pipe = [{"$match": counting(bill_match)},
                  {"$group": {**grp, "billed": {"$sum": "$grand_total"}, "cnt": {"$sum": 1}}}]
     pay_pipe = [{"$match": pay_match},
                 {"$group": {**grp, "paid": {"$sum": "$amount"}, "cnt": {"$sum": 1}}}]
@@ -407,7 +408,7 @@ async def _section_monthly_trend(cid: str, f: dict) -> tuple:
         b_match["party_type"] = f["party_type"]
 
     b_pipe = [
-        {"$match": b_match},
+        {"$match": counting(b_match)},
         {"$group": {"_id": {"$substr": ["$bill_date", 0, 7]},
                     "billed": {"$sum": "$grand_total"}, "cnt": {"$sum": 1}}},
         {"$sort": {"_id": 1}},
@@ -473,7 +474,7 @@ async def _section_monthly_trend_legacy(cid: str, f: dict) -> tuple:
 
     async def _monthly(coll, date_field, amount_field, date_from, date_to):
         pipe = [
-            {"$match": {**match_base, date_field: {"$gte": date_from, "$lte": date_to}}},
+            {"$match": counting_for(coll, {**match_base, date_field: {"$gte": date_from, "$lte": date_to}})},
             {"$group": {"_id": {"$substr": [f"${date_field}", 0, 7]},
                         "total": {"$sum": f"${amount_field}"}, "count": {"$sum": 1}}},
             {"$sort": {"_id": 1}},
@@ -522,7 +523,7 @@ async def _section_outstanding(cid: str, f: dict) -> tuple:
         pay_match["party_type"] = f["party_type"]
 
     b_pipe = [
-        {"$match": bill_match},
+        {"$match": counting(bill_match)},
         {"$group": {"_id": "$party_type", "os_billed": {"$sum": "$grand_total"}, "os_bill_count": {"$sum": 1}}},
     ]
     p_pipe = [
@@ -567,7 +568,7 @@ async def _section_outstanding_legacy(cid: str, f: dict) -> tuple:
 
     async def _by_type(coll, match, sum_field):
         pipe = [
-            {"$match": match},
+            {"$match": counting_for(coll, match)},
             {"$group": {"_id": "$party_type", "total": {"$sum": f"${sum_field}"}, "count": {"$sum": 1}}},
         ]
         return await db[coll].aggregate(pipe).to_list(10)

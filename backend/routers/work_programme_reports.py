@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from deps import db, get_current_user
 from transaction_queries import assert_site_access
+from rejected_rule import counting
 
 
 async def _enforce_wp_scope(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
@@ -173,7 +174,7 @@ async def r2_stage_material_inflow(site_id: str, stage_id: Optional[str] = None,
     q = {"company_id": cid, "site_id": site_id}
     if date_from: q["bill_date"] = {"$gte": date_from}
     if date_to: q.setdefault("bill_date", {})["$lte"] = date_to
-    bills = await db.bills.find(q, {"_id": 0, "bill_no": 1, "bill_date": 1, "party_name": 1, "line_items": 1}).to_list(None)
+    bills = await db.bills.find(counting(q), {"_id": 0, "bill_no": 1, "bill_date": 1, "party_name": 1, "line_items": 1}).to_list(None)
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
     stage_map = {s["id"]: s["stage_name"] for s in stages}
     rows = []
@@ -212,7 +213,7 @@ async def r3_stage_consumption_vs_target(site_id: str, user: dict = Depends(get_
             achieved[k]["amt"] += abs(ti.get("quantity", 0)) * ti.get("rate", 0)
     # Get site latest rates for amount variance
     rate_cache = {}
-    bills = await db.bills.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "line_items": 1, "bill_date": 1}).sort("bill_date", -1).to_list(None)
+    bills = await db.bills.find(counting({"company_id": cid, "site_id": site_id}), {"_id": 0, "line_items": 1, "bill_date": 1}).sort("bill_date", -1).to_list(None)
     for b in bills:
         for li in b.get("line_items", []):
             iid = li.get("item_id") or li.get("item_name", "")

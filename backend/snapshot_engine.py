@@ -19,6 +19,7 @@ from datetime import datetime, timezone, timedelta
 from typing import Optional
 
 from deps import db
+from rejected_rule import counted, counting_for
 
 logger = logging.getLogger("snapshot")
 
@@ -86,13 +87,13 @@ def _snap_id(snap_type: str, company_id: str, period_start: str,
 
 async def _agg_sum(collection: str, match: dict, sum_field: str) -> float:
     """Sum a field across matching docs."""
-    pipeline = [{"$match": match}, {"$group": {"_id": None, "total": {"$sum": f"${sum_field}"}}}]
+    pipeline = [{"$match": counting_for(collection, match)}, {"$group": {"_id": None, "total": {"$sum": f"${sum_field}"}}}]
     r = await db[collection].aggregate(pipeline).to_list(1)
     return r[0]["total"] if r else 0.0
 
 
 async def _agg_count(collection: str, match: dict) -> int:
-    return await db[collection].count_documents(match)
+    return await db[collection].count_documents(counting_for(collection, match))
 
 
 async def _build_daily_financials(company_id: str, date: str,
@@ -198,7 +199,7 @@ async def _build_monthly_party_dues(company_id: str, year_month: str) -> dict:
         {"$sort": {"billed": -1}},
         {"$limit": 50},
     ]
-    top_billers = await db.bills.aggregate(pipeline).to_list(50)
+    top_billers = await db.bills.aggregate(counted(pipeline)).to_list(50)
     return {
         "top_billers": [{"party_id": r["_id"], "billed": r["billed"], "count": r["count"]}
                         for r in top_billers],

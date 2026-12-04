@@ -11,6 +11,7 @@ from financial_report_common import complete, report
 from supplier_settlement import money
 from wp_sources import (as_of_month, load_wp, material_key, month_bounds, month_key, need_left, on_hand, pct, q3,
                         stage_name, stock_use, today, wp_sites)
+from rejected_rule import counting
 
 BASIS = ("WP executed = the work programme's executed qty / value per stage item (auto from net stock use, manual only where no movement "
          "exists). Stock used = net consumption from inventory (issues − linked unused returns) up to the as-of date. Variance = WP executed − "
@@ -409,8 +410,8 @@ async def material_vs_budget(user, site_ids=None, as_of=None):
     rows = stage_items(c)
     items = by_item(rows)
     bought = defaultdict(float)
-    for b in await complete("bills", {"company_id": user["company_id"], "site_id": {"$in": list(c["names"])}, "bill_type": "supplier_bill",
-                                      "bill_date": {"$lte": c["as_of"]}}, projection={"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1}):
+    for b in await complete("bills", counting({"company_id": user["company_id"], "site_id": {"$in": list(c["names"])}, "bill_type": "supplier_bill",
+                                      "bill_date": {"$lte": c["as_of"]}}), projection={"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1}):
         bought[b["site_id"]] += b.get("grand_total", b.get("total_amount")) or 0
     sites = []
     for s in c["sites"]:

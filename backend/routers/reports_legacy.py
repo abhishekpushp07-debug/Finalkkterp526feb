@@ -8,6 +8,7 @@ import io
 from deps import db as raw_db, get_current_user
 from access_control.report_reader import ReportDBProxy, ReportCacheProxy, current_report_sites
 from cache import report_cache as raw_report_cache, cache_key
+from rejected_rule import counting
 
 db = ReportDBProxy(raw_db)
 report_cache = ReportCacheProxy(raw_report_cache)
@@ -153,7 +154,7 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
         if party_type: query["party_type"] = party_type
         if from_date: query["bill_date"] = {"$gte": from_date}
         if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
-        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(None)
+        bills = await db.bills.find(counting(query), {"_id": 0}).sort("bill_date", -1).to_list(None)
         headers = ["Bill No", "Date", "Type", "Site", "Party", "Amount", "Status"]
         for i, h in enumerate(headers): worksheet.write(0, i, h, header_fmt)
         _sids = {b.get("site_id") for b in bills if b.get("site_id")}
@@ -217,7 +218,7 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
         if party_type: query["party_type"] = party_type
         if from_date: query["bill_date"] = {"$gte": from_date}
         if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
-        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(None)
+        bills = await db.bills.find(counting(query), {"_id": 0}).sort("bill_date", -1).to_list(None)
         data = [["Bill No", "Date", "Type", "Site", "Party", "Amount", "Status"]]
         _sids = {b.get("site_id") for b in bills if b.get("site_id")}
         _pids = {b.get("party_id") for b in bills if b.get("party_id")}
@@ -237,7 +238,7 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
         parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
         data = [["Party", "Type", "Billed", "Paid", "Outstanding"]]
         for p in parties:
-            b_list = await db.bills.find({"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
+            b_list = await db.bills.find(counting({"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}), {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
             p_list = await db.payments.find({"company_id": company_id, "party_id": p["id"]}, {"_id": 0, "amount": 1}).to_list(1000)
             billed = sum(x.get("grand_total", x.get("total_amount", 0)) for x in b_list); paid = sum(x.get("amount", 0) for x in p_list)
             opening = p.get("opening_balance", 0)

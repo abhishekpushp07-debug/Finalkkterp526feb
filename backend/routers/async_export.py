@@ -18,6 +18,7 @@ from typing import Optional
 from datetime import datetime, timezone
 from deps import db, get_current_user
 import uuid, os, time, logging, csv, io
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/async-export", tags=["Async Export"])
 logger = logging.getLogger("export")
@@ -256,7 +257,7 @@ async def _run_ledger_export(job_id: str, company_id: str, user_id: str, user_na
 
         # Get all bills for this party (excluding site transfer bills)
         bills = await db.bills.find(
-            {"company_id": company_id, "party_id": party_id, "bill_type": {"$ne": "site_transfer_bill"}},
+            counting({"company_id": company_id, "party_id": party_id, "bill_type": {"$ne": "site_transfer_bill"}}),
             {"_id": 0, "bill_no": 1, "bill_date": 1, "grand_total": 1, "site_id": 1}
         ).sort([("bill_date", 1), ("id", 1)]).to_list(None)
 

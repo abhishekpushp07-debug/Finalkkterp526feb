@@ -12,6 +12,7 @@ from opening_contracts import opening_signed
 from profit_rules import COST_MIRROR_MODULES, WALLET_SPEND
 from status_transfers import transfer_components
 from supplier_settlement import money, external_bill_query
+from rejected_rule import counting
 
 SUPPLIER = "supplier"
 BILL_TYPE_KIND = {"supplier": SUPPLIER, "supplier_bill": SUPPLIER}
@@ -183,7 +184,7 @@ async def compute(user, df, dt):
     old_bills_q = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": site_ids}}
     events, old_bills, pay, (_, moves), names = await asyncio.gather(
         supplier_events(cid, party_types),
-        db.bills.find(old_bills_q, {"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1, "party_id": 1, "party_type": 1, "bill_type": 1}).to_list(None),
+        db.bills.find(counting(old_bills_q), {"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1, "party_id": 1, "party_type": 1, "bill_type": 1}).to_list(None),
         payment_buckets(cid, df, dt, site_ids, old_payable),
         transfer_components(cid, df, dt, site_ids),
         db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(None))

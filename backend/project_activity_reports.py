@@ -15,6 +15,7 @@ from supplier_reports import supplier_report
 from supplier_settlement import money
 from wp_progress_reports import progress
 from wp_sources import q3, today
+from rejected_rule import counting
 
 OWNER = ("Kharcha = bill raised / salary earned / advance until adjusted / interest accrued (owner's rule, same as Q18 and Q21); "
          "paid = cash, never kharcha; due = what is payable now.")
@@ -35,7 +36,7 @@ def party_summary(rows):
 async def monthly_party(user, ids, start, end):
     scope = scoped(user)
     bills, pays = await asyncio.gather(
-        complete("bills", {**scope, "party_id": {"$in": ids}, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": start, "$lte": end}},
+        complete("bills", counting({**scope, "party_id": {"$in": ids}, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": start, "$lte": end}}),
                  projection={"_id": 0, "bill_date": 1, "grand_total": 1, "total_amount": 1}),
         complete("payments", {**scope, "party_id": {"$in": ids}, "payment_date": {"$gte": start, "$lte": end}}, projection={"_id": 0, "payment_date": 1, "amount": 1}))
     months = defaultdict(lambda: {"billed": 0.0, "paid": 0.0})

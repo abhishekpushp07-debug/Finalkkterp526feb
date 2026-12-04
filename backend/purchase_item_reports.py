@@ -2,6 +2,7 @@
 from collections import defaultdict
 from financial_report_common import complete, scoped, period_bounds, report, known_sum
 from supplier_settlement import external_bill_query, money
+from rejected_rule import counting
 
 
 async def item_purchase_report(user, start=None, end=None, site_ids=None, supplier_ids=None, item_ids=None, rates=False):
@@ -13,7 +14,7 @@ async def item_purchase_report(user, start=None, end=None, site_ids=None, suppli
     bills = await complete("bills", {**base, **external_bill_query(), "bill_date": dates})
     pending = await complete("challans", {**base, "challan_date": dates})
     # The reverse link is authoritative even if an old conversion flag is absent.
-    linked = await complete("bills", {**base, "source_challan_id": {"$in": [c["id"] for c in pending]}}, projection={"_id": 0, "source_challan_id": 1, "bill_date": 1})
+    linked = await complete("bills", counting({**base, "source_challan_id": {"$in": [c["id"] for c in pending]}}), projection={"_id": 0, "source_challan_id": 1, "bill_date": 1})
     converted = {b["source_challan_id"] for b in linked if b.get("bill_date") and b["bill_date"] <= end}
     linked_ids = {b["source_challan_id"] for b in linked if b.get("bill_date")}
     unresolved = [c for c in pending if (c.get("is_converted") or c.get("converted_bill_id")) and c["id"] not in linked_ids]

@@ -9,6 +9,7 @@ from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/outstanding", tags=["Outstanding"])
 
@@ -58,7 +59,7 @@ async def outstanding_payables(
     if checked and checked != "all": bill_match["checked_status"] = checked
 
     bill_agg = await db.bills.aggregate([
-        {"$match": bill_match},
+        {"$match": counting(bill_match)},
         {"$group": {
             "_id": "$party_id",
             "total_billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},

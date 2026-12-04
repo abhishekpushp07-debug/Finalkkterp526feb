@@ -20,6 +20,7 @@ import { DirectBillSwitch } from '../components/bills/DirectBillSwitch';
 import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
 import { useDirectBill } from '../hooks/useDirectBill';
 import { todayIST } from '../utils/istDate';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
 const BILL_TYPES = [
   { value: 'supplier_bill',      label: 'Supplier' },
@@ -154,7 +155,7 @@ const BillsPage = () => {
         {r.vehicle_nos && <p className="text-slate-500 break-words" title="Vehicle No">{r.vehicle_nos}</p>}
       </div>
     ) },
-    { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
+    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckStatusText status={r.checked_status} testId={`bill-check-${r.id}`} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="bill" entityId={r.id} count={(r.attachments || []).length} />
@@ -264,6 +265,8 @@ const BillsPage = () => {
                 <option value="all">All Status</option>
                 <option value="unchecked">Unchecked</option>
                 <option value="checked">Checked</option>
+                <option value="flagged">2nd Opinion</option>
+                <option value="rejected">Rejected</option>
               </select>
 
               {/* Advanced toggle */}

@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
 from deps import create_audit_log, db
+from rejected_rule import counting, counts
 from labour_register import PUBLIC, clean, contractor, number, rights, services_of, site_ids_of, stamp
 from supplier_settlement import money
 
@@ -118,10 +119,10 @@ async def usage_of(cid, part_ids):
             u["entries"] += 1
             u["compare_attendance"] += sum(line.get("amount") or 0 for line in e.get("attendance") or [])
             u["compare_work"] += sum(line.get("amount") or 0 for line in e.get("work") or [])
-    async for b in db.bills.find({"company_id": cid, "deal_part_id": {"$in": list(out)}}, {"_id": 0, "deal_part_id": 1, "status": 1, "subtotal": 1}):
+    async for b in db.bills.find({"company_id": cid, "deal_part_id": {"$in": list(out)}}, {"_id": 0, "deal_part_id": 1, "status": 1, "subtotal": 1, "checked_status": 1}):
         u = out[b["deal_part_id"]]
         u["used"] = True
-        if b.get("status") != "cancelled":      # today's bill rule: only a cancelled bill is out of the books
+        if b.get("status") != "cancelled" and counts(b):      # a cancelled or final Rejected bill is out of the books ("Bill bana")
             u["bills"] += 1
             u["billed"] += b.get("subtotal") or 0
     for u in out.values():
@@ -295,8 +296,8 @@ async def month_parts(user, entries, start, end, site_ids=None, party_id=None):
     usage = await usage_of(cid, [p["id"] for d in deals for p in d["parts"]])
     kist = defaultdict(float)
     if money_view:
-        async for b in db.bills.find({"company_id": cid, "deal_part_id": {"$in": list(usage)}, "status": {"$ne": "cancelled"},
-                                      "bill_date": {"$gte": start, "$lte": end}}, {"_id": 0, "deal_part_id": 1, "subtotal": 1}):
+        async for b in db.bills.find(counting({"company_id": cid, "deal_part_id": {"$in": list(usage)}, "status": {"$ne": "cancelled"},
+                                      "bill_date": {"$gte": start, "$lte": end}}), {"_id": 0, "deal_part_id": 1, "subtotal": 1}):
             kist[b["deal_part_id"]] += b.get("subtotal") or 0
     by_part = defaultdict(list)
     for e in entries:

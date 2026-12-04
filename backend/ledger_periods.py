@@ -6,6 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from fastapi import HTTPException
 
 from feature_flags import flag_enabled
+from rejected_rule import counting_for
 
 
 def validate_period(from_date, to_date):
@@ -28,8 +29,8 @@ async def period_opening(db, party, company_id, scope, from_date):
 
     async def total(collection, party_field, date_field, amount):
         rows = await db[collection].aggregate([
-            {"$match": {"company_id": company_id, party_field: party["id"],
-                        **scope, date_field: {"$lt": from_date}}},
+            {"$match": counting_for(collection, {"company_id": company_id, party_field: party["id"],
+                        **scope, date_field: {"$lt": from_date}})},
             {"$group": {"_id": None, "amount": {"$sum": amount}}},
             {"$project": {"_id": 0, "amount": 1}},
         ], maxTimeMS=10000).to_list(1)

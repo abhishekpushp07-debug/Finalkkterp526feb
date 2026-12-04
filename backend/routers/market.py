@@ -5,6 +5,7 @@ GET /api/market/item-rates  — Latest 3 purchase rates per item, with supplier 
 from fastapi import APIRouter, Depends
 from typing import Optional
 from deps import db, get_current_user
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/market", tags=["Market Intelligence"])
 
@@ -48,7 +49,7 @@ async def get_item_rates(
     if sort_by == "latest_rate_asc":   sort_stage = {"latest_rate":  1, "item_name": 1}
 
     pipeline = [
-        {"$match": bill_match},
+        {"$match": counting(bill_match)},
 
         # Project only fields needed BEFORE unwind — reduces memory usage significantly
         {"$project": {

@@ -12,6 +12,7 @@ from challan_numbers import refs_of, joined
 from financial_report_common import complete, scoped, report
 from supplier_report_sources import period_bounds
 from supplier_settlement import external_bill_query, money
+from rejected_rule import counting
 
 PAY_BASIS = ("Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate "
              "minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. "
@@ -184,7 +185,8 @@ def payment_status(row):
 
 async def bill_rows(user, start=None, end=None, site_ids=None, *, party_ids=None, bill_types=None, party_types=None, checked=None, internal=False):
     end, dates = span(start, end)
-    q = {**scoped(user, site_ids), "bill_date": dates, **checked_query(checked), **(TRANSFER_BILL if internal else external_bill_query())}
+    q = {**scoped(user, site_ids), "bill_date": dates, **checked_query(checked),
+         **(TRANSFER_BILL if internal else external_bill_query(with_rejected=(checked or "").lower() == "rejected"))}   # Rejected only when asked for
     for field, values in (("party_id", party_ids), ("bill_type", bill_types), ("party_type", party_types)):
         if ids(values):
             q[field] = {"$in": ids(values)}
@@ -265,8 +267,8 @@ async def challan_rows(user, start=None, end=None, site_ids=None, *, party_ids=N
     if ids(party_ids):
         q["party_id"] = {"$in": ids(party_ids)}
     docs = await complete("challans", q)
-    bills = await complete("bills", {"company_id": user["company_id"], "source_challan_id": {"$in": [d["id"] for d in docs]}, "bill_date": {"$lte": end},
-                                     "status": {"$ne": "cancelled"}})
+    bills = await complete("bills", counting({"company_id": user["company_id"], "source_challan_id": {"$in": [d["id"] for d in docs]}, "bill_date": {"$lte": end},
+                                     "status": {"$ne": "cancelled"}}))
     billed = defaultdict(list)
     for b in sorted(bills, key=lambda b: (b.get("bill_date") or "", b.get("created_at") or "")):
         billed[b["source_challan_id"]].append(b)

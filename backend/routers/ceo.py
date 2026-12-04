@@ -15,6 +15,7 @@ import csv
 import asyncio
 
 from deps import db, require_ceo
+from rejected_rule import counted
 
 router = APIRouter(prefix="/api/ceo", tags=["CEO Control Center"])
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -134,13 +135,13 @@ async def ceo_overview(
         ledger_agg,
     ) = await asyncio.gather(
         db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0,"id":1,"name":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
-        db.bills.aggregate([
+        db.bills.aggregate(counted([
             {"$match": _seg_match("bill_date")},
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
                         "total": {"$sum": {"$ifNull":["$grand_total","$total_amount"]}},
                         "last_bill": {"$max": "$bill_date"}}}
-        ]).to_list(200),
+        ])).to_list(200),
         db.payments.aggregate([
             {"$match": _seg_match("payment_date")},
             {"$group": {"_id": "$company_id",
@@ -276,13 +277,13 @@ async def ceo_companies(
     # Get companies + their recent activity in parallel
     companies, bills_agg, payments_agg, users_agg, challans_agg = await asyncio.gather(
         db.companies.find(base_q, {"_id":0}).to_list(500),
-        db.bills.aggregate([
+        db.bills.aggregate(counted([
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
                         "total": {"$sum": {"$ifNull":["$grand_total","$total_amount"]}},
                         "last_date": {"$max": "$bill_date"},
                         "bill_types": {"$addToSet": "$bill_type"}}},
-        ]).to_list(500),
+        ])).to_list(500),
         db.payments.aggregate([
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
@@ -475,10 +476,10 @@ async def ceo_company_kpis(
 
     co, bills_r, payments_r, expenses_r, challans_r, parties_r, items_r, sites_r, users_r = await asyncio.gather(
         db.companies.find_one({"id": company_id}, {"_id":0}),
-        db.bills.aggregate([{"$match": bq},
+        db.bills.aggregate(counted([{"$match": bq},
             {"$group": {"_id": None, "count":{"$sum":1}, "total":{"$sum":{"$ifNull":["$grand_total","$total_amount"]}},
                         "unchecked":{"$sum":{"$cond":[{"$ne":["$checked_status","checked"]},1,0]}}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.payments.aggregate([{"$match": pq},
             {"$group": {"_id": None, "count":{"$sum":1}, "total":{"$sum":"$amount"}}}
         ]).to_list(1),
@@ -499,12 +500,12 @@ async def ceo_company_kpis(
     outstanding = round((bills.get("total",0) or 0) - (payments.get("total",0) or 0), 2)
 
     # Top parties by bill value — BATCH lookup (N+1 fix)
-    top_parties = await db.bills.aggregate([
+    top_parties = await db.bills.aggregate(counted([
         {"$match": {"company_id": company_id}},
         {"$group": {"_id": "$party_id", "name": {"$first":"$party_name"}, "total":{"$sum":{"$ifNull":["$grand_total","$total_amount"]}}}},
         {"$sort": {"total": -1}}, {"$limit": 5},
         {"$project": {"_id":0,"party_id":"$_id","name":1,"total":1}},
-    ]).to_list(5)
+    ])).to_list(5)
 
     # Batch-resolve missing party names via single $in query (NOT per-item find_one)
     missing_ids = [tp["party_id"] for tp in top_parties if not tp.get("name") and tp.get("party_id")]

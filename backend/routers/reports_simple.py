@@ -19,6 +19,7 @@ from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled, flag_state
 from supplier_reports import supplier_report, SupplierReport
+from rejected_rule import counting
 
 DUES_FORMULA = "SUM of what we still owe each party, from his own ledger (from the beginning to today). An advance is never netted against another party's dues."
 DUES_SOURCE = "Party ledgers (same engine and figures as the Dues & Advance Book)"
@@ -210,7 +211,7 @@ async def _retired_site_due_payment_type_join(site_ids, user):
         bill_q = {"company_id": cid, "site_id": site["id"]}
         if flag_enabled("B4_SITE_DUE_EXCLUDE_TRANSFERS_V2"):
             bill_q["bill_type"] = {"$ne": "site_transfer_bill"}
-        bills = await db.bills.find(bill_q, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_type": 1}).to_list(None)
+        bills = await db.bills.find(counting(bill_q), {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_type": 1}).to_list(None)
         payments = await db.payments.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "amount": 1, "payment_type": 1}).to_list(None)
 
         billed_by_type = defaultdict(float)
@@ -413,7 +414,7 @@ async def _retired_opening_only_money_summary(date_from, date_to, site_ids, chec
     bq_d1 = {"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}
     if flag_enabled("D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2"):
         bq_d1["bill_type"] = {"$ne": "site_transfer_bill"}
-    bills = await db.bills.find(bq_d1, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "site_id": 1}).to_list(None)
+    bills = await db.bills.find(counting(bq_d1), {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "site_id": 1}).to_list(None)
     banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
 
     t_received = sum(r.get("net_amount", 0) for r in receipts)
@@ -717,7 +718,7 @@ async def company_detailed_analysis(
         "receipts": lambda: db.govt_receipts.find(rec_q, {"_id": 0,
             "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
             "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1}).to_list(None),
-        "bills": lambda: db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None),
+        "bills": lambda: db.bills.find(counting(bill_q), {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None),
         "payments": lambda: db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None),
         "dues": _dues,
         "expenses": lambda: db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
@@ -740,7 +741,7 @@ async def company_detailed_analysis(
         "bg_all": lambda: db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(1000),
         "fds": lambda: db.fd_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "principal_amount": 1}).to_list(500),
         "bgs": lambda: db.bg_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "bg_amount": 1}).to_list(500),
-        "rate_bills": lambda: db.bills.find(bill_q2, {"_id": 0,
+        "rate_bills": lambda: db.bills.find(counting(bill_q2), {"_id": 0,
             "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(None),
         "supplier_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"}),
         "other_party_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$nin": _payable_types}}),
@@ -749,8 +750,8 @@ async def company_detailed_analysis(
         "p2": lambda: p2_sources(user, None, dt),
     }
     if active_site_ids:   # the per-site rows of Part B (one read per collection for ALL sites)
-        _jobs["site_bills"] = lambda: db.bills.find({"company_id": cid, "site_id": {"$in": active_site_ids}, "bill_date": {"$gte": df, "$lte": dt},
-                                                     "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
+        _jobs["site_bills"] = lambda: db.bills.find(counting({"company_id": cid, "site_id": {"$in": active_site_ids}, "bill_date": {"$gte": df, "$lte": dt},
+                                                     "bill_type": {"$ne": "site_transfer_bill"}}), {"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
         _jobs["site_payments"] = lambda: db.payments.find({"company_id": cid, "site_id": {"$in": active_site_ids}, "payment_date": {"$gte": df, "$lte": dt},
                                                            **independent_payment_query(_payable_types)}, {"_id": 0, "site_id": 1, "amount": 1}).to_list(None)
         if not party_type_filter:   # owner rule 2026-11-26 (kharcha_live), same reads as the Current Status card
@@ -1832,9 +1833,9 @@ async def partb_drilldown(
         # ── SUPPLIER AGGREGATE VIEW ──────────────────────────────────────
         # Group by supplier: show total bill value per supplier + bill count + sites covered
         bills = await db.bills.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
              "bill_type": {"$ne": "site_transfer_bill"},
-             "bill_date": {"$gte": df, "$lte": dt}},
+             "bill_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "bill_no": 1, "bill_date": 1, "party_id": 1,
              "grand_total": 1, "total_amount": 1, "site_id": 1, "checked_status": 1}
         ).sort("bill_date", -1).to_list(None)
@@ -2201,8 +2202,8 @@ async def partb_drilldown(
         site_map4 = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         # Bills
         bills_te = await db.bills.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
-             "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
+             "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "bill_no": 1, "bill_date": 1, "grand_total": 1, "total_amount": 1, "site_id": 1, "party_id": 1}
         ).sort("bill_date", -1).to_list(1000)
         pids_te = {b.get("party_id","") for b in bills_te}
