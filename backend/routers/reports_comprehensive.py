@@ -16,6 +16,7 @@ from site_status import counted_sites
 from access_control.report_reader import (ReportDBProxy, ReportCacheProxy, current_report_sites,
     scoped_profit as calculate_profit, scoped_profit_by_site as calculate_profit_by_site)
 from cache import report_cache as raw_report_cache, cache_key
+from rejected_rule import counting
 
 db = ReportDBProxy(raw_db)
 report_cache = ReportCacheProxy(raw_report_cache)
@@ -592,8 +593,8 @@ async def transaction_summary(party_id: str, period: str = "fy", from_date: str 
         side, bucket = classify(row["type"], signed)
         (bill if side == "bill" else paid)[bucket] += signed if side == "bill" else -signed
         counts[bucket] += 1
-    challans = await db.challans.find({"company_id": cid, "party_id": party_id, "status": {"$ne": "cancelled"},
-                                       **_date_filter("challan_date", sd, ed)}, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(None)
+    challans = await db.challans.find(counting({"company_id": cid, "party_id": party_id, "status": {"$ne": "cancelled"},
+                                       **_date_filter("challan_date", sd, ed)}), {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(None)
     bill_side, paid_side = money(sum(bill.values())), money(sum(paid.values()))
     opening, closing = money(ledger["summary"]["opening_balance"]), money(ledger["summary"]["closing_balance"])
     status = remark(-closing)

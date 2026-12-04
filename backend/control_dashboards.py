@@ -10,6 +10,7 @@ from control_sources import by, control_rows, days, pending_at, status_counts, t
 from exception_reports import biggest, checker, duplicates, late, undone
 from financial_report_common import complete, report, scoped
 from supplier_settlement import money
+from rejected_rule import counting
 
 OWNER = ("Income / kharcha / profit by the owner's rule (same as Q21 and Insights): kharcha = bill raised, salary earned, advance until "
          "adjusted, interest accrued; govt income = gross − retention. Paid out / cash in are cash movements and never change profit. ")
@@ -36,7 +37,7 @@ async def kpi_dashboard(user, start=None, end=None, site_ids=None):
     scope, bounds = scoped(user, site_ids), {"$lte": end, **({"$gte": start} if start else {})}
     pop, rows, pays, receipts, sites = await asyncio.gather(
         population(user, start, end, site_ids), control_rows(user, start, end, site_ids),
-        complete("payments", {**scope, "payment_date": bounds}, projection={"_id": 0, "payment_date": 1, "site_id": 1, "amount": 1}, limit=100000),
+        complete("payments", counting({**scope, "payment_date": bounds}), projection={"_id": 0, "payment_date": 1, "site_id": 1, "amount": 1}, limit=100000),
         complete("govt_receipts", {**scope, "receipt_date": bounds}, projection={"_id": 0, "receipt_date": 1, "site_id": 1, "net_amount": 1}, limit=100000),
         complete("sites", {"company_id": user["company_id"]}, projection={"_id": 0, "id": 1, "name": 1}))
     names = {s["id"]: s["name"] for s in sites}

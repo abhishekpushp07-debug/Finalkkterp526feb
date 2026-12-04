@@ -68,7 +68,7 @@ async def calculate_profit(
         spq["payment_date"] = {}
         if date_from: spq["payment_date"]["$gte"] = date_from
         if date_to:   spq["payment_date"]["$lte"] = date_to
-    sup_pmts = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
+    sup_pmts = await db.payments.find(counting(spq), {"_id": 0, "amount": 1}).to_list(None)
     supplier_payments_cashflow = sum(p.get("amount", 0) for p in sup_pmts)
 
     # Gross revenue (oracle gives net_receipts; we also need gross for display)

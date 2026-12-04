@@ -10,6 +10,7 @@ from ledger_periods import validate_period
 from transaction_queries import assert_site_access
 from bill_settlement_core import positions, liability_expression
 from routers.bill_settlements import router as bill_settlements_router
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/supplier-settlements", tags=["Supplier settlement"])
 router.include_router(bill_settlements_router)
@@ -67,7 +68,7 @@ async def supplier_position(party_id: str, site_id: str | None = None, as_of: st
         "withheld": {"$sum": {"$ifNull": ["$withholding_amount", 0]}},
         "retained": {"$sum": {"$ifNull": ["$retention_amount", 0]}},
         "unchecked": {"$sum": {"$cond": [{"$eq": ["$checked_status", "checked"]}, 0, 1]}}}}]).to_list(1)
-    pay_pipeline = [{"$match": pay_query}]
+    pay_pipeline = [{"$match": counting(pay_query)}]
     active = {"$not": ["$reversal_id"]}
     if as_of:
         pay_pipeline += [{"$lookup": {"from": "payments", "let": {"reversal": "$reversal_id"}, "pipeline": [

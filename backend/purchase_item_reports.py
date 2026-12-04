@@ -12,7 +12,7 @@ async def item_purchase_report(user, start=None, end=None, site_ids=None, suppli
         base["party_id"] = {"$in": supplier_ids.split(",") if isinstance(supplier_ids, str) else supplier_ids}
     dates = {"$lte": end, **({"$gte": start} if start else {})}
     bills = await complete("bills", {**base, **external_bill_query(), "bill_date": dates})
-    pending = await complete("challans", {**base, "challan_date": dates})
+    pending = await complete("challans", counting({**base, "challan_date": dates}))
     # The reverse link is authoritative even if an old conversion flag is absent.
     linked = await complete("bills", counting({**base, "source_challan_id": {"$in": [c["id"] for c in pending]}}), projection={"_id": 0, "source_challan_id": 1, "bill_date": 1})
     converted = {b["source_challan_id"] for b in linked if b.get("bill_date") and b["bill_date"] <= end}

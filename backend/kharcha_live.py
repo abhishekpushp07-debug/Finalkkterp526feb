@@ -15,6 +15,7 @@ from profit_rules import COST_MIRROR_MODULES, WALLET_SPEND
 from rule_v26 import amount, bill_shares, challan_counts
 from status_transfers import transfer_components
 from supplier_settlement import money, external_bill_query
+from rejected_rule import counting
 
 SUPPLIER = "supplier"
 IST = ZoneInfo("Asia/Kolkata")
@@ -86,7 +87,7 @@ async def supplier_advances(cid, df, dt, site_ids):
     """Paid to a supplier beyond bill + un-billed challan (as of today); the latest payments of the period carry it."""
     bounds = {"$gte": df, "$lte": dt}
     in_period, opening = await asyncio.gather(
-        db.payments.find({"company_id": cid, "party_type": SUPPLIER, "amount": {"$gt": 0}, "payment_date": bounds, "site_id": {"$in": site_ids}},
+        db.payments.find(counting({"company_id": cid, "party_type": SUPPLIER, "amount": {"$gt": 0}, "payment_date": bounds, "site_id": {"$in": site_ids}}),
                          {"_id": 0, "id": 1, "party_id": 1}).to_list(None),
         db.parties.find({"company_id": cid, "party_type": SUPPLIER, "opening_balance_date": bounds}, {"_id": 0, "id": 1}).to_list(None))
     visible = {p["id"] for p in in_period}
@@ -96,7 +97,7 @@ async def supplier_advances(cid, df, dt, site_ids):
     today = datetime.now(IST).date().isoformat()
     events, pays, parties = await asyncio.gather(
         supplier_events(cid, {"party_id": {"$in": ids}}, {"party_id": {"$in": ids}}),
-        db.payments.find({"company_id": cid, "party_id": {"$in": ids}}, {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1,
+        db.payments.find(counting({"company_id": cid, "party_id": {"$in": ids}}), {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1,
                          "payment_date": 1, "created_at": 1, "site_id": 1, "source_payment_id": 1, "checked_status": 1}).to_list(None),
         db.parties.find({"company_id": cid, "id": {"$in": ids}}, {"_id": 0}).to_list(None))
     incurred = defaultdict(float)
@@ -144,7 +145,7 @@ def payment_query(cid, df, dt, site_ids):
     q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": site_ids}, "party_type": {"$ne": SUPPLIER},
          "source_module": {"$nin": COST_MIRROR_MODULES + [WALLET_SPEND]}, "cost_basis": {"$ne": "liability_settlement"},
          "source_expense_id": {"$in": [None, ""]}}
-    return {"$or": [q, {**q, "source_module": WALLET_SPEND, "party_type": {"$nin": [SUPPLIER, "lender"]}}]}
+    return counting({"$or": [q, {**q, "source_module": WALLET_SPEND, "party_type": {"$nin": [SUPPLIER, "lender"]}}]})
 
 
 async def payments_by_site(cid, df, dt, site_ids):

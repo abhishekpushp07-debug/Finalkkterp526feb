@@ -13,7 +13,7 @@ from typing import Optional
 from deps import db
 from site_status import counted_sites
 from feature_flags import flag_enabled
-from rejected_rule import counting
+from rejected_rule import counted, counting
 
 
 def _bill_transfer_exclude():
@@ -71,12 +71,12 @@ async def pipeline_money_summary(
                         "total_due": {"$sum": {"$ifNull": ["$grand_total","$total_amount"]}},
                         "unchecked": {"$sum": {"$cond": [{"$ne": ["$checked_status","checked"]}, 1, 0]}}}}
         ]).to_list(1),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {"_id": None, "total_paid": {"$sum": "$amount"},
                         "cash": {"$sum": {"$cond": ["$is_cash","$amount",0]}},
                         "bank": {"$sum": {"$cond": [{"$not":"$is_cash"},"$amount",0]}}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.govt_receipts.aggregate([
             {"$match": rq},
             {"$group": {"_id": None, "total_received": {"$sum": "$net_amount"}}}
@@ -105,7 +105,7 @@ async def pipeline_money_summary(
     ]
     site_bills_r, site_pmts_r, site_rcpts_r, site_docs = await asyncio.gather(
         db.bills.aggregate(site_pipeline).to_list(500),
-        db.payments.aggregate(site_pay_pipeline).to_list(500),
+        db.payments.aggregate(counted(site_pay_pipeline)).to_list(500),
         db.govt_receipts.aggregate(site_rec_pipeline).to_list(500),
         db.sites.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(500),
     )
@@ -165,10 +165,10 @@ async def pipeline_due_summary(
                         "total_billed": {"$sum": {"$ifNull":["$grand_total","$total_amount"]}},
                         "count": {"$sum": 1}}}
         ]).to_list(None),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {"_id": "$party_id", "total_paid": {"$sum": "$amount"}}}
-        ]).to_list(None),
+        ])).to_list(None),
         db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1,"party_type":1}).to_list(None),
     )
     party_map = {p["id"]: p for p in parties}
@@ -311,10 +311,10 @@ async def pipeline_supplier_due_summary(
                 "count": {"$sum": 1}
             }}
         ]).to_list(None),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}, "last_payment": {"$max": "$payment_date"}}}
-        ]).to_list(None),
+        ])).to_list(None),
         db.parties.find(
             {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"},
             {"_id": 0, "id": 1, "name": 1, "party_type": 1, "opening_balance": 1, "opening_balance_type": 1}
@@ -381,10 +381,10 @@ async def pipeline_site_money_snapshot(
                               {"$ifNull": ["$grand_total", "$total_amount"]}, 0]}}
             }}
         ]).to_list(500),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {"_id": "$site_id", "paid": {"$sum": "$amount"}}}
-        ]).to_list(500),
+        ])).to_list(500),
         db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
@@ -503,13 +503,13 @@ async def pipeline_site_due_snapshot(cid: str, site_filter: list) -> dict:
                 "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}
             }}
         ]).to_list(2000),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {
                 "_id": {"site": "$site_id", "type": "$payment_type"},
                 "total": {"$sum": "$amount"}
             }}
-        ]).to_list(2000),
+        ])).to_list(2000),
         db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
@@ -609,10 +609,10 @@ async def pipeline_party_summary(
                 "last_bill": {"$max": "$bill_date"}
             }}
         ]).to_list(None),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": payq},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}, "last_pmt": {"$max": "$payment_date"}}}
-        ]).to_list(None),
+        ])).to_list(None),
         db.parties.find(pq, {"_id": 0}).to_list(None),
     )
 
@@ -738,7 +738,7 @@ async def pipeline_cashflow(
     rcpts, other_in, pmts, sal, dk, roz, bg = await asyncio.gather(
         db.govt_receipts.aggregate([{"$match": rq}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1),
         db.other_income.aggregate([{"$match": oiq}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1),
-        db.payments.aggregate([{"$match": pq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
+        db.payments.aggregate(counted([{"$match": pq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}])).to_list(1),
         db.salary_payments.aggregate([{"$match": spq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
         db.expenses.aggregate([{"$match": eq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
         db.roznamcha_expenses.aggregate([
@@ -792,7 +792,7 @@ async def pipeline_payment_summary(
         pq["bank_account_id"] = {"$in": bank_filter}
 
     agg_result, parties, sites = await asyncio.gather(
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {
                 "_id": None,
@@ -802,7 +802,7 @@ async def pipeline_payment_summary(
                 "bank": {"$sum": {"$cond": [{"$not": "$is_cash"}, "$amount", 0]}},
                 "unchecked": {"$sum": {"$cond": [{"$ne": ["$checked_status", "checked"]}, "$amount", 0]}}
             }}
-        ]).to_list(1),
+        ])).to_list(1),
         db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(None),
         db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
@@ -812,7 +812,7 @@ async def pipeline_payment_summary(
     count = agg.get("count", 0)
 
     # Get recent payments for table (limit 500)
-    recent = await db.payments.find(pq, {"_id": 0}).sort("payment_date", -1).limit(500).to_list(500)
+    recent = await db.payments.find(counting(pq), {"_id": 0}).sort("payment_date", -1).limit(500).to_list(500)
     party_map = {p["id"]: p["name"] for p in parties}
     site_map = {s["id"]: s["name"] for s in sites}
 
@@ -836,7 +836,7 @@ async def pipeline_payments_by_party_type(
     """Replace to_list + Python grouping with $group by party_type."""
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
 
-    agg_result = await db.payments.aggregate([
+    agg_result = await db.payments.aggregate(counted([
         {"$match": pq},
         {"$group": {
             "_id": "$party_type",
@@ -844,7 +844,7 @@ async def pipeline_payments_by_party_type(
             "count": {"$sum": 1},
             "unchecked": {"$sum": {"$cond": [{"$ne": ["$checked_status", "checked"]}, "$amount", 0]}}
         }}
-    ]).to_list(20)
+    ])).to_list(20)
 
     tiles = {}
     rows = []
@@ -873,10 +873,10 @@ async def pipeline_due_vs_paid(
             {"$match": bq},
             {"$group": {"_id": "$party_id", "billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
         ]).to_list(None),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}, "last": {"$max": "$payment_date"}}}
-        ]).to_list(None),
+        ])).to_list(None),
         db.parties.find(
             {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"},
             {"_id": 0, "id": 1, "name": 1, "opening_balance": 1, "opening_balance_type": 1}
@@ -965,10 +965,10 @@ async def pipeline_detailed_analysis(
             {"$match": bq},
             {"$group": {"_id": "$bill_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}}
         ]).to_list(20),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": pq},
             {"$group": {"_id": "$payment_type", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
-        ]).to_list(20),
+        ])).to_list(20),
         db.govt_receipts.aggregate([
             {"$match": rq},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$net_amount"}, "count": {"$sum": 1}}}

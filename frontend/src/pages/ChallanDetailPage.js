@@ -13,6 +13,7 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 import { ChargeGstNote } from '../components/entry/PricingParts';
+import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const ChallanDetailPage = () => {
   const { id } = useParams();
@@ -64,8 +65,9 @@ const ChallanDetailPage = () => {
             <h1 className="text-2xl font-bold text-slate-800" data-testid="challan-no">{challan.challan_no}</h1>
             <div className="flex items-center gap-3 mt-1">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(challan.status)}`}>{challan.status}</span>
-              <span className={challan.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{challan.checked_status}</span>
+              <CheckStatusBadge status={challan.checked_status} testId="challan-check-status" />
             </div>
+            <RejectedNote status={challan.checked_status} testId="challan-rejected-note" />
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -78,7 +80,7 @@ const ChallanDetailPage = () => {
               {approving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><CheckCircle className="w-4 h-4 mr-2" />Approve</>}
             </Button>
           )}
-          {hasPermission('challan_convert') && ['approved', 'partially_invoiced'].includes(challan.status) && (
+          {hasPermission('challan_convert') && ['approved', 'partially_invoiced'].includes(challan.status) && challan.checked_status !== 'rejected' && (
             <Button className="btn-glossy-primary" onClick={() => setConversionOpen(true)} data-testid="convert-challan-btn">
               <ArrowRightCircle className="w-4 h-4 mr-2" />Convert to Bill
             </Button>

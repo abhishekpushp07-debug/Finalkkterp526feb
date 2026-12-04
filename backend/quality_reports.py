@@ -8,6 +8,7 @@ from control_sources import control_rows, days, ist, pending_at, site_ids_of, to
 from financial_report_common import complete, report, scoped
 from party_control_reports import TRADE, human, parties_in_scope, tax_ids
 from supplier_settlement import external_bill_query, money
+from rejected_rule import counting
 
 SEVERITY = {"high": 0, "medium": 1, "low": 2}
 
@@ -117,7 +118,7 @@ async def compliance_checklist(user, start=None, end=None, site_ids=None):
         complete("govt_receipts", {**scope, "receipt_date": bounds}, projection={"_id": 0, "tds_deduction": 1, "gst_deduction": 1}),
         complete("bills", {**scope, "bill_date": bounds, **external_bill_query()},
                  projection={"_id": 0, "id": 1, "bill_no": 1, "party_id": 1, "gst_amount": 1, "tax_amount": 1, "bill_date": 1}, limit=100000),
-        complete("payments", {**scope, "payment_date": bounds}, projection={"_id": 0, "party_id": 1, "amount": 1}, limit=100000),
+        complete("payments", counting({**scope, "payment_date": bounds}), projection={"_id": 0, "party_id": 1, "amount": 1}, limit=100000),
         complete("users", {"company_id": user["company_id"], "status": "pending"}, projection={"_id": 0, "name": 1}) if company_wide else asyncio.sleep(0, []),
         last_backup(user) if company_wide else asyncio.sleep(0, (None, None)))
     tax = {p["id"]: tax_ids(p) for p in parties}

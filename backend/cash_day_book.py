@@ -12,6 +12,7 @@ from supplier_report_sources import period_bounds
 from supplier_settlement import money
 from wallet_access import is_boss, report_scope
 from wallet_report_views import wallet_view
+from rejected_rule import counting
 
 KINDS = {"EXPENSE": "Kharch", "EXPENSE_REVERSAL": "Kharch wapas", "CASH_PAYMENT": "Payment", "CASH_PAYMENT_REVERSAL": "Payment wapas",
          "PC_PAYMENT": "PC", "PC_PAYMENT_REVERSAL": "PC wapas", "LOAN_CASH_RECEIPT": "Loan cash mila",
@@ -91,8 +92,8 @@ def totals(rows):
 
 async def outside_rows(user, query, start, end, look):
     """Cash that never went through a wallet: old cash payments and the cash part of Other Income (owner rule: it stays outside)."""
-    payments = await complete("payments", {**query, "is_cash": True, "payment_date": {"$gte": start, "$lte": end},
-        "source_module": {"$ne": "wallet_spend"}, "$or": [{"cash_wallet_entry_id": {"$exists": False}}, {"cash_wallet_entry_id": None}]})
+    payments = await complete("payments", counting({**query, "is_cash": True, "payment_date": {"$gte": start, "$lte": end},
+        "source_module": {"$ne": "wallet_spend"}, "$or": [{"cash_wallet_entry_id": {"$exists": False}}, {"cash_wallet_entry_id": None}]}))
     income = await complete("other_income", {**query, "income_date": {"$gte": start, "$lte": end}, "cash_amount": {"$nin": [0, None]}})
     parties = await name_map("parties", user["company_id"], [p.get("party_id") for p in payments])
     rows = [signed_row(p, p["payment_date"], -money(p.get("amount") or 0), "Wallet ke bahar", "Cash (wallet ke bahar)", "Cash wapas mila",

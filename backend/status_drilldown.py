@@ -7,7 +7,7 @@ from supplier_settlement import money
 from status_salary import salary_components, bounded
 from status_commission import commission_components
 from profit_rules import (advance_rows, supplier_advance_rows, govt_cost, independent_payment_query, WALLET_KHARCH, pc_match)
-from rejected_rule import counting_for
+from rejected_rule import counting, counting_for
 
 LABELS = {"non_supplier_cost": "Non-supplier payments", "other_cost": "Other cost", "pc_cost": "PC", "total_cost": "Total expense excl suppl",
           "total_expense": "Total Expense", "supplier_payment": "Supplier payment (sirf jaankari)", "bill_value": "Bill Value (supplier)",
@@ -160,7 +160,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
     if field in {"pc_cost", "total_cost", "total_expense"}:
         await add_pc()
     if field == "supplier_payment":
-        docs = await bounded(db.payments.find({**base, "payment_date": {"$gte": start, "$lte": end}, "party_type": {"$in": payable}}, {"_id": 0}))
+        docs = await bounded(db.payments.find(counting({**base, "payment_date": {"$gte": start, "$lte": end}, "party_type": {"$in": payable}}), {"_id": 0}))
         parties = {p["id"]: p["name"] async for p in db.parties.find({"company_id": cid, "id": {"$in": list({d.get("party_id") for d in docs} - {None})}},
                                                                     {"_id": 0, "id": 1, "name": 1})}
         for doc in docs:

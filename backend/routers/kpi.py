@@ -18,6 +18,7 @@ from transaction_queries import site_scope
 from supplier_settlement import external_bill_query
 from ledger_periods import validate_period
 from challan_numbers import amount as entry_total
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api", tags=["KPI"])
 logger = logging.getLogger("erp.kpi")
@@ -76,7 +77,7 @@ async def get_kpi_pack(
     # ── Run ALL queries in parallel ──────────────────────────────────────
     async def _stats():
         """Core counts + totals — 11 queries."""
-        ch_q, bl_q, py_q, ex_q, rc_q = _q("challan_date"), _q("bill_date"), _q("payment_date"), _q("expense_date"), _q("receipt_date")
+        ch_q, bl_q, py_q, ex_q, rc_q = counting(_q("challan_date")), _q("bill_date"), counting(_q("payment_date")), _q("expense_date"), _q("receipt_date")
         (
             ch_total, ch_unchk, ch_amt,
             bl_total, bl_unchk, bl_amt,
@@ -137,7 +138,7 @@ async def get_kpi_pack(
 
         bl_match = {**_q("bill_date"), "site_id": {"$in": site_ids_list}}
         ex_match = {"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}}
-        py_match = {"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}}
+        py_match = counting({"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}})
 
         bl_grp, ex_grp, py_grp = await asyncio.gather(
             db.bills.aggregate([{"$match": bl_match}, {"$group": {"_id": "$site_id", "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(200),
@@ -159,7 +160,7 @@ async def get_kpi_pack(
     async def _monthly_trend():
         """Monthly trend — 4 $group queries (not 12×4=48)."""
         bl_match = _q("bill_date")
-        py_match = {"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}}
+        py_match = counting({"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}})
         rc_match = {"company_id": cid, "receipt_date": {"$gte": fd, "$lte": td}}
         ex_match = {"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}}
         if sites:

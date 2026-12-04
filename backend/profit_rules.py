@@ -15,6 +15,7 @@ from financial_report_common import complete, scoped
 from payment_mirrors import CASH_MIRROR_MODULES
 from opening_contracts import opening_signed
 from supplier_settlement import money, external_bill_query
+from rejected_rule import counted, counting
 
 CASH_IN = ("collection", "collection_reversal")
 ADVANCE_LABEL = "Advance (not yet adjusted)"
@@ -76,7 +77,7 @@ async def supplier_payments_by_site(company_id, payable, start=None, end=None, s
         q["site_id"] = {"$in": list(site_ids)}
     if start or end:
         q["payment_date"] = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
-    rows = await db.payments.aggregate([{"$match": q}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}]).to_list(None)
+    rows = await db.payments.aggregate(counted([{"$match": q}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}])).to_list(None)
     return {r["_id"]: {"total": money(r["total"]), "count": r["count"]} for r in rows}
 
 
@@ -129,8 +130,8 @@ async def _party_advances(user, scope, bounds):
     """Supplier / contractor: paid more than billed (as of today) = advance; the latest payments are the unadjusted part."""
     cid = user["company_id"]
     payable = await get_payable_party_types(cid)
-    in_period = await complete("payments", {**scope, "party_type": {"$in": payable}, "amount": {"$gt": 0},
-                                            **({"payment_date": bounds} if bounds else {})}, projection={"_id": 0, "id": 1, "party_id": 1})
+    in_period = await complete("payments", counting({**scope, "party_type": {"$in": payable}, "amount": {"$gt": 0},
+                                            **({"payment_date": bounds} if bounds else {})}), projection={"_id": 0, "id": 1, "party_id": 1})
     visible = {p["id"] for p in in_period}
     opening_parties = await complete("parties", {"company_id": cid, "party_type": {"$in": payable},
                                                  **({"opening_balance_date": bounds} if bounds else {})}, projection={"_id": 0, "id": 1})
@@ -139,7 +140,7 @@ async def _party_advances(user, scope, bounds):
         return []
     base = {"company_id": cid, "party_id": {"$in": ids}}
     bills = await complete("bills", {**base, **external_bill_query()}, projection={"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1})
-    pays = await complete("payments", base, projection={"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_date": 1, "created_at": 1,
+    pays = await complete("payments", counting(base), projection={"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_date": 1, "created_at": 1,
                                                        "site_id": 1, "source_payment_id": 1, "payment_no": 1, "checked_status": 1})
     parties = {p["id"]: p for p in await complete("parties", {"company_id": cid, "id": {"$in": ids}})}
     billed, paid, net = defaultdict(float), defaultdict(float), defaultdict(float)

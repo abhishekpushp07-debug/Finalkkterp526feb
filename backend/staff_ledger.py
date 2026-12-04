@@ -12,6 +12,7 @@ from opening_adapters import salary_document
 from supplier_settlement import money
 from party_ledger_rows import effect, master_opening_rows, statement
 from payment_tds import ledger_kind, marks, part_text, parts as payment_parts, share_tds, tds_of
+from rejected_rule import counting
 
 RECOVERY = ("salary_recovery", "salary_recovery_reversal")
 
@@ -49,7 +50,7 @@ async def staff_sources(user, pid, end, site_ids):
     slips = await complete("salary_slips", {"company_id": cid, "staff_id": {"$in": [s["id"] for s in staff]}, **salary_scope(user, site_ids)})
     arrears = await complete("opening_balances", {"company_id": cid, "kind": "salary_arrears", "status": "posted",
         "staff_party_id": pid, "effective_date": {"$lte": end}, **site_scope(user, site_ids)})
-    payments = await complete("payments", {"company_id": cid, "party_id": pid, "payment_date": {"$lte": end}})
+    payments = await complete("payments", counting({"company_id": cid, "party_id": pid, "payment_date": {"$lte": end}}))
     salary_ids = [p["source_salary_payment_id"] for p in payments if p.get("source_salary_payment_id")]
     payouts = {r["id"]: r for r in await complete("salary_payments", {"company_id": cid, "id": {"$in": salary_ids}})}
     advances = {a["id"]: a for a in await complete("staff_advances", {"company_id": cid, "staff_party_id": pid})}
@@ -98,7 +99,7 @@ async def staff_sources_many(user, pids, end, site_ids):
     arrears = _by(await db.opening_balances.find({"company_id": cid, "kind": "salary_arrears", "status": "posted", "staff_party_id": {"$in": list(wanted)},
                                                   "effective_date": {"$lte": end}, **site_scope(user, site_ids)}, {"_id": 0}).to_list(None),
                   "staff_party_id", wanted, 10000, failed)
-    payments = _by(await db.payments.find({"company_id": cid, "party_id": {"$in": list(wanted)}, "payment_date": {"$lte": end}}, {"_id": 0}).to_list(None),
+    payments = _by(await db.payments.find(counting({"company_id": cid, "party_id": {"$in": list(wanted)}, "payment_date": {"$lte": end}}), {"_id": 0}).to_list(None),
                    "party_id", wanted, 10000, failed)
     salary_ids = {pid: [p["source_salary_payment_id"] for p in rows if p.get("source_salary_payment_id")] for pid, rows in payments.items()}
     every_id = list({i for ids in salary_ids.values() for i in ids})

@@ -22,6 +22,7 @@ import { Undo2 } from 'lucide-react';
 import { usePaymentTypes } from '../hooks/useMasterTypes';
 import { TdsPartsCard } from '../components/payments/TdsPartsCard';
 import { TdsChip, kindOf } from '../components/payments/TdsChip';
+import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const PaymentDetailPage = () => {
   const { id } = useParams();
@@ -72,7 +73,7 @@ const PaymentDetailPage = () => {
 
   const typeBadge = getPaymentTypeBadge(payment.payment_type);
   const locked = payment.reversal_id || payment.source_module === 'payment_reversal';
-  const canCancel = hasPermission('payment_edit') && !locked && !payment.source_module && !payment.salary_slip_id && Number(payment.amount) > 0;
+  const canCancel = hasPermission('payment_edit') && !locked && !payment.source_module && !payment.salary_slip_id && Number(payment.amount) > 0 && payment.checked_status !== 'rejected';
 
   return (
     <div className="min-h-screen min-w-0 w-full" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
@@ -92,10 +93,9 @@ const PaymentDetailPage = () => {
                 {typeBadge.label}
               </span>
               {kindOf(payment) !== 'payment' && <TdsChip kind={kindOf(payment)} testId="payment-kind-chip" />}
-              <span className={payment.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
-                {payment.checked_status}
-              </span>
+              <CheckStatusBadge status={payment.checked_status} testId="payment-check-status" />
             </div>
+            <RejectedNote status={payment.checked_status} testId="payment-rejected-note" />
           </div>
         </div>
         <div className="flex items-center gap-2">

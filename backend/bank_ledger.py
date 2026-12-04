@@ -5,6 +5,7 @@ from collections import defaultdict
 from deps import db
 from datetime import date, timedelta
 from opening_contracts import opening_signed
+from rejected_rule import counting_for
 
 
 def exclude_mirrored(source_field):
@@ -18,7 +19,7 @@ def exclude_mirrored(source_field):
 
 async def source_totals(collection, cid, banks, date_field, amount_field, direction,
                         date_from, date_to, *, filters=None, stages=None):
-    query = {"company_id": cid, "is_deleted": {"$ne": True}, **(filters or {})}
+    query = counting_for(collection, {"company_id": cid, "is_deleted": {"$ne": True}, **(filters or {})})
     if date_to:
         query[date_field] = {"$lte": date_to}
     pipeline = [{"$match": query}, *(stages or []),

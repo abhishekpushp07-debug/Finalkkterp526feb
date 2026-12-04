@@ -263,7 +263,7 @@ async def _run_ledger_export(job_id: str, company_id: str, user_id: str, user_na
 
         # Get all payments for this party
         payments = await db.payments.find(
-            {"company_id": company_id, "party_id": party_id},
+            counting({"company_id": company_id, "party_id": party_id}),
             {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "site_id": 1}
         ).sort([("payment_date", 1), ("id", 1)]).to_list(None)
 

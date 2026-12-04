@@ -408,7 +408,7 @@ async def _retired_opening_only_money_summary(date_from, date_to, site_ids, chec
     apply_date_range(pq, "payment_date", date_from, date_to)
 
     receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(None)
-    payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
+    payments = await db.payments.find(counting(pq), {"_id": 0}).to_list(None)
     # CANONICAL FIX: exclude site_transfer_bill from total_due (internal, not external P&L)
     # Flag: D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2
     bq_d1 = {"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}
@@ -719,7 +719,7 @@ async def company_detailed_analysis(
             "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
             "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1}).to_list(None),
         "bills": lambda: db.bills.find(counting(bill_q), {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None),
-        "payments": lambda: db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None),
+        "payments": lambda: db.payments.find(counting(pay_q), {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None),
         "dues": _dues,
         "expenses": lambda: db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
         "wallet": lambda: db.roznamcha_expenses.find(
@@ -752,8 +752,8 @@ async def company_detailed_analysis(
     if active_site_ids:   # the per-site rows of Part B (one read per collection for ALL sites)
         _jobs["site_bills"] = lambda: db.bills.find(counting({"company_id": cid, "site_id": {"$in": active_site_ids}, "bill_date": {"$gte": df, "$lte": dt},
                                                      "bill_type": {"$ne": "site_transfer_bill"}}), {"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
-        _jobs["site_payments"] = lambda: db.payments.find({"company_id": cid, "site_id": {"$in": active_site_ids}, "payment_date": {"$gte": df, "$lte": dt},
-                                                           **independent_payment_query(_payable_types)}, {"_id": 0, "site_id": 1, "amount": 1}).to_list(None)
+        _jobs["site_payments"] = lambda: db.payments.find(counting({"company_id": cid, "site_id": {"$in": active_site_ids}, "payment_date": {"$gte": df, "$lte": dt},
+                                                           **independent_payment_query(_payable_types)}), {"_id": 0, "site_id": 1, "amount": 1}).to_list(None)
         if not party_type_filter:   # owner rule 2026-11-26 (kharcha_live), same reads as the Current Status card
             _jobs["live_parts"] = lambda: kharcha_live.live_parts(cid, df, dt, active_site_ids)
             _jobs["transfer_moves"] = lambda: transfer_components(cid, df, dt, active_site_ids)
@@ -1890,9 +1890,9 @@ async def partb_drilldown(
     elif field == "non_supplier_cost":
         # ── PARTY AGGREGATE VIEW — group by party, show total payment per party ──
         pays = await db.payments.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
              "payment_date": {"$gte": df, "$lte": dt},
-             "party_type": {"$nin": _payable_types}},
+             "party_type": {"$nin": _payable_types}}),
             {"_id": 0, "payment_no": 1, "payment_date": 1, "party_id": 1, "amount": 1,
              "party_type": 1, "site_id": 1, "payment_mode": 1}
         ).sort("payment_date", -1).to_list(None)
@@ -2173,9 +2173,9 @@ async def partb_drilldown(
         site_map3 = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         # Non-supplier payments
         pays = await db.payments.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
              "payment_date": {"$gte": df, "$lte": dt},
-             "party_type": {"$nin": _payable_types}},
+             "party_type": {"$nin": _payable_types}}),
             {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "party_type": 1, "site_id": 1}
         ).sort("payment_date", -1).to_list(1000)
         party_ids2 = set(p.get("party_id","") for p in pays)
@@ -2210,8 +2210,8 @@ async def partb_drilldown(
         pm_te = await get_party_names(pids_te)
         # Non-supplier payments
         pays_te = await db.payments.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
-             "payment_date": {"$gte": df, "$lte": dt}, "party_type": {"$nin": _payable_types}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
+             "payment_date": {"$gte": df, "$lte": dt}, "party_type": {"$nin": _payable_types}}),
             {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "party_type": 1, "site_id": 1}
         ).sort("payment_date", -1).to_list(1000)
         # Other expenses

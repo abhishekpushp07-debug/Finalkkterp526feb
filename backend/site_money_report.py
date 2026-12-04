@@ -14,6 +14,7 @@ from financial_report_common import complete, period_bounds, reader, report, sco
 from liability_reports import balance_report
 from payment_mirrors import ADVANCE_MODULES, SALARY_MODULES
 from supplier_settlement import money
+from rejected_rule import counting_for
 
 COST = {"supplier_bills": "bill_cost", "salary": "salary_cost", "interest": "interest_cost"}
 COST_COLUMNS = ("bill_cost", "salary_cost", "interest_cost", "other_cost")
@@ -47,7 +48,7 @@ async def money_sources(user, site_ids, start, end, salary_cash):
     window = {"$lte": end, **({"$gte": start} if start else {})}
 
     async def fetch(collection, date_field, query=None, stages=()):
-        match = {"is_deleted": {"$ne": True}, **({date_field: window} if date_field else {}), **(query or {})}
+        match = counting_for(collection, {"is_deleted": {"$ne": True}, **({date_field: window} if date_field else {}), **(query or {})})
         pipeline = [*scope[collection].prefix(), {"$match": match}, *stages, {"$project": {"_id": 0}}, {"$limit": LIMIT + 1}]
         rows = await db[collection].aggregate(pipeline, maxTimeMS=30000).to_list(LIMIT + 1)
         if len(rows) > LIMIT:

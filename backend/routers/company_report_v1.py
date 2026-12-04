@@ -17,7 +17,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, HTTPException
 
 from deps import db, get_current_user, get_payable_party_types
-from rejected_rule import counting, counting_for
+from rejected_rule import counted, counting, counting_for
 
 logger = logging.getLogger("company_report")
 
@@ -323,7 +323,7 @@ async def _section_party_summary(cid: str, f: dict) -> tuple:
 
     top_bills, pay_agg, party_map = await asyncio.gather(
         db.bills.aggregate(bill_pipe).to_list(50),
-        db.payments.aggregate(pay_pipe).to_list(1000),
+        db.payments.aggregate(counted(pay_pipe)).to_list(1000),
         db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None),
     )
     pmap = {p["id"]: p for p in party_map}
@@ -364,7 +364,7 @@ async def _section_site_comparison(cid: str, f: dict) -> tuple:
 
     bills_by_site, pays_by_site, exps_by_site, sites = await asyncio.gather(
         db.bills.aggregate(bill_pipe).to_list(200),
-        db.payments.aggregate(pay_pipe).to_list(200),
+        db.payments.aggregate(counted(pay_pipe)).to_list(200),
         db.expenses.aggregate(exp_pipe).to_list(200),
         db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(200),
     )
@@ -443,7 +443,7 @@ async def _section_monthly_trend(cid: str, f: dict) -> tuple:
 
     bills_m, pays_m, exps_m = await asyncio.gather(
         db.bills.aggregate(b_pipe).to_list(24),
-        db.payments.aggregate(p_pipe).to_list(24),
+        db.payments.aggregate(counted(p_pipe)).to_list(24),
         db.expenses.aggregate(e_pipe).to_list(24),
     )
 
@@ -533,7 +533,7 @@ async def _section_outstanding(cid: str, f: dict) -> tuple:
 
     bills_by_type, pays_by_type = await asyncio.gather(
         db.bills.aggregate(b_pipe).to_list(10),
-        db.payments.aggregate(p_pipe).to_list(10),
+        db.payments.aggregate(counted(p_pipe)).to_list(10),
     )
 
     bmap = {r["_id"]: r for r in bills_by_type}
@@ -704,7 +704,7 @@ async def _section_stock_overview(cid: str, f: dict) -> tuple:
         return {"rows": rows}, dbq
 
     # Fallback: challans-derived (only unbilled — excl converted)
-    ch_match = {**match, "status": {"$ne": "converted"}}
+    ch_match = counting({**match, "status": {"$ne": "converted"}})
     ch_pipe = [
         {"$match": ch_match},
         {"$unwind": "$line_items"},
@@ -746,7 +746,7 @@ async def _section_stock_overview_legacy(cid: str, f: dict) -> tuple:
         stocks = []
 
     if not stocks:
-        ch_match = {**match, "challan_date": {"$gte": f["from"], "$lte": f["to"]}}
+        ch_match = counting({**match, "challan_date": {"$gte": f["from"], "$lte": f["to"]}})
         pipe = [
             {"$match": ch_match},
             {"$unwind": "$line_items"},

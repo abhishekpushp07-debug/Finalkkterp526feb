@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 from deps import db
 from supplier_settlement import money
+from rejected_rule import counting_for
 
 
 def budget_period(month, today):
@@ -54,7 +55,7 @@ async def range_actuals(company_id, key, site_id, date_from, date_to):
     total = 0.0
     for collection, field, match in sources:
         rows = await db[collection].aggregate([
-            {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
+            {"$match": counting_for(collection, {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}})},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
         ], maxTimeMS=10000).to_list(1)
         total += rows[0]["total"] if rows else 0.0
@@ -82,7 +83,7 @@ async def month_actuals(company_id, key, site_id, date_from, date_to):
     months = {}
     for collection, field, match in sources:
         for row in await db[collection].aggregate([
-            {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
+            {"$match": counting_for(collection, {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}})},
             {"$group": {"_id": {"$substrCP": [f"${field}", 0, 7]}, "total": {"$sum": "$amount"}}},
         ], maxTimeMS=10000).to_list(None):
             months[row["_id"]] = months.get(row["_id"], 0.0) + row["total"]
@@ -107,7 +108,7 @@ async def fetch_actuals(company_id, key, site_id, month_start, today, cutoff):
     previous = current = 0.0
     for collection, field, match in sources:
         rows = await db[collection].aggregate([
-            {"$match": {"company_id": company_id, **match, field: {"$gte": month_start, "$lte": window_end}}},
+            {"$match": counting_for(collection, {"company_id": company_id, **match, field: {"$gte": month_start, "$lte": window_end}})},
             {"$group": {"_id": None,
                 "today": {"$sum": {"$cond": [{"$eq": [f"${field}", today]}, "$amount", 0]}},
                 "previous": {"$sum": {"$cond": [{"$lte": [f"${field}", cutoff or ""]}, "$amount", 0]}}}},

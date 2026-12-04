@@ -170,7 +170,7 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
         if party_type: query["party_type"] = party_type
         if from_date: query["payment_date"] = {"$gte": from_date}
         if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
-        payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(None)
+        payments = await db.payments.find(counting(query), {"_id": 0}).sort("payment_date", -1).to_list(None)
         headers = ["Payment No", "Date", "Type", "Site", "Party", "Mode", "Amount", "Status"]
         for i, h in enumerate(headers): worksheet.write(0, i, h, header_fmt)
         _sids = {p.get("site_id") for p in payments if p.get("site_id")}
@@ -239,7 +239,7 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
         data = [["Party", "Type", "Billed", "Paid", "Outstanding"]]
         for p in parties:
             b_list = await db.bills.find(counting({"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}), {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
-            p_list = await db.payments.find({"company_id": company_id, "party_id": p["id"]}, {"_id": 0, "amount": 1}).to_list(1000)
+            p_list = await db.payments.find(counting({"company_id": company_id, "party_id": p["id"]}), {"_id": 0, "amount": 1}).to_list(1000)
             billed = sum(x.get("grand_total", x.get("total_amount", 0)) for x in b_list); paid = sum(x.get("amount", 0) for x in p_list)
             opening = p.get("opening_balance", 0)
             if p.get("opening_balance_type") == "dr": opening = -opening

@@ -10,6 +10,7 @@ from control_sources import days, ist, today_ist, utc_window
 from deps import db as raw_db
 from financial_report_common import reader, report, requested_sites, scoped
 from supplier_settlement import external_bill_query, money
+from rejected_rule import counted
 
 BILL_GST = {"$cond": [{"$gt": [{"$ifNull": ["$gst_amount", 0]}, 0]}, "$gst_amount", {"$ifNull": ["$tax_amount", 0]}]}
 
@@ -123,7 +124,7 @@ async def new_parties(user, start=None, end=None, site_ids=None):
     bills, pays = await asyncio.gather(
         raw_db.bills.aggregate([{"$match": {**scope, "party_id": {"$in": ids}, **external_bill_query()}},
                                 {"$group": {"_id": "$party_id", "v": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(None),
-        raw_db.payments.aggregate([{"$match": {**scope, "party_id": {"$in": ids}}}, {"$group": {"_id": "$party_id", "v": {"$sum": "$amount"}}}]).to_list(None))
+        raw_db.payments.aggregate(counted([{"$match": {**scope, "party_id": {"$in": ids}}}, {"$group": {"_id": "$party_id", "v": {"$sum": "$amount"}}}])).to_list(None))
     billed, paid = {g["_id"]: money(g["v"] or 0) for g in bills}, {g["_id"]: money(g["v"] or 0) for g in pays}
     rows = []
     for p in sorted(added, key=lambda p: p.get("created_at") or "", reverse=True):

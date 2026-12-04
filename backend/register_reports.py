@@ -12,7 +12,7 @@ from challan_numbers import refs_of, joined
 from financial_report_common import complete, scoped, report
 from supplier_report_sources import period_bounds
 from supplier_settlement import external_bill_query, money
-from rejected_rule import counting
+from rejected_rule import counting, counts
 
 PAY_BASIS = ("Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate "
              "minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. "
@@ -102,7 +102,7 @@ async def payment_rows(user, start=None, end=None, site_ids=None, *, party_ids=N
     wanted = {"cash" if m.lower() == "cash" else "bank" for m in ids(modes)}
     if len(wanted) == 1:
         q["is_cash"] = True if "cash" in wanted else {"$ne": True}
-    docs = await complete("payments", q)
+    docs = await complete("payments", q if (checked or "").lower() == "rejected" else counting(q))   # Rejected only when asked for
     parties = await lookup(user, "parties", [d.get("party_id") for d in docs])
     sites = await lookup(user, "sites", [d.get("site_id") for d in docs])
     banks = await lookup(user, "bank_accounts", [d.get("bank_account_id") for d in docs])
@@ -266,9 +266,11 @@ async def challan_rows(user, start=None, end=None, site_ids=None, *, party_ids=N
     q = {**scoped(user, site_ids), "challan_date": dates, **INTERNAL_CHALLAN, **checked_query(checked)}
     if ids(party_ids):
         q["party_id"] = {"$in": ids(party_ids)}
-    docs = await complete("challans", q)
-    bills = await complete("bills", counting({"company_id": user["company_id"], "source_challan_id": {"$in": [d["id"] for d in docs]}, "bill_date": {"$lte": end},
-                                     "status": {"$ne": "cancelled"}}))
+    docs = await complete("challans", q if (checked or "").lower() == "rejected" else counting(q))   # Rejected only when asked for
+    found = await complete("bills", {"company_id": user["company_id"], "source_challan_id": {"$in": [d["id"] for d in docs]}, "bill_date": {"$lte": end},
+                                     "status": {"$ne": "cancelled"}})
+    bills = [b for b in found if counts(b)]
+    held = {b["source_challan_id"] for b in found if not counts(b)}   # its rejected bill is corrected, not a new bill made
     billed = defaultdict(list)
     for b in sorted(bills, key=lambda b: (b.get("bill_date") or "", b.get("created_at") or "")):
         billed[b["source_challan_id"]].append(b)
@@ -287,7 +289,7 @@ async def challan_rows(user, start=None, end=None, site_ids=None, *, party_ids=N
             "remaining_amount": 0.0 if state == "billed" else money(amount - billed_amount),
             "age_days": None if state == "billed" or not c.get("challan_date") else (date.fromisoformat(end) - date.fromisoformat(c["challan_date"])).days,
             "status": c.get("status") or "", "checked_status": c.get("checked_status") or "unchecked", "lines": len(c.get("line_items") or []),
-            "remarks": c.get("remarks") or "", "_lines": c.get("line_items") or [], "_bill_lines": [li for b in mine for li in b.get("line_items") or []]})
+            "remarks": c.get("remarks") or "", "_held": c["id"] in held, "_lines": c.get("line_items") or [], "_bill_lines": [li for b in mine for li in b.get("line_items") or []]})
     return end, rows
 
 

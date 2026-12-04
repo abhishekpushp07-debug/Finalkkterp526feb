@@ -338,7 +338,7 @@ async def _drilldown_payment_by_type(cid, df, dt, s_filter, site_map, site_list,
     pq = {"company_id": cid, "source_module": {"$nin": ["salary","loan"]}, "payment_date": {"$gte": df, "$lte": dt}}
     if party_type: pq["party_type"] = party_type
     if s_filter: pq["site_id"] = {"$in": s_filter}
-    docs = await db.payments.find(pq, {"_id": 0}).to_list(None)
+    docs = await db.payments.find(counting(pq), {"_id": 0}).to_list(None)
 
     parties = await db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(None)
     party_map = {p["id"]: p["name"] for p in parties}

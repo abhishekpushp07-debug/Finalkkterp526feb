@@ -9,6 +9,7 @@ from materialization import on_bill_create
 from supplier_settlement import money
 from transaction_queries import assert_site_access
 from transaction_validation import charge_gst
+from rejected_rule import REJECTED_CHALLAN, counts
 
 
 async def invoice_challan(challan_id, request, user):
@@ -21,6 +22,8 @@ async def invoice_challan(challan_id, request, user):
         raise HTTPException(409, "An internal transfer is not a supplier purchase invoice")
     if challan.get("status") not in ("approved", "partially_invoiced"):
         raise HTTPException(400, "Only approved or partially invoiced receipts can be invoiced")
+    if not counts(challan):
+        raise HTTPException(409, REJECTED_CHALLAN)
     source_lines = challan.get("line_items", [])
     if not source_lines or len(source_lines) > 100:
         raise HTTPException(409, "Receipt requires a valid bounded set of source lines")

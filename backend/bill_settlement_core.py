@@ -5,6 +5,7 @@ from deps import db
 from ledger_periods import validate_period
 from supplier_settlement import allocated_by_bill, external_bill_query, money
 from transaction_queries import assert_site_access
+from rejected_rule import counting
 
 
 def invoice_fields(request):
@@ -113,7 +114,7 @@ async def allocation_timeline(user, bill_ids, proposed=(), exclude_payment_id=No
         {"$unionWith": {"coll": "bill_retention_events", "pipeline": [
             {"$match": {"company_id": cid, "bill_id": {"$in": bill_ids}}},
             {"$project": {"_id": 0, "bill_id": 1, "date": "$effective_date", "delta": "$amount"}}]}},
-        {"$unionWith": {"coll": "payments", "pipeline": [{"$match": pay_query},
+        {"$unionWith": {"coll": "payments", "pipeline": [{"$match": counting(pay_query)},
             {"$lookup": {"from": "payments", "let": {"reversal": "$reversal_id"}, "pipeline": [
                 {"$match": {"company_id": cid, "$expr": {"$eq": ["$id", "$$reversal"]}}},
                 {"$project": {"_id": 0, "payment_date": 1}}, {"$limit": 1}], "as": "_reversal"}},

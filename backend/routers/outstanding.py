@@ -9,7 +9,7 @@ from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc
-from rejected_rule import counting
+from rejected_rule import counted, counting
 
 router = APIRouter(prefix="/api/outstanding", tags=["Outstanding"])
 
@@ -79,10 +79,10 @@ async def outstanding_payables(
     if date_to: pay_match.setdefault("payment_date", {})["$lte"] = date_to
     if checked and checked != "all": pay_match["checked_status"] = checked
 
-    pay_agg = await db.payments.aggregate([
+    pay_agg = await db.payments.aggregate(counted([
         {"$match": pay_match},
         {"$group": {"_id": "$party_id", "total_paid": {"$sum": "$amount"}}}
-    ]).to_list(None)
+    ])).to_list(None)
 
     paid = {p["_id"]: p["total_paid"] for p in pay_agg if p["_id"]}
 

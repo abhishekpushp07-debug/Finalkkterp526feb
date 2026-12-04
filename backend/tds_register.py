@@ -13,6 +13,7 @@ from deps import db
 from party_control_reports import tax_ids
 from payment_tds import KINDS, PAYMENT, kind_of, tds_of
 from supplier_settlement import external_bill_query, money
+from rejected_rule import counting
 
 QUARTERS = {"Q1": ("04-01", "06-30", "Apr–Jun"), "Q2": ("07-01", "09-30", "Jul–Sep"), "Q3": ("10-01", "12-31", "Oct–Dec"),
             "Q4": ("01-01", "03-31", "Jan–Mar"), "FY": ("04-01", "03-31", "Whole year")}
@@ -56,8 +57,8 @@ async def register(user, fy, quarter, site_ids=None):
     bills, pays, govt, (slips, slip_deposits) = await asyncio.gather(
         db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "withholding_amount": {"$gt": 0}, "bill_date": {"$lte": end},
                        **scope, **external_bill_query()}, BILL_FIELDS).to_list(20000),
-        db.payments.find({"company_id": cid, "is_deleted": {"$ne": True}, "payment_kind": {"$in": WITH_KINDS}, "payment_date": {"$gte": start, "$lte": end},
-                          **scope}, PAY_FIELDS).sort([("payment_date", 1), ("payment_no", 1)]).to_list(20000),
+        db.payments.find(counting({"company_id": cid, "is_deleted": {"$ne": True}, "payment_kind": {"$in": WITH_KINDS}, "payment_date": {"$gte": start, "$lte": end},
+                          **scope}), PAY_FIELDS).sort([("payment_date", 1), ("payment_no", 1)]).to_list(20000),
         book.govt(), salary_tds.positions(user, end, site_ids))
     by_bill = {b["id"]: b for b in bills}
     remits = await db.bill_withholding_remittances.find(

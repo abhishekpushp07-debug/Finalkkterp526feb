@@ -17,6 +17,7 @@ import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { todayIST } from '../utils/istDate';
 
 const CHALLAN_STATUSES = [
@@ -135,13 +136,13 @@ const ChallansPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'vehicle_no', label: 'Vehicle No', priority: 3, render: r => <span data-testid={`challan-vehicle-no-${r.id}`} className="inline-block min-w-[5rem] max-w-[10rem] break-words text-slate-600 text-xs">{r.vehicle_no || '—'}</span> },
-    { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
+    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckStatusText status={r.checked_status} testId={`challan-check-col-${r.id}`} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex flex-wrap items-center justify-end gap-1">
         <AttachmentHeartBadge entityType="challan" entityId={r.id} count={(r.attachments || []).length} />
         <Button size="sm" variant="ghost" title="View challan" data-testid={`view-challan-${r.id}`} onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}`); }}><FileText className="w-4 h-4" /></Button>
         {hasPermission('challan_edit') && <Button size="sm" variant="ghost" title="Edit challan" data-testid={`edit-challan-${r.id}`} onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
-        {hasPermission('challan_convert') && ['approved', 'partially_invoiced'].includes(r.status) && <Button size="sm" variant="ghost" title="Convert to bill" data-testid={`convert-challan-${r.id}`} disabled={conversionLoadingId === r.id} className="text-sky-600" onClick={e => { e.stopPropagation(); openConversion(r); }}><ArrowRightCircle className="w-4 h-4" /></Button>}
+        {hasPermission('challan_convert') && ['approved', 'partially_invoiced'].includes(r.status) && r.checked_status !== 'rejected' && <Button size="sm" variant="ghost" title="Convert to bill" data-testid={`convert-challan-${r.id}`} disabled={conversionLoadingId === r.id} className="text-sky-600" onClick={e => { e.stopPropagation(); openConversion(r); }}><ArrowRightCircle className="w-4 h-4" /></Button>}
       </div>
     )},
   ];
@@ -164,7 +165,7 @@ const ChallansPage = () => {
     { key: 'status_check', label: 'Status / Check', width: '12%', render: r => (
       <div className="min-w-0 space-y-1">
         <span data-testid={`challan-status-${r.id}`} className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span>
-        <p data-testid={`challan-check-${r.id}`} className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</p>
+        <p><CheckStatusText status={r.checked_status} testId={`challan-check-${r.id}`} /></p>
       </div>) },
     { key: 'actions', label: '', width: '16%', render: byKey.actions.render },
   ];
@@ -264,6 +265,8 @@ const ChallansPage = () => {
                 <option value="all">All Status</option>
                 <option value="unchecked">Unchecked</option>
                 <option value="checked">Checked</option>
+                <option value="flagged">2nd Opinion</option>
+                <option value="rejected">Rejected</option>
               </select>
               {/* Date toggle */}
               <button onClick={() => setFiltersExpanded(e => !e)} data-testid="toggle-advanced-filters"

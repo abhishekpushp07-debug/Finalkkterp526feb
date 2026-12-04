@@ -92,7 +92,7 @@ async def approval_workflow(user, end=None, site_ids=None, rows=None):
                                  challan_rows(user, None, end, site_ids))
     _, challans = parts[3]
     rows = parts[0] + parts[1] + parts[2] + [row("billing", " · ".join(x for x in (f"Challan {c['challan_no'] or ''}".strip(), c["company_challan_no"] and f"Company No {c['company_challan_no']}") if x), c["party"], c["site"], c["date"], end,
-                                                 c["remaining_amount"], "challan", c["source_id"]) for c in challans if c["billing"] != "billed"]
+                                                 c["remaining_amount"], "challan", c["source_id"]) for c in challans if c["billing"] != "billed" and not c["_held"]]
     rows.sort(key=lambda r: (-r["waiting_days"], r["date"] or ""))
     stages = {}
     for r in rows:

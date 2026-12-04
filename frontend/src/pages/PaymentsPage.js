@@ -19,6 +19,7 @@ import PageSkeleton from '../components/PageSkeleton';
 import { todayIST } from '../utils/istDate';
 import { KIND_LABEL, TdsChip, kindOf, rupees } from '../components/payments/TdsChip';
 import { PaymentKindFilter } from '../components/payments/PaymentKindFilter';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
 const PAYMENT_TYPES = [
   { value: 'supplier_payment',      label: 'Supplier' },
@@ -139,7 +140,7 @@ const PaymentsPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'mode', label: 'Mode', priority: 3, render: r => <span className="text-xs text-slate-500">{r.is_cash ? 'Cash' : (r.bank_name || 'Bank')}</span> },
-    { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
+    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckStatusText status={r.checked_status} testId={`payment-check-${r.id}`} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="payment" entityId={r.id} count={(r.attachments || []).length} />
@@ -237,6 +238,8 @@ const PaymentsPage = () => {
                 <option value="all">All Status</option>
                 <option value="unchecked">Unchecked</option>
                 <option value="checked">Checked</option>
+                <option value="flagged">2nd Opinion</option>
+                <option value="rejected">Rejected</option>
               </select>
 
               {/* Advanced date toggle */}

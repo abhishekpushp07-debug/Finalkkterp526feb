@@ -5,7 +5,8 @@ REJECTED = "rejected"
 # "$nor" (not a checked_status key), so merging it into a query never overwrites that query's own checked filter
 COUNTS = {"$nor": [{"checked_status": REJECTED}]}
 # Modules whose Rejected entries already count nowhere (Phase 2 goes module by module; each pocket adds its collections)
-RULE_ON = frozenset({"bills"})
+RULE_ON = frozenset({"bills", "challans", "payments"})
+REJECTED_CHALLAN = "Rejected challan ka bill nahi banta. Pehle challan ko Edit karke theek kariye; Checking se pass hone par bill banega."
 
 
 def counts(doc):

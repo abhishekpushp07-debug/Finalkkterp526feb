@@ -14,6 +14,7 @@ from transaction_queries import site_scope
 from supplier_settlement import external_bill_query
 from ledger_periods import validate_period
 from challan_numbers import amount as entry_total
+from rejected_rule import counted, counting_for
 
 router = APIRouter(prefix="/api", tags=["Dashboard"])
 
@@ -92,6 +93,7 @@ async def _compute_live_stats(cid: str, fd: str, td: str, sites: list):
     async def aggregate(collection, date_field, value):
         query = _q(date_field)
         if collection == "bills": query.update(external_bill_query())
+        else: query = counting_for(collection, query)
         rows = await db[collection].aggregate([{"$match": query}, {"$group": {
             "_id": None, "count": {"$sum": 1}, "total": {"$sum": value},
             "unchecked": {"$sum": {"$cond": [{"$in": ["$checked_status", ["unchecked", "flagged"]]}, 1, 0]}},
@@ -207,7 +209,7 @@ async def get_dashboard_analytics(
     bills_by_site_t, exp_by_site_t, pay_by_site_t = await _aio.gather(
         db.bills.aggregate([{"$match": bills_match}, {"$group": {"_id": "$site_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(500),
         db.expenses.aggregate([{"$match": exp_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}]).to_list(500),
-        db.payments.aggregate([{"$match": pay_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}]).to_list(500),
+        db.payments.aggregate(counted([{"$match": pay_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}])).to_list(500),
     )
     b_map = {r["_id"]: r["total"] for r in bills_by_site_t}
     e_map = {r["_id"]: r["total"] for r in exp_by_site_t}
@@ -223,7 +225,7 @@ async def get_dashboard_analytics(
     # Use $substr on date string field (ISO format YYYY-MM-DD)
     async def _monthly_agg(coll, date_field, sum_field):
         pipeline = [
-            {"$match": _base_q(date_field)},
+            {"$match": counting_for(coll.name, _base_q(date_field))},
             {"$addFields": {"_ym": {"$substr": [f"${date_field}", 0, 7]}}},
             {"$group": {"_id": "$_ym", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]} if date_field == "bill_date" else f"${sum_field}"}}},
         ]

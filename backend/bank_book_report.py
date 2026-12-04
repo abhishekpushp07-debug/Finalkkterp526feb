@@ -8,6 +8,7 @@ from bank_ledger import bank_book, _compute_bank_book, bank_specs
 from financial_report_common import report
 from supplier_settlement import money
 from payment_tds import PAYMENT, kind_of, marks, parts
+from rejected_rule import counting_for
 
 LABELS = {"payments": "Payment", "govt_receipts": "Govt receipt", "loan_disbursements_v2": "Loan drawdown", "loan_payments_v2": "Loan repayment",
           "fd_master": "FD funded", "fd_cash_movements": "FD release / closure", "bill_withholding_remittances": "Individual TDS deposited", "bg_charges": "BG charge",
@@ -23,7 +24,7 @@ BASIS = ("Every posted bank-cash entry for the bank(s): payments, receipts, loan
 
 async def lines_for(spec, cid, banks, start, end):
     collection, field, amount, direction, filters, stages = spec
-    query = {"company_id": cid, "is_deleted": {"$ne": True}, **filters, field: {"$lte": end, **({"$gte": start} if start else {})}}
+    query = counting_for(collection, {"company_id": cid, "is_deleted": {"$ne": True}, **filters, field: {"$lte": end, **({"$gte": start} if start else {})}})
     pipeline = [{"$match": query}, *stages, {"$match": {"bank_account_id": {"$in": banks}}}, {"$project": {"_id": 0, "_mirror": 0, "_bg": 0}}]
     rows = await db[collection].aggregate(pipeline, maxTimeMS=30000).to_list(20001)
     out = []

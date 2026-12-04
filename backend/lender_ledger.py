@@ -11,6 +11,7 @@ from transaction_queries import site_scope
 from loan_positions import calculate_position
 from supplier_settlement import money
 from party_ledger_rows import effect, master_opening_rows, statement
+from rejected_rule import counting
 
 EVENTS = (("loan_disbursements_v2", "draws", "date"), ("loan_payments_v2", "payments", "date"),
           ("loan_rate_events", "rates", "effective_date"), ("loan_interest_overrides", "overrides", "effective_date"),
@@ -116,7 +117,7 @@ async def lender_ledger(user, party, date_from=None, date_to=None, site_ids=None
     selected = scope.get("site_id", {}).get("$in", [])
     loans = await complete("loans_v2", {"company_id": cid, "lender_party_id": party["id"], **scope}, 1000)
     src = await loan_sources(cid, loans)
-    payments = await complete("payments", {"company_id": cid, "party_id": party["id"], "source_loan_payment_id": {"$exists": False}, **scope})
+    payments = await complete("payments", counting({"company_id": cid, "party_id": party["id"], "source_loan_payment_id": {"$exists": False}, **scope}))
     sites = {s["id"]: s["name"] for s in await complete("sites", {"company_id": cid}, 10000, {"_id": 0, "id": 1, "name": 1})}
     latest = [d for l in loans for d in [l["start_date"], *[e.get("date") or e.get("effective_date") or "" for k in ("draws", "payments", "rates", "overrides") for e in src[l["id"]][k]],
                                           *[e["effective_date"] for e in l.get("opening_events", []) + l.get("interest_openings", [])]]]

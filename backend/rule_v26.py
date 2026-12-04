@@ -89,8 +89,8 @@ async def supplier_events(cid, party_types):
 async def supplier_advance_rows(cid, events, df, dt, site_ids):
     """Paid to a supplier beyond bill + unbilled challan (as of today); the latest payments of the period carry it."""
     bounds = {"$gte": df, "$lte": dt}
-    in_period = await db.payments.find({"company_id": cid, "party_type": SUPPLIER, "amount": {"$gt": 0}, "payment_date": bounds,
-                                        "site_id": {"$in": site_ids}}, {"_id": 0, "id": 1, "party_id": 1}).to_list(None)
+    in_period = await db.payments.find(counting({"company_id": cid, "party_type": SUPPLIER, "amount": {"$gt": 0}, "payment_date": bounds,
+                                        "site_id": {"$in": site_ids}}), {"_id": 0, "id": 1, "party_id": 1}).to_list(None)
     visible = {p["id"] for p in in_period}
     opening = await db.parties.find({"company_id": cid, "party_type": SUPPLIER, "opening_balance_date": bounds},
                                     {"_id": 0, "id": 1}).to_list(None)
@@ -103,7 +103,7 @@ async def supplier_advance_rows(cid, events, df, dt, site_ids):
         if pid in ids and when <= today:
             incurred[pid] += value
     pays, parties = await asyncio.gather(
-        db.payments.find({"company_id": cid, "party_id": {"$in": ids}}, {"_id": 0, "id": 1, "party_id": 1, "amount": 1,
+        db.payments.find(counting({"company_id": cid, "party_id": {"$in": ids}}), {"_id": 0, "id": 1, "party_id": 1, "amount": 1,
                          "payment_date": 1, "created_at": 1, "site_id": 1, "source_payment_id": 1}).to_list(None),
         db.parties.find({"company_id": cid, "id": {"$in": ids}}, {"_id": 0}).to_list(None))
     parties = {p["id"]: p for p in parties}
@@ -138,7 +138,7 @@ async def payment_buckets(cid, df, dt, site_ids, old_payable):
          "party_type": {"$ne": SUPPLIER}, "source_module": {"$nin": COST_MIRROR_MODULES + [WALLET_SPEND]},
          "cost_basis": {"$ne": "liability_settlement"}, "source_expense_id": {"$in": [None, ""]}}
     mirror = {**q, "source_module": WALLET_SPEND, "party_type": {"$nin": [SUPPLIER, "lender"]}}
-    rows = await db.payments.find({"$or": [q, mirror]}, {"_id": 0, "site_id": 1, "amount": 1, "party_type": 1,
+    rows = await db.payments.find(counting({"$or": [q, mirror]}), {"_id": 0, "site_id": 1, "amount": 1, "party_type": 1,
                                                          "source_module": 1}).to_list(None)
     out = defaultdict(lambda: {"same": 0.0, "ex_bill_type": 0.0, "wallet_staff": 0.0})
     for p in rows:

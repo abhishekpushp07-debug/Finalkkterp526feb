@@ -38,7 +38,7 @@ async def monthly_party(user, ids, start, end):
     bills, pays = await asyncio.gather(
         complete("bills", counting({**scope, "party_id": {"$in": ids}, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": start, "$lte": end}}),
                  projection={"_id": 0, "bill_date": 1, "grand_total": 1, "total_amount": 1}),
-        complete("payments", {**scope, "party_id": {"$in": ids}, "payment_date": {"$gte": start, "$lte": end}}, projection={"_id": 0, "payment_date": 1, "amount": 1}))
+        complete("payments", counting({**scope, "party_id": {"$in": ids}, "payment_date": {"$gte": start, "$lte": end}}), projection={"_id": 0, "payment_date": 1, "amount": 1}))
     months = defaultdict(lambda: {"billed": 0.0, "paid": 0.0})
     for b in bills:
         months[b["bill_date"][:7]]["billed"] += b.get("grand_total", b.get("total_amount")) or 0
@@ -166,7 +166,7 @@ async def window(user, start, end):
     from wp_sources import stock_use
     scope = scoped(user)
     pop, pays, receipts = await asyncio.gather(
-        population(user, start, end), complete("payments", {**scope, "payment_date": {"$gte": start, "$lte": end}}),
+        population(user, start, end), complete("payments", counting({**scope, "payment_date": {"$gte": start, "$lte": end}})),
         complete("govt_receipts", {**scope, "receipt_date": {"$gte": start, "$lte": end}}))
     ids = scope.get("site_id", {}).get("$in") or [s["id"] for s in await complete("sites", {"company_id": user["company_id"]}, projection={"_id": 0, "id": 1})]
     use = await stock_use(user["company_id"], ids, {}, start, end)

@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from deps import db
-from rejected_rule import COUNTS
+from rejected_rule import COUNTS, counting
 from transaction_queries import assert_site_access
 
 
@@ -52,7 +52,7 @@ async def allocated_by_bill(company_id, bill_ids, *, exclude_payment_id=None, as
     allocation_match = {"allocations.bill_id": {"$in": bill_ids}}
     if as_of:
         allocation_match["allocations.allocation_date"] = {"$lte": as_of}
-    pipeline = [{"$match": match}]
+    pipeline = [{"$match": counting(match)}]
     if as_of:
         pipeline += [{"$lookup": {"from": "payments", "let": {"reversal": "$reversal_id"}, "pipeline": [
             {"$match": {"company_id": company_id, "$expr": {"$eq": ["$id", "$$reversal"]}}},

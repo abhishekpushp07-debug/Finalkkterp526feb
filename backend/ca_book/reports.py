@@ -13,6 +13,7 @@ from universal_book import blocks as b
 from universal_book.filters import day_text, period_text
 
 from . import tax
+from rejected_rule import counting
 
 IST = ZoneInfo("Asia/Kolkata")
 USED = [k for k in KEYS if k != "pc"]
@@ -133,8 +134,8 @@ class Desk:
         paid = await db.bill_withholding_remittances.find(
             {"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": self.end}, "bill_id": {"$in": list(held)}},
             {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1, "bank_account_id": 1}).to_list(20000) if held else []
-        pays = await db.payments.find({"company_id": self.cid, "is_deleted": {"$ne": True}, "payment_kind": {"$in": ["payment_tds", "tds_only"]},
-                                       "payment_date": {"$lte": self.end}, **self.book.scope},
+        pays = await db.payments.find(counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "payment_kind": {"$in": ["payment_tds", "tds_only"]},
+                                       "payment_date": {"$lte": self.end}, **self.book.scope}),
                                       {"_id": 0, "party_id": 1, "payment_no": 1, "payment_date": 1, "tds_amount": 1, "tds_challan_no": 1, "bank_account_id": 1}).to_list(20000)
         names = await self.load_parties({x["party_id"] for x in held.values()} | {x["party_id"] for x in pays})
         accounts = (await self.book.bank())["accounts"]

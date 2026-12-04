@@ -8,6 +8,7 @@ from deps import db, get_payable_party_types
 from access_control.report_reader import report_reader, report_context
 from ledger_periods import validate_period
 from supplier_settlement import external_bill_query
+from rejected_rule import counting
 
 
 def period_bounds(date_from=None, date_to=None):
@@ -51,7 +52,7 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
             "bill_no": 1, "bill_date": 1, "due_date": 1, "grand_total": 1, "total_amount": 1,
             "retention_amount": 1, "withholding_amount": 1, "settlement_contract_version": 1,
             "checked_status": 1, "remarks": 1, "created_at": 1}).to_list(None),
-        reader.payments.find({**base, "payment_date": {"$lte": end}}, {"_id": 0, "id": 1,
+        reader.payments.find(counting({**base, "payment_date": {"$lte": end}}), {"_id": 0, "id": 1,
             "party_id": 1, "site_id": 1, "payment_no": 1, "payment_date": 1, "amount": 1,
             "allocations": 1, "reversal_id": 1, "reversal_of": 1, "source_payment_id": 1,
             "source_module": 1, "cost_basis": 1, "checked_status": 1, "remarks": 1, "created_at": 1,

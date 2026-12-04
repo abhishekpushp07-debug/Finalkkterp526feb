@@ -8,6 +8,7 @@ from pymongo.errors import DuplicateKeyError
 
 from deps import db, get_next_number, create_audit_log
 from transaction_queries import assert_site_access
+from payment_rejects import guard_reverse
 
 
 class PaymentReversalRequest(BaseModel):
@@ -44,6 +45,7 @@ async def reverse_payment(payment_id, request, user):
         raise HTTPException(404, "Payment not found")
     assert_site_access(user, original["site_id"])
     existing = await db.payments.find_one(key, {"_id": 0})
+    guard_reverse(original, existing)
     if existing:
         existing = await finalize_reversal(original, existing, user, request.reason)
         return {"message": "Payment already reversed", "reversal": existing}

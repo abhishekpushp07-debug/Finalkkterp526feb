@@ -14,6 +14,7 @@ from labour_register import clean, stamp, valid_date
 from receipt_invoicing import invoice_challan
 from supplier_settlement import money
 from transaction_queries import assert_site_access, site_scope
+from rejected_rule import REJECTED_CHALLAN, counting, counts
 
 MAX_CHALLANS = 50
 OPEN = ["approved", "partially_invoiced"]
@@ -32,7 +33,7 @@ async def _names(cid, site_ids=(), party_ids=()):
 
 async def _open_rows(user, party_id=None):
     cid = user["company_id"]
-    q = {"company_id": cid, "status": {"$in": OPEN}, "party_type": "supplier", "document_type": {"$ne": "site_to_site"}, **site_scope(user)}
+    q = counting({"company_id": cid, "status": {"$in": OPEN}, "party_type": "supplier", "document_type": {"$ne": "site_to_site"}, **site_scope(user)})
     if party_id:
         q["party_id"] = party_id
     challans = await db.challans.find(q, CHALLAN_FIELDS).sort([("challan_date", 1), ("challan_no", 1)]).to_list(2000)
@@ -107,6 +108,8 @@ async def create_group(user, body):
             raise HTTPException(409, f"Challan {c['challan_no']} is supplier ka nahi hai")
         if c.get("status") not in OPEN:
             raise HTTPException(409, f"Challan {c['challan_no']} ka bill ban chuka hai ya woh abhi approve nahi hua")
+        if not counts(c):
+            raise HTTPException(409, f"Challan {c['challan_no']}: {REJECTED_CHALLAN}")
         if (c.get("challan_date") or "") > bill_date:
             raise HTTPException(409, f"Challan {c['challan_no']} bill ki tareekh ke baad ka hai; tareekh aage kariye")
     same_no = await db.bills.find_one({"company_id": cid, "party_id": party["id"], "status": {"$ne": "cancelled"},

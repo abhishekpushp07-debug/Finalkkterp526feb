@@ -18,6 +18,7 @@ from profit_rules import pc_match
 from supplier_settlement import external_bill_query, money
 from payment_tds import ONLY_TDS, PAYMENT, kind_of, tds_of
 from transaction_queries import site_scope
+from rejected_rule import counting_for
 
 LIMIT = 20000
 ACTIONS = ("view", "export")
@@ -154,7 +155,7 @@ class Book:
         return rows
 
     async def find(self, collection, date_field, extra=None, stages=None):
-        return await self.read(collection, [{"$match": {"company_id": self.cid, "is_deleted": {"$ne": True}, date_field: self.when, **(extra or {})}},
+        return await self.read(collection, [{"$match": counting_for(collection, {"company_id": self.cid, "is_deleted": {"$ne": True}, date_field: self.when, **(extra or {})})},
                                             *self.prefix(collection), *(stages or [])])
 
     # ── shared sources ────────────────────────────────────────────────────────
@@ -169,7 +170,7 @@ class Book:
 
         async def one(spec):
             collection, field, amount, direction, filters, stages = spec
-            docs = await self.read(collection, [{"$match": {"company_id": self.cid, "is_deleted": {"$ne": True}, **filters, field: self.when}},
+            docs = await self.read(collection, [{"$match": counting_for(collection, {"company_id": self.cid, "is_deleted": {"$ne": True}, **filters, field: self.when})},
                                                 *stages, {"$match": {"bank_account_id": {"$in": ids}}}])
             return collection, direction, sum(d.get(amount) or 0 for d in docs), docs
         found = await asyncio.gather(*(one(spec) for spec in bank_specs(self.cid, self.sites)))

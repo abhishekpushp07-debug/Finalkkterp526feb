@@ -9,6 +9,7 @@ from deps import db
 from expense_interest_rows import interest_rows
 from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost, is_wallet_kharch, pc_match
 import kharcha_live
+from rejected_rule import counting
 
 # Exclusive cost families of E01, in display order.
 FAMILY = {"supplier_bills": "Supplier challans / bills", "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha",
@@ -40,7 +41,7 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     ((rule_rows, transfer_income), payments, expenses, salary, wallet, (_, commissions), bg_rows, govt_rows, fd_rows, advances, pc_rows,
      (interest, unknown), openings, remittances) = await asyncio.gather(
         kharcha_live.expense_rows(user["company_id"], start, end, scope, list(names), names),   # owner rule 2026-11-26
-        complete("payments", {**scope, "payment_date": date_query}),
+        complete("payments", counting({**scope, "payment_date": date_query})),
         complete("expenses", {**scope, "expense_date": date_query, "expense_type": {"$ne": "salary"}}),
         salary_components(user["company_id"], start or "0001-01-01", end, list(names), user),
         complete("roznamcha_expenses", {**scope, "$expr": {"$and": [

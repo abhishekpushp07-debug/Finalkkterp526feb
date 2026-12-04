@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 import time
 import json
 import hashlib
-from rejected_rule import counted
+from rejected_rule import counted, counting
 
 router = APIRouter(prefix="/api/dashboard/company-insights", tags=["company-insights"])
 
@@ -751,7 +751,7 @@ async def _build_financial_kpis(company_id, company_totals, from_date, to_date, 
     # ── KPI: total_payments_count (1 new query) ─────────────────────────
     try:
         payments_count = await db.payments.count_documents(
-            {"company_id": company_id, "payment_date": {"$gte": from_date, "$lte": to_date}}
+            counting({"company_id": company_id, "payment_date": {"$gte": from_date, "$lte": to_date}})
         )
         extra_dbq += 1
     except Exception:
@@ -820,7 +820,7 @@ async def _build_operational_summary(company_id, company_totals, from_date, to_d
     # ── KPI: total_challans + pending_challans (1 query) ─────────────────
     try:
         ch_pipeline = [
-            {"$match": {"company_id": company_id, "challan_date": {"$gte": from_date, "$lte": to_date}}},
+            {"$match": counting({"company_id": company_id, "challan_date": {"$gte": from_date, "$lte": to_date}})},
             {"$group": {"_id": "$status", "count": {"$sum": 1}}},
         ]
         ch_counts = await db.challans.aggregate(ch_pipeline).to_list(20)
@@ -1029,10 +1029,10 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
         bills_by_site = bills_facet[0]["by_site"] if bills_facet else []
 
         # ── KPI #26: top_party_outstanding ────────────────────────────────
-        payments_by_party = await db.payments.aggregate([
+        payments_by_party = await db.payments.aggregate(counted([
             {"$match": {"company_id": company_id, "payment_date": {"$gte": from_date, "$lte": to_date}}},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}}},
-        ]).to_list(1000)
+        ])).to_list(1000)
         extra_dbq += 1
 
         paid_map = {r["_id"]: r["paid"] for r in payments_by_party}

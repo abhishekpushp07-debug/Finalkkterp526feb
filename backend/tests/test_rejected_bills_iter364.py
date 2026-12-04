@@ -24,8 +24,7 @@ def test_counting_keeps_the_query_and_its_own_nor():
 def test_only_switched_on_modules_change():
     q = {"company_id": "c"}
     assert counting_for("bills", q) == counting(q)
-    for other in ("payments", "challans", "expenses", "receipts"):
-        assert counting_for(other, q) is q
+    assert counting_for("not_switched_on", q) is q   # each pocket switches its own module on (rejected_rule.RULE_ON)
 
 
 def test_pipeline_and_document_rule():

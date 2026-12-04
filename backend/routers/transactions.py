@@ -1335,6 +1335,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     import second_opinion
     stage = "second_opinion" if entry.get("checked_status") == second_opinion.WAITING else "first"
     fields, outcome = second_opinion.decide(entry, request.checked_status, user, (request.comment or "").strip() or None, now.isoformat())
+    if module == "payments":
+        from payment_rejects import guard_check
+        guard_check(entry, request.checked_status)
     if module == "pc_entries":
         from pc_cash import guard as pc_guard
         await pc_guard(user, {**entry, "checked_status": outcome})
@@ -1417,6 +1420,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "payments" and entry.get("source_module") == "wallet_spend":
         from wallet_payments import sync_check
         await sync_check(user["company_id"], payment=entry, fields=fields)
+    if module == "payments":
+        from payment_rejects import after_check as payment_after_check
+        await payment_after_check(user["company_id"], entry, outcome, user)
     if module == "pc_entries":
         from pc_entries import after_check
         await after_check(user["company_id"], entry, outcome, user)

@@ -41,7 +41,7 @@ from typing import Optional, List, Tuple
 from collections import defaultdict
 from payment_mirrors import CASH_MIRROR_MODULES
 from deps import db
-from rejected_rule import counting
+from rejected_rule import counted, counting
 
 CANONICAL_VERSION = "2.0.0"
 
@@ -283,7 +283,7 @@ async def canonical_payments(
             "count": {"$sum": 1},
         }},
     ]
-    agg_result = await db.payments.aggregate(agg_pipeline).to_list(100)
+    agg_result = await db.payments.aggregate(counted(agg_pipeline)).to_list(100)
     total = sum(r["total"] for r in agg_result)
     doc_count = sum(r["count"] for r in agg_result)
     by_type = defaultdict(float)
@@ -658,10 +658,10 @@ async def canonical_party_outstanding(
     if date_from or date_to: payq.setdefault("payment_date", {}); payq["payment_date"] = {}; \
         (date_from and payq["payment_date"].__setitem__("$gte", date_from)) or None; \
         (date_to   and payq["payment_date"].__setitem__("$lte", date_to))   or None
-    pmts_agg = await db.payments.aggregate([
+    pmts_agg = await db.payments.aggregate(counted([
         {"$match": payq},
         {"$group": {"_id": "$party_id", "total": {"$sum": "$amount"}}},
-    ]).to_list(None)
+    ])).to_list(None)
     pmts_by_party: dict = {r["_id"]: r["total"] for r in pmts_agg}
 
     total_payable = 0.0

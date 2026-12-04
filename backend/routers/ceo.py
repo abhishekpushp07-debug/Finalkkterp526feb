@@ -142,12 +142,12 @@ async def ceo_overview(
                         "total": {"$sum": {"$ifNull":["$grand_total","$total_amount"]}},
                         "last_bill": {"$max": "$bill_date"}}}
         ])).to_list(200),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$match": _seg_match("payment_date")},
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
                         "total": {"$sum": "$amount"}}}
-        ]).to_list(200),
+        ])).to_list(200),
         db.users.aggregate([
             {"$match": {"is_owner": True, "status": "approved"}},
             {"$group": {"_id": "$company_id", "owner": {"$first": "$$ROOT"}}}
@@ -284,12 +284,12 @@ async def ceo_companies(
                         "last_date": {"$max": "$bill_date"},
                         "bill_types": {"$addToSet": "$bill_type"}}},
         ])).to_list(500),
-        db.payments.aggregate([
+        db.payments.aggregate(counted([
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
                         "total": {"$sum": "$amount"},
                         "last_date": {"$max": "$payment_date"}}},
-        ]).to_list(500),
+        ])).to_list(500),
         db.users.find({"is_owner": True, "status": "approved"},
                       {"_id":0,"company_id":1,"name":1,"phone":1,"created_at":1}).to_list(500),
         db.challans.aggregate([
@@ -480,9 +480,9 @@ async def ceo_company_kpis(
             {"$group": {"_id": None, "count":{"$sum":1}, "total":{"$sum":{"$ifNull":["$grand_total","$total_amount"]}},
                         "unchecked":{"$sum":{"$cond":[{"$ne":["$checked_status","checked"]},1,0]}}}}
         ])).to_list(1),
-        db.payments.aggregate([{"$match": pq},
+        db.payments.aggregate(counted([{"$match": pq},
             {"$group": {"_id": None, "count":{"$sum":1}, "total":{"$sum":"$amount"}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.expenses.aggregate([{"$match": eq},
             {"$group": {"_id": None, "count":{"$sum":1}, "total":{"$sum":"$amount"}}}
         ]).to_list(1),

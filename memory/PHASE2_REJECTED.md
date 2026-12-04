@@ -9,6 +9,12 @@
 - Ledger-payment business: bills one side, payments other side; a payment is never tied to a bill.
 - Everything before 1 Jan 2027 is test data: no migration questions.
 
+## Owner decisions 2026-12-04 (second round, never ask again)
+- Order: 2.2 Challans -> 2.3 Payments -> 2.4 Expenses -> 2.5 Stock -> 2nd Opinion reminder -> Edit pockets.
+- STOCK: if the rejected bill/challan's material is already issued (stock would go below zero), the FINAL Reject is BLOCKED with a clear message to the checker ("pehle kharch wali entry theek karo"). Never negative stock.
+- EDIT: every module that today has only Cancel / Reverse gets its own Edit button (one pocket each, after the 4 tasks): Govt Receipt, Site Transfer, Stock entry, Stock count, Salary payment, Salary TDS deposit, Bill TDS deposit, Wallet top-up / transfer, Opening balance, Loan drawdown / repayment, P2 deal + collection. Edit -> back to Checking.
+- REMINDER: only the in-app red banner (no email, no new cron): entries waiting in 2nd Opinion > 2 days.
+
 ## Shared helper
 - `backend/rejected_rule.py`: COUNTS (`$nor`, never overwrites a query's own checked filter), counts(doc), counting(query), counting_for(collection, query) for code that reads many modules by name (only RULE_ON collections change), counted(pipeline).
 - Each pocket adds its collection to RULE_ON and wraps its own direct reads. Never filter: lists, entry pages, Checking / control / approval / exception / activity counts, site_inactive data ledger, opening first-movement date, number validators.
@@ -28,4 +34,19 @@
   - 2nd Opinion fixture: BILL00228/2026-27 (first reject by Step Checker only) stays flagged, counts in its ledger.
   - Decided: Pending Challans COUNT (insights) and approval workflow keep a challan held by a rejected bill as converted (workflow = fix the bill); site kharcha still counts the challan value. Plain Bills CSV list export keeps rejected rows with status.
   - Tester: test_reports/iteration_364.json (0 critical; note wording fixed for subcontract bills -> "Labour Register → Subcontract Bill badlo").
+- 2.2 Challans — fixtures CH00024 (approved, GST) + CH00019 (final Rejected by rj_fixture), five TEST Rs 1 challans of iter363: DONE 2026-12-04
+  - RULE_ON += challans. Kharcha (rule_v26.challan_counts) and audit_book already left rejected challans out.
+  - challan_rows (register / ageing / mismatch / approval billing): rejected out unless the Rejected filter is chosen; "_held" = challan whose bill is Rejected -> NOT in "Make the bill" (fix = that bill's correction).
+  - A rejected challan cannot be billed: receipt_invoicing + group invoice refuse (rejected_rule.REJECTED_CHALLAN); open-challans list leaves it out; UI hides Convert for it.
+  - Totals: dashboard + KPI + insights challan count/amount, party summary challan value, company_report challan stock fallback, item-spend / rate-compare pending challans.
+  - UI: ChallanDetailPage badge + RejectedNote, ChallansPage colour word + 2nd Opinion / Rejected filter.
+  - Proof: diff B C = only Checking / control / list / activity + GRN / rate-history rows losing the challan's number label (stock rows stay: Stock pocket). Tests tests/test_rejected_challans_iter366.py 7/7.
+- 2.3 Payments — fixtures PAY00580 (supplier bank), PAY00581 (Payment + TDS), PAY00582 (Only TDS), PAY00585 (labour) final Rejected; REV00616 (reverse of PAY00615) final Rejected: CODE DONE 2026-12-05 (tester pending)
+  - RULE_ON += payments. ~45 files: every payment money read wrapped (counting / counted / counting_for): profit + kharcha + rule_v26, supplier sources / settlement / bill_settlement_core / opening timeline, staff + lender ledgers, registers (payment_rows: out unless Rejected filter), bank_ledger + bank_book lines + audit_book (find + its own bank specs), TDS register, CA book, oracle, outstanding, company_report_v1, CEO money (activity counts kept), KPI, dashboard (+ monthly chart), insights, widgets, legacy + simple reports, report_pipelines x13, budget actuals, site money, quality, control kpi paid, new-parties paid, ledger export.
+  - Reverse rules (payment_rejects.py, same as PC): Rejected payment -> Reverse refused 409 (already out; fix = Edit). Reversed payment -> Reject refused 409 at first and final Reject (its reverse already cancels it; Approve it, or Reject the reverse). Rejected manual reverse -> never happened: its payment gets status / reversal_id unset (audit "reverse_rejected"), counts again and can be Edited; reversing it again refused 409 (the rejected reverse row keeps the unique key).
+  - Mirrors (salary / loan / wallet / staff advance payment rows): a rejected payments-face row leaves the payments-based books; its module face (salary_payments etc.) is the later module pocket. Module reverse rows (salary payout / staff refund reversal): reverse out, original counts (labels stay "reversed": module pocket).
+  - NOT yet: wallet cash legs (roznamcha_entries of a cash payment / wallet spend) -> Wallet + Expenses pocket 2.4.
+  - UI: PaymentDetailPage badge + RejectedNote, Cancel hidden for Rejected (Edit stays); PaymentsPage colour word + 2nd Opinion / Rejected filter.
+  - Proof: snapshots A / B2 / C 177 reads; diff B2 C = only Checking / control / list / activity (+ known top-party / payables-site order noise); all app ties hold, audit bank_check matches.
+  - Tests: tests/test_rejected_payments_iter367.py 10/10 (+ bills / challans 35 = 45). Regression TDS iter307-310 + second opinion 363 pass; canonical_assertions only the 2 known old failures.
 - Next pockets (one by one, same proof): challans, payments, expenses / PC, receipts & income, labour register, salary, stock, P2, FD/BG, site transfers, openings.
