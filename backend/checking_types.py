@@ -19,6 +19,8 @@ TYPES = {
     "p2_receipts": dict(label="P2 collection", date="receipt_date", ref="receipt_no", amount="amount_received", site="site_id", view="finance.p2.view",
                         parent=("p2_deals", "p2_deal_id", "deal_no", "counterparty_name")),
     "salary_payments": dict(label="Salary payment", date="payment_date", ref="pay_no", amount="amount", party="staff_name", view="finance.salary.view"),
+    "bill_withholding_remittances": dict(label="Individual TDS deposit", date="remittance_date", ref="bill_no", amount="amount", site="site_id",
+                                         view="workflow.checking.view"),   # checked like its bill: by anyone who checks bills
     "salary_tds_deposits": dict(label="Salary TDS deposit", date="deposit_date", ref="deposit_no", amount="amount", party="staff_summary", view="finance.salary.view"),
     "loan_disbursements_v2": dict(label="Loan drawdown", date="date", ref="reference", amount="amount", view="finance.loan.view",
                                   parent=("loans_v2", "loan_id", "loan_no", "lender_name")),

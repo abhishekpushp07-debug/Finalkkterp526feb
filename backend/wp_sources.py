@@ -7,6 +7,7 @@ from datetime import date
 
 from financial_report_common import complete, requested_sites
 from transaction_queries import site_scope
+from rejected_rule import counting
 
 
 def q3(value):
@@ -83,7 +84,7 @@ async def stock_use(cid, ids, defaults, start=None, end=None):
     if start or end:
         query["txn_date"] = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
     rows = []
-    for t in await complete("stock_transactions", query):
+    for t in await complete("stock_transactions", counting(query)):
         sign = 1 if t["txn_type"] == "consumption" else -1
         for line in t.get("items") or []:
             value = line.get("amount")

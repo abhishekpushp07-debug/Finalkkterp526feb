@@ -98,7 +98,7 @@ async def _revenue_base(cid, df, dt, s_filter, site_map, **_kw):
     """Fetch all govt receipts with full deduction breakdown."""
     q = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.govt_receipts.find(q, {"_id": 0}).to_list(None)
+    docs = await db.govt_receipts.find(counting(q), {"_id": 0}).to_list(None)
     return docs
 
 async def _drilldown_revenue_gross(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
@@ -485,7 +485,7 @@ async def _drilldown_analysis_bill_pct(cid, df, dt, s_filter, site_map, site_lis
     sites = await _active_sites(cid)
     rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: rq["site_id"] = {"$in": s_filter}
-    recs = await db.govt_receipts.find(rq, {"_id":0,"site_id":1,"net_amount":1}).to_list(None)
+    recs = await db.govt_receipts.find(counting(rq), {"_id":0,"site_id":1,"net_amount":1}).to_list(None)
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
     if s_filter: bq["site_id"] = {"$in": s_filter}
     bills = await db.bills.find(counting(bq), {"_id":0,"site_id":1,"grand_total":1}).to_list(None)

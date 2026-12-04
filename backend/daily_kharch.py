@@ -164,6 +164,9 @@ async def kharch_edit(user, before, request):
     fields = {"paid_to": paid_to, "description": (request.description or "").strip() or paid_to, "kharch_category_id": cat["id"],
               "category": cat["name"], "remarks": request.remarks.strip()}
     if fixing:
+        if not await db.roznamcha_entries.find_one({"company_id": user["company_id"], "source_expense_id": before["id"], "sub_type": "CASH_PAYMENT"},
+                                                   {"_id": 1}):
+            raise HTTPException(409, "Is Daily Kharch ki wallet entry nahi mili; isse theek nahi kar sakte. Nayi entry banaiye.")
         wallet = await spend_wallet(user, request.wallet_id or before.get("wallet_id"), money(request.amount), request.expense_date)
         fields.update({"amount": money(request.amount), "expense_date": request.expense_date, "wallet_id": wallet["id"],
                        "wallet_name": wallet["name"], "cash_wallet_id": wallet["id"]})

@@ -13,6 +13,7 @@ from datetime import date as CalendarDate, datetime, timezone, timedelta
 from typing import Optional
 import asyncio
 from deps import db
+from rejected_rule import counting_for
 import logging
 
 logger = logging.getLogger("erp.materialization")
@@ -219,7 +220,7 @@ async def rebuild_day(company_id: str, date: str):
 
     async def aggregate(collection, field, amount, key):
         rows = await db[collection].aggregate([
-            {"$match": {"company_id": company_id, field: date}},
+            {"$match": counting_for(collection, {"company_id": company_id, field: date})},
             {"$group": {"_id": "$site_id", "count": {"$sum": 1}, "total": {"$sum": amount},
                         "unchecked": {"$sum": {"$cond": [{"$in": ["$checked_status", ["unchecked", "flagged"]]}, 1, 0]}}}},
         ]).to_list(None)

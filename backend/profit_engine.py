@@ -78,7 +78,7 @@ async def calculate_profit(
         rq["receipt_date"] = {}
         if date_from: rq["receipt_date"]["$gte"] = date_from
         if date_to:   rq["receipt_date"]["$lte"] = date_to
-    receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(None)
+    receipts = await db.govt_receipts.find(counting(rq), {"_id": 0, "gross_amount": 1}).to_list(None)
     gross_revenue = sum(r.get("gross_amount", 0) for r in receipts)
 
     # Use oracle values for core financial metrics

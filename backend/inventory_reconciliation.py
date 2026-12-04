@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from deps import db, create_audit_log
 from stock_service import amount
+from rejected_rule import counted
 
 
 class ReceiptReconcileRequest(BaseModel):
@@ -30,7 +31,7 @@ async def reconcile_receipts(request, user):
         raise HTTPException(409, "This material is stocked in more than one unit; choose the unit")
     before = rows[0]
     key["unit"] = before["unit"]
-    result = await db.stock_transactions.aggregate([
+    result = await db.stock_transactions.aggregate(counted([
         {"$match": {"company_id": user["company_id"], "site_id": request.site_id, "items.item_id": request.item_id}},
         {"$unwind": "$items"},
         {"$match": {"items.item_id": request.item_id, "items.wp_stage_id": request.wp_stage_id, "items.unit": before["unit"]}},
@@ -38,7 +39,7 @@ async def reconcile_receipts(request, user):
                     "value": {"$sum": {"$ifNull": ["$items.amount", {"$multiply": ["$items.quantity", "$items.rate"]}]}},
                     "types": {"$addToSet": "$txn_type"}, "source_rows": {"$sum": 1}}},
         {"$project": {"_id": 0}},
-    ]).to_list(1)
+    ])).to_list(1)
     if not result or not set(result[0]["types"]).issubset({"grn_receive", "bill_receive"}):
         raise HTTPException(409, "Automatic receipt-only repair is unavailable when issues/transfers/adjustments exist")
     source = result[0]

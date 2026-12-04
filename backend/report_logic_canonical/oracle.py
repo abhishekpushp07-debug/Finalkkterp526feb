@@ -93,7 +93,7 @@ async def canonical_net_receipts(
             "count": {"$sum": 1},
         }},
     ]
-    agg = await db.govt_receipts.aggregate(agg_pipeline).to_list(1)
+    agg = await db.govt_receipts.aggregate(counted(agg_pipeline)).to_list(1)
     if agg:
         r = agg[0]
         gross, tds, gst, ret, other, net = r["gross"], r["tds"], r["gst"], r["ret"], r["other"], r["net"]
@@ -126,10 +126,10 @@ async def canonical_other_income(
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "income_date", date_from, date_to)
-    agg = await db.other_income.aggregate([
+    agg = await db.other_income.aggregate(counted([
         {"$match": q},
         {"$group": {"_id": None, "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}},
-    ]).to_list(1)
+    ])).to_list(1)
     total = agg[0]["total"] if agg else 0
     doc_count = agg[0]["count"] if agg else 0
     fd_rows = await db.fd_income.aggregate([
@@ -479,7 +479,7 @@ async def canonical_govt_expense(
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "receipt_date", date_from, date_to)
-    agg = await db.govt_receipts.aggregate([
+    agg = await db.govt_receipts.aggregate(counted([
         {"$match": q},
         {"$group": {
             "_id": None,
@@ -489,7 +489,7 @@ async def canonical_govt_expense(
             "classified": {"$sum": GOVT_COST_EXPR},
             "count": {"$sum": 1},
         }},
-    ]).to_list(1)
+    ])).to_list(1)
     if agg:
         tds, gst, other = agg[0]["tds"], agg[0]["gst"], agg[0]["other"]
         doc_count = agg[0]["count"]

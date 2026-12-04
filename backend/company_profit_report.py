@@ -11,6 +11,7 @@ from expense_report_sources import FAMILY, expense_sources
 from profit_rules import govt_income
 from financial_report_common import complete, period_bounds, report, scoped
 from supplier_settlement import money
+from rejected_rule import counting
 UNALLOCATED = "Company / unallocated"
 
 
@@ -34,8 +35,8 @@ async def population(user, start=None, end=None, sites=None):
     scope = scoped(user, sites)
     bounds = {"$lte": end, **({"$gte": start} if start else {})}
     cost, receipts, other, fd, site_docs = await asyncio.gather(
-        expense_sources(user, start, end, sites), complete("govt_receipts", {**scope, "receipt_date": bounds}),
-        complete("other_income", {**scope, "income_date": bounds, "auto_source": {"$ne": "fd_interest"}}), complete("fd_income", {**scope, "income_date": bounds}),
+        expense_sources(user, start, end, sites), complete("govt_receipts", counting({**scope, "receipt_date": bounds})),
+        complete("other_income", counting({**scope, "income_date": bounds, "auto_source": {"$ne": "fd_interest"}})), complete("fd_income", {**scope, "income_date": bounds}),
         complete("sites", {"company_id": user["company_id"]}, projection={"_id": 0, "id": 1, "name": 1}))
     names = {s["id"]: s["name"] for s in site_docs}
     rows = [{"kind": "cost", "family": r["family"], "site_id": r.get("site_id"), "date": r["date"], "amount": r["amount"]} for r in cost["rows"]]

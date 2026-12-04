@@ -115,7 +115,7 @@ async def compliance_checklist(user, start=None, end=None, site_ids=None):
     bounds = {"$lte": end, **({"$gte": start} if start else {})}
     parties, rows, suppliers, receipts, bills, pays, users, backup = await asyncio.gather(
         parties_in_scope(user, site_ids), control_rows(user, None, None, site_ids), supplier_report(user, start, end, site_ids),
-        complete("govt_receipts", {**scope, "receipt_date": bounds}, projection={"_id": 0, "tds_deduction": 1, "gst_deduction": 1}),
+        complete("govt_receipts", counting({**scope, "receipt_date": bounds}), projection={"_id": 0, "tds_deduction": 1, "gst_deduction": 1}),
         complete("bills", {**scope, "bill_date": bounds, **external_bill_query()},
                  projection={"_id": 0, "id": 1, "bill_no": 1, "party_id": 1, "gst_amount": 1, "tax_amount": 1, "bill_date": 1}, limit=100000),
         complete("payments", counting({**scope, "payment_date": bounds}), projection={"_id": 0, "party_id": 1, "amount": 1}, limit=100000),

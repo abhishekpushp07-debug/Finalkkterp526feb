@@ -1,6 +1,7 @@
 """Read-only, complete-set supplier sources. No report-specific financial postings."""
 import asyncio
 from datetime import datetime, timezone, date, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 
@@ -12,7 +13,7 @@ from rejected_rule import counting
 
 
 def period_bounds(date_from=None, date_to=None):
-    end = date_to or datetime.now(timezone.utc).date().isoformat()
+    end = date_to or datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # "today" is the India date (owner's business day)
     validate_period(date_from, end)
     previous = (date.fromisoformat(date_from) - timedelta(days=1)).isoformat() if date_from and date_from != "0001-01-01" else None
     return end, previous
@@ -67,7 +68,7 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
     releases, remittances = await asyncio.gather(
         reader.bill_retention_events.find({**parent_query, "effective_date": {"$lte": end}},
             {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "effective_date": 1, "event_type": 1, "amount": 1, "created_at": 1}).to_list(None),
-        reader.bill_withholding_remittances.find({**parent_query, "remittance_date": {"$lte": end}},
+        reader.bill_withholding_remittances.find(counting({**parent_query, "remittance_date": {"$lte": end}}),
             {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1, "created_at": 1}).to_list(None),
     )
     return {"parties": parties, "bills": bills, "payments": payments, "releases": releases, "remittances": remittances,

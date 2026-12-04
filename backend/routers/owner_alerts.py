@@ -77,13 +77,15 @@ async def backup_alert(company_id):
 @router.get("/summary")
 async def alert_summary(user: dict = Depends(boss)):
     """Small and fast: the red banner on every screen reads only this."""
+    from second_opinion_alert import second_opinion_alert
     query = {"company_id": user["company_id"], "seen": False}
-    latest, count, backup, pin_locks = await asyncio.gather(
+    latest, count, backup, pin_locks, waiting = await asyncio.gather(
         raw_db.owner_alerts.find(query, {"_id": 0, "id": 1, "label": 1, "number": 1, "name": 1, "user_name": 1, "change": 1, "created_at": 1}).sort("created_at", -1).limit(3).to_list(3),
         raw_db.owner_alerts.count_documents(query),
         backup_alert(user["company_id"]),
-        user_pin.lock_alerts(user["company_id"]))
-    return {"open": count, "latest": latest, "backup": backup, "pin_locks": pin_locks}
+        user_pin.lock_alerts(user["company_id"]),
+        second_opinion_alert(user["company_id"]))
+    return {"open": count, "latest": latest, "backup": backup, "pin_locks": pin_locks, "second_opinion": waiting}
 
 
 @router.post("/pin-locks-seen")

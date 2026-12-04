@@ -9,6 +9,7 @@ from collections import defaultdict
 from financial_report_common import complete, report
 from supplier_settlement import money
 from wp_sources import as_of_month, load_wp, month_key, pct, today, wp_sites
+from rejected_rule import counting
 
 BASIS = ("Physical progress = work programme achieved % (stage-month entries up to the as-of month, cumulative); gap = achieved − planned "
          "in percentage points. Site overall = plain average of its planned stages. Govt billing % = RA gross billed to date ÷ project work "
@@ -52,7 +53,7 @@ def stage_rows(sites, configs, wp, as_of):
 async def billing(user, sites, as_of):
     cid, ids = user["company_id"], [s["id"] for s in sites]
     billed = defaultdict(float)
-    for r in await complete("govt_receipts", {"company_id": cid, "site_id": {"$in": ids}, "receipt_date": {"$lte": as_of}},
+    for r in await complete("govt_receipts", counting({"company_id": cid, "site_id": {"$in": ids}, "receipt_date": {"$lte": as_of}}),
                             projection={"_id": 0, "site_id": 1, "gross_amount": 1}):
         billed[r["site_id"]] += r.get("gross_amount") or 0
     pids = list({s["project_id"] for s in sites if s.get("project_id")})

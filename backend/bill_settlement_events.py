@@ -100,5 +100,39 @@ async def record_remittance(user, bill_id, request):
         "reference": request.reference.strip(), "reason": request.reason, "checked_status": "unchecked",
         "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()}
     await db.bill_withholding_remittances.insert_one(dict(row))
-    await reset_check(user, bill, row, "withholding_remittance")
-    return {"message": "Individual TDS deposit saved; the bill goes back to Checking", "remittance": row}
+    # Owner rule 2026-12: the deposit is its own Checking entry (any date, future too); the checked bill stays checked.
+    await create_audit_log(user["company_id"], "bill_withholding_remittances", row["id"], "create", user["id"], user["name"], after_data=row)
+    await create_audit_log(user["company_id"], "bill", bill_id, "withholding_remittance", user["id"], user["name"],
+        after_data={"source_event_id": row["id"], "effective_date": row["remittance_date"], "amount": row["amount"]})
+    return {"message": "Individual TDS deposit saved; it goes to Checking on its own", "remittance": row}
+
+
+CLEAR_CHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "open_count": "",
+               "flagged_by": "", "flagged_by_name": "", "flagged_at": "", "flag_reason": "", "flag_kind": ""}
+
+
+async def update_remittance(user, bill_id, remittance_id, request):
+    """Edit of one Individual TDS deposit (date, amount, bank, reference): it goes back to Checking; the change is in its history."""
+    from rejected_rule import counts
+    bill = await get_invoice(user, bill_id)
+    before = await db.bill_withholding_remittances.find_one({"company_id": user["company_id"], "bill_id": bill_id, "id": remittance_id}, {"_id": 0})
+    if not before:
+        raise HTTPException(404, "Individual TDS deposit not found")
+    if request.effective_date < bill["bill_date"]:
+        raise HTTPException(400, "Individual TDS deposit date cannot be before the bill date")
+    bank_id = await payment_bank(user, False, request.bank_account_id)
+    position = (await positions(user["company_id"], [bill]))[bill_id]
+    room = position["withholding_due"] + (money(before["amount"]) if counts(before) else 0)
+    if request.amount > room:
+        raise HTTPException(409, "Individual TDS deposit is more than the Individual TDS still to deposit on this bill")
+    if await db.bill_withholding_remittances.find_one({"company_id": user["company_id"], "bank_account_id": bank_id,
+        "reference": request.reference.strip(), "id": {"$ne": remittance_id}}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "This reference is already used for an Individual TDS deposit from this bank account")
+    now = datetime.now(timezone.utc).isoformat()
+    change = {"remittance_date": request.effective_date, "amount": request.amount, "bank_account_id": bank_id,
+        "reference": request.reference.strip(), "reason": request.reason, "checked_status": "unchecked",
+        "updated_by": user["id"], "updated_at": now, "revision": before.get("revision", 1) + 1}
+    await db.bill_withholding_remittances.update_one({"company_id": user["company_id"], "id": remittance_id}, {"$set": change, "$unset": CLEAR_CHECK})
+    await create_audit_log(user["company_id"], "bill_withholding_remittances", remittance_id, "update", user["id"], user["name"],
+        before_data=before, after_data={**before, **change})
+    return {"message": "Individual TDS deposit changed; it goes to Checking again", "remittance": {**before, **change}}

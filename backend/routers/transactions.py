@@ -13,6 +13,7 @@ from materialization import on_bill_create, on_challan_create, on_payment_create
 from routers.site_lifecycle import guard_site_active
 from transaction_validation import NonNegativeAmounts, charge_gst, validate_invoice
 from transaction_queries import transaction_page, site_scope, assert_site_access
+from rejected_rule import counting
 from stock_receipts import sync_stock_receipt, apply_receipt_change
 from stock_units import unit_table, stock_line
 from item_identity import reject_service_items, service_item_ids, assert_party_items
@@ -1057,6 +1058,7 @@ async def receipt_summary(site_id: Optional[str] = None, checked_status: Optiona
     if checked_status: q["checked_status"] = checked_status
     if from_date: q["receipt_date"] = {"$gte": from_date}
     if to_date: q.setdefault("receipt_date", {})["$lte"] = to_date
+    if not checked_status: q = counting(q)     # a final Rejected receipt counts in no total (asked for by name, it is listed)
     rows = await db.govt_receipts.aggregate([
         {"$match": q}, {"$group": {"_id": None, "count": {"$sum": 1}, "gross": {"$sum": "$gross_amount"}, "cash": {"$sum": "$net_amount"},
             "revenue": {"$sum": GOVT_INCOME_EXPR},
@@ -1064,8 +1066,8 @@ async def receipt_summary(site_id: Optional[str] = None, checked_status: Optiona
         {"$project": {"_id": 0}},
     ], maxTimeMS=10000).to_list(1)
     summary = rows[0] if rows else {"count": 0, "gross": 0, "cash": 0, "revenue": 0, "expense": 0, "retention_held": 0}
-    events = await db.govt_receipt_events.find({"company_id": user["company_id"], "component": "retention",
-        "kind": {"$in": ["collection", "collection_reversal"]}}, {"_id": 0, "mirror_receipt_id": 1}).to_list(None)
+    events = await db.govt_receipt_events.find(counting({"company_id": user["company_id"], "component": "retention",
+        "kind": {"$in": ["collection", "collection_reversal"]}}), {"_id": 0, "mirror_receipt_id": 1}).to_list(None)
     back = await db.govt_receipts.aggregate([{"$match": {**q, "id": {"$in": [e["mirror_receipt_id"] for e in events]}}},
         {"$group": {"_id": None, "v": {"$sum": "$net_amount"}}}], maxTimeMS=10000).to_list(1)
     summary["retention_received"] = round(back[0]["v"], 2) if back else 0
@@ -1347,6 +1349,15 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module in ("payments", "expenses"):
         from rejected_cash import guard as cash_guard
         await cash_guard(user, module, entry, outcome)
+    if module in ("bills", "challans"):
+        from stock_rejects import guard as stock_guard
+        await stock_guard(user, module, entry, outcome)
+    if module == "stock_transactions":
+        from stock_rejects import guard_entry
+        await guard_entry(user, entry, outcome)
+    if module == "govt_receipts":
+        from govt_rejects import guard as govt_guard
+        await govt_guard(user, entry, outcome)
     spend = None
     if module == "payments" and entry.get("source_module") == "wallet_spend":
         from wallet_spend_rejects import of_payment, before_check as spend_before
@@ -1447,6 +1458,15 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if spend:
         from wallet_spend_rejects import after_check as spend_after
         await spend_after(user, spend, outcome)
+    if module in ("bills", "challans"):
+        from stock_rejects import follow as stock_follow
+        await stock_follow(user, module, entry, outcome)
+    if module == "stock_transactions":
+        from stock_rejects import follow_entry
+        await follow_entry(user, entry, outcome)
+    if module == "govt_receipts":
+        from govt_rejects import follow as govt_follow
+        await govt_follow(user, entry, outcome)
     if module == "pc_entries":
         from pc_entries import after_check
         await after_check(user["company_id"], entry, outcome, user)

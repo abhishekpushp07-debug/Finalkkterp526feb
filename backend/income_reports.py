@@ -4,6 +4,7 @@ from collections import defaultdict
 from financial_report_common import complete, scoped, report
 from register_reports import bank_label, grouped, ids, lookup, monthly, span, total
 from supplier_settlement import money
+from rejected_rule import counting
 
 BASIS = ("Every approved other-income entry dated in the period for your sites; amount = cash part + bank part. "
          "Bank parts also appear in the bank book; FD-interest auto entries are listed and marked.")
@@ -16,7 +17,7 @@ async def other_income_rows(user, start=None, end=None, site_ids=None, *, source
         q["income_source"] = {"$in": ids(sources)}
     if ids(modes):
         q["payment_mode"] = {"$in": ids(modes)}
-    docs = await complete("other_income", q)
+    docs = await complete("other_income", counting(q))
     sites = await lookup(user, "sites", [d.get("site_id") for d in docs])
     banks = await lookup(user, "bank_accounts", [d.get("bank_account_id") for d in docs])
     rows = []

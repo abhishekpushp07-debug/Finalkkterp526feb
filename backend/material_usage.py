@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException
 
 from deps import db
+from rejected_rule import counted
 
 
 async def net_usage(company_id, site_id, item_id=None, stage_id=None, start=None, end=None):
@@ -18,7 +19,7 @@ async def net_usage(company_id, site_id, item_id=None, stage_id=None, start=None
     match = {}
     if item_id: match["$or"] = [{"items.item_id": item_id}, {"items.item_name": item_id, "items.item_id": {"$in": [None, ""]}}]
     if stage_id: match["stage"] = stage_id
-    rows = await db.stock_transactions.aggregate([
+    rows = await db.stock_transactions.aggregate(counted([
         {"$match": query}, {"$unwind": "$items"},
         {"$set": {"stage": {"$ifNull": ["$items.wp_stage_id", (default or {}).get("id")]},
                   "sign": {"$cond": [{"$eq": ["$txn_type", "consumption"]}, 1, -1]}}},
@@ -28,7 +29,7 @@ async def net_usage(company_id, site_id, item_id=None, stage_id=None, start=None
             "value": {"$sum": {"$multiply": ["$sign", {"$ifNull": ["$items.amount", {"$multiply": ["$items.quantity", "$items.rate"]}]}]}}}},
         {"$project": {"_id": 0, "stage_id": "$_id.stage", "item_id": "$_id.item", "item_name": "$name", "unit": 1, "quantity": 1, "value": 1}},
         {"$limit": 1001},
-    ], maxTimeMS=10000).to_list(1001)
+    ]), maxTimeMS=10000).to_list(1001)
     if len(rows) > 1000:
         raise HTTPException(413, "Narrow the work-package material scope")
     return rows

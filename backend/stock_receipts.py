@@ -24,6 +24,9 @@ async def apply_receipt_change(company_id, before, after):
     A receipt reversal removes its own original cost, not the current average.
     Negative stock/value is rejected rather than silently clamped to zero.
     """
+    from stock_rejects import removed
+    if before.get("checked_status") == "rejected" and await removed(company_id, before):
+        before = {**before, "line_items": []}   # a final Rejected entry's material already left stock; its correction adds it back fresh
     changes = {}
     table = await unit_table(company_id)
     by_unit = flag_enabled(UNIT_FAMILY)
@@ -71,7 +74,7 @@ async def sync_stock_receipt(company_id, source, source_id, document, user_id):
                   "invoice_total_amount": document.get("grand_total", document.get("total_amount", 0)),
                   "checked_status": "unchecked",
                   "updated_at": now, "updated_by": user_id},
-         "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""},
+         "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": "", "source_rejected": ""},
          "$setOnInsert": {"id": str(uuid.uuid4()), "created_at": now, "created_by": user_id,
                           "remarks": f"Receipt from {source} {source_id}"}},
         upsert=bool(items),

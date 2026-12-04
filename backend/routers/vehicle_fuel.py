@@ -5,6 +5,7 @@ from deps import db, require_permission
 from ledger_periods import validate_period
 from transaction_queries import site_scope, transaction_page
 import re
+from rejected_rule import counted
 
 router = APIRouter(prefix="/api/inventory", tags=["Vehicle fuel"])
 
@@ -53,10 +54,10 @@ async def fuel_ledger(vehicle_id: Optional[str] = None, site_id: Optional[str] =
         scope["vehicle_id"] = vehicle_id
     if from_date: scope["txn_date"] = {"$gte": from_date}
     if to_date: scope.setdefault("txn_date", {})["$lte"] = to_date
-    aggregate = await db.stock_transactions.aggregate([
+    aggregate = await db.stock_transactions.aggregate(counted([
         {"$match": scope}, {"$unwind": "$items"}, {"$group": {"_id": "$txn_type", "quantity": {"$sum": "$items.quantity"}, "value": {"$sum": "$items.amount"}}},
         {"$project": {"_id": 0, "type": "$_id", "quantity": 1, "value": 1}},
-    ], maxTimeMS=10000).to_list(10)
+    ]), maxTimeMS=10000).to_list(10)
     by_type = {r["type"]: r for r in aggregate}
     used, returned = by_type.get("consumption", {}), by_type.get("return_in", {})
     entries, meta = await transaction_page(db.stock_transactions, scope, "txn_date", 1, limit, cursor_date, cursor_id, False)

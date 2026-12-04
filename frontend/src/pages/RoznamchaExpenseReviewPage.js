@@ -66,7 +66,7 @@ const ExpenseReviewPage = () => {
     !search || e.paid_to?.toLowerCase().includes(search.toLowerCase()) || e.category?.toLowerCase().includes(search.toLowerCase()) || e.site_name?.toLowerCase().includes(search.toLowerCase())
   );
 
-  const totalAmount = filtered.reduce((s, e) => s + (e.amount || 0), 0);
+  const totalAmount = filtered.reduce((s, e) => s + (e.checked_status === 'rejected' ? 0 : (e.amount || 0)), 0);   // a Rejected spend counts in no total
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
@@ -188,7 +188,7 @@ const ExpenseReviewPage = () => {
           {filtered.length > 0 && (
             <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-between">
               <span className="text-sm text-slate-600">{filtered.length} expenses</span>
-              <span className="text-sm font-bold text-slate-700">Total: {formatCurrency(totalAmount)}</span>
+              <span className="text-sm font-bold text-slate-700" data-testid="expenses-total">Total: {formatCurrency(totalAmount)}{filtered.some(e => e.checked_status === 'rejected') ? ' (Rejected ke bina)' : ''}</span>
             </div>
           )}
           {pagination.pages > 1 && (

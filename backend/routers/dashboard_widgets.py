@@ -159,7 +159,7 @@ async def compute_partb_site_table(
         ]).to_list(500),
         # Data #4: transfer value once the destination receives it (same value both sides).
         transfer_components(company_id, df, dt, active_site_ids),
-        db.govt_receipts.aggregate([
+        db.govt_receipts.aggregate(counted([
             {"$match": rec_match},
             {"$group": {
                 "_id": "$site_id",
@@ -173,11 +173,11 @@ async def compute_partb_site_table(
                 "deduction_expense": {"$sum": GOVT_COST_EXPR},  # every TDS / GST / other deduction is kharcha that day
                 "count": {"$sum": 1},
             }},
-        ]).to_list(500),
-        db.other_income.aggregate([
+        ])).to_list(500),
+        db.other_income.aggregate(counted([
             {"$match": oi_match},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$total_amount"}}},
-        ]).to_list(500),
+        ])).to_list(500),
         db.fd_income.aggregate([
             {"$match": {"company_id": company_id, "site_id": {"$in": active_site_ids}, "income_date": {"$gte": df, "$lte": dt}}},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}},

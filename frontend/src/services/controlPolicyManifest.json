@@ -19587,5 +19587,12 @@
     "owner": "BookPanel",
     "line": 66,
     "code": "onClick={() => run('make', () => api.post(`${base}/books/make`))}"
+  },
+  "components/BillLiabilityPanel.jsx:BillLiabilityPanel:Button:cb4be253a348": {
+    "permission": "operations.supplier_settlements.edit",
+    "file": "components/BillLiabilityPanel.jsx",
+    "owner": "BillLiabilityPanel",
+    "line": 78,
+    "code": "onClick={() => open('remit-edit', e)}"
   }
 }

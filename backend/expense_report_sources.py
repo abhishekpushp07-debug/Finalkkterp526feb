@@ -49,14 +49,14 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
             {"$gte": [{"$ifNull": ["$entry_date", "$expense_date"]}, start or "0001-01-01"]}]}})),
         commission_components(user["company_id"], start, end, list(names)),
         complete("bg_expenses", {**scope, "expense_date": date_query}),
-        complete("govt_receipts", {**scope, "receipt_date": date_query}),
+        complete("govt_receipts", counting({**scope, "receipt_date": date_query})),
         complete("fd_cash_movements", {**scope, "movement_date": date_query}),
         advance_rows(user, start, end, sites),
         db.pc_entries.aggregate([{"$match": pc_query}, {"$group": {"_id": {"site": "$site_id", "date": "$pc_date"},
                                                                    "amount": {"$sum": "$amount"}}}]).to_list(None),
         interest_rows(user, start, end, sites, daily),
         complete("opening_balances", {**scope, "kind": "supplier_tax", "status": "posted"}),
-        complete("bill_withholding_remittances", {**scope, "remittance_date": date_query}))
+        complete("bill_withholding_remittances", counting({**scope, "remittance_date": date_query})))
     rows.extend(rule_rows)
     for p in payments:
         r = row(p, p["payment_date"], p["amount"], "payments", "payment")

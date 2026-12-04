@@ -7,7 +7,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from deps import db, get_current_user
-from rejected_rule import counting
+from rejected_rule import counted, counting
 
 router = APIRouter(prefix="/api/detailed-reports", tags=["Detailed Reports"])
 
@@ -517,8 +517,8 @@ async def detailed_inventory_transactions(
     q = {"$and": clauses}
     total = await db.stock_transactions.count_documents(q)
     docs = await db.stock_transactions.find(q, {"_id": 0}).sort([("txn_date", -1), ("created_at", -1), ("id", 1)]).skip((page - 1) * limit).limit(limit).to_list(limit)
-    sums = await db.stock_transactions.aggregate([{"$match": q}, {"$group": {"_id": {"$in": ["$txn_type", IN_TYPES]},
-        "value": {"$sum": {"$ifNull": ["$total_amount", 0]}}}}]).to_list(2)
+    sums = await db.stock_transactions.aggregate(counted([{"$match": q}, {"$group": {"_id": {"$in": ["$txn_type", IN_TYPES]},
+        "value": {"$sum": {"$ifNull": ["$total_amount", 0]}}}}])).to_list(2)
     inward = money(next((r["value"] for r in sums if r["_id"]), 0))
     outward = money(next((r["value"] for r in sums if not r["_id"]), 0))
     site_map = await build_site_map(cid)

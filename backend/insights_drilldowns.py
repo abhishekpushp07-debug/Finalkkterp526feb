@@ -3,6 +3,7 @@ from collections import defaultdict
 
 from deps import db
 from supplier_settlement import money
+from rejected_rule import counting
 
 CUR = "currency"
 
@@ -143,7 +144,7 @@ async def income_drilldown(user, df, dt, s_filter, source_key=None):
     names = {r["site_id"]: r["site_name"] for r in data["site_table"]}
     q = {"company_id": user["company_id"], "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}, "site_id": {"$in": list(names)}}
     groups_raw = defaultdict(list)
-    for d in await db.other_income.find(q, {"_id": 0}).to_list(None):
+    for d in await db.other_income.find(counting(q), {"_id": 0}).to_list(None):
         groups_raw[d.get("income_source") or "Other"].append({"date": str(d.get("income_date", ""))[:10], "site": names.get(d.get("site_id"), ""),
                                                              "description": d.get("description") or d.get("remarks") or "", "amount": money(d.get("total_amount"))})
     fq = {"company_id": user["company_id"], "income_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": list(names)}}

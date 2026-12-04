@@ -50,7 +50,7 @@
   - UI: PaymentDetailPage badge + RejectedNote, Cancel hidden for Rejected (Edit stays); PaymentsPage colour word + 2nd Opinion / Rejected filter.
   - Proof: snapshots A / B2 / C 177 reads; diff B2 C = only Checking / control / list / activity (+ known top-party / payables-site order noise); all app ties hold, audit bank_check matches.
   - Tests: tests/test_rejected_payments_iter367.py 10/10 (+ bills / challans 35 = 45). Regression TDS iter307-310 + second opinion 363 pass; canonical_assertions only the 2 known old failures.
-- 2.4 Expenses + wallet cash: CODE DONE 2026-12-05 (own tests 17/17 in tests/test_rejected_expenses_iter369.py; tester pending)
+- 2.4 Expenses + wallet cash: DONE 2026-12-05 (own tests 17/17 tests/test_rejected_expenses_iter369.py; tester iteration_369 53/53 + UI; extra suite test_rejected_expenses_extra_iter369.py)
   - Owner choices 2026-12-05: (1) a Rejected cash entry's money is back in its wallet ("Paisa wallet mein wapas dikhe"); (2) a Rejected Daily Kharch is fixed in full by Edit (rakam / tareekh / wallet too).
   - 2.4a expenses: RULE_ON += expenses; ~30 expense money reads wrapped (report_pipelines x7, oracle, kpi + drilldown, ceo money, dashboard x2, widgets, reports_simple x4, company_report_v1 x4, insights x2, other_expenses, profit_engine, expense_report_sources, project_activity, category kharch report). kharch_rejects.py: Rejected Daily Kharch never reversed (409), reversed one never Rejected (409), Rejected reverse -> original live again (reversal_id unset, audit reverse_rejected), reversing it again 409.
   - 2.4b wallet cash (rejected_cash.py): wallet line of the Rejected source gets source_rejected=True (stays in wallet book, struck through, badge "Rejected: cash wapas", running balance does not move). LIVE filter in wallet_sources.balance_of + require_available, wallet_ledger (AMOUNT expr), wallet_report_views, cash_day_book. guard(): a Rejected reverse takes back its restored cash -> wallet must hold it (409 otherwise). Edit of a Rejected cash payment / expense: factory_cash.resync_cash unsets the flag (with its availability check).
@@ -59,3 +59,50 @@
   - Fixtures WA2606 (kept): EXP00001 (bank 700), EXP00003 (DK 12), REV00007 (reverse of EXP00006), PAY00066 (cash 10), wallet spends b5090545 (200 site wallet), 3743a78b (500 party, PAY00005), 54b8d108 (reverse of c23ad30b). Second checker WK Checker Two 9111102608 made for this.
   - Known: wallet spend has no Edit (correction = new entry) -> add Edit in the Edit phase. Module mirror faces (salary / loan / staff advance) follow their payments face; module pockets later.
 - Next pockets (one by one, same proof): challans, payments, expenses / PC, receipts & income, labour register, salary, stock, P2, FD/BG, site transfers, openings.
+
+
+## 2.5 Stock (2026-12-05) — done, self-tested (tests/test_rejected_stock_iter370.py, 8 passed)
+- `stock_rejects.py`: bill / challan final Reject -> its receipt leaves site stock (inventory_stock cache via apply_receipt_change(entry -> no lines);
+  receipt row kept, marked checked_status rejected + source_rejected). Bills made from a challan carry no stock (the challan does).
+- "Final Reject tab tak ruke" = DATED check `used_at`: from the receipt date on, the site's end-of-day stock (live ledger) must keep the receipt
+  quantity; else 409 naming the use (STK no + date). Plus cache check (update_stock 409 -> journal rolls the Reject back).
+  (A first strict "any later issue of the item" rule blocked nearly every receipt -> replaced by the dated rule.)
+- Correction: Edit of the rejected bill/challan -> apply_receipt_change treats `before` as empty when `removed()`; sync_stock_receipt unsets
+  source_rejected and resets checked_status -> material comes back once.
+- Own Stock entries (module stock_transactions): guard_entry / follow_entry. Transfer legs (transfer_id / transfer_in/out) -> 409 (use the transfer
+  journey). Consumption with live returns -> 409. IN types (adjustment_plus / return_in) dated check. Follow: OUT types come back at their own
+  value, IN types leave; WP material use (post_material_use) follows consumption / linked return.
+- Readers wrapped (counting / counted): stock ledgers (inventory.py item ledger + multi ledger + history, stock_periods), valuation/movement
+  totals, real stock status, source report, material usage, party purchases, stock register sums, material reports, WP movements / sources /
+  work programme (+reports), reconciliation, vehicle fuel totals + meter / reference / later-movement checks, consumption returns, corrections
+  downstream-use check. Not wrapped (structural / list): transaction lists, recent list, item identity, transfer legs (2.6 Site transfer).
+- RULE_ON now includes stock_transactions.
+- Backfill (Preview test data): tests/tools/rj_stock_backfill.py --apply took 10 rejected challans + BILL00008 out of stock (none used).
+  Cache vs live-ledger mismatches 4 (all pre-existing, also present vs all-rows ledger: 5).
+- Fixture right: ST7301 checkers 9111107303/04 got operations.inventory.view (tests/tools/so_grant.py) to check Stock entries.
+- UI: InventoryDashboard recent movements show CheckStatusBadge (Rejected / 2nd Opinion).
+
+
+## 2.6a Dashboard counters (2026-12-05)
+- materialized_changes.on_source_change skips a final Rejected document (modules in RULE_ON); materialization.rebuild_day matches counting_for.
+  (daily_summary is fail-closed / never certified today, so no visible change; keeps the counters right if it is ever switched on.)
+
+## 2.6b Govt receipts (2026-12-05) — done, self-tested (tests/test_rejected_govt_iter371.py 4/4; snapshots gr_A / gr_B / gr_C twin)
+- RULE_ON += govt_receipts; 25 reads wrapped (report_pipelines x5, oracle x2, quality, company profit, WP progress, cash day book, KPI drilldown x2,
+  outstanding, CEO agg, dashboard widgets, reports_simple x5, company insights, kpi x2, profit_engine, expense sources, project activity,
+  control_dashboards cash_in (found by twin diff)); govt-receipts-summary counts Rejected only when asked by status; receipt positions skip Rejected.
+- govt_rejects.py: original with a live follow-up (settlement / reverse) -> 409; settlement already reversed -> 409 (R2);
+  a final Rejected settlement / reverse marks its govt_receipt_events row checked_status rejected + source_rejected (events_for, retention
+  summary and receipt_reports skip it) -> a rejected receipt reverse makes the receipt live again (R3); a settlement reverse cannot be rejected
+  while the receipt reverse stands (409) and nothing may break the receipt timeline (calculate_receipt over-settle -> 409).
+- Fixtures ST7301: REC00026 + REC00008 final Rejected; REC00003 / REC00016 refused (409) then approved.
+- Twin B vs C: only Checking / approval / exception workload + site-inactive counts differ (expected); A vs B: bank credit -9200 (REC00026),
+  debit -9100 (REC00008), received -100, deductions follow.
+- UI: Receipts list status word (CheckStatusText), receipt page RejectedNote.
+
+
+## 2.6c Other income (2026-12-05) — done (tests/test_rejected_other_income_iter372.py 4/4; twin oi_B vs oi_C: only Checking workload differs)
+- RULE_ON += other_income; 9 reads wrapped (report_pipelines, oracle, company profit, cash day book, dashboard widgets, reports_simple x2,
+  income_reports, insights_drilldowns); bank / audit / site money / profit batch via counting_for. Edit (PUT) already resets Checking.
+- UI: Other income list shows status word; page "Total Income" skips Rejected.
+- Fixtures ST7301: OI00001 final Rejected (kept); OI00032 Rejected then edited (unchecked again).

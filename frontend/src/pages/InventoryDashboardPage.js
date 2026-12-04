@@ -8,6 +8,7 @@ import {
   AlertTriangle, Warehouse, TrendingUp, BarChart3
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { CheckStatusBadge } from '../components/checking/CheckStatusBadge';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
@@ -154,7 +155,7 @@ const InventoryDashboardPage = () => {
                     <p className="text-xs text-slate-500">{t.site_name} · {t.txn_date}</p>
                   </div>
                 </div>
-                <span className={t.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{t.checked_status}</span>
+                <CheckStatusBadge status={t.checked_status} testId={`inventory-recent-status-${t.id}`} />
               </div>
             ))}
           </div>

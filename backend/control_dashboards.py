@@ -38,7 +38,7 @@ async def kpi_dashboard(user, start=None, end=None, site_ids=None):
     pop, rows, pays, receipts, sites = await asyncio.gather(
         population(user, start, end, site_ids), control_rows(user, start, end, site_ids),
         complete("payments", counting({**scope, "payment_date": bounds}), projection={"_id": 0, "payment_date": 1, "site_id": 1, "amount": 1}, limit=100000),
-        complete("govt_receipts", {**scope, "receipt_date": bounds}, projection={"_id": 0, "receipt_date": 1, "site_id": 1, "net_amount": 1}, limit=100000),
+        complete("govt_receipts", counting({**scope, "receipt_date": bounds}), projection={"_id": 0, "receipt_date": 1, "site_id": 1, "net_amount": 1}, limit=100000),
         complete("sites", {"company_id": user["company_id"]}, projection={"_id": 0, "id": 1, "name": 1}))
     names = {s["id"]: s["name"] for s in sites}
     money_rows = pop["rows"]

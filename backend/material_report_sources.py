@@ -6,6 +6,7 @@ from financial_report_common import complete, scoped, period_bounds, inside
 from stock_periods import IN_TYPES, OUT_TYPES
 from supplier_settlement import money
 from reconciliation_proof import balance_proof
+from rejected_rule import counting
 
 
 def ids(value):
@@ -24,7 +25,7 @@ async def material_sources(user, filters):
     wanted = ids(filters.get("items"))
     if wanted:
         query["items.item_id"] = {"$in": wanted}
-    docs, masters = await asyncio.gather(complete("stock_transactions", query),
+    docs, masters = await asyncio.gather(complete("stock_transactions", counting(query)),
         complete("inventory_stock", {**scope, **({"item_id": {"$in": wanted}} if wanted else {})}))
     site_ids = list({d.get("site_id") for d in docs + masters})
     site_map = {s["id"]: s["name"] for s in await complete("sites", {"company_id": user["company_id"], "id": {"$in": site_ids}})}
@@ -96,8 +97,8 @@ async def material_sources(user, filters):
     # Future-dated source records are not missing historical transactions.
     absent = [m for k, m in master_map.items() if k not in groups and (m.get("quantity") or m.get("value"))]
     if absent:
-        future = await complete("stock_transactions", {**scope, "txn_date": {"$gt": end},
-            "items.item_id": {"$in": [m.get("item_id") for m in absent]}})
+        future = await complete("stock_transactions", counting({**scope, "txn_date": {"$gt": end},
+            "items.item_id": {"$in": [m.get("item_id") for m in absent]}}))
         future_keys = {stock_key({**line, "site_id": doc.get("site_id")}) for doc in future for line in doc.get("items", [])}
         for m in absent:
             if stock_key(m) not in future_keys:

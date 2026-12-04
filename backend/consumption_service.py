@@ -6,6 +6,7 @@ from material_movements import valid_site, carrying_lines, move_lines, record_mo
 from supplier_settlement import money
 from ledger_periods import validate_period
 from material_usage import post_material_use
+from rejected_rule import counting
 
 
 class ReturnLine(BaseModel):
@@ -39,8 +40,8 @@ async def consume(request, user):
 
 
 async def return_consumption(consumption_id, request, user):
-    source = await db.stock_transactions.find_one({"id": consumption_id, "company_id": user["company_id"],
-                                                  "txn_type": "consumption"}, {"_id": 0})
+    source = await db.stock_transactions.find_one(counting({"id": consumption_id, "company_id": user["company_id"],
+                                                  "txn_type": "consumption"}), {"_id": 0})
     if not source:
         raise HTTPException(404, "Consumption not found")
     await valid_site(user, source["site_id"])
@@ -48,7 +49,7 @@ async def return_consumption(consumption_id, request, user):
     if request.return_date < source["txn_date"]:
         raise HTTPException(400, "Return cannot precede its material issue")
     prior = await db.stock_transactions.aggregate([
-        {"$match": {"company_id": user["company_id"], "source_consumption_id": consumption_id, "txn_type": "return_in"}},
+        {"$match": counting({"company_id": user["company_id"], "source_consumption_id": consumption_id, "txn_type": "return_in"})},
         {"$unwind": "$items"}, {"$group": {"_id": "$items.source_line_index",
             "quantity": {"$sum": "$items.quantity"}, "value": {"$sum": "$items.amount"}}},
         {"$project": {"_id": 0, "index": "$_id", "quantity": 1, "value": 1}},
@@ -62,9 +63,9 @@ async def return_consumption(consumption_id, request, user):
             raise HTTPException(400, "Unknown issue line")
         original = source["items"][wanted.line_index]
         if source.get("usage_type") == "vehicle_fuel":
-            if await db.stock_transactions.find_one({"company_id": user["company_id"], "site_id": source["site_id"],
+            if await db.stock_transactions.find_one(counting({"company_id": user["company_id"], "site_id": source["site_id"],
                 "txn_date": {"$gt": request.return_date}, "items": {"$elemMatch": {"item_id": original["item_id"],
-                "wp_stage_id": original.get("stock_wp_stage_id", original.get("wp_stage_id"))}}}, {"_id": 0, "id": 1}):
+                "wp_stage_id": original.get("stock_wp_stage_id", original.get("wp_stage_id"))}}}), {"_id": 0, "id": 1}):
                 raise HTTPException(409, "Fuel return precedes later stock movements; use a current dated return")
         old = returned.get(wanted.line_index, {"quantity": 0, "value": 0})
         remaining = round(original["quantity"] - old["quantity"], 4)

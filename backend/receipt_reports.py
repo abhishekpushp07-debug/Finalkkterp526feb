@@ -1,6 +1,7 @@
 """Receipt positions from original classified receipts plus their dated events, once."""
 from financial_report_common import complete, scoped, group, period_bounds, inside, known_sum, report
 from receipt_service import calculate_receipt
+from rejected_rule import counting
 from supplier_settlement import money
 from profit_rules import CASH_IN, govt_income, govt_cost
 
@@ -16,7 +17,7 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
     query = {**scoped(user, site_ids), "receipt_date": {"$lte": end}, "source_receipt_id": {"$in": [None, ""]}}
     if checked and checked != "all":
         query["checked_status"] = checked
-    receipts = await complete("govt_receipts", query)
+    receipts = await complete("govt_receipts", query if checked == "rejected" else counting(query))
     from opening_contracts import opening_receipt
     openings = await complete("opening_balances", {**scoped(user, site_ids), "kind": "government", "status": "posted",
         "effective_date": {"$lte": end}, **({"checked_status": checked} if checked and checked != "all" else {})})
@@ -26,7 +27,7 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
         receipts = [r for r in receipts if term in " ".join(str(r.get(k, "")) for k in ("receipt_no", "ra_bill_no", "remarks")).casefold()]
     receipts = [r for r in receipts if (minimum is None or r.get("gross_amount", 0) >= minimum) and (maximum is None or r.get("gross_amount", 0) <= maximum)]
     ids = [r["id"] for r in receipts]
-    events = await complete("govt_receipt_events", {"company_id": user["company_id"], "receipt_id": {"$in": ids}, "date": {"$lte": end}})
+    events = await complete("govt_receipt_events", counting({"company_id": user["company_id"], "receipt_id": {"$in": ids}, "date": {"$lte": end}}))
     by_parent = group(events, "receipt_id")
     from register_reports import lookup
     sites = await lookup(user, "sites", [r.get("site_id") for r in receipts])

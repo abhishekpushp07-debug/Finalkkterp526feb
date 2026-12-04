@@ -13,6 +13,7 @@ from consumption_service import ConsumptionReturnRequest, consume, return_consum
 from material_movements import valid_site
 from ledger_periods import validate_period
 import math
+from rejected_rule import counted, counting
 
 router = APIRouter(prefix="/api", tags=["Inventory"])
 
@@ -195,7 +196,7 @@ async def get_stock_ledger_multi(
     if from_date: query["txn_date"] = {"$gte": from_date}
     if to_date:   query.setdefault("txn_date", {})["$lte"] = to_date
 
-    txns = await db.stock_transactions.find(query, {"_id": 0}).sort([("txn_date", 1), ("id", 1)]).limit(20001).to_list(20001)
+    txns = await db.stock_transactions.find(counting(query), {"_id": 0}).sort([("txn_date", 1), ("id", 1)]).limit(20001).to_list(20001)
     if len(txns) > 20000:
         raise HTTPException(413, "Stock ledger exceeds 20,000 transactions. Select a narrower date/item range.")
 
@@ -212,14 +213,14 @@ async def get_stock_ledger_multi(
     running: dict = {}   # (item_id, stock unit) -> running qty; one material may be stocked in kg and in pieces
     unit_names: dict = {}
     if from_date:
-        prior_rows = await db.stock_transactions.aggregate([
+        prior_rows = await db.stock_transactions.aggregate(counted([
             {"$match": {**base_query, "txn_date": {"$lt": from_date}}}, {"$unwind": "$items"},
             {"$match": {"$or": [{"items.item_id": {"$in": ids_list}},
                 {"items.item_id": {"$in": [None, ""]}, "items.item_name": {"$in": all_names}}]}},
             {"$group": {"_id": {"id": "$items.item_id", "name": "$items.item_name", "unit": "$items.unit"}, "quantity": {"$sum": {
                 "$cond": [{"$in": ["$txn_type", list(IN_TYPES)]}, {"$abs": "$items.quantity"},
                     {"$cond": [{"$in": ["$txn_type", list(OUT_TYPES)]}, {"$multiply": [-1, {"$abs": "$items.quantity"}]}, 0]}]}}}},
-        ], maxTimeMS=10000).to_list(1000)
+        ]), maxTimeMS=10000).to_list(1000)
         for row in prior_rows:
             identity = row["_id"].get("id")
             if not identity:
@@ -322,7 +323,7 @@ async def _retired_zero_opening_ledger(item_id, site_id, from_date, to_date, txn
     if from_date: query["txn_date"] = {"$gte": from_date}
     if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
     if txn_type: query["txn_type"] = txn_type
-    txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(None)
+    txns = await db.stock_transactions.find(counting(query), {"_id": 0}).sort("txn_date", 1).to_list(None)
     _txn_sids = {t.get("site_id") for t in txns if t.get("site_id")}
     _txn_sm = {s["id"]: s for s in await db.sites.find({"id": {"$in": list(_txn_sids)}}, {"_id": 0}).to_list(500)} if _txn_sids else {}
     
@@ -439,7 +440,7 @@ async def get_stock_transaction(transaction_id: str, user: dict = Depends(requir
     returns = []
     if txn["txn_type"] == "consumption":
         totals = await db.stock_transactions.aggregate([
-            {"$match": {"company_id": user["company_id"], "source_consumption_id": transaction_id}},
+            {"$match": counting({"company_id": user["company_id"], "source_consumption_id": transaction_id})},
             {"$unwind": "$items"}, {"$group": {"_id": "$items.source_line_index", "quantity": {"$sum": "$items.quantity"}}},
         ]).to_list(100)
         returned = {row["_id"]: row["quantity"] for row in totals}
@@ -625,11 +626,11 @@ async def inventory_movement(site_id: Optional[str] = None, from_date: Optional[
     if to_date: date_filter["$lte"] = to_date
     if date_filter:
         query["$or"] = [{"txn_date": date_filter}, {"transaction_date": date_filter}]
-    totals = await db.stock_transactions.aggregate([
+    totals = await db.stock_transactions.aggregate(counted([
         {"$match": query}, {"$group": {"_id": {"$ifNull": ["$txn_type", "$transaction_type"]},
             "count": {"$sum": 1}, "total_qty": {"$sum": {"$sum": "$items.quantity"}}}},
         {"$project": {"_id": 0, "txn_type": "$_id", "count": 1, "total_qty": 1}},
-    ], maxTimeMS=10000).to_list(100)
+    ]), maxTimeMS=10000).to_list(100)
     by_type = {r["txn_type"]: {"count": r["count"], "total_qty": r["total_qty"]} for r in totals}
     inbound_types = {"grn_receive", "bill_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
     outbound_types = {"consumption", "issue", "transfer_out", "adjustment_minus", "return_out"}

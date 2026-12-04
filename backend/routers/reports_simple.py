@@ -407,7 +407,7 @@ async def _retired_opening_only_money_summary(date_from, date_to, site_ids, chec
     apply_date_range(rq, "receipt_date", date_from, date_to)
     apply_date_range(pq, "payment_date", date_from, date_to)
 
-    receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(None)
+    receipts = await db.govt_receipts.find(counting(rq), {"_id": 0}).to_list(None)
     payments = await db.payments.find(counting(pq), {"_id": 0}).to_list(None)
     # CANONICAL FIX: exclude site_transfer_bill from total_due (internal, not external P&L)
     # Flag: D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2
@@ -715,7 +715,7 @@ async def company_detailed_analysis(
                 ))
 
     _jobs = {
-        "receipts": lambda: db.govt_receipts.find(rec_q, {"_id": 0,
+        "receipts": lambda: db.govt_receipts.find(counting(rec_q), {"_id": 0,
             "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
             "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1}).to_list(None),
         "bills": lambda: db.bills.find(counting(bill_q), {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None),
@@ -733,7 +733,7 @@ async def company_detailed_analysis(
         "commission": lambda: commission_components(cid, df, dt, active_site_ids),
         "transfers": lambda: db.site_transfers_v2.find(tr_q, {"_id": 0,
             "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None),
-        "other_income": lambda: db.other_income.find(oi_q, {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(None),
+        "other_income": lambda: db.other_income.find(counting(oi_q), {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(None),
         "fd_income": lambda: db.fd_income.find(fd_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
         "bg_site": lambda: db.bg_expenses.find(bg_q_site, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
         "interest": _interest,
@@ -2006,8 +2006,8 @@ async def partb_drilldown(
     elif field == "gross_received":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         recs = await db.govt_receipts.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
-             "receipt_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
+             "receipt_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "receipt_no": 1, "receipt_date": 1, "gross_amount": 1, "net_amount": 1,
              "tds_deduction": 1, "gst_deduction": 1, "other_deduction": 1, "retention_deduction": 1,
              "site_id": 1, "ra_bill_no": 1, "payment_mode": 1}
@@ -2031,8 +2031,8 @@ async def partb_drilldown(
     elif field == "cheque_received":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         recs = await db.govt_receipts.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
-             "receipt_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
+             "receipt_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "receipt_no": 1, "receipt_date": 1, "gross_amount": 1, "net_amount": 1,
              "tds_deduction": 1, "gst_deduction": 1, "site_id": 1}
         ).sort("receipt_date", -1).to_list(1000)
@@ -2051,8 +2051,8 @@ async def partb_drilldown(
     elif field == "income_from_source":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         oi = await db.other_income.find(
-            {"company_id": cid, "site_id": {"$in": target_sites} if target_sites else None,
-             "income_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites} if target_sites else None,
+             "income_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "income_date": 1, "income_source": 1, "total_amount": 1, "description": 1, "site_id": 1}
         ).sort("income_date", -1).to_list(1000)
         rows = [{
@@ -2087,8 +2087,8 @@ async def partb_drilldown(
     elif field == "retention_money":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         recs = await db.govt_receipts.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
-             "receipt_date": {"$gte": df, "$lte": dt}},
+            counting({"company_id": cid, "site_id": {"$in": target_sites},
+             "receipt_date": {"$gte": df, "$lte": dt}}),
             {"_id": 0, "receipt_no": 1, "receipt_date": 1,
              "retention_deduction": 1, "gross_amount": 1, "site_id": 1}
         ).sort("receipt_date", -1).to_list(1000)

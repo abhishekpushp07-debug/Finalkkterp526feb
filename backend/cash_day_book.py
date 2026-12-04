@@ -94,7 +94,7 @@ async def outside_rows(user, query, start, end, look):
     """Cash that never went through a wallet: old cash payments and the cash part of Other Income (owner rule: it stays outside)."""
     payments = await complete("payments", counting({**query, "is_cash": True, "payment_date": {"$gte": start, "$lte": end},
         "source_module": {"$ne": "wallet_spend"}, "$or": [{"cash_wallet_entry_id": {"$exists": False}}, {"cash_wallet_entry_id": None}]}))
-    income = await complete("other_income", {**query, "income_date": {"$gte": start, "$lte": end}, "cash_amount": {"$nin": [0, None]}})
+    income = await complete("other_income", counting({**query, "income_date": {"$gte": start, "$lte": end}, "cash_amount": {"$nin": [0, None]}}))
     parties = await name_map("parties", user["company_id"], [p.get("party_id") for p in payments])
     rows = [signed_row(p, p["payment_date"], -money(p.get("amount") or 0), "Wallet ke bahar", "Cash (wallet ke bahar)", "Cash wapas mila",
                        PAID_FOR.get(p.get("source_module"), "Payment"), (parties.get(p.get("party_id")) or {}).get("name"),
@@ -109,7 +109,7 @@ async def bank_in_rows(user, query, start, end):
     """Money in that is not cash but the owner wants in the day book: Govt receipt cheques (net) and P2 bank collections."""
     cid, rows = user["company_id"], []
     if can_view(user, "finance.receipt"):
-        receipts = await complete("govt_receipts", {**query, "receipt_date": {"$gte": start, "$lte": end}, "net_amount": {"$nin": [0, None]}})
+        receipts = await complete("govt_receipts", counting({**query, "receipt_date": {"$gte": start, "$lte": end}, "net_amount": {"$nin": [0, None]}}))
         banks = await name_map("bank_accounts", cid, [r.get("bank_account_id") for r in receipts])
         projects = await name_map("projects", cid, [r.get("project_id") for r in receipts])
         rows += [signed_row(r, r["receipt_date"], money(r["net_amount"]), (banks.get(r.get("bank_account_id")) or {}).get("bank_name") or "Bank", "Cheque", "Govt receipt (cheque)", "Govt receipt wapas",

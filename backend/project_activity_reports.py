@@ -167,7 +167,7 @@ async def window(user, start, end):
     scope = scoped(user)
     pop, pays, receipts = await asyncio.gather(
         population(user, start, end), complete("payments", counting({**scope, "payment_date": {"$gte": start, "$lte": end}})),
-        complete("govt_receipts", {**scope, "receipt_date": {"$gte": start, "$lte": end}}))
+        complete("govt_receipts", counting({**scope, "receipt_date": {"$gte": start, "$lte": end}})))
     ids = scope.get("site_id", {}).get("$in") or [s["id"] for s in await complete("sites", {"company_id": user["company_id"]}, projection={"_id": 0, "id": 1})]
     use = await stock_use(user["company_id"], ids, {}, start, end)
     s = operands(pop["rows"])

@@ -5,7 +5,7 @@ from deps import db
 from ledger_periods import validate_period
 from supplier_settlement import allocated_by_bill, external_bill_query, money
 from transaction_queries import assert_site_access
-from rejected_rule import counting
+from rejected_rule import counting, counting_for
 
 
 def invoice_fields(request):
@@ -43,7 +43,7 @@ async def event_totals(company_id, bill_ids, collection, date_field, as_of=None)
     query = {"company_id": company_id, "bill_id": {"$in": bill_ids}}
     if as_of:
         query[date_field] = {"$lte": as_of}
-    rows = await db[collection].aggregate([{"$match": query},
+    rows = await db[collection].aggregate([{"$match": counting_for(collection, query)},
         {"$group": {"_id": "$bill_id", "amount": {"$sum": "$amount"}}},
         {"$project": {"_id": 0, "bill_id": "$_id", "amount": 1}}], maxTimeMS=10000).to_list(len(bill_ids))
     return {row["bill_id"]: money(row["amount"]) for row in rows}

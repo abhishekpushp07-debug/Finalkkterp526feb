@@ -62,7 +62,7 @@ async def register(user, fy, quarter, site_ids=None):
         book.govt(), salary_tds.positions(user, end, site_ids))
     by_bill = {b["id"]: b for b in bills}
     remits = await db.bill_withholding_remittances.find(
-        {"company_id": cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": end}, "bill_id": {"$in": list(by_bill)}},
+        counting({"company_id": cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": end}, "bill_id": {"$in": list(by_bill)}}),
         {"_id": 0, "id": 1, "bill_id": 1, "remittance_date": 1, "reference": 1, "amount": 1, "bank_account_id": 1}).sort("remittance_date", 1).to_list(20000) if bills else []
     parties, sites, banks = await asyncio.gather(
         names("parties", cid, [b["party_id"] for b in bills] + [p["party_id"] for p in pays] + [s["party_id"] for s in slips], ("name", "pan", "gstin", "party_type")),

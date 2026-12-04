@@ -2,8 +2,8 @@ import React from 'react';
 
 // One look for an entry's Checking state on its own page (Phase 2: a final Rejected entry counts nowhere).
 const LOOK = {
-  checked: ['checked-badge', 'checked'],
-  unchecked: ['unchecked-badge', 'unchecked'],
+  checked: ['checked-badge', 'Checked'],
+  unchecked: ['unchecked-badge', 'Unchecked'],
   flagged: ['px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300', '2nd Opinion'],
   rejected: ['px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-300', 'Rejected'],
 };

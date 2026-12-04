@@ -18,7 +18,7 @@ from transaction_queries import site_scope
 from supplier_settlement import external_bill_query
 from ledger_periods import validate_period
 from challan_numbers import amount as entry_total
-from rejected_rule import counting
+from rejected_rule import counted, counting
 
 router = APIRouter(prefix="/api", tags=["KPI"])
 logger = logging.getLogger("erp.kpi")
@@ -97,7 +97,7 @@ async def get_kpi_pack(
             db.expenses.count_documents(ex_q),
             db.expenses.count_documents({**ex_q, "checked_status": "unchecked"}),
             db.expenses.aggregate([{"$match": ex_q}, {"$group": {"_id": None, "t": {"$sum": "$amount"}}}]).to_list(1),
-            db.govt_receipts.aggregate([{"$match": rc_q}, {"$group": {"_id": None, "t": {"$sum": "$net_amount"}}}]).to_list(1),
+            db.govt_receipts.aggregate(counted([{"$match": rc_q}, {"$group": {"_id": None, "t": {"$sum": "$net_amount"}}}])).to_list(1),
             db.users.count_documents({"company_id": cid, "status": "pending"}),
         )
         return {
@@ -177,7 +177,7 @@ async def get_kpi_pack(
         bl_grp, py_grp, rc_grp, ex_grp = await asyncio.gather(
             db.bills.aggregate([{"$match": bl_match}] + _month_group("bill_date")).to_list(24),
             db.payments.aggregate([{"$match": py_match}] + _month_group("payment_date")).to_list(24),
-            db.govt_receipts.aggregate([{"$match": rc_match}] + _month_group("receipt_date")).to_list(24),
+            db.govt_receipts.aggregate(counted([{"$match": rc_match}] + _month_group("receipt_date"))).to_list(24),
             db.expenses.aggregate([{"$match": ex_match}] + _month_group("expense_date")).to_list(24),
         )
         bl_m = {r["_id"]: r["t"] for r in bl_grp}

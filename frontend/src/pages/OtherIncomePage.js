@@ -17,6 +17,7 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { todayIST } from '../utils/istDate';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -71,7 +72,7 @@ const OtherIncomePage = () => {
     toast.success('Deleted'); load();
   };
 
-  const total = entries.reduce((s, e) => s + (e.total_amount || 0), 0);
+  const total = entries.reduce((s, e) => s + (e.checked_status === 'rejected' ? 0 : (e.total_amount || 0)), 0);   // a final Rejected entry counts nowhere
   const siteName = (id) => (sites || []).find(s => s.id === id)?.name || id;
 
   if (view === 'reports') return <OtherIncomeReports onBack={() => setView('entries')} sites={sites} />;
@@ -120,7 +121,7 @@ const OtherIncomePage = () => {
               {entries.map(e => (
                 <tr key={e.id} className="border-b border-slate-100 hover:bg-slate-50">
                   <td className="p-3 text-xs font-mono">{e.income_date}</td>
-                  <td className="p-3 text-xs text-teal-700">{e.entry_no}</td>
+                  <td className="p-3 text-xs text-teal-700">{e.entry_no}<div><CheckStatusText status={e.checked_status} testId={`other-income-status-${e.id}`} /></div></td>
                   <td className="p-3 text-xs">{e.site_name}</td>
                   <td className="p-3 text-xs"><span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">{e.income_source}</span></td>
                   <td className="p-3 text-xs">{e.received_from}</td>

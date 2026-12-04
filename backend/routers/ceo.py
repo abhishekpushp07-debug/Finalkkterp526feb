@@ -162,9 +162,9 @@ async def ceo_overview(
             {"$match": _seg_match("expense_date")},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
         ])).to_list(1),
-        db.govt_receipts.aggregate([
+        db.govt_receipts.aggregate(counted([
             {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
-        ]).to_list(200),
+        ])).to_list(200),
         db.salary_slips.aggregate([
             {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
         ]).to_list(200),

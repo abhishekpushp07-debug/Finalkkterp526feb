@@ -3,6 +3,7 @@ from fastapi import HTTPException
 from deps import db
 from stock_periods import IN_TYPES, OUT_TYPES
 import math
+from rejected_rule import counting
 
 LITRES = {"l", "ltr", "ltrs", "litre", "litres", "liter", "liters"}
 
@@ -18,12 +19,12 @@ async def fuel_links(request, user):
         raise HTTPException(400, "Select an active company vehicle")
     if not request.reference or not request.reference.strip():
         raise HTTPException(400, "Fuel issue needs a voucher/reference")
-    if await db.stock_transactions.find_one({"company_id": user["company_id"], "vehicle_id": vehicle["id"],
-        "fuel_reference": request.reference.strip(), "txn_type": "consumption"}, {"_id": 0, "id": 1}):
+    if await db.stock_transactions.find_one(counting({"company_id": user["company_id"], "vehicle_id": vehicle["id"],
+        "fuel_reference": request.reference.strip(), "txn_type": "consumption"}), {"_id": 0, "id": 1}):
         raise HTTPException(409, "This vehicle fuel reference is already recorded")
     if request.meter_reading is not None:
-        meter_scope = {"company_id": user["company_id"], "vehicle_id": vehicle["id"], "meter_unit": request.meter_unit,
-                       "meter_reading": {"$ne": None}, "txn_type": "consumption"}
+        meter_scope = counting({"company_id": user["company_id"], "vehicle_id": vehicle["id"], "meter_unit": request.meter_unit,
+                       "meter_reading": {"$ne": None}, "txn_type": "consumption"})
         previous = await db.stock_transactions.find_one({**meter_scope, "txn_date": {"$lte": request.consumption_date}}, {"_id": 0, "meter_reading": 1}, sort=[("txn_date", -1), ("created_at", -1)])
         following = await db.stock_transactions.find_one({**meter_scope, "txn_date": {"$gt": request.consumption_date}}, {"_id": 0, "meter_reading": 1}, sort=[("txn_date", 1), ("created_at", 1)])
         if (previous and request.meter_reading < previous["meter_reading"]) or (following and request.meter_reading > following["meter_reading"]):
@@ -48,7 +49,7 @@ async def fuel_links(request, user):
             item["unit"] = stock["unit"]
         if len(rows) > 1:
             match["unit"] = stock["unit"]
-        q = {"company_id": user["company_id"], "site_id": request.site_id, "items": {"$elemMatch": match}}
+        q = counting({"company_id": user["company_id"], "site_id": request.site_id, "items": {"$elemMatch": match}})
         if await db.stock_transactions.find_one({**q, "txn_date": {"$gt": request.consumption_date}}, {"_id": 0, "id": 1}):
             raise HTTPException(409, "Fuel issue precedes later stock movements; use a current dated issue to preserve carrying value")
         rows = await db.stock_transactions.aggregate([

@@ -5,6 +5,7 @@ import uuid
 from fastapi import HTTPException
 
 from deps import db, get_next_number, create_audit_log
+from rejected_rule import counting
 from transaction_queries import assert_site_access
 from material_movements import valid_site
 from materialized_changes import on_source_change
@@ -39,7 +40,7 @@ async def receipt_record(receipt_id, user):
 
 
 async def events_for(source):
-    rows = await db.govt_receipt_events.find({"company_id": source["company_id"], "receipt_id": source["id"]}, {"_id": 0}).sort([("date", 1), ("created_at", 1), ("id", 1)]).limit(1001).to_list(1001)
+    rows = await db.govt_receipt_events.find(counting({"company_id": source["company_id"], "receipt_id": source["id"]}), {"_id": 0}).sort([("date", 1), ("created_at", 1), ("id", 1)]).limit(1001).to_list(1001)
     if len(rows) > 1000:
         raise HTTPException(409, "Receipt history exceeds review batch; no partial position returned")
     return rows

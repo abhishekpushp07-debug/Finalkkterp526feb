@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from financial_report_common import complete
 from supplier_settlement import money
 from ledger_periods import validate_period
+from rejected_rule import counting
 
 
 async def monthly_consumption(company_id, site_id, config, date_from=None, date_to=None):
@@ -18,7 +19,7 @@ async def monthly_consumption(company_id, site_id, config, date_from=None, date_
             query["txn_date"]["$gte"] = date_from
         if date_to:
             query["txn_date"]["$lte"] = date_to
-    rows = await complete("stock_transactions", query)
+    rows = await complete("stock_transactions", counting(query))
     rows = [row for row in rows if row.get("txn_type") in ("consumption", "issue")
             or (row.get("txn_type") == "return_in" and row.get("source_consumption_id"))]
     result = defaultdict(lambda: {"amount": 0, "quantity": 0, "source_ids": []})

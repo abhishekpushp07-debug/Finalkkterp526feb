@@ -1,0 +1,45 @@
+{
+  "summary": "Checked Golden Rule Phase 2 pocket 2.4 (Expenses + wallet cash) in WA2606 on preview, backend and UI. Backend: 53 of 53 tests pass. That is 17 in the main agent's iter369 suite (including the full Daily Kharch fix journey and the two 31 s Checking refusals), 26 regression tests for bills/challans/payments (iter364/366/367), and 10 new extra tests. The extra tests cover: EXP00001, EXP00003 and REV00007 shown as rejected; all three missing from the bank book, expense register and kharch report; EXP00006 live again and counted in the kharch report; EXP00003 reverse refused with 409 'wallet mein wapas'; EXP00006 reverse refused with 409 'reverse Reject hua tha'. Staff wallet lines RZ00006, RZ00013, RZ00018, RZ00023 and RZ00157 and site wallet line RZ00007 are flagged and the running balance does not move on them. Closing balance = opening + live lines. The wallets page, the kharch form options and the ledger closing match for all 3 wallets (Staff 14,853, Site 4,690, Factory Cash 29,739.25). The cash day book leaves out every flagged line. PAY00005 (payment side of the Rs 500 wallet spend) is rejected. A fixed Daily Kharch is locked again (409) and a normal reverse still works (+2 back in the wallet). UI checks all pass: EXP00003 detail (Rejected badge, note, no Reverse button, Edit present); its edit page (kharch-fix-note shown; amount, date and wallet editable); EXP00006 edit (locked note, amount/date disabled, wallet locked); Expenses filter-checked has '2nd Opinion' and 'Rejected' (Rejected filter lists REV00007, EXP00003, EXP00001); wallet ledger shows 5 'Rejected: cash wapas' badges with struck-through amounts (RZ00157 is on page 2); Expense Review with Rejected filter shows 3 rows with the 'Rejected · paisa wapas' chip and no Reverse button. One issue found: the Expense Review footer 'Total' adds up rejected rows.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/reports/expense-register (default period)", "issue": "Observation only, not fully traced: the default period 'to' came back as 2026-12-04 while the India date was already 2026-12-05 (02:37 IST). Entries dated today (India) are therefore left out by default, so the register daily_kharch (323) differed from the kharch report (319) by the two -2 reverses dated 2026-12-05. This looks like a UTC vs IST default-date issue. It is not caused by the rejected rule."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RoznamchaExpenseReviewPage footer total", "issue": "totalAmount = filtered.reduce(sum of e.amount) includes rejected rows. With the Rejected filter the footer shows 'Total: ₹697.00' (200 + 500 - 3), and with 'All' status the rejected amounts are mixed into the total. This goes against 'a Rejected entry counts in no total'. Fix: skip checked_status === 'rejected' in the sum, or label the total.", "selector": "[data-testid=expenses-table] footer (pages/RoznamchaExpenseReviewPage.js:69,191)", "priority": "MEDIUM"},
+      {"component": "ExpenseDetailPage CheckStatusBadge", "issue": "For an unchecked entry (EXP00006) the badge text is lowercase 'unchecked', while other states read 'Rejected' / 'Checked'.", "selector": "[data-testid=expense-check-status]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Daily Kharch edit / Wallet ledger / Expense Review", "issues": ["Native browser date pickers (input type=date) are used for kharch-date and the ledger/review From-To filters, instead of the shadcn calendar", "'Equipment source' on the Daily Kharch form is a native <select>, while the other fields use shadcn Select"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_rejected_expenses_iter369.py",
+    "/app/backend/tests/test_rejected_expenses_extra_iter369.py",
+    "/app/test_reports/pytest/iter369_expenses.xml",
+    "/app/test_reports/pytest/iter369_regression.xml",
+    "/app/test_reports/pytest/iter369_extra.xml"
+  ],
+  "action_items": [
+    "RoznamchaExpenseReviewPage: leave rejected rows out of the footer Total (or show them separately), so the page follows the golden rule",
+    "Optional: CheckStatusBadge should show 'Unchecked' with a capital U",
+    "Optional: look at the expense-register default end date (UTC vs IST today)"
+  ],
+  "critical_code_review_comments": [
+    "rejected_cash.fix_kharch only finds the wallet line with sub_type CASH_PAYMENT. If a rejected Daily Kharch has no such line, the expense is updated but no wallet line is posted (it just returns). There is no rollback and no error, so the wallet would be silently out of sync. Consider raising 409 when the line is missing.",
+    "update_expense (wk path) writes the expense first and fix_kharch after it, with no transaction. If fix_kharch fails, the expense is left unchecked with the new amount while its wallet line stays flagged with the old amount.",
+    "roznamcha.check_expense checks r.matched_count == 0 twice (the second, at line 575, can never be reached). Its permission comes from access_control/rules.py (finance.roznamcha.approve), not from a router dependency, which is fine but easy to miss.",
+    "EXP00004 is 'flagged' (2nd Opinion) and also has reversal_id. It predates the guard. The second checker's final Reject is now refused (409), so it can only be approved. Expected under the rule, but the Checking UI should make that clear to the checker.",
+    "routers/transactions.py is 1,657 lines, above the 700-line guideline."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_expenses_extra_iter369.py"],
+  "success_rate": {"backend": "100% (53/53)", "frontend": "~95% (all requested checks pass; 1 medium issue: footer total on Expense Review)"},
+  "seed_data_creation": "No seeding. Writes: the main iter369 suite made one TEST Daily Kharch journey (EXP00025, Rs 1 then fixed to Rs 2) and opened EXP00008 in Checking (its Reject was refused). My extra test reversed two TEST fix-journey entries (Rs 2 each, my test ran twice): EXP00024, reversed by REV00027, and EXP00025, reversed by REV00026, both reverses dated 2026-12-05 and left unchecked. Nothing was deleted. No non-TEST entry was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login on the UI: company code, phone, then click data-testid login-pin and type the PIN. The wallet ledger UI shows 50 rows per page, so RZ00157 is on page 2. The Expense Review page opens on Unchecked; choose Rejected in filter-status, then press apply-filter-btn. test_rejected_expenses_extra_iter369.py::test_fixed_test_kharch_locked_then_reversible reverses one unreversed 'TEST iter369 full fix journey' kharch of Rs 2 each run (EXP00023 is next); it skips when none is left. After this run, WK Staff Wallet = 14,853, Site Wallet = 4,690, Factory Cash = 29,739.25.",
+  "rca of the issue": "Expense Review footer total: pages/RoznamchaExpenseReviewPage.js line 69 sums every row in 'filtered' without checking checked_status, so rejected wallet spends are added to the shown total."
+}

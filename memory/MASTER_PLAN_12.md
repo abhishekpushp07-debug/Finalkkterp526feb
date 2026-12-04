@@ -9,27 +9,41 @@ controlPolicyManifest entry: plugins/explicit-access-plugin.cjs hashes the handl
 
 Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (reason).
 
-## Phase 1 — Close Phase 2.4 Expenses / wallet cash  [~]
+## Phase 1 — Close Phase 2.4 Expenses / wallet cash  [x] 2026-12-05
 - [x] 2.4a expenses rule, 2.4b wallet cash back, 2.4c Daily Kharch full fix, 2.4d wallet spend (own tests 43/43 with bills/challans/payments)
-- [ ] testing agent for 2.4 (a-d); fix every finding; PHASE2_REJECTED.md + PRD
+- [x] tester iteration_369: backend 53/53, UI ok; fixed: Review footer total skips Rejected, badge words Checked/Unchecked, default report 'today' = IST (supplier_report_sources.period_bounds), fix_kharch refuses 409 before any write when the wallet line is missing
 
-## Phase 2 — 2.5 Rejected Stock out  [ ]
+## Phase 2 — 2.5 Rejected Stock out  [x] 2026-12-05 (tests/test_rejected_stock_iter370.py 8/8; details PHASE2_REJECTED.md)
 - Stock of a final-Rejected bill / challan out of every stock balance / valuation / stock report until corrected (Edit -> Checking).
 - Owner choice: if that material is already issued / consumed, BLOCK the final Reject (409, clear Hindi) until the stock conflict is fixed.
 - Keep first Reject (2nd Opinion) free; audit history.
 
+## ORDER NOTE (2026-12-05): owner's explicit asks first -> after govt + other income, do Phase 4, 5, 6, 7, then return to the
+## rest of Phase 3 (salary family, loans, FD/BG, site transfers, openings, TDS deposits, wallet entries, stock counts), then 8-12.
+
 ## Phase 3 — 2.6 Remaining modules Rejected-out (one pocket each, same proof)
-- [ ] govt_receipts   - [ ] other_income   - [ ] p2_receipts / p2_deals   - [ ] salary_payments / salary_slips / staff_advances
+- [x] govt_receipts (2026-12-05)   - [x] other_income (2026-12-05)   - [ ] p2_receipts / p2_deals   - [ ] salary_payments / salary_slips / staff_advances
 - [ ] loans (loan_payments_v2 / loan_disbursements_v2)   - [ ] FD / BG (fd_master, fd_cash_movements, bg_master, bg_charges)
 - [ ] site_transfers_v2   - [ ] opening_balances   - [ ] TDS deposits (bill_withholding_remittances, salary_tds_deposits)
-- [ ] roznamcha_entries own (wallet top-up / transfer: both legs together)   - [ ] stock_transactions / stock_counts   - [ ] labour_register
+- [ ] roznamcha_entries own (wallet top-up / transfer: both legs together)   - [x] stock_transactions (done in 2.5)   - [ ] stock_counts   - [ ] labour_register
 - Each: RULE_ON += collection, wrap money reads, R1/R2/R3 reverse rules where the module has reverses, cash / bank follow.
 
-## Phase 4 — Owner 2nd Opinion reminder  [ ]
+## Phase 4 — Owner 2nd Opinion reminder  [x] 2026-12-05
+- Built LIVE (like the backup strip), no cron: second_opinion_alert.py counts flagged entries (flagged_at, or updated_at for older flags)
+  older than 2 days over all Checking collections, kept 5 min per company; /api/owner-alerts/summary -> "second_opinion";
+  OwnerAlertBanner strip testId second-opinion-red-alert ("Checking kholiye"), dismiss hides it for that day only.
+  Decision: a daily cron would add a moving part for the same red strip; the live read shows it every day it is true. tests iter373 2/2.
 - Daily (scheduled-recurring-tasks skill, .emergent/crons.yml) company-scoped owner alert when entries wait in 2nd Opinion > 2 days.
 - Owner choice: ONLY the app's red banner (OwnerAlertBanner); no email.
 
-## Phase 5 — TDS deposit Checking  [ ]
+## Phase 5 — TDS deposit Checking  [x] 2026-12-05 (tests/test_tds_deposit_checking_iter374.py 4/4)
+- checking_types TYPES += bill_withholding_remittances ("Individual TDS deposit", view workflow.checking.view = whoever checks bills).
+- record_remittance no longer resets the checked bill; audit rows on the deposit + on the bill history.
+- PUT /api/supplier-settlements/bills/{bill_id}/withholding-remittances/{id} (payment_edit / operations.supplier_settlements.edit,
+  route policy added): date (future allowed) / amount (<= still-to-deposit + its own) / bank / reference (unique per bank) / reason;
+  back to Checking, second-opinion fields cleared, revision +1, audit before/after.
+- Rejected-out: RULE_ON += bill_withholding_remittances; event_totals counting_for, tds_register, expense + supplier sources, CA book x2.
+- UI BillLiabilityPanel: deposit rows show status word + Edit (manifest key ...Button:cb4be253a348, permission supplier_settlements.edit).
 - Separate editable Checking entry for each bill-Individual TDS deposit; future dates allowed.
 
 ## Phase 6 — Edit everywhere (owner: "Har ek mein Edit button jodo")  [ ]

@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 from deps import db
+from rejected_rule import counting
 
 
 def correction_reason(before, request):
@@ -46,8 +47,8 @@ async def protect_used_receipt(before, request):
             physical(before.get("line_items", [])) == physical([line.model_dump() for line in request.line_items])):
         return
     ids = [line.get("item_id") for line in before.get("line_items", []) if line.get("item_id")]
-    used = await db.stock_transactions.find_one({"company_id": before["company_id"], "site_id": before["site_id"],
+    used = await db.stock_transactions.find_one(counting({"company_id": before["company_id"], "site_id": before["site_id"],
         "txn_type": {"$in": ["consumption", "transfer_out", "return_out", "adjustment_minus", "issue"]},
-        "items.item_id": {"$in": ids}, "created_at": {"$gte": before.get("created_at", "")}}, {"_id": 1})
+        "items.item_id": {"$in": ids}, "created_at": {"$gte": before.get("created_at", "")}}), {"_id": 1})
     if used:
         raise HTTPException(409, "Material has downstream use. Add a linked receipt adjustment instead of rewriting historical cost/quantity.")

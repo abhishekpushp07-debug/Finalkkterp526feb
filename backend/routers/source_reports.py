@@ -9,6 +9,7 @@ from transaction_queries import site_scope, assert_site_access
 from loan_positions import sources_for_loans, calculate_position
 from loan_calculations import rounded
 from report_logic_canonical.oracle import canonical_bills
+from rejected_rule import counted
 
 router = APIRouter(prefix="/api/source-reports", tags=["Canonical source reports"])
 
@@ -101,14 +102,14 @@ async def site_report(site_id: str, from_date: date, to_date: date, user=Depends
     if not site: raise HTTPException(404, "Site not found")
     purchases, trace = await canonical_bills(user["company_id"], start, end, [site_id])
     from stock_periods import IN_TYPES, OUT_TYPES
-    rows = await db.stock_transactions.aggregate([
+    rows = await db.stock_transactions.aggregate(counted([
         {"$match": {"company_id": user["company_id"], "site_id": site_id, "txn_date": {"$lte": end}}},
         {"$unwind": "$items"}, {"$set": {"sign": {"$cond": [{"$in": ["$txn_type", IN_TYPES]}, 1, {"$cond": [{"$in": ["$txn_type", OUT_TYPES]}, -1, 0]}]}}},
         {"$group": {"_id": None, "closing_stock_value": {"$sum": {"$multiply": ["$sign", {"$ifNull": ["$items.amount", 0]}]}},
             "fuel_allocation": {"$sum": {"$cond": [{"$and": [{"$eq": ["$usage_type", "vehicle_fuel"]}, {"$gte": ["$txn_date", start]}]}, {"$multiply": [-1, "$sign", "$items.amount"]}, 0]}},
             "fuel_net_litres": {"$sum": {"$cond": [{"$and": [{"$eq": ["$usage_type", "vehicle_fuel"]}, {"$gte": ["$txn_date", start]}]}, {"$multiply": [-1, "$sign", "$items.quantity"]}, 0]}}}},
         {"$project": {"_id": 0}},
-    ], maxTimeMS=10000).to_list(1)
+    ]), maxTimeMS=10000).to_list(1)
     totals = rows[0] if rows else {"closing_stock_value": 0, "fuel_allocation": 0, "fuel_net_litres": 0}
     return {"site": site, "from_date": start, "to_date": end, "purchase_cost": purchases,
         **{key: round(value, 4 if key.endswith("litres") else 2) for key, value in totals.items()},

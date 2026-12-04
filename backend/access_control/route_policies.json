@@ -9424,5 +9424,16 @@
   "kind": "public",
   "endpoint": "routers.client_portal.portal_book_link",
   "note": "Owner rule 2026-12-03 (Client Universal Book): the mail's download link: a long random one-book link, 30 days / 30 opens, closed when the book, client or portal is Off."
+ },
+ "PUT /api/supplier-settlements/bills/{bill_id}/withholding-remittances/{remittance_id}": {
+  "kind": "business",
+  "permission": "operations.supplier_settlements.edit",
+  "legacy_permissions": [
+   "payment_edit"
+  ],
+  "module": "operations",
+  "feature": "supplier_settlements",
+  "action": "edit",
+  "endpoint": "routers.bill_settlements.edit_withholding_remittance"
  }
 }

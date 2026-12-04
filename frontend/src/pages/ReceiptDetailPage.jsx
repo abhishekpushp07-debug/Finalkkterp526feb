@@ -14,6 +14,7 @@ import { pendingOf, rupee } from '../components/receipts/receiptMath';
 import { VerifyPopup } from './CheckingPage';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { todayIST } from '../utils/istDate';
+import { RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const Position = ({ position }) => (
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 border-y py-5" data-testid="receipt-position">
@@ -51,6 +52,7 @@ export default function ReceiptDetailPage() {
   const open = position && Object.values(pendingOf(position)).some(v => v > 0);
   return <div className="max-w-5xl mx-auto space-y-6 min-w-0 px-1" data-testid="receipt-detail-page">
     <header className="flex gap-3 items-start"><Link to="/receipts" aria-label="Back to receipts" data-testid="receipt-detail-back"><ArrowLeft size={20} /></Link><div className="min-w-0"><h1 className="text-2xl font-bold break-words" data-testid="receipt-detail-number">{receipt.receipt_no}</h1><p className="text-sm text-slate-500 break-words" data-testid="receipt-detail-source">{[receipt.site_name, receipt.receipt_date, receipt.ra_bill_no, receipt.checked_status].filter(Boolean).join(' · ')}</p></div></header>
+    <RejectedNote status={receipt.checked_status} testId="receipt-rejected-note" fix="nayi sahi entry banakar" />
     {error && <p role="alert" className="text-red-700 text-sm" data-testid="receipt-detail-error">{error}</p>}
     {receipt.source_receipt_id && <Link data-testid="receipt-original-source" className="text-sm underline text-teal-700" to={`/receipts/${receipt.source_receipt_id}`}>Original receipt</Link>}
     {!position && !receipt.source_receipt_id && <p className="text-amber-700 text-sm" data-testid="receipt-legacy-basis">Historical receipt · original classification retained</p>}

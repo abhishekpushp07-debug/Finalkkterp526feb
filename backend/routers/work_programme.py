@@ -526,7 +526,7 @@ async def _retired_receipts_as_execution(site_id, user):
     cid = user["company_id"]
     # Read stock_transactions for this site (consumption, grn, bill_receive)
     txns = await db.stock_transactions.find(
-        {"company_id": cid, "site_id": site_id, "txn_type": {"$in": ["consumption", "bill_receive", "grn_receive"]}},
+        counting({"company_id": cid, "site_id": site_id, "txn_type": {"$in": ["consumption", "bill_receive", "grn_receive"]}}),
         {"_id": 0}
     ).to_list(None)
     # Aggregate by item
@@ -619,7 +619,7 @@ async def _retired_all_movements_as_achievement(site_id, item_id, stage_id, mont
         q["txn_date"] = {"$gte": month_from}
     if month_to:
         q.setdefault("txn_date", {})["$lte"] = month_to + "-31"
-    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(None)
+    txns = await db.stock_transactions.find(counting(q), {"_id": 0}).to_list(None)
     total_qty = 0
     total_amt = 0
     for txn in txns:

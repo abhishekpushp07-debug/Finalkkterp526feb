@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from deps import db
 from ledger_periods import validate_period
 from transaction_queries import site_scope
+from rejected_rule import counted, counting
 
 IN_TYPES = ["grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in", "bill_receive"]
 OUT_TYPES = ["consumption", "transfer_out", "adjustment_minus", "return_out", "issue"]
@@ -35,11 +36,11 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
     sign_out = {"$cond": [{"$in": ["$txn_type", OUT_TYPES]}, "$items.quantity", 0]}
 
     async def totals(query):
-        rows = await db.stock_transactions.aggregate([
+        rows = await db.stock_transactions.aggregate(counted([
             {"$match": query}, {"$unwind": "$items"}, {"$match": match_item},
             {"$group": {"_id": None, "in": {"$sum": sign_in}, "out": {"$sum": sign_out}, "rows": {"$sum": 1}}},
             {"$project": {"_id": 0, "in": 1, "out": 1, "rows": 1}},
-        ], maxTimeMS=10000).to_list(1)
+        ]), maxTimeMS=10000).to_list(1)
         return rows[0] if rows else {"in": 0, "out": 0, "rows": 0}
 
     before = await totals({**base, "txn_date": {"$lt": from_date}}) if from_date else {"in": 0, "out": 0}
@@ -58,7 +59,7 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
         preceding = await totals({"$and": [base, {"$or": [{"txn_date": {"$lt": cursor_date}},
             {"txn_date": cursor_date, "_id": {"$lte": oid}}]}]})
         page_opening = preceding["in"] - preceding["out"]
-    docs = await db.stock_transactions.find(query).sort([("txn_date", 1), ("_id", 1)]).limit(limit + 1).to_list(limit + 1)
+    docs = await db.stock_transactions.find(counting(query)).sort([("txn_date", 1), ("_id", 1)]).limit(limit + 1).to_list(limit + 1)
     has_more, docs = len(docs) > limit, docs[:limit]
     next_cursor = {"cursor_date": docs[-1]["txn_date"], "cursor_id": str(docs[-1]["_id"])} if has_more else None
     ids = list({t["site_id"] for t in docs})

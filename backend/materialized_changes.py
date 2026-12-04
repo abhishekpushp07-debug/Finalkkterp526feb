@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 from materialization import _inc_summary
+from rejected_rule import RULE_ON, counts
 
 RULES = {
     "bills": ("bill_date", "grand_total", "bills"),
@@ -19,7 +20,7 @@ async def on_source_change(company_id, module, before, after):
     date_field, amount_field, key = RULES[module]
     changes = defaultdict(lambda: defaultdict(float))
     for sign, document in [(-1, before), (1, after)]:
-        if not document:
+        if not document or (module in RULE_ON and not counts(document)):   # a final Rejected entry counts nowhere
             continue
         amount = document.get(amount_field)
         if amount is None:

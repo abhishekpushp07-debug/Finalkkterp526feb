@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 
 from deps import db, get_current_user
 from transaction_queries import site_scope
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/wp-reports", tags=["WP Reports - Party Purchases"])
 
@@ -45,7 +46,7 @@ async def receipts(user, site_ids, date_from, date_to):
         query["txn_date"] = {"$gte": date_from}
     if date_to:
         query.setdefault("txn_date", {})["$lte"] = date_to
-    rows = await db.stock_transactions.find(query, FIELDS).to_list(None)
+    rows = await db.stock_transactions.find(counting(query), FIELDS).to_list(None)
     await fill_missing_party(user["company_id"], rows)
     return rows
 

@@ -127,12 +127,12 @@ class Desk:
         # TDS bills that are not In Audit stay off this sheet; their bank deposits are still bank entries, so the sheet says so instead of staying silent.
         out = [x for x in every if x["id"] not in held]
         out_paid = await db.bill_withholding_remittances.find(
-            {"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$gte": self.start, "$lte": self.end}, "bill_id": {"$in": [x["id"] for x in out]}},
+            counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$gte": self.start, "$lte": self.end}, "bill_id": {"$in": [x["id"] for x in out]}}),
             {"_id": 0, "amount": 1}).to_list(20000) if out else []
         self.tds_left = {"bills": len(out), "tds": money(sum(x["withholding_amount"] for x in out)), "deposits": len(out_paid),
                          "paid": money(sum(x.get("amount") or 0 for x in out_paid))}
         paid = await db.bill_withholding_remittances.find(
-            {"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": self.end}, "bill_id": {"$in": list(held)}},
+            counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": self.end}, "bill_id": {"$in": list(held)}}),
             {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1, "bank_account_id": 1}).to_list(20000) if held else []
         pays = await db.payments.find(counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "payment_kind": {"$in": ["payment_tds", "tds_only"]},
                                        "payment_date": {"$lte": self.end}, **self.book.scope}),

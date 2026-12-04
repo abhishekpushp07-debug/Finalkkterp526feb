@@ -215,7 +215,7 @@ async def outstanding_receivables(
 
     # Fetch all in parallel
     async def _empty(): return []
-    govt_t = db.govt_receipts.find(gq, {"_id": 0}).to_list(None) if (not type_filter or "government" in type_filter) else _empty()
+    govt_t = db.govt_receipts.find(counting(gq), {"_id": 0}).to_list(None) if (not type_filter or "government" in type_filter) else _empty()
     recv_t = db.receivable_entries.find(req, {"_id": 0}).to_list(None) if (not type_filter or any(t != "government" for t in type_filter)) else _empty()
     async def _p2():
         # Scoped Office deals, outstanding position today; never a site-limited user's hidden Office receivable.

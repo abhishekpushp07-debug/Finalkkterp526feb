@@ -728,10 +728,10 @@ async def _build_financial_kpis(company_id, company_totals, from_date, to_date, 
     # Previously used Part-B gross_received (active sites only) which created
     # a paradox with outstanding_payables (ALL sites).
     try:
-        rec_agg = await db.govt_receipts.aggregate([
+        rec_agg = await db.govt_receipts.aggregate(counted([
             {"$match": {"company_id": company_id, "receipt_date": {"$gte": from_date, "$lte": to_date}}},
             {"$group": {"_id": None, "total_gross": {"$sum": "$gross_amount"}}},
-        ]).to_list(1)
+        ])).to_list(1)
         extra_dbq += 1
         all_gross_received = rec_agg[0]["total_gross"] if rec_agg else 0
     except Exception:

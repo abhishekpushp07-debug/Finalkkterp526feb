@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 
 from deps import db, require_permission
 from bill_settlement_core import get_invoice, positions
-from bill_settlement_events import SettlementEvent, RemittanceEvent, record_release, record_remittance
+from bill_settlement_events import SettlementEvent, RemittanceEvent, record_release, record_remittance, update_remittance
 from ledger_periods import validate_period
 
 router = APIRouter(prefix="/bills", tags=["Retained bill settlement"])
@@ -42,3 +42,9 @@ async def reverse_retention(bill_id: str, event_id: str, request: SettlementEven
 async def remit_withholding(bill_id: str, request: RemittanceEvent,
                             user: dict = Depends(require_permission("payment_create"))):
     return await record_remittance(user, bill_id, request)
+
+
+@router.put("/{bill_id}/withholding-remittances/{remittance_id}")
+async def edit_withholding_remittance(bill_id: str, remittance_id: str, request: RemittanceEvent,
+                                      user: dict = Depends(require_permission("payment_edit"))):
+    return await update_remittance(user, bill_id, remittance_id, request)

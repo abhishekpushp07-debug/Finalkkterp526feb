@@ -8,6 +8,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 from deps import db, get_current_user
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/wp-reports", tags=["WP Reports - Real Stock"])
 
@@ -84,7 +85,7 @@ async def real_stock_status(
         txn_q.setdefault("txn_date", {})["$lte"] = date_to
     if m_types:
         txn_q["txn_type"] = {"$in": m_types}
-    txns = await db.stock_transactions.find(txn_q, {"_id": 0}).to_list(None)
+    txns = await db.stock_transactions.find(counting(txn_q), {"_id": 0}).to_list(None)
 
     # Aggregate movements by item
     IN_TYPES = {"bill_receive", "grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
