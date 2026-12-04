@@ -230,6 +230,7 @@ export const receiptAPI = {
   reverse: (id, data) => api.post(`${API}/govt-receipts/${id}/reverse`, data),
   getReceipts: (params) => api.get(`${API}/govt-receipts`, { params }),
   createReceipt: (data) => api.post(`${API}/govt-receipts`, data),
+  updateReceipt: (id, data) => api.put(`${API}/govt-receipts/${id}`, data),
 };
 
 // Ledger API
@@ -279,6 +280,7 @@ export const loanAPI = {
   history: (id, params) => api.get(`${API}/loans-v2/${id}/history`, { params }),
   refund: (id, data) => api.post(`${API}/loans-v2/${id}/interest-refunds`, data),
   reverse: (id, paymentId, data) => api.post(`${API}/loans-v2/${id}/payments/${paymentId}/reverse`, data),
+  editPayment: (id, paymentId, data) => api.put(`${API}/loans-v2/${id}/payments/${paymentId}`, data),
   changeRate: (id, data) => api.post(`${API}/loans-v2/${id}/rate-changes`, data),
   close: (id, data) => api.post(`${API}/loans-v2/${id}/close`, data),
   refreshSchedule: (id) => api.post(`${API}/loans-v2/${id}/schedule/refresh`),

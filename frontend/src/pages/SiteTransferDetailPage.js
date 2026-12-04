@@ -8,6 +8,8 @@ import api from '../services/managedAxios';
 import { Button } from '../components/ui/button';
 import { TransferMovementDialog } from '../components/TransferMovementDialog';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
+import { TransferEditPanel } from '../components/transfers/TransferEditPanel';
+import { ScopedControl } from '../components/access/ScopedControl';
 
 export default function SiteTransferDetailPage() {
   const { id } = useParams();
@@ -17,6 +19,7 @@ export default function SiteTransferDetailPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [movement, setMovement] = useState(null);
+  const [editing, setEditing] = useState(false);
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try { setTransfer((await siteTransferAPI.get(id)).data.transfer); }
@@ -51,10 +54,13 @@ export default function SiteTransferDetailPage() {
         {source && canMove && cargoOpen && <Button variant="outline" disabled={busy} onClick={() => setMovement('return')} data-testid="transfer-return-button"><RotateCcw className="mr-2 h-4 w-4" />Return to source</Button>}
         {transfer.status === 'received' && <Button disabled={busy} onClick={() => act('close')} data-testid="transfer-close-button">Close transfer</Button>}
         {source && destination && ['requested', 'approved'].includes(transfer.status) && <Button variant="outline" disabled={busy} data-testid="quick-complete-btn" onClick={() => { if (window.confirm('Confirm that you control both sites and all cargo is physically received. No company purchase or income will be created.')) act('quick-complete'); }}>Complete both sites</Button>}
+        {source && canMove && (['requested', 'approved'].includes(transfer.status) || (transfer.status === 'dispatched' && !transfer.line_items.some(l => l.received_quantity || l.returned_quantity))) &&
+          <ScopedControl as={Button} policy={{ permission: 'operations.site_transfer.edit' }} variant="outline" disabled={busy} onClick={() => setEditing(true)} data-testid="transfer-edit-button">Edit</ScopedControl>}
         {busy && <Loader2 className="h-5 w-5 animate-spin" data-testid="transfer-saving" />}
       </div>
     </header>
     {error && <p role="alert" data-testid="transfer-refresh-error" className="text-sm text-red-700">{error}</p>}
+    {editing && <TransferEditPanel transfer={transfer} onClose={() => setEditing(false)} onSaved={async () => { setEditing(false); await load(); }} />}
     <ol className="grid grid-cols-5 gap-2 border-y border-slate-200 py-5" data-testid="status-timeline">
       {phases.map((step, i) => <li key={step} className={`min-w-0 break-words text-center text-xs capitalize ${i <= phase ? 'font-semibold text-teal-700' : 'text-slate-400'}`} data-testid={`transfer-phase-${step}`}><span className={`mx-auto mb-2 block h-2 w-2 rounded-full ${i <= phase ? 'bg-teal-600' : 'bg-slate-200'}`} />{step}</li>)}
     </ol>

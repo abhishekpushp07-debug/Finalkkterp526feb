@@ -106,3 +106,11 @@
   income_reports, insights_drilldowns); bank / audit / site money / profit batch via counting_for. Edit (PUT) already resets Checking.
 - UI: Other income list shows status word; page "Total Income" skips Rejected.
 - Fixtures ST7301: OI00001 final Rejected (kept); OI00032 Rejected then edited (unchecked again).
+
+
+## Tester iteration_375 (2026-12-05): backend 6/6 probes, UI ~95%. Fixed after it:
+- checking_types.load applies TYPES[kind].filter -> rows the Checking list leaves out (bill/challan stock receipt rows, wallet spend legs,
+  cancelled labour rows ...) answer 404 on /open /verify /detail (no hidden 2nd Opinion rows).
+- second_opinion_alert counts with the same TYPES filters.
+- CheckStatusText words capitalised (Checked / Unchecked); banner opens /checking?view=flagged (CheckingPage reads ?view=flagged);
+  other-income-total testid; Receipts page note when the Rejected filter is on (summary of rows that count nowhere).

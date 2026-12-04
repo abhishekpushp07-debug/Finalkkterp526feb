@@ -61,7 +61,7 @@ export const OwnerAlertBanner = () => {
           text={`${dayLabel(data.backup.day)} ki raat ka automatic backup ${BACKUP_TEXT[data.backup.status] || 'sahi nahi bana'}. Backup & Restore me "Back up now" dabaiye.`} />
       )}
       {waiting && pathname !== '/checking' && !hidden.includes(waitKey) && (
-        <Strip icon={Scale} testId="second-opinion-red-alert" action="Checking kholiye" onOpen={() => navigate('/checking')} onHide={() => hide(waitKey)}
+        <Strip icon={Scale} testId="second-opinion-red-alert" action="Checking kholiye" onOpen={() => navigate('/checking?view=flagged')} onHide={() => hide(waitKey)}
           text={`${waiting.count} entry 2nd Opinion me 2 din se zyada se ruki hai (sabse purani ${dayLabel(waiting.oldest)} se). Doosra checker Approve ya Reject kare.`} />
       )}
       {locks.length > 0 && !hidden.includes(lockKey) && (

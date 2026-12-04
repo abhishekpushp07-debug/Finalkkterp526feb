@@ -573,7 +573,7 @@ const CheckingPage = () => {
   const [dateTo,          setDateTo]           = useState('');
   const [showAdvanced,    setShowAdvanced]     = useState(false);
   const [activeEntry,     setActiveEntry]      = useState(null);
-  const [viewMode,        setViewMode]         = useState('all'); // 'all' | 'flagged'
+  const [viewMode,        setViewMode]         = useState(() => new URLSearchParams(window.location.search).get('view') === 'flagged' ? 'flagged' : 'all'); // 'all' | 'flagged' (owner banner opens 2nd Opinion)
   // Page session ID — persists within the same page lifecycle, resets on refresh
   const pageSessionRef = useRef(crypto.randomUUID ? crypto.randomUUID() : `ps-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
 

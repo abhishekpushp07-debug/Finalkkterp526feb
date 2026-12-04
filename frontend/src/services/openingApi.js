@@ -8,6 +8,7 @@ export const openingAPI = {
   sources: (params) => axios.get(`${base}/sources`, { params }),
   list: (params) => axios.get(base, { params }),
   detail: (id) => axios.get(`${base}/${id}`),
+  edit: (id, body) => axios.put(`${base}/${id}`, body),
   create: (body, key) => axios.post(base, body, { headers: { 'Idempotency-Key': key } }),
   action: (id, action) => action === 'cancel' ? axios.delete(`${base}/${id}`) : axios.post(`${base}/${id}/${action}`, action === 'post' ? { confirmed: true } : {}),
 };

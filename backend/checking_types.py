@@ -200,7 +200,8 @@ async def load(user, kind, entry_id):
     if not can(user, TYPES[kind]["view"]):
         raise HTTPException(403, f"You do not have permission to check {TYPES[kind]['label']} entries")
     strict = {"is_deleted": {"$ne": True}, **own_scope(user, kind)} if TYPES[kind].get("strict") else {}
-    doc = await db[kind].find_one({"id": entry_id, "company_id": user["company_id"], **strict}, HEAVY)
+    # a row the Checking list leaves out (a bill / challan stock receipt, a wallet spend leg, ...) is not checked on its own
+    doc = await db[kind].find_one({"$and": [{"id": entry_id, "company_id": user["company_id"], **strict}, TYPES[kind].get("filter") or {}]}, HEAVY)
     if not doc:
         raise HTTPException(404, "Entry not found")
     scope, site = sites_of(user), doc.get(TYPES[kind].get("site") or "site_id")

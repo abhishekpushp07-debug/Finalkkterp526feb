@@ -61,6 +61,10 @@ class GovtReceiptRequest(ReceiptInput):
         return self
 
 
+class GovtReceiptEdit(GovtReceiptRequest):
+    correction_reason: Optional[str] = Field(None, max_length=500)
+
+
 class ReceiptAction(ReceiptInput):
     date: str
     reason: str = Field(min_length=3, max_length=1000)

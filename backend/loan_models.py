@@ -83,6 +83,10 @@ class PayReq(LoanCommand):
         return self
 
 
+class PayEditReq(PayReq):
+    correction_reason: Optional[str] = Field(None, max_length=500)
+
+
 class OverrideReq(LoanCommand):
     interest_due_override: float = Field(ge=0)
     reason: str = Field(min_length=1)

@@ -9435,5 +9435,105 @@
   "feature": "supplier_settlements",
   "action": "edit",
   "endpoint": "routers.bill_settlements.edit_withholding_remittance"
+ },
+ "PUT /api/govt-receipts/{receipt_id}": {
+  "kind": "business",
+  "permission": "finance.receipt.edit",
+  "legacy_permissions": [
+   "receipt_create"
+  ],
+  "module": "finance",
+  "feature": "receipt",
+  "action": "edit",
+  "endpoint": "routers.transactions.update_govt_receipt"
+ },
+ "PUT /api/roznamcha/transfer/{transfer_id}": {
+  "kind": "business",
+  "permission": "finance.roznamcha.edit",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "action": "edit",
+  "endpoint": "routers.roznamcha.edit_transfer"
+ },
+ "GET /api/roznamcha/transfer/{transfer_id}": {
+  "kind": "business",
+  "permission": "finance.roznamcha.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "action": "view",
+  "endpoint": "routers.roznamcha.read_transfer"
+ },
+ "PUT /api/salary-tds/deposits/{deposit_id}": {
+  "kind": "business",
+  "permission": "operations.supplier_settlements.create",
+  "legacy_permissions": [
+   "payment_create"
+  ],
+  "module": "operations",
+  "feature": "supplier_settlements",
+  "action": "create",
+  "endpoint": "routers.salary_tds.edit_salary_tds_deposit"
+ },
+ "PUT /api/loans-v2/{loan_id}/payments/{payment_id}": {
+  "kind": "business",
+  "permission": "finance.loan.edit",
+  "legacy_permissions": [
+   "loan_manage"
+  ],
+  "module": "finance",
+  "feature": "loan",
+  "action": "edit",
+  "endpoint": "routers.loan_lifecycle.edit_payment"
+ },
+ "PUT /api/opening-balances/{entry_id}": {
+  "kind": "business",
+  "permission": "masters.opening_balance.edit",
+  "legacy_permissions": [],
+  "endpoint": "routers.opening_balances.edit_opening_entry"
+ },
+ "PUT /api/salary-v2/payments/{payment_id}": {
+  "kind": "business",
+  "permission": "finance.salary.edit",
+  "legacy_permissions": [
+   "salary_edit"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "edit",
+  "endpoint": "routers.salary_v2.edit_salary_payment"
+ },
+ "PUT /api/inventory/transactions/{transaction_id}": {
+  "kind": "business",
+  "permission": "operations.inventory.edit",
+  "legacy_permissions": [
+   "challan_create"
+  ],
+  "module": "operations",
+  "feature": "inventory",
+  "action": "edit",
+  "endpoint": "routers.inventory.edit_stock_transaction"
+ },
+ "PUT /api/site-transfers/{transfer_id}": {
+  "kind": "business",
+  "permission": "operations.site_transfer.edit",
+  "legacy_permissions": [
+   "site_transfer_create"
+  ],
+  "module": "operations",
+  "feature": "site_transfer",
+  "action": "edit",
+  "endpoint": "routers.site_transfers.edit_transfer"
+ },
+ "PUT /api/roznamcha/expenses/{expense_id}": {
+  "kind": "business",
+  "permission": "finance.roznamcha.edit",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "action": "edit",
+  "endpoint": "routers.roznamcha.edit_wallet_spend",
+  "note": "Owner 2026-12: Edit everywhere (wallet spend), owner or Edit right."
  }
 }

@@ -36,6 +36,7 @@ import { todayIST } from '../utils/istDate';
 // Salary amounts carry paise; never round them for display.
 const formatCurrency = value => formatLedgerMoney(value ?? 0);
 import { SalaryPayoutReverseDialog } from '../components/salary/SalaryPayoutReverseDialog';
+import { SalaryPayoutEditDialog } from '../components/salary/SalaryPayoutEditDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { CashWalletPicker } from '../components/wallet/CashWalletPicker';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
@@ -728,12 +729,15 @@ const SalaryReportsPage = () => {
 };
 
 // ═══ SALARY PAYMENTS LIST ═══
-const PayoutAction = ({ payment, onReverse, prefix = '' }) => {
+const PayoutAction = ({ payment, onReverse, onEdit, prefix = '' }) => {
   if (payment.reverses_salary_payment_id) return <span className="text-rose-700" data-testid={`${prefix}salary-payout-contra-${payment.id}`}>Reversal contra</span>;
   if (payment.status === 'reversed') return <span className="text-slate-500" data-testid={`${prefix}salary-payout-reversed-${payment.id}`}>Reversed</span>;
   if (payment.financial_contract_version !== 2 || !(payment.amount > 0)) return <span className="text-slate-400">—</span>;
-  return <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-reverse-${payment.id}`}
-    onClick={() => onReverse(payment)} className="text-rose-700 underline underline-offset-2 hover:text-rose-900">Reverse</ScopedControl>;
+  return <span className="inline-flex gap-3">
+    {onEdit && <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-edit-${payment.id}`}
+      onClick={() => onEdit(payment)} className="text-teal-700 underline underline-offset-2 hover:text-teal-900">Edit</ScopedControl>}
+    <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-reverse-${payment.id}`}
+      onClick={() => onReverse(payment)} className="text-rose-700 underline underline-offset-2 hover:text-rose-900">Reverse</ScopedControl></span>;
 };
 
 const SalaryPaymentsPage = () => {
@@ -755,6 +759,7 @@ const SalaryPaymentsPage = () => {
   });
   const [saving, setSaving] = useState(false);
   const [reversing, setReversing] = useState(null);
+  const [editingPay, setEditingPay] = useState(null);
 
   const loadPayments = useCallback(() => {
     api.get('/api/salary-v2/payments?limit=100').then(r => setPayments(r.data?.payments || [])).catch(() => {}).finally(() => setLoading(false));
@@ -882,10 +887,11 @@ const SalaryPaymentsPage = () => {
         </DialogContent>
       </Dialog>
 
+      {editingPay && <SalaryPayoutEditDialog api={api} payment={editingPay} onClose={() => setEditingPay(null)} onDone={() => { setEditingPay(null); loadPayments(); }} />}
       {reversing && <SalaryPayoutReverseDialog api={api} payment={reversing} onClose={() => setReversing(null)} onDone={() => { setReversing(null); loadPayments(); }} />}
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
-          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold"><span data-testid={`mobile-salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)}</span> <span className="text-xs font-normal">{p.payment_mode}</span></p><div className="flex items-center gap-2"><AttachmentHeartBadge entityType="salary_payments" entityId={p.id} count={p.attachments?.length || 0} title={`Salary payment ${p.pay_no} photos`} /><PayoutAction payment={p} onReverse={setReversing} prefix="mobile-" /></div></article>)}</div>
+          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold"><span data-testid={`mobile-salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)}</span> <span className="text-xs font-normal">{p.payment_mode}</span></p><div className="flex items-center gap-2"><AttachmentHeartBadge entityType="salary_payments" entityId={p.id} count={p.attachments?.length || 0} title={`Salary payment ${p.pay_no} photos`} /><PayoutAction payment={p} onReverse={setReversing} onEdit={setEditingPay} prefix="mobile-" /></div></article>)}</div>
           <table className="hidden md:table w-full text-sm">
             <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th><th className="p-3">Photos</th><th className="p-3">Correction</th></tr></thead>
             <tbody>
@@ -898,7 +904,7 @@ const SalaryPaymentsPage = () => {
                   <td className="p-3 text-center text-xs"><span className="px-2 py-0.5 rounded-full bg-slate-100">{p.payment_mode}</span></td>
                   <td className="p-3 text-xs">{p.payment_date}</td>
                   <td className="p-3 text-xs"><AttachmentHeartBadge entityType="salary_payments" entityId={p.id} count={p.attachments?.length || 0} title={`Salary payment ${p.pay_no} photos`} /></td>
-                  <td className="p-3 text-xs"><PayoutAction payment={p} onReverse={setReversing} /></td>
+                  <td className="p-3 text-xs"><PayoutAction payment={p} onReverse={setReversing} onEdit={setEditingPay} /></td>
                 </tr>
               ))}
               {payments.length === 0 && <tr><td colSpan={8} className="p-8 text-center text-slate-400">No payments yet. Click "New Payment" to add one.</td></tr>}

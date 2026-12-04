@@ -8,6 +8,7 @@ from supplier_settlement import external_bill_query
 from transaction_queries import site_scope, transaction_page
 from transfer_models import SiteTransferRequest, TransferReceiptRequest
 import transfer_service as service
+from transfer_edit import SiteTransferEdit, edit_site_transfer
 
 router = APIRouter(prefix="/api/site-transfers", tags=["Site Transfers"])
 
@@ -15,6 +16,11 @@ router = APIRouter(prefix="/api/site-transfers", tags=["Site Transfers"])
 @router.post("")
 async def create_transfer(request: SiteTransferRequest, user: dict = Depends(require_permission("site_transfer_create"))):
     return await service.create_transfer(request, user)
+
+
+@router.put("/{transfer_id}")
+async def edit_transfer(transfer_id: str, request: SiteTransferEdit, user: dict = Depends(require_permission("site_transfer_create"))):
+    return await edit_site_transfer(transfer_id, request, user)
 
 
 @router.post("/{transfer_id}/approve")

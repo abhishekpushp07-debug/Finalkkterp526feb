@@ -6,6 +6,7 @@ import { openingAPI, openingError } from '../services/openingApi';
 import { formatReportMoney } from '../services/reportMoney';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { OpeningForm } from '../components/opening/OpeningForm';
+import { OpeningEditForm } from '../components/opening/OpeningEditForm';
 import { OpeningSettlement } from '../components/opening/OpeningSettlement';
 import { SpecialisedSettlement } from '../components/opening/SpecialisedSettlement';
 import { downloadSourceReport } from '../components/reports/SourcePositionReport';
@@ -25,6 +26,7 @@ export default function OpeningBalancesPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState(null);
+  const [editing, setEditing] = useState(false);
   const [existing, setExisting] = useState(null);
   const showExisting = async () => {
     if (existing !== null) { setExisting(null); return; }
@@ -84,12 +86,15 @@ export default function OpeningBalancesPage() {
         <OpeningForm kinds={kinds} onSaved={entry => { setCreating(false); setSelected(entry); load(); }} />
       </DialogContent>
     </ScopedControl>
-    <ScopedControl as={Dialog} policy={{ action: 'local' }} data-testid="opening-review-dialog" open={!!selected} onOpenChange={v => !busy && !v && setSelected(null)}>
+    <ScopedControl as={Dialog} policy={{ action: 'local' }} data-testid="opening-review-dialog" open={!!selected} onOpenChange={v => { if (!busy && !v) { setSelected(null); setEditing(false); } }}>
       <DialogContent data-testid="opening-review-content" className="max-h-[88vh] overflow-y-auto w-[calc(100%-2rem)] max-w-xl"><DialogHeader><DialogTitle>Opening review</DialogTitle><DialogDescription>{selected?.reference}</DialogDescription></DialogHeader>
         {selected && <div className="space-y-4 min-w-0"><p data-testid="opening-review-name" className="font-semibold break-words">{selected.entity_name}</p><p data-testid="opening-review-amount" className="text-2xl font-bold">{formatReportMoney(selected.kind === 'bank' && selected.direction === 'debit' ? -selected.amount : selected.amount)}</p>
           <p data-testid="opening-review-date">Effective {selected.effective_date} · {selected.kind} · {selected.status}</p>
           <p data-testid="opening-review-notes" className="text-sm break-words">{selected.notes}</p>
-          {selected.status === 'draft' && <><p className="text-sm text-amber-800 bg-amber-50 p-3 rounded-md" data-testid="opening-post-confirmation">Posting locks this amount, date and source. No new expense, income or funding payment will be created.</p><div className="flex flex-wrap gap-2">
+          {selected.status !== 'cancelled' && (editing
+            ? <OpeningEditForm entry={selected} onCancel={() => setEditing(false)} onSaved={async entry => { setSelected(entry); setEditing(false); await load(); }} />
+            : <ScopedControl as={Button} policy={{ permission: 'masters.opening_balance.edit' }} data-testid="opening-edit" variant="outline" size="sm" disabled={busy} onClick={() => setEditing(true)}>Edit</ScopedControl>)}
+          {selected.status === 'draft' && <><p className="text-sm text-amber-800 bg-amber-50 p-3 rounded-md" data-testid="opening-post-confirmation">Posting locks the date and source (amount stays editable only for bank, wallet and party openings). No new expense, income or funding payment will be created.</p><div className="flex flex-wrap gap-2">
             <ScopedControl as={Button} policy={{ permission: 'masters.opening_balance.edit' }} data-testid="opening-confirm-post" disabled={busy} onClick={() => action('post')}>Confirm & post</ScopedControl>
             <ScopedControl as={Button} policy={{ permission: 'masters.opening_balance.delete' }} data-testid="opening-cancel-draft" variant="outline" disabled={busy} onClick={() => action('cancel')}>Cancel draft</ScopedControl></div></>}
           {selected.status === 'posted' && selected.checked_status !== 'checked' && <ScopedControl as={Button} policy={{ permission: 'masters.opening_balance.approve' }} data-testid="opening-verify" disabled={busy} onClick={() => action('verify')}>Verify source</ScopedControl>}

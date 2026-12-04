@@ -49,7 +49,7 @@ export const LoanLifecycleDetail = ({ initialLoan, onBack }) => {
         <div className="flex gap-3 items-center"><Button size="sm" variant="outline" disabled={schedulePage === 1} onClick={() => setSchedulePage(p => p - 1)} data-testid="loan-periods-previous">Previous</Button><span className="text-xs" data-testid="loan-periods-page">{schedulePage} / {Math.max(1, Math.ceil(rows.length / 12))}</span><Button size="sm" variant="outline" disabled={schedulePage * 12 >= rows.length} onClick={() => setSchedulePage(p => p + 1)} data-testid="loan-periods-next">Next</Button></div>
       </section>
       <EntryDocuments module="loans_v2" entityId={loan.id} title="Loan agreement & documents" />
-      <LoanHistory loan={loan} revision={revision} canManage={canManage} onReverse={source => setAction({ kind: 'reverse', source })} />
+      <LoanHistory loan={loan} revision={revision} canManage={canManage} onReverse={source => setAction({ kind: 'reverse', source })} onEdit={source => setAction({ kind: 'edit-payment', source })} />
       {action && <LoanAction key={action.kind} action={action} loan={loan} position={position} onClose={() => setAction(null)} onSaved={saved} />}
     </>}
   </div>;

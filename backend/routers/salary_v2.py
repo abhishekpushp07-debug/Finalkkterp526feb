@@ -25,6 +25,7 @@ from ledger_periods import validate_period
 from payroll_recoveries import period_end, component_total, recovery_total, prepare_recoveries, apply_recoveries, payroll_sites
 from supplier_settlement import money
 from salary_payout_reversals import SalaryPayoutReversal, reverse_salary_payout
+from salary_payout_edit import SalaryPayoutEdit, edit_salary_payout
 from corrections import correction_reason
 from transaction_queries import assert_site_access
 from access_control.salary_scope import (salary_scope, assert_salary_record,
@@ -610,6 +611,11 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
 @router.post("/payments/{payment_id}/reverse")
 async def reverse_salary_payment(payment_id: str, req: SalaryPayoutReversal, user: dict = Depends(get_current_user)):
     return await reverse_salary_payout(payment_id, req, user)
+
+
+@router.put("/payments/{payment_id}")
+async def edit_salary_payment(payment_id: str, req: SalaryPayoutEdit, user: dict = Depends(get_current_user)):
+    return await edit_salary_payout(payment_id, req, user)
 
 
 @router.get("/payments")

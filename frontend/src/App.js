@@ -80,6 +80,7 @@ const InventoryReportsPage   = lazyRetry(() => import('./pages/InventoryReportsP
 const GRNFormPage            = lazyRetry(() => import('./pages/GRNFormPage'));
 const ConsumptionFormPage    = lazyRetry(() => import('./pages/ConsumptionFormPage'));
 const ConsumptionDetailPage  = lazyRetry(() => import('./pages/ConsumptionDetailPage'));
+const StockEntryEditPage = lazyRetry(() => import('./pages/StockEntryEditPage'));
 const TransferFormPage       = lazyRetry(() => import('./pages/TransferFormPage'));
 const AdjustmentFormPage     = lazyRetry(() => import('./pages/AdjustmentFormPage'));
 const ReportsCenterPage      = lazyRetry(() => import('./pages/ReportsCenterPage'));
@@ -355,6 +356,7 @@ function AppRoutes() {
         {/* Receipts */}
         <Route path="receipts" element={<PermissionGate permission="receipt_view"><ReceiptsPage /></PermissionGate>} />
         <Route path="receipts/new" element={<PermissionGate permission="receipt_create"><ReceiptFormPage /></PermissionGate>} />
+        <Route path="receipts/:id/edit" element={<PermissionGate permission="receipt_create"><ReceiptFormPage /></PermissionGate>} />
         <Route path="receipts/:id" element={<PermissionGate permission="receipt_view"><ReceiptDetailPage /></PermissionGate>} />
         <Route path="inventory/vehicle-fuel" element={<PermissionGate permission="challan_view"><VehicleFuelPage /></PermissionGate>} />
         
@@ -460,6 +462,7 @@ function AppRoutes() {
         <Route path="inventory/grn/new" element={<GRNFormPage />} />
         <Route path="inventory/consumption/new" element={<ConsumptionFormPage />} />
         <Route path="inventory/consumptions/:id/return" element={<ConsumptionDetailPage />} />
+        <Route path="inventory/entries/:id/edit" element={<PermissionGate permission="challan_create"><StockEntryEditPage /></PermissionGate>} />
         <Route path="inventory/transfer/new" element={<TransferFormPage />} />
         <Route path="inventory/adjustment/new" element={<AdjustmentFormPage />} />
         <Route path="inventory/stock-count" element={<StockCountPage />} />

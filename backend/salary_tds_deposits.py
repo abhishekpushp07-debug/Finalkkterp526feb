@@ -27,6 +27,18 @@ class DepositRequest(BaseModel):
     remarks: str = Field(default="", max_length=500)
 
 
+class EditRequest(BaseModel):
+    deposit_date: str
+    bank_account_id: str = Field(min_length=1)
+    reference: str = Field(min_length=3, max_length=150)
+    remarks: str = Field(default="", max_length=500)
+    correction_reason: str = Field(default="", max_length=500)
+
+
+UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "page_session_id": "",
+           "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
+
+
 class CancelRequest(BaseModel):
     cancel_date: str
     reason: str = Field(min_length=5, max_length=500)
@@ -124,6 +136,42 @@ async def record_deposit(user, req):
         raise HTTPException(409, "One of these lines, or this reference from this bank account, is already in a Salary TDS deposit. Open the list again") from None
     await create_audit_log(cid, "salary_tds_deposit", deposit_id, "create", user["id"], user.get("name") or "", after_data=row)
     return {"message": "Salary TDS deposit saved. It is in Checking.", "deposit": row}
+
+
+async def edit_deposit(user, deposit_id, req):
+    """Edit (owner 2026-12: Edit everywhere): date, bank, challan reference, remarks. The ticked lines stay; a wrong line is fixed by
+    Cancel deposit + a new deposit. Goes back to Checking."""
+    need_deposit(user)
+    cid = user["company_id"]
+    before = await db.salary_tds_deposits.find_one({"company_id": cid, "id": deposit_id, "is_deleted": {"$ne": True}}, {"_id": 0})
+    if not before:
+        raise HTTPException(404, "Salary TDS deposit not found")
+    if before.get("event_type") != "deposit" or not before.get("active"):
+        raise HTTPException(409, "A cancelled deposit or a cancel entry is not edited")
+    reason = req.correction_reason.strip()
+    if before.get("checked_status") == "checked" and len(reason) < 3:
+        raise HTTPException(400, "A correction reason is required for a checked entry")
+    when = dated(req.deposit_date, "Deposit date")
+    last = max([salary_tds.month_end(line["month"]) for line in before.get("lines") or []] or [""])
+    if when < last:
+        raise HTTPException(400, f"Deposit date cannot be before {last}, the last day of a salary month in this deposit")
+    reference = " ".join(req.reference.split())
+    bank_id = await payment_bank(user, False, req.bank_account_id)
+    if await db.salary_tds_deposits.find_one({"company_id": cid, "bank_account_id": bank_id, "reference": reference, "active": True,
+                                              "id": {"$ne": deposit_id}}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "This reference is already used for a Salary TDS deposit from this bank account")
+    bank = await db.bank_accounts.find_one({"company_id": cid, "id": bank_id}, {"_id": 0, "bank_name": 1, "account_no": 1}) or {}
+    update = {"deposit_date": when, "bank_account_id": bank_id, "reference": reference, "remarks": req.remarks.strip(),
+              "bank_name": " ".join(t for t in (bank.get("bank_name"), (bank.get("account_no") or "")[-4:]) if t),
+              "checked_status": "unchecked", "correction_reason": reason or None, "revision": int(before.get("revision") or 1) + 1,
+              "updated_by": user["id"], "updated_by_name": user.get("name") or "", "updated_at": datetime.now(timezone.utc).isoformat()}
+    try:
+        await db.salary_tds_deposits.update_one({"company_id": cid, "id": deposit_id, "active": True}, {"$set": update, "$unset": UNCHECK})
+    except DuplicateKeyError:
+        raise HTTPException(409, "This reference from this bank account is already in a Salary TDS deposit") from None
+    after = {**{k: v for k, v in before.items() if k not in UNCHECK}, **update}
+    await create_audit_log(cid, "salary_tds_deposit", deposit_id, "update", user["id"], user.get("name") or "", before_data=before, after_data=after)
+    return {"message": "Salary TDS deposit updated. It is in Checking again.", "deposit": after}
 
 
 async def cancel_deposit(user, deposit_id, req):

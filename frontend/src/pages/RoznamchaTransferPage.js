@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import { Send, Loader2, ArrowRight, Wallet } from 'lucide-react';
@@ -17,6 +17,8 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const RoznamchaTransferPage = () => {
   const navigate = useNavigate();
+  const editId = useSearchParams()[0].get('edit');   // ?edit=<transfer id> corrects a transfer (both sides)
+  const [editing, setEditing] = useState(null);
   const [wallets, setWallets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -24,6 +26,14 @@ const RoznamchaTransferPage = () => {
     from_wallet_id: '', to_wallet_id: '', amount: '',
     entry_date: todayIST(), narration: ''
   });
+
+  useEffect(() => {
+    if (!editId) return;
+    api.get(`/api/roznamcha/transfer/${editId}`).then(({ data: { transfer: t } }) => {
+      setEditing(t);
+      setForm({ from_wallet_id: t.from_wallet_id, to_wallet_id: t.to_wallet_id, amount: t.amount, entry_date: t.entry_date, narration: t.narration, correction_reason: '' });
+    }).catch(err => toast.error(err.response?.data?.detail || 'Transfer could not be loaded'));
+  }, [editId]);
 
   useEffect(() => {
     api.get('/api/roznamcha/wallets').then(r => { setWallets(r.data.wallets || []); setLoading(false); }).catch(() => { toast.error('Failed to load wallets'); setLoading(false); });
@@ -35,6 +45,12 @@ const RoznamchaTransferPage = () => {
     if (form.from_wallet_id === form.to_wallet_id) { toast.error('Cannot transfer to same wallet'); return; }
     setSubmitting(true);
     try {
+      if (editId) {
+        const res = await api.put(`/api/roznamcha/transfer/${editId}`, { ...form, amount: parseFloat(form.amount) });
+        toast.success(res.data.message);
+        navigate(`/roznamcha/ledger/${form.from_wallet_id}`);
+        return;
+      }
       const res = await api.post('/api/roznamcha/transfer', {
         ...form, amount: parseFloat(form.amount),
       });
@@ -49,7 +65,7 @@ const RoznamchaTransferPage = () => {
 
   const srcWallet = wallets.find(w => w.id === form.from_wallet_id);
   const dstWallet = wallets.find(w => w.id === form.to_wallet_id);
-  const activeWallets = wallets.filter(w => w.active);
+  const activeWallets = wallets.filter(w => w.active || (editing && [editing.from_wallet_id, editing.to_wallet_id].includes(w.id)));
 
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>;
 
@@ -58,7 +74,7 @@ const RoznamchaTransferPage = () => {
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600"><Send className="w-6 h-6 text-white" /></div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Quick Transfer</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{editId ? `Edit Transfer ${editing?.entry_no || ''}` : 'Quick Transfer'}</h1>
           <p className="text-sm text-slate-500">Move cash between wallets (NOT an expense)</p>
         </div>
       </div>
@@ -101,6 +117,11 @@ const RoznamchaTransferPage = () => {
             <label className="text-xs text-slate-500 block mb-1">Note / Narration</label>
             <Input value={form.narration} onChange={e => setForm(f => ({ ...f, narration: e.target.value }))} placeholder="e.g. Cash given for site expenses" data-testid="transfer-narration" />
           </div>
+          {editId && <div>
+            <label className="text-xs text-slate-500 block mb-1">Correction reason {editing?.checked && <span className="text-red-600">*</span>}</label>
+            <Input value={form.correction_reason || ''} onChange={e => setForm(f => ({ ...f, correction_reason: e.target.value }))} placeholder="Kya badla aur kyon" data-testid="transfer-correction-reason" />
+            <p className="text-xs text-slate-500 mt-1" data-testid="transfer-edit-note">Dono taraf (bhejne wala aur paane wala wallet) saath badlenge aur dobara Checking mein jayenge.</p>
+          </div>}
         </div>
 
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
@@ -111,7 +132,7 @@ const RoznamchaTransferPage = () => {
           <Button data-testid="cash-transfer-cancel" type="button" variant="outline" onClick={() => navigate('/roznamcha/wallets')}>Cancel</Button>
           <Button type="submit" disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700" data-testid="submit-transfer-btn">
             {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
-            Execute Transfer
+            {editId ? 'Save Changes' : 'Execute Transfer'}
           </Button>
         </div>
       </form>

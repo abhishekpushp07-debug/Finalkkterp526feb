@@ -107,7 +107,7 @@ const OtherIncomePage = () => {
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4"><p className="text-xs text-emerald-600">Total Income</p><p className="text-xl font-bold text-emerald-700">{formatCurrency(total)}</p></div>
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4"><p className="text-xs text-emerald-600">Total Income</p><p className="text-xl font-bold text-emerald-700" data-testid="other-income-total">{formatCurrency(total)}</p></div>
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4"><p className="text-xs text-blue-600">Entries</p><p className="text-xl font-bold text-blue-700">{entries.length}</p></div>
         <div className="bg-purple-50 border border-purple-200 rounded-xl p-4"><p className="text-xs text-purple-600">Sources</p><p className="text-xl font-bold text-purple-700">{new Set(entries.map(e => e.income_source)).size}</p></div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { InactiveChip, InactiveHeadingRow, useSiteSegment } from '../components/reports/InactiveSegment';
 import { inventoryAPI, formatCurrency } from '../services/api';
@@ -155,7 +155,11 @@ const InventoryDashboardPage = () => {
                     <p className="text-xs text-slate-500">{t.site_name} · {t.txn_date}</p>
                   </div>
                 </div>
-                <CheckStatusBadge status={t.checked_status} testId={`inventory-recent-status-${t.id}`} />
+                <div className="flex items-center gap-3">
+                  {['consumption', 'issue', 'adjustment_plus', 'adjustment_minus'].includes(t.txn_type) && !t.source_bill_id && !t.source_challan_id && !t.transfer_id && t.usage_type !== 'vehicle_fuel' &&
+                    <Link to={`/inventory/entries/${t.id}/edit`} className="text-xs font-semibold text-teal-700 underline" data-testid={`inventory-recent-edit-${t.id}`}>Edit</Link>}
+                  <CheckStatusBadge status={t.checked_status} testId={`inventory-recent-status-${t.id}`} />
+                </div>
               </div>
             ))}
           </div>

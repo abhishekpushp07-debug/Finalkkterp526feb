@@ -98,7 +98,7 @@ async def follow(user, module, entry, outcome):
 
 # A Stock entry of its own (issue / consumption / adjustment / material return): its own movement leaves site stock.
 SOURCE_ROW = "Bill / challan ka stock uske bill ya challan ke saath Check hota hai; yeh row yahan alag se Check nahi hoti."
-TRANSFER = "Site transfer ka stock uski transfer journey se theek hota hai (Site Transfer kholiye); yeh entry yahan Final Reject nahi hoti."
+TRANSFER = "Site transfer ka stock uski transfer journey se theek hota hai (Site Transfer kholiye); yeh entry yahan Reject nahi hoti."
 RETURNS = "Is issue ki wapsi (return) entry baaki hai ({ref}). Final Reject tab tak ruka hai: pehle woh return theek kariye."
 ENTRY_WAIT = ("Is stock entry ka maal site par aage use ho chuka hai ({use}). Final Reject tab tak ruka hai: "
               "pehle us maal ki entry theek kariye, ya isse Approve kariye.")
@@ -106,14 +106,17 @@ ENTRY_SHORT = "Is stock entry ko hatane se site stock shunya se neeche jaata. Fi
 
 
 async def guard_entry(user, entry, outcome):
-    if outcome != REJECTED:
+    if outcome not in (REJECTED, "flagged"):
         return
-    from stock_periods import IN_TYPES
-    cid = user["company_id"]
+    # rows Checking does not list (bill / challan rows, transfer legs) cannot start a 2nd Opinion either
     if entry.get("source_bill_id") or entry.get("source_challan_id") or entry.get("txn_type") in ("bill_receive", "opening_stock"):
         raise HTTPException(409, SOURCE_ROW)
     if entry.get("transfer_id") or entry.get("txn_type") in ("transfer_out", "transfer_in"):
         raise HTTPException(409, TRANSFER)
+    if outcome != REJECTED:
+        return
+    from stock_periods import IN_TYPES
+    cid = user["company_id"]
     if entry.get("txn_type") == "consumption":
         back = await db.stock_transactions.find_one(counting({"company_id": cid, "source_consumption_id": entry["id"]}), {"_id": 0, "txn_no": 1})
         if back:

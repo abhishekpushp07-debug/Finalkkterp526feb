@@ -19594,5 +19594,82 @@
     "owner": "BillLiabilityPanel",
     "line": 78,
     "code": "onClick={() => open('remit-edit', e)}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Textarea:991bd28a5e44": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 190,
+    "code": "onChange={(e) => setFormData({ ...formData, correction_reason: e.target.value })}"
+  },
+  "pages/RoznamchaTransferPage.js:RoznamchaTransferPage:Input:83662a2a4f01": {
+    "action": "local",
+    "file": "pages/RoznamchaTransferPage.js",
+    "owner": "RoznamchaTransferPage",
+    "line": 118,
+    "code": "onChange={e => setForm(f => ({ ...f, correction_reason: e.target.value }))}"
+  },
+  "components/tds/EditSalaryTdsDialog.jsx:EditSalaryTdsDialog:Input:7fc454098e09": {
+    "action": "local",
+    "file": "components/tds/EditSalaryTdsDialog.jsx",
+    "owner": "EditSalaryTdsDialog",
+    "line": 47,
+    "code": "onChange={e => set({ deposit_date: e.target.value })}"
+  },
+  "components/tds/EditSalaryTdsDialog.jsx:EditSalaryTdsDialog:select:603e5136e897": {
+    "action": "local",
+    "file": "components/tds/EditSalaryTdsDialog.jsx",
+    "owner": "EditSalaryTdsDialog",
+    "line": 49,
+    "code": "onChange={e => set({ bank_account_id: e.target.value })}"
+  },
+  "components/tds/EditSalaryTdsDialog.jsx:EditSalaryTdsDialog:Input:dcc082f73622": {
+    "action": "local",
+    "file": "components/tds/EditSalaryTdsDialog.jsx",
+    "owner": "EditSalaryTdsDialog",
+    "line": 53,
+    "code": "onChange={e => set({ reference: e.target.value })}"
+  },
+  "components/tds/EditSalaryTdsDialog.jsx:EditSalaryTdsDialog:Input:f648d7d8b46c": {
+    "action": "local",
+    "file": "components/tds/EditSalaryTdsDialog.jsx",
+    "owner": "EditSalaryTdsDialog",
+    "line": 55,
+    "code": "onChange={e => set({ remarks: e.target.value })}"
+  },
+  "components/tds/EditSalaryTdsDialog.jsx:EditSalaryTdsDialog:Input:a454cf12d57b": {
+    "action": "local",
+    "file": "components/tds/EditSalaryTdsDialog.jsx",
+    "owner": "EditSalaryTdsDialog",
+    "line": 57,
+    "code": "onChange={e => set({ correction_reason: e.target.value })}"
+  },
+  "components/tds/EditSalaryTdsDialog.jsx:EditSalaryTdsDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/tds/EditSalaryTdsDialog.jsx",
+    "owner": "EditSalaryTdsDialog",
+    "line": 62,
+    "code": "onClick={onClose}"
+  },
+  "components/tds/EditSalaryTdsDialog.jsx:EditSalaryTdsDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/tds/EditSalaryTdsDialog.jsx",
+    "owner": "EditSalaryTdsDialog",
+    "line": 63,
+    "code": "onClick={save}"
+  },
+  "components/tds/SalaryTdsPanel.jsx:SalaryTdsPanel:button:1aef91dfb062": {
+    "action": "explicit",
+    "file": "components/tds/SalaryTdsPanel.jsx",
+    "owner": "SalaryTdsPanel",
+    "line": 19,
+    "code": "onClick={() => setEditing(r)}"
+  },
+  "components/loans/LoanHistory.jsx:LoanHistory:Button:277897eb8609": {
+    "action": "explicit",
+    "file": "components/loans/LoanHistory.jsx",
+    "owner": "LoanHistory",
+    "line": 39,
+    "code": "onClick={() => onEdit(row)}"
   }
 }

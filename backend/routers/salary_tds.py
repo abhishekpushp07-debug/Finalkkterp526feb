@@ -20,6 +20,11 @@ async def deposit_salary_tds(request: deposits.DepositRequest, user: dict = Depe
     return await deposits.record_deposit(user, request)
 
 
+@router.put("/deposits/{deposit_id}")
+async def edit_salary_tds_deposit(deposit_id: str, request: deposits.EditRequest, user: dict = Depends(get_current_user)):
+    return await deposits.edit_deposit(user, deposit_id, request)
+
+
 @router.post("/deposits/{deposit_id}/cancel")
 async def cancel_salary_tds_deposit(deposit_id: str, request: deposits.CancelRequest, user: dict = Depends(get_current_user)):
     return await deposits.cancel_deposit(user, deposit_id, request)

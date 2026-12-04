@@ -30,12 +30,13 @@ async def second_opinion_alert(company_id):
     query = {"company_id": company_id, "checked_status": "flagged", "$or": [{"flagged_at": {"$lt": cutoff}},
              {"flagged_at": {"$exists": False}, "updated_at": {"$lt": cutoff}}]}
     names = list(dict.fromkeys([*CLASSIC, *checking_types.TYPES]))
-    counts = await asyncio.gather(*(_count(name, query) for name in names))
+    queries = [{"$and": [query, checking_types.TYPES.get(name, {}).get("filter") or {}]} for name in names]   # only what Checking lists
+    counts = await asyncio.gather(*(_count(name, q) for name, q in zip(names, queries)))
     total = sum(counts)
     value = None
     if total:
-        found = [name for name, n in zip(names, counts) if n]
-        rows = await asyncio.gather(*(raw_db[name].find(query, {"_id": 0, "flagged_at": 1, "updated_at": 1}).limit(500).to_list(500) for name in found))
+        rows = await asyncio.gather(*(raw_db[name].find(q, {"_id": 0, "flagged_at": 1, "updated_at": 1}).limit(500).to_list(500)
+                                      for name, q, n in zip(names, queries, counts) if n))
         value = {"count": total, "oldest": min(r.get("flagged_at") or r.get("updated_at") or cutoff for batch in rows for r in batch)[:10]}
     _kept[company_id] = (time.monotonic() + KEEP_SECONDS, value)
     return value

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { receiptAPI, bankAPI } from '../services/api';
 import { ArrowLeft, Save, Loader2 } from 'lucide-react';
@@ -24,6 +24,7 @@ const withOther = f => ({ ...f, ...Object.fromEntries(AMOUNTS.map(k => [k, Numbe
 
 const ReceiptFormPage = () => {
   const navigate = useNavigate();
+  const { id: editId } = useParams();   // /receipts/:id/edit corrects an original receipt
   const photos = useFormPhotos();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
@@ -34,6 +35,18 @@ const ReceiptFormPage = () => {
     tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '', seigniorage_fee: '', time_extension_charge: '', labour_cess: '',
     net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: ''
   });
+
+  useEffect(() => {
+    if (!editId) return;
+    receiptAPI.getReceipt(editId).then(({ data: { receipt: r } }) => {
+      const parts = OTHER_PARTS.reduce((s, [k]) => s + (Number(r[k]) || 0), 0);
+      setFormData({ receipt_date: r.receipt_date, site_id: r.site_id, ra_bill_no: r.ra_bill_no || '', gross_amount: r.gross_amount,
+        tds_deduction: r.tds_deduction || '', gst_deduction: r.gst_deduction || '', retention_deduction: r.retention_deduction || '',
+        other_deduction: r2((r.other_deduction || 0) - parts) || '', ...Object.fromEntries(OTHER_PARTS.map(([k]) => [k, r[k] || ''])),
+        net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
+        remarks: r.remarks || '', correction_reason: '', _checked: r.checked_status === 'checked' });
+    }).catch(() => toast.error('Receipt could not be loaded'));
+  }, [editId]);
 
   useEffect(() => {
     bankAPI.getBankAccounts().then(r => setBanks(r.data.accounts || r.data.bank_accounts || [])).catch(() => toast.error('Bank accounts could not be loaded'));
@@ -54,6 +67,13 @@ const ReceiptFormPage = () => {
 
     setLoading(true);
     try {
+      if (editId) {
+        const { _checked, ...edited } = formData;
+        await receiptAPI.updateReceipt(editId, withOther(edited));
+        toast.success('Receipt updated · it goes back to Checking');
+        navigate(`/receipts/${editId}`);
+        return;
+      }
       const response = await receiptAPI.createReceipt(withOther(formData));
       toast.success('Receipt created successfully!');
       await photos.saveTo('govt_receipts', response.data.receipt.id);
@@ -75,7 +95,7 @@ const ReceiptFormPage = () => {
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/receipts')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">New Government Receipt</h1>
+          <h1 className="text-2xl font-bold text-slate-800">{editId ? 'Edit Government Receipt' : 'New Government Receipt'}</h1>
           <p className="text-slate-500">Record a government payment receipt</p>
         </div>
       </div>
@@ -183,12 +203,15 @@ const ReceiptFormPage = () => {
           <Textarea value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} placeholder="Any additional notes..." rows={3} className="mt-2" data-testid="receipt-remarks" />
         </div>
 
-        <FormPhotos photos={photos} siteId={formData.site_id} />
+        {editId ? <div className="glass-card p-6">
+          <Label>Correction reason {formData._checked && <span className="text-red-600">*</span>}</Label>
+          <Textarea value={formData.correction_reason || ''} onChange={(e) => setFormData({ ...formData, correction_reason: e.target.value })} placeholder="Kya badla aur kyon (checked receipt ke liye zaroori)" rows={2} className="mt-2" data-testid="receipt-correction-reason" />
+        </div> : <FormPhotos photos={photos} siteId={formData.site_id} />}
 
         <div className="flex items-center justify-end gap-4">
           <Button data-testid="receipt-create-cancel" type="button" variant="outline" onClick={() => navigate('/receipts')}>Cancel</Button>
           <Button type="submit" className="btn-glossy-primary" disabled={loading} data-testid="submit-receipt-btn">
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />Create Receipt</>}
+            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{editId ? 'Save Changes' : 'Create Receipt'}</>}
           </Button>
         </div>
       </form>

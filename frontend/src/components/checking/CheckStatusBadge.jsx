@@ -20,7 +20,7 @@ export const RejectedNote = ({ status, testId, fix = 'Edit karke' }) => status =
 ) : null;
 
 // Small coloured word for a list cell.
-const WORD = { checked: ['text-emerald-600', 'checked'], unchecked: ['text-amber-600', 'unchecked'], flagged: ['text-amber-700 font-semibold', '2nd Opinion'],
+const WORD = { checked: ['text-emerald-600', 'Checked'], unchecked: ['text-amber-600', 'Unchecked'], flagged: ['text-amber-700 font-semibold', '2nd Opinion'],
   rejected: ['text-red-600 font-semibold', 'Rejected'] };
 
 export const CheckStatusText = ({ status, testId }) => {

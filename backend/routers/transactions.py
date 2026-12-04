@@ -36,7 +36,7 @@ async def _empty():
     return []
 import party_banks
 from corrections import correction_reason, protect_invoiced_receipt, protect_linked_invoice, protect_used_receipt
-from receipt_models import GovtReceiptRequest, ReceiptResult
+from receipt_models import GovtReceiptRequest, GovtReceiptEdit, ReceiptResult
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
 
@@ -1049,6 +1049,12 @@ async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optio
 async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(require_permission("receipt_create"))):
     from receipt_service import create_receipt
     return await create_receipt(request, user)
+
+
+@router.put("/govt-receipts/{receipt_id}")
+async def update_govt_receipt(receipt_id: str, request: GovtReceiptEdit, user: dict = Depends(require_permission("receipt_create"))):
+    from receipt_service import update_receipt
+    return await update_receipt(receipt_id, request, user)
 
 
 @router.get("/govt-receipts-summary")

@@ -10,6 +10,7 @@ from opening_sources import allowed, resolve, visible_query
 from opening_posting import validate_post, post_native, stamp
 from transaction_queries import site_scope
 from opening_settlements import OpeningSettlementRequest
+from opening_edit import OpeningEdit, edit_opening
 
 router = APIRouter(prefix="/api/opening-balances", tags=["Opening Balances"])
 
@@ -151,6 +152,13 @@ async def verify_opening(entry_id: str, user: dict = Depends(get_current_user)):
     update = {"checked_status": "checked", "checked_by": user["id"], "checked_at": stamp()}
     await db.opening_balances.update_one({"company_id": user["company_id"], "id": entry_id}, {"$set": update})
     return OpeningResult(entry={**entry, **update})
+
+
+@router.put("/{entry_id}", response_model=OpeningResult)
+async def edit_opening_entry(entry_id: str, req: OpeningEdit, user: dict = Depends(get_current_user)):
+    entry = await get_entry(user, entry_id)
+    await resolve(user, entry, writing=True)
+    return OpeningResult(entry=await edit_opening(user, entry, req))
 
 
 @router.delete("/{entry_id}", response_model=OpeningResult)

@@ -139,7 +139,7 @@ async def register(user, fy, quarter, site_ids=None):
     for d in slip_deposits:
         if d["deposit_date"] >= start and d["lines"]:
             salary_deposits.append({"id": d["id"], "date": d["deposit_date"], "deposit_no": d.get("deposit_no") or "", "ref": d.get("reference") or "",
-                                    "bank": bank_name(banks.get(d.get("bank_account_id"))), "staff_count": len(d["lines"]),
+                                    "bank": bank_name(banks.get(d.get("bank_account_id"))), "bank_account_id": d.get("bank_account_id"), "staff_count": len(d["lines"]),
                                     "staff": ", ".join(f"{x.get('staff_name') or ''} ({salary_tds.month_label(x['month'])})" for x in d["lines"]),
                                     "amount": d["amount"], "kind": "Cancel" if d["cancel"] else "Deposit", "cancelled": d["undone"],
                                     "checking": d.get("checked_status") or "unchecked", "remarks": d.get("reason") or d.get("remarks") or ""})

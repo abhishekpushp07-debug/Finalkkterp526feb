@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Undo2, ExternalLink } from 'lucide-react';
+import { Undo2, ExternalLink, Pencil } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { loanAPI } from '../../services/api';
 import { Button } from '../ui/button';
@@ -8,7 +8,7 @@ import { AttachmentHeartBadge } from '../AttachmentHeartBadge';
 
 const PHOTO_KIND = { payments: 'loan_payments_v2', drawdowns: 'loan_disbursements_v2' };
 
-export const LoanHistory = ({ loan, revision, canManage, onReverse }) => {
+export const LoanHistory = ({ loan, revision, canManage, onReverse, onEdit }) => {
   const [kind, setKind] = useState('payments');
   const [rows, setRows] = useState([]);
   const [cursor, setCursor] = useState(null);
@@ -36,6 +36,7 @@ export const LoanHistory = ({ loan, revision, canManage, onReverse }) => {
         {PHOTO_KIND[kind] && <AttachmentHeartBadge entityType={PHOTO_KIND[kind]} entityId={row.id} count={row.attachments?.length || 0} title="Loan entry photos" />}
         {row.source_payment_id && <Link className="text-xs inline-flex items-center gap-1 text-teal-700" data-testid={`loan-main-payment-${row.id}`} to={`/payments/${row.source_payment_id}`}><ExternalLink size={12} />Payment</Link>}
         {canManage && loan.status === 'active' && row.event_type === 'payment' && !row.reversal && <Button variant="ghost" size="sm" data-testid={`loan-reverse-${row.id}`} data-access-permission="finance.loan.edit" onClick={() => onReverse(row)}><Undo2 size={14} className="mr-1" />Reverse</Button>}
+        {canManage && loan.status === 'active' && row.event_type === 'payment' && !row.reversal && onEdit && <Button variant="ghost" size="sm" data-testid={`loan-edit-${row.id}`} data-access-permission="finance.loan.edit" onClick={() => onEdit(row)}><Pencil size={14} className="mr-1" />Edit</Button>}
       </div></div>)}</div>
     {cursor && <Button variant="outline" disabled={loading} onClick={() => load(cursor)} data-testid="loan-history-more">Load earlier entries</Button>}
     {loading && <p className="text-sm" data-testid="loan-history-loading">Loading…</p>}

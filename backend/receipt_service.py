@@ -99,6 +99,42 @@ async def create_receipt(req, user):
     return {"message": "Receipt created with explicit deduction classifications", "receipt": doc}
 
 
+UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "page_session_id": "",
+           "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
+
+
+async def update_receipt(receipt_id, req, user):
+    """Edit of an original receipt (owner 2026-12: Edit everywhere). Once a settlement or reversal sits on it, those come off first."""
+    from corrections import correction_reason
+    cid = user["company_id"]
+    before = await db.govt_receipts.find_one({"company_id": cid, "id": receipt_id}, {"_id": 0})
+    if not before:
+        raise HTTPException(404, "Receipt not found")
+    assert_site_access(user, before["site_id"])
+    if before.get("receipt_contract_version") != 2 or before.get("record_type") != "original":
+        raise HTTPException(409, "Only an original receipt is edited; a settlement or reversal entry is corrected by reversing it")
+    if await db.govt_receipt_events.find_one({"company_id": cid, "receipt_id": receipt_id}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "Is receipt par settlement / reversal entry hai. Pehle use reverse kariye, phir receipt Edit hogi.")
+    reason = correction_reason(before, req)
+    site = await valid_site(user, req.site_id)
+    await active_bank(cid, req.bank_account_id, req.net_amount)
+    reference = (req.cheque_no or "").strip()
+    if reference and await db.govt_receipts.find_one({"company_id": cid, "bank_account_id": req.bank_account_id, "cheque_no": reference,
+            "receipt_contract_version": 2, "record_type": "original", "id": {"$ne": receipt_id}}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "This bank reference already has a receipt")
+    values = req.model_dump(exclude={"correction_reason"})
+    now = datetime.now(timezone.utc).isoformat()
+    update = {**values, "project_id": site.get("project_id"), "cheque_no": reference, "recognized_revenue": govt_income(values),
+        "deduction_expense": govt_cost(values), "pending_amount": float(money(req.expected_amount or req.gross_amount) - money(req.gross_amount)),
+        "correction_reason": reason, "checked_status": "unchecked", "revision": int(before.get("revision") or 1) + 1,
+        "updated_by": user["id"], "updated_at": now}
+    await db.govt_receipts.update_one({"company_id": cid, "id": receipt_id}, {"$set": update, "$unset": UNCHECK})
+    after = {**{k: v for k, v in before.items() if k not in UNCHECK}, **update}
+    await on_source_change(cid, "govt_receipts", before, after)
+    await create_audit_log(cid, "govt_receipt", receipt_id, "update", user["id"], user.get("name", ""), before, after)
+    return {"message": "Receipt updated; it goes back to Checking", "receipt": after}
+
+
 async def mutable_source(receipt_id, req, user):
     source = await receipt_record(receipt_id, user)
     if source.get("checked_status") != "checked":

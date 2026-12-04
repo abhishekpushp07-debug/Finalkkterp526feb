@@ -22,6 +22,7 @@ from supplier_settlement import money
 from transaction_queries import site_scope, assert_site_access
 from wallet_ledger import read_wallet_ledger
 from factory_cash import factory_wallet, can_see, unlinked_cash, link_existing
+from wallet_spend_edit import WalletSpendEdit
 
 router = APIRouter(prefix="/api/roznamcha", tags=["Roznamcha"])
 
@@ -45,6 +46,10 @@ class TransferRequest(BaseModel):
     entry_date: str
     narration: Optional[str] = None
     attachment: Optional[str] = None
+
+
+class TransferEditRequest(TransferRequest):
+    correction_reason: Optional[str] = Field(None, max_length=500)
 
 
 class ExpenseDebitRequest(BaseModel):
@@ -337,6 +342,27 @@ async def create_transfer(req: TransferRequest, user: dict = Depends(get_current
 # EXPENSE DEBIT (Creates company expense)
 # ═══════════════════════════════════════
 
+@router.get("/transfer/{transfer_id}")
+async def read_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
+    legs = await db.roznamcha_entries.find({"company_id": user["company_id"], "transfer_id": transfer_id, "source_module": None}, {"_id": 0}).to_list(3)
+    debit = next((leg for leg in legs if leg["entry_type"] == "DEBIT"), None)
+    credit = next((leg for leg in legs if leg["entry_type"] == "CREDIT"), None)
+    if not debit or not credit:
+        raise HTTPException(404, "Transfer not found")
+    await get_wallet_source(user, debit["wallet_id"], active=False)
+    note = debit.get("narration") or ""
+    return {"transfer": {"transfer_id": transfer_id, "entry_no": debit.get("entry_no"), "from_wallet_id": debit["wallet_id"], "to_wallet_id": credit["wallet_id"],
+            "amount": debit["amount"], "entry_date": debit["entry_date"], "narration": "" if note == f"Transfer to {credit['wallet_name']}" else note,
+            "checked": "checked" in (debit.get("checked_status"), credit.get("checked_status")),
+            "statuses": [debit.get("checked_status"), credit.get("checked_status")]}}
+
+
+@router.put("/transfer/{transfer_id}")
+async def edit_transfer(transfer_id: str, req: TransferEditRequest, user: dict = Depends(get_current_user)):
+    from wallet_transfer_edit import edit_transfer as run
+    return await run(transfer_id, req, user)
+
+
 @router.post("/expense")
 async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
@@ -594,6 +620,12 @@ async def wallet_kharch_categories(user: dict = Depends(get_current_user)):
 class WalletSpendReverse(BaseModel):
     date: str
     reason: str = Field(min_length=3, max_length=500)
+
+
+@router.put("/expenses/{expense_id}")
+async def edit_wallet_spend(expense_id: str, req: WalletSpendEdit, user: dict = Depends(get_current_user)):
+    from wallet_spend_edit import edit_wallet_spend as run
+    return await run(expense_id, req, user)
 
 
 @router.post("/expenses/{expense_id}/reverse")

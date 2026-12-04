@@ -5,7 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from deps import db, require_permission
-from loan_models import DatedReason, RefundReq, RateReq
+from loan_models import DatedReason, PayEditReq, RefundReq, RateReq
 from loan_commands import refund_interest, reverse_loan_payment, change_rate, close_loan
 from loan_positions import loan_position
 from transaction_queries import assert_site_access, site_scope
@@ -41,6 +41,15 @@ async def refund(loan_id: str, request: RefundReq, user=Depends(require_permissi
 @router.post("/{loan_id}/payments/{payment_id}/reverse", response_model=LoanCommandResponse)
 async def reverse(loan_id: str, payment_id: str, request: DatedReason, user=Depends(require_permission("loan_manage"))):
     return await reverse_loan_payment(await record(loan_id, user), payment_id, request, user)
+
+
+@router.put("/{loan_id}/payments/{payment_id}", response_model=LoanCommandResponse)
+async def edit_payment(loan_id: str, payment_id: str, request: PayEditReq, user=Depends(require_permission("loan_manage"))):
+    from loan_payment_edit import edit_loan_payment
+    loan = await record(loan_id, user)
+    if loan.get("interest_contract_version") != 2:
+        raise HTTPException(409, "Legacy loan requires reviewed reconciliation before its repayments are edited")
+    return await edit_loan_payment(loan, payment_id, request, user)
 
 
 @router.post("/{loan_id}/rate-changes", response_model=LoanCommandResponse)

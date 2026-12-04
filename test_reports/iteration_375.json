@@ -1,0 +1,35 @@
+{
+  "summary": "Iter 375 (T1): UI + independent API probes for Checking golden rule Phase 2 in ST7301. Most features work: owner 2nd Opinion red banner (text, 'Checking kholiye' -> /checking, dismiss, 403 for a checker), Individual TDS deposit on BILL00137 with a FUTURE date (28 Dec 2026), the bill stays Checked, the row shows its own status word plus Edit, the Edit dialog is titled 'Individual TDS deposit badlo', an over-amount edit gets 409 (the dialog stays open), a valid edit saves through PUT 200 and the deposit is back in Checking, and it is listed in Checking as 'INDIVIDUAL TDS DEPOSIT'. Govt receipts: the list shows Rejected words, the rejected filter gives 2 rows, the detail page shows a red receipt-rejected-note, and REC00001 is live again. Other income: the status words show and the Total Income card (41,913.53) leaves out the Rejected row (all rows = 44,413.53). Inventory dashboard recent badges show Rejected / 2nd Opinion. A bill/challan receipt row final-rejected via stock_transactions gets 409. 1 functional gap found (described below), plus minor UI wording issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/checking/stock_transactions/{id}/open + /verify", "issue": "A bill/challan receipt row (source_challan_id / source_bill_id), and a transfer leg, is kept out of the Checking list (checking_types filter), but open/verify still accept it. The FIRST checker's Reject turns it 'flagged' (verified: TEST CH00271 row 3522da96 went flagged). The second checker then gets 409 SOURCE_ROW. The row then sits in 2nd Opinion, hidden from the Checking UI. second_opinion_alert counts raw_db[stock_transactions] flagged rows without the TYPES filter, so after 2 days it would inflate the owner's red banner with an entry nobody can see or open. stock_rejects.guard_entry only runs when outcome == REJECTED; it should also refuse the first Reject/Flag (flagged) for source rows and transfer legs, or verify should 404 for rows the list filters out. The alert should apply the same TYPES filter."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Status words (CheckStatusText)", "issues": ["The capitals do not match: 'unchecked' / 'checked' are lowercase while 'Rejected' / '2nd Opinion' are capitalised (Receipts list, Other income rows, TDS deposit row). The inventory badge shows 'Unchecked'. Use the same case everywhere."]},
+      {"screen": "Owner red banner", "issues": ["'Checking kholiye' opens /checking on the All Pending tab, not the 2nd Opinion tab the banner is about. Opening the 2nd Opinion tab directly (e.g. /checking?tab=second) would be clearer."]},
+      {"screen": "Other income", "issues": ["The 'Total Income' card has no data-testid. Add e.g. other-income-total."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_t1_rejected_probes_iter375.py", "/app/test_reports/pytest/iter375_t1.xml"],
+  "action_items": [
+    "Refuse the first Reject/Flag on stock_transactions rows that are bill/challan receipt rows or transfer legs (raise the SOURCE_ROW / TRANSFER 409 for the flagged outcome as well), or 404 such rows in /checking/stock_transactions/{id}/open and /verify.",
+    "In second_opinion_alert, apply the checking_types TYPES[module].filter to the count so hidden rows never inflate the banner.",
+    "Optional: make the CheckStatusText capitals match; link the banner to the 2nd Opinion tab; add data-testid to the Other income Total card."
+  ],
+  "critical_code_review_comments": [
+    "transactions.verify_entry: the stock guards run before the timer/checkbox checks. This works, but a 409 can be returned before the 30 s review is enforced (harmless).",
+    "stock_rejects.used_at aggregates by raw unit and lowercases the key afterwards: fine. It only looks at days with movements of that item, which matches the end-of-day rule.",
+    "govt-receipts-summary with checked_status=rejected returns the sum of the rejected rows (gross 0, cash 100 for REC00026 + REC00008). It is consistent but may confuse users: the cards above a rejected-filtered list show amounts that 'count nowhere'. Consider labelling them."
+  ],
+  "updated_files": ["/app/backend/tests/test_t1_rejected_probes_iter375.py", "/app/backend/tests/tools/t1_state_probe.py", "/app/backend/tests/tools/t1_summary_probe.py", "/app/backend/tests/tools/t1_cleanup_iter375.py", "/app/backend/tests/tools/t1_cleanup_approve_iter375.py"],
+  "success_rate": {"backend": "100% (6/6 probes pass; 1 design gap found inside the source-row probe)", "frontend": "~95% (all requested UI checks pass; only minor design notes)"},
+  "seed_data_creation": "ST7301 TEST data kept: 1 Individual TDS deposit on BILL00137 (id e162c9eb-16d2-4e51-a431-5854d77f2e2b, ref 'TEST T1 TDS FUT 375', amount 8, date 2026-12-30, unchecked). 1 TEST challan CH00271/2026-27 'TEST T1 SRC ROW 28222d' (qty 1 S1 Cement, unchecked). It could not be deleted (DELETE /api/challans/{id} returns 405). Its receipt row 3522da96 was first flagged by the probe, then approved by Step Checker Two during cleanup, so it does not sit in 2nd Opinion.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login ST7301 owner 9111107301 / checkers 9111107303, 9111107304, PIN 4643. Banner currently says 7 entries (oldest 21 Nov); the 2nd Opinion tab shows 8 (BILL00228 is newer than 2 days). Not tested: final Reject of a transfer leg, a consumption that has a return, and challan edit after Reject (covered by main agent iter370). Govt reversal 409 rules were not re-run (REC00003 / REC00016 are already approved, so they cannot be re-tested without new data). Mobile layout of the TDS dialog was not checked."
+}
