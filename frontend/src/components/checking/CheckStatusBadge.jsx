@@ -13,9 +13,9 @@ export const CheckStatusBadge = ({ status, testId }) => {
   return <span className={cls} data-testid={testId}>{word}</span>;
 };
 
-export const RejectedNote = ({ status, testId }) => status === 'rejected' ? (
+export const RejectedNote = ({ status, testId, fix = 'Edit karke' }) => status === 'rejected' ? (
   <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" data-testid={testId}>
-    Rejected: is entry ki rakam kisi total, report ya baaki mein nahi judti. Sudhaar ke liye Edit karke dobara Checking mein bhejiye.
+    Rejected: is entry ki rakam kisi total, report ya baaki mein nahi judti. Sudhaar ke liye {fix} dobara Checking mein bhejiye.
   </div>
 ) : null;
 

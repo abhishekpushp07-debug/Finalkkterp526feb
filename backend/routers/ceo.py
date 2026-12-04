@@ -506,6 +506,7 @@ async def ceo_company_kpis(
         {"$sort": {"total": -1}}, {"$limit": 5},
         {"$project": {"_id":0,"party_id":"$_id","name":1,"total":1}},
     ])).to_list(5)
+    top_parties = [{"party_id": tp.get("party_id"), "name": tp.get("name"), "total": tp.get("total", 0)} for tp in top_parties]
 
     # Batch-resolve missing party names via single $in query (NOT per-item find_one)
     missing_ids = [tp["party_id"] for tp in top_parties if not tp.get("name") and tp.get("party_id")]

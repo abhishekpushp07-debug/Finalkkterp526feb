@@ -25,4 +25,7 @@
   - Tests: tests/test_rejected_bills_iter364.py (rule unit + 4 fixtures visible but not in ledger; waiting + 2nd Opinion still count; payments untouched).
   - UI: components/checking/CheckStatusBadge.jsx (CheckStatusBadge, CheckStatusText, RejectedNote); BillDetailPage badge + note; BillsPage colours + 2nd Opinion / Rejected filter.
   - Left for the Stock pocket: a direct bill's stock receipt (stock_transactions GRN row, own Checking) still adds stock. materialization daily_summary (flag OFF) untouched.
+  - 2nd Opinion fixture: BILL00228/2026-27 (first reject by Step Checker only) stays flagged, counts in its ledger.
+  - Decided: Pending Challans COUNT (insights) and approval workflow keep a challan held by a rejected bill as converted (workflow = fix the bill); site kharcha still counts the challan value. Plain Bills CSV list export keeps rejected rows with status.
+  - Tester: test_reports/iteration_364.json (0 critical; note wording fixed for subcontract bills -> "Labour Register → Subcontract Bill badlo").
 - Next pockets (one by one, same proof): challans, payments, expenses / PC, receipts & income, labour register, salary, stock, P2, FD/BG, site transfers, openings.

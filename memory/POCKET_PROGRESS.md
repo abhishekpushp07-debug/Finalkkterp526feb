@@ -260,3 +260,5 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Shared rule `backend/second_opinion.py` (decide / first_mine / unchanged / said). Paths: `routers/transactions.py` verify, `pc_entries.check_entry`, `routers/roznamcha.py` check_expense. Frontend: CheckingPage, FirstOpinion.jsx, makerChecker.js, CheckFromReport, PcEntryDialog, RoznamchaExpenseReviewPage, report labels.
 - Old `tests/tools/p9_*` journeys predate the rule (single reject now = 2nd Opinion; final reject needs 9111107304).
 - Next: Phase 2 / Phase 3 only after owner approval.
+
+- 2026-12-04 Phase 2 pocket 2.1 Bills (final Rejected out of totals): DONE in Preview (iteration_364). Next: pocket 2.2 Challans.

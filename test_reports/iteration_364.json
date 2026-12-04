@@ -1,0 +1,33 @@
+{
+  "summary": "Phase 2 pocket 2.1 (Bills: final Rejected out of totals) tested READ-ONLY on ST7301 (Step1 Owner). Backend: main agent's 9 tests pass (267s, ledger page_size=10000 is slow). New independent suite test_rejected_bills_iter365.py 20/20 pass: 17 money endpoints (financial summary/bills-analysis/profitability/tax-summary/outstanding-payables/cash-flow, party supplier/subcontractor/labour-contractor/outstanding-summary/transaction-summary per party, project cost/site-performance, /outstanding/payables, dashboard summary_v1/current_status_v2, company-insights insights_v1) return 200 and never contain a rejected bill id; operations/checking-status still lists all 4; /checking/bills/{id}/detail returns them; unfiltered /bills?party_id lists them; /outstanding/payables total_billed for the 3 affected parties equals a direct DB oracle (non-cancelled, non-transfer, non-rejected bills: S1 Supplier 4129.6, Ramesh 98066.78, TEST Deal Petidar 1000.0) and the S1 Supplier ledger total_debit/closing match (4129.6 / 3629.6; payment 500 still in ledger). Frontend: all 4 rejected bill pages show red 'Rejected' badge + rejected note; checked (BILL00215) and unchecked (BILL00275) pages show normal badge and no note. Bills list filter has All Status/Unchecked/Checked/2nd Opinion/Rejected; Rejected lists exactly the 4 bills in red (text-red-600), checked green, unchecked amber. Tax Summary UI shows 271 purchase bills (275 total - 4 rejected), newest first, no rejected bill_no. Dashboard, Checking, Payables, Advanced Reports load with no page errors and no 4xx/5xx. No data was created or changed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/bills", "issue": "Paging param is 'limit' (default 50); test_rejected_bills_iter364.py passes 'page_size' which is silently ignored. Works today only because <=50 rows match; harmless but misleading."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BillDetailPage RejectedNote", "issue": "Note says 'Edit karke dobara Checking mein bhejiye' but for subcontract bills (BILL00261, 63baddb2) the Edit button is hidden (bill.subcontract_bill) - the note advises an action the page does not offer (fix is via Labour Register > Subcontract 'Bill badlo'). Bills list row still shows an edit icon for that bill.", "selector": "[data-testid='bill-rejected-note'], [data-testid='edit-bill-btn']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_bills_iter365.py", "/app/backend/tests/test_rejected_bills_iter364.py", "/app/backend/tests/tools/oracle_rj365.py", "/app/test_reports/pytest/iter365_rejected_bills.xml"],
+  "action_items": [
+    "Optional: make RejectedNote wording depend on whether Edit is available (subcontract / labour-register bills are fixed from Labour Register).",
+    "Optional: change page_size -> limit in test_rejected_bills_iter364.py bill list calls."
+  ],
+  "critical_code_review_comments": [
+    "No flagged (2nd Opinion) BILLS exist in ST7301 (bill statuses: 250 unchecked, 21 checked, 4 rejected), so 'flagged bill still counts in ledger' and the amber '2nd Opinion' list cell were verified by code only, not data. test_waiting_and_second_opinion_bills_still_count effectively covers only unchecked.",
+    "Bills list CSV export includes rejected rows (with status column). Acceptable as a list export, but rejected_rule docstring says rejected counts in no 'export' - confirm intent.",
+    "ST7301 has 5 rejected challans; challans are not switched on (RULE_ON={'bills'}) - unchanged as required. BILL00009 is from converted challan CH00017; with the bill rejected and the challan 'converted', that material is now in neither bill nor pending-challan totals - check this is intended when the challan/stock pockets are done."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_bills_iter365.py", "/app/backend/tests/tools/oracle_rj365.py"],
+  "success_rate": {"backend": "100% (29/29)", "frontend": "100%"},
+  "seed_data_creation": "None. Read-only run; 4 fixtures untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login ST7301/9111107301 PIN from test_credentials via auth_session_helper.login_session. UI: POST /api/auth/login then localStorage token. Bills list param is 'limit'. Advanced reports: /reports/advanced -> click 'Financial' -> 'Tax Summary'. Payables UI route /outstanding/payables. Checking pending only lists unchecked+flagged (rejected visible via /reports/operations/checking-status and /checking/bills/{id}/detail).",
+  "rca of the issue": "N/A - feature verification, no defects in money totals found."
+}

@@ -53,21 +53,22 @@ def test_rejected_bill_is_visible_but_not_in_its_ledger(owner, bill_id):
     assert r.status_code == 200, r.text
     bill = r.json()["bill"]
     assert bill["checked_status"] == "rejected"
-    listed = owner.get(f"{API}/bills", params={"checked_status": "rejected", "page_size": 2000}).json()["bills"]
+    listed = owner.get(f"{API}/bills", params={"checked_status": "rejected", "limit": 200}).json()["bills"]
     assert bill_id in {b["id"] for b in listed}
     rows = _ledger(owner, bill["party_id"])["entries"]
     assert bill_id not in {e.get("entity_id") for e in rows}
 
 
 def test_waiting_and_second_opinion_bills_still_count(owner):
-    seen = 0
+    """2nd Opinion fixture: BILL00228/2026-27 (first reject by Step Checker only, 2026-12-04)."""
+    seen = set()
     for state in ("unchecked", "flagged"):
-        bills = owner.get(f"{API}/bills", params={"checked_status": state, "page_size": 5}).json()["bills"]
+        bills = owner.get(f"{API}/bills", params={"checked_status": state, "limit": 5}).json()["bills"]
         for bill in bills[:2]:
             rows = _ledger(owner, bill["party_id"])["entries"]
             assert bill["id"] in {e.get("entity_id") for e in rows}, (state, bill["bill_no"])
-            seen += 1
-    assert seen, "no waiting bill found to compare"
+            seen.add(state)
+    assert seen == {"unchecked", "flagged"}, seen
 
 
 def test_payments_of_a_rejected_bill_party_still_count(owner):

@@ -583,3 +583,11 @@ Changes vs the discussion note above (owner's later answers):
 - Test fixture: ST7301 "Step Checker Two" 9111107304 (same rights as Step Checker). Tests: `tests/test_second_opinion_iter363.py` 7/7, 66 checking/PC regressions pass, P2 checking test adapted (16/16). Tester iteration_363: frontend 100% of reachable flows.
 - Seen, left for Phase 2: a final-rejected challan still shows under "Make the bill for this challan" (billing counts rejected challans; exclusion = Phase 2).
 - Deferred (separate approval): Phase 2 = final-rejected values out of totals module by module (incl. rejected kist "Bill bana"); Phase 3 = bill-Individual TDS deposit as its own Checking entry with Edit (future dates allowed), stuck rejected P2 cancel recovery.
+
+
+## 2026-12-04 (c) — Checking Golden Rule Phase 2, pocket 2.1 BILLS: final Rejected out of every total — DONE IN PREVIEW, NOT LIVE
+- Shared rule `backend/rejected_rule.py` (COUNTS `$nor`, counting / counting_for / counted, RULE_ON = {"bills"}; each next pocket adds its module). Details + proof method: `memory/PHASE2_REJECTED.md`.
+- A final Rejected bill stays in the Bills list (new filter "2nd Opinion" / "Rejected", red word), on its page (red Rejected badge + note how to fix), in Checking / control / history; its value is out of every ledger, due, GST / TDS, profit, kharcha, dashboard, KPI, CA book, Tally, owner app, client portal. Unchecked and 2nd Opinion bills still count. Payments never change (ledger payment).
+- A challan / register entry held by a rejected bill cannot go into a new bill; the fix is Edit of that bill. Site kharcha still counts the challan.
+- Proof: 177-read snapshots, rejected == absent in every money report. Tests: tests/test_rejected_bills_iter364.py 9/9, tester iteration_364 (+ test_rejected_bills_iter365.py 20/20) backend 100%, frontend 100%. 148 related regressions pass (old pre-PIN tests and 2 old canonical asserts fail the same on old code).
+- Next pockets one by one: challans, payments, expenses / PC, receipts & income, labour register, salary, stock (a direct bill's stock receipt still adds stock), P2, FD / BG, site transfers, openings. Then 2nd Opinion reminder, TDS deposit Checking + Edit, P2 cancel recovery + P2 Edit.

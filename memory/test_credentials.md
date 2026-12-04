@@ -58,6 +58,7 @@ TEST_LOGIN_PIN: `4643`
 | Step Checker | ST7301 | 9111107303 | checker made 2026-11-22 by normal employee signup: Checking view + check, FD & BG view (NO edit), Receipts & Income view, **P2 view (finance.p2.view, direct grant added 2026-11-28 for pocket 9; NO P2 create / edit, so he cannot cancel a deal or a collection)**. Entries made by Step1 Owner are checked by this person (maker-checker). |
 | Step Checker Two | ST7301 | 9111107304 | second checker made 2026-12-04 by normal employee signup + owner approval (`backend/tests/tools/so_second_checker.py`), SAME rights as Step Checker. Gives the **2nd Opinion** (Checking golden rule, Phase 1): a first Reject/Flag by Step Checker waits in "2nd Opinion" and only a different checker (not maker, not first checker) decides. |
 
+- Phase 2 Rejected fixtures (2026-12-04, keep): bills BILL00227, BILL00009, BILL00261, BILL00008 are final Rejected (`tests/tools/rj_fixture.py`); BILL00228 waits in 2nd Opinion (first reject only). Tests `tests/test_rejected_bills_iter364.py` / `_iter365.py` read them.
 - 2nd Opinion fixtures (2026-12-04, `backend/tests/test_second_opinion_iter363.py`): each run makes 2 TEST challans of ₹1 as S1 Site Supervisor (remark "TEST second opinion"); one ends Checked, one ends final Rejected (left on purpose under "Correct and send again"). WA2606 has only one checker, so its first-rejected entries wait in 2nd Opinion (by design). Old journeys `tests/tools/p9_*` predate this rule: a single reject now goes to 2nd Opinion, a final reject needs 9111107304.
 
 

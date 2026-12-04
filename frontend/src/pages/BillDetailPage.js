@@ -72,7 +72,7 @@ const BillDetailPage = () => {
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeInfo.style}`}>{typeInfo.label}</span>
               <CheckStatusBadge status={bill.checked_status} testId="bill-check-status" />
             </div>
-            <RejectedNote status={bill.checked_status} testId="bill-rejected-note" />
+            <RejectedNote status={bill.checked_status} testId="bill-rejected-note" fix={bill.subcontract_bill ? 'Labour Register → Subcontract mein "Bill badlo" se' : undefined} />
           </div>
         </div>
         <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 """Checking golden rule, Phase 2 (owner 2026-12): a final Rejected entry stays in its own list, entry page, Checking and history
-(named Rejected), but its value counts nowhere: no total, balance, ledger, due, GST / TDS, stock, export, owner app or client portal."""
+(named Rejected), but its value counts nowhere: no total, balance, ledger, due, GST / TDS, stock, money export (CA / Tally / ledger), owner app
+or client portal. Plain list exports keep it (with its Rejected status), like the list itself."""
 REJECTED = "rejected"
 # "$nor" (not a checked_status key), so merging it into a query never overwrites that query's own checked filter
 COUNTS = {"$nor": [{"checked_status": REJECTED}]}
