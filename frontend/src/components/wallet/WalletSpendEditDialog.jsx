@@ -29,7 +29,7 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
   };
   return <Dialog open onOpenChange={open => !open && !busy && onClose()}>
     <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto" data-testid="wallet-spend-edit-dialog">
-      <DialogHeader><DialogTitle className="flex items-center gap-2"><Pencil className="h-5 w-5 text-teal-700" />Edit wallet kharch {entry.entry_no}</DialogTitle></DialogHeader>
+      <DialogHeader><DialogTitle className="flex items-center gap-2 pr-8 text-base sm:text-lg break-all"><Pencil className="h-5 w-5 text-teal-700" />Edit wallet kharch {entry.entry_no}</DialogTitle></DialogHeader>
       <ScopedControl as="form" policy={{ permission: 'finance.roznamcha.edit' }} onSubmit={submit} className="space-y-3" data-testid="wallet-spend-edit-form">
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">Amount<ScopedControl as={Input} policy={{ action: 'local' }} type="number" min="0.01" step="0.01" required value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="wallet-spend-edit-amount" /></label>
@@ -37,6 +37,7 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
         </div>
         <label className="block text-sm">Wallet
           <ScopedControl as="select" policy={{ action: 'local' }} className="w-full rounded border p-2 bg-white" value={form.wallet_id} onChange={e => set('wallet_id', e.target.value)} data-testid="wallet-spend-edit-wallet">
+            {!wallets.length && <option value={entry.wallet_id}>{entry.wallet_name || 'Loading wallets…'}</option>}
             {wallets.filter(w => w.active || w.id === entry.wallet_id).map(w => <option key={w.id} value={w.id}>{w.name} ({w.wallet_type})</option>)}
           </ScopedControl></label>
         <label className="block text-sm">Site

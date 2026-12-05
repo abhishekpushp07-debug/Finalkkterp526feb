@@ -299,8 +299,8 @@ async def _p2_period(cid, df, dt, s_filter, site_list):
     _, posts = await commission_components(cid, df, dt, s_filter or [s["id"] for s in site_list])
     ids = sorted({p["deal_id"] for p in posts})
     deals = await complete("p2_deals", {"company_id": cid, "id": {"$in": ids}}) if ids else []
-    receipts = await complete("p2_receipts", {"company_id": cid, "p2_deal_id": {"$in": ids}, "receipt_date": {"$lte": dt}}) if ids else []
-    expenses = await complete("p2_expenses", {"company_id": cid, "p2_deal_id": {"$in": ids}}) if ids else []
+    receipts = await complete("p2_receipts", counting({"company_id": cid, "p2_deal_id": {"$in": ids}, "receipt_date": {"$lte": dt}})) if ids else []
+    expenses = await complete("p2_expenses", counting({"company_id": cid, "p2_deal_id": {"$in": ids}})) if ids else []
     rows = []
     for d in deals:
         d = {**d, "_receipts": [r for r in receipts if r["p2_deal_id"] == d["id"]], "_expenses": [e for e in expenses if e["p2_deal_id"] == d["id"]]}

@@ -116,7 +116,7 @@ async def bank_in_rows(user, query, start, end):
                             (projects.get(r.get("project_id")) or {}).get("name") or "Govt", joined(r.get("ra_bill_no") and f"RA bill {r['ra_bill_no']}",
                             r.get("cheque_no") and f"Cheque {r['cheque_no']}", r.get("remarks")), r.get("receipt_no")) for r in receipts]
     if can_view(user, "finance.p2"):
-        p2 = await complete("p2_receipts", {**query, "receipt_date": {"$gte": start, "$lte": end}, "mode": {"$ne": "cash"}, "amount_received": {"$nin": [0, None]}})
+        p2 = await complete("p2_receipts", counting({**query, "receipt_date": {"$gte": start, "$lte": end}, "mode": {"$ne": "cash"}, "amount_received": {"$nin": [0, None]}}))
         deals = await name_map("p2_deals", cid, [r.get("p2_deal_id") for r in p2])
         banks = await name_map("bank_accounts", cid, [r.get("bank_account_id") for r in p2])
         rows += [signed_row(r, r["receipt_date"], money(r["amount_received"]), (banks.get(r.get("bank_account_id")) or {}).get("bank_name") or "Bank",

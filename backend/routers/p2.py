@@ -25,6 +25,8 @@ from p2_reporting import scoped_deals, complete, receipt_rows
 from transaction_queries import site_scope
 from ledger_periods import validate_period
 from transaction_queries import assert_site_access
+from rejected_rule import counting
+from p2_edit import P2DealEdit, P2ReceiptEdit
 
 router = APIRouter(prefix="/api/p2", tags=["P2"], dependencies=[Depends(p2_access)])
 
@@ -111,7 +113,7 @@ async def _get_office_site(company_id: str):
 async def _recalc_deal(deal_id: str, company_id: str, reopen: bool = False):
     """Recalculate deal received/pending totals. reopen: a cancelled collection makes a closed deal open again."""
     receipts = await db.p2_receipts.aggregate([
-        {"$match": {"p2_deal_id": deal_id, "company_id": company_id}},
+        {"$match": counting({"p2_deal_id": deal_id, "company_id": company_id})},
         {"$group": {"_id": None, "total": {"$sum": "$amount_received"}}},
         {"$project": {"_id": 0, "total": 1}}], maxTimeMS=10000).to_list(1)
     received = money(receipts[0]["total"] if receipts else 0)
@@ -299,6 +301,12 @@ async def cancel_deal(deal_id: str, user: dict = Depends(get_current_user), requ
     return await cancel_recorded_posting(deal, request, user)
 
 
+@router.put("/deals/{deal_id}")
+async def edit_deal(deal_id: str, request: P2DealEdit, user: dict = Depends(get_current_user)):
+    from p2_edit import edit_deal as run
+    return await run(deal_id, request, user)
+
+
 # ═══════════════════════════════════════
 # RECEIPTS
 # ═══════════════════════════════════════
@@ -315,12 +323,14 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
     assert_site_access(user, deal.get("office_site_id"))
     if deal["status"] == "CANCELLED":
         raise HTTPException(status_code=409, detail="A cancelled deal cannot accept collections")
+    if deal.get("checked_status") == "rejected":
+        raise HTTPException(409, "Reject hui deal par nayi collection nahi lagti. Pehle deal Edit karke dobara Checking me bhejiye.")
     validate_period(deal["deal_date"], req.receipt_date)
     custody = await receiving_source(user, req)
 
     # Check over-receipt
     actual = await db.p2_receipts.aggregate([
-        {"$match": {"company_id": cid, "p2_deal_id": deal["id"]}},
+        {"$match": counting({"company_id": cid, "p2_deal_id": deal["id"]})},
         {"$group": {"_id": None, "amount": {"$sum": "$amount_received"}}},
         {"$project": {"_id": 0, "amount": 1}}], maxTimeMS=10000).to_list(1)
     current_received = money(actual[0]["amount"] if actual else 0)
@@ -382,6 +392,12 @@ async def cancel_receipt(receipt_id: str, request: SourceCorrection, user: dict 
                            after_data={"deal": deal.get("deal_no"), "cancel_entry": contra["receipt_no"], "amount": contra["amount_received"],
                                        "date": contra["receipt_date"], "reason": request.reason})
     return {"message": "Collection cancel ho gayi; purani entry jyon-ki-tyon, minus entry Checking me gayi", "receipt": contra, "deal_status": result}
+
+
+@router.put("/receipts/{receipt_id}")
+async def edit_receipt(receipt_id: str, request: P2ReceiptEdit, user: dict = Depends(get_current_user)):
+    from p2_edit import edit_receipt as run
+    return await run(receipt_id, request, user)
 
 
 class P2CashOptions(BaseModel):

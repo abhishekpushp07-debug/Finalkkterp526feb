@@ -18,10 +18,12 @@ export default function StockEntryEditPage() {
   const [form, setForm] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [lockedWhy, setLockedWhy] = useState('');
   useEffect(() => {
     api.get(`/api/inventory/transactions/${id}`).then(({ data }) => {
       const t = data.transaction;
       setTxn(t);
+      setLockedWhy(data.edit_blocked || '');
       setForm({ txn_date: t.txn_date, remarks: t.remarks || '', correction_reason: '', lines: t.items.map(l => ({ quantity: l.quantity, rate: l.rate ?? '' })) });
     }).catch(err => setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Stock entry could not be loaded'));
   }, [id]);
@@ -37,6 +39,10 @@ export default function StockEntryEditPage() {
     finally { setBusy(false); }
   };
   if (!txn || !form) return <p role={error ? 'alert' : 'status'} data-testid="stock-edit-status">{error || 'Loading stock entry…'}</p>;
+  if (lockedWhy) return <div className="mx-auto max-w-3xl space-y-3" data-testid="stock-edit-locked">
+    <Link to="/inventory" className="inline-flex items-center gap-1 text-sm text-teal-700 underline" data-testid="stock-edit-locked-back"><ArrowLeft className="h-4 w-4" />Inventory</Link>
+    <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="status" data-testid="stock-edit-locked-note">{txn.txn_no}: {lockedWhy}</p>
+  </div>;
   return <div className="mx-auto max-w-3xl space-y-6" data-testid="stock-edit-page">
     <header className="flex items-start gap-3"><Link to="/inventory" aria-label="Back to inventory" data-testid="stock-edit-back"><ArrowLeft className="mt-1 h-5 w-5" /></Link>
       <div className="min-w-0"><h1 className="text-2xl font-bold" data-testid="stock-edit-title">Edit {LABELS[txn.txn_type] || 'stock entry'} {txn.txn_no}</h1>

@@ -66,7 +66,7 @@ export default function ReceiptDetailPage() {
       <div className="flex flex-wrap gap-2">
         {hasPermission('checking_verify') && !checked && <Button variant="outline" onClick={() => setReview(true)} data-testid="receipt-review"><CheckCircle size={15} className="mr-1" />Review original</Button>}
         {canAct && <Button variant="outline" onClick={() => setAction({ kind: 'reverse' })} data-testid="receipt-open-reversal"><Undo2 size={15} className="mr-1" />Reverse original</Button>}
-        {hasPermission('receipt_create') && !position.events?.length && <Button asChild variant="outline"><Link to={`/receipts/${id}/edit`} data-testid="receipt-edit"><Pencil size={15} className="mr-1" />Edit receipt</Link></Button>}
+        {(hasPermission('finance.receipt.edit') || hasPermission('receipt_edit')) && !position.events?.length && <Button asChild variant="outline"><Link to={`/receipts/${id}/edit`} data-testid="receipt-edit"><Pencil size={15} className="mr-1" />Edit receipt</Link></Button>}
       </div>
       <section className="space-y-3"><h2 className="text-base md:text-lg font-semibold">History</h2><ReceiptEvents events={position.events} canReverse={canAct} onReverse={e => setAction({ kind: 'reverse', event: e })} /></section>
     </>}

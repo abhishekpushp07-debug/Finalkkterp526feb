@@ -167,7 +167,7 @@ def test_collection_cancel_is_a_dated_minus_entry_that_waits_for_the_checker(w):
     bank1, wallet1 = cash(owner, w)
     assert (round(bank1 - bank0, 2), round(wallet1 - wallet0, 2)) == (-200, -300)
     deal, rows = deal_of(owner, w["c"]["id"])
-    assert (deal["received_total"], deal["pending_amount"], deal["status"]) == (100, 2600, "OPEN")   # only the rejected 100 is left
+    assert (deal["received_total"], deal["pending_amount"], deal["status"]) == (0, 2700, "OPEN")   # the rejected 100 counts nowhere (Phase 7 rule)
     assert (rows[w["c_cash"]["id"]]["amount_received"], rows[w["c_cash"]["id"]]["checked_status"], rows[w["c_cash"]["id"]]["reversal_date"]) == (300, "checked", TODAY)
     assert (minus["c_cash"]["amount_received"], minus["c_cash"]["reverses_receipt_no"], minus["c_cash"]["checked_status"]) == (-300, w["c_cash"]["receipt_no"], "unchecked")
     lines = {e["id"]: e for e in waiting(checker)}
@@ -213,22 +213,22 @@ def test_a_refused_pass_is_remembered_for_the_older_entry_types_too(w):
     assert [e["checked_status"] for e in get(checker, "/api/checking/pending", module="bills")["entries"] if e["id"] == bill["id"]] == ["unchecked"]
 
 
-def test_a_rejected_collection_leaves_correction_once_it_is_cancelled(w):
+def test_a_rejected_collection_is_fixed_by_edit_not_cancel(w):
+    # Phase 7 rule (2026-12): a final Rejected collection already counts nowhere; cancel is refused, the fix is Edit
     owner = w["owner"]
     _, before = screens(owner)
     r = cancel(owner, w["c_bad"]["id"], reason="TEST t299 checker ne lautaya")
-    assert r.status_code == 200, r.text[:200]
-    w["left"].append(("p2_receipts", r.json()["receipt"]["id"]))
+    assert r.status_code == 409 and "Edit" in said(r), r.text[:200]
     _, after = screens(owner)
-    assert after == before - 1, (before, after)
+    assert after == before, (before, after)
     _, rows = deal_of(owner, w["c"]["id"])
-    assert (rows[w["c_bad"]["id"]]["checked_status"], rows[w["c_bad"]["id"]]["reversal_date"]) == ("rejected", TODAY)   # history is kept
+    assert (rows[w["c_bad"]["id"]]["checked_status"], rows[w["c_bad"]["id"]].get("reversal_date")) == ("rejected", None)
 
 
 def test_a_deal_whose_every_collection_was_cancelled_can_be_cancelled(w):
     owner, deal_id = w["owner"], w["c"]["id"]
     deal, rows = deal_of(owner, deal_id)
-    assert (deal["received_total"], deal["pending_amount"], len(rows)) == (0, 2700, 6)
+    assert (deal["received_total"], deal["pending_amount"], len(rows)) == (0, 2700, 5)
     r = post(owner, f"/api/p2/deals/{deal_id}/cancel", {"action": "cancel_recorded_posting", "date": TODAY, "reason": "TEST t299 poora deal galat"})
     assert r.status_code == 200, r.text[:200]
     w["left"].append(("p2_deals", deal_id))

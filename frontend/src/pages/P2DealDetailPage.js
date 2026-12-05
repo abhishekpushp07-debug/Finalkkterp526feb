@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { UnresolvedP2Source, P2BankField } from '../components/access/SourceFields';
 import { P2CashField } from '../components/access/P2CashField';
 import { CollectionCancel } from '../components/p2/CollectionCancel';
+import { P2DealEditDialog } from '../components/p2/P2DealEditDialog';
+import { P2ReceiptEditButton } from '../components/p2/P2ReceiptEditDialog';
+import { ScopedControl } from '../components/access/ScopedControl';
+import { CheckStatusBadge, CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { useFinancialSave, financialError } from '../hooks/useFinancialSave';
 import { ResponsiveTable } from '../components/ResponsiveTable';
 import { loadBankOptions } from '../services/bankOptions';
@@ -9,7 +13,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { formatDate } from '../services/api';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import {
-  ArrowLeft, FileText, Loader2, Plus, X, DollarSign, CheckCircle2, XCircle, Ban
+  ArrowLeft, FileText, Loader2, Plus, X, DollarSign, CheckCircle2, XCircle, Ban, Pencil
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -40,6 +44,7 @@ const P2DealDetailPage = () => {
   });
   const [banks, setBanks] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
   const save = useFinancialSave();
   const receiptPhotos = useFormPhotos();
 
@@ -114,15 +119,30 @@ const P2DealDetailPage = () => {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {deal.status !== 'CANCELLED' && !deal.received_total && (
+          {deal.status !== 'CANCELLED' && deal.checked_status !== 'rejected' && !deal.received_total && (
               <Button variant="outline" onClick={cancelDeal} className="text-red-600 border-red-200 hover:bg-red-50" data-testid="cancel-deal-btn"><Ban className="w-4 h-4 mr-1" />Cancel</Button>
           )}
-          {deal.status === 'OPEN' && deal.pending_amount > 0 && (
+          {deal.status !== 'CANCELLED' && (
+            <ScopedControl as={Button} policy={{ permission: 'finance.p2.edit' }} variant="outline" onClick={() => setEditing(true)} data-testid="p2-deal-edit-btn"><Pencil className="w-4 h-4 mr-1" />Edit</ScopedControl>
+          )}
+          {deal.status === 'OPEN' && deal.checked_status !== 'rejected' && deal.pending_amount > 0 && (
               <Button onClick={() => setShowReceipt(true)} className="bg-emerald-600 hover:bg-emerald-700" data-testid="add-receipt-btn"><Plus className="w-4 h-4 mr-1" />Add Receipt</Button>
           )}
           <span data-testid="p2-financial-status" className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium ${deal.status === 'OPEN' ? 'bg-amber-100 text-amber-700' : deal.status === 'CLOSED' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>{deal.status}</span>
+          <CheckStatusBadge status={deal.checked_status} testId="p2-deal-check-status" />
         </div>
       </div>
+      {deal.checked_status === 'rejected' && (
+        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" data-testid="p2-deal-rejected-note">
+          Rejected: is deal ki rakam aur commission kisi total, report ya baaki mein nahi judti. Iski collections paisa aaya hai, woh ginti mein rehti hain. Sudhaar ke liye Edit karke dobara Checking mein bhejiye.
+        </div>
+      )}
+      {(deal.rejected_cancels || []).length > 0 && deal.status !== 'CANCELLED' && (
+        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="p2-deal-cancel-rejected-note">
+          Is deal ka cancel Reject hua tha ({formatDate(deal.rejected_cancels.at(-1).date)}), isliye deal phir khadi hai. Cancel sahi tha to deal ko dobara cancel kariye.
+        </p>
+      )}
+      {editing && <P2DealEditDialog deal={deal} onClose={() => setEditing(false)} onDone={() => { setEditing(false); load(); }} />}
 
       {/* Amount Cards */}
       <UnresolvedP2Source />
@@ -148,7 +168,7 @@ const P2DealDetailPage = () => {
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="p-4 border-b border-slate-200 flex justify-between">
           <h3 className="font-semibold text-slate-700">Receipts ({receipts.length})</h3>
-          <p className="text-sm text-emerald-700 font-medium">Total: {formatCurrency(receipts.reduce((s, r) => s + (r.amount_received || 0), 0))}</p>
+          <p className="text-sm text-emerald-700 font-medium" data-testid="p2-receipts-total">Total: {formatCurrency(receipts.reduce((s, r) => s + (r.checked_status === 'rejected' ? 0 : (r.amount_received || 0)), 0))}</p>
         </div>
         {receipts.length === 0 ? (
           <div className="p-8 text-center text-slate-400">No receipts yet</div>
@@ -161,7 +181,10 @@ const P2DealDetailPage = () => {
             { key: 'receiving_account_name', label: 'Received into', priority: 1, render: r => <span data-testid={`p2-receipt-custody-${r.id}`} className="break-words">{r.receiving_account_name || r.cash_custody_name || 'Historical custody unresolved'}{r.receiving_account_last4 ? ` · ${r.receiving_account_last4}` : ''}</span> },
             { key: 'reference_no', label: 'Reference', priority: 2, render: r => <span className="break-all">{r.reference_no || '-'}</span> },
             { key: 'photos', label: 'Photos', priority: 1, render: r => <AttachmentHeartBadge entityType="p2_receipts" entityId={r.id} count={r.attachments?.length || 0} title="P2 receipt photos" /> },
-            { key: 'cancel', label: 'Cancel', priority: 1, render: r => <CollectionCancel receipt={r} onDone={load} /> },
+            { key: 'checked_status', label: 'Checking', priority: 1, render: r => <CheckStatusText status={r.checked_status} testId={`p2-receipt-status-${r.id}`} /> },
+            { key: 'cancel', label: 'Cancel', priority: 1, render: r => <CollectionCancel receipt={r} onDone={load}
+              cancelRejected={receipts.some(x => x.reverses_receipt_id === r.id && x.checked_status === 'rejected')} /> },
+            { key: 'edit', label: 'Edit', priority: 1, render: r => <P2ReceiptEditButton receipt={r} receipts={receipts} deal={deal} banks={banks} onDone={load} /> },
           ]} />
         )}
       </div>

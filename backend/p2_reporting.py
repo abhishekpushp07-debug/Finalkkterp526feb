@@ -5,6 +5,7 @@ from deps import db
 from ledger_periods import validate_period
 from supplier_settlement import money
 from transaction_queries import site_scope
+from rejected_rule import counting, counts
 
 MAX_ROWS = 10000
 
@@ -43,8 +44,9 @@ async def sources(user, party_ids=None, end=None):
     deals = await complete("p2_deals", query)
     ids = [row["id"] for row in deals]
     child = {"company_id": user["company_id"], "p2_deal_id": {"$in": ids}}
-    receipts = await complete("p2_receipts", {**child, **({"receipt_date": {"$lte": end}} if end else {})}) if ids else []
-    expenses = await complete("p2_expenses", child) if ids else []
+    # a final Rejected collection / commission posting counts nowhere; a Rejected deal stays (its collections are money received)
+    receipts = await complete("p2_receipts", counting({**child, **({"receipt_date": {"$lte": end}} if end else {})})) if ids else []
+    expenses = await complete("p2_expenses", counting(child)) if ids else []
     by_deal = {row["id"]: {**row, "_receipts": [], "_expenses": []} for row in deals}
     for row in receipts:
         by_deal[row["p2_deal_id"]]["_receipts"].append(row)
@@ -55,18 +57,21 @@ async def sources(user, party_ids=None, end=None):
 
 def cancellation_date(deal):
     return deal.get("cancellation_date") or next((r.get("expense_date") for r in deal["_expenses"]
-        if r.get("source") == "p2_cancellation" and r.get("reversal_of")), None)
+        if r.get("source") == "p2_cancellation" and r.get("reversal_of") and counts(r)), None)
 
 
 def position(deal, cutoff, *, before=False):
     eligible = lambda day: bool(day and (day < cutoff if before else day <= cutoff))
     if not eligible(deal.get("deal_date")):
         return {"entitlement": 0, "received": 0, "pending": 0, "excess": 0, "status": "NOT_ORIGINATED"}
+    if not counts(deal):   # a final Rejected deal: no entitlement; money already received stays (excess)
+        received = money(sum(r.get("amount_received", 0) for r in deal["_receipts"] if counts(r) and eligible(r.get("receipt_date"))))
+        return {"entitlement": 0, "received": received, "pending": 0, "excess": max(0, received), "status": "REJECTED"}
     cancel = cancellation_date(deal)
     unknown = deal.get("status") == "CANCELLED" and not cancel
     cancelled = cancel and eligible(cancel)
     net = 0 if cancelled else money(deal.get("net_receivable_amount", 0))
-    received = money(sum(r.get("amount_received", 0) for r in deal["_receipts"] if eligible(r.get("receipt_date"))))
+    received = money(sum(r.get("amount_received", 0) for r in deal["_receipts"] if counts(r) and eligible(r.get("receipt_date"))))
     signed = money(net - received)
     return {"entitlement": None if unknown else net, "received": received,
         "pending": None if unknown else max(0, signed), "excess": None if unknown else max(0, -signed),
@@ -76,10 +81,11 @@ def position(deal, cutoff, *, before=False):
 def deal_row(deal, end):
     pos = position(deal, end)
     # Commission cost through the cutoff: dated Office postings incl. cancellation contras (legacy: declared amount).
-    posted = deal["_expenses"]
-    commission = money(sum(r.get("amount", 0) for r in posted if inside(r.get("expense_date"), None, end))) if posted else money(deal.get("commission_amount", 0))
+    live = counts(deal)
+    posted = [r for r in deal["_expenses"] if counts(r)]
+    commission = 0 if not live else money(sum(r.get("amount", 0) for r in posted if inside(r.get("expense_date"), None, end))) if posted else money(deal.get("commission_amount", 0))
     return {"id": deal["id"], "deal_no": deal.get("deal_no", ""), "deal_date": deal.get("deal_date", ""),
-        "party": deal.get("counterparty_name", ""), "bill_amount": money(deal.get("bill_amount", 0)),
+        "party": deal.get("counterparty_name", ""), "bill_amount": money(deal.get("bill_amount", 0)) if live else 0,
         "commission": commission, "net_receivable": pos["entitlement"],
         "received": pos["received"], "pending": pos["pending"], "excess_collection": pos["excess"],
         "status": pos["status"], "evidence_status": "Supporting evidence pending"}
@@ -97,7 +103,9 @@ async def commission_postings(user, start=None, end=None, site_ids=None):
 def commission_rows(deals, start, end):
     rows = []
     for deal in deals:
-        entries = deal["_expenses"]
+        if not counts(deal):   # a Rejected deal's commission counts nowhere
+            continue
+        entries = [r for r in deal["_expenses"] if counts(r)]
         if not entries:
             entries = [{"id": deal["id"], "expense_date": deal.get("deal_date"),
                 "amount": deal.get("commission_amount", 0), "_fallback": True}]
@@ -142,16 +150,18 @@ def statement_events(deals):
     events = []
     for deal in deals:
         common = {"party": deal.get("counterparty_name", ""), "deal_ref": deal.get("deal_no", ""), "_deal_id": deal["id"]}
-        events.append({**common, "id": deal["id"], "date": deal["deal_date"], "order": 0, "event": "Net entitlement",
-            "ref": deal.get("deal_no", ""), "net_receivable": money(deal.get("net_receivable_amount", 0)), "receipt": 0,
-            "created_at": deal.get("created_at", "")})
-        when = cancellation_date(deal)
+        live = counts(deal)   # a Rejected deal: no entitlement (its collections stay)
+        if live:
+            events.append({**common, "id": deal["id"], "date": deal["deal_date"], "order": 0, "event": "Net entitlement",
+                "ref": deal.get("deal_no", ""), "net_receivable": money(deal.get("net_receivable_amount", 0)), "receipt": 0,
+                "created_at": deal.get("created_at", "")})
+        when = cancellation_date(deal) if live else None
         if when:
             cancelled_at = next((row.get("created_at", "") for row in deal["_expenses"] if row.get("reversal_of")), "")
             events.append({**common, "id": f"{deal['id']}:cancel", "date": when, "order": 2,
                 "event": "Uncollected entitlement cancelled", "ref": deal.get("deal_no", ""),
                 "net_receivable": -money(deal.get("net_receivable_amount", 0)), "receipt": 0, "created_at": cancelled_at})
-        for receipt in deal["_receipts"]:
+        for receipt in (r for r in deal["_receipts"] if counts(r)):
             events.append({**common, "id": receipt["id"], "date": receipt["receipt_date"], "order": 1,
                 "event": "Collection cancelled" if receipt.get("reverses_receipt_id") else "Actual collection", "ref": receipt.get("receipt_no", ""), "net_receivable": 0,
                 "receipt": money(receipt.get("amount_received", 0)), "mode": receipt.get("mode", ""),

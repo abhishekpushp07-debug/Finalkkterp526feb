@@ -10,8 +10,8 @@ import { formatDate } from '../../services/api';
 import { formatReportMoney as money } from '../../services/reportMoney';
 import { todayIST } from '../../utils/istDate';
 
-// A collection is never edited or erased: it is cancelled by a dated minus entry, and that entry goes to Checking.
-export const CollectionCancel = ({ receipt, onDone }) => {
+// A collection is cancelled by a dated minus entry, and that entry goes to Checking. A Rejected one is fixed by Edit, not cancelled.
+export const CollectionCancel = ({ receipt, cancelRejected, onDone }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ date: '', reason: '' });
   const [saving, setSaving] = useState(false);
@@ -32,8 +32,10 @@ export const CollectionCancel = ({ receipt, onDone }) => {
     finally { setSaving(false); }
   };
 
-  if (receipt.reverses_receipt_id) return <span className="text-xs font-semibold text-red-700" data-testid={`p2-receipt-cancel-entry-${receipt.id}`}>Cancel entry: {receipt.reverses_receipt_no}</span>;
+  if (receipt.reverses_receipt_id) return <span className="text-xs font-semibold text-red-700" data-testid={`p2-receipt-cancel-entry-${receipt.id}`}>Cancel entry: {receipt.reverses_receipt_no}{receipt.checked_status === 'rejected' ? ' · Rejected (counts nowhere)' : ''}</span>;
   if (receipt.reversal_date) return <span className="text-xs font-semibold text-slate-500" data-testid={`p2-receipt-cancelled-${receipt.id}`}>Cancelled {formatDate(receipt.reversal_date)}</span>;
+  if (receipt.checked_status === 'rejected') return <span className="text-xs font-semibold text-red-700" data-testid={`p2-receipt-rejected-${receipt.id}`}>Rejected: cancel nahi, Edit kariye</span>;
+  if (cancelRejected) return <span className="text-xs font-semibold text-amber-800" data-testid={`p2-receipt-cancel-rejected-${receipt.id}`}>Cancel Rejected: cancel entry Edit kariye</span>;
   return (
     <>
       <Button type="button" variant="outline" size="sm" onClick={openCancel} className="h-8 border-red-200 text-red-600 hover:bg-red-50" data-testid={`p2-receipt-cancel-btn-${receipt.id}`}>

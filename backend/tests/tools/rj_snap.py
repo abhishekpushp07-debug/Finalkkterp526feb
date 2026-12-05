@@ -34,9 +34,11 @@ READS = [
     # lists: a Rejected entry stays in its own list (named Rejected)
     ("list_bills", "/bills", {"page_size": 2000}), ("list_payments", "/payments", {"page_size": 2000}), ("list_challans", "/challans", {"page_size": 2000}),
     ("checking", "/checking/pending", {}),
+    # P2 (Phase 7): dashboard, supplier summary, liabilities, deal list
+    ("p2_dashboard", "/p2/dashboard", D), ("p2_supplier", "/p2/supplier-summary", D), ("list_p2_deals", "/p2/deals", {"limit": 2000}),
 ]
 CATALOGS = (("/reports", "/reports/catalog"), ("/simple-reports", "/simple-reports/catalog"),
-            ("/expense-reports", "/expense-reports/catalog"), ("/inventory-reports", "/inventory-reports/catalog"))
+            ("/expense-reports", "/expense-reports/catalog"), ("/inventory-reports", "/inventory-reports/catalog"), ("/p2-reports", "/p2-reports/catalog"))
 
 
 def clean(value, parent=""):
@@ -134,20 +136,26 @@ async def snap(path, codes):
 
 
 async def twin(coll, ids, path, code):
-    """Move the entries out of their company for the read only (nothing is deleted); they come back exactly, even when the read fails."""
+    """Move the entries out of their company for the read only (nothing is deleted); they come back exactly, even when the read fails.
+    Several collections: COLL "p2_receipts:ID,ID+p2_deals:ID" (ids argument then ignored)."""
     sys.path.insert(0, os.getcwd())
     import server  # noqa: F401
     from deps import raw_db
-    docs = await raw_db[coll].find({"id": {"$in": ids}}, {"_id": 1, "company_id": 1}).to_list(None)
-    assert len(docs) == len(ids) and len({d["company_id"] for d in docs}) == 1, f"found {len(docs)} of {len(ids)}"
-    cid = docs[0]["company_id"]
-    json.dump([{**d, "_id": str(d["_id"])} for d in docs], open(f"/tmp/twin_{coll}.json", "w"))
-    await raw_db[coll].update_many({"id": {"$in": ids}, "company_id": cid}, {"$set": {"company_id": f"twin-hold:{cid}"}})
+    specs = [(c, i.split(",")) for c, i in (part.split(":", 1) for part in coll.split("+"))] if ":" in coll else [(coll, ids)]
+    held = []
     try:
+        for name, wanted in specs:
+            docs = await raw_db[name].find({"id": {"$in": wanted}}, {"_id": 1, "company_id": 1}).to_list(None)
+            assert len(docs) == len(wanted) and len({d["company_id"] for d in docs}) == 1, f"{name}: found {len(docs)} of {len(wanted)}"
+            cid = docs[0]["company_id"]
+            json.dump([{**d, "_id": str(d["_id"])} for d in docs], open(f"/root/twin_{name}.json", "w"))
+            await raw_db[name].update_many({"id": {"$in": wanted}, "company_id": cid}, {"$set": {"company_id": f"twin-hold:{cid}"}})
+            held.append((name, wanted, cid))
         await snap(path, [code])
     finally:
-        back = await raw_db[coll].update_many({"id": {"$in": ids}, "company_id": f"twin-hold:{cid}"}, {"$set": {"company_id": cid}})
-        print("put back", back.modified_count, "of", len(ids), coll)
+        for name, wanted, cid in held:
+            back = await raw_db[name].update_many({"id": {"$in": wanted}, "company_id": f"twin-hold:{cid}"}, {"$set": {"company_id": cid}})
+            print("put back", back.modified_count, "of", len(wanted), name)
 
 
 NOISE = ("audit-trail", "/activity", "perf_ms", "audit_log")   # the snapshot's own file downloads write history lines
@@ -208,6 +216,6 @@ if __name__ == "__main__":
     if cmd == "snap":
         asyncio.run(snap(sys.argv[2], sys.argv[3:] or ["ST7301"]))
     elif cmd == "twin":
-        asyncio.run(twin(sys.argv[2], sys.argv[3].split(","), sys.argv[4], sys.argv[5]))
+        asyncio.run(twin(sys.argv[2], sys.argv[3].split(","), sys.argv[4], sys.argv[5]))   # multi: twin "c:i,i+c2:i" - OUT CODE
     else:
         diff(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 40)

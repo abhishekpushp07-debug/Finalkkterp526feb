@@ -46,9 +46,18 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
 - UI BillLiabilityPanel: deposit rows show status word + Edit (manifest key ...Button:cb4be253a348, permission supplier_settlements.edit).
 - Separate editable Checking entry for each bill-Individual TDS deposit; future dates allowed.
 
-## Phase 6 — Edit everywhere (owner: "Har ek mein Edit button jodo")  [ ]
+## Phase 6 — Edit everywhere (owner: "Har ek mein Edit button jodo")  [x] 2026-12-06
 - Govt Receipt, Site Transfer, Stock entry, Salary payment, Wallet transfer, Opening, Loan repayment, TDS deposit (+ wallet spend).
 - Each: reason, history, Checking reset (unchecked, second-opinion fields cleared), canonical correction contract of that module.
+- Helpers: govt receipt (PUT /govt-receipts/{id}, original only; settlement/reversal 409), wallet_transfer_edit.py (both legs),
+  salary_tds_deposits edit (PUT /salary-tds/deposits/{id}), loan_payment_edit.py, opening_edit.py, salary_payout_edit.py,
+  stock_entry_edit.py (own entries only; GET carries edit_blocked -> page shows a locked note), transfer_edit.py, wallet_spend_edit.py.
+- Own tests iter376-384 all pass. Tester iteration_385: all 9 Edit screens save from the UI, checker 403 on all, maker cannot check own edit.
+  Fixed after it: Edit uses the Edit right (receipt_edit / challan_edit legacy, finance.receipt.edit / operations.inventory.edit keys),
+  wallet spend Edit checks the spend's own site, stock Edit page locked for bill/challan/opening/transfer rows, phone title fix.
+  iter375 leftover fixed: Checking open/verify 404 for unlisted stock rows + guard_entry refuses Flag too.
+- Decision: Salary TDS deposit keeps "no future date" (its own rule since 2026-11-29; the owner's future-date allowance was for the
+  bill Individual TDS deposit only). Site transfer Edit keeps legacy site_transfer_create (no legacy edit code; modern key is .edit).
 
 ## Phase 7 — P2 recovery + Edit  [ ]
 - Rejected P2 cancellation recovery; Edit on BOTH P2 deals and P2 collections.

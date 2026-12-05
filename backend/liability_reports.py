@@ -8,6 +8,7 @@ from receipt_reports import receipt_report
 from loan_reports import loan_report
 from staff_report_positions import staff_positions
 from p2_reporting import position as p2_position
+from rejected_rule import counting
 import salary_tds
 
 
@@ -50,7 +51,7 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
         q["$expr"] = {"$in": [{"$ifNull": ["$office_site_id", "$site_id"]}, selected["$in"]]}
     deals = await complete("p2_deals", {**q, "deal_date": {"$lte": end}})
     child = {"company_id": user["company_id"], "p2_deal_id": {"$in": [d["id"] for d in deals]}}
-    collections, expenses = await asyncio.gather(complete("p2_receipts", {**child, "receipt_date": {"$lte": end}}), complete("p2_expenses", child))
+    collections, expenses = await asyncio.gather(complete("p2_receipts", counting({**child, "receipt_date": {"$lte": end}})), complete("p2_expenses", counting(child)))
     collections, expenses = group(collections, "p2_deal_id"), group(expenses, "p2_deal_id")
     p2_missing = []
     for deal in deals:

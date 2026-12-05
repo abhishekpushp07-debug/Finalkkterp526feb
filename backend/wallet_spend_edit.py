@@ -39,6 +39,8 @@ async def edit_wallet_spend(expense_id, req, user):
     spend = await db.roznamcha_expenses.find_one({"company_id": cid, "id": expense_id}, {"_id": 0})
     if not spend:
         raise HTTPException(404, "Wallet spend not found")
+    from transaction_queries import assert_site_access
+    assert_site_access(user, spend.get("site_id"))   # the spend's own site, like Reverse
     if spend.get("reverses_expense_id") or spend.get("reversal_id"):
         raise HTTPException(409, "Reverse hua kharch / reverse entry Edit nahi hoti; sahi kharch nayi entry se likhiye")
     leg = await db.roznamcha_entries.find_one({"company_id": cid, "expense_id": expense_id, "entry_type": "DEBIT"}, {"_id": 0})

@@ -1,11 +1,12 @@
 """Read-only historical commission reconciliation; no deal creation or migration."""
 from deps import db
 from supplier_settlement import money
+from rejected_rule import COUNTS
 
 
 def _commission_stages(company_id, date_from, date_to, site_ids):
     """The commission filters, shared by the single total and the per-site totals (everything up to the final sum)."""
-    match = {"company_id": company_id}
+    match = {"company_id": company_id, **COUNTS}   # a final Rejected deal / commission posting counts nowhere
     if site_ids:
         # This module's original contract assigns commissions to OFFICE, not an execution site.
         match["office_site_id"] = {"$in": site_ids}
@@ -17,7 +18,7 @@ def _commission_stages(company_id, date_from, date_to, site_ids):
     pipeline = [
         {"$match": match},
         {"$lookup": {"from": "p2_expenses", "let": {"deal": "$id"}, "pipeline": [
-            {"$match": {"company_id": company_id, "$expr": {"$eq": ["$p2_deal_id", "$$deal"]}}},
+            {"$match": {"company_id": company_id, **COUNTS, "$expr": {"$eq": ["$p2_deal_id", "$$deal"]}}},
             {"$facet": {
                 "exists": [{"$limit": 1}, {"$project": {"_id": 0, "id": 1}}],
                 "period": [*([{ "$match": {"expense_date": period}}] if period else []),

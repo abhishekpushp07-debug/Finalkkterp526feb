@@ -15,7 +15,7 @@ from ledger_periods import validate_period
 import math
 from rejected_rule import counted, counting
 
-from stock_entry_edit import StockEntryEdit, edit_stock_entry
+from stock_entry_edit import StockEntryEdit, blocked, edit_stock_entry
 router = APIRouter(prefix="/api", tags=["Inventory"])
 
 
@@ -449,10 +449,10 @@ async def get_stock_transaction(transaction_id: str, user: dict = Depends(requir
             line["returnable_quantity"] = round(line["quantity"] - returned.get(index, 0), 4)
         returns = await db.stock_transactions.find({"company_id": user["company_id"], "source_consumption_id": transaction_id},
             {"_id": 0, "id": 1, "txn_no": 1, "txn_date": 1, "total_amount": 1, "remarks": 1}).sort("txn_date", -1).limit(20).to_list(20)
-    return {"transaction": txn, "recent_returns": returns}
+    return {"transaction": txn, "recent_returns": returns, "edit_blocked": blocked(txn)}
 
 @router.put("/inventory/transactions/{transaction_id}")
-async def edit_stock_transaction(transaction_id: str, request: StockEntryEdit, user: dict = Depends(require_permission("challan_create"))):
+async def edit_stock_transaction(transaction_id: str, request: StockEntryEdit, user: dict = Depends(require_permission("challan_edit"))):
     return await edit_stock_entry(transaction_id, request, user)
 
 # ── Transfer ──

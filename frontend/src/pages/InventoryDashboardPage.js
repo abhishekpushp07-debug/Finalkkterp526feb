@@ -13,10 +13,13 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
+import { useAuth } from '../context/AuthContext';
 
 const InventoryDashboardPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
+  const { hasPermission } = useAuth();
+  const canEdit = hasPermission('operations.inventory.edit') || hasPermission('challan_edit');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [initialLoad, setInitialLoad] = useState(true);
@@ -156,7 +159,7 @@ const InventoryDashboardPage = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  {['consumption', 'issue', 'adjustment_plus', 'adjustment_minus'].includes(t.txn_type) && !t.source_bill_id && !t.source_challan_id && !t.transfer_id && t.usage_type !== 'vehicle_fuel' &&
+                  {canEdit && ['consumption', 'issue', 'adjustment_plus', 'adjustment_minus'].includes(t.txn_type) && !t.source_bill_id && !t.source_challan_id && !t.transfer_id && t.usage_type !== 'vehicle_fuel' &&
                     <Link to={`/inventory/entries/${t.id}/edit`} className="text-xs font-semibold text-teal-700 underline" data-testid={`inventory-recent-edit-${t.id}`}>Edit</Link>}
                   <CheckStatusBadge status={t.checked_status} testId={`inventory-recent-status-${t.id}`} />
                 </div>

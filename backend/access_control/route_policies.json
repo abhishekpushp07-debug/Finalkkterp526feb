@@ -6030,6 +6030,30 @@
   "action": "edit",
   "endpoint": "routers.p2.cancel_receipt"
  },
+ "PUT /api/p2/deals/{deal_id}": {
+  "kind": "business",
+  "permission": "finance.p2.edit",
+  "legacy_permissions": [
+   "p2_manage"
+  ],
+  "module": "finance",
+  "feature": "p2",
+  "action": "edit",
+  "endpoint": "routers.p2.edit_deal",
+  "note": "Owner 2026-12: Edit on P2 deals and collections (Rejected P2 recovery)."
+ },
+ "PUT /api/p2/receipts/{receipt_id}": {
+  "kind": "business",
+  "permission": "finance.p2.edit",
+  "legacy_permissions": [
+   "p2_manage"
+  ],
+  "module": "finance",
+  "feature": "p2",
+  "action": "edit",
+  "endpoint": "routers.p2.edit_receipt",
+  "note": "Owner 2026-12: Edit on P2 deals and collections (Rejected P2 recovery)."
+ },
  "POST /api/parties": {
   "kind": "business",
   "permission": "masters.party.create",
@@ -9440,7 +9464,7 @@
   "kind": "business",
   "permission": "finance.receipt.edit",
   "legacy_permissions": [
-   "receipt_create"
+   "receipt_edit"
   ],
   "module": "finance",
   "feature": "receipt",
@@ -9508,7 +9532,7 @@
   "kind": "business",
   "permission": "operations.inventory.edit",
   "legacy_permissions": [
-   "challan_create"
+   "challan_edit"
   ],
   "module": "operations",
   "feature": "inventory",

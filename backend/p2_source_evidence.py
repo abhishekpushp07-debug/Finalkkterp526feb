@@ -17,9 +17,10 @@ async def cancellable_posting(deal):
     scope = {"company_id": deal["company_id"], "p2_deal_id": deal["id"]}
     if deal.get("status") not in {"OPEN", "CLOSED"} or deal.get("received_total", 0):
         return None
-    if await db.p2_receipts.find_one({**scope, "reversal_id": None, "reverses_receipt_id": None}, {"_id": 0, "id": 1}):
-        return None   # a live collection; a deal whose every collection was cancelled has none
-    rows = await db.p2_expenses.find(scope, {"_id": 0}).limit(2).to_list(2)
+    from rejected_rule import counting
+    if await db.p2_receipts.find_one(counting({**scope, "reversal_id": None, "reverses_receipt_id": None}), {"_id": 0, "id": 1}):
+        return None   # a live collection; a deal whose every collection was cancelled (or Rejected) has none
+    rows = await db.p2_expenses.find(counting(scope), {"_id": 0}).limit(2).to_list(2)   # a Rejected cancel's contra never happened
     if len(rows) == 1 and rows[0].get("amount", 0) >= 0 and money(rows[0]["amount"]) == money(deal.get("commission_amount", 0)) and rows[0].get("site_id") == deal.get("office_site_id"):
         return rows[0]
     return None
@@ -34,6 +35,10 @@ async def cancel_recorded_posting(deal, request, user):
     import uuid
     check(user, "p2_manage")
     assert_site_access(user, deal.get("office_site_id"))
+    from rejected_rule import counts
+    if not counts(deal):
+        from p2_rejects import NO_CANCEL
+        raise HTTPException(409, NO_CANCEL)
     original = await cancellable_posting(deal)
     if not original:
         raise HTTPException(409, "No safe uncollected original posting to cancel. Collected cash is never erased; unresolved sources need review.")

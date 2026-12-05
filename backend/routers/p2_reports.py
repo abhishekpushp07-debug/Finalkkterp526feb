@@ -6,6 +6,7 @@ from typing import Optional
 
 from deps import get_current_user
 from supplier_settlement import money
+from rejected_rule import counts
 from p2_reporting import (period, inside, sources, position, deal_row,
     commission_rows, receipt_rows, statement_events)
 
@@ -37,7 +38,7 @@ async def deal_summary(party_ids: Optional[str] = None, status: Optional[str] = 
     deals, _ = await sources(user, parties(party_ids), end)
     rows = [deal_row(d, end) for d in deals if inside(d.get("deal_date"), start, end)]
     if status and status != "all":
-        if status.upper() not in {"OPEN", "CLOSED", "CANCELLED", "UNRESOLVED"}:
+        if status.upper() not in {"OPEN", "CLOSED", "CANCELLED", "UNRESOLVED", "REJECTED"}:
             raise HTTPException(400, "Unknown P2 financial status")
         rows = [row for row in rows if row["status"] == status.upper()]
     rows.sort(key=lambda row: (row["deal_date"], row["id"]), reverse=True)
@@ -101,7 +102,7 @@ async def commission_cost(party_ids: Optional[str] = None, date_from: Optional[s
     cutoff = date.fromisoformat(end)
     fy_start = f"{cutoff.year if cutoff.month >= 4 else cutoff.year - 1}-04-01"
     ytd = commission_rows(deals, fy_start, end)
-    origin = [d for d in deals if inside(d.get("deal_date"), start, end)]
+    origin = [d for d in deals if counts(d) and inside(d.get("deal_date"), start, end)]
     gross = money(sum(d.get("bill_amount", 0) for d in origin))
     weighted = money(sum(d.get("commission_amount", 0) for d in origin) / gross * 100) if gross > 0 else None
     return report("P2 Commission Cost", {"commission_period": money(sum(r["commission_amount"] for r in rows)),

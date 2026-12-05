@@ -1052,7 +1052,7 @@ async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(
 
 
 @router.put("/govt-receipts/{receipt_id}")
-async def update_govt_receipt(receipt_id: str, request: GovtReceiptEdit, user: dict = Depends(require_permission("receipt_create"))):
+async def update_govt_receipt(receipt_id: str, request: GovtReceiptEdit, user: dict = Depends(require_permission("receipt_edit"))):
     from receipt_service import update_receipt
     return await update_receipt(receipt_id, request, user)
 
@@ -1364,6 +1364,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "govt_receipts":
         from govt_rejects import guard as govt_guard
         await govt_guard(user, entry, outcome)
+    if module in ("p2_deals", "p2_receipts"):
+        from p2_rejects import guard as p2_guard
+        await p2_guard(user, module, entry, request.checked_status, outcome)
     spend = None
     if module == "payments" and entry.get("source_module") == "wallet_spend":
         from wallet_spend_rejects import of_payment, before_check as spend_before
@@ -1473,6 +1476,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "govt_receipts":
         from govt_rejects import follow as govt_follow
         await govt_follow(user, entry, outcome)
+    if module in ("p2_deals", "p2_receipts"):
+        from p2_rejects import follow as p2_follow
+        await p2_follow(user, module, entry, outcome)
     if module == "pc_entries":
         from pc_entries import after_check
         await after_check(user["company_id"], entry, outcome, user)

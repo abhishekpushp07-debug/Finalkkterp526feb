@@ -1,0 +1,26 @@
+[
+  {
+    "label": "deal cancel of empty deal (needs checker pass)",
+    "deal_no": "P200052/2026-27"
+  },
+  {
+    "label": "bank-inactive-recovery: bank collection + its cancel (both need checker)",
+    "original_no": "P2R00111/2026-27",
+    "cancel_no": "P2R00112/2026-27",
+    "deal_no": "P200053/2026-27"
+  },
+  {
+    "label": "future-cancel rejected (good)",
+    "status": 409,
+    "body": "{\"detail\":\"Cancel ki tareekh aaj ke baad ki nahi ho sakti\"}"
+  },
+  {
+    "label": "double-submit-cancel",
+    "deal_no": "P200055/2026-27",
+    "r1": 200,
+    "r2": 409,
+    "cancel_rows": [
+      "P2R00115/2026-27"
+    ]
+  }
+]

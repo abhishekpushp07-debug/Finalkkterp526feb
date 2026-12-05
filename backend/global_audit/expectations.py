@@ -66,11 +66,12 @@ async def check_expected_links(user, module, source, deleted=False):
     elif module == "p2_deals":
         checks.checks.append({"key": "p2-source-evidence", "title": "Underlying commercial source", "status": "unresolved",
                              "message": "Source unresolved: recorded totals or financial closure are not proof of a genuine underlying transaction."})
-        await checks.amount("p2-receipts", "Recorded net collections", "p2_receipts", {"p2_deal_id": sid},
+        from rejected_rule import COUNTS, counts
+        await checks.amount("p2-receipts", "Recorded net collections", "p2_receipts", {"p2_deal_id": sid, **COUNTS},
                             "amount_received", source.get("received_total", 0), ["finance.p2"])
         commission = source.get("commission_amount", 0)
         await checks.amount("p2-commission", "Office commission including cancellation contra", "p2_expenses",
-                            {"p2_deal_id": sid}, "amount", 0 if source.get("status") == "CANCELLED" else commission, ["finance.p2"])
+                            {"p2_deal_id": sid, **COUNTS}, "amount", 0 if source.get("status") == "CANCELLED" or not counts(source) else commission, ["finance.p2"])
         if commission:
             await checks.exists("p2-original", "Original commission posting", "p2_expenses",
                                 {"p2_deal_id": sid, "amount": {"$gt": 0}}, ["finance.p2"])

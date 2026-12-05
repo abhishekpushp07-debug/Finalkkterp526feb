@@ -679,10 +679,10 @@ async def pipeline_where_money_went(
             {"$match": {"company_id": cid, "party_id": {"$in": [None, ""]}, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}
         ])).to_list(1),
-        db.p2_deals.aggregate([
+        db.p2_deals.aggregate(counted([
             {"$match": _build_match(cid, "deal_date", site_filter, from_date, to_date)},
             {"$group": {"_id": None, "amount": {"$sum": "$commission_amount"}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.bg_expenses.aggregate([
             {"$match": _build_match(cid, "expense_date", site_filter, from_date, to_date)},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}

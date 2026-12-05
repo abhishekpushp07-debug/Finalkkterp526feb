@@ -80,8 +80,8 @@ async def cancel_collection(receipt, request, user):
     cid = user["company_id"]
     if receipt.get("reverses_receipt_id"):
         raise HTTPException(409, "Yeh khud cancel ki entry hai; ise dobara cancel nahi kiya ja sakta")
-    if receipt.get("reversal_id") or await db.p2_receipts.find_one({"company_id": cid, "reverses_receipt_id": receipt["id"]}, {"_id": 0, "id": 1}):
-        raise HTTPException(409, "Yeh collection pehle hi cancel ho chuki hai")
+    from p2_rejects import refuse_cancel
+    await refuse_cancel(cid, receipt)
     amount, when, now = receipt["amount_received"], dated(request, receipt["receipt_date"]), datetime.now(timezone.utc).isoformat()
     not_ahead(when, receipt["receipt_date"])
     wallet = None
