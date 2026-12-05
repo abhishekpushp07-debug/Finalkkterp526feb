@@ -9,6 +9,7 @@ import { formatCurrency } from '../../services/api';
 import { DAY_LABEL, errText, fieldClass, lrApi, METHOD_LABEL } from './lrKit';
 import { todayIST } from '../../utils/istDate';
 import { OUTSIDE, rateOn, startLines, thekaLine, ThekaPick, useEntryThekas } from './subcontract/entryTheka';
+import { RejectedNote } from '../checking/CheckStatusBadge';
 
 const today = todayIST;
 const amountOf = (line, kind) => (kind === 'attendance' ? (+line.count || 0) * (+line.rate || 0) * (line.day_type === 'half' ? 0.5 : 1) : (+line.quantity || 0) * (+line.rate || 0));
@@ -128,6 +129,7 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
   return (
     <ReportModal open={open} onClose={onClose} title="Labour Register" palette={PALETTE[0]} size="xl" testId="lr-form-modal">
       <DialogHeader><DialogTitle>{entry ? `${entry.entry_no}${locked ? (entry.bill_id ? ' · bill ban chuka (badal nahi sakte)' : ' · cancel') : ''}` : 'Nayi entry'}</DialogTitle></DialogHeader>
+      {entry && entry.status !== 'cancelled' && <RejectedNote status={entry.checked_status} testId="lr-rejected-note" fix="Edit (Save) karke" />}
       <fieldset disabled={Boolean(locked)} className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="text-xs font-bold text-slate-600">Date<input type="date" max={today()} className={fieldClass} value={form.entry_date} onChange={e => set({ entry_date: e.target.value })} data-testid="lr-date" /></label>

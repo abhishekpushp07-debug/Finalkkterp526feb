@@ -62,7 +62,7 @@ def period_of(date_from, date_to):
 async def entry_facts(cid, ids, start, end):
     """Per theka: kaam matra (period and up to To), haazri din (period), entry rakam (period), bina-bill entries (up to To)."""
     out = {t: {"kaam": {}, "haazri": {}, "entries": 0, "haazri_amount": Decimal(0), "kaam_amount": Decimal(0), "unbilled": 0, "unbilled_amount": Decimal(0)} for t in ids}
-    rows = await db.labour_register.find({"company_id": cid, "subcontract_id": {"$in": ids}, "status": "active", "entry_date": {"$lte": end}},
+    rows = await db.labour_register.find(counting({"company_id": cid, "subcontract_id": {"$in": ids}, "status": "active", "entry_date": {"$lte": end}}),
                                          ENTRY_FIELDS).to_list(None)
     billed_by = {b["id"]: b["bill_date"] for b in await db.bills.find(counting({"company_id": cid, "id": {"$in": list({e["bill_id"] for e in rows if e.get("bill_id")})}}),
                                                                      {"_id": 0, "id": 1, "bill_date": 1}).to_list(None)}

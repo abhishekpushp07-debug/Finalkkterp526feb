@@ -9,6 +9,7 @@ from fastapi import HTTPException
 
 from deps import db
 from labour_register import query_of, today
+from rejected_rule import counting
 from supplier_settlement import money
 
 LIMIT = 20000
@@ -56,7 +57,7 @@ def qty(n):
 async def contractor_month(user, month, site_ids=None, party_id=None):
     """One row per contractor × site for the month: days, headcount, man-days, work done, billed and still to bill."""
     start, end, last = month_bounds(month)
-    rows = await db.labour_register.find(query_of(user, date_from=start, date_to=end, site_ids=site_ids, party_id=party_id, status="active"),
+    rows = await db.labour_register.find(counting(query_of(user, date_from=start, date_to=end, site_ids=site_ids, party_id=party_id, status="active")),
                                          FIELDS).limit(LIMIT + 1).to_list(LIMIT + 1)
     if len(rows) > LIMIT:
         raise HTTPException(409, "Is mahine bahut entries hain; site ya contractor chunkar dekhiye")
@@ -111,7 +112,7 @@ async def contractor_month(user, month, site_ids=None, party_id=None):
 async def site_day(company_id, site_id, day):
     """One site, one day: who worked (headcount, man-days, work) and which recently seen contractors have no entry yet."""
     since = (date.fromisoformat(day) - timedelta(days=RECENT_DAYS)).isoformat()
-    base = {"company_id": company_id, "site_id": site_id, "status": "active"}
+    base = counting({"company_id": company_id, "site_id": site_id, "status": "active"})
     entries = await db.labour_register.find({**base, "entry_date": day}, FIELDS).to_list(500)
     recent = await db.labour_register.aggregate([
         {"$match": {**base, "entry_date": {"$gte": since, "$lt": day}}},

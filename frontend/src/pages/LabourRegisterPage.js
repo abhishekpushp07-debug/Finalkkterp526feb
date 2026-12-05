@@ -31,7 +31,7 @@ const Row = ({ entry, onOpen }) => (
       {entry.work_name && <p className="text-[11px] font-medium text-sky-700" data-testid={`lr-row-work-${entry.id}`}>Kaam: {entry.work_name}</p>}</td>
     <td className={`px-4 py-3 ${['attendance', 'both'].includes(entry.charge_on) ? 'text-slate-900' : 'text-slate-500'}`}>{attendanceText(entry.attendance)}</td>
     <td className={`px-4 py-3 ${['work', 'both'].includes(entry.charge_on) ? 'text-slate-900' : 'text-slate-500'}`}>{workText(entry.work)}</td>
-    <td className={`whitespace-nowrap px-4 py-3 text-right font-black tabular-nums ${entry.status === 'cancelled' ? 'line-through' : ''}`} data-testid={`lr-row-amount-${entry.id}`}>{formatCurrency(entry.total_amount)}</td>
+    <td className={`whitespace-nowrap px-4 py-3 text-right font-black tabular-nums ${entry.status === 'cancelled' || entry.checked_status === 'rejected' ? 'line-through text-slate-400' : ''}`} data-testid={`lr-row-amount-${entry.id}`}>{formatCurrency(entry.total_amount)}</td>
     <td className="px-4 py-3"><StateChips entry={entry} testId={`lr-row-state-${entry.id}`} /></td>
     <td className="whitespace-nowrap px-4 py-3 text-slate-500">{entry.created_by_name}</td>
   </tr>
@@ -60,7 +60,7 @@ const Entries = ({ sites, contractors, onOpen, version }) => {
         <SumTile label="Kul kaam ki rakam" value={formatCurrency(totals.amount || 0)} tone="amber" sub={`${from} se ${to}`} testId="lr-total" />
         <SumTile label="Bill baaki" value={formatCurrency(totals.unbilled || 0)} tone="red" testId="lr-total-unbilled" />
         <SumTile label="Bill bana" value={formatCurrency(totals.billed || 0)} tone="green" testId="lr-total-billed" />
-        <SumTile label="Entries" value={totals.entries ?? '—'} sub={totals.cancelled ? `${totals.cancelled} cancel (jod me nahi)` : 'Kharcha nahi: kharcha payment par'} testId="lr-total-entries" />
+        <SumTile label="Entries" value={totals.entries ?? '—'} sub={totals.cancelled || totals.rejected ? [totals.cancelled && `${totals.cancelled} cancel`, totals.rejected && `${totals.rejected} Rejected`].filter(Boolean).join(' · ') + ' (jod me nahi)' : 'Kharcha nahi: kharcha payment par'} testId="lr-total-entries" />
       </div>
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid="lr-filters">
         <BudgetPeriod from={from} to={to} onChange={(a, b) => setRange([a, b])} testId="lr-period" />

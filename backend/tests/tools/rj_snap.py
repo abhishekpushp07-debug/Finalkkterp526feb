@@ -62,6 +62,8 @@ READS = [
     ("inventory_stock", "/inventory/stock", {}), ("inventory_valuation", "/inventory/reports/valuation", {}),
     ("inventory_movement", "/inventory/reports/movement", D), ("approval_workflow", "/reports/operations/approval-workflow", {}),
     ("list_stock_counts", "/stock-count/sessions", {}),
+    # labour register (Phase 3): the register list keeps Rejected (named); month contractor report, site cards with theka progress
+    ("labour_entries", "/labour-register/entries", {}), ("labour_contractor_month", "/labour-register/contractor-report", {"month": "2026-12"}),
     *[(f"transfer_acc_{n}", f"/site-transfers/accounting/{n}", D) for n in ("income-from-transfers", "cost-from-transfers", "transfer-summary", "valuation-report")],
     *[(f"transfer_kpi_{n}", f"/site-transfer-kpi/{n}", D) for n in ("1-summary", "2-site-volume", "3-item-register", "4-income", "5-cost", "6-valuation-impact")],
 ]

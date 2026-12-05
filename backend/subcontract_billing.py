@@ -109,8 +109,8 @@ async def fixed_overflow(cid, parts):
 
 async def entries_for(cid, site_id, party_id, theka_ids, bill_id=None, ids=None):
     """Theka entries that can be on this bill: un-billed (or already on this bill), live, not a Rs 0 record."""
-    query = {"company_id": cid, "site_id": site_id, "party_id": party_id, "subcontract_id": {"$in": list(theka_ids)}, "status": "active",
-             "sc_record": {"$ne": True}, "bill_id": {"$in": [None, ""] + ([bill_id] if bill_id else [])}, **({"id": {"$in": ids}} if ids is not None else {})}
+    query = counting({"company_id": cid, "site_id": site_id, "party_id": party_id, "subcontract_id": {"$in": list(theka_ids)}, "status": "active",
+                      "sc_record": {"$ne": True}, "bill_id": {"$in": [None, ""] + ([bill_id] if bill_id else [])}, **({"id": {"$in": ids}} if ids is not None else {})})
     return await db.labour_register.find(query, PUBLIC).sort([("entry_date", 1), ("created_at", 1)]).to_list(MAX_ENTRIES + 1)
 
 
@@ -301,12 +301,12 @@ async def claim(cid, site_id, party_id, thekas, bill_id, ids, bill_date):
     if not ids:
         return
     done = await db.labour_register.update_many(
-        {"company_id": cid, "id": {"$in": list(ids)}, "status": "active", "bill_id": {"$in": [None, ""]}, "sc_record": {"$ne": True},
-         "site_id": site_id, "party_id": party_id, "subcontract_id": {"$in": list(thekas)}, "entry_date": {"$lte": bill_date}},
+        counting({"company_id": cid, "id": {"$in": list(ids)}, "status": "active", "bill_id": {"$in": [None, ""]}, "sc_record": {"$ne": True},
+                  "site_id": site_id, "party_id": party_id, "subcontract_id": {"$in": list(thekas)}, "entry_date": {"$lte": bill_date}}),
         {"$set": {"bill_id": bill_id, "billed_at": stamp(), "bill_date": bill_date}})
     if done.modified_count != len(ids):
         await release(cid, bill_id, ids)
-        raise HTTPException(409, "Kuch entries ka bill ban chuka hai, cancel hain ya bill ki tareekh ke baad ki hain. List dobara kholiye.")
+        raise HTTPException(409, "Kuch entries ka bill ban chuka hai, cancel ya Rejected hain ya bill ki tareekh ke baad ki hain. List dobara kholiye.")
 
 
 async def create(user, body):

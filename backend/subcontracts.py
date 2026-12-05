@@ -17,6 +17,7 @@ from deps import create_audit_log, db
 from labour_deals import boss, reason_of, sees_money, services_for
 from labour_register import PUBLIC, clean, number, site_ids_of, stamp, today
 from master_changes import GONE
+from rejected_rule import counting
 from supplier_settlement import money
 
 KINDS = {"work": "Kaam rate", "attendance": "Haazri rate"}
@@ -406,7 +407,7 @@ def unit_key(unit):
 
 async def measured(cid, theka_ids, skip_entry=None):
     """{(theka_id, item_id, unit): quantity} of the live entries' kaam lines (with or without a theka rate), leaving out one entry."""
-    match = {"company_id": cid, "subcontract_id": {"$in": list(theka_ids)}, "status": "active", **({"id": {"$ne": skip_entry}} if skip_entry else {})}
+    match = counting({"company_id": cid, "subcontract_id": {"$in": list(theka_ids)}, "status": "active", **({"id": {"$ne": skip_entry}} if skip_entry else {})})
     rows = await db.labour_register.aggregate([{"$match": match}, {"$unwind": "$work"},
                                                {"$group": {"_id": {"t": "$subcontract_id", "i": "$work.item_id", "u": "$work.unit"}, "q": {"$sum": "$work.quantity"},
                                                            "n": {"$first": "$work.item_name"}}}]).to_list(None)
@@ -425,7 +426,7 @@ async def progress_of(cid, thekas, works):
     if not ids:
         return {}
     work_rows = await measured(cid, ids)
-    match = {"company_id": cid, "subcontract_id": {"$in": ids}, "status": "active"}
+    match = counting({"company_id": cid, "subcontract_id": {"$in": ids}, "status": "active"})
     days = await db.labour_register.aggregate([{"$match": match}, {"$unwind": "$attendance"},
                                                {"$group": {"_id": {"t": "$subcontract_id", "i": "$attendance.item_id", "d": "$attendance.day_type"},
                                                            "c": {"$sum": "$attendance.count"}, "n": {"$first": "$attendance.item_name"}}}]).to_list(None)

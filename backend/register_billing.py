@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from deps import db, create_audit_log, get_next_number, serialize_doc
 from labour_register import DAY_TYPES, PUBLIC, can, clean, contractor, rights, stamp, valid_date
 from materialization import on_bill_create
+from rejected_rule import counting
 from supplier_settlement import money
 
 MAX_ENTRIES = 200
@@ -60,12 +61,12 @@ async def make_bill(user, body):
         raise HTTPException(400, "GST 0 se 28% tak")
     bill_id, now = str(uuid4()), stamp()
     claim = await db.labour_register.update_many(
-        {"company_id": cid, "id": {"$in": ids}, "status": "active", "bill_id": {"$in": [None, ""]}, "fixed_deal": {"$ne": True}, "sc_record": {"$ne": True},
-         "site_id": site["id"], "party_id": party["id"], "entry_date": {"$lte": bill_date}},
+        counting({"company_id": cid, "id": {"$in": ids}, "status": "active", "bill_id": {"$in": [None, ""]}, "fixed_deal": {"$ne": True}, "sc_record": {"$ne": True},
+                  "site_id": site["id"], "party_id": party["id"], "entry_date": {"$lte": bill_date}}),
         {"$set": {"bill_id": bill_id, "billed_at": now, "bill_date": bill_date}})
     if claim.modified_count != len(ids):
         await release(cid, bill_id)
-        raise HTTPException(409, "Kuch entries ka bill ban chuka hai, cancel hain, Fixed deal ki hain, is site/contractor ki nahi hain ya bill ki tareekh ke baad ki hain. List dobara kholiye.")
+        raise HTTPException(409, "Kuch entries ka bill ban chuka hai, cancel ya Rejected hain, Fixed deal ki hain, is site/contractor ki nahi hain ya bill ki tareekh ke baad ki hain. List dobara kholiye.")
     try:
         entries = await db.labour_register.find({"company_id": cid, "bill_id": bill_id}, PUBLIC).sort([("entry_date", 1), ("created_at", 1)]).to_list(MAX_ENTRIES)
         lines = bill_lines(entries)

@@ -35,7 +35,7 @@ def test_payments_switched_on():
     q = {"company_id": "c"}
     assert {"bills", "challans", "payments"} <= RULE_ON
     assert counting_for("payments", q) == counting(q)
-    assert counting_for("labour_register", q) is q   # not switched on (labour deals are frozen)
+    assert counting_for("uploaded_files", q) is q   # not a money module: never switched on
 
 
 def test_guards():

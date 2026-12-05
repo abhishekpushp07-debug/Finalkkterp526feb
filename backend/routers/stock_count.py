@@ -116,7 +116,7 @@ async def count_lines(user, site_id, req_items):
     if not req_items or len({(i.item_id, i.unit.strip().lower()) for i in req_items}) != len(req_items):
         raise HTTPException(400, "Count each material once")
     if any(not (i.physical_qty >= 0) or round(i.physical_qty, 4) != i.physical_qty for i in req_items):
-        raise HTTPException(400, "Physical quantity must be zero or more with at most4 decimal places")
+        raise HTTPException(400, "Physical quantity must be zero or more with at most 4 decimal places")
     _sc_item_ids = [ri.item_id for ri in req_items]
     _sc_stocks = await db.inventory_stock.find(
         {"company_id": user["company_id"], "site_id": site_id, "item_id": {"$in": _sc_item_ids}, "wp_stage_id": None},
@@ -162,7 +162,8 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
     if session["status"] != "pending":
         raise HTTPException(status_code=400, detail=f"Cannot process session in '{session['status']}' status")
     from stock_count_rejects import refuse_approve
-    refuse_approve(session)
+    if request.approve:
+        refuse_approve(session)   # a Rejected count is fixed by Edit; closing it by an approval-Reject stays open
     from material_movements import valid_site, carrying_lines, move_lines, record_movement
     from supplier_settlement import money
     await valid_site(user, session["site_id"])

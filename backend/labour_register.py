@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 
 from deps import db, get_next_number, create_audit_log
+from rejected_rule import COUNTS, counts
 from supplier_settlement import money
 
 ACTIONS = ("view", "create", "edit", "export")
@@ -257,7 +258,7 @@ async def edit_entry(user, entry_id, body):
     warnings = fields.pop("_warnings")
     keys = ("entry_date", "site_id", "party_id", "attendance", "work", "charge_on", "workers", "remarks", "total_amount", "deal_part_id", "deal_part_name", "work_id")
     changed = {k: {"from": before.get(k), "to": fields.get(k)} for k in keys if before.get(k) != fields.get(k)}
-    if not changed:
+    if not changed and before.get("checked_status") != "rejected":     # a Rejected entry may be sent back unchanged (Edit = correction)
         raise HTTPException(409, "Kuch badla nahi hai")
     now = stamp()
     edit = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "reason": clean(body.reason, 300, "Wajah"),
@@ -307,6 +308,7 @@ def query_of(user, date_from=None, date_to=None, site_ids=None, party_id=None, s
         if not billed:
             q["fixed_deal"] = {"$ne": True}     # a Fixed part's entry is a Rs 0 record: never "Bill baaki", never in a bill made from entries
             q["sc_record"] = {"$ne": True}      # same for a theka entry that makes Rs 0 (Fixed-only theka, or no rate on its lines)
+            q.update(COUNTS)                    # a final Rejected entry is never "Bill baaki" (fixed by Edit)
     if checked_status:
         q["checked_status"] = checked_status
     return q
@@ -317,11 +319,12 @@ async def find_entries(user, limit=2000, **filters):
 
 
 def totals_of(rows):
-    live = [r for r in rows if r.get("status") != "cancelled"]
+    live = [r for r in rows if r.get("status") != "cancelled" and counts(r)]
     return {"entries": len(live), "amount": money(sum(r.get("total_amount") or 0 for r in live)),
             "billed": money(sum(r.get("total_amount") or 0 for r in live if r.get("bill_id"))),
             "unbilled": money(sum(r.get("total_amount") or 0 for r in live if not r.get("bill_id"))),
-            "cancelled": len(rows) - len(live)}
+            "cancelled": len([r for r in rows if r.get("status") == "cancelled"]),
+            "rejected": len([r for r in rows if r.get("status") != "cancelled" and not counts(r)])}
 
 
 async def month_table(user, site_id, month, party_id=None):
@@ -341,8 +344,8 @@ async def month_table(user, site_id, month, party_id=None):
         when = f"{month}-{d:02d}"
         entries = sorted(by_day.get(when, []), key=lambda r: r.get("created_at") or "")
         days.append({"date": when, "future": when > today(), "entries": entries,
-                     "count": sum(l["count"] for r in entries for l in r.get("attendance") or []),
-                     "amount": money(sum(r.get("total_amount") or 0 for r in entries))})
+                     "count": sum(l["count"] for r in entries if counts(r) for l in r.get("attendance") or []),
+                     "amount": money(sum(r.get("total_amount") or 0 for r in entries if counts(r)))})
     return {"site_id": site_id, "month": month, "days": days, "totals": totals_of(rows)}
 
 

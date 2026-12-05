@@ -161,6 +161,8 @@ def test_rejected_count_is_not_approved_and_leaves_the_queue(env):
     queue = ok(call(owner.get, f"{API}/reports/operations/approval-workflow", params={"site_id": env["site"]}))
     stages = {key: {r["stage"] for r in rows_in(queue) if env[key]["count_no"] in (r.get("ref") or "")} for key in ("c3", "c4")}
     assert stages["c3"] == {"correction"} and "stock count" in stages["c4"], stages   # waits for correction, not for approval
+    ok(call(owner.post, f"{API}/stock-count/sessions/{env['c3']['id']}/approve", json={"approve": False, "remarks": f"TEST {TAG} closed"}))
+    assert one("stock_counts", env["c3"]["id"])["status"] == "rejected"                 # an approval-Reject may still close it
 
 
 def test_edit_refusals_and_rights(env):

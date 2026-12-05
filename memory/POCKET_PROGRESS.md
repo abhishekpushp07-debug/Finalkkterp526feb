@@ -340,3 +340,21 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Twin Z1 vs Z2 (228 reads, + wallet balances / transfers summary / wallet list): only Checking workload + known order ties differ.
 - Tester iteration_400: backend 9/9 (8/9 first: transfer credit leg labelled 'Wallet top-up' in Checking; label_of now keys on
   transfer_id, same fix as main agent's) + UI 100%; iter399 + iter400 + iter377 17/17. WALLET ENTRIES POCKET: DONE.
+
+## Phase 3 pocket: Stock counts (2026-12-05) — DONE
+- stock_counts in RULE_ON. NEW stock_count_rejects.py: guard (final Reject waits 409 while an adjustment_plus of the count is used,
+  stock_rejects.used_at), follow (each live adjustment leaves site stock at its own value via stock_rejects.follow_entry, row marked
+  rejected + source_rejected, count adjustments_withdrawn), refuse_approve (a Checking-Rejected count is not approved; approval-Reject
+  still allowed). Hooks in transactions.verify_entry (guard before the review timer, follow in the main path).
+- Count adjustment rows are decided with their count: checking_types stock_transactions filter source_stock_count_id None (verify alone
+  -> 404); stock_entry_edit.blocked() refuses them (edit_blocked text names Stock count).
+- NEW routers/stock_count_edit.py PUT /api/stock-count/sessions/{id} (operations.stock_count.create, same right as making a count):
+  recount (date, physical qty, remarks); system qty / variance taken again; back to pending + unchecked; revision + recounts history;
+  checked count needs correction_reason; approved count whose adjustments still count -> 409. Re-approval posts NEW rows.
+- stock_count.py: shared count_lines(); create validates lines before taking a number. approval_reports: pending counts use counting()
+  (a Rejected count shows under 'correction', not in the approval queue).
+- UI StockCountPage: list Checking word, detail badges + RejectedNote, approve/reject hidden when Rejected, Edit -> StockCountEditPanel.
+- Checkers 9111107303/04 got operations.stock_count.view (so_grant.py).
+- Tests: iter401 10/10; tester iter402 t2t 10/10 + race 1/1 + UI 100%; combined rerun 21/21 (298 s). Regressions a21 / stock entry edit /
+  rejected stock 11 passed 1 skip. Twin SC1 vs SC2 (233 reads, + inventory stock / valuation / movement / approval queue / count list):
+  no stock, value, ledger or money difference; only Checking workload, list visibility, float tie 11739.109999 vs .11.

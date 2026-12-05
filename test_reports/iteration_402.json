@@ -1,0 +1,27 @@
+{
+  "summary": "Independent T2T testing of Phase 3 STOCK COUNTS Rejected rule (ST7301, PREVIEW only). Wrote my own backend tests covering edge cases the main agent's tests did not: 10/10 passed (164 s, 4 Checking rounds). A separate race test (Approve vs final Reject, 4 time offsets) passed 1/1. Results: a count with only a negative variance, final Rejected, puts back both qty and value (6/600 -> 10/1000). An approved count with zero variance can be final Rejected (no adjustments, adjustments_withdrawn not set) and can then be edited. A recount after a reject, when stock had moved (2 bags sent out by site transfer), takes system qty 8 again and variance -1, and re-approval posts a new row. In the second reject cycle only the NEW adjustment was withdrawn (7 -> 8, not 9), and the stock ledger leaves out all count rows. Three Approve calls at once on the same count: only one 200, one adjustment row. Approve vs final Reject race: the company save lock keeps them in order (the loser gets 423), so no count ended Rejected with live adjustments. A count rejected at approval can be edited back to pending. The site-scoped supervisor 9111107302 gets 403 on GET and PUT of a count on another site. Creating a count with a negative qty or an empty list gives 400/422 and does not take a count number. UI (owner): the list shows 'Rejected'. The detail page shows the approved and Rejected badges and the red note. Approve and Reject are hidden. Edit opens the panel. A negative qty shows the backend error in stock-count-edit-error. Cancel closes the panel. Save shows the toast and the page reloads as pending/Unchecked with system 10, physical 9, -1, and Approve/Reject come back. UI (checker 9111107303): the Edit and New Count buttons are hidden.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/stock-count/sessions, PUT /api/stock-count/sessions/{id}", "issue": "Typo in the error text from count_lines(): 'with at most4 decimal places' (space missing). The text shows to users in stock-count-edit-error."},
+      {"endpoint": "POST /api/stock-count/sessions/{id}/approve body {approve:false}", "issue": "From reading the code (not run): refuse_approve() runs before the reject branch, so an approver cannot do an approval-Reject on a count that is already Checking-Rejected (gets 409 'Pehle Edit karke'). Probably fine, but check this is wanted."},
+      {"endpoint": "PUT /api/stock-count/sessions/{id}", "issue": "From reading the code: a pending count waiting in 2nd Opinion (checked_status flagged) can be edited, and the edit clears the flag and the first checker's reject. This skips the second checker's decision. Check this is wanted, or ask for a correction_reason as for 'checked'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Stock count detail", "issues": ["The 'Unchecked' badge after a recount is pinkish-red (unchecked-badge class), close to the red 'Rejected' badge. Small visual point."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_stock_counts_t2t_iter402.py", "/app/backend/tests/test_stock_count_race_t2t_iter402.py", "/app/test_reports/pytest/iter402.xml", "/app/test_reports/pytest/iter402_race.xml"],
+  "action_items": ["Fix the typo 'at most4' -> 'at most 4' in routers/stock_count.py count_lines()", "Optional: decide whether editing a count that waits in 2nd Opinion (flagged) should be allowed or should need a correction_reason", "Optional: let approve:false (approval-Reject) bypass refuse_approve if wanted"],
+  "critical_code_review_comments": ["stock_count_edit.py: the edit guard is right for all states tried (pending, approval-rejected, Rejected+withdrawn, Rejected with zero variance). The conditional update on 'status' stops edits racing each other.", "verify_entry + approve: the hooks have no count-status guard of their own (a 'processing' count could in theory be final Rejected before its adjustments are posted). Today the company-wide save lock (423) prevents this; 8 race tries gave no bad state. Keep that lock in front of both routes.", "follow(): withdraws only adjustments with source_rejected != True, so repeated cycles are right (checked)."],
+  "updated_files": ["/app/backend/tests/test_rejected_stock_counts_t2t_iter402.py", "/app/backend/tests/test_stock_count_race_t2t_iter402.py"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100%"},
+  "seed_data_creation": "Made through normal APIs in ST7301 only: TEST T396xxxxx T2T1-5 and Race0-3 items (opening stock 10 bags each on S1 Site), about 17 stock counts (some final Rejected on purpose, some pending), and 2 site transfers of 2 bags (both returned, status received). No count is left in 2nd Opinion (the race counts that stayed flagged were finished 'checked' by the second checker). Nothing was deleted. Live was not touched. Count SC00031 (from the first, interrupted run) was recounted through the UI and is now pending/Unchecked.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with PYTHONPATH=/app/backend and REACT_APP_BACKEND_URL. Start long runs with setsid nohup (a tool timeout killed the first run during round 3; it was finished by hand with a one-off script, then the full file was run again cleanly). The t2t file reuses helpers from test_rejected_stock_counts_iter401.py. Login PIN comes from TEST_LOGIN_PIN in test_credentials.md."
+}
