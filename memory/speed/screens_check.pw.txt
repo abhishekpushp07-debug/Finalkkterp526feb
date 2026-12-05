@@ -1,0 +1,56 @@
+# Speed plan pocket 2 browser check (run through the screenshot tool, not pytest): mobile 412 px, 4x CPU, cache off.
+# Login page open (Fast + Slow 4G), Sign In -> dashboard greeting, and a signed-in re-open of /dashboard (Fast 4G).
+import json, re, time
+txt = open('/app/memory/test_credentials.md').read()
+m = re.search(r"TEST_LOGIN_PIN\s*[:=]\s*`?(\d{4})`?", txt)
+pin = m.group(1) if m else ""
+URL = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
+out = {}
+try:
+    await page.set_viewport_size({"width": 412, "height": 800})
+    cdp = await page.context.new_cdp_session(page)
+    await cdp.send("Network.enable")
+    await cdp.send("Network.setCacheDisabled", {"cacheDisabled": True})
+    await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+    async def net(kbps, lat):
+        await cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": lat,
+            "downloadThroughput": kbps * 1024 / 8, "uploadThroughput": 750 * 1024 / 8})
+    async def login_open():
+        await page.evaluate("localStorage.clear()")
+        t0 = time.time()
+        await page.goto(URL + "/login", wait_until="commit")
+        await page.wait_for_selector('[data-testid="login-submit"]', timeout=30000)
+        ready = time.time() - t0
+        fcp = await page.evaluate("(performance.getEntriesByName('first-contentful-paint')[0]||{}).startTime||0")
+        return round(fcp), round(ready * 1000)
+    await page.goto(URL + "/login")
+    for name, kbps, lat in (("fast4g", 9000, 60), ("slow4g", 1600, 150)):
+        await net(kbps, lat)
+        out[name + "_login_fcp_ready"] = [await login_open() for _ in range(3)]
+    await net(9000, 60)
+    runs = []
+    for _ in range(3):
+        await login_open()
+        await page.fill('[data-testid="login-company-code"]', "ST7301")
+        await page.fill('[data-testid="login-phone"]', "9111107301")
+        box = page.locator('[data-testid="login-pin"]')
+        tag = await box.evaluate("e=>e.tagName")
+        await (box if tag == "INPUT" else box.locator("input").first).fill(pin)
+        t0 = time.time()
+        await page.click('[data-testid="login-submit"]')
+        await page.wait_for_selector('[data-testid="dashboard-greeting"]', timeout=30000)
+        g = time.time() - t0
+        await page.wait_for_load_state("networkidle", timeout=30000)
+        runs.append([round(g * 1000), round((time.time() - t0) * 1000)])
+    out["fast4g_signin_greeting_idle_ms"] = runs
+    back = []
+    for _ in range(3):
+        t0 = time.time()
+        await page.goto(URL + "/dashboard", wait_until="commit")
+        await page.wait_for_selector('[data-testid="dashboard-greeting"]', timeout=30000)
+        back.append(round((time.time() - t0) * 1000))
+    out["fast4g_reopen_dashboard_greeting_ms"] = back
+    await page.screenshot(path="/tmp/p2.png", quality=20, full_page=False, type="jpeg")
+except Exception as e:
+    out["err"] = str(e)[:300]
+print(json.dumps(out))

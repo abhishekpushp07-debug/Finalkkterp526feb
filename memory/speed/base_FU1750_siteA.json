@@ -1,0 +1,5998 @@
+{
+ "company": "FU1750",
+ "phone": "9017532602",
+ "cold": true,
+ "made_at": "2026-12-05 18:25",
+ "routes": [
+  {
+   "path": "/api/",
+   "status": 200,
+   "bytes": 44,
+   "gzip_bytes": 63,
+   "first_ms": 4.6,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/access-control/catalog",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 4.1,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/access-control/matrix",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 3.6,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/access-control/me",
+   "status": 200,
+   "bytes": 3372,
+   "gzip_bytes": 969,
+   "first_ms": 3.7,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/access-control/roles",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/access-control/sections",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 3.5,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/access-control/users",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 3.2,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/access-control/users/{user_id}",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/backups",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 77,
+   "first_ms": 3.2,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/backups/list",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 77,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/backups/live/excel",
+   "status": 403,
+   "bytes": 79,
+   "gzip_bytes": 89,
+   "first_ms": 3.2,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/backups/{backup_id}",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 77,
+   "first_ms": 3.3,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/backups/{backup_id}/excel",
+   "status": 403,
+   "bytes": 70,
+   "gzip_bytes": 87,
+   "first_ms": 3.2,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/backups/{backup_id}/file",
+   "status": 403,
+   "bytes": 70,
+   "gzip_bytes": 87,
+   "first_ms": 3.2,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/company-reset/preview",
+   "status": 403,
+   "bytes": 58,
+   "gzip_bytes": 71,
+   "first_ms": 3.9,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/admin/factory-reset/preview",
+   "status": 403,
+   "bytes": 43,
+   "gzip_bytes": 63,
+   "first_ms": 3.9,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/admin/feature-flags",
+   "status": 200,
+   "bytes": 22136,
+   "gzip_bytes": 5749,
+   "first_ms": 3.3,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/jobs/list",
+   "status": 403,
+   "bytes": 23,
+   "gzip_bytes": 43,
+   "first_ms": 3.1,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/admin/summary-health",
+   "status": 403,
+   "bytes": 23,
+   "gzip_bytes": 43,
+   "first_ms": 3.4,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/audit-book",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.6,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/audit-book/export",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 77,
+   "first_ms": 3.6,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/audit-book/sections/{key}",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.1,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/audit-logs",
+   "status": 200,
+   "bytes": 36121,
+   "gzip_bytes": 3319,
+   "first_ms": 8.8,
+   "warm_ms": 7.3,
+   "server_first_ms": 8.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/auth/me",
+   "status": 200,
+   "bytes": 3812,
+   "gzip_bytes": 1169,
+   "first_ms": 3.1,
+   "warm_ms": 3.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/auth/pins",
+   "status": 403,
+   "bytes": 43,
+   "gzip_bytes": 63,
+   "first_ms": 3.0,
+   "warm_ms": 2.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/bank-accounts",
+   "status": 200,
+   "bytes": 3687,
+   "gzip_bytes": 902,
+   "first_ms": 4.4,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/bg",
+   "status": 307,
+   "bytes": 0,
+   "gzip_bytes": 20,
+   "first_ms": 3.1,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/bill-types",
+   "status": 200,
+   "bytes": 2278,
+   "gzip_bytes": 579,
+   "first_ms": 5.3,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/bills",
+   "status": 200,
+   "bytes": 86,
+   "gzip_bytes": 96,
+   "first_ms": 4.1,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/bills/invoice-group/open-challans",
+   "status": 403,
+   "bytes": 58,
+   "gzip_bytes": 77,
+   "first_ms": 3.4,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/bills/invoice-group/{group_id}",
+   "status": 404,
+   "bytes": 36,
+   "gzip_bytes": 56,
+   "first_ms": 4.2,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/bills/{bill_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/bills/{bill_id}/source-challan",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.3,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/budget/categories",
+   "status": 200,
+   "bytes": 340,
+   "gzip_bytes": 244,
+   "first_ms": 4.2,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/budget/monthly",
+   "status": 422,
+   "bytes": 91,
+   "gzip_bytes": 100,
+   "first_ms": 2.9,
+   "warm_ms": 2.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/budget/range",
+   "status": 200,
+   "bytes": 615,
+   "gzip_bytes": 351,
+   "first_ms": 5.4,
+   "warm_ms": 5.0,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/budget/special-expenses",
+   "status": 403,
+   "bytes": 75,
+   "gzip_bytes": 88,
+   "first_ms": 2.9,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/business-commands/{command_id}",
+   "status": 404,
+   "bytes": 27,
+   "gzip_bytes": 47,
+   "first_ms": 3.7,
+   "warm_ms": 3.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/ca-book/files/{fmt}",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 77,
+   "first_ms": 3.0,
+   "warm_ms": 4.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/ca-book/lens",
+   "status": 200,
+   "bytes": 170,
+   "gzip_bytes": 144,
+   "first_ms": 4.0,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/ca-book/reports",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.5,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/ca-book/settings",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.2,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/ca-book/shares",
+   "status": 403,
+   "bytes": 74,
+   "gzip_bytes": 89,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/ca-book/tally",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.5,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/ca-book/tally/file",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 77,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/cache/stats",
+   "status": 200,
+   "bytes": 86,
+   "gzip_bytes": 97,
+   "first_ms": 3.1,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/challans",
+   "status": 200,
+   "bytes": 89,
+   "gzip_bytes": 98,
+   "first_ms": 4.4,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/challans/{challan_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.6,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/checking/audit",
+   "status": 200,
+   "bytes": 483,
+   "gzip_bytes": 347,
+   "first_ms": 4.0,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/checking/pending",
+   "status": 200,
+   "bytes": 40423,
+   "gzip_bytes": 5467,
+   "first_ms": 11.1,
+   "warm_ms": 10.9,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/checking/{module}/{entry_id}/changes",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.7,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/checking/{module}/{entry_id}/detail",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/ci/badge",
+   "status": 200,
+   "bytes": 460,
+   "gzip_bytes": 228,
+   "first_ms": 4.5,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/ci/history",
+   "status": 200,
+   "bytes": 1348,
+   "gzip_bytes": 450,
+   "first_ms": 4.3,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/ci/run/{run_id}",
+   "status": 200,
+   "bytes": 25,
+   "gzip_bytes": 45,
+   "first_ms": 4.4,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/ci/running",
+   "status": 200,
+   "bytes": 17,
+   "gzip_bytes": 37,
+   "first_ms": 4.0,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/ci/status",
+   "status": 200,
+   "bytes": 4920,
+   "gzip_bytes": 933,
+   "first_ms": 4.1,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/admin/clients/{client_id}/books",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 4.1,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/admin/clients/{client_id}/books/{book_id}/pdf",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 3.6,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/client-portal/admin/clients/{client_id}/log",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 3.7,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/admin/clients/{client_id}/logo",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 3.7,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/admin/clients/{client_id}/packs",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/admin/clients/{client_id}/packs/{pack_id}/pdf",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 3.9,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/client-portal/admin/guide.zip",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 3.4,
+   "warm_ms": 3.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/client-portal/admin/overview",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 87,
+   "first_ms": 3.7,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/clients",
+   "status": 200,
+   "bytes": 142,
+   "gzip_bytes": 144,
+   "first_ms": 4.7,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/books",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 3.9,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/books/{book_id}/pdf",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/files/subcontract-statement/{party_id}",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 3.9,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/lists/{key}",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 3.8,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/logo",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 3.9,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/client-portal/v1/me",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 3.8,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/client-portal/v1/packs",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/packs/{pack_id}/pdf",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 3.7,
+   "warm_ms": 4.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/reports/{report_id}",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/client-portal/v1/reports/{report_id}/download/{fmt}",
+   "status": 403,
+   "bytes": 48,
+   "gzip_bytes": 68,
+   "first_ms": 4.3,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/company/logo",
+   "status": 200,
+   "bytes": 13,
+   "gzip_bytes": 33,
+   "first_ms": 3.8,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/company/logo/image",
+   "status": 404,
+   "bytes": 28,
+   "gzip_bytes": 48,
+   "first_ms": 3.9,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/daily-kharch/options",
+   "status": 200,
+   "bytes": 2798,
+   "gzip_bytes": 516,
+   "first_ms": 5.3,
+   "warm_ms": 5.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/daily-kharch/report",
+   "status": 200,
+   "bytes": 537,
+   "gzip_bytes": 316,
+   "first_ms": 6.9,
+   "warm_ms": 6.6,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.5
+  },
+  {
+   "path": "/api/dashboard",
+   "status": 307,
+   "bytes": 0,
+   "gzip_bytes": 20,
+   "first_ms": 2.9,
+   "warm_ms": 2.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 1.5
+  },
+  {
+   "path": "/api/dashboard/analytics",
+   "status": 200,
+   "bytes": 874,
+   "gzip_bytes": 283,
+   "first_ms": 8.9,
+   "warm_ms": 8.0,
+   "server_first_ms": 8.0,
+   "server_warm_ms": 7.0
+  },
+  {
+   "path": "/api/dashboard/company-insights/insights_registry_v1",
+   "status": 200,
+   "bytes": 40838,
+   "gzip_bytes": 7211,
+   "first_ms": 4.7,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/dashboard/company-insights/insights_v1",
+   "status": 403,
+   "bytes": 92,
+   "gzip_bytes": 98,
+   "first_ms": 3.7,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/dashboard/company-report/current_status_contract_v1",
+   "status": 200,
+   "bytes": 97,
+   "gzip_bytes": 112,
+   "first_ms": 3.5,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/dashboard/company-report/current_status_contract_v2",
+   "status": 200,
+   "bytes": 97,
+   "gzip_bytes": 112,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/dashboard/company-report/current_status_registry_v1",
+   "status": 200,
+   "bytes": 97,
+   "gzip_bytes": 114,
+   "first_ms": 3.7,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/dashboard/company-report/current_status_v1",
+   "status": 200,
+   "bytes": 4914,
+   "gzip_bytes": 1159,
+   "first_ms": 17.6,
+   "warm_ms": 17.2,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/dashboard/company-report/current_status_v2",
+   "status": 200,
+   "bytes": 79,
+   "gzip_bytes": 98,
+   "first_ms": 3.8,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/dashboard/company-report/summary_v1",
+   "status": 200,
+   "bytes": 4816,
+   "gzip_bytes": 1116,
+   "first_ms": 17.4,
+   "warm_ms": 17.5,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/dashboard/company-report/widget1_site_summary_v2",
+   "status": 200,
+   "bytes": 78,
+   "gzip_bytes": 97,
+   "first_ms": 4.1,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/dashboard/recent-activity",
+   "status": 200,
+   "bytes": 824,
+   "gzip_bytes": 333,
+   "first_ms": 4.6,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/dashboard/stats",
+   "status": 200,
+   "bytes": 487,
+   "gzip_bytes": 257,
+   "first_ms": 6.2,
+   "warm_ms": 3.7,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/designations",
+   "status": 200,
+   "bytes": 5558,
+   "gzip_bytes": 1182,
+   "first_ms": 3.5,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/detailed-reports/bills",
+   "status": 200,
+   "bytes": 544,
+   "gzip_bytes": 213,
+   "first_ms": 5.1,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/detailed-reports/catalog",
+   "status": 200,
+   "bytes": 2367,
+   "gzip_bytes": 890,
+   "first_ms": 3.3,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/detailed-reports/challans",
+   "status": 200,
+   "bytes": 327,
+   "gzip_bytes": 153,
+   "first_ms": 5.0,
+   "warm_ms": 4.7,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/detailed-reports/fd-bg",
+   "status": 200,
+   "bytes": 4773,
+   "gzip_bytes": 834,
+   "first_ms": 8.0,
+   "warm_ms": 7.1,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/detailed-reports/filter-options/expense-categories",
+   "status": 200,
+   "bytes": 17,
+   "gzip_bytes": 37,
+   "first_ms": 3.6,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/detailed-reports/filter-options/income-sources",
+   "status": 200,
+   "bytes": 30,
+   "gzip_bytes": 50,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/detailed-reports/filter-options/items",
+   "status": 200,
+   "bytes": 325,
+   "gzip_bytes": 217,
+   "first_ms": 4.0,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/detailed-reports/filter-options/party-types",
+   "status": 200,
+   "bytes": 1069,
+   "gzip_bytes": 496,
+   "first_ms": 4.9,
+   "warm_ms": 4.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/detailed-reports/filter-options/roznamcha-categories",
+   "status": 200,
+   "bytes": 17,
+   "gzip_bytes": 37,
+   "first_ms": 4.2,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/detailed-reports/filter-options/staff",
+   "status": 200,
+   "bytes": 229,
+   "gzip_bytes": 185,
+   "first_ms": 3.7,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/detailed-reports/inventory-transactions",
+   "status": 200,
+   "bytes": 137,
+   "gzip_bytes": 107,
+   "first_ms": 7.3,
+   "warm_ms": 6.8,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.5
+  },
+  {
+   "path": "/api/detailed-reports/loans",
+   "status": 200,
+   "bytes": 18276,
+   "gzip_bytes": 2066,
+   "first_ms": 8.7,
+   "warm_ms": 7.9,
+   "server_first_ms": 8.0,
+   "server_warm_ms": 6.5
+  },
+  {
+   "path": "/api/detailed-reports/other-income",
+   "status": 200,
+   "bytes": 2307,
+   "gzip_bytes": 694,
+   "first_ms": 4.8,
+   "warm_ms": 5.3,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/detailed-reports/p2-deals",
+   "status": 200,
+   "bytes": 165,
+   "gzip_bytes": 126,
+   "first_ms": 4.1,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/detailed-reports/payments",
+   "status": 200,
+   "bytes": 26312,
+   "gzip_bytes": 3463,
+   "first_ms": 10.2,
+   "warm_ms": 10.8,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.5
+  },
+  {
+   "path": "/api/detailed-reports/receipts",
+   "status": 200,
+   "bytes": 4474,
+   "gzip_bytes": 976,
+   "first_ms": 6.3,
+   "warm_ms": 5.6,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/detailed-reports/roznamcha",
+   "status": 200,
+   "bytes": 80,
+   "gzip_bytes": 80,
+   "first_ms": 5.0,
+   "warm_ms": 5.0,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/detailed-reports/salary-payments",
+   "status": 200,
+   "bytes": 1254,
+   "gzip_bytes": 669,
+   "first_ms": 14.4,
+   "warm_ms": 13.7,
+   "server_first_ms": 13.0,
+   "server_warm_ms": 12.5
+  },
+  {
+   "path": "/api/detailed-reports/site-transfers",
+   "status": 200,
+   "bytes": 1609,
+   "gzip_bytes": 579,
+   "first_ms": 4.4,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/detailed-reports/total-expense",
+   "status": 200,
+   "bytes": 14828,
+   "gzip_bytes": 1966,
+   "first_ms": 18.0,
+   "warm_ms": 17.5,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/documents/entries/{module}/{entity_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 4.7,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/documents/files/{file_id}/{variant}",
+   "status": 422,
+   "bytes": 175,
+   "gzip_bytes": 113,
+   "first_ms": 3.9,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/documents/status",
+   "status": 200,
+   "bytes": 245,
+   "gzip_bytes": 185,
+   "first_ms": 3.9,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/drive/activity",
+   "status": 200,
+   "bytes": 81,
+   "gzip_bytes": 91,
+   "first_ms": 6.7,
+   "warm_ms": 5.2,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/drive/browse",
+   "status": 422,
+   "bytes": 90,
+   "gzip_bytes": 99,
+   "first_ms": 3.6,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/drive/files/{file_id}/{variant}",
+   "status": 404,
+   "bytes": 27,
+   "gzip_bytes": 47,
+   "first_ms": 4.3,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/drive/home",
+   "status": 200,
+   "bytes": 660,
+   "gzip_bytes": 348,
+   "first_ms": 5.2,
+   "warm_ms": 5.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/drive/search",
+   "status": 422,
+   "bytes": 87,
+   "gzip_bytes": 98,
+   "first_ms": 3.9,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/dues-advance-book",
+   "status": 403,
+   "bytes": 62,
+   "gzip_bytes": 82,
+   "first_ms": 3.3,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/dues-advance-book/files/{job_id}",
+   "status": 403,
+   "bytes": 64,
+   "gzip_bytes": 82,
+   "first_ms": 3.2,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/dues-advance-book/files/{job_id}/download",
+   "status": 403,
+   "bytes": 64,
+   "gzip_bytes": 82,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/dues-advance-book/options",
+   "status": 403,
+   "bytes": 62,
+   "gzip_bytes": 82,
+   "first_ms": 3.5,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/employee-tracking/activity",
+   "status": 422,
+   "bytes": 170,
+   "gzip_bytes": 111,
+   "first_ms": 3.1,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/employee-tracking/checks",
+   "status": 403,
+   "bytes": 60,
+   "gzip_bytes": 80,
+   "first_ms": 3.0,
+   "warm_ms": 2.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/employee-tracking/daily",
+   "status": 403,
+   "bytes": 60,
+   "gzip_bytes": 80,
+   "first_ms": 2.7,
+   "warm_ms": 2.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/employee-tracking/me",
+   "status": 200,
+   "bytes": 9664,
+   "gzip_bytes": 807,
+   "first_ms": 112.2,
+   "warm_ms": 41.8,
+   "server_first_ms": 111.0,
+   "server_warm_ms": 40.5
+  },
+  {
+   "path": "/api/employee-tracking/score",
+   "status": 422,
+   "bytes": 91,
+   "gzip_bytes": 100,
+   "first_ms": 4.7,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/employee-tracking/summary",
+   "status": 403,
+   "bytes": 60,
+   "gzip_bytes": 80,
+   "first_ms": 3.4,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/employee-tracking/timeline",
+   "status": 422,
+   "bytes": 170,
+   "gzip_bytes": 111,
+   "first_ms": 3.2,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/employee-tracking/weekly-report",
+   "status": 403,
+   "bytes": 60,
+   "gzip_bytes": 80,
+   "first_ms": 4.0,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/expense-reports/budget-vs-actual",
+   "status": 200,
+   "bytes": 79,
+   "gzip_bytes": 92,
+   "first_ms": 3.3,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/expense-reports/by-category",
+   "status": 200,
+   "bytes": 15342,
+   "gzip_bytes": 2036,
+   "first_ms": 17.5,
+   "warm_ms": 17.3,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/expense-reports/by-party",
+   "status": 200,
+   "bytes": 16572,
+   "gzip_bytes": 2128,
+   "first_ms": 17.4,
+   "warm_ms": 17.6,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.5
+  },
+  {
+   "path": "/api/expense-reports/by-site",
+   "status": 200,
+   "bytes": 14845,
+   "gzip_bytes": 1982,
+   "first_ms": 18.0,
+   "warm_ms": 17.4,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/expense-reports/cash-vs-accrual",
+   "status": 200,
+   "bytes": 21587,
+   "gzip_bytes": 2950,
+   "first_ms": 36.1,
+   "warm_ms": 34.2,
+   "server_first_ms": 35.0,
+   "server_warm_ms": 33.0
+  },
+  {
+   "path": "/api/expense-reports/catalog",
+   "status": 200,
+   "bytes": 1354,
+   "gzip_bytes": 430,
+   "first_ms": 18.4,
+   "warm_ms": 18.2,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 17.0
+  },
+  {
+   "path": "/api/expense-reports/checking-status",
+   "status": 200,
+   "bytes": 15108,
+   "gzip_bytes": 2022,
+   "first_ms": 18.6,
+   "warm_ms": 17.6,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 16.5
+  },
+  {
+   "path": "/api/expense-reports/daily",
+   "status": 200,
+   "bytes": 290409,
+   "gzip_bytes": 7313,
+   "first_ms": 131.0,
+   "warm_ms": 130.5,
+   "server_first_ms": 129.0,
+   "server_warm_ms": 129.0
+  },
+  {
+   "path": "/api/expense-reports/monthly-trend",
+   "status": 200,
+   "bytes": 17324,
+   "gzip_bytes": 2160,
+   "first_ms": 18.4,
+   "warm_ms": 17.5,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/expense-reports/summary",
+   "status": 200,
+   "bytes": 14846,
+   "gzip_bytes": 1979,
+   "first_ms": 16.6,
+   "warm_ms": 17.1,
+   "server_first_ms": 15.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/expense-reports/top-expenses",
+   "status": 200,
+   "bytes": 26971,
+   "gzip_bytes": 2163,
+   "first_ms": 17.7,
+   "warm_ms": 17.3,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/expenses",
+   "status": 200,
+   "bytes": 89,
+   "gzip_bytes": 98,
+   "first_ms": 4.0,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/expenses/{expense_id}",
+   "status": 404,
+   "bytes": 30,
+   "gzip_bytes": 50,
+   "first_ms": 3.3,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/fd",
+   "status": 307,
+   "bytes": 0,
+   "gzip_bytes": 20,
+   "first_ms": 3.1,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/fd-bg-reports/bg-charges",
+   "status": 200,
+   "bytes": 971,
+   "gzip_bytes": 583,
+   "first_ms": 6.2,
+   "warm_ms": 5.9,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/fd-bg-reports/bg-summary",
+   "status": 200,
+   "bytes": 979,
+   "gzip_bytes": 589,
+   "first_ms": 6.0,
+   "warm_ms": 5.5,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/fd-bg-reports/catalog",
+   "status": 200,
+   "bytes": 727,
+   "gzip_bytes": 350,
+   "first_ms": 3.4,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/fd-bg-reports/fd-bg-linked",
+   "status": 200,
+   "bytes": 1068,
+   "gzip_bytes": 622,
+   "first_ms": 5.7,
+   "warm_ms": 5.9,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/fd-bg-reports/fd-ledger",
+   "status": 200,
+   "bytes": 1677,
+   "gzip_bytes": 696,
+   "first_ms": 5.7,
+   "warm_ms": 5.7,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/fd-bg-reports/fd-maturity",
+   "status": 200,
+   "bytes": 1483,
+   "gzip_bytes": 643,
+   "first_ms": 5.7,
+   "warm_ms": 5.6,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/fd-bg-reports/fd-summary",
+   "status": 200,
+   "bytes": 1478,
+   "gzip_bytes": 636,
+   "first_ms": 5.7,
+   "warm_ms": 5.7,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/fd-bg/bg",
+   "status": 200,
+   "bytes": 20,
+   "gzip_bytes": 40,
+   "first_ms": 4.4,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/fd-bg/bg/{bg_id}",
+   "status": 200,
+   "bytes": 873,
+   "gzip_bytes": 495,
+   "first_ms": 4.7,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/fd-bg/bg/{bg_id}/charges",
+   "status": 200,
+   "bytes": 14,
+   "gzip_bytes": 34,
+   "first_ms": 5.0,
+   "warm_ms": 4.9,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/fd-bg/card-blocks",
+   "status": 200,
+   "bytes": 1517,
+   "gzip_bytes": 550,
+   "first_ms": 5.9,
+   "warm_ms": 5.5,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/fd-bg/fd",
+   "status": 200,
+   "bytes": 20,
+   "gzip_bytes": 40,
+   "first_ms": 4.5,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/fd-bg/fd/{fd_id}",
+   "status": 200,
+   "bytes": 6034,
+   "gzip_bytes": 994,
+   "first_ms": 5.6,
+   "warm_ms": 5.5,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/fd-bg/free-fds",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 3.6,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/fd-bg/intent-summary",
+   "status": 200,
+   "bytes": 365,
+   "gzip_bytes": 158,
+   "first_ms": 4.7,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/fd-bg/purposes",
+   "status": 200,
+   "bytes": 2041,
+   "gzip_bytes": 508,
+   "first_ms": 4.3,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/files/{company_id}/{filename}",
+   "status": 404,
+   "bytes": 27,
+   "gzip_bytes": 47,
+   "first_ms": 5.7,
+   "warm_ms": 5.4,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/global-audit",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 4.0,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/global-audit/effects",
+   "status": 422,
+   "bytes": 175,
+   "gzip_bytes": 113,
+   "first_ms": 4.1,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/global-audit/record",
+   "status": 422,
+   "bytes": 175,
+   "gzip_bytes": 113,
+   "first_ms": 4.2,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/govt-receipts",
+   "status": 200,
+   "bytes": 4478,
+   "gzip_bytes": 1093,
+   "first_ms": 4.7,
+   "warm_ms": 4.3,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/govt-receipts-summary",
+   "status": 200,
+   "bytes": 133,
+   "gzip_bytes": 110,
+   "first_ms": 5.2,
+   "warm_ms": 4.9,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/govt-receipts/{receipt_id}",
+   "status": 200,
+   "bytes": 1078,
+   "gzip_bytes": 628,
+   "first_ms": 4.2,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/govt-receipts/{receipt_id}/position",
+   "status": 409,
+   "bytes": 101,
+   "gzip_bytes": 101,
+   "first_ms": 3.6,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/home/showcase",
+   "status": 200,
+   "bytes": 56,
+   "gzip_bytes": 58,
+   "first_ms": 3.6,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/inventory-reports/by-item",
+   "status": 200,
+   "bytes": 1156,
+   "gzip_bytes": 564,
+   "first_ms": 6.3,
+   "warm_ms": 5.6,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/inventory-reports/by-site",
+   "status": 200,
+   "bytes": 1156,
+   "gzip_bytes": 564,
+   "first_ms": 5.3,
+   "warm_ms": 5.5,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/inventory-reports/catalog",
+   "status": 200,
+   "bytes": 1528,
+   "gzip_bytes": 638,
+   "first_ms": 3.5,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/inventory-reports/consumption",
+   "status": 200,
+   "bytes": 1292,
+   "gzip_bytes": 582,
+   "first_ms": 4.5,
+   "warm_ms": 4.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/inventory-reports/dead-stock",
+   "status": 200,
+   "bytes": 1191,
+   "gzip_bytes": 573,
+   "first_ms": 5.0,
+   "warm_ms": 4.9,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/inventory-reports/low-stock",
+   "status": 200,
+   "bytes": 1192,
+   "gzip_bytes": 575,
+   "first_ms": 4.8,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/inventory-reports/movement",
+   "status": 200,
+   "bytes": 1153,
+   "gzip_bytes": 563,
+   "first_ms": 4.5,
+   "warm_ms": 4.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/inventory-reports/rate-history",
+   "status": 200,
+   "bytes": 1131,
+   "gzip_bytes": 556,
+   "first_ms": 5.9,
+   "warm_ms": 5.4,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/inventory-reports/supplier-purchase",
+   "status": 200,
+   "bytes": 1136,
+   "gzip_bytes": 558,
+   "first_ms": 8.7,
+   "warm_ms": 6.6,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.5
+  },
+  {
+   "path": "/api/inventory-reports/transfers",
+   "status": 200,
+   "bytes": 1318,
+   "gzip_bytes": 557,
+   "first_ms": 4.7,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/inventory-reports/valuation",
+   "status": 200,
+   "bytes": 1074,
+   "gzip_bytes": 552,
+   "first_ms": 4.9,
+   "warm_ms": 5.0,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/inventory/dashboard",
+   "status": 200,
+   "bytes": 249,
+   "gzip_bytes": 173,
+   "first_ms": 5.7,
+   "warm_ms": 5.1,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/inventory/fuel-stock-options",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 3.0,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/inventory/items-company",
+   "status": 200,
+   "bytes": 22,
+   "gzip_bytes": 42,
+   "first_ms": 4.4,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/inventory/reports/movement",
+   "status": 200,
+   "bytes": 63,
+   "gzip_bytes": 69,
+   "first_ms": 4.2,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/inventory/reports/valuation",
+   "status": 200,
+   "bytes": 27,
+   "gzip_bytes": 47,
+   "first_ms": 3.3,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/inventory/stock",
+   "status": 200,
+   "bytes": 23,
+   "gzip_bytes": 43,
+   "first_ms": 3.6,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/inventory/stock-ledger-multi",
+   "status": 200,
+   "bytes": 655,
+   "gzip_bytes": 289,
+   "first_ms": 7.2,
+   "warm_ms": 6.1,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/inventory/stock-ledger/{item_id}",
+   "status": 200,
+   "bytes": 394,
+   "gzip_bytes": 267,
+   "first_ms": 9.7,
+   "warm_ms": 7.8,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 7.0
+  },
+  {
+   "path": "/api/inventory/transactions",
+   "status": 200,
+   "bytes": 48,
+   "gzip_bytes": 62,
+   "first_ms": 4.6,
+   "warm_ms": 4.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/inventory/transactions/{transaction_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.5,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/inventory/transfers",
+   "status": 200,
+   "bytes": 90,
+   "gzip_bytes": 99,
+   "first_ms": 3.8,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/inventory/vehicle-fuel",
+   "status": 200,
+   "bytes": 258,
+   "gzip_bytes": 183,
+   "first_ms": 5.1,
+   "warm_ms": 4.5,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/inventory/vehicle-options",
+   "status": 200,
+   "bytes": 15,
+   "gzip_bytes": 35,
+   "first_ms": 3.6,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/items",
+   "status": 200,
+   "bytes": 1971,
+   "gzip_bytes": 674,
+   "first_ms": 4.0,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/kpi/pack",
+   "status": 200,
+   "bytes": 1918,
+   "gzip_bytes": 666,
+   "first_ms": 11.4,
+   "warm_ms": 4.1,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/labour-register/contractor-report",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.3,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/contractors",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.2,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/deals",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.6,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/direct-bill",
+   "status": 200,
+   "bytes": 81,
+   "gzip_bytes": 81,
+   "first_ms": 3.9,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/labour-register/entries",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.3,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/entries/{entry_id}",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.3,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/haazri-alert",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.3,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/haazri/contacts",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/haazri/today",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/month",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.7,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/subcontract-bills/billable",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.3,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/subcontracts",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/subcontracts/report",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.7,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/subcontracts/site/{site_id}",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/subcontracts/statement/{party_id}",
+   "status": 403,
+   "bytes": 65,
+   "gzip_bytes": 84,
+   "first_ms": 3.2,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/subcontracts/{theka_id}/pdf",
+   "status": 403,
+   "bytes": 65,
+   "gzip_bytes": 84,
+   "first_ms": 3.5,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/labour-register/subcontracts/{theka_id}/reprice",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 3.3,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/ledgers/{party_id}",
+   "status": 200,
+   "bytes": 1146,
+   "gzip_bytes": 594,
+   "first_ms": 8.7,
+   "warm_ms": 8.1,
+   "server_first_ms": 8.0,
+   "server_warm_ms": 7.0
+  },
+  {
+   "path": "/api/ledgers/{party_id}/export/{fmt}",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 76,
+   "first_ms": 2.8,
+   "warm_ms": 2.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/ledgers/{party_id}/statement",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 76,
+   "first_ms": 2.9,
+   "warm_ms": 2.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/lender-statements/months",
+   "status": 200,
+   "bytes": 1777,
+   "gzip_bytes": 404,
+   "first_ms": 4.7,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/lender-statements/{month}",
+   "status": 200,
+   "bytes": 2343,
+   "gzip_bytes": 776,
+   "first_ms": 7.6,
+   "warm_ms": 7.7,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 7.0
+  },
+  {
+   "path": "/api/lender-statements/{month}/excel",
+   "status": 200,
+   "bytes": 8293,
+   "gzip_bytes": 7504,
+   "first_ms": 10.4,
+   "warm_ms": 10.5,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/lender-statements/{month}/pdf",
+   "status": 200,
+   "bytes": 30790,
+   "gzip_bytes": 27019,
+   "first_ms": 30.4,
+   "warm_ms": 30.4,
+   "server_first_ms": 29.0,
+   "server_warm_ms": 29.0
+  },
+  {
+   "path": "/api/loans",
+   "status": 200,
+   "bytes": 12,
+   "gzip_bytes": 32,
+   "first_ms": 4.1,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/loans-v2",
+   "status": 200,
+   "bytes": 1394,
+   "gzip_bytes": 724,
+   "first_ms": 7.9,
+   "warm_ms": 7.3,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/loans-v2/by-party/{party_id}",
+   "status": 200,
+   "bytes": 12,
+   "gzip_bytes": 32,
+   "first_ms": 3.5,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/loans-v2/lenders",
+   "status": 200,
+   "bytes": 975,
+   "gzip_bytes": 412,
+   "first_ms": 4.1,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/loans-v2/{loan_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/loans-v2/{loan_id}/audit",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/loans-v2/{loan_id}/disbursements",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.5,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/loans-v2/{loan_id}/history",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.8,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/loans-v2/{loan_id}/payments",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/loans-v2/{loan_id}/position",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/loans-v2/{loan_id}/schedule",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.7,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/loans/{loan_id}/interest-entries",
+   "status": 404,
+   "bytes": 27,
+   "gzip_bytes": 47,
+   "first_ms": 3.6,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/market/item-rates",
+   "status": 200,
+   "bytes": 52,
+   "gzip_bytes": 66,
+   "first_ms": 4.4,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/bg-purposes",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 2.9,
+   "warm_ms": 2.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/cost-centers",
+   "status": 200,
+   "bytes": 19,
+   "gzip_bytes": 39,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/departments",
+   "status": 200,
+   "bytes": 18,
+   "gzip_bytes": 38,
+   "first_ms": 3.2,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/equipment",
+   "status": 200,
+   "bytes": 16,
+   "gzip_bytes": 36,
+   "first_ms": 3.5,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/expense-categories",
+   "status": 200,
+   "bytes": 3222,
+   "gzip_bytes": 548,
+   "first_ms": 3.9,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/expense-categories/in-use",
+   "status": 403,
+   "bytes": 63,
+   "gzip_bytes": 82,
+   "first_ms": 2.9,
+   "warm_ms": 2.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/hsn-codes",
+   "status": 200,
+   "bytes": 16,
+   "gzip_bytes": 36,
+   "first_ms": 3.4,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/hsn-codes/in-use",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 2.9,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/item-categories",
+   "status": 200,
+   "bytes": 1415,
+   "gzip_bytes": 418,
+   "first_ms": 3.6,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/item-categories/in-use",
+   "status": 403,
+   "bytes": 60,
+   "gzip_bytes": 80,
+   "first_ms": 3.0,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/item-supplier-mappings",
+   "status": 410,
+   "bytes": 91,
+   "gzip_bytes": 96,
+   "first_ms": 3.1,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/item-unit-mappings",
+   "status": 410,
+   "bytes": 91,
+   "gzip_bytes": 96,
+   "first_ms": 2.9,
+   "warm_ms": 2.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/labour-categories",
+   "status": 200,
+   "bytes": 17,
+   "gzip_bytes": 37,
+   "first_ms": 3.3,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/order-status",
+   "status": 200,
+   "bytes": 140,
+   "gzip_bytes": 101,
+   "first_ms": 3.5,
+   "warm_ms": 3.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/rate-contracts",
+   "status": 200,
+   "bytes": 16,
+   "gzip_bytes": 36,
+   "first_ms": 3.6,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/retired-mappings",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 92,
+   "first_ms": 3.2,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/site-party-mappings",
+   "status": 200,
+   "bytes": 15,
+   "gzip_bytes": 35,
+   "first_ms": 3.4,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/site-works",
+   "status": 403,
+   "bytes": 54,
+   "gzip_bytes": 74,
+   "first_ms": 2.9,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/site-works/in-use",
+   "status": 403,
+   "bytes": 56,
+   "gzip_bytes": 76,
+   "first_ms": 2.8,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/site-works/sites",
+   "status": 403,
+   "bytes": 54,
+   "gzip_bytes": 74,
+   "first_ms": 2.9,
+   "warm_ms": 2.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/site-works/wp-sync",
+   "status": 403,
+   "bytes": 54,
+   "gzip_bytes": 74,
+   "first_ms": 3.1,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/smart/expense-categories",
+   "status": 200,
+   "bytes": 3222,
+   "gzip_bytes": 548,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/smart/items",
+   "status": 200,
+   "bytes": 3127,
+   "gzip_bytes": 899,
+   "first_ms": 11.7,
+   "warm_ms": 5.4,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/masters/smart/last-rates",
+   "status": 422,
+   "bytes": 94,
+   "gzip_bytes": 103,
+   "first_ms": 3.6,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/smart/parties",
+   "status": 200,
+   "bytes": 6520,
+   "gzip_bytes": 1312,
+   "first_ms": 4.2,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/smart/rate",
+   "status": 422,
+   "bytes": 178,
+   "gzip_bytes": 113,
+   "first_ms": 3.1,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/smart/suppliers",
+   "status": 200,
+   "bytes": 3319,
+   "gzip_bytes": 842,
+   "first_ms": 4.1,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/masters/smart/suppliers-for-item/{item_id}",
+   "status": 200,
+   "bytes": 729,
+   "gzip_bytes": 427,
+   "first_ms": 5.5,
+   "warm_ms": 5.3,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/masters/smart/units-for-item/{item_id}",
+   "status": 200,
+   "bytes": 223,
+   "gzip_bytes": 186,
+   "first_ms": 4.3,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/smart/vehicles",
+   "status": 200,
+   "bytes": 15,
+   "gzip_bytes": 35,
+   "first_ms": 3.4,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/masters/units",
+   "status": 200,
+   "bytes": 2257,
+   "gzip_bytes": 629,
+   "first_ms": 3.9,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/masters/units/in-use",
+   "status": 403,
+   "bytes": 51,
+   "gzip_bytes": 71,
+   "first_ms": 2.8,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/masters/vehicles",
+   "status": 200,
+   "bytes": 15,
+   "gzip_bytes": 35,
+   "first_ms": 3.4,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/metrics",
+   "status": 200,
+   "bytes": 589,
+   "gzip_bytes": 346,
+   "first_ms": 4.4,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/morning-mail",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.7,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/opening-balances",
+   "status": 200,
+   "bytes": 1016,
+   "gzip_bytes": 550,
+   "first_ms": 5.0,
+   "warm_ms": 4.9,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/opening-balances/catalog",
+   "status": 200,
+   "bytes": 1442,
+   "gzip_bytes": 406,
+   "first_ms": 3.8,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/opening-balances/existing",
+   "status": 200,
+   "bytes": 14,
+   "gzip_bytes": 34,
+   "first_ms": 4.9,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/opening-balances/export",
+   "status": 403,
+   "bytes": 62,
+   "gzip_bytes": 81,
+   "first_ms": 3.8,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/opening-balances/sources",
+   "status": 422,
+   "bytes": 90,
+   "gzip_bytes": 100,
+   "first_ms": 3.8,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/opening-balances/{entry_id}",
+   "status": 404,
+   "bytes": 30,
+   "gzip_bytes": 50,
+   "first_ms": 4.6,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/opening-balances/{entry_id}/position",
+   "status": 404,
+   "bytes": 30,
+   "gzip_bytes": 50,
+   "first_ms": 4.4,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/other-expenses/summary",
+   "status": 200,
+   "bytes": 1585,
+   "gzip_bytes": 555,
+   "first_ms": 11.4,
+   "warm_ms": 10.6,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 9.5
+  },
+  {
+   "path": "/api/other-income/entries",
+   "status": 200,
+   "bytes": 713,
+   "gzip_bytes": 446,
+   "first_ms": 5.7,
+   "warm_ms": 5.2,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/other-income/entries/{entry_id}",
+   "status": 404,
+   "bytes": 28,
+   "gzip_bytes": 48,
+   "first_ms": 3.9,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/other-income/reports/all-source",
+   "status": 200,
+   "bytes": 1517,
+   "gzip_bytes": 663,
+   "first_ms": 4.9,
+   "warm_ms": 5.0,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/other-income/reports/catalog",
+   "status": 200,
+   "bytes": 228,
+   "gzip_bytes": 142,
+   "first_ms": 3.3,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/other-income/reports/ledger",
+   "status": 200,
+   "bytes": 1511,
+   "gzip_bytes": 662,
+   "first_ms": 4.8,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/other-income/reports/source-wise",
+   "status": 200,
+   "bytes": 1510,
+   "gzip_bytes": 658,
+   "first_ms": 4.7,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/outstanding/payables",
+   "status": 200,
+   "bytes": 121,
+   "gzip_bytes": 124,
+   "first_ms": 6.8,
+   "warm_ms": 6.2,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/outstanding/receivable-entries",
+   "status": 200,
+   "bytes": 14,
+   "gzip_bytes": 34,
+   "first_ms": 4.9,
+   "warm_ms": 4.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/outstanding/receivables",
+   "status": 200,
+   "bytes": 448,
+   "gzip_bytes": 269,
+   "first_ms": 4.5,
+   "warm_ms": 4.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/owner-alerts",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/owner-alerts/email",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.4,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/owner-alerts/summary",
+   "status": 403,
+   "bytes": 55,
+   "gzip_bytes": 75,
+   "first_ms": 3.3,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/owner-app-links",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 76,
+   "first_ms": 4.1,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/owner-app-links/guide",
+   "status": 403,
+   "bytes": 57,
+   "gzip_bytes": 76,
+   "first_ms": 3.8,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/owner-app/v1/catalog",
+   "status": 200,
+   "bytes": 33557,
+   "gzip_bytes": 5505,
+   "first_ms": 5.0,
+   "warm_ms": 4.7,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/owner-app/v1/check",
+   "status": 200,
+   "bytes": 15283,
+   "gzip_bytes": 2421,
+   "first_ms": 256.0,
+   "warm_ms": 252.3,
+   "server_first_ms": 254.0,
+   "server_warm_ms": 251.0
+  },
+  {
+   "path": "/api/owner-app/v1/check/{report_id}",
+   "status": 200,
+   "bytes": 939,
+   "gzip_bytes": 367,
+   "first_ms": 26.1,
+   "warm_ms": 32.9,
+   "server_first_ms": 25.0,
+   "server_warm_ms": 31.5
+  },
+  {
+   "path": "/api/owner-app/v1/files/subcontract-statement/{party_id}",
+   "status": 403,
+   "bytes": 100,
+   "gzip_bytes": 107,
+   "first_ms": 7.0,
+   "warm_ms": 7.0,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/owner-app/v1/lists",
+   "status": 200,
+   "bytes": 1110,
+   "gzip_bytes": 349,
+   "first_ms": 3.9,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/owner-app/v1/lists/{key}",
+   "status": 404,
+   "bytes": 25,
+   "gzip_bytes": 45,
+   "first_ms": 3.8,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/owner-app/v1/reports/{report_id}",
+   "status": 400,
+   "bytes": 63,
+   "gzip_bytes": 79,
+   "first_ms": 4.1,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/owner-app/v1/universal/books/{job_id}",
+   "status": 403,
+   "bytes": 102,
+   "gzip_bytes": 107,
+   "first_ms": 7.0,
+   "warm_ms": 6.7,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/owner-app/v1/universal/books/{job_id}/chapters/{key}",
+   "status": 403,
+   "bytes": 102,
+   "gzip_bytes": 107,
+   "first_ms": 7.1,
+   "warm_ms": 6.8,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/owner-app/v1/universal/books/{job_id}/chapters/{key}/page",
+   "status": 403,
+   "bytes": 102,
+   "gzip_bytes": 107,
+   "first_ms": 6.7,
+   "warm_ms": 7.3,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/owner-app/v1/universal/books/{job_id}/files/{fmt}",
+   "status": 403,
+   "bytes": 102,
+   "gzip_bytes": 107,
+   "first_ms": 7.6,
+   "warm_ms": 7.3,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/owner-app/v1/universal/books/{job_id}/outline",
+   "status": 403,
+   "bytes": 102,
+   "gzip_bytes": 107,
+   "first_ms": 7.1,
+   "warm_ms": 7.4,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.5
+  },
+  {
+   "path": "/api/owner-app/v1/universal/options",
+   "status": 403,
+   "bytes": 102,
+   "gzip_bytes": 107,
+   "first_ms": 7.1,
+   "warm_ms": 7.1,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/owner-app/v1/version",
+   "status": 200,
+   "bytes": 150,
+   "gzip_bytes": 139,
+   "first_ms": 3.8,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2-reports/catalog",
+   "status": 200,
+   "bytes": 656,
+   "gzip_bytes": 328,
+   "first_ms": 3.4,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2-reports/commission-cost",
+   "status": 200,
+   "bytes": 587,
+   "gzip_bytes": 362,
+   "first_ms": 4.0,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2-reports/deal-summary",
+   "status": 200,
+   "bytes": 470,
+   "gzip_bytes": 305,
+   "first_ms": 3.9,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2-reports/party-statement",
+   "status": 200,
+   "bytes": 269,
+   "gzip_bytes": 205,
+   "first_ms": 3.5,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/p2-reports/pending",
+   "status": 200,
+   "bytes": 647,
+   "gzip_bytes": 379,
+   "first_ms": 4.0,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2-reports/receipts",
+   "status": 200,
+   "bytes": 483,
+   "gzip_bytes": 306,
+   "first_ms": 4.4,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2/collection-options",
+   "status": 200,
+   "bytes": 14,
+   "gzip_bytes": 34,
+   "first_ms": 4.3,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2/dashboard",
+   "status": 200,
+   "bytes": 403,
+   "gzip_bytes": 273,
+   "first_ms": 3.6,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2/deals",
+   "status": 200,
+   "bytes": 41,
+   "gzip_bytes": 55,
+   "first_ms": 4.7,
+   "warm_ms": 4.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2/deals/{deal_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.6,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/p2/receipts",
+   "status": 200,
+   "bytes": 44,
+   "gzip_bytes": 58,
+   "first_ms": 4.7,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/p2/supplier-summary",
+   "status": 200,
+   "bytes": 377,
+   "gzip_bytes": 258,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/parties",
+   "status": 200,
+   "bytes": 7318,
+   "gzip_bytes": 1499,
+   "first_ms": 3.9,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/parties/{party_id}",
+   "status": 200,
+   "bytes": 666,
+   "gzip_bytes": 398,
+   "first_ms": 3.4,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/parties/{party_id}/bank-accounts",
+   "status": 200,
+   "bytes": 85,
+   "gzip_bytes": 98,
+   "first_ms": 3.8,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/party-types",
+   "status": 200,
+   "bytes": 2109,
+   "gzip_bytes": 512,
+   "first_ms": 4.8,
+   "warm_ms": 4.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/payment-types",
+   "status": 200,
+   "bytes": 1531,
+   "gzip_bytes": 502,
+   "first_ms": 3.6,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/payments",
+   "status": 200,
+   "bytes": 21329,
+   "gzip_bytes": 3034,
+   "first_ms": 5.6,
+   "warm_ms": 5.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/payments/{payment_id}",
+   "status": 200,
+   "bytes": 987,
+   "gzip_bytes": 549,
+   "first_ms": 4.4,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/pc/entries",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.1,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/pc/entries/{entry_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.1,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/pc/officers",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.5,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/pc/reports/{kind}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/pc/reports/{kind}/export",
+   "status": 403,
+   "bytes": 49,
+   "gzip_bytes": 69,
+   "first_ms": 3.2,
+   "warm_ms": 3.0,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/permissions",
+   "status": 200,
+   "bytes": 10722,
+   "gzip_bytes": 2501,
+   "first_ms": 3.7,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/projects",
+   "status": 200,
+   "bytes": 826,
+   "gzip_bytes": 398,
+   "first_ms": 3.5,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/bank-book",
+   "status": 200,
+   "bytes": 10481,
+   "gzip_bytes": 2267,
+   "first_ms": 17.6,
+   "warm_ms": 17.6,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.5
+  },
+  {
+   "path": "/api/reports/bill-register",
+   "status": 200,
+   "bytes": 1070,
+   "gzip_bytes": 502,
+   "first_ms": 4.5,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/cash-day-book",
+   "status": 403,
+   "bytes": 58,
+   "gzip_bytes": 78,
+   "first_ms": 3.4,
+   "warm_ms": 6.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 5.5
+  },
+  {
+   "path": "/api/reports/catalog",
+   "status": 200,
+   "bytes": 9039,
+   "gzip_bytes": 2686,
+   "first_ms": 3.1,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/challan-register",
+   "status": 200,
+   "bytes": 702,
+   "gzip_bytes": 370,
+   "first_ms": 4.0,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/checking-summary",
+   "status": 200,
+   "bytes": 1802,
+   "gzip_bytes": 774,
+   "first_ms": 10.8,
+   "warm_ms": 11.5,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 10.5
+  },
+  {
+   "path": "/api/reports/dues-summary",
+   "status": 200,
+   "bytes": 1013,
+   "gzip_bytes": 565,
+   "first_ms": 10.1,
+   "warm_ms": 10.1,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/reports/expense-register",
+   "status": 200,
+   "bytes": 14830,
+   "gzip_bytes": 1970,
+   "first_ms": 19.1,
+   "warm_ms": 17.6,
+   "server_first_ms": 18.0,
+   "server_warm_ms": 16.5
+  },
+  {
+   "path": "/api/reports/export/excel",
+   "status": 403,
+   "bytes": 53,
+   "gzip_bytes": 65,
+   "first_ms": 3.1,
+   "warm_ms": 2.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/export/pdf",
+   "status": 403,
+   "bytes": 53,
+   "gzip_bytes": 65,
+   "first_ms": 2.8,
+   "warm_ms": 2.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/export/{section}/{report_slug}",
+   "status": 403,
+   "bytes": 53,
+   "gzip_bytes": 65,
+   "first_ms": 3.1,
+   "warm_ms": 2.9,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/financial/bank-reconciliation",
+   "status": 200,
+   "bytes": 567,
+   "gzip_bytes": 325,
+   "first_ms": 10.6,
+   "warm_ms": 10.7,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/reports/financial/bills-analysis",
+   "status": 200,
+   "bytes": 1009,
+   "gzip_bytes": 487,
+   "first_ms": 4.1,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/financial/budget-variance",
+   "status": 200,
+   "bytes": 96,
+   "gzip_bytes": 102,
+   "first_ms": 3.3,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/financial/cash-flow",
+   "status": 200,
+   "bytes": 12609,
+   "gzip_bytes": 2380,
+   "first_ms": 18.7,
+   "warm_ms": 19.1,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 18.0
+  },
+  {
+   "path": "/api/reports/financial/expenses-analysis",
+   "status": 200,
+   "bytes": 22640,
+   "gzip_bytes": 2239,
+   "first_ms": 25.3,
+   "warm_ms": 17.4,
+   "server_first_ms": 24.0,
+   "server_warm_ms": 16.0
+  },
+  {
+   "path": "/api/reports/financial/outstanding-payables",
+   "status": 200,
+   "bytes": 2098,
+   "gzip_bytes": 713,
+   "first_ms": 14.5,
+   "warm_ms": 14.4,
+   "server_first_ms": 13.0,
+   "server_warm_ms": 13.0
+  },
+  {
+   "path": "/api/reports/financial/outstanding-receivables",
+   "status": 200,
+   "bytes": 2476,
+   "gzip_bytes": 932,
+   "first_ms": 14.9,
+   "warm_ms": 14.6,
+   "server_first_ms": 14.0,
+   "server_warm_ms": 13.0
+  },
+  {
+   "path": "/api/reports/financial/payments-analysis",
+   "status": 200,
+   "bytes": 17511,
+   "gzip_bytes": 2492,
+   "first_ms": 7.1,
+   "warm_ms": 6.7,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.5
+  },
+  {
+   "path": "/api/reports/financial/profitability",
+   "status": 200,
+   "bytes": 4492,
+   "gzip_bytes": 1256,
+   "first_ms": 17.7,
+   "warm_ms": 18.2,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 17.0
+  },
+  {
+   "path": "/api/reports/financial/receipts-analysis",
+   "status": 200,
+   "bytes": 3138,
+   "gzip_bytes": 934,
+   "first_ms": 5.2,
+   "warm_ms": 5.0,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/reports/financial/summary",
+   "status": 200,
+   "bytes": 4661,
+   "gzip_bytes": 1584,
+   "first_ms": 53.5,
+   "warm_ms": 78.8,
+   "server_first_ms": 52.0,
+   "server_warm_ms": 77.5
+  },
+  {
+   "path": "/api/reports/financial/tax-summary",
+   "status": 200,
+   "bytes": 3116,
+   "gzip_bytes": 1002,
+   "first_ms": 12.0,
+   "warm_ms": 11.3,
+   "server_first_ms": 11.0,
+   "server_warm_ms": 10.0
+  },
+  {
+   "path": "/api/reports/inventory/abc-analysis",
+   "status": 200,
+   "bytes": 612,
+   "gzip_bytes": 386,
+   "first_ms": 4.6,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/inventory/consumption-analysis",
+   "status": 200,
+   "bytes": 582,
+   "gzip_bytes": 367,
+   "first_ms": 4.3,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/inventory/dead-stock",
+   "status": 200,
+   "bytes": 570,
+   "gzip_bytes": 367,
+   "first_ms": 4.4,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/inventory/expiry-tracking",
+   "status": 200,
+   "bytes": 617,
+   "gzip_bytes": 394,
+   "first_ms": 4.5,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/inventory/grn-register",
+   "status": 200,
+   "bytes": 492,
+   "gzip_bytes": 312,
+   "first_ms": 5.5,
+   "warm_ms": 5.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/reports/inventory/movement-summary",
+   "status": 200,
+   "bytes": 925,
+   "gzip_bytes": 483,
+   "first_ms": 4.4,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/inventory/rate-variance",
+   "status": 200,
+   "bytes": 572,
+   "gzip_bytes": 387,
+   "first_ms": 5.3,
+   "warm_ms": 5.3,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/reports/inventory/reorder-analysis",
+   "status": 200,
+   "bytes": 714,
+   "gzip_bytes": 429,
+   "first_ms": 4.4,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/inventory/site-wise-stock",
+   "status": 200,
+   "bytes": 633,
+   "gzip_bytes": 365,
+   "first_ms": 5.2,
+   "warm_ms": 5.1,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/reports/inventory/stock-summary",
+   "status": 200,
+   "bytes": 945,
+   "gzip_bytes": 500,
+   "first_ms": 4.2,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/inventory/supplier-wise-purchase",
+   "status": 200,
+   "bytes": 550,
+   "gzip_bytes": 372,
+   "first_ms": 5.0,
+   "warm_ms": 5.3,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/reports/inventory/transfer-register",
+   "status": 200,
+   "bytes": 1318,
+   "gzip_bytes": 557,
+   "first_ms": 3.4,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/operations/approval-workflow",
+   "status": 200,
+   "bytes": 12920,
+   "gzip_bytes": 1984,
+   "first_ms": 11.8,
+   "warm_ms": 12.4,
+   "server_first_ms": 11.0,
+   "server_warm_ms": 11.0
+  },
+  {
+   "path": "/api/reports/operations/audit-trail",
+   "status": 200,
+   "bytes": 79245,
+   "gzip_bytes": 7730,
+   "first_ms": 40.5,
+   "warm_ms": 30.9,
+   "server_first_ms": 39.0,
+   "server_warm_ms": 29.5
+  },
+  {
+   "path": "/api/reports/operations/challan-register",
+   "status": 200,
+   "bytes": 637,
+   "gzip_bytes": 354,
+   "first_ms": 5.0,
+   "warm_ms": 4.4,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/operations/checking-status",
+   "status": 200,
+   "bytes": 3595,
+   "gzip_bytes": 1167,
+   "first_ms": 14.1,
+   "warm_ms": 14.2,
+   "server_first_ms": 12.0,
+   "server_warm_ms": 12.5
+  },
+  {
+   "path": "/api/reports/operations/compliance-checklist",
+   "status": 200,
+   "bytes": 4564,
+   "gzip_bytes": 1376,
+   "first_ms": 16.4,
+   "warm_ms": 15.0,
+   "server_first_ms": 15.0,
+   "server_warm_ms": 13.5
+  },
+  {
+   "path": "/api/reports/operations/data-quality",
+   "status": 200,
+   "bytes": 4718,
+   "gzip_bytes": 1103,
+   "first_ms": 33.5,
+   "warm_ms": 12.0,
+   "server_first_ms": 32.0,
+   "server_warm_ms": 10.5
+  },
+  {
+   "path": "/api/reports/operations/document-aging",
+   "status": 200,
+   "bytes": 20654,
+   "gzip_bytes": 2554,
+   "first_ms": 11.3,
+   "warm_ms": 11.2,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 10.0
+  },
+  {
+   "path": "/api/reports/operations/exception-report",
+   "status": 200,
+   "bytes": 14172,
+   "gzip_bytes": 2267,
+   "first_ms": 14.0,
+   "warm_ms": 13.2,
+   "server_first_ms": 13.0,
+   "server_warm_ms": 12.0
+  },
+  {
+   "path": "/api/reports/operations/kpi-dashboard",
+   "status": 200,
+   "bytes": 2497,
+   "gzip_bytes": 797,
+   "first_ms": 26.6,
+   "warm_ms": 26.2,
+   "server_first_ms": 25.0,
+   "server_warm_ms": 25.0
+  },
+  {
+   "path": "/api/reports/operations/mismatch-report",
+   "status": 200,
+   "bytes": 936,
+   "gzip_bytes": 463,
+   "first_ms": 4.5,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/operations/summary-dashboard",
+   "status": 200,
+   "bytes": 2019,
+   "gzip_bytes": 805,
+   "first_ms": 18.4,
+   "warm_ms": 19.1,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 18.0
+  },
+  {
+   "path": "/api/reports/operations/user-activity",
+   "status": 200,
+   "bytes": 1484,
+   "gzip_bytes": 612,
+   "first_ms": 19.2,
+   "warm_ms": 19.7,
+   "server_first_ms": 18.0,
+   "server_warm_ms": 18.5
+  },
+  {
+   "path": "/api/reports/parties/compliance-status",
+   "status": 200,
+   "bytes": 2257,
+   "gzip_bytes": 703,
+   "first_ms": 10.9,
+   "warm_ms": 10.4,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/reports/parties/credit-analysis",
+   "status": 200,
+   "bytes": 2549,
+   "gzip_bytes": 981,
+   "first_ms": 17.2,
+   "warm_ms": 48.3,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 47.0
+  },
+  {
+   "path": "/api/reports/parties/inactive-parties",
+   "status": 200,
+   "bytes": 1086,
+   "gzip_bytes": 549,
+   "first_ms": 16.3,
+   "warm_ms": 19.2,
+   "server_first_ms": 15.0,
+   "server_warm_ms": 18.0
+  },
+  {
+   "path": "/api/reports/parties/labour-contractor-analysis",
+   "status": 200,
+   "bytes": 1033,
+   "gzip_bytes": 578,
+   "first_ms": 6.8,
+   "warm_ms": 6.3,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/reports/parties/ledger/{party_id}",
+   "status": 404,
+   "bytes": 37,
+   "gzip_bytes": 57,
+   "first_ms": 4.6,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/reports/parties/new-parties",
+   "status": 200,
+   "bytes": 1868,
+   "gzip_bytes": 642,
+   "first_ms": 13.7,
+   "warm_ms": 13.1,
+   "server_first_ms": 13.0,
+   "server_warm_ms": 12.0
+  },
+  {
+   "path": "/api/reports/parties/outstanding-summary",
+   "status": 200,
+   "bytes": 4195,
+   "gzip_bytes": 1150,
+   "first_ms": 14.7,
+   "warm_ms": 14.7,
+   "server_first_ms": 13.0,
+   "server_warm_ms": 13.5
+  },
+  {
+   "path": "/api/reports/parties/payment-history",
+   "status": 200,
+   "bytes": 17509,
+   "gzip_bytes": 2495,
+   "first_ms": 6.8,
+   "warm_ms": 6.4,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/reports/parties/rate-comparison",
+   "status": 200,
+   "bytes": 727,
+   "gzip_bytes": 444,
+   "first_ms": 5.6,
+   "warm_ms": 5.4,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/reports/parties/subcontractor-analysis",
+   "status": 200,
+   "bytes": 1029,
+   "gzip_bytes": 574,
+   "first_ms": 6.4,
+   "warm_ms": 6.7,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/reports/parties/supplier-analysis",
+   "status": 200,
+   "bytes": 1024,
+   "gzip_bytes": 573,
+   "first_ms": 10.0,
+   "warm_ms": 10.0,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/reports/parties/transaction-summary",
+   "status": 422,
+   "bytes": 94,
+   "gzip_bytes": 103,
+   "first_ms": 3.3,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/party-outstanding",
+   "status": 200,
+   "bytes": 4195,
+   "gzip_bytes": 1150,
+   "first_ms": 14.5,
+   "warm_ms": 14.2,
+   "server_first_ms": 13.0,
+   "server_warm_ms": 13.0
+  },
+  {
+   "path": "/api/reports/payment-register",
+   "status": 200,
+   "bytes": 46333,
+   "gzip_bytes": 2896,
+   "first_ms": 6.9,
+   "warm_ms": 6.9,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/reports/projects/cost-analysis",
+   "status": 200,
+   "bytes": 904,
+   "gzip_bytes": 511,
+   "first_ms": 16.9,
+   "warm_ms": 16.5,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 15.5
+  },
+  {
+   "path": "/api/reports/projects/daily-progress",
+   "status": 200,
+   "bytes": 1268,
+   "gzip_bytes": 688,
+   "first_ms": 14.2,
+   "warm_ms": 15.4,
+   "server_first_ms": 13.0,
+   "server_warm_ms": 14.0
+  },
+  {
+   "path": "/api/reports/projects/equipment-utilization",
+   "status": 200,
+   "bytes": 516,
+   "gzip_bytes": 328,
+   "first_ms": 5.0,
+   "warm_ms": 5.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/reports/projects/labour-analysis",
+   "status": 200,
+   "bytes": 613,
+   "gzip_bytes": 398,
+   "first_ms": 7.9,
+   "warm_ms": 7.4,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 6.5
+  },
+  {
+   "path": "/api/reports/projects/material-consumption-vs-budget",
+   "status": 200,
+   "bytes": 3048,
+   "gzip_bytes": 984,
+   "first_ms": 8.0,
+   "warm_ms": 7.3,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 6.5
+  },
+  {
+   "path": "/api/reports/projects/monthly-review",
+   "status": 200,
+   "bytes": 2180,
+   "gzip_bytes": 942,
+   "first_ms": 24.8,
+   "warm_ms": 25.6,
+   "server_first_ms": 24.0,
+   "server_warm_ms": 24.0
+  },
+  {
+   "path": "/api/reports/projects/overview",
+   "status": 200,
+   "bytes": 444,
+   "gzip_bytes": 304,
+   "first_ms": 39.4,
+   "warm_ms": 38.9,
+   "server_first_ms": 38.0,
+   "server_warm_ms": 37.5
+  },
+  {
+   "path": "/api/reports/projects/progress-tracking",
+   "status": 200,
+   "bytes": 1598,
+   "gzip_bytes": 733,
+   "first_ms": 8.0,
+   "warm_ms": 7.2,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/reports/projects/resource-utilization",
+   "status": 200,
+   "bytes": 773,
+   "gzip_bytes": 447,
+   "first_ms": 21.6,
+   "warm_ms": 20.4,
+   "server_first_ms": 20.0,
+   "server_warm_ms": 19.5
+  },
+  {
+   "path": "/api/reports/projects/site-performance",
+   "status": 200,
+   "bytes": 1211,
+   "gzip_bytes": 668,
+   "first_ms": 11.0,
+   "warm_ms": 3.4,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/projects/subcontractor-performance",
+   "status": 200,
+   "bytes": 585,
+   "gzip_bytes": 385,
+   "first_ms": 7.2,
+   "warm_ms": 7.1,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/reports/projects/weekly-summary",
+   "status": 200,
+   "bytes": 1899,
+   "gzip_bytes": 755,
+   "first_ms": 17.4,
+   "warm_ms": 16.3,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 15.0
+  },
+  {
+   "path": "/api/reports/site-profit",
+   "status": 200,
+   "bytes": 773,
+   "gzip_bytes": 416,
+   "first_ms": 11.6,
+   "warm_ms": 3.2,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/reports/tds-register",
+   "status": 422,
+   "bytes": 88,
+   "gzip_bytes": 99,
+   "first_ms": 4.0,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/reports/tds-register/excel",
+   "status": 403,
+   "bytes": 53,
+   "gzip_bytes": 65,
+   "first_ms": 3.4,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/roznamcha-reports/catalog",
+   "status": 200,
+   "bytes": 813,
+   "gzip_bytes": 385,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/roznamcha-reports/pending-expenses",
+   "status": 200,
+   "bytes": 1064,
+   "gzip_bytes": 423,
+   "first_ms": 5.4,
+   "warm_ms": 5.1,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/roznamcha-reports/site-expenses",
+   "status": 200,
+   "bytes": 1008,
+   "gzip_bytes": 409,
+   "first_ms": 5.2,
+   "warm_ms": 5.3,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/roznamcha-reports/staff-expenses",
+   "status": 200,
+   "bytes": 1009,
+   "gzip_bytes": 409,
+   "first_ms": 4.9,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/roznamcha-reports/transfers-summary",
+   "status": 200,
+   "bytes": 1144,
+   "gzip_bytes": 527,
+   "first_ms": 4.6,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/roznamcha-reports/wallet-balances",
+   "status": 200,
+   "bytes": 1006,
+   "gzip_bytes": 505,
+   "first_ms": 4.7,
+   "warm_ms": 4.7,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/roznamcha/expense-categories",
+   "status": 200,
+   "bytes": 213,
+   "gzip_bytes": 166,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/roznamcha/expenses",
+   "status": 200,
+   "bytes": 44,
+   "gzip_bytes": 58,
+   "first_ms": 4.7,
+   "warm_ms": 4.4,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/roznamcha/factory-cash",
+   "status": 200,
+   "bytes": 179,
+   "gzip_bytes": 166,
+   "first_ms": 3.6,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/roznamcha/kharch-categories",
+   "status": 200,
+   "bytes": 3247,
+   "gzip_bytes": 560,
+   "first_ms": 4.5,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/roznamcha/ledger/{wallet_id}",
+   "status": 403,
+   "bytes": 81,
+   "gzip_bytes": 96,
+   "first_ms": 4.0,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/roznamcha/low-limit",
+   "status": 200,
+   "bytes": 56,
+   "gzip_bytes": 68,
+   "first_ms": 4.2,
+   "warm_ms": 4.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/roznamcha/transfer/{transfer_id}",
+   "status": 404,
+   "bytes": 31,
+   "gzip_bytes": 51,
+   "first_ms": 3.6,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/roznamcha/wallet-links",
+   "status": 200,
+   "bytes": 14,
+   "gzip_bytes": 34,
+   "first_ms": 3.3,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/roznamcha/wallets",
+   "status": 200,
+   "bytes": 78,
+   "gzip_bytes": 91,
+   "first_ms": 4.3,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/roznamcha/wallets/{wallet_id}",
+   "status": 403,
+   "bytes": 81,
+   "gzip_bytes": 96,
+   "first_ms": 4.0,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary",
+   "status": 307,
+   "bytes": 0,
+   "gzip_bytes": 20,
+   "first_ms": 2.8,
+   "warm_ms": 2.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/salary-tds/pending",
+   "status": 200,
+   "bytes": 96,
+   "gzip_bytes": 100,
+   "first_ms": 4.0,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-tds/rejected",
+   "status": 200,
+   "bytes": 11,
+   "gzip_bytes": 31,
+   "first_ms": 4.0,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/ctc-reports/catalog",
+   "status": 200,
+   "bytes": 388,
+   "gzip_bytes": 164,
+   "first_ms": 3.4,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/salary-v2/ctc-reports/month-wise",
+   "status": 200,
+   "bytes": 765,
+   "gzip_bytes": 366,
+   "first_ms": 5.2,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/salary-v2/ctc-reports/period-wise",
+   "status": 200,
+   "bytes": 766,
+   "gzip_bytes": 367,
+   "first_ms": 4.4,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/ctc-reports/site-wise",
+   "status": 200,
+   "bytes": 764,
+   "gzip_bytes": 366,
+   "first_ms": 4.3,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/dropdown/months",
+   "status": 200,
+   "bytes": 13,
+   "gzip_bytes": 33,
+   "first_ms": 4.3,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/dropdown/staff",
+   "status": 200,
+   "bytes": 12,
+   "gzip_bytes": 32,
+   "first_ms": 4.3,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/export/salary-register",
+   "status": 403,
+   "bytes": 53,
+   "gzip_bytes": 73,
+   "first_ms": 3.4,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/salary-v2/home-kpis",
+   "status": 200,
+   "bytes": 327,
+   "gzip_bytes": 208,
+   "first_ms": 9.1,
+   "warm_ms": 8.4,
+   "server_first_ms": 8.0,
+   "server_warm_ms": 7.5
+  },
+  {
+   "path": "/api/salary-v2/ledger/{staff_id}",
+   "status": 403,
+   "bytes": 61,
+   "gzip_bytes": 78,
+   "first_ms": 3.9,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/payments",
+   "status": 200,
+   "bytes": 988,
+   "gzip_bytes": 554,
+   "first_ms": 6.3,
+   "warm_ms": 6.2,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/salary-v2/pending-slips-by-party/{party_id}",
+   "status": 200,
+   "bytes": 12,
+   "gzip_bytes": 32,
+   "first_ms": 4.1,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/reports/catalog",
+   "status": 200,
+   "bytes": 2405,
+   "gzip_bytes": 719,
+   "first_ms": 3.3,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/salary-v2/reports/components-breakdown",
+   "status": 200,
+   "bytes": 1039,
+   "gzip_bytes": 523,
+   "first_ms": 7.4,
+   "warm_ms": 7.5,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/salary-v2/reports/designation-summary",
+   "status": 200,
+   "bytes": 999,
+   "gzip_bytes": 553,
+   "first_ms": 7.2,
+   "warm_ms": 6.9,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/salary-v2/reports/payment-status",
+   "status": 200,
+   "bytes": 929,
+   "gzip_bytes": 460,
+   "first_ms": 7.1,
+   "warm_ms": 7.0,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/salary-v2/reports/salary-register",
+   "status": 200,
+   "bytes": 927,
+   "gzip_bytes": 502,
+   "first_ms": 6.9,
+   "warm_ms": 6.7,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/salary-v2/reports/site-cost-summary",
+   "status": 200,
+   "bytes": 639,
+   "gzip_bytes": 389,
+   "first_ms": 7.1,
+   "warm_ms": 6.9,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/salary-v2/reports/staff-ledger-summary",
+   "status": 200,
+   "bytes": 3060,
+   "gzip_bytes": 878,
+   "first_ms": 12.1,
+   "warm_ms": 10.6,
+   "server_first_ms": 11.0,
+   "server_warm_ms": 9.5
+  },
+  {
+   "path": "/api/salary-v2/reports/total-report",
+   "status": 200,
+   "bytes": 3060,
+   "gzip_bytes": 877,
+   "first_ms": 14.3,
+   "warm_ms": 11.0,
+   "server_first_ms": 11.0,
+   "server_warm_ms": 10.0
+  },
+  {
+   "path": "/api/salary-v2/slips",
+   "status": 200,
+   "bytes": 41,
+   "gzip_bytes": 55,
+   "first_ms": 5.4,
+   "warm_ms": 4.9,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/salary-v2/slips/{slip_id}",
+   "status": 403,
+   "bytes": 61,
+   "gzip_bytes": 78,
+   "first_ms": 4.2,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/slips/{slip_id}/pdf",
+   "status": 403,
+   "bytes": 61,
+   "gzip_bytes": 78,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/staff",
+   "status": 200,
+   "bytes": 22,
+   "gzip_bytes": 42,
+   "first_ms": 4.0,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary-v2/staff/{staff_id}",
+   "status": 403,
+   "bytes": 61,
+   "gzip_bytes": 78,
+   "first_ms": 4.0,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary/entries",
+   "status": 200,
+   "bytes": 43,
+   "gzip_bytes": 57,
+   "first_ms": 4.7,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/salary/site-resolution/{staff_party_id}",
+   "status": 404,
+   "bytes": 41,
+   "gzip_bytes": 61,
+   "first_ms": 4.6,
+   "warm_ms": 4.4,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/saved-filters",
+   "status": 200,
+   "bytes": 14,
+   "gzip_bytes": 34,
+   "first_ms": 3.2,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/security/emergency",
+   "status": 403,
+   "bytes": 45,
+   "gzip_bytes": 65,
+   "first_ms": 3.8,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/seed/golden-v1/report",
+   "status": 403,
+   "bytes": 108,
+   "gzip_bytes": 109,
+   "first_ms": 3.4,
+   "warm_ms": 3.4,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/service-info",
+   "status": 200,
+   "bytes": 312,
+   "gzip_bytes": 196,
+   "first_ms": 2.8,
+   "warm_ms": 2.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/simple-reports/catalog",
+   "status": 200,
+   "bytes": 3111,
+   "gzip_bytes": 811,
+   "first_ms": 3.4,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/simple-reports/company/cashflow",
+   "status": 200,
+   "bytes": 12092,
+   "gzip_bytes": 2243,
+   "first_ms": 19.2,
+   "warm_ms": 19.8,
+   "server_first_ms": 18.0,
+   "server_warm_ms": 18.5
+  },
+  {
+   "path": "/api/simple-reports/company/concurrent-parties",
+   "status": 200,
+   "bytes": 3582,
+   "gzip_bytes": 963,
+   "first_ms": 27.2,
+   "warm_ms": 27.4,
+   "server_first_ms": 26.0,
+   "server_warm_ms": 26.0
+  },
+  {
+   "path": "/api/simple-reports/company/concurrent-suppliers",
+   "status": 200,
+   "bytes": 969,
+   "gzip_bytes": 527,
+   "first_ms": 11.0,
+   "warm_ms": 11.0,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 10.0
+  },
+  {
+   "path": "/api/simple-reports/company/detailed-analysis",
+   "status": 403,
+   "bytes": 101,
+   "gzip_bytes": 98,
+   "first_ms": 3.4,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/simple-reports/company/gross-profit",
+   "status": 200,
+   "bytes": 1853,
+   "gzip_bytes": 947,
+   "first_ms": 17.5,
+   "warm_ms": 19.1,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 17.5
+  },
+  {
+   "path": "/api/simple-reports/company/money-summary",
+   "status": 200,
+   "bytes": 8283,
+   "gzip_bytes": 2418,
+   "first_ms": 41.8,
+   "warm_ms": 54.6,
+   "server_first_ms": 40.0,
+   "server_warm_ms": 53.0
+  },
+  {
+   "path": "/api/simple-reports/company/net-profit",
+   "status": 200,
+   "bytes": 2532,
+   "gzip_bytes": 1052,
+   "first_ms": 18.2,
+   "warm_ms": 20.4,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 19.0
+  },
+  {
+   "path": "/api/simple-reports/company/partb-drilldown",
+   "status": 200,
+   "bytes": 603,
+   "gzip_bytes": 396,
+   "first_ms": 17.9,
+   "warm_ms": 16.5,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 15.5
+  },
+  {
+   "path": "/api/simple-reports/company/party-individual-aggregate",
+   "status": 200,
+   "bytes": 3949,
+   "gzip_bytes": 1005,
+   "first_ms": 21.3,
+   "warm_ms": 21.2,
+   "server_first_ms": 20.0,
+   "server_warm_ms": 19.5
+  },
+  {
+   "path": "/api/simple-reports/company/rule-change",
+   "status": 200,
+   "bytes": 1547,
+   "gzip_bytes": 458,
+   "first_ms": 17.8,
+   "warm_ms": 18.0,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.5
+  },
+  {
+   "path": "/api/simple-reports/company/rule-change/excel",
+   "status": 200,
+   "bytes": 6210,
+   "gzip_bytes": 5611,
+   "first_ms": 18.6,
+   "warm_ms": 18.7,
+   "server_first_ms": 17.0,
+   "server_warm_ms": 17.5
+  },
+  {
+   "path": "/api/simple-reports/company/rule-v26",
+   "status": 200,
+   "bytes": 4220,
+   "gzip_bytes": 865,
+   "first_ms": 20.8,
+   "warm_ms": 19.9,
+   "server_first_ms": 19.0,
+   "server_warm_ms": 18.5
+  },
+  {
+   "path": "/api/simple-reports/company/rule-v26/excel",
+   "status": 200,
+   "bytes": 7312,
+   "gzip_bytes": 6603,
+   "first_ms": 20.6,
+   "warm_ms": 20.8,
+   "server_first_ms": 19.0,
+   "server_warm_ms": 19.5
+  },
+  {
+   "path": "/api/simple-reports/company/site-trace",
+   "status": 200,
+   "bytes": 6253,
+   "gzip_bytes": 1647,
+   "first_ms": 179.7,
+   "warm_ms": 180.6,
+   "server_first_ms": 178.0,
+   "server_warm_ms": 179.0
+  },
+  {
+   "path": "/api/simple-reports/company/site-trace/excel",
+   "status": 200,
+   "bytes": 20093,
+   "gzip_bytes": 15405,
+   "first_ms": 178.1,
+   "warm_ms": 187.3,
+   "server_first_ms": 176.0,
+   "server_warm_ms": 185.5
+  },
+  {
+   "path": "/api/simple-reports/company/supplier-aggregate",
+   "status": 200,
+   "bytes": 860,
+   "gzip_bytes": 520,
+   "first_ms": 11.5,
+   "warm_ms": 11.5,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 10.5
+  },
+  {
+   "path": "/api/simple-reports/company/total-party-dues",
+   "status": 200,
+   "bytes": 4539,
+   "gzip_bytes": 949,
+   "first_ms": 37.0,
+   "warm_ms": 36.6,
+   "server_first_ms": 35.0,
+   "server_warm_ms": 35.0
+  },
+  {
+   "path": "/api/simple-reports/company/where-money-went",
+   "status": 200,
+   "bytes": 7017,
+   "gzip_bytes": 1415,
+   "first_ms": 20.5,
+   "warm_ms": 20.2,
+   "server_first_ms": 19.0,
+   "server_warm_ms": 19.0
+  },
+  {
+   "path": "/api/simple-reports/kpi-drilldown",
+   "status": 422,
+   "bytes": 90,
+   "gzip_bytes": 99,
+   "first_ms": 4.5,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/simple-reports/payments/by-bank",
+   "status": 200,
+   "bytes": 17518,
+   "gzip_bytes": 2494,
+   "first_ms": 19.1,
+   "warm_ms": 7.5,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/simple-reports/payments/by-party-type",
+   "status": 200,
+   "bytes": 17516,
+   "gzip_bytes": 2500,
+   "first_ms": 6.9,
+   "warm_ms": 6.7,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.5
+  },
+  {
+   "path": "/api/simple-reports/payments/due-vs-paid",
+   "status": 200,
+   "bytes": 1030,
+   "gzip_bytes": 584,
+   "first_ms": 10.6,
+   "warm_ms": 10.1,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/simple-reports/payments/recent",
+   "status": 200,
+   "bytes": 17327,
+   "gzip_bytes": 2343,
+   "first_ms": 6.8,
+   "warm_ms": 6.9,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/simple-reports/payments/summary",
+   "status": 200,
+   "bytes": 17509,
+   "gzip_bytes": 2491,
+   "first_ms": 7.0,
+   "warm_ms": 6.9,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/simple-reports/people/labour-subcontract",
+   "status": 200,
+   "bytes": 1007,
+   "gzip_bytes": 566,
+   "first_ms": 7.0,
+   "warm_ms": 6.9,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/simple-reports/people/lender-interest",
+   "status": 200,
+   "bytes": 15732,
+   "gzip_bytes": 1988,
+   "first_ms": 7.5,
+   "warm_ms": 7.5,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/simple-reports/people/party-summary",
+   "status": 200,
+   "bytes": 4195,
+   "gzip_bytes": 1150,
+   "first_ms": 15.5,
+   "warm_ms": 15.2,
+   "server_first_ms": 14.0,
+   "server_warm_ms": 14.0
+  },
+  {
+   "path": "/api/simple-reports/people/staff-advance",
+   "status": 200,
+   "bytes": 2767,
+   "gzip_bytes": 850,
+   "first_ms": 11.4,
+   "warm_ms": 9.8,
+   "server_first_ms": 10.0,
+   "server_warm_ms": 8.5
+  },
+  {
+   "path": "/api/simple-reports/people/transactions",
+   "status": 200,
+   "bytes": 18561,
+   "gzip_bytes": 2705,
+   "first_ms": 34.5,
+   "warm_ms": 34.3,
+   "server_first_ms": 33.0,
+   "server_warm_ms": 33.0
+  },
+  {
+   "path": "/api/simple-reports/sites/cost-split",
+   "status": 200,
+   "bytes": 12796,
+   "gzip_bytes": 1708,
+   "first_ms": 17.6,
+   "warm_ms": 17.6,
+   "server_first_ms": 16.0,
+   "server_warm_ms": 16.5
+  },
+  {
+   "path": "/api/simple-reports/sites/due-snapshot",
+   "status": 200,
+   "bytes": 1036,
+   "gzip_bytes": 589,
+   "first_ms": 10.6,
+   "warm_ms": 10.3,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/simple-reports/sites/material-summary",
+   "status": 200,
+   "bytes": 798,
+   "gzip_bytes": 454,
+   "first_ms": 5.7,
+   "warm_ms": 5.6,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/simple-reports/sites/money-snapshot",
+   "status": 200,
+   "bytes": 23917,
+   "gzip_bytes": 3335,
+   "first_ms": 36.3,
+   "warm_ms": 34.8,
+   "server_first_ms": 35.0,
+   "server_warm_ms": 33.0
+  },
+  {
+   "path": "/api/simple-reports/sites/unchecked-control",
+   "status": 200,
+   "bytes": 300,
+   "gzip_bytes": 183,
+   "first_ms": 5.9,
+   "warm_ms": 5.1,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/simple-reports/suppliers/due-summary",
+   "status": 200,
+   "bytes": 1001,
+   "gzip_bytes": 563,
+   "first_ms": 10.5,
+   "warm_ms": 10.5,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/simple-reports/suppliers/item-spend",
+   "status": 200,
+   "bytes": 630,
+   "gzip_bytes": 385,
+   "first_ms": 5.9,
+   "warm_ms": 4.9,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/simple-reports/suppliers/rate-compare",
+   "status": 200,
+   "bytes": 637,
+   "gzip_bytes": 390,
+   "first_ms": 5.2,
+   "warm_ms": 5.2,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/simple-reports/suppliers/transactions",
+   "status": 200,
+   "bytes": 739,
+   "gzip_bytes": 370,
+   "first_ms": 10.4,
+   "warm_ms": 10.0,
+   "server_first_ms": 9.0,
+   "server_warm_ms": 9.0
+  },
+  {
+   "path": "/api/simple-reports/suppliers/unchecked",
+   "status": 200,
+   "bytes": 850,
+   "gzip_bytes": 449,
+   "first_ms": 5.9,
+   "warm_ms": 5.6,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 5.0
+  },
+  {
+   "path": "/api/site-inactive/events/{event_id}",
+   "status": 403,
+   "bytes": 76,
+   "gzip_bytes": 86,
+   "first_ms": 4.0,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-inactive/events/{event_id}/statement",
+   "status": 403,
+   "bytes": 76,
+   "gzip_bytes": 86,
+   "first_ms": 4.2,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-inactive/overview",
+   "status": 403,
+   "bytes": 76,
+   "gzip_bytes": 86,
+   "first_ms": 3.8,
+   "warm_ms": 5.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/site-inactive/{site_id}/precheck",
+   "status": 403,
+   "bytes": 76,
+   "gzip_bytes": 86,
+   "first_ms": 4.4,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-photos/switch",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 91,
+   "first_ms": 3.8,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-photos/{site_id}/certificate",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 91,
+   "first_ms": 4.0,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-photos/{site_id}/photos",
+   "status": 403,
+   "bytes": 78,
+   "gzip_bytes": 91,
+   "first_ms": 3.9,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/1-summary",
+   "status": 200,
+   "bytes": 153,
+   "gzip_bytes": 126,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/2-site-volume",
+   "status": 200,
+   "bytes": 129,
+   "gzip_bytes": 120,
+   "first_ms": 3.7,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/3-item-register",
+   "status": 200,
+   "bytes": 112,
+   "gzip_bytes": 119,
+   "first_ms": 4.2,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/4-income",
+   "status": 200,
+   "bytes": 151,
+   "gzip_bytes": 131,
+   "first_ms": 4.2,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/5-cost",
+   "status": 200,
+   "bytes": 147,
+   "gzip_bytes": 129,
+   "first_ms": 3.8,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/6-valuation-impact",
+   "status": 200,
+   "bytes": 236,
+   "gzip_bytes": 149,
+   "first_ms": 4.1,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/7-ageing",
+   "status": 200,
+   "bytes": 320,
+   "gzip_bytes": 183,
+   "first_ms": 3.8,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/8-stock-utilization",
+   "status": 200,
+   "bytes": 78,
+   "gzip_bytes": 95,
+   "first_ms": 3.8,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/site-transfer-kpi/catalog",
+   "status": 200,
+   "bytes": 1244,
+   "gzip_bytes": 530,
+   "first_ms": 3.1,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/site-transfer-kpi/filter-options",
+   "status": 200,
+   "bytes": 490,
+   "gzip_bytes": 232,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/by-destination",
+   "status": 200,
+   "bytes": 1324,
+   "gzip_bytes": 561,
+   "first_ms": 4.0,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/by-item",
+   "status": 200,
+   "bytes": 1317,
+   "gzip_bytes": 558,
+   "first_ms": 4.0,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/by-source",
+   "status": 200,
+   "bytes": 1319,
+   "gzip_bytes": 557,
+   "first_ms": 4.3,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/catalog",
+   "status": 200,
+   "bytes": 1207,
+   "gzip_bytes": 520,
+   "first_ms": 3.7,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/site-transfer-reports/delayed-receipts",
+   "status": 200,
+   "bytes": 1326,
+   "gzip_bytes": 560,
+   "first_ms": 4.3,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/exceptions",
+   "status": 200,
+   "bytes": 1320,
+   "gzip_bytes": 558,
+   "first_ms": 4.2,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/in-transit",
+   "status": 200,
+   "bytes": 1320,
+   "gzip_bytes": 554,
+   "first_ms": 4.5,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/register",
+   "status": 200,
+   "bytes": 1318,
+   "gzip_bytes": 557,
+   "first_ms": 4.1,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/summary",
+   "status": 200,
+   "bytes": 1317,
+   "gzip_bytes": 554,
+   "first_ms": 3.9,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/value-impact",
+   "status": 200,
+   "bytes": 1322,
+   "gzip_bytes": 558,
+   "first_ms": 4.1,
+   "warm_ms": 4.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfer-reports/warehouse-movement",
+   "status": 200,
+   "bytes": 1328,
+   "gzip_bytes": 563,
+   "first_ms": 4.0,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfers",
+   "status": 200,
+   "bytes": 90,
+   "gzip_bytes": 99,
+   "first_ms": 4.6,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfers/accounting/{report_name}",
+   "status": 404,
+   "bytes": 38,
+   "gzip_bytes": 58,
+   "first_ms": 3.2,
+   "warm_ms": 3.1,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/site-transfers/available-stock/{site_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.3,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/site-transfers/latest-purchase-rate/{item_id}",
+   "status": 200,
+   "bytes": 125,
+   "gzip_bytes": 125,
+   "first_ms": 4.6,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/site-transfers/{transfer_id}",
+   "status": 403,
+   "bytes": 46,
+   "gzip_bytes": 64,
+   "first_ms": 3.8,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/sites",
+   "status": 200,
+   "bytes": 784,
+   "gzip_bytes": 398,
+   "first_ms": 4.1,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/bank-book",
+   "status": 422,
+   "bytes": 101,
+   "gzip_bytes": 108,
+   "first_ms": 4.6,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/bank-book/export",
+   "status": 403,
+   "bytes": 56,
+   "gzip_bytes": 74,
+   "first_ms": 4.0,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/bank-book/options",
+   "status": 200,
+   "bytes": 602,
+   "gzip_bytes": 306,
+   "first_ms": 4.5,
+   "warm_ms": 4.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/loan-interest",
+   "status": 200,
+   "bytes": 1054,
+   "gzip_bytes": 461,
+   "first_ms": 7.9,
+   "warm_ms": 7.7,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 7.0
+  },
+  {
+   "path": "/api/source-reports/loan-interest/export",
+   "status": 403,
+   "bytes": 60,
+   "gzip_bytes": 78,
+   "first_ms": 3.8,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/loan-interest/options",
+   "status": 200,
+   "bytes": 170,
+   "gzip_bytes": 155,
+   "first_ms": 4.9,
+   "warm_ms": 4.5,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/site-cost",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 4.0,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/site-cost/export",
+   "status": 403,
+   "bytes": 56,
+   "gzip_bytes": 74,
+   "first_ms": 3.9,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/source-reports/site-cost/options",
+   "status": 200,
+   "bytes": 98,
+   "gzip_bytes": 115,
+   "first_ms": 4.8,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/staff-advances",
+   "status": 200,
+   "bytes": 1786,
+   "gzip_bytes": 757,
+   "first_ms": 5.4,
+   "warm_ms": 5.4,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.5
+  },
+  {
+   "path": "/api/staff-advances/{advance_id}",
+   "status": 200,
+   "bytes": 3338,
+   "gzip_bytes": 928,
+   "first_ms": 3.9,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/staff/salary-site/{party_id}",
+   "status": 200,
+   "bytes": 97,
+   "gzip_bytes": 107,
+   "first_ms": 3.6,
+   "warm_ms": 3.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/stock-count/sessions",
+   "status": 200,
+   "bytes": 25,
+   "gzip_bytes": 45,
+   "first_ms": 3.9,
+   "warm_ms": 3.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/stock-count/sessions/{session_id}",
+   "status": 404,
+   "bytes": 42,
+   "gzip_bytes": 61,
+   "first_ms": 3.4,
+   "warm_ms": 3.2,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/stock-count/site-stock/{site_id}",
+   "status": 200,
+   "bytes": 517,
+   "gzip_bytes": 202,
+   "first_ms": 3.6,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/storage/foundation",
+   "status": 403,
+   "bytes": 54,
+   "gzip_bytes": 73,
+   "first_ms": 3.8,
+   "warm_ms": 3.8,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/storage/usage",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 83,
+   "first_ms": 3.7,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/supplier-settlements/bills/{bill_id}/position",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 4.6,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/supplier-settlements/{party_id}",
+   "status": 200,
+   "bytes": 497,
+   "gzip_bytes": 316,
+   "first_ms": 7.5,
+   "warm_ms": 6.8,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 5.5
+  },
+  {
+   "path": "/api/support/tickets",
+   "status": 200,
+   "bytes": 24,
+   "gzip_bytes": 44,
+   "first_ms": 4.5,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/support/tickets/{ticket_id}",
+   "status": 404,
+   "bytes": 46,
+   "gzip_bytes": 66,
+   "first_ms": 4.1,
+   "warm_ms": 4.1,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/universal-report/jobs/{job_id}",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 85,
+   "first_ms": 3.7,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/universal-report/jobs/{job_id}/files/{fmt}",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 85,
+   "first_ms": 4.0,
+   "warm_ms": 3.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/universal-report/jobs/{job_id}/outline",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 85,
+   "first_ms": 3.5,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/universal-report/jobs/{job_id}/sections/{key}",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 85,
+   "first_ms": 3.5,
+   "warm_ms": 3.8,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/universal-report/jobs/{job_id}/sections/{key}/page",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 85,
+   "first_ms": 3.5,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/universal-report/options",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 85,
+   "first_ms": 3.8,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/universal-report/views",
+   "status": 403,
+   "bytes": 67,
+   "gzip_bytes": 85,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/user/widget-settings",
+   "status": 200,
+   "bytes": 147,
+   "gzip_bytes": 127,
+   "first_ms": 3.1,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/users",
+   "status": 200,
+   "bytes": 2181,
+   "gzip_bytes": 665,
+   "first_ms": 4.1,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/users/pending",
+   "status": 200,
+   "bytes": 12,
+   "gzip_bytes": 32,
+   "first_ms": 3.3,
+   "warm_ms": 3.3,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/wallet-access",
+   "status": 403,
+   "bytes": 71,
+   "gzip_bytes": 88,
+   "first_ms": 3.6,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/work-programme/approvals",
+   "status": 200,
+   "bytes": 26,
+   "gzip_bytes": 46,
+   "first_ms": 4.0,
+   "warm_ms": 4.0,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.4,
+   "warm_ms": 3.6,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/work-programme/helpers/latest-rate",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 103,
+   "first_ms": 3.9,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/work-programme/helpers/site-achieved-suggestion",
+   "status": 422,
+   "bytes": 174,
+   "gzip_bytes": 112,
+   "first_ms": 3.8,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/work-programme/site-config",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 3.7,
+   "warm_ms": 3.3,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/work-programme/site-stages-dropdown/{site_id}",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.3,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/work-programme/sites/{site_id}/alerts",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/work-programme/sites/{site_id}/inventory-match",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.3,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/work-programme/sites/{site_id}/progress-snapshot",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.5,
+   "warm_ms": 3.5,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/work-programme/sites/{site_id}/schedule-summary",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.5,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/work-programme/sites/{site_id}/stages",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.7,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.0
+  },
+  {
+   "path": "/api/work-programme/sites/{site_id}/timeline-grid",
+   "status": 403,
+   "bytes": 47,
+   "gzip_bytes": 67,
+   "first_ms": 3.8,
+   "warm_ms": 3.7,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 2.5
+  },
+  {
+   "path": "/api/work-programme/stages",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 3.7,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/work-programme/stages/{stage_id}",
+   "status": 200,
+   "bytes": 387,
+   "gzip_bytes": 272,
+   "first_ms": 4.5,
+   "warm_ms": 4.4,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/work-programme/stages/{stage_id}/achieved-monthly",
+   "status": 200,
+   "bytes": 605,
+   "gzip_bytes": 263,
+   "first_ms": 4.4,
+   "warm_ms": 4.5,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/work-programme/stages/{stage_id}/materials",
+   "status": 200,
+   "bytes": 677,
+   "gzip_bytes": 408,
+   "first_ms": 5.4,
+   "warm_ms": 4.9,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 4.0
+  },
+  {
+   "path": "/api/work-programme/stages/{stage_id}/plan-monthly",
+   "status": 200,
+   "bytes": 881,
+   "gzip_bytes": 323,
+   "first_ms": 4.7,
+   "warm_ms": 4.6,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/work-programme/templates",
+   "status": 200,
+   "bytes": 16,
+   "gzip_bytes": 36,
+   "first_ms": 3.9,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/wp-reports/M1-target-vs-executed",
+   "status": 200,
+   "bytes": 8423,
+   "gzip_bytes": 1225,
+   "first_ms": 6.9,
+   "warm_ms": 9.1,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 8.0
+  },
+  {
+   "path": "/api/wp-reports/M2-material-by-stage",
+   "status": 200,
+   "bytes": 2516,
+   "gzip_bytes": 759,
+   "first_ms": 8.2,
+   "warm_ms": 7.7,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 6.5
+  },
+  {
+   "path": "/api/wp-reports/M3-monthly-trend",
+   "status": 200,
+   "bytes": 4876,
+   "gzip_bytes": 668,
+   "first_ms": 7.5,
+   "warm_ms": 7.2,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/wp-reports/R1-stage-stock-summary",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 3.9,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/wp-reports/R2-stage-material-inflow",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 4.0,
+   "warm_ms": 3.9,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/wp-reports/R3-stage-consumption-vs-target",
+   "status": 422,
+   "bytes": 93,
+   "gzip_bytes": 102,
+   "first_ms": 4.1,
+   "warm_ms": 3.6,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/wp-reports/S1-stock-vs-planned",
+   "status": 200,
+   "bytes": 1070,
+   "gzip_bytes": 488,
+   "first_ms": 6.8,
+   "warm_ms": 7.1,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/wp-reports/S2-upcoming-need",
+   "status": 200,
+   "bytes": 561,
+   "gzip_bytes": 370,
+   "first_ms": 6.8,
+   "warm_ms": 7.0,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/wp-reports/S3-availability-risk",
+   "status": 200,
+   "bytes": 995,
+   "gzip_bytes": 508,
+   "first_ms": 6.7,
+   "warm_ms": 6.8,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/wp-reports/S4-movement-variance",
+   "status": 200,
+   "bytes": 2691,
+   "gzip_bytes": 540,
+   "first_ms": 6.6,
+   "warm_ms": 7.1,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/wp-reports/S5-excess-stock",
+   "status": 200,
+   "bytes": 551,
+   "gzip_bytes": 386,
+   "first_ms": 7.6,
+   "warm_ms": 7.1,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.0
+  },
+  {
+   "path": "/api/wp-reports/T1-planned-vs-achieved",
+   "status": 200,
+   "bytes": 2668,
+   "gzip_bytes": 800,
+   "first_ms": 8.2,
+   "warm_ms": 8.0,
+   "server_first_ms": 7.0,
+   "server_warm_ms": 7.0
+  },
+  {
+   "path": "/api/wp-reports/T2-slippage",
+   "status": 200,
+   "bytes": 2333,
+   "gzip_bytes": 802,
+   "first_ms": 7.5,
+   "warm_ms": 7.7,
+   "server_first_ms": 6.0,
+   "server_warm_ms": 6.5
+  },
+  {
+   "path": "/api/wp-reports/catalog",
+   "status": 200,
+   "bytes": 1411,
+   "gzip_bytes": 548,
+   "first_ms": 4.4,
+   "warm_ms": 4.2,
+   "server_first_ms": 3.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/wp-reports/party-purchases",
+   "status": 200,
+   "bytes": 399,
+   "gzip_bytes": 266,
+   "first_ms": 5.4,
+   "warm_ms": 4.8,
+   "server_first_ms": 4.0,
+   "server_warm_ms": 3.5
+  },
+  {
+   "path": "/api/wp-reports/party-purchases/documents",
+   "status": 422,
+   "bytes": 90,
+   "gzip_bytes": 100,
+   "first_ms": 3.9,
+   "warm_ms": 3.7,
+   "server_first_ms": 2.0,
+   "server_warm_ms": 3.0
+  },
+  {
+   "path": "/api/wp-reports/real-stock-status",
+   "status": 200,
+   "bytes": 395,
+   "gzip_bytes": 244,
+   "first_ms": 6.8,
+   "warm_ms": 7.5,
+   "server_first_ms": 5.0,
+   "server_warm_ms": 6.0
+  }
+ ]
+}

@@ -21,6 +21,7 @@ import kharcha_live
 from profit_rules import (GOVT_INCOME_EXPR, GOVT_COST_EXPR, advance_rows, supplier_advance_rows, independent_payment_query,
                           is_wallet_kharch, wallet_move, pc_by_site, supplier_payments_by_site)
 import asyncio
+import copy
 import time
 import json
 import logging
@@ -70,7 +71,22 @@ def _rule_change(moved, supplier_advance, nsc, other, pc, bills, status):
 # CANONICAL FUNCTION — single source of truth for Part-B Site Table
 # ══════════════════════════════════════════════════════════════════════════════
 
-async def compute_partb_site_table(
+async def compute_partb_site_table(company_id: str, from_date: str, to_date: str, site_ids: list = None, user: dict = None, rule: str = "v26"):
+    """Same answer, worked out once per read: a GET that asks for the same table again (Site trace: once per traced line)
+    gets its own copy of the first result. Saves never reuse it (GET reads only, and a read overlapped by a save is retried)."""
+    from business_commands.context import request_context
+    context = request_context.get()
+    if context is None or context.get("method") != "GET" or "read_revision" not in context:
+        return await _compute_partb_site_table(company_id, from_date, to_date, site_ids, user, rule)
+    who = json.dumps(user, sort_keys=True, default=str) if user is not None else None   # the whole person: same rights, same answer
+    key = ("partb_site_table", company_id, from_date, to_date, tuple(site_ids) if site_ids else None, who, rule)
+    memo = context.setdefault("partb_memo", {})
+    if key not in memo:
+        memo[key] = asyncio.ensure_future(_compute_partb_site_table(company_id, from_date, to_date, site_ids, user, rule))
+    return copy.deepcopy(await asyncio.shield(memo[key]))
+
+
+async def _compute_partb_site_table(
     company_id: str,
     from_date: str,
     to_date: str,

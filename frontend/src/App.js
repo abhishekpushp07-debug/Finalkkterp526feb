@@ -185,7 +185,11 @@ if (typeof window !== 'undefined') {
 }
 
 // Layout & Components
-import Layout from './components/Layout';
+// App frame (sidebar, search, history) is its own file: the login screen opens without it, and it is fetched
+// right away for a signed-in visit or while the phone number is typed, so it is ready when the first screen is.
+const Layout = lazyRetry(() => import('./components/Layout'));
+if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/ceo')
+  && (window.location.pathname.startsWith('/login') || window.localStorage.getItem('token'))) Layout.preload();
 import { PermissionGate } from './components/PermissionGate';
 import { DirectBillGate } from './components/bills/DirectBillSwitch';
 

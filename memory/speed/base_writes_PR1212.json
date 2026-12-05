@@ -1,0 +1,76 @@
+{
+ "company": "PR1212",
+ "made_at": "2026-12-05 18:25",
+ "steps": [
+  {
+   "step": "project create",
+   "ms": 27.8,
+   "server_ms": 23.0
+  },
+  {
+   "step": "site create",
+   "ms": 33.2,
+   "server_ms": 29.0
+  },
+  {
+   "step": "unit create",
+   "ms": 29.1,
+   "server_ms": 24.0
+  },
+  {
+   "step": "category create",
+   "ms": 35.0,
+   "server_ms": 31.0
+  },
+  {
+   "step": "item create",
+   "ms": 32.2,
+   "server_ms": 29.0
+  },
+  {
+   "step": "party create",
+   "ms": 30.8,
+   "server_ms": 25.0
+  },
+  {
+   "step": "bank create",
+   "ms": 25.2,
+   "server_ms": 20.0
+  },
+  {
+   "step": "challan create",
+   "ms": 52.9,
+   "server_ms": 49.0
+  },
+  {
+   "step": "challan approve",
+   "ms": 27.8,
+   "server_ms": 20.0
+  },
+  {
+   "step": "challan to bill",
+   "ms": 41.3,
+   "server_ms": 37.0
+  },
+  {
+   "step": "payment create",
+   "ms": 39.4,
+   "server_ms": 36.0
+  },
+  {
+   "step": "party ledger after save",
+   "ms": 17.0,
+   "server_ms": 14.0
+  },
+  {
+   "step": "bills list after save",
+   "ms": 10.8,
+   "server_ms": 8.0
+  },
+  {
+   "step": "payments list after save",
+   "ms": 10.6,
+   "server_ms": 7.0
+  }
+ ]
+}

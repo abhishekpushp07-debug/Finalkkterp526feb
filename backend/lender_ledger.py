@@ -1,6 +1,7 @@
 """Lender statement: native principal, engine-dated interest, openings and cash; read-only."""
-from collections import defaultdict
 import asyncio
+import copy
+import json
 from datetime import date, timedelta
 
 from fastapi import HTTPException
@@ -20,6 +21,8 @@ EVENTS = (("loan_disbursements_v2", "draws", "date"), ("loan_payments_v2", "paym
 
 async def loan_sources(cid, loans):
     result = {l["id"]: {key: [] for _, key, _ in EVENTS} for l in loans}
+    if not result:   # no loans: nothing to read (each read would ask for loan_id in [])
+        return result
     query = {"company_id": cid, "loan_id": {"$in": list(result)}}
     from rejected_rule import counting_for
     fetched = await asyncio.gather(*(complete(collection, counting_for(collection, query)) for collection, _, _ in EVENTS))
@@ -111,15 +114,50 @@ def legacy_interest(loan, src, as_of):
     return rows
 
 
+async def read_site_names(cid):
+    return {s["id"]: s["name"] for s in await complete("sites", {"company_id": cid}, 10000, {"_id": 0, "id": 1, "name": 1})}
+
+
+async def site_names(cid):
+    """Site id -> name, read once per request (a dues report asks for every lender at once; sites do not change mid-read)."""
+    from business_commands.context import request_context
+    context, key = request_context.get(), f"lender_site_names:{cid}"
+    if context is None:
+        return await read_site_names(cid)
+    if key not in context:   # the first asker reads; lenders asked at the same moment wait for that same read
+        context[key] = asyncio.ensure_future(read_site_names(cid))
+    return await context[key]
+
+
+async def read_lender_loans(cid, party_id, scope):
+    loans = await complete("loans_v2", {"company_id": cid, "lender_party_id": party_id, **scope}, 1000)
+    return loans, await loan_sources(cid, loans)
+
+
+async def lender_loans(cid, party_id, scope):
+    """A lender's loans and their dated events, read once per GET (a statement for the period and one up to its start
+    ask for the same rows); every asker gets its own copy."""
+    from business_commands.context import request_context
+    context = request_context.get()
+    if context is None or context.get("method") != "GET" or "read_revision" not in context:
+        return await read_lender_loans(cid, party_id, scope)
+    memo = context.setdefault("lender_loans_memo", {})
+    key = (cid, party_id, json.dumps(scope, sort_keys=True, default=str))
+    if key not in memo:
+        memo[key] = asyncio.ensure_future(read_lender_loans(cid, party_id, scope))
+    return copy.deepcopy(await asyncio.shield(memo[key]))
+
+
 async def lender_ledger(user, party, date_from=None, date_to=None, site_ids=None, *, limit=500, page=1):
     validate_period(date_from, date_to)
     cid = user["company_id"]
     scope = site_scope(user, site_ids)
     selected = scope.get("site_id", {}).get("$in", [])
-    loans = await complete("loans_v2", {"company_id": cid, "lender_party_id": party["id"], **scope}, 1000)
-    src = await loan_sources(cid, loans)
-    payments = await complete("payments", counting({"company_id": cid, "party_id": party["id"], "source_loan_payment_id": {"$exists": False}, **scope}))
-    sites = {s["id"]: s["name"] for s in await complete("sites", {"company_id": cid}, 10000, {"_id": 0, "id": 1, "name": 1})}
+    # Loans, other payments and site names do not depend on each other: one concurrent round trip.
+    (loans, src), payments, sites = await asyncio.gather(
+        lender_loans(cid, party["id"], scope),
+        complete("payments", counting({"company_id": cid, "party_id": party["id"], "source_loan_payment_id": {"$exists": False}, **scope})),
+        site_names(cid))
     latest = [d for l in loans for d in [l["start_date"], *[e.get("date") or e.get("effective_date") or "" for k in ("draws", "payments", "rates", "overrides") for e in src[l["id"]][k]],
                                           *[e["effective_date"] for e in l.get("opening_events", []) + l.get("interest_openings", [])]]]
     as_of = date_to or max([date.today().isoformat(), *latest, *[p["payment_date"] for p in payments]])

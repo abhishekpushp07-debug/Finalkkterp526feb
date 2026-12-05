@@ -841,6 +841,8 @@ async def access_audit_indexes():
     for field in ("module_name", "record_id", "user_id"):
         await raw_db.audit_logs.create_index([("company_id", 1), ("audit_version", 1), (field, 1), ("created_at", -1), ("id", -1)], name=f"global_audit_{field}")
     await raw_db.audit_logs.create_index([("company_id", 1), ("audit_version", 1), ("created_at", -1), ("id", -1)], name="global_audit_cursor")
+    # Sign-in counts / last sign-in per person read only sign-in rows, not the company's whole history.
+    await raw_db.audit_logs.create_index([("company_id", 1), ("module", 1), ("action", 1), ("user_id", 1), ("created_at", -1)], name="audit_signins_by_user")
     await activate_granted_pending()
 
 
