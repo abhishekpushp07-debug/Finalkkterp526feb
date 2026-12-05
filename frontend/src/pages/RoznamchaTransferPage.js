@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { todayIST } from '../utils/istDate';
+import { RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -78,6 +79,7 @@ const RoznamchaTransferPage = () => {
           <p className="text-sm text-slate-500">Move cash between wallets (NOT an expense)</p>
         </div>
       </div>
+      {editing?.statuses?.includes('rejected') && <RejectedNote status="rejected" testId="transfer-edit-rejected-note" fix="Edit karke (dono taraf saath)" />}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">

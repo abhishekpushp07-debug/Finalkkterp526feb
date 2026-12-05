@@ -75,7 +75,7 @@ async def edit_transfer(transfer_id, req, user):
                        "narration": req.narration or f"Received from {src['name']}", "revision": int(credit.get("revision") or 1) + 1},
     }
     for leg_id, values in sides.items():
-        await db.roznamcha_entries.update_one({"company_id": cid, "id": leg_id}, {"$set": values, "$unset": UNCHECK})
+        await db.roznamcha_entries.update_one({"company_id": cid, "id": leg_id}, {"$set": values, "$unset": {**UNCHECK, "source_rejected": ""}})  # a Rejected transfer counts again
     from routers.roznamcha import _recalc_balance
     for wallet_id in {debit["wallet_id"], credit["wallet_id"], src["id"], dst["id"]}:
         await _recalc_balance(wallet_id, cid)

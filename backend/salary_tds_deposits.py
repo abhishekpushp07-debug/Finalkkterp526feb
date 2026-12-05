@@ -157,7 +157,7 @@ async def edit_deposit(user, deposit_id, req):
         raise HTTPException(409, "A cancelled deposit or a cancel entry is not edited")
     if revive:
         from salary_tds_rejects import free_to_hold
-        await free_to_hold(cid, before, "Edit nahi ho saka")
+        await free_to_hold(cid, before, "Edit nahi ho saka", reference=False)
         known = {x["id"]: x for x in (await salary_tds.positions(user, today()))[0]}
         for line in before.get("lines") or []:
             x = known.get(line["slip_id"])

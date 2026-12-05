@@ -19,6 +19,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { useAuth } from '../context/AuthContext';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
 import { WalletSpendEditDialog } from '../components/wallet/WalletSpendEditDialog';
+import { AdjustmentEditDialog } from '../components/wallet/AdjustmentEditDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
 
@@ -38,9 +39,10 @@ const RoznamchaLedgerPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { sites } = useSite();
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const canReverse = hasPermission('finance.roznamcha.edit');
   const [spendEditing, setSpendEditing] = useState(null);
+  const [adjEditing, setAdjEditing] = useState(null);
   const [reversing, setReversing] = useState(null);
   const [wallet, setWallet] = useState(null);
   const [entries, setEntries] = useState([]);
@@ -214,6 +216,8 @@ const RoznamchaLedgerPage = () => {
                     )}
                     {canReverse && e.is_expense && e.entry_type === 'DEBIT' && e.expense_id && !e.reversed && <ScopedControl policy={{ permission: 'finance.roznamcha.edit' }} type="button"
                       onClick={() => setSpendEditing(e)} className="ml-1.5 text-[11px] font-semibold text-teal-700 underline" data-testid={`ledger-edit-spend-${i}`}>Edit</ScopedControl>}
+                    {canReverse && user?.is_admin && e.sub_type === 'ADJUSTMENT' && !e.source_module && <ScopedControl policy={{ permission: 'finance.roznamcha.edit' }} type="button"
+                      onClick={() => setAdjEditing(e)} className="ml-1.5 text-[11px] font-semibold text-teal-700 underline" data-testid={`ledger-edit-adjustment-${i}`}>Edit</ScopedControl>}
                     {canReverse && e.transfer_id && !e.source_module && <Link to={`/roznamcha/transfer?edit=${e.transfer_id}`} className="ml-1.5 text-[11px] font-semibold text-indigo-700 underline" data-testid={`ledger-edit-transfer-${i}`}>Edit</Link>}
                   </td>
                   <td className={`py-2.5 px-3 text-right font-semibold text-emerald-700 ${e.source_rejected ? 'line-through opacity-50' : ''}`}>{e.entry_type === 'CREDIT' ? formatCurrency(e.amount) : ''}</td>
@@ -279,6 +283,7 @@ const RoznamchaLedgerPage = () => {
       >
             <WalletExpenseForm walletId={walletId} sites={sites} onCancel={() => setShowExpense(false)} onSaved={() => { setShowExpense(false); load(); }} />
       </ReportModal>
+      {adjEditing && <AdjustmentEditDialog entry={adjEditing} onClose={() => setAdjEditing(null)} onDone={() => { setAdjEditing(null); load(); }} />}
       {spendEditing && <WalletSpendEditDialog entry={spendEditing} onClose={() => setSpendEditing(null)} onDone={() => { setSpendEditing(null); load(); }} />}
       <ReverseKharchDialog kind="wallet" entry={reversing} onClose={() => setReversing(null)} onDone={() => { setReversing(null); load(); }} />
     </div>

@@ -317,3 +317,23 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - tests/test_rejected_salary_tds_iter397.py 7/7. Regressions: salary TDS iter327/328/329/330/331/378 34/34; iter374 4/4 after a
   fixture fix (BILL00136 Rs 30 was used up by kept runs: now Rs 1 -> 2 a run, skip when < 2 left).
 - Kept fixtures: D2 STD00099 Rejected (its line in D4), X5 STD00103 Rejected cancel (D5 live again).
+- Tester iteration_398: backend 10/10 main + UI 100%; found 1 HIGH: revive Edit checked the OLD bank+reference (blocked an Edit with
+  a NEW reference). Fixed: free_to_hold(reference=False) on revive (the Edit's own reference check covers the new one); follow() of a
+  Rejected cancel turns DuplicateKeyError into a clean 409 (journal undoes the Reject). Reruns: tester extra 2/2, main 10/10, iter397 7/7.
+  Twin X vs Y (225 reads): only Checking / operations workload + known order ties + CA file timestamp differ.
+- TDS DEPOSITS POCKET: DONE.
+
+## 2026-12-05 — Phase 3 pocket: own wallet entries (roznamcha_entries: wallet transfers + adjustments "Wallet top-up")
+- wallet_entry_rejects.py: one decision for both transfer legs (sync of the Checking fields on the twin leg: flag path + main path);
+  final Reject marks every leg source_rejected (the established Rejected-cash flag every wallet reader already leaves out via live())
+  and recalculates balances; waits (409) while the wallet that got the money has spent it (lowest day-end balance < 0).
+- roznamcha_entries NOT added to RULE_ON on purpose: linked cash legs may keep a stale 'rejected' status after their source's Edit
+  cleared the flag, so counting_for readers would drop them. The flag is the one rule for wallet lines.
+- Edit: transfer Edit unsets source_rejected (both legs count again, Checking reset). NEW PUT /api/roznamcha/adjustment/{entry_id}
+  (admin, like creating; finance.roznamcha.edit policy): amount / date / reason, cash checks, back to Checking, flag cleared.
+- opening_sources.first_activity: a Rejected wallet line is no activity.
+- UI: ledger Edit for adjustments (AdjustmentEditDialog.jsx, ScopedControl), transfer edit page RejectedNote; ledger already strikes
+  Rejected lines ("Rejected: cash wapas").
+- tests/test_rejected_wallet_entries_iter399.py 6/6. Regressions: wallet/kharcha 8 files 81 passed 6 skipped (known data-state skips);
+  iter367/369/369extra pass after fixing iter367's stale assertion (loan_payments_v2 switched on in the loans pocket -> labour_register).
+  test_wallet_kharch_maker_checker.py: 15 fail on 401 = obsolete WA2606 login without PIN (Phase 9 test hygiene, not this pocket).

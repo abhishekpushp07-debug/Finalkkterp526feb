@@ -83,6 +83,8 @@ async def first_activity(cid, kind, source_id, site_id=None, stage_id=None):
         query = {"company_id": cid, field: source_id}
         if collection == "fd_master":
             query["funding_basis"] = {"$nin": ["record_only", "opening_balance"]}
+        if collection == "roznamcha_entries":
+            query["source_rejected"] = {"$ne": True}   # a Rejected wallet line is no activity
         if kind in ("party", "stock") and site_id:
             query["site_id"] = site_id
         if kind == "stock":

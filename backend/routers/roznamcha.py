@@ -9,6 +9,7 @@ RULES:
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from wallet_entry_rejects import AdjustmentEdit
 from typing import List, Optional
 from datetime import datetime, timezone
 from collections import defaultdict
@@ -525,6 +526,12 @@ async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_cur
     await create_audit_log(cid, "roznamcha_adjustment", entry["id"], "create", user["id"], user["name"], after_data=serialize_doc(entry))
     from wallet_access import balance_or_none
     return {"message": "Adjustment recorded", "entry_id": entry["id"], "wallet_balance": await balance_or_none(user, wallet, new_bal)}
+
+
+@router.put("/adjustment/{entry_id}")
+async def edit_adjustment(entry_id: str, req: AdjustmentEdit, user: dict = Depends(get_current_user)):
+    from wallet_entry_rejects import edit_adjustment as run
+    return await run(entry_id, req, user)
 
 
 # ═══════════════════════════════════════

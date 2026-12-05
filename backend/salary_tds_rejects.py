@@ -5,6 +5,7 @@ the deposit is live again (back in Checking) and the cancel entry can be Edited 
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
 
 from deps import create_audit_log, db
 from rejected_rule import REJECTED, counting
@@ -23,12 +24,12 @@ def stamp():
     return datetime.now(timezone.utc).isoformat()
 
 
-async def free_to_hold(cid, deposit, verb):
-    """The deposit can hold its slip lines and challan reference again: nothing else took them, and every slip still counts."""
+async def free_to_hold(cid, deposit, verb, reference=True):
+    """The deposit can hold its slip lines (and, coming back unchanged, its challan reference) again: nothing else took them, and every
+    slip still counts. An Edit brings its own reference, checked by the Edit itself."""
     ids = [x["slip_id"] for x in deposit.get("lines") or []]
-    other = await db.salary_tds_deposits.find_one({"company_id": cid, "active": True, "id": {"$ne": deposit["id"]},
-                                                   "$or": [{"lines.slip_id": {"$in": ids}},
-                                                           {"bank_account_id": deposit.get("bank_account_id"), "reference": deposit.get("reference")}]},
+    taken = [{"lines.slip_id": {"$in": ids}}] + ([{"bank_account_id": deposit.get("bank_account_id"), "reference": deposit.get("reference")}] if reference else [])
+    other = await db.salary_tds_deposits.find_one({"company_id": cid, "active": True, "id": {"$ne": deposit["id"]}, "$or": taken},
                                                   {"_id": 0, "deposit_no": 1})
     if other:
         raise HTTPException(409, f"{verb}: is deposit ki lines ya challan reference ab deposit {other.get('deposit_no') or ''} me hain")
@@ -60,10 +61,13 @@ async def follow(user, entry, outcome):
         return
     record = {"cancel_id": entry["id"], "cancel_no": entry.get("deposit_no") or "", "date": entry.get("deposit_date"), "reason": entry.get("reason"),
               "rejected_by": user["id"], "rejected_by_name": user.get("name", ""), "rejected_at": now}
-    done = await db.salary_tds_deposits.update_one(
-        {"company_id": cid, "id": entry["reverses_deposit_id"], "cancelled_by_id": entry["id"]},
-        {"$set": {"active": True, "checked_status": "unchecked", "updated_at": now}, "$unset": {**UNCANCEL, **UNCHECK},
-         "$push": {"rejected_cancels": record}})
+    try:
+        done = await db.salary_tds_deposits.update_one(
+            {"company_id": cid, "id": entry["reverses_deposit_id"], "cancelled_by_id": entry["id"]},
+            {"$set": {"active": True, "checked_status": "unchecked", "updated_at": now}, "$unset": {**UNCANCEL, **UNCHECK},
+             "$push": {"rejected_cancels": record}})
+    except DuplicateKeyError:   # the save journal undoes the Reject with this error
+        raise HTTPException(409, "Final Reject ruka hai: is deposit ki lines ya challan reference ab doosre deposit me hain") from None
     if done.modified_count:
         await create_audit_log(cid, "salary_tds_deposit", entry["reverses_deposit_id"], "cancel_rejected", user["id"], user.get("name", ""),
                                {"cancelled_by_id": entry["id"]}, {"status": "live again", **record})

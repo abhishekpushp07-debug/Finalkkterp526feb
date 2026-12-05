@@ -1367,6 +1367,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "salary_tds_deposits":
         from salary_tds_rejects import guard as salary_tds_guard
         await salary_tds_guard(user, entry, outcome)
+    if module == "roznamcha_entries":
+        from wallet_entry_rejects import guard as wallet_entry_guard
+        await wallet_entry_guard(user, entry, outcome)
     if module in ("bills", "challans"):
         from stock_rejects import guard as stock_guard
         await stock_guard(user, module, entry, outcome)
@@ -1427,6 +1430,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         if module == "pc_entries":
             from pc_cash import settle as pc_settle
             await pc_settle(user, entry_id)
+        if module == "roznamcha_entries":
+            from wallet_entry_rejects import sync as wallet_entry_sync
+            await wallet_entry_sync(user, entry, fields)
         # Audit log for flag
         await db.verification_audit.insert_one({
             "id": str(uuid.uuid4()), "request_id": request_id,
@@ -1534,6 +1540,10 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "salary_tds_deposits":
         from salary_tds_rejects import follow as salary_tds_follow
         await salary_tds_follow(user, entry, outcome)
+    if module == "roznamcha_entries":
+        from wallet_entry_rejects import follow as wallet_entry_follow, sync as wallet_entry_sync
+        await wallet_entry_sync(user, entry, fields)
+        await wallet_entry_follow(user, entry, outcome)
     if module == "govt_receipts":
         from govt_rejects import follow as govt_follow
         await govt_follow(user, entry, outcome)

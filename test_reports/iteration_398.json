@@ -1,0 +1,37 @@
+{
+  "summary": "Independent T2T test of the Phase 3 Salary TDS deposit Rejected rule on ST7301, using new TEST staff (7 + 2 slips, month 2026-11) and real 31-second Checking reviews. Backend: 10/10 in the main file plus 1 failed and 1 skipped in the extra file. Covered items 1-8: a final Rejected deposit counts nowhere (register line, salary_deposits, tiles, bank book, pending blocked ''); a Rejected deposit cannot be cancelled (409 Edit); a cancelled deposit in 2nd Opinion cannot be final Rejected (409 'cancel ho chuka', stays flagged); a Rejected cancel makes its deposit live again (rejected_cancels 1, bank book shows only the deposit, cancel again -> 409 Edit); a cancel's final Reject waits on the LINE (names D6) and also on the BANK+REFERENCE (names D8), then goes through once those are cancelled; Edit revives a Rejected deposit and is refused 409 when its line is taken (names D4); Edit resend of a Rejected cancel (checker / 2nd checker -> 403, short reason -> 400, date before the deposit -> 400, success -> deposit cancelled again, revision 2, gone from /rejected, editing it again -> 409); /rejected kinds are right and the supervisor without finance.salary.view gets 403. NEW BUG: a Rejected deposit cannot be revived by Edit with a NEW reference once its OLD bank+reference is used by another live deposit, even though its lines are free. UI (item 9) passes fully. Item 10 (bill guard) was checked by code review only.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "PUT /api/salary-tds/deposits/{id} (revive a Rejected deposit)", "issue": "Returns 409 'Edit nahi ho saka: is deposit ki lines ya challan reference ab deposit STD00146 me hain' when only the deposit's OLD bank+reference was reused by another live deposit, even when the Edit gives a NEW reference and the slip lines are free. So the owner rule 'a Rejected entry is fixed by Edit' fails in this case. Reproduced: DK STD00145 (Rejected), DL STD00146 reuses its reference, Edit DK with reference TEST-<tag>-DK2 -> 409.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "Checking verify salary_tds_deposits (follow after a final Reject of a cancel)", "issue": "guard() checks free_to_hold before the Checking writes, but follow() sets the deposit active=True afterwards with no handling of DuplicateKeyError. If another deposit takes the line or reference between those two steps, the unique partial indexes raise inside follow after the cancel is already marked rejected, giving a 500 and a half-done state. The company save lock (423) probably prevents this; worth confirming or wrapping it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "EditSalaryTdsDialog", "issues": ["Uses the browser's native <input type=date> instead of the shadcn calendar. This is the existing pattern in this app, so low priority."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_salary_tds_t2t_iter398.py", "/app/backend/tests/test_rejected_salary_tds_t2t_extra_iter398.py", "/app/test_reports/pytest/iter398.xml", "/app/test_reports/pytest/iter398_extra.xml"],
+  "action_items": [
+    "In salary_tds_deposits.edit_deposit, revive branch: when calling free_to_hold, check the NEW bank_id + reference from the Edit body, not the stored old ones. For example, work out bank_id/reference first, then call free_to_hold(cid, {**before, 'bank_account_id': bank_id, 'reference': reference}, ...), or check only lines in free_to_hold for revive, since the later reference check at line ~176 already covers the new reference. Keep the old reference check in guard() for a Rejected cancel, because that deposit comes back with its own reference. Then rerun tests/test_rejected_salary_tds_t2t_extra_iter398.py, which should pass 2/2.",
+    "Optional: in salary_tds_rejects.follow, catch DuplicateKeyError (or confirm the company save lock covers guard -> follow)."
+  ],
+  "critical_code_review_comments": [
+    "salary_tds_rejects.free_to_hold is shared by the cancel-Reject guard (old reference is correct there) and the deposit revive Edit (it should use the edited reference). That shared use is the root cause of the HIGH bug.",
+    "refuse_cancel blocks any further cancel once a deposit has had any cancel entry. This matches the unique index salary_tds_one_cancel and the 'Edit the cancel entry' rule. OK.",
+    "supplier_settlement.guard_allocated_bill_edit now looks up bill_withholding_remittances through counting(...), so Rejected remittances no longer block the edit. Code-reviewed only (item 10), not run.",
+    "EditSalaryTdsDialog cancel mode sends bank/reference; the backend ignores them in resend_cancel. Harmless."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_salary_tds_t2t_iter398.py", "/app/backend/tests/test_rejected_salary_tds_t2t_extra_iter398.py"],
+  "success_rate": {"backend": "91% (10/11 run; 1 skipped because it depends on the failed one)", "frontend": "100%"},
+  "test_credentials": "ST7301 Owner 9111107301, Step Checker 9111107303, Step Checker Two 9111107304, S1 Site Supervisor 9111107302 (403 on /salary-tds/rejected). PIN from /app/memory/test_credentials.md",
+  "seed_data_creation": "ST7301 only, all TEST-prefixed, nothing deleted. Run T2T05051859: STD00130-STD00142 and 7 staff (set inactive). Extra run T2T05052304: STD00145 is Rejected and kept as the repro for the HIGH bug; STD00146 is live and reuses STD00145's reference; 2 staff set inactive. A first run (T2T05051543) was killed by a shell timeout after the first review round: STD00118-STD00128 are left in 2nd Opinion or unchecked, and its 7 staff were set inactive. UI test: Rejected cancel STD00138 was re-sent by Edit (now unchecked; STD00134 is cancelled again).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the pytest files as detached background jobs (setsid nohup ... &), because a foreground run over 120 s gets killed. Each review round needs 31 s. Rejected box testids work. STD00099 and STD00131 Edits correctly give 409 (line taken). STD00145 Edit with a new reference gives 409 = the bug. After the fix, edit STD00145 with any new reference: expect 200.",
+  "rca of the issue": "edit_deposit (revive) calls free_to_hold(cid, before, ...). free_to_hold looks for another active deposit matching before.bank_account_id + before.reference, which are the stored OLD values. The new reference in req is ignored there, so a reused old reference blocks the revive whatever the new reference is. Repro: Reject deposit DK twice -> make deposit DL with DK's bank+reference for a different slip -> PUT DK with a new reference -> 409 naming DL. Fix: check the edited bank+reference (or only lines) in the revive path."
+}
