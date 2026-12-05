@@ -51,12 +51,13 @@ async def check_expected_links(user, module, source, deleted=False):
                              "payments", "source_advance_settlement_id", "source_payment_id", ["finance.payment"],
                              [("advance_id", "source_staff_advance_id"), ("settlement_date", "payment_date"), ("bank_account_id", "bank_account_id")], signed_amount=-1)
     elif module == "fd_master":
-        await checks.amount("fd-closure", "FD closure bank receipt", "fd_cash_movements", {"fd_id": sid}, "amount",
+        from rejected_rule import counting
+        await checks.amount("fd-closure", "FD closure bank receipt", "fd_cash_movements", counting({"fd_id": sid}), "amount",
                             source.get("amount_received", source.get("maturity_received", 0)), ["finance.fd_bg"])
-        await checks.amount("fd-interest", "Actual FD interest postings", "fd_income", {"fd_id": sid}, "amount",
+        await checks.amount("fd-interest", "Actual FD interest postings", "fd_income", counting({"fd_id": sid}), "amount",
                             source.get("interest_earned", 0), ["finance.fd_bg"])
         await checks.mirrors("fd-interest-sources", "Dated FD interest source links", "fd_cash_movements",
-                             {"fd_id": sid, "interest_received": {"$ne": 0}}, "fd_income", "source_cash_movement_id", None, ["finance.fd_bg"],
+                             counting({"fd_id": sid, "interest_received": {"$ne": 0}}), "fd_income", "source_cash_movement_id", None, ["finance.fd_bg"],
                              [("fd_id", "fd_id"), ("interest_received", "amount"), ("movement_date", "income_date")])
         if source.get("closure_cash_id"):
             await checks.exists("fd-closure-link", "FD closure link", "fd_cash_movements",

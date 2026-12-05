@@ -262,3 +262,11 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Next: Phase 2 / Phase 3 only after owner approval.
 
 - 2026-12-04 Phase 2 pocket 2.1 Bills (final Rejected out of totals): DONE in Preview (iteration_364). Next: pocket 2.2 Challans.
+
+## 2026-12-06 — Phase 3 pocket: Loans final Rejected — DONE in Preview
+- `backend/loan_rejects.py`: one Checking decision for both faces of a repayment (loan_payments_v2 event + payments line); reversed repayment / drawdown not Rejected (409, Approve; reject the reversal instead); Rejected reversal = original stands, fixed by Edit (new reverse refused); final Reject waits (409 "rukta") when leaving the entry out breaks the dated loan timeline; old-contract loans not Rejected. Cash repayment / cash drawdown wallet legs follow (`rejected_cash.LINKS`).
+- Readers made rejection-aware: `loan_positions.loan_sources` (+ `without=`), loan_commands reverse guards, lender_ledger, routers/loans (stats / aggregates), loan_lifecycle reversal lookup, reports_simple, insights_drilldowns, source_action_service. Edit of a Rejected repayment (`loan_payment_edit.py`): adds it back to the timeline, both faces back to unchecked.
+- Polish after tester: new loan events stored with checked_status "unchecked"; loan History sorted date -> created_at -> id (cursor keeps same-day order); Rejected slip hides "unpaid" badge, Rejected advance hides "outstanding", "latest 50" typo, New Payment slip list limit 200.
+- Proof: tests/test_rejected_loans_iter391.py 5/5 (twice), tester tests/test_rejected_loans_t1_iter392.py 11/11 (after fixes), iter379/281/282/283/285 21/21; snapshots /root/sal/I.json, J2.json (rejected), K.json (twin absent): J2 vs K only Checking / exception counts, list order and timestamps. iteration_392 also confirmed all 6 salary UI items of iteration_390.
+- Old loan tests iter122/123 use deleted company XX0000: cannot run (not an app fault).
+- Next pocket: FD / BG.

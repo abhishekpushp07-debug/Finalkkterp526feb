@@ -1197,7 +1197,7 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
     bg_amount = None
     try:
         bg_result = await db.bg_expenses.aggregate([
-            {"$match": {"company_id": company_id}},
+            {"$match": counting({"company_id": company_id})},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
         ]).to_list(1)
         extra_dbq += 1

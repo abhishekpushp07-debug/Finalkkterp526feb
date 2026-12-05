@@ -207,7 +207,7 @@ async def other_expenses_summary(
         if s_ids:
             bg_q["site_id"] = {"$in": s_ids}
         bg_expense_docs = await db.bg_expenses.find(
-            bg_q, {"_id": 0, "amount": 1, "site_id": 1}
+            counting(bg_q), {"_id": 0, "amount": 1, "site_id": 1}
         ).to_list(None)
         bg_total = sum(e.get("amount", 0) for e in bg_expense_docs)
         bg_by_site_data = defaultdict(float)

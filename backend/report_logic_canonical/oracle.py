@@ -133,7 +133,7 @@ async def canonical_other_income(
     total = agg[0]["total"] if agg else 0
     doc_count = agg[0]["count"] if agg else 0
     fd_rows = await db.fd_income.aggregate([
-        {"$match": q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+        {"$match": counting(q)}, {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
         {"$project": {"_id": 0, "total": 1, "count": 1}}], maxTimeMS=10000).to_list(1)
     fd_interest = fd_rows[0]["total"] if fd_rows else 0
     total += fd_interest
@@ -398,7 +398,7 @@ async def canonical_bg_charges(
     _sq(q, site_ids)
     _dq(q, "expense_date", date_from, date_to)
     agg = await db.bg_expenses.aggregate([
-        {"$match": q},
+        {"$match": counting(q)},
         {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
     ]).to_list(1)
     total = round(agg[0]["total"] if agg else 0, 2)
@@ -516,7 +516,7 @@ async def canonical_fd_loss(company_id, date_from=None, date_to=None, site_ids=N
     _sq(query, site_ids)
     _dq(query, "movement_date", date_from, date_to)
     rows = await db.fd_cash_movements.aggregate([
-        {"$match": query}, {"$group": {"_id": None, "total": {"$sum": "$principal_loss"}}},
+        {"$match": counting(query)}, {"$group": {"_id": None, "total": {"$sum": "$principal_loss"}}},
         {"$project": {"_id": 0, "total": 1}}], maxTimeMS=10000).to_list(1)
     return round(rows[0]["total"] if rows else 0, 2), {"basis": "dated_explicit_deposit_principal_loss_including_contras_not_principal_cash"}
 

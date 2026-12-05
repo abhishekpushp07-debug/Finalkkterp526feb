@@ -149,7 +149,7 @@ async def income_drilldown(user, df, dt, s_filter, source_key=None):
         groups_raw[d.get("income_source") or "Other"].append({"date": str(d.get("income_date", ""))[:10], "site": names.get(d.get("site_id"), ""),
                                                              "description": d.get("description") or d.get("remarks") or "", "amount": money(d.get("total_amount"))})
     fq = {"company_id": user["company_id"], "income_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": list(names)}}
-    for f in await db.fd_income.find(fq, {"_id": 0}).to_list(None):
+    for f in await db.fd_income.find(counting(fq), {"_id": 0}).to_list(None):
         groups_raw["FD interest"].append({"date": str(f.get("income_date", ""))[:10], "site": names.get(f.get("site_id"), ""),
                                           "description": f.get("fd_number") or "FD interest", "amount": money(f.get("amount"))})
     if source_key:

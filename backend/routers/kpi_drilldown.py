@@ -431,7 +431,7 @@ def _days_left(day):
 
 # Same source as Insights cards #30/#31 (fd_master / bg_master, status ACTIVE): card and popup always agree.
 async def _drilldown_finance_fd(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    docs = await db.fd_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0}).to_list(500)
+    docs = await db.fd_master.find(counting({"company_id": cid, "status": "ACTIVE"}), {"_id": 0}).to_list(500)
     total = round(sum(d.get("principal_amount", 0) for d in docs), 2)
     groups = []
     for d in sorted(docs, key=lambda x: -x.get("principal_amount", 0)):
@@ -455,7 +455,7 @@ async def _drilldown_finance_fd(cid, df, dt, s_filter, site_map, site_list, *_a,
     }
 
 async def _drilldown_finance_bg(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    docs = await db.bg_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0}).to_list(500)
+    docs = await db.bg_master.find(counting({"company_id": cid, "status": "ACTIVE"}), {"_id": 0}).to_list(500)
     total = round(sum(d.get("bg_amount", 0) for d in docs), 2)
     groups = []
     for d in sorted(docs, key=lambda x: -x.get("bg_amount", 0)):

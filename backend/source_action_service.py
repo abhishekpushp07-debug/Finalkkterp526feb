@@ -47,7 +47,10 @@ async def action_options(user, module, source, resource, deleted=False):
         targets = [{"id": r["id"], "label": r["name"]} for r in rows if r["id"] != source.get("current_site_id")]
         if targets:
             options.append(option("assign_site", "Change equipment assignment", targets=targets))
-    if module == "fd_master":
+    from rejected_rule import counts as _counts
+    if module == "fd_master" and not _counts(source):
+        pass
+    elif module == "fd_master":
         if source.get("funding_basis") == "record_only":
             if source["status"] == "ACTIVE":
                 options.append(option("close_record", "Close record-only deposit"))
@@ -60,7 +63,7 @@ async def action_options(user, module, source, resource, deleted=False):
             if active:
                 r = active[-1]
                 options.append(option("reverse_release", "Reverse latest FD release", targets=[{"id": r["id"], "label": f"{r['movement_date']} · {r['amount']:.2f}"}]))
-    elif module == "bg_master" and source.get("linked_fd_id") and source["status"] == "ACTIVE":
+    elif module == "bg_master" and source.get("linked_fd_id") and source["status"] == "ACTIVE" and _counts(source):
         options.append(option("change_lien", "Change pledged FD collateral", amount=True))
     elif module == "staff_advances" and source.get("financial_contract_version") == 2:
         from rejected_rule import counting
@@ -150,7 +153,8 @@ async def perform_correction(module, record_id, req, user):
         return await cancel_recorded_posting(source, req, user)
     # BG explicit collateral is not cash; legacy links without a recorded amount
     # remain conservatively full-principal until this authorized change.
-    fd = await db.fd_master.find_one({"company_id": user["company_id"], "id": source["linked_fd_id"]}, {"_id": 0})
+    from rejected_rule import counting
+    fd = await db.fd_master.find_one(counting({"company_id": user["company_id"], "id": source["linked_fd_id"]}), {"_id": 0})
     if not fd or fd["status"] != "ACTIVE":
         raise HTTPException(409, "Active linked FD required")
     assert_site_access(user, fd["site_id"])

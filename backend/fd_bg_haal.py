@@ -41,7 +41,7 @@ def remaining(fd):
 
 def fd_money(fd, liens, hidden=False):
     """Held behind running BGs and free amount of a running FD. A record-only FD has no funded money; a hidden link is not disclosed."""
-    if fd.get("status") != "ACTIVE" or fd.get("funding_basis") == "record_only" or hidden:
+    if fd.get("status") != "ACTIVE" or fd.get("funding_basis") == "record_only" or hidden or fd.get("checked_status") == "rejected":
         return {"held": None, "free": None}
     held = money(sum(lien if lien is not None else fd.get("principal_amount") or 0 for lien in liens))
     return {"held": held, "free": money(remaining(fd) - held)}

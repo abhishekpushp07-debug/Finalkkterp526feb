@@ -734,13 +734,13 @@ async def company_detailed_analysis(
         "transfers": lambda: db.site_transfers_v2.find(tr_q, {"_id": 0,
             "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None),
         "other_income": lambda: db.other_income.find(counting(oi_q), {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(None),
-        "fd_income": lambda: db.fd_income.find(fd_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
-        "bg_site": lambda: db.bg_expenses.find(bg_q_site, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
+        "fd_income": lambda: db.fd_income.find(counting(fd_q), {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
+        "bg_site": lambda: db.bg_expenses.find(counting(bg_q_site), {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
         "interest": _interest,
-        "fd_moves": lambda: db.fd_cash_movements.find(fdl_q, {"_id": 0, "principal_loss": 1}).to_list(None),
-        "bg_all": lambda: db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(1000),
-        "fds": lambda: db.fd_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "principal_amount": 1}).to_list(500),
-        "bgs": lambda: db.bg_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "bg_amount": 1}).to_list(500),
+        "fd_moves": lambda: db.fd_cash_movements.find(counting(fdl_q), {"_id": 0, "principal_loss": 1}).to_list(None),
+        "bg_all": lambda: db.bg_expenses.find(counting({"company_id": cid}), {"_id": 0, "amount": 1}).to_list(1000),
+        "fds": lambda: db.fd_master.find(counting({"company_id": cid, "status": "ACTIVE"}), {"_id": 0, "principal_amount": 1}).to_list(500),
+        "bgs": lambda: db.bg_master.find(counting({"company_id": cid, "status": "ACTIVE"}), {"_id": 0, "bg_amount": 1}).to_list(500),
         "rate_bills": lambda: db.bills.find(counting(bill_q2), {"_id": 0,
             "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(None),
         "supplier_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"}),
@@ -2122,7 +2122,7 @@ async def partb_drilldown(
 
     elif field == "bg_amount":
         bgs = await db.bg_master.find(
-            {"company_id": cid, "status": "ACTIVE"},
+            counting({"company_id": cid, "status": "ACTIVE"}),
             {"_id": 0, "bg_no": 1, "issue_date": 1, "expiry_date": 1, "bg_amount": 1,
              "bank_name": 1, "beneficiary": 1, "purpose": 1, "status": 1}
         ).sort("issue_date", -1).to_list(1000)

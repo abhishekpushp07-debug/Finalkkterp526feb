@@ -72,9 +72,14 @@ async def history(loan_id: str, kind: str = Query("payments", pattern="^(payment
     query = {"company_id": user["company_id"], "loan_id": loan_id}
     if bool(before_date) != bool(before_id):
         raise HTTPException(400, "Both cursor fields are required")
-    if before_date:
-        query["$or"] = [{field: {"$lt": before_date}}, {field: before_date, "id": {"$lt": before_id}}]
-    rows = await db[collection].find(query, {"_id": 0}).sort([(field, -1), ("id", -1)]).limit(limit + 1).to_list(limit + 1)
+    if before_date:   # same-day rows keep the order they were made in
+        anchor = await db[collection].find_one({**query, "id": before_id}, {"_id": 0, "created_at": 1})
+        if not anchor:
+            raise HTTPException(400, "Cursor entry not found")
+        at = anchor["created_at"]
+        query["$or"] = [{field: {"$lt": before_date}}, {field: before_date, "created_at": {"$lt": at}},
+                        {field: before_date, "created_at": at, "id": {"$lt": before_id}}]
+    rows = await db[collection].find(query, {"_id": 0}).sort([(field, -1), ("created_at", -1), ("id", -1)]).limit(limit + 1).to_list(limit + 1)
     more, rows = len(rows) > limit, rows[:limit]
     if kind == "payments" and rows:
         reversals = await db.loan_payments_v2.find({"company_id": user["company_id"], "loan_id": loan_id,

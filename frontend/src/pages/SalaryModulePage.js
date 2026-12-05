@@ -406,7 +406,7 @@ const SalarySlipsPage = () => {
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
           <div className="md:hidden divide-y" data-testid="mobile-salary-slips">
             {slips.map(s => <article className="p-4 space-y-3 min-w-0" key={s.id} data-testid={`mobile-salary-slip-${s.id}`}>
-              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs text-right" data-testid={`mobile-salary-status-${s.id}`}>{s.payment_status}<span className="block"><CheckStatusText status={s.checked_status} testId={`mobile-salary-slip-check-${s.id}`} /></span></span></div>
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs text-right" data-testid={`mobile-salary-status-${s.id}`}>{s.checked_status !== 'rejected' && s.payment_status}<span className="block"><CheckStatusText status={s.checked_status} testId={`mobile-salary-slip-check-${s.id}`} /></span></span></div>
               <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ...(s.salary_entitlement != null && s.salary_entitlement !== s.net_salary ? [['Entitlement', s.salary_entitlement]] : []), ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
               <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button>
               {linesOf === s.id && <SlipLines slip={s} prefix="mobile-" />}
@@ -433,7 +433,7 @@ const SalarySlipsPage = () => {
                   <td className="p-3 text-right font-bold" data-testid={`salary-slip-net-${s.id}`}>{formatCurrency(s.net_salary)}{s.salary_entitlement != null && s.salary_entitlement !== s.net_salary && <span className="block text-[10px] font-normal text-slate-500" data-testid={`salary-slip-entitlement-${s.id}`}>Entitlement {formatCurrency(s.salary_entitlement)} before advance recovery</span>}</td>
                   <td className="p-3 text-right text-emerald-600">{formatCurrency(s.paid_amount)}</td>
                   <td className="p-3 text-right font-semibold" data-testid={`salary-slip-balance-${s.id}`}>{s.checked_status === 'rejected' ? <span className="text-red-600 text-xs">Rejected</span> : formatCurrency(s.balance)}</td>
-                  <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`}>{s.payment_status}</span><span className="block mt-1"><CheckStatusText status={s.checked_status} testId={`salary-slip-check-${s.id}`} /></span></td>
+                  <td className="p-3 text-center">{s.checked_status !== 'rejected' && <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`} data-testid={`salary-slip-pay-status-${s.id}`}>{s.payment_status}</span>}<span className="block mt-1"><CheckStatusText status={s.checked_status} testId={`salary-slip-check-${s.id}`} /></span></td>
                   <td className="p-3">
                     <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`salary-history-${s.id}`} />
                     {s.checked_status === 'rejected' && <span className="block text-[11px] text-red-600" data-testid={`salary-slip-rejected-${s.id}`}>Rejected: counts nowhere. Correct slip kariye.</span>}
@@ -791,7 +791,7 @@ const SalaryPaymentsPage = () => {
   // Load slips when staff selected
   useEffect(() => {
     if (formData.staff_id) {
-      api.get(`/api/salary-v2/slips?staff_id=${formData.staff_id}`).then(r => setSlipsList((r.data?.slips || []).filter(s => s.balance > 0 && s.checked_status !== 'rejected'))).catch(() => toast.error('Salary slips could not be loaded'));
+      api.get(`/api/salary-v2/slips?staff_id=${formData.staff_id}&limit=200`).then(r => setSlipsList((r.data?.slips || []).filter(s => s.balance > 0 && s.checked_status !== 'rejected'))).catch(() => toast.error('Salary slips could not be loaded'));
     }
   }, [formData.staff_id]);
 

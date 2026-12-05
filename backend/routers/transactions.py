@@ -1370,6 +1370,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "salary_slips":
         from slip_rejects import guard as slip_guard
         await slip_guard(user, entry, outcome)
+    if module in ("fd_master", "fd_cash_movements", "bg_master", "bg_charges"):
+        from fdbg_rejects import guard as fdbg_guard
+        await fdbg_guard(user, module, entry, request.checked_status, outcome)
     payout = line = None
     if module in ("salary_payments", "payments"):
         from salary_rejects import before_check as salary_before
@@ -1516,6 +1519,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module in ("p2_deals", "p2_receipts"):
         from p2_rejects import follow as p2_follow
         await p2_follow(user, module, entry, outcome)
+    if module in ("fd_master", "fd_cash_movements", "bg_master", "bg_charges"):
+        from fdbg_rejects import follow as fdbg_follow
+        await fdbg_follow(user, module, entry, outcome)
     if module == "pc_entries":
         from pc_entries import after_check
         await after_check(user["company_id"], entry, outcome, user)

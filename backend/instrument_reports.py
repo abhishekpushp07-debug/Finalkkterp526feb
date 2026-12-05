@@ -5,6 +5,7 @@ from fastapi import HTTPException
 
 from financial_report_common import complete, scoped, group, period_bounds, inside, known_sum, report
 from supplier_settlement import money
+from rejected_rule import counting, counts
 
 
 def bg_status(bg, cutoff):
@@ -43,17 +44,17 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
         raise HTTPException(400, "Minimum amount cannot exceed maximum amount")
     scope = scoped(user, site_ids)
     fds, bgs = await asyncio.gather(
-        complete("fd_master", {**scope, "start_date": {"$lte": end}}),
+        complete("fd_master", counting({**scope, "start_date": {"$lte": end}})),
         complete("bg_master", {**scope, "issue_date": {"$lte": end}}))
     fd_map, bg_map = {f["id"]: f for f in fds}, {b["id"]: b for b in bgs}
     movement_rows, charges, collateral_bgs, liens = await asyncio.gather(
-        complete("fd_cash_movements", {"company_id": user["company_id"], "fd_id": {"$in": list(fd_map)}, "movement_date": {"$lte": end}}),
-        complete("bg_charges", {"company_id": user["company_id"], "bg_id": {"$in": list(bg_map)}, "charge_date": {"$lte": end}}),
+        complete("fd_cash_movements", counting({"company_id": user["company_id"], "fd_id": {"$in": list(fd_map)}, "movement_date": {"$lte": end}})),
+        complete("bg_charges", counting({"company_id": user["company_id"], "bg_id": {"$in": list(bg_map)}, "charge_date": {"$lte": end}})),
         # Not returned: restricted collateral relationships must prevent a false free balance.
-        complete("bg_master", {"company_id": user["company_id"], "linked_fd_id": {"$in": list(fd_map)}, "issue_date": {"$lte": end}}),
+        complete("bg_master", counting({"company_id": user["company_id"], "linked_fd_id": {"$in": list(fd_map)}, "issue_date": {"$lte": end}})),
         complete("bg_lien_events", {"company_id": user["company_id"], "bg_id": {"$in": list(bg_map)}}))
     moves_by_fd, liens_by_bg, linked = group(movement_rows, "fd_id"), group(liens, "bg_id"), group(collateral_bgs, "linked_fd_id")
-    fd_positions, bg_positions, links, missing = [], [], [], []
+    fd_positions, bg_positions, links, missing, rejected_bgs = [], [], [], [], []
     for fd in fds:
         moves = moves_by_fd[fd["id"]]
         cash = [m for m in moves if inside(m["movement_date"], start, end)]
@@ -89,6 +90,10 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
         fd_positions.append(row)
     for bg in bgs:
         status = bg_status(bg, end)
+        if not counts(bg):   # no exposure, no lien; its charges are kept below
+            rejected_bgs.append({"source_id": bg["id"], "source_type": "bg", "bg_no": bg.get("bg_number", ""), "bank": "", "recorded_amount": money(bg["bg_amount"]),
+                                 "status_as_of": status, "purpose_id": bg.get("purpose_id"), "expiry_date": bg.get("expiry_date")})
+            continue
         held = dated_lien(bg, liens_by_bg[bg["id"]], end) if bg.get("linked_fd_id") else 0
         row = {"source_id": bg["id"], "source_type": "bg", "bg_no": bg.get("bg_number", ""), "site_id": bg.get("site_id"),
             "issue_date": bg["issue_date"], "expiry_date": bg.get("expiry_date"), "status_as_of": status,
@@ -127,7 +132,7 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
     fd_positions = [r for r in fd_positions if matches(r)]
     bg_positions = [r for r in bg_positions if matches(r)]
     links = [r for r in links if matches(r)]
-    visible_bg_ids = {r["source_id"] for r in bg_positions}
+    visible_bg_ids = {r["source_id"] for r in bg_positions + [r for r in rejected_bgs if matches(r)]}
     period_charges = [c for c in charges if c["bg_id"] in visible_bg_ids and inside(c["charge_date"], start, end)]
     charge_rows = [{"source_id": c["bg_id"], "source_type": "bg", "event_id": c["id"], "date": c["charge_date"], "type": c["charge_type"],
         "charge_amount": money(c.get("amount", 0)), "gst_amount": money(c.get("gst_amount", 0)), "total_amount": money(c.get("total_amount", c.get("amount", 0) + c.get("gst_amount", 0)))} for c in period_charges]

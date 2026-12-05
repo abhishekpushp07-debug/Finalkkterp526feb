@@ -21,7 +21,8 @@ INCOME_SOURCES = ["Service Income", "Rental Income", "Interest Income", "FD Inte
 async def sync_fd_interest(user: dict):
     """Auto-fetch FD interest and create entries in other_income. Idempotent."""
     cid = user["company_id"]
-    fds = await db.fd_master.find({"company_id": cid}, {"_id": 0}).to_list(100)
+    from rejected_rule import counting
+    fds = await db.fd_master.find(counting({"company_id": cid}), {"_id": 0}).to_list(100)
     sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "status": 1}).to_list(100)
     site_map = {s["id"]: s["name"] for s in sites}
     # An inactive site is view only: no entry is made on it, not even this automatic one. Its missing months are made when the site is active again.

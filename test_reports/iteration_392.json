@@ -1,0 +1,37 @@
+{
+  "summary": "Phase 3 loans Rejected rule (backend + Loans History UI) and the iter390 salary UI action items were retested in ST7301 on preview. Backend: I wrote my own independent pytest file with new TEST data (remarks 'TEST T2 iter392'). It ran 11 tests: 10 passed, and 1 failed only because the test itself read a missing field (KeyError on checked_status of an event that never had the field). I fixed that assertion. The 409 checks inside that test had already passed in the same run. The faces were crossed between rounds: first reject on one face, final reject on the other. All checks passed: (a) one decision for both faces; (b) the rejected entries leave loan stats, the lender ledger and the bank book; (c) the rejected cash repayment's money is back in the wallet (wallet_start restored exactly); (d) a reversed repayment cannot be rejected through either face (409 'reverse'), rejecting its reversal makes it count again, and a new reverse is refused (409 'Edit'); (e) a rejected repayment cannot be reversed (409 'Edit'); (f) Edit of a rejected repayment returns 200, both faces go back to unchecked and the new 23 counts; (g) the rejected bank drawdown leaves principal_disbursed (-40); (h) the timeline-breaking drawdown's final reject is refused (409 'rukta') and it stays flagged. 2nd Opinion entries still counted after the first reject: stats were unchanged. Bank book total changed by exactly -42 (A +17, D -40, C -19). Read-only probe: the rejected ids are absent from the lender-interest report, the loan-interest report and CSV, and the loan position. They are still listed in the loans-v2 payments and disbursements lists, as the visibility rule says. UI: Loans -> LOAN00001 -> History shows check status on every row. Rejected rows (B, RC, fixtures L1/L2, drawdowns D and D1) show 'Rejected: counts nowhere'. Rejected repayments show Edit and no Reverse. C shows 'Its reversal was Rejected: this repayment stands' with Edit and no Reverse. The timeline drawdown E shows '2nd Opinion'. Salary retest, all 6 items confirmed in the UI except (4), which is checked in the code only: (1) slips pager Page 1 of 5, header 239 slips, fixture 0d2d662f reached on page 2 with Balance 'Rejected' and no Pay button; (2) payments pager Page 1 of 2, header '141 payments' = the real DB total, and the old rejected payouts afbdf97e and 946858f2 are on page 2; (3) the advance history refund 564e0bb1 shows 'Rejected' and 'Rejected: counts nowhere.'; (5) advance ADV00010 Remaining shows 'Rejected'; (6) the PZ bank payout Edit dialog opens with 'S4T19358 Bank 9368' selected. Item (4) could not be shown in the UI: the only Rejected slips (0d2d662f, cb783d82) belong to an inactive staff member, and the New Payment staff list shows active staff only. The code filters checked_status !== 'rejected'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/loans-v2/{loan}/payments", "issue": "A new repayment's loan_payments_v2 event is stored without a checked_status field, while its payments line has 'unchecked'. Example: C 2e673f0f is None on the event and unchecked on the line. Readers treat a missing field as unchecked, so nothing breaks today, but the two faces are not stored the same way. Consider writing checked_status 'unchecked' on the event when it is created."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Loans -> History", "issues": ["Rows dated the same day are sorted by id (random uuid), not by creation time. The rejected repayment B, made between A and C, was only shown after 'Load earlier entries', while entries made later were on page 1. Consider sorting by date and then created_at."]},
+      {"screen": "/salary/slips desktop", "issues": ["A Rejected slip still shows the red 'unpaid' payment badge next to Balance 'Rejected'."]},
+      {"screen": "/advances", "issues": ["A Rejected advance still shows status 'outstanding' next to the 'Rejected' badge.", "Typo in the history dialog (StaffAdvancesPage.js line 112): 'Showing latest50 settlements' is missing a space."]},
+      {"screen": "Salary payout Edit dialog", "issues": ["Escape does not close the dialog; only Cancel or X close it. This may be on purpose."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_loans_t1_iter392.py", "/app/test_reports/pytest/pytest_iter392_loans.xml", "/app/backend/tests/tools/t1_loan_report_probe.py", "/app/backend/tests/tools/t1_loan_probe.py"],
+  "action_items": [
+    "(Low) Store checked_status 'unchecked' on new loan_payments_v2 events so both faces match",
+    "(Low) Sort the loan history by date and then created_at, so entries made the same day stay in the order they were made",
+    "(Low polish) Hide the 'unpaid' badge on Rejected slips and the 'outstanding' status on Rejected advances; fix the 'latest50' typo"
+  ],
+  "critical_code_review_comments": [
+    "loan_rejects.before_check: the reverse guard runs before the legacy and timeline checks. The order is correct, and both faces of a reversed repayment return 409.",
+    "SalaryPaymentsPage loads the New Payment slip list with /api/salary-v2/slips?staff_id=.. and no limit (backend default 50). A staff member with more than 50 slips would not be offered the older ones. This is low risk.",
+    "The New Payment staff list shows active staff only, so Rejected slips of inactive staff cannot be paid from that screen (by design)."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_loans_t1_iter392.py (new)", "/app/backend/tests/tools/t1_loan_probe.py (new, read-only probe)", "/app/backend/tests/tools/t1_loan_report_probe.py (new, read-only probe)"],
+  "success_rate": {"backend": "100% (11/11 checks; 1 test-side assertion fixed)", "frontend": "100% of the requested checks (salary item 4 checked in the code only)"},
+  "seed_data_creation": "New TEST data in ST7301 LOAN00001, all through normal APIs with remarks 'TEST T2 iter392'. Nothing was deleted. A 5d69ecb0: bank repayment 17, Rejected, then Edited to 23, now Unchecked. B 26b34afb: cash repayment 13, Rejected, kept. C 2e673f0f: repayment 19, Unchecked, stands. RC 350a367d: reversal of C, Rejected. D 6f9730fe: bank drawdown 40, Rejected. E b6a69b31: drawdown 60, waits in 2nd Opinion (final reject refused). F ce3b1510: principal repayment 60, Unchecked. The wallet returned to its starting balance. Kept fixtures L1/L2/LR3/D1 were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: cd /app/backend && PYTHONPATH=/app/backend:/app/backend/tests python -m pytest tests/test_rejected_loans_t1_iter392.py -p no:xdist (about 95 s, two 31 s reviews; each run adds 7 TEST loan entries and leaves 1 drawdown in 2nd Opinion). The /api/checking/pending status param is ignored: it returns pending (unchecked or flagged) items, and loan lines are listed only under loan_payments_v2. The New Payment staff dropdown lists active staff only, so a Rejected slip of an active staff member would be needed to check salary item 4 in the UI.",
+  "test_credentials": "ST7301 Owner 9111107301, Step Checker 9111107303, Step Checker Two 9111107304, PIN from /app/memory/test_credentials.md"
+}

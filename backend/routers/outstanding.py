@@ -126,7 +126,7 @@ async def outstanding_payables(
     if date_to: bg_match.setdefault("charge_date", {})["$lte"] = date_to
 
     bg_agg = await db.bg_charges.aggregate([
-        {"$match": bg_match},
+        {"$match": counting(bg_match)},
         {"$group": {
             "_id": "$bg_id",
             "total": {"$sum": "$total_amount"},

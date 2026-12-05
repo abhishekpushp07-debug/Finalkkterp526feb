@@ -102,12 +102,14 @@ def test_company_block_is_the_sum_of_the_site_blocks_and_matches_the_records(st)
             assert sum(s[key][kind] for s in sites) == company[key][kind], (key, kind)
 
     async def running():
-        fds = await raw_db.fd_master.find({"company_id": st["cid"], "status": "ACTIVE"}, {"_id": 0}).to_list(None)
-        bgs = await raw_db.bg_master.find({"company_id": st["cid"], "status": "ACTIVE"}, {"_id": 0}).to_list(None)
+        from rejected_rule import counting
+        fds = await raw_db.fd_master.find(counting({"company_id": st["cid"], "status": "ACTIVE"}), {"_id": 0}).to_list(None)
+        bgs = await raw_db.bg_master.find(counting({"company_id": st["cid"], "status": "ACTIVE"}), {"_id": 0}).to_list(None)
         return fds, bgs
     fds, bgs = st["run"](running())
     funded = [f for f in fds if f.get("funding_basis") != "record_only"]
-    held = money(sum(b["lien_amount"] for b in bgs if b.get("linked_fd_id")))
+    # a record-only FD holds no funded money, so a BG standing on it adds nothing to "held"
+    held = money(sum(b["lien_amount"] for b in bgs if b.get("linked_fd_id") in {f["id"] for f in funded}))
     assert company["fd"] == {"count": len(fds), "record_only": len(fds) - len(funded), "amount": money(sum(f["principal_remaining"] for f in funded)),
                              "held": held, "free": money(sum(f["principal_remaining"] for f in funded) - held)}
     assert company["bg"] == {"count": len(bgs), "amount": money(sum(b["bg_amount"] for b in bgs))}

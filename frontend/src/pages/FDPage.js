@@ -26,6 +26,7 @@ import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { todayIST } from '../utils/istDate';
 import { DeleteWithReason } from '../components/fdbg/DeleteWithReason';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -122,7 +123,8 @@ const FDPage = () => {
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
 
-  const activeFDs = fds.filter(f => f.status === 'ACTIVE');
+  const counted = fds.filter(f => f.checked_status !== 'rejected');
+  const activeFDs = counted.filter(f => f.status === 'ACTIVE');
   const totalPrincipal = activeFDs.filter(f => f.funding_basis !== 'record_only').reduce((s, f) => s + (f.principal_remaining ?? f.principal_amount ?? 0), 0);
 
   if (requestedSource) return <div className="min-w-0 space-y-5" data-testid="fd-original-source">
@@ -153,7 +155,7 @@ const FDPage = () => {
           <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Total FDs</p><p style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{fds.length}</p></div>
         </FloatCard>
         <FloatCard bg={PALETTE[3].bg} accent={PALETTE[3].accent} shadow={PALETTE[3].shadow}>
-          <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: PALETTE[3].accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Interest Earned</p><p style={{ fontSize: 16, fontWeight: 900, color: PALETTE[3].accent, margin: 0 }}>{formatCurrency(fds.reduce((s, f) => s + (f.interest_earned || 0), 0))}</p></div>
+          <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: PALETTE[3].accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Interest Earned</p><p style={{ fontSize: 16, fontWeight: 900, color: PALETTE[3].accent, margin: 0 }}>{formatCurrency(counted.reduce((s, f) => s + (f.interest_earned || 0), 0))}</p></div>
         </FloatCard>
       </div>
 
@@ -181,12 +183,12 @@ const FDPage = () => {
             { key: 'site_name', label: 'Site', priority: 2, render: f => <span className="text-slate-700">{f.site_name}</span> },
             { key: 'bank_name', label: 'Bank', priority: 3, render: f => <span className="text-slate-600 text-xs">{f.bank_name}</span> },
             { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
-            { key: 'status', label: 'Status', priority: 1, render: f => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> },
+            { key: 'status', label: 'Status', priority: 1, render: f => <div><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> <CheckStatusText status={f.checked_status} testId={`fd-check-${f.id}`} />{f.checked_status === 'rejected' && <p className="mt-1 text-[11px] text-red-600" data-testid={`fd-rejected-${f.id}`}>Rejected: counts nowhere. Edit kariye</p>}</div> },
             { key: 'haal', label: 'Abhi ka haal', priority: 1, render: f => <HaalChip kind="fd" record={f} /> },
             { key: 'intent', label: 'Plan', priority: 1, render: f => <div><IntentSwitch kind="fd" record={f} onChanged={load} />{f.status === 'ACTIVE' && <p className="mt-1 text-[11px] text-slate-500" data-testid={`fd-bgs-${f.id}`}>{f.active_bg_numbers?.length ? `BG: ${f.active_bg_numbers.join(', ')}` : 'Koi BG nahi'}</p>}</div> },
             { key: 'history', label: '', priority: 1, render: f => <div className="flex items-center gap-1"><AttachmentHeartBadge entityType="fd_master" entityId={f.id} count={f.attachments?.length || 0} title={`FD ${f.fd_number} photos`} /><GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /></div> },
             { key: 'action', label: '', priority: 1, render: f => <div className="flex items-center gap-1">
-              {f.status === 'ACTIVE' && <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button>}
+              {f.status === 'ACTIVE' && f.checked_status !== 'rejected' && <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button>}
               {f.status === 'ACTIVE' && <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); openEdit(f); }} data-testid={`fd-edit-${f.id}`} aria-label={`Edit fixed deposit ${f.fd_number}`}><Pencil className="w-4 h-4 text-slate-600" /></Button>}
               <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.delete" onClick={e => { e.stopPropagation(); askDelete(f); }} data-testid={`fd-delete-${f.id}`} aria-label={`Delete fixed deposit ${f.fd_number}`}><Trash2 className="w-4 h-4 text-rose-600" /></Button>
             </div> },

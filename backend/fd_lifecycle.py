@@ -49,6 +49,8 @@ async def post_movement(fd, user, when, principal, interest, loss, reason, incom
 
 
 async def release_deposit(fd, request, user, *, income_site=None):
+    from fdbg_rejects import refuse_rejected
+    refuse_rejected(fd)
     position = await deposit_position(fd)
     when = dated(request, max([fd["start_date"], *[e["effective_date"] for e in fd.get("opening_events", [])], *[r["movement_date"] for r in position["movements"]]]))
     if fd["status"] != "ACTIVE" or fd.get("funding_basis") == "record_only":
@@ -84,6 +86,8 @@ async def reverse_release(fd, request, user):
 
 async def close_deposit(fd_id, request, user):
     fd = await deposit_record(fd_id, user)
+    from fdbg_rejects import refuse_rejected
+    refuse_rejected(fd)
     validate_period(fd["start_date"], request.close_date)
     if any(money(v) != v for v in (request.amount_received, request.interest_earned, request.principal_loss)):
         raise HTTPException(400, "Amounts must use at most two decimal places")

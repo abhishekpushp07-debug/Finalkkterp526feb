@@ -20,6 +20,7 @@ from financial_access import fd_bg_access
 from fd_bg_haal import haal, fd_money, watch, card_block, SOON_DAYS
 from control_sources import today_ist
 from site_status import counted_sites
+from rejected_rule import counting
 import fd_bg_changes as changes
 
 router = APIRouter(prefix="/api/fd-bg", tags=["FD & BG"], dependencies=[Depends(fd_bg_access)])
@@ -165,7 +166,7 @@ async def _with_fd_haal(user, fds):
     """Adds to each FD the running BG numbers behind it and its "Abhi ka haal" (with held / free money)."""
     backing, liens, hidden = {}, {}, set()
     allowed = site_scope(user).get("site_id", {}).get("$in")
-    for b in await db.bg_master.find({"company_id": user["company_id"], "status": "ACTIVE", "linked_fd_id": {"$in": [f["id"] for f in fds]}},
+    for b in await db.bg_master.find(counting({"company_id": user["company_id"], "status": "ACTIVE", "linked_fd_id": {"$in": [f["id"] for f in fds]}}),
                                      {"_id": 0, "linked_fd_id": 1, "bg_number": 1, "lien_amount": 1, "site_id": 1}).to_list(2000):
         backing.setdefault(b["linked_fd_id"], []).append(b["bg_number"])
         liens.setdefault(b["linked_fd_id"], []).append(b.get("lien_amount"))
@@ -190,7 +191,7 @@ async def get_fd(fd_id: str, user: dict = Depends(get_current_user)):
     from deposit_positions import deposit_position
     position = await deposit_position(fd)
     if scope.get("site_id"):
-        hidden_link = await db.bg_master.find_one({**linked_query, "site_id": {"$nin": scope["site_id"]["$in"]}, "status": "ACTIVE"}, {"_id": 0, "id": 1})
+        hidden_link = await db.bg_master.find_one(counting({**linked_query, "site_id": {"$nin": scope["site_id"]["$in"]}, "status": "ACTIVE"}), {"_id": 0, "id": 1})
         if hidden_link:
             position.update(held_lien=None, available_withdrawal=None, collateral_coverage="Restricted source; availability not disclosed")
     return {"fd": fd, "linked_bgs": linked_bgs[:50], "has_more_linked_bgs": len(linked_bgs) > 50,
@@ -226,7 +227,7 @@ def _fd_amount(fd):
 @router.get("/intent-summary")
 async def intent_summary(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
     """The four buttons: running FDs and BGs split into Ongoing / To be broken, with count and amount."""
-    q = {"company_id": user["company_id"], "status": "ACTIVE", **site_scope(user, site_id)}
+    q = counting({"company_id": user["company_id"], "status": "ACTIVE", **site_scope(user, site_id)})
     fds = await db.fd_master.find(q, {"_id": 0, "principal_amount": 1, "principal_remaining": 1, "funding_basis": 1, "break_intent": 1, "status": 1, "maturity_date": 1}).to_list(5000)
     bgs = await db.bg_master.find(q, {"_id": 0, "bg_amount": 1, "break_intent": 1, "status": 1, "expiry_date": 1}).to_list(5000)
 
@@ -257,7 +258,7 @@ async def card_blocks(site_id: Optional[str] = None, user: dict = Depends(get_cu
     records behind it, as they stand today. Information only: it reads FD / BG and is added to no total."""
     cid = user["company_id"]
     shown = {s["id"] for s in await db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1}).to_list(5000)}
-    q = {"company_id": cid, "status": "ACTIVE", **site_scope(user, site_id)}
+    q = counting({"company_id": cid, "status": "ACTIVE", **site_scope(user, site_id)})
     by_days = lambda r: (r["haal"]["days"] is None, r["haal"]["days"] or 0)  # noqa: E731
     fds = sorted((f for f in await _with_fd_haal(user, await db.fd_master.find(q, FD_CARD).to_list(5000)) if f["site_id"] in shown), key=by_days)
     bgs = sorted((b for b in await _with_bg_haal(user, await db.bg_master.find(q, BG_CARD).to_list(5000)) if b["site_id"] in shown), key=by_days)
@@ -416,6 +417,8 @@ async def close_bg(bg_id: str, user: dict = Depends(get_current_user)):
     if not bg:
         raise HTTPException(status_code=404, detail="BG not found")
     assert_site_access(user, bg["site_id"])
+    from fdbg_rejects import refuse_rejected
+    refuse_rejected(bg, "bg")
     if bg["status"] != "ACTIVE":
         raise HTTPException(status_code=400, detail=f"Cannot close BG in {bg['status']} status")
     update = {"status": "CLOSED", "closed_at": datetime.now(timezone.utc).isoformat(), "closed_by": user["id"], "checked_status": "unchecked"}
@@ -442,6 +445,8 @@ async def add_bg_charge(bg_id: str, req: BGChargeCreate, user: dict = Depends(ge
     validate_period(bg["issue_date"], req.charge_date)
     if bg["status"] != "ACTIVE":
         raise HTTPException(409, "A closed guarantee cannot receive new charges")
+    from fdbg_rejects import refuse_rejected
+    refuse_rejected(bg, "bg")
 
     now = datetime.now(timezone.utc).isoformat()
     total_charge = req.amount + (req.gst_amount or 0)
@@ -463,7 +468,7 @@ async def add_bg_charge(bg_id: str, req: BGChargeCreate, user: dict = Depends(ge
     await db.bg_charges.insert_one(charge)
 
     # Update BG total charges
-    sums = await db.bg_charges.aggregate([{"$match": {"bg_id": bg_id, "company_id": cid}},
+    sums = await db.bg_charges.aggregate([{"$match": counting({"bg_id": bg_id, "company_id": cid})},
         {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}, {"$project": {"_id": 0, "total": 1}}], maxTimeMS=10000).to_list(1)
     new_total = money(sums[0]["total"])
     await db.bg_master.update_one({"id": bg_id, "company_id": cid}, {"$set": {"total_charges": new_total, "updated_at": now}})

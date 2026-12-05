@@ -154,7 +154,7 @@ async def compute_partb_site_table(
                                                "party_id": 1, "party_type": 1}).to_list(None),
         commission_components(company_id, df, dt, active_site_ids),
         db.bg_expenses.aggregate([
-            {"$match": bg_match},
+            {"$match": counting(bg_match)},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
         ]).to_list(500),
         # Data #4: transfer value once the destination receives it (same value both sides).
@@ -179,7 +179,7 @@ async def compute_partb_site_table(
             {"$group": {"_id": "$site_id", "total": {"$sum": "$total_amount"}}},
         ])).to_list(500),
         db.fd_income.aggregate([
-            {"$match": {"company_id": company_id, "site_id": {"$in": active_site_ids}, "income_date": {"$gte": df, "$lte": dt}}},
+            {"$match": counting({"company_id": company_id, "site_id": {"$in": active_site_ids}, "income_date": {"$gte": df, "$lte": dt}})},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}},
         ]).to_list(None),
         reference_sources(actor, df, dt, active_site_ids),

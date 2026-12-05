@@ -25,6 +25,7 @@ import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { todayIST } from '../utils/istDate';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -152,7 +153,7 @@ const BGPage = () => {
   const chargeBank = chargeBankRow ? bankAccountLabel(chargeBankRow) : chargeBg?.bank_name;
   const detailBankRow = banks.find(x => x.id === detailData?.bg?.bank_account_id);
   const chargeTotal = Math.round(((Number(chargeForm.amount) || 0) + (Number(chargeForm.gst_amount) || 0)) * 100) / 100;
-  const activeBGs = bgs.filter(b => b.status === 'ACTIVE');
+  const activeBGs = bgs.filter(b => b.status === 'ACTIVE' && b.checked_status !== 'rejected');
   const totalCharges = bgs.reduce((s, b) => s + (b.total_charges || 0), 0);
   const purposeOk = b => !purposePick.length || purposePick.includes(b.purpose_id || 'none');
 
@@ -217,13 +218,13 @@ const BGPage = () => {
             { key: 'linked', label: 'FD', priority: 3, render: b => b.linked_fd_id ? <div data-testid={`bg-fd-${b.id}`}><span className="inline-flex items-center gap-1 text-xs text-cyan-700"><Link2 className="w-4 h-4" />{b.linked_fd_number || 'FD'}</span><FdBreakWarning bg={b} /></div> : <span className="text-xs text-slate-500" data-testid={`bg-fd-${b.id}`}>FD nahi: seedhi</span> },
             { key: 'haal', label: 'Abhi ka haal', priority: 1, render: b => <HaalChip kind="bg" record={b} /> },
             { key: 'intent', label: 'Plan', priority: 1, render: b => <IntentSwitch kind="bg" record={b} onChanged={load} /> },
-            { key: 'status', label: 'Status', priority: 1, render: b => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span> },
+            { key: 'status', label: 'Status', priority: 1, render: b => <div><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span> <CheckStatusText status={b.checked_status} testId={`bg-check-${b.id}`} />{b.checked_status === 'rejected' && <p className="mt-1 text-[11px] text-red-600" data-testid={`bg-rejected-${b.id}`}>Rejected: counts nowhere. Edit kariye</p>}{b.rejected_closes?.length > 0 && b.status === 'ACTIVE' && <p className="mt-1 text-[11px] text-amber-700" data-testid={`bg-close-rejected-${b.id}`}>Close Rejected: BG chal rahi hai</p>}</div> },
             { key: 'actions', label: '', priority: 1, render: b => (
               <div className="flex gap-1 flex-wrap">
                 <AttachmentHeartBadge entityType="bg_master" entityId={b.id} count={b.attachments?.length || 0} title={`BG ${b.bg_number} photos`} />
                 <GlobalHistoryButton module="bg_master" recordId={b.id} testId={`bg-history-${b.id}`} />
                 <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); loadDetail(b.id); }} data-testid={`bg-view-${b.id}`} aria-label={`View bank guarantee ${b.bg_number}`}><Eye className="w-4 h-4" /></Button>
-                {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); openCharge(b.id); }} data-access-permission="finance.fd_bg.create" data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
+                {b.status === 'ACTIVE' && b.checked_status !== 'rejected' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); openCharge(b.id); }} data-access-permission="finance.fd_bg.create" data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
                 {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); openEdit(b); }} data-access-permission="finance.fd_bg.edit" data-testid={`bg-edit-${b.id}`} aria-label={`Edit bank guarantee ${b.bg_number}`}><Pencil className="w-4 h-4 text-slate-600" /></Button>}
                 <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); askDelete(b); }} data-access-permission="finance.fd_bg.delete" data-testid={`bg-delete-${b.id}`} aria-label={`Delete bank guarantee ${b.bg_number}`}><Trash2 className="w-4 h-4 text-rose-600" /></Button>
               </div>
@@ -317,8 +318,10 @@ const BGPage = () => {
           <>
             <ReportModalBtn label="Delete" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.delete" onClick={() => askDelete(detailData.bg)} testId="bg-detail-delete-btn" />
             <ReportModalBtn label="Edit" variant="secondary" palette={PALETTE[1]} data-access-permission="finance.fd_bg.edit" onClick={() => openEdit(detailData.bg)} testId="bg-detail-edit-btn" />
-            <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.create" onClick={() => openCharge(showDetail)} testId="bg-add-charge-btn" />
-            <ReportModalBtn label="Close BG" variant="primary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.edit" onClick={() => closeBG(showDetail)} testId="bg-close-btn" />
+            {detailData.bg.checked_status !== 'rejected' && <>
+              <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.create" onClick={() => openCharge(showDetail)} testId="bg-add-charge-btn" />
+              <ReportModalBtn label="Close BG" variant="primary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.edit" onClick={() => closeBG(showDetail)} testId="bg-close-btn" />
+            </>}
           </>
         ) : null}
       >
@@ -328,7 +331,7 @@ const BGPage = () => {
               <div style={{ background: 'rgba(124,58,237,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">BG Amount</p><p className="font-bold">{formatCurrency(detailData.bg.bg_amount)}</p></div>
               <div style={{ background: 'rgba(225,29,72,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-red-500">Total Charges</p><p className="font-bold text-red-700">{formatCurrency(detailData.bg.total_charges)}</p></div>
               <div style={{ background: 'rgba(5,150,105,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">Linked FD</p><p className="font-bold">{detailData.linked_fd ? detailData.linked_fd.fd_number : 'None'}</p></div>
-              <div style={{ background: 'rgba(13,148,136,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">Status</p><p className="font-bold">{detailData.bg.status}</p></div>
+              <div style={{ background: 'rgba(13,148,136,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">Status</p><p className="font-bold">{detailData.bg.status} <CheckStatusText status={detailData.bg.checked_status} testId="bg-detail-check" /></p>{detailData.bg.checked_status === 'rejected' && <p className="text-[11px] text-red-600" data-testid="bg-detail-rejected">Rejected: counts nowhere. Edit kariye</p>}</div>
             </div>
             <p className="mb-4 text-sm text-slate-600" data-testid="bg-detail-purpose">Purpose: <b className="text-slate-800">{purposeText(detailData.bg)}</b></p>
             <h3 className="font-semibold text-slate-700 mb-2">Charges ({detailData.charges.length})</h3>
@@ -336,7 +339,7 @@ const BGPage = () => {
               <table className="w-full text-sm">
                 <thead><tr className="border-b"><th className="text-left py-2 px-2 text-xs text-slate-500">Date</th><th className="text-left py-2 px-2 text-xs text-slate-500">Type</th><th className="text-right py-2 px-2 text-xs text-slate-500">Amount</th><th className="text-right py-2 px-2 text-xs text-slate-500">GST</th><th className="text-right py-2 px-2 text-xs text-slate-500">Total</th><th className="py-2 px-2 text-xs text-slate-500">Photos</th></tr></thead>
                 <tbody>{detailData.charges.map((c, i) => (
-                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{CHARGE_LABELS[c.charge_type] || c.charge_type}{(c.payment_reference || c.remarks) && <span className="block text-[11px] text-slate-500" data-testid={`bg-charge-note-${c.id}`}>{[c.payment_reference, c.remarks].filter(Boolean).join(' · ')}</span>}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td><td className="py-2 px-2"><AttachmentHeartBadge entityType="bg_charges" entityId={c.id} count={c.attachments?.length || 0} title="BG charge photos" /></td></tr>
+                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{CHARGE_LABELS[c.charge_type] || c.charge_type} <CheckStatusText status={c.checked_status} testId={`bg-charge-check-${c.id}`} />{c.checked_status === 'rejected' && <span className="block text-[11px] text-red-600" data-testid={`bg-charge-rejected-${c.id}`}>Rejected: counts nowhere</span>}{(c.payment_reference || c.remarks) && <span className="block text-[11px] text-slate-500" data-testid={`bg-charge-note-${c.id}`}>{[c.payment_reference, c.remarks].filter(Boolean).join(' · ')}</span>}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td><td className="py-2 px-2"><AttachmentHeartBadge entityType="bg_charges" entityId={c.id} count={c.attachments?.length || 0} title="BG charge photos" /></td></tr>
                 ))}</tbody>
               </table>
             )}

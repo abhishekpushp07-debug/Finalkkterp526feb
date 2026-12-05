@@ -16,7 +16,7 @@ def scope(loan):
 
 
 def event(loan, user, when, **fields):
-    return {"id": str(uuid.uuid4()), **scope(loan), "date": when, **fields,
+    return {"id": str(uuid.uuid4()), **scope(loan), "date": when, **fields, **({"checked_status": "unchecked"} if fields.get("event_type") else {}),
             "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()}
 
 

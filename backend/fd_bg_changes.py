@@ -16,6 +16,7 @@ from payment_sources import payment_bank
 from source_corrections import recheck_update
 from supplier_settlement import money
 from transaction_queries import assert_site_access
+from rejected_rule import counting
 
 ARCHIVE = "fd_bg_deleted"
 PURPOSE_SEEDS = (("tender", "Tender"), ("performance_guarantee", "Performance Guarantee"), ("apg", "APG"),
@@ -82,9 +83,9 @@ async def free_fds(user, site_id, bg_id=None):
     """Running FDs of this site, any bank, that no running BG uses (one FD backs one BG). Record-only FDs come too, marked."""
     assert_site_access(user, site_id)
     cid = user["company_id"]
-    taken = {b["linked_fd_id"] for b in await db.bg_master.find({"company_id": cid, "linked_fd_id": {"$nin": [None, ""]}, "status": {"$ne": "CLOSED"}, **({"id": {"$ne": bg_id}} if bg_id else {})},
+    taken = {b["linked_fd_id"] for b in await db.bg_master.find(counting({"company_id": cid, "linked_fd_id": {"$nin": [None, ""]}, "status": {"$ne": "CLOSED"}, **({"id": {"$ne": bg_id}} if bg_id else {})}),
                                                                  {"_id": 0, "linked_fd_id": 1}).to_list(20000)}
-    rows = await db.fd_master.find({"company_id": cid, "site_id": site_id, "status": "ACTIVE", "id": {"$nin": list(taken)}},
+    rows = await db.fd_master.find(counting({"company_id": cid, "site_id": site_id, "status": "ACTIVE", "id": {"$nin": list(taken)}}),
                                    {"_id": 0, "id": 1, "fd_number": 1, "bank_name": 1, "bank_account_id": 1, "principal_amount": 1, "principal_remaining": 1,
                                     "funding_basis": 1, "start_date": 1, "maturity_date": 1, "site_id": 1}).sort("start_date", -1).to_list(2000)
     for r in rows:
@@ -95,13 +96,13 @@ async def free_fds(user, site_id, bg_id=None):
 async def checked_fd(user, fd_id, site_id, issue_date, lien_amount, bg_id=None):
     """The FD a BG may stand on, and the lien it holds."""
     cid = user["company_id"]
-    fd = await db.fd_master.find_one({"id": fd_id, "company_id": cid, "status": "ACTIVE"}, {"_id": 0})
+    fd = await db.fd_master.find_one(counting({"id": fd_id, "company_id": cid, "status": "ACTIVE"}), {"_id": 0})
     if not fd:
         raise HTTPException(400, "Linked FD not found or not active")
     assert_site_access(user, fd["site_id"])
     if fd["site_id"] != site_id:
         raise HTTPException(409, "FD and BG must be of the same site")
-    other = await db.bg_master.find_one({"company_id": cid, "linked_fd_id": fd_id, "status": {"$ne": "CLOSED"}, **({"id": {"$ne": bg_id}} if bg_id else {})}, {"_id": 0, "bg_number": 1})
+    other = await db.bg_master.find_one(counting({"company_id": cid, "linked_fd_id": fd_id, "status": {"$ne": "CLOSED"}, **({"id": {"$ne": bg_id}} if bg_id else {})}), {"_id": 0, "bg_number": 1})
     if other:
         raise HTTPException(409, f"This FD already backs BG {other.get('bg_number')}: one FD backs only one BG")
     if issue_date < fd["start_date"]:
@@ -163,7 +164,7 @@ async def edit_fd(fd_id, req, user):
     position = await deposit_position(fd)
     if money_change and position["movements"]:
         raise HTTPException(409, "This FD already has a release: its amount, type, bank, site and start date cannot be edited")
-    bgs = await db.bg_master.find({"company_id": cid, "linked_fd_id": fd_id}, {"_id": 0, "bg_number": 1, "issue_date": 1, "status": 1}).to_list(50)
+    bgs = await db.bg_master.find(counting({"company_id": cid, "linked_fd_id": fd_id}), {"_id": 0, "bg_number": 1, "issue_date": 1, "status": 1}).to_list(50)
     if bgs and req.site_id != fd["site_id"]:
         raise HTTPException(409, f"This FD backs BG {', '.join(b['bg_number'] for b in bgs)}: FD and BG must stay on the same site")
     running = [b for b in bgs if b.get("status") == "ACTIVE"]
@@ -223,7 +224,7 @@ async def edit_bg(bg_id, req, user):
         raise HTTPException(400, "Guarantee amount must use at most two decimal places")
     if await db.bg_master.find_one({"company_id": cid, "bank_account_id": req.bank_account_id, "bg_number": req.bg_number, "id": {"$ne": bg_id}}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "This guarantee number already exists at this bank")
-    charges = await db.bg_charges.find({"company_id": cid, "bg_id": bg_id}, {"_id": 0, "charge_date": 1}).to_list(1000)
+    charges = await db.bg_charges.find(counting({"company_id": cid, "bg_id": bg_id}), {"_id": 0, "charge_date": 1}).to_list(1000)
     if charges and req.site_id != bg["site_id"]:
         raise HTTPException(409, "This BG has charges: its site cannot be changed")
     if charges and req.issue_date > min(c["charge_date"] for c in charges):
