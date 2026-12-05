@@ -127,7 +127,8 @@ class TestLoanInterestCanonicalSource:
         import glob
         banned = "interest_entries"
         # finance.py = legacy CRUD, transactions.py = generic doc checker, reports_legacy.py = archived
-        LEGACY_EXCLUSIONS = {"finance.py", "reports_legacy.py", "transactions.py"}
+        # ceo.py = CEO company hard-delete list (it must still remove old interest_entries rows; no figure is read from it)
+        LEGACY_EXCLUSIONS = {"finance.py", "reports_legacy.py", "transactions.py", "ceo.py"}
         router_files = glob.glob("/app/backend/routers/*.py")
         violations = []
         for fpath in router_files:
@@ -205,8 +206,10 @@ class TestFeatureFlags:
         sys.path.insert(0, "/app/backend")
         from feature_flags import FLAG_REGISTRY
         valid_states = {"DISABLED", "SHADOW", "CANARY", "ENABLED"}
+        modes = {"off", "shadow", "on"}     # report aggregation MODE flags (REPORTS_AGG_MODE, RPT_<slug>_MODE) use their own values
         for flag, entry in FLAG_REGISTRY.items():
-            assert entry[0] in valid_states, f"Flag {flag} has invalid state: {entry[0]}"
+            allowed = modes if flag.endswith("_MODE") else valid_states
+            assert entry[0] in allowed, f"Flag {flag} has invalid state: {entry[0]}"
 
     def test_enabled_flags_return_true(self):
         """ENABLED flags should return True from flag_enabled()."""

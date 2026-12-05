@@ -34,7 +34,7 @@ async def loan_sources(loan, without=None):
             {"$project": {"_id": 0, "date": "$_id", "amount": 1}}, {"$sort": {"date": 1}}, {"$limit": MAX_EVENTS + 1},
         ], maxTimeMS=10000).to_list(MAX_EVENTS + 1),
         payments_read,
-        db.loan_rate_events.find(base, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
+        db.loan_rate_events.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
         db.loan_interest_overrides.find(base, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
         db.loan_schedule_v2.find(base, {"_id": 0, "id": 1, "period_start_date": 1, "period_end_date": 1}).sort("period_start_date", 1).limit(MAX_PERIODS).to_list(MAX_PERIODS))
     for row in draws:

@@ -358,3 +358,27 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Tests: iter401 10/10; tester iter402 t2t 10/10 + race 1/1 + UI 100%; combined rerun 21/21 (298 s). Regressions a21 / stock entry edit /
   rejected stock 11 passed 1 skip. Twin SC1 vs SC2 (233 reads, + inventory stock / valuation / movement / approval queue / count list):
   no stock, value, ledger or money difference; only Checking workload, list visibility, float tie 11739.109999 vs .11.
+
+## Phase 3 pocket: Labour Register entries (2026-12-05) — DONE
+- labour_register in RULE_ON. NEW labour_rejects.py guard: final Reject waits (409 "Final Reject tab tak ruka", bill no named) while
+  the entry is on a bill (the bill is Rejected instead). Hook in transactions.verify_entry. Company save lock serialises verify vs bill.
+- Never billed: register_billing claim + subcontract_billing entries_for / claim use counting() (409 text names Rejected).
+- Counts nowhere: labour_register.totals_of (entries / amount / billed / unbilled leave it out, new totals.rejected), query_of billed=False
+  (Bill baaki) leaves it out, month_table day count / amount; labour_reports contractor_month + site_day (haazri today);
+  subcontracts measured / progress_of (theka progress, plan room); subcontract_report entry_facts (report, statement PDF, owner app,
+  client portal read these); subcontracts.reprice_rows leaves Rejected out (fixed by its own Edit, not by a rate re-apply).
+- Edit: edit_entry lets a Rejected entry be re-sent unchanged (back to unchecked, flags cleared); live entries still need a change.
+- UI: StateChips no 'Bill baaki' for Rejected, row amount struck, Entries tile "N Rejected (jod me nahi)", entry form RejectedNote.
+- Not changed (owner freeze): labour_deals.usage_of (Old Deals part usage, view only) still counts a Rejected deal-part entry.
+- iter367 assertion now uses uploaded_files as the never-switched example.
+- Tests: iter403 6/6 (twice); tester iter404 t2t 8/8 + UI 100%; labour regressions iter268/269/270/352/353/354/355/356/367: 69 passed 1 skip.
+  Twin LB1 vs LB2 (235 reads, + labour entries / contractor month): only totals.rejected, Checking workload, list visibility differ.
+
+## Phase 3 pocket: Loan rate changes (2026-12-05) — DONE
+- Found by comparing checking_types.TYPES with RULE_ON: loan_rate_events were Checking entries whose final Reject changed nothing.
+- RULE_ON += loan_rate_events; loan_positions.loan_sources reads rates with the counting scope (batch reader already used counting_for),
+  so every position / statement / close / writable check runs on the earlier rate. loan_rejects.rate_guard: old-contract loans 409 (LEGACY),
+  hook in verify_entry. No timeline wait needed (validate_timeline does not depend on rates; extra paid interest = prepaid credit).
+- Fix = a new rate change on the same date (a Rejected one no longer blocks it; a live one still does). History keeps it named Rejected
+  (LoanHistory note: "interest purane rate par; sahi rate nayi Rate change se bhariye").
+- Tests: tests/test_rejected_loan_rates_iter405.py 3/3 (new TEST loan per run); iter391 5/5; iter379/281/282/283/285 21/21.

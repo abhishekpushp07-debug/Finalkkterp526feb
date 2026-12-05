@@ -1376,6 +1376,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "labour_register":
         from labour_rejects import guard as labour_guard
         await labour_guard(user, entry, outcome)
+    if module == "loan_rate_events":
+        from loan_rejects import rate_guard
+        await rate_guard(user, entry, outcome)
     if module in ("bills", "challans"):
         from stock_rejects import guard as stock_guard
         await stock_guard(user, module, entry, outcome)

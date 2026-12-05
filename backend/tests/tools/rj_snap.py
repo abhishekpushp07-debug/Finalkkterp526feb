@@ -18,6 +18,7 @@ DROP = {"generated_at", "computed_at", "as_of", "request_id", "elapsed_ms", "cac
         "checked_at", "job_id", "id_token", "server_time", "now", "timing", "ms", "seconds_taken", "fetched_at"}
 D, R = {"date_from": FY, "date_to": END}, {"from_date": FY, "to_date": END}
 BOTH = {**D, **R}
+PORTAL_SITE = "S1 Site"   # ST7301 site with the most Rejected entries
 READS = [
     ("audit_ca", "/audit-book", D), ("ca_master_book", "/ca-book/reports", D), ("tally_preview", "/ca-book/tally", D),
     ("bank_book", "/reports/bank-book", R), ("where_money_went", "/simple-reports/company/where-money-went", D),
@@ -126,7 +127,11 @@ async def company(client, code):
         except ValueError:
             return {"bytes": len(r.content)}
 
+    if os.environ.get("RJ_ONLY") == "portal":
+        return clean({**await kpi_reads(get), **await portal_reads(get, c["id"])})
     out = {name: await get(path, params) for name, path, params in READS}
+    out.update(await kpi_reads(get))
+    out.update(await portal_reads(get, c["id"]))
     for prefix, catalog in CATALOGS:
         for ep in endpoints(await get(catalog, {})):
             out[f"cat{prefix}{ep}"] = await get(prefix + ep, BOTH)
@@ -145,6 +150,32 @@ async def company(client, code):
         out["file_tally"] = zip_texts((await client.get("/api/ca-book/tally/file", headers=h, params=D)).content)
         out["file_audit_export"] = await get("/audit-book/export", D)
     return clean(out)
+
+
+async def kpi_reads(get):
+    from routers.kpi_drilldown import HANDLERS
+    return {f"kpi_dd/{t}": await get("/simple-reports/kpi-drilldown", {**D, "type": t}) for t in sorted(HANDLERS)}
+
+
+async def portal_reads(get, cid):
+    """The 14 client-portal reports, read the way the portal reads them (owner-app pipeline, own site only) for the site with most Rejected."""
+    from client_portal import ready
+    from deps import raw_db
+    from owner_app import registry
+    site = await raw_db.sites.find_one({"company_id": cid, "name": PORTAL_SITE}, {"_id": 0, "id": 1})
+    if not site:
+        return {}
+    party = await raw_db.payments.find_one({"company_id": {"$in": [cid, f"twin-hold:{cid}"]}, "site_id": site["id"], "checked_status": "rejected", "party_id": {"$nin": [None, ""]}},
+                                           {"_id": 0, "party_id": 1}, sort=[("id", 1)])
+    out = {}
+    for rid in [*ready.READY, "dues-advance-book.party"]:
+        keys = {f["key"] for f in registry.REPORTS[rid]["filters"]}
+        q = {k: v for k, v in D.items() if k in keys}
+        q.update({k: site["id"] for k in ("sites", "site") if k in keys})
+        if "party" in keys and party:
+            q["party"] = party["party_id"]
+        out[f"portal/{rid}"] = await get(f"/owner-app/v1/reports/{rid}", q)
+    return out
 
 
 async def universal(owner):

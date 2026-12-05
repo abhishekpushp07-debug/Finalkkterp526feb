@@ -9,12 +9,13 @@ from rejected_rule import counting_for
 
 
 def exclude_mirrored(source_field):
-    return [{"$lookup": {"from": "payments", "let": {"source_id": "$id", "company": "$company_id", "main_id": "$source_payment_id"},
-        "pipeline": [{"$match": {"$expr": {"$and": [
-            {"$eq": ["$company_id", "$$company"]},
-            {"$or": [{"$eq": [f"${source_field}", "$$source_id"]}, {"$eq": ["$id", "$$main_id"]}]}]}}},
-            {"$limit": 1}, {"$project": {"_id": 0, "id": 1}}], "as": "_mirror"}},
-        {"$match": {"_mirror": {"$eq": []}}}]
+    """Leave out a row whose money already stands in payments (its mirror, or the payment it came from): two indexed joins."""
+    def join(local, foreign, name):
+        return {"$lookup": {"from": "payments", "localField": local, "foreignField": foreign, "let": {"company": "$company_id"},
+            "pipeline": [{"$match": {foreign: {"$type": "string"}, "$expr": {"$eq": ["$company_id", "$$company"]}}},
+                         {"$limit": 1}, {"$project": {"_id": 0, "id": 1}}], "as": name}}
+    return [join("id", source_field, "_mirror"), join("source_payment_id", "id", "_mirror_main"),
+            {"$match": {"_mirror": {"$eq": []}, "_mirror_main": {"$eq": []}}}, {"$unset": "_mirror_main"}]
 
 
 async def source_totals(collection, cid, banks, date_field, amount_field, direction,

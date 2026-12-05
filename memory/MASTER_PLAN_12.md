@@ -25,7 +25,10 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
 - [x] govt_receipts (2026-12-05)   - [x] other_income (2026-12-05)   - [x] p2_receipts / p2_deals / p2_expenses (2026-12-06, Phase 7)   - [x] salary_payments (2026-12-06)   - [x] salary_slips (2026-12-06)   - [x] staff_advances + settlements (2026-12-06)
 - [x] loans (loan_payments_v2 / loan_disbursements_v2) (2026-12-06; iter391 5/5, tester iter392 11/11, loan regressions 21/21, twin parity clean)   - [x] FD / BG (fd_master, fd_cash_movements, bg_master, bg_charges) (2026-12-05; iter393 9/9, tester iter393 17/17 + 1 skip covered in-process, FD/BG regressions + p1 journey pass, twin parity clean on 211 reads)
 - [x] site_transfers_v2 (2026-12-05; iter394 9/9, tester iter395 12/12 + UI 100%, iter383 + kharcha 22/22, twin parity clean on 224 reads)   - [x] opening_balances (2026-12-05; iter396 7/7, tester 15/15 + UI 100%, reruns 7/7 + 7/7 + 8/8, twin parity clean on 224 reads)   - [x] TDS deposits (2026-12-05; salary_tds_deposits Rejected rule + Edit recovery; iter397 7/7, tester iter398 10/10 + 2/2 + UI 100%, regressions 34/34 + 4/4, twin clean on 225 reads)
-- [x] roznamcha_entries own (wallet top-up / transfer: both legs together) (2026-12-05; iter399 6/6, tester iter400 9/9 + UI 100%, wallet regressions 81 + 6 skip, twin clean 228 reads)   - [x] stock_transactions (done in 2.5)   - [x] stock_counts (2026-12-05; iter401 10/10, tester iter402 11/11 + UI 100%, combined 21/21, stock regressions 11 + 1 skip, twin clean 233 reads)   - [ ] labour_register
+- [x] roznamcha_entries own (wallet top-up / transfer: both legs together) (2026-12-05; iter399 6/6, tester iter400 9/9 + UI 100%, wallet regressions 81 + 6 skip, twin clean 228 reads)   - [x] stock_transactions (done in 2.5)   - [x] stock_counts (2026-12-05; iter401 10/10, tester iter402 11/11 + UI 100%, combined 21/21, stock regressions 11 + 1 skip, twin clean 233 reads)   - [x] labour_register (2026-12-05; iter403 6/6, tester iter404 8/8 + UI 100%, labour regressions 69 + 1 skip, twin clean 235 reads; frozen Old Deals usage untouched)
+- [x] loan_rate_events (2026-12-05; gap found in the Phase 3 close-out sweep of Checking types vs RULE_ON; iter405 3/3, loans iter391 5/5, loan/cash regressions 21/21)
+- Phase 3 close-out: Checking types not in RULE_ON are only fd_bg_deleted / uploaded_files (no money), pc_entries (own counted() rule since 2.4) and
+  roznamcha_entries (source_rejected flag rule, wallet pocket). PHASE 3 DONE.
 - Each: RULE_ON += collection, wrap money reads, R1/R2/R3 reverse rules where the module has reverses, cash / bank follow.
 
 ## Phase 4 — Owner 2nd Opinion reminder  [x] 2026-12-05
@@ -64,16 +67,41 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
 - Backfill of old Preview P2 data applied (tests/tools/p2rj_backfill.py, idempotent: skips legacy_rule_fix rows). Twin D vs E: only
   Checking / list workload + the Rejected deal's own 200 collection (expected: collection = money received) differ.
 
-## Phase 8 — Rejected-out consistency sweep  [ ]
+## Phase 8 — Rejected-out consistency sweep  [x] 2026-12-05
 - Owner app, client portal (14 reports), CA / Tally exports, Universal Report, KPI drilldowns: a final Rejected entry counts nowhere.
 - Checking / control workload views keep listing Rejected (correction work).
+- Proof (tests/tools/rj_snap.py, every Rejected row of the company held out at once = 28 collections, all put back exactly):
+  ST7301 G1 vs G2 (235 reads: 4 website catalogs, money books, CA Excel / Tally zip / audit export, ledgers, settlements, salary ledgers,
+  owner app + ties, Universal Report): only money difference = 300 "P2 excess to refund" (2 Rejected P2 deals whose 200 + 100 bank
+  collections stay = owner ledger rule 2.6d; the twin hides the deal but not its collections). Rest: Checking workload, list visibility,
+  CA Excel Prepared time / Reference, cash-book purpose text, float tails. WA2606 H1 vs H2 (232 reads, wallet / Daily Kharch / PC):
+  no money difference (PC total 4700.75 both); only workload counts, list paging, labels.
+  NEW reads (RJ_ONLY=portal mode): all 27 KPI drilldown types + the 14 client-portal reports read the portal way (owner-app pipeline, own
+  site = S1 Site, 186 Rejected rows; ledger + dues party of a Rejected payment): P1 vs P2 twin 42 reads, 0 differences.
 
-## Phase 9 — Test hygiene  [ ]
+## Phase 9 — Test hygiene  [x] 2026-12-05
 - Known old failures: test_canonical_assertions (interest_entries in ceo.py; REPORTS_AGG_MODE 'off'); legacy suites with old credentials.
 - Fix only what is a real defect; document the rest.
+- Done: test_canonical_assertions 14/14 (ceo.py obsolete interest_entries name; flag test accepts report-mode values off|shadow|on);
+  test_wallet_kharch_maker_checker 14/14 (fixtures use auth_session_helper.login_session, PIN aware); iter367 never-switched example =
+  uploaded_files; test_salary_options_iter321 15/15 ("old staff" = made before the HRA option, 2026-11-29T11:00; later TEST D1 slip
+  staff tick HRA on purpose); test_iteration152 skips with the reason (story company XX0000 removed in the owner-approved 2026-11-14
+  cleanup); test_salary_v2_p1 skips (golden company 0001 gone; run it with REACT_APP_BACKEND_URL set, else the URL is empty).
+- Old "source stock final Reject 404 instead of 409": iter375 6/6 now (test_source_receipt_row_final_reject_409 passes); iter370 8/8.
+- Old "stock cache vs ledger" note: /root/sal/stock_cache_probe.py (inventory_stock quantity vs counting stock_transactions items,
+  IN - OUT) = 0 mismatches in ST7301 / WA2606 / FU1750 / JO2026 / NI0901.
 
-## Phase 10 — Speed pass  [ ]
+## Phase 10 — Speed pass  [x] 2026-12-05
 - Heaviest reports / ledgers (page_size 10000 ledger took 267 s in a test run): measure, index or cap without changing results.
+- Measured (HTTP, ST7301 = 659 parties): ledger page_size 10000 now 180 ms; concurrent-parties 2.3 s and party-individual-aggregate
+  3.0 s (376 staff + lender ledgers x2, already 8 at a time; canonical engine, left as is); owner-app /check 10 s (opens every report,
+  diagnostic); all other money books < 0.8 s. Mongo profiler over a full 277-read snapshot: only 2.4 s of queries above 30 ms.
+- Fixed the one real scale risk: bank_ledger.exclude_mirrored ($expr $or join read every company payment per row: 43,105 docs for 149
+  salary payments) -> two indexed equality joins + 3 partial indexes payments_mirror_{source_salary_payment_id, source_expense_id,
+  source_loan_payment_id} (transaction_indexes.py): 149 docs. bank-book 354 -> 219 ms, audit-book 279 -> 186, CA Excel 533 -> 386.
+  Same rows: tests/test_bank_mirror_join_iter406.py 5/5 (old vs new join in every company); full snapshot SP1 vs SP2 (536 reads, ST7301 +
+  WA2606): no money difference (only tie order, CA Excel time, backup age). CA / audit / bank regressions 53 + 1 (a42 review list
+  updated for the earlier company:detailed-v7 key bump).
 
 ## Phase 11 — January 2027 readiness  [ ]
 - Real company start 1 Jan 2027: readiness checklist, data-start guard, monthly pack email scheduling verification (preview).

@@ -37,6 +37,9 @@ def transaction_index_specs():
         name="one_reversal_per_payment", unique=True, partialFilterExpression={"source_module": "payment_reversal"}))
     specs["payments"].append(IndexModel([("company_id", 1), ("source_payment_id", 1)],
         name="one_salary_payout_reversal", unique=True, partialFilterExpression={"source_module": "salary_payout_reversal"}))
+    for field in ("source_salary_payment_id", "source_expense_id", "source_loan_payment_id"):   # bank_ledger.exclude_mirrored joins
+        specs["payments"].append(IndexModel([(field, 1), ("company_id", 1)], name=f"payments_mirror_{field}",
+                                            partialFilterExpression={field: {"$type": "string"}}))
     specs["stock_transactions"] = [
         IndexModel([("company_id", 1), ("id", 1)], unique=True, name="stock_txn_tenant_id"),
         IndexModel([("company_id", 1), ("source_bill_id", 1)], name="stock_txn_bill_source"),

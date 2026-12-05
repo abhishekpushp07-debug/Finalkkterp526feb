@@ -147,6 +147,12 @@ async def morning_mail(request: Request, authorization: str | None = Header(None
     from morning_mail import run_morning
     # Daily 7 AM IST Control Desk numbers to confirmed owner addresses. Kept out of CRON_JOBS (not a night job).
     await start(run_morning, run_id or "morning-mail", "morning-mail")
+    # Morning catch-up (no cron slot free): a night job cut by a server restart (the book waits an hour in memory) is done now.
+    # Both are once only: a company backed up today answers already_done, a month's book already mailed is not mailed again.
+    from backup_service import run_daily
+    from universal_book.monthly import run_monthly as run_book
+    await start(run_daily, f"{run_id}:backup" if run_id else "backup-morning", "backup-catchup")
+    await start(run_book, f"{run_id}:book" if run_id else "monthly-book-morning", "monthly-book")
     return {"accepted": True}
 
 

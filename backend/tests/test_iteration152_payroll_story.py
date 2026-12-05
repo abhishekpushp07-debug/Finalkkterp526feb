@@ -83,6 +83,8 @@ def story_ctx():
     if not MANIFEST_PATH.exists():
         pytest.skip("WRITE_SETUP=1 must be run once to create /app/test_reports/phaud151_payroll_manifest.json")
     data = read_manifest()
+    if not _db().companies.find_one({"id": data.get("company_id")}, {"_id": 1}):
+        pytest.skip("Story company XX0000 was removed in the owner-approved 2026-11-14 preview cleanup (test_credentials.md)")
     data["owner"] = owner_session()
     return data
 

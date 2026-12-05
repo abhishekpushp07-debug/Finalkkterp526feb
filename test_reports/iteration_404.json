@@ -1,0 +1,35 @@
+{
+  "summary": "Phase 3 Labour Register Rejected rule (ST7301, preview). I wrote my own test, backend/tests/test_rejected_labour_register_t2t_iter404.py: 8/8 passed (96 s, real Checking rounds with checker 1 then checker 2 and a 31 s wait each). I also re-ran the main agent's iter403: 6/6 passed. UI check on /labour-register as Owner passed: the Rejected chip shows with no 'Bill baaki' chip, the amount is struck through, the Entries tile says '1 Rejected (jod me nahi)', the red note lr-rejected-note shows in lr-form-modal, and Save sends the entry back to Checking (Unchecked + Bill baaki, totals count it again, toast 'badal gayi; dobara Checking me'). Edge cases verified: (1) A Rejected entry can be cancelled; after that totals.cancelled +1, totals.rejected -1, amounts unchanged. (2) Checker 1 cannot give the final word on his own flagged entry: refused, entry stays flagged. (3) No-right user S1 Site Supervisor (9111107302) cannot list the entry, open it in Checking or edit it (403/404 or empty list); the entry is unchanged. (4) A register bill with [Rejected, live] entries is refused with 409 naming Rejected, and neither entry gets a bill_id. Only the live one is 'Bill baaki' (unbilled 2100). (5) GET /haazri/today counts a contractor's today entry (headcount 4) before the Reject; after the final Reject that contractor is not listed for S1 Site. (6) Rejected theka entry: theka progress goes back to its before-entry value. An unchanged Edit is allowed: it becomes unchecked, edits[-1].was_status=rejected, progress counts it again and it is back in the subcontract billable list. A second unchanged edit of the now-live entry gets 409 'Kuch badla nahi'. (7) The list keeps Rejected entries named 'rejected'; totals (entries, amount, unbilled) and the contractor report leave them out. Fixed-deal and sc_record Rejected entries were not tested: deals are frozen and no such TEST entry exists.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "labour_deals.usage_of (Old Deals part usage, file frozen)", "issue": "Reads labour_register entries by deal_part_id without counting(). A final Rejected entry on a deal part still adds to the part's 'entries' and compare_attendance/compare_work. This is view-only info for the frozen Old Deals and not money in any total, but it goes against the 'counts nowhere' rule. Not tested live (no deal entries can be made)."},
+      {"endpoint": "subcontracts.reprice_rows / reprice_apply (Rate dobara lagaiye)", "issue": "The query does not leave out Rejected entries. The preview old_total/new_total include Rejected amounts, and apply silently sets a Rejected entry back to 'unchecked' (it counts again) without the owner doing an Edit. Decide whether that is intended, or exclude them via counting(). Code review only, not run (it would need changes to the rates on the kept fixture theka)."},
+      {"endpoint": "POST /api/checking/labour_register/{id}/verify (labour_rejects.guard)", "issue": "Possible race between check and write (TOCTOU). The guard reads bill_id before the verify write, and the verify update does not require bill_id to be empty. If a bill claims the flagged entry between the guard and the write, the result is a billed entry marked Rejected. The window is very small. A fix is to make the verify update filter bill_id in [None, ''] when the outcome is rejected."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Labour Register filters + entry form", "issues": ["From/To and the entry Date use the browser's native date input (type=date) rather than the shadcn calendar (existing behaviour, not a regression)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_labour_register_t2t_iter404.py", "/app/backend/tests/tools/t404_ui_rejected_entry.py", "/app/test_reports/pytest/iter404_t2t.xml"],
+  "action_items": [
+    "Optional: exclude final Rejected entries in subcontracts.reprice_rows (or document that Rate re-apply revives them)",
+    "Optional: make the labour verify write conditional on bill_id being empty when the outcome is rejected, to close the guard race",
+    "Note for the owner: labour_deals.usage_of (frozen) still counts Rejected entries in part usage"
+  ],
+  "critical_code_review_comments": [
+    "labour_rejects.guard + RULE_ON + counting() are used everywhere money is summed: register_billing claim, subcontract_billing entries_for/claim, subcontracts measured/progress_of, labour_reports contractor_month/site_day, labour_register totals_of/query_of billed=False.",
+    "edit_entry allows an unchanged re-send only when checked_status==rejected; the same 409 still applies to live entries. Verified.",
+    "The update in cancel_entry does not check checked_status, so a Rejected entry can be cancelled (intended; verified)."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_labour_register_t2t_iter404.py", "/app/backend/tests/tools/t404_ui_rejected_entry.py"],
+  "success_rate": {"backend": "100% (8/8 own + 6/6 iter403)", "frontend": "100% (all listed UI checks)"},
+  "seed_data_creation": "ST7301 only, via normal APIs: TEST parties 'TEST Thekedar T404xxxxx' and 'TEST Thekedar T404UIBCA2' with their service categories/items; register entries LR00631-LR00635 and LR00641 (all cancelled now: 3 Rejected, 1 checked, 2 unchecked); one TEST theka entry on 'TEST S5 Fixture Work' (cancelled). None left in 2nd Opinion. Nothing deleted. The iter403 re-run created its own data as designed (it leaves one final Rejected entry e4 + bills on purpose).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: PYTHONPATH=/app/backend:/app/backend/tests setsid nohup python -m pytest tests/test_rejected_labour_register_t2t_iter404.py -p no:xdist -o addopts=\"\" (about 100 s, 4 paced logins). Cleanup is built into the teardown (cancels the TEST entries it leaves active and unbilled). The UI helper tools/t404_ui_rejected_entry.py makes one final Rejected entry for UI checks; cancel it afterwards."
+}

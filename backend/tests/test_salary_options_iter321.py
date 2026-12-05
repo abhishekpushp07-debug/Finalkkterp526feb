@@ -136,5 +136,5 @@ def test_negative_net_refused_no_slip(owner):
 
 def test_old_staff_have_no_hra_tick(owner):
     staff = owner.get(f"{BASE_URL}/api/salary-v2/staff", params={"status": ""}, timeout=60).json()["staff"]
-    old = [s for s in staff if "TEST S1" not in s["name"] and "TEST S2" not in s["name"] and "TEST S3" not in s["name"]]
+    old = [s for s in staff if str(s.get("created_at") or "") < "2026-11-29T11:00"]   # made before the HRA option came (later tests tick it)
     assert old and not any(s.get("hra_enabled") for s in old)

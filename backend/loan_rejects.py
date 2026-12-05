@@ -81,3 +81,13 @@ def refuse_reverse(original, existing=None):
     if not counts(original):
         raise HTTPException(409, "Reject hui loan entry pehle hi hisaab se bahar hai; reverse ki zaroorat nahi. Repayment ho to Edit kariye."
                             if original.get("event_type") == "payment" else NO_REVERSE_DRAW)
+
+
+async def rate_guard(user, entry, outcome):
+    """A final Rejected rate change never happened: interest runs on the earlier rate (paid interest beyond that becomes prepaid credit).
+    The fix is a new rate change on the right date. Old-contract loans are not Rejected."""
+    if outcome != REJECTED:
+        return
+    loan = await db.loans_v2.find_one({"company_id": user["company_id"], "id": entry.get("loan_id")}, {"_id": 0, "interest_contract_version": 1})
+    if not loan or loan.get("interest_contract_version") != 2:
+        raise HTTPException(409, LEGACY)

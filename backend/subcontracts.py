@@ -513,8 +513,8 @@ async def reprice_rows(user, theka_id, from_date=None):
     theka = await load(user, theka_id)
     if from_date:
         a_date(from_date, "Kab se")
-    query = {"company_id": user["company_id"], "subcontract_id": theka_id, "status": "active", "bill_id": {"$in": [None, ""]},
-             **({"entry_date": {"$gte": from_date}} if from_date else {})}
+    query = counting({"company_id": user["company_id"], "subcontract_id": theka_id, "status": "active", "bill_id": {"$in": [None, ""]},
+                      **({"entry_date": {"$gte": from_date}} if from_date else {})})     # a Rejected entry is fixed by its own Edit, not by a rate re-apply
     rows = []
     for entry in await db.labour_register.find(query, PUBLIC).sort([("entry_date", 1), ("created_at", 1)]).to_list(2000):
         kept = {l.get("sc_line_id") for side in ("attendance", "work") for l in entry.get(side) or []}

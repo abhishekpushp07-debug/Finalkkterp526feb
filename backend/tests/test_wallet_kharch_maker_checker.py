@@ -1,12 +1,10 @@
 # Wallet Spend / Daily Kharch / Kharch Categories / Reverse / Maker-checker regression (company WA2606)
 import json
 import os
-import time
 import uuid
 from datetime import date
 
 import pytest
-import requests
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
 STATE = json.load(open('/app/backend/tests/wallet_kharch/state.json'))
@@ -16,45 +14,20 @@ FACTORY = STATE['wallets']['office']['id']
 SITE = STATE['site']['id']
 SUPPLIER = STATE['parties']['supplier']['id']
 TODAY = date.today().isoformat()
-TOKEN_CACHE = '/tmp/wk_tokens.json'
 MAKER_MSG = 'Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti — koi doosra check karega.'
 CREATED = {'expenses': [], 'wallet_expenses': [], 'categories': []}
 
 
-def _login(phone):
-    for _ in range(4):
-        r = requests.post(f"{BASE_URL}/api/auth/login", json={"company_code": "WA2606", "phone": phone})
-        if r.status_code == 200:
-            return r.json().get('token') or r.json().get('access_token')
-        time.sleep(10)
-    pytest.skip(f"login failed {phone}: {r.status_code} {r.text[:200]}")
-
-
-def _token(key, phone):
-    cache = json.load(open(TOKEN_CACHE)) if os.path.exists(TOKEN_CACHE) else {}
-    tok = cache.get(key)
-    if tok and requests.get(f"{BASE_URL}/api/auth/me", headers={"Authorization": f"Bearer {tok}"}).status_code == 200:
-        return tok
-    tok = _login(phone)
-    cache[key] = tok
-    json.dump(cache, open(TOKEN_CACHE, 'w'))
-    return tok
-
-
-def _session(tok):
-    s = requests.Session()
-    s.headers.update({"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
-    return s
-
-
 @pytest.fixture(scope='module')
 def owner():
-    return _session(_token('owner', '9111102606'))
+    from auth_session_helper import login_session   # sign-in needs the PIN since 2026-11-24 (the old no-PIN login gave no token)
+    return login_session('WA2606', '9111102606')
 
 
 @pytest.fixture(scope='module')
 def checker():
-    return _session(_token('checker', '9111102607'))
+    from auth_session_helper import login_session
+    return login_session('WA2606', '9111102607')
 
 
 def _cats(s, where='wallet'):
