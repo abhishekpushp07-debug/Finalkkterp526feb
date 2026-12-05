@@ -5,7 +5,6 @@ Restore puts the company's business data back exactly; logins, roles, settings o
 overwritten (restoring must not lock anyone out or erase history). A safety backup of the current data is always taken first,
 so every restore can be undone with the same button."""
 import asyncio
-import gzip
 import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -15,13 +14,10 @@ from bson import json_util
 from fastapi import HTTPException
 
 import backup_store as store
+from backup_format import copied, pack, unpack
 from deps import raw_db
 
 IST = ZoneInfo("Asia/Kolkata")
-NEVER_COPIED = {"business_locks", "backup_records", "backup_runs", "backup_logs", "company_reset_attempts", "lender_statements",
-                "upload_sessions", "upload_chunks", "user_pins",
-                # Emergency Lock and linked phones: like PINs, never inside a backup file and never rolled back by a restore
-                "company_emergency", "owner_app_links", "security_code_guard"}
 KEPT_ON_RESTORE = {"companies", "users", "user_pins", "company_emergency", "owner_app_links", "security_code_guard", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "permissions",
                    "designations", "user_settings", "audit_logs", "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs",
                    "business_read_versions", "report_versions", "owner_alerts", "owner_alert_settings", "owner_mail_log",
@@ -86,7 +82,7 @@ def next_daily_run():
 
 
 async def _collections():
-    return [n for n in await raw_db.list_collection_names() if not n.startswith("system.") and n not in NEVER_COPIED]
+    return copied(await raw_db.list_collection_names())
 
 
 async def _revision(cid):
@@ -120,23 +116,6 @@ async def consistent_snapshot(cid, own_command=None):
     raise HTTPException(423, "Company data kept changing during the copy; backup will retry")
 
 
-def pack(manifest, docs):
-    lines = [json_util.dumps({"manifest": manifest})]
-    for name, rows in docs.items():
-        lines.extend(json_util.dumps({"c": name, "d": row}) for row in rows)
-    return gzip.compress("\n".join(lines).encode(), compresslevel=6)
-
-
-def unpack(plain):
-    lines = gzip.decompress(plain).decode().split("\n")
-    manifest = json_util.loads(lines[0])["manifest"]
-    docs = {}
-    for line in lines[1:]:
-        row = json_util.loads(line)
-        docs.setdefault(row["c"], []).append(row["d"])
-    return manifest, docs
-
-
 def public(record):
     if not record:
         return None
@@ -155,7 +134,7 @@ async def create_backup(cid, kind, actor=None, *, own_command=None, note=None, d
     counts = {name: len(rows) for name, rows in docs.items()}
     manifest = {"format": 1, "backup_id": backup_id, "company_id": cid, "company_code": company.get("code"), "company_name": company.get("name"),
                 "created_at": created.isoformat(), "kind": kind, "counts": counts, "revision": revision}
-    plain = pack(manifest, docs)
+    plain = await asyncio.to_thread(pack, manifest, docs)   # heavy: off the event loop, other requests keep moving
     blob = store.encrypt(plain)
     record = {"_id": backup_id, "id": backup_id, "company_id": cid, "kind": kind, "note": note, "created_at": created.isoformat(), "day": day,
               "created_by": (actor or {}).get("name") or "Automatic", "created_by_id": (actor or {}).get("id"), "revision": revision,
@@ -210,7 +189,7 @@ async def open_plain(record):
 
 async def load(record):
     plain, source = await open_plain(record)
-    manifest, docs = unpack(plain)
+    manifest, docs = await asyncio.to_thread(unpack, plain)
     return manifest, docs, source
 
 

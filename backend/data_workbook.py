@@ -3,9 +3,11 @@
 import io
 import re
 from datetime import date, datetime, timezone
+from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 import xlsxwriter
+from xlsxwriter.worksheet import Worksheet
 
 IST = ZoneInfo("Asia/Kolkata")
 SKIP = {"business_commands", "daily_summary", "number_series", "business_read_versions", "report_versions", "permissions",
@@ -38,6 +40,51 @@ STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 ACRONYMS = {"gst": "GST", "tds": "TDS", "upi": "UPI", "id": "ID", "no": "No.", "fd": "FD", "bg": "BG", "p2": "P2", "wp": "WP", "ifsc": "IFSC",
             "pan": "PAN", "hsn": "HSN", "grn": "GRN", "qty": "Qty", "amt": "Amount", "pct": "%", "uom": "Unit"}
 MAX_ROWS = 1_000_000
+
+
+@lru_cache(maxsize=8192)
+def secret(key):
+    return bool(SECRET.search(key))
+
+
+class SparseSheet(Worksheet):
+    """Same XML as xlsxwriter 3.2.9, but a row's cells are visited by their own keys, not by every column of a wide sheet."""
+
+    def _calculate_spans(self):
+        spans, span_min, span_max = {}, None, None
+        for row_num in range(self.dim_rowmin, self.dim_rowmax + 1):
+            cols = [c for c in self.table.get(row_num, ()) if self.dim_colmin <= c <= self.dim_colmax]
+            cols += [c for c in self.comments.get(row_num, ()) if self.dim_colmin <= c <= self.dim_colmax]
+            if cols:
+                low, high = min(cols), max(cols)
+                if span_min is None:
+                    span_min, span_max = low, high
+                else:
+                    span_min, span_max = min(span_min, low), max(span_max, high)
+            if (((row_num + 1) % 16 == 0) or row_num == self.dim_rowmax) and span_min is not None:
+                spans[int(row_num / 16)] = f"{span_min + 1}:{span_max + 1}"
+                span_min = None
+        self.row_spans = spans
+
+    def _write_rows(self):
+        self._calculate_spans()
+        for row_num in range(self.dim_rowmin, self.dim_rowmax + 1):
+            if row_num in self.set_rows or row_num in self.comments or self.table[row_num]:
+                span = self.row_spans.get(int(row_num / 16))
+                if self.table[row_num]:
+                    if row_num not in self.set_rows:
+                        self._write_row(row_num, span)
+                    else:
+                        self._write_row(row_num, span, self.set_rows[row_num])
+                    cells = self.table[row_num]
+                    for col_num in sorted(c for c in cells if self.dim_colmin <= c <= self.dim_colmax):
+                        self._write_cell(row_num, col_num, cells[col_num])
+                    self._xml_end_tag("row")
+                else:
+                    self._write_empty_row(row_num, span, self.set_rows[row_num])
+
+
+SHEET_CLASS = SparseSheet if xlsxwriter.__version__ == "3.2.9" else None   # checked byte-for-byte on this version only
 
 
 def header(key):
@@ -85,11 +132,11 @@ def cell(value, names, key):
 def flatten(doc, names):
     row, children = {}, {}
     for key, value in doc.items():
-        if key in ("_id", "company_id") or SECRET.search(key):
+        if key in ("_id", "company_id") or secret(key):
             continue
         if isinstance(value, dict):
             for sub, v in value.items():
-                if not SECRET.search(sub) and not isinstance(v, (dict, list)):
+                if not secret(sub) and not isinstance(v, (dict, list)):
                     row[f"{key}.{sub}"] = cell(v, names, sub)
         elif isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
             children[key] = value
@@ -153,15 +200,16 @@ class Book:
         cols = ordered_columns(rows)
         for start in range(0, len(rows), MAX_ROWS):
             chunk = rows[start:start + MAX_ROWS]
-            ws = self.wb.add_worksheet(self.sheet_name(title if not start else f"{title} {start // MAX_ROWS + 1}"))
+            ws = self.wb.add_worksheet(self.sheet_name(title if not start else f"{title} {start // MAX_ROWS + 1}"), worksheet_class=SHEET_CLASS)
             self.index.append((ws.get_name(), len(chunk)))
             widths = [min(max(len(label_of(c)) + 2, 10), 45) for c in cols]
             ws.set_row(0, 30)
             for ci, c in enumerate(cols):
                 ws.write(0, ci, label_of(c), self.f_head)
+            place = {c: ci for ci, c in enumerate(cols)}
             for ri, row in enumerate(chunk, start=1):
-                for ci, c in enumerate(cols):
-                    v = row.get(c)
+                for ci, c in sorted((place[k], k) for k in row):   # the row's own cells, in column order (same writes as before)
+                    v = row[c]
                     if v is None or v == "":
                         continue
                     if isinstance(v, datetime):

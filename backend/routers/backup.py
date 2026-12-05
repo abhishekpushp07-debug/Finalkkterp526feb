@@ -9,7 +9,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict
 
 import backup_service as svc
-import data_workbook
+import heavy_work
 from backup_store import key_fingerprint
 from deps import create_audit_log, get_current_user, raw_db, require_ceo
 
@@ -99,11 +99,9 @@ async def backup_list(user: dict = Depends(get_current_user)):
 async def live_excel(user: dict = Depends(get_current_user)):
     require_owner(user, "download all company data")
     cid = user["company_id"]
-    docs = await svc.read_company(cid)
-    company = (docs.get("companies") or [{}])[0]
-    data = data_workbook.build(docs, company, f"Live data as of {datetime.now(svc.IST).strftime('%d %b %Y, %I:%M %p IST')}")
+    data, code = await heavy_work.run(heavy_work.live_book, cid, f"Live data as of {datetime.now(svc.IST).strftime('%d %b %Y, %I:%M %p IST')}")
     await create_audit_log(cid, "company", cid, "company_data_exported", user["id"], user.get("name", ""), after_data={"source": "live"})
-    return xlsx(data, f"SitePe_{company.get('code', 'company')}_all_entries_{svc.ist_day()}.xlsx")
+    return xlsx(data, f"SitePe_{code}_all_entries_{svc.ist_day()}.xlsx")
 
 
 @router.get("/{backup_id}")
@@ -150,11 +148,10 @@ async def backup_excel(backup_id: str, user: dict = Depends(get_current_user)):
     require_owner(user, "download backups")
     cid = user["company_id"]
     record = await svc.get_record(cid, backup_id)
-    manifest, docs, _ = await svc.load(record)
-    company = (docs.get("companies") or [{}])[0]
+    plain, _ = await svc.open_plain(record)
     when = datetime.fromisoformat(record["created_at"]).astimezone(svc.IST)
-    data = data_workbook.build(docs, company, f"Backup of {when.strftime('%d %b %Y, %I:%M %p IST')} ({svc.KIND_LABELS.get(record['kind'])})")
-    return xlsx(data, f"SitePe_{company.get('code', 'company')}_backup_{when.strftime('%Y-%m-%d_%H%M')}.xlsx")
+    data, code = await heavy_work.run(heavy_work.backup_book, plain, f"Backup of {when.strftime('%d %b %Y, %I:%M %p IST')} ({svc.KIND_LABELS.get(record['kind'])})")
+    return xlsx(data, f"SitePe_{code}_backup_{when.strftime('%Y-%m-%d_%H%M')}.xlsx")
 
 
 @router.get("/{backup_id}/file")

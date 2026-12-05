@@ -1,4 +1,5 @@
 """Report check: does a report open, and do its figures tie back to the website address they come from?"""
+import asyncio
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
@@ -31,8 +32,11 @@ async def one(reader, user, report_id):
 
 
 async def every(reader, user):
-    rows = []
-    for report_id, spec in registry.REPORTS.items():
-        if spec.get("read") and not spec.get("child_of") and registry.allowed(user, spec):
-            rows.append(await one(reader, user, report_id))
-    return {"ok": all(r["ok"] for r in rows), "reports": rows}
+    ids = [rid for rid, spec in registry.REPORTS.items() if spec.get("read") and not spec.get("child_of") and registry.allowed(user, spec)]
+    gate = asyncio.Semaphore(4)   # a few reports at a time; the answer keeps the list order
+
+    async def checked(report_id):
+        async with gate:
+            return await one(reader, user, report_id)
+    rows = await asyncio.gather(*(checked(rid) for rid in ids))
+    return {"ok": all(r["ok"] for r in rows), "reports": list(rows)}

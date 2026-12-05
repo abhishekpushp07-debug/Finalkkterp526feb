@@ -1,5 +1,6 @@
 """The pipeline reads the website's own addresses inside the server, as the signed-in person: same guard, same rights, same number."""
 import asyncio
+import json
 
 import httpx
 from fastapi import HTTPException
@@ -37,8 +38,9 @@ def fail(response, keep=()):
 
 
 class Reader:
-    def __init__(self, request):
+    def __init__(self, request, memo=False):
         self.app, self.auth, self.sources = request.app, request.headers.get("authorization", ""), []
+        self._memo = {} if memo else None   # Report check: one website answer per address in this request, read once
 
     async def _call(self, method, path, params, body):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://owner-app", timeout=180,
@@ -52,8 +54,13 @@ class Reader:
     async def raw(self, path, params=None, method="GET", body=None):
         params = {k: v for k, v in (params or {}).items() if v not in (None, "", [])}
         self.sources.append({"method": method, "path": path, "params": params})
-        # Its own task: the inner request keeps its own request context and cannot disturb this one.
-        return await asyncio.ensure_future(self._call(method, path, params, body))
+        if self._memo is None or method != "GET":
+            # Its own task: the inner request keeps its own request context and cannot disturb this one.
+            return await asyncio.ensure_future(self._call(method, path, params, body))
+        key = (path, json.dumps(params, sort_keys=True, default=str))
+        if key not in self._memo:
+            self._memo[key] = asyncio.ensure_future(self._call(method, path, params, body))
+        return await asyncio.shield(self._memo[key])
 
     async def get(self, path, params=None):
         response = await self.raw(path, params)

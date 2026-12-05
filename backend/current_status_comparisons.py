@@ -122,17 +122,40 @@ async def trade_cells(user, parties, cells, start, end, site_ids, warnings):
         warnings += warns
 
 
-async def ledger_cells(user, party, cells, start, end, site_ids, warnings):
-    from routers.transactions import get_party_ledger
+async def staff_sources_of(user, parties, end, site_ids):
+    """Every staff party's ledger sources in one read per source (the Universal Report's way): {party id: sources or its refusal}."""
+    from staff_ledger import staff_sources_many
+    staff = [p["id"] for p in parties if p.get("party_type") == "staff"]
+    if not staff:
+        return {}
+    try:
+        return await staff_sources_many(user, staff, end, site_ids)
+    except HTTPException as error:
+        if error.status_code == 403:
+            raise
+        return dict.fromkeys(staff, error)
 
-    async def fetch(first, last):
-        ledger = await get_party_ledger(party["id"], first, last, site_ids, False, user, 1, 10000)
+
+async def ledger_cells(user, party, cells, start, end, site_ids, warnings, staff_src=None):
+    from routers.transactions import get_party_ledger
+    from staff_ledger import sources_until, staff_statement
+
+    def whole(ledger):
         if not ledger.get("entries_complete", True):
             raise HTTPException(409, f"{party['name']} has more than 10000 ledger rows; narrow the site filter")
         return ledger
 
+    async def fetch(first, last):
+        return whole(await get_party_ledger(party["id"], first, last, site_ids, False, user, 1, 10000))
+
     pid, previous = party["id"], (date.fromisoformat(start) - timedelta(days=1)).isoformat()
-    period, prior = await asyncio.gather(fetch(start, end), fetch(None, previous))
+    if staff_src is None:
+        period, prior = await asyncio.gather(fetch(start, end), fetch(None, previous))
+    elif isinstance(staff_src, HTTPException):
+        raise staff_src
+    else:   # staff: the Ledgers screen's own statement (staff_statement), from sources already read for every staff party
+        period = whole(staff_statement(user, party, start, end, site_ids, staff_src, limit=10000))
+        prior = whole(staff_statement(user, party, None, previous, site_ids, sources_until(staff_src, previous), limit=10000))
     add_rows(cells, pid, period["entries"], start, end)
     add_rows(cells, pid, prior["entries"], start, previous, before_only=True)
     carry = money(prior["summary"]["opening_balance"])
@@ -157,11 +180,12 @@ async def comparison(user, date_from=None, date_to=None, site_ids=None, include=
     sites = {s["id"]: s for s in await db.sites.find({"company_id": user["company_id"]},
                                                       {"_id": 0, "id": 1, "name": 1, "status": 1}).to_list(None)}
     cells, warnings, gate, failed = defaultdict(new_cell), [], asyncio.Semaphore(8), {}
+    staff_src = await staff_sources_of(user, parties, end, requested)
 
     async def one(party):
         async with gate:
             try:
-                await ledger_cells(user, party, cells, start, end, requested, warnings)
+                await ledger_cells(user, party, cells, start, end, requested, warnings, staff_src.get(party["id"]))
             except HTTPException as error:
                 if error.status_code == 403:
                     raise

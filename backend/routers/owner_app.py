@@ -68,12 +68,12 @@ async def subcontract_statement_file(party_id: str, request: Request, sites: str
 @router.get("/check")
 async def check_all(request: Request, user: dict = Depends(person)):
     """Report check of every report this person may open: does it open, and does it tie back to its source?"""
-    return {**stamp(), **await check.every(Reader(request), user)}
+    return {**stamp(), **await check.every(Reader(request, memo=True), user)}
 
 
 @router.get("/check/{report_id}")
 async def check_one(report_id: str, request: Request, user: dict = Depends(person)):
-    return {**stamp(), **await check.one(Reader(request), user, report_id)}
+    return {**stamp(), **await check.one(Reader(request, memo=True), user, report_id)}
 
 
 # Universal Report: the website's own book maker, passed through. A book is prepared (POST), watched (GET), then read chapter by chapter.
