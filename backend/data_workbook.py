@@ -87,6 +87,7 @@ class SparseSheet(Worksheet):
 SHEET_CLASS = SparseSheet if xlsxwriter.__version__ == "3.2.9" else None   # checked byte-for-byte on this version only
 
 
+@lru_cache(maxsize=16384)
 def header(key):
     words = [w for w in re.split(r"[_\.]+", key) if w]
     return " ".join(ACRONYMS.get(w.lower(), w.capitalize()) for w in words) or key
@@ -161,12 +162,102 @@ def ordered_columns(rows):
     return plain[:2] + primary + plain[2:] + refs + (["id"] if "id" in seen else [])
 
 
+@lru_cache(maxsize=16384)
 def label_of(key):
     if key == "id":
         return "Record ID"
     if key.endswith("_id"):
         return header(key[:-3])
     return header(key)
+
+
+# ── History: one short line per change (when, who, what changed), not one column per field ever changed ──
+HISTORY = ["when", "who", "action", "module", "entry", "site", "what_changed", "ip_address", "entry_record_id", "id"]
+HISTORY_LABELS = {"ip_address": "IP Address", "entry_record_id": "Entry Record ID", "id": "Change ID"}
+ACTIONS = {"create": "Created", "created": "Created", "update": "Updated", "updated": "Updated", "delete": "Deleted", "deleted": "Deleted"}
+TITLES = dict(SHEETS)
+QUIET = {"id", "company_id", "updated_at", "updated_by", "revision", "access_revision", "first_opened_at", "open_count", "opened_by", "page_session_id"}
+REF = ("bill_no", "payment_no", "challan_no", "receipt_no", "expense_no", "advance_no", "entry_no", "loan_no", "transfer_no", "deal_no", "fd_no", "bg_no",
+       "count_no", "slip_no", "original_name", "name", "staff_name", "reference", "purpose", "phone")
+LONGEST = 1500   # a History cell stays light; the app's History screen keeps the whole change
+
+
+def short(value, names, key):
+    if value is None or value == "":
+        return "—"
+    if isinstance(value, list):
+        if value and all(isinstance(v, dict) for v in value):
+            return f"{len(value)} lines"
+        return ", ".join(str(names.get(v, v)) for v in value if not isinstance(v, (dict, list))) or "—"
+    if isinstance(value, dict):
+        return "…"
+    if isinstance(value, str) and value in names:
+        return names[value]
+    v = cell(value, names, key)
+    if isinstance(v, datetime):
+        text = v.strftime("%d-%b-%Y %H:%M")
+    elif isinstance(v, date):
+        text = v.strftime("%d-%b-%Y")
+    elif isinstance(v, float):
+        text = f"{v:,.2f}"
+    else:
+        text = str(v)
+    return text if len(text) <= 120 else text[:117] + "…"
+
+
+def change_pairs(doc):
+    """(field, old, new) of one change, in the order saved; a one-sided change (new / deleted entry) has the other side missing."""
+    if isinstance(doc.get("changed_fields"), dict):
+        return [(f, *((c.get("old"), c.get("new")) if isinstance(c, dict) else ("[hidden]", "[hidden]"))) for f, c in doc["changed_fields"].items()]
+    if isinstance(doc.get("changes"), dict):
+        return [(f, *((c.get("before"), c.get("after")) if isinstance(c, dict) else ("[hidden]", "[hidden]"))) for f, c in doc["changes"].items()]
+    before, after = doc.get("before_data"), doc.get("after_data")
+    before, after = before if isinstance(before, dict) else {}, after if isinstance(after, dict) else {}
+    return [(f, before.get(f), after.get(f)) for f in dict.fromkeys([*before, *after]) if before.get(f) != after.get(f)]
+
+
+def what_changed(doc, names):
+    one_sided = doc.get("action") in ("created", "create", "deleted", "delete") or not (doc.get("old_values") or doc.get("before_data") or doc.get("changes"))
+    parts = []
+    for field, old, new in change_pairs(doc):
+        if field in QUIET or field.split(".")[0] in QUIET or secret(field):
+            continue
+        name = label_of(field.split(".")[-1]) if "." not in field else header(field)
+        if one_sided:
+            parts.append(f"{name}: {short(new if new is not None else old, names, field)}")
+        else:
+            parts.append(f"{name}: {short(old, names, field)} → {short(new, names, field)}")
+    text = "; ".join(parts)
+    if len(text) > LONGEST:
+        cut = text[:LONGEST].rsplit("; ", 1)[0]
+        text = f"{cut}; … +{len(parts) - cut.count('; ') - 1} more"
+    return text
+
+
+def entry_of(doc, names, record):
+    if record in names:
+        return names[record]
+    for side in ("new_values", "after_data", "old_values", "before_data"):
+        values = doc.get(side)
+        if isinstance(values, dict):
+            for f in REF:
+                if values.get(f) and not secret(f):
+                    return str(values[f])
+    return ""
+
+
+def history_rows(logs, names):
+    rows = []
+    for d in logs:
+        module = d.get("module_name") or d.get("collection") or d.get("entity_type") or d.get("module") or ""
+        record = d.get("record_id") or d.get("entity_id") or ""
+        data = next((v for v in (d.get("new_values"), d.get("after_data"), d.get("old_values"), d.get("before_data")) if isinstance(v, dict)), {})
+        site = d.get("site_id") or data.get("site_id")
+        rows.append({"when": cell(d.get("created_at"), names, "created_at"), "who": d.get("user_name") or names.get(d.get("user_id"), d.get("user_id") or ""),
+                     "action": ACTIONS.get(d.get("action"), header(d.get("action") or "")), "module": TITLES.get(module) or header(module), "entry": entry_of(d, names, record),
+                     "site": names.get(site, "") if site else "", "what_changed": what_changed(d, names), "ip_address": d.get("ip_address") or "",
+                     "entry_record_id": record, "id": d.get("id") or ""})
+    return rows
 
 
 class Book:
@@ -194,18 +285,19 @@ class Book:
         self.names_used.add(name.lower())
         return name
 
-    def table(self, title, rows):
+    def table(self, title, rows, columns=None, labels=None):
         if not rows:
             return
-        cols = ordered_columns(rows)
+        cols = columns or ordered_columns(rows)
         for start in range(0, len(rows), MAX_ROWS):
             chunk = rows[start:start + MAX_ROWS]
             ws = self.wb.add_worksheet(self.sheet_name(title if not start else f"{title} {start // MAX_ROWS + 1}"), worksheet_class=SHEET_CLASS)
             self.index.append((ws.get_name(), len(chunk)))
-            widths = [min(max(len(label_of(c)) + 2, 10), 45) for c in cols]
+            heads = [(labels or {}).get(c) or label_of(c) for c in cols]
+            widths = [min(max(len(h) + 2, 10), 45) for h in heads]
             ws.set_row(0, 30)
-            for ci, c in enumerate(cols):
-                ws.write(0, ci, label_of(c), self.f_head)
+            for ci, h in enumerate(heads):
+                ws.write(0, ci, h, self.f_head)
             place = {c: ci for ci, c in enumerate(cols)}
             for ri, row in enumerate(chunk, start=1):
                 for ci, c in sorted((place[k], k) for k in row):   # the row's own cells, in column order (same writes as before)
@@ -241,6 +333,9 @@ def build(docs, company, source_label):
     known = [c for c, _ in SHEETS]
     plan = [(c, t) for c, t in SHEETS if docs.get(c)] + [(c, header(c)) for c in sorted(docs) if c not in known and c not in SKIP and docs[c]]
     for collection, title in plan:
+        if collection == "audit_logs":
+            book.table(title, history_rows(docs[collection], names), HISTORY, HISTORY_LABELS)
+            continue
         rows, child_rows = [], {}
         parent_field = NAMED.get(collection)
         for d in docs[collection]:
@@ -265,7 +360,8 @@ def build(docs, company, source_label):
     cover.write(4, 1, datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST"))
     cover.write(5, 0, "How to read", book.f_bold)
     cover.write(5, 1, "One sheet per module. Amounts in ₹, dates in IST. Line items are on their own '· Items' sheets. "
-                      "Record ID helps support find an entry. Passwords and PINs are never included.")
+                      "Record ID helps support find an entry. History: one line per change (when, who, what changed); a very long change "
+                      "is cut, the app's History screen keeps all of it. Passwords and PINs are never included.")
     cover.write(7, 0, "Sheet", book.f_head)
     cover.write(7, 1, "Rows", book.f_head)
     for i, (sheet, count) in enumerate(book.index, start=8):

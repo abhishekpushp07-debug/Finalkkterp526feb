@@ -48,3 +48,15 @@ def test_report_check_same_list_and_quick(owner):
     ids = [x["report"]["id"] for x in d["reports"]]
     assert ids[:3] == ["current-status", "total-party-dues", "company-insights"] and len(ids) == len(set(ids)) == 35
     assert took < 6.0, f"Report check took {took:.2f}s"
+
+
+def test_rule_change_excel_and_lender_statement_open_quickly(owner):
+    """Pocket B (2026-12-05): both were slow only while an all-entries Excel froze the server (fixed in pocket 1)."""
+    checks = [("simple-reports/company/rule-change/excel", {"date_from": "2026-04-01", "date_to": "2026-12-05"}, b"PK"),
+              ("lender-statements/2026-11", {}, b"{"), ("lender-statements/2026-12/pdf", {}, b"%PDF"), ("lender-statements/2026-11/excel", {}, b"PK")]
+    for path, params, head in checks:
+        t = time.time()
+        r = owner.get(f"{API}/{path}", params=params, timeout=60)
+        took = time.time() - t
+        assert r.status_code == 200 and r.content[:len(head)] == head, path
+        assert took < 3.0, f"{path} took {took:.2f}s"
