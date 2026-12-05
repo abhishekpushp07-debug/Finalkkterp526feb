@@ -105,7 +105,8 @@ async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[
     from transaction_queries import site_scope
     scope = site_scope(user)
     if scope:   # a site-limited person: only his own sites' history and his own actions (company-wide history stays with the owner)
-        query["$or"] = [{"site_id": scope["site_id"]}, {"user_id": user["id"]}]
+        query["$and"] = [{"$or": [{"site_id": scope["site_id"]}, {"user_id": user["id"]}]}]
+    seen = dict(query)   # the filter dropdown's types come from the rows this person may see
     if entity_type: query["entity_type"] = entity_type
     if entity_id: query["entity_id"] = entity_id
     if user_id: query["user_id"] = user_id
@@ -127,6 +128,6 @@ async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[
             _u = _log_um.get(log["user_id"])
             log["user_phone"] = _u["phone"] if _u else None
     # FIX D043: Include distinct entity_types for dynamic frontend dropdowns
-    entity_types = await db.audit_logs.distinct("entity_type", {"company_id": user["company_id"]})
+    entity_types = await db.audit_logs.distinct("entity_type", seen if scope else {"company_id": user["company_id"]})
     entity_types = sorted([t for t in entity_types if t])
     return {"logs": logs, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit if limit else 0, "entity_types": entity_types}

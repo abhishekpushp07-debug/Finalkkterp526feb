@@ -1057,3 +1057,14 @@ Full numbers: /app/memory/speed/SPEED_MAP.md (section 7). Tested: iteration_409 
 - P8: speed guards test (same answers, trip budgets, login code size).
 Open: Report check first run 2.0 s (target 0.5 s) needs a remembered-answer cache across requests (Phase 2); Monday-mail slow-report line not built;
 test_backups_lender_trace.py has 4 stale expectations (month / FU1750 values) from before; S1 supervisor sees a harmless console 403 for saved filters (permission not ticked).
+
+## 2026-12-06 (b) — Lean Audit Phase 1 (Preview)
+Plan: /app/plan/plan.md (lean audit). Notes: /app/memory/lean/NOTES.md, kit card /app/memory/lean/KIT_CARD.md, ledger/census json in /app/memory/lean/.
+Tested: iteration_410 (backend 100%, frontend 100%) + tests/test_lean_trial1_iter417.py, test_lean_trial23_iter418.py, test_lean_audit_scope_iter419.py.
+- Fixed: Profit-by-site fast path counted a final Rejected govt receipt's gross amount (profit_site_batch._gross_receipts).
+- Fixed: async-export bills/payments CSV now has a 'Checking' column (Rejected row says 'Rejected (counts nowhere)').
+- Fixed: /api/audit-logs (Audit trail) site scope for site-limited people (+ filter type list scoped).
+- Checked, no change: Final-Rejected in ledgers/Excel/balances/lists; Checking maker/2nd-opinion code paths; client portal walls.
+- Side effects of re-running old write tests (no deletion done): one TEST Rs 1 challan in ST7301 (iter375 probe); REC00003/REC00016
+  re-decided by iter371 and ended Checked as before. These tests are listed in lean/NOTES.md as not for read-only work.
+Next: Phase 2 module-by-module audit (money -> Checking -> permissions/privacy -> reports -> owner app -> files/backups -> screens -> speed).

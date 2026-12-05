@@ -46,6 +46,8 @@ def test_site_limited_audit_trail_shows_only_his_sites():
     assert logs and all(row.get("site_id") in mine or row.get("user_id") == person["id"] for row in logs)
     text = r.text
     assert not [n for n in other_numbers if n in text]
+    visible = DB.audit_logs.distinct("entity_type", {"company_id": cid, "$or": [{"site_id": {"$in": list(mine)}}, {"user_id": person["id"]}]})
+    assert set(r.json()["entity_types"]) == {t for t in visible if t}   # the filter list names only types he can see
 
 
 def test_owner_audit_trail_is_whole_company():

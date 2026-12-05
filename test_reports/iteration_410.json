@@ -1,0 +1,34 @@
+{
+  "summary": "Lean Audit Phase 1 read-only verification. FIX 1: same_profit_paths.py prints 'different 0' for ST7301 (175 figures), ST7301 2026-11-28 (175), WA2606 (50), FU1750 (100); GET /api/reports/site-profit 2026-11-29 as ST7301 Owner -> S1 Site gross_receipts == 8200.0 (REC00026 excluded). FIX 2: code reviewed (CHECKING_WORDS / checking_word, last 'Checking' column in bills + payments CSV writers; DB checked_status values are only checked/flagged/rejected/unchecked so the mapping covers all of them); test_lean_trial1_iter417 passes. FIX 3: PR1212 site person /api/audit-logs total 67-70 (company 280+), every row on page 1 (limit 500) and page 2 has site_id in his sites or user_id == him; user_id/entity_id filters cannot widen the scope; ST7301 Owner total == DB count for the company (32505-32508, within a few rows of live writes). UI: /audit-trail loads for both users (site person: 70 entries; owner: 32508 entries), rows show, no page errors. Trial scripts: trial_rejected exit 0 'problems 0'; trial_checking exit 0 (modules 32, decided 861; 8 'old_*' history findings listed below); pytest trial1+trial23+speed_guards 11 passed. Kit: mask.py masks phone/email/token/PIN and keeps the UUID; census.py and ledger.py status print summaries.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/audit-logs", "issue": "entity_types (filter dropdown list) still comes from db.audit_logs.distinct over the whole company, not the site-limited query, so a site person sees type names from other sites' history. Only type names, no rows. Small fix: pass the same query (without the entity_type filter) to distinct for scoped users."},
+      {"endpoint": "trial_checking.py", "issue": "Prints 8 history findings (exit 0): old_own (maker checked own) in ST7301 bg_charges x2, FU1750 govt_receipts REC00001, ST7301 other_income OI00002 (flagged); old_same2 (same person gave 2nd opinion) in ST7301 p2_receipts P2R00002/12/15, WA2606 pc_entries 2b191874... These look like old data from before the rule. Owner should decide; no fix needed in code."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/audit-trail (site-limited person)", "issues": ["Subtitle still says 'Track all changes across the system', but he only sees his own sites. Cosmetic.", "From/To filters use the browser's own date picker, not the shadcn calendar. This was already there before."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_lean_audit_scope_iter419.py", "/app/test_reports/pytest/lean_iter419.xml", "/app/test_reports/pytest/lean_iter_trials.xml"],
+  "action_items": [
+    "Optional: scope the entity_types distinct in get_audit_logs to the site-limited query",
+    "Optional: let the owner look at the 8 old trial_checking findings"
+  ],
+  "critical_code_review_comments": [
+    "finance.py: putting the scope in $or works with the other filters, because they are ANDed at the top level. If someone adds another $or to this query later, it will overwrite this key and the scope is lost. Keep it in mind (or use $and).",
+    "Rows with no site_id (company-level settings etc.) made by other users are now hidden from site people. This is what the rule asks for.",
+    "profit_site_batch._gross_receipts now uses counting_for, the same as _by_site. The parity tool confirms both paths agree."
+  ],
+  "updated_files": ["/app/backend/tests/test_lean_audit_scope_iter419.py (new, read-only GET tests)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. The only writes were the app's own LOGIN audit rows from about 6 test sign-ins (ST7301 owner, PR1212 site person).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Read-only run. The new test_lean_audit_scope_iter419.py logs in with auth_session_helper (ST7301 owner, PR1212 9313112121). The company is found by companies.code (not company_code). Each login adds one LOGIN audit row, so totals keep growing. UI sign-in: fetch /api/auth/login inside the page, then localStorage.setItem('token').",
+  "rca of the issue": ""
+}
