@@ -55,6 +55,8 @@ def audit(db, company, problems, counts):
     dues = {p["id"]: p for t in book.get("types", []) for p in t.get("parties", [])}
     cp = session.get(f"{API}/simple-reports/company/concurrent-parties",
                      params={"date_from": "2000-01-01", "date_to": as_of, "site_ids": "all"}, timeout=180)
+    if cp.status_code != 200:
+        problems.append(f"{company['code']}: Site parties HTTP {cp.status_code}")
     cps = {p["party_id"]: p for p in cp.json().get("parties", [])} if cp.status_code == 200 else {}
     reports = {}   # name -> {party_id: balance as "- closing"}
     for name, url, params, pick in (
@@ -62,12 +64,14 @@ def audit(db, company, problems, counts):
             ("Party aggregate", "/simple-reports/company/party-individual-aggregate", {"date_from": "2000-01-01", "date_to": as_of},
              lambda i: i["subtotal"]["balance"])):
         r = session.get(API + url, params=params, timeout=180)
-        if r.status_code == 200:
+        if r.status_code != 200:
+            problems.append(f"{company['code']}: {name} HTTP {r.status_code}")
+        else:
             reports[name] = {i["party_id"]: pick(i) for t in r.json().get("party_types", []) for i in t.get("individuals", [])}
     for party in db.parties.find({"company_id": company["id"]}, {"_id": 0, "id": 1, "party_type": 1}):
         r = session.get(f"{API}/ledgers/{party['id']}", params={"to_date": as_of, "page_size": 10000}, timeout=120)
         if r.status_code != 200:
-            counts[f"ledger_http_{r.status_code}"] += 1
+            problems.append(f"{company['code']} {party['id'][:8]}: ledger HTTP {r.status_code}")
             continue
         data = r.json()
         counts["ledgers"] += 1
@@ -76,16 +80,16 @@ def audit(db, company, problems, counts):
         tag = f"{company['code']} {party.get('party_type')} {party['id'][:8]}"
         if party["id"] in dues:
             counts["vs_dues_book"] += 1
-            if abs(dues[party["id"]]["balance"] + closing) > 1:
+            if abs(dues[party["id"]]["balance"] + closing) >= 0.005:
                 problems.append(f"{tag}: Dues Book {dues[party['id']]['balance']} vs -closing {-closing}"); counts["dues_book"] += 1
         for name, balances in reports.items():
             if party["id"] in balances:
                 counts[f"vs_{name}"] += 1
-                if abs(balances[party["id"]] + closing) > 1:
+                if abs(balances[party["id"]] + closing) >= 0.005:
                     problems.append(f"{tag}: {name} {balances[party['id']]} vs -closing {-closing}"); counts[name] += 1
         if party["id"] in cps:
             counts["vs_site_parties"] += 1
-            if abs(cps[party["id"]]["balance"] + closing) > 1:
+            if abs(cps[party["id"]]["balance"] + closing) >= 0.005:
                 problems.append(f"{tag}: Site parties {cps[party['id']]['balance']} vs -closing {-closing}"); counts["site_parties"] += 1
 
 

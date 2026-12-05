@@ -622,3 +622,14 @@ Tested: iteration_410 (backend 100%, frontend 100%) + tests/test_lean_trial1_ite
 - Side effects of re-running old write tests (no deletion done): one TEST Rs 1 challan in ST7301 (iter375 probe); REC00003/REC00016
   re-decided by iter371 and ended Checked as before. These tests are listed in lean/NOTES.md as not for read-only work.
 Next: Phase 2 module-by-module audit (money -> Checking -> permissions/privacy -> reports -> owner app -> files/backups -> screens -> speed).
+
+## 2026-12-06 (c) — Lean Audit Phase 2, part 1: Money + Checking — DONE IN PREVIEW, NOT LIVE
+Tested: iteration_411 (backend, read-only, no critical) + tests/test_lean_money_checking_iter420.py (6 passed). Notes: lean/NOTES.md.
+- Checked, no change: 758 party ledgers (9 companies) add up paisa-exact; Dues Book / Site parties / Total party dues / Party
+  aggregate = ledger closing; 430 bills + 987 payments each in their ledger once with own amount; no Rejected/cancelled rows.
+- Checked, no change: no Checked/2nd Opinion/Rejected decision survived a content Edit; 162 Current Status drill-downs count no
+  final Rejected entry (2 Rejected P2 deals shown at 0 named REJECTED in a reference list - by design).
+- Fixed: Site trace bridges (Total Expense, Status) used the old card formula -> false 'not matching' on 7 sites + 2 grand; now the
+  live card rule (Advance to Supplier + Site transfer kharcha). Card numbers untouched.
+- Fixed (text only): dashboard contract metadata wording for status/total_expense/advance_to_supplier (endpoint flag is off).
+Next: Phase 2 part 2 - permissions/privacy, then reports, owner app, files/backups/schedules, screens, speed.

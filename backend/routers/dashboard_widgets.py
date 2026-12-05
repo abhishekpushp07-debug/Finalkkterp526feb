@@ -626,8 +626,8 @@ async def dashboard_current_status_contract_v1(
             "derived_fields": [
                 {
                     "field": "status_value",
-                    "rule": "income - expense (sign-aware transfer_net_effect). No direct drilldown.",
-                    "formula": "(cheque_received + income_from_source + max(transfer_net,0)) - (total_expense + abs(min(transfer_net,0)))",
+                    "rule": "income - expense (live rule 2026-11-26). No direct drilldown.",
+                    "formula": "(recognised revenue + income_from_source + transfer_income) - total_expense",
                 },
             ],
             "context_fields": [
@@ -653,11 +653,11 @@ async def dashboard_current_status_contract_v1(
                 "total_cost": "Total expense excl suppl = non_supplier_cost + other_cost + pc_cost. Composite — drilldown shows all three.",
                 "pc_cost": "PC (govt officers) entries of the site. Names only with a PC right.",
                 "supplier_payment": "Showcase only: all payments to bill-raising parties. Never in any total.",
-                "advance_to_supplier": "Showcase only: paid more than billed. Never in any total.",
+                "advance_to_supplier": "Paid more than billed. Part of Total Expense under the live rule (2026-11-26).",
                 "gross_received": "Direct. Source: receipt records (gross_amount).",
                 "cheque_received": "Direct. Source: receipt records (cheque_amount).",
                 "income_from_source": "Direct. Source: other income records (total_amount).",
-                "total_expense": "total_bill_value + total_cost. Composite.",
+                "total_expense": "total_bill_value + advance_to_supplier + total_cost + transfer_kharcha (live rule 2026-11-26). Composite.",
                 "retention_money": "Company KPI. Source: receipt records (retention field).",
                 "p2_receivables": "Company KPI. Source: receivable deal records.",
                 "bg_amount": "Company KPI. Source: guarantee records.",

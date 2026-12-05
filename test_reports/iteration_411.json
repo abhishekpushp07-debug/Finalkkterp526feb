@@ -1,0 +1,25 @@
+{
+  "summary": "READ-ONLY verification of Lean Audit Phase 2 (money + checking). Site trace bridge fix confirmed: the Total Expense bridge parts are exactly [Bill Value, Advance to Supplier, Total expense excl suppl, Site transfer kharcha], the Status bridge parts are [Recognised Govt Revenue, Other Income, Site transfer income, Total Expense(negative)], and all_match=True for the grand trace and for every site in ST7301 (8 traces), FU1750 (5), WA2606 (3) and PR1212 (9). All were HTTP 200 with no 404s. This was checked on its own over the public URL, including re-adding the bridge parts myself, Status part = -Total Expense card, status bridge card = status_value, and expense bridge card = Total Expense line card. ST7301 S1 Site: Advance 191,261.00 + transfer kharcha 113.81 = 191,374.81, which matches the old false mismatch, and the difference is now 0. Site trace Excel returns 200 with xlsx 'PK' bytes, for both a site and the grand total. All 5 audit scripts printed problems 0 and EXIT 0: money_ledgers (758 ledgers; 536 compared with Dues Book, Total party dues and Site parties; 420 with Party aggregate), money_sources (430 bills, 987 payments), money_traces (69 traces, 993 lines, 207 bridges), checking_edits (815 decided, 91 with no decision time), checking_drills (162 drilldowns, 4959 rows, 25 2nd Opinion, 2 Rejected P2 shown at 0 as designed). Hand spot check in ST7301: 2 busy suppliers (14 bills/453 payments and 53 bills/2 payments), 1 lender with a Rejected payment, and both suppliers that have Rejected entries. For each: opening + sum(debit) - sum(credit) = closing; the Dues & Advance Book balance = -closing to the paisa; no ledger row's entity_id belongs to a bill or payment that is Rejected in Mongo. Guard tests/test_lean_money_checking_iter420.py: 6 passed (62s).",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "dashboard_widgets field metadata (~lines 650-662)", "issue": "Out-of-date descriptions: 'advance_to_supplier: Showcase only... Never in any total' and 'total_expense: total_bill_value + total_cost'. Under the live v26 rule, Advance to Supplier and Site transfer kharcha ARE in Total Expense. The status_value formula text near line 630 also still uses the old transfer_net form. The text is wrong but the numbers are not."},
+    {"endpoint": "tests/tools/lean/money_traces.py", "issue": "Non-200 trace responses are only counted (counts['http_xxx']) and are not added to problems, so a 500 on a site trace would still print problems 0 and exit 0. Today every trace was 200 (no http_ keys in counts). The script would be safer if it failed on any non-200/404 response."},
+    {"endpoint": "tests/tools/lean/money_ledgers.py", "issue": "Dues/report comparisons allow up to Rs 1 (abs > 1). My independent spot check found an exact match (< 0.01), but a tighter tolerance would catch paisa drift."}
+  ]},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_lean_iter421_trace_ledger_spot.py", "/app/backend/tests/test_lean_money_checking_iter420.py", "/app/test_reports/pytest/iter421_trace.xml"],
+  "action_items": [
+    "Optional: update the stale field descriptions or formula text in dashboard_widgets metadata (advance_to_supplier, total_expense, status_value) to match the v26 live rule",
+    "Optional: make money_traces.py treat non-200 (other than 404) trace responses as problems",
+    "Optional: NOTES.md says 'Total party dues 420, Party aggregate 536', but the script output is Total party dues 536, Party aggregate 420 (labels swapped)"
+  ],
+  "critical_code_review_comments": [
+    "site_trace.build_trace bridges now use the same formula as the live card (dashboard_widgets lines 332-339) for sites and for the grand total. The grand total works because company_totals total_expense is recalculated with the company-level transfer kharcha and transfer_kharcha/transfer_income are replaced before the trace reads them. This was verified with all_match on 4 grand traces.",
+    "If the trace were ever run with rule='v25', it would show false mismatches, because the v25 card leaves advance/kharcha out of total_expense. Today the trace always uses the live rule, so there is no impact."
+  ],
+  "updated_files": ["/app/backend/tests/test_lean_iter421_trace_ledger_spot.py (new, read-only test)"],
+  "success_rate": {"backend": "100%", "frontend": "not tested (backend only)"},
+  "seed_data_creation": "None. No entries were created, edited, checked, rejected or deleted. Only GET calls and Mongo reads.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Read-only regression: tests/test_lean_iter421_trace_ledger_spot.py (public URL; 4 company trace params + Excel + ledger spot check; 6 tests, about 3 min). Run with -p no:xdist and full node ids (-k 'spot' matches the module name). Pipe output through /app/backend/tests/tools/lean/mask.py using an ABSOLUTE path when running from a background subshell. Logins are paced about 9s by auth_session_helper. Do not re-run the write tests listed in /app/memory/lean/NOTES.md."
+}

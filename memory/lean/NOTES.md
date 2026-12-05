@@ -23,7 +23,7 @@
 
 ## Phase 2 pocket 1+2 - Money + Checking (2026-12-06)
 - naapa: 9 companies, 758 party ledgers: 0 problems (opening + rows = closing, running balance, summary sums, due/advance).
-  Dues Book 536, Site parties 536, Total party dues 420, Party aggregate 536 parties = -ledger closing, 0 differences.
+  Dues Book 536, Site parties 536, Total party dues 536, Party aggregate 420 parties = -ledger closing, 0 differences.
 - naapa: 430 bills + 987 payments (all counting ones): each in its party ledger exactly once with its own amount; 0 Rejected /
   cancelled rows. Payment = sum of its rows (cash + payment_tds; salary may split in 2 rows); row kinds advance / refund / reversal.
 - naapa: Site trace 69 (9 grand + 60 sites), 993 lines, 207 bridges: 0 problems AFTER fix.

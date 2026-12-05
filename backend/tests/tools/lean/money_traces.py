@@ -27,6 +27,8 @@ def main(codes):
             r = session.get(f"{API}/simple-reports/company/site-trace", params={"site_id": site_id} if site_id else {}, timeout=180)
             if r.status_code != 200:
                 counts[f"http_{r.status_code}"] += 1
+                if r.status_code != 404:
+                    problems.append(f"{company['code']} {name}: trace HTTP {r.status_code}")
                 continue
             d = r.json()
             counts["traces"] += 1
