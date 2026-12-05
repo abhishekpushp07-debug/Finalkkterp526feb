@@ -4,6 +4,7 @@ from deps import db
 from transaction_queries import site_scope, assert_site_access
 from material_movements import valid_site, validate_stages
 from opening_contracts import KINDS
+from rejected_rule import counting_for
 
 
 def allowed(user, kind, action="view"):
@@ -86,7 +87,7 @@ async def first_activity(cid, kind, source_id, site_id=None, stage_id=None):
             query["site_id"] = site_id
         if kind == "stock":
             query["items.wp_stage_id"] = stage_id
-        row = await db[collection].find_one(query, {"_id": 0, when: 1}, sort=[(when, 1)])
+        row = await db[collection].find_one(counting_for(collection, query), {"_id": 0, when: 1}, sort=[(when, 1)])
         if row and row.get(when):
             dates.append(row[when])
     return min(dates) if dates else None

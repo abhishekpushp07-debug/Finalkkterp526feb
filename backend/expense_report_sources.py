@@ -55,7 +55,7 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
         db.pc_entries.aggregate([{"$match": pc_query}, {"$group": {"_id": {"site": "$site_id", "date": "$pc_date"},
                                                                    "amount": {"$sum": "$amount"}}}]).to_list(None),
         interest_rows(user, start, end, sites, daily),
-        complete("opening_balances", {**scope, "kind": "supplier_tax", "status": "posted"}),
+        complete("opening_balances", counting({**scope, "kind": "supplier_tax", "status": "posted"})),
         complete("bill_withholding_remittances", counting({**scope, "remittance_date": date_query})))
     rows.extend(rule_rows)
     for p in payments:

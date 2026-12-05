@@ -1,7 +1,7 @@
 """Test fixture: the Owner adds one direct right to chosen people (Role Access save, the normal way).
 Run from /app/backend: python tests/tools/so_grant.py CODE OWNER_PHONE PERMISSION_KEY PHONE [PHONE ...]
 (2026-12-05: ST7301 checkers 9111107303 / 9111107304 got operations.inventory.view to check Stock entries, Phase 2.5;
- 2026-12-05: same two got operations.site_transfer.view to check Site transfers, Phase 3)."""
+ 2026-12-05: same two got operations.site_transfer.view (Site transfers) and masters.opening_balance.view (Openings), Phase 3)."""
 import os
 import sys
 

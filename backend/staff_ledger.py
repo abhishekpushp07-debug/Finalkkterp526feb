@@ -48,8 +48,8 @@ async def staff_sources(user, pid, end, site_ids):
     cid = user["company_id"]
     staff = await complete("salary_staff", {"company_id": cid, "masters_party_id": pid}, 50, {"_id": 0, "id": 1})
     slips = await complete("salary_slips", counting({"company_id": cid, "staff_id": {"$in": [s["id"] for s in staff]}, **salary_scope(user, site_ids)}))
-    arrears = await complete("opening_balances", {"company_id": cid, "kind": "salary_arrears", "status": "posted",
-        "staff_party_id": pid, "effective_date": {"$lte": end}, **site_scope(user, site_ids)})
+    arrears = await complete("opening_balances", counting({"company_id": cid, "kind": "salary_arrears", "status": "posted",
+        "staff_party_id": pid, "effective_date": {"$lte": end}, **site_scope(user, site_ids)}))
     payments = await complete("payments", counting({"company_id": cid, "party_id": pid, "payment_date": {"$lte": end}}))
     salary_ids = [p["source_salary_payment_id"] for p in payments if p.get("source_salary_payment_id")]
     payouts = {r["id"]: r for r in await complete("salary_payments", {"company_id": cid, "id": {"$in": salary_ids}})}
@@ -96,8 +96,8 @@ async def staff_sources_many(user, pids, end, site_ids):
     for pid, mine in slips.items():
         if len(mine) > 10000:
             failed.setdefault(pid, HTTPException(409, "Source report exceeds the complete review batch; narrow the site/date filters. No partial total returned."))
-    arrears = _by(await db.opening_balances.find({"company_id": cid, "kind": "salary_arrears", "status": "posted", "staff_party_id": {"$in": list(wanted)},
-                                                  "effective_date": {"$lte": end}, **site_scope(user, site_ids)}, {"_id": 0}).to_list(None),
+    arrears = _by(await db.opening_balances.find(counting({"company_id": cid, "kind": "salary_arrears", "status": "posted", "staff_party_id": {"$in": list(wanted)},
+                                                  "effective_date": {"$lte": end}, **site_scope(user, site_ids)}), {"_id": 0}).to_list(None),
                   "staff_party_id", wanted, 10000, failed)
     payments = _by(await db.payments.find(counting({"company_id": cid, "party_id": {"$in": list(wanted)}, "payment_date": {"$lte": end}}), {"_id": 0}).to_list(None),
                    "party_id", wanted, 10000, failed)

@@ -279,3 +279,12 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Kept Rejected fixtures: /app/test_reports/salrj/fdbg.json (FD Z, release Y1, BG X1, charge X1c). Do not edit.
 - Pre-existing, not this pocket: test_backups_lender_trace (FU1750 hard-coded totals, month-sensitive 409), test_canonical_assertions (ceo.py interest_entries, REPORTS_AGG_MODE flag state), test_fd_bg_module.py uses deleted company "1234".
 - Next pocket: site transfers.
+
+## 2026-12-05 — Phase 3 pocket: Site transfers final Rejected — DONE in Preview
+- `backend/transfer_rejects.py`: final Rejected transfer -> every stock leg (transfer_out / transfer_in / return_in with transfer_id) leaves site stock at its recorded value (dispatch back to the source first) and is marked rejected + source_rejected; its transit challan is Rejected with it. Final Reject waits (409 "Final Reject tab tak ruka") when the destination no longer holds what it received on any day since (multi-receipt dated check `used_after`). Transit challan alone: Reject / 2nd Opinion refused in Checking (409 "Site Transfer"), approve allowed. Rejected transfer: approve / dispatch / receive / return / close / quick-complete -> 409 "Rejected ... Edit". Edit of a Rejected transfer (transfer_edit.py) = fresh request (requested, unchecked, journey fields cleared, `rejected_journeys` history); new legs + new challan on re-dispatch, old ones stay Rejected.
+- RULE_ON + readers: transfer_report_sources, approval_reports, inventory_overview (in transit), material_site_report (transit lines), status_transfers (Current Status), real_stock_status, reports_simple, kpi_site_transfer, site_transfers accounting. Lists keep Rejected. Also fixed: transfers list returned no line_items ("0 items").
+- Frontend: SiteTransferDetailPage (Rejected badge + note, no journey buttons, Edit shown), SiteTransfersPage (Rejected under status, real item count), TransferEditPanel note.
+- Checkers 9111107303 / 9111107304 granted operations.site_transfer.view by Owner access save (tests/tools/so_grant.py).
+- Proof: tests/test_rejected_transfers_iter394.py 9/9; tester tests/test_rejected_transfers_t2t_iter395.py 12/12 + UI 100% (iteration_394.json); iter383 + kharcha_live_api 22/22; P vs Q (before/after sweep) identical; R vs S twin (224 reads): only Checking-workflow counts, data-quality, lists, activity feeds differ. Stock put back as found.
+- Kept Rejected fixture: /app/test_reports/salrj/transfer.json (ST00012/2026-27). Do not edit.
+- Next pocket: opening_balances.

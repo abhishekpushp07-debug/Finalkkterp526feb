@@ -24,7 +24,7 @@ def require_action(user, permission):
 
 async def position(entry, user, cutoff=None):
     when = cutoff or date.today().isoformat()
-    if entry["status"] != "posted" or when < entry["effective_date"]:
+    if entry["status"] != "posted" or when < entry["effective_date"] or entry.get("checked_status") == "rejected":
         return {"effective": False, "remaining": 0}
     if entry["kind"].startswith("supplier_"):
         from bill_settlement_core import positions
@@ -42,6 +42,8 @@ async def position(entry, user, cutoff=None):
 
 
 async def settle(entry, req, user):
+    from opening_rejects import refuse_rejected
+    refuse_rejected(entry)
     kind, when = entry["kind"], req.date.isoformat()
     if entry["status"] != "posted" or when < entry["effective_date"]:
         raise HTTPException(409, "Settlement requires a posted opening effective on that date")

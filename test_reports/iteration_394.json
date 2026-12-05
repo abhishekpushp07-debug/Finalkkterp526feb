@@ -1,0 +1,26 @@
+{
+  "summary": "Phase 3 site-transfer Rejected pocket (ST7301). NEW independent pytest backend/tests/test_rejected_transfers_t2t_iter395.py (remarks 'TEST T2T <tag>'): 12/12 passed on the 2nd run. The 1st run had 2 test-side faults that I fixed: a challan status was read after the final Reject, and a 1-paisa rounding check was too strict. Faces covered: partial receipt + return then final Reject (source +dispatched-returned, i.e. +4 and +2 for a dispatched-only transfer; destination -2; the available-stock cache and the dated ledger moved together); legs marked rejected + source_rejected and the transit challan Rejected; 2nd Opinion (flagged) still counts in in_transit_value, KPI 1-summary and accounting transfer-summary; after the final Reject the in-transit value fell by exactly the open cargo value, the KPI count matched the count without rejected transfers (-3), the accounting total fell and the list kept all 3 with checked_status rejected and line_items length 1. A dated used-after check: the destination received 2 yesterday, sent 2 on yesterday and holds 2 again today from another transfer, and the Final Reject waits (409 'Final Reject tab tak ruka', stays flagged, legs not rejected). Two receipts (1+2) where only the sum is no longer held: waits. Transit challan: reject/flag -> 409 'Site Transfer', approve allowed (200, checked). Every journey step (approve/dispatch/receive/return/close/quick-complete) on 3 Rejected transfers (partially received / dispatched / requested-only) -> 409 with 'Rejected'+'Edit'. Edit of a Rejected dispatched transfer with qty 2->1: requested/unchecked, no challan_id/dispatch_movement_id, receipts/returns empty, rejected_journeys entry with the old challan, no received_quantity, vehicle normalised; re-dispatch took 1 from the source (cache+ledger), NEW challan + NEW movement, old challan/movement stay rejected. Edit of the Rejected partial transfer 5->3: full approve/dispatch/receive works with only the new legs live. At the end stock was put back exactly as found for both items at both sites and in_transit_value equals the start (asserted). The 2 waiting transfers were approved by the 2nd checker. Frontend (Owner 9111107301, desktop): /site-transfers shows 'Rejected' under the status for ST00012 (transfer-rejected-8929f73f...) and the Items column shows '1 items' (real count). The detail page shows transfer-check-status 'Rejected', transfer-rejected-note and transfer-edit-button, with NONE of the approve/dispatch/receive/return/close/quick-complete buttons. The Edit panel note says 'nayi request banega'. I clicked Cancel, so the kept fixture was NOT edited.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/site-transfers/<id> Edit panel", "issues": ["The Date field is a native <input type=date> (browser default picker), not the shadcn calendar used elsewhere"]},
+      {"screen": "/site-transfers list", "issues": ["Items column reads '1 items' (pluralisation)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_transfers_t2t_iter395.py", "/app/test_reports/pytest/iter395_t2t.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "transfer_rejects.guard checks only the destination (correct: the source can never go negative because returned <= dispatched), but used_after names the first OUT row of that day as the 'use'. If the dip comes from an adjustment on another day the message may show only the date. Cosmetic.",
+    "data_workbook.py (full data export) and global_audit/owner_app trackers read site_transfers_v2 without counting(). This is acceptable because they are raw lists/history that carry checked_status, but if the workbook is meant as a financial export, mark or skip the rejected rows there.",
+    "inventory_overview in_transit uses amount - settled_value per line and ignores line status; it matched the expected value in tests."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_transfers_t2t_iter395.py (new)"],
+  "success_rate": {"backend": "100% (12/12)", "frontend": "100%"},
+  "seed_data_creation": "Each run creates ~11 TEST transfers in ST7301 (remarks 'TEST T2T <tag>', S1 Site <-> S1 Site 230741, items TEST P10 Cement and S1 Cement 53). Per run, 1 requested-only transfer stays Rejected on purpose; the edited ones end received/returned; the 2 that waited end checked; the rest end unchecked. Stock quantities and in-transit value are restored. Nothing was deleted. Fixture 8929f73f (ST00012) is untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run from /app/backend in the background: python -m pytest tests/test_rejected_transfers_t2t_iter395.py (~105 s, two 31 s Checking rounds). It needs items P10 (ff4dd763...) and S1C (78252ccd...) at S1 Site with no stock at S1 Site 230741, and at least 12 of S1C at the source. It uses YESTERDAY as a transfer/receipt date for the dated face. Each run adds one Rejected requested-only transfer to the list.",
+  "rca of the issue": "No app defects found. The first run's 2 failures were faults in my own test (timing of a snapshot and a 1-paisa rounding check), not in the app."
+}

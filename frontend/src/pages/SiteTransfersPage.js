@@ -220,7 +220,7 @@ const SiteTransfersPage = () => {
                       <td style={{ padding: '10px 14px', color: '#64748b' }}>{formatDate(t.transfer_date)}</td>
                       <td style={{ padding: '10px 14px', color: '#334155', fontWeight: 600 }}>{t.source_site_name}</td>
                       <td style={{ padding: '10px 14px', color: '#334155', fontWeight: 600 }}>{t.destination_site_name}</td>
-                      <td style={{ padding: '10px 14px', color: '#64748b' }}>{(t.line_items || []).length} items</td>
+                      <td style={{ padding: '10px 14px', color: '#64748b' }}>{(t.line_items || []).length} item{(t.line_items || []).length === 1 ? '' : 's'}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: '#0f172a' }}>{formatCurrency(t.total_amount)}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'center' }}><StatusBadge status={t.status} />{t.checked_status === 'rejected' && <div><CheckStatusText status="rejected" testId={`transfer-rejected-${t.id}`} /></div>}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'center' }}>

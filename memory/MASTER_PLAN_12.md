@@ -24,7 +24,7 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
 ## Phase 3 — 2.6 Remaining modules Rejected-out (one pocket each, same proof)
 - [x] govt_receipts (2026-12-05)   - [x] other_income (2026-12-05)   - [x] p2_receipts / p2_deals / p2_expenses (2026-12-06, Phase 7)   - [x] salary_payments (2026-12-06)   - [x] salary_slips (2026-12-06)   - [x] staff_advances + settlements (2026-12-06)
 - [x] loans (loan_payments_v2 / loan_disbursements_v2) (2026-12-06; iter391 5/5, tester iter392 11/11, loan regressions 21/21, twin parity clean)   - [x] FD / BG (fd_master, fd_cash_movements, bg_master, bg_charges) (2026-12-05; iter393 9/9, tester iter393 17/17 + 1 skip covered in-process, FD/BG regressions + p1 journey pass, twin parity clean on 211 reads)
-- [ ] site_transfers_v2   - [ ] opening_balances   - [ ] TDS deposits (bill_withholding_remittances, salary_tds_deposits)
+- [x] site_transfers_v2 (2026-12-05; iter394 9/9, tester iter395 12/12 + UI 100%, iter383 + kharcha 22/22, twin parity clean on 224 reads)   - [ ] opening_balances   - [ ] TDS deposits (bill_withholding_remittances, salary_tds_deposits)
 - [ ] roznamcha_entries own (wallet top-up / transfer: both legs together)   - [x] stock_transactions (done in 2.5)   - [ ] stock_counts   - [ ] labour_register
 - Each: RULE_ON += collection, wrap money reads, R1/R2/R3 reverse rules where the module has reverses, cash / bank follow.
 

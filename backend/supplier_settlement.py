@@ -66,7 +66,7 @@ async def allocated_by_bill(company_id, bill_ids, *, exclude_payment_id=None, as
                 {"$project": {"_id": 0, "id": 1}}, {"$limit": 1}], "as": "_invoice_source"}},
         {"$lookup": {"from": "opening_balances", "let": {"source": "$allocations.bill_id", "site": "$site_id", "party": "$party_id"}, "pipeline": [
             {"$match": {"company_id": company_id, "kind": "supplier_retention", "status": "posted", "$expr": {"$and": [
-                {"$eq": ["$id", "$$source"]}, {"$eq": ["$site_id", "$$site"]}, {"$eq": ["$entity_id", "$$party"]}]}}},
+                {"$eq": ["$id", "$$source"]}, {"$eq": ["$site_id", "$$site"]}, {"$eq": ["$entity_id", "$$party"]}]}}}, {"$match": COUNTS},
             {"$project": {"_id": 0, "id": 1}}], "as": "_opening_source"}},
         {"$match": {"$or": [{"_invoice_source.0.id": {"$exists": True}}, {"_opening_source.0.id": {"$exists": True}}]}},
         {"$group": {"_id": "$allocations.bill_id", "paid": {"$sum": "$allocations.amount"}}},

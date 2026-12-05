@@ -9,10 +9,13 @@ from pydantic import BaseModel, Field
 from deps import create_audit_log, db
 from opening_contracts import KINDS, OpeningDraft
 from opening_posting import stamp, validate_post
+from opening_rejects import repost, withdrawn
 from supplier_settlement import money
 
 MASTER_KINDS = ("bank", "wallet", "party")
 DRAFT_FIELDS = ("site_id", "effective_date", "amount", "direction", "quantity", "wp_stage_id", "unit", "component", "retention_basis", "reference", "notes")
+UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "page_session_id": "", "open_count": "",
+           "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
 
 
 class OpeningEdit(BaseModel):
@@ -70,7 +73,21 @@ async def edit_opening(user, entry, req):
     if entry.get("checked_status") == "checked" and len(reason) < 3:
         raise HTTPException(400, "A correction reason is required for a verified opening")
     asked = req.model_dump(exclude={"correction_reason"})
-    if entry["status"] == "draft":
+    extra, unset = {}, dict(UNCHECK)
+    if withdrawn(entry):
+        # a final Rejected posted opening: its native entries already left; post the corrected figures again (same source and date)
+        if asked["effective_date"] != entry["effective_date"]:
+            raise HTTPException(409, "A posted opening keeps its date; correct the date through its source module")
+        if entry["kind"] not in ("party", "bank") and asked["direction"] != "credit":
+            raise HTTPException(400, "Debit direction applies only to a party balance or bank overdraft")
+        new = {**entry, "amount": money(asked["amount"]), "direction": asked["direction"], "reference": asked["reference"].strip(), "notes": asked["notes"]}
+        if entry["kind"] == "stock":
+            if not asked.get("quantity") or asked["quantity"] <= 0:
+                raise HTTPException(400, "Opening stock needs a quantity")
+            new["quantity"] = asked["quantity"]
+        extra = {"native_source_id": await repost(user, entry, new), "reposted_at": stamp()}
+        unset.update(withdrawn_at="", withdrawn_by="")
+    elif entry["status"] == "draft":
         checked = OpeningDraft(kind=entry["kind"], entity_id=entry["entity_id"], **asked).model_dump(mode="json")
         new = {**entry, **{k: checked[k] for k in DRAFT_FIELDS}}
         await validate_post(user, new)
@@ -89,9 +106,9 @@ async def edit_opening(user, entry, req):
             await set_master(user, entry, new)
     update = {k: new.get(k) for k in DRAFT_FIELDS}
     update.update(checked_status="unchecked", correction_reason=reason or None, revision=int(entry.get("revision") or 1) + 1,
-                  updated_by=user["id"], updated_at=stamp())
+                  updated_by=user["id"], updated_at=stamp(), **extra)
     await db.opening_balances.update_one({"company_id": user["company_id"], "id": entry["id"], "status": entry["status"]},
-                                         {"$set": update, "$unset": {"checked_by": "", "checked_at": ""}})
-    after = {**{k: v for k, v in entry.items() if k not in ("checked_by", "checked_at")}, **update}
+                                         {"$set": update, "$unset": unset})
+    after = {**{k: v for k, v in entry.items() if k not in unset}, **update}
     await create_audit_log(user["company_id"], "opening_balance", entry["id"], "update", user["id"], user.get("name", ""), entry, after)
     return after

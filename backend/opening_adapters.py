@@ -1,6 +1,7 @@
 """Explicit non-cash opening source DTOs. No invented invoice/payroll document."""
 from deps import db
 from financial_report_common import complete, scoped
+from rejected_rule import counting
 
 SUPPLIER_KINDS = ("supplier_retention", "supplier_tax")
 
@@ -29,8 +30,8 @@ def salary_document(entry):
 
 
 async def opening_by_id(cid, source_id, kinds):
-    return await db.opening_balances.find_one({"company_id": cid, "id": source_id,
-        "kind": {"$in": list(kinds)}, "status": "posted"}, {"_id": 0})
+    return await db.opening_balances.find_one(counting({"company_id": cid, "id": source_id,
+        "kind": {"$in": list(kinds)}, "status": "posted"}), {"_id": 0})
 
 
 async def supplier_openings(user, site_ids=None, as_of=None, party_ids=None, source_ids=None):
@@ -41,11 +42,11 @@ async def supplier_openings(user, site_ids=None, as_of=None, party_ids=None, sou
         query["entity_id"] = {"$in": party_ids}
     if source_ids:
         query["id"] = {"$in": source_ids}
-    return [supplier_document(e) for e in await complete("opening_balances", query)]
+    return [supplier_document(e) for e in await complete("opening_balances", counting(query))]
 
 
 async def salary_openings(user, site_ids=None, as_of=None):
     query = {**scoped(user, site_ids), "kind": "salary_arrears", "status": "posted"}
     if as_of:
         query["effective_date"] = {"$lte": as_of}
-    return [salary_document(e) for e in await complete("opening_balances", query)]
+    return [salary_document(e) for e in await complete("opening_balances", counting(query))]

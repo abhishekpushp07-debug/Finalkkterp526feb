@@ -75,7 +75,7 @@ async def master_items(user, end, site_ids):
     cid, scope = user["company_id"], scoped(user, site_ids)
     counts, openings = await asyncio.gather(
         complete("stock_counts", {**scope, "status": "pending", "count_date": {"$lte": end}}),
-        complete("opening_balances", {**scope, "status": "draft"}))
+        complete("opening_balances", counting({**scope, "status": "draft"})))
     sites = await names(cid, "sites", [d.get("site_id") for d in counts + openings])
     out = [row("stock_count", c.get("count_no"), f"{c.get('total_items') or 0} items · {c.get('items_with_variance') or 0} differ",
                sites.get(c.get("site_id")), c.get("count_date"), end, c.get("total_variance_value")) for c in counts]

@@ -11,6 +11,7 @@ from opening_posting import validate_post, post_native, stamp
 from transaction_queries import site_scope
 from opening_settlements import OpeningSettlementRequest
 from opening_edit import OpeningEdit, edit_opening
+from opening_rejects import refuse_rejected
 
 router = APIRouter(prefix="/api/opening-balances", tags=["Opening Balances"])
 
@@ -135,6 +136,7 @@ async def post_opening(entry_id: str, req: OpeningPost, user: dict = Depends(get
     await resolve(user, entry, writing=True)
     if entry["status"] != "draft":
         raise HTTPException(409, "Only a draft can be posted")
+    refuse_rejected(entry)
     source, _ = await validate_post(user, entry)
     native_id = await post_native(user, entry, source)
     update = {"status": "posted", "posted_at": stamp(), "posted_by": user["id"], "native_source_id": native_id}
@@ -147,6 +149,7 @@ async def verify_opening(entry_id: str, user: dict = Depends(get_current_user)):
     entry = await get_entry(user, entry_id)
     if entry["status"] != "posted":
         raise HTTPException(409, "Post the source before verifying it")
+    refuse_rejected(entry, second_opinion=True)
     from maker_checker import assert_not_maker
     assert_not_maker(user, entry)
     update = {"checked_status": "checked", "checked_by": user["id"], "checked_at": stamp()}

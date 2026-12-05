@@ -11,17 +11,19 @@ def stamp():
     return datetime.now(timezone.utc).isoformat()
 
 
-async def validate_post(user, entry):
+async def validate_post(user, entry, repost=False):
+    """repost: Edit of a Rejected (withdrawn) opening, same source and date: its stock's later activity is not a conflict."""
+    from rejected_rule import counting
     source, sid = await resolve(user, entry, writing=True)
     cid, kind = user["company_id"], entry["kind"]
-    duplicate = {"company_id": cid, "kind": kind, "entity_id": source["id"], "status": "posted"}
+    duplicate = {"company_id": cid, "kind": kind, "entity_id": source["id"], "status": "posted", "id": {"$ne": entry.get("id")}}
     if kind in ("stock", "government", "staff_advance", "supplier_retention", "supplier_tax", "salary_arrears"):
         duplicate["site_id"] = sid
     if kind == "stock":
         duplicate["wp_stage_id"] = entry.get("wp_stage_id")
     if kind == "government":
         duplicate.update(component=entry["component"], retention_basis=entry["retention_basis"] if entry["component"] == "retention" else "earned")
-    if await db.opening_balances.find_one(duplicate, {"_id": 0, "id": 1}):
+    if await db.opening_balances.find_one(counting(duplicate), {"_id": 0, "id": 1}):
         raise HTTPException(409, "This source already has a posted opening; a second opening would double-count it")
     if kind in ("bank", "wallet", "party") and (source.get("opening_balance") or source.get("opening_events")):
         raise HTTPException(409, "An existing master opening already owns this balance; it will not be overwritten or added twice")
@@ -43,7 +45,7 @@ async def validate_post(user, entry):
         if await db.salary_slips.find_one({"company_id": cid, "staff_id": source["id"],
                 "salary_date": {"$lt": entry["effective_date"]}}, {"_id": 0, "id": 1}):
             raise HTTPException(409, "Earlier payroll already exists; reconcile its arrears rather than import a second balance")
-    if kind == "stock":
+    if kind == "stock" and not repost:
         existing = await db.inventory_stock.find_one({"company_id": cid, "site_id": sid, "item_id": source["id"], "wp_stage_id": entry.get("wp_stage_id")}, {"_id": 0})
         if existing and (existing.get("quantity") or existing.get("value")):
             raise HTTPException(409, "Existing stock requires source reconciliation; do not layer an opening over an existing position")
@@ -61,7 +63,7 @@ async def validate_post(user, entry):
             raise HTTPException(409, "Opening must not exceed the certificate principal or predate it")
         if await db.bg_master.find_one({"company_id": cid, "linked_fd_id": source["id"]}, {"_id": 0, "id": 1}):
             raise HTTPException(409, "Linked guarantee history needs source review before converting this deposit")
-    first = await first_activity(cid, kind, source["id"], sid, entry.get("wp_stage_id"))
+    first = None if repost and kind == "stock" else await first_activity(cid, kind, source["id"], sid, entry.get("wp_stage_id"))
     if first and (kind in ("stock", "loan", "fd") or entry["effective_date"] > first):
         raise HTTPException(409, "Opening conflicts with recorded source activity; existing history will not be rewritten")
     return source, sid

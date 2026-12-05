@@ -19,8 +19,9 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
         query["checked_status"] = checked
     receipts = await complete("govt_receipts", query if checked == "rejected" else counting(query))
     from opening_contracts import opening_receipt
-    openings = await complete("opening_balances", {**scoped(user, site_ids), "kind": "government", "status": "posted",
-        "effective_date": {"$lte": end}, **({"checked_status": checked} if checked and checked != "all" else {})})
+    opening_q = {**scoped(user, site_ids), "kind": "government", "status": "posted",
+        "effective_date": {"$lte": end}, **({"checked_status": checked} if checked and checked != "all" else {})}
+    openings = await complete("opening_balances", opening_q if checked == "rejected" else counting(opening_q))
     receipts.extend(opening_receipt(entry) for entry in openings)
     if keyword:
         term = keyword.casefold()

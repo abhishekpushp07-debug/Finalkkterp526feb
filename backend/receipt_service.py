@@ -30,6 +30,8 @@ async def receipt_record(receipt_id, user):
         opening = await db.opening_balances.find_one({"company_id": user["company_id"], "id": receipt_id,
             "kind": "government", "status": "posted"}, {"_id": 0})
         if opening:
+            from opening_rejects import refuse_rejected
+            refuse_rejected(opening)
             source = opening_receipt(opening)
     if not source:
         raise HTTPException(404, "Receipt not found")
