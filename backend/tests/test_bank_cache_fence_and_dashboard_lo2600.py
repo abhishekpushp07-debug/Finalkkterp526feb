@@ -24,6 +24,8 @@ def _d(v) -> Decimal:
 
 
 def _login(company_code: str, phone: str) -> requests.Session:
+    if not pymongo.MongoClient(MONGO_URL)[DB_NAME].companies.find_one({"code": company_code}, {"_id": 1}):
+        pytest.skip(f"Company {company_code} was removed in the owner-approved 2026-11-14 preview cleanup (test_credentials.md)")
     s = requests.Session()
     s.headers.update({"Content-Type": "application/json"})
     resp = s.post(

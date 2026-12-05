@@ -103,8 +103,22 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
   WA2606): no money difference (only tie order, CA Excel time, backup age). CA / audit / bank regressions 53 + 1 (a42 review list
   updated for the earlier company:detailed-v7 key bump).
 
-## Phase 11 — January 2027 readiness  [ ]
+## Phase 11 — January 2027 readiness  [~] 2026-12-05
 - Real company start 1 Jan 2027: readiness checklist, data-start guard, monthly pack email scheduling verification (preview).
+- Decision: no data-start guard. Live gets a NEW company in January (LIVE_CLIENT_SETUP.md); Preview data never goes to Live, so there is
+  nothing old to fence, and a guard would touch the frozen Bills / Payments entry.
+- Schedules checked (cron_runs): backup, lender statements, employee report, photo night, client portal check, client pack, client
+  book, morning mail, haazri all ran and succeeded in Preview. Found: the monthly Universal Report waits 1 hour IN MEMORY after 2:30;
+  every server restart in that hour killed it (Dec 1-5 claims stuck "running"); one night backup was also cut (12-02).
+  Fix (routers/cron_jobs.py, no new cron slot): the 7 AM morning-mail call also starts "backup-catchup" (backup_service.run_daily:
+  a company already backed up today = already_done) and the monthly book (universal_book.monthly: month made once, mailed once).
+  tests/test_morning_catchup_iter407.py 3/3 (wrong secret 401, nothing repeated, same webhook twice = one run).
+- Fresh company: signed up DA2698 "Day One Rehearsal" (fictional, test_credentials.md). Empty company: all 259 snapshot reads open
+  (only the 8 old harness 4xx), owner-app ties ok. Day-1 journey tests/test_day1_fresh_company_iter408.py 5/5: masters -> challan ->
+  bill -> bank payment; ledger 2500 due, outstanding, stock 10 / 4000, Checking queue, dashboard, owner-app check.
+  Found + fixed: Bank Book lines missed a bank-form opening dated inside the period (closing tile had it, running balance did not):
+  bank_book_report adds that dated opening as its "Opening balance" line (undated openings stay in the opening, as before).
+  Regressions: CA book / finance reports / FD-BG cross 36 passed 9 skip; lo2600 suite skips (XX0000 / LO2600 removed 2026-11-14).
 
 ## Phase 12 — Deep API Audit (last, owner order)  [ ]
 - Every /api route: permission policy, company / site isolation, client-portal privacy, ObjectId-safe responses, error texts.

@@ -6,6 +6,7 @@ from datetime import date
 from deps import db
 from bank_ledger import bank_book, _compute_bank_book, bank_specs
 from financial_report_common import report
+from opening_contracts import opening_signed
 from supplier_settlement import money
 from payment_tds import PAYMENT, kind_of, marks, parts
 from rejected_rule import counting_for
@@ -72,9 +73,15 @@ async def bank_book_report(company_id, bank_account_id=None, start=None, end=Non
     found = await asyncio.gather(*(lines_for(spec, company_id, list(banks), start, end) for spec in bank_specs(company_id, site_ids)))
     lines = [line for group in found for line in group]
     if start and not site_ids:  # openings dated inside the period; earlier ones are already in the opening balance
-        docs = await db.bank_accounts.find({"company_id": company_id, "id": {"$in": list(banks)}}, {"_id": 0, "id": 1, "opening_events": 1}).to_list(None)
+        docs = await db.bank_accounts.find({"company_id": company_id, "id": {"$in": list(banks)}},
+                                           {"_id": 0, "id": 1, "opening_events": 1, "opening_balance": 1, "opening_balance_type": 1,
+                                            "opening_balance_date": 1, "opening_date": 1}).to_list(None)
         for d in docs:
-            for e in d.get("opening_events") or []:
+            events = d.get("opening_events")
+            when = str(d.get("opening_date") or d.get("opening_balance_date") or "")[:10]
+            if events is None and when and money(d.get("opening_balance") or 0):
+                events = [{"effective_date": when, "amount": opening_signed(d)}]   # a dated opening typed on the bank form
+            for e in events or []:
                 if e["effective_date"] <= end and (not start or e["effective_date"] >= start):
                     value = money(e["amount"])
                     lines.append({"collection": "opening", "date": e["effective_date"], "bank_id": d["id"], "source": LABELS["opening"],

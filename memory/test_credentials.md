@@ -172,3 +172,10 @@ TEST_OPEN_CODE_WA2606: `8203914657`
 ## Phase 7 P2 fixtures (ST7301, 2026-12-05/06, kept)
 - /app/test_reports/p2rj/fixture.json: D1..D4 deals + C1 (Rejected bank collection), X2 (Rejected cancel of cash C2), D3 (Rejected deal cancel -> live), D4 (Rejected deal, its 200 collection C4 counts). Do NOT edit them (snapshot twins).
 - tests/test_p2_rejected_edit_iter386.py and tests/test_p2_edit_extra_iter386b.py make fresh "TEST iter386" deals each run (two 31 s Reject rounds by 9111107303 then 9111107304); their edited entries are left Unchecked in Checking.
+
+## Phase 11 Day-1 rehearsal company (2026-12-05, preview only, fictional)
+| Name | Company code | Phone | Role | Status |
+|---|---|---|---|---|
+| TEST Day1 Owner (company "Day One Rehearsal") | DA2698 | 9313144262 | Owner (signed up through /api/auth/signup/company) | approved |
+- Sign-in PIN = the same preview TEST_LOGIN_PIN as every fictional preview account. Company info for tests: /app/test_reports/day1_company.json.
+- tests/test_day1_fresh_company_iter408.py makes its own "Day1 ... TAG" masters, one challan -> bill, one bank payment per run (left Unchecked).
