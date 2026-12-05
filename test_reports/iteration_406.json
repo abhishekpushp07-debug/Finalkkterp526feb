@@ -1,0 +1,33 @@
+{
+  "summary": "Phase 12 site isolation re-verified independently. Backend: tests/test_p12_site_scope_iter410.py 8/8 passed; new tests/test_t1_iter411_p12_exact_values.py 8/8 passed with the exact values from the brief: FU1750 viewer recent-activity 5 own-site rows vs owner 9; payables viewer 0 vs owner 120000; a Site B filter gives 403 'You don't have access to this site' on payables, receivables and receivable-entries (owner 200); insights_v1 viewer 403 'Company Insights needs company-wide access; use the site reports for your sites' vs owner 200; real-stock-status viewer total_items 0 vs owner 2 / 150000, viewer with site_ids=SiteB 403; expense categories viewer [] vs owner ['T1 Iron']; site-transfer KPI 1 viewer 0 vs owner 2, KPI 8 sites_analyzed 0 vs 2, and KPIs 2-7, filter-options and catalog give the viewer 200 with no other-site data; JO2026 bank book supervisor scope \"Your sites' bank entries, no company opening\" with opening 0 and closing 157100 vs owner 'Company bank cash, not site allocated' 639100; owner-app check bank-book ok=true for both. PR1212 site-A person gets 403 on all 6 cross-site writes/reads; his own-site cascade-check gives 200; the unfiltered cost-centers list shows only his own site or company-level centers. Extra read-only check: FU1750 viewer bank book on B1StaffLender Bank shows 13 entries, all on Site A, including loan drawdowns whose site comes from the parent loan, so nothing leaks. Frontend as FU1750 viewer: /dashboard (recent activity 5 rows, Site A payments only), real-stock-status (0 items, site picker lists only Full175 Site A), payables (Rs 0, picker only Site A), receivables (Govt Site A Rs 30), site-transfers/kpi (all 8 KPI cards open, zeros, no errors), reports/bank-book (Full175 Bank gives a 'NET (YOUR SITES)' view with 0 entries and a clear note). No error toasts, no blank screens, no failed API calls on these pages. The Company Insights card on the dashboard opens a polite 'Insights are not available - needs company-wide access' panel; behind it /api/simple-reports/company/detailed-analysis returns 403, which the page handles. Frontend as FU1750 owner: 9 recent-activity rows; Real Stock Status shows Full175 Office + Full175 Site B, 2 items, Rs 1,50,000; payables T1 Rakesh Traders Rs 1,20,000 (Full175 Office); KPI Transfer Summary total 2 / Rs 7,200. The owner's answers did not change.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/outstanding/receivable-entries/{id}", "issue": "The site check only runs on non-empty site ids. A site-limited person who knows the id of a company-level entry (site_id empty) can edit it, or move it to his own site. He cannot see that entry in the list (the list is narrowed), so the risk is low. POST also lets him create entries with no site (company-level). Decide whether site-limited people may touch company-level receivables."},
+      {"endpoint": "transaction_queries.site_scope", "issue": "Design note, not a regression: a non-owner with an empty assigned_site_ids list is treated as company-wide (restricted = allowed and ...). That matches the old behaviour; flagging it only so the Phase 12 notes say it on purpose."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard (site-limited viewer)", "issues": ["The hero subtitle says 'Company-level overview · All Sites' and the scope chip says 'All Sites' while the data is Site A only. Suggest 'Your sites' for site-limited people.", "The Company Insights signature card is still offered to a site-limited person, but it only opens a 'not available' panel. Consider hiding it or labelling it 'company-wide only'."]},
+      {"screen": "/reports/bank-book (site-limited)", "issues": ["The page title stays 'Company bank book' although the card says 'NET (YOUR SITES)'. A small wording mismatch."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p12_site_scope_iter410.py", "/app/backend/tests/test_t1_iter411_p12_exact_values.py", "/app/test_reports/pytest/p12_iter410.xml", "/app/test_reports/pytest/t1_iter411.xml"],
+  "action_items": [
+    "Optional: decide whether site-limited people may create or edit company-level (site-less) receivable entries; if not, refuse an empty site_id for restricted users in create/update_receivable_entry.",
+    "Optional UX: for site-limited people, change the 'All Sites / Company-level overview' wording on the dashboard and the 'Company bank book' title, and hide or relabel the Company Insights card."
+  ],
+  "critical_code_review_comments": [
+    "update_receivable_entry: modified_count==0 -> 404 also fires when the PUT body equals the stored values (old behaviour). Use matched_count.",
+    "kpi_site_transfer._ends uses 'if allowed' (empty list = no filter). This is consistent with site_scope, which never returns an empty $in, so it is safe today but fragile if site_scope changes."
+  ],
+  "updated_files": ["/app/backend/tests/test_t1_iter411_p12_exact_values.py"],
+  "success_rate": {"backend": "100% (16/16 pytest)", "frontend": "100% (all 6 viewer pages + 4 owner pages loaded with correct scope)"},
+  "seed_data_creation": "None. Only reads in FU1750/JO2026. In throwaway PR1212: refused (403) write probes and one allowed own-site POST /work-programme/sites/{site_a}/cascade-check (0 alerts created). The POST cost-center probe used the name TEST_P12 CC and was refused, so nothing was created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: the login-form has 3 inputs (code, phone, PIN boxes); click nth(2) and type the PIN. Viewer FU1750 9017532602 = Site A 784cea58-...; Site B 773bec4c-ef2f-417a-a70d-353efdfb07d7. Site A payments use B1StaffLender Bank (a0cfd978-...), so Full175 Bank is empty for the viewer. The browser tool breaks on screenshot paths containing '/' expressions; use simple names. Real KPI routes: /api/site-transfer-kpi/{filter-options,1-summary,2-site-volume,3-item-register,4-income,5-cost,6-valuation-impact,7-ageing,8-stock-utilization,catalog}."
+}

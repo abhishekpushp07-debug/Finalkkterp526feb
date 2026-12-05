@@ -348,10 +348,17 @@ async def list_receivable_entries(site_id: Optional[str] = None, user: dict = De
         e["pending_amount"] = e.get("expected_amount", 0) - e.get("received_amount", 0)
     return {"entries": entries}
 
+def _own_site(user: dict, site_id) -> None:
+    """A site-limited person works only on his own sites, never on company-level (site-less) entries."""
+    if site_id:
+        site_scope(user, site_id)
+    elif site_scope(user):
+        raise HTTPException(status_code=403, detail="Pick one of your sites")
+
+
 @router.post("/receivable-entries")
 async def create_receivable_entry(request: ReceivableEntryRequest, user: dict = Depends(get_current_user)):
-    if request.site_id:
-        site_scope(user, request.site_id)   # a site-limited person: only on his own sites
+    _own_site(user, request.site_id)
     entry = {
         "id": str(uuid.uuid4()), "company_id": user["company_id"],
         "party_id": request.party_id, "party_type": request.party_type,
@@ -372,8 +379,10 @@ async def update_receivable_entry(entry_id: str, request: ReceivableEntryRequest
     if request.received_amount > request.expected_amount:
         raise HTTPException(status_code=400, detail="Received cannot exceed expected")
     current = await db.receivable_entries.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0, "site_id": 1})
-    for site in {(current or {}).get("site_id"), request.site_id} - {None, ""}:
-        site_scope(user, site)   # a site-limited person: neither from nor to another site
+    if not current:
+        raise HTTPException(status_code=404, detail="Entry not found")
+    _own_site(user, current.get("site_id"))
+    _own_site(user, request.site_id)
     pending = request.expected_amount - request.received_amount
     r = await db.receivable_entries.update_one(
         {"id": entry_id, "company_id": user["company_id"]},
@@ -387,5 +396,5 @@ async def update_receivable_entry(entry_id: str, request: ReceivableEntryRequest
             "updated_at": datetime.now(timezone.utc).isoformat()
         }}
     )
-    if r.modified_count == 0: raise HTTPException(status_code=404, detail="Entry not found")
+    if r.matched_count == 0: raise HTTPException(status_code=404, detail="Entry not found")
     return {"message": "Receivable entry updated"}

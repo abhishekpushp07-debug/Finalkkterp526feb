@@ -131,7 +131,7 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
   negative payments are reversal minus lines (owner design). Old no-PIN suites (frr_campaign, iter199, auth_no_password) = 401 / 422.
 PHASE 11 DONE (2026-12-05).
 
-## Phase 12 — Deep API Audit (last, owner order)  [~] 2026-12-05
+## Phase 12 — Deep API Audit (last, owner order)  [x] 2026-12-05
 - Every /api route: permission policy, company / site isolation, client-portal privacy, ObjectId-safe responses, error texts.
 - 12.1 Registry: 1023 live routes = 1023 baseline (access_control/route_policies.json), 0 unreviewed, 0 stale. Kinds: business 864,
   self 91, public 36, platform 32. All 32 platform routes carry require_ceo. 36 public reviewed one by one: cron (bearer), CA portal
@@ -158,6 +158,14 @@ PHASE 11 DONE (2026-12-05).
   unchanged, 0 creations. Test: tests/test_p12_site_scope_iter410.py 8/8.
 - 12.5 Owner sweep ST7301 (tests/tools/p12_owner_sweep.py): 599 GET, 0 5xx, 0 raw _id / ObjectId; slow > 8 s under load: backups excel
   / file, lender statement month, rule-change excel, site-trace (26 s), owner-app check (11 s).
+- 12.6 Independent check /app/test_reports/iteration_406.json: backend 16/16 (iter410 8 + new test_t1_iter411_p12_exact_values 8),
+  frontend site-A viewer + owner pages 100%. Its follow-ups done: a site-limited person cannot create / edit a company-level (no site)
+  receivable entry ("Pick one of your sites"); update uses matched_count (same values no longer 404). UI words only for site-limited
+  people: dashboard "Overview · Your sites", Company Insights card hidden (API is 403 for him), source bank book title
+  "Bank book · your sites". Owner screens unchanged (checked by screenshot).
+- Old suites red for old reasons (not from Phase 12): XX0000 / GC0001 companies removed 2026-11-14 (iteration133 / 172 source reports),
+  pre-PIN login codes "0001" / "3345" (company_insights, site_transfer_kpi_iteration30), iter182 WP tests call handlers with the old
+  signature / old "tiles" contract / old month format.
 - Noted, not changed (owner's existing design): a person with no PIN yet can make it from company code + phone (first sign-in rule);
   /api/users lists all users to a site-limited person (F2, owner-app uses access-control); async export job keeps str(error);
   Hinglish texts in portal / tracking refusals are existing choices. Regression after fixes: 110 passed 4 skip (site inactive,

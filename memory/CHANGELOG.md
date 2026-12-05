@@ -1019,3 +1019,9 @@
 - Total Party Dues, Dues & Advance Book, Individual ledger for clients; Individuals only from the client's sites; lender / bank / government hidden; party / type gates; site-driven lists.
 - After iteration_360: missing type → 400; p1_extra teardown keeps P13's own tag; p2_extra fixture makes and removes its own client (no key file); unique repeated testids; Check rows hidden while running.
 - Tests: 57 passed (guard 4, p1 11, p1_extra 10, p2 5, p2_extra 27).
+
+## 2026-12-05 — Phase 12 Deep API Audit (preview only)
+- Route registry 1023 = baseline, 0 unreviewed; no-sign-in probe 1974 calls all refused; cross-company GET (599 x2) and write (215) probes: 0 leaks, victim unchanged.
+- Site isolation fixed for site-limited people: recent activity, outstanding payables / receivables / receivable entries, company insights (403), Real Stock Status (input narrowed before the frozen handler), expense-category options, site-transfer KPIs, source bank book, WP cascade-check / run-alerts, edit other site, cost centers. Owner answers unchanged.
+- UI wording for site-limited people (dashboard "Your sites", Insights card hidden, "Bank book · your sites").
+- Tools: backend/tests/tools/p12_*.py; tests: test_p12_site_scope_iter410.py (8), test_t1_iter411_p12_exact_values.py (8); report iteration_406.json.

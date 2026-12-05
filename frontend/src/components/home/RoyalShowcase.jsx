@@ -26,8 +26,9 @@ const useFigures = (user, ready) => {
 export const RoyalShowcase = ({ tk, user, navigate, companyName, siteCount = 0, onInsights, ready = true }) => {
   const universal = (user?.is_owner || user?.is_super_admin) && canVisitPage(user, '/universal-report');
   const figure = useFigures(user, ready);
+  const companyWide = user?.is_owner || user?.is_admin || user?.is_super_admin || !user?.assigned_site_ids?.length;
   const row = [
-    { testId: 'company-insights-btn', theme: 'emerald', tab: 'Live', eyebrow: 'Company insights', title: 'Company Insights', value: companyName || 'Company',
+    companyWide && { testId: 'company-insights-btn', theme: 'emerald', tab: 'Live', eyebrow: 'Company insights', title: 'Company Insights', value: companyName || 'Company',
       sub: 'Live KPIs · 3 Tabs · Financials, Status and Ad-Hoc', cta: 'Open insights', image: '/home/silk-insights.webp', alt: 'Gold silk on emerald', open: onInsights, figure: figure('insights') },
     canVisitPage(user, '/company-report') && { testId: 'kpi-company-report', theme: 'ruby', tab: 'Sites', eyebrow: 'Current status', title: 'Current Status',
       sub: 'Condition of all sites — in a glance.', cta: 'Open report', image: '/home/silk-status.webp', alt: 'Blood-red silk with a gold edge on black', open: () => navigate('/company-report'),

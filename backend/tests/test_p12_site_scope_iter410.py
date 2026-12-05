@@ -123,6 +123,7 @@ def test_site_limited_person_cannot_write_on_another_site(pr):
     assert person.put(f"{API}/sites/{b}", json={"project_id": "x", "name": "P12 must not change", "code": "NOPE"}, timeout=60).status_code == 403
     assert person.post(f"{API}/masters/cost-centers", json={"name": "P12 CC", "code": "P12CC", "site_id": b}, timeout=60).status_code == 403
     assert person.post(f"{API}/outstanding/receivable-entries", json={"site_id": b, "expected_amount": 1}, timeout=60).status_code == 403
+    assert person.post(f"{API}/outstanding/receivable-entries", json={"site_id": None, "expected_amount": 1}, timeout=60).status_code == 403
     for action in ("cascade-check", "run-alerts"):
         assert person.post(f"{API}/work-programme/sites/{b}/{action}", timeout=60).status_code == 403
     assert person.get(f"{API}/masters/cost-centers", params={"site_id": b}, timeout=60).status_code == 403

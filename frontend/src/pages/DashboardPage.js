@@ -136,7 +136,8 @@ const DashboardPage = () => {
     );
   }
 
-  const scope = filters.site_ids.length === 0 ? 'All Sites' : `${filters.site_ids.length} site(s)`;
+  const siteLimited = !(user?.is_owner || user?.is_admin || user?.is_super_admin) && user?.assigned_site_ids?.length > 0;
+  const scope = filters.site_ids.length === 0 ? (siteLimited ? 'Your sites' : 'All Sites') : `${filters.site_ids.length} site(s)`;
   const days = Math.round((new Date(filters.to_date) - new Date(filters.from_date)) / 86400000);
   const footnote = `${scope} · past ${days} days`;
   const canCheck = hasPermission('checking_view');
@@ -173,7 +174,7 @@ const DashboardPage = () => {
                 Welcome, {user?.name}.
               </h1>
               <p data-testid="dashboard-period-label" style={{ margin: '12px 0 0', fontSize: 15, color: tk.muted, overflowWrap: 'anywhere' }}>
-                Company-level overview · {scope} · Past {days} days
+                {siteLimited ? 'Overview' : 'Company-level overview'} · {scope} · Past {days} days
               </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

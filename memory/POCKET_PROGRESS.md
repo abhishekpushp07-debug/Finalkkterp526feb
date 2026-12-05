@@ -382,3 +382,5 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Fix = a new rate change on the same date (a Rejected one no longer blocks it; a live one still does). History keeps it named Rejected
   (LoanHistory note: "interest purane rate par; sahi rate nayi Rate change se bhariye").
 - Tests: tests/test_rejected_loan_rates_iter405.py 3/3 (new TEST loan per run); iter391 5/5; iter379/281/282/283/285 21/21.
+
+- 2026-12-05 Phase 12 Deep API Audit DONE (preview): see MASTER_PLAN_12.md 12.1-12.6. Throwaway probe company PR1212 (junk, never for business checks).
