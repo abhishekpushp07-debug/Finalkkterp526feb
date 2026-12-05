@@ -1,0 +1,25 @@
+{
+  "summary": "Speed Phase 1 (lazy app frame + report memos) read-only verification on PREVIEW. FRONTEND: login page (no sidebar) -> ST7301 Owner sign-in -> 'Welcome, Step1 Owner.' with sidebar + 'Step One Test Co'; sidebar navigation to /bills, /payments, /ledgers, /checking, /reports, /dues-advance-book, /settings/parties, /dashboard all render their page heading inside the frame, no spinner left, zero console errors, zero chunk-load errors. Deep link /bills in new tab and reload on /payments render with sidebar. /ceo as company owner redirects to /dashboard (no crash). Logout -> /login; signed-out /dashboard -> /login with no sidebar. Mobile 412px: hamburger opens drawer, link to /payments works, 3 red owner alert banners show, History / Log opens 'Payments · History' dialog. S1 Site Supervisor (9111107302) signs in to /challans with limited sidebar (Challans, Drive, Mera Samay, Settings sites/parties/items/masters/banks) and pages open. BACKEND: test_speed_guards_iter416.py 4/4 pass; new public-URL test 8/8 pass (5 heavy reports 200 and identical on repeat call apart from checked_at timestamp, user-activity 200, site-trace per site_id for 3 sites: 42 lines each equal to their own partb-drilldown total/count, every lender balance on concurrent-parties = -ledger closing_balance).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "S1 Site Supervisor opens /challans", "issue": "One console 403: GET /api/saved-filters?page=challans answers 403 for the supervisor (page still works). Not linked to the Layout change (saved filters untouched); probably existed before. Low priority.", "affected_selectors": []}
+    ],
+    "design_issues": [
+      {"screen": "Mobile drawer (412px)", "issues": ["'Welcome back!' toast sits on top of the drawer footer (user name / Logout) for a few seconds after sign-in. Cosmetic, existed before."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_speed_phase1_public_iter409.py", "/app/backend/tests/test_speed_guards_iter416.py", "/app/test_reports/pytest/iter409.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "App.js: Layout is lazy and sits inside the single outer <Suspense fallback={<PageLoader/>}>. Layout.js has no Suspense around <Outlet/>, so a page whose code is not loaded yet suspends the outer boundary and the whole frame shows the full-screen PageLoader for a moment. This is how it already worked (Layout.js not changed); a Suspense around <Outlet/> could keep the frame on screen later, but that changes behaviour, so only do it if the owner wants it.",
+    "In App.js, 'import { PermissionGate }' / 'DirectBillGate' come after runtime statements (Layout.preload). That is valid ES (imports are hoisted) but easy to misread; moving them up is harmless."
+  ],
+  "updated_files": ["/app/backend/tests/test_speed_phase1_public_iter409.py (new, read-only)"],
+  "success_rate": {"backend": "100% (12/12)", "frontend": "100% (7/7 flows)"},
+  "seed_data_creation": "None. Read-only pass; nothing created, edited or deleted. Only sign-ins/logouts for ST7301 Owner and S1 Site Supervisor.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "PIN 4643 (TEST_LOGIN_PIN). Login testids: login-company-code, login-phone, login-pin (click then keyboard.type), login-submit. Page headings found under [data-testid=app-main-content] h1 (owner banners come first in main content). test_speed_guards_iter416.py runs on localhost and turns on the Mongo profiler only during the test. The new public test ignores the 'checked_at' timestamp when comparing repeat site-trace calls."
+}

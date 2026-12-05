@@ -598,3 +598,16 @@ Changes vs the discussion note above (owner's later answers):
 - Backlog (owner to decide): slow owner routes (site-trace ~26 s, backups Excel ~14-40 s, owner-app check ~11 s); old red test suites tied to removed companies / pre-PIN login; real-recipient email + live cron run proof; Live deploy only on owner's order.
 - 2026-12-05 (b) Speed pockets (preview): all-entries Excel in a helper process (website stays quick), Site parties + owner-app Report check 4x faster, site-trace stays ~1 s under load. Same files/answers proven. Backlog: History sheet layout (owner choice), rule-change Excel / lender statement month review.
 - 2026-12-05 (c) Excel History sheet compact (10 columns, what changed in words); rule-change Excel + lender statements confirmed < 1 s. Backlog: second server worker / lighter owner-app check if many people open heavy reports together.
+
+## 2026-12-06 — Speed Plan Phase 1 (8 pockets, /app/plan/plan.md) — DONE IN PREVIEW, NOT LIVE
+Full numbers: /app/memory/speed/SPEED_MAP.md (section 7). Tested: iteration_409 (frontend 7/7, backend 12/12) + tests/test_speed_guards_iter416.py.
+- P1 map: speed_map.py / speed_ops.py (DB trips + scans) / speed_writes.py / speed_load.py / speed_same.py / screens_check.pw.txt.
+- P2: App frame (Layout) lazy + preloaded -> main.js 212 -> 144 KB gzip; login on Slow 4G ~0.45 s sooner.
+- P3: measured only (screens already ask light copies; guard is one concurrent round trip; no permission caching — role grant edits do not bump access_revision).
+- P4: index audit_signins_by_user (User activity sign-in counts no longer read whole history).
+- P5: per-GET memo of the Part-B site table and lender loans/site names -> Site trace 862 -> 277 trips (836 -> 254 ms), Home showcase 438 -> 243, Dues book 428 -> 233, Report check 2821 -> 1957 (2.4 -> 2.0 s). Same answers proven.
+- P6: shared rules audited — already shared via MongoDB (shared_state.py); no change.
+- P7: one worker ~90-106 everyday answers/s; app CPU 3-8 ms per request. 1 lakh active people (~5,000/s) needs ~25-50 workers; Live has 2. Platform scaling question sent to Emergent support.
+- P8: speed guards test (same answers, trip budgets, login code size).
+Open: Report check first run 2.0 s (target 0.5 s) needs a remembered-answer cache across requests (Phase 2); Monday-mail slow-report line not built;
+test_backups_lender_trace.py has 4 stale expectations (month / FU1750 values) from before; S1 supervisor sees a harmless console 403 for saved filters (permission not ticked).
