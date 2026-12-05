@@ -188,20 +188,21 @@ def short(value, names, key):
     if isinstance(value, list):
         if value and all(isinstance(v, dict) for v in value):
             return f"{len(value)} lines"
-        return ", ".join(str(names.get(v, v)) for v in value if not isinstance(v, (dict, list))) or "—"
-    if isinstance(value, dict):
+        text = ", ".join(str(names.get(v, v)) for v in value if not isinstance(v, (dict, list))) or "—"
+    elif isinstance(value, dict):
         return "…"
-    if isinstance(value, str) and value in names:
-        return names[value]
-    v = cell(value, names, key)
-    if isinstance(v, datetime):
-        text = v.strftime("%d-%b-%Y %H:%M")
-    elif isinstance(v, date):
-        text = v.strftime("%d-%b-%Y")
-    elif isinstance(v, float):
-        text = f"{v:,.2f}"
+    elif isinstance(value, str) and value in names:
+        text = names[value]
     else:
-        text = str(v)
+        v = cell(value, names, key)
+        if isinstance(v, datetime):
+            text = v.strftime("%d-%b-%Y %H:%M")
+        elif isinstance(v, date):
+            text = v.strftime("%d-%b-%Y")
+        elif isinstance(v, float):
+            text = f"{v:,.2f}"
+        else:
+            text = str(v)
     return text if len(text) <= 120 else text[:117] + "…"
 
 
@@ -217,21 +218,50 @@ def change_pairs(doc):
 
 
 def what_changed(doc, names):
-    one_sided = doc.get("action") in ("created", "create", "deleted", "delete") or not (doc.get("old_values") or doc.get("before_data") or doc.get("changes"))
-    parts = []
-    for field, old, new in change_pairs(doc):
+    one_sided = doc.get("action") in ("created", "create", "deleted", "delete") or not any(
+        doc.get(k) for k in ("old_values", "before_data", "changes", "changed_fields"))
+    pairs, parts = change_pairs(doc), []
+    for field, old, new in pairs:
         if field in QUIET or field.split(".")[0] in QUIET or secret(field):
             continue
-        name = label_of(field.split(".")[-1]) if "." not in field else header(field)
+        name = label_of(field) if "." not in field else header(field)
         if one_sided:
             parts.append(f"{name}: {short(new if new is not None else old, names, field)}")
         else:
             parts.append(f"{name}: {short(old, names, field)} → {short(new, names, field)}")
-    text = "; ".join(parts)
-    if len(text) > LONGEST:
-        cut = text[:LONGEST].rsplit("; ", 1)[0]
-        text = f"{cut}; … +{len(parts) - cut.count('; ') - 1} more"
-    return text
+    if pairs and not parts:
+        return "Only time stamp / counter changed"
+    parts = [p if len(p) <= LONGEST else p[:LONGEST - 1] + "…" for p in parts]
+    kept, size = [], 0
+    for part in parts:
+        if kept and size + len(part) + 2 > LONGEST:
+            return "; ".join(kept) + f"; … +{len(parts) - len(kept)} more"
+        kept.append(part)
+        size += len(part) + 2
+    return "; ".join(kept)
+
+
+def module_title(module, seen=()):
+    """bills / bill / party: one name per module, the sheet's own title where the module has a sheet."""
+    keys = [k for k in (module, f"{module}s", f"{module[:-1]}ies" if module.endswith("y") else None, f"{module}_v2", f"{module}s_v2") if k]
+    for key in keys:
+        if key in TITLES:
+            return TITLES[key]
+    return header(next((k for k in keys[1:] if k in seen), module))
+
+
+LABEL_FIELDS = ("name", "title", "stage_name", "work_name", "original_name", *(f for f in REF if f.endswith("_no")))
+
+
+def history_names(docs, names):
+    """For History only: also names / numbers of lists without their own name rule (client companies, transfers, …)."""
+    extra = {}
+    for rows in docs.values():
+        for d in rows:
+            label = next((d[f] for f in LABEL_FIELDS if isinstance(d.get(f), str) and d[f]), None)
+            if label and isinstance(d.get("id"), str):
+                extra.setdefault(d["id"], label)
+    return {**extra, **names}
 
 
 def entry_of(doc, names, record):
@@ -246,15 +276,19 @@ def entry_of(doc, names, record):
     return ""
 
 
+def module_of(d):
+    return d.get("module_name") or d.get("collection") or d.get("entity_type") or d.get("module") or ""
+
+
 def history_rows(logs, names):
-    rows = []
+    rows, seen = [], {module_of(d) for d in logs}
     for d in logs:
-        module = d.get("module_name") or d.get("collection") or d.get("entity_type") or d.get("module") or ""
+        module = module_of(d)
         record = d.get("record_id") or d.get("entity_id") or ""
         data = next((v for v in (d.get("new_values"), d.get("after_data"), d.get("old_values"), d.get("before_data")) if isinstance(v, dict)), {})
         site = d.get("site_id") or data.get("site_id")
         rows.append({"when": cell(d.get("created_at"), names, "created_at"), "who": d.get("user_name") or names.get(d.get("user_id"), d.get("user_id") or ""),
-                     "action": ACTIONS.get(d.get("action"), header(d.get("action") or "")), "module": TITLES.get(module) or header(module), "entry": entry_of(d, names, record),
+                     "action": ACTIONS.get(d.get("action"), header(d.get("action") or "")), "module": module_title(module, seen), "entry": entry_of(d, names, record),
                      "site": names.get(site, "") if site else "", "what_changed": what_changed(d, names), "ip_address": d.get("ip_address") or "",
                      "entry_record_id": record, "id": d.get("id") or ""})
     return rows
@@ -334,7 +368,7 @@ def build(docs, company, source_label):
     plan = [(c, t) for c, t in SHEETS if docs.get(c)] + [(c, header(c)) for c in sorted(docs) if c not in known and c not in SKIP and docs[c]]
     for collection, title in plan:
         if collection == "audit_logs":
-            book.table(title, history_rows(docs[collection], names), HISTORY, HISTORY_LABELS)
+            book.table(title, history_rows(docs[collection], history_names(docs, names)), HISTORY, HISTORY_LABELS)
             continue
         rows, child_rows = [], {}
         parent_field = NAMED.get(collection)

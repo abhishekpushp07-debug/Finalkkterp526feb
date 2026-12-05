@@ -113,15 +113,22 @@ def test_history_sheet_is_one_short_line_per_change():
         {"id": "h2", "company_id": "c", "entity_type": "party", "entity_id": "p1", "action": "create", "user_name": "Asha", "before_data": None,
          "after_data": {"name": "Ravi Traders", "phone": "99", "password": "s3cr3t-value"}, "changes": None, "created_at": "2026-12-02T10:00:00+00:00"},
         {"id": "h3", "company_id": "c", "module": "auth", "action": "login", "user_name": "Asha", "created_at": "2026-12-03T10:00:00+00:00"},
+        {"id": "h4", "company_id": "c", "audit_version": 2, "user_name": "Asha", "action": "updated", "module_name": "parties", "record_id": "p1",
+         "old_values": None, "new_values": {"name": "Ravi Traders"}, "changed_fields": {"pf_enabled": {"old": True, "new": False}},
+         "created_at": "2026-12-04T10:00:00+00:00"},
+        {"id": "h5", "company_id": "c", "audit_version": 2, "user_name": "Asha", "action": "updated", "module_name": "bills", "record_id": "b1",
+         "changed_fields": {"updated_at": {"old": "x", "new": "y"}}, "created_at": "2026-12-05T10:00:00+00:00"},
     ]
     docs = {"companies": [{"id": "c", "name": "H Co", "code": "HC0001"}], "sites": [{"id": "s1", "company_id": "c", "name": "Site One"}],
             "bills": [{"id": "b1", "company_id": "c", "bill_no": "B-1"}], "audit_logs": logs}
     wb = openpyxl.load_workbook(io.BytesIO(data_workbook.build(docs, docs["companies"][0], "proof")), read_only=True)
     rows = [r for r in wb["History"].iter_rows(values_only=True)]
     assert rows[0] == ("When", "Who", "Action", "Module", "Entry", "Site", "What Changed", "IP Address", "Entry Record ID", "Change ID")
-    assert len(rows) == 4
+    assert len(rows) == 6
     assert rows[1][2:8] == ("Updated", "Bills", "B-1", "Site One", "Grand Total: 100.00 → 150.00", "10.0.0.1")
-    assert rows[2][2:5] == ("Created", "Party", "Ravi Traders") and rows[2][6] == "Name: Ravi Traders; Phone: 99"
+    assert rows[2][2:5] == ("Created", "Parties", "Ravi Traders") and rows[2][6] == "Name: Ravi Traders; Phone: 99"
     assert rows[3][2] == "Login" and rows[3][6] is None
+    assert rows[4][3:7] == ("Parties", "Ravi Traders", None, "Pf Enabled: Yes → No")   # 'party' (old log) and 'parties' share one name
+    assert rows[2][3] == "Parties" and rows[5][6] == "Only time stamp / counter changed"
     text = " ".join(str(v) for r in rows for v in r)
     assert "s3cr3t-value" not in text and "Pin" not in text

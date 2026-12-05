@@ -1,0 +1,35 @@
+{
+  "summary": "Tested the compact History sheet and the speed of the remaining reports (backend + frontend). Everything requested passes. Live and backup Excel History has exactly 10 columns: When, Who, Action, Module, Entry, Site, What Changed, IP Address, Entry Record ID, Change ID. Its row count equals the audit_logs count at export (ST7301 32314; FU1750 6686; JO2026 1740). Every When cell is a date-time. Real PIN/password hash values do not appear in History (0 of 8 per company). A separate check built the workbook from the same database documents with the OLD data_workbook (git c3996500) and the NEW one, then compared cell by cell. The sheet list is identical. All 90 other FU1750 sheets and 46 JO2026 sheets are the same. Only Read Me row 6 ('How to read') changed. Speed (ST7301): live Excel 6.4-6.5 s at 4.43 MB, backup Excel 4.7-5.0 s, health max 0.29 s while the file is made. Rule-change Excel 0.14 s and the lender statements JSON 0.09 s, PDF 0.31 s, Excel 0.08 s. The checker gets 403 on both Excel paths. UI (FU1750 owner): 'Download all data (Excel)' and the backup detail 'Download as Excel' both download with success toasts, and both files have the 10-column History (A1:J6688 / A1:J6668). The lender statements page shows the Nov 2026 table, and its All loans PDF and Excel download. In the Company report Site Summary popup, 'Pehle / Baad' and 'Naya niyam · Pehle / Baad' download. No error toasts and no failed API calls. The main agent's tests iter412 and iter413 pass (9/9).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "History sheet (data_workbook.what_changed / short)", "issue": "Some ids are not turned into names because they are missing from NAMED/names: 'Client Company: — → 83ad063d-…' and 'Backup: <uuid>' (client_companies and backups are not in NAMED). ST7301 has 7839 What Changed cells with a raw uuid; FU1750 has 1254."},
+      {"endpoint": "History sheet (what_changed one_sided)", "issue": "one_sided ignores changed_fields. An 'Updated' row whose audit doc has changed_fields but no old_values/before_data/changes shows only the new value with no arrow. Example: FU1750 Salary Staff 'Pf Enabled: No; Esi Enabled: No' (2 rows). Fix: treat it as two-sided when changed_fields is present."},
+      {"endpoint": "History sheet", "issue": "Updated rows where only updated_at/revision changed have an empty What Changed (ST7301 2030 rows, FU1750 122). This is by design (QUIET), but a short note such as 'Only time stamp changed' would read better."},
+      {"endpoint": "History sheet Module column", "issue": "The same module appears under two names because the audit sources differ: 'Site' and 'Sites', 'Payment' and 'Payments', 'Party' and 'Parties', 'Bill' and 'Bills'. Filtering by module in Excel splits these. This is cosmetic and comes from the source data."},
+      {"endpoint": "History sheet What Changed", "issue": "The longest cell is 1511 characters: the 1500 limit plus the '; … +N more' suffix. Fine. The '+N more' count uses cut.count('; '), so it is wrong if a value itself contains '; '. Very minor."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Company report > Site Summary popup", "issues": ["The From/To filters use the browser's own date input (mm/dd/yyyy), not the shadcn calendar. This is older code, not part of this change.", "The 'company-open-site-summary' button is covered by a grid div that blocks normal clicks; Playwright needed force=True. This is older code."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_t1_history_sheet_iter415.py", "/app/backend/tests/tools/t1_history_compare_iter415.py", "/app/test_reports/pytest/pytest_iter415.xml"],
+  "action_items": [
+    "Optional: add client_companies (name) and backups to the History name lookup so What Changed shows names instead of uuids.",
+    "Optional: in what_changed, treat docs that have changed_fields as two-sided (old → new)."
+  ],
+  "critical_code_review_comments": [
+    "data_workbook.what_changed: the one_sided test 'not (old_values or before_data or changes)' should also check changed_fields.",
+    "In build(), collections the app does not list in SHEETS (for example client portal ones) are added after History, so History is not always the last sheet. The old code did the same and the sheet list is unchanged."
+  ],
+  "updated_files": ["/app/backend/tests/test_t1_history_sheet_iter415.py", "/app/backend/tests/tools/t1_history_compare_iter415.py"],
+  "success_rate": {"backend": "100% (7/7 new + 9/9 main agent iter412/413)", "frontend": "100%"},
+  "seed_data_creation": "None. The only writes are the normal company_data_exported audit rows from each Excel download (ST7301: 2 live + 1 backup + 1 refused; FU1750: 1 live + 1 backup) and normal export audits from the lender and Pehle/Baad downloads.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To show that only History and Read Me changed, run tests/tools/t1_history_compare_iter415.py [CODES]. It only reads the database and compares the old data_workbook from git c3996500 with the current one. The pytest file test_t1_history_sheet_iter415.py reads the ST7301 audit_logs count directly from Mongo to check the row count."
+}

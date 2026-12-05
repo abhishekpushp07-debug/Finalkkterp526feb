@@ -1032,3 +1032,15 @@
 - Pocket 2 Owner-app check: current_status_comparisons reads every staff party's sources once (staff_sources_many, the Universal Report's way) -> Site parties 2.4 -> 0.3-0.55 s, 128 snapshots identical; Report check reads each website address once per check (Reader memo=True) and checks 4 reports at a time -> ST7301 10.5 -> ~2.2-2.8 s, identical answers for 4 actors.
 - Pocket 3 Site-trace: 0.8 s alone; under the same 4-parallel sweep now ~1.3 s (was 26 s). Sweep slow list 9 -> 2 (only the two Excel files queuing), same status counts, 0 5xx.
 - Tests: test_heavy_excel_iter412.py (4), test_speed_check_iter413.py (3), testing agent test_t1_speed_pockets_iter414.py (5); report iteration_407.json 100%.
+
+## 2026-12-05 (c) — Compact History sheet + remaining reports (PREVIEW only)
+- All-entries / backup Excel "History" sheet: 10 columns (When, Who, Action, Module, Entry, Site, What Changed, IP Address, Entry Record ID, Change ID)
+  instead of one column per field ever changed (~2000). One row per change record, nothing dropped; "What Changed" = "Field: old → new; ..." for edits,
+  "Field: value; ..." for new / deleted entries, "Only time stamp / counter changed" for timer-only saves, cut at ~1500 characters with "… +N more"
+  (the app's History screen keeps the whole change). Ids shown as names / numbers where the workbook knows them; old ('party') and new ('parties')
+  log names share one Module name; secrets never written. Read Me explains the sheet. Every other sheet unchanged (sheets before History byte-identical,
+  all others same cell values; 5 companies). ST7301: build 9.6 -> ~4.1 s, file 8.8 -> 4.3 MB; live Excel ~6.5 s, backup Excel ~5 s.
+- Rule-change (Pehle / Baad) Excel 0.06-0.14 s and lender statement month / PDF / Excel 0.01-0.31 s on their own; ~1 s worst while big files are made.
+  Their 23 s / 14 s in the old sweep came only from the Excel freezing the server (fixed in speed pocket 1) — no code change needed; tests keep them < 3 s.
+- Tests: test_heavy_excel_iter412.py (5), test_speed_check_iter413.py (4), testing agent test_t1_history_sheet_iter415.py (7); report iteration_408.json 100%.
+- Honest note: under 4 clients hammering heavy reports nonstop, the single server worker is the limit (owner-app check ~11 s each), not the Excel.
