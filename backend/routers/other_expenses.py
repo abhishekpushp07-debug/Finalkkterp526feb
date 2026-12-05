@@ -118,7 +118,6 @@ async def other_expenses_summary(
     # NOT from expenses WHERE type='salary' (legacy source)
     if not type_filter or "salary" in type_filter:
         sal_pmt_q: dict = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-        from rejected_rule import counting
         sal_pmts = await db.salary_payments.aggregate(salary_payment_pipeline(user, counting(sal_pmt_q), share=True) + [
             {"$project": {"_id": 0, "amount": 1, "staff_id": 1, "payment_date": 1}}]).to_list(None)
 

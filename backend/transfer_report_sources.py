@@ -6,6 +6,7 @@ from material_report_sources import ids
 from supplier_settlement import money
 from reconciliation_proof import balance_proof
 from transaction_queries import site_scope
+from rejected_rule import counting
 
 
 async def transfer_sources(user, filters):
@@ -21,9 +22,9 @@ async def transfer_sources(user, filters):
         if filters.get(param):
             scoped(user, filters[param])
             query[field] = {"$in": ids(filters[param])}
-    docs = await complete("site_transfers_v2", query, 5000)
-    events = await complete("stock_transactions", {"company_id": user["company_id"],
-        "transfer_id": {"$in": [d["id"] for d in docs]}, "txn_date": {"$lte": end}}) if docs else []
+    docs = await complete("site_transfers_v2", counting(query), 5000)
+    events = await complete("stock_transactions", counting({"company_id": user["company_id"],
+        "transfer_id": {"$in": [d["id"] for d in docs]}, "txn_date": {"$lte": end}})) if docs else []
     grouped = defaultdict(list)
     for event in events:
         grouped[event["transfer_id"]].append(event)

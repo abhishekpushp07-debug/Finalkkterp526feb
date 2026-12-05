@@ -10,10 +10,13 @@ from pydantic import BaseModel, Field, field_validator
 from deps import create_audit_log, db
 from ledger_periods import validate_period
 from material_movements import carrying_lines, move_lines, valid_site
+from rejected_rule import REJECTED
+from transfer_models import TransferLineItem
 from transfer_service import fetch_transfer, now
 
 UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "page_session_id": "",
            "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
+JOURNEY = ("approved_by", "approved_at", "challan_id", "dispatch_movement_id", "dispatched_at", "dispatched_by", "received_at", "received_by", "closed_at")
 
 
 class TransferLineEdit(BaseModel):
@@ -49,7 +52,17 @@ async def edit_site_transfer(transfer_id, req, user):
     common = {"transfer_date": req.transfer_date, "remarks": req.remarks, "vehicle_no": " ".join(str(req.vehicle_no or "").split()).upper() or None,
               "checked_status": "unchecked", "correction_reason": reason or None, "revision": int(t.get("revision") or 1) + 1,
               "updated_by": user["id"], "updated_at": now()}
-    if t["status"] in ("requested", "approved"):
+    push = None
+    if t.get("checked_status") == REJECTED:
+        # its legs and transit challan already left stock with the Reject: it starts again as a fresh request
+        fresh = [{k: v for k, v in line.items() if k in TransferLineItem.model_fields} for line in wanted]
+        await carrying_lines(user, t["source_site_id"], fresh, "source_wp_stage_id")
+        update = {**common, "line_items": fresh, "status": "requested", "total_amount": 0, "receipts": [], "returns": []}
+        update_unset = {**UNCHECK, **{k: "" for k in JOURNEY}}
+        push = {"rejected_journeys": {"at": now(), "by": user["id"], "status": t["status"], "total_amount": t.get("total_amount", 0),
+                                      **{k: t.get(k) for k in ("challan_id", "dispatch_movement_id", "receipts", "returns")}}}
+        message = "Rejected transfer theek hua: nayi request bani, ab dobara Approve / Dispatch / Receive kariye"
+    elif t["status"] in ("requested", "approved"):
         await carrying_lines(user, t["source_site_id"], wanted, "source_wp_stage_id")
         update = {**common, "line_items": wanted, "status": "requested"}
         update_unset = {**UNCHECK, "approved_by": "", "approved_at": ""}
@@ -74,7 +87,7 @@ async def edit_site_transfer(transfer_id, req, user):
         message = "Dispatch updated at current carrying value; goods are in transit"
     else:
         raise HTTPException(409, "Kuch maal receive / return ho chuka hai: is transfer ko Receive / Return journey se theek kariye")
-    await db.site_transfers_v2.update_one({"company_id": cid, "id": transfer_id}, {"$set": update, "$unset": update_unset})
+    await db.site_transfers_v2.update_one({"company_id": cid, "id": transfer_id}, {"$set": update, "$unset": update_unset, **({"$push": push} if push else {})})
     after = {**{k: v for k, v in t.items() if k not in update_unset}, **update}
     await create_audit_log(cid, "site_transfer", transfer_id, "update", user["id"], user.get("name", ""), t, after)
     return {"message": message, "transfer": after}

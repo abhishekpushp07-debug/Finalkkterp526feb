@@ -4,6 +4,7 @@ from collections import defaultdict
 from financial_report_common import complete, inside, report, scoped
 from material_report_sources import material_sources, stock_key
 from supplier_settlement import money
+from rejected_rule import counting
 
 FAMILY = {"opening_stock": "opening_introduced", "bill_receive": "purchased", "grn_receive": "purchased",
           "transfer_in": "transfer_received", "adjustment_plus": "adjusted_up", "consumption": "consumed",
@@ -29,9 +30,9 @@ async def transit_lines(user, site_ids, end):
     query = {"company_id": user["company_id"], "transfer_date": {"$lte": end}}
     if selected:
         query["$or"] = [{"source_site_id": {"$in": selected}}, {"destination_site_id": {"$in": selected}}]
-    transfers = await complete("site_transfers_v2", query)
-    legs = await complete("stock_transactions", {"company_id": user["company_id"], "txn_date": {"$lte": end},
-                                                 "transfer_id": {"$in": [t["id"] for t in transfers]}})
+    transfers = await complete("site_transfers_v2", counting(query))
+    legs = await complete("stock_transactions", counting({"company_id": user["company_id"], "txn_date": {"$lte": end},
+                                                 "transfer_id": {"$in": [t["id"] for t in transfers]}}))
     moved = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
     for leg in legs:
         kind = {"transfer_out": "dispatched", "transfer_in": "received", "return_in": "returned"}.get(leg["txn_type"])

@@ -68,8 +68,10 @@ async def guard(user, module, entry, wanted, outcome):
         fd = await db.fd_master.find_one(counting({"company_id": cid, "id": entry["linked_fd_id"], "status": "ACTIVE"}), {"_id": 0})
         other = fd and await db.bg_master.find_one(counting({"company_id": cid, "linked_fd_id": fd["id"], "status": {"$ne": "CLOSED"},
                                                              "id": {"$ne": entry["id"]}}), {"_id": 0, "id": 1})
-        lien = money(entry.get("lien_amount", fd["principal_amount"] if fd else 0) or 0)
-        if not fd or other or lien + await lien_total(fd, exclude_bg=entry["id"]) > (await deposit_position(fd))["principal_remaining"]:
+        if not fd or other:
+            raise HTTPException(409, CLOSE_TAKEN)
+        lien = money(entry["lien_amount"] if entry.get("lien_amount") is not None else fd.get("principal_amount") or 0)
+        if lien + await lien_total(fd, exclude_bg=entry["id"]) > (await deposit_position(fd))["principal_remaining"]:
             raise HTTPException(409, CLOSE_TAKEN)
 
 

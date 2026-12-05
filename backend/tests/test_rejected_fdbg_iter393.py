@@ -181,3 +181,20 @@ def test_rejected_bg_close_runs_again_or_waits(env):
 def test_waiting_entries_can_still_be_approved(env):
     for module, key in (("fd_cash_movements", "A1"), ("fd_master", "D"), ("bg_master", "G1")):
         ok(verify(env["second"], module, env[key]["id"], "checked", "approve after test"))
+
+
+def test_opening_balance_fd_final_reject_refused():
+    import asyncio
+    from dotenv import load_dotenv
+    from fastapi import HTTPException
+    load_dotenv("/app/backend/.env")
+    import fdbg_rejects
+
+    async def go():
+        try:
+            await fdbg_rejects.guard({"company_id": "none"}, "fd_master", {"id": "none", "funding_basis": "opening_balance"},
+                                     fdbg_rejects.REJECTED, fdbg_rejects.REJECTED)
+        except HTTPException as error:
+            return error
+    error = asyncio.run(go())
+    assert error is not None and error.status_code == 409 and error.detail == fdbg_rejects.FD_OPENING

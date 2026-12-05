@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from collections import defaultdict
 
 from deps import db, get_current_user
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/site-transfer-kpi", tags=["Site Transfer KPIs"])
 
@@ -24,7 +25,7 @@ async def _fetch_transfers(cid, source_site_id=None, dest_site_id=None, item_nam
         q["transfer_date"] = {"$gte": date_from}
     if date_to:
         q.setdefault("transfer_date", {})["$lte"] = date_to
-    transfers = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(None)
+    transfers = await db.site_transfers_v2.find(counting(q), {"_id": 0}).sort("transfer_date", -1).to_list(None)
     if item_name:
         transfers = [t for t in transfers if any(li.get("item_name", "").lower() == item_name.lower() for li in t.get("line_items", []))]
     return transfers
@@ -363,7 +364,7 @@ async def kpi_ageing(
         q["transfer_date"] = {"$gte": date_from}
     if date_to:
         q.setdefault("transfer_date", {})["$lte"] = date_to
-    pending = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", 1).to_list(None)
+    pending = await db.site_transfers_v2.find(counting(q), {"_id": 0}).sort("transfer_date", 1).to_list(None)
 
     now = datetime.now(timezone.utc)
     buckets = {"0-3 days": 0, "4-7 days": 0, "8-14 days": 0, "15-30 days": 0, "30+ days": 0}

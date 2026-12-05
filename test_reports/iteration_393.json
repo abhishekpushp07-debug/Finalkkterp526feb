@@ -1,0 +1,56 @@
+{
+  "summary": "Phase 3 FD/BG Rejected rule tested with NEW independent TEST data in ST7301 'S1 Site' (fd/bg numbers T2T28C48*, second set T2T4EC38*). Backend: 2 new suites, 17 passed, 1 skipped (part1 13/13 passed twice on two fresh data sets; part2 4 passed, 1 skipped). Found and fixed one regression: GET /api/other-expenses/summary returned 500 for every call (UnboundLocalError on 'counting'). Frontend /fd and /bg: all requested Rejected markers, hidden/shown buttons, detail modal and tiles checked and correct.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/other-expenses/summary", "issue": "FIXED BY TESTER. Every call returned 500 'Internal server error'. Cause: a recent edit added a local `from rejected_rule import counting` inside other_expenses_summary (line ~121, salary branch). Python then treats 'counting' as a local name in the whole function, so line 58 (counting(eq)) raised UnboundLocalError before the import ran. The module already imports it at line 11, so I removed the local import. The Other Expenses page now loads (200). The 'report snapshots identical' check missed this, so the main agent's snapshot set does not include this endpoint.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "fd_master final Reject of an opening_balance FD", "issue": "NOT REACHED: POST /api/fd-bg/fd only accepts funded / record_only. Opening-balance FDs come from Opening Balances, and I did not reject an existing one because that would change data I did not create. The 409 FD_OPENING path is untested."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_checks": [
+    "A rejected closure (full release K2 500+4 after K1 300+6) puts the FD back to ACTIVE: principal_remaining 500, interest_earned 6, amount_received 306, close_date and closure_cash_id cleared. K2's fd_income is set to rejected and K1's stays unchecked. K2 is still listed in the FD detail cash_movements.",
+    "Rejecting a reversal whose release would break a BG lien (FD 1000, release 600, reversal, BG lien 800) gives 409 with 'rukta' and 'lien'. The reversal stays flagged and the FD stays at 1000.",
+    "A BG close Reject waits (409 'rukta') when the FD's later release leaves less than the lien. The BG stays CLOSED and flagged, with no rejected_closes entry.",
+    "A rejected BG close puts the BG back to ACTIVE and unchecked, removes closed_at, and adds one rejected_closes record. The FD is no longer in free-fds.",
+    "A final Rejected BG leaves its pending charge counting: total_charges is 35.4 (30+5.4), and the rejected 20 charge plus its bg_expenses mirror are rejected.",
+    "Bank book (GET /api/reports/bank-book) leaves out the rejected FD funding, the rejected closure and the rejected charge. It keeps pending items (K, K1, N, N1c1, L1, LR, P) and the 2nd Opinion FD S.",
+    "fd-summary and fd-ledger leave out the rejected FD M and closure K2. They keep S and K1, and K shows 500 remaining.",
+    "bg-summary leaves out the rejected BG N1 and keeps P1 and LB. bg-charges keeps N1c1 and leaves out N1c2.",
+    "free-fds now includes N (its BG is rejected) and K. It does not include M (rejected), P or L.",
+    "card-blocks leaves out M and N1 and includes K, S and P1.",
+    "intent-summary changes exactly as expected: running_fd -200 (K +500, M -700) and running_bg -250 (N1 -400, P1 +150).",
+    "Rejected entries are still visible in their own places: the FD and BG lists, the BG detail charges (marked rejected), and GET /api/checking/{module}/{id}/detail.",
+    "A rejected FD cannot be closed (409 'Edit') and no BG can be put on it (400). A rejected BG cannot be closed or given a new charge (409 'Edit').",
+    "Entries that are waiting (flagged) can still be approved.",
+    "A new release on FD K after its rejected closure is a plain 'release', not a closure (remaining 400, interest 8). The earlier K1 is no longer the latest movement, so its final Reject waits with 409 'rukta' and K1 stays flagged.",
+    "Other-expenses BG Charges total (153.4) equals the sum of non-rejected bg_expenses for the site and date in the DB (the sum including rejected ones is 222.9).",
+    "Editing a rejected BG sets it back to unchecked: running_bg +410, its FD leaves free-fds, and its rejected charge stays rejected.",
+    "UI /fd: the rejected FD row shows fd-check 'Rejected' and fd-rejected 'Rejected: counts nowhere. Edit kariye', has no close-fd button, has fd-edit, and its haal chip shows no Roki/Khuli. Tiles: Active FDs 38, Total Principal 13,08,400 and Interest Earned 26 match the API list minus rejected FDs (40 / 13,09,350 with them).",
+    "UI /bg: the rejected BG row shows bg-check and bg-rejected, has no add-charge, has bg-edit. A BG whose close was rejected shows bg-close-rejected 'Close Rejected: BG chal rahi hai'. The detail modal shows bg-detail-rejected, hides bg-add-charge-btn and bg-close-btn, keeps bg-detail-edit-btn, and shows bg-charge-rejected only on the rejected charge. Tiles: Active BGs 14 and Total BG Amount 2,01,970 match the API minus rejected BGs (16 with them).",
+    "Regression: test_fd_bg_card_blocks_iter291 7/7 passed."
+  ],
+  "test_report_links": ["/app/backend/tests/test_fdbg_reject_cross_t2t.py", "/app/backend/tests/test_fdbg_reject_cross_t2t_part2.py", "/app/test_reports/pytest/pytest_fdbg_t2t.xml", "/app/test_reports/pytest/pytest_fdbg_t2t_part2.xml"],
+  "action_items": [
+    "Review the other_expenses.py fix (local import of 'counting' removed). Add GET /api/other-expenses/summary to the before/after report snapshot set.",
+    "Search the recent Rejected-rule edits for the same pattern: a function-local import of a name that the function also uses before that import line (my AST scan found no other real cases).",
+    "Optional: cover the FD_OPENING 409 path with a TEST FD made through Opening Balances."
+  ],
+  "critical_code_review_comments": [
+    "fdbg_rejects.guard (bg_master CLOSED): `lien = entry.get('lien_amount', fd['principal_amount'] if fd else 0)`. A stored lien_amount of None would give `None + ...` -> TypeError. Since `or 0` follows it is fine today, but the `not fd` short-circuit only works because of the order of the conditions; this is fragile.",
+    "refresh_fd sets fd status/close fields directly and does not reset the FD's own checked_status. That is probably intended (the FD itself was not decided), but after a closure Reject the FD shows its old check state.",
+    "The FD list still shows a Delete button on a Rejected FD (allowed, but worth confirming it is intended)."
+  ],
+  "updated_files": ["/app/backend/routers/other_expenses.py", "/app/backend/tests/test_fdbg_reject_cross_t2t.py", "/app/backend/tests/test_fdbg_reject_cross_t2t_part2.py"],
+  "success_rate": {"backend": "100% of executed (17/17, 1 skipped as not reachable) after fixing 1 regression", "frontend": "100%"},
+  "seed_data_creation": "TEST data only, ST7301 S1 Site, via normal APIs. Set 1 TAG T2T28C48: FDs K,L,Q,M(Rejected),S(2nd Opinion),N,P; BGs LB,Q1(closed, approved),N1(Rejected, left Rejected),P1(close Rejected -> ACTIVE); charges N1c1, N1c2(Rejected). Old set-1 K also got an extra unchecked release of 100 when an aborted run read stale ids. Set 2 TAG T2T4EC38 (ids in /app/test_reports/fdbg_t2t_ids.json): same shape, plus K3 release 100+2, K1 flagged, N1 Edited back (bg_amount 410). Nothing was deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run test_fdbg_reject_cross_t2t.py first, then test_fdbg_reject_cross_t2t_part2.py, in separate pytest runs or the same session (part2 reads /app/test_reports/fdbg_t2t_ids.json, which part1 writes). Each part takes about 95 s because of the 31 s review waits, so run it in the background. Set-1 Rejected UI fixtures (T2T28C48): FD M 2ea508b4-7c82-4950-9c14-d714ce091cf6, BG N1 fdbb0d23-b6b3-473c-b0d5-2877f992a99c (Rejected), charge N1c2 f0826a74-9b93-42a2-b380-a68c164f7c47, BG P1 4ef3f863-22d3-40ac-a6c3-ccea090e0d08 (close Rejected).",
+  "rca of the issue": "other-expenses/summary 500: in Python, a name imported inside a function is local to the whole function body. The salary branch's `from rejected_rule import counting` (added in the Rejected-rule work) made the line-58 `counting(eq)` reference an unassigned local, which raised UnboundLocalError and gave a 500 on every request. Reproduced with GET /api/other-expenses/summary?site_id=...&date_from=today&date_to=today (500 in the backend log). Fix: remove the redundant local import (module-level import exists). Verified: 200, and the UI Other Expenses page loads."
+}

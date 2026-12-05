@@ -128,7 +128,7 @@ async def real_stock_status(
 
         # Sent FROM this site
         sent_q = {**tr_q, "source_site_id": selected_site_id}
-        sent_transfers = await db.site_transfers_v2.find(sent_q, {"_id": 0}).to_list(None)
+        sent_transfers = await db.site_transfers_v2.find(counting(sent_q), {"_id": 0}).to_list(None)
         for t in sent_transfers:
             dest_name = t.get("destination_site_name", site_map.get(t.get("destination_site_id", ""), "?"))
             for li in t.get("line_items", []):
@@ -145,7 +145,7 @@ async def real_stock_status(
 
         # Received TO this site
         recv_q = {**tr_q, "destination_site_id": selected_site_id}
-        recv_transfers = await db.site_transfers_v2.find(recv_q, {"_id": 0}).to_list(None)
+        recv_transfers = await db.site_transfers_v2.find(counting(recv_q), {"_id": 0}).to_list(None)
         for t in recv_transfers:
             src_name = t.get("source_site_name", site_map.get(t.get("source_site_id", ""), "?"))
             for li in t.get("line_items", []):

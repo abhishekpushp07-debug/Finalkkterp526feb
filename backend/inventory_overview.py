@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 
 from deps import db
+from rejected_rule import counting
 from transaction_queries import site_scope
 
 
@@ -32,7 +33,7 @@ async def inventory_overview(user, site_id):
     if allowed is not None:
         tq["$or"] = [{"source_site_id": {"$in": allowed}}, {"destination_site_id": {"$in": allowed}}]
     transit = await db.site_transfers_v2.aggregate([
-        {"$match": tq}, {"$unwind": "$line_items"}, {"$group": {"_id": None,
+        {"$match": counting(tq)}, {"$unwind": "$line_items"}, {"$group": {"_id": None,
             "value": {"$sum": {"$subtract": ["$line_items.amount", {"$ifNull": ["$line_items.settled_value", 0]}]}}}},
     ]).to_list(1)
     totals = summary["totals"][0] if summary["totals"] else {}

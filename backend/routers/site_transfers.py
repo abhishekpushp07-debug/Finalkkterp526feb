@@ -9,6 +9,7 @@ from transaction_queries import site_scope, transaction_page
 from transfer_models import SiteTransferRequest, TransferReceiptRequest
 import transfer_service as service
 from transfer_edit import SiteTransferEdit, edit_site_transfer
+from rejected_rule import counting
 
 router = APIRouter(prefix="/api/site-transfers", tags=["Site Transfers"])
 
@@ -52,7 +53,7 @@ async def close_transfer(transfer_id: str, user: dict = Depends(require_permissi
 
 @router.post("/{transfer_id}/quick-complete")
 async def quick_complete_transfer(transfer_id: str, user: dict = Depends(require_permission("challan_check"))):
-    transfer = await service.fetch_transfer(transfer_id, user, "source")
+    transfer = service.live(await service.fetch_transfer(transfer_id, user, "source"))
     await valid_site(user, transfer["destination_site_id"])
     if transfer["status"] == "requested":
         await service.approve_transfer(transfer_id, user)
@@ -85,7 +86,7 @@ async def list_transfers(status: str | None = None, source_site_id: str | None =
     if date_from: query["transfer_date"] = {"$gte": date_from}
     if date_to: query.setdefault("transfer_date", {})["$lte"] = date_to
     records, meta = await transaction_page(db.site_transfers_v2, query, "transfer_date", page, limit,
-                                          cursor_date, cursor_id, include_total)
+                                          cursor_date, cursor_id, include_total, projection={"receipts": 0, "returns": 0, "rejected_journeys": 0})
     return {"transfers": records, **meta}
 
 
@@ -128,7 +129,7 @@ async def movement_accounting(report_name: str, site_id: str | None = None, date
     if date_from: query["txn_date"] = {"$gte": date_from}
     if date_to: query.setdefault("txn_date", {})["$lte"] = date_to
     summary = await db.stock_transactions.aggregate([
-        {"$match": query}, {"$group": {"_id": {"site_id": "$site_id", "type": "$txn_type"},
+        {"$match": counting(query)}, {"$group": {"_id": {"site_id": "$site_id", "type": "$txn_type"},
             "movements": {"$sum": 1}, "value": {"$sum": {"$ifNull": ["$total_amount", {"$sum": "$items.amount"}]}}}},
         {"$project": {"_id": 0, "site_id": "$_id.site_id", "movement_type": "$_id.type", "movements": 1, "value": 1}},
     ], maxTimeMS=10000).to_list(1000)

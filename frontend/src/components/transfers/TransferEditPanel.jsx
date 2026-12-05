@@ -34,7 +34,7 @@ export const TransferEditPanel = ({ transfer, onClose, onSaved }) => {
     </div>
     <label className="block text-sm">Remarks<ScopedControl as={Input} policy={{ action: 'local' }} value={form.remarks} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} data-testid="transfer-edit-remarks" /></label>
     <label className="block text-sm">Correction reason<ScopedControl as={Input} policy={{ action: 'local' }} value={form.correction_reason} onChange={e => setForm(f => ({ ...f, correction_reason: e.target.value }))} placeholder="Kya badla aur kyon" data-testid="transfer-edit-reason" /></label>
-    <p className="text-xs text-slate-500" data-testid="transfer-edit-note">{transfer.status === 'dispatched' ? 'Bheja hua maal nayi quantity se dobara dispatch hoga (source stock aur transit challan saath badlenge).' : 'Badlav ke baad transfer ko dobara Approve karna hoga.'}</p>
+    <p className="text-xs text-slate-500" data-testid="transfer-edit-note">{transfer.checked_status === 'rejected' ? 'Rejected transfer: badlav ke baad yeh nayi request banega; dobara Approve, Dispatch aur Receive karna hoga.' : transfer.status === 'dispatched' ? 'Bheja hua maal nayi quantity se dobara dispatch hoga (source stock aur transit challan saath badlenge).' : 'Badlav ke baad transfer ko dobara Approve karna hoga.'}</p>
     {error && <p role="alert" className="text-sm text-red-700" data-testid="transfer-edit-error">{error}</p>}
     <div className="flex justify-end gap-2">
       <ScopedControl as={Button} policy={{ action: 'local' }} type="button" variant="outline" disabled={busy} onClick={onClose} data-testid="transfer-edit-cancel">Cancel</ScopedControl>

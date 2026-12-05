@@ -6,6 +6,7 @@ import asyncio
 
 from control_sources import control_rows, days, ist, names, pending_at, site_ids_of, today_ist
 from financial_report_common import complete, report, scoped
+from rejected_rule import counting
 from register_reports import challan_rows
 from supplier_settlement import money
 
@@ -59,7 +60,7 @@ async def checking_items(user, end, site_ids, rows=None):
 async def transfer_items(user, end, site_ids):
     cid, ids = user["company_id"], site_ids_of(user, site_ids)
     scope = {"source_site_id": {"$in": ids}, "destination_site_id": {"$in": ids}} if ids else {}
-    transfers = await complete("site_transfers_v2", {"company_id": cid, **scope, "status": {"$in": list(TRANSFER_STAGE)}, "transfer_date": {"$lte": end}})
+    transfers = await complete("site_transfers_v2", counting({"company_id": cid, **scope, "status": {"$in": list(TRANSFER_STAGE)}, "transfer_date": {"$lte": end}}))
     olds = await complete("stock_transfers", {"company_id": cid, "status": "pending", "transfer_date": {"$lte": end},
                                               **({"from_site_id": {"$in": ids}, "to_site_id": {"$in": ids}} if ids else {})})
     out = [row(TRANSFER_STAGE[t["status"]], t.get("transfer_no"), f"{t.get('source_site_name') or ''} → {t.get('destination_site_name') or ''}",

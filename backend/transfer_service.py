@@ -19,6 +19,12 @@ def pending(line):
     return round(line["quantity"] - line.get("received_quantity", 0) - line.get("returned_quantity", 0), 4)
 
 
+def live(transfer):
+    from transfer_rejects import refuse_rejected
+    refuse_rejected(transfer)
+    return transfer
+
+
 async def fetch_transfer(transfer_id, user, side=None):
     transfer = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": user["company_id"]}, {"_id": 0})
     if not transfer:
@@ -56,7 +62,7 @@ async def create_transfer(request, user):
 
 
 async def approve_transfer(transfer_id, user):
-    t = await fetch_transfer(transfer_id, user, "source")
+    t = live(await fetch_transfer(transfer_id, user, "source"))
     if t["status"] != "requested":
         raise HTTPException(409, "Only requested transfers can be approved")
     await db.site_transfers_v2.update_one({"id": transfer_id, "company_id": user["company_id"]},
@@ -66,7 +72,7 @@ async def approve_transfer(transfer_id, user):
 
 
 async def dispatch_transfer(transfer_id, user):
-    t = await fetch_transfer(transfer_id, user, "source")
+    t = live(await fetch_transfer(transfer_id, user, "source"))
     if t["status"] != "approved":
         raise HTTPException(409, "Approve the transfer before dispatch")
     await valid_site(user, t["source_site_id"])
@@ -96,7 +102,7 @@ async def dispatch_transfer(transfer_id, user):
 
 
 async def receive_or_return(transfer_id, request, user, *, returning=False):
-    t = await fetch_transfer(transfer_id, user, "source" if returning else "destination")
+    t = live(await fetch_transfer(transfer_id, user, "source" if returning else "destination"))
     if t["status"] not in ("dispatched", "partially_received"):
         raise HTTPException(409, "Transfer has no open dispatched cargo")
     if any("carrying_rate" not in line for line in t["line_items"]):
@@ -161,7 +167,7 @@ async def receive_or_return(transfer_id, request, user, *, returning=False):
 
 
 async def close_transfer(transfer_id, user):
-    t = await fetch_transfer(transfer_id, user)
+    t = live(await fetch_transfer(transfer_id, user))
     if t["status"] != "received" or any(pending(line) or line.get("disputed_quantity", 0) for line in t["line_items"]):
         raise HTTPException(409, "Receive or return all cargo and resolve disputes before closing")
     await db.site_transfers_v2.update_one({"id": transfer_id, "company_id": user["company_id"]},

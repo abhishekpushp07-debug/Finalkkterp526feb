@@ -10,6 +10,7 @@ import { TransferMovementDialog } from '../components/TransferMovementDialog';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { TransferEditPanel } from '../components/transfers/TransferEditPanel';
 import { ScopedControl } from '../components/access/ScopedControl';
+import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
 
 export default function SiteTransferDetailPage() {
   const { id } = useParams();
@@ -39,26 +40,28 @@ export default function SiteTransferDetailPage() {
   const source = siteAccess(transfer.source_site_id);
   const destination = siteAccess(transfer.destination_site_id);
   const canMove = hasPermission('operations.site_transfer.create');
-  const cargoOpen = ['dispatched', 'partially_received'].includes(transfer.status);
+  const rejected = transfer.checked_status === 'rejected';
+  const cargoOpen = !rejected && ['dispatched', 'partially_received'].includes(transfer.status);
   const phases = ['requested', 'approved', 'dispatched', 'received', 'closed'];
   const phase = transfer.status === 'partially_received' ? 2 : phases.indexOf(transfer.status);
   return <div className="mx-auto max-w-6xl space-y-7" data-testid="site-transfer-detail">
     {movement && <TransferMovementDialog transfer={transfer} returning={movement === 'return'} onClose={() => setMovement(null)} onSaved={load} />}
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-3"><Link to="/site-transfers" aria-label="Back to transfers" data-testid="transfer-back-link"><ArrowLeft className="h-5 w-5" /></Link>
-        <ArrowLeftRight className="h-6 w-6 shrink-0 text-teal-600" /><div className="min-w-0"><h1 className="break-words text-2xl font-bold" data-testid="transfer-number">{transfer.transfer_no}</h1><p className="text-sm text-slate-500" data-testid="transfer-date">{formatDate(transfer.transfer_date)}</p></div></div>
+        <ArrowLeftRight className="h-6 w-6 shrink-0 text-teal-600" /><div className="min-w-0"><h1 className="break-words text-2xl font-bold" data-testid="transfer-number">{transfer.transfer_no}</h1><p className="text-sm text-slate-500" data-testid="transfer-date">{formatDate(transfer.transfer_date)} · <CheckStatusBadge status={transfer.checked_status} testId="transfer-check-status" /></p></div></div>
       <div className="flex flex-wrap gap-2">
-        {source && transfer.status === 'requested' && <Button disabled={busy} onClick={() => act('approve')} data-testid="transfer-approve-button">Approve</Button>}
-        {source && canMove && transfer.status === 'approved' && <Button disabled={busy} onClick={() => act('dispatch')} data-testid="transfer-dispatch-button">Dispatch</Button>}
+        {source && !rejected && transfer.status === 'requested' && <Button disabled={busy} onClick={() => act('approve')} data-testid="transfer-approve-button">Approve</Button>}
+        {source && canMove && !rejected && transfer.status === 'approved' && <Button disabled={busy} onClick={() => act('dispatch')} data-testid="transfer-dispatch-button">Dispatch</Button>}
         {destination && canMove && cargoOpen && <Button disabled={busy} onClick={() => setMovement('receive')} data-testid="transfer-receive-button"><PackageCheck className="mr-2 h-4 w-4" />Receive</Button>}
         {source && canMove && cargoOpen && <Button variant="outline" disabled={busy} onClick={() => setMovement('return')} data-testid="transfer-return-button"><RotateCcw className="mr-2 h-4 w-4" />Return to source</Button>}
-        {transfer.status === 'received' && <Button disabled={busy} onClick={() => act('close')} data-testid="transfer-close-button">Close transfer</Button>}
-        {source && destination && ['requested', 'approved'].includes(transfer.status) && <Button variant="outline" disabled={busy} data-testid="quick-complete-btn" onClick={() => { if (window.confirm('Confirm that you control both sites and all cargo is physically received. No company purchase or income will be created.')) act('quick-complete'); }}>Complete both sites</Button>}
-        {source && canMove && (['requested', 'approved'].includes(transfer.status) || (transfer.status === 'dispatched' && !transfer.line_items.some(l => l.received_quantity || l.returned_quantity))) &&
+        {!rejected && transfer.status === 'received' && <Button disabled={busy} onClick={() => act('close')} data-testid="transfer-close-button">Close transfer</Button>}
+        {source && destination && !rejected && ['requested', 'approved'].includes(transfer.status) && <Button variant="outline" disabled={busy} data-testid="quick-complete-btn" onClick={() => { if (window.confirm('Confirm that you control both sites and all cargo is physically received. No company purchase or income will be created.')) act('quick-complete'); }}>Complete both sites</Button>}
+        {source && canMove && (rejected || ['requested', 'approved'].includes(transfer.status) || (transfer.status === 'dispatched' && !transfer.line_items.some(l => l.received_quantity || l.returned_quantity))) &&
           <ScopedControl as={Button} policy={{ permission: 'operations.site_transfer.edit' }} variant="outline" disabled={busy} onClick={() => setEditing(true)} data-testid="transfer-edit-button">Edit</ScopedControl>}
         {busy && <Loader2 className="h-5 w-5 animate-spin" data-testid="transfer-saving" />}
       </div>
     </header>
+    <RejectedNote status={transfer.checked_status} testId="transfer-rejected-note" fix="Edit karke (nayi request banegi, stock pehle hi source par wapas hai)" />
     {error && <p role="alert" data-testid="transfer-refresh-error" className="text-sm text-red-700">{error}</p>}
     {editing && <TransferEditPanel transfer={transfer} onClose={() => setEditing(false)} onSaved={async () => { setEditing(false); await load(); }} />}
     <ol className="grid grid-cols-5 gap-2 border-y border-slate-200 py-5" data-testid="status-timeline">

@@ -43,6 +43,20 @@ READS = [
     ("salary_designation", "/salary-v2/reports/designation-summary", {}), ("salary_components", "/salary-v2/reports/components-breakdown", {}),
     ("list_salary_payments", "/salary-v2/payments", {"limit": 2000}), ("list_salary_slips", "/salary-v2/slips", {"limit": 2000}),
     ("detailed_salary_payments", "/detailed-reports/salary-payments", {"limit": 2000}),
+    # FD / BG (Phase 3) + other expenses
+    ("other_expenses_summary", "/other-expenses/summary", D), ("fdbg_fd_summary", "/fd-bg-reports/fd-summary", D),
+    ("fdbg_fd_maturity", "/fd-bg-reports/fd-maturity", D), ("fdbg_fd_ledger", "/fd-bg-reports/fd-ledger", D),
+    ("fdbg_bg_summary", "/fd-bg-reports/bg-summary", D), ("fdbg_bg_charges", "/fd-bg-reports/bg-charges", D),
+    ("fdbg_linked", "/fd-bg-reports/fd-bg-linked", D), ("fdbg_intent", "/fd-bg/intent-summary", {}),
+    ("fdbg_card_blocks", "/fd-bg/card-blocks", {}), ("fdbg_free_fds", "/fd-bg/free-fds", {}),
+    ("kpi_finance_fd", "/simple-reports/kpi-drilldown", {**D, "type": "finance_fd"}),
+    ("kpi_finance_bg", "/simple-reports/kpi-drilldown", {**D, "type": "finance_bg"}),
+    ("list_fd", "/fd-bg/fd", {}), ("list_bg", "/fd-bg/bg", {}),
+    # site transfers (Phase 3)
+    ("list_transfers", "/site-transfers", {"limit": 100}), ("inventory_dashboard", "/inventory/dashboard", {}),
+    ("real_stock_status", "/wp-reports/real-stock-status", D),
+    *[(f"transfer_acc_{n}", f"/site-transfers/accounting/{n}", D) for n in ("income-from-transfers", "cost-from-transfers", "transfer-summary", "valuation-report")],
+    *[(f"transfer_kpi_{n}", f"/site-transfer-kpi/{n}", D) for n in ("1-summary", "2-site-volume", "3-item-register", "4-income", "5-cost", "6-valuation-impact")],
 ]
 CATALOGS = (("/reports", "/reports/catalog"), ("/simple-reports", "/simple-reports/catalog"),
             ("/expense-reports", "/expense-reports/catalog"), ("/inventory-reports", "/inventory-reports/catalog"), ("/p2-reports", "/p2-reports/catalog"))

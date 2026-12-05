@@ -1355,6 +1355,12 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module in ("payments", "expenses"):
         from rejected_cash import guard as cash_guard
         await cash_guard(user, module, entry, outcome)
+    if module == "challans":
+        from transfer_rejects import guard_challan
+        guard_challan(entry, outcome)
+    if module == "site_transfers_v2":
+        from transfer_rejects import guard as transfer_guard
+        await transfer_guard(user, entry, outcome)
     if module in ("bills", "challans"):
         from stock_rejects import guard as stock_guard
         await stock_guard(user, module, entry, outcome)
@@ -1513,6 +1519,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "stock_transactions":
         from stock_rejects import follow_entry
         await follow_entry(user, entry, outcome)
+    if module == "site_transfers_v2":
+        from transfer_rejects import follow as transfer_follow
+        await transfer_follow(user, entry, outcome)
     if module == "govt_receipts":
         from govt_rejects import follow as govt_follow
         await govt_follow(user, entry, outcome)

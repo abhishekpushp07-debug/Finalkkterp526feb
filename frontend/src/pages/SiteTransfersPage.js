@@ -11,6 +11,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { todayIST } from '../utils/istDate';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
 const statusConfig = {
   requested: { label: 'Requested', bg: 'bg-amber-100 text-amber-700', icon: Clock },
@@ -221,7 +222,7 @@ const SiteTransfersPage = () => {
                       <td style={{ padding: '10px 14px', color: '#334155', fontWeight: 600 }}>{t.destination_site_name}</td>
                       <td style={{ padding: '10px 14px', color: '#64748b' }}>{(t.line_items || []).length} items</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: '#0f172a' }}>{formatCurrency(t.total_amount)}</td>
-                      <td style={{ padding: '10px 14px', textAlign: 'center' }}><StatusBadge status={t.status} /></td>
+                      <td style={{ padding: '10px 14px', textAlign: 'center' }}><StatusBadge status={t.status} />{t.checked_status === 'rejected' && <div><CheckStatusText status="rejected" testId={`transfer-rejected-${t.id}`} /></div>}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                         <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/site-transfers/${t.id}`); }} data-testid={`view-transfer-${t.id}`}>
                           <Eye className="w-4 h-4" />

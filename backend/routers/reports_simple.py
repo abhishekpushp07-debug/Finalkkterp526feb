@@ -731,7 +731,7 @@ async def company_detailed_analysis(
         "supplier_paid": lambda: supplier_payments_by_site(cid, _payable_types, df, dt, active_site_ids),
         "supplier_advances": lambda: supplier_advance_rows(user, df, dt, _sites_csv),
         "commission": lambda: commission_components(cid, df, dt, active_site_ids),
-        "transfers": lambda: db.site_transfers_v2.find(tr_q, {"_id": 0,
+        "transfers": lambda: db.site_transfers_v2.find(counting(tr_q), {"_id": 0,
             "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None),
         "other_income": lambda: db.other_income.find(counting(oi_q), {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(None),
         "fd_income": lambda: db.fd_income.find(counting(fd_q), {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),

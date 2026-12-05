@@ -1,6 +1,7 @@
 """Current Status transfer value: counted when the destination receives, same value on both sites."""
 from collections import defaultdict
 from deps import db
+from rejected_rule import COUNTS
 from supplier_settlement import money
 
 
@@ -20,9 +21,9 @@ async def transfer_components(company_id, start, end, site_ids):
         return {}, []
     docs = await db.stock_transactions.aggregate([
         {"$match": {"company_id": company_id, "txn_type": "transfer_in", "txn_date": {"$gte": start, "$lte": end},
-                    "transfer_id": {"$nin": [None, ""]}, "is_deleted": {"$ne": True}}},
+                    "transfer_id": {"$nin": [None, ""]}, "is_deleted": {"$ne": True}}}, {"$match": COUNTS},
         {"$lookup": {"from": "site_transfers_v2", "let": {"t": "$transfer_id"}, "pipeline": [
-            {"$match": {"company_id": company_id, "$expr": {"$eq": ["$id", "$$t"]}}},
+            {"$match": {"company_id": company_id, "$expr": {"$eq": ["$id", "$$t"]}}}, {"$match": COUNTS},
             {"$project": {"_id": 0, "transfer_no": 1, "source_site_id": 1, "destination_site_id": 1}}], "as": "transfer"}},
         {"$unwind": "$transfer"},
         {"$match": {"$or": [{"transfer.source_site_id": {"$in": selected}}, {"transfer.destination_site_id": {"$in": selected}}]}},
