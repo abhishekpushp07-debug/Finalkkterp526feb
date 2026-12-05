@@ -1,6 +1,7 @@
 """Shared staff accrual/cash facts. Legacy sources remain explicitly labelled, not migrated silently."""
 
 from deps import db
+from rejected_rule import counting
 from supplier_settlement import money
 from access_control.salary_scope import salary_scope, salary_share_scope, restricted_salary_sites
 
@@ -16,7 +17,7 @@ def _salary_cost_stages(company_id, date_from, date_to, site_ids, staff_id, visi
             match["salary_date"]["$gte"] = date_from
         if date_to:
             match["salary_date"]["$lte"] = date_to
-    stages = [{"$match": match}]
+    stages = [{"$match": counting(match)}]
     amount = "$salary_cost"
     if site_ids:
         stages += [{"$unwind": "$site_costs"}, {"$match": {"site_costs.site_id": {"$in": site_ids}}}]
@@ -32,7 +33,7 @@ def _salary_cost_stages(company_id, date_from, date_to, site_ids, staff_id, visi
             legacy_match["payment_date"]["$gte"] = date_from
         if date_to:
             legacy_match["payment_date"]["$lte"] = date_to
-    legacy_pipeline = [{"$match": legacy_match},
+    legacy_pipeline = [{"$match": counting(legacy_match)},
         {"$lookup": {"from": "salary_slips", "let": {"slip": "$slip_id"}, "pipeline": [
             {"$match": {"company_id": company_id, **visibility, "$expr": {"$eq": ["$id", "$$slip"]}}},
             {"$project": {"_id": 0, "financial_contract_version": 1, "site_costs": 1, "id": 1}}], "as": "slip"}},

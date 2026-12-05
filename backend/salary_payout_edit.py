@@ -13,6 +13,7 @@ from ledger_periods import validate_period
 from materialized_changes import on_source_change
 from payment_sources import payment_bank, salary_source
 from supplier_settlement import money
+from rejected_rule import counting, counts
 
 UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_opened_at": "", "opened_by": "", "page_session_id": "",
            "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
@@ -51,8 +52,9 @@ async def edit_salary_payout(payment_id, req, user):
         raise HTTPException(400, "Salary payout cannot predate its payroll period")
     if money(req.amount) != req.amount:
         raise HTTPException(400, "Salary payment must use at most two decimal places")
-    if money(req.amount) > money(slip.get("balance", 0) + original["amount"]):
-        raise HTTPException(400, f"Amount {req.amount} exceeds balance {money(slip.get('balance', 0) + original['amount'])}")
+    own = original["amount"] if counts(original) else 0   # a Rejected payout is already out of the slip's paid
+    if money(req.amount) > money(slip.get("balance", 0) + own):
+        raise HTTPException(400, f"Amount {req.amount} exceeds balance {money(slip.get('balance', 0) + own)}")
     bank_id = await payment_bank(user, req.payment_mode == "cash", req.bank_account_id)
     now = datetime.now(timezone.utc).isoformat()
     after_main = {**{k: v for k, v in main.items() if k not in UNCHECK}, "payment_date": req.payment_date, "amount": req.amount,
@@ -65,7 +67,7 @@ async def edit_salary_payout(payment_id, req, user):
               "revision": int(original.get("revision") or 1) + 1, "updated_by": user["id"], "updated_at": now}
     await db.salary_payments.update_one({"company_id": cid, "id": payment_id}, {"$set": change, "$unset": UNCHECK})
     await db.payments.update_one({"company_id": cid, "id": main["id"]}, {"$set": {k: v for k, v in after_main.items() if k != "id"}, "$unset": UNCHECK})
-    paid = await db.salary_payments.aggregate([{"$match": {"company_id": cid, "slip_id": slip["id"]}},
+    paid = await db.salary_payments.aggregate([{"$match": counting({"company_id": cid, "slip_id": slip["id"]})},
         {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}], maxTimeMS=10000).to_list(1)
     paid = money(paid[0]["amount"] if paid else 0)
     balance = money(slip["net_salary"] - paid)

@@ -31,7 +31,8 @@ async def position(entry, user, cutoff=None):
         return (await positions(user["company_id"], [supplier_document(entry)], when))[entry["id"]]
     if entry["kind"] == "salary_arrears":
         from financial_report_common import complete
-        payments = await complete("salary_payments", {"company_id": user["company_id"], "slip_id": entry["id"], "payment_date": {"$lte": when}})
+        from rejected_rule import counting
+        payments = await complete("salary_payments", counting({"company_id": user["company_id"], "slip_id": entry["id"], "payment_date": {"$lte": when}}))
         return {"remaining": round(entry["amount"] - sum(p["amount"] for p in payments), 2), "cash_paid": round(sum(p["amount"] for p in payments), 2), "new_salary_cost": 0}
     if entry["kind"].startswith("loan_interest_"):
         from loan_positions import loan_position

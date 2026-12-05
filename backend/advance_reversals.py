@@ -18,7 +18,11 @@ async def reverse_settlement(advance, request, user):
     original = await db.staff_advance_settlements.find_one({**scope, "id": request.target_id}, {"_id": 0})
     if not original or original.get("reverses_settlement_id"):
         raise HTTPException(409, "Select an original advance settlement")
-    if await db.staff_advance_settlements.find_one({**scope, "reverses_settlement_id": original["id"]}, {"_id": 0, "id": 1}):
+    from advance_rejects import refuse, refuse_reverse
+    from rejected_rule import counting
+    refuse(advance)
+    refuse_reverse(original)
+    if await db.staff_advance_settlements.find_one(counting({**scope, "reverses_settlement_id": original["id"]}), {"_id": 0, "id": 1}):
         raise HTTPException(409, "Settlement already reversed")
     latest = await db.staff_advance_settlements.find_one(scope, {"_id": 0, "settlement_date": 1}, sort=[("settlement_date", -1)])
     when = dated(request, latest["settlement_date"])

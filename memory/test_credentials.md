@@ -168,3 +168,7 @@ TEST_OPEN_CODE_WA2606: `8203914657`
 - Android app page Yes/No + Download guide (.zip): use WA2606 owner 9111102606 only (Owner-only page).
 
 - Subcontract fixtures (2026-12-03, ST7301, site "TEST P13 Photo Site", contractor "Ramesh hz24270"): theka on work "TEST WP 7F2B Foundation" (Fixed 5,00,000 + milestones, plan 35 bag) and theka on "TEST S4 Fixture Work" (plan 100 bag) used by `tests/test_subcontract_s4.py`. Both have only cancelled TEST entries, so they cannot be deleted (expected). Closed TEST i352 thekas on that site are residue of iteration 352.
+
+## Phase 7 P2 fixtures (ST7301, 2026-12-05/06, kept)
+- /app/test_reports/p2rj/fixture.json: D1..D4 deals + C1 (Rejected bank collection), X2 (Rejected cancel of cash C2), D3 (Rejected deal cancel -> live), D4 (Rejected deal, its 200 collection C4 counts). Do NOT edit them (snapshot twins).
+- tests/test_p2_rejected_edit_iter386.py and tests/test_p2_edit_extra_iter386b.py make fresh "TEST iter386" deals each run (two 31 s Reject rounds by 9111107303 then 9111107304); their edited entries are left Unchecked in Checking.

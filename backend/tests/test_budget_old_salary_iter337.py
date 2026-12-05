@@ -7,6 +7,7 @@ from budget_actuals import (
     range_actuals,
 )
 from deps import raw_db
+from rejected_rule import counting
 from routers.budget import ist_today
 from supplier_settlement import money
 from tests import test_cash_rules_lender_iter281 as base
@@ -16,7 +17,8 @@ FROM, MONTH = "2026-04-01", "2026-11-01"
 
 
 def total(w, collection, match, lo, hi):
-    rows = w["run"](raw_db[collection].aggregate([{"$match": {"company_id": w["cid"], **match, "payment_date": {"$gte": lo, "$lte": hi}}},
+    # Phase 2 rule: a final Rejected entry counts nowhere (WA2606 PAY00066 is a Rejected old-screen salary row)
+    rows = w["run"](raw_db[collection].aggregate([{"$match": counting({"company_id": w["cid"], **match, "payment_date": {"$gte": lo, "$lte": hi}})},
                                                    {"$group": {"_id": None, "n": {"$sum": "$amount"}}}]).to_list(1))
     return money(rows[0]["n"]) if rows else 0.0
 
@@ -47,12 +49,14 @@ def test_every_old_row_is_an_old_screen_row_and_slip_cash_is_not_counted_twice(w
 
 def test_monthly_screen_and_range_screen_show_it(w):
     today = ist_today()
-    old = total(w, "payments", OLD_SALARY, MONTH, today)
-    slip = total(w, "salary_payments", {}, MONTH, today)
+    month_end = min(today, "2026-11-30")   # the monthly screen is November only; the range below runs to today
     r = w["call"]("GET", "/budget/monthly", params={"month": MONTH})
     assert r.status_code == 200, r.text
     row = salaries_row(r.json()["rows"])
-    assert money(row["exp_till_yesterday_auto"] + row["exp_today_auto"]) == money(old + slip)
+    in_month = total(w, "payments", OLD_SALARY, MONTH, month_end) + total(w, "salary_payments", {}, MONTH, month_end)
+    assert money(row["exp_till_yesterday_auto"] + row["exp_today_auto"]) == money(in_month)
+    old = total(w, "payments", OLD_SALARY, MONTH, today)
+    slip = total(w, "salary_payments", {}, MONTH, today)
     assert "old Salary Entry screen" in row["actual_basis"]
     assert money(row["budget_left"]) == money(row["budget_amount"] - row["exp_till_yesterday_final"] - row["exp_today_final"] - row["special_expense"])
     rng = w["call"]("GET", "/budget/range", params={"date_from": MONTH, "date_to": today})

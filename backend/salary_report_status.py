@@ -4,6 +4,7 @@ from financial_report_common import complete, period_bounds, report
 from access_control.salary_scope import salary_scope
 from salary_report_ctc import month_cutoff
 from staff_report_positions import staff_positions
+from rejected_rule import counting
 from supplier_settlement import money
 
 
@@ -13,10 +14,10 @@ async def salary_status_report(user, month=None, site_id=None, payment_status=No
     grouped = defaultdict(list)
     for row in positions["salary"]:
         grouped[row["source_id"]].append(row)
-    slips = await complete("salary_slips", {"company_id": user["company_id"], **salary_scope(user, site_id),
+    slips = await complete("salary_slips", counting({"company_id": user["company_id"], **salary_scope(user, site_id),
         **({"month": month} if month else {}), **({"staff_id": {"$in": staff_id.split(",")}} if staff_id else {}), "$or": [
             {"financial_contract_version": 2, "salary_date": {"$lte": end}},
-            {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]})
+            {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]}))
 
     def item(source_id, rows, name, salary_month, source_type):
         entitlement = money(sum(r["entitlement_after_dated_recovery"] for r in rows)) if rows else None

@@ -316,12 +316,12 @@ async def _retired_staff_payment_only_summary(site_ids, party_ids, user):
 
     aq = {"company_id": cid}
     if p_filter: aq["staff_party_id"] = {"$in": p_filter}
-    advances = await db.staff_advances.find(aq, {"_id": 0}).to_list(None)
+    advances = await db.staff_advances.find(counting(aq), {"_id": 0}).to_list(None)
 
     # Canonical salary source: salary_payments collection (Salary Module)
     spq = {"company_id": cid}
     if p_filter: spq["staff_id"] = {"$in": p_filter}
-    salary_payments = await db.salary_payments.find(spq, {"_id": 0}).to_list(None)
+    salary_payments = await db.salary_payments.find(counting(spq), {"_id": 0}).to_list(None)
 
     # Also fetch salary_staff to resolve staff_id → party_id mapping
     staff_docs = await db.salary_staff.find({"company_id": cid}, {"_id": 0, "id": 1, "party_id": 1, "site_allocations": 1}).to_list(1000)
@@ -724,7 +724,7 @@ async def company_detailed_analysis(
         "expenses": lambda: db.expenses.find(counting(dk_q), {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
         "wallet": lambda: db.roznamcha_expenses.find(
             counting(roz_q), {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}).to_list(None),
-        "salary_paid": lambda: db.salary_payments.find(sal_q, {"_id": 0, "amount": 1}).to_list(None),
+        "salary_paid": lambda: db.salary_payments.find(counting(sal_q), {"_id": 0, "amount": 1}).to_list(None),
         "salary": lambda: salary_components(cid, df, dt, active_site_ids, user),
         "advances": lambda: advance_rows(user, df, dt, _sites_csv),
         "pc": lambda: pc_by_site(cid, df, dt, active_site_ids),

@@ -427,8 +427,9 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
         total_ded = slip.get("total_deductions", 0)
     if req.earnings is not None or req.deductions is not None:
         net = round(gross - total_ded, 2)
+        from rejected_rule import counting
         paid_rows = await db.salary_payments.aggregate([
-            {"$match": {"company_id": cid, "slip_id": slip_id}},
+            {"$match": counting({"company_id": cid, "slip_id": slip_id})},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}, {"$project": {"_id": 0, "amount": 1}},
         ], maxTimeMS=10000).to_list(1)
         paid = money(paid_rows[0]["amount"] if paid_rows else 0)
@@ -650,8 +651,9 @@ async def get_pending_slips_by_party(party_id: str, user: dict = Depends(get_cur
         {"company_id": cid, "masters_party_id": party_id, **salary_scope(user, field="site_allocations")}, {"_id": 0, "id": 1, "name": 1})
     if not staff:
         return {"slips": []}
+    from rejected_rule import counting
     slips = await db.salary_slips.find(
-        {"company_id": cid, "staff_id": staff["id"], **salary_scope(user), "payment_status": {"$in": ["unpaid", "partial"]}},
+        counting({"company_id": cid, "staff_id": staff["id"], **salary_scope(user), "payment_status": {"$in": ["unpaid", "partial"]}}),
         {"_id": 0, "id": 1, "month": 1, "net_salary": 1, "paid_amount": 1, "balance": 1, "staff_name": 1, "site_costs": 1, "earnings": 1, "deductions": 1}
     ).sort("month", -1).to_list(50)
     for s in slips:  # the Payment form only needs to know that Salary TDS is already cut on the slip
@@ -678,8 +680,9 @@ async def staff_salary_ledger(staff_id: str, date_from: Optional[str] = None, da
         result["summary"].update({"total_salary_due": result["summary"]["salary_entitled"],
             "total_paid": result["summary"]["salary_paid_net"], "outstanding": result["summary"]["closing_balance"]})
         return result
-    slips = await bounded_salary_rows(db.salary_slips.find({"company_id": cid, "staff_id": staff_id, **salary_scope(user)}, {"_id": 0}).sort("month", 1))
-    payments = await bounded_salary_rows(db.salary_payments.find({"company_id": cid, "staff_id": staff_id, "slip_id": {"$in": [s["id"] for s in slips]}}, {"_id": 0}).sort("payment_date", 1))
+    from rejected_rule import counting
+    slips = await bounded_salary_rows(db.salary_slips.find(counting({"company_id": cid, "staff_id": staff_id, **salary_scope(user)}), {"_id": 0}).sort("month", 1))
+    payments = await bounded_salary_rows(db.salary_payments.find(counting({"company_id": cid, "staff_id": staff_id, "slip_id": {"$in": [s["id"] for s in slips]}}), {"_id": 0}).sort("payment_date", 1))
 
     entries = []
     running_balance = 0

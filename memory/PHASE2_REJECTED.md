@@ -114,3 +114,79 @@
 - second_opinion_alert counts with the same TYPES filters.
 - CheckStatusText words capitalised (Checked / Unchecked); banner opens /checking?view=flagged (CheckingPage reads ?view=flagged);
   other-income-total testid; Receipts page note when the Rejected filter is on (summary of rows that count nowhere).
+
+
+## 2.6d P2 (Phase 7, 2026-12-06) — done (tests/test_p2_rejected_edit_iter386.py 8/8, tester tests/test_p2_edit_extra_iter386b.py 9/9, iter299 10/10 updated)
+- RULE_ON += p2_deals, p2_receipts, p2_expenses. p2_rejects.py: guard (cancelled collection never Rejected 409; cash Reject needs its cash in the wallet),
+  follow (Rejected collection: wallet line source_rejected; Rejected cancel: its collection live again (reversal_id unset, audit cancel_rejected);
+  Rejected deal: commission postings rejected + deal_rejected; Rejected deal cancel: cancel_rejected -> deal OPEN, unchecked, rejected_cancels[] history,
+  commission contra out). refuse_cancel: Rejected collection 409 (fix = Edit); collection whose cancel was Rejected 409 (Edit that cancel).
+- Owner ledger rule: a Rejected deal's collections stay (money received); entitlement / commission 0 -> excess shows as "P2 excess to refund".
+  New collection on a Rejected deal refused 409 (Edit the deal first). Rejected deal cannot be cancelled (409).
+- Edit (p2_edit.py; PUT /api/p2/deals/{id}, PUT /api/p2/receipts/{id}, finance.p2.edit / p2_manage): reason needed when Checked, revision +1,
+  unchecked + 2nd-opinion fields cleared, audit. Deal: commission posting follows; net >= live collections; date <= first counted collection.
+  Collection: cash line moves (dated solvency check), cash <-> bank refused; cancel entry: date / reason only, a Rejected cancel Edited cancels again.
+- Backfill (Preview data made before the rule): tests/tools/p2rj_backfill.py --apply: 12 Rejected cash collections' lines out; their old-rule
+  checked cancels -> rejected + legacy_rule_fix + legacy_check (old checking kept) + lines out (net as before); TEST P9 Office Cash ledger = cache 300.
+  Side effect: the "checked entry changed after check" banner lists those cancels as "System ne badli" (true, audit has the why).
+- UI: P2DealDetailPage Edit button + CheckStatusBadge + Rejected / cancel-rejected notes, Pending / Net 0 for a Rejected deal, Cancel + Add Receipt hidden
+  for a Rejected deal; receipts Checking column + Edit column (P2ReceiptEditButton, "Edit & resend" for a Rejected cancel); CollectionCancel words for
+  Rejected / cancel-rejected; receipts total skips Rejected.
+- Fixtures ST7301 (kept, snapshot twins): /app/test_reports/p2rj/fixture.json D1..D4, C1, X2, C4; snapshots /root/p2rj/A..E.json.
+
+
+## 2.6e Salary payout (Phase 3 salary family, 2026-12-06) — done (tests/test_rejected_salary_payout_iter387.py 6/6; snapshots /root/sal A/B/C)
+- RULE_ON += salary_payments. salary_rejects.py: a payout's two faces (salary_payments row + its payments line, source_module salary /
+  salary_payout_reversal) take ONE Checking decision (sync of the check fields both ways, also the first-Reject 2nd Opinion).
+  Reversed payout -> Reject 409 (either face); Rejected payout -> reverse 409 (fix = Edit); Rejected reversal -> its payout (both faces)
+  live again (status / reversal_id unset, audit reverse_rejected); reversing it again 409. Cash payout Rejected -> wallet line
+  source_rejected (rejected_cash via the payments face). recount_slip: slip / arrears paid + balance from counting payouts.
+- Edit of a Rejected payout (salary_payout_edit): its own amount is not in the slip's paid any more (balance check fixed); both faces
+  unchecked; cash leg unflagged by resync_cash.
+- Readers wrapped: payment_sources slip paid, payroll_recoveries, salary_v2 update_slip + old staff ledger, slip PDF, report_pipelines x3,
+  staff_financials legacy cost, reports_simple x2, other_expenses, status_salary, staff_report_positions, payroll_summary x2,
+  opening_settlements, global_audit salary-paid, detailed salary payments (summary + site shares; row word "Rejected (counts nowhere)").
+  Auto via counting_for: budget_actuals, bank_ledger, audit_book, ledger_periods. Lists keep Rejected rows.
+- Fixtures ST7301 (kept): /app/test_reports/salrj/fixture.json F1 SPAY00058 (salary face), F2 SPAY00055 (payments face PAY00631),
+  F3 SPAY00104 reversal (SPAY00103 live again), F4 SPAY00105 cash 100 (TEST P9 Office Cash).
+- Twin B vs C: only Checking / control / exception / activity counts, lists, top-party / payables order ties. A vs B: bank paid -17,450
+  (8,800 + 8,800 − 150), staff payables +17,450.
+- UI: SalaryModulePage PayoutAction shows the Checking word; Rejected payout: Edit + "Rejected: Edit kariye" (no Reverse); Rejected
+  reversal: "Reversal contra · Rejected (counts nowhere)".
+- Old tests fixed to the rule: test_budget_old_salary_iter337 (oracle skips Rejected; monthly = November only), test_rejected_payments_iter367
+  (module not yet on = loan_payments_v2). Still old (not this pocket): test_salary_options_reports_iter322 CSV has the later
+  'Salary TDS deposit' column; test_iteration163 uses an old login.
+
+
+## 2.6f Salary slip (Phase 3 salary family, 2026-12-06) — done (tests/test_rejected_salary_slip_iter388.py 4/4; snapshots /root/sal D/E2/F2)
+- RULE_ON += salary_slips. slip_rejects.py: guard = the final Reject waits (409) while money stands on the slip: a live payout, an advance
+  recovery (advance_recovery_amount > 0) or a live Govt Salary TDS deposit (owner rule as for consumed stock). refuse = a Rejected slip
+  takes no new payout / payout Edit (payment_sources.salary_source) and no recovery (payroll_recoveries). Fix = Correct slip (update_slip
+  already resets Checking).
+- Readers wrapped: staff_financials accrual (cost / site cost), payroll_summary dues, staff_ledger x2, salary_report_status, register,
+  CTC, balances, staff_report_positions, status_salary earned, salary_tds.positions (TDS due / register / deposit box), Payment-module
+  unpaid slips, old staff ledger. Lists, slip PDF, export, months dropdown keep Rejected slips.
+- Fixtures ST7301 (kept): /app/test_reports/salrj/slips.json S1 'TEST S1 Plain 29114109' 2026-10 (20,000) and S2 'TEST S1 Fixed 29114109'
+  (31,500 net, 1,500 Salary TDS). D->E2: cost -53,000 (gross), dues -51,500, TDS due -1,500, two staff ledgers to 0. E2 vs F2 (twin): only
+  inactive-party counts. iter388 corrects its own X / T slips back (G approved after its 409).
+- UI: SalarySlipsPage shows the Checking word; Rejected slip: no Pay, "Rejected: counts nowhere. Correct slip kariye." (mobile: balance word).
+- LEARNING: a snapshot read that 500s is stored as {"status": 500} in BOTH sides and hides itself from the diff. Before trusting a diff, list
+  reads whose value is {"status": N} / {"error": ..}: the 8 harness ones (422/404/400) are old; anything new is a bug (it was: a local
+  `from rejected_rule import counting` later in staff_positions shadowed the module import -> UnboundLocalError).
+
+## 2.6g Staff advance (Phase 3 salary family, 2026-12-06) — done (tests/test_rejected_staff_advance_iter389.py 4/4; snapshots /root/sal G/H)
+- RULE_ON += staff_advances, staff_advance_settlements. advance_rejects.py: an advance's two faces (staff_advances row + payments line
+  source_module staff_advance) take one decision; a refund / refund reversal payments line and its settlement row take one decision.
+  Advance final Reject waits (409) while a live refund / salary recovery stands. A refund with a live reversal is not Rejected (409, any
+  stage). A Rejected refund or reversal: the advance's settled / remaining / status recount from counting settlements. Cash advance
+  Rejected via the advance face -> rejected_cash.follow on its payments line (wallet back). A Rejected advance takes no settlement; a
+  Rejected settlement is not reversed; a Rejected reversal no longer blocks a new reversal (counting) and is not offered as a target.
+- Readers wrapped: list summary totals, staff_ledger recoveries x2, staff_report_positions advances + settlements + slip recoveries,
+  payroll_summary outstanding advances, profit_rules kharcha advances, reports_simple staff advances, reports_detailed recovered, payroll
+  recovery planning, global audit settlement amount.
+- ST7301 had no advances before; iter389 makes them (TEST S1 Edit 29114109). G vs H twin (4 advances, 4 settlements, 8 lines moved): only
+  lists / order ties.
+- UI: StaffAdvancesPage shows the Checking word; Rejected: note + no Settle.
+- Old tests fixed: test_salary_tds_reports_iter331 (credit-analysis read with the same period end: future-dated bill TDS deposits exist;
+  slip lookup by staff, month has >200 slips). Still old: test_salary_options_iter321::test_old_staff_have_no_hra_tick (data drift),
+  test_iteration152 / test_salary_v2_p1 (old login / no URL).

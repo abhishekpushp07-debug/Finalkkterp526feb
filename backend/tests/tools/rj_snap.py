@@ -36,6 +36,13 @@ READS = [
     ("checking", "/checking/pending", {}),
     # P2 (Phase 7): dashboard, supplier summary, liabilities, deal list
     ("p2_dashboard", "/p2/dashboard", D), ("p2_supplier", "/p2/supplier-summary", D), ("list_p2_deals", "/p2/deals", {"limit": 2000}),
+    # salary family (Phase 3): module screens + reports (lists keep Rejected, named)
+    ("salary_home", "/salary-v2/home-kpis", {}), ("salary_register", "/salary-v2/reports/salary-register", {}),
+    ("salary_site_cost", "/salary-v2/reports/site-cost-summary", {}), ("salary_staff_ledger_summary", "/salary-v2/reports/staff-ledger-summary", {}),
+    ("salary_payment_status", "/salary-v2/reports/payment-status", {}), ("salary_total", "/salary-v2/reports/total-report", {}),
+    ("salary_designation", "/salary-v2/reports/designation-summary", {}), ("salary_components", "/salary-v2/reports/components-breakdown", {}),
+    ("list_salary_payments", "/salary-v2/payments", {"limit": 2000}), ("list_salary_slips", "/salary-v2/slips", {"limit": 2000}),
+    ("detailed_salary_payments", "/detailed-reports/salary-payments", {"limit": 2000}),
 ]
 CATALOGS = (("/reports", "/reports/catalog"), ("/simple-reports", "/simple-reports/catalog"),
             ("/expense-reports", "/expense-reports/catalog"), ("/inventory-reports", "/inventory-reports/catalog"), ("/p2-reports", "/p2-reports/catalog"))
@@ -107,6 +114,8 @@ async def company(client, code):
     parties = await raw_db.parties.find({"company_id": c["id"]}, {"_id": 0, "id": 1}).sort("id", 1).to_list(400)
     out["ledgers"] = {p["id"]: await get(f"/ledgers/{p['id']}", {"to_date": END, "page_size": 10000}) for p in parties}
     out["settlements"] = {p["id"]: await get(f"/supplier-settlements/{p['id']}", {}) for p in parties}
+    staff = await raw_db.salary_staff.find({"company_id": c["id"]}, {"_id": 0, "id": 1}).sort("id", 1).to_list(200)
+    out["salary_ledgers"] = {s["id"]: await get(f"/salary-v2/ledger/{s['id']}", {}) for s in staff}
     out["universal"] = await universal(owner)
     if code == "ST7301":
         out["file_ca_excel"] = xlsx_cells((await client.get("/api/ca-book/files/excel", headers=h, params=D)).content)

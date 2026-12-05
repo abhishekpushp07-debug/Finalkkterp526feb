@@ -3,6 +3,7 @@ from collections import defaultdict
 from financial_report_common import complete, scoped, period_bounds, report, inside
 from access_control.salary_scope import salary_scope
 from staff_report_positions import staff_positions
+from rejected_rule import counting
 from supplier_settlement import money
 from salary_report_ctc import slip_cost_shares, ctc_totals
 
@@ -14,9 +15,9 @@ async def salary_balance_report(user, site_id=None, staff_id=None, date_from=Non
     selected = set(scope.get("site_id", {}).get("$in", []))
     current = await staff_positions(user, end, site_id)
     before = await staff_positions(user, previous, site_id) if previous else {"salary": [], "advances": []}
-    slips = await complete("salary_slips", {"company_id": user["company_id"], **salary_scope(user, site_id), "$or": [
+    slips = await complete("salary_slips", counting({"company_id": user["company_id"], **salary_scope(user, site_id), "$or": [
         {"financial_contract_version": 2, "salary_date": {"$lte": end}},
-        {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]})
+        {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]}))
     historical_ids = {s["staff_id"] for s in slips} | {s["staff_id"] for s in current["salary"]}
     profiles = await complete("salary_staff", {"company_id": user["company_id"], "record_type": "staff_master", "$or": [
         {"status": "active", **salary_scope(user, site_id, "site_allocations")}, {"id": {"$in": list(historical_ids)}}]}, 5000)

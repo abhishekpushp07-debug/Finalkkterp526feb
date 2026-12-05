@@ -38,6 +38,7 @@ const formatCurrency = value => formatLedgerMoney(value ?? 0);
 import { SalaryPayoutReverseDialog } from '../components/salary/SalaryPayoutReverseDialog';
 import { SalaryPayoutEditDialog } from '../components/salary/SalaryPayoutEditDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
+import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { CashWalletPicker } from '../components/wallet/CashWalletPicker';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
@@ -399,12 +400,12 @@ const SalarySlipsPage = () => {
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
           <div className="md:hidden divide-y" data-testid="mobile-salary-slips">
             {slips.map(s => <article className="p-4 space-y-3 min-w-0" key={s.id} data-testid={`mobile-salary-slip-${s.id}`}>
-              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs" data-testid={`mobile-salary-status-${s.id}`}>{s.payment_status}</span></div>
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs text-right" data-testid={`mobile-salary-status-${s.id}`}>{s.payment_status}<span className="block"><CheckStatusText status={s.checked_status} testId={`mobile-salary-slip-check-${s.id}`} /></span></span></div>
               <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ...(s.salary_entitlement != null && s.salary_entitlement !== s.net_salary ? [['Entitlement', s.salary_entitlement]] : []), ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
               <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button>
               {linesOf === s.id && <SlipLines slip={s} prefix="mobile-" />}
               {canCorrect(s) && <button type="button" onClick={() => setCorrecting(s)} data-access-permission="finance.salary.edit" className="block text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-correct-slip-${s.id}`}>Correct slip</button>}
-              <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{formatCurrency(s.balance)} due</strong>{s.balance > 0 && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
+              <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{s.checked_status === 'rejected' ? 'Rejected: counts nowhere' : `${formatCurrency(s.balance)} due`}</strong>{s.balance > 0 && s.checked_status !== 'rejected' && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
               <SlipPdfButtons slip={s} prefix="mobile-" />
               <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`mobile-salary-history-${s.id}`} />
             </article>)}
@@ -426,10 +427,11 @@ const SalarySlipsPage = () => {
                   <td className="p-3 text-right font-bold" data-testid={`salary-slip-net-${s.id}`}>{formatCurrency(s.net_salary)}{s.salary_entitlement != null && s.salary_entitlement !== s.net_salary && <span className="block text-[10px] font-normal text-slate-500" data-testid={`salary-slip-entitlement-${s.id}`}>Entitlement {formatCurrency(s.salary_entitlement)} before advance recovery</span>}</td>
                   <td className="p-3 text-right text-emerald-600">{formatCurrency(s.paid_amount)}</td>
                   <td className="p-3 text-right font-semibold">{formatCurrency(s.balance)}</td>
-                  <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`}>{s.payment_status}</span></td>
+                  <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`}>{s.payment_status}</span><span className="block mt-1"><CheckStatusText status={s.checked_status} testId={`salary-slip-check-${s.id}`} /></span></td>
                   <td className="p-3">
                     <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`salary-history-${s.id}`} />
-                    {s.balance > 0 && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openPay(s)} data-testid={`pay-btn-${s.id}`}><CreditCard className="w-3 h-3 mr-1" />Pay</Button>}
+                    {s.checked_status === 'rejected' && <span className="block text-[11px] text-red-600" data-testid={`salary-slip-rejected-${s.id}`}>Rejected: counts nowhere. Correct slip kariye.</span>}
+                    {s.balance > 0 && s.checked_status !== 'rejected' && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openPay(s)} data-testid={`pay-btn-${s.id}`}><CreditCard className="w-3 h-3 mr-1" />Pay</Button>}
                     {canCorrect(s) && <Button size="sm" variant="ghost" className="h-7 text-xs text-amber-700" onClick={() => setCorrecting(s)} data-access-permission="finance.salary.edit" data-testid={`correct-slip-${s.id}`}><Edit2 className="w-3 h-3 mr-1" />Correct slip</Button>}
                   </td>
                 </tr>
@@ -729,15 +731,19 @@ const SalaryReportsPage = () => {
 };
 
 // ═══ SALARY PAYMENTS LIST ═══
+// A final Rejected payout counts nowhere (slip unpaid again, cash back): it is fixed by Edit, never reversed.
 const PayoutAction = ({ payment, onReverse, onEdit, prefix = '' }) => {
-  if (payment.reverses_salary_payment_id) return <span className="text-rose-700" data-testid={`${prefix}salary-payout-contra-${payment.id}`}>Reversal contra</span>;
-  if (payment.status === 'reversed') return <span className="text-slate-500" data-testid={`${prefix}salary-payout-reversed-${payment.id}`}>Reversed</span>;
-  if (payment.financial_contract_version !== 2 || !(payment.amount > 0)) return <span className="text-slate-400">—</span>;
-  return <span className="inline-flex gap-3">
+  const rejected = payment.checked_status === 'rejected';
+  const status = <CheckStatusText status={payment.checked_status} testId={`${prefix}salary-payout-check-${payment.id}`} />;
+  if (payment.reverses_salary_payment_id) return <span className="inline-flex flex-wrap gap-2">{status}<span className="text-rose-700" data-testid={`${prefix}salary-payout-contra-${payment.id}`}>Reversal contra{rejected ? ' · Rejected (counts nowhere)' : ''}</span></span>;
+  if (payment.status === 'reversed') return <span className="inline-flex flex-wrap gap-2">{status}<span className="text-slate-500" data-testid={`${prefix}salary-payout-reversed-${payment.id}`}>Reversed</span></span>;
+  if (payment.financial_contract_version !== 2 || !(payment.amount > 0)) return <span className="inline-flex flex-wrap gap-2">{status}<span className="text-slate-400">—</span></span>;
+  return <span className="inline-flex flex-wrap gap-3">{status}
     {onEdit && <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-edit-${payment.id}`}
       onClick={() => onEdit(payment)} className="text-teal-700 underline underline-offset-2 hover:text-teal-900">Edit</ScopedControl>}
-    <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-reverse-${payment.id}`}
-      onClick={() => onReverse(payment)} className="text-rose-700 underline underline-offset-2 hover:text-rose-900">Reverse</ScopedControl></span>;
+    {rejected ? <span className="text-red-600 font-semibold" data-testid={`${prefix}salary-payout-rejected-${payment.id}`}>Rejected: Edit kariye</span>
+      : <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-reverse-${payment.id}`}
+      onClick={() => onReverse(payment)} className="text-rose-700 underline underline-offset-2 hover:text-rose-900">Reverse</ScopedControl>}</span>;
 };
 
 const SalaryPaymentsPage = () => {

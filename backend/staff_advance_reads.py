@@ -37,7 +37,8 @@ async def list_advances(user, *, staff_party_id=None, status=None, site_id=None,
         row["site_name"] = sites.get(row.get("site_id")) or row.get("site_name")
         row["remaining_amount"] = round(row["amount"] - row.get("settled_amount", 0), 2)
         row["requires_reconciliation"] = row.get("financial_contract_version") != 2
-    totals = await db.staff_advances.aggregate([{"$match": query}, {"$group": {"_id": None,
+    from rejected_rule import counting
+    totals = await db.staff_advances.aggregate([{"$match": counting(query)}, {"$group": {"_id": None,
         "amount": {"$sum": "$amount"}, "settled": {"$sum": {"$ifNull": ["$settled_amount", 0]}}}},
         {"$project": {"_id": 0, "amount": 1, "settled": 1}}], maxTimeMS=10000).to_list(1)
     total = totals[0] if totals else {"amount": 0, "settled": 0}

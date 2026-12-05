@@ -22,7 +22,7 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
 ## rest of Phase 3 (salary family, loans, FD/BG, site transfers, openings, TDS deposits, wallet entries, stock counts), then 8-12.
 
 ## Phase 3 — 2.6 Remaining modules Rejected-out (one pocket each, same proof)
-- [x] govt_receipts (2026-12-05)   - [x] other_income (2026-12-05)   - [ ] p2_receipts / p2_deals   - [ ] salary_payments / salary_slips / staff_advances
+- [x] govt_receipts (2026-12-05)   - [x] other_income (2026-12-05)   - [x] p2_receipts / p2_deals / p2_expenses (2026-12-06, Phase 7)   - [x] salary_payments (2026-12-06)   - [x] salary_slips (2026-12-06)   - [x] staff_advances + settlements (2026-12-06)
 - [ ] loans (loan_payments_v2 / loan_disbursements_v2)   - [ ] FD / BG (fd_master, fd_cash_movements, bg_master, bg_charges)
 - [ ] site_transfers_v2   - [ ] opening_balances   - [ ] TDS deposits (bill_withholding_remittances, salary_tds_deposits)
 - [ ] roznamcha_entries own (wallet top-up / transfer: both legs together)   - [x] stock_transactions (done in 2.5)   - [ ] stock_counts   - [ ] labour_register
@@ -59,8 +59,10 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
 - Decision: Salary TDS deposit keeps "no future date" (its own rule since 2026-11-29; the owner's future-date allowance was for the
   bill Individual TDS deposit only). Site transfer Edit keeps legacy site_transfer_create (no legacy edit code; modern key is .edit).
 
-## Phase 7 — P2 recovery + Edit  [ ]
-- Rejected P2 cancellation recovery; Edit on BOTH P2 deals and P2 collections.
+## Phase 7 — P2 recovery + Edit  [x] 2026-12-06 (tests iter386 8/8 + tester iter386b 9/9 + iter299 10/10; tester iteration_386)
+- Rejected P2 cancellation recovery; Edit on BOTH P2 deals and P2 collections. Details PHASE2_REJECTED.md "2.6d P2".
+- Backfill of old Preview P2 data applied (tests/tools/p2rj_backfill.py, idempotent: skips legacy_rule_fix rows). Twin D vs E: only
+  Checking / list workload + the Rejected deal's own 200 collection (expected: collection = money received) differ.
 
 ## Phase 8 — Rejected-out consistency sweep  [ ]
 - Owner app, client portal (14 reports), CA / Tally exports, Universal Report, KPI drilldowns: a final Rejected entry counts nowhere.

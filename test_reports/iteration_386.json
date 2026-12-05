@@ -1,0 +1,40 @@
+{
+  "summary": "Phase 7 P2 Edit (deal + collection) + Rejected P2 cancel recovery tested on ST7301 preview. Backend: main agent's test_p2_rejected_edit_iter386.py 8/8 pass, test_p2_checking_iter299.py 10/10 pass, plus a new testing-agent file test_p2_edit_extra_iter386b.py 9/9 pass. It covers: read-only fixture checks D1-D4/C1/X2/C4 (cancel of Rejected C1 gives 409 'Edit'; cancel of C2 whose cancel X2 was Rejected gives 409 'Edit'; new receipt on Rejected D4 gives 409; dashboard 2026-12-05 D4 net_receivable 0 with received_total 200; D3 live). It also covers: Step Checker 403 on both PUT routes; deal edit guards (rate >100 -> 400, FLAT > gross -> 400, net below live collections -> 409); FLAT edit moves the commission posting, revision 2, unchecked; cancelled deal Edit -> 409; cash edit 50->80 moves the wallet line and wallet +30; cancelled collection Edit -> 409; editing a live cancel entry changes only date/remarks (amount -60 kept, reversal_id kept, revision 2); maker cannot pass his own edited deal (verify 403 'Apni entry khud check nahi hoti'); Checker Reject of a cancelled collection -> 409. Frontend (1920x1080): fixtures D1-D4 render exactly as specified (Rejected badge/note, Cancel + Add Receipt hidden on D4, 'Cancel Rejected' + 'Edit & resend' on D2, cancel-rejected note on D3, 'Rejected (counts nowhere)', totals skip Rejected rows). On a fresh TEST deal the full UI Edit flow worked: deal edit error shown inline (409 text), save gives toast 'P2 deal badal gayi; dobara Checking mein', page refreshes, badge Unchecked. Bank receipt edit: over-receipt error inline, then 120 saved and row Unchecked. Cash receipt edit (wallet select, no mode select) 60 saved. After a cancel: no Edit on the cancelled collection, Edit on the cancel entry shows a fixed amount and saves. One UI bug: the Supplier field in the deal Edit dialog is blank.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/p2/deals/{deal_id}", "issue": "The deal-date guard (first receipt date) also counts Rejected and cancel entries, so a Rejected collection dated earlier blocks moving the deal date. Low impact."},
+      {"endpoint": "PUT /api/p2/deals/{deal_id}", "issue": "The commission posting amount is changed with update_one, but its checked_status is not reset for a normal (non-rejected) posting. Fine if the posting is only ever checked through its deal; confirm."},
+      {"endpoint": "PUT /api/p2/receipts/{id} (cancel entry branch)", "issue": "edit_cancel does not refuse when the deal is CANCELLED. Only the frontend hides the button."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "P2DealEditDialog", "issue": "The Supplier field shows the 'Search supplier...' placeholder instead of the current supplier. SmartPartySelector only knows the name after the dropdown loads. The value is still kept on save. Fix: pass initialLabel={deal.counterparty_name} to SmartPartySelector.", "selector": "[data-testid='p2-deal-edit-party']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "P2 deal page of a Rejected deal (D4)", "issues": ["The Pending card (₹770), the Net Receivable line (₹970) and the progress bar still show the deal's due, while the dashboard shows net_receivable 0. The owner rule says a Rejected deal counts in no due. Show 0 / 'counts nowhere' on these cards."]},
+      {"screen": "P2 deal receipts table", "issues": ["The Reference column wraps one character group per line (e.g. 'TE ST P2 RJ ec a4 a6') because of break-all in a narrow column inside max-w-5xl, which makes rows very tall."]},
+      {"screen": "Edit dialogs", "issues": ["Date fields use the browser's native date input (app-wide convention), not the shadcn calendar."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p2_edit_extra_iter386b.py", "/app/backend/tests/test_p2_rejected_edit_iter386.py", "/app/backend/tests/test_p2_checking_iter299.py", "/app/test_reports/pytest/iter386b.xml"],
+  "action_items": [
+    "P2DealEditDialog: pass initialLabel={deal.counterparty_name} to SmartPartySelector so the current supplier shows (rebuild the static frontend).",
+    "P2DealDetailPage: for checked_status==='rejected' show Pending / Net Receivable as 0 ('counts nowhere'), matching the dashboard.",
+    "Optional: in edit_cancel, refuse when the deal is CANCELLED; in edit_deal, exclude Rejected and cancel rows from the first-receipt date guard."
+  ],
+  "critical_code_review_comments": [
+    "p2_edit.py edit_deal: the first-receipt query has no counting() filter.",
+    "p2_edit.py edit_cancel: no deal.status check.",
+    "P2ReceiptEditButton is hidden correctly for a cancelled collection, a cancelled deal, and a cancel whose original is Rejected (verified)."
+  ],
+  "updated_files": ["/app/backend/tests/test_p2_edit_extra_iter386b.py (new)"],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "~95% (1 medium UI bug: blank supplier in the deal Edit dialog)"},
+  "seed_data_creation": "Only TEST-labelled ST7301 entries were made through the normal APIs (notes/remarks 'TEST iter386b ...' / 'TEST iter386 UI'). Iter386 own test run: 3 deals with collections and Rejects. iter386b: deals E, F (cancelled), G, H (collection cancelled; first-reject attempt refused). UI deal P200073 (11108880-10d9-4ccb-9901-2e7a2bd23ef4): bank collection P2R00148 cancelled by P2R00150, cash collection P2R00149 ₹60 in TEST P9 Office Cash. Nothing was deleted (owner rule). Fixtures D1-D4/C1/X2/C4 were not modified, only read; the attempted cancels/receipt were all refused with 409. Several TEST entries now wait Unchecked in Checking.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: POST /api/auth/login {company_code, phone, pin 4643}, then localStorage 'token'. Rerun tests/test_p2_edit_extra_iter386b.py (~55 s, one 31 s Checking round) with -p no:xdist. The TEST entries made by this run are left Unchecked in ST7301 Checking.",
+  "rca of the issue": "Blank supplier in the deal Edit dialog: SmartPartySelector works out the display name from selectedParty, the loaded parties list (fetched only when the dropdown opens) or the initialLabel prop. P2DealEditDialog passes neither initialLabel nor a preloaded party, so the field shows the placeholder."
+}

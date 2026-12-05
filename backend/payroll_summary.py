@@ -1,5 +1,6 @@
 """Aggregate payroll source summaries; no full staff/payroll history materialized in Python."""
 from deps import db
+from rejected_rule import counting
 from fastapi import HTTPException
 from ledger_periods import validate_period
 from staff_financials import salary_cost_total
@@ -26,10 +27,10 @@ async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staf
     if date_to:
         match["$or"] = [{"financial_contract_version": 2, "salary_date": {"$lte": date_to}},
             {"financial_contract_version": {"$ne": 2}, "month": {"$lte": date_to[:7]}}]
-    stages = [{"$match": match}]
+    stages = [{"$match": counting(match)}]
     stages += [{"$lookup": {"from": "salary_payments", "let": {"slip": "$id"}, "pipeline": [
-        {"$match": {"company_id": cid, **({"payment_date": {"$lte": date_to}} if date_to else {}),
-            "$expr": {"$eq": ["$slip_id", "$$slip"]}}},
+        {"$match": counting({"company_id": cid, **({"payment_date": {"$lte": date_to}} if date_to else {}),
+            "$expr": {"$eq": ["$slip_id", "$$slip"]}})},
         {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}], "as": "_payments"}},
         {"$set": {"paid_amount": {"$ifNull": [{"$arrayElemAt": ["$_payments.amount", 0]}, 0]}}}]
     weight = 1
@@ -47,10 +48,10 @@ async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staf
         advance_query["staff_party_id"] = staff.get("masters_party_id")
     if date_to:
         advance_query["advance_date"] = {"$lte": date_to}
-    advances = await db.staff_advances.aggregate([{"$match": advance_query},
+    advances = await db.staff_advances.aggregate([{"$match": counting(advance_query)},
         {"$lookup": {"from": "staff_advance_settlements", "let": {"advance": "$id"}, "pipeline": [
-            {"$match": {"company_id": cid, **({"settlement_date": {"$lte": date_to}} if date_to else {}),
-                "$expr": {"$eq": ["$advance_id", "$$advance"]}}},
+            {"$match": counting({"company_id": cid, **({"settlement_date": {"$lte": date_to}} if date_to else {}),
+                "$expr": {"$eq": ["$advance_id", "$$advance"]}})},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}], "as": "recovery"}},
         {"$group": {"_id": None, "amount": {"$sum": {"$subtract": ["$amount", {"$cond": [
             {"$eq": ["$financial_contract_version", 2]}, {"$ifNull": [{"$arrayElemAt": ["$recovery.amount", 0]}, 0]},
@@ -66,8 +67,8 @@ async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staf
     carried = await salary_openings(user, site_id, date_to)
     if staff_id:
         carried = [s for s in carried if s["staff_id"] == staff_id]
-    settled = await complete("salary_payments", {"company_id": cid, "slip_id": {"$in": [s["id"] for s in carried]},
-        **({"payment_date": {"$lte": date_to}} if date_to else {})})
+    settled = await complete("salary_payments", counting({"company_id": cid, "slip_id": {"$in": [s["id"] for s in carried]},
+        **({"payment_date": {"$lte": date_to}} if date_to else {})}))
     opening_due = money(sum(s["net_salary"] for s in carried) - sum(p["amount"] for p in settled))
     balances["dues"] += opening_due
     return {"cost_to_company": cost, "cost_basis": basis, "total_dues": money(balances["dues"]),

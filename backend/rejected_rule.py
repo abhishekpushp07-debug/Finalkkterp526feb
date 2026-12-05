@@ -6,7 +6,7 @@ REJECTED = "rejected"
 COUNTS = {"$nor": [{"checked_status": REJECTED}]}
 # Modules whose Rejected entries already count nowhere (Phase 2 goes module by module; each pocket adds its collections)
 RULE_ON = frozenset({"bills", "challans", "payments", "expenses", "roznamcha_expenses", "stock_transactions", "govt_receipts", "other_income", "bill_withholding_remittances",
-                     "p2_deals", "p2_receipts", "p2_expenses"})
+                     "p2_deals", "p2_receipts", "p2_expenses", "salary_payments", "salary_slips", "staff_advances", "staff_advance_settlements"})
 REJECTED_CHALLAN = "Rejected challan ka bill nahi banta. Pehle challan ko Edit karke theek kariye; Checking se pass hone par bill banega."
 
 

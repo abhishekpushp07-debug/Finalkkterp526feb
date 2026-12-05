@@ -38,7 +38,7 @@ export const P2DealEditDialog = ({ deal, onClose, onDone }) => {
           <label className="text-sm">Gross amount<ScopedControl as={Input} policy={LOCAL} type="number" min="0.01" step="0.01" required value={form.bill_amount} onChange={e => set('bill_amount', e.target.value)} data-testid="p2-deal-edit-gross" /></label>
         </div>
         <div className="text-sm">Supplier
-          <ScopedControl as={SmartPartySelector} policy={LOCAL} partyType="supplier" value={form.counterparty_party_id} onChange={v => set('counterparty_party_id', v || '')} placeholder="Search supplier..." testId="p2-deal-edit-party" />
+          <ScopedControl as={SmartPartySelector} policy={LOCAL} partyType="supplier" value={form.counterparty_party_id} initialLabel={deal.counterparty_name || ''} onChange={v => set('counterparty_party_id', v || '')} placeholder="Search supplier..." testId="p2-deal-edit-party" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">Commission type

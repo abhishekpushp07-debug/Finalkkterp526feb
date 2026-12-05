@@ -7,7 +7,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from deps import db, get_current_user
-from rejected_rule import counted, counting
+from rejected_rule import COUNTS, counted, counting
 
 router = APIRouter(prefix="/api/detailed-reports", tags=["Detailed Reports"])
 
@@ -255,7 +255,7 @@ async def detailed_salary_payments(
     async def site_shares(rows):
         """Selected sites' paise of each payout on its slip's running paid total (as the salary ledgers/reports)."""
         slip_ids = list({r.get("slip_id") for r in rows})
-        every = await db.salary_payments.find({"company_id": cid, "slip_id": {"$in": slip_ids}},
+        every = await db.salary_payments.find(counting({"company_id": cid, "slip_id": {"$in": slip_ids}}),
             {"_id": 0, "id": 1, "slip_id": 1, "amount": 1, "payment_date": 1, "created_at": 1, "site_costs": 1, "site_id": 1}).to_list(50000)
         parts = {}
         for slip_id in slip_ids:
@@ -277,7 +277,7 @@ async def detailed_salary_payments(
     openings = {o["id"]: o for o in await db.opening_balances.find({"company_id": cid, "id": {"$in": [d.get("slip_id") for d in docs]}},
         {"_id": 0, "id": 1, "effective_date": 1}).to_list(limit)}
     recovered = {r["_id"]: r["t"] for r in await db.staff_advance_settlements.aggregate([
-        {"$match": {"company_id": cid, "salary_slip_id": {"$in": list(slips)}, "settlement_type": {"$regex": "^salary_recovery"}}},
+        {"$match": counting({"company_id": cid, "salary_slip_id": {"$in": list(slips)}, "settlement_type": {"$regex": "^salary_recovery"}})},
         {"$group": {"_id": "$salary_slip_id", "t": {"$sum": "$amount"}}}]).to_list(limit)}
     for d in docs:
         sf = staff_map.get(d.get("staff_id",""))
@@ -287,7 +287,8 @@ async def detailed_salary_payments(
         # Earning month and designation as recorded on the payslip, not today's staff master.
         d["salary_month"] = slip.get("month") or (openings.get(d.get("slip_id"), {}).get("effective_date", "")[:7] + " arrears opening" if d.get("slip_id") in openings else None)
         d["designation"] = slip.get("designation") or (sf or {}).get("designation", "")
-        d["entry"] = "Payout reversal" if d.get("amount", 0) < 0 else "Payout (later reversed)" if d.get("status") == "reversed" else "Payout"
+        d["entry"] = ("Rejected (counts nowhere)" if d.get("checked_status") == "rejected" else "Payout reversal" if d.get("amount", 0) < 0
+                      else "Payout (later reversed)" if d.get("status") == "reversed" else "Payout")
         d["site_split"] = ", ".join(f"{c.get('site_name') or c.get('site_id')} {float(c.get('allocation_pct') or 0):g}%" for c in d.get("site_costs") or [])
         d["advance_recovered_on_slip"] = round(recovered.get(d.get("slip_id"), 0), 2)
     shares = None
@@ -297,7 +298,7 @@ async def detailed_salary_payments(
         shares = round(sum(by_id.values()), 2)
         for d in docs:
             d["selected_site_share"] = by_id.get(d["id"], 0)
-    summed = await db.salary_payments.aggregate(visible + [{"$group": {"_id": None, "t": {"$sum": "$amount"},
+    summed = await db.salary_payments.aggregate(visible + [{"$match": COUNTS}, {"$group": {"_id": None, "t": {"$sum": "$amount"},
         "paid": {"$sum": {"$cond": [{"$gt": ["$amount", 0]}, "$amount", 0]}},
         "reversed": {"$sum": {"$cond": [{"$lt": ["$amount", 0]}, "$amount", 0]}}}}]).to_list(1)
     grand = round(summed[0]["t"] if summed else 0, 2)

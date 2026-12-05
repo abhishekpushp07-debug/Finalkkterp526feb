@@ -47,15 +47,15 @@ def shared_rows(source_id, source_type, kind, when, ref, parts, signed, descript
 async def staff_sources(user, pid, end, site_ids):
     cid = user["company_id"]
     staff = await complete("salary_staff", {"company_id": cid, "masters_party_id": pid}, 50, {"_id": 0, "id": 1})
-    slips = await complete("salary_slips", {"company_id": cid, "staff_id": {"$in": [s["id"] for s in staff]}, **salary_scope(user, site_ids)})
+    slips = await complete("salary_slips", counting({"company_id": cid, "staff_id": {"$in": [s["id"] for s in staff]}, **salary_scope(user, site_ids)}))
     arrears = await complete("opening_balances", {"company_id": cid, "kind": "salary_arrears", "status": "posted",
         "staff_party_id": pid, "effective_date": {"$lte": end}, **site_scope(user, site_ids)})
     payments = await complete("payments", counting({"company_id": cid, "party_id": pid, "payment_date": {"$lte": end}}))
     salary_ids = [p["source_salary_payment_id"] for p in payments if p.get("source_salary_payment_id")]
     payouts = {r["id"]: r for r in await complete("salary_payments", {"company_id": cid, "id": {"$in": salary_ids}})}
     advances = {a["id"]: a for a in await complete("staff_advances", {"company_id": cid, "staff_party_id": pid})}
-    settlements = await complete("staff_advance_settlements", {"company_id": cid, "staff_party_id": pid,
-        "settlement_type": {"$in": list(RECOVERY)}, "settlement_date": {"$lte": end}})
+    settlements = await complete("staff_advance_settlements", counting({"company_id": cid, "staff_party_id": pid,
+        "settlement_type": {"$in": list(RECOVERY)}, "settlement_date": {"$lte": end}}))
     sites = {s["id"]: s["name"] for s in await complete("sites", {"company_id": cid}, 10000, {"_id": 0, "id": 1, "name": 1})}
     arrears = [{**salary_document(e), "reference": e.get("reference"), "created_at": e.get("created_at")} for e in arrears]
     return slips, arrears, payments, payouts, advances, settlements, sites
@@ -87,7 +87,7 @@ async def staff_sources_many(user, pids, end, site_ids):
     for pid, rows in staff.items():
         for row in rows:
             owner_of.setdefault(row["id"], []).append(pid)
-    slip_rows_all = await db.salary_slips.find({"company_id": cid, "staff_id": {"$in": list(owner_of)}, **salary_scope(user, site_ids)}, {"_id": 0}).to_list(None)
+    slip_rows_all = await db.salary_slips.find(counting({"company_id": cid, "staff_id": {"$in": list(owner_of)}, **salary_scope(user, site_ids)}), {"_id": 0}).to_list(None)
     slips = {pid: [] for pid in wanted}
     for slip in slip_rows_all:
         mine = slip.get("staff_id") if isinstance(slip.get("staff_id"), list) else [slip.get("staff_id")]
@@ -106,8 +106,8 @@ async def staff_sources_many(user, pids, end, site_ids):
     payout_rows = await db.salary_payments.find({"company_id": cid, "id": {"$in": every_id}}, {"_id": 0}).to_list(None) if every_id else []
     advances = _by(await db.staff_advances.find({"company_id": cid, "staff_party_id": {"$in": list(wanted)}}, {"_id": 0}).to_list(None),
                    "staff_party_id", wanted, 10000, failed)
-    settlements = _by(await db.staff_advance_settlements.find({"company_id": cid, "staff_party_id": {"$in": list(wanted)}, "settlement_type": {"$in": list(RECOVERY)},
-                                                               "settlement_date": {"$lte": end}}, {"_id": 0}).to_list(None),
+    settlements = _by(await db.staff_advance_settlements.find(counting({"company_id": cid, "staff_party_id": {"$in": list(wanted)}, "settlement_type": {"$in": list(RECOVERY)},
+                                                               "settlement_date": {"$lte": end}}), {"_id": 0}).to_list(None),
                       "staff_party_id", wanted, 10000, failed)
     sites = {s["id"]: s["name"] for s in await complete("sites", {"company_id": cid}, 10000, {"_id": 0, "id": 1, "name": 1})}
     payout_by_id = {}

@@ -8,6 +8,7 @@ from fastapi import HTTPException
 
 from access_control.salary_scope import salary_scope
 from deps import db
+from rejected_rule import counting
 from salary_options import slip_option_amounts
 from supplier_settlement import money
 from transaction_queries import site_scope
@@ -45,7 +46,7 @@ def slip_query(user, site_ids=None):
 async def positions(user, end, site_ids=None):
     """Every visible slip whose Salary TDS was cut on or before `end`, with its deposits and cancels up to `end`.
     Returns (lines, deposits): a line carries tds, deposited, due and its events; a deposit carries only its visible lines."""
-    slips = await db.salary_slips.find({**slip_query(user, site_ids), "month": {"$lte": end[:7]}}, SLIP_FIELDS).sort([("month", 1), ("staff_name", 1)]).to_list(20000)
+    slips = await db.salary_slips.find(counting({**slip_query(user, site_ids), "month": {"$lte": end[:7]}}), SLIP_FIELDS).sort([("month", 1), ("staff_name", 1)]).to_list(20000)
     lines = {}
     for s in slips:
         tds = slip_tds(s) if MONTH.match(s.get("month") or "") else 0

@@ -91,7 +91,7 @@ async def edit_deal(deal_id, req, user):
     received = await live_received(cid, deal_id)
     if received > net:
         raise HTTPException(409, f"Is deal par {received:.2f} ki collection aa chuki hai; net receivable ({net:.2f}) usse kam nahi ho sakta")
-    first = await db.p2_receipts.find({"company_id": cid, "p2_deal_id": deal_id}, {"_id": 0, "receipt_date": 1}).sort("receipt_date", 1).limit(1).to_list(1)
+    first = await db.p2_receipts.find(counting({"company_id": cid, "p2_deal_id": deal_id}), {"_id": 0, "receipt_date": 1}).sort("receipt_date", 1).limit(1).to_list(1)
     if first and first[0]["receipt_date"] < req.deal_date:
         raise HTTPException(409, f"Is deal ki collection {first[0]['receipt_date']} ki hai; deal ki tareekh usse baad ki nahi ho sakti")
     now = stamp()
@@ -102,7 +102,7 @@ async def edit_deal(deal_id, req, user):
     await db.p2_deals.update_one({"company_id": cid, "id": deal_id}, {"$set": change, "$unset": UNCHECK})
     # the commission posting follows its deal (and comes back if the deal was Rejected)
     post_set = {"amount": commission, "expense_date": req.deal_date, "paid_to": party.get("name", ""), "party_id": party["id"],
-                "purpose": f"P2 Commission on bill {deal.get('deal_no')} - {party.get('name', '')}", "remarks": req.notes, "updated_at": now}
+                "purpose": f"P2 Commission on bill {deal.get('deal_no')} - {party.get('name', '')}", "remarks": req.notes, "checked_status": "unchecked", "updated_at": now}
     await db.p2_expenses.update_many({"company_id": cid, "p2_deal_id": deal_id, "deal_rejected": True},
                                      {"$set": {"checked_status": "unchecked", "updated_at": now}, "$unset": {"deal_rejected": ""}})
     await db.p2_expenses.update_one({"company_id": cid, "p2_deal_id": deal_id, "source": "p2_commission", "reversal_of": {"$in": [None, ""]}},
@@ -164,6 +164,8 @@ async def edit_receipt(receipt_id, req, user):
     reason = reason_of(receipt, req)
     validate_period(req.receipt_date, req.receipt_date)
     if receipt.get("reverses_receipt_id"):
+        if deal.get("status") == "CANCELLED":
+            raise HTTPException(409, "A cancelled deal cannot accept collections")
         return await edit_cancel(receipt, deal, req, user, reason)
     if receipt.get("reversal_id"):
         raise HTTPException(409, "Cancel hui collection Edit nahi hoti. Cancel galat ho to Checking me us cancel entry ko Reject kariye.")

@@ -671,10 +671,10 @@ async def pipeline_where_money_went(
             {"$group": {"_id": "$category", "amount": {"$sum": "$amount"},
                        "unchecked": {"$sum": {"$cond": [{"$ne": ["$checked_status", "checked"]}, "$amount", 0]}}}}
         ])).to_list(100),
-        db.salary_payments.aggregate([
+        db.salary_payments.aggregate(counted([
             {"$match": spq},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}
-        ]).to_list(1),
+        ])).to_list(1),
         db.roznamcha_expenses.aggregate(counted([
             {"$match": {"company_id": cid, "party_id": {"$in": [None, ""]}, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}
@@ -739,7 +739,7 @@ async def pipeline_cashflow(
         db.govt_receipts.aggregate(counted([{"$match": rq}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}])).to_list(1),
         db.other_income.aggregate(counted([{"$match": oiq}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}])).to_list(1),
         db.payments.aggregate(counted([{"$match": pq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}])).to_list(1),
-        db.salary_payments.aggregate([{"$match": spq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
+        db.salary_payments.aggregate(counted([{"$match": spq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}])).to_list(1),
         db.expenses.aggregate(counted([{"$match": eq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}])).to_list(1),
         db.roznamcha_expenses.aggregate(counted([
             {"$match": {"company_id": cid, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
@@ -1080,11 +1080,11 @@ async def pipeline_salary_ctc(
     spq = _build_match(cid, "payment_date", None, from_date, to_date)
 
     sal_by_month, staff = await asyncio.gather(
-        db.salary_payments.aggregate([
+        db.salary_payments.aggregate(counted([
             {"$match": spq},
             {"$addFields": {"month": {"$substr": ["$payment_date", 0, 7]}}},
             {"$group": {"_id": "$month", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
-        ]).to_list(24),
+        ])).to_list(24),
         db.salary_staff.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1, "ctc": 1}).to_list(1000),
     )
 

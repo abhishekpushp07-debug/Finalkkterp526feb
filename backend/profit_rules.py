@@ -111,7 +111,7 @@ async def advance_rows(user, start=None, end=None, sites=None):
     scope = scoped(user, sites)
     bounds = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
     rows = []
-    for a in await complete("staff_advances", {**scope, "advance_date": bounds} if bounds else scope):
+    for a in await complete("staff_advances", counting({**scope, "advance_date": bounds} if bounds else scope)):
         left = money((a.get("amount") or 0) - (a.get("settled_amount") or 0))
         if left > 0:
             rows.append(_row(a, a["advance_date"], left, "staff_advance", a.get("advance_no"), a.get("staff_party_id"), "Staff advance"))

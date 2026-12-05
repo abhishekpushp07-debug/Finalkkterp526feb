@@ -1367,6 +1367,18 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module in ("p2_deals", "p2_receipts"):
         from p2_rejects import guard as p2_guard
         await p2_guard(user, module, entry, request.checked_status, outcome)
+    if module == "salary_slips":
+        from slip_rejects import guard as slip_guard
+        await slip_guard(user, entry, outcome)
+    payout = line = None
+    if module in ("salary_payments", "payments"):
+        from salary_rejects import before_check as salary_before
+        payout, line = await salary_before(user, module, entry, request.checked_status, outcome)
+    advance_faces = None
+    if module in ("staff_advances", "payments"):
+        from advance_rejects import before_check as advance_before
+        advance_faces = await advance_before(user, module, entry, request.checked_status, outcome)
+        advance_faces = advance_faces if any(advance_faces) else None
     spend = None
     if module == "payments" and entry.get("source_module") == "wallet_spend":
         from wallet_spend_rejects import of_payment, before_check as spend_before
@@ -1384,6 +1396,12 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         if module == "payments" and entry.get("source_module") == "wallet_spend":
             from wallet_payments import sync_check
             await sync_check(user["company_id"], payment=entry, fields=fields)
+        if payout:
+            from salary_rejects import sync as salary_sync
+            await salary_sync(user, module, payout, line, fields)
+        if advance_faces:
+            from advance_rejects import sync as advance_sync
+            await advance_sync(user, module, *advance_faces, fields)
         if module == "pc_entries":
             from pc_cash import settle as pc_settle
             await pc_settle(user, entry_id)
@@ -1467,6 +1485,14 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if spend:
         from wallet_spend_rejects import after_check as spend_after
         await spend_after(user, spend, outcome)
+    if payout:
+        from salary_rejects import sync as salary_sync, after_check as salary_after
+        await salary_sync(user, module, payout, line, fields)
+        await salary_after(user, module, payout, line, outcome)
+    if advance_faces:
+        from advance_rejects import sync as advance_sync, after_check as advance_after
+        await advance_sync(user, module, *advance_faces, fields)
+        await advance_after(user, module, *advance_faces, outcome)
     if module in ("bills", "challans"):
         from stock_rejects import follow as stock_follow
         await stock_follow(user, module, entry, outcome)

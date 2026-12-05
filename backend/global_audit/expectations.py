@@ -19,7 +19,8 @@ async def check_expected_links(user, module, source, deleted=False):
         if module == "challans" and (source.get("is_converted") or source.get("converted_bill_id")):
             await checks.exists("converted-bill", "Converted invoice", "bills", {"source_challan_id": sid}, ["finance.bill"])
     elif module == "salary_slips":
-        await checks.amount("salary-paid", "Recorded payroll payout", "salary_payments", {"slip_id": sid}, "amount",
+        from rejected_rule import counting
+        await checks.amount("salary-paid", "Recorded payroll payout", "salary_payments", counting({"slip_id": sid}), "amount",
                             source.get("paid_amount", 0), ["finance.salary"])
         if source.get("financial_contract_version") == 2:
             await checks.amount("salary-recovery", "Recorded advance recovery", "staff_advance_settlements",
@@ -42,8 +43,9 @@ async def check_expected_links(user, module, source, deleted=False):
         else:
             await checks.exists("advance-cash", "Advance cash posting", "payments",
                                 {"id": source.get("source_payment_id"), "source_staff_advance_id": sid}, ["finance.payment"])
+        from rejected_rule import counting
         await checks.amount("advance-settlement", "Recorded advance settlement", "staff_advance_settlements",
-                            {"advance_id": sid}, "amount", source.get("settled_amount", 0), ["finance.advance"])
+                            counting({"advance_id": sid}), "amount", source.get("settled_amount", 0), ["finance.advance"])
         await checks.mirrors("advance-refund-cash", "Advance refund / reversal cash", "staff_advance_settlements",
                              {"advance_id": sid, "settlement_type": {"$in": ["cash_refund", "bank_refund", "cash_refund_reversal", "bank_refund_reversal"]}},
                              "payments", "source_advance_settlement_id", "source_payment_id", ["finance.payment"],

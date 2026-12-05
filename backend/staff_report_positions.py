@@ -5,22 +5,23 @@ from fastapi import HTTPException
 from financial_report_common import complete, scoped, requested_sites, group
 from access_control.salary_scope import salary_scope
 from payment_sources import allocate_salary_cost, running_payout_split
+from rejected_rule import counting
 from supplier_settlement import money
 
 
 async def staff_positions(user, end, site_ids=None):
     cid, scope = user["company_id"], scoped(user, site_ids)
     selected = scope.get("site_id", {}).get("$in", [])
-    slips = await complete("salary_slips", {"company_id": cid, **salary_scope(user, requested_sites(site_ids)), "$or": [
+    slips = await complete("salary_slips", counting({"company_id": cid, **salary_scope(user, requested_sites(site_ids)), "$or": [
         {"financial_contract_version": 2, "salary_date": {"$lte": end}},
-        {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]})
+        {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]}))
     from opening_adapters import salary_openings
     slips.extend(await salary_openings(user, site_ids, end))
     ids = [s["id"] for s in slips]
     staff = await complete("salary_staff", {"company_id": cid, "id": {"$in": [s.get("staff_id") for s in slips]}})
     parties = {s["id"]: s.get("masters_party_id") for s in staff}
-    payments = await complete("salary_payments", {"company_id": cid, "slip_id": {"$in": ids}, "payment_date": {"$lte": end}})
-    recovery = await complete("staff_advance_settlements", {"company_id": cid, "salary_slip_id": {"$in": ids}, "settlement_date": {"$lte": end}})
+    payments = await complete("salary_payments", counting({"company_id": cid, "slip_id": {"$in": ids}, "payment_date": {"$lte": end}}))
+    recovery = await complete("staff_advance_settlements", counting({"company_id": cid, "salary_slip_id": {"$in": ids}, "settlement_date": {"$lte": end}}))
     pays, recoveries = group(payments, "slip_id"), group(recovery, "salary_slip_id")
     salary_rows, advance_rows, missing = [], [], []
     for slip in slips:
@@ -53,8 +54,8 @@ async def staff_positions(user, end, site_ids=None):
                 "salary_earned": 0 if slip.get("source_opening_balance_id") else earned[sid],
                 "salary_entitlement": entitled[sid], "salary_recovered": money(entitled[sid] - entitlement),
                 "salary_payable": max(due, 0), "salary_overpayment": max(-due, 0)})
-    advances = await complete("staff_advances", {**scope, "advance_date": {"$lte": end}})
-    settlements = await complete("staff_advance_settlements", {"company_id": cid, "advance_id": {"$in": [a["id"] for a in advances]}, "settlement_date": {"$lte": end}})
+    advances = await complete("staff_advances", counting({**scope, "advance_date": {"$lte": end}}))
+    settlements = await complete("staff_advance_settlements", counting({"company_id": cid, "advance_id": {"$in": [a["id"] for a in advances]}, "settlement_date": {"$lte": end}}))
     grouped = group(settlements, "advance_id")
     for advance in advances:
         supported = advance.get("financial_contract_version") == 2

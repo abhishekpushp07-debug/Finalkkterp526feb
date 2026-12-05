@@ -104,7 +104,8 @@ const P2DealDetailPage = () => {
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-rose-500" /></div>;
   if (!deal) return null;
 
-  const progressPct = deal.net_receivable_amount > 0 ? Math.min(100, Math.round((deal.received_total / deal.net_receivable_amount) * 100)) : 0;
+  const rejected = deal.checked_status === 'rejected';   // a Rejected deal: no entitlement, no commission (its collections still count)
+  const progressPct = !rejected && deal.net_receivable_amount > 0 ? Math.min(100, Math.round((deal.received_total / deal.net_receivable_amount) * 100)) : 0;
 
   return (
     <div className="min-h-screen w-full min-w-0 max-w-full" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#ffe4e6 50%,#f8fafc 100%)' }}>
@@ -148,9 +149,9 @@ const P2DealDetailPage = () => {
       <UnresolvedP2Source />
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" data-testid="deal-amounts">
         <div className="bg-white border border-slate-200 rounded-lg p-4"><p className="text-xs text-slate-500">Bill Amount</p><p className="text-xl font-bold text-slate-900">{formatCurrency(deal.bill_amount)}</p></div>
-        <div className="bg-white border border-rose-200 rounded-lg p-4"><p className="text-xs text-rose-500">{deal.status === 'CANCELLED' ? 'Declared commission' : 'Commission'} ({deal.commission_type === 'PERCENT' ? `${deal.commission_rate_or_amount}%` : 'Flat'})</p><p className="text-xl font-bold text-rose-700">{formatCurrency(deal.commission_amount)}</p>{deal.status === 'CANCELLED' && <p className="text-xs text-slate-500 mt-1" data-testid="p2-commission-reversed">Reversed on {formatDate(deal.cancellation_date)}; cost now ₹0</p>}</div>
+        <div className="bg-white border border-rose-200 rounded-lg p-4"><p className="text-xs text-rose-500">{deal.status === 'CANCELLED' || rejected ? 'Declared commission' : 'Commission'} ({deal.commission_type === 'PERCENT' ? `${deal.commission_rate_or_amount}%` : 'Flat'})</p><p className="text-xl font-bold text-rose-700">{formatCurrency(deal.commission_amount)}</p>{deal.status === 'CANCELLED' && <p className="text-xs text-slate-500 mt-1" data-testid="p2-commission-reversed">Reversed on {formatDate(deal.cancellation_date)}; cost now ₹0</p>}</div>
         <div className="bg-white border border-emerald-200 rounded-lg p-4"><p className="text-xs text-emerald-500">Received</p><p className="text-xl font-bold text-emerald-700">{formatCurrency(deal.received_total)}</p></div>
-        <div className="bg-white border border-amber-200 rounded-lg p-4"><p className="text-xs text-amber-500">Pending</p><p className="text-xl font-bold text-amber-700">{formatCurrency(deal.pending_amount)}</p></div>
+        <div className="bg-white border border-amber-200 rounded-lg p-4"><p className="text-xs text-amber-500">Pending</p><p className="text-xl font-bold text-amber-700" data-testid="p2-deal-pending">{formatCurrency(rejected ? 0 : deal.pending_amount)}</p>{rejected && <p className="text-xs text-red-600 mt-1" data-testid="p2-deal-pending-rejected">Rejected: counts nowhere</p>}</div>
       </div>
 
       {/* Progress */}
@@ -161,7 +162,7 @@ const P2DealDetailPage = () => {
           <span className="font-semibold text-slate-900">{progressPct}%</span>
         </div>
         <div className="w-full bg-slate-100 rounded-full h-3"><div className="bg-emerald-500 h-3 rounded-full transition-all" style={{ width: `${progressPct}%` }} /></div>
-        <p className="text-xs text-slate-400 mt-2" data-testid="p2-net-receivable">{deal.status === 'CANCELLED' ? `Declared net receivable: ${formatCurrency(deal.net_receivable_amount)} · cancelled on ${formatDate(deal.cancellation_date)}, nothing receivable` : `Net Receivable: ${formatCurrency(deal.net_receivable_amount)}`} | Site: {deal.office_site_name}</p>
+        <p className="text-xs text-slate-400 mt-2" data-testid="p2-net-receivable">{rejected ? `Net Receivable: ${formatCurrency(0)} · Rejected deal counts nowhere (declared ${formatCurrency(deal.net_receivable_amount)})` : deal.status === 'CANCELLED' ? `Declared net receivable: ${formatCurrency(deal.net_receivable_amount)} · cancelled on ${formatDate(deal.cancellation_date)}, nothing receivable` : `Net Receivable: ${formatCurrency(deal.net_receivable_amount)}`} | Site: {deal.office_site_name}</p>
       </div>
 
       {/* Receipts */}
@@ -179,7 +180,7 @@ const P2DealDetailPage = () => {
             { key: 'amount_received', label: 'Amount', priority: 1, render: r => <span data-testid={`p2-receipt-amount-${r.id}`} className={`whitespace-nowrap ${r.amount_received < 0 ? 'font-semibold text-red-700' : ''}`}>{formatCurrency(r.amount_received)}</span> },
             { key: 'mode', label: 'Mode', priority: 2 },
             { key: 'receiving_account_name', label: 'Received into', priority: 1, render: r => <span data-testid={`p2-receipt-custody-${r.id}`} className="break-words">{r.receiving_account_name || r.cash_custody_name || 'Historical custody unresolved'}{r.receiving_account_last4 ? ` · ${r.receiving_account_last4}` : ''}</span> },
-            { key: 'reference_no', label: 'Reference', priority: 2, render: r => <span className="break-all">{r.reference_no || '-'}</span> },
+            { key: 'reference_no', label: 'Reference', priority: 2, render: r => <span className="break-words">{r.reference_no || '-'}</span> },
             { key: 'photos', label: 'Photos', priority: 1, render: r => <AttachmentHeartBadge entityType="p2_receipts" entityId={r.id} count={r.attachments?.length || 0} title="P2 receipt photos" /> },
             { key: 'checked_status', label: 'Checking', priority: 1, render: r => <CheckStatusText status={r.checked_status} testId={`p2-receipt-status-${r.id}`} /> },
             { key: 'cancel', label: 'Cancel', priority: 1, render: r => <CollectionCancel receipt={r} onDone={load}

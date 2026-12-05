@@ -63,7 +63,8 @@ async def action_options(user, module, source, resource, deleted=False):
     elif module == "bg_master" and source.get("linked_fd_id") and source["status"] == "ACTIVE":
         options.append(option("change_lien", "Change pledged FD collateral", amount=True))
     elif module == "staff_advances" and source.get("financial_contract_version") == 2:
-        rows = await db.staff_advance_settlements.find({**scope, "advance_id": source["id"]}, {"_id": 0}).limit(1001).to_list(1001)
+        from rejected_rule import counting
+        rows = await db.staff_advance_settlements.find(counting({**scope, "advance_id": source["id"]}), {"_id": 0}).limit(1001).to_list(1001)
         if len(rows) > 1000:
             return []
         reversed_ids = {r.get("reverses_settlement_id") for r in rows}

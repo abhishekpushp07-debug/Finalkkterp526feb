@@ -152,7 +152,8 @@ async def slip_response(user, slip_id, with_payments):
     assert_salary_record(user, slip)
     payments = None
     if with_payments:
-        payments = await db.salary_payments.find({"company_id": cid, "slip_id": slip_id}, {"_id": 0, "payment_date": 1, "pay_no": 1, "payment_mode": 1, "amount": 1,
+        from rejected_rule import counting
+        payments = await db.salary_payments.find(counting({"company_id": cid, "slip_id": slip_id}), {"_id": 0, "payment_date": 1, "pay_no": 1, "payment_mode": 1, "amount": 1,
                                                  "reverses_salary_payment_id": 1, "created_at": 1}).sort([("payment_date", 1), ("created_at", 1)]).to_list(500)
     company = await db.companies.find_one({"id": cid}, {"_id": 0, "name": 1}) or {}
     data = slip_pdf(company, await logo_bytes(cid), slip, payments)

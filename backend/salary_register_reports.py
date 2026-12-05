@@ -12,6 +12,7 @@ from financial_report_common import complete, scoped, period_bounds, report
 from payment_sources import allocate_salary_cost
 from salary_report_ctc import month_cutoff, slip_cost_shares
 from staff_report_positions import staff_positions
+from rejected_rule import counting
 from supplier_settlement import money
 
 RECOVERY_CODE = "advance_recovery"
@@ -38,7 +39,7 @@ async def period_slips(user, site_id, start, earned_to, designation=None, search
         q["designation"] = designation
     if staff_id:
         q["staff_id"] = {"$in": [s for s in staff_id.split(",") if s]}
-    slips = await complete("salary_slips", q, 5000)
+    slips = await complete("salary_slips", counting(q), 5000)
     if search:
         slips = [s for s in slips if search.casefold() in s.get("staff_name", "").casefold()]
     return sorted(slips, key=lambda s: (s["month"], s.get("staff_name", "")))

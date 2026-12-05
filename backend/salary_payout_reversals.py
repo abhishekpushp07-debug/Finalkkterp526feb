@@ -11,6 +11,7 @@ from financial_access import check
 from materialized_changes import on_source_change
 from payment_sources import salary_source
 from supplier_settlement import money
+from rejected_rule import counting
 from payment_tds import contra_fields
 
 CLEAR = ("_id", "checked_by", "checked_at", "first_opened_at", "opened_by", "status", "reversal_id", "reversal_finalized")
@@ -42,6 +43,8 @@ async def reverse_salary_payout(payment_id, req, user):
         raise HTTPException(409, "Legacy salary payout created cash-basis expenses; reconcile it before reversal")
     slip, _, _ = await salary_source(user, original["slip_id"])
     existing = await db.salary_payments.find_one({"company_id": cid, "reverses_salary_payment_id": payment_id}, {"_id": 0})
+    from salary_rejects import refuse_reverse
+    refuse_reverse(original, existing)
     if existing:
         return {"message": "Salary payout already reversed", "reversal": existing}
     if req.reversal_date < original["payment_date"]:
@@ -70,7 +73,7 @@ async def reverse_salary_payout(payment_id, req, user):
     await commit_cash(user, cash_leg)
     await db.salary_payments.update_one({"company_id": cid, "id": payment_id}, {"$set": {"status": "reversed", "reversal_id": salary_id, "updated_at": now}})
     await db.payments.update_one({"company_id": cid, "id": main["id"]}, {"$set": {"status": "reversed", "reversal_id": cash_id, "updated_at": now}})
-    paid = await db.salary_payments.aggregate([{"$match": {"company_id": cid, "slip_id": slip["id"]}},
+    paid = await db.salary_payments.aggregate([{"$match": counting({"company_id": cid, "slip_id": slip["id"]})},
         {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}], maxTimeMS=10000).to_list(1)
     paid = money(paid[0]["amount"] if paid else 0)
     balance = money(slip["net_salary"] - paid)

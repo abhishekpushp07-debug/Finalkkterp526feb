@@ -48,7 +48,7 @@ def snap(session):
     party_dues = round(grand["advance"] - grand["dues"], 2)
     staff = read(session, "/salary-v2/reports/staff-ledger-summary", {})["sections"]["summary"]
     register = read(session, "/reports/tds-register", {"fy": "2026-27", "quarter": "Q3"})["tiles"]
-    credit = read(session, "/reports/parties/credit-analysis", {})["sections"]["summary"]
+    credit = read(session, "/reports/parties/credit-analysis", R)["sections"]["summary"]   # same period end as the other books (future-dated deposits exist)
     purpose = lambda name: round(sum(r["amount"] for r in flow["money_out"] if r["purpose"] == name), 2)  # noqa: E731
     return {
         "payables": pay["summary"]["verified_gross_payables"], "payable_tds_line": family(pay["payables"], LABEL), "payable_salary": family(pay["payables"], "Salary payable"),
@@ -155,7 +155,7 @@ def test_salary_register_components_slip_and_csv_say_deposited(st):
     assert (parts["salary_tds"], parts["salary_tds_deposited"], parts["salary_tds_to_deposit"]) == (dep_sum["salary_tds"], dep_sum["salary_tds_deposited"], dep_sum["salary_tds_to_deposit"])
     mark = S["deposited_slip"]["salary_tds_deposit"]
     assert (mark["status"], mark["ref"], mark["date"], mark["no"], mark["amount"], mark["text"]) == ("Deposited", REF, "2026-11-09", S["dep"]["deposit_no"], 700, words)
-    listed = next(s for s in read(st, "/salary-v2/slips", {"month": "2026-10", "limit": 200})["slips"] if s["id"] == S["slip"])
+    listed = next(s for s in read(st, "/salary-v2/slips", {"month": "2026-10", "staff_id": S["staff"][-1], "limit": 200})["slips"] if s["id"] == S["slip"])
     assert listed["salary_tds_deposit"]["status"] == "Deposited"
     for rows, text, deposited in ((S["cut_csv"], "To deposit", 0), (S["deposited_csv"], words, 700)):
         assert rows[0][-1] == "Salary TDS deposit" and len(rows[0]) == 15

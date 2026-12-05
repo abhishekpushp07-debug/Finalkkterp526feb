@@ -89,6 +89,8 @@ async def record_settlement(user, advance, amount, effective_date, kind, *, slip
 
 async def settle_advance(request, advance_id, user):
     advance = await advance_record(user, advance_id)
+    from advance_rejects import refuse
+    refuse(advance)
     if request.settlement_type == "salary_recovery":
         check(user, "salary_edit")
         from payroll_recoveries import add_recovery_to_slip

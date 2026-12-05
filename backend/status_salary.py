@@ -19,10 +19,11 @@ async def salary_components(company_id, start, end, site_ids, user=None):
     # Single-site actors get their own site's share of mixed-site payroll, never other sites' shares.
     allowed = restricted_salary_sites(actor)
     selected = set(site_ids) & set(allowed) if allowed else set(site_ids)
-    slips = await bounded(db.salary_slips.find({"company_id": company_id, "financial_contract_version": 2,
-        "salary_date": {"$gte": start, "$lte": end}, **salary_share_scope(actor)}, {"_id": 0}))
+    from rejected_rule import counting
+    slips = await bounded(db.salary_slips.find(counting({"company_id": company_id, "financial_contract_version": 2,
+        "salary_date": {"$gte": start, "$lte": end}, **salary_share_scope(actor)}), {"_id": 0}))
     payments = await bounded(db.salary_payments.aggregate(salary_payment_pipeline(actor,
-        {"payment_date": {"$gte": start, "$lte": end}}, share=True) + [{"$project": {"_id": 0}}]))
+        counting({"payment_date": {"$gte": start, "$lte": end}}), share=True) + [{"$project": {"_id": 0}}]))
     parent_ids = list({row.get("slip_id") for row in payments if row.get("slip_id")})
     parents = await bounded(db.salary_slips.find({"company_id": company_id, "id": {"$in": parent_ids},
         **salary_share_scope(actor)}, {"_id": 0})) if parent_ids else []

@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from access_control.salary_scope import salary_scope
 from financial_report_common import complete, scoped, period_bounds, report
 from payment_sources import allocate_salary_cost
+from rejected_rule import counting
 from supplier_settlement import money
 
 
@@ -77,7 +78,7 @@ async def ctc_report(view, user, site_id=None, staff_id=None, month=None, date_f
         q["staff_id"] = {"$in": staff_id.split(",")}
     if designation:
         q["designation"] = designation
-    slips = await complete("salary_slips", q, 5000)
+    slips = await complete("salary_slips", counting(q), 5000)
     if payment_status:
         from staff_report_positions import staff_positions
         balances = defaultdict(lambda: {"due": 0, "paid": 0})

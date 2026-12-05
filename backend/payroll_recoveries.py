@@ -45,9 +45,10 @@ async def prepare_recoveries(user, staff, amount, effective_date):
     amount = money(amount)
     if not amount:
         return []
-    rows = await db.staff_advances.find({"company_id": user["company_id"],
+    from rejected_rule import counting
+    rows = await db.staff_advances.find(counting({"company_id": user["company_id"],
         "staff_party_id": staff.get("masters_party_id"), "financial_contract_version": 2,
-        "advance_date": {"$lte": effective_date}, "remaining_amount": {"$gt": 0}}, {"_id": 0}).sort([("advance_date", 1), ("id", 1)]).limit(201).to_list(201)
+        "advance_date": {"$lte": effective_date}, "remaining_amount": {"$gt": 0}}), {"_id": 0}).sort([("advance_date", 1), ("id", 1)]).limit(201).to_list(201)
     if len(rows) > 200:
         raise HTTPException(409, "Recover advances in explicit smaller batches")
     planned, remaining = [], amount
@@ -74,6 +75,8 @@ async def add_recovery_to_slip(user, advance, request):
     slip = await db.salary_slips.find_one({"id": request.salary_slip_id, "company_id": user["company_id"]}, {"_id": 0})
     if not slip:
         raise HTTPException(404, "Select a salary slip")
+    from slip_rejects import refuse
+    refuse(slip)
     if slip.get("is_locked"):
         raise HTTPException(409, "Unlock the salary slip before a recovery correction")
     staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": user["company_id"]}, {"_id": 0})
@@ -88,8 +91,9 @@ async def add_recovery_to_slip(user, advance, request):
         raise HTTPException(409, "A later recovery correction exists; use the next supported payroll period")
     for cost in slip.get("site_costs", []):
         assert_site_access(user, cost["site_id"])
+    from rejected_rule import counting
     paid = await db.salary_payments.aggregate([
-        {"$match": {"company_id": user["company_id"], "slip_id": slip["id"]}},
+        {"$match": counting({"company_id": user["company_id"], "slip_id": slip["id"]})},
         {"$group": {"_id": None, "total": {"$sum": "$amount"}}}, {"$project": {"_id": 0, "total": 1}},
     ], maxTimeMS=10000).to_list(1)
     already_paid = money(paid[0]["total"] if paid else 0)

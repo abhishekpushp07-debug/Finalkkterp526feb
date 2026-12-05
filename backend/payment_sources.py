@@ -66,6 +66,8 @@ async def salary_source(user, slip_id):
         slip = salary_document(entry) if entry else None
     if not slip:
         raise HTTPException(404, "Salary slip not found")
+    from slip_rejects import refuse
+    refuse(slip)
     from access_control.salary_scope import assert_salary_record
     assert_salary_record(user, slip)
     staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": cid}, {"_id": 0})
@@ -87,8 +89,9 @@ async def salary_source(user, slip_id):
     if not costs:
         slip["site_costs"] = [{"site_id": site["id"], "site_name": site.get("name", ""), "allocation_pct": 100}]
     allocate_salary_cost(0, slip["site_costs"])
+    from rejected_rule import counting
     paid = await db.salary_payments.aggregate([
-        {"$match": {"company_id": cid, "slip_id": slip_id}},
+        {"$match": counting({"company_id": cid, "slip_id": slip_id})},
         {"$group": {"_id": None, "amount": {"$sum": "$amount"}}},
         {"$project": {"_id": 0, "amount": 1}},
     ], maxTimeMS=10000).to_list(1)
