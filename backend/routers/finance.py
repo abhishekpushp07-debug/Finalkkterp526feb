@@ -102,6 +102,10 @@ async def settle_advance(advance_id: str, request: SettlementRequest, user: dict
 @router.get("/audit-logs")
 async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[str] = None, user_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = Query(1, ge=1), limit: int = Query(50, ge=0, le=500), user: dict = Depends(require_permission("audit_view"))):
     query = {"company_id": user["company_id"]}
+    from transaction_queries import site_scope
+    scope = site_scope(user)
+    if scope:   # a site-limited person: only his own sites' history and his own actions (company-wide history stays with the owner)
+        query["$or"] = [{"site_id": scope["site_id"]}, {"user_id": user["id"]}]
     if entity_type: query["entity_type"] = entity_type
     if entity_id: query["entity_id"] = entity_id
     if user_id: query["user_id"] = user_id

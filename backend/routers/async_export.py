@@ -21,6 +21,14 @@ import uuid, os, time, logging, csv, io
 from rejected_rule import counting
 
 router = APIRouter(prefix="/api/async-export", tags=["Async Export"])
+CHECKING_WORDS = {"checked": "Checked", "flagged": "2nd Opinion", "rejected": "Rejected (counts nowhere)"}
+
+
+def checking_word(doc):
+    """Plain list exports keep a final Rejected row (like the list), so the row says so: nobody adds it up by mistake."""
+    return CHECKING_WORDS.get(doc.get("checked_status"), "Unchecked")
+
+
 logger = logging.getLogger("export")
 
 EXPORT_DIR = "/app/backend/exports"
@@ -158,13 +166,13 @@ async def _run_bills_export(job_id: str, company_id: str, user_id: str, user_nam
         filepath = os.path.join(EXPORT_DIR, f"{job_id}.csv")
         with open(filepath, "w", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f)
-            writer.writerow(["Bill No", "Bill Date", "Type", "Party", "Site", "Subtotal", "GST", "Grand Total", "Items Count"])
+            writer.writerow(["Bill No", "Bill Date", "Type", "Party", "Site", "Subtotal", "GST", "Grand Total", "Items Count", "Checking"])
             for b in bills:
                 writer.writerow([
                     b.get("bill_no", ""), b.get("bill_date", ""), b.get("bill_type", ""),
                     party_map.get(b.get("party_id"), ""), site_map.get(b.get("site_id"), ""),
                     b.get("subtotal", 0), b.get("gst_amount", 0), b.get("grand_total", 0),
-                    len(b.get("line_items", [])),
+                    len(b.get("line_items", [])), checking_word(b),
                 ])
 
         file_size = os.path.getsize(filepath)
@@ -211,13 +219,13 @@ async def _run_payments_export(job_id: str, company_id: str, user_id: str, user_
         filepath = os.path.join(EXPORT_DIR, f"{job_id}.csv")
         with open(filepath, "w", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f)
-            writer.writerow(["Payment No", "Date", "Party", "Site", "Amount", "Mode", "Reference", "Remarks"])
+            writer.writerow(["Payment No", "Date", "Party", "Site", "Amount", "Mode", "Reference", "Remarks", "Checking"])
             for p in payments:
                 writer.writerow([
                     p.get("payment_no", ""), p.get("payment_date", ""),
                     party_map.get(p.get("party_id"), ""), site_map.get(p.get("site_id"), ""),
                     p.get("amount", 0), "Cash" if p.get("is_cash") else "Bank",
-                    p.get("reference_no", ""), p.get("remarks", ""),
+                    p.get("reference_no", ""), p.get("remarks", ""), checking_word(p),
                 ])
 
         file_size = os.path.getsize(filepath)

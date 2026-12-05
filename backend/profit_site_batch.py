@@ -31,7 +31,7 @@ async def _by_site(collection, match, sums, extra_key=None, before_group=()):
 
 
 async def _gross_receipts(company_id, site_ids, date_from, date_to):
-    rows = await db.govt_receipts.find(_q(company_id, site_ids, "receipt_date", date_from, date_to),
+    rows = await db.govt_receipts.find(counting_for("govt_receipts", _q(company_id, site_ids, "receipt_date", date_from, date_to)),
                                        {"_id": 0, "site_id": 1, "gross_amount": 1}).to_list(None)
     out = defaultdict(int)
     for r in rows:
