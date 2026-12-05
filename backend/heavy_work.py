@@ -9,6 +9,7 @@ import time
 from fastapi import HTTPException
 
 _gate = asyncio.Semaphore(1)
+WAIT_FOR_TURN = 45   # seconds a file may wait for the one before it; then a clear "try again" instead of a timed-out page
 
 
 def _watch_parent(parent):
@@ -30,28 +31,38 @@ def _helper(conn, parent, fn, args):
 
 
 async def run(fn, *args):
-    async with _gate:
-        ctx = multiprocessing.get_context("spawn")
-        mine, theirs = ctx.Pipe(duplex=False)
-        proc = ctx.Process(target=_helper, args=(theirs, os.getpid(), fn, args), daemon=True)
-        proc.start()
-        theirs.close()
-        answered = False
-        try:
-            ok, value = await asyncio.to_thread(mine.recv)
-            answered = True
-        except EOFError:   # the helper stopped (e.g. out of memory)
-            raise HTTPException(503, "The file could not be made just now. Please try again in a minute.") from None
-        finally:
-            if not answered and proc.is_alive():
-                proc.kill()   # the person left or the helper failed: stop the work now
-            await asyncio.to_thread(proc.join, 10)
-            if proc.is_alive():
-                proc.kill()
-            mine.close()
-        if not ok:
-            raise RuntimeError(value)
-        return value
+    try:
+        await asyncio.wait_for(_gate.acquire(), WAIT_FOR_TURN)
+    except TimeoutError:
+        raise HTTPException(503, "Another big file is being made right now. Please try again in a minute.") from None
+    try:
+        return await _make(fn, args)
+    finally:
+        _gate.release()
+
+
+async def _make(fn, args):
+    ctx = multiprocessing.get_context("spawn")
+    mine, theirs = ctx.Pipe(duplex=False)
+    proc = ctx.Process(target=_helper, args=(theirs, os.getpid(), fn, args), daemon=True)
+    proc.start()
+    theirs.close()
+    answered = False
+    try:
+        ok, value = await asyncio.to_thread(mine.recv)
+        answered = True
+    except EOFError:   # the helper stopped (e.g. out of memory)
+        raise HTTPException(503, "The file could not be made just now. Please try again in a minute.") from None
+    finally:
+        if not answered and proc.is_alive():
+            proc.kill()   # the person left or the helper failed: stop the work now
+        await asyncio.to_thread(proc.join, 10)
+        if proc.is_alive():
+            proc.kill()
+        mine.close()
+    if not ok:
+        raise RuntimeError(value)
+    return value
 
 
 # ── Jobs (they run inside the helper) ──

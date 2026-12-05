@@ -384,3 +384,4 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Tests: tests/test_rejected_loan_rates_iter405.py 3/3 (new TEST loan per run); iter391 5/5; iter379/281/282/283/285 21/21.
 
 - 2026-12-05 Phase 12 Deep API Audit DONE (preview): see MASTER_PLAN_12.md 12.1-12.6. Throwaway probe company PR1212 (junk, never for business checks).
+- 2026-12-05 Speed pockets 1-3 DONE (preview): see CHANGELOG 2026-12-05 (b). Remaining heavy part: the History sheet (audit log flattened to ~2000 columns) is ~90% of the all-entries Excel time; changing its layout would change the file (owner decision, not done).

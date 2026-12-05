@@ -38,5 +38,11 @@ async def every(reader, user):
     async def checked(report_id):
         async with gate:
             return await one(reader, user, report_id)
-    rows = await asyncio.gather(*(checked(rid) for rid in ids))
+    tasks = [asyncio.ensure_future(checked(rid)) for rid in ids]
+    try:
+        rows = await asyncio.gather(*tasks)
+    except BaseException:   # signed out / company busy: stop the other checks too
+        for task in tasks:
+            task.cancel()
+        raise
     return {"ok": all(r["ok"] for r in rows), "reports": list(rows)}

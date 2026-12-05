@@ -78,3 +78,23 @@ def test_backup_excel_and_refusals(owner):
     checker = login_session("ST7301", "9111107303")
     assert checker.get(f"{API}/admin/backups/live/excel", timeout=60).status_code == 403
     assert owner.get(f"{API}/admin/backups/not-a-backup/excel", timeout=60).status_code == 404
+
+
+def test_a_file_waiting_too_long_gets_a_clear_try_again(monkeypatch):
+    import asyncio
+
+    from fastapi import HTTPException
+
+    import heavy_work
+
+    async def busy():
+        gate = asyncio.Semaphore(1)
+        monkeypatch.setattr(heavy_work, "_gate", gate)
+        monkeypatch.setattr(heavy_work, "WAIT_FOR_TURN", 0.2)
+        await gate.acquire()   # another file is being made
+        with pytest.raises(HTTPException) as refused:
+            await heavy_work.run(heavy_work.backup_book, b"", "x")
+        gate.release()
+        return refused.value
+    error = asyncio.run(busy())
+    assert error.status_code == 503 and "try again" in error.detail
