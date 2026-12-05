@@ -15,8 +15,10 @@ MAX_EVENTS = 5000
 MAX_PERIODS = 602
 
 
-async def loan_sources(loan):
-    scope = {"company_id": loan["company_id"], "loan_id": loan["id"]}
+async def loan_sources(loan, without=None):
+    from rejected_rule import counting
+    base = {"company_id": loan["company_id"], "loan_id": loan["id"]}
+    scope = counting({**base, **({"id": {"$ne": without}} if without else {})})
     # Six independent reads of the same loan: one concurrent round trip (same filters, sorts and limits).
     payments_read = (db.loan_payments_v2.find(scope, {"_id": 0}).sort([("date", 1), ("created_at", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
                      if loan.get("interest_openings") else
@@ -32,9 +34,9 @@ async def loan_sources(loan):
             {"$project": {"_id": 0, "date": "$_id", "amount": 1}}, {"$sort": {"date": 1}}, {"$limit": MAX_EVENTS + 1},
         ], maxTimeMS=10000).to_list(MAX_EVENTS + 1),
         payments_read,
-        db.loan_rate_events.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
-        db.loan_interest_overrides.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
-        db.loan_schedule_v2.find(scope, {"_id": 0, "id": 1, "period_start_date": 1, "period_end_date": 1}).sort("period_start_date", 1).limit(MAX_PERIODS).to_list(MAX_PERIODS))
+        db.loan_rate_events.find(base, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
+        db.loan_interest_overrides.find(base, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
+        db.loan_schedule_v2.find(base, {"_id": 0, "id": 1, "period_start_date": 1, "period_end_date": 1}).sort("period_start_date", 1).limit(MAX_PERIODS).to_list(MAX_PERIODS))
     for row in draws:
         row["amount"] = float(rounded(row["amount"]))
     for row in payments:
@@ -252,7 +254,8 @@ async def sources_for_loans(loans):
         for name in {"draws": ["amount", "event_type"], "payments": ["amount_total", "allocation_principal", "allocation_interest", "linked_schedule_id", "event_type", "reverses_payment_id", "created_at"],
                      "rates": ["interest_rate"], "overrides": ["amount", "schedule_id"], "schedules": ["period_end_date"]}[key]:
             projection[name] = 1
-        return db[collection].find(query, projection).sort([(field, 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
+        from rejected_rule import counting_for
+        return db[collection].find(counting_for(collection, query), projection).sort([(field, 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
     # Five independent collections: one concurrent round trip.
     fetched = await asyncio.gather(*(read(*spec) for spec in specs))
     for (collection, key, field), rows in zip(specs, fetched):

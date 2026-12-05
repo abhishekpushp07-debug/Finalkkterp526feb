@@ -700,11 +700,11 @@ async def company_detailed_analysis(
                     }}
                 ]).to_list(1),
                 db.loan_disbursements_v2.aggregate([
-                    {"$match": {"loan_id": lid}},
+                    {"$match": counting({"loan_id": lid})},
                     {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
                 ]).to_list(1),
                 db.loan_payments_v2.aggregate([
-                    {"$match": {"loan_id": lid}},
+                    {"$match": counting({"loan_id": lid})},
                     {"$group": {"_id": None, "total": {"$sum": "$amount_total"}, "prin": {"$sum": "$allocation_principal"}}}
                 ]).to_list(1),
                 # Next due date from schedule

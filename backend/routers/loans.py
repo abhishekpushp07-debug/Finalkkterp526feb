@@ -1,4 +1,5 @@
 """Loan Module — Auto-schedule, daily accrual, editable interest with audit."""
+from rejected_rule import counting
 from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional
 from datetime import datetime, timezone, date, timedelta
@@ -79,8 +80,8 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
 
     existing = {e["period_start_date"] for e in
                 await db.loan_schedule_v2.find({"loan_id": loan_id}, {"_id": 0, "period_start_date": 1}).to_list(None)}
-    disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
-    pays  = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
+    disbs = await db.loan_disbursements_v2.find(counting({"loan_id": loan_id}), {"_id": 0, "date": 1, "amount": 1}).to_list(None)
+    pays  = await db.loan_payments_v2.find(counting({"loan_id": loan_id}), {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
 
     new_entries = []
     ps = start_dt
@@ -125,8 +126,8 @@ async def recompute_interest(loan_id: str, cid: str):
     rate      = float(loan.get("interest_rate", 0))
     conv      = loan.get("day_count_convention", "ACTUAL/365")
     principal = float(loan.get("principal_amount", 0))
-    disbs     = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
-    pays      = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
+    disbs     = await db.loan_disbursements_v2.find(counting({"loan_id": loan_id}), {"_id": 0, "date": 1, "amount": 1}).to_list(None)
+    pays      = await db.loan_payments_v2.find(counting({"loan_id": loan_id}), {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
     open_entries = await db.loan_schedule_v2.find(
         {"loan_id": loan_id, "status": {"$in": ["DUE", "UPCOMING", "PARTIAL"]},
          "interest_due_override": None},
@@ -235,7 +236,7 @@ async def list_loans(
     ]).to_list(500)
     sched_map = {s["_id"]: s for s in sched_agg}
     paid_rows = await db.loan_payments_v2.aggregate([
-        {"$match": {"company_id": cid, "loan_id": {"$in": loan_ids}}},
+        {"$match": counting({"company_id": cid, "loan_id": {"$in": loan_ids}})},
         {"$group": {"_id": "$loan_id", "amount": {"$sum": "$allocation_interest"}}},
         {"$project": {"_id": 0, "loan_id": "$_id", "amount": 1}},
     ], maxTimeMS=10000).to_list(500)
@@ -327,10 +328,10 @@ async def get_loan(loan_id: str, as_of: Optional[date] = None, user: dict = Depe
             row["status"] = "DUE"
     scope = {"loan_id": loan_id, "company_id": user["company_id"]}
     disbs = await db.loan_disbursements_v2.aggregate([
-        {"$match": scope}, {"$group": {"_id": None, "amount": {"$sum": "$amount"}}},
+        {"$match": counting(scope)}, {"$group": {"_id": None, "amount": {"$sum": "$amount"}}},
         {"$project": {"_id": 0, "amount": 1}}], maxTimeMS=10000).to_list(1)
     pays = await db.loan_payments_v2.aggregate([
-        {"$match": scope}, {"$group": {"_id": None, "principal": {"$sum": "$allocation_principal"},
+        {"$match": counting(scope)}, {"$group": {"_id": None, "principal": {"$sum": "$allocation_principal"},
             "interest": {"$sum": "$allocation_interest"}}},
         {"$project": {"_id": 0, "principal": 1, "interest": 1}}], maxTimeMS=10000).to_list(1)
     total_disb = disbs[0]["amount"] if disbs else loan["principal_amount"]
@@ -493,8 +494,8 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
     await ensure_schedule(loan_id, cid)
     alloc_int  = req.allocation_interest  if req.allocation_interest  is not None else req.amount_total
     alloc_prin = req.allocation_principal if req.allocation_principal is not None else 0.0
-    disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id, "company_id": cid}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
-    prior_pays = await db.loan_payments_v2.find({"loan_id": loan_id, "company_id": cid}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
+    disbs = await db.loan_disbursements_v2.find(counting({"loan_id": loan_id, "company_id": cid}), {"_id": 0, "date": 1, "amount": 1}).to_list(None)
+    prior_pays = await db.loan_payments_v2.find(counting({"loan_id": loan_id, "company_id": cid}), {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
     available = outstanding_at(date.fromisoformat(req.date), disbs, prior_pays, loan["principal_amount"])
     if rounded(alloc_prin) > available:
         raise HTTPException(400, "Principal repayment exceeds outstanding principal on this date")

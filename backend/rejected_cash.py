@@ -8,7 +8,8 @@ from rejected_rule import REJECTED
 
 FLAG = "source_rejected"
 LIVE = {FLAG: {"$ne": True}}
-LINKS = {"payments": "source_payment_id", "expenses": "source_expense_id", "roznamcha_expenses": "expense_id", "p2_receipts": "source_receipt_id"}
+LINKS = {"payments": "source_payment_id", "expenses": "source_expense_id", "roznamcha_expenses": "expense_id", "p2_receipts": "source_receipt_id",
+         "loan_disbursements_v2": "source_loan_disbursement_id"}
 # a wallet line's amount as the wallet counts it
 AMOUNT = {"$cond": [{"$eq": [f"${FLAG}", True]}, 0, "$amount"]}
 

@@ -31,7 +31,8 @@ async def writable(loan, when, bank_id=None):
     # Corrections cannot rewrite already settled refunds or dated contractual changes.
     latest = max([loan["start_date"], *[r["effective_date"] for r in sources["rates"]],
                   *[r["effective_date"] for r in sources["overrides"]]])
-    last_refund = await db.loan_payments_v2.find_one({**scope(loan), "event_type": "interest_refund"}, {"_id": 0, "date": 1}, sort=[("date", -1)])
+    from rejected_rule import counting
+    last_refund = await db.loan_payments_v2.find_one(counting({**scope(loan), "event_type": "interest_refund"}), {"_id": 0, "date": 1}, sort=[("date", -1)])
     latest = max(latest, (last_refund or {}).get("date", loan["start_date"]), *[e["effective_date"] for e in loan.get("interest_openings", [])])
     if when < latest:
         raise HTTPException(409, f"Entry precedes a settled refund or dated correction on {latest}; use a current dated correction")
@@ -132,7 +133,10 @@ async def reverse_loan_payment(loan, payment_id, req, user):
         raise HTTPException(409, "Only an original loan payment can be reversed")
     if req.date < original["date"]:
         raise HTTPException(409, "Reversal cannot precede its original payment")
-    if await db.loan_payments_v2.find_one({**scope(loan), "reverses_payment_id": payment_id}, {"_id": 0, "id": 1}):
+    existing = await db.loan_payments_v2.find_one({**scope(loan), "reverses_payment_id": payment_id}, {"_id": 0})
+    from loan_rejects import refuse_reverse
+    refuse_reverse(original, existing)
+    if existing:
         raise HTTPException(409, "Payment already has a reversal")
     pay = event(loan, user, req.date, amount_total=-original["amount_total"],
         allocation_principal=-original["allocation_principal"], allocation_interest=-original["allocation_interest"],
@@ -173,7 +177,10 @@ async def reverse_drawdown(loan, req, user):
     original = await db.loan_disbursements_v2.find_one({**scope(loan), "id": req.target_id}, {"_id": 0})
     if not original or original.get("event_type") != "drawdown" or not (original.get("bank_account_id") or original.get("is_cash")):
         raise HTTPException(409, "Select an original funded drawdown, not an opening balance")
-    if await db.loan_disbursements_v2.find_one({**scope(loan), "reverses_drawdown_id": original["id"]}, {"_id": 0, "id": 1}):
+    from loan_rejects import refuse_reverse
+    from rejected_rule import counting
+    refuse_reverse(original)
+    if await db.loan_disbursements_v2.find_one(counting({**scope(loan), "reverses_drawdown_id": original["id"]}), {"_id": 0, "id": 1}):
         raise HTTPException(409, "Drawdown already reversed")
     from source_corrections import dated
     dated(req, max([original["date"], *[r["date"] for r in sources["draws"] + sources["payments"]]]))

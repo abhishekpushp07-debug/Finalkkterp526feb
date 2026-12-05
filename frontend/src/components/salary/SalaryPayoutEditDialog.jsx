@@ -15,7 +15,7 @@ export const SalaryPayoutEditDialog = ({ api, payment, onClose, onDone }) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
-  useEffect(() => { api.get('/api/bank-accounts').then(r => setBanks(r.data.accounts || r.data.bank_accounts || [])).catch(() => setError('Bank list could not be loaded')); }, [api]);
+  useEffect(() => { api.get('/api/bank-accounts', { params: { limit: 200 } }).then(r => setBanks(r.data.accounts || r.data.bank_accounts || [])).catch(() => setError('Bank list could not be loaded')); }, [api]);
   const cash = form.payment_mode === 'cash';
   const submit = async e => {
     e.preventDefault(); setSaving(true); setError('');
@@ -40,7 +40,7 @@ export const SalaryPayoutEditDialog = ({ api, payment, onClose, onDone }) => {
           </ScopedControl></label>
         {!cash && <label className="block text-xs font-medium text-slate-700">Bank account
           <ScopedControl as="select" policy={{ action: 'local' }} className="w-full rounded border p-2 bg-white text-sm" required value={form.bank_account_id} onChange={e => set('bank_account_id', e.target.value)} data-testid="salary-edit-bank">
-            <option value="">Choose bank</option>{banks.filter(b => b.status !== 'inactive').map(b => <option key={b.id} value={b.id}>{b.bank_name || b.name} {(b.account_no || '').slice(-4)}</option>)}
+            <option value="">Choose bank</option>{form.bank_account_id && !banks.some(b => b.id === form.bank_account_id) && <option value={form.bank_account_id}>Current bank of this payout</option>}{banks.filter(b => b.status !== 'inactive').map(b => <option key={b.id} value={b.id}>{b.bank_name || b.name} {(b.account_no || '').slice(-4)}</option>)}
           </ScopedControl></label>}
         <label className="block text-xs font-medium text-slate-700">Remarks<ScopedControl as={Input} policy={{ action: 'local' }} value={form.remarks} onChange={e => set('remarks', e.target.value)} data-testid="salary-edit-remarks" /></label>
         <label className="block text-xs font-medium text-slate-700">Correction reason<ScopedControl as={Input} policy={{ action: 'local' }} value={form.correction_reason} onChange={e => set('correction_reason', e.target.value)} placeholder="Kya badla aur kyon" data-testid="salary-edit-reason" /></label>

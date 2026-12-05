@@ -1374,6 +1374,10 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module in ("salary_payments", "payments"):
         from salary_rejects import before_check as salary_before
         payout, line = await salary_before(user, module, entry, request.checked_status, outcome)
+    loan_faces = None
+    if module in ("loan_payments_v2", "loan_disbursements_v2", "payments"):
+        from loan_rejects import before_check as loan_before
+        loan_faces = await loan_before(user, module, entry, request.checked_status, outcome)
     advance_faces = None
     if module in ("staff_advances", "payments"):
         from advance_rejects import before_check as advance_before
@@ -1402,6 +1406,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         if advance_faces:
             from advance_rejects import sync as advance_sync
             await advance_sync(user, module, *advance_faces, fields)
+        if loan_faces:
+            from loan_rejects import sync as loan_sync
+            await loan_sync(user, module, loan_faces, fields)
         if module == "pc_entries":
             from pc_cash import settle as pc_settle
             await pc_settle(user, entry_id)
@@ -1493,6 +1500,10 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         from advance_rejects import sync as advance_sync, after_check as advance_after
         await advance_sync(user, module, *advance_faces, fields)
         await advance_after(user, module, *advance_faces, outcome)
+    if loan_faces:
+        from loan_rejects import sync as loan_sync, after_check as loan_after
+        await loan_sync(user, module, loan_faces, fields)
+        await loan_after(user, module, loan_faces, outcome)
     if module in ("bills", "challans"):
         from stock_rejects import follow as stock_follow
         await stock_follow(user, module, entry, outcome)

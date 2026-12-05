@@ -99,4 +99,4 @@ async def recount_slip(cid, slip_id):
         return
     balance = money((slip.get("net_salary") if slip.get("net_salary") is not None else slip.get("amount", 0)) - paid)
     await source.update_one({"company_id": cid, "id": slip_id}, {"$set": {"paid_amount": paid, "balance": balance,
-        "payment_status": "paid" if balance == 0 else "partial" if paid else "unpaid", "updated_at": stamp()}})
+        "payment_status": "paid" if balance <= 0 else "partial" if paid else "unpaid", "updated_at": stamp()}})

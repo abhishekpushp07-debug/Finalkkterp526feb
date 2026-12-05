@@ -80,7 +80,8 @@ async def action_options(user, module, source, resource, deleted=False):
         if targets:
             options.append(option("reverse_settlement", "Reverse advance settlement", targets=targets))
     elif module == "loans_v2" and source.get("interest_contract_version") == 2 and source["status"] == "active":
-        rows = await db.loan_disbursements_v2.find({**scope, "loan_id": source["id"]}, {"_id": 0}).limit(1001).to_list(1001)
+        from rejected_rule import counting
+        rows = await db.loan_disbursements_v2.find(counting({**scope, "loan_id": source["id"]}), {"_id": 0}).limit(1001).to_list(1001)
         if len(rows) > 1000:
             return []
         reversed_ids = {r.get("reverses_drawdown_id") for r in rows}

@@ -21,7 +21,8 @@ EVENTS = (("loan_disbursements_v2", "draws", "date"), ("loan_payments_v2", "paym
 async def loan_sources(cid, loans):
     result = {l["id"]: {key: [] for _, key, _ in EVENTS} for l in loans}
     query = {"company_id": cid, "loan_id": {"$in": list(result)}}
-    fetched = await asyncio.gather(*(complete(collection, query) for collection, _, _ in EVENTS))
+    from rejected_rule import counting_for
+    fetched = await asyncio.gather(*(complete(collection, counting_for(collection, query)) for collection, _, _ in EVENTS))
     for (collection, key, field), rows in zip(EVENTS, fetched):
         rows.sort(key=lambda r: (r.get(field, ""), str(r.get("created_at", "")), r.get("id", "")))
         for row in rows:

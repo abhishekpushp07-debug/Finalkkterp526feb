@@ -20,7 +20,9 @@ async def edit_loan_payment(loan, payment_id, req, user):
     original = await db.loan_payments_v2.find_one({**scope(loan), "id": payment_id}, {"_id": 0})
     if not original or original.get("event_type") != "payment":
         raise HTTPException(409, "Only an original loan repayment is edited (a reversal or refund is not)")
-    if await db.loan_payments_v2.find_one({**scope(loan), "reverses_payment_id": payment_id}, {"_id": 0, "id": 1}):
+    from rejected_rule import counting, counts
+    live = counts(original)   # a Rejected repayment is already out of the loan's totals
+    if await db.loan_payments_v2.find_one(counting({**scope(loan), "reverses_payment_id": payment_id}), {"_id": 0, "id": 1}):
         raise HTTPException(409, "This repayment is already reversed; record a new repayment instead")
     main = await db.payments.find_one({"company_id": cid, "id": original.get("source_payment_id")}, {"_id": 0})
     if not main:
@@ -38,10 +40,10 @@ async def edit_loan_payment(loan, payment_id, req, user):
               "bank_account_id": req.bank_account_id, "remarks": req.remarks, "correction_reason": reason,
               "revision": int(original.get("revision") or 1) + 1, "updated_by": user["id"], "updated_at": now}
     if loan.get("interest_openings"):   # whole rows: swap the edited one
-        sources["payments"] = [{**p, **change} if p.get("id") == payment_id else p for p in sources["payments"]]
+        sources["payments"] = [{**p, **change} if p.get("id") == payment_id else p for p in sources["payments"]] + ([] if live else [{**original, **change}])
     else:                               # day totals: take the old repayment out of its day, put the new one in
-        sources["payments"] += [{"date": original["date"], "linked_schedule_id": original.get("linked_schedule_id") or "",
-                                 **{k: -original.get(k, 0) for k in ("allocation_interest", "allocation_principal", "amount_total")}},
+        sources["payments"] += ([{"date": original["date"], "linked_schedule_id": original.get("linked_schedule_id") or "",
+                                  **{k: -original.get(k, 0) for k in ("allocation_interest", "allocation_principal", "amount_total")}}] if live else []) + [
                                 {"date": req.date, "linked_schedule_id": req.linked_schedule_id or "", "allocation_interest": req.allocation_interest,
                                  "allocation_principal": req.allocation_principal, "amount_total": req.amount_total}]
     validate_timeline(loan, sources)
@@ -54,7 +56,7 @@ async def edit_loan_payment(loan, payment_id, req, user):
                   "updated_by": user["id"], "updated_at": now}
     from factory_cash import resync_cash
     after_main.update(await resync_cash(user, main, after_main))
-    await db.loan_payments_v2.update_one({**scope(loan), "id": payment_id}, {"$set": change})
+    await db.loan_payments_v2.update_one({**scope(loan), "id": payment_id}, {"$set": {**change, "checked_status": "unchecked"}, "$unset": UNCHECK})
     await db.payments.update_one({"company_id": cid, "id": main["id"]}, {"$set": {k: v for k, v in after_main.items() if k != "id"}, "$unset": UNCHECK})
     await on_source_change(cid, "payments", main, after_main)
     await create_audit_log(cid, "payment", main["id"], "update", user["id"], user.get("name", ""), main, after_main)

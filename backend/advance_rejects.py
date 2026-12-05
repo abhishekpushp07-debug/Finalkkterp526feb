@@ -82,7 +82,7 @@ async def recount(cid, advance_id):
     settled = await live_settled(cid, advance_id)
     await db.staff_advances.update_one({"company_id": cid, "id": advance_id}, {"$set": {"settled_amount": settled,
         "remaining_amount": money(advance["amount"] - settled),
-        "status": "settled" if settled == money(advance["amount"]) else "partially_settled" if settled else "outstanding"}})
+        "status": "settled" if settled >= money(advance["amount"]) else "partially_settled" if settled else "outstanding"}})
 
 
 def refuse(advance):

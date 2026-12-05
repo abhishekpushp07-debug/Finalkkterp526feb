@@ -1,0 +1,39 @@
+{
+  "summary": "T1 independent test of the Phase 3 Rejected rule for salary payouts, salary slips and staff advances / refunds in ST7301, using NEW TEST data. I did not rerun the main agent's iter387-389 files. Backend: new pytest file with 8 tests, all pass (two real 31 s reviews: Step Checker gives the first reject, Step Checker Two gives the final reject). UI: /salary/payments, /salary/slips and /advances checked with Playwright as the Owner, including a real Edit of a Rejected payout from the UI. Everything asked for works. The open points are small UI gaps: lists with no paging, rejected rows that still show a balance or 'outstanding', and the advance history not marking a Rejected refund.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SalarySlipsPage (SalaryModulePage.js ~line 360)", "issue": "Loads only page 1 of /api/salary-v2/slips (default limit 50) and has no paging. ST7301 has 232 slips for 2026-10, so most slips, including Rejected ones (e.g. kept fixture 0d2d662f), cannot be found from the list even with the Month filter. They can only be opened through ?source=<id>. This goes against 'a Rejected entry stays visible in its own list'.", "selector": "[data-testid=slips-table]", "priority": "MEDIUM"},
+      {"component": "SalaryPaymentsPage (SalaryModulePage.js line 771)", "issue": "Loads only ?limit=100 with no paging, and the header says '100 payments' while the real total is higher. Older Rejected payouts (fixtures F1/F2, 2026-11-05) are not on the page.", "selector": "Salary Payments header count", "priority": "MEDIUM"},
+      {"component": "StaffAdvancesPage history dialog", "issue": "The settlement rows in the Advance history do not show checked_status. A Rejected refund is listed as a normal 'bank refund · ₹30', with no 'Rejected' label.", "selector": "[data-testid^=advance-settlement-]", "priority": "LOW"},
+      {"component": "SalaryPaymentsPage New Payment form (line 783)", "issue": "The slip dropdown filters on balance > 0 only, so Rejected slips are still offered. The backend blocks it correctly (409 'Correct slip'), but the dropdown should hide checked_status==='rejected'.", "selector": "New Payment slip select", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/salary/slips desktop table", "issues": ["A Rejected slip still shows the Balance figure (e.g. ₹20,000.00) and the 'unpaid' badge. The mobile card shows 'Rejected: counts nowhere' instead, so desktop and mobile disagree. Consider showing a dash or 'Rejected' in the Balance column."]},
+      {"screen": "/advances", "issues": ["A Rejected advance still shows status 'outstanding' and Remaining ₹80 next to the Rejected note, which reads like money is still owed. Consider showing a dash or 'Rejected' in Remaining."]},
+      {"screen": "Salary payout Edit dialog", "issues": ["For a bank payout the 'Bank account' select opens on 'Choose bank' instead of the current bank. Saving still kept the original bank (checked in the DB), but the field looks empty."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_salary_family_t1_iter390.py", "/app/test_reports/pytest/iter390_t1.xml", "/app/backend/tests/tools_t1_reject_payout.py"],
+  "action_items": [
+    "Add paging (or a limit/filter that reaches every row) to the Salary Slips and Salary Payments pages so Rejected entries can be found from their own list; make the payments header show the real total",
+    "Show a 'Rejected' label on settlement rows in the Advance history dialog",
+    "Leave Rejected slips out of the New Payment slip dropdown",
+    "(Optional polish) On Rejected slips and advances, show a dash or 'Rejected' instead of Balance / Remaining figures; prefill the current bank in the payout Edit dialog"
+  ],
+  "critical_code_review_comments": [
+    "advance_rejects.recount sets status 'settled' only when settled == amount exactly; over-settlement (if ever possible) would fall to 'partially_settled'. Low risk.",
+    "salary_rejects.recount_slip sets payment_status 'paid' only when balance == 0; a negative balance (overpaid slip) becomes 'partial'. Low risk.",
+    "The backend logic is small and readable (salary_rejects 102 lines, slip_rejects 32, advance_rejects 95). One decision for both faces is done by syncing the twin row in the verify route. No issues found."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_salary_family_t1_iter390.py (new)", "/app/backend/tests/tools_t1_reject_payout.py (new helper, not pytest)"],
+  "success_rate": {"backend": "100% (8/8)", "frontend": "100% of the requested Checking / Rejected UI checks; 4 minor UI gaps reported"},
+  "seed_data_creation": "Only TEST data, made through the app's normal APIs in ST7301: on slip G b51d1ef4, cash payout PC a6322ff1 (Rejected, then Edited to 35, now Unchecked), bank payout PB 864a5c55 (live again) with reversal RB b6b2c94b (Rejected), bank payout PZ a91c2f8f SPAY00141 (Rejected, then Edited from the UI to 11, now Unchecked). Advances AC 01de19d1 (cash 45) and AB b100cae8 (bank 80) are both Rejected; AB's refund RF (30) is Rejected. Slip 59bf7f71 was Rejected, then Corrected back to Unchecked. Nothing was deleted and the kept fixtures were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified by the API: the 2nd Opinion state still counts (dues, slip paid and wallet unchanged after the first reject, both faces flagged together); a reversed payout cannot be Rejected (409 'reverse'); a Rejected reversal makes PB live on both faces; Rejected payouts cannot be reversed (409 'Edit'); the cash payout's wallet money comes back; a Rejected slip leaves home-kpis total_dues and cost_to_company, the salary register and the staff ledger; a payout on a Rejected slip returns 409 'Correct'; Correct slip restores every total; a Rejected advance stays in the list but leaves the summary and cannot be settled (409); an advance's final Reject waits (409) while its refund is live, and is accepted once the refund is Rejected (settled 0, remaining 80); Edit of a Rejected cash payout makes both faces Unchecked and takes the cash again. Verified in the UI: the Checking word shows on payouts, slips and advances; a Rejected payout shows Edit + 'Rejected: Edit kariye' and no Reverse; a Rejected contra shows 'Reversal contra · Rejected (counts nowhere)'; a Rejected slip has no Pay button and shows the note with Correct slip; a Rejected advance has no Settle button; the advance summary matches the DB sum without Rejected advances (1800 / 200 / 1600). Not tested: refund-reversal reject, Salary TDS pending lines, payroll-recovery guard (covered by the main agent's iter388/389)."
+}

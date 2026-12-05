@@ -42,6 +42,7 @@ import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { CashWalletPicker } from '../components/wallet/CashWalletPicker';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { ListPager } from '../components/common/ListPager';
 
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -345,6 +346,7 @@ const SalarySlipsPage = () => {
   const [slips, setSlips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [month, setMonth] = useState('');
+  const [paging, setPaging] = useState({ page: 1, pages: 1, total: 0 });
   const [payDialog, setPayDialog] = useState({ open: false, slip: null });
   const [payForm, setPayForm] = useState({ amount: 0, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', remarks: '' });
   const [paying, setPaying] = useState(false);
@@ -355,12 +357,16 @@ const SalarySlipsPage = () => {
 
   const loadSlips = useCallback(() => {
     setLoading(true);
-    const params = {};
+    const params = { page: paging.page, limit: 50 };
     if (month) params.month = month;
     const request = sourceId ? api.get(`/api/salary-v2/slips/${encodeURIComponent(sourceId)}`) : api.get('/api/salary-v2/slips', { params });
-    request.then(r => setSlips(sourceId ? [r.data.slip] : r.data?.slips || [])).catch(() => { setSlips([]); toast.error('Salary source could not be loaded'); }).finally(() => setLoading(false));
-  }, [month, sourceId]);
+    request.then(r => {
+      setSlips(sourceId ? [r.data.slip] : r.data?.slips || []);
+      if (!sourceId) setPaging(p => ({ ...p, pages: r.data?.pages || 1, total: r.data?.total || 0 }));
+    }).catch(() => { setSlips([]); toast.error('Salary source could not be loaded'); }).finally(() => setLoading(false));
+  }, [month, sourceId, paging.page]);
   useEffect(() => { loadSlips(); }, [loadSlips]);
+  useEffect(() => { setPaging(p => ({ ...p, page: 1 })); }, [month]);
 
   const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', pay_from_wallet_id: '', remarks: '' }); };
 
@@ -387,7 +393,7 @@ const SalarySlipsPage = () => {
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-amber-600"><FileText className="w-5 h-5 text-white" /></div>
-          <div><h1 className="text-xl font-bold text-slate-900">Salary Slips</h1><p className="text-xs text-slate-500">{slips.length} slips</p></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Salary Slips</h1><p className="text-xs text-slate-500" data-testid="salary-slips-count">{sourceId ? slips.length : paging.total} slips</p></div>
         </div>
         <div className="flex gap-2 items-end">
           <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" disabled={!!sourceId} value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
@@ -426,7 +432,7 @@ const SalarySlipsPage = () => {
                   <td className="p-3 text-right text-red-600">{formatCurrency(s.total_deductions)}</td>
                   <td className="p-3 text-right font-bold" data-testid={`salary-slip-net-${s.id}`}>{formatCurrency(s.net_salary)}{s.salary_entitlement != null && s.salary_entitlement !== s.net_salary && <span className="block text-[10px] font-normal text-slate-500" data-testid={`salary-slip-entitlement-${s.id}`}>Entitlement {formatCurrency(s.salary_entitlement)} before advance recovery</span>}</td>
                   <td className="p-3 text-right text-emerald-600">{formatCurrency(s.paid_amount)}</td>
-                  <td className="p-3 text-right font-semibold">{formatCurrency(s.balance)}</td>
+                  <td className="p-3 text-right font-semibold" data-testid={`salary-slip-balance-${s.id}`}>{s.checked_status === 'rejected' ? <span className="text-red-600 text-xs">Rejected</span> : formatCurrency(s.balance)}</td>
                   <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`}>{s.payment_status}</span><span className="block mt-1"><CheckStatusText status={s.checked_status} testId={`salary-slip-check-${s.id}`} /></span></td>
                   <td className="p-3">
                     <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`salary-history-${s.id}`} />
@@ -441,6 +447,7 @@ const SalarySlipsPage = () => {
               {slips.length === 0 && <tr><td colSpan={9} className="p-8 text-center text-slate-400">No slips. Run payroll first.</td></tr>}
             </tbody>
           </table>
+          {!sourceId && <ListPager page={paging.page} pages={paging.pages} onPage={page => setPaging(p => ({ ...p, page }))} testId="salary-slips-pager" />}
         </div>
       )}
 
@@ -750,6 +757,7 @@ const SalaryPaymentsPage = () => {
   const navigate = useNavigate();
   const photos = useFormPhotos();
   const [payments, setPayments] = useState([]);
+  const [payPaging, setPayPaging] = useState({ page: 1, pages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [staffList, setStaffList] = useState([]);
@@ -768,8 +776,11 @@ const SalaryPaymentsPage = () => {
   const [editingPay, setEditingPay] = useState(null);
 
   const loadPayments = useCallback(() => {
-    api.get('/api/salary-v2/payments?limit=100').then(r => setPayments(r.data?.payments || [])).catch(() => {}).finally(() => setLoading(false));
-  }, []);
+    api.get('/api/salary-v2/payments', { params: { page: payPaging.page, limit: 100 } }).then(r => {
+      setPayments(r.data?.payments || []);
+      setPayPaging(p => ({ ...p, total: r.data?.total || 0, pages: Math.max(1, Math.ceil((r.data?.total || 0) / 100)) }));
+    }).catch(() => {}).finally(() => setLoading(false));
+  }, [payPaging.page]);
 
   useEffect(() => {
     loadPayments();
@@ -780,7 +791,7 @@ const SalaryPaymentsPage = () => {
   // Load slips when staff selected
   useEffect(() => {
     if (formData.staff_id) {
-      api.get(`/api/salary-v2/slips?staff_id=${formData.staff_id}`).then(r => setSlipsList((r.data?.slips || []).filter(s => s.balance > 0))).catch(() => toast.error('Salary slips could not be loaded'));
+      api.get(`/api/salary-v2/slips?staff_id=${formData.staff_id}`).then(r => setSlipsList((r.data?.slips || []).filter(s => s.balance > 0 && s.checked_status !== 'rejected'))).catch(() => toast.error('Salary slips could not be loaded'));
     }
   }, [formData.staff_id]);
 
@@ -820,7 +831,7 @@ const SalaryPaymentsPage = () => {
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-purple-600"><CreditCard className="w-5 h-5 text-white" /></div>
-          <div><h1 className="text-xl font-bold text-slate-900">Salary Payments</h1><p className="text-xs text-slate-500">{payments.length} payments</p></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Salary Payments</h1><p className="text-xs text-slate-500" data-testid="salary-payments-count">{payPaging.total} payments</p></div>
         </div>
         <Button onClick={() => setShowForm(true)} className="bg-purple-600 hover:bg-purple-700" data-testid="new-payment-btn">
           <Plus className="w-4 h-4 mr-2" /> New Payment
@@ -916,6 +927,7 @@ const SalaryPaymentsPage = () => {
               {payments.length === 0 && <tr><td colSpan={8} className="p-8 text-center text-slate-400">No payments yet. Click "New Payment" to add one.</td></tr>}
             </tbody>
           </table>
+          <ListPager page={payPaging.page} pages={payPaging.pages} onPage={page => { setLoading(true); setPayPaging(p => ({ ...p, page })); }} testId="salary-payments-pager" />
         </div>
       )}
     </div>

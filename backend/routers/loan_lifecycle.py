@@ -78,7 +78,7 @@ async def history(loan_id: str, kind: str = Query("payments", pattern="^(payment
     more, rows = len(rows) > limit, rows[:limit]
     if kind == "payments" and rows:
         reversals = await db.loan_payments_v2.find({"company_id": user["company_id"], "loan_id": loan_id,
-            "reverses_payment_id": {"$in": [r["id"] for r in rows]}}, {"_id": 0, "id": 1, "date": 1, "reverses_payment_id": 1}).to_list(limit)
+            "reverses_payment_id": {"$in": [r["id"] for r in rows]}}, {"_id": 0, "id": 1, "date": 1, "reverses_payment_id": 1, "checked_status": 1}).to_list(limit)
         by_source = {r["reverses_payment_id"]: r for r in reversals}
         for row in rows:
             row["reversal"] = by_source.get(row["id"])

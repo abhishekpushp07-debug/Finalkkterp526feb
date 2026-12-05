@@ -121,7 +121,8 @@ async def interest_drilldown(user, df, dt, s_filter):
         by_loan[s["loan_id"]].append({"date": s.get("period_end_date"), "period_from": s.get("period_start_date") or "", "amount": money(s.get("interest_due_final"))})
     loans = {l["id"]: l for l in await db.loans_v2.find({"company_id": user["company_id"], "id": {"$in": list(by_loan)}}, {"_id": 0}).to_list(None)}
     paid = defaultdict(float)
-    for p in await db.loan_payments_v2.find({"loan_id": {"$in": list(by_loan)}, "date": {"$gte": df, "$lte": dt}}, {"_id": 0, "loan_id": 1, "allocation_interest": 1}).to_list(None):
+    from rejected_rule import counting
+    for p in await db.loan_payments_v2.find(counting({"loan_id": {"$in": list(by_loan)}, "date": {"$gte": df, "$lte": dt}}), {"_id": 0, "loan_id": 1, "allocation_interest": 1}).to_list(None):
         paid[p["loan_id"]] += p.get("allocation_interest") or 0
     groups = []
     for lid, items in by_loan.items():
