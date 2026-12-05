@@ -68,16 +68,19 @@ async def build_trace(user, site_id, date_from, date_to, with_rows=False):
             line["rows"] = drill.get("rows", [])
         return line
     out = await asyncio.gather(*(one(*spec) for spec in lines))
-    tn = card.get("transfer_net_effect") or 0
     revenue = card.get("effective_revenue") or 0
     bridges = [bridge("Total expense excl suppl = Non-supplier payments + Other cost + PC", card.get("total_cost") or 0,
                       [("Non-supplier payments", card.get("non_supplier_cost") or 0), ("Other cost", card.get("other_cost") or 0),
                        ("PC", card.get("pc_cost") or 0)]),
-               bridge("Total Expense = Bill Value + Total expense excl suppl", card.get("total_expense") or 0,
-                      [("Bill Value", card.get("total_bill_value") or 0), ("Total expense excl suppl", card.get("total_cost") or 0)]),
-               bridge("Status = Recognised Govt Revenue + Other Income ± Transfer Net − Total Expense", card.get("status_value") or 0,
-                      [("Recognised Govt Revenue", revenue), ("Other Income", card.get("income_from_source") or 0), ("Transfer Net", tn),
-                       ("Total Expense", -(card.get("total_expense") or 0))])]
+               # The cards' own rule (owner 2026-11-26, dashboard_widgets): Total Expense also holds Advance to Supplier and
+               # Site transfer kharcha, and Status adds Site transfer income.
+               bridge("Total Expense = Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha",
+                      card.get("total_expense") or 0,
+                      [("Bill Value", card.get("total_bill_value") or 0), ("Advance to Supplier", card.get("advance_to_supplier") or 0),
+                       ("Total expense excl suppl", card.get("total_cost") or 0), ("Site transfer kharcha", card.get("transfer_kharcha") or 0)]),
+               bridge("Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense", card.get("status_value") or 0,
+                      [("Recognised Govt Revenue", revenue), ("Other Income", card.get("income_from_source") or 0),
+                       ("Site transfer income", card.get("transfer_income") or 0), ("Total Expense", -(card.get("total_expense") or 0))])]
     return {"site": {"id": site_id, "name": card.get("site_name") if site_id else "All Sites · Grand Total"}, "period": {"from": df, "to": dt},
             "status_value": card.get("status_value"), "recognised_revenue": revenue, "lines": out, "bridges": bridges,
             "all_match": all(l["matches"] for l in out if l["difference"] is not None) and all(b["matches"] for b in bridges),

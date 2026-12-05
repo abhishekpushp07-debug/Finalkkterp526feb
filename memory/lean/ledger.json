@@ -2710,10 +2710,15 @@
 "backend/routers/site_trace.py": {
 "lines": 232,
 "module": "routers",
-"note": "",
-"read": [],
+"note": "P2 money: bridges = live card rule",
+"read": [
+[
+1,
+234
+]
+],
 "sha": "3a6b9c86788d",
-"state": "pending"
+"state": "read"
 },
 "backend/routers/site_transfers.py": {
 "lines": 148,

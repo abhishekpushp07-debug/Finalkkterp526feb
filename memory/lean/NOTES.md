@@ -21,6 +21,25 @@
   Note (not changed): the portal's after-change fingerprint covers only owner_app/ + client_portal/ code; report-engine changes
   elsewhere wait for the nightly check. Link opens: check-then-increment (a burst may pass 30 by a few).
 
+## Phase 2 pocket 1+2 - Money + Checking (2026-12-06)
+- naapa: 9 companies, 758 party ledgers: 0 problems (opening + rows = closing, running balance, summary sums, due/advance).
+  Dues Book 536, Site parties 536, Total party dues 420, Party aggregate 536 parties = -ledger closing, 0 differences.
+- naapa: 430 bills + 987 payments (all counting ones): each in its party ledger exactly once with its own amount; 0 Rejected /
+  cancelled rows. Payment = sum of its rows (cash + payment_tds; salary may split in 2 rows); row kinds advance / refund / reversal.
+- naapa: Site trace 69 (9 grand + 60 sites), 993 lines, 207 bridges: 0 problems AFTER fix.
+  * FIXED routers/site_trace.py bridges used the OLD card formula: Total Expense = Bill + Total expense excl suppl;
+    Status = Revenue + Income +/- Transfer Net - Total Expense. The live card (dashboard_widgets, owner rule 2026-11-26) is
+    Bill + Advance to Supplier + Total expense excl suppl + Site transfer kharcha; Status = Revenue + Income + Site transfer income
+    - Total Expense. Before: 7 site traces + 2 grand showed false 'not matching' (ST7301 S1 Site 191,374.81 = advance + transfer).
+    Card numbers untouched (trace only).
+- naapa: Checking: 0 decided entries kept their decision after a content edit (91 decided rows have no decision time: old data).
+  162 drill-downs / 4959 rows: no final Rejected counted; 25 2nd Opinion rows listed and counted; 2 Rejected P2 deals listed at 0
+  named REJECTED in the reference-only p2_receivables list (by design; P2 frozen F4).
+- anumaan: money_sites.py Bill Value differs from plain bills because the v26 live rule builds Bill Value from challans / bill
+  difference (not a fault). Old tests/test_backups_lender_trace.py 4 failures = fixed status numbers from an older data/rule
+  (same 4 as speed regression); bridges now match there (siteA all_match True).
+- Guard: tests/test_lean_money_checking_iter420.py (6 passed, 62s).
+
 ## Do NOT re-run in read-only work (they write by design)
 - tests/test_rejected_govt_iter371.py — re-decides REC00003 / REC00016 (2026-12-06 run: checked -> 2nd Opinion -> checked again,
   by the test's two checkers; numbers unchanged). Its 2 failures on re-run are one-shot expectations.

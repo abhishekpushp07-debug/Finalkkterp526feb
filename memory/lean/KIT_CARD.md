@@ -26,6 +26,13 @@ R = read-only. W = writes (only where written). Login always via `tests/auth_ses
 | speed_load.py | answers/second on one worker, everyday mix | R |
 | speed_writes.py | everyday save flow timing in PR1212 | W (PR1212 only) |
 | ../test_speed_guards_iter416.py | same answers + trip budgets + login code size | R |
+| lean/money_ledgers.py [codes] | every party ledger adds up (opening/rows/closing/running/due-advance) + Dues Book, Site parties, Total party dues, Party aggregate = -closing | R |
+| lean/money_sources.py [codes] | every counting bill/payment in its party ledger once with its amount (payment = cash+TDS rows; reversals/refunds/salary kinds) ; no Rejected/cancelled row | R |
+| lean/money_traces.py [codes] | Site trace grand + every site: lines = entries, bridges add up | R |
+| lean/money_sites.py | Current Status Bill Value vs plain bills (OLD v25 model; v26 live rule differs by design - triage aid only) | R |
+| lean/checking_edits.py | no Checked/2nd Opinion/Rejected kept after a CONTENT edit (audit v2 changed_fields, bookkeeping fields ignored) | R |
+| lean/checking_drills.py [codes] | Current Status drill-downs: no final Rejected counted (reference lists may show it at 0 named REJECTED); 2nd Opinion listed | R |
+| ../test_lean_money_checking_iter420.py | the 5 above on ST7301/FU1750/WA2606/PR1212 + trace bridge labels | R |
 
 ## Work rule (every pocket)
 Before: 3–6 checks fixed (a count, a test, a number). After: proof from a real run. Same check fails 3 times -> stop, say why.
