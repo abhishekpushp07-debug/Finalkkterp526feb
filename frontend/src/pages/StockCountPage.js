@@ -17,6 +17,9 @@ import axios from '../services/managedAxios';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { todayIST } from '../utils/istDate';
 import { StockMovedDialog } from '../components/stock/StockMovedDialog';
+import { StockCountEditPanel } from '../components/stock/StockCountEditPanel';
+import { ScopedControl } from '../components/access/ScopedControl';
+import { CheckStatusBadge, CheckStatusText, RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -45,6 +48,7 @@ const StockCountPage = () => {
   const [loadingSiteItems, setLoadingSiteItems] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [moved, setMoved] = useState(null);
+  const [recounting, setRecounting] = useState(false);
 
   const loadSessions = useCallback(async () => {
     setLoading(true);
@@ -145,6 +149,9 @@ const StockCountPage = () => {
   // ── Detail View ──
   if (view === 'detail' && selectedSession) {
     const s = selectedSession;
+    const rejected = s.checked_status === 'rejected';
+    const editable = s.status === 'pending' || s.status === 'rejected' || (s.status === 'approved' && rejected && (s.adjustments_withdrawn || !s.items_with_variance));
+    const reload = async () => { setRecounting(false); const res = await api.get(`/api/stock-count/sessions/${s.id}`); setSelectedSession(res.data.session); loadSessions(); };
     return (
       <div className="space-y-4" data-testid="stock-count-detail">
         <div className="flex items-center gap-3">
@@ -156,8 +163,12 @@ const StockCountPage = () => {
             <h1 className="text-lg font-bold text-slate-900">{s.count_no}</h1>
             <p className="text-xs text-slate-500">{s.site_name} &middot; {s.count_date}</p>
           </div>
-          <span className={`ml-auto px-3 py-1 rounded-full text-xs font-medium ${statusColor(s.status)}`}>{s.status}</span>
+          <span className={`ml-auto px-3 py-1 rounded-full text-xs font-medium ${statusColor(s.status)}`} data-testid="stock-count-status">{s.status}</span>
+          <CheckStatusBadge status={s.checked_status} testId="stock-count-check-status" />
+          {editable && !recounting && <ScopedControl as={Button} policy={{ permission: 'operations.stock_count.create' }} size="sm" variant="outline" onClick={() => setRecounting(true)} data-testid="stock-count-edit-btn">Edit</ScopedControl>}
         </div>
+        <RejectedNote status={s.checked_status} testId="stock-count-rejected-note" fix={s.adjustments_withdrawn ? 'Edit karke (stock ka farq hat chuka hai; dobara ginti)' : 'Edit karke (dobara ginti)'} />
+        {recounting && <StockCountEditPanel session={s} onClose={() => setRecounting(false)} onDone={reload} />}
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white border rounded-lg p-3"><p className="text-xs text-slate-500">Total Items</p><p className="text-lg font-bold">{s.total_items}</p></div>
@@ -192,7 +203,7 @@ const StockCountPage = () => {
           </table>
         </div>
 
-        {s.status === 'pending' && (
+        {s.status === 'pending' && !rejected && (
           <div className="flex gap-3 justify-end">
             <Button variant="outline" className="text-red-600 border-red-200 hover:bg-red-50" onClick={() => handleApprove(s.id, false)} data-testid="reject-btn">
               <X className="w-4 h-4 mr-1" /> Reject
@@ -364,6 +375,7 @@ const StockCountPage = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontWeight: 700, color: '#0f172a', fontSize: 13 }}>{s.count_no}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(s.status)}`}>{s.status}</span>
+                  <CheckStatusText status={s.checked_status} testId={`session-check-${s.id}`} />
                 </div>
                 <p style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{s.site_name} · {s.count_date}</p>
               </div>

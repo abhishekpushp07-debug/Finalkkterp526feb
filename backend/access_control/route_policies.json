@@ -6439,6 +6439,18 @@
   "action": "create",
   "endpoint": "routers.finance.settle_advance"
  },
+ "PUT /api/stock-count/sessions/{session_id}": {
+  "kind": "business",
+  "permission": "operations.stock_count.create",
+  "legacy_permissions": [
+   "bill_create"
+  ],
+  "module": "operations",
+  "feature": "stock_count",
+  "action": "create",
+  "endpoint": "routers.stock_count_edit.edit_stock_count",
+  "note": "Owner rule 2026-12 (Edit everywhere; a Rejected entry is fixed by Edit): recount of the same site; same right as making a count. No new right."
+ },
  "POST /api/stock-count/sessions": {
   "kind": "business",
   "permission": "operations.stock_count.create",
@@ -9490,7 +9502,7 @@
   "module": "finance",
   "feature": "roznamcha",
   "action": "edit",
-  "endpoint": "routers.roznamcha.edit_adjustment",
+  "endpoint": "routers.wallet_adjustments.edit_adjustment",
   "note": "Owner rule 2026-12 (Edit everywhere; a Rejected entry is fixed by Edit): wallet adjustment amount / date / reason; admin only, like making one."
  },
  "PUT /api/roznamcha/transfer/{transfer_id}": {

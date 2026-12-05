@@ -337,3 +337,6 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - tests/test_rejected_wallet_entries_iter399.py 6/6. Regressions: wallet/kharcha 8 files 81 passed 6 skipped (known data-state skips);
   iter367/369/369extra pass after fixing iter367's stale assertion (loan_payments_v2 switched on in the loans pocket -> labour_register).
   test_wallet_kharch_maker_checker.py: 15 fail on 401 = obsolete WA2606 login without PIN (Phase 9 test hygiene, not this pocket).
+- Twin Z1 vs Z2 (228 reads, + wallet balances / transfers summary / wallet list): only Checking workload + known order ties differ.
+- Tester iteration_400: backend 9/9 (8/9 first: transfer credit leg labelled 'Wallet top-up' in Checking; label_of now keys on
+  transfer_id, same fix as main agent's) + UI 100%; iter399 + iter400 + iter377 17/17. WALLET ENTRIES POCKET: DONE.

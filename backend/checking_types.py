@@ -37,7 +37,7 @@ TYPES = {
     "site_transfers_v2": dict(label="Site transfer", date="transfer_date", ref="transfer_no", amount="total_amount", site="source_site_id",
                               party="destination_site_name", view="operations.site_transfer.view"),
     "stock_transactions": dict(label="Stock entry", date="txn_date", ref="txn_no", amount="total_amount", site="site_id", view="operations.inventory.view",
-                               filter={"source_bill_id": None, "source_challan_id": None, "txn_type": {"$nin": ["bill_receive", "transfer_in", "opening_stock"]}}),
+                               filter={"source_bill_id": None, "source_challan_id": None, "source_stock_count_id": None, "txn_type": {"$nin": ["bill_receive", "transfer_in", "opening_stock"]}}),
     "stock_counts": dict(label="Stock count", date="count_date", ref="count_no", amount="total_variance_value", site="site_id", view="operations.stock_count.view"),
     "roznamcha_entries": dict(label="Wallet top-up / transfer", date="entry_date", ref="entry_no", amount="amount", site="site_id", party="wallet_name",
                               view="finance.roznamcha.view", filter={"source_module": None, "sub_type": {"$nin": ["EXPENSE", "EXPENSE_REVERSAL"]}}),
@@ -110,7 +110,7 @@ def label_of(kind, doc):
     if kind == "stock_transactions":
         return STOCK_LABELS.get(doc.get("txn_type"), "Stock entry")
     if kind == "roznamcha_entries":
-        return "Wallet transfer" if doc.get("sub_type") == "WALLET_TRANSFER" else "Wallet top-up" if doc.get("entry_type") == "CREDIT" else "Wallet entry"
+        return "Wallet transfer" if doc.get("transfer_id") or doc.get("sub_type") == "WALLET_TRANSFER" else "Wallet top-up" if doc.get("entry_type") == "CREDIT" else "Wallet entry"
     if kind == "fd_cash_movements" and "reversal" in (doc.get("movement_type") or ""):
         return "FD release reversal"
     if kind == "bg_master" and doc.get("status") == "CLOSED":

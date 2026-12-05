@@ -1,0 +1,30 @@
+{
+  "summary": "Phase 3 own wallet entries (transfers + adjustments) Rejected rule tested on preview ST7301 with NEW TEST staff wallets (TEST T39610581 W1..W5), real 31 s reviews. Backend: new file 9 tests; 8/9 passed on the first run. The failure was in Checking labels: the CREDIT leg of a STAFF->STAFF (or any typed) transfer still said 'Wallet top-up', because label_of only checked sub_type=='WALLET_TRANSFER' and the credit leg has sub_type STAFF_TO_STAFF / OFFICE_TO_STAFF etc. I fixed it with one line (checking_types.label_of now also checks transfer_id). After the fix: iter400 + iter399 + iter377 = 17/17 passed. Confirmed working: one decision for both legs; the same first checker cannot give the final Reject through the other leg; a 2nd checker's final Reject on either leg -> both legs 'rejected' + source_rejected, cash back; the 409 'kharch ho chuka' + wallet name for a transfer and for an adjustment CREDIT; the wait clears after the onward transfer is edited; ledger totals/balance leave Rejected lines out; Edit of a Rejected transfer counts it again; adjustment Edit rules (checker 403, transfer leg 404, short reason 422, DEBIT over cash 409, CREDIT edit leaving wallet short 409, Checked needs correction 400, narration 'Adjustment: <reason>', revision +1, flag removed, back to unchecked). Frontend (Owner 9111107301): the ledger shows the 'Rejected: cash wapas' badges with struck amounts, and the cards leave Rejected out (Credit 1000 / Debit 460 / Balance 540). The adjustment Edit dialog opens with the rejected note; Save closes it, the badge goes away and Debit becomes 470. The transfer Edit link opens /roznamcha/transfer?edit=... and shows transfer-edit-rejected-note.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/checking/pending?module=roznamcha_entries (checking_types.label_of)", "issue": "FIXED BY TESTER: the CREDIT leg of a transfer between typed wallets (sub_type STAFF_TO_STAFF / OFFICE_TO_STAFF / SITE_TO_STAFF ...) was labelled 'Wallet top-up' instead of 'Wallet transfer'. Fix: label 'Wallet transfer' when doc.transfer_id is set (or sub_type WALLET_TRANSFER)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AdjustmentEditDialog / RoznamchaTransferPage / ledger filters", "issues": ["The date fields use the browser's native date input (type=date), not the shadcn calendar. This matches the rest of the page, so it is low priority."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_wallet_entries_t2t_iter400.py", "/app/backend/tests/t400_ui_seed_rejected_adjustment.py", "/app/test_reports/pytest/iter400_all.xml"],
+  "action_items": [
+    "Review and keep the one-line label fix in backend/checking_types.py label_of (transfer_id => 'Wallet transfer')."
+  ],
+  "critical_code_review_comments": [
+    "checking_types.label_of keyed the transfer label on sub_type only, but create/edit transfer gives the credit leg a typed sub_type (sub_type_map). Use transfer_id (now fixed).",
+    "edit_adjustment does not need a correction_reason for a 2nd Opinion (flagged) adjustment, only for a Checked one. This matches the transfer edit, but the check trail of a flagged entry is cleared silently (UNCHECK unsets flagged_by etc.). The audit log keeps before_data, so this is acceptable."
+  ],
+  "updated_files": ["/app/backend/checking_types.py (label_of: transfer_id => 'Wallet transfer')", "/app/backend/tests/test_rejected_wallet_entries_t2t_iter400.py (new)", "/app/backend/tests/t400_ui_seed_rejected_adjustment.py (new UI seed helper)"],
+  "success_rate": {"backend": "100% after the label fix (8/9 before)", "frontend": "100%"},
+  "seed_data_creation": "Preview ST7301 only: 5 new TEST staff parties + STAFF wallets 'TEST T39610581 W1..W5' (W1 c709a46f-b225-4d3c-96bc-222eb2ae71a5) with adjustments/transfers; a second set from the regression run (iter400 again + iter399 + iter377, each with its own TAG); 1 extra DEBIT adjustment RZ00126 on W1 (Rejected, then edited via UI). Nothing deleted, live not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the long pytest files with setsid nohup in the background: iter400 takes about 2 min, and the three files together about 5 min. Helpers come from test_rejected_openings_iter396 / test_rejected_stock_iter370. Pending entries carry '_label'. Wallet ledger summary keys: total_credit / total_debit / current_balance."
+}

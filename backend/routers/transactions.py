@@ -1370,6 +1370,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "roznamcha_entries":
         from wallet_entry_rejects import guard as wallet_entry_guard
         await wallet_entry_guard(user, entry, outcome)
+    if module == "stock_counts":
+        from stock_count_rejects import guard as stock_count_guard
+        await stock_count_guard(user, entry, outcome)
     if module in ("bills", "challans"):
         from stock_rejects import guard as stock_guard
         await stock_guard(user, module, entry, outcome)
@@ -1544,6 +1547,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         from wallet_entry_rejects import follow as wallet_entry_follow, sync as wallet_entry_sync
         await wallet_entry_sync(user, entry, fields)
         await wallet_entry_follow(user, entry, outcome)
+    if module == "stock_counts":
+        from stock_count_rejects import follow as stock_count_follow
+        await stock_count_follow(user, entry, outcome)
     if module == "govt_receipts":
         from govt_rejects import follow as govt_follow
         await govt_follow(user, entry, outcome)

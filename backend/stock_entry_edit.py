@@ -38,6 +38,8 @@ def blocked(entry):
         return "Bill / challan / opening ka stock wahin se theek hota hai (us entry ko Edit kariye)."
     if entry.get("transfer_id"):
         return "Site transfer ka stock uski transfer journey se theek hota hai."
+    if entry.get("source_stock_count_id"):
+        return "Stock count ka farq uske stock count se theek hota hai (Stock Count kholkar Edit kariye)."
     if entry.get("usage_type") == "vehicle_fuel":
         return "Vehicle fuel issue ko Return karke nayi entry kariye (meter reading saath judi hai)."
     if entry.get("txn_type") not in EDITABLE:
