@@ -46,6 +46,8 @@ def install_access_guards(app):
                     from .source_checks import check_delegated_read, guard_legacy_report_scope
                     guard_legacy_report_scope(user, path, request.method)
                     check_delegated_read(user, path, request)
+                    from .site_narrow import narrow
+                    narrow(user, path, request)
                     if context is not None:
                         context["authorized_permission"] = key
                 if context is not None:

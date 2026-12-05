@@ -11,7 +11,7 @@ CS8-S6: Real data for operational_kpis (9 KPIs #22-30). 7-8 own queries + derive
 CS8-S7: Real data for adhoc_summary (5 KPIs #31-35). 2 own queries + 3 schema-pending.
 CS8-S8: Real data for adhoc_kpis (6 KPIs #36-41). 3 own queries + 1 schema-pending.
 """
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from deps import get_current_user, db
 from feature_flags import flag_enabled
@@ -1493,6 +1493,9 @@ async def insights_v1(user: dict = Depends(get_current_user)):
     CS8-S8: adhoc_kpis real data (REALDATA_A2).
     Shared Part-B call avoids duplicate queries.
     """
+    if user.get("assigned_site_ids") and not (user.get("is_owner") or user.get("is_admin")):
+        # Same rule as Company detailed analysis: company-wide figures are not for a site-limited person.
+        raise HTTPException(403, "Company Insights needs company-wide access; use the site reports for your sites")
     if not flag_enabled("FF_DASH_INSIGHTS_V1"):
         return JSONResponse(
             content={"error": "FF_DASH_INSIGHTS_V1 is DISABLED", "version": "insights_v1"},

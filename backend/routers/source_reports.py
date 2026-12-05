@@ -90,8 +90,9 @@ async def bank_report(bank_account_id: str, from_date: date, to_date: date, user
     start, end = period(from_date, to_date)
     if not await db.bank_accounts.find_one({"id": bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1}): raise HTTPException(404, "Bank not found")
     from bank_book_report import bank_book_report
-    result = await bank_book_report(user["company_id"], bank_account_id, start, end)
-    return {**result, "from_date": start, "to_date": end, "scope": "Company bank cash, not site allocated"}
+    sites = site_scope(user).get("site_id", {}).get("$in")   # a site-limited person: only entries of his sites, as on /api/reports/bank-book
+    result = await bank_book_report(user["company_id"], bank_account_id, start, end, site_ids=sites)
+    return {**result, "from_date": start, "to_date": end, "scope": "Your sites' bank entries, no company opening" if sites else "Company bank cash, not site allocated"}
 
 
 @router.get("/site-cost", response_model=ReportResult)

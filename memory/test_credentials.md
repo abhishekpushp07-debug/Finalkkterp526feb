@@ -179,3 +179,11 @@ TEST_OPEN_CODE_WA2606: `8203914657`
 | TEST Day1 Owner (company "Day One Rehearsal") | DA2698 | 9313144262 | Owner (signed up through /api/auth/signup/company) | approved |
 - Sign-in PIN = the same preview TEST_LOGIN_PIN as every fictional preview account. Company info for tests: /app/test_reports/day1_company.json.
 - tests/test_day1_fresh_company_iter408.py makes its own "Day1 ... TAG" masters, one challan -> bill, one bank payment per run (left Unchecked).
+
+## Throwaway Phase 12 probe company PR1212 "Probe Audit Co" (fictional, created 2026-12-05 by normal signup, preview only)
+| Name | Company | Phone | Role |
+|------|---------|-------|------|
+| TEST P12 Probe Owner | PR1212 | 9313112120 | Owner (attacker company of tests/tools/p12_write_probe.py) |
+| TEST P12 Site A Person | PR1212 | 9313112121 | employee limited to "P12 Site A ...", holds every grantable right (tests/tools/p12_site_write_probe.py fixture) |
+- PIN = TEST_LOGIN_PIN above. Ids of its sites / entries: /app/test_reports/p12_probe_company.json. Its masters were edited to "probe"
+  by the probes on purpose (junk company: never use it for business checks).

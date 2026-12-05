@@ -839,6 +839,7 @@ async def auto_progress(site_id: str, user: dict = Depends(get_current_user)):
 @router.post("/sites/{site_id}/cascade-check")
 async def cascade_check(site_id: str, user: dict = Depends(get_current_user)):
     """Check for cascading delays."""
+    assert_site_access(user, site_id)   # a site-limited person: only his own sites
     cid = user["company_id"]
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
     plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
@@ -856,6 +857,7 @@ async def cascade_check(site_id: str, user: dict = Depends(get_current_user)):
 @router.post("/sites/{site_id}/run-alerts")
 async def run_alerts(site_id: str, user: dict = Depends(get_current_user)):
     """Generate alerts for the site."""
+    assert_site_access(user, site_id)   # a site-limited person: only his own sites
     cid = user["company_id"]
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
     plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)

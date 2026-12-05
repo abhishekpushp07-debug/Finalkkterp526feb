@@ -829,10 +829,14 @@ async def get_cost_centers(
     user: dict = Depends(get_current_user)
 ):
     """Get cost centers"""
+    from transaction_queries import site_scope
     query = {"company_id": user["company_id"], "status": "active"}
+    scope = site_scope(user, site_id or None)   # a site outside a site-limited person's list: 403
     if site_id:
-        query["site_id"] = site_id
-    
+        query.update(scope)
+    elif scope:   # a site-limited person: his sites' centers and the company-level ones
+        query["$or"] = [scope, {"site_id": {"$in": [None, ""]}}]
+
     centers = await db.cost_centers.find(query, {"_id": 0}).to_list(500)
     return {"cost_centers": centers}
 
@@ -840,6 +844,9 @@ async def get_cost_centers(
 async def create_cost_center(request: CostCenterRequest, user: dict = Depends(require_permission("master_site"))):
     """Create cost center"""
     from feature_flags import flag_enabled
+    from transaction_queries import assert_site_access
+    if request.site_id:
+        assert_site_access(user, request.site_id)   # a site-limited person: only on his own sites
     # FIX A030: Validate site_id and parent_id
     if flag_enabled("FF_VALIDATE_MASTER_FK_V1"):
         if request.site_id:
@@ -873,6 +880,10 @@ async def create_cost_center(request: CostCenterRequest, user: dict = Depends(re
 @router.put("/cost-centers/{center_id}")
 async def update_cost_center(center_id: str, request: CostCenterRequest, user: dict = Depends(require_permission("master_site"))):
     """Update cost center"""
+    from transaction_queries import assert_site_access
+    current = await db.cost_centers.find_one({"id": center_id, "company_id": user["company_id"]}, {"_id": 0, "site_id": 1})
+    for site in {(current or {}).get("site_id"), request.site_id} - {None, ""}:
+        assert_site_access(user, site)   # a site-limited person: neither from nor to another site
     result = await db.cost_centers.update_one(
         {"id": center_id, "company_id": user["company_id"]},
         {"$set": {

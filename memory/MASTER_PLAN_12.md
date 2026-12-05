@@ -103,7 +103,7 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
   WA2606): no money difference (only tie order, CA Excel time, backup age). CA / audit / bank regressions 53 + 1 (a42 review list
   updated for the earlier company:detailed-v7 key bump).
 
-## Phase 11 — January 2027 readiness  [~] 2026-12-05
+## Phase 11 — January 2027 readiness  [x] 2026-12-05
 - Real company start 1 Jan 2027: readiness checklist, data-start guard, monthly pack email scheduling verification (preview).
 - Decision: no data-start guard. Live gets a NEW company in January (LIVE_CLIENT_SETUP.md); Preview data never goes to Live, so there is
   nothing old to fence, and a guard would touch the frozen Bills / Payments entry.
@@ -119,6 +119,46 @@ Status legend: [ ] todo, [~] in progress, [x] done (with proof), [!] blocked (re
   Found + fixed: Bank Book lines missed a bank-form opening dated inside the period (closing tile had it, running balance did not):
   bank_book_report adds that dated opening as its "Opening balance" line (undated openings stay in the opening, as before).
   Regressions: CA book / finance reports / FD-BG cross 36 passed 9 skip; lo2600 suite skips (XX0000 / LO2600 removed 2026-11-14).
+- Independent tester /app/test_reports/iteration_405.json: backend 100% (iter406 5/5, iter407 3/3, iter408 5/5, iter405 loan rates 3/3,
+  iter391 5/5, regressions 47 + 9 skip, its own 11/11: tests/test_t1_iter409_bank_mirror_catchup.py, test_t1_iter409_bank_opening_line.py);
+  UI 100% (DA2698 dashboard / ledger / Bank Book / Checking; ST7301 Bank Book 18 banks 1506 lines, CA Master Book).
+  Its finding fixed: dashboard "N entries pending verification" counted converted challans (their check rides on the bill; Checking
+  skips them): routers/dashboard.py live stats + routers/kpi.py unchecked leave status converted out -> DA2698 dashboard 8 = Checking 8
+  (iter408 asserts it). Its polish note done: Bank Book / Loan interest / Site cost source reports default From = FY start
+  (utils/istDate.fyStartIST, was 1 Jan). Left as is (decided): bank form has no Dr/Cr choice (a minus amount already gives an OD
+  opening); the 1506-line table draws at once (fast enough; Excel / PDF carry the lines, CSV is the bank summary by design).
+- Old invariant tests (frr_campaign I2) count 92 "negative bills": all belong to a synthetic parity-* company id, no real company;
+  negative payments are reversal minus lines (owner design). Old no-PIN suites (frr_campaign, iter199, auth_no_password) = 401 / 422.
+PHASE 11 DONE (2026-12-05).
 
-## Phase 12 — Deep API Audit (last, owner order)  [ ]
+## Phase 12 — Deep API Audit (last, owner order)  [~] 2026-12-05
 - Every /api route: permission policy, company / site isolation, client-portal privacy, ObjectId-safe responses, error texts.
+- 12.1 Registry: 1023 live routes = 1023 baseline (access_control/route_policies.json), 0 unreviewed, 0 stale. Kinds: business 864,
+  self 91, public 36, platform 32. All 32 platform routes carry require_ceo. 36 public reviewed one by one: cron (bearer), CA portal
+  (hashed link + 6-digit code, lock after tries, Emergency Lock), client portal (key / one-time open link / session), morning-mail
+  confirm/stop (token), owner-app phone link/open/unlink (paced, unknown device = no-op), health/readyz/livez (no host, no secrets),
+  login / signup / pin/create (rate limit). Seed + CI runners need ENABLE_TEST_TOOLS=1 (not set) -> 403. Factory reset retired (CEO, 410).
+- 12.2 No sign-in: tests/tools/p12_noauth_probe.py, 987 non-public routes x (no token, bad token) = 1974 calls, all 401/403 (guard runs
+  before body parsing, so no handler work). Re-run after the fixes: same.
+- 12.3 Company isolation: tests/tools/p12_cross_company_probe.py, DA2698 Owner calls all 599 GET routes with ST7301 ids in path and
+  filters (x2) -> 0 leaks of 453 ST7301 names / numbers / company id, 0 5xx (positive control: ST7301 Owner sees them). Writes:
+  tests/tools/p12_write_probe.py, throwaway company PR1212 (Probe Audit Co, fictional) sends 215 id-carrying write routes with DA2698
+  ids + schema-built bodies -> DA2698 byte-for-byte unchanged; the 5 "200" were own-company jobs (fmt / month) or empty WP checks.
+  Static: tests/tools/p12_static_company_filters.py (432 dict filters without company_id: id lookups after a company-checked read).
+- 12.4 Site isolation (site-limited person): tests/tools/p12_site_scope_probe.py (entry numbers) + tests/tools/p12_site_twin.py
+  (answers with every OTHER site's entries taken away for the read and put back; FU1750 / JO2026 / NI0901 / PR1212). FIXED:
+  dashboard recent-activity; outstanding payables / receivables / receivable-entries (site_scope); company-insights insights_v1 = 403
+  (same rule as Company detailed analysis; website never calls it); Real Stock Status (FROZEN F1: input narrowed before the handler,
+  access_control/site_narrow.py, handler untouched); expense-category options; site-transfer KPIs 1-8 (only transfers touching his
+  sites; stock of his source sites only); source Bank Book R02 = site view for him (same as /api/reports/bank-book); work-programme
+  cascade-check / run-alerts (assert_site_access); PUT /api/sites/{other} (403); cost centers list / create / update; receivable entry
+  create / update. After: all twins clean except DECIDED-OK: 403 vs 404 on other-site entry status (no content), supplier last-rate
+  helper (company-wide price memory for entry forms), Factory Cash Wallet meta (company cash), party masters (company-level list).
+  Same-company write probe (PR1212 site-A person with all 246 grantable keys): 57 id routes + 39 create routes with site B -> site B
+  unchanged, 0 creations. Test: tests/test_p12_site_scope_iter410.py 8/8.
+- 12.5 Owner sweep ST7301 (tests/tools/p12_owner_sweep.py): 599 GET, 0 5xx, 0 raw _id / ObjectId; slow > 8 s under load: backups excel
+  / file, lender statement month, rule-change excel, site-trace (26 s), owner-app check (11 s).
+- Noted, not changed (owner's existing design): a person with no PIN yet can make it from company code + phone (first sign-in rule);
+  /api/users lists all users to a site-limited person (F2, owner-app uses access-control); async export job keeps str(error);
+  Hinglish texts in portal / tracking refusals are existing choices. Regression after fixes: 110 passed 4 skip (site inactive,
+  phase2 steps, client portal guard / p3, owner app p2 / p3, canonical, cache identity, day1, iter410); earlier batch 106 passed.

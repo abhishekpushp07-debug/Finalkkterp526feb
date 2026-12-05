@@ -559,7 +559,8 @@ async def party_type_options(
 @router.get("/filter-options/expense-categories")
 async def expense_categories_options(user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    cats = await db.expenses.distinct("category", {"company_id": cid})
+    from transaction_queries import site_scope
+    cats = await db.expenses.distinct("category", {"company_id": cid, **site_scope(user)})   # a site-limited person: own sites' categories
     return {"categories": sorted([c for c in cats if c])}
 
 

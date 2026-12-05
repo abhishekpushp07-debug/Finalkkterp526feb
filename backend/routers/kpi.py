@@ -86,7 +86,7 @@ async def get_kpi_pack(
             rc_amt, pending_users
         ) = await asyncio.gather(
             db.challans.count_documents(ch_q),
-            db.challans.count_documents({**ch_q, "checked_status": "unchecked"}),
+            db.challans.count_documents({**ch_q, "checked_status": "unchecked", "status": {"$ne": "converted"}}),   # converted: checked via its bill
             db.challans.aggregate([{"$match": ch_q}, {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1),
             db.bills.count_documents(bl_q),
             db.bills.count_documents({**bl_q, "checked_status": "unchecked"}),

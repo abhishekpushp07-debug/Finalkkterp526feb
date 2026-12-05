@@ -10,6 +10,7 @@ import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc
 from rejected_rule import counted, counting
+from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api/outstanding", tags=["Outstanding"])
 
@@ -43,7 +44,7 @@ async def outstanding_payables(
 ):
     """Universal Outstanding Payables — Bills minus Payments, per party. Optimized with aggregation."""
     cid = user["company_id"]
-    sites = _parse(site_ids)
+    sites = site_scope(user, site_ids or None).get("site_id", {}).get("$in", [])   # a site-limited person: own sites only
     pt_filter = _parse(party_types)
     p_filter = _parse(party_ids)
     pm = await _party_map(cid)
@@ -193,7 +194,7 @@ async def outstanding_receivables(
 ):
     """Universal Outstanding Receivables — Expected minus Received."""
     cid = user["company_id"]
-    sites = _parse(site_ids)
+    sites = site_scope(user, site_ids or None).get("site_id", {}).get("$in", [])   # a site-limited person: own sites only
     type_filter = _parse(receivable_types)
 
     import asyncio as _aio
@@ -337,8 +338,7 @@ class ReceivableEntryRequest(BaseModel):
 
 @router.get("/receivable-entries")
 async def list_receivable_entries(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
-    q = {"company_id": user["company_id"]}
-    if site_id: q["site_id"] = site_id
+    q = {"company_id": user["company_id"], **site_scope(user, site_id or None)}
     entries = await db.receivable_entries.find(q, {"_id": 0}).sort("created_at", -1).to_list(500)
     pm = await _party_map(user["company_id"])
     sm = await _site_map(user["company_id"])
@@ -350,6 +350,8 @@ async def list_receivable_entries(site_id: Optional[str] = None, user: dict = De
 
 @router.post("/receivable-entries")
 async def create_receivable_entry(request: ReceivableEntryRequest, user: dict = Depends(get_current_user)):
+    if request.site_id:
+        site_scope(user, request.site_id)   # a site-limited person: only on his own sites
     entry = {
         "id": str(uuid.uuid4()), "company_id": user["company_id"],
         "party_id": request.party_id, "party_type": request.party_type,
@@ -369,6 +371,9 @@ async def create_receivable_entry(request: ReceivableEntryRequest, user: dict = 
 async def update_receivable_entry(entry_id: str, request: ReceivableEntryRequest, user: dict = Depends(get_current_user)):
     if request.received_amount > request.expected_amount:
         raise HTTPException(status_code=400, detail="Received cannot exceed expected")
+    current = await db.receivable_entries.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0, "site_id": 1})
+    for site in {(current or {}).get("site_id"), request.site_id} - {None, ""}:
+        site_scope(user, site)   # a site-limited person: neither from nor to another site
     pending = request.expected_amount - request.received_amount
     r = await db.receivable_entries.update_one(
         {"id": entry_id, "company_id": user["company_id"]},

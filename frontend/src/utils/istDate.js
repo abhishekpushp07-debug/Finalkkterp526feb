@@ -9,4 +9,6 @@ export const istDate = (when = new Date()) => {
 
 export const todayIST = () => istDate();
 
+export const fyStartIST = () => { const [y, m] = todayIST().split('-').map(Number); return `${m >= 4 ? y : y - 1}-04-01`; };
+
 export const daysAgoIST = days => istDate(new Date(Date.now() - days * 86400000));

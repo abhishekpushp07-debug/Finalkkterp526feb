@@ -83,6 +83,9 @@ def test_checking_queue_and_dashboard(owner, day):
     assert {day["bill"]["id"], day["payment"]["id"]} <= ids
     stats = ok(owner.get(f"{API}/dashboard/stats", timeout=60))
     assert stats["bills"]["total"] >= 1 and stats["payments"]["total"] >= 1 and stats["total_unchecked"] >= 2
+    # every DA2698 challan is converted: its check rides on the bill, so "pending verification" does not count it (same as Checking)
+    assert stats["challans"]["total"] >= 1 and stats["challans"]["unchecked"] == 0
+    assert stats["total_unchecked"] == sum(stats[k]["unchecked"] for k in ("bills", "payments", "expenses"))
 
 
 def test_owner_app_ties(owner, day):

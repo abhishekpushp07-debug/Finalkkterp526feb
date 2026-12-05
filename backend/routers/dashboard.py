@@ -94,9 +94,12 @@ async def _compute_live_stats(cid: str, fd: str, td: str, sites: list):
         query = _q(date_field)
         if collection == "bills": query.update(external_bill_query())
         else: query = counting_for(collection, query)
+        waiting = {"$in": ["$checked_status", ["unchecked", "flagged"]]}
+        if collection == "challans":   # a converted challan is checked through its bill (the Checking queue skips it too)
+            waiting = {"$and": [waiting, {"$ne": ["$status", "converted"]}]}
         rows = await db[collection].aggregate([{"$match": query}, {"$group": {
             "_id": None, "count": {"$sum": 1}, "total": {"$sum": value},
-            "unchecked": {"$sum": {"$cond": [{"$in": ["$checked_status", ["unchecked", "flagged"]]}, 1, 0]}},
+            "unchecked": {"$sum": {"$cond": [waiting, 1, 0]}},
         }}]).to_list(1)
         return rows[0] if rows else {"count": 0, "total": 0, "unchecked": 0}
 
@@ -141,13 +144,14 @@ def _check_drift(mat: dict, live: dict, cid: str, period_fd: str):
 @router.get("/dashboard/recent-activity")
 async def get_recent_activity(limit: int = 10, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    scope = {"company_id": cid, **site_scope(user)}   # a site-limited person sees only his own sites' entries
     import asyncio as _aio
 
     # STEP 8 FIX: Parallel fetches instead of sequential
     challans_t, bills_t, payments_t = await _aio.gather(
-        db.challans.find({"company_id": cid}, {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
-        db.bills.find({"company_id": cid}, {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
-        db.payments.find({"company_id": cid}, {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5),
+        db.challans.find(scope, {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
+        db.bills.find(scope, {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
+        db.payments.find(scope, {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5),
     )
 
     activities = []

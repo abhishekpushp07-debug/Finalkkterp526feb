@@ -9,12 +9,19 @@ from collections import defaultdict
 
 from deps import db, get_current_user
 from rejected_rule import counting
+from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api/site-transfer-kpi", tags=["Site Transfer KPIs"])
 
 
-async def _fetch_transfers(cid, source_site_id=None, dest_site_id=None, item_name=None, status=None, date_from=None, date_to=None):
-    q = {"company_id": cid}
+def _ends(user):
+    """A site-limited person sees only transfers that start or end at one of his own sites."""
+    allowed = site_scope(user).get("site_id", {}).get("$in")
+    return {"$or": [{"source_site_id": {"$in": allowed}}, {"destination_site_id": {"$in": allowed}}]} if allowed else {}
+
+
+async def _fetch_transfers(cid, source_site_id=None, dest_site_id=None, item_name=None, status=None, date_from=None, date_to=None, scope=None):
+    q = {"company_id": cid, **(scope or {})}
     if source_site_id:
         q["source_site_id"] = source_site_id
     if dest_site_id:
@@ -31,12 +38,10 @@ async def _fetch_transfers(cid, source_site_id=None, dest_site_id=None, item_nam
     return transfers
 
 
-async def _fetch_accounting(cid, entry_type=None, site_id=None, date_from=None, date_to=None):
-    q = {"company_id": cid}
+async def _fetch_accounting(cid, entry_type=None, site_id=None, date_from=None, date_to=None, user=None):
+    q = {"company_id": cid, **site_scope(user, site_id or None)}
     if entry_type:
         q["entry_type"] = entry_type
-    if site_id:
-        q["site_id"] = site_id
     if date_from:
         q["entry_date"] = {"$gte": date_from}
     if date_to:
@@ -50,7 +55,6 @@ async def _fetch_accounting(cid, entry_type=None, site_id=None, date_from=None, 
 async def filter_options(user: dict = Depends(get_current_user)):
     """Get all available filter options for dropdowns."""
     cid = user["company_id"]
-    from transaction_queries import site_scope
     allowed = site_scope(user).get("site_id", {}).get("$in")
     sites = await db.sites.find({"company_id": cid, **({"id": {"$in": allowed}} if allowed is not None else {})},
                                 {"_id": 0, "id": 1, "name": 1}).to_list(500)
@@ -77,7 +81,7 @@ async def kpi_summary(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to)
+    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to, scope=_ends(user))
     total_qty = sum(sum(li.get("quantity", 0) for li in t.get("line_items", [])) for t in transfers)
     total_val = sum(t.get("total_amount", 0) for t in transfers)
     by_status = defaultdict(lambda: {"count": 0, "value": 0})
@@ -112,7 +116,7 @@ async def kpi_site_volume(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to)
+    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to, scope=_ends(user))
     sites_map = {}
     for t in transfers:
         src = t.get("source_site_name", "Unknown")
@@ -158,7 +162,7 @@ async def kpi_item_register(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to)
+    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to, scope=_ends(user))
     items = defaultdict(lambda: {"unit": "", "total_qty": 0, "total_value": 0, "transfer_count": 0, "avg_rate": 0, "routes": set()})
     for t in transfers:
         route = f"{t.get('source_site_name', '?')} → {t.get('destination_site_name', '?')}"
@@ -200,7 +204,7 @@ async def kpi_income(
     user: dict = Depends(get_current_user)
 ):
     cid = user["company_id"]
-    entries = await _fetch_accounting(cid, "income_from_transfer", source_site_id, date_from, date_to)
+    entries = await _fetch_accounting(cid, "income_from_transfer", source_site_id, date_from, date_to, user)
     total_income = sum(e.get("amount", 0) for e in entries)
     by_site = defaultdict(lambda: {"count": 0, "amount": 0})
     by_month = defaultdict(lambda: {"count": 0, "amount": 0})
@@ -245,7 +249,7 @@ async def kpi_cost(
     user: dict = Depends(get_current_user)
 ):
     cid = user["company_id"]
-    entries = await _fetch_accounting(cid, "cost_from_transfer", dest_site_id, date_from, date_to)
+    entries = await _fetch_accounting(cid, "cost_from_transfer", dest_site_id, date_from, date_to, user)
     total_cost = sum(e.get("amount", 0) for e in entries)
     by_site = defaultdict(lambda: {"count": 0, "amount": 0})
     by_month = defaultdict(lambda: {"count": 0, "amount": 0})
@@ -289,7 +293,7 @@ async def kpi_valuation_impact(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to)
+    transfers = await _fetch_transfers(user["company_id"], source_site_id, dest_site_id, item_name, status, date_from, date_to, scope=_ends(user))
     total_base = 0
     total_final = 0
     dep_impact = 0
@@ -355,7 +359,7 @@ async def kpi_ageing(
 ):
     cid = user["company_id"]
     # Fetch non-closed transfers
-    q = {"company_id": cid, "status": {"$in": ["requested", "approved", "dispatched"]}}
+    q = {"company_id": cid, "status": {"$in": ["requested", "approved", "dispatched"]}, **_ends(user)}
     if source_site_id:
         q["source_site_id"] = source_site_id
     if dest_site_id:
@@ -421,7 +425,7 @@ async def kpi_stock_utilization(
     user: dict = Depends(get_current_user)
 ):
     cid = user["company_id"]
-    transfers = await _fetch_transfers(cid, source_site_id, dest_site_id, item_name, status, date_from, date_to)
+    transfers = await _fetch_transfers(cid, source_site_id, dest_site_id, item_name, status, date_from, date_to, scope=_ends(user))
 
     # Aggregate transferred qty per source_site + item
     transferred = defaultdict(lambda: defaultdict(lambda: {"qty": 0, "value": 0, "unit": "nos"}))
@@ -435,8 +439,10 @@ async def kpi_stock_utilization(
             transferred[src][iname]["unit"] = li.get("unit", "nos")
             transferred[src][iname]["site_name"] = src_name
 
-    # Get current stock at those sites
-    site_ids = list(transferred.keys())
+    # Get current stock at those sites (a site-limited person: only his own source sites)
+    allowed = site_scope(user).get("site_id", {}).get("$in")
+    site_ids = [s for s in transferred if not allowed or s in allowed]
+    transferred = {s: transferred[s] for s in site_ids}
     if not site_ids:
         return {"kpi_name": "Source Stock Utilization", "tiles": {"sites_analyzed": 0}, "data": []}
 

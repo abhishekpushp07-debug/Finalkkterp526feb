@@ -16,7 +16,7 @@ from feature_flags import flag_enabled
 import party_banks
 from party_banks import PartyBank
 from site_status import money_counted
-from transaction_queries import site_scope
+from transaction_queries import assert_site_access, site_scope
 
 router = APIRouter(prefix="/api")
 
@@ -315,6 +315,7 @@ async def update_site(
     request: SiteRequest,
     user: dict = Depends(require_permission("master_site")),
 ):
+    assert_site_access(user, site_id)   # a site-limited person edits only his own sites (the list shows him only those)
     before = await db.sites.find_one(
         {"id": site_id, "company_id": user["company_id"]}, {"_id": 0},
     )

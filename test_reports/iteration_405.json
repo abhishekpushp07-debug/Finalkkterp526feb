@@ -1,0 +1,48 @@
+{
+  "summary": "Independent regression check of Phase 10 (bank mirror join speed), Phase 11 (dated bank opening line, morning catch-up, Day-1 company journey) and the Phase 3 Rejected loan rate change rule. PREVIEW only, no data deleted. Backend: everything passed. iter406 5/5, iter407 3/3, iter408 5/5, iter405 3/3 (real 31 s Checking rounds), iter391 5/5, F regression 47 passed and 9 skipped on purpose. I also wrote 2 new suites, 11/11 passed. A: in ST7301 and WA2606, every bank follows closing = opening + introduced + credit - debit. The entry lines add up to credit and debit, and the last running balance equals the closing. Every source row that has a payments mirror is missing from the bank book lines (207 rows checked in ST7301, 21 in WA2606). Audit book bank_check matches the bank book in both companies, and the CA book reports open. The joins use the new indexes with no collection scan. B: an opening dated inside the period shows an 'Opening balance' line. An undated opening, or one dated before the period, stays inside the opening balance with no line. C: 3 claims all 'succeeded', all 8 backup results were 'already_done', there were no new backup_records and no new monthly_book mail. The same webhook id twice gives 3 claims; a wrong or missing secret gives 401. UI: as the DA2698 owner, the dashboard, Ledgers (bill 4000, payment 1500, Due 2500), Bank Book (Opening balance 1,00,000 then Payment 1,500 -> 98,500) and Checking (Day1 bills and payments Unchecked) all work. As the ST7301 owner, the bank book (18 banks, 1506 entries) and the CA Master Book load with no page errors. One new mismatch found: the dashboard says '12 entries pending verification' but Checking shows 8.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/dashboard/stats (routers/dashboard.py _compute_live_stats, line ~120; also kpi.py line ~110)", "issue": "total_unchecked counts challans whose status is 'converted' (checked_status stays 'unchecked'). The Checking queue leaves converted challans out (employee_activity.CLASSIC_CHECKING challans status != converted). In DA2698 the dashboard says 12 pending while Checking says 8; the extra 4 are the converted Day1 challans. Across the preview there are 185 such challans. This was likely here before this round, but a Day-1 owner will see two different numbers."},
+      {"endpoint": "POST /api/bank-accounts", "issue": "opening_balance_type (dr / overdraft) is not accepted on the bank form: it is not stored, so an overdraft opening is saved as a plus amount. opening_signed supports 'dr', but the bank model drops it. Only matters if an OD/CC bank opening is needed on 1 Jan."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Dashboard 'Needs attention' vs Checking page", "issue": "Dashboard shows 12 entries pending verification; Checking All Pending shows 8 (same backend cause as above)", "affected_selectors": ["[data-testid=pending-count]"]}
+    ],
+    "design_issues": [
+      {"screen": "/reports/bank-book (SourceReportsPage)", "issues": ["From/To use the browser's own date picker (Input type=date), not the shadcn calendar", "The default From is 1 Jan of this calendar year, not 1 Apr (FY start), while the CA book / ledger use the FY", "All 1506 ST7301 rows draw at once (1519 table rows, no paging): slow on big banks", "The CSV button exports only the bank summary rows, not the entry lines (Excel/PDF have them)"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_t1_iter409_bank_mirror_catchup.py",
+    "/app/backend/tests/test_t1_iter409_bank_opening_line.py",
+    "/app/backend/tests/test_bank_mirror_join_iter406.py",
+    "/app/backend/tests/test_morning_catchup_iter407.py",
+    "/app/backend/tests/test_day1_fresh_company_iter408.py",
+    "/app/backend/tests/test_rejected_loan_rates_iter405.py",
+    "/app/backend/tests/test_rejected_loans_iter391.py",
+    "/app/test_reports/pytest/iter_regress_f.xml"
+  ],
+  "action_items": [
+    "Make dashboard total_unchecked (routers/dashboard.py and routers/kpi.py) leave out converted challans like the Checking queue does, so both numbers match (12 vs 8 in DA2698)",
+    "Optional: accept opening_balance_type on POST /api/bank-accounts if OD/CC banks need a minus opening",
+    "Optional: give the Bank Book page an FY default, paging for big banks, and a CSV with entry lines"
+  ],
+  "critical_code_review_comments": [
+    "bank_ledger.exclude_mirrored: the two $lookup joins with localField/foreignField and a $type string match leave out the same rows as the old $expr $or join in every company (iter406 plus my check). Explain shows salary_payments/loan_payments_v2 use payments_mirror_* with 0 collection scans.",
+    "bank_book_report opening lines: if a bank has opening_events == [] together with a dated opening_balance, no line is added. That is consistent with opening_signed, where events own the opening.",
+    "cron morning_mail: with no X-Webhook-Id and no body run_id, the claim ids fall back to fixed names per day (backup-morning / monthly-book-morning). That is fine as a once-a-day guard."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_t1_iter409_bank_mirror_catchup.py (new)",
+    "/app/backend/tests/test_t1_iter409_bank_opening_line.py (new)"
+  ],
+  "success_rate": {"backend": "100% (all requested suites + 11 new tests)", "frontend": "100% of requested flows; 1 count mismatch on the dashboard"},
+  "seed_data_creation": "Through the normal API only, all in fictional DA2698: one more Day-1 journey from iter408 (TEST Day1 Supplier 8FFC6, Day1 Bank 8FFC6, bill 4000, payment 1500) and 4 TEST banks (TEST T1 Dated/Undated/Early/OD <tag>). The iter405/iter391 suites made their own TEST loan entries in ST7301. 3 cron_runs claims were made per catch-up firing (run ids t1-409-* / t407-*). Nothing was deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use setsid nohup for long suites: a plain & job is killed when the Bash call ends. Export REACT_APP_BACKEND_URL first, because test_wallet_kharch_maker_checker reads it from env. The UI login PIN box is data-testid login-pin (hidden input: click, then keyboard.type). The Bank Book UI (/reports/bank-book) needs a bank picked in source-report-selection (ServerSelect: -trigger/-search/-option-<id>), then source-report-apply. It calls /api/source-reports/bank-book, which uses the same bank_book_report. The CA book is /audit-book?view=book (data-testid ca-book). DA2698 now has 4 Day-1 journeys (8 Unchecked bills and payments)."
+}
