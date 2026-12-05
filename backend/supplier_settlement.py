@@ -144,6 +144,6 @@ async def guard_allocated_bill_edit(user, before, request):
     protected_changed = any(getattr(request, key) != before.get(key, 0) for key in
         ("grand_total", "retention_amount", "withholding_amount", "bill_date", "party_id", "site_id"))
     if protected_changed and (await db.bill_retention_events.find_one({"company_id": user["company_id"], "bill_id": before["id"]}, {"_id": 0, "id": 1})
-        or await db.bill_withholding_remittances.find_one({"company_id": user["company_id"], "bill_id": before["id"]}, {"_id": 0, "id": 1})):
+        or await db.bill_withholding_remittances.find_one(counting({"company_id": user["company_id"], "bill_id": before["id"]}), {"_id": 0, "id": 1})):
         raise HTTPException(409, "Released/remitted invoice terms need a source-linked correction, not a rewrite")
     await allocation_timeline(user, [before["id"]], replacements={before["id"]: fields["initial_payable_amount"]})

@@ -37,6 +37,7 @@ READS = [
     # P2 (Phase 7): dashboard, supplier summary, liabilities, deal list
     ("p2_dashboard", "/p2/dashboard", D), ("p2_supplier", "/p2/supplier-summary", D), ("list_p2_deals", "/p2/deals", {"limit": 2000}),
     # salary family (Phase 3): module screens + reports (lists keep Rejected, named)
+    ("salary_tds_pending", "/salary-tds/pending", {}),
     ("salary_home", "/salary-v2/home-kpis", {}), ("salary_register", "/salary-v2/reports/salary-register", {}),
     ("salary_site_cost", "/salary-v2/reports/site-cost-summary", {}), ("salary_staff_ledger_summary", "/salary-v2/reports/staff-ledger-summary", {}),
     ("salary_payment_status", "/salary-v2/reports/payment-status", {}), ("salary_total", "/salary-v2/reports/total-report", {}),

@@ -146,8 +146,24 @@ async def edit_deposit(user, deposit_id, req):
     before = await db.salary_tds_deposits.find_one({"company_id": cid, "id": deposit_id, "is_deleted": {"$ne": True}}, {"_id": 0})
     if not before:
         raise HTTPException(404, "Salary TDS deposit not found")
-    if before.get("event_type") != "deposit" or not before.get("active"):
+    rejected = before.get("checked_status") == "rejected"
+    if rejected and before.get("reverses_deposit_id"):
+        if not boss(user):
+            raise HTTPException(403, "Only the Owner or a Super Admin can cancel a Salary TDS deposit")
+        from salary_tds_rejects import resend_cancel
+        return await resend_cancel(user, before, dated(req.deposit_date, "Cancel date"), (req.remarks or req.correction_reason).strip())
+    revive = rejected and before.get("reject_withdrawn") and not before.get("active")
+    if before.get("event_type") != "deposit" or not (before.get("active") or revive):
         raise HTTPException(409, "A cancelled deposit or a cancel entry is not edited")
+    if revive:
+        from salary_tds_rejects import free_to_hold
+        await free_to_hold(cid, before, "Edit nahi ho saka")
+        known = {x["id"]: x for x in (await salary_tds.positions(user, today()))[0]}
+        for line in before.get("lines") or []:
+            x = known.get(line["slip_id"])
+            if not x or not x["checked"] or x["due"] != x["tds"] or money(x["tds"]) != money(line["amount"]):
+                raise HTTPException(409, f"Salary TDS of {line.get('staff_name') or 'a staff'} cannot be held again: its slip is not checked, "
+                                         "changed, or its TDS is deposited elsewhere. Leave this deposit Rejected and make a new one")
     reason = req.correction_reason.strip()
     if before.get("checked_status") == "checked" and len(reason) < 3:
         raise HTTPException(400, "A correction reason is required for a checked entry")
@@ -166,7 +182,12 @@ async def edit_deposit(user, deposit_id, req):
               "checked_status": "unchecked", "correction_reason": reason or None, "revision": int(before.get("revision") or 1) + 1,
               "updated_by": user["id"], "updated_by_name": user.get("name") or "", "updated_at": datetime.now(timezone.utc).isoformat()}
     try:
-        await db.salary_tds_deposits.update_one({"company_id": cid, "id": deposit_id, "active": True}, {"$set": update, "$unset": UNCHECK})
+        if revive:
+            update["active"] = True
+        held = await db.salary_tds_deposits.update_one({"company_id": cid, "id": deposit_id, "active": not revive},
+                                                       {"$set": update, "$unset": {**UNCHECK, **({"reject_withdrawn": ""} if revive else {})}})
+        if held.modified_count != 1:
+            raise HTTPException(409, "This Salary TDS deposit changed meanwhile. Open the list again")
     except DuplicateKeyError:
         raise HTTPException(409, "This reference from this bank account is already in a Salary TDS deposit") from None
     after = {**{k: v for k, v in before.items() if k not in UNCHECK}, **update}
@@ -183,6 +204,8 @@ async def cancel_deposit(user, deposit_id, req):
         raise HTTPException(404, "Salary TDS deposit not found")
     if before.get("cancelled_by_id"):
         raise HTTPException(409, "This Salary TDS deposit is already cancelled")
+    from salary_tds_rejects import refuse_cancel
+    await refuse_cancel(cid, before)
     when = dated(req.cancel_date, "Cancel date")
     if when < before["deposit_date"]:
         raise HTTPException(400, "Cancel date cannot be before the deposit date")

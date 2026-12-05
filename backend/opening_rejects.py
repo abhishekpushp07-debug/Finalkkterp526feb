@@ -22,6 +22,7 @@ WAIT = {
 }
 SHORT = f"Is opening stock ko hatane se site stock shunya se neeche jaata. {WAITS}: pehle aage ki entries theek kariye."
 EDIT = "Yeh opening Rejected hai: pehle Edit karke theek kariye (sahi rakam ke saath dobara post hoga)."
+OWNER = "This master's opening no longer belongs to this entry; it needs a reviewed reconciliation"
 SECOND = "Yeh opening 2nd Opinion mein hai: doosra checker Checking se faisla karega."
 MASTER = {"bank": "bank_accounts", "wallet": "roznamcha_wallets", "party": "parties", "loan": "loans_v2", "fd": "fd_master"}
 
@@ -37,6 +38,13 @@ def withdrawn(entry):
     return entry.get("checked_status") == REJECTED and entry.get("status") == "posted" and bool(entry.get("withdrawn_at"))
 
 
+async def released(cid, eid):
+    """Retention released from this opening and not reversed (releases and their reversals net out)."""
+    rows = await db.bill_retention_events.aggregate([{"$match": counting({"company_id": cid, "bill_id": eid})},
+                                                     {"$group": {"_id": None, "net": {"$sum": "$amount"}}}]).to_list(1)
+    return bool(rows) and round(rows[0]["net"], 2) != 0
+
+
 async def _master(cid, entry):
     return await db[MASTER[entry["kind"]]].find_one({"company_id": cid, "id": entry["entity_id"]}, {"_id": 0})
 
@@ -46,13 +54,15 @@ async def guard(user, entry, outcome):
     if outcome != REJECTED or entry.get("status") != "posted":
         return
     cid, kind, eid = user["company_id"], entry["kind"], entry["id"]
+    if kind in MASTER:
+        source = await _master(cid, entry)
+        if not source or source.get("source_opening_balance_id") != eid:
+            raise HTTPException(409, OWNER)
     if kind == "wallet":
         from opening_edit import wallet_low
-        wallet = await _master(cid, entry)
-        if wallet and wallet.get("source_opening_balance_id") == eid:
-            before, after = await wallet_low(cid, wallet, wallet.get("opening_balance", 0)), await wallet_low(cid, wallet, 0)
-            if after < 0 and after < before:
-                raise HTTPException(409, WAIT["wallet"].format(low=after))
+        before, after = await wallet_low(cid, source, source.get("opening_balance", 0)), await wallet_low(cid, source, 0)
+        if after < 0 and after < before:
+            raise HTTPException(409, WAIT["wallet"].format(low=after))
     elif kind == "stock":
         from stock_rejects import used_at
         row = await db.stock_transactions.find_one(counting({"company_id": cid, "id": entry.get("native_source_id")}), {"_id": 0})
@@ -69,7 +79,7 @@ async def guard(user, entry, outcome):
             raise HTTPException(409, WAIT["government"])
     elif kind in ("supplier_retention", "supplier_tax"):
         if (await db.payments.find_one(counting({"company_id": cid, "allocations.bill_id": eid}), {"_id": 0, "id": 1})
-                or await db.bill_retention_events.find_one({"company_id": cid, "bill_id": eid}, {"_id": 0, "id": 1})
+                or await released(cid, eid)
                 or await db.bill_withholding_remittances.find_one(counting({"company_id": cid, "bill_id": eid}), {"_id": 0, "id": 1})):
             raise HTTPException(409, WAIT["supplier"])
     elif kind == "salary_arrears":
@@ -94,7 +104,7 @@ async def withdraw(user, entry):
     if kind in ("bank", "wallet", "party", "loan", "fd"):
         source = await _master(cid, entry)
         if not source or source.get("source_opening_balance_id") != eid:
-            raise HTTPException(409, "This master's opening no longer belongs to this entry; it needs a reviewed reconciliation")
+            raise HTTPException(409, OWNER)
         fields = {}
         if kind in ("bank", "wallet", "party"):
             fields["opening_balance"] = 0

@@ -15,6 +15,12 @@ async def pending_salary_tds(month: Optional[str] = None, user: dict = Depends(g
     return await deposits.pending(user, month)
 
 
+@router.get("/rejected")
+async def rejected_salary_tds(user: dict = Depends(get_current_user)):
+    from salary_tds_rejects import rejected_list
+    return await rejected_list(user)
+
+
 @router.post("/deposits")
 async def deposit_salary_tds(request: deposits.DepositRequest, user: dict = Depends(get_current_user)):
     return await deposits.record_deposit(user, request)

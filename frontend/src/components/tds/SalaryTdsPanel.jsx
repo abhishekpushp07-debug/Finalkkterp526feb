@@ -1,6 +1,6 @@
 // "Salary TDS" tab of the TDS Register: slip-wise lines (staff, month, cut, deposited, to deposit), the deposits of the period,
 // the "Deposit Salary TDS" button and, for the Owner / Super Admin, "Cancel deposit".
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { SortableTable } from '../reports/SortableTable';
 import { inr } from '../reports/reportFormat';
@@ -8,11 +8,16 @@ import { SALARY_COLS, SALARY_DEPOSIT_COLS } from './tdsColumns';
 import { DepositSalaryTdsButton, canCancelSalaryTds, canDepositSalaryTds } from './DepositSalaryTdsButton';
 import { CancelSalaryTdsDialog } from './CancelSalaryTdsDialog';
 import { EditSalaryTdsDialog } from './EditSalaryTdsDialog';
+import { RejectedSalaryTds } from './RejectedSalaryTds';
+import { salaryTdsApi } from '../../services/salaryTds';
 
 export const SalaryTdsPanel = ({ data, onChanged }) => {
   const { user } = useAuth();
   const [cancelling, setCancelling] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [rejected, setRejected] = useState([]);
+  const loadRejected = useCallback(() => { salaryTdsApi.rejected().then(setRejected).catch(() => setRejected([])); }, []);
+  useEffect(() => { loadRejected(); }, [loadRejected, data]);
   const editColumn = useMemo(() => (canDepositSalaryTds(user) ? [{
     key: 'edit', label: '', total: false,
     render: r => (r.kind === 'Deposit' && !r.cancelled
@@ -37,6 +42,7 @@ export const SalaryTdsPanel = ({ data, onChanged }) => {
       <SortableTable id="tds-salary" rows={data.from_salary} columns={SALARY_COLS} emptyText="Is period ki kisi slip par Salary TDS nahi kata." />
       <h3 className="pt-2 text-sm font-bold text-slate-800">Salary TDS deposits in this period (challan-wise)</h3>
       <SortableTable id="tds-salary-deposits" rows={data.salary_deposits} columns={depositColumns} emptyText="Is period me koi Salary TDS jama nahi hua." />
+      <RejectedSalaryTds rows={rejected} onEdit={setEditing} />
       {editing && <EditSalaryTdsDialog deposit={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); onChanged?.(); }} />}
       {cancelling && <CancelSalaryTdsDialog deposit={cancelling} onClose={() => setCancelling(null)} onDone={() => { setCancelling(null); onChanged?.(); }} />}
     </div>

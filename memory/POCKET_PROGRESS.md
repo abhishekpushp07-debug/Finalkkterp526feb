@@ -288,3 +288,32 @@ Owner choices (ask_human): Lender = "Ledger jaisa poora baaki; drill down me pri
 - Proof: tests/test_rejected_transfers_iter394.py 9/9; tester tests/test_rejected_transfers_t2t_iter395.py 12/12 + UI 100% (iteration_394.json); iter383 + kharcha_live_api 22/22; P vs Q (before/after sweep) identical; R vs S twin (224 reads): only Checking-workflow counts, data-quality, lists, activity feeds differ. Stock put back as found.
 - Kept Rejected fixture: /app/test_reports/salrj/transfer.json (ST00012/2026-27). Do not edit.
 - Next pocket: opening_balances.
+
+## 2026-12-05 — Phase 3 pocket: Opening balances final Rejected — built, self-tested (independent test pending at time of writing)
+- `backend/opening_rejects.py`: a final Rejected POSTED opening is withdrawn (inverse of post_native): bank / wallet / party master opening figure cleared (wallet current_balance less the opening), loan principal_basis back to drawdowns, FD funding_basis back to record_only, loan interest opening pulled, opening stock movement out of site stock + rejected, staff advance doc rejected; government / supplier retention / supplier tax / salary arrears leave readers by the rule (opening_adapters, staff_ledger, receipt_reports, expense_report_sources, supplier_settlement $lookup, approval drafts). Final Reject waits ("Final Reject tab tak ruka") when wallet money already spent, stock used, advance settled, govt receipt event, supplier payment / release / remittance, arrears paid, loan drawdown / repayment, FD release / BG.
+- Edit (opening_edit.py) of a withdrawn opening = re-post with corrected amount (+ quantity for stock), same source and date, back to unchecked (validate_post(repost=True): duplicates exclude itself and Rejected ones; stock's later activity not a conflict). Rejected draft: edited like a draft, then posted. Rejected opening: /verify (also refused while 2nd Opinion), /post, /settlements, govt receipt actions -> 409 "Edit". Position of a Rejected opening = not effective. first_activity ignores Rejected entries.
+- Frontend: OpeningBalancesPage (red Rejected / 2nd Opinion status, RejectedNote, no Verify / Post / settlement panels for Rejected), OpeningEditForm (amount + quantity open for a Rejected posted opening, note).
+- Checkers 9111107303 / 9111107304 granted masters.opening_balance.view (Owner access save).
+- Proof so far: tests/test_rejected_openings_iter396.py 7/7 (13 kinds, waits, withdraw, edit re-post, refusals, put back); test_opening_edit_iter380 + wallet_spend_edit_iter385 13 passed (6 skips = old fixture state); V vs W twin (224 reads): only Checking-workflow counts / lists / float noise.
+- Independent tester iter (opening): backend 15/15 + UI 100%. Follow-ups done: guard now checks master ownership BEFORE any write
+  (verify is a journaled command, rollback covers rest); retention-release wait = net of counting events (release+reversal nets out).
+  Decision kept: Edit of a 2nd Opinion opening resets Checking (same rule as every module — an Edit is checked fresh).
+  Fixtures pick a free Govt site+component (one live Govt opening per site+component). Reruns: iter396 7/7, waits t2t 7/7, cross t2t 8/8.
+- OPENINGS POCKET: DONE.
+
+## 2026-12-05 — Phase 3 pocket: TDS deposits (salary_tds_deposits; bill_withholding_remittances already from Phase 5)
+- RULE_ON += salary_tds_deposits (bank book, bank ledger, site money, audit (CA) / Tally, opening first-activity follow via counting_for);
+  salary_tds.positions + deposit_marks wrapped (TDS register, deposit box, payables, period figures, CA "TDS with Govt", slip marks).
+- salary_tds_rejects.py (P2 precedent): guard = a cancelled deposit is not Rejected (409, Approve; reject the cancel instead);
+  a cancel's final Reject waits while its lines / challan ref are in another live deposit or a slip is Rejected.
+  follow = Rejected deposit -> active False + reject_withdrawn (lines to deposit again); Rejected cancel -> deposit live again
+  (active, uncancelled, back to Checking, rejected_cancels history).
+- Edit (PUT /salary-tds/deposits/{id}): Rejected deposit holds its lines again (refused if lines taken / slip not checked); Rejected
+  cancel is re-sent (Owner / Super Admin, date + reason >= 5). Cancel of a Rejected deposit / of one whose cancel was Rejected -> 409.
+- GET /api/salary-tds/rejected (finance.salary.view, route policy added; only deposits whose every slip the person sees).
+- UI: TDS Register > Salary TDS: red "Rejected — hisaab me nahi gine jaate" box with Edit (RejectedSalaryTds.jsx, manifest key
+  ...RejectedSalaryTds:button:db260b585028); EditSalaryTdsDialog handles a cancel entry (cancel date + reason).
+- Bill TDS: a Rejected Individual TDS deposit no longer blocks a bill's term rewrite (supplier_settlement guard counting()).
+- tests/test_rejected_salary_tds_iter397.py 7/7. Regressions: salary TDS iter327/328/329/330/331/378 34/34; iter374 4/4 after a
+  fixture fix (BILL00136 Rs 30 was used up by kept runs: now Rs 1 -> 2 a run, skip when < 2 left).
+- Kept fixtures: D2 STD00099 Rejected (its line in D4), X5 STD00103 Rejected cancel (D5 live again).

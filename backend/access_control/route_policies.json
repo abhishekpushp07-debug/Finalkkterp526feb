@@ -8535,6 +8535,18 @@
   "endpoint": "routers.salary_tds.pending_salary_tds",
   "note": "Owner plan 2026-11-29 (Salary TDS): the list of Salary TDS still to deposit; same right as seeing Salary. No new right."
  },
+ "GET /api/salary-tds/rejected": {
+  "kind": "business",
+  "permission": "finance.salary.view",
+  "legacy_permissions": [
+   "salary_view"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "view",
+  "endpoint": "routers.salary_tds.rejected_salary_tds",
+  "note": "Owner rule 2026-12 (Rejected counts nowhere): the Rejected Salary TDS deposits / cancels, listed only to Edit; same right as seeing Salary."
+ },
  "POST /api/salary-tds/deposits": {
   "kind": "business",
   "permission": "operations.supplier_settlements.create",

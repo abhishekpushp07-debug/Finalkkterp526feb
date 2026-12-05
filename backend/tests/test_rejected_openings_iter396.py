@@ -8,7 +8,6 @@ import uuid
 from datetime import date, timedelta
 
 import pytest
-
 from auth_session_helper import BASE_URL, login_session
 from test_rejected_stock_iter370 import TODAY, _db
 
@@ -33,6 +32,16 @@ def ok(r):
 def one(collection, eid):
     async def go(db):
         return await db[collection].find_one({"id": eid}, {"_id": 0})
+    return _db(go)
+
+
+def free_govt_site(cid, candidates):
+    """A site + component with no live Govt opening (one live Govt opening per site + component)."""
+    async def go(db):
+        rows = await db.opening_balances.find({"company_id": cid, "kind": "government", "status": {"$in": ["draft", "posted"]},
+                                               "checked_status": {"$ne": "rejected"}}, {"_id": 0, "entity_id": 1, "component": 1}).to_list(None)
+        taken = {(r["entity_id"], r.get("component")) for r in rows}
+        return next(((s, c) for s in candidates for c in ("retention", "tds", "gst", "other") if (s, c) not in taken), None)
     return _db(go)
 
 
@@ -108,7 +117,9 @@ def env():
     o["advance"] = opening(owner, "staff_advance", staff2["id"], 200, site_id=site)
     o["arrears"] = opening(owner, "salary_arrears", salary_staff["id"], 300, site_id=site)
     o["retention"] = opening(owner, "supplier_retention", supplier["id"], 100, site_id=site)
-    o["govt"] = opening(owner, "government", site, 150, site_id=site, component="retention", retention_basis="earned")
+    govt_site = free_govt_site(one("sites", site)["company_id"], [site, other, *sites.values()])
+    if govt_site:
+        o["govt"] = opening(owner, "government", govt_site[0], 150, site_id=govt_site[0], component=govt_site[1], retention_basis="earned")
     o["loan"] = opening(owner, "loan", loan["id"], 1000)
     o["interest"] = opening(owner, "loan_interest_due", loan["id"], 200)
     o["fd"] = opening(owner, "fd", fd["id"], 500)
@@ -170,6 +181,8 @@ def test_bank_book_and_positions_leave_it_out(env):
     assert not banks or float(banks[0].get("closing_balance") or 0) == 0, banks
     pos = ok(call(owner.get, f"{API}/opening-balances/{env['o']['arrears']['id']}/position"))
     assert pos["remaining"] == 0 and pos.get("effective") is False
+    if "govt" not in env["o"]:
+        pytest.skip("every site already has a live Govt opening")
     r = call(owner.get, f"{API}/govt-receipts/{env['o']['govt']['id']}/position")
     assert r.status_code == 409 and "Rejected" in r.text, r.text[:300]
 

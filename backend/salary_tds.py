@@ -57,8 +57,8 @@ async def positions(user, end, site_ids=None):
                               "checked": s.get("checked_status") == "checked", "checking": s.get("checked_status") or "unchecked"}
     if not lines:
         return [], []
-    found = await db.salary_tds_deposits.find({"company_id": user["company_id"], "is_deleted": {"$ne": True}, "deposit_date": {"$lte": end},
-                                               "lines.slip_id": {"$in": list(lines)}}, DEPOSIT_FIELDS).sort([("deposit_date", 1), ("created_at", 1)]).to_list(20000)
+    found = await db.salary_tds_deposits.find(counting({"company_id": user["company_id"], "is_deleted": {"$ne": True}, "deposit_date": {"$lte": end},
+                                                        "lines.slip_id": {"$in": list(lines)}}), DEPOSIT_FIELDS).sort([("deposit_date", 1), ("created_at", 1)]).to_list(20000)
     undone = {d["reverses_deposit_id"] for d in found if d.get("reverses_deposit_id")}
     deposits = []
     for d in found:
@@ -95,8 +95,8 @@ async def deposit_marks(company_id, slip_ids, end=None):
     ids = [i for i in dict.fromkeys(slip_ids) if i]
     if not ids:
         return {}
-    found = await db.salary_tds_deposits.find({"company_id": company_id, "is_deleted": {"$ne": True}, "lines.slip_id": {"$in": ids},
-                                               **({"deposit_date": {"$lte": end}} if end else {})}, DEPOSIT_FIELDS).sort([("deposit_date", 1), ("created_at", 1)]).to_list(20000)
+    found = await db.salary_tds_deposits.find(counting({"company_id": company_id, "is_deleted": {"$ne": True}, "lines.slip_id": {"$in": ids},
+                                                        **({"deposit_date": {"$lte": end}} if end else {})}), DEPOSIT_FIELDS).sort([("deposit_date", 1), ("created_at", 1)]).to_list(20000)
     undone, wanted, out = {d["reverses_deposit_id"] for d in found if d.get("reverses_deposit_id")}, set(ids), {}
     for d in found:
         if d.get("reverses_deposit_id") or d["id"] in undone:

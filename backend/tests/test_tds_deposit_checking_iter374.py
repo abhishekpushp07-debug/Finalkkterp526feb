@@ -1,5 +1,5 @@
 """Iter 374: Phase 5 — an Individual TDS deposit of a bill is its own Checking entry, can be edited, and may carry a future date.
-Owner rule 2026-12. Writes kept TEST deposits on ST7301 BILL00136 (Individual TDS 30, checked); ~70 s (two 31 s reviews).
+Owner rule 2026-12. Writes kept TEST deposits (Rs 2 a run) on ST7301 BILL00136 (Individual TDS 30, checked); ~70 s (two 31 s reviews).
 The checked bill stays checked; the deposit goes to Checking; Edit sends it to Checking again; a final Rejected deposit counts
 nowhere (the bill's deposited / still-to-deposit amounts ignore it) until it is edited."""
 import time
@@ -35,7 +35,9 @@ def decide(person, eid):
 def flow():
     owner, first, second = (login_session("ST7301", p) for p in ("9111107301", "9111107303", "9111107304"))
     start = position(owner)
-    body = {"effective_date": FUTURE, "amount": 10, "bank_account_id": BANK, "reference": f"TEST RJ TDS {uuid.uuid4().hex[:8]}",
+    if start["position"]["withholding_due"] < 2:   # each run keeps Rs 2 deposited on this Rs 30 bill
+        pytest.skip("BILL00136 has no Individual TDS left to deposit")
+    body = {"effective_date": FUTURE, "amount": 1, "bank_account_id": BANK, "reference": f"TEST RJ TDS {uuid.uuid4().hex[:8]}",
             "reason": "TEST Individual TDS deposit, future date"}
     made = owner.post(f"{ROOT}/withholding-remittances", json=body)
     assert made.status_code == 200, made.text
@@ -51,16 +53,16 @@ def test_future_deposit_is_its_own_checking_entry(flow):
     after = position(flow["owner"])
     assert after["checked_status"] == "checked"                   # the bill keeps its check
     assert flow["made"]["remittance"]["checked_status"] == "unchecked" and flow["made"]["remittance"]["remittance_date"] == FUTURE
-    assert round(after["position"]["withholding_remitted"] - flow["start"]["position"]["withholding_remitted"], 2) == 10
+    assert round(after["position"]["withholding_remitted"] - flow["start"]["position"]["withholding_remitted"], 2) == 1
     detail = flow["first"].get(f"{API}/checking/bill_withholding_remittances/{flow['rid']}/detail")
     assert detail.status_code == 200, detail.text
 
 
 def test_edit_changes_it_and_sends_it_to_checking(flow):
     owner = flow["owner"]
-    r = owner.put(f"{ROOT}/withholding-remittances/{flow['rid']}", json={**flow["body"], "amount": 12, "reason": "TEST edit: amount 12"})
+    r = owner.put(f"{ROOT}/withholding-remittances/{flow['rid']}", json={**flow["body"], "amount": 2, "reason": "TEST edit: amount 2"})
     assert r.status_code == 200 and r.json()["remittance"]["checked_status"] == "unchecked", r.text
-    assert round(position(owner)["position"]["withholding_remitted"] - flow["start"]["position"]["withholding_remitted"], 2) == 12
+    assert round(position(owner)["position"]["withholding_remitted"] - flow["start"]["position"]["withholding_remitted"], 2) == 2
     too_much = owner.put(f"{ROOT}/withholding-remittances/{flow['rid']}", json={**flow["body"], "amount": 1000, "reason": "TEST too much"})
     assert too_much.status_code == 409
 
@@ -73,6 +75,6 @@ def test_final_reject_counts_nowhere_until_edited(flow):
     assert position(owner)["position"]["withholding_remitted"] == flow["start"]["position"]["withholding_remitted"]
     rows = position(owner)["remittances"]
     assert any(r["id"] == flow["rid"] and r["checked_status"] == "rejected" for r in rows)   # still listed, named Rejected
-    fixed = owner.put(f"{ROOT}/withholding-remittances/{flow['rid']}", json={**flow["body"], "amount": 12, "reason": "TEST fix after reject"})
+    fixed = owner.put(f"{ROOT}/withholding-remittances/{flow['rid']}", json={**flow["body"], "amount": 2, "reason": "TEST fix after reject"})
     assert fixed.status_code == 200 and fixed.json()["remittance"]["checked_status"] == "unchecked"
-    assert round(position(owner)["position"]["withholding_remitted"] - flow["start"]["position"]["withholding_remitted"], 2) == 12
+    assert round(position(owner)["position"]["withholding_remitted"] - flow["start"]["position"]["withholding_remitted"], 2) == 2

@@ -19665,6 +19665,13 @@
     "line": 19,
     "code": "onClick={() => setEditing(r)}"
   },
+  "components/tds/RejectedSalaryTds.jsx:RejectedSalaryTds:button:db260b585028": {
+    "action": "explicit",
+    "file": "components/tds/RejectedSalaryTds.jsx",
+    "owner": "RejectedSalaryTds",
+    "line": 24,
+    "code": "onClick={() => onEdit(r)}"
+  },
   "components/loans/LoanHistory.jsx:LoanHistory:Button:277897eb8609": {
     "action": "explicit",
     "file": "components/loans/LoanHistory.jsx",
