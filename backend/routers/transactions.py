@@ -1151,7 +1151,8 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
         row = counts.setdefault(e["_module"], {"key": e["_module"], "label": labels.get(e["_module"]) or checking_types.TYPES[e["_module"]]["label"], "count": 0})
         row["count"] += 1
     known = [{"key": k, "label": v} for k, v in labels.items()] + [{"key": k, "label": checking_types.TYPES[k]["label"]} for k in checking_types.allowed(user)]
-    return {"entries": [_light_entry(e) for e in entries] if light else entries, "total": len(entries) + sum(n - PENDING_CAP for n in capped.values()),
+    not_shown = sum(n - counts.get(k, {}).get("count", 0) for k, n in capped.items())
+    return {"entries": [_light_entry(e) for e in entries] if light else entries, "total": len(entries) + not_shown,
             "types": [{**k, "count": capped.get(k["key"]) or counts.get(k["key"], {}).get("count", 0)} for k in known],
             "legacy_total": legacy_total, "capped": capped, "cap": PENDING_CAP}
 
@@ -1171,11 +1172,16 @@ async def _pending_module_entries(user, company_id, modules_to_check, search="",
             query["status"] = {"$ne": "converted"}
         if mod in found:
             query["$and"] = [found[mod]]
-        # Oldest first (newest first when the checker turns the order), up to 500 per type; past that the real total is counted
-        docs = await collection.find(query, {"_id": 0, "line_items": 0}).sort("created_at", -1 if newest else 1).to_list(PENDING_CAP + 1)
+        # Every 2nd Opinion entry is listed; waiting ones oldest first (newest first when the checker turns the order),
+        # up to 500 per type; past that the real total is counted
+        order, keep = (-1 if newest else 1), {"_id": 0, "line_items": 0}
+        flagged, docs = await _asyncio.gather(
+            collection.find({**query, "checked_status": "flagged"}, keep).sort("created_at", order).to_list(PENDING_CAP),
+            collection.find({**query, "checked_status": "unchecked"}, keep).sort("created_at", order).to_list(PENDING_CAP + 1))
         if len(docs) > PENDING_CAP:
             docs = docs[:PENDING_CAP]
             capped[mod] = await collection.count_documents(query)
+        docs = flagged + docs
         for d in docs:
             d["_module"] = mod
         return docs

@@ -1,0 +1,35 @@
+{
+  "summary": "Preview, read-only testing of the 3 fixes. Nothing was checked, rejected, edited or deleted. (B) Checking order button: works in the API and the UI. (A) Reload after a failed screen file: reloads once, never loops, and a failed warm-up never reloads. Speed Phase 2: 3/3 guard tests pass, the 'redis too far ... MongoDB kept' log line is there, and PIN sign-in and lock-out tests pass 7/7. Mobile 360/390 has no sideways scroll. Regressions (2nd Opinion tab, Rejected strip, review window open/close, /settings/sites, /universal-report) all pass.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/checking/pending", "issue": "Only the shown 500 of a capped type count toward the tab numbers, so the All Pending and 2nd Opinion counts change with the order: 2nd Opinion went 36 -> 38 and All Pending 2327 -> 2325 for ST7301. Flagged Payments outside the loaded 500 are missing from the 2nd Opinion tab. The header pending-count stays at 2672 as required. Most likely this already happened before this change."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/checking at 360px", "issues": ["A maker-note element (maker-note-<id>) and its parent div reach 371px, about 11px past the 360px screen. The page itself has no sideways scroll (scrollWidth 360). Cosmetic."]},
+      {"screen": "/checking newest mode", "issues": ["The newest supplier payments (PAY00827/825, S1 Supplier 230741, 05 Dec) are about the 21st card, roughly 2980px down at 1080 height. They are in the first loaded page, but the user has to scroll a little. Expected, since 20 newer test payments come before them."]},
+      {"screen": "/universal-report", "issues": ["The From/To date fields use the browser's own date picker (mm/dd/yyyy), not the shadcn calendar. Not part of this change."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_checking_order_iter428.py", "/app/backend/tests/test_speed_redis_iter427.py", "/app/backend/tests/test_sign_in_pin_iter257.py", "/app/test_reports/pytest/iter428.xml"],
+  "action_items": [
+    "Optional: make the tab counts (All Pending / 2nd Opinion) independent of the 500 window, e.g. count flagged entries on the server, so 2nd Opinion never hides flagged entries past the cap.",
+    "Optional: stop maker-note text from going ~11px past the card edge at 360px."
+  ],
+  "critical_code_review_comments": [
+    "get_pending_entries still sorts the joined entries newest-first on the server. The frontend re-sorts with byOldest and reverses. It is correct but done twice.",
+    "loadEntries runs again on every newestFirst change and has no guard for old answers. Fast double taps could let an older answer overwrite the list. Not reproduced.",
+    "lazyRetry/reloadOnce: verified correct. staleCode matches 'Loading chunk' for both abort and 404-HTML, the 60s sessionStorage guard stops loops, and Screen.preload and routePrefetch swallow errors without reloading."
+  ],
+  "updated_files": ["/app/backend/tests/test_checking_order_iter428.py (new, read-only)"],
+  "success_rate": {"backend": "100% (2/2 new + 3/3 redis + 7/7 PIN)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "None. Read-only. The in-process PIN test resets the WA2606 test accounts' PIN state by design and puts it back.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301: 809 pending payments (capped 500). Oldest window 11-23..11-28, newest window 11-28..12-05, overlap 191. Chunk names in the current build: UniversalReportPage=2586.*.chunk.js, ProjectsSitesPage=6031.*, Bills=1156/bills, Payments=6193/payments. Abort the first 3 requests -> 1 reload, sp-code-reload-at set, page renders. Always 404 -> 6 requests, 1 reload, then the 'Something went wrong' box with Reload Page. Owner-made entries have no Verify button, so use Step Checker to open the review window. Auth: token from POST /api/auth/login put into localStorage 'token'.",
+  "rca of the issue": "A: an old tab asks for a screen file that a new release removed. Fixed by one guarded reload, confirmed by simulating the failed chunk. B: Checking lists oldest first with a 500 cap, so the newest wallet payments were not loaded. Now the capped note sits at the top ('309 aur baaki'), and 'Nayi pehle' loads the newest 500, which include the 05 Dec supplier payments."
+}

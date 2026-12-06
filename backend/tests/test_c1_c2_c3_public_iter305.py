@@ -65,7 +65,7 @@ def test_showcase_rights_non_owner(phone):
 # C3: Checking search past the oldest 500
 def test_checking_deep_search(owner):
     plain = owner.get(f"{BASE_URL}/api/checking/pending", params={"module": "payments"}, timeout=120).json()
-    assert plain["capped"].get("payments", 0) > 500 and len(plain["entries"]) == 500
+    assert plain["capped"].get("payments", 0) > 500 and sum(e.get("checked_status") == "unchecked" for e in plain["entries"]) == 500
     full = owner.get(f"{BASE_URL}/api/payments", params={"limit": 50}, timeout=120)
     assert full.status_code == 200
     rows = full.json() if isinstance(full.json(), list) else (full.json().get("items") or full.json().get("payments") or [])

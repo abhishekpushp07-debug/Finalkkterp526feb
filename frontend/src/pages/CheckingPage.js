@@ -492,7 +492,7 @@ const EntryCardView = ({ entry, user, canCheck, onVerify }) => {
                         )}
                       </div>
                     </div>
-                    <div style={{ display:'flex',alignItems:'center',gap:12,flexShrink:0 }}>
+                    <div style={{ display:'flex',alignItems:'center',justifyContent:'flex-end',flexWrap:'wrap',gap:12,minWidth:0,maxWidth:'100%' }}>
                       <div style={{ textAlign:'right' }}>
                         <p style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0 }}>{formatCurrency(getEntryAmount(entry))}</p>
                         {entry._module === 'payments' && hasTds(entry) && <div className="flex flex-col items-end gap-0.5 mt-0.5"><TdsChip kind={kindOf(entry)} testId={`checking-tds-chip-${entry.id}`} />
