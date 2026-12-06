@@ -84,9 +84,10 @@ const FDPage = () => {
     let cancelled = false;
     setOriginalSource(null); setSourceError('');
     if (requestedSource) api.get(`/api/fd-bg/fd/${encodeURIComponent(requestedSource)}`).then(({ data }) => {
+      const { movements, ...position } = data.position || {};
       if (!cancelled) setOriginalSource({ report_name: 'Original FD', basis: 'Original source record and recorded cash movements',
         period: { from: data.fd.start_date, to: data.fd.close_date || 'Current source' }, sections: {
-          original_record: [data.fd], position: data.position, cash_movements: data.cash_movements, linked_guarantees: data.linked_bgs,
+          original_record: [data.fd], position: { ...position, movements_counted: (movements || []).length }, cash_movements: data.cash_movements, linked_guarantees: data.linked_bgs,
           coverage: { more_cash_movements_available: data.has_more_cash_movements, more_linked_guarantees_available: data.has_more_linked_bgs || false }
         } });
     }).catch(() => { if (!cancelled) setSourceError('Original FD is unavailable or access is denied'); });

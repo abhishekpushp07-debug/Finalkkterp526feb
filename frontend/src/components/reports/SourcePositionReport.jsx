@@ -45,7 +45,7 @@ export const SourceRecordLink = ({ type, id, focus, testId }) => {
   const target = sourcePath(type, id, focus);
   if (!target) return null;
   return <ScopedControl as={Link} policy={{ action: 'navigate' }} navigationTarget={target} to={target} target="_blank" rel="noopener noreferrer"
-    data-testid={testId} className="inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-900 transition-colors" title={`Open original ${type} in a new tab`}>
+    data-testid={testId} className="tap-32 inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-900 transition-colors" title={`Open original ${type} in a new tab`}>
     <ExternalLink size={13} aria-hidden="true" />Original {['fd', 'bg', 'p2_deal'].includes(type) ? type.replace('_deal', '').toUpperCase() : label(type)}
   </ScopedControl>;
 };

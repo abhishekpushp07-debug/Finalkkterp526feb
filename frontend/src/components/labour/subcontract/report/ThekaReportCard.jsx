@@ -61,7 +61,7 @@ export const ThekaReportCard = ({ t }) => {
         <div className="shrink-0 text-right">
           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${t.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>{STATUS[t.status] || t.status}</span>
           <p className="mt-1 text-sm font-black tabular-nums text-slate-900" data-testid={`sc-report-kimat-${t.id}`}>{formatCurrency(t.kimat.total)}</p>
-          <p className="text-[10px] text-slate-500">Fixed {formatCurrency(t.kimat.fixed)} + plan {formatCurrency(t.kimat.by_plan)}</p>
+          <p className="text-[11px] text-slate-500">Fixed {formatCurrency(t.kimat.fixed)} + plan {formatCurrency(t.kimat.by_plan)}</p>
         </div>
       </div>
       <Kaam t={t} />

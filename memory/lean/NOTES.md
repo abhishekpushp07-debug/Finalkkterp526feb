@@ -90,6 +90,15 @@
   waits 1 hour in memory; the 7 AM catch-up does it - 11 succeeded). Production nights not seen from here.
 - Guards: tests/test_lean_portals_iter423.py (2 passed), tests/test_lean_files_backups_iter424.py (4 passed, 201s).
 
+## Phase 2 pocket R - Rejected pill opens its entries (Loans, P2, FD, BG) (2026-12-06)
+- NEW GET /api/rejected-counts/{module} (9 modules: fd_master, fd_cash_movements, bg_master, bg_charges, loan drawdown /
+  repayment / rate change, p2_deals, p2_receipts): same window, walls and query as the pill count; first 200 newest first.
+- UI: pills on /fd /bg /loans /p2 are buttons: the list area shows only those Rejected entries (RejectedRows) with 'Sab dikhao';
+  'Kholo' opens the entry's own place (FD original view, BG detail, loan detail, P2 deal). Checking strip chips of these 9
+  open the same panel (?rejected=<module>, address cleaned). FD original view: position 'movements' JSON -> 'Movements counted'.
+- naapa: rejected_rows.py 23 people (9 owners + 14 limited): 129 pills, 84 rows, 0 problems. iteration_415 passed (no retest).
+- Guard: tests/test_lean_rejected_rows_iter425.py. Left as is (old, LOW): BG detail modal does not close on Escape.
+
 ## Do NOT re-run in read-only work (they write by design)
 - tests/test_rejected_govt_iter371.py — re-decides REC00003 / REC00016 (2026-12-06 run: checked -> 2nd Opinion -> checked again,
   by the test's two checkers; numbers unchanged). Its 2 failures on re-run are one-shot expectations.

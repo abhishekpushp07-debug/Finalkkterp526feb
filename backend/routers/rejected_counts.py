@@ -68,8 +68,8 @@ ROWS = {
     "fd_cash_movements": ("fd_number", "movement_type", "amount", "fd_id"),
     "bg_master": ("bg_number", None, "bg_amount", "id"),
     "bg_charges": ("bg_number", "charge_type", "total_amount", "bg_id"),
-    "loan_disbursements_v2": (None, None, "amount", "loan_id"),
-    "loan_payments_v2": (None, None, "amount_total", "loan_id"),
+    "loan_disbursements_v2": (None, "event_type", "amount", "loan_id"),
+    "loan_payments_v2": (None, "event_type", "amount_total", "loan_id"),
     "loan_rate_events": (None, None, "interest_rate", "loan_id"),
     "p2_deals": ("deal_no", None, "bill_amount", "id"),
     "p2_receipts": ("receipt_no", None, "amount_received", "p2_deal_id"),
@@ -95,7 +95,8 @@ async def shape(module, docs, company_id, field):
         if module == "p2_receipts":
             number = " · ".join(x for x in ((deals.get(d.get("p2_deal_id")) or {}).get("deal_no"), number) if x)
         site = d.get("site_name") or d.get("office_site_name") or (sites.get(d.get("site_id") or d.get("office_site_id")) or {}).get("name")
-        rows.append({"id": d["id"], "date": d.get(field), "no": number or "", "kind": (d.get(kind) or "") if kind else "",
+        what = "reversal" if module == "p2_receipts" and d.get("reverses_receipt_id") else (d.get(kind) or "") if kind else ""
+        rows.append({"id": d["id"], "date": d.get(field), "no": number or "", "kind": what,
                      "amount": d.get(amount), "amount_kind": "rate" if module == "loan_rate_events" else "money",
                      "site": site or "", "reason": d.get("checker_comment") or "", "parent_id": d.get(parent) or ""})
     return rows

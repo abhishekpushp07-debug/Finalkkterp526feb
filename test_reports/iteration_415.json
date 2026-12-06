@@ -1,0 +1,38 @@
+{
+  "summary": "Read-only test of the Rejected rows endpoint and the clickable Rejected pill panel on /fd, /bg, /loans, /p2 for ST7301 Step1 Owner, plus the Checking strip deep links and regressions. Nothing was created, edited, checked, rejected or deleted (window.confirm prompts were auto-dismissed; BG T393E1B1CA13 checked afterwards: still ACTIVE, updated_at not changed). BACKEND: the reference tool tests/tools/lean/rejected_rows.py ST7301 gave 'people 2 problems 0' (http_200=9, http_404=9, 84 rows). The new pytest test_rejected_rows_iter415.py passed 7/7 on the public URL. For the owner, all 9 modules have count == pill (fd_master 5, fd_cash_movements 11, bg_master 2, bg_charges 8, loan_disbursements_v2 8, loan_payments_v2 18, loan_rate_events 3, p2_deals 2, p2_receipts 27), rows == min(count, 200), rows are newest first, each row has exactly {id,date,no,kind,amount,amount_kind,site,reason,parent_id}, amount_kind is 'rate' only for loan_rate_events, and the from/to dates match the badge. bills, staff_advances and unknown modules return 404, and calls with no token return 401/403. The S1 Site Supervisor has NO pills for any of the 9 modules, so all 9 return 404 for him. This means 'only his own sites rows' could not be checked with real rows. FRONTEND (1920 width): on all four pages the pills are BUTTONs. Tapping one swaps the list for the rejected-rows-<module> panel: title 'Sirf Rejected · <label>', range '06 Nov 2026 – 06 Dec 2026 · N entries', and the number of rows equals the pill count for all 9 modules. The active pill is filled rgb(190,18,60) with aria-pressed=true. Both 'Sab dikhao' and tapping the active pill again bring back the table. Kholo works on each page: FD goes to /fd?source=<fd id>; BG opens bg-detail-modal, which closes with bg-detail-modal-close and the panel stays; Loans opens the loan detail and Back returns to /loans with the panel still open; P2 goes to /p2/<deal id>. While the panel is open, the loan cards (24 to 0), the Previous/Next pager, the P2 deals table and the Supplier Summary section are hidden. Rate rows show '9%'. CHECKING: the 9 chips are enabled and each opens its page with the panel already open, with the address cleaned to the bare path. A reload after that shows the normal list, and /fd?rejected=bills is ignored. The bills/payments/challans/govt_receipts chips still open filtered lists. The staff_advances, salary_payments, salary_tds_deposits, other_income, site_transfers_v2, stock_*, labour_register and opening_balances chips are disabled. REGRESSION: /advances and /other-income pills are SPANs. The /bills, /payments, /challans and /receipts badges are buttons and work. /expenses has no badge today because its count is 0. MOBILE 390px on /loans, /p2, /fd, /bg: scrollWidth == clientWidth == 390, no row overflows, 'Sab dikhao' is 40x80, every Kholo is 40px tall, and the pills are 40px tall.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/rejected-counts/{module}", "issue": "Reversal rows carry no kind. loan_payments_v2 rows with event_type 'payment_reversal' and p2_receipts rows with reverses_receipt_id (cancel entries) show as plain negative amounts (e.g. '-₹25.00', '-₹100.00') with an empty 'kind'. Suggestion: ROWS kind for loan_payments_v2 = 'event_type', and for p2_receipts derive 'Reversal' / 'Cancel' when reverses_receipt_id is set."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BG detail modal (ReportModal bg-detail-modal) opened from Kholo", "issue": "Pressing Escape does not close the modal; only the X (bg-detail-modal-close) does. This is probably existing ReportModal/BG behaviour, not part of this change.", "selector": "[data-testid='bg-detail-modal']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/fd, /bg, /loans, /p2 with the Rejected panel open", "issues": ["The page filters (Site/Status/Apply on FD and BG; Search/Status/From/To on Loans; Party/From/To/search and the Deals/Supplier Summary tabs on P2) stay visible but do not affect the panel. Consider hiding or disabling them, or adding a hint.", "The Kholo button is a ghost variant and looks like plain text. An outline style would make it clearer that it can be tapped.", "The floating chat button (bottom right) covers the Kholo button of the row it sits over, on both desktop and mobile. This is an existing global FAB."]},
+      {"screen": "/fd?source=<id> (Original FD view reached by Kholo)", "issues": ["The 'Movements' field shows a raw JSON dump of the movement objects (ids, company_id, created_by and so on). This is an existing view, but Kholo now leads users straight to it."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_rows_iter415.py", "/app/test_reports/pytest/pytest_iter415.xml", "/app/backend/tests/tools/lean/rejected_rows.py"],
+  "action_items": [
+    "Optional: return a kind for reversal/cancel rows in loan_payments_v2 and p2_receipts so negative amounts are explained",
+    "Optional: hide or disable the page filters while the Rejected panel is open",
+    "Optional: make Kholo an outline button; fix the Original FD view's raw JSON 'Movements' field"
+  ],
+  "critical_code_review_comments": [
+    "rejected_counts.get_rejected_rows reuses wanted_for() and rejected_filter(), so the walls and window match the badge exactly. Sorting by (date desc, id asc) is stable and LIMIT is 200. This is good.",
+    "shape(): site lookup uses site_id or office_site_id, but for limited users the wall field is checking_types.TYPES[module]['site']. If a module ever walls on a different field, the shown site name and the wall could differ. This is fine for the current 9 modules.",
+    "RejectedRows: the panel has loading, error and empty states and a 'more than 200' note, and ignores stale responses through the live flag. This is good.",
+    "rejectedPickFromUrl cleans the URL with setTimeout 0. Verified: reload goes back to the normal list, and foreign modules in ?rejected= are ignored."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_rows_iter415.py"],
+  "success_rate": {"backend": "100% (7/7 pytest + lean tool problems 0)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "None. Strictly read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "test_credentials": "ST7301 Step1 Owner and S1 Site Supervisor via auth_session_helper (PIN from test_credentials.md). The UI got its token through localStorage 'token'; no values were printed.",
+  "context_for_next_testing_agent": "Live ST7301 owner counts on 2026-12-06 IST: window 2026-11-06..2026-12-06; FD 5, FD close/release 11, BG 2, BG charge 8, Loan drawdown 8, Loan repayment 18, Loan rate change 3, P2 deal 2, P2 collection 27. S1 Site Supervisor has none of these 9 pills, so the own-sites row filter is only checked by the lean tool and code, not with real rows. Use page.on('dialog', dismiss) on BG/FD pages because the 'Close BG' button uses window.confirm. Close the BG modal with [data-testid=bg-detail-modal-close]; Escape does not close it."
+}

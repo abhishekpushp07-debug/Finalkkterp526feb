@@ -109,7 +109,7 @@ const CeoDashboardPage = () => {
       <div style={{ display:'flex',flexWrap:'wrap',gap:10,marginBottom:4,
         padding:'12px 14px',background:C.bgCard,borderRadius:10,border:`1px solid ${C.border}` }}>
         {/* Date range */}
-        <div style={{ display:'flex',alignItems:'center',gap:6 }}>
+        <div style={{ display:'flex',flexWrap:'wrap',alignItems:'center',gap:6 }}>
           <span style={{ fontSize:9,fontWeight:700,color:C.label,textTransform:'uppercase',letterSpacing:'0.1em' }}>From</span>
           <input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)}
             style={{ height:30,padding:'0 8px',fontSize:11,background:'rgba(255,255,255,0.05)',

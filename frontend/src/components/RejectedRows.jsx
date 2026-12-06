@@ -28,7 +28,7 @@ const RejectedRow = ({ r, onOpen }) => (
     </div>
     <div className="flex items-center gap-1">
       <span className="text-sm font-black text-slate-800" data-testid={`rejected-row-amount-${r.id}`}>{amountText(r)}</span>
-      {onOpen && r.parent_id && <Button type="button" size="sm" variant="ghost" className="min-h-[40px]" onClick={() => onOpen(r)} data-testid={`rejected-row-open-${r.id}`}>Kholo</Button>}
+      {onOpen && r.parent_id && <Button type="button" size="sm" variant="outline" className="min-h-[40px]" onClick={() => onOpen(r)} data-testid={`rejected-row-open-${r.id}`}>Kholo</Button>}
     </div>
   </li>
 );
@@ -44,11 +44,12 @@ export const RejectedRows = ({ module, onClose, onOpen }) => {
     return () => { live = false; };
   }, [module]);
   return (
-    <div data-testid={`rejected-rows-${module}`} className="overflow-hidden rounded-2xl border border-rose-200 bg-white">
+    <div data-testid={`rejected-rows-${module}`} className="mb-16 overflow-hidden rounded-2xl border border-rose-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/60 px-4 py-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm font-black text-rose-800" data-testid="rejected-rows-title"><XCircle className="h-4 w-4" />Sirf Rejected · {data?.label || '…'}</p>
           <p className="text-xs text-slate-500" data-testid="rejected-rows-range">{data ? `${formatDate(data.from)} – ${formatDate(data.to)} · ${data.count} entries · kisi total mein nahi gine` : 'Load ho raha hai…'}</p>
+          <p className="text-[11px] text-slate-400" data-testid="rejected-rows-note">Upar ke filter is list par nahi lagte: apni sab sites, pichhle 30 din</p>
         </div>
         <Button type="button" variant="outline" size="sm" className="min-h-[40px]" onClick={onClose} data-testid="rejected-rows-show-all">Sab dikhao</Button>
       </div>

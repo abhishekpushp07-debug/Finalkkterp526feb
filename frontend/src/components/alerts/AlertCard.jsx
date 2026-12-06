@@ -34,8 +34,8 @@ export const AlertCard = ({ alert, busy, onSeen }) => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {link && <Link to={link} data-testid={`owner-alert-entry-${alert.id}`} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50">Entry kholiye</Link>}
-          <Link to={historyLink(alert.module, alert.record_id)} data-testid={`owner-alert-history-${alert.id}`} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50">History</Link>
+          {link && <Link to={link} data-testid={`owner-alert-entry-${alert.id}`} className="tap-32 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50">Entry kholiye</Link>}
+          <Link to={historyLink(alert.module, alert.record_id)} data-testid={`owner-alert-history-${alert.id}`} className="tap-32 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50">History</Link>
           {alert.seen
             ? <span className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600" data-testid={`owner-alert-seen-${alert.id}`}><Check className="h-3.5 w-3.5" />Dekh liya{alert.seen_by_name ? ` · ${alert.seen_by_name}` : ''}</span>
             : <button type="button" disabled={busy} onClick={() => onSeen(alert.id)} data-testid={`owner-alert-mark-${alert.id}`} className="rounded-full bg-slate-950 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-slate-800 disabled:opacity-50">Dekh liya</button>}

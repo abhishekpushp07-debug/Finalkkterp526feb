@@ -44,6 +44,8 @@ R = read-only. W = writes (only where written). Login always via `tests/auth_ses
 | lean/backup_audit.py [codes] | backup health, newest nightly whole + reopens (recovery test stamps last_check), 30-day keep, nights | R* |
 | lean/schedule_audit.py | crons.yml contract, secret first, 401 without it, night runs | R |
 | ../test_lean_portals_iter423.py / ../test_lean_files_backups_iter424.py | guards for pockets A2 + E | R |
+| lean/rejected_rows.py [codes] | entries behind each Loans/P2/FD/BG pill = the pill (count, window, walls) | R |
+| lean/mobile_audit.py CODE LABEL [routes] | phones 360 + 390: sideways scroll, small taps, cut totals, tiny text, errors (Owner token, opens only) | R |
 
 ## Work rule (every pocket)
 Before: 3–6 checks fixed (a count, a test, a number). After: proof from a real run. Same check fails 3 times -> stop, say why.

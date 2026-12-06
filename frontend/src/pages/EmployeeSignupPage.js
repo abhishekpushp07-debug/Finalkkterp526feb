@@ -211,7 +211,7 @@ const EmployeeSignupPage = () => {
           </button>
         </form>
         <p style={{ fontSize: 12, color: '#64748b', marginTop: 20, textAlign: 'center', position: 'relative', zIndex: 1 }}>
-          Want to create your own company? <Link data-testid="employee-signup-create-company-link" to="/signup/company" style={{ color: '#0d9488', fontWeight: 700, textDecoration: 'none' }}>Create Company</Link>
+          Want to create your own company? <Link data-testid="employee-signup-create-company-link" className="tap-32" to="/signup/company" style={{ color: '#0d9488', fontWeight: 700, textDecoration: 'none' }}>Create Company</Link>
         </p>
         <style>{`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -289,7 +289,7 @@ const EmployeeSignupPage = () => {
           </div>
         ))}
         <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 24 }}>
-          Want to create your own company? <Link data-testid="employee-signup-create-company-link" to="/signup/company" style={{ background: 'linear-gradient(135deg,#0d9488,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 700, textDecoration: 'none' }}>Create Company →</Link>
+          Want to create your own company? <Link data-testid="employee-signup-create-company-link" className="tap-32" to="/signup/company" style={{ background: 'linear-gradient(135deg,#0d9488,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 700, textDecoration: 'none' }}>Create Company →</Link>
         </p>
       </div>
 

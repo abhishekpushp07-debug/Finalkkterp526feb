@@ -151,7 +151,7 @@ const ExpenseReviewPage = () => {
                     <td className="py-2.5 px-3 text-slate-700">
                       {e.paid_to}
                       {e.party_id && <span className="ml-1.5 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-700" data-testid={`individual-chip-${i}`}>INDIVIDUAL</span>}
-                      {e.wallet_payment_id && e.amount > 0 && <Link to={`/payments/${e.wallet_payment_id}`} className="ml-1.5 text-[11px] font-semibold text-teal-700 underline" data-testid={`payment-link-${i}`}>Payment</Link>}
+                      {e.wallet_payment_id && e.amount > 0 && <Link to={`/payments/${e.wallet_payment_id}`} className="tap-32 ml-1.5 text-[11px] font-semibold text-teal-700 underline" data-testid={`payment-link-${i}`}>Payment</Link>}
                       {e.reverses_expense_id && <span className="ml-1.5 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-800">REVERSE</span>}
                       {e.reversal_id && <span className="ml-1.5 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700" data-testid={`reversed-chip-${i}`}>REVERSED</span>}
                     </td>

@@ -195,7 +195,7 @@ const KpiSection = ({ title, icon: Icon, themeIdx, children, visible = true, bad
             <Icon style={{ width: 16, height: 16, color: t.accent }} />
           </div>
           <span style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>{title}</span>
-          {badge && <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${t.shadow},0.12)`, color: t.accent }}>{badge}</span>}
+          {badge && <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${t.shadow},0.12)`, color: t.accent }}>{badge}</span>}
         </div>
         {expanded
           ? <ChevronUp style={{ width: 15, height: 15, color: '#94a3b8' }} />

@@ -224,7 +224,7 @@ const CompanySignupPage = () => {
           </button>
         </form>
         <p style={{ fontSize: 12, color: '#1a3399', marginTop: 20, textAlign: 'center', position: 'relative', zIndex: 1, opacity: 0.8 }}>
-          Already have a company? <Link data-testid="company-signup-login-link" to="/login" style={{ color: '#1a3399', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
+          Already have a company? <Link data-testid="company-signup-login-link" className="tap-32" to="/login" style={{ color: '#1a3399', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
         </p>
         <style>{`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -303,7 +303,7 @@ const CompanySignupPage = () => {
           </div>
         ))}
         <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 24 }}>
-          Already registered? <Link data-testid="company-signup-login-link" to="/login" style={{ background: 'linear-gradient(135deg,#0d9488,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 700, textDecoration: 'none' }}>Sign In →</Link>
+          Already registered? <Link data-testid="company-signup-login-link" className="tap-32" to="/login" style={{ background: 'linear-gradient(135deg,#0d9488,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 700, textDecoration: 'none' }}>Sign In →</Link>
         </p>
       </div>
 

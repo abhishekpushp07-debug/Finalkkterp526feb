@@ -161,7 +161,7 @@ const InventoryDashboardPage = () => {
                 </div>
                 <div className="flex items-center gap-3">
                   {canEdit && ['consumption', 'issue', 'adjustment_plus', 'adjustment_minus'].includes(t.txn_type) && !t.source_bill_id && !t.source_challan_id && !t.transfer_id && t.usage_type !== 'vehicle_fuel' &&
-                    <Link to={`/inventory/entries/${t.id}/edit`} className="text-xs font-semibold text-teal-700 underline" data-testid={`inventory-recent-edit-${t.id}`}>Edit</Link>}
+                    <Link to={`/inventory/entries/${t.id}/edit`} className="tap-32 text-xs font-semibold text-teal-700 underline" data-testid={`inventory-recent-edit-${t.id}`}>Edit</Link>}
                   <CheckStatusBadge status={t.checked_status} testId={`inventory-recent-status-${t.id}`} />
                 </div>
               </div>

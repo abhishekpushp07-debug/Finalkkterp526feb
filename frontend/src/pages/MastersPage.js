@@ -963,7 +963,7 @@ const MastersPage = () => {
               </div>
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="masters-title">Data Masters</h1>
-                {hasPermission('masters.opening_balance.view') && <Link to="/settings/opening-balances" data-testid="masters-opening-balances-link" className="text-sm font-semibold text-teal-700 underline">Opening Balances →</Link>}
+                {hasPermission('masters.opening_balance.view') && <Link to="/settings/opening-balances" data-testid="masters-opening-balances-link" className="tap-32 text-sm font-semibold text-teal-700 underline">Opening Balances →</Link>}
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Unit → Item Category → Item → Party: ek hi list, har jagah</p>
               </div>
             </div>

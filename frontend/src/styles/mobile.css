@@ -673,7 +673,7 @@ html, body, #root {
     font-size: 12px !important;
   }
   .text-xs {
-    font-size: 10px !important;
+    font-size: 11px !important; /* 2026-12-06 screen audit: 10px made small totals hard to read on phones */
   }
 }
 
@@ -696,5 +696,30 @@ html, body, #root {
   /* No shadows (a "screen jaisa" print sheet keeps its card shadows) */
   body:not(.sp-printing) * {
     box-shadow: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHASE 16: TAP TARGETS (2026-12-06 screen audit, phones 360 / 390)
+   Icon buttons at least 32 px wide (height is already 40); links used as taps
+   get 32 px (class tap-32); a checkbox's label is a 32 px tap.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  button:not([role="checkbox"]):not([role="switch"]):not([role="radio"]),
+  [role="button"] {
+    min-width: 32px;
+  }
+  [role="combobox"] button {
+    min-width: 0;
+  }
+  .tap-32 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    min-width: 32px;
+  }
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: 32px;
   }
 }
