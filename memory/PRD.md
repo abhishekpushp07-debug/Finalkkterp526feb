@@ -676,3 +676,12 @@ Next: Phase 2 part 4 - Screens, then Speed.
 - Tests: iteration_416 (found regression), 417 (fixed, found sideways page area), 418 (all fixed, retest_needed false);
   guard backend/tests/test_lean_mobile_iter426.py (2 passed).
 Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book interrupted-row bookkeeping; then Speed.
+
+## 2026-12-06 (g) Mobile polish follow-up (PREVIEW)
+- Taps now must be >= 32 wide AND tall: tap-32 on table expand chevron (ResponsiveTable), red alert close X (Tracking/Owner alert strips),
+  Roznamcha wallet icons, salary payout Edit, lender PDF/Excel icons, Universal Report chapters Clear, Budget month arrows;
+  Parties type tabs smaller side padding on phones; CEO broadcast type tiles minmax 72 px (3 per row on phones, 5 on desktop).
+- Naapa: Owner 238, CEO 14, site-limited 232 page-visits -> 0 sideways (frozen /company-report left), 0 cut, 0 small taps, 0 squeezed, 0 errors.
+  iteration_419: frontend 100%, retest_needed false. Guard test_lean_mobile_iter426 2 passed.
+- Found, NOT changed (auth, needs owner OK): login form's company-code box turns letters to CAPS, the CEO check is exact,
+  so a CEO code with small letters fails from the form ("Invalid credentials") - reproduced on Preview; Live value not checked.
