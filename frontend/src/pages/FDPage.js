@@ -139,8 +139,8 @@ const FDPage = () => {
 
   return (
     <div className="space-y-5" data-testid="fd-page">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-cyan-600 to-blue-700"><Landmark className="w-6 h-6 text-white" /></div>
           <div><h1 className="text-2xl font-bold text-slate-900">Fixed Deposits<RejectedBadges modules={FD_REJECTED} onShow={setRejectedPick} active={rejectedPick} /></h1><p className="text-sm text-slate-500">Asset tracking — NOT expense</p></div>
           <DriveShortcut root="fd" label="FD ka Drive folder" />

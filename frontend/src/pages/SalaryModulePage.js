@@ -305,7 +305,7 @@ const PayrollRunPage = () => {
         <div><h1 className="text-xl font-bold text-slate-900">Run Payroll</h1><p className="text-xs text-slate-500">Generate salary slips for all active staff</p></div>
       </div>
       <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-        <div className="flex items-end gap-4">
+        <div className="flex flex-wrap items-end gap-4">
           <div><label className="text-xs text-slate-500 block mb-1">Payroll Month *</label><Input type="month" value={month} onChange={e => setMonth(e.target.value)} className="w-48" data-testid="payroll-month" /></div>
           <Button onClick={runPayroll} disabled={running} className="bg-emerald-600 hover:bg-emerald-700" data-testid="run-payroll-btn">
             {running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Play className="w-4 h-4 mr-2" />}
@@ -396,7 +396,7 @@ const SalarySlipsPage = () => {
           <div className="p-2 rounded-lg bg-amber-600"><FileText className="w-5 h-5 text-white" /></div>
           <div><h1 className="text-xl font-bold text-slate-900">Salary Slips<RejectedBadges modules={['salary_slips']} /></h1><p className="text-xs text-slate-500" data-testid="salary-slips-count">{sourceId ? slips.length : paging.total} slips</p></div>
         </div>
-        <div className="flex gap-2 items-end">
+        <div className="flex flex-wrap gap-2 items-end">
           <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" disabled={!!sourceId} value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
           {!sourceId && <DepositSalaryTdsButton month={month} onDone={loadSlips} className="h-9" />}
           {!sourceId && <CompanyLogoButton className="h-9" />}

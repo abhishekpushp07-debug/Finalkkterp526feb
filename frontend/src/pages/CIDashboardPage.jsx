@@ -97,7 +97,7 @@ export default function CIDashboardPage() {
   return (
     <div className="space-y-6 p-1" data-testid="ci-dashboard">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Shield className="w-6 h-6 text-blue-400" />
           <h1 className="text-xl font-bold text-slate-900 tracking-tight">CI Pipeline</h1>
@@ -190,8 +190,8 @@ export default function CIDashboardPage() {
           <CardContent className="space-y-2">
             {latest.failures.map((f, i) => (
               <div key={i} data-testid={`ci-failure-${i}`} className="p-3 rounded-md bg-red-500/5 border border-red-500/20">
-                <div className="text-xs font-mono text-red-300">{f.test}</div>
-                {f.error && <div className="text-xs font-mono text-red-400/70 mt-1">{f.error}</div>}
+                <div className="text-xs font-mono text-red-300 break-all">{f.test}</div>
+                {f.error && <div className="text-xs font-mono text-red-400/70 mt-1 break-all">{f.error}</div>}
                 {f.suite && <div className="text-xs text-zinc-500 mt-1">Suite: {f.suite}</div>}
               </div>
             ))}

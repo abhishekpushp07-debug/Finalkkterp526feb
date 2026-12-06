@@ -218,7 +218,7 @@ const CeoBroadcastPage = () => {
 
             {/* Type selector */}
             <F label="Message Type">
-              <div className="grid grid-cols-3 sm:grid-cols-5" style={{ gap:6 }}>
+              <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(84px,1fr))',gap:6 }}>
                 {Object.entries(TYPE_CFG).map(([k,v])=>(
                   <button key={k} onClick={()=>setForm(p=>({...p,type:k,emoji:v.emoji}))}
                     style={{ padding:'7px 4px',borderRadius:8,border:`1px solid ${form.type===k?v.accent:C.border}`,

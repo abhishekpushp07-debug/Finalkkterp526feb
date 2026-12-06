@@ -25,8 +25,14 @@ PROBE = r"""() => {
   const shown = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom > 0 && r.top < 20000; };
   const name = e => (e.getAttribute('data-testid') || e.getAttribute('aria-label') || (e.innerText || e.value || '').trim().slice(0, 30) || e.tagName).replace(/\s+/g, ' ');
-  const scrolls = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(p).overflowX) && p.getBoundingClientRect().right <= vw + 1) return true; } return false; };
+  const main = document.querySelector('[data-testid=app-main-content]');   // the page area scrolls on its own (document width stays = phone)
+  const edge = main ? Math.min(vw, main.getBoundingClientRect().right) : vw;
+  out.mainSide = main ? Math.max(0, main.scrollWidth - main.clientWidth) : 0;
+  const scrolls = e => { for (let p = e.parentElement; p && p !== document.body && p !== main; p = p.parentElement) {   // a deliberate inner scroller:
+    const s = getComputedStyle(p);                                                                               // a table/grid box or a one-row strip
+    if (!/(auto|scroll)/.test(s.overflowX) || p.getBoundingClientRect().right > edge + 1) continue;
+    const t = e.closest('table, [role=grid]');
+    return !!(t && p.contains(t)) || (s.display.includes('flex') && s.flexWrap === 'nowrap' && s.flexDirection.startsWith('row')); } return false; };
   const ellipsis = e => [e, ...e.querySelectorAll('*')].some(x => getComputedStyle(x).textOverflow === 'ellipsis');
   const pinned = (start, top) => { for (let p = start; p && p !== top; p = p.parentElement) if (getComputedStyle(p).position === 'absolute') return true; return false; };
   const textOut = e => { const r = e.getBoundingClientRect(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);   // visible label text outside its button
@@ -36,8 +42,9 @@ PROBE = r"""() => {
     for (const x of e.querySelectorAll('svg, img, div, span')) { const q = x.getBoundingClientRect();   // icons / bars pushed out too
       if (q.width > 0 && !pinned(x, e) && !x.parentElement.closest('svg')) { const o = Math.max(q.right - r.right, r.left - q.left); if (o > 1) return Math.round(o); } } return 0; };
   for (const e of document.body.querySelectorAll('*')) {
-    const r = e.getBoundingClientRect();
-    if (r.right <= vw + 1 || r.left >= vw - 1 || r.width <= 0 || !shown(e)) continue;   // wholly off-screen drawers are hidden, not cut
+    const r0 = e.getBoundingClientRect(), txt = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    const r = {left: r0.left, width: r0.width, right: txt && getComputedStyle(e).overflowX === 'visible' ? Math.max(r0.right, r0.left + e.scrollWidth) : r0.right};   // long text spilling out of its box
+    if (r.right <= edge + 1 || r.left >= vw - 1 || r.width <= 0 || !shown(e)) continue;   // wholly off-screen drawers are hidden, not cut
     const meaningful = e.matches('button, a[href], input, select, textarea, [role=button]') || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
     if (meaningful && !scrolls(e)) out.wide.push({el: name(e), tag: e.tagName, right: Math.round(r.right), w: Math.round(r.width)});
   }
@@ -129,13 +136,13 @@ def main(argv):
         browser.close()
     os.makedirs("/root/sal/mobile", exist_ok=True)
     json.dump(results, open(f"/root/sal/mobile/{label}.json", "w"), indent=1)
-    bad = [r for r in results if r.get("wide") or r.get("cut") or r.get("errors") or r.get("api_5xx") or r.get("blank") or r.get("signed_out") or r.get("fail") or r.get("writes") or r.get("squeezed")]
-    print(f"pages {len(results)} sideways {sum(1 for r in results if r.get('wide'))} cut {sum(1 for r in results if r.get('cut'))} "
+    bad = [r for r in results if r.get("wide") or r.get("mainSide") or r.get("cut") or r.get("errors") or r.get("api_5xx") or r.get("blank") or r.get("signed_out") or r.get("fail") or r.get("writes") or r.get("squeezed")]
+    print(f"pages {len(results)} sideways {sum(1 for r in results if r.get('wide') or r.get('mainSide'))} cut {sum(1 for r in results if r.get('cut'))} "
           f"errors {sum(1 for r in results if r.get('errors'))} api5xx {sum(1 for r in results if r.get('api_5xx'))} "
           f"blank {sum(1 for r in results if r.get('blank'))} small_taps {sum(r.get('smallCount', 0) for r in results)} "
           f"writes {sum(1 for r in results if r.get('writes'))} squeezed {sum(len(r.get('squeezed') or []) for r in results)} tiny_money {sum(r.get('tinyMoney', 0) for r in results)}")
     for r in bad[:40]:
-        print(" ", r["phone"], r["route"], "width", r.get("width"), "wide", [w["el"] for w in r.get("wide", [])][:3], "cut", r.get("cut", [])[:2],
+        print(" ", r["phone"], r["route"], "width", r.get("width"), "main+", r.get("mainSide"), "wide", [w["el"] for w in r.get("wide", [])][:3], "cut", r.get("cut", [])[:2],
               "errors", r.get("errors", [])[:1], "5xx", r.get("api_5xx", [])[:2], "writes", r.get("writes", [])[:2], "squeezed", r.get("squeezed", [])[:3], "blank" if r.get("blank") else "")
     return 0
 

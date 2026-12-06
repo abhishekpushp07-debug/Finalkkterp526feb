@@ -80,7 +80,7 @@ const OtherIncomePage = () => {
 
   return (
     <div className="space-y-5" data-testid="other-income-page">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600"><TrendingUp className="w-5 h-5 text-white" /></div>
           <div><h1 className="text-xl font-bold text-slate-900">Income from Other Source<RejectedBadges modules={['other_income']} /></h1><p className="text-sm text-slate-500">Service, Rental, FD Interest & other income sources</p></div>

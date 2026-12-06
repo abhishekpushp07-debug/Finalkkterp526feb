@@ -163,8 +163,8 @@ const BGPage = () => {
 
   return (
     <div className="space-y-5" data-testid="bg-page">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700"><Shield className="w-6 h-6 text-white" /></div>
           <div><h1 className="text-2xl font-bold text-slate-900">Bank Guarantees<RejectedBadges modules={BG_REJECTED} onShow={setRejectedPick} active={rejectedPick} /></h1><p className="text-sm text-slate-500">BG tracking — charges ARE site expenses</p></div>
           <DriveShortcut root="bg" label="BG ka Drive folder" />

@@ -302,7 +302,7 @@ const PartiesPage = () => {
       {/* Party Type Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#2563eb" shadow="37,99,235">
-          <div style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ padding: '10px 14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
             <TabsList className="flex-1 flex flex-wrap bg-slate-100/50 rounded-xl p-1" style={{ display: 'grid', gridTemplateColumns: `repeat(${partyTypes.length}, 1fr)` }}>
               {partyTypes.map(type => {
                 const Icon = getIconComponent(type.icon);
