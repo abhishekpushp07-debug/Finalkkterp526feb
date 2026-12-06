@@ -136,3 +136,20 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   iteration_419: frontend 100%, retest_needed false. Guard test_lean_mobile_iter426 2 passed.
 - Found, NOT changed (auth, needs owner OK): login form's company-code box turns letters to CAPS, the CEO check is exact,
   so a CEO code with small letters fails from the form ("Invalid credentials") - reproduced on Preview; Live value not checked.
+
+## 2026-12-06 (h) Live reports: stale files, Checking order, Speed Phase 2 (PREVIEW code; Live after next publish)
+- Live RCA (deployer, read-only): A) Settings / Universal Report error once then OK = browser held old screen files after
+  5 releases that day (old file gone). Fix App.js lazyRetry: after 3 failed tries of a screen file, one quiet reload
+  (sessionStorage 'sp-code-reload-at', at most once a minute); background warm-up never reloads. B) wallet->supplier payment:
+  no data defect on Live (19/19 mirrors ok, pending, far below 500); the new one sat at the bottom of oldest-first list.
+- Checking: owner chose oldest first + 'Nayi pehle' button (GET /api/checking/pending?newest=true sorts the 500 window newest first);
+  the 'X waiting · sabse purani/nayi N · M aur baaki' note moved to the top. Every 2nd Opinion (flagged) entry is now always
+  listed outside the 500 window (tab counts no longer change with the order); total = shown + not shown. Card right part wraps on phones.
+- Speed Phase 2: shared_state.py builds the Upstash TLS address from the saved REST URL + token (REDIS_URL still wins), keys carry
+  a per-database prefix (Preview and Live never mix), and Redis is used only if its median PING <= REDIS_MAX_RTT_MS (30).
+  Preview measured 212 ms -> 'SHARED_STATE|redis too far ... MongoDB kept' (Mongo here 0.3 ms). Live decides at its own start.
+  Guard tests/test_speed_redis_iter427.py (3 passed).
+- Answers given: wallet Category spend is checked in Roznamcha -> Expense Review, not the Checking dashboard. Concurrent Party
+  (Except Suppliers) shows only types where no bill is made (Staff, Lender, and types flagged no_bill); every other type is a
+  bill type and shows on the supplier side. no_bill is read by the rules but there is no switch in the app to set it (open item).
+- Tests: iteration_420 (all pass) + iteration_421 (two minor follow-ups, all pass), retest_needed false.

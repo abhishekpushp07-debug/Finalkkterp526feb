@@ -1,0 +1,16 @@
+{
+  "summary": "Read-only check of the 2 minor fixes from iteration_420 for ST7301 Step1 Owner. Nothing was checked, rejected, edited or deleted. Minor 1 (backend, flagged entries always listed): PASS. GET /api/checking/pending?light=true and &newest=true give the same total (2672), the same 2365 entries, the same 38 flagged ids and the same per-type counts. For each of the 7 older modules, the flagged count on screen equals the DB flagged count (bills 1, payments 2, staff_advances 2, others 0), and unchecked = min(DB count, 500) (payments 500 of 807). capped = {payments: 809}. In newest mode the newest payments come first. In the UI, the badges read All Pending 2327 and 2nd Opinion 38 both before and after tapping checking-order-toggle (Nayi pehle <-> Purani pehle). pending-count stays 2672. The 2nd Opinion tab lists 38 cards, the same as the API. Minor 2 (frontend card wrap): PASS. At 360x780 and 390x844, scrollWidth equals the viewport width. No card child or maker-note goes past the card or screen edge (checked 50 All-tab cards and 38 flagged cards). At 360, 8 cards wrap the note under the amount, inside the card. At 1920x800 all 42+38 amount and note pairs sit on one line. Regressions: PASS. The capped note reads 'Payment: 809 waiting · sabse purani 502 dikh rahi hain · 307 aur baaki' (502 = 500 unchecked + 2 flagged), and 'sabse nayi 502 ...' in newest mode. test_c1_c2_c3_public_iter305.py -k deep_search passes.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_checking_flagged_window_iter421.py", "/app/backend/tests/test_c1_c2_c3_public_iter305.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "_pending_module_entries: the flagged query is capped at PENDING_CAP (500) with no count. If one type ever had more than 500 flagged entries, some would be missed silently, and 'capped' (count_documents of flagged + unchecked) would hide it in total but not in the 2nd Opinion badge. This is unlikely; it is noted only."
+  ],
+  "updated_files": ["/app/backend/tests/test_checking_flagged_window_iter421.py"],
+  "success_rate": {"backend": "100% (7/7 new + 1/1 deep_search)", "frontend": "100%"},
+  "seed_data_creation": "None. Read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301 now: total 2672, entries 2365, All Pending badge 2327, 2nd Opinion 38, payments 809 (807 unchecked + 2 flagged), cards shown 502. In Playwright, go to the absolute URL <base>/checking after setting localStorage 'token'. A relative page.url-based goto landed on 'Page unavailable' because page.url was /login. Card testids are entry-<uuid>, maker-note-<uuid> and entry-first-opinion-<uuid>. The MAKER_NOTE text now reads 'Aapki entry — koi doosra check karega'."
+}
