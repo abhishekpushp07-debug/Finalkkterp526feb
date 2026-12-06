@@ -109,7 +109,7 @@ const ItemMultiPicker = ({ selectedIds, onChange, siteIds = [] }) => {
             <button
               type="button"
               onClick={e => { e.stopPropagation(); onChange([]); }}
-              className="p-0.5 hover:text-red-500"
+              className="tap-32 justify-center p-0.5 hover:text-red-500"
             >
               <X className="h-3.5 w-3.5 text-muted-foreground" />
             </button>

@@ -145,20 +145,20 @@ const OtherExpensesPage = () => {
               return (
                 <div key={t.type} className={`rounded-xl border ${color.border} ${color.bg} overflow-hidden`}>
                   <button type="button" onClick={() => toggleType(t.type)} className="w-full p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg ${color.accent} flex items-center justify-center`}><TrendingDown className="w-5 h-5 text-white" /></div>
-                      <div className="text-left">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className={`w-10 h-10 shrink-0 rounded-lg ${color.accent} flex items-center justify-center`}><TrendingDown className="w-5 h-5 text-white" /></div>
+                      <div className="min-w-0 break-words text-left">
                         <h3 className={`font-bold text-sm ${color.text}`}>{t.label}</h3>
                         <p className="text-[10px] text-slate-500">{detail.source || ''} — {t.count} entries</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-4">
                       <div className="text-right">
                         <p className={`text-lg font-bold ${color.text}`}>{formatCurrency(t.total)}</p>
                         <p className="text-[10px] text-slate-400">{pct}% of total</p>
                       </div>
                       {/* Progress bar */}
-                      <div className="w-16 h-2 bg-white/60 rounded-full overflow-hidden"><div className={`h-full ${color.accent} rounded-full`} style={{ width: `${pct}%` }} /></div>
+                      <div className="hidden w-16 h-2 bg-white/60 rounded-full overflow-hidden sm:block"><div className={`h-full ${color.accent} rounded-full`} style={{ width: `${pct}%` }} /></div>
                       {expanded ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                     </div>
                   </button>

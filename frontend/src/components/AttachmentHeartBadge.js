@@ -23,7 +23,7 @@ export const AttachmentHeartBadge = ({ entityType, entityId, count, size = 'sm',
   return (
     <>
       <button type="button" onClick={e => { e.stopPropagation(); setOpen(true); }}
-        className="relative inline-flex items-center justify-center rounded-lg transition-all hover:scale-110"
+        className="relative inline-flex shrink-0 items-center justify-center rounded-lg transition-all hover:scale-110"
         style={{ width: size === 'sm' ? 32 : 36, height: size === 'sm' ? 32 : 36, background: 'rgba(37,99,235,0.10)' }}
         data-testid={`heart-badge-${entityType}-${entityId}`} title="Photos & documents">
         <Heart className={iconSize} style={{ color: '#2563eb', fill: shown > 0 ? '#2563eb' : 'none' }} />

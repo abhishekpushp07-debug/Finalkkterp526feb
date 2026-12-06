@@ -387,7 +387,7 @@ const CeoCompanyPage = () => {
 
           {/* Tabs */}
           <div style={{ display:'flex',gap:0,marginBottom:20,background:C.bgCard,
-            borderRadius:10,border:`1px solid ${C.border}`,overflow:'hidden' }}>
+            borderRadius:10,border:`1px solid ${C.border}`,overflowX:'auto' }}>
             {TABS.map(tab=>(
               <button key={tab} onClick={()=>setActiveTab(tab)}
                 style={{ flex:1,padding:'10px',border:'none',cursor:'pointer',

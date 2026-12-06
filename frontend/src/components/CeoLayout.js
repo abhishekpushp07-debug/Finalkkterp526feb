@@ -129,7 +129,7 @@ const CeoLayout = () => {
         {/* Mobile top bar */}
         <div className="lg:hidden" style={{ display:'flex',alignItems:'center',justifyContent:'space-between',
           padding:'12px 16px',borderBottom:`1px solid ${C.border}`,flexShrink:0 }}>
-          <button onClick={() => setMobileOpen(true)}
+          <button className="tap-32 justify-center" onClick={() => setMobileOpen(true)}
             style={{ background:'none',border:'none',color:C.text,cursor:'pointer' }}>
             <Menu style={{ width:18,height:18 }} />
           </button>

@@ -1,0 +1,38 @@
+{
+  "summary": "Read-only mobile CSS polish audit (PHASE 16 + font tweaks) at 360x780 and 390x844 (touch emulation) as ST7301 Owner and as CEO, plus a desktop check at 1920x800. Nothing was written: every non-GET /api call was blocked except universal-report/estimate. The tap-32 links (source links, Drive pills, owner-alert Entry/History, stock-ledger source, Roznamcha Payment, Inventory Edit, bank-book back, Masters Opening Balances) are all 32px tall, use 11px text and cause no overlap. The other-income delete icons, budget cell pencils and salary heart buttons are 32x40 and line up. The checkbox labels on universal-report and dues-advance-book are flex and 32px tall. The 11px badge, 'Fixed + plan' and 'Individual TDS' text is fine. /ceo date range wraps. /ceo/broadcasts stacks on phones and shows two columns on desktop. Desktop pages look the same as before. REGRESSION FOUND: the new global rule `button{min-width:32px}` replaces the browser's automatic flex/grid minimum (min-width:auto = width of the content). Text buttons in rows that cannot wrap now shrink below their text, so the text is cut, runs past the right edge or overlaps the next button. I confirmed this by injecting `min-width:auto` (the old behaviour): every case below then went away. mobile_audit.py misses this because it only checks the document's scrollWidth and money text.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "FDPage header", "issue": "'New FD' button is squeezed to 32px (needs 55px) and pushed past the right edge (right edge at x=407 on both 360 and 390 phones). Only a cyan sliver shows, so the main action can barely be tapped. With min-width:auto it was fine.", "selector": "[data-testid=new-fd-btn]", "priority": "HIGH"},
+      {"component": "BG page header", "issue": "'New BG' button squeezed: 32px wide at 360 (needs 55), 46px at 390 (needs 62). It is cut at the right edge ('New' only).", "selector": "[data-testid=new-bg-btn]", "priority": "HIGH"},
+      {"component": "Budget tabs (/budget)", "issue": "The 3 tabs are squeezed to 94px at 360 (need 99-103) and 104px at 390. Text is clipped ('Mahine ka budge') and the tab labels run into each other.", "selector": "[data-testid=budget-tab-month],[data-testid=budget-tab-range],[data-testid=budget-tab-special]", "priority": "HIGH"},
+      {"component": "Salary payroll (/salary/payroll)", "issue": "'Run Payroll' button squeezed to 66px (needs 82) at 360. Its label is cut ('Run Payr'). The parent is 'flex items-end gap-4' and does not wrap.", "selector": "[data-testid=run-payroll-btn]", "priority": "MEDIUM"},
+      {"component": "Work programme matrix (/work-programme/matrix/:siteId)", "issue": "'Add Stage' button squeezed: 55px at 360 (needs 68), 64px at 390 (needs 72). The text 'Add Stag' overlaps the purple 'Save' button.", "selector": "[data-testid=wp-add-stage]", "priority": "MEDIUM"},
+      {"component": "CEO Broadcasts compose: Message Type grid", "issue": "The grid is repeat(5,1fr) with 9px text. The tiles are now 42px wide at 360 and 48px at 390, while 'Announcement' needs 73px. Its text overlaps the 'Offer' tile, and 'Maintenance' is cut by the tile and card edge. This breaks the 'nothing cut' claim for /ceo/broadcasts. Before PHASE 16 the row ran past the card instead (Maintenance was cut off), so this was already broken; stacking the columns made it visible.", "selector": "CeoBroadcastPage.js line ~221 (Message Type grid)", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/fd, /bg header (360/390)", "issues": ["The Drive pill 'FD ka Drive folder' wraps onto 3 lines (79x62) inside a rounded-full pill because the header row is crowded. It looks odd but is not new."]},
+      {"screen": "Problems found that were there before (same with min-width:auto)", "issues": ["/challans: heart badge is 32px wide but needs 36px", "/other-expenses: a local button is 338px wide but needs 384px (text overflows)"]},
+      {"screen": "/ceo, /universal-report", "issues": ["Native browser date inputs (mm/dd/yyyy) are used instead of the shadcn calendar. This was already the case."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/tools/lean/mobile_squeeze_scan_iter416.py"],
+  "action_items": [
+    "Fix the PHASE 16 rule in frontend/src/styles/mobile.css. `button{min-width:32px}` overrides flex/grid min-width:auto, so text buttons can shrink below their text. Options: (a) apply min-width:32px only to icon-only buttons (e.g. `button:has(> svg:only-child)`, or size/icon classes), or (b) keep the rule and add `flex-shrink:0` / `min-width:max-content` to text buttons in header rows. Then recheck /fd, /bg, /budget tabs, /salary/payroll, /work-programme/matrix/:siteId and /ceo/broadcasts Message Type at 360 and 390.",
+    "CEO broadcasts Message Type grid: on phones use a wrapping layout or 3 columns, and use 11px labels, so 'Announcement' and 'Maintenance' fit inside their tiles.",
+    "Extend mobile_audit.py: flag buttons whose scrollWidth > clientWidth (text running out of the button) and elements beyond the right edge of main.app-main-content. The current sweep reported 0 issues while these regressions exist."
+  ],
+  "critical_code_review_comments": [
+    "mobile.css PHASE 16: the global `button:not(...)` min-width also hits every text button and changes how they shrink in flex/grid. Keep the selector narrow.",
+    "mobile.css PHASE 16: `label:has(> input[type=checkbox]){min-height:32px}` does nothing on inline labels (min-height is ignored for display:inline). It works now only because the labels found are flex.",
+    "The mobile_audit.py PROBE checks only the document's scrollWidth. The app scrolls inside main.app-main-content, so overflow inside main is missed."
+  ],
+  "updated_files": ["/app/backend/tests/tools/lean/mobile_squeeze_scan_iter416.py (new read-only scan helper; no app code changed)"],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "~85% (the requested items pass; 6 squeezed-button regressions on 5 owner pages + 1 CEO page)"},
+  "seed_data_creation": "None. Strictly read-only; non-GET API calls blocked in the browser.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The scan logs in with a token placed in localStorage. The token came from perm_people.session(ST7301 owner) and mobile_audit.ceo_token(), and was saved to /tmp/mob/tok.json, which has been deleted. To check whether a problem is new, inject `@media (max-width:768px){button,[role=button]{min-width:auto !important}}`. Do bulk runs against http://localhost:3000 (same build): parallel runs on the public URL hit the Cloudflare 'Performing security verification' page, and those results are wrong. Pages checked by the full scan: 114 Owner routes at 360 and 390.",
+  "rca of the issue": "For flex and grid items, CSS min-width:auto means the item will not shrink below its content width. PHASE 16 sets min-width:32px on all buttons at <=768px, which replaces that automatic minimum. Buttons in rows that cannot wrap (justify-between headers, flex items-end rows, grid repeat(n,1fr)) now shrink to as little as 32px and their whitespace-nowrap text overflows. Reproduce: open /fd at 390x844 and measure [data-testid=new-fd-btn]: width 32, scrollWidth 55, right edge 407. Inject min-width:auto and it is 0 squeezed. Fix: narrow the selector to icon-only buttons, or give text buttons min-width:max-content / flex-shrink:0."
+}

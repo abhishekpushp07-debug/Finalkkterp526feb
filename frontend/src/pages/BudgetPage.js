@@ -85,10 +85,10 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, special =
             onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') cancel(); }}
             style={{ width: 90, height: 28, padding: '0 6px', fontSize: 11, border: `1.5px solid ${accent}`, borderRadius: 6, outline: 'none' }}
           />
-          <button onClick={commit} data-testid={`${testId}-save`} data-access-permission="operations.budget.edit" aria-label="Save override" style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+          <button className="tap-32 justify-center" onClick={commit} data-testid={`${testId}-save`} data-access-permission="operations.budget.edit" aria-label="Save override" style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
             <Check style={{ width: 10, height: 10, color: '#fff' }} />
           </button>
-          <button onClick={cancel} style={{ padding: 4, background: '#f1f5f9', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+          <button className="tap-32 justify-center" onClick={cancel} style={{ padding: 4, background: '#f1f5f9', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
             <X style={{ width: 10, height: 10, color: '#64748b' }} />
           </button>
         </div>
@@ -96,11 +96,11 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, special =
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }} data-testid={`${testId}-value`}>{fmt(displayValue)}</span>
-            {!readOnly && <button onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit override" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
+            {!readOnly && <button className="tap-32 justify-center" onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit override" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
               <Edit3 style={{ width: 10, height: 10, color: '#64748b' }} />
             </button>}
             {!readOnly && isManual && onReset && (
-              <button onClick={onReset} title="Reset to auto" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
+              <button className="tap-32 justify-center" onClick={onReset} title="Reset to auto" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
                 <RotateCcw style={{ width: 10, height: 10, color: '#d97706' }} />
               </button>
             )}
@@ -151,17 +151,17 @@ const BudgetCell = ({ value, onSave, accent, testId, readOnly = false }) => {
         onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }}
         style={{ width: 100, height: 28, padding: '0 6px', fontSize: 11, border: `1.5px solid ${accent}`, borderRadius: 6, outline: 'none' }}
       />
-      <button onClick={commit} data-testid={`${testId}-save`} data-access-permission="operations.budget.edit" aria-label="Save budget" style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+      <button className="tap-32 justify-center" onClick={commit} data-testid={`${testId}-save`} data-access-permission="operations.budget.edit" aria-label="Save budget" style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
         <Check style={{ width: 10, height: 10, color: '#fff' }} />
       </button>
-      <button onClick={() => setEditing(false)} style={{ padding: 4, background: '#f1f5f9', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+      <button className="tap-32 justify-center" onClick={() => setEditing(false)} style={{ padding: 4, background: '#f1f5f9', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
         <X style={{ width: 10, height: 10, color: '#64748b' }} />
       </button>
     </div>
   ) : (
     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
       <span style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>{fmt(value)}</span>
-      <button onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit budget" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
+      <button className="tap-32 justify-center" onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit budget" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
         <Edit3 style={{ width: 10, height: 10, color: '#64748b' }} />
       </button>
     </div>

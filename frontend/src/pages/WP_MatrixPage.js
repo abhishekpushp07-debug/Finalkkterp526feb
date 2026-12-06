@@ -231,7 +231,7 @@ const WP_MatrixPage = () => {
                         {row.is_system ? (
                           <span className="p-1 text-slate-300" title="System stage — cannot delete"><Lock className="w-3.5 h-3.5" /></span>
                         ) : (
-                          <button onClick={() => handleDeleteStage(row.stage_id, row.stage_name || row.name)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                          <button onClick={() => handleDeleteStage(row.stage_id, row.stage_name || row.name)} className="tap-32 p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
                         )}
                       </td>
                     </tr>
