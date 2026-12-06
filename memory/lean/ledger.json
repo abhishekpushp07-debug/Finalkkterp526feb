@@ -1473,9 +1473,14 @@
 "lines": 208,
 "module": "owner_app",
 "note": "",
-"read": [],
+"read": [
+[
+1,
+208
+]
+],
 "sha": "a8befacf9b1f",
-"state": "pending"
+"state": "read"
 },
 "backend/owner_app/r_govt.py": {
 "lines": 302,
@@ -2463,9 +2468,14 @@
 "lines": 125,
 "module": "routers",
 "note": "",
-"read": [],
+"read": [
+[
+1,
+125
+]
+],
 "sha": "69af7d1ae1e3",
-"state": "pending"
+"state": "read"
 },
 "backend/routers/owner_app_phone.py": {
 "lines": 108,

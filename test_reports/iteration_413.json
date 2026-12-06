@@ -1,0 +1,21 @@
+{
+  "summary": "READ-ONLY frontend test of count-only Rejected pills (30 din, IST) on ST7301. Reference GET /api/rejected-counts (Owner): from 2026-11-06 to 2026-12-06, days 30. Owner: all 15 list pages checked -> every pill present for count>0 with exact text '<count> Rejected · 30 din' (module label prefix on multi-module pages P2, Loans, FD, BG, TDS register), counts equal endpoint (staff_advances 6, salary_payments 6, salary_tds_deposits 10, p2_deals 2, p2_receipts 27, loan_disbursements_v2 8, loan_payments_v2 18, loan_rate_events 3, fd_master 5, fd_cash_movements 11, bg_master 2, bg_charges 8, other_income 1, site_transfers_v2 5, stock_transactions 18, stock_counts 17, labour_register 3, opening_balances 26). Zero-count modules (salary_slips, roznamcha_expenses, bill_withholding_remittances) render NO pill (and no wrapper on single-module pages). Pills are plain SPAN, cursor default, not inside a button/link; clicking one does not navigate or open anything. Tooltip = '<label> · 6 Nov – 6 Dec: final Rejected entries, kisi total mein nahi gine'. Layout screenshots of Loans (3 pills on one line beside title), TDS register (pill on white rounded background under dark-header title), Labour Register, Opening balances: no breakage, no horizontal overflow. Regression: clickable badges on /bills 4, /payments 40, /challans 16, /receipts 2 still BUTTON and clicking filters to Rejected (challans shows '16 challans', Rejected filter, all rows Rejected); /expenses no badge (count 0). /checking rejected-strip shows 22 chips, every count equals endpoint, only challans/bills/payments/govt_receipts enabled, challans chip navigates to filtered list. Site-limited S1 Site Supervisor: endpoint returns only challans 14; UI shows only rejected-badge-challans=14 on /challans, no pill on any other of the 18 pages, no strip (Checking says Access not assigned). No page errors. No entry created/edited/checked/rejected.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Labour Register / Opening balances headings", "issues": ["Pill inherits the large h1 line-height, so it renders ~38px tall (oval) vs ~17px on other pages; add lineHeight: '16px' (or line-height:1.4) to the pill style for a uniform look. Cosmetic only."]},
+      {"screen": "All pills", "issues": ["10px font in pills is very small for owners on mobile; consider 11px. Cosmetic."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/rejected_badges_ref_iter413.py"],
+  "action_items": ["Optional cosmetic: set explicit lineHeight on RejectedBadges pill so it does not grow inside tall headings (Labour Register, Opening balances)."],
+  "critical_code_review_comments": ["RejectedBadge.jsx is clean: shared 60s per-token cache, count 0 filtered out, label prefix only when >1 module. day() parses 'YYYY-MM-DDT00:00:00' as browser-local time; fine for display of a date-only string."],
+  "updated_files": ["/app/tests/rejected_badges_ref_iter413.py (new, read-only reference reader)"],
+  "success_rate": {"backend": "n/a (reference read only, 200 for both users)", "frontend": "100%"},
+  "seed_data_creation": "None. Strictly read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "UI login by putting a token from backend/tests/auth_session_helper.login_session into localStorage 'token'. /app/tests/rejected_badges_ref_iter413.py prints rejected-counts for ST7301 Owner + S1 Site Supervisor and writes tokens to /tmp (delete after). Counts on 2026-12-06 listed in summary."
+}

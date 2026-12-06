@@ -633,3 +633,15 @@ Tested: iteration_411 (backend, read-only, no critical) + tests/test_lean_money_
   live card rule (Advance to Supplier + Site transfer kharcha). Card numbers untouched.
 - Fixed (text only): dashboard contract metadata wording for status/total_expense/advance_to_supplier (endpoint flag is off).
 Next: Phase 2 part 2 - permissions/privacy, then reports, owner app, files/backups/schedules, screens, speed.
+
+## 2026-12-06 (d) — Lean Audit Phase 2, part 2: Permissions, Reports, Rejected badge, Owner app pipeline — DONE IN PREVIEW, NOT LIVE
+Tested: iteration_412 + iteration_413 (frontend, no retest), tests/test_lean_perm_reports_iter421.py (6 passed),
+tests/test_lean_badge_app_iter422.py (4 passed), owner app suites p1/p2/p3/s9 (56 passed). Notes: lean/NOTES.md pockets A-D.
+- Checked, no change: permissions (1024 routes, no-sign-in 0 bad, other company 0 hits, 8599 denied-right checks all 403,
+  14 site-limited people 0 other-site canaries); reports vs ledgers (333 outstanding numbers, registers 0 problems, 114 reports
+  JSON = Excel 79,426 numbers, 101 ledger Excels). Kept as notes: 5 'not verified' old rows, 1 old slipless salary party (WA2606).
+- New: Rejected badge, last 30 days IST, own sites only: GET /api/rejected-counts (26 modules); clickable badge on Bills / Payments /
+  Challans / Expenses / Govt receipts lists; count pill on the other 21 module lists; module-wise strip on Checking.
+- Owner app pipeline (app itself not built yet): every report + tap level = website numbers for the same person (9 owners,
+  14 limited); Report Check ok. Fixed: Total Party Dues -> one type no longer needs the Party Types master right (was 403).
+Next: Phase 2 part 3 - files/backups/schedules, then screens, then speed.

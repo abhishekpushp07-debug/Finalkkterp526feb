@@ -58,7 +58,7 @@ export const RejectedBadges = ({ modules, className }) => {
     <span className={className} data-testid="rejected-badges">
       {rows.map(m => (
         <span key={m.key} data-testid={`rejected-badge-${m.key}`} title={`${m.label} · ${tip(data)}`}
-          style={{ ...pill, cursor: 'default', fontSize: 10, padding: '1px 8px', marginLeft: 6, verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+          style={{ ...pill, cursor: 'default', fontSize: 10, padding: '1px 8px', marginLeft: 6, verticalAlign: 'middle', whiteSpace: 'nowrap', lineHeight: '16px' }}>
           <XCircle style={{ width: 10, height: 10 }} />{modules.length > 1 ? `${m.label} · ` : ''}{m.count} Rejected · 30 din
         </span>
       ))}
