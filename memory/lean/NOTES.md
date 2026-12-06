@@ -106,3 +106,24 @@
 - tests/test_second_opinion_iter363.py — makes 2 TEST Rs 1 challans each run.
 - tests/test_rejected_bills_iter365.py checking-status case fails once ST7301 has > 500 newer checks (recent_checks[:500]); the Bill
   tile still shows rejected 4. Stale expectation, not a product fault.
+
+## 2026-12-06 Phase 2 part 4 - mobile
+- Mobile screen audit (small Android 360 + iPhone 390): tool backend/tests/tools/lean/mobile_audit.py measures sideways scroll
+  (document AND the page area app-main-content), cut totals, taps < 32 px, labels/icons pushed out of buttons, long text spilling,
+  page errors, failed calls, writes on open. Final naapa: Owner 238 page-visits, CEO 14, site-limited supervisor 232 -> all 0
+  (only POST is universal-report/estimate, a size estimate). Left by rule: frozen /company-report (F8) ~5 px over on 360 + 10 px money text.
+- Fixes (mobile only, desktop same): mobile.css PHASE 16 (.tap-32 class, checkbox label 32 px), .text-xs 10 -> 11 px under 480 px;
+  tap-32 on small links/icon buttons (report source links, Drive pill, alert pills, stock links, Roznamcha payment link, inventory edit,
+  report back, masters link, signup links, Other Income/WP matrix delete, Budget pencils, stock clear x, CEO menu); heart badge shrink-0;
+  header rows wrap (FD, BG, Salary payroll/slips, WP matrix + legend, CI pipeline, Other Income, Parties tabs); CI failure text breaks;
+  Other Expenses breakdown rows fit (bar hidden < 640 px); CEO: date range wraps, broadcast columns stack, type tiles auto-fit, company tabs scroll.
+  Small font bumps to 11 px: Real Stock badge totals, subcontract 'Fixed + plan' line, Payments TDS line.
+  A first global button min-width rule squeezed text buttons (iteration_416) and was removed.
+- Rejected pills on Loans / P2 / FD / BG open the same page's Rejected-only list (iteration_415 + polish; guard test_lean_rejected_rows_iter425 passes).
+- Live Night Check (deployer, read-only, RCA_bf5d170d): nightly backup + morning mail ran and succeeded every night IST 11-30..12-06,
+  0 failed rows, all 11 companies have a fresh remote-verified copy. Notes: monthly-book night row left 'running' on 12-01/03/04
+  (the book waits 1 h in memory; a server restart cuts it; the 7 AM catch-up makes it) - bookkeeping only, not fixed yet;
+  off-server copies 11-29..12-02 missing (key was not set then), fine from 12-03; one company failed 12-04 (network), fine next night.
+- Tests: iteration_416 (found regression), 417 (fixed, found sideways page area), 418 (all fixed, retest_needed false);
+  guard backend/tests/test_lean_mobile_iter426.py (2 passed).
+Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book interrupted-row bookkeeping; then Speed.

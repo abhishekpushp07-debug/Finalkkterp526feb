@@ -1,0 +1,32 @@
+{
+  "summary": "Read-only retest of iteration_417 (sideways scroll of [data-testid=app-main-content]) at 360x780 and 390x844 (touch, mobile UA) as ST7301 Step1 Owner and the env CEO, plus a 1920x800 desktop check. Every non-GET /api call was blocked, and none was attempted (blocked list empty). No page errors. ALL 7 iteration_417 findings are FIXED. On /fd, /bg, /salary/payroll, /salary/slips, /work-programme/matrix/<S1>, /settings/ci-pipeline, /other-income and /settings/parties, main.scrollWidth == clientWidth at both widths (360/360 and 390/390). No button is off-screen and no label is squeezed. The header rows now wrap: New FD 109x40 and New BG 110x40 are on their own line at L8; Run Payroll 129x40 sits under the month field; WP Save is at L174-263 on 360 and L125-214 on 390, after Add Stage with no overlap; the slips filters wrap to 2 lines; the CI header wraps at 390 and keeps Refresh/Trigger together; add-party-type-btn wraps to the next line. Spot-checked /dashboard, /bills, /payments, /loans, /p2, /budget and /checking: all have 0 sideways scroll at 360 and 390. The CI runs table scrolls inside its own box (508/286), which is by design. CEO /ceo, /ceo/broadcasts and /ceo/company/<id> have doc scrollWidth == viewport at 360/390 and no off-screen or squeezed buttons. The company tabs scroll inside their bar (435/278 on 360, 435/308 on 390, ox=auto, no tab cut); on desktop they fill the bar (998/998). Desktop 1920: every header is a single row (fd h52, bg h52, slips h56, WP h48, CI h32, other-income h48), main is 1632/1632 and there are 5 broadcast tiles in one row. /company-report was skipped because it is frozen (F8). Not reached: the site-limited supervisor sweep.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CeoBroadcastPage Message Type tiles (/ceo/broadcasts)", "issue": "The claim '3 per row on phones' holds only at 390, where the tiles are 84px wide in 3+2 rows. At 360 the grid area is about 234px, so minmax(84px,1fr) fits only 2 tiles per row: 114px each, in 2/2/1 rows (3 rows). Nothing is cut. If 3 per row at 360 is wanted, use minmax(72px,1fr): 3*72+12 = 228 fits in 234.", "selector": "CeoBroadcastPage.js ~221", "priority": "LOW"},
+      {"component": "PartiesPage type tabs (/settings/parties, 360 only)", "issue": "The TabsList is a 7-column grid. Each tab's minimum width is 44px, so the list is 316px wide but has only 298px of space. The list runs 3px past the card's overflow-hidden edge (list R347, card R344). The last tab (tab-government, R343) touches the card edge and the card loses its 14px right padding there. This is cosmetic and the page area does not scroll sideways. At 390 it fits (R359 < card R374).", "selector": "[data-testid^=tab-] parent TabsList", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/fd, /bg, /bills, /payments, /p2, /budget and the global red alerts (phones)", "issues": ["These icon taps are still narrower than 32px (all 40px tall): *-expand-* chevrons 24x40 (fd, bg, bills, payments, p2-deals), *-red-alert-dismiss X 28x40, budget-page-local icons 30x40. The main agent's sweep reports '0 small taps', so its rule probably checks only height or area. If width >= 32 is the target, these do not meet it. This was already reported in iteration_417 and is unchanged."]},
+      {"screen": "/work-programme/matrix (360)", "issues": ["After wrapping, the 'months' label lands on line 2 at L8, cut off from its −/18/+ stepper on line 1. At 390 it stays next to the stepper. Cosmetic only."]},
+      {"screen": "/ceo/broadcasts", "issues": ["Unselected type tiles and Offer/Warning/Tip labels are very low contrast on the dark card (already the case)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/tools/lean/mobile_retest_iter418.py"],
+  "action_items": [
+    "Optional: on /ceo/broadcasts, change minmax(84px,1fr) to minmax(72px,1fr) if 3 tiles per row is also wanted at 360.",
+    "Optional: on /settings/parties at 360, let the TabsList shrink (minmax(0,1fr) and smaller tab padding) or scroll inside itself, so the last tab is not flush against the card edge.",
+    "Optional: widen the expand chevrons (24px), alert dismiss X (28px) and budget icons (30px) to >= 32px wide, and align mobile_audit.py's small-tap rule with width >= 32."
+  ],
+  "critical_code_review_comments": [
+    "The flex-wrap fixes are minimal and keep the desktop layout: the desktop headers stayed single-row.",
+    "WP_MatrixPage and the salary pages use native <input type=month>. Already the case and out of scope, but on phones the empty slips Month field shows '--------'."
+  ],
+  "updated_files": ["/app/backend/tests/tools/lean/mobile_retest_iter418.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100% of the iteration_417 sideways-scroll findings fixed (7/7); 2 new LOW cosmetic notes"},
+  "seed_data_creation": "None. Strictly read-only (all non-GET /api calls blocked; none attempted). The token file /tmp/mob/tok.json was deleted after the run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Tokens come from /tmp/mob/tokens.py (perm_people session + mobile_audit.ceo_token; source /app/backend/.env first) and are saved to /tmp/mob/tok.json; delete that file afterwards. ST7301 S1 site id 19d839b6-160b-4059-a39b-fbf5d0488528; CEO company id c3e85d16-fede-4ce2-ab36-468fde877400. The CEO pages and /checking have no app-main-content; check the doc scrollWidth and any wide overflow-x box instead. Running two Playwright sessions in parallel triggers 429s; run them one after another. Not reached: the site-limited supervisor sweep."
+}
