@@ -16,6 +16,7 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { RejectedBadges } from '../components/RejectedBadge';
+import { RejectedRows, rejectedPickFromUrl } from '../components/RejectedRows';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { LoanLifecycleDetail } from '../components/loans/LoanLifecycleDetail';
@@ -589,6 +590,8 @@ const LoanDetail = ({ loanId, onBack }) => {
 };
 
 // ── Main Loans Page ────────────────────────────────────────────────────────
+const LOAN_REJECTED = ['loan_disbursements_v2', 'loan_payments_v2', 'loan_rate_events'];
+
 const LoansPage = () => {
   const [sourceParams, setSourceParams] = useSearchParams();
   const navigate = useNavigate();
@@ -600,6 +603,7 @@ const LoansPage = () => {
   const [selectedLoanId, setSelectedLoanId] = useState(requestedSource);
   useEffect(() => { setSelectedLoanId(requestedSource); }, [requestedSource]);
   const [statusFilter, setStatusFilter] = useState('active');
+  const [rejectedPick, setRejectedPick] = useState(() => rejectedPickFromUrl(LOAN_REJECTED));
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -636,7 +640,7 @@ const LoansPage = () => {
                 <Landmark style={{ width: 18, height: 18, color: '#fff' }} />
               </div>
               <div>
-                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="loans-title">Loans & Interest<RejectedBadges modules={['loan_disbursements_v2', 'loan_payments_v2', 'loan_rate_events']} /></h1>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="loans-title">Loans & Interest<RejectedBadges modules={LOAN_REJECTED} onShow={setRejectedPick} active={rejectedPick} /></h1>
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Auto-scheduled interest · {filtered.length} loan{filtered.length !== 1 ? 's' : ''}</p>
               </div>
             </div>
@@ -692,7 +696,7 @@ const LoansPage = () => {
         </FloatCard>
 
         {/* Loan cards */}
-        {loading ? (
+        {rejectedPick ? <RejectedRows module={rejectedPick} onClose={() => setRejectedPick('')} onOpen={r => setSelectedLoanId(r.parent_id)} /> : loading ? (
           <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>
         ) : filtered.length === 0 ? (
           <FloatCard bg="linear-gradient(145deg,#f0fdfa,#e0f2fe)" accent="#0d9488" shadow="13,148,136">
@@ -756,7 +760,7 @@ const LoansPage = () => {
         </div>
       )}
 
-      <div className="flex gap-3 items-center"><Button variant="outline" size="sm" data-testid="loan-list-previous" disabled={loading || cursorStack.length === 1} onClick={() => setCursorStack(p => p.slice(0, -1))}>Previous</Button><span className="text-xs" data-testid="loan-list-page">Page {cursorStack.length}</span><Button variant="outline" size="sm" data-testid="loan-list-next" disabled={loading || !nextCursor} onClick={() => setCursorStack(p => [...p, nextCursor])}>Next</Button></div>
+      {!rejectedPick && <div className="flex gap-3 items-center"><Button variant="outline" size="sm" data-testid="loan-list-previous" disabled={loading || cursorStack.length === 1} onClick={() => setCursorStack(p => p.slice(0, -1))}>Previous</Button><span className="text-xs" data-testid="loan-list-page">Page {cursorStack.length}</span><Button variant="outline" size="sm" data-testid="loan-list-next" disabled={loading || !nextCursor} onClick={() => setCursorStack(p => [...p, nextCursor])}>Next</Button></div>}
       {showCreate && <CreateLoanModal onClose={() => setShowCreate(false)} onCreated={() => { setShowCreate(false); setCursorStack([{}]); loadLoans(); }} />}
       </div>
     </div>

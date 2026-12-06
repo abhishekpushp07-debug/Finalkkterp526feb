@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { RejectedBadges } from '../components/RejectedBadge';
+import { RejectedRows, rejectedPickFromUrl } from '../components/RejectedRows';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -28,8 +29,11 @@ const statusColors = {
   CANCELLED: 'bg-red-100 text-red-600',
 };
 
+const P2_REJECTED = ['p2_deals', 'p2_receipts'];
+
 const P2DashboardPage = () => {
   const navigate = useNavigate();
+  const [rejectedPick, setRejectedPick] = useState(() => rejectedPickFromUrl(P2_REJECTED));
   const [data, setData] = useState(null);
   const [supplierData, setSupplierData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -91,7 +95,7 @@ const P2DashboardPage = () => {
             <FileText className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">P2 — Commission Deals<RejectedBadges modules={['p2_deals', 'p2_receipts']} /></h1>
+            <h1 className="text-2xl font-bold text-slate-900">P2 — Commission Deals<RejectedBadges modules={P2_REJECTED} onShow={setRejectedPick} active={rejectedPick} /></h1>
             <p className="text-sm text-slate-500">Commercial amounts, withheld commission &amp; collections</p>
           </div>
         </div>
@@ -169,7 +173,8 @@ const P2DashboardPage = () => {
       </div>
 
       {/* Supplier Summary View */}
-      {viewMode === 'suppliers' && !loading && supplierData && (
+      {rejectedPick && <RejectedRows module={rejectedPick} onClose={() => setRejectedPick('')} onOpen={r => navigate(`/p2/${r.parent_id}`)} />}
+      {!rejectedPick && viewMode === 'suppliers' && !loading && supplierData && (
         <ResponsiveTable
           columns={[
             { key: 'supplier_name', label: 'Supplier', priority: 1, render: s => <span className="font-medium text-slate-800">{s.supplier_name}</span> },
@@ -194,7 +199,7 @@ const P2DashboardPage = () => {
       )}
 
       {/* Deals View (existing) */}
-      {viewMode === 'deals' && (loading ? (
+      {!rejectedPick && viewMode === 'deals' && (loading ? (
         <SkeletonTable rows={6} cols={5} />
       ) : (
         <ResponsiveTable

@@ -24,6 +24,7 @@ import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { RejectedBadges } from '../components/RejectedBadge';
+import { RejectedRows, rejectedPickFromUrl } from '../components/RejectedRows';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
@@ -41,6 +42,7 @@ const editForm = b => ({ site_id: b.site_id || '', bg_number: b.bg_number || '',
   issue_date: b.issue_date || '', expiry_date: b.expiry_date || '', linked_fd_id: b.linked_fd_id || '', lien_amount: b.linked_fd_id && b.lien_amount != null ? String(b.lien_amount) : '',
   purpose_id: b.purpose_id || '', purpose_note: b.purpose_note || '', notes: b.notes || '' });
 const deleteBlock = b => (b.status !== 'ACTIVE' ? 'This BG is closed: it cannot be deleted' : Number(b.total_charges) > 0 ? 'This BG has charges: it cannot be deleted' : '');
+const BG_REJECTED = ['bg_master', 'bg_charges'];
 
 const BGPage = () => {
   const navigate = useNavigate();
@@ -48,6 +50,7 @@ const BGPage = () => {
   const [intent, setIntent] = useState(sourceParams.get('intent') || '');
   const [intentKey, setIntentKey] = useState(0);
   const [haalPick, setHaalPick] = useState(sourceParams.get('haal') || '');
+  const [rejectedPick, setRejectedPick] = useState(() => rejectedPickFromUrl(BG_REJECTED));
   const requestedSource = sourceParams.get('source');
   const { sites } = useSite();
   const [bgs, setBgs] = useState([]);
@@ -163,7 +166,7 @@ const BGPage = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700"><Shield className="w-6 h-6 text-white" /></div>
-          <div><h1 className="text-2xl font-bold text-slate-900">Bank Guarantees<RejectedBadges modules={['bg_master', 'bg_charges']} /></h1><p className="text-sm text-slate-500">BG tracking — charges ARE site expenses</p></div>
+          <div><h1 className="text-2xl font-bold text-slate-900">Bank Guarantees<RejectedBadges modules={BG_REJECTED} onShow={setRejectedPick} active={rejectedPick} /></h1><p className="text-sm text-slate-500">BG tracking — charges ARE site expenses</p></div>
           <DriveShortcut root="bg" label="BG ka Drive folder" />
         </div>
         <Button onClick={openNew} className="bg-violet-600 hover:bg-violet-700" data-testid="new-bg-btn"><Plus className="w-4 h-4 mr-2" />New BG</Button>
@@ -206,7 +209,7 @@ const BGPage = () => {
         </div>
       </FloatCard>
 
-      {loading ? <SkeletonTable rows={6} cols={5} /> : (
+      {rejectedPick ? <RejectedRows module={rejectedPick} onClose={() => setRejectedPick('')} onOpen={r => loadDetail(r.parent_id)} /> : loading ? <SkeletonTable rows={6} cols={5} /> : (
         <ResponsiveTable
           columns={[
             { key: 'bg_number', label: 'BG No', priority: 1, render: b => <span className="font-mono text-violet-700 font-medium">{b.bg_number}</span> },

@@ -3,7 +3,7 @@ date, only modules this person may see and only his sites. Read-only counts; Rej
 import asyncio
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 import checking_types
 from access_control.record_scope import SOURCES, can_view
@@ -34,17 +34,25 @@ def new_query(user, kind):
     return {"company_id": user["company_id"], **(cfg.get("filter") or {}), **({cfg["site"]: {"$in": mine}} if mine else {})}
 
 
-async def rejected_counts(user):
+def window():
     end = today_ist()
-    start = (date.fromisoformat(end) - timedelta(days=DAYS)).isoformat()
+    return (date.fromisoformat(end) - timedelta(days=DAYS)).isoformat(), end
+
+
+def wanted_for(user):
     wanted = [(m, MODULES[m][0], MODULES[m][1], old_query(user, m)) for m in MODULES]
     wanted += [(k, c["label"], c["date"], new_query(user, k)) for k, c in checking_types.TYPES.items() if k in RULE_ON and k not in MODULES]
-    wanted = [w for w in wanted if w[3] is not None]
+    return [w for w in wanted if w[3] is not None]
 
-    async def one(module, field, query):
-        return await db[module].count_documents({**query, "is_deleted": {"$ne": True}, "checked_status": "rejected",
-                                                 field: {"$gte": start, "$lte": end}})
-    found = await asyncio.gather(*(one(m, f, q) for m, _, f, q in wanted))
+
+def rejected_filter(query, field, start, end):
+    return {**query, "is_deleted": {"$ne": True}, "checked_status": "rejected", field: {"$gte": start, "$lte": end}}
+
+
+async def rejected_counts(user):
+    start, end = window()
+    wanted = wanted_for(user)
+    found = await asyncio.gather(*(db[m].count_documents(rejected_filter(q, f, start, end)) for m, _, f, q in wanted))
     return {"from": start, "to": end, "days": DAYS,
             "modules": [{"key": m, "label": label, "count": n} for (m, label, _, _), n in zip(wanted, found, strict=True)]}
 
@@ -52,3 +60,55 @@ async def rejected_counts(user):
 @router.get("/rejected-counts")
 async def get_rejected_counts(user: dict = Depends(get_current_user)):
     return await rejected_counts(user)
+
+
+# The pill's own entries (pages whose list has no Rejected filter): number field, kind field, amount field, parent link.
+ROWS = {
+    "fd_master": ("fd_number", None, "principal_amount", "id"),
+    "fd_cash_movements": ("fd_number", "movement_type", "amount", "fd_id"),
+    "bg_master": ("bg_number", None, "bg_amount", "id"),
+    "bg_charges": ("bg_number", "charge_type", "total_amount", "bg_id"),
+    "loan_disbursements_v2": (None, None, "amount", "loan_id"),
+    "loan_payments_v2": (None, None, "amount_total", "loan_id"),
+    "loan_rate_events": (None, None, "interest_rate", "loan_id"),
+    "p2_deals": ("deal_no", None, "bill_amount", "id"),
+    "p2_receipts": ("receipt_no", None, "amount_received", "p2_deal_id"),
+}
+LIMIT = 200
+
+
+async def names_of(coll, company_id, ids, fields):
+    docs = await db[coll].find({"company_id": company_id, "id": {"$in": list(ids)}}, {"_id": 0, "id": 1, **{f: 1 for f in fields}}).to_list(len(ids))
+    return {d["id"]: d for d in docs}
+
+
+async def shape(module, docs, company_id, field):
+    no, kind, amount, parent = ROWS[module]
+    site_ids = {d.get("site_id") or d.get("office_site_id") for d in docs} - {None, ""}
+    sites = await names_of("sites", company_id, site_ids, ["name"]) if site_ids else {}
+    loans = await names_of("loans_v2", company_id, {d.get("loan_id") for d in docs}, ["loan_name", "loan_no"]) if module.startswith("loan_") else {}
+    deals = await names_of("p2_deals", company_id, {d.get("p2_deal_id") for d in docs}, ["deal_no"]) if module == "p2_receipts" else {}
+    rows = []
+    for d in docs:
+        loan = loans.get(d.get("loan_id")) or {}
+        number = d.get(no) if no else " · ".join(x for x in (loan.get("loan_name"), loan.get("loan_no")) if x)
+        if module == "p2_receipts":
+            number = " · ".join(x for x in ((deals.get(d.get("p2_deal_id")) or {}).get("deal_no"), number) if x)
+        site = d.get("site_name") or d.get("office_site_name") or (sites.get(d.get("site_id") or d.get("office_site_id")) or {}).get("name")
+        rows.append({"id": d["id"], "date": d.get(field), "no": number or "", "kind": (d.get(kind) or "") if kind else "",
+                     "amount": d.get(amount), "amount_kind": "rate" if module == "loan_rate_events" else "money",
+                     "site": site or "", "reason": d.get("checker_comment") or "", "parent_id": d.get(parent) or ""})
+    return rows
+
+
+@router.get("/rejected-counts/{module}")
+async def get_rejected_rows(module: str, user: dict = Depends(get_current_user)):
+    """The entries behind one pill: same window, same walls, same query as its count (first 200, newest first)."""
+    hit = next((w for w in wanted_for(user) if w[0] == module), None) if module in ROWS else None
+    if not hit:
+        raise HTTPException(404, "No Rejected list for this module")
+    start, end = window()
+    q = rejected_filter(hit[3], hit[2], start, end)
+    count, docs = await asyncio.gather(db[module].count_documents(q), db[module].find(q, {"_id": 0}).sort([(hit[2], -1), ("id", 1)]).to_list(LIMIT))
+    return {"from": start, "to": end, "days": DAYS, "module": module, "label": hit[1], "count": count,
+            "rows": await shape(module, docs, user["company_id"], hit[2])}

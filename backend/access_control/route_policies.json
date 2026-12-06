@@ -9598,5 +9598,10 @@
   "kind": "self",
   "endpoint": "routers.rejected_counts.get_rejected_counts",
   "note": "Owner 2026-12-06: Rejected badge; counts only modules the person may view, only his sites (handler checks)."
+ },
+ "GET /api/rejected-counts/{module}": {
+  "kind": "self",
+  "endpoint": "routers.rejected_counts.get_rejected_rows",
+  "note": "Owner 2026-12-06: the entries behind a Rejected pill (Loans, P2, FD, BG); same walls and query as the count (handler checks)."
  }
 }

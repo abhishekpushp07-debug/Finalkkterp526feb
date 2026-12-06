@@ -191,6 +191,7 @@ export const challanAPI = {
 // Bill API
 export const rejectedAPI = {
   counts: () => api.get(`${API}/rejected-counts`),
+  rows: (module) => api.get(`${API}/rejected-counts/${encodeURIComponent(module)}`),
 };
 
 export const billAPI = {

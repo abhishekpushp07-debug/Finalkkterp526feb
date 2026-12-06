@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DriveShortcut } from '../components/drive/DriveShortcut';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { DepositFundingField, DepositLossField } from '../components/access/SourceFields';
 import { bankAccountLabel, loadBankOptions } from '../services/bankOptions';
@@ -25,6 +25,7 @@ import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { RejectedBadges } from '../components/RejectedBadge';
+import { RejectedRows, rejectedPickFromUrl } from '../components/RejectedRows';
 import { todayIST } from '../utils/istDate';
 import { DeleteWithReason } from '../components/fdbg/DeleteWithReason';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
@@ -39,6 +40,7 @@ const editForm = f => ({ site_id: f.site_id || '', bank_account_id: f.bank_accou
 const deleteBlock = f => (f.status !== 'ACTIVE' ? 'This FD is broken, closed or released: it cannot be deleted'
   : f.active_bg_numbers?.length ? `This FD is linked to BG ${f.active_bg_numbers.join(', ')}. First change that BG's FD` : '');
 const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-slate-100 text-slate-600', MATURED: 'bg-blue-100 text-blue-700', BROKEN: 'bg-amber-100 text-amber-700', EXPIRED: 'bg-red-100 text-red-600', CLAIMED: 'bg-red-100 text-red-700' };
+const FD_REJECTED = ['fd_master', 'fd_cash_movements'];
 
 const FDPage = () => {
   const [sourceParams] = useSearchParams();
@@ -46,6 +48,8 @@ const FDPage = () => {
   const [intent, setIntent] = useState(sourceParams.get('intent') || '');
   const [intentKey, setIntentKey] = useState(0);
   const [haalPick, setHaalPick] = useState(sourceParams.get('haal') || '');
+  const [rejectedPick, setRejectedPick] = useState(() => rejectedPickFromUrl(FD_REJECTED));
+  const navigate = useNavigate();
   const [originalSource, setOriginalSource] = useState(null);
   const [sourceError, setSourceError] = useState('');
   const { sites } = useSite();
@@ -137,7 +141,7 @@ const FDPage = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-cyan-600 to-blue-700"><Landmark className="w-6 h-6 text-white" /></div>
-          <div><h1 className="text-2xl font-bold text-slate-900">Fixed Deposits<RejectedBadges modules={['fd_master', 'fd_cash_movements']} /></h1><p className="text-sm text-slate-500">Asset tracking — NOT expense</p></div>
+          <div><h1 className="text-2xl font-bold text-slate-900">Fixed Deposits<RejectedBadges modules={FD_REJECTED} onShow={setRejectedPick} active={rejectedPick} /></h1><p className="text-sm text-slate-500">Asset tracking — NOT expense</p></div>
           <DriveShortcut root="fd" label="FD ka Drive folder" />
         </div>
         <Button onClick={openNew} className="bg-cyan-600 hover:bg-cyan-700" data-testid="new-fd-btn"><Plus className="w-4 h-4 mr-2" />New FD</Button>
@@ -176,7 +180,7 @@ const FDPage = () => {
         </div>
       </FloatCard>
 
-      {loading ? <SkeletonTable rows={6} cols={5} /> : (
+      {rejectedPick ? <RejectedRows module={rejectedPick} onClose={() => setRejectedPick('')} onOpen={r => navigate(`/fd?source=${r.parent_id}`)} /> : loading ? <SkeletonTable rows={6} cols={5} /> : (
         <ResponsiveTable
           columns={[
             { key: 'fd_number', label: 'FD No', priority: 1, render: f => <span className="font-mono text-cyan-700 font-medium">{f.fd_number}</span> },
