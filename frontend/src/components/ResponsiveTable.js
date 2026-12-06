@@ -192,7 +192,7 @@ export const ResponsiveTable = ({
                   )}
                 </div>
                 {hiddenOnMobile.length > 0 && (
-                  <button type="button" data-access-action="local" aria-label={isExpanded ? 'Collapse row details' : 'Expand row details'} aria-expanded={isExpanded} data-testid={`${testIdPrefix}-expand-${rowId}`} onClick={event => { event.stopPropagation(); toggleRow(rowId); }} className="p-1 text-slate-400 shrink-0">
+                  <button type="button" data-access-action="local" aria-label={isExpanded ? 'Collapse row details' : 'Expand row details'} aria-expanded={isExpanded} data-testid={`${testIdPrefix}-expand-${rowId}`} onClick={event => { event.stopPropagation(); toggleRow(rowId); }} className="tap-32 justify-center p-1 text-slate-400 shrink-0">
                     {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                   </button>
                 )}

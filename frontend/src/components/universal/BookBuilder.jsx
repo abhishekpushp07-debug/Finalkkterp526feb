@@ -129,7 +129,7 @@ const Chapters = ({ options, state, usual, onPatch, onSaveUsual, onRemoveUsual }
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className={`${CAPTION} mb-0`}>Chapters · {state.sections.length} of {keys.length}</span>
         <button type="button" onClick={() => onPatch({ sections: keys })} data-testid="ub-chapters-all" className="text-xs font-bold text-teal-700 hover:underline">Select all</button>
-        <button type="button" onClick={() => onPatch({ sections: [] })} data-testid="ub-chapters-clear" className="text-xs font-bold text-slate-500 hover:underline">Clear</button>
+        <button type="button" onClick={() => onPatch({ sections: [] })} data-testid="ub-chapters-clear" className="tap-32 justify-center text-xs font-bold text-slate-500 hover:underline">Clear</button>
         <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${changed ? ORDER_CHIP.changed : saved ? ORDER_CHIP.mine : ORDER_CHIP.usual}`} data-testid="ub-chapter-order-state">
           {changed ? (saved ? 'Changed for this book' : 'Your own order') : saved ? 'My usual order' : 'Usual order'}
         </span>

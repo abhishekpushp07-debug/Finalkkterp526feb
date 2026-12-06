@@ -327,7 +327,7 @@ const BudgetPage = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               {/* Month Navigation */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'rgba(13,148,136,0.06)', borderRadius: 10, padding: '4px 6px', border: '1px solid rgba(13,148,136,0.15)' }}>
-                <button onClick={() => setMonth(m => addMonth(m, -1))}
+                <button className="tap-32 justify-center" onClick={() => setMonth(m => addMonth(m, -1))}
                   style={{ padding: '4px 8px', borderRadius: 7, border: 'none', background: 'none', cursor: 'pointer', color: '#0d9488', fontWeight: 700 }}>
                   <ChevronLeft style={{ width: 14, height: 14 }} />
                 </button>
@@ -335,7 +335,7 @@ const BudgetPage = () => {
                   <CalendarDays style={{ width: 13, height: 13, color: '#0d9488' }} />
                   <span style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', minWidth: 80, textAlign: 'center' }}>{monthLabel(month)}</span>
                 </div>
-                <button onClick={() => setMonth(m => addMonth(m, 1))}
+                <button className="tap-32 justify-center" onClick={() => setMonth(m => addMonth(m, 1))}
                   style={{ padding: '4px 8px', borderRadius: 7, border: 'none', background: 'none', cursor: 'pointer', color: '#0d9488', fontWeight: 700 }}>
                   <ChevronRight style={{ width: 14, height: 14 }} />
                 </button>

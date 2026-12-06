@@ -186,13 +186,13 @@ const WalletSetupPage = () => {
                     {w.is_factory_cash && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800" data-testid={`factory-cash-badge-${w.id}`}>FACTORY CASH</span>}
                   </div>
                   <div className={`flex items-center gap-1 ${w.balance_hidden ? 'hidden' : ''}`}>
-                    <button onClick={(e) => { e.stopPropagation(); setLimitOf(w); }} data-access-permission="finance.roznamcha.edit" className={`p-1 ${w.low_limit !== null && w.low_limit !== undefined ? 'text-red-500' : 'text-slate-400'} hover:text-red-600`} aria-label="Low limit" title="Low balance limit" data-testid={`wallet-limit-btn-${w.id}`}>
+                    <button onClick={(e) => { e.stopPropagation(); setLimitOf(w); }} data-access-permission="finance.roznamcha.edit" className={`tap-32 justify-center p-1 ${w.low_limit !== null && w.low_limit !== undefined ? 'text-red-500' : 'text-slate-400'} hover:text-red-600`} aria-label="Low limit" title="Low balance limit" data-testid={`wallet-limit-btn-${w.id}`}>
                       <BellRing className="w-4 h-4" />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); setRenaming(w); }} data-access-permission="finance.roznamcha.edit" className="p-1 text-slate-400 hover:text-slate-600" aria-label="Rename wallet" data-testid={`rename-wallet-${w.id}`}>
+                    <button onClick={(e) => { e.stopPropagation(); setRenaming(w); }} data-access-permission="finance.roznamcha.edit" className="tap-32 justify-center p-1 text-slate-400 hover:text-slate-600" aria-label="Rename wallet" data-testid={`rename-wallet-${w.id}`}>
                       <Edit className="w-4 h-4" />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} data-access-permission="finance.roznamcha.edit" className="text-slate-400 hover:text-slate-600" aria-label="Disable" title="Disable" data-testid={`toggle-wallet-${w.id}`}>
+                    <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} data-access-permission="finance.roznamcha.edit" className="tap-32 justify-center text-slate-400 hover:text-slate-600" aria-label="Disable" title="Disable" data-testid={`toggle-wallet-${w.id}`}>
                       {w.active ? <ToggleRight className="w-6 h-6 text-emerald-500" /> : <ToggleLeft className="w-6 h-6" />}
                     </button>
                   </div>

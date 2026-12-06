@@ -52,7 +52,7 @@ PROBE = r"""() => {
   for (const e of document.querySelectorAll('button, a[href], [role=button], [role=combobox], [role=checkbox], [role=switch], [role=tab], select, input:not([type=hidden]), textarea')) {
     if (!shown(e) || e.closest('[aria-hidden=true]')) continue;
     const r = ((e.matches('input[type=checkbox], input[type=radio]') && e.closest('label')) || e).getBoundingClientRect();
-    if (r.height < 32 || r.width < 24) out.small.push({el: name(e), tag: e.tagName, h: Math.round(r.height), w: Math.round(r.width)});
+    if (r.height < 32 || r.width < 32) out.small.push({el: name(e), tag: e.tagName, h: Math.round(r.height), w: Math.round(r.width)});
     const o = e.matches('button, a[href], [role=button], [role=tab]') && (e.innerText || '').trim() && !ellipsis(e) ? textOut(e) : 0;
     if (o) (out.squeezed = out.squeezed || []).push({el: name(e), w: Math.round(r.width), outBy: o});   // label runs out of its button
   }

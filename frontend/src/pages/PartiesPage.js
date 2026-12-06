@@ -308,9 +308,9 @@ const PartiesPage = () => {
                 const Icon = getIconComponent(type.icon);
                 return (
                   <TabsTrigger key={type.code} value={type.code}
-                    className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                    className="rounded-lg px-1.5 sm:px-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
                     data-testid={`tab-${type.code}`}>
-                    <Icon className="w-4 h-4 mr-1" /><span className="hidden md:inline text-xs">{type.label}</span>
+                    <Icon className="w-4 h-4 md:mr-1" /><span className="hidden md:inline text-xs">{type.label}</span>
                   </TabsTrigger>
                 );
               })}

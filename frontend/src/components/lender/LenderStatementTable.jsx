@@ -16,8 +16,8 @@ const Seal = ({ loan, p = '' }) => loan.verified && loan.checks.passed
 const Actions = ({ loan, onView, onDownload, p = '' }) => (
   <div className="flex items-center justify-end gap-1">
     <button type="button" onClick={() => onView(loan)} data-testid={`lender-${p}view-${loan.loan_id}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-teal-700 hover:bg-teal-50"><Eye className="h-3.5 w-3.5" />View</button>
-    <ScopedControl as="button" resource="finance.loan" action="export" type="button" onClick={() => onDownload('pdf', loan)} data-testid={`lender-${p}pdf-${loan.loan_id}`} className="rounded-lg p-1.5 text-rose-700 hover:bg-rose-50" aria-label="PDF"><FileText className="h-4 w-4" /></ScopedControl>
-    <ScopedControl as="button" resource="finance.loan" action="export" type="button" onClick={() => onDownload('excel', loan)} data-testid={`lender-${p}excel-${loan.loan_id}`} className="rounded-lg p-1.5 text-emerald-700 hover:bg-emerald-50" aria-label="Excel"><FileSpreadsheet className="h-4 w-4" /></ScopedControl>
+    <ScopedControl as="button" resource="finance.loan" action="export" type="button" onClick={() => onDownload('pdf', loan)} data-testid={`lender-${p}pdf-${loan.loan_id}`} className="tap-32 justify-center rounded-lg p-1.5 text-rose-700 hover:bg-rose-50" aria-label="PDF"><FileText className="h-4 w-4" /></ScopedControl>
+    <ScopedControl as="button" resource="finance.loan" action="export" type="button" onClick={() => onDownload('excel', loan)} data-testid={`lender-${p}excel-${loan.loan_id}`} className="tap-32 justify-center rounded-lg p-1.5 text-emerald-700 hover:bg-emerald-50" aria-label="Excel"><FileSpreadsheet className="h-4 w-4" /></ScopedControl>
   </div>
 );
 

@@ -14,7 +14,7 @@ const Strip = ({ icon: Icon, text, action, onOpen, onHide, testId }) => (
     <Icon className="h-5 w-5 shrink-0" />
     <p className="min-w-0 flex-1 text-sm font-semibold" data-testid={`${testId}-text`}>{text}</p>
     <button type="button" onClick={onOpen} data-testid={`${testId}-open`} className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-red-700 transition-colors hover:bg-red-50">{action}</button>
-    <button type="button" aria-label="Alert band karo" onClick={onHide} data-testid={`${testId}-dismiss`} className="rounded-full p-1.5 transition-colors hover:bg-white/15"><X className="h-4 w-4" /></button>
+    <button type="button" aria-label="Alert band karo" onClick={onHide} data-testid={`${testId}-dismiss`} className="tap-32 justify-center rounded-full p-1.5 transition-colors hover:bg-white/15"><X className="h-4 w-4" /></button>
   </div>
 );
 

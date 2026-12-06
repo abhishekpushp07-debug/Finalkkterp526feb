@@ -748,7 +748,7 @@ const PayoutAction = ({ payment, onReverse, onEdit, prefix = '' }) => {
   if (payment.financial_contract_version !== 2 || !(payment.amount > 0)) return <span className="inline-flex flex-wrap gap-2">{status}<span className="text-slate-400">—</span></span>;
   return <span className="inline-flex flex-wrap gap-3">{status}
     {onEdit && <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-edit-${payment.id}`}
-      onClick={() => onEdit(payment)} className="text-teal-700 underline underline-offset-2 hover:text-teal-900">Edit</ScopedControl>}
+      onClick={() => onEdit(payment)} className="tap-32 justify-center text-teal-700 underline underline-offset-2 hover:text-teal-900">Edit</ScopedControl>}
     {rejected ? <span className="text-red-600 font-semibold" data-testid={`${prefix}salary-payout-rejected-${payment.id}`}>Rejected: Edit kariye</span>
       : <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-reverse-${payment.id}`}
       onClick={() => onReverse(payment)} className="text-rose-700 underline underline-offset-2 hover:text-rose-900">Reverse</ScopedControl>}</span>;
