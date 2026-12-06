@@ -404,6 +404,8 @@ from routers.universal_report import router as universal_report_router
 app.include_router(universal_report_router)
 from routers.dues_book import router as dues_book_router
 app.include_router(dues_book_router)
+from routers.rejected_counts import router as rejected_counts_router
+app.include_router(rejected_counts_router)
 from routers.tds_register import router as tds_register_router
 app.include_router(tds_register_router)
 from routers.salary_tds import router as salary_tds_router

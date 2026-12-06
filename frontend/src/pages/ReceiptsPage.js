@@ -7,12 +7,13 @@ import { receiptAPI } from '../services/api';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { RejectedBadge, rejectedFromUrl } from '../components/RejectedBadge';
 
 const money = value => Number(value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 export default function ReceiptsPage() {
   const { sites } = useSite();
   const { hasPermission } = useAuth();
-  const [filters, setFilters] = useState({ site_id: '', from_date: '', to_date: '', checked_status: '' });
+  const [filters, setFilters] = useState(() => ({ site_id: '', from_date: '', to_date: '', checked_status: '', ...rejectedFromUrl() }));
   const [stack, setStack] = useState([{}]);
   const [rows, setRows] = useState([]);
   const [next, setNext] = useState(null);
@@ -21,6 +22,7 @@ export default function ReceiptsPage() {
   const [loading, setLoading] = useState(false);
   const sequence = useRef(0);
   const setFilter = (key, value) => { setFilters(p => ({ ...p, [key]: value })); setStack([{}]); };
+  const showRejected = (from, to) => { setFilters(p => ({ ...p, checked_status: 'rejected', from_date: from, to_date: to })); setStack([{}]); };
   useEffect(() => {
     const seq = ++sequence.current; setLoading(true); setError('');
     const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v));
@@ -36,7 +38,7 @@ export default function ReceiptsPage() {
     const a = document.createElement('a'); a.href = url; a.download = 'receipts-current-page.csv'; a.click(); URL.revokeObjectURL(url);
   };
   return <div className="max-w-6xl mx-auto min-w-0 space-y-6" data-testid="receipts-page">
-    <header className="flex flex-wrap gap-3 justify-between items-center"><h1 className="text-2xl font-bold" data-testid="receipts-title">Government receipts</h1><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" data-testid="export-csv-btn" onClick={csv} disabled={!rows.length}><Download size={15} className="mr-1" />CSV · current page</Button>{hasPermission('receipt_create') && <Button asChild size="sm"><Link data-testid="new-receipt-btn" to="/receipts/new"><Plus size={15} className="mr-1" />New receipt</Link></Button>}</div></header>
+    <header className="flex flex-wrap gap-3 justify-between items-center"><h1 className="text-2xl font-bold" data-testid="receipts-title">Government receipts<RejectedBadge module="govt_receipts" onShow={showRejected} /></h1><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" data-testid="export-csv-btn" onClick={csv} disabled={!rows.length}><Download size={15} className="mr-1" />CSV · current page</Button>{hasPermission('receipt_create') && <Button asChild size="sm"><Link data-testid="new-receipt-btn" to="/receipts/new"><Plus size={15} className="mr-1" />New receipt</Link></Button>}</div></header>
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
       <label className="text-sm">Site<select className="block border rounded bg-white p-2 w-full" data-testid="filter-site" value={filters.site_id} onChange={e => setFilter('site_id', e.target.value)}><option value="">All permitted sites</option>{sites.map(s => <option key={s.id} value={s.id}>{siteLabel(s)}</option>)}</select></label>
       <label className="text-sm">Status<select className="block border rounded bg-white p-2 w-full" data-testid="filter-checked" value={filters.checked_status} onChange={e => setFilter('checked_status', e.target.value)}><option value="">All</option>{['unchecked', 'checked', 'flagged', 'rejected'].map(k => <option key={k} value={k}>{k === 'flagged' ? '2nd opinion' : k}</option>)}</select></label>

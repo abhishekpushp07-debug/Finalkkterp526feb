@@ -14,6 +14,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
+import { RejectedBadge, rejectedFromUrl } from '../components/RejectedBadge';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { todayIST } from '../utils/istDate';
@@ -52,7 +53,7 @@ const PaymentsPage = () => {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(() => ({
     site_ids: [],
     payment_types: [],
     checked_status: '',
@@ -60,7 +61,8 @@ const PaymentsPage = () => {
     from_date: '',
     to_date: '',
     kind: '',
-  });
+    ...rejectedFromUrl(),
+  }));
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
 
@@ -95,6 +97,11 @@ const PaymentsPage = () => {
 
   // ── INSTANT UI: Show skeleton immediately ──
   if (initialLoad) return <PageSkeleton type="list" title="Payments" />;
+
+  const showRejected = (from, to) => {
+    setFilters(f => ({ ...f, checked_status: 'rejected', from_date: from, to_date: to }));
+    setPagination(p => ({ ...p, page: 1 }));
+  };
 
   const resetFilters = () => {
     setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', kind: '' });
@@ -165,6 +172,7 @@ const PaymentsPage = () => {
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Payments</h1>
                 <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
                   {pagination.total > 0 ? `${pagination.total} payments` : 'Manage all payment vouchers'}
+                  <RejectedBadge module="payments" onShow={showRejected} />
                   {activeFilterCount > 0 && <span style={{ color: '#059669', fontWeight: 700 }}> · {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active</span>}
                 </p>
               </div>

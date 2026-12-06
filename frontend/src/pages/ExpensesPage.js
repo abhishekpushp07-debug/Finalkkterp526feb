@@ -11,6 +11,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
+import { RejectedBadge, rejectedFromUrl } from '../components/RejectedBadge';
 import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
@@ -33,13 +34,14 @@ const ExpensesPage = () => {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(() => ({
     site_ids: [],
     categories: [],
     checked_status: '',
     from_date: '',
     to_date: '',
-  });
+    ...rejectedFromUrl(),
+  }));
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -61,6 +63,11 @@ const ExpensesPage = () => {
       setPagination(prev => ({ ...prev, total: response.data.total, pages: response.data.pages }));
     } catch { toast.error('Failed to load expenses'); }
     finally { setLoading(false); }
+  };
+
+  const showRejected = (from, to) => {
+    setFilters(f => ({ ...f, checked_status: 'rejected', from_date: from, to_date: to }));
+    setPagination(p => ({ ...p, page: 1 }));
   };
 
   const resetFilters = () => {
@@ -116,6 +123,7 @@ const ExpensesPage = () => {
               <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="expenses-title">Daily Kharch</h1>
               <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
                 {pagination.total > 0 ? `${pagination.total} expenses` : 'Manage office and site expenses'}
+                <RejectedBadge module="expenses" onShow={showRejected} />
                 {activeFilterCount > 0 && <span style={{ color: '#ca8a04', fontWeight: 700 }}> · {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active</span>}
               </p>
             </div>

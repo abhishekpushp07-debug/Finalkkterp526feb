@@ -14,6 +14,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
+import { RejectedBadge, rejectedFromUrl } from '../components/RejectedBadge';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { DirectBillSwitch } from '../components/bills/DirectBillSwitch';
@@ -53,7 +54,7 @@ const BillsPage = () => {
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(() => ({
     site_ids: [],
     bill_types: [],
     checked_status: '',
@@ -61,7 +62,8 @@ const BillsPage = () => {
     from_date: '',
     to_date: '',
     search: '',
-  });
+    ...rejectedFromUrl(),
+  }));
   const [searchText, setSearchText] = useState('');
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [nextCursor, setNextCursor] = useState(null); // cursor for O(1) next-page
@@ -107,6 +109,11 @@ const BillsPage = () => {
 
   // ── INSTANT UI: Show skeleton immediately (0.2s), data loads in background ──
   if (initialLoad) return <PageSkeleton type="list" title="Bills" />;
+
+  const showRejected = (from, to) => {
+    setFilters(f => ({ ...f, checked_status: 'rejected', from_date: from, to_date: to }));
+    setPagination(p => ({ ...p, page: 1 }));
+  };
 
   const resetFilters = () => {
     setFilters({ site_ids: [], bill_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', search: '' });
@@ -181,6 +188,7 @@ const BillsPage = () => {
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Bills</h1>
                 <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
                   {pagination.total > 0 ? `${pagination.total} bills` : 'Supplier, subcontractor, and labour bills'}
+                  <RejectedBadge module="bills" onShow={showRejected} />
                   {activeFilterCount > 0 && <span style={{ color: '#e11d48', fontWeight: 700 }}> · {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active</span>}
                 </p>
               </div>

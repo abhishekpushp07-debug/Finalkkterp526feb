@@ -19678,5 +19678,19 @@
     "owner": "LoanHistory",
     "line": 39,
     "code": "onClick={() => onEdit(row)}"
+  },
+  "components/RejectedBadge.jsx:RejectedBadge:button:4a2389aaa15c": {
+    "action": "local",
+    "file": "components/RejectedBadge.jsx",
+    "owner": "RejectedBadge",
+    "line": 42,
+    "code": "onClick={() => onShow?.(data.from, data.to)}"
+  },
+  "components/RejectedBadge.jsx:RejectedStrip:button:6c1fac8f10ea": {
+    "action": "local",
+    "file": "components/RejectedBadge.jsx",
+    "owner": "RejectedStrip",
+    "line": 60,
+    "code": "onClick={() => REJECTED_LIST_ROUTES[m.key] && open(m)}"
   }
 }

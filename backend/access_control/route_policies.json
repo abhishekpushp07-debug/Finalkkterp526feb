@@ -9593,5 +9593,10 @@
   "action": "edit",
   "endpoint": "routers.roznamcha.edit_wallet_spend",
   "note": "Owner 2026-12: Edit everywhere (wallet spend), owner or Edit right."
+ },
+ "GET /api/rejected-counts": {
+  "kind": "self",
+  "endpoint": "routers.rejected_counts.get_rejected_counts",
+  "note": "Owner 2026-12-06: Rejected badge; counts only modules the person may view, only his sites (handler checks)."
  }
 }

@@ -1,0 +1,4 @@
+[
+  {"match": ["components/RejectedBadge.jsx|RejectedBadge|button|", "onShow"], "decision": {"action": "local"}},
+  {"match": ["components/RejectedBadge.jsx|RejectedStrip|button|", "open(m)"], "decision": {"action": "local"}}
+]

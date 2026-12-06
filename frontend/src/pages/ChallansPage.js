@@ -13,6 +13,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
+import { RejectedBadge, rejectedFromUrl } from '../components/RejectedBadge';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
@@ -45,7 +46,7 @@ const ChallansPage = () => {
   const [challans, setChallans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(() => ({
     site_ids: [],
     statuses: [],
     checked_status: '',
@@ -53,7 +54,8 @@ const ChallansPage = () => {
     from_date: '',
     to_date: '',
     search: '',
-  });
+    ...rejectedFromUrl(),
+  }));
   const [searchText, setSearchText] = useState('');
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
@@ -98,6 +100,11 @@ const ChallansPage = () => {
 
   // ── INSTANT UI: Show skeleton immediately ──
   if (initialLoad) return <PageSkeleton type="list" title="Challans" />;
+
+  const showRejected = (from, to) => {
+    setFilters(f => ({ ...f, checked_status: 'rejected', from_date: from, to_date: to }));
+    setPagination(p => ({ ...p, page: 1 }));
+  };
 
   const resetFilters = () => {
     setFilters({ site_ids: [], statuses: [], checked_status: '', party_id: '', from_date: '', to_date: '', search: '' });
@@ -187,6 +194,7 @@ const ChallansPage = () => {
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Challans</h1>
                 <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
                   {pagination.total > 0 ? `${pagination.total} challans` : 'Manage delivery challans & convert to bills'}
+                  <RejectedBadge module="challans" onShow={showRejected} />
                   {activeFilterCount > 0 && <span style={{ color: '#2563eb', fontWeight: 700 }}> · {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active</span>}
                 </p>
               </div>

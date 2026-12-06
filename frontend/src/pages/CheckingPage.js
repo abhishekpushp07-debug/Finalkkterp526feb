@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { checkingAPI, formatCurrency, formatDate, formatRate } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
+import { RejectedStrip } from '../components/RejectedBadge';
 import { EntryFields } from '../components/checking/EntryFields';
 import { ScBillFacts } from '../components/labour/subcontract/ScBillFacts';
 import { EntryChanges } from '../components/checking/EntryChanges';
@@ -693,6 +694,8 @@ const CheckingPage = () => {
             </div>
           </div>
         </FloatCard>
+
+        <RejectedStrip />
 
         {/* ── Tab bar: All Pending | 2nd Opinion ── */}
         <div style={{ display:'flex', gap:0, background:'#fff', borderRadius:14, border:'1px solid #e2e8f0', overflow:'hidden', boxShadow:'0 2px 8px rgba(0,0,0,0.04)' }}>
