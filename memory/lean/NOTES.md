@@ -68,6 +68,28 @@
   no such tile. 'Recognised Income' = website screen's own sum (effective revenue + income from source).
 - Guard: tests/test_lean_badge_app_iter422.py (4 passed, 111s); owner app p1/p2/p3/s9 suites 25 + 31 passed.
 
+## Phase 2 pocket A2 - Client Portal + CA doors (2026-12-06)
+- naapa: Client Portal (FU1750 client, Owner preview session): 19 report pages (14 ticked + tap levels), 1,929 strings: 0 other-site
+  name / id / entry no, 0 PII, 0 internal column (3 other-site names only inside Site-transfer lines, by design). Client token on
+  611 website GET routes: all 403; writes 403/405; no token 401; Owner token cannot open /v1/me.
+- naapa: CA secret link (ST7301, one site, downloads Off; made by the probe and switched Off at the end): 16 reads, 1,440 rows,
+  27,958 strings: 0 other-site data; other site / mixed sites / earlier dates 403; left-out part 400; 4 downloads 403; link session
+  as a sign-in token: 621 routes refused; after Off the session is refused. CA sign-in (WA2606, ca_only): 608 website routes 403,
+  Audit book inside the period 200, before/after 403, Share page 403. No change.
+## Phase 2 pocket E - Files, backups, schedules (2026-12-06)
+- naapa files: 200 file rows (29 live with bytes, 163 purged by the inactive-site rule = 410 by design, 8 register rows of entries
+  that never existed = old fixtures, untouched). Every live file's bytes = stored size + sha256 (supabase 14, archive 13, drive 2);
+  27 thumbs open. 13 non-owners x 200 files: 0 opened outside the rule; other company 404; no sign-in 401.
+- FIXED documents/service.py load_entity: salary payment photos had no site wall (site=None), so a site-limited person with the
+  salary right opened the photo list of payments his Salary payments list hides (FU1750: 9-10 of 10, 3 people). Now the same
+  wall as the list (salary_payment_pipeline: whole parent slip inside his sites). After: 28 hidden -> 403, 5 allowed -> 200, Owner 164/164.
+- naapa backups: 9 companies health 'protected'; newest nightly ready (server + verified off-server); holds every list the company
+  had at copy time; recovery test passed 9/9 (88,741 records reopened, counts match, both copies ok); nothing kept past 30 days.
+- naapa schedules: crons.yml 5/5 enabled, contract ok; 7 cron routes check the secret first + hand off; 21 bad-secret calls 401.
+  Preview nights: backup 8 of 14 nights; 9 runs left 'running'. anumaan: the preview pod is cut/paused at night (monthly book
+  waits 1 hour in memory; the 7 AM catch-up does it - 11 succeeded). Production nights not seen from here.
+- Guards: tests/test_lean_portals_iter423.py (2 passed), tests/test_lean_files_backups_iter424.py (4 passed, 201s).
+
 ## Do NOT re-run in read-only work (they write by design)
 - tests/test_rejected_govt_iter371.py — re-decides REC00003 / REC00016 (2026-12-06 run: checked -> 2nd Opinion -> checked again,
   by the test's two checkers; numbers unchanged). Its 2 failures on re-run are one-shot expectations.

@@ -3,6 +3,7 @@ from collections import OrderedDict
 
 from fastapi import HTTPException
 
+from access_control.salary_scope import restricted_salary_sites, salary_payment_pipeline
 from deps import db
 from transaction_queries import assert_site_access
 from .drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, supabase_config, supabase_key_problem
@@ -79,6 +80,9 @@ async def load_entity(module, entity_id, user, need):
     entity = await db[cfg["collection"]].find_one({"id": entity_id, "company_id": user["company_id"]}, fields)
     if not entity or entity.get("is_deleted"):
         raise HTTPException(404, "Entry not found")
+    if module == "salary_payments" and restricted_salary_sites(user):   # same wall as the Salary payments list: the whole parent slip
+        if not await db.salary_payments.aggregate(salary_payment_pipeline(user, {"id": entity_id}) + [{"$limit": 1}]).to_list(1):
+            raise HTTPException(403, "Salary record includes sites outside your access")
     if cfg["parent"] and not entity.get("site_id"):
         up = await db[cfg["parent"][0]].find_one({"id": entity.get(cfg["parent"][1]), "company_id": user["company_id"]},
                                                  {"_id": 0, "site_id": 1, "office_site_id": 1})

@@ -38,6 +38,12 @@ R = read-only. W = writes (only where written). Login always via `tests/auth_ses
 | lean/badge_parity.py [codes] | each Rejected badge = its list's Rejected total (30 days IST, own sites) | R |
 | lean/app_milaan.py [codes] [--limited] | owner app: every report + tap levels = website numbers (raw sources); limited: no other-site canary | R |
 | ../test_lean_perm_reports_iter421.py / ../test_lean_badge_app_iter422.py | guards for pockets A-D | R |
+| lean/portal_privacy.py client CODE / ca CODE / calogin CODE | Client Portal + CA link + CA sign-in walls (ca makes ONE link, switches it Off) | R* |
+| lean/files_audit.py [codes] | file bytes = stored sha256; files open only inside the rule; other company 404; no sign-in 401 | R |
+| lean/salary_photos.py [codes] | salary payment photos follow the Salary payments wall | R |
+| lean/backup_audit.py [codes] | backup health, newest nightly whole + reopens (recovery test stamps last_check), 30-day keep, nights | R* |
+| lean/schedule_audit.py | crons.yml contract, secret first, 401 without it, night runs | R |
+| ../test_lean_portals_iter423.py / ../test_lean_files_backups_iter424.py | guards for pockets A2 + E | R |
 
 ## Work rule (every pocket)
 Before: 3–6 checks fixed (a count, a test, a number). After: proof from a real run. Same check fails 3 times -> stop, say why.
