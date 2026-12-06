@@ -11,11 +11,21 @@ const ScrollDebugBanner = React.lazy(() => import('./components/ScrollDebugBanne
 
 // A screen's code that fails to arrive (busy gateway, flaky phone network) is fetched again before giving up.
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+// After a new release the old screen files are gone: one quiet reload (at most once a minute) picks up the new ones.
+const RELOAD_KEY = 'sp-code-reload-at';
+const staleCode = err => /Loading (CSS )?chunk|dynamically imported module|Unexpected token '<'/i.test(`${err?.name} ${err?.message}`);
+const reloadOnce = err => {
+  const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
+  if (!staleCode(err) || Date.now() - last < 60000) throw err;
+  sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  window.location.reload();
+  return new Promise(() => {});
+};
 // Code already in memory is drawn at once: React otherwise keeps a just-shown loader on screen for another 300ms.
 const lazyRetry = load => {
   let ready = null;
   const fetchCode = () => load().catch(() => pause(1200).then(load)).catch(() => pause(3500).then(load)).then(m => (ready = m));
-  const Lazy = React.lazy(fetchCode);
+  const Lazy = React.lazy(() => fetchCode().catch(reloadOnce));   // only opening a screen may reload, never a background warm-up
   const Screen = props => {
     const [Ready] = React.useState(() => ready?.default);
     return Ready ? <Ready {...props} /> : <Lazy {...props} />;

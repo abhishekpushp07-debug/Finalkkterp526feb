@@ -1496,6 +1496,13 @@
     "line": 534,
     "code": "onClick={loadEntries}"
   },
+  "pages/CheckingPage.js:CheckingPage:Button:0d88a4b5f0ba": {
+    "action": "local",
+    "file": "pages/CheckingPage.js",
+    "owner": "CheckingPage",
+    "line": 772,
+    "code": "onClick={() => setNewestFirst(v => !v)}"
+  },
   "pages/CheckingPage.js:CheckingPage:Input:32986800290d": {
     "action": "local",
     "file": "pages/CheckingPage.js",

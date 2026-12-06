@@ -128,7 +128,7 @@ async def metrics_dump():
         db_info = {"error": "serverStatus unavailable"}
     return {
         "service": SERVICE_ROLE,
-        "shared_state": __import__("shared_state").backend_name(),
+        "shared_state": __import__("shared_state").status(),
         "pool": pool_info,
         "cache": cache_info,
         "db": db_info,

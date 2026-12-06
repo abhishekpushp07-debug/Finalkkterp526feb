@@ -1,10 +1,13 @@
 """State shared by every app server copy (production runs 2+ replicas).
 
-Redis is used when REDIS_URL is set (owner buys it later); otherwise MongoDB, which every copy already shares.
-If Redis stops answering, each call falls back to MongoDB so logins and limits keep working.
+Redis is used when REDIS_URL (or the saved Upstash REST address + token) is set and it answers fast enough;
+otherwise MongoDB, which every copy already shares. If Redis stops answering, each call falls back to MongoDB
+so logins and limits keep working.
 """
+import hashlib
 import logging
 import os
+import statistics
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -15,6 +18,10 @@ from deps import raw_db
 
 logger = logging.getLogger("erp.shared_state")
 TRUSTED_PROXY_HOPS = int(os.environ.get("TRUSTED_PROXY_HOPS", "2"))
+# A Redis farther than this costs more on every login / cache miss than it saves: MongoDB is kept instead.
+REDIS_MAX_RTT_MS = float(os.environ.get("REDIS_MAX_RTT_MS", "30"))
+# Preview and Live share one Upstash database: every key carries this server's own database, so the two never mix.
+NAMESPACE = hashlib.sha256(f"{os.environ.get('MONGO_URL')}|{os.environ.get('DB_NAME')}".encode()).hexdigest()[:10]
 
 
 class MongoStore:
@@ -48,35 +55,56 @@ class RedisStore:
     def __init__(self, url):
         import redis.asyncio as aioredis
         self.client = aioredis.from_url(url, socket_timeout=2, socket_connect_timeout=2, health_check_interval=30)
+        self.rtt_ms = None
 
     async def ensure(self):
         await self.client.ping()
+        times = []
+        for _ in range(5):
+            started = time.perf_counter()
+            await self.client.ping()
+            times.append((time.perf_counter() - started) * 1000)
+        self.rtt_ms = round(statistics.median(times), 1)
 
     async def incr(self, key, ttl):
+        key = f"{NAMESPACE}:{key}"
         async with self.client.pipeline(transaction=True) as pipe:
             count, _ = await pipe.incr(key).expire(key, ttl, nx=True).execute()
         return int(count)
 
     async def hold(self, key, ttl):
-        await self.client.set(key, 1, ex=ttl)
+        await self.client.set(f"{NAMESPACE}:{key}", 1, ex=ttl)
 
     async def remaining(self, key):
-        return max(0, int(await self.client.ttl(key)))
+        return max(0, int(await self.client.ttl(f"{NAMESPACE}:{key}")))
 
     async def cache_get(self, key):
-        return await self.client.get("cache:" + key)
+        return await self.client.get(f"{NAMESPACE}:cache:{key}")
 
     async def cache_set(self, key, value, ttl):
-        await self.client.set("cache:" + key, value, ex=ttl)
+        await self.client.set(f"{NAMESPACE}:cache:{key}", value, ex=ttl)
+
+
+def _redis_url():
+    """REDIS_URL, else the Upstash database from its saved REST address + token (same host, TLS on 6379)."""
+    if os.environ.get("REDIS_URL"):
+        return os.environ["REDIS_URL"]
+    rest, token = os.environ.get("UPSTASH_REDIS_REST_URL"), os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+    if not (rest and token):
+        return None
+    from urllib.parse import quote, urlparse
+    return f"rediss://default:{quote(token, safe='')}@{urlparse(rest).hostname}:6379"
 
 
 _mongo = MongoStore()
 _redis = None
-if os.environ.get("REDIS_URL"):
+_note = "no redis set"
+if _redis_url():
     try:
-        _redis = RedisStore(os.environ["REDIS_URL"])
-    except Exception:
-        logger.exception("SHARED_STATE|redis client could not be created; using MongoDB")
+        _redis = RedisStore(_redis_url())
+        _note = "redis set"
+    except Exception as exc:
+        logger.warning("SHARED_STATE|redis client could not be created (%s); using MongoDB", type(exc).__name__)
 
 
 async def _call(op, *args):
@@ -89,17 +117,31 @@ async def _call(op, *args):
 
 
 async def ensure_ready():
+    global _redis, _note
     await _mongo.ensure()
     if _redis:
         try:
             await _redis.ensure()
-            logger.info("SHARED_STATE|redis connected")
         except Exception as exc:
+            _note = f"redis not reachable ({type(exc).__name__})"
             logger.warning("SHARED_STATE|redis not reachable (%s); MongoDB fallback", type(exc).__name__)
+            return
+        if _redis.rtt_ms > REDIS_MAX_RTT_MS:
+            _note = f"redis too far ({_redis.rtt_ms:.0f} ms > {REDIS_MAX_RTT_MS:.0f} ms)"
+            logger.warning("SHARED_STATE|%s; MongoDB kept", _note)
+            _redis = None
+            return
+        _note = f"redis {_redis.rtt_ms:.0f} ms"
+        logger.info("SHARED_STATE|redis connected (%.0f ms)", _redis.rtt_ms)
 
 
 def backend_name():
     return _redis.name if _redis else _mongo.name
+
+
+def status():
+    """Which store this server uses and why, for the metrics page and the deploy log."""
+    return {"store": backend_name(), "note": _note}
 
 
 def shared_cache():

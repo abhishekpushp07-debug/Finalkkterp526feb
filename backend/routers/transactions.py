@@ -1131,7 +1131,7 @@ async def _pending_search(company_id, text):
 
 @router.get("/checking/pending")
 async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, search: Optional[str] = None, light: bool = False,
-                              user: dict = Depends(require_permission("checking_view"))):
+                              newest: bool = False, user: dict = Depends(require_permission("checking_view"))):
     import checking_types
     company_id = user["company_id"]
     # stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
@@ -1142,7 +1142,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
     import asyncio as _asyncio
     # The Step-4 entry types are read while the older modules below are read; both are joined exactly as before.
     (entries, labels, capped), (extra, legacy_total) = await _asyncio.gather(
-        _pending_module_entries(user, company_id, modules_to_check, (search or "").strip()),
+        _pending_module_entries(user, company_id, modules_to_check, (search or "").strip(), newest),
         checking_types.pending(user, [module] if module else None, include_legacy))
     entries.extend(extra)
     entries.sort(key=lambda x: x.get("created_at") or "", reverse=True)
@@ -1156,7 +1156,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
             "legacy_total": legacy_total, "capped": capped, "cap": PENDING_CAP}
 
 
-async def _pending_module_entries(user, company_id, modules_to_check, search=""):
+async def _pending_module_entries(user, company_id, modules_to_check, search="", newest=False):
     import asyncio as _asyncio
     entries = []
     capped = {}
@@ -1171,8 +1171,8 @@ async def _pending_module_entries(user, company_id, modules_to_check, search="")
             query["status"] = {"$ne": "converted"}
         if mod in found:
             query["$and"] = [found[mod]]
-        # Oldest first, up to 500 per type; past that the real total is counted so the page can say more are waiting
-        docs = await collection.find(query, {"_id": 0, "line_items": 0}).sort("created_at", 1).to_list(PENDING_CAP + 1)
+        # Oldest first (newest first when the checker turns the order), up to 500 per type; past that the real total is counted
+        docs = await collection.find(query, {"_id": 0, "line_items": 0}).sort("created_at", -1 if newest else 1).to_list(PENDING_CAP + 1)
         if len(docs) > PENDING_CAP:
             docs = docs[:PENDING_CAP]
             capped[mod] = await collection.count_documents(query)

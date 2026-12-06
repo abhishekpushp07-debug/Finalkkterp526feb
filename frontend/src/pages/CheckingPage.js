@@ -13,7 +13,7 @@ import {
   CheckCircle, XCircle, AlertCircle, FileText, Receipt,
   CreditCard, Wallet, Clock, Filter, Timer, Search,
   Building2, MapPin, User, Package, ChevronDown, Loader2,
-  ShieldCheck, Flag, Edit3, RotateCcw, FolderOpen
+  ShieldCheck, Flag, Edit3, RotateCcw, FolderOpen, ArrowUpDown
 } from 'lucide-react';
 import { TdsPartsCard } from '../components/payments/TdsPartsCard';
 import { TdsChip, hasTds, kindOf, rupees } from '../components/payments/TdsChip';
@@ -564,6 +564,7 @@ const CheckingPage = () => {
   const [showLegacy,      setShowLegacy]       = useState(false);
   const [legacyTotal,     setLegacyTotal]      = useState(0);
   const [capped,          setCapped]           = useState({});
+  const [newestFirst,     setNewestFirst]      = useState(false); // owner: oldest first; a button turns the order
   const [siteFilter,      setSiteFilter]       = useState([]);
   const [searchText,      setSearchText]       = useState(''); // what the box shows, at once
   const [searchQuery,     setSearchQuery]      = useState(''); // what the list uses, 200 ms after the last key
@@ -579,14 +580,14 @@ const CheckingPage = () => {
   const pageSessionRef = useRef(crypto.randomUUID ? crypto.randomUUID() : `ps-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadEntries(); }, [moduleFilter, showLegacy]);
+  useEffect(() => { loadEntries(); }, [moduleFilter, showLegacy, newestFirst]);
 
   useEffect(() => {
     const wait = setTimeout(() => setSearchQuery(searchText), 200);
     return () => clearTimeout(wait);
   }, [searchText]);
 
-  // Waiting entries of a capped type that are not on screen (its total minus the oldest 500 loaded).
+  // Waiting entries of a capped type that are not on screen (its total minus the 500 loaded: oldest, or newest when turned).
   const capRows = Object.entries(capped).map(([k, total]) => {
     const shown = entries.filter(e => e._module === k).length;
     return { k, total, shown, left: Math.max(0, total - shown) };
@@ -600,15 +601,18 @@ const CheckingPage = () => {
     let live = true;
     // The text already waited 200 ms; together about the same 400 ms as before.
     const wait = setTimeout(() => {
-      checkingAPI.getPendingEntries(moduleFilter || undefined, false, deepText)
+      checkingAPI.getPendingEntries(moduleFilter || undefined, false, deepText, newestFirst)
         .then(r => live && setSearchHits(r.data.entries || []))
         .catch(() => live && toast.error('Search failed'));
     }, 200);
     return () => { live = false; clearTimeout(wait); };
-  }, [deepText, moduleFilter, loadTick]);
+  }, [deepText, moduleFilter, loadTick, newestFirst]);
 
-  // Oldest waiting entry first.
-  const ordered = useMemo(() => [...(searchHits || entries)].sort(byOldest), [entries, searchHits]);
+  // Oldest waiting entry first; newest first when the checker turns the order.
+  const ordered = useMemo(() => {
+    const rows = [...(searchHits || entries)].sort(byOldest);
+    return newestFirst ? rows.reverse() : rows;
+  }, [entries, searchHits, newestFirst]);
 
   // Tabs, chips and the box answer at once; the list follows a moment later without holding the screen.
   const listView = useDeferredValue(viewMode);
@@ -657,7 +661,7 @@ const CheckingPage = () => {
   const loadEntries = async () => {
     setLoading(true);
     try {
-      const r = await checkingAPI.getPendingEntries(moduleFilter||undefined, showLegacy);
+      const r = await checkingAPI.getPendingEntries(moduleFilter||undefined, showLegacy, undefined, newestFirst);
       setEntries(r.data.entries||[]);
       if (!moduleFilter) setTypes(r.data.types||[]);
       setLegacyTotal(r.data.legacy_total||0);
@@ -694,6 +698,15 @@ const CheckingPage = () => {
             </div>
           </div>
         </FloatCard>
+
+        {Object.keys(capped).length > 0 && (
+          <p data-testid="checking-capped-note" style={{ fontSize:13,fontWeight:700,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'10px 14px',margin:0 }}>
+            {capRows.map(r => `${MODULE_CFG[r.k]?.label || r.k}: ${r.total} waiting · sabse ${newestFirst ? 'nayi' : 'purani'} ${r.shown} dikh rahi hain · ${r.left} aur baaki`).join('  |  ')}
+            <span style={{ display:'block',fontSize:11,fontWeight:500,marginTop:2 }}>
+              {newestFirst ? 'Nayi pehle dikh rahi hain.' : 'Inhe check karne par aage ki entries aayengi.'} "{newestFirst ? 'Purani pehle' : 'Nayi pehle'}" button se kram ulta karo; search se koi bhi waiting entry mil jaayegi.
+            </span>
+          </p>
+        )}
 
         <RejectedStrip />
 
@@ -755,6 +768,9 @@ const CheckingPage = () => {
               <ChevronDown style={{ width:12,height:12,marginLeft:4 }} />
             </Button>
             <Button variant="outline" style={{ height:36 }} onClick={loadEntries}>Refresh</Button>
+            <Button variant={newestFirst ? 'default' : 'outline'} style={{ height:36 }} onClick={() => setNewestFirst(v => !v)} data-testid="checking-order-toggle">
+              <ArrowUpDown style={{ width:14,height:14,marginRight:4 }} />{newestFirst ? 'Purani pehle' : 'Nayi pehle'}
+            </Button>
             {(legacyTotal > 0 || showLegacy) && (
               <Button variant={showLegacy ? 'default' : 'outline'} style={{ height:36 }} onClick={() => setShowLegacy(v => !v)} data-testid="filter-legacy">
                 Purani: check nahi hui ({legacyTotal})
@@ -772,12 +788,7 @@ const CheckingPage = () => {
 
         {searchHits && (
           <p data-testid="checking-deep-search-note" style={{ fontSize:12,color:'#1e40af',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:10,padding:'8px 12px',margin:'0 0 12px' }}>
-            Search covers every waiting entry, not only the oldest 500.
-          </p>
-        )}
-        {Object.keys(capped).length > 0 && (
-          <p data-testid="checking-capped-note" style={{ fontSize:12,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'8px 12px',margin:'0 0 12px' }}>
-            {capRows.map(r => `${MODULE_CFG[r.k]?.label || r.k}: ${r.total} waiting, sabse purani ${r.shown} dikh rahi hain, ${r.left} aur baaki`).join(' · ')}. Inhe check karne par aage ki entries aayengi; search se koi bhi waiting entry mil jaayegi.
+            Search covers every waiting entry, not only the 500 on screen.
           </p>
         )}
 
