@@ -9,6 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { toast } from 'sonner';
 import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
@@ -92,7 +93,7 @@ const SiteTransfersPage = () => {
                 <ArrowLeftRight style={{ width: 18, height: 18, color: '#fff' }} />
               </div>
               <div>
-                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Site Transfers</h1>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Site Transfers<RejectedBadges modules={['site_transfers_v2']} /></h1>
                 <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
                   {pagination.total > 0 ? `${pagination.total} transfers` : 'Manage material transfers between sites'}
                   {activeFilterCount > 0 && <span style={{ color: '#0d9488', fontWeight: 700 }}> · {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active</span>}

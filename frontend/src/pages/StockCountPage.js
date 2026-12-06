@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal } from '../components/ReportModal.jsx';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
@@ -313,7 +314,7 @@ const StockCountPage = () => {
                 <ClipboardCheck style={{ width: 18, height: 18, color: '#fff' }} />
               </div>
               <div>
-                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Physical Stock Count</h1>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Physical Stock Count<RejectedBadges modules={['stock_counts']} /></h1>
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Count, compare and reconcile physical inventory</p>
               </div>
             </div>

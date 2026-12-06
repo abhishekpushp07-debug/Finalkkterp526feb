@@ -41,6 +41,7 @@ import { ScopedControl } from '../components/access/ScopedControl';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { CashWalletPicker } from '../components/wallet/CashWalletPicker';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { ListPager } from '../components/common/ListPager';
 
@@ -393,7 +394,7 @@ const SalarySlipsPage = () => {
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-amber-600"><FileText className="w-5 h-5 text-white" /></div>
-          <div><h1 className="text-xl font-bold text-slate-900">Salary Slips</h1><p className="text-xs text-slate-500" data-testid="salary-slips-count">{sourceId ? slips.length : paging.total} slips</p></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Salary Slips<RejectedBadges modules={['salary_slips']} /></h1><p className="text-xs text-slate-500" data-testid="salary-slips-count">{sourceId ? slips.length : paging.total} slips</p></div>
         </div>
         <div className="flex gap-2 items-end">
           <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" disabled={!!sourceId} value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
@@ -831,7 +832,7 @@ const SalaryPaymentsPage = () => {
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-purple-600"><CreditCard className="w-5 h-5 text-white" /></div>
-          <div><h1 className="text-xl font-bold text-slate-900">Salary Payments</h1><p className="text-xs text-slate-500" data-testid="salary-payments-count">{payPaging.total} payments</p></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Salary Payments<RejectedBadges modules={['salary_payments']} /></h1><p className="text-xs text-slate-500" data-testid="salary-payments-count">{payPaging.total} payments</p></div>
         </div>
         <Button onClick={() => setShowForm(true)} className="bg-purple-600 hover:bg-purple-700" data-testid="new-payment-btn">
           <Plus className="w-4 h-4 mr-2" /> New Payment

@@ -15,6 +15,7 @@ import { HaazriSettings } from '../components/labour/HaazriSettings';
 import { DealsTab } from '../components/labour/DealsTab';
 import { SubcontractTab } from '../components/labour/subcontract/SubcontractTab';
 import { KistBillDialog } from '../components/labour/KistBillDialog';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { attendanceText, errText, fieldClass, LR, LrShell, lrApi, StateChips, workText } from '../components/labour/lrKit';
 
 const monthRange = () => presetRange(RANGE_PRESETS.find(p => p.key === 'month') || RANGE_PRESETS[0]);
@@ -105,7 +106,7 @@ export default function LabourRegisterPage() {
   const close = () => { setForm(null); if (wanted) setParams({}, { replace: true }); };
   const saved = () => { close(); setVersion(v => v + 1); };
   return (
-    <LrShell testId="labour-register-page" title="Labour Register" subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai). Subcontractor se shart ho to 'Subcontract' tab me Work par Subcontract banaiye: Fixed (milestones / kist), Kaam rate, Haazri rate. Old Deals sirf dekhne ke liye hain."
+    <LrShell testId="labour-register-page" title={<>Labour Register<RejectedBadges modules={['labour_register']} /></>} subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai). Subcontractor se shart ho to 'Subcontract' tab me Work par Subcontract banaiye: Fixed (milestones / kist), Kaam rate, Haazri rate. Old Deals sirf dekhne ke liye hain."
       actions={<>
         {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays], ['subcontract', 'Subcontract', HardHat], ['deals', 'Old Deals', Layers], ['report', 'Contractor report', BarChart3], ['summary', 'Shaam 8 baje', BellRing]].map(([k, label, Icon]) => (
           <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : k === 'subcontract' ? 'border-amber-400 font-bold text-amber-800 hover:bg-amber-50' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>

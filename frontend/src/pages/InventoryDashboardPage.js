@@ -13,6 +13,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { useAuth } from '../context/AuthContext';
 
 const InventoryDashboardPage = () => {
@@ -53,7 +54,7 @@ const InventoryDashboardPage = () => {
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800" data-testid="inventory-title">Inventory Management</h1>
+          <h1 className="text-2xl font-bold text-slate-800" data-testid="inventory-title">Inventory Management<RejectedBadges modules={['stock_transactions']} /></h1>
           <p className="text-slate-500 mt-1">Multi-site stock tracking and control</p>
         </div>
         <div style={{ minWidth: 200 }}>

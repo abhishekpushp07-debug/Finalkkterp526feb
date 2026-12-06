@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { ReportModal } from '../components/ReportModal.jsx';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { LoanLifecycleDetail } from '../components/loans/LoanLifecycleDetail';
@@ -635,7 +636,7 @@ const LoansPage = () => {
                 <Landmark style={{ width: 18, height: 18, color: '#fff' }} />
               </div>
               <div>
-                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="loans-title">Loans & Interest</h1>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="loans-title">Loans & Interest<RejectedBadges modules={['loan_disbursements_v2', 'loan_payments_v2', 'loan_rate_events']} /></h1>
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Auto-scheduled interest · {filtered.length} loan{filtered.length !== 1 ? 's' : ''}</p>
               </div>
             </div>

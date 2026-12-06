@@ -40,6 +40,34 @@
   (same 4 as speed regression); bridges now match there (siteA all_match True).
 - Guard: tests/test_lean_money_checking_iter420.py (6 passed, 62s).
 
+## Phase 2 pocket A - Permissions / privacy (2026-12-06)
+- naapa: route policies = live routes 1023/1023 (now 1024 with /api/rejected-counts). No sign-in: 987 routes, 1974 calls, 0 bad.
+  Other company: 599 routes, 454 canaries, 0 hits. Denied rights: 25 non-owners, 547 routes, 8599 checks, all 403.
+  14 site-limited people x 599 GET routes: 0 other-site canaries. Limited ledgers/dues = owner filtered to their sites, 0 problems.
+- anumaan (by design, not changed): Staff ledger hides a salary record that touches ANY site the person can't see (4 cases narrower
+  than owner-filtered). Universal Report write routes are owner/super-admin only inside the handler (boss()). /livez /readyz public.
+## Phase 2 pocket B - Reports vs ledgers (2026-12-06)
+- naapa: outstanding reports 9 companies 333 numbers / 518 parties = gross ledger families; 5 rows 'not verified' (None, old loan /
+  receipt history) kept separate. 1 old WA2606 staff party: generic salary payments without slips (-210 vs ledger -290) = legacy,
+  not changed (new code blocks that path). Registers: 430 bills / 976 payments / 144 history numbers, 0 problems.
+  JSON vs Excel: 114 reports, 79,426 numbers, 0 problems (2 need a filter: both refuse). Ledger Excel 101 ledgers / 974 numbers, 0.
+- Guard: tests/test_lean_perm_reports_iter421.py (6 passed).
+## Phase 2 pocket C - Rejected badge, last 30 days (2026-12-06)
+- NEW GET /api/rejected-counts (routers/rejected_counts.py): final Rejected entries whose own entry date is IST today-30 .. today,
+  only modules the person may view, own sites (salary: whole-record rule). 26 modules. Count only, no money.
+- UI: Bills/Payments/Challans/Expenses/Govt receipts badge opens the list filtered to those Rejected (rejectedFromUrl, address
+  cleaned). Other 21 modules: count pill beside the list title (RejectedBadges, no click). Checking page: module-wise strip.
+- naapa: 77 badge-vs-list checks (9 owners + 14 limited): 0 problems. iteration_412 passed (no retest).
+## Phase 2 pocket D - Owner app pipeline (app not built yet; pipeline only) (2026-12-06)
+- naapa: lean/app_milaan.py: every report + every next level reachable by a tap, with ?raw=1 sources re-read on the website as the
+  same person: 9 owners = all numbers are the website's own (money strict; counts = list lengths / group counts; footers = website
+  column sums). Site-limited 14 people: same + 0 other-site canaries in app answers. Report Check (/check) ok for 9 owners + 4 limited.
+- FIXED owner_app/r_dues.py kind(): 'Total Party Dues -> one type' asked the Party Types master for the type's name, so a person
+  without masters.party_type.view got 403 on a tap the website opens. Now uses the report's own type label (load first). Numbers same.
+- anumaan (not changed): Real Stock Status app tiles 'Aaya maal / Gaya maal (value)' = exact sum of the website rows; website has
+  no such tile. 'Recognised Income' = website screen's own sum (effective revenue + income from source).
+- Guard: tests/test_lean_badge_app_iter422.py (4 passed, 111s); owner app p1/p2/p3/s9 suites 25 + 31 passed.
+
 ## Do NOT re-run in read-only work (they write by design)
 - tests/test_rejected_govt_iter371.py — re-decides REC00003 / REC00016 (2026-12-06 run: checked -> 2nd Opinion -> checked again,
   by the test's two checkers; numbers unchanged). Its 2 failures on re-run are one-shot expectations.

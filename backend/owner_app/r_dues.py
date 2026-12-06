@@ -90,11 +90,12 @@ def person_row(p, no, lender):
 
 async def kind(ask):
     """One party type: every individual of it, 100 at a time."""
-    await ask.say("type")
+    data, kinds, _ = await load(ask, [ask["type"]])
+    # The type's name from the website's own answer (like its screen): no Party Types master right is needed to open a type.
+    await ask.say("type", own={k["party_type"]: k["label"] for k in kinds})
     await ask.say("sites", "All Sites")
     if ask.chosen.get("q"):
         await ask.say("q")
-    data, kinds, _ = await load(ask, [ask["type"]])
     if not kinds:
         return b.section("total-party-dues.type", ask.words[0]["text"], "No data found", [b.note("No data found")])
     k = kinds[0]

@@ -33,6 +33,11 @@ R = read-only. W = writes (only where written). Login always via `tests/auth_ses
 | lean/checking_edits.py | no Checked/2nd Opinion/Rejected kept after a CONTENT edit (audit v2 changed_fields, bookkeeping fields ignored) | R |
 | lean/checking_drills.py [codes] | Current Status drill-downs: no final Rejected counted (reference lists may show it at 0 named REJECTED); 2nd Opinion listed | R |
 | ../test_lean_money_checking_iter420.py | the 5 above on ST7301/FU1750/WA2606/PR1212 + trace bridge labels | R |
+| lean/perm_rights.py / perm_static.py / perm_sites.py / perm_scope_all.py | denied rights all 403; policy review; limited ledgers = owner filtered; site canaries | R |
+| lean/report_outstanding.py / report_registers.py / report_excel.py / report_ledger_excel.py | reports vs ledger families; registers; JSON = Excel; ledger Excel | R |
+| lean/badge_parity.py [codes] | each Rejected badge = its list's Rejected total (30 days IST, own sites) | R |
+| lean/app_milaan.py [codes] [--limited] | owner app: every report + tap levels = website numbers (raw sources); limited: no other-site canary | R |
+| ../test_lean_perm_reports_iter421.py / ../test_lean_badge_app_iter422.py | guards for pockets A-D | R |
 
 ## Work rule (every pocket)
 Before: 3–6 checks fixed (a count, a test, a number). After: proof from a real run. Same check fails 3 times -> stop, say why.

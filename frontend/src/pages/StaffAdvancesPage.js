@@ -10,6 +10,7 @@ import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { AdvanceDialogs } from '../components/AdvanceDialogs';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { toast } from 'sonner';
@@ -90,7 +91,7 @@ export default function StaffAdvancesPage() {
       .then(r => setHistory(r.data)).catch(e => setError(errorMessage(e)));
   }, [sourceId, token]);
   return <section className="min-w-0 space-y-6 max-w-6xl mx-auto" data-testid="staff-advances-page">
-    <header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-bold" data-testid="advances-title">Staff advances</h1><p className="text-sm text-slate-500" data-testid="advances-count">{data.total} advances</p></div>{hasPermission('advance_create') && <Button data-testid="new-advance-btn" onClick={create}><Plus className="w-4 h-4 mr-2" />New advance</Button>}</header>
+    <header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-bold" data-testid="advances-title">Staff advances<RejectedBadges modules={['staff_advances']} /></h1><p className="text-sm text-slate-500" data-testid="advances-count">{data.total} advances</p></div>{hasPermission('advance_create') && <Button data-testid="new-advance-btn" onClick={create}><Plus className="w-4 h-4 mr-2" />New advance</Button>}</header>
     <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y py-5">
       {[['Issued', 'amount'], ['Recovered / refunded', 'settled'], ['Outstanding', 'remaining']].map(([label, key]) => <div key={key}><dt className="text-xs text-slate-500">{label}</dt><dd className="text-2xl font-semibold" data-testid={`advance-summary-${key}`}>{formatCurrency(data.summary?.[key] || 0)}</dd></div>)}
     </dl>

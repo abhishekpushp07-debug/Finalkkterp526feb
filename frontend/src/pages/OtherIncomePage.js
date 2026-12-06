@@ -14,6 +14,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { ReportModal } from '../components/ReportModal.jsx';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { todayIST } from '../utils/istDate';
@@ -82,7 +83,7 @@ const OtherIncomePage = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600"><TrendingUp className="w-5 h-5 text-white" /></div>
-          <div><h1 className="text-xl font-bold text-slate-900">Income from Other Source</h1><p className="text-sm text-slate-500">Service, Rental, FD Interest & other income sources</p></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Income from Other Source<RejectedBadges modules={['other_income']} /></h1><p className="text-sm text-slate-500">Service, Rental, FD Interest & other income sources</p></div>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setView('reports')} data-testid="income-reports-btn"><BarChart3 className="w-4 h-4 mr-1" />Reports</Button>

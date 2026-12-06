@@ -24,6 +24,7 @@ import { HaalChip, byDaysLeft, matchesHaal } from '../components/fdbg/Haal';
 import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { todayIST } from '../utils/istDate';
 import { DeleteWithReason } from '../components/fdbg/DeleteWithReason';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
@@ -136,7 +137,7 @@ const FDPage = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-cyan-600 to-blue-700"><Landmark className="w-6 h-6 text-white" /></div>
-          <div><h1 className="text-2xl font-bold text-slate-900">Fixed Deposits</h1><p className="text-sm text-slate-500">Asset tracking — NOT expense</p></div>
+          <div><h1 className="text-2xl font-bold text-slate-900">Fixed Deposits<RejectedBadges modules={['fd_master', 'fd_cash_movements']} /></h1><p className="text-sm text-slate-500">Asset tracking — NOT expense</p></div>
           <DriveShortcut root="fd" label="FD ka Drive folder" />
         </div>
         <Button onClick={openNew} className="bg-cyan-600 hover:bg-cyan-700" data-testid="new-fd-btn"><Plus className="w-4 h-4 mr-2" />New FD</Button>

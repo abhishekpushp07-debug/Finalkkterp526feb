@@ -16,6 +16,7 @@ import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { RejectedBadges } from '../components/RejectedBadge';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -90,7 +91,7 @@ const P2DashboardPage = () => {
             <FileText className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">P2 — Commission Deals</h1>
+            <h1 className="text-2xl font-bold text-slate-900">P2 — Commission Deals<RejectedBadges modules={['p2_deals', 'p2_receipts']} /></h1>
             <p className="text-sm text-slate-500">Commercial amounts, withheld commission &amp; collections</p>
           </div>
         </div>

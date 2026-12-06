@@ -23,6 +23,7 @@ import { bankAccountLabel, loadBankOptions } from '../services/bankOptions';
 import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
@@ -162,7 +163,7 @@ const BGPage = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700"><Shield className="w-6 h-6 text-white" /></div>
-          <div><h1 className="text-2xl font-bold text-slate-900">Bank Guarantees</h1><p className="text-sm text-slate-500">BG tracking — charges ARE site expenses</p></div>
+          <div><h1 className="text-2xl font-bold text-slate-900">Bank Guarantees<RejectedBadges modules={['bg_master', 'bg_charges']} /></h1><p className="text-sm text-slate-500">BG tracking — charges ARE site expenses</p></div>
           <DriveShortcut root="bg" label="BG ka Drive folder" />
         </div>
         <Button onClick={openNew} className="bg-violet-600 hover:bg-violet-700" data-testid="new-bg-btn"><Plus className="w-4 h-4 mr-2" />New BG</Button>

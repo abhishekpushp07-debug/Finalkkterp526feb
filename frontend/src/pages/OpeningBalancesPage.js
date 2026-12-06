@@ -15,6 +15,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../components/ui/dialog';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { RejectedBadges } from '../components/RejectedBadge';
 
 export default function OpeningBalancesPage() {
   const [params] = useSearchParams();
@@ -53,7 +54,7 @@ export default function OpeningBalancesPage() {
   };
   return <main data-testid="opening-balances-page" className="max-w-6xl mx-auto space-y-6 min-w-0">
     <header className="border-b pb-5 flex flex-wrap items-center justify-between gap-4">
-      <div><p className="text-xs font-semibold text-teal-700 mb-2">MASTERS / FINANCIAL POSITIONS</p><h1 data-testid="opening-balances-heading" className="text-3xl font-bold flex items-center gap-3"><Landmark className="text-teal-700 shrink-0" />Opening balances</h1></div>
+      <div><p className="text-xs font-semibold text-teal-700 mb-2">MASTERS / FINANCIAL POSITIONS</p><h1 data-testid="opening-balances-heading" className="text-3xl font-bold flex items-center gap-3"><Landmark className="text-teal-700 shrink-0" />Opening balances<RejectedBadges modules={['opening_balances']} /></h1></div>
       <ScopedControl as={Button} policy={{ permission: 'masters.opening_balance.create' }} data-testid="opening-new-button" disabled={!kinds.length} onClick={() => setCreating(true)}><Plus className="w-4 h-4 mr-2" />New opening</ScopedControl>
     </header>
     <div className="flex flex-wrap items-end gap-3">

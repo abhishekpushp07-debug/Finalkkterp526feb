@@ -15,6 +15,7 @@ import { SortableTable } from '../components/reports/SortableTable';
 import { TdsRegisterFilters, TdsTiles } from '../components/tds/TdsRegisterFilters';
 import { BILL_COLS, DEPOSIT_COLS, GOVT_COLS, INDIVIDUAL_COLS, PAYMENT_COLS } from '../components/tds/tdsColumns';
 import { SalaryTdsPanel } from '../components/tds/SalaryTdsPanel';
+import { RejectedBadges } from '../components/RejectedBadge';
 
 const NoRight = () => (
   <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center" data-testid="tds-register-denied">
@@ -97,6 +98,7 @@ export default function TdsRegisterPage() {
       <header className="relative overflow-hidden rounded-3xl bg-[#0B3B4A] px-6 py-7 text-white shadow-xl md:px-9">
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-200"><Landmark className="h-4 w-4" />TDS Register</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl" data-testid="tds-register-title">Kiska kitna TDS kata, kitna jama hua.</h1>
+        <RejectedBadges modules={['bill_withholding_remittances', 'salary_tds_deposits']} className="mt-3 inline-flex flex-wrap gap-1 rounded-full bg-white px-1.5 py-1" />
         <div className="mt-3 h-[2px] w-40 rounded-full bg-cyan-300/70" />
         <p className="mt-3 max-w-3xl text-sm text-cyan-50/80">{company?.name ? `${company.name} · ` : ''}Individual TDS: jo hum party ke paise se kaatte hain (bill ya payment par), 26Q ke liye. Salary TDS: jo staff ki slip par katta hai. Govt TDS: jo Govt hamari receipts se kaatta hai, apni 26AS ke liye.</p>
         {data && <p className="mt-2 flex items-center gap-2 text-xs text-cyan-100" data-testid="tds-register-period">{data.period.label}

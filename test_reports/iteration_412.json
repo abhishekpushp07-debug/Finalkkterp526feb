@@ -1,0 +1,32 @@
+{
+  "summary": "Rejected Count Badge (30 din, IST) tested READ-ONLY on ST7301. Backend: GET /api/rejected-counts shape/IST window (from=2026-11-06,to=2026-12-06,days=30), 401 without auth, Owner parity with bills/payments/challans/expenses/govt-receipts-summary list totals, site-limited S1 Site Supervisor only gets challans (14 <= owner 16), Step Checker gets only modules matching his permission_keys (no bills/payments/challans/expenses) and each matches his list totals. badge_parity.py ST7301 -> problems 0 (list_checks 6, owners 1, limited 1). Frontend (Owner): /bills 4, /payments 40, /challans 16 badges; clicking sets Status=Rejected + From/To = window, header count = badge, all rows Rejected (payments 40/40); /expenses no badge (count 0); /receipts badge 2 -> filter-checked=rejected, from/to set, '2 entries', receipts-rejected-summary-note shown. /checking strip shows 22 chips; bills/payments/challans/govt_receipts chips navigate with ?checked_status=rejected&from_date&to_date and the page opens filtered with matching count; other chips disabled (click does nothing); tabs All Pending/2nd Opinion present. Limited person: challans badge 14 -> 14 rows all Rejected; no bills/payments badges, no strip. Regression: lists without params load with empty filters (290 bills, 851 payments, 329 challans, receipts 34 entries), Reset All works. No console errors for Owner.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RejectedBadge.jsx module-level cache", "issue": "Cache {at,promise} is global and not keyed by user/token nor cleared on logout. Logout + login as a different person in the same tab (SPA navigate, no reload) within 60s shows the PREVIOUS person's counts/modules (e.g. Owner's 16 challans + P2/loan/FD chips to a site-limited supervisor). Small privacy leak of counts. Fix: key cache by token (localStorage token) or reset cache in AuthContext logout/activateSession.", "selector": "[data-testid^=rejected-badge-], [data-testid=rejected-strip]", "priority": "MEDIUM"},
+      {"component": "List pages opened from Checking chip", "issue": "After 'Reset All' the URL keeps ?checked_status=rejected&from_date&to_date, so a browser reload re-applies the Rejected filter (seen on /bills: reset -> 290 bills, reload -> 4 bills). Clear the query string on reset (or on any manual filter change).", "selector": "[data-testid=reset-filters-btn]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Checking page rejected-strip", "issues": ["Clickable chips (Bill/Payment/Challan/Govt receipt) and disabled chips (P2, loans, FD, BG...) look identical; only the cursor differs. Give disabled chips a muted style or show a hint so the owner knows which open a list."]},
+      {"screen": "Bills/Payments/Challans header", "issues": ["Badge font-size 9px is very small next to the 9px count text; readable but easy to miss on desktop."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rejected_badge_iter412.py", "/app/test_reports/pytest/iter412_rejected_badge.xml", "/app/backend/tests/tools/lean/badge_parity.py"],
+  "action_items": [
+    "Reset/key the RejectedBadge cache per signed-in user (clear on logout / token change)",
+    "Optional: drop the rejected URL params when the user resets/changes filters",
+    "Optional: visually distinguish disabled strip chips"
+  ],
+  "critical_code_review_comments": [
+    "RejectedBadge.jsx: global cache survives logout (see ui_bugs).",
+    "rejected_counts.py: date range uses string $lte today; any module whose date field holds a full ISO datetime would drop today's entries - parity scripts passed for current data, so only a watch-item.",
+    "checking_types.can treats a missing legacy_access as True; get_current_user enriches it so fine today, but direct callers with un-enriched user dicts would over-grant."
+  ],
+  "updated_files": ["/app/backend/tests/test_rejected_badge_iter412.py"],
+  "success_rate": {"backend": "100% (5/5 pytest + parity script 0 problems)", "frontend": "~95% (all requested flows pass; 1 medium cache issue, 1 low URL issue)"},
+  "seed_data_creation": "None. Read-only; no entries created/changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 Owner counts on 2026-12-06: bills 4, payments 40, challans 16, expenses 0, govt_receipts 2 (+17 other module kinds). Site-limited S1 Site Supervisor: challans 14 only. Step Checker sees govt_receipts + finance/stock modules per his permission_keys. UI login done by putting a token (from auth_session_helper.login_session) into localStorage 'token'."
+}

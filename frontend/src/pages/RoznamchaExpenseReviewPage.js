@@ -14,6 +14,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { RejectedBadges } from '../components/RejectedBadge';
 import { useAuth } from '../context/AuthContext';
 import { useWalletKharchCategories } from '../components/wallet/KharchCategoryPicker';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
@@ -74,7 +75,7 @@ const ExpenseReviewPage = () => {
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600"><AlertCircle className="w-6 h-6 text-white" /></div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Expense Review</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Expense Review<RejectedBadges modules={['roznamcha_expenses']} /></h1>
           <p className="text-sm text-slate-500">Verify and approve roznamcha expense entries</p>
         </div>
       </div>
