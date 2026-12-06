@@ -1,0 +1,23 @@
+{
+  "summary": "Backend-only Lean Phase 2 pockets A2 (Client Portal + CA portal privacy) and E (files, backups, schedules), plus the salary-payment photo wall fix. Everything passed. salary_photos FU1750 JO2026: problems 0 (owner_listed_200=13, limited_listed_200=5, limited_hidden_403=28; before the fix hidden payments were opened). files_audit ST7301 WA2606: problems 0, notes 0 (199 files, owner bytes match the stored sha256, person_refused_403=195, other_company_404=21, no_sign_in_401=6; 163/326 answers of 410 for purged photos and 8 orphan register rows answering 404 are expected). portal_privacy client FU1750: problems 0. portal_privacy calogin WA2606: problems 0. backup_audit ST7301 FU1750: problems 0, 2 notes. schedule_audit: problems 0, 20 notes (night runs left 'running' after preview restarts). Guard suites test_lean_portals_iter423 + test_lean_files_backups_iter424: 6/6 passed in 214s. My own read-only checks on the public URL (spot_iter414.py): ST7301 owner opens a challan with 4 attachments (200); a site-limited person gets 403 'You don't have access to this site' for a challan outside his sites, 200 for one inside, 404 for an unknown id, 400 for an unknown module. FU1750 owner opens 10/10 salary payments (200). A FU1750 site-limited person (his list shows 1 payment) gets the same answers as his list, with the 403 detail 'Salary record includes sites outside your access'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/tools/lean/spot_iter414.py",
+    "/app/backend/tests/test_lean_portals_iter423.py",
+    "/app/backend/tests/test_lean_files_backups_iter424.py",
+    "/app/test_reports/pytest/pytest_iter414.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "documents/service.py load_entity: the salary wall comes after the 404 check and before the site/parent logic. It uses the same salary_payment_pipeline as the GET /api/salary-v2/payments list, so view, add and remove photos and the /files/{id}/{variant} route are all covered. The file route runs load_entity before it looks up the file, so a hidden payment's file gives 403 before any file details. This was checked by reading the code only: no hidden FU1750 payment has attachments, so it could not be tried live.",
+    "A person whose assigned_site_ids is an empty list is treated as not site-limited, the same as in the salary list and salary_scope. This is consistent; just noting it.",
+    "Backup note (informational): the ST7301 'ca_shares' list has company rows that are newer than the newest nightly copy. backup_format copies every list except NEVER_COPIED, so the next nightly copy will include it. This is not a gap."
+  ],
+  "updated_files": ["/app/backend/tests/tools/lean/spot_iter414.py (new, read-only probe)"],
+  "success_rate": {"backend": "100%", "frontend": "not tested (backend only)"},
+  "seed_data_creation": "None. No deletes, restores, backup runs or imports, and no cron calls. The only writes were the ones the tools make by design: the Owner preview session in portal_privacy client, and the last_check stamp in backup_audit.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run the lean tools one at a time (logins are paced, about 1.5 min each). spot_iter414.py signs in through auth_session_helper on the public URL. Not tried live: the salary file route for a hidden payment with attachments (no such record in FU1750)."
+}
