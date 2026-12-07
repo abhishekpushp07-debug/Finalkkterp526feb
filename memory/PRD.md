@@ -727,3 +727,5 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - LR tiles clickable (period totals fixed), shared site/party filter (URL), Bill banao per deal; Old Deals tab gone; "Subcontract · Deals" big button.
 - Live: after publish the Owner presses "Purane deal hatao" (Subcontract tab) to retire old deals there (bills -> Rejected). Preview ST7301 already retired.
 - Paused behind this: Kharcha ka Ek Niyam Phase 1 pockets 2+ and Phase 2/3.
+
+## 2026-12-07 (d) B1 + B2 done; auto-deal restart repair in PREVIEW (Live after publish). Next: Kharcha Pocket 2 waits for owner's "aage badho".

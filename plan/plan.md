@@ -21,7 +21,7 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
   - Live mein ab tak pakka nahi hua; neeche B1 dekhiye.
 
 ### B. Agla kaam, kram mein (agent banayega)
-1. **Live jaanch: Contractor Deals (sirf padhna, kuch nahi badlega)**
+1. **[HO GAYA 7 Dec] Live jaanch: Contractor Deals (sirf padhna, kuch nahi badlega)** — Live par bug theek (4 register bill jude), migration 0, Live mein purana deal 0 (button ki zaroorat nahi). Nayi galti mili: server restart par 'Bina deal' wale deal chhup jaate the; Preview mein theek (iteration_424), Live mein agle publish par apne aap.
    - Jo galti owner ne Live par dekhi thi (Register se bana bill subcontract card par nahi dikhta tha), woh ab theek dikhe.
    - Purane bills ka link bhi jud gaya ho.
    - Deals aur ledger ke number poore contractor ledger se milein.

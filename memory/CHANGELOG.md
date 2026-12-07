@@ -1178,3 +1178,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - C6 LrTiles (clickable, period totals kept), URL-shared site/party, lr-filter-deal, RegisterBillDialog preset + one-deal rule.
 - C7 Old Deals tab removed; old_deals_retire.py (GET/POST /labour-register/deals/retire, Owner, reason); ST7301 preview retired. S8 frozen-deal tests skipped.
 - Deal delete refused when stages, active entries, bills or payments exist. Tests: test_contractor_c1..c5, c7, edge_iter423 (all pass); iteration_423 (no functional defect; all minor items fixed).
+
+## 2026-12-07 (d) B1 Live check + B2 milaan + auto-deal restart repair (PREVIEW)
+- B1 (deployer, read-only, RCA /app/deployer-agent-docs/RCA_c21a8f98-...MD): Live has C1-C7; reported register-bill bug fixed (LR00007-10 bills linked); migration checks 0; labour_deals in Live = 0 (nothing to retire).
+- Bug found: sc_deals.migrate cleaned every system deal without stages on each start, so automatic "Bina deal (rate list)" deals got deleted (Live 59, Preview 106) while entries/bills pointed at them.
+  Fix: clean only unused system "Deal 1" (in_use: stage/entry/bill/payment); restore_wrongly_removed() brings them back (same id, history line, name + number if taken). Preview: 0 entries/bills on deleted deals. Test test_restart_never_removes_a_deal_that_has_entries; iteration_424 pass.
+- FixDeals shows 6 rows + "Sab N dikhaiye".
+- B2 milaan: /app/plan/milaan_B2_2026-12-07.md; plan.md D (5 real decisions) and E lists cleaned.
+- Pocket 2 Pehle/Baad probe: backend/tests/tools/lean/pocket2_unbilled_challan_check.py (ST7301: 3 suppliers, un-billed challan 30,674.95; supplier dues 26,15,212.07 -> 26,45,787.02; advance 1,91,261 same).

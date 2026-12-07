@@ -1,0 +1,22 @@
+{
+  "summary": "The sc_deals restart repair works in the preview, and nothing was deployed. Database checks: 0 labour_register entries and 0 bills point at a deleted deal. 0 automatic deals are deleted with the reason 'Sirf delete hue stage the'. No live_key is used twice. 106 deals were brought back with the history line 'Deal wapas chalu (galti se hat gaya tha)'. 105 of them are active; 1 ('TEST C4 Named 8106ce') was renamed and closed later by Step1 Owner through a C4 test, which is expected. Three deals still carry that delete reason; all are empty system 'Deal 1' deals that nothing uses, which is correct. I ran migrate() twice in a row, twice over (4 runs in all), with a hash snapshot of sc_deals, labour_register, bills and subcontracts: nothing changed. Regression: test_contractor_c2_deals, c4_auto_deal (including test_restart_never_removes_a_deal_that_has_entries) and c5_deal_ledger all pass, 19 of 19. New test file: fresh entries with outside_theka true land in the contractor's oldest active automatic deal. This held both for a contractor with two active automatic deals after the repair and for one with a single automatic deal. The site view lists that deal with entries.count > 0. 3 of 3 pass, and the TEST entries were cancelled. Screen (ST7301 owner, Lock Test Site): the Fix deals panel shows 'Fix deals · 55 deal apne aap bane' with 6 rows. 'Sab 55 dikhaiye' shows all 55, and 'Kam dikhaiye' goes back to 6. 'Naam do' opens the dialog titled 'Deal ko naam do' with the subtitle Ramesh hz24270; I closed it with Wapas and saved nothing. The API returns 84 active automatic deals for this site, but the screen hides the 29 that have no active entries (emptyAuto filter), which is by design.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "sc_deals.restore_wrongly_removed", "issue": "10 (site, contractor) pairs in ST7301 now have 2 active automatic deals, because the restored deal got the name ' 2' next to the one made in the meantime. Fix deals lists both, and new entries go to the oldest one. For 'TEST Screen Petidar sc74565' the oldest is the one named 'Bina deal (rate list) 2', which may confuse the owner. Data is all test data; just a heads-up."},
+    {"endpoint": "sc_deals.restore_wrongly_removed", "issue": "If all names up to ' 39' are taken, the deal silently stays deleted and nothing is logged. Unlikely edge."}
+  ]},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [
+    {"screen": "Deal dialog (sc-deal-modal)", "issues": ["Pressing Escape does not close the dialog; only Wapas or X does. Minor, and probably true of every ReportModal."]}
+  ]},
+  "test_report_links": ["/app/backend/tests/test_sc_deal_restore_repair.py", "/app/backend/tests/tools/sc_deal_restore_check.py", "/app/test_reports/pytest/c_deals_restore.xml", "/app/test_reports/pytest/sc_restore.xml"],
+  "action_items": ["Optional: decide whether a contractor with 2 active automatic deals at the same site (10 test pairs after the repair) should be merged or left for the owner to fix through Fix deals."],
+  "critical_code_review_comments": [
+    "in_use() counts cancelled entries too, so a deal whose entries were all cancelled is never cleaned. This is safe, and the conservative choice is fine.",
+    "migrate() cleans deals before deal_of_bills(). On a first start, a Deal 1 whose only use is a bill on an old stage could be deleted first and then picked up by the bill. restore_wrongly_removed() runs afterwards in the same pass and brings it back, so the end state is correct, just roundabout."
+  ],
+  "updated_files": ["/app/backend/tests/test_sc_deal_restore_repair.py", "/app/backend/tests/tools/sc_deal_restore_check.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "2 TEST entries (remarks 'TEST restore <run>'), both cancelled with status 200. The C2/C4/C5 regression made its own TEST data and cleaned up after itself. No deal was renamed or saved from the screen.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Lock Test Site (d4ba400d-26f2-4eac-9137-0e13b9629c50) has 84 active automatic deals in the API and 55 on screen (empty ones are hidden). Run `python tests/tools/sc_deal_restore_check.py` from /app/backend: it prints the invariants and runs migrate twice with a change hash. The PIN goes through the login-pin input (click it, then type on the keyboard)."
+}
