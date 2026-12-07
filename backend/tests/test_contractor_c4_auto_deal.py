@@ -119,3 +119,16 @@ def test_tiles_keep_the_period_totals_when_a_tile_filters_the_list(fx):
     whole = ok(fx["s"].get(f"{LR}/entries", params=base, timeout=60))
     unbilled = ok(fx["s"].get(f"{LR}/entries", params={**base, "billed": "false"}, timeout=60))
     assert unbilled["totals"] == whole["totals"] and all(not e.get("bill_id") for e in unbilled["entries"])
+
+
+def test_restart_never_removes_a_deal_that_has_entries():
+    import subprocess
+    for _ in range(2):      # the clean-up runs on every start; two starts in a row
+        done = subprocess.run([sys.executable, "-c", "import asyncio; from sc_deals import migrate; asyncio.run(migrate())"],
+                              cwd="/app/backend", capture_output=True, text=True, timeout=240)
+        assert done.returncode == 0, done.stderr[-800:]
+    dead = DB.sc_deals.distinct("id", {"status": "deleted"})
+    assert DB.labour_register.count_documents({"sc_deal_id": {"$in": dead}}) == 0
+    assert DB.bills.count_documents({"sc_deal_id": {"$in": dead}}) == 0
+    assert DB.sc_deals.count_documents({"kind": "auto", "status": "deleted", "delete_reason": "Sirf delete hue stage the"}) == 0
+    assert DB.sc_deals.count_documents({"kind": "auto", "status": "active", "created_by": "system"}) > 0

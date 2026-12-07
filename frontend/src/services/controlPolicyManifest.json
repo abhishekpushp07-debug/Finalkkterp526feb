@@ -20056,5 +20056,12 @@
     "owner": "LabourRegisterPage",
     "line": 127,
     "code": "onClick={() => openTab(k)}"
+  },
+  "components/labour/subcontract/FixDeals.jsx:FixDeals:button:c8513492e6c9": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixDeals.jsx",
+    "owner": "FixDeals",
+    "line": 28,
+    "code": "onClick={() => setAll(v => !v)}"
   }
 }

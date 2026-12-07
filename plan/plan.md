@@ -27,7 +27,7 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
    - Deals aur ledger ke number poore contractor ledger se milein.
    - Purane deal abhi Live par bache hain ya nahi, aur kitne bill unke saath hain.
    - Natija owner ko 2–4 line mein. Phir owner khud Subcontract tab mein "Purane deal hatao" dabata hai (wajah ke saath).
-2. **Baaki list ka milaan (sirf padhna, koi code nahi):** neeche D aur E ka har purana kaam Preview ke code aur notes se jaancha jaayega: **ho gaya / abhi khula / ab bekaar**. List usi hisaab se saaf hogi. Misaal: "Rejected kist bill 'bill bana' mein ginta hai" shayad Old Deals hatne se khatam ho chuka hai.
+2. **[HO GAYA 7 Dec] Baaki list ka milaan (sirf padhna, koi code nahi):** neeche D aur E ka har purana kaam Preview ke code aur notes se jaancha jaayega: **ho gaya / abhi khula / ab bekaar**. List usi hisaab se saaf hogi. Misaal: "Rejected kist bill 'bill bana' mein ginta hai" shayad Old Deals hatne se khatam ho chuka hai.
 3. **Kharcha Pocket 2:** supplier ka bina-bill challan baaki mein judega. Peela rang (bina-bill challan) aur laal (unchecked) ledger, dues reports aur Current Status drilldown mein.
 4. **Kharcha Pocket 3:** contractor, subcontractor, bank, govt aur naye types ki har payment (bank + wallet, advance samet, Payment + TDS ki poori rakam) kharcha banegi. ST7301 mein lagbhag ₹6,55,777 judega. Deal chun kar di gayi payment bhi isi tarah ginegi; deal sirf ledger ka hissa batata hai.
 5. **Kharcha Pocket 4:** staff. Salary jo di + advance (wapsi minus) + wallet se diya + salary TDS jama = kharcha. "Salary bani" sirf baaki mein.
@@ -55,61 +55,38 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 - CA: company ka GSTIN save karna, asli CA ke liye link banana, Audit total aur Bank Book seal dekhna.
 - Client Portal (January): Krishna Kant Thakur company sign-up aur KKT Constructions client, `LIVE_CLIENT_SETUP.md` ke hisaab se.
 
-### D. Aapka faisla chahiye (owner ke kahe bina in par kaam nahi)
-1. Bill par Individual TDS jama: aage ki tareekh daali ja sakti hai, aur cancel nahi hota.
-2. Rejected P2 cancel entry "Correct and send again" mein atki rehti hai.
-3. CA Master Book mein P2 bank / UPI paise ke liye Bank Book check line.
-4. BG / FD ka minimum FD %.
-5. Rejected kist bill "bill bana" mein ginta hai. B2 ke milaan mein shayad bekaar nikle.
-6. Deep API Audit.
-7. Preview ke purane test data hatana (`memory/open_items.md`).
-8. CEO login: company code chhote aksharon mein ho to form se login fail hota hai (login ka badlaav, owner ki haan chahiye).
-9. `memory/test_credentials.md` repository mein rahe ya nahi.
-10. Purani record-only PC entries ko Factory wallet se jodna.
-11. Budget rework: tareekh ki range, "Provide Budget" jagah, aur company-level "Special Expense". Design se pehle aapki baat chahiye. Budget ka "PC" head kya naye site-wise PC jaisa hi hai?
-12. Employee tracking: kisne kya check kiya, P2 poora Checking mein, roz kitni der kis screen par, 7 ghante se kam par laal alert. Kaun dekhe, idle ka niyam, kaam ke din.
-13. "PC" site-wise, individuals ke liye. Aap samjhayenge.
-14. Live par khaali duplicate company KK5528: aap kaunsi company chalate hain (19 Nov ka sawaal; milaan mein pakka hoga ki abhi bhi khula hai ya nahi).
+### D. Aapka faisla chahiye (owner ke kahe bina in par kaam nahi) — B2 milaan ke baad (7 Dec, `/app/plan/milaan_B2_2026-12-07.md`)
+1. CEO login: company code chhote aksharon mein ho to form se login fail hota hai (`routers/auth.py:270`; login ka badlaav, owner ki haan chahiye).
+2. `memory/test_credentials.md` repository mein rahe ya nahi.
+3. Budget rework ka baaki hissa: tareekh ki range, company-level "Special Expense", Budget ka "PC" head kya naye site-wise PC jaisa hi hai? ("Provide Budget" aur as-of tareekh ho chuke.)
+4. Employee tracking ka baaki hissa: kaun dekhe, idle ka niyam, kaam ke din. (Page, laal alert, "Kya edit kiya" ho chuke.)
+5. "PC" site-wise, individuals ke liye. Aap samjhayenge.
+- Faisla ho chuka, list se hata (milaan file mein saboot): TDS jama Checking + Edit (ho gaya), Rejected P2 cancel (ho gaya), CA Bank Book P2 line (mat karo), BG/FD minimum % (koi nahi), Rejected kist bill (Old Deals ke saath khatam; Live mein button ke baad), PC entries ka Factory wallet (test data, bekaar), KK5528 (rahne do).
+- Owner ke kehne par baad mein: Deep API Audit (sabse aakhir), Preview test data hatana (abhi nahi).
 
-### E. Purane khule kaam (memory ke hisaab se khule; B2 ke milaan ke baad kram se, ek-ek pocket)
-- **Raat ke kaam:** monthly book ki raat wali line "running" mein atki reh jaati hai (sirf hisaab-kitaab, book subah ban jaati hai).
+### E. Purane khule kaam (B2 milaan se pakke; Kharcha ke baad kram se, ek-ek pocket)
+- **Raat ke kaam:** monthly book ki raat wali line "running" mein atki (Live par dekhna).
 - **Speed:**
   - Report check pehli baar 2.0 s (lakshya 0.5 s).
-  - Monday mail mein slow report ki line nahi bani.
+  - Monday mail mein slow report ki line.
   - Checking ke indexes; brotli files.
   - Dropdown kholne mein ~310 ms (dheeme phone par).
-  - Dues Book mein lender ledger ek saath.
   - Live par server workers ki ginti: platform ka sawaal, Emergent support ko bheja hua.
 - **Site inactive:**
-  - Pre-image proof galat pass hota hai.
-  - Purana status-change raasta band (410) karna.
+  - Pre-image proof galat pass hota hai (sirf test tool).
   - Inactive sites wale reports ki regression jaanch.
-- **17-point list ke bache kaam:**
-  - Govt Receipt save end to end.
-  - Budget mein pichhli tareekh ki entry.
-  - Current Status mein BG/FD detail.
-  - Dashboard par P2.
-  - Aggregate All ki tareekh range.
-  - WP mein GET par 423 aaye to dobara koshish.
 - **Reports:**
   - Bache reports mein Excel/PDF + tareekh (Part B1).
   - Drilldown popups bade aur aaram se padhne layak (Part C).
-  - Cash Day Book "All Time".
-  - Salary slip mein wallet chunna.
-- **Checking:** P2 entries poori tarah Checking mein.
 - **CA:**
-  - CA portal `part=out` par mana kare.
   - CA Master Book ke buttons ki screen par doosri jaanch.
-  - Ek asli TDS jama entry se "TDS deposited" ki jaanch.
-- **Android owner app:** pipeline mein "Total Party Dues" bina type ke 500 deta hai. App khud abhi bana nahi hai.
-- **Masters Phase 1** (21 Nov ki list, haalat milaan mein pakki hogi):
-  - Item ki pehchaan ki chain (Category → Unit → Item → Party).
-  - Purani Mappings hatana.
-  - Unit family ke hisaab se stock.
+  - Ek asli TDS jama entry se "TDS deposited" ki jaanch (Live).
+- **Android owner app:** pipeline mein "Total Party Dues" bina type ke 500 deta hai (7 Dec ko Preview mein pakka).
 - **Tests aur chhoti baatein:**
   - Purane tests jinke number purane ho gaye: backups / lender trace, entry documents, access regression, section count.
   - S1 supervisor par bina nuksaan wala console 403.
   - Frozen /company-report phone (360) par ~5 px bahar.
+- Milaan mein ho gaye nikle (list se hata): Dues Book lender ek saath, purana status raasta 410, Govt Receipt save, Budget pichhli tareekh, Current Status BG/FD, Dashboard P2, Aggregate tareekh range, WP 423 retry, Cash Day Book All Time, Salary slip wallet, P2 Checking, CA `part=out`, Masters Phase 1 (chain, Mappings, unit family).
 
 ### F. Baad ke kaam / ideas (abhi maange nahi gaye; aapke kehne par hi)
 - **Voice entry (ElevenLabs):** naya kharcha aur naya key lagega. Kharcha ka kaam poora hone ke baad.

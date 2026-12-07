@@ -259,11 +259,42 @@ async def migrate():
         await raw_db.subcontracts.update_one({"company_id": t["company_id"], "id": t["id"], "deal_id": {"$exists": False}},
                                              {"$set": {"deal_id": deal["id"], "live_key": f"{deal['id']}:{t['work_id']}"}})
         await raw_db.labour_register.update_many({"company_id": t["company_id"], "subcontract_id": t["id"], "sc_deal_id": {"$exists": False}}, {"$set": {"sc_deal_id": deal["id"]}})
-    async for d in raw_db.sc_deals.find({"created_by": "system", "status": "active"}, {"_id": 0, "id": 1, "company_id": 1}):     # a deal made only for deleted stages
-        if not await raw_db.subcontracts.count_documents({"company_id": d["company_id"], "deal_id": d["id"], "status": GONE}):
-            await raw_db.sc_deals.update_one({"company_id": d["company_id"], "id": d["id"]}, {"$set": {"status": "deleted", "delete_reason": "Sirf delete hue stage the"}, "$unset": {"live_key": ""}})
+    async for d in raw_db.sc_deals.find({"created_by": "system", "status": "active", "kind": "deal"}, {"_id": 0, "id": 1, "company_id": 1}):     # a "Deal 1" made only for deleted stages
+        if not await in_use(raw_db, d):
+            await raw_db.sc_deals.update_one({"company_id": d["company_id"], "id": d["id"]}, {"$set": {"status": "deleted", "delete_reason": WRONG}, "$unset": {"live_key": ""}})
     await deal_of_bills(raw_db)
+    await restore_wrongly_removed(raw_db)
     await auto_of_old_entries(raw_db)
+
+
+WRONG = "Sirf delete hue stage the"
+
+
+async def in_use(raw, deal):
+    key = {"company_id": deal["company_id"]}
+    return bool(await raw.subcontracts.find_one({**key, "deal_id": deal["id"], "status": GONE}, {"_id": 1})
+                or await raw.labour_register.find_one({**key, "sc_deal_id": deal["id"]}, {"_id": 1})
+                or await raw.bills.find_one({**key, "sc_deal_id": deal["id"]}, {"_id": 1})
+                or await raw.payments.find_one({**key, "sc_deal_id": deal["id"]}, {"_id": 1}))
+
+
+async def restore_wrongly_removed(raw):
+    """Repair (2026-12-07): the clean-up above once also removed deals that have entries / bills but no stage (every automatic
+    "Bina deal (rate list)"), on the second start. They come back, same id, with a history line; a name taken meanwhile gets a number."""
+    async for d in raw.sc_deals.find({"status": "deleted", "delete_reason": WRONG}, {"_id": 0}):
+        if d.get("kind") != "auto" and not await in_use(raw, d):
+            continue
+        back = {"at": stamp(), "by": "system", "by_name": "System (repair 2026-12-07)", "action": "Deal wapas chalu (galti se hat gaya tha)", "reason": "", "changes": {}}
+        base = AUTO if d.get("kind") == "auto" else d["name"]
+        for name in [d["name"], *(f"{base} {n}" for n in range(2, 40))]:
+            try:
+                await raw.sc_deals.update_one({"company_id": d["company_id"], "id": d["id"], "status": "deleted"},
+                                              {"$set": {"status": "active", "name": name, "name_key": key_of(name), "updated_at": back["at"],
+                                                        "live_key": f"{d['site_id']}:{d['party_id']}:{key_of(name)}"},
+                                               "$unset": {"delete_reason": ""}, "$push": {"history": back}})
+                break
+            except DuplicateKeyError:
+                continue
 
 
 async def auto_of_old_entries(raw):

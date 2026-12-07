@@ -1,0 +1,1 @@
+{"key":"components/labour/subcontract/FixDeals.jsx:FixDeals:button:c8513492e6c9","file":"components/labour/subcontract/FixDeals.jsx","owner":"FixDeals","tag":"button","line":28,"code":"onClick={() => setAll(v => !v)}"}
