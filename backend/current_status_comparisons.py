@@ -15,7 +15,7 @@ from supplier_settlement import money
 from transaction_queries import site_scope
 
 OWN_ENGINE = {"staff", "lender"}  # every other party is a dated bills-and-payments (trade) statement
-BILL_SIDE = {"bill": "bills", "opening_supplier": "opening", "opening_salary_arrears": "opening",
+BILL_SIDE = {"bill": "bills", "challan_unbilled": "challans", "opening_supplier": "opening", "opening_salary_arrears": "opening",
              "salary_due": "salary", "loan_drawdown": "loan", "loan_drawdown_reversal": "loan",
              "opening_loan_principal": "loan", "loan_received": "loan",
              "interest_accrual": "interest", "opening_loan_interest_due": "interest"}
@@ -26,7 +26,7 @@ PAID_SIDE = {"payment": "cash", "payment_reversal": "cash", "salary_payment": "c
              "advance_recovery": "advance", "advance_recovery_reversal": "advance",
              "salary_recovery": "recovery", "salary_recovery_reversal": "recovery",
              "opening_loan_interest_prepaid": "opening_advance", "opening_loan_interest_credit": "opening_advance"}
-BASIS = ("Status = Paid - Bill (same custom formula). Bill = bills + opening due + salary earned + loan received + interest. "
+BASIS = ("Status = Paid - Bill (same custom formula). Bill = bills + supplier's un-billed challan (yellow) + opening due + salary earned + loan received + interest. "
          "Paid = cash/bank paid + Individual TDS you entered + advance + salary recovery + opening advance. Every amount is the party's own "
          "ledger row. Period Status covers only the selected dates; Balance till end date also carries everything before the start date "
          "and equals the party ledger closing. Positive = ADVANCE, negative = DUE (rounded to the rupee).")
@@ -104,7 +104,7 @@ async def trade_cells(user, parties, cells, start, end, site_ids, warnings):
     if not parties:
         return
     src = await supplier_sources(user, None, end, site_ids, party_ids=[p["id"] for p in parties],
-                                 party_types=sorted({p["party_type"] for p in parties}))
+                                 party_types=sorted({p["party_type"] for p in parties}), with_challans=True)
     owner = {b["id"]: b["party_id"] for b in src["bills"]}
     split = {key: defaultdict(list) for key in ("bills", "payments", "releases", "remittances")}
     for key in ("bills", "payments"):

@@ -11,7 +11,7 @@ LENDER = "/api/lender-statements"
 OPENING = {"opening_salary_arrears": "Opening salary arrears", "opening_staff_advance": "Opening staff advance", "opening_loan_principal": "Opening loan principal",
            "opening_loan_interest_due": "Opening interest payable", "opening_loan_interest_credit": "Opening prepaid interest"}
 TYPES = {"bill": "Invoice", "payment": "Payment", "payment_reversal": "Payment reversal", "withholding": "Individual TDS withheld · noncash",
-         "retention_release": "Retention release · noncash", "tax_remittance": "Individual TDS deposited", "challan": "Challan", "salary_due": "Salary entitlement",
+         "retention_release": "Retention release · noncash", "tax_remittance": "Individual TDS deposited", "challan": "Challan", "challan_unbilled": "Challan · bill baaki", "salary_due": "Salary entitlement",
          "salary_payment": "Salary payment", "salary_payment_reversal": "Salary payment reversal", "advance": "Advance paid", "advance_refund": "Advance refund",
          "advance_refund_reversal": "Advance refund reversal", "advance_recovery": "Advance recovered · noncash", "advance_recovery_reversal": "Advance recovery reversal · noncash",
          "salary_recovery": "Salary recovery · noncash", "salary_recovery_reversal": "Salary recovery reversal · noncash", "loan_drawdown": "Loan received",

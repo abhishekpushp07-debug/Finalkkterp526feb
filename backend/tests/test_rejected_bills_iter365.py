@@ -83,5 +83,6 @@ def test_payables_match_oracle_and_ledger(owner):
     for pid, billed in oracle.items():
         assert round(rows[pid]["total_billed"], 2) == billed, (pid, rows[pid]["total_billed"], billed)
     led = owner.get(f"{API}/ledgers/effa4e18-685c-44e6-97c0-aaf7b0ea38a3", params={"page_size": 10000}, timeout=200).json()
-    assert round(led["summary"]["total_debit"], 2) == oracle["effa4e18-685c-44e6-97c0-aaf7b0ea38a3"]
-    assert round(led["summary"]["closing_balance"], 2) == round(rows["effa4e18-685c-44e6-97c0-aaf7b0ea38a3"]["pending"], 2)
+    yellow = round(sum(e["debit"] for e in led["entries"] if e["type"] == "challan_unbilled"), 2)   # Kharcha Pocket 2: un-billed challan is in his ledger baaki
+    assert round(led["summary"]["total_debit"] - yellow, 2) == oracle["effa4e18-685c-44e6-97c0-aaf7b0ea38a3"]
+    assert round(led["summary"]["closing_balance"] - yellow, 2) == round(rows["effa4e18-685c-44e6-97c0-aaf7b0ea38a3"]["pending"], 2)

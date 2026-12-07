@@ -58,7 +58,7 @@ async def collect(user, start, end, site_ids=None, party_types=None, party_ids=N
     trade = [p for p in parties if p.get("party_type") not in OWN_ENGINE]
     if trade:
         src = await supplier_sources(user, None, end, requested, party_ids=[p["id"] for p in trade],
-                                     party_types=sorted({p["party_type"] for p in trade if p.get("party_type")}))
+                                     party_types=sorted({p["party_type"] for p in trade if p.get("party_type")}), with_challans=True)
         owner = {b["id"]: b["party_id"] for b in src["bills"]}
         split = {key: defaultdict(list) for key in ("bills", "payments", "releases", "remittances")}
         for key in ("bills", "payments"):

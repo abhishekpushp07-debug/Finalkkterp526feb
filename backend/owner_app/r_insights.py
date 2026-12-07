@@ -15,7 +15,7 @@ DEDICATED = ["revenue_gross", "revenue_retention", "revenue_net", "revenue_gst",
              "dues_by_type", "finance_fd", "finance_bg", "finance_interest", "analysis_bill_pct", "income_total", "income_by_source", "material_rates", "salary_all"]
 OWN = {"supplier_aggregate": "company-insights.suppliers", "party_individual_aggregate": "company-insights.parties",
        "concurrent_suppliers": "company-insights.site-suppliers", "concurrent_parties": "company-insights.site-parties"}
-BILL = {"bills": "Bills", "opening": "Opening due", "salary": "Salary earned", "loan": "Loan principal", "interest": "Interest", "other": "Other"}
+BILL = {"bills": "Bills", "challans": "Bina-bill challan", "opening": "Opening due", "salary": "Salary earned", "loan": "Loan principal", "interest": "Interest", "other": "Other"}
 PAY = {"cash": "Cash/Bank paid", "tds": "Individual TDS (your entry)", "advance": "Advance (net)", "recovery": "Salary recovery", "opening_advance": "Opening advance",
        "other": "Other"}
 # (number on the popup, field, label, what is counted, shown only when it carries an amount)

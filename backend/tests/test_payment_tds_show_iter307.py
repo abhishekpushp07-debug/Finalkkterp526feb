@@ -21,7 +21,7 @@ TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minu
 SITE = "19d839b6-160b-4059-a39b-fbf5d0488528"   # S1 Site
 PARTY_NAME = "TEST P15 TDS Supplier"
 PLAIN_KEYS = {"row_id", "entity_id", "entity_type", "type", "date", "ref_no", "site_id", "description", "debit", "credit",
-              "reversal_of", "remarks", "recorded_at", "balance", "site_name"}
+              "reversal_of", "remarks", "recorded_at", "balance", "site_name", "checked_status"}   # + checked_status: red Unchecked mark (Pocket 2)
 
 
 @pytest.fixture(scope="module")

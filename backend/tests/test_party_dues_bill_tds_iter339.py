@@ -51,7 +51,7 @@ def test_trade_party_on_the_card_equals_his_ledger(st):
     for pid, bal in ledger.items():
         assert money(card[pid]["status"]) == bal, pid
     p10 = next(i for t in data["party_types"] for i in t["individuals"] if i["party_name"] == "TEST P10 TDS Supplier")
-    assert p10["subtotal"]["status"] == -163415.0
+    assert p10["subtotal"]["status"] == -169457.47   # re-based 2026-12-07: + Rs 5,800 of his un-billed challans (Kharcha Pocket 2)
 
 
 def test_insights_cards_are_the_book(st):

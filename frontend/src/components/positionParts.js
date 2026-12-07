@@ -13,7 +13,7 @@ const r2 = v => paise(v) / 100;
 export const fmt = v => (paise(v) < 0 ? `-₹${plain(v)}` : `₹${plain(v)}`);
 const fmtPdf = v => (paise(v) < 0 ? `-${plain(v)}` : plain(v));
 
-export const BILL_LABELS = { bills: 'Bills', opening: 'Opening due', salary: 'Salary earned', loan: 'Loan principal', interest: 'Interest', other: 'Other' };
+export const BILL_LABELS = { bills: 'Bills', challans: 'Bina-bill challan', opening: 'Opening due', salary: 'Salary earned', loan: 'Loan principal', interest: 'Interest', other: 'Other' };
 export const PAY_LABELS = { cash: 'Cash/Bank paid', tds: 'Individual TDS (your entry)', advance: 'Advance (net)', recovery: 'Salary recovery', opening_advance: 'Opening advance', other: 'Other' };
 export const POS_GRID = 'var(--dd-no) minmax(var(--dd-first),1.3fr) repeat(4,minmax(var(--dd-col),1fr)) var(--dd-tag)';
 export const POS_MIN_WIDTH = 'calc(var(--dd-no) + var(--dd-first) + 4 * var(--dd-col) + var(--dd-tag) + 60px)';
@@ -46,7 +46,7 @@ export const PartsList = ({ parts, labels, testId }) => {
   return (
     <div data-testid={testId} style={{ marginTop: 3 }}>
       {items.map(([k, v]) => (
-        <p key={k} style={{ fontSize: 12, color: '#94a3b8', margin: 0, lineHeight: 1.4, fontWeight: 600 }}>{labels[k] || k} {fmt(v)}</p>
+        <p key={k} style={{ fontSize: 12, color: k === 'challans' ? '#a16207' : '#94a3b8', background: k === 'challans' ? '#fef9c3' : undefined, margin: 0, lineHeight: 1.4, fontWeight: 600 }}>{labels[k] || k} {fmt(v)}</p>
       ))}
     </div>
   );
@@ -97,7 +97,7 @@ const DrillLines = ({ title, parts, labels, total, color, testId }) => (
   <div data-testid={testId} style={{ borderRadius: 12, border: '1px solid #e2e8f0', marginBottom: 10, overflow: 'hidden' }}>
     <p style={{ fontSize: 12, fontWeight: 800, color, margin: 0, padding: '9px 14px', background: '#f8fafc', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{title}</p>
     {Object.entries(parts || {}).filter(([, v]) => paise(v) !== 0).map(([k, v]) => (
-      <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 14px' }}>
+      <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 14px', background: k === 'challans' ? '#fef9c3' : undefined }} data-testid={k === 'challans' ? `${testId}-challans` : undefined}>
         <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>{labels[k] || k}</p><p style={{ fontSize: 13, fontWeight: 700, color: '#334155', margin: 0 }}>{fmt(v)}</p>
       </div>
     ))}

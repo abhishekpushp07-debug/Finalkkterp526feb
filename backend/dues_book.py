@@ -17,7 +17,7 @@ BEGINNING = "1900-01-01"
 WORD = {"DUE": "DUES", "ADVANCE": "ADVANCE", "SETTLED": "SETTLED"}
 ORDER = {"DUES": 0, "ADVANCE": 1, "SETTLED": 2}
 SHOW = {"all": None, "dues": "DUES", "advance": "ADVANCE"}
-BASIS = {"billed": ["Bills", "Opening baaki (dues)", "Staff ki salary jo bani", "Lender ka mool (loan liya)", "Lender ka byaaj"],
+BASIS = {"billed": ["Bills", "Supplier ka bina-bill challan (peela)", "Opening baaki (dues)", "Staff ki salary jo bani", "Lender ka mool (loan liya)", "Lender ka byaaj"],
          "paid": ["Bank / cash / wallet se diya paisa", "Individual TDS ki entry", "Advance", "Salary se recovery", "Opening advance"]}
 
 
@@ -31,14 +31,15 @@ def figures(pos, whole):
     before, billed, paid = pos["before_balance"], pos["bill_total"], pos["pay_total"]
     if whole:
         billed, paid, before = money(billed + max(-before, 0)), money(paid + max(before, 0)), 0.0
-    return {"before": before, "billed": billed, "paid": paid, "balance": pos["balance"], "baaki": abs(pos["balance"]), "status": WORD[pos["balance_remarks"]]}
+    return {"before": before, "billed": billed, "paid": paid, "balance": pos["balance"], "baaki": abs(pos["balance"]), "status": WORD[pos["balance_remarks"]],
+            "challan": money((pos.get("bill_parts") or {}).get("challans", 0))}     # Kharcha Pocket 2: part of Bill bana, shown yellow
 
 
 def jod(lines):
     """The sum of individuals: dues and advance stay two figures, they are never netted against each other."""
     of = lambda word: [r for r in lines if r["status"] == word]  # noqa: E731
     add = lambda rows, key: money(sum(r[key] for r in rows))  # noqa: E731
-    return {"count": len(lines), "before": add(lines, "before"), "billed": add(lines, "billed"), "paid": add(lines, "paid"),
+    return {"count": len(lines), "before": add(lines, "before"), "billed": add(lines, "billed"), "paid": add(lines, "paid"), "challan": money(sum(r.get("challan", 0) for r in lines)),
             "dues": add(of("DUES"), "baaki"), "advance": add(of("ADVANCE"), "baaki"),
             "dues_count": len(of("DUES")), "advance_count": len(of("ADVANCE")), "settled_count": len(of("SETTLED"))}
 

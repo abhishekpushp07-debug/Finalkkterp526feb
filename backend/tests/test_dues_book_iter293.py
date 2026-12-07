@@ -29,20 +29,20 @@ def pos(bill=0.0, paid=0.0, before=0.0):
 
 
 def test_five_columns_of_one_position():
-    assert dues_book.figures(pos(500000.0, 380000.0), True) == {"before": 0.0, "billed": 500000.0, "paid": 380000.0, "balance": -120000.0, "baaki": 120000.0, "status": "DUES"}
+    assert dues_book.figures(pos(500000.0, 380000.0), True) == {"before": 0.0, "billed": 500000.0, "paid": 380000.0, "balance": -120000.0, "baaki": 120000.0, "status": "DUES", "challan": 0.0}
     assert dues_book.figures(pos(1000.0, 1500.0), True)["status"] == "ADVANCE"
     assert dues_book.figures(pos(1000.0, 1000.3), True)["status"] == "SETTLED"   # square to the rupee
     # From the beginning an undated opening is not "before": a due joins Bill bana, an advance joins Payment hua.
-    assert dues_book.figures(pos(100.0, 0.0, before=-555.0), True) == {"before": 0.0, "billed": 655.0, "paid": 0.0, "balance": -655.0, "baaki": 655.0, "status": "DUES"}
-    assert dues_book.figures(pos(100.0, 0.0, before=300.0), True) == {"before": 0.0, "billed": 100.0, "paid": 300.0, "balance": 200.0, "baaki": 200.0, "status": "ADVANCE"}
+    assert dues_book.figures(pos(100.0, 0.0, before=-555.0), True) == {"before": 0.0, "billed": 655.0, "paid": 0.0, "balance": -655.0, "baaki": 655.0, "status": "DUES", "challan": 0.0}
+    assert dues_book.figures(pos(100.0, 0.0, before=300.0), True) == {"before": 0.0, "billed": 100.0, "paid": 300.0, "balance": 200.0, "baaki": 200.0, "status": "ADVANCE", "challan": 0.0}
     # With a first date the earlier balance stays its own figure, so Baaki is still the whole truth.
-    assert dues_book.figures(pos(100.0, 40.0, before=-555.0), False) == {"before": -555.0, "billed": 100.0, "paid": 40.0, "balance": -615.0, "baaki": 615.0, "status": "DUES"}
+    assert dues_book.figures(pos(100.0, 40.0, before=-555.0), False) == {"before": -555.0, "billed": 100.0, "paid": 40.0, "balance": -615.0, "baaki": 615.0, "status": "DUES", "challan": 0.0}
 
 
 def test_jod_keeps_dues_and_advance_apart():
     lines = [{"before": 0.0, "billed": 500.0, "paid": 100.0, "baaki": 400.0, "status": "DUES"}, {"before": 0.0, "billed": 50.0, "paid": 250.0, "baaki": 200.0, "status": "ADVANCE"},
              {"before": 0.0, "billed": 70.0, "paid": 70.0, "baaki": 0.0, "status": "SETTLED"}]
-    assert dues_book.jod(lines) == {"count": 3, "before": 0.0, "billed": 620.0, "paid": 420.0, "dues": 400.0, "advance": 200.0,
+    assert dues_book.jod(lines) == {"count": 3, "before": 0.0, "billed": 620.0, "paid": 420.0, "challan": 0.0, "dues": 400.0, "advance": 200.0,
                                     "dues_count": 1, "advance_count": 1, "settled_count": 1}
 
 

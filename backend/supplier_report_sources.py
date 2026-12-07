@@ -20,7 +20,7 @@ def period_bounds(date_from=None, date_to=None):
 
 
 async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
-                           party_ids=None, party_types=None, checked=None, item_ids=None):
+                           party_ids=None, party_types=None, checked=None, item_ids=None, with_challans=False):
     end, previous = period_bounds(date_from, date_to)
     context = report_context.get() or {}
     requested = site_ids or context.get("requested")
@@ -71,6 +71,10 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
         reader.bill_withholding_remittances.find(counting({**parent_query, "remittance_date": {"$lte": end}}),
             {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1, "created_at": 1}).to_list(None),
     )
-    return {"parties": parties, "bills": bills, "payments": payments, "releases": releases, "remittances": remittances,
+    challans = {}
+    if with_challans and not invoice_filtered:      # Kharcha Pocket 2: a Supplier's un-billed challan is part of his baaki (ledger engines only)
+        from supplier_unbilled import unbilled_challans
+        challans = await unbilled_challans(user["company_id"], reader, parties, end)
+    return {"parties": parties, "bills": bills, "payments": payments, "releases": releases, "remittances": remittances, "challans_by_party": challans,
             "sites": {s["id"]: s["name"] for s in sites}, "end": end, "previous": previous,
             "start": date_from, "invoice_filtered": invoice_filtered, "scope_ids": reader.ids}

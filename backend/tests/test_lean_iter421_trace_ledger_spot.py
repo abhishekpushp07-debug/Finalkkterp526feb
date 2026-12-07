@@ -17,7 +17,7 @@ ENV = dotenv_values("/app/backend/.env")
 BASE = dotenv_values("/app/frontend/.env")["REACT_APP_BACKEND_URL"].rstrip("/") + "/api"
 DB = MongoClient(ENV["MONGO_URL"])[ENV["DB_NAME"]]
 CODES = ["ST7301", "FU1750", "WA2606", "PR1212"]
-EXPENSE_PARTS = ["Bill Value", "Advance to Supplier", "Total expense excl suppl", "Site transfer kharcha"]
+EXPENSE_PARTS = ["Bill Value", "Total expense excl suppl", "Site transfer kharcha"]   # Kharcha Pocket 1: supplier advance is never expense
 STATUS_PARTS = ["Recognised Govt Revenue", "Other Income", "Site transfer income", "Total Expense"]
 _S = {}
 

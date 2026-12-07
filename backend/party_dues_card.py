@@ -13,7 +13,7 @@ from transaction_queries import site_scope
 from universal_book import positions
 
 REMARK = {"DUES": "DUE", "ADVANCE": "ADVANCE", "SETTLED": "SETTLED"}
-BILL_LABELS = {"bills": "Bills", "opening": "Opening due", "salary": "Salary earned", "loan": "Loan principal received",
+BILL_LABELS = {"bills": "Bills", "challans": "Bina-bill challan", "opening": "Opening due", "salary": "Salary earned", "loan": "Loan principal received",
                "interest": "Loan interest", "other": "Other"}
 PAID_LABELS = {"cash": "Paid (bank / cash / wallet)", "tds": "TDS (to Govt)", "advance": "Advance",
                "recovery": "Recovered from salary", "opening_advance": "Opening advance", "other": "Other"}

@@ -22,7 +22,8 @@ def trade_rows(party, src):
         source_type = "opening" if opening else "bill"
         kind = "opening_supplier" if opening else "bill"
         rows.append(effect(bill["id"], source_type, kind, bill["bill_date"], bill.get("bill_no"), bill.get("site_id"),
-                           bill.get("grand_total", bill.get("total_amount", 0)), "Opening liability" if opening else "Invoice liability", remarks=bill.get("remarks", ""), recorded_at=bill.get("created_at")))
+                           bill.get("grand_total", bill.get("total_amount", 0)), "Opening liability" if opening else "Invoice liability", remarks=bill.get("remarks", ""), recorded_at=bill.get("created_at"),
+                           checked_status=bill.get("checked_status")))
         if bill.get("withholding_amount"):
             rows.append(effect(bill["id"], source_type, "withholding", bill["bill_date"], bill.get("bill_no"),
                                bill.get("site_id"), -bill["withholding_amount"], "Individual TDS withheld; not supplier cash paid", recorded_at=bill.get("created_at")))
@@ -32,7 +33,11 @@ def trade_rows(party, src):
                                payment["payment_date"], payment.get("payment_no"), payment.get("site_id"), -amount,
                                part_text(payment, part, amount, "Payment contra / cash returned" if amount < 0 else paid_how(payment)),
                                reversal_of=payment.get("reversal_of") or (payment.get("source_payment_id") if amount < 0 else None),
-                               remarks=payment.get("remarks", ""), recorded_at=payment.get("created_at"), **marks(payment)))
+                               remarks=payment.get("remarks", ""), recorded_at=payment.get("created_at"), checked_status=payment.get("checked_status"), **marks(payment)))
+    for challan in (src.get("challans_by_party") or {}).get(party["id"], []):     # Kharcha Pocket 2: yellow, until its bill is made
+        rows.append(effect(challan["id"], "challan", "challan_unbilled", challan["challan_date"], challan.get("challan_no"), challan.get("site_id"),
+                           challan["remaining"], "Challan, bill abhi nahi bana (baaki mein)", remarks=challan.get("remarks", ""),
+                           recorded_at=challan.get("created_at"), checked_status=challan.get("checked_status"), unbilled_challan=True))
     for key, kind, date_key, description in (("releases", "retention_release", "effective_date", "Retention reclassified; no cash or extra cost"),
                                             ("remittances", "tax_remittance", "remittance_date", "Tax remitted; already excluded from supplier balance")):
         for event in src[key]:
@@ -47,7 +52,7 @@ def trade_rows(party, src):
 
 async def trade_ledger(user, party, date_from=None, date_to=None, site_ids=None, limit=500, page=1):
     validate_period(date_from, date_to)
-    src = await supplier_sources(user, date_from, date_to or "9999-12-31", site_ids, party_ids=[party["id"]], party_types=[party["party_type"]])
+    src = await supplier_sources(user, date_from, date_to or "9999-12-31", site_ids, party_ids=[party["id"]], party_types=[party["party_type"]], with_challans=True)
     rows, carry, warnings = trade_rows(party, src)
     positions = list(snapshot(src, await bill_positions(user["company_id"], src["bills"], src["end"]), src["end"]).values())
     period_payments = [p for p in src["payments"] if not date_from or p["payment_date"] >= date_from]

@@ -99,8 +99,8 @@ const LoanSplit = ({ value, testId }) => ('principal_due' in value ? (
   </span>
 ) : null);
 
-const Line = ({ id, label, value, color, shade }) => (
-  <div data-testid={`dues-row-detail-${id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '10px 14px', borderRadius: 10, background: shade ? '#f8fafc' : '#fff', marginBottom: 4 }}>
+const Line = ({ id, label, value, color, shade, yellow }) => (
+  <div data-testid={`dues-row-detail-${id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '10px 14px', borderRadius: 10, background: yellow ? '#fef9c3' : shade ? '#f8fafc' : '#fff', marginBottom: 4 }}>
     <p style={{ fontSize: 13, color: '#64748b', fontWeight: 600, margin: 0 }}>{label}</p><p style={{ fontSize: 14, fontWeight: 800, color, margin: 0, textAlign: 'right' }}>{value}</p>
   </div>
 );
@@ -108,7 +108,7 @@ const Line = ({ id, label, value, color, shade }) => (
 const Parts = ({ title, parts, labels, color, id }) => (Object.keys(parts || {}).length > 0 && (
   <div style={{ marginBottom: 8 }}>
     <p style={{ fontSize: 12, fontWeight: 800, color, margin: '8px 0 4px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{title}</p>
-    {Object.entries(parts).map(([k, v], i) => <Line key={k} id={`${id}-${k}`} label={labels?.[k] || typeName(k)} value={fmt(v)} color={color} shade={i % 2 === 0} />)}
+    {Object.entries(parts).map(([k, v], i) => <Line key={k} id={`${id}-${k}`} label={labels?.[k] || typeName(k)} value={fmt(v)} color={k === 'challans' ? '#a16207' : color} shade={i % 2 === 0} yellow={k === 'challans'} />)}
   </div>
 ));
 

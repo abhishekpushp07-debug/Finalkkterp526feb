@@ -28,12 +28,17 @@ export const Legend = () => (
     <span><b className="text-rose-700">DUES</b> = humein dena hai</span>
     <span><b className="text-teal-700">ADVANCE</b> = unse lena hai <span className="text-slate-500">(hamara paisa unke paas hai)</span></span>
     <span><b className="text-slate-600">SETTLED</b> = hisaab barabar</span>
+    <span><b className="rounded bg-yellow-100 px-1 text-yellow-800">Peela</b> = supplier ka challan jiska bill abhi nahi bana (Bill bana mein juda)</span>
+    <span className="text-slate-500">Final Rejected = ginti mein nahi</span>
   </div>
 );
 
 const Chip = ({ status, className = '' }) => (
   <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wider ring-1 ring-inset ${TONE[status].chip} ${className}`}>{status}</span>
 );
+
+const Challan = ({ value }) => (value > 0
+  ? <span className="mt-0.5 block whitespace-nowrap rounded bg-yellow-100 px-1.5 text-[11px] font-semibold text-yellow-800" data-testid="dues-challan-part">isme challan {rupees(value)}</span> : null);
 
 const Cell = ({ label, children, tone = 'text-slate-800' }) => (
   <span className="flex min-w-0 items-baseline justify-between gap-2 sm:block sm:text-right">
@@ -48,7 +53,7 @@ const Line = ({ title, line, ranged, bold, testId }) => (
     <div className="flex min-w-0 items-center justify-between gap-2">{title}<Chip status={line.status} className="shrink-0 sm:hidden" /></div>
     <div className="grid gap-y-1 sm:contents">
       {ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(line.before)}</Cell>}
-      <Cell label="Bill bana">{rupees(line.billed)}</Cell>
+      <Cell label="Bill bana">{rupees(line.billed)}<Challan value={line.challan} /></Cell>
       <Cell label="Payment hua">{rupees(line.paid)}</Cell>
       <Cell label="Baaki" tone={TONE[line.status].text}>{rupees(line.baaki)}</Cell>
     </div>
@@ -115,7 +120,7 @@ const Jod = ({ label, total, ranged, testId }) => (
     <div className="min-w-0"><span className="block truncate">{label}</span><span className="block text-[11px] font-normal text-slate-600">{people(total.count)}</span></div>
     <div className="grid gap-y-1 sm:contents">
       {ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(total.before)}</Cell>}
-      <Cell label="Bill bana">{rupees(total.billed)}</Cell>
+      <Cell label="Bill bana">{rupees(total.billed)}<Challan value={total.challan} /></Cell>
       <Cell label="Payment hua">{rupees(total.paid)}</Cell>
       <Both label="Dues" tone="text-rose-700" value={rupees(total.dues)} testId={`${testId}-dues`} />
     </div>
