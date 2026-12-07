@@ -12,14 +12,14 @@ from routers.site_trace import period
 
 router = APIRouter(prefix="/api/simple-reports/company", tags=["Rule 2026-11-26"])
 TABS = [("bill_value", "1 · Bill Value (sirf supplier: bill + bina-bill challan)"),
-        ("advance_to_supplier", "2 · Advance to Supplier (pehle sirf jaankari, ab kharcha)"),
+        ("advance_to_supplier", "2 · Advance to Supplier (sirf jaankari, kharcha nahi · owner 7 Dec)"),
         ("non_supplier_cost", "3 · Non-supplier payments"), ("other_cost", "4 · Other cost"), ("pc_cost", "5 · PC"),
         ("total_cost", "6 · Total expense excl suppl (3 + 4 + 5)"), ("transfer_kharcha", "7 · Site transfer kharcha (naya)"),
-        ("total_expense", "8 · Total Expense (1 + 2 + 6 + 7)"), ("transfer_income", "Site transfer income (naya)"),
+        ("total_expense", "8 · Total Expense (1 + 6 + 7)"), ("transfer_income", "Site transfer income (naya)"),
         ("transfer_net", "Transfer Net (purana box, ab nahi rahega)"), ("status_value", "Status")]
 REASONS = [("other_bills_removed", "Contractor / baaki individuals ke bill Bill Value se hate (unka payment hi kharcha)"),
            ("supplier_challan_timing", "Supplier ka challan apni tareekh par gina (bill baaki, ya bill se pehle)"),
-           ("supplier_advance", "Supplier advance ab kharche me (bill + challan se zyada diya)"),
+           ("supplier_advance", "Supplier advance kharche me (sirf jab 7 Dec ka niyam band ho)"),
            ("ex_bill_type_payments", "Contractor / baaki individuals ka payment ab kharche me"),
            ("wallet_to_staff", "Wallet Spend se staff ko seedha diya paisa ab kharche me"),
            ("transfer_kharcha", "Doosri site se aaya maal ab Total Expense me (Status par asar wahi)")]

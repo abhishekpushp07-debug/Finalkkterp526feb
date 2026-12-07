@@ -2131,7 +2131,7 @@ const CompanyReportPage = () => {
                 { label: 'Recognised Income', value: formatCurrency((g.effective_revenue||0)+(g.income_from_source||0)), color: '#059669', shadow: '5,150,105',
                   sub: g.total_other_income > 0 ? `incl. ${formatCurrency(g.total_other_income || 0)} other income` : null },
                 { label: 'Total Expense', value: formatCurrency(g.total_expense ?? 0), color: '#dc2626', shadow: '220,38,38',
-                  sub: `Bills + supplier advance + payments + other + transfer kharcha` },
+                  sub: `Bills + payments + other + transfer kharcha (supplier advance sirf jaankari)` },
                 { label: 'Current Status', value: formatCurrency(gStatus), color: gStatus>=0?'#059669':'#dc2626', shadow: gStatus>=0?'5,150,105':'220,38,38',
                   sub: 'Recognised income + transfer income − expense' },
                 { label: 'Active Sites', value: String(totalSites), color: '#0284c7', shadow: '2,132,199', sub: null },

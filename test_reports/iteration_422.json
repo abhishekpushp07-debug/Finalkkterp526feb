@@ -1,0 +1,37 @@
+{
+  "summary": "Phase 1 Pocket 1 (Advance to Supplier = sirf jaankari) verified READ-ONLY (GET only, no data written). ST7301 owner: current_status_v1 company_totals advance_to_supplier 191261.0, total_expense 12373034.65 = bill+total_cost+transfer_kharcha; all 7 site rows satisfy TE formula and status = eff_revenue+income+transfer_income-TE. partb-drilldown total_expense meta.total == card, recon diff 0, info_only false, no 'Advance to supplier' row; advance_to_supplier meta.total 191261, info_only true (company + single site). detailed-analysis grand totals TE 12373034.65, adv 191261, supplier_advance_in_total 0, no '2a. Advance to Supplier' line; FY aggregate supplier_advance_in_total 0. site-trace company + every site: all bridges match, no Advance in TE bridge label. Owner app check ok:true all checks ok; report tile advance_to_supplier role 'info', Total Expense tile 12373034.65. FU1750 FY card: company + site rows satisfy formula. Main agent regression tests re-run: test_aggregate_heads_iter297 + test_kharcha_live_api_iter272 = 24 passed. New file 14/14 passed. Frontend /company-report: Grand + 7 site cards show Advance to Supplier with 'Sirf jaankari' tag (testids ...-advance_to_supplier-info-tag), Total Expense ₹1,23,73,034.65, formula text exact, Advance drill shows 11 rows Grand Total ₹1,91,261.00 with info-only banner, Total Expense drill has no advance row, Excel export downloads Current_Status_*.xlsx. Only issues found: stale explanatory texts still saying supplier advance is inside Total Expense.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/owner-app/v1/reports/current-status", "issue": "Top 'Total Expense' tile sub text still 'Bills + supplier advance + payments + other + transfer kharcha' (owner_app/r_status.py:124); Status Formula facts still 'Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha' (r_status.py:150); 'understand' guide text line ~244 also says Total Expense includes Advance to Supplier. Numbers are correct, text is stale."},
+      {"endpoint": "Universal Book (universal_book/chapters_company.py:24 FORMULA)", "issue": "FORMULA string still 'Total Expense = Bill Value ... + Advance to Supplier + ...' while summary() line was gated. Text only."},
+      {"endpoint": "expense_report_views.py:15 and :25", "issue": "Labels say supplier advance is 'cost until a bill absorbs it' / BASIS 'supplier advance until absorbed' — stale vs new rule (text only; no numeric inclusion found)."},
+      {"endpoint": "/api/simple-reports/company/rule-v26 (Pehle/Baad sheet, rule_v26.py:221)", "issue": "Sheet 'new' side still adds advance (ST7301 new total_expense 12564295.65 vs live card 12373034.65) and tab label says 'pehle sirf jaankari, ab kharcha'. Probably intended as historical 26-Nov comparison, but owner may read it as the live card; consider a note or gating with advance_in_total()."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CompanyReportPage summary row (Total Expense card sub-text)", "issue": "Sub text still reads 'Bills + supplier advance + payments + other + transfer kharcha' (CompanyReportPage.js:2134), visible on /company-report; contradicts new formula text", "selector": "text=Bills + supplier advance", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/company-report filter", "issues": ["From/To date filters use native browser date input (pre-existing, not part of this pocket)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_pocket1_supplier_advance_info_iter422.py", "/app/test_reports/pytest/pocket1_iter422.xml"],
+  "action_items": [
+    "Update stale text: frontend CompanyReportPage.js:2134 sub ('Bills + payments + other + transfer kharcha'), owner_app/r_status.py:124/:150/:244, universal_book/chapters_company.py:24 FORMULA, expense_report_views.py:15/:25 — make them conditional on advance_in_total() like other lines",
+    "Decide whether rule-v26 Pehle/Baad sheet 'new' side should follow the 2026-12-07 rule or carry a note that it is the 26 Nov rule"
+  ],
+  "critical_code_review_comments": [
+    "Gating via feature flag KHARCHA_SUPPLIER_ADVANCE_INFO_V27 consistently applied in dashboard_widgets, reports_simple (cache key bumped to detailed-v8), status_drilldown, insights_drilldowns, site_trace, kharcha_live.expense_rows, owner_app role_of, universal_book summary",
+    "advance_in_total() does a lazy import + flag lookup per call; called in loops (insights_drilldowns per site) — negligible but could be hoisted",
+    "current_status_v1 / site-trace caches (if any) not bumped; values verified correct live so no stale cache observed"
+  ],
+  "updated_files": ["/app/backend/tests/test_pocket1_supplier_advance_info_iter422.py", "/app/backend/tests/tools/lean/p1_shapes_probe.py", "/app/backend/tests/tools/lean/p1_rule_sheet_probe.py"],
+  "success_rate": {"backend": "100% (14/14 new + 24/24 re-run)", "frontend": "100% functional; 1 stale text"},
+  "seed_data_creation": "None. READ-ONLY GET tests only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Pocket 1 regression: pytest tests/test_pocket1_supplier_advance_info_iter422.py -p no:xdist (ST7301 + FU1750 owners, GET only, ~20s). ST7301 expected all-time TE 12373034.65, adv 191261. Frontend login via POST /api/auth/login then localStorage token; /company-report opens Current Status modal; testids company-grand-<field>, company-site-<id>-<field>, -info-tag, -value, partb-drill-table, partb-drill-info-only, company-modal-export-excel. Universal Book is job-based (not tested via API)."
+}

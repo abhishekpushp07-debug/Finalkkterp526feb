@@ -121,7 +121,7 @@ async def status(ask):
     head = b.tiles([
         # The website adds these two on the screen: Recognised Income = recognised govt revenue + income from other source.
         b.tile("Recognised Income", round((g.get("effective_revenue") or 0) + (g.get("income_from_source") or 0), 2), M, "green"),
-        b.tile("Total Expense", g.get("total_expense") or 0, M, "rose", "Bills + supplier advance + payments + other + transfer kharcha"),
+        b.tile("Total Expense", g.get("total_expense") or 0, M, "rose", "Bills + payments + other + transfer kharcha (supplier advance sirf jaankari)"),
         b.tile("Current Status", g.get("status_value") or 0, M, "navy", "Recognised income + transfer income − expense"),
         b.tile("Active Sites", len(rows), "count", "blue")])   # the website counts the site cards on screen here
     grand = [b.heading(f"Grand Total · {len(rows)} sites"), b.headline("Net Status", g.get("status_value") or 0, M), card(g, True, span, None, can_pc),
@@ -147,7 +147,7 @@ async def status(ask):
                    note="Same lines as the website's Excel: the Grand Total card first, then every site card. Transfers between the shown sites cancel on the Grand Total card.")
     formula = [b.heading("Status Formula"),
                b.facts([("Status", "Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense"),
-                        ("Total Expense", "Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha")]),
+                        ("Total Expense", "Bill Value + Total expense excl suppl + Site transfer kharcha · Advance to Supplier sirf jaankari")]),
                b.note("Site transfer har site ke saath alag ginta hai: zyada aaya = kharcha, zyada bheja = Site transfer income (Income from Source nahi). "
                       "Company card par dikhayi gayi sites ke beech ka transfer cancel hota hai.")]
     pages = []
@@ -241,8 +241,8 @@ REPORTS = [
      "read": status, "source": [STATUS, FDBG], "filters": [SITES, *DATES], "levels": ["Company", "Site", "Tab (entries)", "Entry"],
      "meaning": "Company aur har site ka poora haal ek card me: kitna bill, kitna kharcha, kitna aaya, aur ant me Status (income − expense).",
      "intent": "Roz subah ek nazar me dekhna ki company aur har site fayde me hai ya ghaate me, aur paisa kis tab me ja raha hai.",
-     "understand": "Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense. Total Expense = Bill Value + Advance to Supplier + "
-                   "Total expense excl suppl + Site transfer kharcha. 'Supplier payment' aur 'FD / BG' sirf jaankari hain, kisi jod me nahi. Har site card ka jod "
+     "understand": "Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense. Total Expense = Bill Value + "
+                   "Total expense excl suppl + Site transfer kharcha. 'Supplier payment', 'Advance to Supplier' aur 'FD / BG' sirf jaankari hain, kisi jod me nahi. Har site card ka jod "
                    "Company card se milta hai, sirf site transfer ko chhod kar (dikhayi gayi sites ke beech ka transfer company card par cancel hota hai). "
                    "'Recognised Income' = Recognised Govt Revenue + Income from Source (yeh jod website ki screen khud lagati hai; pipeline wahi jod deta hai).",
      "errors": "Website ka address 200 na de to saaf line aati hai. 'Report check' me: company card ka Status = Active + Inactive segment; "

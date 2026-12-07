@@ -710,3 +710,12 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Owner decisions pending: D1 F1 fix, D2 supplier advance, D3 staff salary vs payment, D4 lender interest vs payment, D5 challan for
   service individuals, D6 unbilled challan in supplier baaki, D7 Concurrent reports grouping. Tools: backend/tests/tools/lean/individual_audit*.py.
 
+
+## 2026-12-07 (b) Kharcha ka Ek Niyam — Phase 1 Pocket 1 DONE IN PREVIEW, NOT LIVE (plan /app/plan/plan.md)
+- Owner rule: Advance to Supplier = sirf jaankari. Still shown (card tile tagged "Sirf jaankari", drilldown info_only), never in Total
+  Expense / Status / profit / drilldown totals / Site Trace bridge / Universal Book / expense reports / owner app / Pehle-Baad v26 sheet.
+- One switch: feature flag KHARCHA_SUPPLIER_ADVANCE_INFO_V27 = ENABLED (DISABLED = 26 Nov rule). Helper kharcha_live.advance_in_total().
+- ST7301 (2020-01-01..2026-12-31): Total Expense Pehle Rs 1,25,64,295.65 -> Baad Rs 1,23,73,034.65 (exactly - Rs 1,91,261); advance still shows Rs 1,91,261.
+- Tests: iteration_422 (backend 14/14 + 24 re-run, frontend all pass; stale texts fixed after), local re-runs 65 + 29 passed.
+- Next: Pocket 2 (unbilled supplier challan in baaki + yellow/red) only after owner says "aage badho".
+

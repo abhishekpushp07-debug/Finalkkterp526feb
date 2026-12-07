@@ -159,7 +159,7 @@ Har type ki entry uske apne form mein hoti hai. Saath mein yeh sab niyam har typ
 
 ### Phase 1 — MVP (ab banega): kharcha ka niyam har jagah (sirf ginti; koi naya form nahi)
 Har pocket ek hi jagah ka niyam badalta hai, taaki card, Insights, Universal Book, expense reports, drilldowns aur Excel saath mein badlein.
-1. **Supplier advance:** sirf jaankari, Total Expense se bahar (Preview ST7301 mein lagbhag ₹1,91,261 kam).
+1. **Supplier advance:** sirf jaankari, Total Expense se bahar (Preview ST7301 mein lagbhag ₹1,91,261 kam). — DONE Preview 2026-12-07 (iteration_422): ₹1,25,64,295.65 → ₹1,23,73,034.65.
 2. **Supplier ka bina-bill challan:** baaki mein judega. Peela rang ledger, dues reports aur Current Status drilldown mein; unchecked entry laal.
 3. **Contractor, subcontractor, bank, govt aur naye types:**
    - Har payment (bank aur wallet), advance samet, kharcha banegi.

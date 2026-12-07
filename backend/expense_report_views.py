@@ -12,7 +12,7 @@ NAMES = {"summary": "Total Expense Summary", "by-site": "Site-wise Comparison", 
 # Old filter values of the Detailed / Other Expenses screens -> family codes.
 ALIASES = {"roznamcha": "wallet", "p2_commission": "commission", "loan_interest": "interest", "bg": "bg_charges", "bills": "supplier_bills"}
 NOTES = {"supplier_bills": "Supplier challan is cost on its date, its bill adds only the difference; cash when paid. Gap = change in dues, retention, TDS.",
-         "supplier_advance": "Paid to a supplier beyond bill + un-billed challan: cost until a bill absorbs it.",
+         "supplier_advance": "Paid to a supplier beyond bill + un-billed challan: information only since 2026-12-07, never cost.",
          "site_transfer": "Material received from a site outside the selection beyond what was sent back; no cash moves.",
          "payments": "Payments to any individual except a supplier (bank, cash or wallet) are cost when paid; their bills are dues records.", "daily_kharch": "Same entry is cost and cash.",
          "salary": "Earned on slip date; paid later. Gap = change in salary payable / overpaid.",
@@ -22,10 +22,10 @@ NOTES = {"supplier_bills": "Supplier challan is cost on its date, its bill adds 
          "commission": "Withheld from the P2 collection; no cash paid.", "bg_charges": "Charge cost vs bank debit (bank debit includes GST).",
          "government": "Deducted from the govt receipt; no cash paid.", "fd_loss": "FD principal lost; no cash paid.",
          "interest": "Earned interest vs interest paid. Gap = change in interest unpaid / prepaid."}
-BASIS = ("Owner's rule (2026-11-26): supplier challan on its date + bill difference, supplier advance until absorbed, payments to every other individual, "
+BASIS = ("Owner's rule (2026-11-26): supplier challan on its date + bill difference, payments to every other individual, "
          "earned salary, accrued interest, daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), "
          "FD loss, staff advances not yet adjusted, and site-transfer kharcha from sites outside the selection. Supplier payments, contractor bills, salary payments, "
-         "loan / FD principal and wallet transfers are not cost. "
+         "loan / FD principal and wallet transfers are not cost; a supplier advance is information only (owner 2026-12-07). "
          "Minus rows = reversals / corrections; known amounts only where history is incomplete.")
 
 

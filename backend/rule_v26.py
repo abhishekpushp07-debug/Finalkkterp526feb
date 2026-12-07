@@ -1,6 +1,6 @@
 """Owner guideline 2026-11-26 (Pocket 0): what every card tab WOULD show under the final rule. Read-only; the live card
 still uses compute_partb_site_table. Supplier kharcha = challan first, then bill (only the difference on the bill date);
-supplier advance = paid beyond bill + unbilled challan (now kharcha); every other individual = payment; site transfer =
+supplier advance = paid beyond bill + unbilled challan (information only since 2026-12-07); every other individual = payment; site transfer =
 per-site-pair net (more received = kharcha, more sent = income), company effect 0."""
 import asyncio
 from collections import defaultdict
@@ -218,7 +218,9 @@ def site_block(s, bill_value, other_bills, sup_adv, pay, pairs):
            "other_cost": money(s["other_cost"]), "pc_cost": money(s.get("pc_cost") or 0)}
     new["total_cost"] = money(new["non_supplier_cost"] + new["other_cost"] + new["pc_cost"])
     new["transfer_kharcha"], new["transfer_income"], new["transfer_net"] = t_kharcha, t_income, 0.0
-    new["total_expense"] = money(new["bill_value"] + new["advance_to_supplier"] + new["total_cost"] + t_kharcha)
+    from kharcha_live import advance_in_total   # lazy: kharcha_live imports this module
+    adv = new["advance_to_supplier"] if advance_in_total() else 0.0
+    new["total_expense"] = money(new["bill_value"] + adv + new["total_cost"] + t_kharcha)
     new["status_value"] = money(s["effective_revenue"] + s["income_from_source"] + t_income - new["total_expense"])
     old = {"bill_value": money(s["total_bill_value"]), "advance_to_supplier": money(s.get("advance_to_supplier") or 0),
            "non_supplier_cost": money(s["non_supplier_cost"]), "other_cost": money(s["other_cost"]), "pc_cost": money(s.get("pc_cost") or 0),
@@ -227,7 +229,7 @@ def site_block(s, bill_value, other_bills, sup_adv, pay, pairs):
     other = money(other_bills.get(sid, 0))
     reasons = {"other_bills_removed": -other,
                "supplier_challan_timing": money(new["bill_value"] - (old["bill_value"] - other)),
-               "supplier_advance": new["advance_to_supplier"],
+               "supplier_advance": adv,
                "ex_bill_type_payments": money(buckets["ex_bill_type"]),
                "wallet_to_staff": money(buckets["wallet_staff"]),
                "transfer_kharcha": t_kharcha}

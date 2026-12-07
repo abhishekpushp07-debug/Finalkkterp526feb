@@ -1156,3 +1156,14 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   kharcha (F2); salary earned Rs 54,66,819 vs paid Rs 8,26,291 (F3); 127 unbilled supplier challans Rs 30,675 kharcha on card but not in
   ledger / dues (F6); old profit_engine total Rs 1,27,19,618 vs card Rs 1,25,64,296 (F10).
 
+
+## 2026-12-07 (b) Kharcha ka Ek Niyam — Phase 1 Pocket 1: Supplier advance sirf jaankari (PREVIEW only)
+- Flag KHARCHA_SUPPLIER_ADVANCE_INFO_V27 (ENABLED) + kharcha_live.advance_in_total(); gated in kharcha_live.expense_rows,
+  dashboard_widgets (site Total Expense), reports_simple (detailed analysis, waterfall, 2a line, cache key detailed-v8),
+  status_drilldown (total_expense rows, info_only), insights_drilldowns, site_trace bridge, rule_v26 (Pehle/Baad new side),
+  universal_book chapters_company, owner_app r_status (tile role info) + texts in company_profit_report, company_analysis_report,
+  expense_report_views, rule_v26_sheet, CompanyReportPage.js (info tag, formula, export label, sub text), SimpleReportsPage.js header.
+- ST7301 Total Expense 1,25,64,295.65 -> 1,23,73,034.65; Advance to Supplier 1,91,261 still shown. Tests updated to new rule:
+  test_kharcha_live_iter271, test_aggregate_heads_iter297, test_rule_v26_iter267. Probe: backend/tests/tools/lean/pocket1_supplier_advance_check.py.
+- iteration_422 pass; texts flagged by it fixed and re-tested (65 + 29 passed).
+

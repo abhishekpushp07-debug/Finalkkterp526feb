@@ -48,7 +48,7 @@ def test_guideline_example_card():
     block = rule_v26.site_block(old, {"S": 100000.0}, {"S": 80000.0}, {"S": 420000.0}, pay, [])
     new = block["new"]
     assert (new["bill_value"], new["advance_to_supplier"], new["non_supplier_cost"], new["total_cost"], new["total_expense"]) == \
-           (100000.0, 420000.0, 55000.0, 67000.0, 587000.0)
+           (100000.0, 420000.0, 55000.0, 67000.0, 167000.0)   # advance shown, not counted (owner 2026-12-07)
     assert round(new["total_expense"] - old["total_expense"], 2) == round(sum(block["reasons"].values()), 2)
     assert block["unexplained_payments"] == 0
 
