@@ -22,7 +22,7 @@ const fromBill = b => ({
 });
 
 // Subcontract bill (S5 + S6): one contractor at one site; entries + Fixed milestone / kist + optional katauti, GST, retention.
-// target: { siteId, partyId, partyName, siteName, billId? } — billId = edit (reason needed, bill goes back to Checking).
+// target: { siteId, partyId, partyName, siteName, dealId, dealName, billId? } — one bill = one deal (C2); billId = edit (reason needed, back to Checking).
 export const ScBillDialog = ({ target, onClose, onSaved }) => {
   const [data, setData] = useState(null);
   const [head, setHead] = useState(blankHead());
@@ -38,12 +38,12 @@ export const ScBillDialog = ({ target, onClose, onSaved }) => {
     if (!target) return;
     setData(null); setPreview({ totals: null, error: '', busy: false });
     const start = billId ? billApi.bill(billId).then(fromBill) : Promise.resolve({ head: blankHead(), picked: new Set(), parts: {}, katauti: [], retention: blankRetention() });
-    Promise.all([billApi.billable(target.siteId, target.partyId, billId), start]).then(([d, s]) => {
+    Promise.all([billApi.billable(target.siteId, target.partyId, billId, target.dealId), start]).then(([d, s]) => {
       setData(d); setHead(s.head); setPicked(s.picked); setParts(s.parts); setKatauti(s.katauti); setRetention(s.retention);
     }).catch(e => { toast.error(errText(e, 'Bill ka data load nahi hua')); onClose(); });
   }, [target, billId, onClose]);
   const body = useMemo(() => ({
-    site_id: target?.siteId, party_id: target?.partyId, bill_date: head.bill_date, due_date: head.due_date || null, contractor_bill_no: head.contractor_bill_no,
+    site_id: target?.siteId, party_id: target?.partyId, deal_id: target?.dealId || null, bill_date: head.bill_date, due_date: head.due_date || null, contractor_bill_no: head.contractor_bill_no,
     remarks: head.remarks.trim() ? head.remarks : null, gst_percent: Number(head.gst_percent) || 0, entry_ids: [...picked],
     parts: Object.entries(parts).filter(([, v]) => Number(v) > 0).map(([k, v]) => { const [theka_id, m] = k.split(':'); return { theka_id, milestone_id: m === 'kist' ? null : m, amount: Number(v) }; }),
     katauti: katauti.map(katautiBody), retention: retentionBody(retention), reason: head.reason,
@@ -70,7 +70,7 @@ export const ScBillDialog = ({ target, onClose, onSaved }) => {
   };
   const ready = preview.totals && !preview.error && !preview.busy && (!billId || head.reason.trim().length >= 3);
   return (
-    <ReportModal open={Boolean(target)} onClose={onClose} title={billId ? 'Subcontract bill badlo' : 'Subcontract bill'} subtitle={`${target?.partyName || ''} · ${target?.siteName || ''}`} size="xl" testId="scb-modal">
+    <ReportModal open={Boolean(target)} onClose={onClose} title={billId ? 'Subcontract bill badlo' : 'Subcontract bill'} subtitle={`${target?.partyName || ''} · ${target?.siteName || ''}${target?.dealName ? ` · Deal: ${target.dealName}` : ''}`} size="xl" testId="scb-modal">
       {!data ? <div className="p-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div> : (
         <div className="space-y-4 overflow-y-auto p-5">
           <div className="grid gap-3 sm:grid-cols-4">
@@ -79,7 +79,7 @@ export const ScBillDialog = ({ target, onClose, onSaved }) => {
             <Field label="Subcontractor ka bill no (optional)"><input className={fieldClass} maxLength={60} value={head.contractor_bill_no} onChange={e => setHead({ ...head, contractor_bill_no: e.target.value })} data-testid="scb-contractor-no" /></Field>
             <Field label="GST % (optional)"><input className={fieldClass} inputMode="decimal" placeholder="0" value={head.gst_percent} onChange={e => setHead({ ...head, gst_percent: e.target.value })} data-testid="scb-gst" /></Field>
           </div>
-          {!thekas.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="scb-nothing">Is subcontractor ka is site par bill ke liye kuch baaki nahi.</p>}
+          {!thekas.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="scb-nothing">Is deal me bill ke liye kuch baaki nahi.</p>}
           {thekas.map(t => (
             <section key={t.id} className="space-y-2 rounded-xl border border-slate-200 p-3" data-testid={`scb-theka-${t.id}`}>
               <p className="text-sm font-black text-slate-900">{t.work_name}{t.status !== 'active' && <span className="ml-2 text-xs font-semibold text-slate-500">(subcontract band)</span>}</p>

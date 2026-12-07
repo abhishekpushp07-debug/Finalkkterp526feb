@@ -26,3 +26,13 @@ Owner gave full technical authority. Only new cost / irreversible steps go to hi
     Payment module and cash from a Wallet both show in the Payment list and both are kharcha. Their bills / challans = dues record only.
   - Unbilled supplier challan: still kharcha AND part of the supplier's baaki; in the ledger show it in a different colour (yellow).
   - Work style: one module / pocket / phase at a time, go slow, think deep, never rush.
+
+
+- LEDGER SYSTEM, NEVER BILL-WISE (owner 2026-12-07, repeated because it was forgotten — NEVER design against it):
+  We create bills and we make payments; we work on the LEDGER, never on a bill. No "pay this bill", no bill-by-bill clearing,
+  no FIFO matching. Example: bill 5 L + old dues 2 L, payments 8 L, 9 L, 12 L, 6 L — just a running ledger balance.
+  A payment may be tagged to a DEAL (for that deal's own ledger), never to a bill.
+- CONTRACTOR DEALS (owner 2026-12-07): 100% flexible. Many deals for one contractor on the same work; a deal can hold many
+  stages, each stage its own pay mix (fixed / sq ft / attendance / any mix, e.g. half roof sq ft + half roof attendance);
+  stages typed by hand OR taken from Work Programme (progress shown, billing manual). Separate ledger per deal + combined ledger.
+  A Labour Register entry without a deal must land in a default deal. Old Deals tab to be removed (test phase).

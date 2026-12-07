@@ -1,6 +1,7 @@
 """Subcontract thekas (owner plan 2026-12-02, S3). A theka = one contractor on one site work (Site Works master). It holds
 any mix, all optional: a Fixed amount with milestones (name + %), work rates (service x unit x rate) and haazri rates
-(service x Rs / din). Many contractors may work on one work; one contractor has one live theka per work.
+(service x Rs / din). Many contractors may work on one work. Since 2026-12-07 (C2) every theka is a STAGE of a deal
+(sc_deals.py): one contractor may have many deals, also on the same work; one work appears once inside a deal.
 A rate changes from a date: every rate keeps its versions, an entry takes the version of its own date.
 Only the Owner / Super Admin make or change a theka (like Deals). Everyone who sees the register sees work names and rates;
 the Fixed money and milestones only whoever sees money. Nothing used is deleted: it is closed ("Band"). Every change is in
@@ -223,8 +224,11 @@ async def site_view(user, site_id):
     money_view = sees_money(user)
     progress = await progress_of(cid, thekas, works)
     billing = await bills_view(cid, thekas, money_view)
+    from sc_deals import entry_totals, of_sites
+    deals = await of_sites(cid, [site_id])
+    done = await entry_totals(cid, deals, money_view)
     return {"site": site, "works": list(works.values()), "thekas": [{**shown(t, works, money_view), "progress": progress[t["id"]], **billing.get(t["id"], {})} for t in thekas],
-            "can_manage": boss(user), "sees_money": money_view}
+            "deals": [{**d, "entries": done[d["id"]]} for d in deals], "can_manage": boss(user), "sees_money": money_view}
 
 
 async def party_view(user, party_id):
@@ -237,8 +241,50 @@ async def party_view(user, party_id):
     money_view = sees_money(user)
     progress = await progress_of(cid, thekas, works)
     billing = await bills_view(cid, thekas, money_view)
+    from sc_deals import entry_totals, of_sites
+    deals = [d for d in await of_sites(cid, party_id=party_id) if allowed is None or d["site_id"] in allowed]
+    done = await entry_totals(cid, deals, money_view)
+    deals = [{**d, "entries": done[d["id"]]} for d in deals]
     return {"thekas": [{**shown(t, works, money_view), "site_name": sites.get(t["site_id"]), "progress": progress[t["id"]], **billing.get(t["id"], {})} for t in thekas],
-            "can_manage": boss(user), "sees_money": money_view}
+            "deals": deals, "can_manage": boss(user), "sees_money": money_view}
+
+
+async def stage_work(user, site, body):
+    """C3: the stage's Site Work: chosen, typed by hand (a new Site Work) or taken from a Work Programme stage (copied once / linked)."""
+    from routers.site_works import add_work, name_key
+    cid = user["company_id"]
+    if body.work_id:
+        work = await db.site_works.find_one({"company_id": cid, "site_id": site["id"], "id": body.work_id, "status": GONE}, PUBLIC)
+    elif body.wp_stage_id:
+        from access_control.source_checks import require_source
+        from routers.site_works_wp import WP_VIEW, link
+        require_source(user, WP_VIEW)
+        work = await db.site_works.find_one({"company_id": cid, "site_id": site["id"], "wp_stage_id": body.wp_stage_id, "status": GONE}, PUBLIC)
+        if not work:
+            stage = await db.wp_stage.find_one({"company_id": cid, "site_id": site["id"], "id": body.wp_stage_id, "is_system": {"$ne": True}}, {"_id": 0, "id": 1, "stage_name": 1})
+            if not stage:
+                raise HTTPException(404, "Work Programme ka stage is site par nahi mila")
+            name = " ".join(stage["stage_name"].split())[:120]
+            same = await db.site_works.find_one({"company_id": cid, "site_id": site["id"], "name_key": name_key(name), "status": GONE}, PUBLIC)
+            if same and same.get("wp_stage_id"):
+                raise HTTPException(409, f"'{same['name']}' Work kisi aur Work Programme stage se juda hai; list se Work chuniye")
+            if same:
+                await link(user, same["id"], stage["id"])
+                work = {**same, "wp_stage_id": stage["id"]}
+            else:
+                work = await add_work(user, site["id"], name, {"wp_stage_id": stage["id"]})
+    elif body.new_work_name:
+        name = clean(body.new_work_name, 120, "Work ka naam")
+        if len(name) < 2:
+            raise HTTPException(400, "Naye Work ka naam likhiye")
+        work = await add_work(user, site["id"], name, {})
+    else:
+        raise HTTPException(400, "Work chuniye, naya Work likhiye ya Work Programme ka stage chuniye")
+    if not work:
+        raise HTTPException(404, "Work nahi mila (Data Masters > Site Works)")
+    if work.get("status") != "active":
+        raise HTTPException(409, f"Work '{work['name']}' band hai; pehle Site Works me chalu kariye")
+    return work
 
 
 async def create(user, body):
@@ -246,14 +292,9 @@ async def create(user, body):
     need_boss(user)
     cid = user["company_id"]
     site = await valid_site(user, body.site_id)
-    work = await db.site_works.find_one({"company_id": cid, "site_id": site["id"], "id": body.work_id, "status": GONE}, PUBLIC)
-    if not work:
-        raise HTTPException(404, "Work nahi mila (Data Masters > Site Works)")
-    if work.get("status") != "active":
-        raise HTTPException(409, f"Work '{work['name']}' band hai; pehle Site Works me chalu kariye")
     party, services = await services_for(cid, body.party_id)
-    if await db.subcontracts.find_one({"company_id": cid, "work_id": work["id"], "party_id": party["id"], "status": GONE}, {"_id": 1}):
-        raise HTTPException(409, f"{party['name']} ka '{work['name']}' par Subcontract pehle se hai; usi me rate jodiye")
+    from sc_deals import for_stage
+    deal = await for_stage(user, body, site, party)
     start = a_date(body.start_date, "Subcontract kab se") if body.start_date else None
     lines = []
     for row in body.lines or []:
@@ -263,16 +304,23 @@ async def create(user, body):
         lines.append(line)
     if len(lines) > MAX_LINES:
         raise HTTPException(400, f"Ek subcontract me {MAX_LINES} se zyada rate nahi")
+    fixed, over_plan, note = fixed_of(body.fixed), over_plan_of(body.over_plan), clean(body.note, 300, "Note") or None
+    if body.work_id and await db.subcontracts.find_one({"company_id": cid, "deal_id": deal["id"], "work_id": body.work_id, "status": GONE}, {"_id": 1}):
+        raise HTTPException(409, f"{party['name']} ke deal '{deal['name']}' me yeh Work pehle se hai; usi stage me rate jodiye (ya naya deal banaiye)")
+    work = await stage_work(user, site, body)     # last: a Work typed by hand / taken from Work Programme is made only when all else is right
+    taken = f"{party['name']} ke deal '{deal['name']}' me '{work['name']}' pehle se hai; usi stage me rate jodiye (ya naya deal banaiye)"
+    if await db.subcontracts.find_one({"company_id": cid, "deal_id": deal["id"], "work_id": work["id"], "status": GONE}, {"_id": 1}):
+        raise HTTPException(409, taken)
     now = stamp()
     theka = {"id": str(uuid4()), "company_id": cid, "site_id": site["id"], "site_name": site["name"], "work_id": work["id"], "work_name": work["name"],
-             "party_id": party["id"], "party_name": party["name"], "start_date": start, "note": clean(body.note, 300, "Note") or None,
-             "over_plan": over_plan_of(body.over_plan), "fixed": fixed_of(body.fixed), "lines": lines, "status": "active",
+             "party_id": party["id"], "party_name": party["name"], "start_date": start, "note": note,
+             "over_plan": over_plan, "fixed": fixed, "lines": lines, "status": "active",
              "history": [event(user, "Subcontract bana")], "created_at": now, "created_by": user["id"], "created_by_name": user.get("name", ""), "updated_at": now,
-             "live_key": f"{work['id']}:{party['id']}"}
+             "deal_id": deal["id"], "live_key": f"{deal['id']}:{work['id']}"}
     try:
         await db.subcontracts.insert_one(dict(theka))
     except DuplicateKeyError:
-        raise HTTPException(409, f"{party['name']} ka '{work['name']}' par Subcontract pehle se hai; usi me rate jodiye") from None
+        raise HTTPException(409, taken) from None
     await create_audit_log(cid, "subcontract", theka["id"], "create", user["id"], user.get("name", ""), after_data=theka)
     return theka
 
@@ -381,20 +429,29 @@ async def ensure_indexes():
     await db.subcontracts.create_index([("company_id", 1), ("live_key", 1)], unique=True, name="subcontract_live_one",
                                        partialFilterExpression={"live_key": {"$exists": True}})
     await db.labour_register.create_index([("company_id", 1), ("subcontract_id", 1), ("status", 1)], name="lr_theka")
+    from register_billing import link_old_bills
+    await link_old_bills()
+    from sc_deals import ensure_indexes as deal_indexes
+    await deal_indexes()
 
 
 # ── S4: a register entry under a theka ─────────────────────────────────────────
 
-async def entry_theka(cid, site_id, party_id, work_id, outside, kept=None):
-    """(theka, work) an entry goes under, or None for "Theke ke bahar" (priced as before).
-    A contractor with a live theka on the site must choose one of the two; a closed theka keeps only its own old entries."""
-    if work_id:
-        theka = await db.subcontracts.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "work_id": work_id, "status": GONE}, PUBLIC)
-        if not theka:
-            raise HTTPException(404, "Is Work par is subcontractor ka Subcontract nahi mila (Subcontract tab)")
-        if theka["status"] != "active" and theka["id"] != kept:
-            raise HTTPException(409, f"'{theka['work_name']}' ka Subcontract band hai; nayi entry nahi banti")
-        work = await db.site_works.find_one({"company_id": cid, "id": work_id}, PUBLIC) or {}
+async def entry_theka(cid, site_id, party_id, work_id, outside, kept=None, theka_id=None):
+    """(theka, work) an entry goes under, or None for "Theke ke bahar" (priced as before). The form sends the stage (theka_id);
+    a work alone still works while the contractor has one live stage on it. A closed stage / deal keeps only its own old entries."""
+    if theka_id or work_id:
+        query = {"company_id": cid, "site_id": site_id, "party_id": party_id, "status": GONE, **({"id": theka_id} if theka_id else {"work_id": work_id})}
+        rows = [t for t in await db.subcontracts.find(query, PUBLIC).to_list(50) if t["status"] == "active" or t["id"] == kept]
+        if not rows:
+            raise HTTPException(404, "Is Work par is subcontractor ka chalu Subcontract nahi mila (Subcontract tab)")
+        if len(rows) > 1:
+            raise HTTPException(400, "Is Work par is subcontractor ke kai deal hain: Deal ka stage chuniye")
+        theka = rows[0]
+        deal = await db.sc_deals.find_one({"company_id": cid, "id": theka.get("deal_id")}, {"_id": 0, "status": 1, "name": 1}) or {}
+        if deal.get("status") == "closed" and theka["id"] != kept:
+            raise HTTPException(409, f"Deal '{deal['name']}' band hai; nayi entry nahi banti")
+        work = await db.site_works.find_one({"company_id": cid, "id": theka["work_id"]}, PUBLIC) or {}
         return theka, work
     if not outside and await db.subcontracts.find_one({"company_id": cid, "site_id": site_id, "party_id": party_id, "status": "active"}, {"_id": 1}):
         raise HTTPException(400, "Is subcontractor ka is site par Subcontract hai: Work chuniye ya 'Subcontract ke bahar'")
@@ -434,6 +491,15 @@ async def progress_of(cid, thekas, works):
                                                                                                          "last": {"$max": "$entry_date"}}}]).to_list(None)}
     out = {t: {"entries": (entries.get(t) or {}).get("n", 0), "last_date": (entries.get(t) or {}).get("last"), "work": [], "attendance": []} for t in ids}
     plan = {t["id"]: works.get(t["work_id"]) or {} for t in thekas}
+    linked = list({w["wp_stage_id"] for w in plan.values() if w.get("wp_stage_id")})
+    if linked:      # C3: the linked Work Programme stage's achieved % (sum of its months), shown next to the stage; billing stays manual
+        names = {s["id"]: s["stage_name"] for s in await db.wp_stage.find({"company_id": cid, "id": {"$in": linked}}, {"_id": 0, "id": 1, "stage_name": 1}).to_list(len(linked))}
+        done = {r["_id"]: r["pct"] for r in await db.wp_stage_achieved_monthly.aggregate([{"$match": {"company_id": cid, "stage_id": {"$in": linked}}},
+                                                                                           {"$group": {"_id": "$stage_id", "pct": {"$sum": "$achieved_pct"}}}]).to_list(None)}
+        for t in thekas:
+            sid = plan[t["id"]].get("wp_stage_id")
+            if sid in names:
+                out[t["id"]]["wp"] = {"stage_id": sid, "stage_name": names[sid], "achieved_pct": round(done.get(sid) or 0, 1)}
     for (tid, item_id, unit), (qty, name, shown_unit) in sorted(work_rows.items(), key=lambda kv: kv[1][1] or ""):
         work = plan[tid]
         in_plan = bool(work.get("planned_qty")) and unit == unit_key(work.get("unit_symbol"))

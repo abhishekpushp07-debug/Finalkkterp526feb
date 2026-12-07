@@ -29,6 +29,7 @@ class WalletSpendEdit(BaseModel):
     challan_ref: Optional[str] = Field(None, max_length=150)
     remarks: Optional[str] = Field(None, max_length=1000)
     correction_reason: str = Field(default="", max_length=500)
+    sc_deal_id: Optional[str] = None      # C5: the contractor's deal (ledger only); sent empty = Common
 
 
 async def edit_wallet_spend(expense_id, req, user):
@@ -66,6 +67,12 @@ async def edit_wallet_spend(expense_id, req, user):
                "narration": req.remarks or f"Expense: {spend.get('category')} - {paid_to}"}
     spend_set = {**common, "expense_date": req.entry_date, "paid_to": paid_to, "remarks": req.remarks,
                  "revision": int(spend.get("revision") or 1) + 1}
+    deal = {}
+    if spend.get("party_id") and ("sc_deal_id" in req.model_fields_set or (spend.get("sc_deal_id") and req.site_id != spend.get("site_id"))):
+        from sc_deal_ledger import pay_fields
+        deal = await pay_fields(user, req.site_id, spend["party_id"], req.sc_deal_id if "sc_deal_id" in req.model_fields_set else None)
+        spend_set.update(deal)
+        leg_set.update(deal)
     await db.roznamcha_entries.update_one({"company_id": cid, "id": leg["id"]}, {"$set": leg_set, "$unset": {**UNCHECK, "source_rejected": ""}})
     await db.roznamcha_expenses.update_one({"company_id": cid, "id": expense_id}, {"$set": spend_set, "$unset": UNCHECK})
     after_spend = {**{k: v for k, v in spend.items() if k not in UNCHECK}, **spend_set}
@@ -76,7 +83,7 @@ async def edit_wallet_spend(expense_id, req, user):
         pay_set = {"payment_date": req.entry_date, "amount": req.amount, "site_id": req.site_id, "project_id": project, "wallet_id": wallet["id"],
                    "wallet_name": wallet["name"], "cash_wallet_id": wallet["id"], "payment_mode_label": f"Wallet — {wallet['name']}",
                    "remarks": req.remarks or payment.get("remarks"), "checked_status": "unchecked", "correction_reason": reason or None,
-                   "updated_by": user["id"], "updated_at": now}
+                   "updated_by": user["id"], "updated_at": now, **deal}
         await db.payments.update_one({"company_id": cid, "id": payment["id"]}, {"$set": pay_set, "$unset": UNCHECK})
         after_pay = {**{k: v for k, v in payment.items() if k not in UNCHECK}, **pay_set}
         await on_source_change(cid, "payments", payment, after_pay)

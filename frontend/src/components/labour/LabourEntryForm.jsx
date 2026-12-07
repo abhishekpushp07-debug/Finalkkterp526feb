@@ -16,7 +16,7 @@ const amountOf = (line, kind) => (kind === 'attendance' ? (+line.count || 0) * (
 const blank = preset => ({ entry_date: preset?.entry_date || today(), site_id: preset?.site_id || '', party_id: preset?.party_id || '', attendance: [], work: [],
   charge_on: '', deal_part_id: '', work_id: '', workers: '', remarks: '', reason: '' });
 const fromEntry = e => ({ entry_date: e.entry_date, site_id: e.site_id, party_id: e.party_id, charge_on: e.charge_on, remarks: e.remarks || '', reason: '',
-  deal_part_id: e.deal_part_id || 'none', work_id: e.work_id || OUTSIDE,
+  deal_part_id: e.deal_part_id || 'none', work_id: e.subcontract_id || OUTSIDE,     // work_id field holds the chosen stage (theka) id
   workers: (e.workers || []).join(', '),
   attendance: (e.attendance || []).map(l => ({ item_id: l.item_id, day_type: l.day_type, count: l.count, rate: l.rate })),
   work: (e.work || []).map(l => ({ item_id: l.item_id, unit: l.unit, quantity: l.quantity, rate: l.rate })) });
@@ -98,7 +98,7 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
   const partServices = useMemo(() => services.map(s => priced(s, part)), [services, part]);
   const servicesFor = kind => (part?.method === kind ? partServices : services);     // only the side the part charges on takes the part's rates
   const thekas = useEntryThekas(open, form.site_id, form.party_id, entry?.subcontract_id);
-  const theka = thekas.find(t => t.work_id === form.work_id) || null;
+  const theka = thekas.find(t => t.id === form.work_id) || null;
   const kept = entry?.subcontract_id && entry.subcontract_id === theka?.id ? [...(entry.attendance || []), ...(entry.work || [])].map(l => l.sc_line_id).filter(Boolean) : [];
   const rateOf = kind => (theka ? line => rateOn(thekaLine(theka, kind, line, kept), form.entry_date) ?? 0 : undefined);
   const free = ['attendance', 'work'].includes(form.charge_on) ? form.charge_on : (form.attendance.length ? 'attendance' : 'work');
@@ -106,18 +106,18 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
   const sideTotal = kind => (kind === 'attendance' ? form.attendance : form.work).reduce((s, l) => s + amountOf(theka ? { ...l, rate: rateOf(kind)(l) } : l, kind), 0);
   const total = charge === 'fixed' ? 0 : charge === 'both' ? sideTotal('attendance') + sideTotal('work') : sideTotal(charge);
   const pickWork = workId => {
-    const chosen = thekas.find(t => t.work_id === workId);
+    const chosen = thekas.find(t => t.id === workId);
     const fresh = chosen && !form.attendance.length && !form.work.length ? startLines(chosen, services) : {};
     set({ work_id: workId, ...fresh, ...(chosen ? { deal_part_id: '' } : {}) });
   };
   const locked = entry && (entry.status === 'cancelled' || entry.bill_id);
   const save = async () => {
-    if (thekas.length && !form.work_id) { toast.error('Work chuniye (ya "Subcontract ke bahar")'); return; }
+    if (thekas.length && !form.work_id) { toast.error('Deal ka stage chuniye (ya "Subcontract ke bahar")'); return; }
     if (!theka && parts.length && !form.deal_part_id) { toast.error('Hissa chuniye (ya "Bina deal")'); return; }
     setSaving(true);
     try {
       const body = { ...form, charge_on: charge === 'fixed' ? null : charge, deal_part_id: !theka && part ? part.id : null,
-        work_id: theka ? theka.work_id : null, outside_theka: !theka && (thekas.length > 0 || form.work_id === OUTSIDE), workers: form.workers.split(',').map(w => w.trim()).filter(Boolean),
+        work_id: null, subcontract_id: theka ? theka.id : null, outside_theka: !theka && (thekas.length > 0 || form.work_id === OUTSIDE), workers: form.workers.split(',').map(w => w.trim()).filter(Boolean),
         attendance: form.attendance.map(l => ({ ...l, count: +l.count || 0, rate: +l.rate || 0 })), work: form.work.map(l => ({ ...l, quantity: +l.quantity || 0, rate: +l.rate || 0 })) };
       const res = await lrApi.save(body, entry?.id);
       toast.success(res.message);

@@ -7,6 +7,7 @@ import { ScopedControl } from '../access/ScopedControl';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { DealPick } from '../labour/subcontract/DealPick';
 
 // Edit of a wallet spend: amount / date / wallet / site / note; the wallet line and the party's payment follow; back to Checking.
 export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
@@ -14,7 +15,7 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
   const [wallets, setWallets] = useState([]);
   const [form, setForm] = useState({ wallet_id: entry.wallet_id, amount: entry.amount, entry_date: entry.entry_date, site_id: entry.site_id || '',
     paid_to_name: entry.paid_to_name || '', purpose: entry.purpose || '', bill_ref: entry.bill_ref || '', challan_ref: entry.challan_ref || '',
-    remarks: (entry.narration || '').startsWith('Expense:') ? '' : (entry.narration || ''), correction_reason: '' });
+    remarks: (entry.narration || '').startsWith('Expense:') ? '' : (entry.narration || ''), correction_reason: '', sc_deal_id: entry.sc_deal_id || '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
@@ -22,7 +23,8 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
   const submit = async e => {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const { data } = await api.put(`/api/roznamcha/expenses/${entry.expense_id}`, { ...form, amount: Number(form.amount) });
+      const { sc_deal_id: deal, ...rest } = form;
+      const { data } = await api.put(`/api/roznamcha/expenses/${entry.expense_id}`, { ...rest, amount: Number(form.amount), ...(entry.linked_party_id ? { sc_deal_id: deal || null } : {}) });
       toast.success(data.message); onDone();
     } catch (err) { setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Kharch save nahi hua'); }
     finally { setBusy(false); }
@@ -44,6 +46,7 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
           <ScopedControl as="select" policy={{ action: 'local' }} className="w-full rounded border p-2 bg-white" required value={form.site_id} onChange={e => set('site_id', e.target.value)} data-testid="wallet-spend-edit-site">
             <option value="">Choose site</option>{(sites || []).map(s => <option key={s.id} value={s.id}>{siteLabel(s)}</option>)}
           </ScopedControl></label>
+        {entry.linked_party_id && <DealPick siteId={form.site_id} partyId={entry.linked_party_id} value={form.sc_deal_id} onChange={v => set('sc_deal_id', v)} testId="wallet-spend-edit-deal" />}
         <label className="block text-sm">Paid to<ScopedControl as={Input} policy={{ action: 'local' }} value={form.paid_to_name} onChange={e => set('paid_to_name', e.target.value)} data-testid="wallet-spend-edit-paid-to" /></label>
         <label className="block text-sm">Remarks<ScopedControl as={Input} policy={{ action: 'local' }} value={form.remarks} onChange={e => set('remarks', e.target.value)} data-testid="wallet-spend-edit-remarks" /></label>
         <label className="block text-sm">Correction reason<ScopedControl as={Input} policy={{ action: 'local' }} value={form.correction_reason} onChange={e => set('correction_reason', e.target.value)} placeholder="Kya badla aur kyon" data-testid="wallet-spend-edit-reason" /></label>

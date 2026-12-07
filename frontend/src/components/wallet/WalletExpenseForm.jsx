@@ -10,10 +10,11 @@ import { SmartPartySelector } from '../SmartSelectors';
 import { entryDraft } from '../masters/ItemIdentity';
 import { KharchCategoryPicker, orderCategories, useWalletKharchCategories } from './KharchCategoryPicker';
 import { todayIST } from '../../utils/istDate';
+import { DealPick } from '../labour/subcontract/DealPick';
 
 const today = () => todayIST();
 const blank = () => ({ spend_type: 'individual', amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', paid_to_name: '',
-  kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '' });
+  kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '', sc_deal_id: '' });
 const label = 'text-xs text-slate-500 block mb-1';
 export const walletExpenseDraftKey = walletId => `wallet-expense:${walletId}`;
 const TYPES = [
@@ -68,7 +69,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         wallet_id: walletId, amount: parseFloat(form.amount), entry_date: form.entry_date, site_id: form.site_id, spend_type: form.spend_type,
         kharch_category_id: form.kharch_category_id || null, linked_party_id: individual ? form.party_id : null,
         paid_to_name: individual ? form.party_name : form.paid_to_name.trim(), payment_mode: 'cash', remarks: form.remarks.trim(),
-        bill_ref: form.bill_ref, challan_ref: form.challan_ref,
+        bill_ref: form.bill_ref, challan_ref: form.challan_ref, sc_deal_id: individual ? (form.sc_deal_id || null) : null,
       });
       toast.success(res.data.message);
       if (photos.length && res.data.expense_id) {
@@ -111,6 +112,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
           label={individual ? 'Category' : 'Category *'} hint={individual ? 'Payment pehle se chuna hai' : undefined} canAdd={kharch.canAdd} testId="expense-category"
           onAdded={cat => kharch.reload().then(() => { if (cat.show_in_wallet) set('kharch_category_id', cat.id); })} />
       </div>
+      {individual && <DealPick siteId={form.site_id} partyId={form.party_id} value={form.sc_deal_id} onChange={v => set('sc_deal_id', v)} testId="expense-deal" />}
       <div className="grid grid-cols-2 gap-3">
         <div><label className={label}>Rakam *</label><Input type="number" min="0" step="0.01" value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="expense-amount" /></div>
         <div><label className={label}>Tareekh *</label><Input type="date" value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="expense-date" /></div>

@@ -38,6 +38,7 @@ class RetentionBody(BaseModel):
 class BillBody(BaseModel):
     site_id: str
     party_id: str
+    deal_id: Optional[str] = None     # C2: one bill = one deal (its own ledger)
     bill_date: str
     due_date: Optional[str] = None
     contractor_bill_no: Optional[str] = ""
@@ -51,8 +52,8 @@ class BillBody(BaseModel):
 
 
 @router.get("/billable")
-async def subcontract_billable(site_id: str, party_id: str, bill_id: Optional[str] = None, user: dict = Depends(get_current_user)):
-    return await sb.billable(user, site_id, party_id, bill_id)
+async def subcontract_billable(site_id: str, party_id: str, bill_id: Optional[str] = None, deal_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    return await sb.billable(user, site_id, party_id, bill_id, deal_id)
 
 
 @router.post("/preview")

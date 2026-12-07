@@ -18,6 +18,11 @@ export const ThekaProgress = ({ theka }) => {
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Ab tak</p>
         <p className="text-[11px] text-slate-500" data-testid={`sc-progress-entries-${theka.id}`}>{p.entries ? `${p.entries} entry · aakhri ${formatDate(p.last_date)}` : 'Abhi koi entry nahi'}</p>
       </div>
+      {p.wp && <div className="text-xs" data-testid={`sc-progress-wp-${theka.id}`}>
+        <div className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-sky-800">Work Programme · {p.wp.stage_name}</span>
+          <span className="tabular-nums font-bold text-sky-900">{p.wp.achieved_pct}% hua</span></div>
+        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sky-100"><div className="h-full rounded-full bg-sky-500 transition-[width] duration-500" style={{ width: `${Math.min(p.wp.achieved_pct, 100)}%` }} /></div>
+      </div>}
       {over.length > 0 && <p className="flex items-center gap-1.5 rounded-md bg-rose-100 px-2 py-1 text-xs font-bold text-rose-800" data-testid={`sc-over-${theka.id}`}>
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />Plan se zyada: {over.map(w => `${w.item_name} ${w.plan_pct}%`).join(', ')}</p>}
       {p.work.map(w => (

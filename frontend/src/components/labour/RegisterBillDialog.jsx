@@ -7,6 +7,7 @@ import { Button } from '../ui/button';
 import { formatCurrency, formatDate } from '../../services/api';
 import { attendanceText, errText, fieldClass, lrApi, workText } from './lrKit';
 import { todayIST } from '../../utils/istDate';
+import axios from '../../services/managedAxios';
 
 const today = () => todayIST();
 const GST = [0, 5, 12, 18, 28];
@@ -34,15 +35,26 @@ const EntryPicker = ({ rows, chosen, onToggle, onAll }) => (
   </div>
 );
 
-export const RegisterBillDialog = ({ open, sites, contractors, onClose, onDone }) => {
+// preset (C6): { site_id, party_id, deal_id } from the register's filters. One bill = one deal (each deal has its own ledger).
+export const RegisterBillDialog = ({ open, preset, sites, contractors, onClose, onDone }) => {
   const [form, setForm] = useState({ site_id: '', party_id: '', bill_date: today(), gst_percent: 0, contractor_bill_no: '', remarks: '' });
   const [rows, setRows] = useState([]);
   const [chosen, setChosen] = useState(new Set());
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [made, setMade] = useState(null);
+  const [deals, setDeals] = useState([]);
+  const [deal, setDeal] = useState('');
   const set = patch => setForm(f => ({ ...f, ...patch }));
-  useEffect(() => { if (open) { setMade(null); setChosen(new Set()); } }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    setMade(null); setChosen(new Set()); setDeal(preset?.deal_id || '');
+    if (preset?.site_id && preset?.party_id) setForm(f => ({ ...f, site_id: preset.site_id, party_id: preset.party_id }));
+  }, [open, preset]);
+  useEffect(() => {
+    if (!open || !form.site_id || !form.party_id) { setDeals([]); return; }
+    axios.get('/api/labour-register/subcontracts/deals', { params: { site_id: form.site_id, party_id: form.party_id } }).then(r => setDeals(r.data.deals || [])).catch(() => setDeals([]));
+  }, [open, form.site_id, form.party_id]);
   useEffect(() => {
     if (!open || !form.site_id || !form.party_id) { setRows([]); return; }
     setLoading(true);
@@ -51,12 +63,17 @@ export const RegisterBillDialog = ({ open, sites, contractors, onClose, onDone }
       .catch(e => toast.error(errText(e, 'Entries load nahi hui')))
       .finally(() => setLoading(false));
   }, [open, form.site_id, form.party_id]);
-  const picked = useMemo(() => rows.filter(r => chosen.has(r.id)), [rows, chosen]);
+  const shown = useMemo(() => (deal ? rows.filter(r => (r.sc_deal_id || '') === deal) : rows), [rows, deal]);
+  const inRows = new Set(rows.map(r => r.sc_deal_id || ''));
+  const picked = useMemo(() => shown.filter(r => chosen.has(r.id)), [shown, chosen]);
+  const mixed = new Set(picked.map(r => r.sc_deal_id || '')).size > 1;
+  const dealName = id => deals.find(d => d.id === id)?.name || 'Bina deal';
   const subtotal = picked.reduce((s, r) => s + (r.total_amount || 0), 0);
   const gst = Math.round(subtotal * Number(form.gst_percent)) / 100;
   const late = picked.some(r => r.entry_date > form.bill_date);
   const toggle = id => setChosen(c => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const all = () => setChosen(c => (c.size === rows.length ? new Set() : new Set(rows.map(r => r.id))));
+  const all = () => setChosen(c => (c.size === shown.length ? new Set() : new Set(shown.map(r => r.id))));
+  const pickDeal = id => { setDeal(id); setChosen(new Set()); };
   const save = async () => {
     setSaving(true);
     try {
@@ -79,23 +96,27 @@ export const RegisterBillDialog = ({ open, sites, contractors, onClose, onDone }
       ) : (
         <div className="space-y-4 p-5">
           <div className="grid gap-3 sm:grid-cols-3">
-            <Pick label="Site"><select className={fieldClass} value={form.site_id} onChange={e => set({ site_id: e.target.value })} data-testid="rb-site"><option value="">Site chuniye</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Pick>
-            <Pick label="Contractor"><select className={fieldClass} value={form.party_id} onChange={e => set({ party_id: e.target.value })} data-testid="rb-party"><option value="">Contractor chuniye</option>{contractors.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Pick>
+            <Pick label="Site"><select className={fieldClass} value={form.site_id} onChange={e => { set({ site_id: e.target.value }); setDeal(''); }} data-testid="rb-site"><option value="">Site chuniye</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Pick>
+            <Pick label="Contractor"><select className={fieldClass} value={form.party_id} onChange={e => { set({ party_id: e.target.value }); setDeal(''); }} data-testid="rb-party"><option value="">Contractor chuniye</option>{contractors.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Pick>
             <Pick label="Bill ki tareekh"><input type="date" className={fieldClass} max={today()} value={form.bill_date} onChange={e => set({ bill_date: e.target.value })} data-testid="rb-date" /></Pick>
           </div>
           {loading ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-600" />
             : !form.site_id || !form.party_id ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="rb-hint">Pehle site aur contractor chuniye.</p>
-            : rows.length ? <EntryPicker rows={rows} chosen={chosen} onToggle={toggle} onAll={all} />
+            : rows.length ? <>
+              {(inRows.size > 1 || deal) && <Pick label="Deal (ek bill = ek deal)"><select className={fieldClass} value={deal} onChange={e => pickDeal(e.target.value)} data-testid="rb-deal">
+                <option value="">Sab deal (ek hi deal ki entries chuniye)</option>{[...inRows].map(id => <option key={id || 'none'} value={id}>{dealName(id)} ({rows.filter(r => (r.sc_deal_id || '') === id).length})</option>)}</select></Pick>}
+              <EntryPicker rows={shown} chosen={chosen} onToggle={toggle} onAll={all} /></>
             : <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800" data-testid="rb-empty">Is site aur contractor ki koi bina bill wali entry nahi hai.</p>}
           <div className="grid gap-3 sm:grid-cols-3">
             <Pick label="GST %"><select className={fieldClass} value={form.gst_percent} onChange={e => set({ gst_percent: e.target.value })} data-testid="rb-gst">{GST.map(g => <option key={g} value={g}>{g}%</option>)}</select></Pick>
             <Pick label="Contractor ka bill no (optional)"><input className={fieldClass} maxLength={60} value={form.contractor_bill_no} onChange={e => set({ contractor_bill_no: e.target.value })} data-testid="rb-bill-no" /></Pick>
             <Pick label="Remarks (optional)"><input className={fieldClass} maxLength={500} value={form.remarks} onChange={e => set({ remarks: e.target.value })} data-testid="rb-remarks" /></Pick>
           </div>
+          {mixed && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" data-testid="rb-mixed">Chuni entries alag-alag deal ki hain; ek bill me ek hi deal. Upar Deal chuniye.</p>}
           {late && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" data-testid="rb-late">Kuch chuni entries bill ki tareekh ke baad ki hain; tareekh aage kariye.</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
             <p className="text-sm text-slate-600" data-testid="rb-total">Rakam {formatCurrency(subtotal)}{gst > 0 && <> + GST {formatCurrency(gst)}</>} = <span className="text-lg font-black text-slate-900">{formatCurrency(subtotal + gst)}</span></p>
-            <Button onClick={save} disabled={saving || !picked.length || late} className="bg-emerald-700 text-white hover:bg-emerald-800" data-testid="rb-save">
+            <Button onClick={save} disabled={saving || !picked.length || late || mixed} className="bg-emerald-700 text-white hover:bg-emerald-800" data-testid="rb-save">
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Receipt className="mr-2 h-4 w-4" />}Bill banao ({picked.length})
             </Button>
           </div>

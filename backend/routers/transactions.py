@@ -162,6 +162,7 @@ class PaymentRequest(NonNegativeAmounts):
     payment_kind: Optional[str] = None            # payment | payment_tds | tds_only (payment_tds.py); not sent = Payment
     tds_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     tds_challan_no: Optional[str] = Field(default=None, max_length=60)
+    sc_deal_id: Optional[str] = None              # C5: the contractor's deal this payment counts in (ledger only; empty = Common)
 
 class ExpenseRequest(NonNegativeAmounts):
     equipment_id: Optional[str] = None
@@ -850,6 +851,9 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "is_audit": not request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "source_module": None, "source_loan_id": request.source_loan_id, "source_salary_slip_id": request.source_salary_slip_id, "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts}
     if (request.source_loan_id or request.source_salary_slip_id) and (request.allocations or request.bill_references):
         raise HTTPException(409, "Linked loan/salary payments cannot also settle supplier invoices")
+    if request.sc_deal_id:
+        from sc_deal_ledger import pay_fields
+        payment.update(await pay_fields(user, request.site_id, request.party_id, request.sc_deal_id))
     payment["allocations"] = await resolve_allocations(user, payment, request.allocations, request.bill_references)
     payment["bill_references"] = [a["bill_id"] for a in payment["allocations"]]
     payment["party_bank"] = None if request.is_cash else party_banks.snapshot(party, request.party_bank_account_id)
@@ -903,6 +907,10 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     update_data["allocations"] = await resolve_allocations(user, update_data, wanted, request.bill_references, payment_id)
     update_data["bill_references"] = [a["bill_id"] for a in update_data["allocations"]]
     update_data["correction_reason"] = reason
+    moved = (request.site_id, request.party_id) != (before.get("site_id"), before.get("party_id"))
+    if "sc_deal_id" in request.model_fields_set or (before.get("sc_deal_id") and moved):     # C5: a moved payment leaves its old deal
+        from sc_deal_ledger import pay_fields
+        update_data.update(await pay_fields(user, request.site_id, request.party_id, request.sc_deal_id if "sc_deal_id" in request.model_fields_set else None))
     if await settles_liability(user["company_id"], request.party_type):
         update_data["cost_basis"] = "liability_settlement"
     from factory_cash import resync_cash

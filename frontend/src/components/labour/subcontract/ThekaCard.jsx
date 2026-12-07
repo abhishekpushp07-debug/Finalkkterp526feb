@@ -52,7 +52,7 @@ const ASK = {
   delete: t => ({ text: 'Subcontract delete hoga (History me sab rahega). Entry ya bill bana ho to delete nahi hoga; tab Band kariye.', confirm: 'Haan, delete karo', tone: 'rose', run: r => scApi.remove(t.id, r) }),
 };
 
-export const ThekaCard = ({ theka, money, manage, showWork, canBill, onBill, onEdit, onAddLine, onRate, onChanged }) => {
+export const ThekaCard = ({ theka, money, manage, showWork, stage, canBill, onBill, onEdit, onAddLine, onRate, onChanged }) => {
   const [ask, setAsk] = useState(null);
   const [reprice, setReprice] = useState(false);
   const [history, setHistory] = useState(false);
@@ -61,7 +61,8 @@ export const ThekaCard = ({ theka, money, manage, showWork, canBill, onBill, onE
     <div className={`space-y-3 rounded-xl border bg-white p-4 shadow-sm ${theka.status === 'active' ? 'border-slate-200' : 'border-slate-200 opacity-80'}`} data-testid={`sc-theka-${theka.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-base font-black text-slate-900" data-testid={`sc-theka-party-${theka.id}`}>{theka.party_name}{showWork && <span className="font-semibold text-slate-500"> · {theka.site_name ? `${theka.site_name} · ` : ''}{theka.work_name}</span>}</p>
+          <p className="text-base font-black text-slate-900" data-testid={`sc-theka-party-${theka.id}`}>{stage ? <span data-testid={`sc-stage-work-${theka.id}`}>{theka.work_name}</span> : theka.party_name}{!stage && showWork && <span className="font-semibold text-slate-500"> · {theka.site_name ? `${theka.site_name} · ` : ''}{theka.work_name}</span>}
+            {!stage && theka.deal_name && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-[11px] font-bold text-amber-800" data-testid={`sc-theka-deal-${theka.id}`}>Deal: {theka.deal_name}</span>}</p>
           <p className="text-xs text-slate-500">{theka.start_date ? `${formatDate(theka.start_date)} se` : 'Shuruaat ki tareekh nahi'} · Plan se zyada naap: {OVER_LABEL[theka.over_plan_used]}{theka.over_plan ? '' : ' (Work ka niyam)'}{theka.note ? ` · ${theka.note}` : ''}</p>
         </div>
         <Chip on={theka.status === 'active'} testId={`sc-theka-status-${theka.id}`} />

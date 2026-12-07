@@ -7,12 +7,15 @@ import { errText, fieldClass } from '../lrKit';
 import { blankFixed, FixedFields, fixedBody, fixedProblem, fromFixed } from './FixedFields';
 import { blankLine, lineBody, lineReady, RateLineFields } from './RateLineFields';
 import { OVER_LABEL, scApi } from './scKit';
+import { NEW_DEAL, StageWhere, whereBody, whereProblem } from './StageWhere';
 
 const Field = ({ label, children }) => <label className="block text-xs font-bold text-slate-600">{label}{children}</label>;
 
-// Owner / Super Admin. mode 'new': a theka on a work (contractor + any mix of Fixed, Kaam rate, Haazri rate). 'edit': head + Fixed, with a reason.
-export const ThekaDialog = ({ mode, work, theka, siteId, contractors, taken, onClose, onSaved }) => {
-  const [head, setHead] = useState({ party_id: '', start_date: '', over_plan: 'work', note: '' });
+// Owner / Super Admin. mode 'new': a stage (Subcontract on one Work) in a deal, any mix of Fixed, Kaam rate, Haazri rate:
+// from a deal (pick the Work) or from a Work (pick contractor + deal). 'edit': head + Fixed, with a reason.
+const BLANK = { party_id: '', start_date: '', over_plan: 'work', note: '', work_id: '', wp_stage_id: '', new_work: '', deal_id: '', new_deal: '' };
+export const ThekaDialog = ({ mode, work, deal, theka, siteId, contractors, works = [], deals = [], thekas = [], onClose, onSaved }) => {
+  const [head, setHead] = useState(BLANK);
   const [fixed, setFixed] = useState(blankFixed());
   const [lines, setLines] = useState([]);
   const [reason, setReason] = useState('');
@@ -20,30 +23,31 @@ export const ThekaDialog = ({ mode, work, theka, siteId, contractors, taken, onC
   useEffect(() => {
     if (!mode) return;
     setReason(''); setLines([]);
-    setHead(mode === 'edit' ? { party_id: theka.party_id, start_date: theka.start_date || '', over_plan: theka.over_plan || 'work', note: theka.note || '' } : { party_id: '', start_date: '', over_plan: 'work', note: '' });
+    setHead(mode === 'edit' ? { ...BLANK, party_id: theka.party_id, start_date: theka.start_date || '', over_plan: theka.over_plan || 'work', note: theka.note || '' } : { ...BLANK, party_id: deal?.party_id || '' });
     setFixed(mode === 'edit' ? fromFixed(theka.fixed) : blankFixed());
-  }, [mode, theka]);
+  }, [mode, theka, deal]);
   const services = useMemo(() => contractors.find(c => c.id === head.party_id)?.services || [], [contractors, head.party_id]);
-  const free = contractors.filter(c => !(taken || []).includes(c.id));
   const problem = fixedProblem(fixed) || (lines.some(l => !lineReady(l)) ? 'Har rate line me service, unit aur rate (paise tak) bhariye' : '')
-    || (mode === 'new' && !head.party_id ? 'Subcontractor chuniye' : '') || (mode === 'edit' && reason.trim().length < 3 ? 'Badlaav ki wajah likhiye' : '');
+    || (mode === 'new' ? whereProblem(deal, head) : '') || (mode === 'edit' && reason.trim().length < 3 ? 'Badlaav ki wajah likhiye' : '');
   const save = async () => {
     setBusy(true);
     const common = { start_date: head.start_date || null, note: head.note, over_plan: head.over_plan, fixed: fixedBody(fixed) };
     try {
+      let dealId = deal?.id || head.deal_id;
+      if (mode === 'new' && dealId === NEW_DEAL) dealId = (await scApi.createDeal({ site_id: siteId, party_id: head.party_id, name: head.new_deal.trim() })).deal.id;
       const res = mode === 'new'
-        ? await scApi.create({ ...common, site_id: siteId, work_id: work.id, party_id: head.party_id, lines: lines.map(lineBody) })
+        ? await scApi.create({ ...common, site_id: siteId, ...(work ? { work_id: work.id } : whereBody(head)), party_id: head.party_id, deal_id: dealId, lines: lines.map(lineBody) })
         : await scApi.edit(theka.id, { ...common, reason: reason.trim() });
       toast.success(res.message); onSaved();
     } catch (e) { toast.error(errText(e, 'Subcontract save nahi hua')); } finally { setBusy(false); }
   };
-  const workName = mode === 'edit' ? theka?.work_name : work?.name;
+  const workName = mode === 'edit' ? theka?.work_name : work?.name || works.find(w => w.id === head.work_id)?.name;
   return (
-    <ReportModal open={Boolean(mode)} onClose={onClose} title={mode === 'edit' ? 'Subcontract badlo' : 'Subcontract jodo'} subtitle={`${workName || ''}${mode === 'edit' ? ` · ${theka?.party_name}` : ''}`} size="xl" testId="sc-theka-modal">
+    <ReportModal open={Boolean(mode)} onClose={onClose} title={mode === 'edit' ? 'Stage badlo' : 'Stage jodo'} subtitle={`${workName || ''}${mode === 'edit' ? ` · ${theka?.party_name}` : deal ? ` · ${deal.name}` : ''}`} size="xl" testId="sc-theka-modal">
       <div className="space-y-4 overflow-y-auto p-5">
+        {mode === 'new' && <StageWhere deal={deal} work={work} siteId={siteId} head={head} setHead={next => { if (next.party_id !== head.party_id) setLines([]); setHead(next); }}
+          contractors={contractors} works={works} deals={deals} thekas={thekas} />}
         <div className="grid gap-3 sm:grid-cols-3">
-          {mode === 'new' && <Field label="Subcontractor"><select className={fieldClass} value={head.party_id} onChange={e => { setHead({ ...head, party_id: e.target.value }); setLines([]); }} data-testid="sc-theka-party">
-            <option value="">Subcontractor chuniye</option>{free.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>}
           <Field label="Subcontract kab se (optional)"><input type="date" className={fieldClass} value={head.start_date} onChange={e => setHead({ ...head, start_date: e.target.value })} data-testid="sc-theka-start" /></Field>
           <Field label="Plan se zyada naap"><select className={fieldClass} value={head.over_plan} onChange={e => setHead({ ...head, over_plan: e.target.value })} data-testid="sc-theka-over-plan">
             <option value="work">Work ka niyam</option>{Object.entries(OVER_LABEL).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></Field>

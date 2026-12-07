@@ -33,10 +33,15 @@ class EntryBody(BaseModel):
     charge_on: Optional[str] = None
     deal_part_id: Optional[str] = None
     work_id: Optional[str] = None
+    subcontract_id: Optional[str] = None     # C2: the deal stage (a work alone works while the contractor has one stage on it)
     outside_theka: bool = False
     workers: List[str] = Field(default=[], max_length=100)
     remarks: Optional[str] = ""
     reason: Optional[str] = ""
+
+
+class RetireBody(BaseModel):
+    reason: str = ""
 
 
 class PartRate(BaseModel):
@@ -118,9 +123,9 @@ async def save_rate(body: RateBody, user: dict = Depends(get_current_user)):
 @router.get("/entries")
 async def list_entries(date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
                        party_id: Optional[str] = None, status: Optional[str] = None, billed: Optional[bool] = None,
-                       checked_status: Optional[str] = None, user: dict = Depends(get_current_user)):
+                       checked_status: Optional[str] = None, deal_id: Optional[str] = None, user: dict = Depends(get_current_user)):
     rows = await lr.find_entries(user, date_from=date_from, date_to=date_to, site_ids=ids(site_ids) or None, party_id=party_id,
-                                 status=status, billed=billed, checked_status=checked_status)
+                                 status=status, billed=billed, checked_status=checked_status, deal_id=deal_id)
     return {"entries": rows, "totals": lr.totals_of(rows), "rights": lr.rights(user)}
 
 
@@ -152,6 +157,18 @@ async def make_bill(body: BillBody, user: dict = Depends(get_current_user)):
     from register_billing import make_bill as build
     bill = await build(user, body)
     return {"message": f"{bill['bill_no']} ban gaya ({len(bill['register_entry_ids'])} entries)", "bill": bill}
+
+
+@router.get("/deals/retire")
+async def old_deals_left(user: dict = Depends(get_current_user)):
+    import old_deals_retire
+    return await old_deals_retire.preview(user)
+
+
+@router.post("/deals/retire")
+async def retire_old_deals(body: RetireBody, user: dict = Depends(get_current_user)):
+    import old_deals_retire
+    return await old_deals_retire.retire(user, body.reason)
 
 
 @router.get("/deals")

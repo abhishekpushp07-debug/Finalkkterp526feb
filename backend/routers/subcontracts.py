@@ -4,7 +4,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from deps import get_current_user
+from deps import get_current_user, require_permission
 import subcontracts as sc
 
 router = APIRouter(prefix="/api/labour-register/subcontracts", tags=["Subcontract"])
@@ -31,8 +31,11 @@ class FixedBody(BaseModel):
 
 class ThekaBody(BaseModel):
     site_id: str
-    work_id: str
+    work_id: Optional[str] = None
+    new_work_name: Optional[str] = None     # C3: a stage typed by hand becomes a new Site Work
+    wp_stage_id: Optional[str] = None       # C3: a stage taken from the Work Programme (copied into Site Works once, linked)
     party_id: str
+    deal_id: Optional[str] = None     # C2: the deal this stage joins (none = the contractor's first deal at the site)
     start_date: Optional[str] = None
     note: Optional[str] = ""
     over_plan: Optional[str] = None
@@ -64,6 +67,65 @@ class RepriceBody(BaseModel):
     entry_ids: List[str] = Field(default=[], max_length=2000)
     reason: str = ""
     from_date: Optional[str] = None
+
+
+class DealBody(BaseModel):
+    site_id: str
+    party_id: str
+    name: str
+    note: Optional[str] = ""
+
+
+class MoveBody(BaseModel):
+    entry_ids: List[str] = Field(default=[], max_length=2000)
+    to_deal_id: str
+    reason: str = ""
+
+
+class DealEdit(BaseModel):
+    name: Optional[str] = None
+    note: Optional[str] = None
+    status: Optional[str] = None
+    reason: str = ""
+
+
+@router.post("/deals")
+async def create_deal(body: DealBody, user: dict = Depends(get_current_user)):
+    import sc_deals
+    return {"message": "Deal ban gaya · ab isme stage jodiye", "deal": await sc_deals.create(user, body)}
+
+
+@router.put("/deals/{deal_id}")
+async def edit_deal(deal_id: str, body: DealEdit, user: dict = Depends(get_current_user)):
+    import sc_deals
+    return {"message": "Deal badal gaya · history me likha hai", "deal": await sc_deals.edit(user, deal_id, body)}
+
+
+@router.post("/deals/{deal_id}/move-entries")
+async def move_deal_entries(deal_id: str, body: MoveBody, user: dict = Depends(get_current_user)):
+    import sc_deals
+    return await sc_deals.move_entries(user, deal_id, body)
+
+
+@router.post("/deals/{deal_id}/delete")
+async def delete_deal(deal_id: str, body: ReasonBody, user: dict = Depends(get_current_user)):
+    import sc_deals
+    return await sc_deals.delete(user, deal_id, body.reason)
+
+
+@router.get("/deals")
+async def deal_names(site_id: str, party_id: str, user: dict = Depends(get_current_user)):
+    import sc_deals
+    return {"deals": await sc_deals.names_for(user, site_id, party_id)}
+
+
+@router.get("/deal-ledgers")
+async def deal_ledgers(party_id: str, site_id: Optional[str] = None, user: dict = Depends(require_permission("ledger_view"))):
+    from labour_deals import sees_money
+    import sc_deal_ledger
+    if not sees_money(user):
+        raise HTTPException(403, "Deal ledger sirf Owner, Super Admin aur bill banane wale dekhte hain")
+    return await sc_deal_ledger.deal_ledgers(user, party_id, site_id)
 
 
 @router.get("/site/{site_id}")

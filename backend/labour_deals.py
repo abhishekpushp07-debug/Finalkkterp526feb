@@ -153,7 +153,7 @@ def shown(deal, usage, money_view):
 
 
 async def scoped(user, site_ids=None, party_id=None):
-    q = {"company_id": user["company_id"]}
+    q = {"company_id": user["company_id"], "status": {"$ne": "deleted"}}     # C7: deleted = retired with the Old Deals tab
     scope = site_ids_of(user, site_ids)
     if scope:
         q["site_id"] = {"$in": scope}

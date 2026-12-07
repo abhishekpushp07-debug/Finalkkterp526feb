@@ -60,7 +60,8 @@ def test_shape_and_bill_reconciliation(fx):
     assert d["period"] == {"from": None, "to": TODAY}
     assert {o["id"] for o in d["options"]["parties"]} >= {fx["party"]["id"]}
     ids = [t["id"] for c in d["contractors"] for t in c["thekas"]]
-    bills = list(DB.bills.find({"subcontract_ids": {"$in": ids}, "status": {"$ne": "cancelled"}, "bill_date": {"$lte": TODAY}}, {"_id": 0, "grand_total": 1, "subcontract_ids": 1}))
+    bills = list(DB.bills.find({"subcontract_ids": {"$in": ids}, "status": {"$ne": "cancelled"}, "bill_date": {"$lte": TODAY},
+                                "checked_status": {"$ne": "rejected"}}, {"_id": 0, "grand_total": 1, "subcontract_ids": 1}))   # final Rejected counts nowhere
     assert all(set(b["subcontract_ids"]) <= set(ids) for b in bills)
     assert round(sum(b["grand_total"] for b in bills), 2) == d["summary"]["bill_net"]
     for c in d["contractors"]:

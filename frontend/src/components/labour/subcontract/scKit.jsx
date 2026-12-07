@@ -17,11 +17,16 @@ export const scApi = {
   addLine: (id, body) => data(axios.post(`${BASE}/${id}/lines`, body)),
   changeLine: (id, lineId, body) => data(axios.put(`${BASE}/${id}/lines/${lineId}`, body)),
   removeLine: (id, lineId, reason) => data(axios.post(`${BASE}/${id}/lines/${lineId}/remove`, { reason })),
+  createDeal: body => data(axios.post(`${BASE}/deals`, body)),
+  editDeal: (id, body) => data(axios.put(`${BASE}/deals/${id}`, body)),
+  removeDeal: (id, reason) => data(axios.post(`${BASE}/deals/${id}/delete`, { reason })),
+  moveEntries: (id, body) => data(axios.post(`${BASE}/deals/${id}/move-entries`, body)),
+  wpPlan: siteId => data(axios.get('/api/masters/site-works/wp-sync', { params: { site_id: siteId } })),
 };
 
 const BILLS = '/api/labour-register/subcontract-bills';
 export const billApi = {
-  billable: (siteId, partyId, billId) => data(axios.get(`${BILLS}/billable`, { params: { site_id: siteId, party_id: partyId, bill_id: billId || undefined } })),
+  billable: (siteId, partyId, billId, dealId) => data(axios.get(`${BILLS}/billable`, { params: { site_id: siteId, party_id: partyId, bill_id: billId || undefined, deal_id: dealId || undefined } })),
   preview: (body, billId) => data(axios.post(`${BILLS}/preview`, body, { params: { bill_id: billId || undefined } })),
   save: (body, billId) => data(billId ? axios.put(`${BILLS}/${billId}`, body) : axios.post(BILLS, body)),
   bill: billId => data(axios.get(`/api/bills/${billId}`)).then(d => d.bill),

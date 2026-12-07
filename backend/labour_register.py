@@ -37,8 +37,9 @@ def can(user, action):
 
 
 def rights(user):
+    from labour_deals import boss
     return {a: can(user, a) for a in ACTIONS} | {"bill": bool(user.get("is_owner") or user.get("is_super_admin")
-                                                            or "finance.bill.create" in (user.get("permission_keys") or []))}
+                                                            or "finance.bill.create" in (user.get("permission_keys") or [])), "boss": boss(user)}
 
 
 def clean(text, limit, what="Text"):
@@ -171,7 +172,7 @@ def lines_of(rows, services, kind):
 
 
 DEAL_KEYS = ("deal_id", "deal_part_id", "deal_part_name", "deal_method", "fixed_deal")   # only on an entry put under a deal's part
-THEKA_KEYS = ("work_id", "work_name", "subcontract_id", "sc_record")    # only on an entry put under a Subcontract theka (S4)
+THEKA_KEYS = ("work_id", "work_name", "subcontract_id", "sc_record", "sc_deal_id")    # only on an entry put under a Subcontract theka (S4) / deal stage (C2)
 
 
 async def entry_fields(user, body, kept_part=None, before=None):
@@ -186,10 +187,11 @@ async def entry_fields(user, body, kept_part=None, before=None):
     if not any(l["count"] for l in attendance) and not any(l["quantity"] for l in work):
         raise HTTPException(400, "Kam se kam ek line me haazri ki ginti ya kaam ki matra bhariye")
     from subcontracts import entry_theka, price_entry
-    if body.work_id and body.deal_part_id:
+    if (body.work_id or getattr(body, "subcontract_id", None)) and body.deal_part_id:
         raise HTTPException(400, "Entry ya to Deal ke hisse me hogi ya Subcontract ke Work me, dono me nahi")
     before = before or {}
-    under = await entry_theka(cid, site["id"], party["id"], body.work_id, body.outside_theka or bool(body.deal_part_id), before.get("subcontract_id"))
+    under = await entry_theka(cid, site["id"], party["id"], body.work_id, body.outside_theka or bool(body.deal_part_id), before.get("subcontract_id"),
+                              getattr(body, "subcontract_id", None))
     deal = part = None
     warnings = []
     if under:       # theka: its own rates on the entry's date, haazri + kaam both make the amount
@@ -217,7 +219,12 @@ async def entry_fields(user, body, kept_part=None, before=None):
     if part:
         fields.update(deal_id=deal["id"], deal_part_id=part["id"], deal_part_name=part["name"], deal_method=part["method"], fixed_deal=part["method"] == "fixed")
     if under:
-        fields.update(work_id=theka["work_id"], work_name=work_doc.get("name") or theka.get("work_name"), subcontract_id=theka["id"], sc_record=total == 0)
+        fields.update(work_id=theka["work_id"], work_name=work_doc.get("name") or theka.get("work_name"), subcontract_id=theka["id"], sc_record=total == 0,
+                      sc_deal_id=theka.get("deal_id"))
+    elif not part:      # C4: no deal chosen = the contractor's automatic deal at the site (rate list), fixed later under "Fix deals"
+        from sc_deals import auto_deal, happened
+        kept = before.get("sc_deal_id") if (before.get("site_id"), before.get("party_id")) == (site["id"], party["id"]) and not before.get("subcontract_id") else None
+        fields["sc_deal_id"] = kept or (await auto_deal(cid, site, party, happened(user, "Deal bana apne aap (entry bina deal ke)")))["id"]
     fields["_warnings"] = warnings
     return fields
 
@@ -256,7 +263,7 @@ async def edit_entry(user, entry_id, body):
     editable(before)
     fields = await entry_fields(user, body, before.get("deal_part_id"), before)
     warnings = fields.pop("_warnings")
-    keys = ("entry_date", "site_id", "party_id", "attendance", "work", "charge_on", "workers", "remarks", "total_amount", "deal_part_id", "deal_part_name", "work_id")
+    keys = ("entry_date", "site_id", "party_id", "attendance", "work", "charge_on", "workers", "remarks", "total_amount", "deal_part_id", "deal_part_name", "work_id", "subcontract_id")
     changed = {k: {"from": before.get(k), "to": fields.get(k)} for k in keys if before.get(k) != fields.get(k)}
     if not changed and before.get("checked_status") != "rejected":     # a Rejected entry may be sent back unchanged (Edit = correction)
         raise HTTPException(409, "Kuch badla nahi hai")
@@ -292,7 +299,7 @@ async def cancel_entry(user, entry_id, reason):
     return after
 
 
-def query_of(user, date_from=None, date_to=None, site_ids=None, party_id=None, status=None, billed=None, checked_status=None):
+def query_of(user, date_from=None, date_to=None, site_ids=None, party_id=None, status=None, billed=None, checked_status=None, deal_id=None):
     q = {"company_id": user["company_id"]}
     scope = site_ids_of(user, site_ids)
     if scope:
@@ -311,6 +318,8 @@ def query_of(user, date_from=None, date_to=None, site_ids=None, party_id=None, s
             q.update(COUNTS)                    # a final Rejected entry is never "Bill baaki" (fixed by Edit)
     if checked_status:
         q["checked_status"] = checked_status
+    if deal_id:
+        q["sc_deal_id"] = deal_id
     return q
 
 

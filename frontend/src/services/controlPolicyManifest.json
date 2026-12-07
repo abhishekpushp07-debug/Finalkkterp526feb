@@ -19720,5 +19720,327 @@
     "owner": "RejectedRows",
     "line": 53,
     "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/DealCard.jsx:DealCard:Button:64fc68a8ca0c": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/DealCard.jsx",
+    "owner": "DealCard",
+    "line": 31,
+    "code": "onClick={() => onBill(deal)}"
+  },
+  "components/labour/subcontract/DealCard.jsx:DealCard:Button:77cf6d4b888f": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/DealCard.jsx",
+    "owner": "DealCard",
+    "line": 32,
+    "code": "onClick={() => onAddStage(deal)}"
+  },
+  "components/labour/subcontract/DealCard.jsx:DealCard:Button:7c49630bc8ef": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/DealCard.jsx",
+    "owner": "DealCard",
+    "line": 34,
+    "code": "onClick={() => onEditDeal(deal)}"
+  },
+  "components/labour/subcontract/DealCard.jsx:DealCard:Button:dea09a67876c": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/DealCard.jsx",
+    "owner": "DealCard",
+    "line": 35,
+    "code": "onClick={() => setAsk('status')}"
+  },
+  "components/labour/subcontract/DealCard.jsx:DealCard:Button:d412b3f0bc30": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/DealCard.jsx",
+    "owner": "DealCard",
+    "line": 36,
+    "code": "onClick={() => setAsk('delete')}"
+  },
+  "components/labour/subcontract/DealDialog.jsx:DealDialog:select:06a642b368e6": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 33,
+    "code": "onChange={e => set({ party_id: e.target.value })}"
+  },
+  "components/labour/subcontract/DealDialog.jsx:DealDialog:input:ce9929fafd44": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 35,
+    "code": "onChange={e => set({ name: e.target.value })}"
+  },
+  "components/labour/subcontract/DealDialog.jsx:DealDialog:input:712c60d3c40b": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 36,
+    "code": "onChange={e => set({ note: e.target.value })}"
+  },
+  "components/labour/subcontract/DealDialog.jsx:DealDialog:input:2104c4df0d87": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 37,
+    "code": "onChange={e => set({ reason: e.target.value })}"
+  },
+  "components/labour/subcontract/DealDialog.jsx:DealDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 41,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/subcontract/DealDialog.jsx:DealDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 42,
+    "code": "onClick={save}"
+  },
+  "components/labour/subcontract/StageWhere.jsx:StageWhere:select:eaf0eec4b178": {
+    "action": "local",
+    "file": "components/labour/subcontract/StageWhere.jsx",
+    "owner": "StageWhere",
+    "line": 15,
+    "code": "onChange={e => setHead({ ...head, work_id: e.target.value })}"
+  },
+  "components/labour/subcontract/StageWhere.jsx:StageWhere:select:fbc467c03619": {
+    "action": "local",
+    "file": "components/labour/subcontract/StageWhere.jsx",
+    "owner": "StageWhere",
+    "line": 24,
+    "code": "onChange={e => setHead({ ...head, party_id: e.target.value, deal_id: '' })}"
+  },
+  "components/labour/subcontract/StageWhere.jsx:StageWhere:select:36f120941ca0": {
+    "action": "local",
+    "file": "components/labour/subcontract/StageWhere.jsx",
+    "owner": "StageWhere",
+    "line": 26,
+    "code": "onChange={e => setHead({ ...head, deal_id: e.target.value })}"
+  },
+  "components/labour/subcontract/StageWhere.jsx:StageWhere:input:276002124f23": {
+    "action": "local",
+    "file": "components/labour/subcontract/StageWhere.jsx",
+    "owner": "StageWhere",
+    "line": 28,
+    "code": "onChange={e => setHead({ ...head, new_deal: e.target.value })}"
+  },
+  "components/labour/subcontract/SubcontractTab.jsx:SubcontractTab:button:27962610e188": {
+    "action": "local",
+    "file": "components/labour/subcontract/SubcontractTab.jsx",
+    "owner": "SubcontractTab",
+    "line": 76,
+    "code": "onClick={() => setView(k)}"
+  },
+  "components/labour/subcontract/SubcontractTab.jsx:SubcontractTab:Button:0cd782d79a0f": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/SubcontractTab.jsx",
+    "owner": "SubcontractTab",
+    "line": 78,
+    "code": "onClick={() => setDialog({ kind: 'deal', mode: 'new' })}"
+  },
+  "components/labour/subcontract/StageWhere.jsx:DealStage:select:7bad11eeccc0": {
+    "action": "local",
+    "file": "components/labour/subcontract/StageWhere.jsx",
+    "owner": "DealStage",
+    "line": 27,
+    "code": "onChange={e => pick(e.target.value)}"
+  },
+  "components/labour/subcontract/StageWhere.jsx:DealStage:input:78c594dbf89d": {
+    "action": "local",
+    "file": "components/labour/subcontract/StageWhere.jsx",
+    "owner": "DealStage",
+    "line": 33,
+    "code": "onChange={e => setHead({ ...head, new_work: e.target.value })}"
+  },
+  "components/labour/subcontract/DealEntries.jsx:MoveBar:select:c300cb56fe38": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealEntries.jsx",
+    "owner": "MoveBar",
+    "line": 25,
+    "code": "onChange={e => setTo(e.target.value)}"
+  },
+  "components/labour/subcontract/DealEntries.jsx:MoveBar:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealEntries.jsx",
+    "owner": "MoveBar",
+    "line": 27,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/subcontract/DealEntries.jsx:MoveBar:Button:52d31bc60095": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/DealEntries.jsx",
+    "owner": "MoveBar",
+    "line": 28,
+    "code": "onClick={move}"
+  },
+  "components/labour/subcontract/DealEntries.jsx:DealEntries:input:6bc3e321bae8": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealEntries.jsx",
+    "owner": "DealEntries",
+    "line": 53,
+    "code": "onChange={() => toggle(e.id)}"
+  },
+  "components/labour/subcontract/DealEntries.jsx:DealEntries:Button:f467aa35d377": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealEntries.jsx",
+    "owner": "DealEntries",
+    "line": 58,
+    "code": "onClick={() => onOpenEntry(e)}"
+  },
+  "components/labour/subcontract/FixDeals.jsx:FixDeals:button:810a6bdbda50": {
+    "action": "local",
+    "file": "components/labour/subcontract/FixDeals.jsx",
+    "owner": "FixDeals",
+    "line": 19,
+    "code": "onClick={() => jump(d.id)}"
+  },
+  "components/labour/subcontract/FixDeals.jsx:FixDeals:Button:9d209f3f5f99": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/FixDeals.jsx",
+    "owner": "FixDeals",
+    "line": 22,
+    "code": "onClick={() => onName(d)}"
+  },
+  "components/labour/subcontract/DealCard.jsx:DealCard:Button:788771695aa8": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealCard.jsx",
+    "owner": "DealCard",
+    "line": 36,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/labour/subcontract/DealLedgerModal.jsx:DealLedgerModal:button:5e56507c4fcd": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealLedgerModal.jsx",
+    "owner": "DealLedgerModal",
+    "line": 47,
+    "code": "onClick={() => setPick(key)}"
+  },
+  "components/labour/subcontract/DealPick.jsx:DealPick:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealPick.jsx",
+    "owner": "DealPick",
+    "line": 19,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/labour/subcontract/DealCard.jsx:DealCard:Button:965e9c4fec56": {
+    "action": "local",
+    "file": "components/labour/subcontract/DealCard.jsx",
+    "owner": "DealCard",
+    "line": 36,
+    "code": "onClick={() => onLedger(deal)}"
+  },
+  "components/labour/subcontract/SubcontractTab.jsx:SubcontractTab:Button:f163f78e6de0": {
+    "action": "local",
+    "file": "components/labour/subcontract/SubcontractTab.jsx",
+    "owner": "SubcontractTab",
+    "line": 87,
+    "code": "onClick={() => setLedger({ partyId, partyName: contractors.find(c => c.id === partyId)?.name, siteId: siteId || null, siteName: siteName(siteId) })}"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:DealPick:baaa3ae7534d": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "line": 313,
+    "code": "onChange={v => setFormData(prev => ({ ...prev, sc_deal_id: v }))}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:DealPick:f603bf321510": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 115,
+    "code": "onChange={v => set('sc_deal_id', v)}"
+  },
+  "components/wallet/WalletSpendEditDialog.jsx:WalletSpendEditDialog:DealPick:f603bf321510": {
+    "action": "local",
+    "file": "components/wallet/WalletSpendEditDialog.jsx",
+    "owner": "WalletSpendEditDialog",
+    "line": 49,
+    "code": "onChange={v => set('sc_deal_id', v)}"
+  },
+  "components/labour/subcontract/OldDealsRetire.jsx:OldDealsRetire:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/subcontract/OldDealsRetire.jsx",
+    "owner": "OldDealsRetire",
+    "line": 28,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/subcontract/OldDealsRetire.jsx:OldDealsRetire:Button:39559139bbda": {
+    "action": "explicit",
+    "file": "components/labour/subcontract/OldDealsRetire.jsx",
+    "owner": "OldDealsRetire",
+    "line": 29,
+    "code": "onClick={go}"
+  },
+  "components/labour/LrTiles.jsx:Tile:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/labour/LrTiles.jsx",
+    "owner": "Tile",
+    "line": 8,
+    "code": "onClick={onClick}"
+  },
+  "components/labour/LrTiles.jsx:LrTiles:Tile:d78155d90b4c": {
+    "action": "local",
+    "file": "components/labour/LrTiles.jsx",
+    "owner": "LrTiles",
+    "line": 33,
+    "code": "onClick={() => pick('')}"
+  },
+  "components/labour/LrTiles.jsx:LrTiles:Tile:ebc64b8e83aa": {
+    "action": "local",
+    "file": "components/labour/LrTiles.jsx",
+    "owner": "LrTiles",
+    "line": 34,
+    "code": "onClick={() => pick('false')}"
+  },
+  "components/labour/LrTiles.jsx:LrTiles:Tile:8dde827f526a": {
+    "action": "local",
+    "file": "components/labour/LrTiles.jsx",
+    "owner": "LrTiles",
+    "line": 35,
+    "code": "onClick={() => pick('true')}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:select:197960c2c066": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 99,
+    "code": "onChange={e => { set({ site_id: e.target.value }); setDeal(''); }}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:select:3afc0fe8d3fa": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 100,
+    "code": "onChange={e => { set({ party_id: e.target.value }); setDeal(''); }}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:select:ca4814bd1204": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 106,
+    "code": "onChange={e => pickDeal(e.target.value)}"
+  },
+  "pages/LabourRegisterPage.js:Entries:select:cefc696f7b35": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Entries",
+    "line": 77,
+    "code": "onChange={e => setF({ ...f, deal: e.target.value })}"
+  },
+  "pages/LabourRegisterPage.js:Entries:Button:65101df6ea67": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Entries",
+    "line": 80,
+    "code": "onClick={() => onBill({ site_id: f.site, party_id: f.party, deal_id: f.deal })}"
+  },
+  "pages/LabourRegisterPage.js:LabourRegisterPage:Button:554299290ead": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "LabourRegisterPage",
+    "line": 120,
+    "code": "onClick={() => setTab('subcontract')}"
   }
 }

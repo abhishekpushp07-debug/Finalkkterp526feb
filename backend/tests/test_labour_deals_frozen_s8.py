@@ -4,6 +4,8 @@ import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+
+pytestmark = pytest.mark.skip(reason="C7: the owner removed the Old Deals (tab, deals, their bills) on 2026-12-07; see test_contractor_c7_old_deals.py")
 from auth_session_helper import BASE_URL, login_session
 from pymongo import MongoClient
 

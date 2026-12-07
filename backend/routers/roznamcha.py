@@ -70,6 +70,7 @@ class ExpenseDebitRequest(BaseModel):
     payment_mode: str = "cash"
     remarks: Optional[str] = None
     attachment: Optional[str] = None
+    sc_deal_id: Optional[str] = None  # C5: money to a contractor may name his deal at this site (ledger only)
 
 
 class AdjustmentRequest(BaseModel):
@@ -404,6 +405,12 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
     if req.linked_party_id and not await db.parties.find_one({"id": req.linked_party_id,
         "company_id": cid, "party_type": req.linked_party_type}, {"_id": 0, "id": 1}):
         raise HTTPException(400, "Expense party must match this company and party type")
+    deal = {}
+    if req.sc_deal_id:
+        if not req.linked_party_id:
+            raise HTTPException(400, "Deal sirf party ko diye paise par chunte hain")
+        from sc_deal_ledger import pay_fields
+        deal = await pay_fields(user, req.site_id, req.linked_party_id, req.sc_deal_id)
     await wallet_cash(user, wallet, req.amount, req.entry_date)
 
     entry_no = await get_next_number(cid, "roznamcha", "RZ")
@@ -430,6 +437,7 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
         "challan_ref": req.challan_ref,
         "narration": req.remarks or f"Expense: {req.category} - {req.paid_to_name}",
         "attachment": req.attachment,
+        **deal,
         "checked_status": "unchecked",
         "created_by": user["id"], "created_by_name": user["name"],
         "created_at": now, "updated_at": now,
@@ -457,6 +465,7 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
         "attachment": req.attachment,
         "spend_type": req.spend_type or ("individual" if req.linked_party_id else None),
         "kharch_category_id": kharch_cat["id"] if kharch_cat else None,
+        **deal,
         "checked_status": "unchecked",
         "created_by": user["id"], "created_by_name": user["name"],
         "created_at": now, "updated_at": now,

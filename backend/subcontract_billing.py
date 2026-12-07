@@ -34,20 +34,25 @@ def dec(value):
     return Decimal(str(value or 0))
 
 
-async def scope(user, site_id, party_id, before=None):
-    """Site (write rules), contractor and all his live / closed thekas on the site. An edit keeps its own site and contractor."""
+async def scope(user, site_id, party_id, before=None, deal_id=None):
+    """Site (write rules), contractor and his live / closed thekas on the site (C2: only the chosen deal's stages; one bill = one deal).
+    An edit keeps its own site, contractor and deal."""
     from material_movements import valid_site
     cid = user["company_id"]
     if before:
         if (site_id, party_id) != (before["site_id"], before["party_id"]):
             raise HTTPException(409, "Bill ki site aur subcontractor nahi badalte")
+        if before.get("sc_deal_id") and deal_id and deal_id != before["sc_deal_id"]:
+            raise HTTPException(409, "Bill ka deal nahi badalta")
+        deal_id = before.get("sc_deal_id") or deal_id
         party = await db.parties.find_one({"company_id": cid, "id": party_id}, PUBLIC) or {}
     else:
         party = await contractor(cid, party_id)
     site = await valid_site(user, site_id)
-    thekas = await db.subcontracts.find({"company_id": cid, "site_id": site_id, "party_id": party_id, "status": GONE}, PUBLIC).to_list(500)
+    thekas = await db.subcontracts.find({"company_id": cid, "site_id": site_id, "party_id": party_id, "status": GONE, **({"deal_id": deal_id} if deal_id else {})},
+                                        PUBLIC).to_list(500)
     if not thekas:
-        raise HTTPException(404, "Is site par is subcontractor ka koi Subcontract nahi")
+        raise HTTPException(404, "Is site par is subcontractor ka koi Subcontract nahi" if not deal_id else "Is deal me koi stage nahi")
     return site, party, {t["id"]: t for t in thekas}
 
 
@@ -114,14 +119,14 @@ async def entries_for(cid, site_id, party_id, theka_ids, bill_id=None, ids=None)
     return await db.labour_register.find(query, PUBLIC).sort([("entry_date", 1), ("created_at", 1)]).to_list(MAX_ENTRIES + 1)
 
 
-async def billable(user, site_id, party_id, bill_id=None):
+async def billable(user, site_id, party_id, bill_id=None, deal_id=None):
     """For the bill screen: each theka with its open entries and its Fixed room (an edit sees its own bill's entries and parts as free)."""
     from labour_deals import sees_money
     if not sees_money(user):
         raise HTTPException(403, "Subcontract bill sirf paisa dekhne wale banate hain")
     cid = user["company_id"]
     before = await load_bill(user, bill_id) if bill_id else None
-    site, party, thekas = await scope(user, site_id, party_id, before)
+    site, party, thekas = await scope(user, site_id, party_id, before, deal_id)
     billed = await billed_fixed(cid, thekas, bill_id)
     rows = await entries_for(cid, site_id, party_id, thekas, bill_id)
     by_theka = defaultdict(list)
@@ -256,7 +261,11 @@ async def figures(user, body, site, party, thekas, entries, bill_id=None):
     refs = [{"entry_id": e["id"], "entry_no": e["entry_no"], "entry_date": e["entry_date"], "amount": e.get("total_amount") or 0,
              "work_name": thekas[e["subcontract_id"]]["work_name"], "theka_id": e["subcontract_id"]} for e in entries]
     works = list(dict.fromkeys([thekas[e["subcontract_id"]]["work_name"] for e in entries] + [p["work_name"] for p in parts]))
-    return {"lines": lines, "refs": refs, "parts": parts, "katauti": katauti, "retention": retention, "works": works,
+    used = sorted({e["subcontract_id"] for e in entries} | {p["theka_id"] for p in parts})
+    deals = {thekas[t].get("deal_id") for t in used}
+    if len(deals) > 1:
+        raise HTTPException(400, "Ek bill me ek hi deal ke stages aate hain (har deal ka apna ledger); deal chun kar bill banaiye")
+    return {"lines": lines, "deal_id": deals.pop() if deals else None, "refs": refs, "parts": parts, "katauti": katauti, "retention": retention, "works": works,
             "theka_ids": sorted({e["subcontract_id"] for e in entries} | {p["theka_id"] for p in parts}),
             "totals": {"entries": money(entries_total), "fixed": money(fixed_total), "subtotal": money(subtotal), "katauti_before": money(before),
                        "taxable": money(taxable), "gst": money(gst), "katauti_after": money(after), "grand_total": money(grand),
@@ -272,7 +281,7 @@ def bill_values(body, party, f):
     return ns, {"bill_date": body.bill_date, "due_date": body.due_date or body.bill_date, "line_items": f["lines"], "subtotal": t["subtotal"], "total_amount": t["subtotal"],
                 "discount_type": "flat", "discount_value": discount, "discount_amount": discount, "gst_percent": body.gst_percent, "gst_amount": t["gst"],
                 "tax_amount": t["gst"], "grand_total": t["grand_total"], "rounding_adjustment": t["rounding"], "is_audit": t["gst"] > 0,
-                "register_entry_ids": [r["entry_id"] for r in f["refs"]], "register_refs": f["refs"], "subcontract_ids": f["theka_ids"],
+                "register_entry_ids": [r["entry_id"] for r in f["refs"]], "register_refs": f["refs"], "subcontract_ids": f["theka_ids"], "sc_deal_id": f["deal_id"],
                 "sc_parts": f["parts"], "sc_katauti": f["katauti"], "sc_retention": f["retention"], "sc_totals": t,
                 "supplier_invoice_no": clean(body.contractor_bill_no, 60, "Subcontractor ka bill no") or None,
                 "remarks": clean(body.remarks, 500, "Remarks") or f"Subcontract: {', '.join(f['works'][:10])}", **invoice_fields(ns)}
@@ -283,7 +292,7 @@ async def preview(user, body, bill_id=None):
     cid = user["company_id"]
     before = await load_bill(user, bill_id) if bill_id else None
     bill_day(body.bill_date)
-    site, party, thekas = await scope(user, body.site_id, body.party_id, before)
+    site, party, thekas = await scope(user, body.site_id, body.party_id, before, body.deal_id)
     ids = list(dict.fromkeys(body.entry_ids))
     entries = await entries_for(cid, body.site_id, body.party_id, thekas, bill_id, ids)
     if len(entries) != len(ids):
@@ -314,7 +323,7 @@ async def create(user, body):
     need_bill_right(user)
     cid = user["company_id"]
     bill_day(body.bill_date)
-    site, party, thekas = await scope(user, body.site_id, body.party_id)
+    site, party, thekas = await scope(user, body.site_id, body.party_id, deal_id=body.deal_id)
     ids = list(dict.fromkeys(body.entry_ids))
     if len(ids) > MAX_ENTRIES:
         raise HTTPException(400, f"Ek bill me {MAX_ENTRIES} se zyada entries nahi")
@@ -367,7 +376,7 @@ async def edit(user, bill_id, body):
     if len(reason) < 3:
         raise HTTPException(400, "Badlaav ki wajah likhiye (history me rahegi)")
     bill_day(body.bill_date)
-    site, party, thekas = await scope(user, body.site_id, body.party_id, before)
+    site, party, thekas = await scope(user, body.site_id, body.party_id, before, body.deal_id)
     ids = list(dict.fromkeys(body.entry_ids))
     if len(ids) > MAX_ENTRIES:
         raise HTTPException(400, f"Ek bill me {MAX_ENTRIES} se zyada entries nahi")

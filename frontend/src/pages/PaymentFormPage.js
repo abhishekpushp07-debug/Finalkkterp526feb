@@ -26,6 +26,7 @@ import { todayIST } from '../utils/istDate';
 import { PaymentKindPicker } from '../components/payments/PaymentKindPicker';
 import { TdsAmountFields, kindTotal } from '../components/payments/TdsAmountFields';
 import { BillTdsNote } from '../components/payments/BillTdsNote';
+import { DealPick } from '../components/labour/subcontract/DealPick';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -58,7 +59,7 @@ const PaymentFormPage = () => {
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '', party_bank_account_id: '',
     source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: '',
-    payment_kind: isEdit ? 'payment' : '', party_part: '', tds_amount: '', tds_challan_no: ''
+    payment_kind: isEdit ? 'payment' : '', party_part: '', tds_amount: '', tds_challan_no: '', sc_deal_id: ''
   });
   const [keptPartyBank, setKeptPartyBank] = useState(null);
   const [wasCash, setWasCash] = useState(false);   // only an old cash payment may stay cash
@@ -90,7 +91,7 @@ const PaymentFormPage = () => {
         bank_account_id: p.bank_account_id ?? '', is_cash: p.is_cash ?? false,
         amount: p.amount ?? 0, reference_no: p.reference_no ?? '',
         bill_references: p.bill_references ?? [], remarks: p.remarks ?? '', party_bank_account_id: p.party_bank?.id ?? '',
-        payment_kind: p.payment_kind || 'payment', party_part: p.party_amount ?? '', tds_amount: p.tds_amount ?? '', tds_challan_no: p.tds_challan_no ?? ''
+        payment_kind: p.payment_kind || 'payment', party_part: p.party_amount ?? '', tds_amount: p.tds_amount ?? '', tds_challan_no: p.tds_challan_no ?? '', sc_deal_id: p.sc_deal_id ?? ''
       });
       setKeptPartyBank(p.party_bank || null);
       setWasCash(!!p.is_cash);
@@ -201,7 +202,8 @@ const PaymentFormPage = () => {
         source_loan_id: formData.source_loan_id || null,
         source_salary_slip_id: formData.source_salary_slip_id || null,
         loan_allocation_principal: formData.source_loan_id ? Number(formData.loan_allocation_principal) : null,
-        loan_allocation_interest: formData.source_loan_id ? Number(formData.loan_allocation_interest) : null
+        loan_allocation_interest: formData.source_loan_id ? Number(formData.loan_allocation_interest) : null,
+        sc_deal_id: formData.sc_deal_id || null
       };
       let entityId = id;
       if (isEdit) { await paymentAPI.updatePayment(id, submitData); toast.success('Payment updated!'); }
@@ -308,6 +310,8 @@ const PaymentFormPage = () => {
                 placeholder="Search party..."
                 testId="payment-party"
               /></div>
+            <DealPick siteId={formData.site_id} partyId={formData.party_id} value={formData.sc_deal_id} className="md:col-span-2"
+              onChange={v => setFormData(prev => ({ ...prev, sc_deal_id: v }))} testId="payment-deal" />
 
             {/* Quick Note — visible in payment list without clicking */}
             <div className="space-y-2 md:col-span-2">
