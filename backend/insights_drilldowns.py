@@ -89,7 +89,7 @@ async def salary_drilldown(user, df, dt, s_filter):
     sites = [r["site_id"] for r in data["site_table"]]
     sal = await salary_components(user["company_id"], df, dt, sites, user)
     staff = defaultdict(lambda: {"earned": 0.0, "paid": 0.0})
-    for r in sal["rows"]:
+    for r in sal["earned_rows"]:   # Pocket 4: sal["rows"] is the kharcha (paid + Salary TDS deposited); earned stays the staff's baaki
         staff[r["category"]]["earned"] += r["amount"]
     for r in sal["cash_rows"]:
         staff[r["category"]]["paid"] += r["amount"]
@@ -102,8 +102,16 @@ async def salary_drilldown(user, df, dt, s_filter):
         groups.append({"key": name, "label": name, "subtotals": {"earned": earned, "paid": paid, "pending": pending},
                        "status": "settled" if pending <= 0 else "due", "status_label": "PAID" if pending <= 0 else "DUE",
                        "rows": [{"earned": earned, "paid": paid, "pending": pending}]})
-    earned_total = money(_kpi(data, "cost_salary")["value"])
+    kpi_total = money(_kpi(data, "cost_salary")["value"])
     paid_total = money(sum(g["subtotals"]["paid"] for g in groups))
+    if sal["paid_rule"]:
+        earned_total = money(sum(g["subtotals"]["earned"] for g in groups))
+        return {"config": {"title": "Salary — Paid (kharcha) vs Earned (baaki), Staff-wise", "gradient": ["#7c3aed", "#6d28d9"], "search_placeholder": "Search staff..."},
+                "grand_totals": [{"label": "Salary kharcha (paid + TDS jama)", "value": kpi_total, "type": CUR}, {"label": "Salary Paid (cash)", "value": paid_total, "type": CUR},
+                                 {"label": "Salary Earned (sirf baaki)", "value": earned_total, "type": CUR},
+                                 {"label": "Earned − Paid", "value": money(earned_total - paid_total), "type": CUR}],
+                "columns": [_col("earned", "Earned (baaki)", "34%"), _col("paid", "Paid (kharcha)", "33%"), _col("pending", "Earned − paid", "33%")], "groups": groups}
+    earned_total = kpi_total
     return {"config": {"title": "Salary — Earned (cost) vs Paid (cash), Staff-wise", "gradient": ["#7c3aed", "#6d28d9"], "search_placeholder": "Search staff..."},
             "grand_totals": [{"label": "Salary Earned (cost)", "value": earned_total, "type": CUR}, {"label": "Salary Paid (cash)", "value": paid_total, "type": CUR},
                              {"label": "Earned − Paid", "value": money(earned_total - paid_total), "type": CUR}],

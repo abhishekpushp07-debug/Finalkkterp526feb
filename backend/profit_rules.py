@@ -12,13 +12,24 @@ from datetime import datetime, timezone
 
 from deps import db, get_payable_party_types
 from financial_report_common import complete, scoped
-from payment_mirrors import CASH_MIRROR_MODULES
+from payment_mirrors import ADVANCE_MODULES, CASH_MIRROR_MODULES
 from opening_contracts import opening_signed
 from supplier_settlement import money, external_bill_query
 from rejected_rule import counted, counting
 
 CASH_IN = ("collection", "collection_reversal")
-ADVANCE_LABEL = "Advance (not yet adjusted)"
+
+
+def staff_paid_rule():
+    """Owner 2026-12-07 (Kharcha Pocket 4): staff kharcha is what was paid (salary, advance, Salary TDS deposited), never the
+    salary earned. The flag OFF brings back earned salary + unadjusted advance."""
+    from feature_flags import flag_enabled
+    return flag_enabled("KHARCHA_STAFF_PAID_V27")
+
+
+ADVANCE_LABEL = "Staff advance (diya − wapsi)" if staff_paid_rule() else "Advance (not yet adjusted)"
+ADVANCE_STEPS = {"staff_advance": "Staff advance diya", "staff_advance_refund": "Staff advance wapas aaya (minus)",
+                 "staff_advance_refund_reversal": "Staff advance wapsi ulti (plus)"}
 
 # Owner rule 2026-11-23 — ek rupaya sirf ek tab me:
 #   supplier (bill wali party) ka kharcha = bill; usko diya payment / advance (bank, cash, wallet) kabhi kharcha nahi;
@@ -107,10 +118,19 @@ def _row(doc, when, amount, source_type, ref, party_id, category, source_id=None
 
 
 async def advance_rows(user, start=None, end=None, sites=None):
-    """Kharcha advances: only staff advances not yet adjusted. A supplier advance is never kharcha (supplier_advance_rows)."""
+    """Kharcha advances (staff only; a supplier advance is never kharcha). Pocket 4: the advance money itself on its day — given plus,
+    refund minus, a refund undone plus — read from its payment mirror (an opening advance has none: given before go-live, not today's
+    kharcha). Old rule: only the part not yet adjusted."""
     scope = scoped(user, sites)
     bounds = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
     rows = []
+    if staff_paid_rule():
+        moves = await complete("payments", counting({**scope, "source_module": {"$in": sorted(ADVANCE_MODULES)}, **({"payment_date": bounds} if bounds else {})}))
+        for p in moves:
+            rows.append({**_row(p, p["payment_date"], p.get("amount") or 0, "staff_advance", p.get("payment_no"), p.get("party_id"),
+                                ADVANCE_STEPS.get(p.get("source_module"), "Staff advance"), source_id=p.get("source_staff_advance_id") or p["id"]),
+                         "basis": "Staff advance: diya usi din kharcha, wapas aaya usi din minus (salary se kata hissa salary payment me pehle se kam hai)"})
+        return rows
     for a in await complete("staff_advances", counting({**scope, "advance_date": bounds} if bounds else scope)):
         left = money((a.get("amount") or 0) - (a.get("settled_amount") or 0))
         if left > 0:

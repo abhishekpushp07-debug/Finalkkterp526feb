@@ -1191,3 +1191,7 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - New backend/supplier_unbilled.py; supplier_report_sources.with_challans; trade_ledger challan_unbilled rows + checked_status on bill/payment rows; BILL_SIDE challans; labels in party_dues_card, chapters_parties, owner_app r_insights/r_ledgers; dues_book challan figure.
 - Frontend: LedgerEntries yellow rows + Unchecked chip + legend; DuesBookParts 'isme challan' notes + legend; TotalDuesModal / positionParts yellow part + ChallanNote; OutstandingPayables note.
 - Re-based tests (deliberate rule change): iter293, iter295, iter307 PLAIN_KEYS, iter339 P10, iter340 (FU1750; ST7301/WA2606 engines-agree), iter365 payables (ledger minus yellow), iter421 EXPENSE_PARTS (Pocket 1).
+
+## 2026-12-07 Kharcha Pocket 3 (Preview)
+- kharcha_live settled_payments_count/info_payment_types + flag; dashboard_widgets, reports_simple, status_drilldown supplier-info = supplier only; rule_v26 payment_buckets; ExpenseAggregateModal subtitle; owner_app r_dues guards.
+- Tests: tests/test_kharcha_p3_payments.py (6), tests/test_t1_kharcha_p3_iter426.py (18, testing agent); iter422 re-based to 'equals card'.

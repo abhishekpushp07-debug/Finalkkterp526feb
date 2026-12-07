@@ -6,7 +6,7 @@ from deps import db, get_payable_party_types
 from supplier_settlement import money
 from status_salary import salary_components, bounded
 from status_commission import commission_components
-from profit_rules import (advance_rows, supplier_advance_rows, govt_cost, independent_payment_query, WALLET_KHARCH, pc_match)
+from profit_rules import (advance_rows, supplier_advance_rows, govt_cost, independent_payment_query, WALLET_KHARCH, pc_match, staff_paid_rule)
 from rejected_rule import counting, counting_for
 
 LABELS = {"non_supplier_cost": "Non-supplier payments", "other_cost": "Other cost", "pc_cost": "PC", "total_cost": "Total expense excl suppl",
@@ -15,8 +15,8 @@ LABELS = {"non_supplier_cost": "Non-supplier payments", "other_cost": "Other cos
           "transfer_kharcha": "Site transfer kharcha", "transfer_income": "Site transfer income"}
 FORMULAS = {
     "bill_value": "Supplier challan apni tareekh par kharcha; uska bill aane par bill ki tareekh par sirf farak (bill − challan ka hissa). Subcontractor / labour ke bill yahan nahi (unka kharcha payment hai).",
-    "non_supplier_cost": "Supplier ke alawa har individual ko diya payment (bank, cash, wallet; subcontractor / labour contractor bhi; Payment + TDS poori rakam) + staff advance jo abhi adjust nahi hua.",
-    "other_cost": "Daily Kharch + wallet ka category kharch + salary (bani hui) + P2 commission + BG charges + govt katautiyan. Wallet se kisi party ko diya paisa yahan nahi.",
+    "non_supplier_cost": "Supplier ke alawa har individual ko diya payment (bank, cash, wallet; subcontractor / labour contractor bhi; Payment + TDS poori rakam) + staff advance (diya plus, wapsi minus).",
+    "other_cost": "Daily Kharch + wallet ka category kharch + salary (jo di + Salary TDS jama; bani hui salary sirf baaki) + P2 commission + BG charges + govt katautiyan. Wallet se kisi party ko diya paisa yahan nahi.",
     "pc_cost": "Is site ki PC entries ka jod (reverse hui entry minus me).",
     "total_cost": "Total expense excl suppl = Non-supplier payments + Other cost + PC.",
     "total_expense": "Total Expense = Bill Value + Total expense excl suppl + Site transfer kharcha. Advance to Supplier sirf jaankari hai, isme nahi.",
@@ -114,18 +114,20 @@ async def source_cost_detail(user, field, start, end, site_id=None):
         await add("fd_income", "income_date", "amount", "Actual FD interest income")
     if field in {"non_supplier_cost", "total_cost", "total_expense"}:
         if live:
-            for doc in await bounded(db.payments.find(kharcha_live.payment_query(cid, start, end, ids), {"_id": 0})):
+            docs = await bounded(db.payments.find(kharcha_live.payment_query(cid, start, end, ids), {"_id": 0}))
+            await load_party_names(docs)
+            for doc in docs:
                 label = f"Payment to {doc.get('party_type') or 'individual'}".replace("_", " ")
                 if doc.get("source_module") == "wallet_spend":
                     label = f"{label} (wallet se: {doc.get('wallet_name') or 'wallet'})"
                 rows.append({"source": label, "source_id": doc["id"], "date": doc.get("payment_date"),
-                    "category": doc.get("party_name") or doc.get("party_type") or "Payment",
+                    "category": doc.get("party_name") or party_names.get(doc.get("party_id")) or (doc.get("party_type") or "Payment").replace("_", " ").title(),
                     "site": names.get(doc.get("site_id"), "Unallocated"), "entry_count": 1, "total_amount": money(doc.get("amount") or 0)})
         else:
             await add("payments", "payment_date", "amount", "Non-supplier payment", independent_payment_query(payable))
         for row in await advance_rows(user, start, end, ",".join(ids) if ids else None):
             if row["site_id"] in names:
-                rows.append({"source": "Staff advance not yet adjusted", "source_id": row["source_id"], "date": row["date"], "category": row["category"],
+                rows.append({"source": row["category"] if staff_paid_rule() else "Staff advance not yet adjusted", "source_id": row["source_id"], "date": row["date"], "category": row["category"],
                     "site": names[row["site_id"]], "entry_count": 1, "total_amount": row["amount"], "basis": row["basis"]})
     if field in {"bill_value", "total_expense"} and live:
         await add_supplier_bills()

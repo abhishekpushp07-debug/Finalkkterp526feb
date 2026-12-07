@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from financial_report_common import report
 from supplier_settlement import money
 from expense_report_sources import FAMILY, expense_sources
+from profit_rules import staff_paid_rule
 
 NAMES = {"summary": "Total Expense Summary", "by-site": "Site-wise Comparison", "by-category": "Category Breakdown",
          "monthly-trend": "Monthly Trend", "cash-vs-accrual": "Cash vs Accrual Split", "top-expenses": "Top Expenses",
@@ -15,14 +16,21 @@ NOTES = {"supplier_bills": "Supplier challan is cost on its date, its bill adds 
          "supplier_advance": "Paid to a supplier beyond bill + un-billed challan: information only since 2026-12-07, never cost.",
          "site_transfer": "Material received from a site outside the selection beyond what was sent back; no cash moves.",
          "payments": "Payments to any individual except a supplier (bank, cash or wallet) are cost when paid; their bills are dues records.", "daily_kharch": "Same entry is cost and cash.",
-         "salary": "Earned on slip date; paid later. Gap = change in salary payable / overpaid.",
-         "advance": "Staff advance given and not yet adjusted is cost on the day given; once adjusted, the salary counts instead. A supplier advance is never cost.",
+         "salary": ("Salary paid + Salary TDS deposited (owner 2026-12-07); earned salary is only the staff's baaki." if staff_paid_rule()
+                    else "Earned on slip date; paid later. Gap = change in salary payable / overpaid."),
+         "advance": ("Staff advance is cost on the day given, a refund is minus on its day; the part cut from salary is already less in the salary paid. A supplier advance is never cost."
+                     if staff_paid_rule() else "Staff advance given and not yet adjusted is cost on the day given; once adjusted, the salary counts instead. A supplier advance is never cost."),
          "wallet": "Category kharch spent from a cash wallet (money given to a party from a wallet is a payment, not counted here).",
          "pc": "PC entries of the site (total only); no wallet or bank is debited by a PC entry.",
          "commission": "Withheld from the P2 collection; no cash paid.", "bg_charges": "Charge cost vs bank debit (bank debit includes GST).",
          "government": "Deducted from the govt receipt; no cash paid.", "fd_loss": "FD principal lost; no cash paid.",
          "interest": "Earned interest vs interest paid. Gap = change in interest unpaid / prepaid."}
-BASIS = ("Owner's rule (2026-11-26): supplier challan on its date + bill difference, payments to every other individual, "
+BASIS = ("Owner's rule (2026-12-07): supplier challan on its date + bill difference, payments to every other individual (Payment + TDS in full), "
+         "salary paid + Salary TDS deposited, accrued interest, daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), "
+         "FD loss, staff advance given (refund minus), and site-transfer kharcha from sites outside the selection. Supplier payments, contractor bills, earned salary, "
+         "loan / FD principal and wallet transfers are not cost; a supplier advance is information only. "
+         "Minus rows = reversals / corrections; known amounts only where history is incomplete.") if staff_paid_rule() else (
+         "Owner's rule (2026-11-26): supplier challan on its date + bill difference, payments to every other individual, "
          "earned salary, accrued interest, daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), "
          "FD loss, staff advances not yet adjusted, and site-transfer kharcha from sites outside the selection. Supplier payments, contractor bills, salary payments, "
          "loan / FD principal and wallet transfers are not cost; a supplier advance is information only (owner 2026-12-07). "

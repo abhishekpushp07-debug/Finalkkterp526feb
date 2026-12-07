@@ -625,7 +625,7 @@ const ExpenseAggregateModal = ({ kpi, onClose }) => {
     {no:5, label:'Interest Accrued',              sub:'Active loans · accrual basis · period_end in range',        value:eb.interest||0,               color:'#b45309', shadow:'180,83,9',   bg:'linear-gradient(145deg,#fffbeb,#fef3c7)', icon:'🏦'},
     {no:6, label:'Daily Kharch',                  sub:'Daily expense entries · non-salary · all active sites',     value:eb.daily_kharch||0,           color:'#ea580c', shadow:'234,88,12',  bg:'linear-gradient(145deg,#fff7ed,#ffedd5)', icon:'📋'},
     {no:7, label:'Wallet / Roznamcha',            sub:'Roznamcha expense entries · all active sites',              value:eb.wallet||0,                 color:'#0d9488', shadow:'13,148,136', bg:'linear-gradient(145deg,#f0fdfa,#ccfbf1)', icon:'👛'},
-    {no:8, label:'Salary Expense',                sub:'Salary payments made · all staff · in period',              value:eb.salary||0,                 color:'#059669', shadow:'5,150,105',  bg:'linear-gradient(145deg,#f0fdf4,#dcfce7)', icon:'👷'},
+    {no:8, label:'Salary Expense',                sub:'Salary di + Salary TDS jama · all staff · in period',              value:eb.salary||0,                 color:'#059669', shadow:'5,150,105',  bg:'linear-gradient(145deg,#f0fdf4,#dcfce7)', icon:'👷'},
   ];
 
   return (

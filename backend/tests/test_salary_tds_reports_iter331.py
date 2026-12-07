@@ -125,7 +125,8 @@ def test_new_payable_line_adds_to_the_old_total(st):
     assert moved(b, c, ("tax_cut", "tax_deposited", "tax_due", "tax_opening")) == (700, 0, 700, 0)
     assert c["individual"] == b["individual"] and c["payable_individual_tds"] == b["payable_individual_tds"]
     assert moved(b, c, ("bank", "money_out", "flow_out", "flow_tds", "statement_out", "site_tax_remitted", "site_money_paid")) == (0,) * 7   # cutting moves no money
-    assert moved(b, c, ("total_expense", "salary_expense", "source_cost", "site_salary_cost", "staff_cost")) == (14000,) * 5                  # the cost is the Gross, once
+    # Kharcha Pocket 4 (owner 2026-12-07): earned salary is no longer kharcha; it counts when paid or when the Salary TDS is deposited
+    assert moved(b, c, ("total_expense", "salary_expense", "source_cost", "site_salary_cost", "staff_cost")) == (0, 0, 0, 0, 14000)
     assert moved(b, c, ("staff_due",)) == (13300,) and c["they_owe"] == b["they_owe"]
     assert round(c["dues"][0] - b["dues"][0], 2) == 13300 and c["dues"][1] == b["dues"][1]          # Dues & Advance Book: the staff member is owed the Net, not the Gross
     assert abs(round(c["party_dues"] - b["party_dues"], 2)) in (0, 13300)
@@ -138,9 +139,11 @@ def test_deposit_is_bank_money_out_and_not_a_cost(st):
     assert moved(c, d, ("tax_cut", "tax_deposited", "tax_opening")) == (0, 700, 0)
     assert moved(c, d, ("bank", "money_out", "flow_out", "flow_tds", "statement_out", "statement_operating", "site_tax_remitted", "site_money_paid")) == (
         -700, 700, 700, 700, 700, -700, 700, 700)
-    same = ("total_expense", "salary_expense", "source_cost", "net_profit", "site_salary_cost", "staff_cost", "ctc", "staff_due", "payable_salary", "site_salary_payable",
+    # Kharcha Pocket 4 (owner 2026-12-07): the deposited Salary TDS is kharcha, once
+    assert moved(c, d, ("total_expense", "salary_expense", "source_cost", "site_salary_cost", "net_profit")) == (700, 700, 700, 700, -700)
+    same = ("staff_cost", "ctc", "staff_due", "payable_salary", "site_salary_payable",
             "site_salary_paid", "payable_individual_tds", "party_dues", "they_owe")
-    assert moved(c, d, same) == (0,) * len(same)                                                    # no cost, no profit change; the staff member's due stays the Net
+    assert moved(c, d, same) == (0,) * len(same)                                                    # the staff member's due stays the Net
     assert d["dues"] == c["dues"] and d["individual"] == c["individual"]
 
 

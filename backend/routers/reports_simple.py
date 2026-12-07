@@ -838,8 +838,10 @@ async def company_detailed_analysis(
 
     # Salary = EARNED on the slip date (paid or not), original slip site split; legacy cash fallback; no-site slips are company-level.
     _sal = pre["salary"]
-    salary_by_site: dict = defaultdict(float, {sid_: round(v["earned"] + v["legacy_cash"], 2) for sid_, v in _sal["by_site"].items()})
-    salary_company_level = round(_sal["unallocated_earned_cost"], 2)
+    salary_by_site: dict = defaultdict(float, {sid_: round(v["kharcha"], 2) for sid_, v in _sal["by_site"].items()})   # Pocket 4: paid + TDS deposited
+    salary_company_level = round(_sal["company_level_cost"], 2)
+    paid_rule = _sal["paid_rule"]
+    sal_word = "Salary (di + TDS jama)" if paid_rule else "Salary Earned"
     total_salary = round(sum(salary_by_site.values()) + salary_company_level, 2)
 
     # Advances given and not yet adjusted against a bill / salary = kharcha on the day given (owner rule).
@@ -1283,13 +1285,21 @@ async def company_detailed_analysis(
             sorted(roz_site_bd, key=lambda x: -x["value"]))}); n += 1
 
     sal_site_bd = [{"site": r["site_name"], "value": round(salary_by_site.get(r["site_id"], 0), 2)} for r in site_rows]
-    kpis.append({"no": n, "group": "Cost", "label": "Salary Cost (Earned)", "value": total_salary, "type": "currency", "drilldown_type": "cost_salary",
-        "details": detail("Salary EARNED on the slip date (paid or not), split by the slip's own sites; no-site slips are company-level",
-            "Salary Module (salary slips)", "Kharcha = salary that became due. Paying it later (or not) does not change the cost; paid salary is a separate card.",
+    _tds_dep = round(sum(v.get("tds_deposited", 0) for v in _sal["by_site"].values()), 2)
+    _earned = round(sum(v.get("earned", 0) for v in _sal["by_site"].values()) + _sal["unallocated_earned_cost"], 2)
+    kpis.append({"no": n, "group": "Cost", "label": "Salary Cost (Paid + TDS jama)" if paid_rule else "Salary Cost (Earned)", "value": total_salary, "type": "currency", "drilldown_type": "cost_salary",
+        "details": detail("Salary PAID in the period (payment's own site split) + Salary TDS deposited with the Govt (slip's site)" if paid_rule
+                          else "Salary EARNED on the slip date (paid or not), split by the slip's own sites; no-site slips are company-level",
+            "Salary Module (salary payments, Salary TDS deposits)" if paid_rule else "Salary Module (salary slips)",
+            "Owner 2026-12-07: staff ka kharcha = jo diya (salary + Salary TDS jama); salary jo bani sirf staff ka baaki hai." if paid_rule
+            else "Kharcha = salary that became due. Paying it later (or not) does not change the cost; paid salary is a separate card.",
             sorted(sal_site_bd, key=lambda x: -x["value"]),
-            [{"title": "Earned vs paid", "rows": [{"label": "Salary earned (cost)", "value": total_salary},
+            [{"title": "Paid vs earned" if paid_rule else "Earned vs paid", "rows": ([{"label": "Salary paid (cost)", "value": round(total_salary - _tds_dep, 2)},
+                {"label": "Salary TDS deposited (cost)", "value": _tds_dep},
+                {"label": "Salary earned (sirf baaki, kharcha nahi)", "value": _earned}] if paid_rule else
+                [{"label": "Salary earned (cost)", "value": total_salary},
                 {"label": "  ↳ of which no-site (company-level)", "value": salary_company_level},
-                {"label": "Salary paid in the period (cash)", "value": salary_paid_total}]}])}); n += 1
+                {"label": "Salary paid in the period (cash)", "value": salary_paid_total}])}])}); n += 1
 
     # NEW KPI #13 — Total P2 Commission (company-level, not site-specific)
     p2_site_bd = []
@@ -1311,7 +1321,7 @@ async def company_detailed_analysis(
             other_cost_bd,
             [{"title": "Formula Breakdown", "rows": [
                 {"label": "Daily Kharch (all sites)",        "value": total_daily_kharch},
-                {"label": "Salary Earned (sites)",           "value": round(total_salary - salary_company_level, 2)},
+                {"label": f"{sal_word} (sites)",           "value": round(total_salary - salary_company_level, 2)},
                 {"label": "Wallet / Roznamcha (dated)",      "value": total_wallet_period},
                 {"label": "P2 Commission (company)",         "value": total_p2_commission},
                 {"label": "BG Charges (dated)",              "value": total_bg_period},
@@ -1616,7 +1626,7 @@ async def company_detailed_analysis(
     }
     kpis.append({"no": n, "group": "Expense", "label": "Aggregate All Expense Report", "value": agg_expense_total, "type": "currency", "drilldown_type": "expense_aggregate",
         "details": detail(
-            "Bills + Independent Payments + Advances + P2 + Interest + DK + Wallet + Salary (earned) + BG + FD Loss + Govt Expense",
+            f"Bills + Independent Payments + Advances + P2 + Interest + DK + Wallet + {sal_word} + BG + FD Loss + Govt Expense",
             "Bills + Payments + Advances + P2 + Loans + Expenses + Roznamcha + Salary + BG + FD + Govt Receipts modules",
             "Same total as Total Expense. Kharcha = what was raised / earned. Supplier payments excluded (the bill is the cost). Retention is not kharcha.",
             [{"site": r["site_name"], "value": r["total_expense"]} for r in sorted(site_rows, key=lambda x: -x["total_expense"])],
@@ -1631,7 +1641,7 @@ async def company_detailed_analysis(
                 {"label": "5. Interest Earned (all loans)",         "value": round(total_interest_cost, 2)},
                 {"label": "6. Daily Kharch",                        "value": round(total_daily_kharch, 2)},
                 {"label": "7. Wallet kharch (category, dated)",     "value": total_wallet_period},
-                {"label": "8. Salary Earned",                       "value": round(total_salary, 2)},
+                {"label": f"8. {sal_word}",                       "value": round(total_salary, 2)},
                 {"label": "8a. BG Charges",                         "value": total_bg_period},
                 {"label": "8b. FD Principal Loss",                  "value": total_fd_loss},
                 {"label": "9. Govt Expense (TDS+GST+Other)",        "value": total_govt_expense},
@@ -1647,10 +1657,12 @@ async def company_detailed_analysis(
         "expense_breakdown": expense_breakdown}); n += 1
 
     # Owner-rule cards (appended so earlier card numbers stay the same).
-    kpis.append({"no": n, "group": "Cost", "label": "Advances Given (Not Yet Adjusted)", "value": total_advance, "type": "currency", "drilldown_type": None,
-        "details": detail("Advance given in the period and not yet adjusted against a bill / salary (as of today)",
-            "Staff advances + supplier / contractor payments above their bills",
-            "Advance is kharcha on the day it is given. When a bill / salary later absorbs it, the bill / salary counts instead and the advance drops out — never both.",
+    kpis.append({"no": n, "group": "Cost", "label": "Staff Advance (Diya − Wapsi)" if paid_rule else "Advances Given (Not Yet Adjusted)", "value": total_advance, "type": "currency", "drilldown_type": None,
+        "details": detail("Staff advance given in the period minus advance returned in the period" if paid_rule
+                          else "Advance given in the period and not yet adjusted against a bill / salary (as of today)",
+            "Staff advance payments (refunds minus)" if paid_rule else "Staff advances + supplier / contractor payments above their bills",
+            "Owner 2026-12-07: advance usi din kharcha jis din diya, wapsi usi din minus. Salary se kata hissa salary payment me pehle se kam hai, isliye kabhi do baar nahi." if paid_rule
+            else "Advance is kharcha on the day it is given. When a bill / salary later absorbs it, the bill / salary counts instead and the advance drops out — never both.",
             sorted([{"site": r["site_name"], "value": r["advance_not_adjusted"]} for r in site_rows if r["advance_not_adjusted"]], key=lambda x: -x["value"]))}); n += 1
     kpis.append({"no": n, "group": "Revenue", "label": "Retention / Refund Received (Income)", "value": gr_refunds, "type": "currency", "drilldown_type": None,
         "details": detail("Retention released or TDS / GST / other refund received in the period",

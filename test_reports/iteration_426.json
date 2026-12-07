@@ -1,0 +1,38 @@
+{
+  "summary": "Kharcha Pocket 3 (all non-supplier individual payments = kharcha; Supplier payment info = Supplier type only) + owner-app total-party-dues 500 fix. Read-only testing in ST7301 and WA2606. Backend: main agent's tests/test_kharcha_p3_payments.py 6/6 pass; my independent file tests/test_t1_kharcha_p3_iter426.py 18/18 pass; regression (Pocket 2, Pocket 1 iter422, owner_app_p1) 43/43 pass. Frontend (ST7301 + WA2606 owner, desktop + mobile): Current Status card values, Non-supplier drill, Supplier payment info drill, Insights 'Aggregate All Expense' modal all correct, no layout breaks.",
+  "verified_values": {
+    "ST7301_2020-01-01_2026-12-31": "non_supplier_cost 6,88,327 (was 2,550; +6,85,777 = 70 contractor payments 7,21,334 - 23 reversals 35,557, wallet rows net 0); supplier_payment 46,24,631 (was 53,10,408; = supplier-type DB sum exactly); advance_to_supplier 1,91,261 unchanged; staff advance 2,550 unchanged; total_expense 1,34,09,711.65 at test time (+200 vs main agent's 1,34,09,511.65 because total_bill_value moved 71,81,857.02 -> 71,82,057.02 from another test's supplier write, not Pocket 3). Status = effective_revenue + income_from_source + transfer_income - total_expense holds; total_expense = bill_value + total_cost + transfer_kharcha holds.",
+    "one_number": "partb-drilldown meta.total == card for non_supplier_cost / supplier_payment / total_expense, reconciliation_difference 0; detailed-analysis grand_totals + KPI expense_breakdown (payments_non_supplier 6,85,777 + staff advance 2,550 = card; supplier_payments_excl = card); expense-reports summary payments + advance == card; site-trace 0 broken; owner-app check ok and Total Expense tile == card (both companies).",
+    "WA2606": "non_supplier_cost 290 -> 2,290; drill row 'Payment to subcontractor (wallet se: WK Staff Wallet)' 2,000; supplier_payment 9,275 -> 7,275 (one rupee in one tab).",
+    "TDS": "All ST7301 contractor payment_tds rows satisfy amount = party_amount + tds_amount and appear in the drill at full amount; none of 35 bill_withholding_remittances ids (sum 2,354) appear in Total Expense drill. Insights 'Govt TDS 490' is TDS deducted on govt receipts, not remittances.",
+    "no_double_count": "Every eligible DB payment (non-supplier, non-lender, non-mirror, not rejected, card sites) is in non_supplier_cost drill with equal amount; no supplier/lender/salary/loan payment in that drill; supplier_payment drill rows are 100% party_type supplier and share no id with the non_supplier drill; none of 185 contractor bills appear as Supplier challan/bill in Total Expense drill.",
+    "owner_app_dues": "total-party-dues.type with no type / type='' -> 200 'Select a party type'; total-party-dues.party with no type or no party -> 200 'Select a party'; type=supplier returns blocks as before."
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Part-B drilldown table (Non-supplier payments)", "issues": ["CATEGORY column shows raw snake_case keys 'labour_contractor' / 'subcontractor' instead of human labels (cosmetic, pre-existing style)"]},
+      {"screen": "Aggregate All Expense modal", "issues": ["Header shows 'KPI #45' while ExpenseAggregateModal.jsx source text says 'KPI #41' - the rendered modal is the KpiDrilldownModals/Insights copy; harmless but two copies of the same modal exist (DRY)"]}
+    ]
+  },
+  "wa2606_analysis_vs_card_gap_rca": "Gap = lender interest accrued (from loan_schedule_v2). detailed-analysis / expense-report add it to other_cost (WA2606 analysis other_cost 758.53 = card other_cost 357 + interest 401.53; expense summary 'interest' 401.53), the Current Status card does not (card other_cost 357, interest_accrued shown only as its own tile). Not caused by Pocket 3: non_supplier_cost and supplier_payment are identical in card and analysis. The gap grew from 381.80 (main agent's Pehle/Baad at 19:55-19:57 UTC) to 401.53 now because new TEST loans were created in WA2606 at 19:59 UTC (loans_v2 b318619b..., 46f89fc8..., with disbursements dated 2026-12-07) by a regression run - so the gap equals interest_accrued at any moment. Fix belongs to Pocket 5 (Lender) / Pocket 6 (Milaan): decide whether interest accrued is kharcha in both places.",
+  "test_report_links": ["/app/backend/tests/test_t1_kharcha_p3_iter426.py", "/app/backend/tests/test_kharcha_p3_payments.py", "/app/test_reports/pytest/t1_iter426.xml", "/app/test_reports/pytest/p3_iter426.xml", "/app/test_reports/pytest/t1_iter426_regress.xml"],
+  "action_items": [
+    "None blocking for Pocket 3.",
+    "Optional: show human labels in drill CATEGORY column (labour_contractor -> Labour contractor).",
+    "Pocket 5/6: align interest accrued handling between card and detailed-analysis/expense-report (WA2606 gap = interest_accrued)."
+  ],
+  "critical_code_review_comments": [
+    "kharcha_live.payment_query / is_kharcha_payment rely on payments.party_type stored on the payment doc; a party whose type changes in master later will keep the old classification (supplier vs non-supplier) - acceptable but worth a note.",
+    "Wallet branch counts staff wallet_spend rows as kharcha (only lender excluded) - unchanged pre-existing behaviour, consistent with 'staff not changed'.",
+    "Flag rollback verified only via unit test (monkeypatch), not toggled on server, as instructed."
+  ],
+  "updated_files": ["/app/backend/tests/test_t1_kharcha_p3_iter426.py", "/app/backend/tests/tools/lean/t1_p3_explore.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. Read-only testing; no writes.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login via POST /api/auth/login {company_code, phone, pin from test_credentials} then localStorage 'token'. /company-report auto-opens current-status-modal; grand tiles testids company-grand-<field>, drill table partb-drill-table. Insights = /dashboard?insights=1, click text 'Aggregate All Expense'. ST7301 Total Expense moves with other tests' writes; assert invariants not fixed numbers. WA2606 analysis-vs-card gap == interest_accrued."
+}

@@ -221,7 +221,7 @@ async def _compute_partb_site_table(
     bills_by_site = {r["_id"]: r for r in bills_agg}
     pays_by_site = {r["_id"]: r for r in pays_agg}
     dk_by_site = {r["_id"]: r for r in dk_agg}
-    salary_by_site = {sid: values["earned"] + values["legacy_cash"] for sid, values in salary["by_site"].items()}
+    salary_by_site = {sid: values["kharcha"] for sid, values in salary["by_site"].items()}   # Pocket 4: paid + Salary TDS deposited (flag off: earned)
     salary_count_by_site = {sid: values["count"] for sid, values in salary["by_site"].items()}
     salary_cash_by_site = {sid: values["cash"] for sid, values in salary["by_site"].items()}
 

@@ -7,14 +7,14 @@ from status_commission import commission_components
 from supplier_settlement import money
 from deps import db
 from expense_interest_rows import interest_rows
-from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost, is_wallet_kharch, pc_match
+from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost, is_wallet_kharch, pc_match, staff_paid_rule
 import kharcha_live
 from rejected_rule import counting
 
 # Exclusive cost families of E01, in display order.
 FAMILY = {"supplier_bills": "Supplier challans / bills", "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha",
           "payments": "Payments to other individuals", "daily_kharch": "Daily kharch",
-          "salary": "Salary (earned)", "advance": ADVANCE_LABEL, "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
+          "salary": "Salary (paid + TDS jama)" if staff_paid_rule() else "Salary (earned)", "advance": ADVANCE_LABEL, "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
           "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)", "pc": "PC"}
 
 
@@ -74,9 +74,9 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
         "id": {"$in": [s["id"] for s in salary["rows"] if s["source"] == "Salary earned"]}},
         {"_id": 0, "id": 1, "party_id": 1, "checked_status": 1}).to_list(None)}
     for s in salary["rows"]:
-        rows.append({**s, "source_id": s["id"], "source_type": "salary_slip" if s["source"] == "Salary earned" else "salary_payment",
-            "family": "salary", "ref": s["category"], "party_id": salary_docs.get(s["id"], {}).get("party_id"),
-            "checked_status": salary_docs.get(s["id"], {}).get("checked_status", "unchecked")})
+        rows.append({**s, "source_id": s["id"], "source_type": s.get("source_type") or ("salary_slip" if s["source"] == "Salary earned" else "salary_payment"),
+            "family": "salary", "ref": s["category"], "party_id": s.get("party_id") or salary_docs.get(s["id"], {}).get("party_id"),
+            "checked_status": s.get("checked_status") or salary_docs.get(s["id"], {}).get("checked_status", "unchecked")})
     if salary["unresolved_source_count"]:
         missing.append({"status": "Payroll allocation history unavailable", "count": salary["unresolved_source_count"]})
     for w in wallet:

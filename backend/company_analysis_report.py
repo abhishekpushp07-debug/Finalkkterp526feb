@@ -1,6 +1,7 @@
 """Q21 Detailed Company Analysis: Company Insights cards and source profit on the SAME owner rule, line by line; any line that still differs is itemised (no plug)."""
 from company_profit_report import operands, population
 from expense_report_sources import FAMILY
+from profit_rules import staff_paid_rule
 from financial_report_common import report
 from supplier_settlement import money
 
@@ -18,11 +19,13 @@ LINES = [("Govt income", ("revenue",), "rg", "income", "Gross − retention on t
           "Insights counts active sites only."),
          ("Payments to other individuals", ("payments",), "payments", "cost", "Paid to anyone except a supplier from bank, cash or a wallet.",
           "Insights counts active sites only."),
-         ("Staff advances (not yet adjusted)", ("advance",), "advance", "cost", "Kharcha on the day given until a salary absorbs it. A supplier advance is never kharcha.",
+         (FAMILY["advance"], ("advance",), "advance", "cost", "Pocket 4: kharcha on the day given, refund minus on its day. A supplier advance is never kharcha."
+          if staff_paid_rule() else "Kharcha on the day given until a salary absorbs it. A supplier advance is never kharcha.",
           "Insights counts active sites only."),
          ("PC", ("pc",), "pc", "cost", "PC entries of the site (total only outside the PC section).", "Insights counts active sites only."),
          ("Daily kharch", ("daily_kharch",), "daily_kharch", "cost", "Entry date.", "Insights counts active sites only."),
-         ("Salary (earned)", ("salary", "salary_company_level"), "salary", "cost", "Earned on the slip date, paid or not.",
+         (FAMILY["salary"], ("salary", "salary_company_level"), "salary", "cost", "Salary paid + Salary TDS deposited; earned salary is only the staff's baaki."
+          if staff_paid_rule() else "Earned on the slip date, paid or not.",
           "Insights counts active sites only."),
          ("Wallet kharch (category)", ("wallet",), "wallet", "cost", "Entry date. Money given to a party from a wallet is a payment, not counted here.", "Insights counts active sites only."),
          ("P2 commission", ("commission",), "commission", "cost", "Dated commission postings (P2 keeps its own logic).", "Insights counts active sites only."),
@@ -73,7 +76,9 @@ async def analysis_report(user, date_from=None, date_to=None, site_ids=None, inc
                       "other_income": 0.0, "bills": 0.0, "payments": 0.0, "other_cost": company_level, "total_expense": company_level,
                       "transfers": 0.0, "status_value": -company_level, "status": "Deficit"})
     return report("Detailed Company Analysis", start, end, summary,
-                  basis="Owner's rule everywhere: kharcha = what was raised / earned (bills, earned salary, earned interest), never what was paid; "
-                  "advances count until adjusted; govt income = gross − retention, deductions are kharcha that day, retention / refund is income when it comes. "
+                  basis=("Owner's rule everywhere (2026-12-07): supplier kharcha = challan / bill; every other individual = what was paid (salary paid + "
+                         "Salary TDS deposited, staff advance given minus refund); earned interest; " if staff_paid_rule() else
+                         "Owner's rule everywhere: kharcha = what was raised / earned (bills, earned salary, earned interest), never what was paid; "
+                         "advances count until adjusted; ") + "govt income = gross − retention, deductions are kharcha that day, retention / refund is income when it comes. "
                   "Each line shows the Insights card figure and the source-profit figure; they normally match. The lines add up exactly to any difference.",
                   bridge=bridge, cards=cards, sites=sites, missing_history=p["missing"])

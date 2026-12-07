@@ -737,3 +737,12 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Pehle/Baad ST7301: supplier DUES 26,15,212.07 -> 26,45,887.02 (+30,674.95, 3 suppliers); advance 1,91,261 unchanged; expense formula diff 0.
 - Tests: backend/tests/test_kharcha_p2_unbilled_challan.py (4) + test_kharcha_p2_crosscheck_iter425.py (8). Own fixture supplier 'TEST P2 Challan Supplier' (ST7301).
 - Next: Kharcha Pocket 3 (contractor/other-type payments as expense).
+
+## 2026-12-07 (f) Kharcha Pocket 3 DONE IN PREVIEW (report /app/test_reports/iteration_426.json, all pass)
+- kharcha_live.payment_query / is_kharcha_payment no longer drop cost_basis=liability_settlement: every payment to labour contractor /
+  subcontractor / bank / govt / new type (bank, cash, wallet; Payment + TDS full amount) is kharcha. Flag KHARCHA_ALL_INDIVIDUAL_PAYMENTS_V27 (OFF = old rule).
+- 'Supplier payment (sirf jaankari)' = Supplier type only (kharcha_live.info_payment_types) in card, Insights KPI, drilldown.
+- rule_v26.payment_buckets reuses kharcha_live.payment_query (Pehle/Baad sheet = live card).
+- Pehle/Baad ST7301: Non-supplier payments 2,550 -> 6,88,327; Total Expense 1,27,23,734.65 -> 1,34,09,511.65; Supplier payment info 53,10,408 -> 46,24,631. WA2606 +2,000 wallet subcontractor.
+- Drill category shows party name. Owner app total-party-dues.type / .party without type: 200 'Select a party type' (was 500).
+- Known (Pocket 5/6): WA2606 Insights/expense report add interest accrued, card does not (gap = interest_accrued).

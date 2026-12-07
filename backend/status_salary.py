@@ -1,4 +1,6 @@
-"""Current Status salary: earned V2 cost plus labelled original-source cash comparison."""
+"""Current Status salary: earned V2 cost plus labelled original-source cash comparison.
+Kharcha Pocket 4 (owner 2026-12-07, flag KHARCHA_STAFF_PAID_V27): the salary kharcha is the salary PAID (at the payment's own site split)
+plus the Salary TDS deposited with the Govt (at the slip's site); earned salary stays only the staff member's baaki."""
 from collections import defaultdict
 from fastapi import HTTPException
 from deps import db
@@ -28,7 +30,7 @@ async def salary_components(company_id, start, end, site_ids, user=None):
     parents = await bounded(db.salary_slips.find({"company_id": company_id, "id": {"$in": parent_ids},
         **salary_share_scope(actor)}, {"_id": 0})) if parent_ids else []
     parents = {row["id"]: row for row in parents}
-    by_site = defaultdict(lambda: {"earned": 0, "cash": 0, "legacy_cash": 0, "count": 0})
+    by_site = defaultdict(lambda: {"earned": 0, "cash": 0, "legacy_cash": 0, "tds_deposited": 0, "count": 0})
     rows, cash_rows, unresolved = [], [], 0
     unallocated = 0
     for slip in slips:
@@ -66,15 +68,49 @@ async def salary_components(company_id, start, end, site_ids, user=None):
                 continue
             by_site[sid]["cash"] += value
             cash_rows.append({"id": payment["id"], "site_id": sid, "date": payment["payment_date"],
-                "source": "Salary paid", "category": payment.get("staff_name") or "Payroll", "amount": value,
+                "source": "Salary paid" if value >= 0 else "Salary payment reversed", "category": payment.get("staff_name") or "Payroll", "amount": value,
+                "source_type": "salary_payment", "party_id": payment.get("staff_party_id"), "checked_status": payment.get("checked_status") or "unchecked",
                 "basis": "Original payment/slip allocation; not current staff assignment"})
             if legacy:
                 by_site[sid]["legacy_cash"] += value
                 by_site[sid]["count"] += 1
                 rows.append({**cash_rows[-1], "source": "Legacy salary cash basis"})
+    from profit_rules import staff_paid_rule
+    paid_rule = staff_paid_rule()
+    tds_rows = await tds_deposit_rows(company_id, start, end, selected) if paid_rule else []
+    for row in tds_rows:
+        by_site[row["site_id"]]["tds_deposited"] += row["amount"]
     for values in by_site.values():
-        for key in ("earned", "cash", "legacy_cash"):
-            values[key] = money(values[key])
-    return {"by_site": dict(by_site), "rows": rows, "cash_rows": cash_rows,
+        for key in ("earned", "cash", "legacy_cash", "tds_deposited"):
+            values[key] = money(values.get(key, 0))
+        values["kharcha"] = money(values["cash"] + values["tds_deposited"]) if paid_rule else money(values["earned"] + values["legacy_cash"])
+    if paid_rule:
+        kharcha_rows = cash_rows + tds_rows
+        counts = defaultdict(int)
+        for row in kharcha_rows:
+            counts[row["site_id"]] += 1
+        for sid, values in by_site.items():
+            values["count"] = counts.get(sid, 0)
+    return {"by_site": dict(by_site), "rows": kharcha_rows if paid_rule else rows, "earned_rows": rows, "cash_rows": cash_rows,
         "unresolved_source_count": unresolved, "unallocated_earned_cost": money(unallocated),
-        "basis": "Earned payroll; explicit legacy cash fallback. Paid salary shown separately."}
+        "company_level_cost": 0.0 if paid_rule else money(unallocated), "paid_rule": paid_rule,
+        "basis": ("Salary paid (payment's site split) + Salary TDS deposited; earned salary is only the staff's baaki." if paid_rule
+                  else "Earned payroll; explicit legacy cash fallback. Paid salary shown separately.")}
+
+
+async def tds_deposit_rows(company_id, start, end, selected):
+    """Salary TDS deposited with the Govt in the period, one row per slip line at the slip's site; a cancel is its own minus entry."""
+    from rejected_rule import counting
+    deposits = await bounded(db.salary_tds_deposits.find(counting({"company_id": company_id, "is_deleted": {"$ne": True},
+        "deposit_date": {"$gte": start, "$lte": end}}), {"_id": 0, "id": 1, "deposit_no": 1, "deposit_date": 1, "lines": 1, "reverses_deposit_id": 1,
+                                                       "checked_status": 1}))
+    rows = []
+    for d in deposits:
+        for x in d.get("lines") or []:
+            if x.get("site_id") in selected and money(x.get("amount") or 0):
+                rows.append({"id": d["id"], "site_id": x["site_id"], "date": d["deposit_date"],
+                             "source": "Salary TDS deposit cancelled" if d.get("reverses_deposit_id") else "Salary TDS deposited",
+                             "category": x.get("staff_name") or "Payroll", "amount": money(x["amount"]), "source_type": "salary_tds",
+                             "party_id": x.get("party_id"), "checked_status": d.get("checked_status") or "unchecked",
+                             "basis": f"{d.get('deposit_no') or ''} · Salary TDS Govt ko jama (salary ka hissa)".strip(" ·")})
+    return rows
