@@ -46,7 +46,7 @@ def test_popup_has_a_head_for_every_part_of_the_total():
 
 def test_supplier_advance_is_a_head_and_heads_add_up(step_owner):
     data, eb = read(step_owner, **FY)
-    assert eb["supplier_advance_in_total"] >= 500   # the TEST advance of pocket 7
+    assert eb["supplier_advance_in_total"] == 0   # owner 2026-12-07: the TEST advance is only shown, never in the total
     assert abs(heads_sum(eb) - eb["total"]) < 0.01, (heads_sum(eb), eb["total"])
     card = next(k["value"] for k in data["kpis"] if k.get("drilldown_type") == "cost_total_expense")
     assert card == eb["total"]

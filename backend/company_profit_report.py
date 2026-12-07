@@ -85,8 +85,8 @@ def finish(summary, missing):
     return summary
 
 
-BASIS = ("Owner's rule (2026-11-26): supplier challan is kharcha on its date and its bill adds only the difference; supplier advance counts "
-         "until a bill absorbs it; for every other individual the payment is the kharcha (their bill / challan is a dues record). "
+BASIS = ("Owner's rule (2026-11-26): supplier challan is kharcha on its date and its bill adds only the difference; supplier advance is "
+         "information only, never kharcha (owner 2026-12-07); for every other individual the payment is the kharcha (their bill / challan is a dues record). "
          "Site transfer per counterpart site: received more = kharcha, sent more = Site transfer income; transfers between the chosen sites cancel. "
          "Earned salary and accrued interest are kharcha, never what was paid. "
          "Advances count on the day given until adjusted against a bill / salary. Govt income = gross − retention; TDS / GST / other deducted are "

@@ -345,7 +345,7 @@ const SimpleReportsPage = () => {
                     <table style={{ width: '100%', fontSize: 11, borderCollapse: 'collapse' }}>
                       <thead>
                         <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)' }}>
-                          {['#','Site','Bill Value','Adv. Supplier','Non-supplier Pmts','Other Cost','PC','Transfer (inc − kh)','Total Expense','Gross Received','Income/Src','Cheque Recv','Retention','Status'].map((h, i) => (
+                          {['#','Site','Bill Value','Adv. Supplier (jaankari)','Non-supplier Pmts','Other Cost','PC','Transfer (inc − kh)','Total Expense','Gross Received','Income/Src','Cheque Recv','Retention','Status'].map((h, i) => (
                             <th key={i} style={{ padding: '8px 10px', fontSize: 8, fontWeight: 900, color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: i > 1 ? 'right' : 'left', whiteSpace: 'nowrap', borderBottom: '2px solid rgba(255,255,255,0.1)' }}>{h}</th>
                           ))}
                         </tr>

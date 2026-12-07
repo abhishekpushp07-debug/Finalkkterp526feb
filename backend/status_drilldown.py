@@ -19,9 +19,9 @@ FORMULAS = {
     "other_cost": "Daily Kharch + wallet ka category kharch + salary (bani hui) + P2 commission + BG charges + govt katautiyan. Wallet se kisi party ko diya paisa yahan nahi.",
     "pc_cost": "Is site ki PC entries ka jod (reverse hui entry minus me).",
     "total_cost": "Total expense excl suppl = Non-supplier payments + Other cost + PC.",
-    "total_expense": "Total Expense = Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha.",
+    "total_expense": "Total Expense = Bill Value + Total expense excl suppl + Site transfer kharcha. Advance to Supplier sirf jaankari hai, isme nahi.",
     "supplier_payment": "Suppliers (bill wali parties) ko diya kul payment: bank, cash, wallet. Sirf jaankari: kisi total, Status ya profit me nahi judta.",
-    "advance_to_supplier": "Supplier ko bill + bina bill wale challan se zyada diya paisa (aaj tak). Kharcha hai jab tak challan / bill isse adjust na ho.",
+    "advance_to_supplier": "Supplier ko bill + bina bill wale challan se zyada diya paisa (aaj tak). Sirf jaankari: kharcha nahi, kisi total, Status ya profit me nahi judta.",
     "transfer_kharcha": "Har dusri site ke saath: aaya maal vs bheja maal (dono dikhte hain). Aaya zyada = farak kharcha. Company card par andar ka transfer cancel ho jata hai.",
     "transfer_income": "Har dusri site ke saath: bheja maal vs aaya maal. Bheja zyada = farak Site transfer income (Income from Source se alag).",
 }
@@ -130,7 +130,8 @@ async def source_cost_detail(user, field, start, end, site_id=None):
     if field in {"bill_value", "total_expense"} and live:
         await add_supplier_bills()
     if field == "total_expense" and live:
-        await add_supplier_advances()
+        if kharcha_live.advance_in_total():
+            await add_supplier_advances()
         add_pairs("kharcha")
     if field in {"transfer_kharcha", "transfer_income"}:
         add_pairs(field.removeprefix("transfer_"))
@@ -187,7 +188,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
     return {"rows": rows, "count": len(rows), "meta": {"field": field, "label": LABELS.get(field, field.replace("_", " ").title()),
         "site_name": ", ".join(names.values()) or "No active sites", "period": {"from": start, "to": end},
         "total": total, "headline_total": headline, "reconciliation_difference": money(total - headline),
-        "info_only": field == "supplier_payment" or (field == "advance_to_supplier" and not live),
+        "info_only": field == "supplier_payment" or (field == "advance_to_supplier" and (not live or not kharcha_live.advance_in_total())),
         "formula": FORMULAS.get(field, "Same dated source components as Current Status; original site allocations, no duplicate mirrors or principal income."),
         "columns": (["site", "counterpart", "category", "total_amount", "received", "sent", "entry_count", "basis"] if field in ("transfer_kharcha", "transfer_income")
                     else ["source", "date", "category", "site", "entry_count", "total_amount", "basis", "source_id"])},

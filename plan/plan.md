@@ -1,152 +1,217 @@
-# Har Individual ka Hisaab: Business-Logic Audit, phir Challan-first Sudhaar (A–Z, module by module)
+# Kharcha ka Ek Niyam + Har Type ka Apna Hisaab (model by model, pocket by pocket)
 
-SitePe mein har party type ka hisaab owner ke tay niyam se chal raha hai ya nahi, yeh module-by-module jaancha jaayega. Party types hain: supplier, lender, labour contractor, staff, bank, govt, rented, transporter, consultant aur baaki.
-Pehle sirf audit hoga aur ek guide likhi jaayegi. App mein koi bhi badlaav har module ke liye owner ki alag haan ke baad, ek-ek karke hoga.
+SitePe mein kharcha, baaki, advance aur jama ek hi saaf niyam se chalenge. Supplier ka kharcha sirf uska challan / bill hai. Baaki har individual ka kharcha woh payment hai jo use diya gaya; lender ke case mein sirf diya hua byaaj.
+Har party type ka "dena hai" uske apne module mein, apne fields ke saath banega: maal, kaam, trip, kiraya, fees, sarkari, salary, loan. Card, ledger, dues, Insights aur reports mein ek hi number aayega; Cumulative kharcha aur Jama (wapas lena hai) alag se dikhenge.
 
 ## Kiske liye
-- **Owner:** kharcha, baaki (due) aur advance ek hi sahi niyam se, har card, report aur ledger mein ek jaise number.
-- **Checkers:** har "dena hai" wali entry aur uska challan, dono Checking mein. Koi bhi rakam bina check ke na nikle.
-- **Accountant / CA:** party-wise ledger, dues aur advance list jo challan aur payment se seedhe milte hon.
+- **Owner:** dekhta hai aaj ka asli kharcha kitna hua, har individual ka kitna baaki hai, kahan-kahan jama pada hai jo wapas lena hai, aur Cumulative kharcha kitna hai. Har jagah ek hi number.
+- **Site / office staff:** har type ki entry uske apne form mein karte hain. Wahan wahi fields hote hain jo us kaam mein lagte hain.
+- **Checkers:** har "dena hai", har payment aur wallet ka har kharch Checking se guzarta hai.
+- **Accountant / CA:** ledger, Dues & Advance Book, lender ka mool / byaaj aur jama, sab saaf alag-alag milta hai.
 
 ## Core features aur experience
 
-### 1. Owner ke tay niyam (audit inhi se naapega)
-1. **Supplier**
-   - Supplier ka challan hi **kharcha** hai, chahe bill mein convert hua ho ya nahi.
-   - Rakam: convert hone tak challan ki, aur convert ke baad bill ki.
-   - Supplier ka bill **sirf challan convert karke** banta hai, koi doosra raasta nahi.
-   - Supplier ko **payment** sirf chukaana hai. Yeh baaki kam karti hai aur dikhane ke liye hai. Kharcha nahi ginti.
-   - Supplier ka baaki / advance = bills (convert tak challan) − payments.
-2. **Baaki saare individuals**
-   - Ismein lender, labour contractor, staff, bank, govt, rented, transporter, consultant aur naye banaye types aate hain.
-   - Inki **payment hi kharcha** hai.
-   - Challan / bill sirf dikhane ke liye, aur ledger, dues aur advance list ke liye hai.
-   - Inka baaki / advance = kul bill raised − kul payment.
-3. **Har individual ka challan ban sake**
-   - Challan banate waqt pehle party type chunna, phir us type ki party (lender ki bhi).
-   - Challan ka woh type, jo bill mein convert hota hai, har type ke liye ho.
-4. **Apne module wale individuals**
-   - Jin types ka apna module hai (staff salary, labour contractor, lender, bank: audit pakka karega), unke module mein jo bhi "itna dena hai" bane, uska **apne-aap challan** challan list mein aaye.
-   - Module wali entry aur uska challan, **dono Checking mein** jaayein (jaan-boojh kar doosri jaanch).
-   - Misaal: labour contractor ka hisaab likha ki "1 crore Rahman ko dena hai". Woh entry Checking mein jaaye, uska challan apne-aap challan list mein bane, aur woh challan bhi Checking mein jaaye.
-5. **Bina apne module wale individuals** ka bill sirf challan se banega. Audit inhe "apna module nahi" likh kar alag rakhega.
-6. **Payment sirf do jagah se hogi**
-   - **Payment module:** bank wali payments.
-   - **Wallet module:** cash wali payments.
-   - Dono payment hain. Dono payment list mein dikhein, Checking Dashboard mein jaayein, aur ledger mein ginein.
-7. **Wallet ka category kharch** (bina party) Checking Dashboard mein aaye. Check sirf wahin se hoga, aur saare pending dikhenge (pehle se tay).
-8. **Company card, site card aur reports mein yeh number dikhein:**
-   - supplier ka baaki / advance
-   - lender ka baaki
-   - salary ka baaki
-   - advance
-   - baaki individuals ka baaki (= kul bill raised − kul payment)
-9. **Cumulative real kharcha (sirf dikhane ke liye)**
-   - Cumulative = aaj ka kharcha + Supplier ko chhod kar har individual ka due.
-   - Aaj ka kharcha wahi rahega: Supplier ka bill (convert tak challan), aur baaki sab ko diya paisa, chahe payment ho ya advance.
-   - Due = bill raised − payment, sirf jahan bill zyada ho. Rakam har party ki alag nikalegi, phir type-wise jodi jaayegi.
-   - **Supplier ka due nahi joda jaayega.** Woh Supplier ke bill mein pehle se shaamil hai. Misaal: bill 20 lakh, payment 15 lakh, to cumulative mein 20 lakh hi.
-   - **Advance ka koi lena-dena nahi.** Na ghatega, na judega. Ek party ka advance doosri party ka due kam nahi karega.
-   - Card par click karne par breakdown dikhega: kharcha, aur har individual type ka kul due ek-ek line mein. Har party alag nahi dikhegi.
-   - Site card par us site ka, aur company card par poori company ka.
-   - Yeh sirf dikhane wala number hai. Kisi kharcha, profit, ledger, dues list ya export total mein joda ya ghataya nahi jaayega.
-   - Kahan dikhega:
-     - Insights mein naya tab, ek saaf card ke saath
-     - company aur site ke cards
-     - company reports mein ek alag line
+### 1. Kharcha ka niyam (final, owner 7 Dec)
+- **Supplier:**
+  - Kharcha sirf challan ki rakam hai, bill banne ke baad bill ki rakam.
+  - Supplier ki koi bhi payment kharcha nahi: bank ya wallet, advance ya jama. Sab Payment list mein dikhenge, aur advance "sirf jaankari" ki tarah.
+- **Baaki har individual** (contractor, subcontractor, transporter, kiraye wala, consultant, govt, bank, staff, naye types):
+  - Jo bhi payment diya, wahi kharcha hai: payment, advance, aur jama (security deposit, EMD, kiraye ka jama). Jis din diya, usi din.
+  - Bill chahe zero ho ya kuch bhi.
+  - Unka bill / "dena hai" sirf baaki ka hisaab hai.
+- **Lender (party ya bank):**
+  - Kharcha sirf woh byaaj hai jo diya gaya.
+  - Mool ki wapsi kabhi kharcha nahi. Loan liya kabhi income nahi.
+- **Wapas aaya paisa** (advance ya jama ki wapsi): usi din minus kharcha. Yeh Other Income nahi hai.
+- **TDS:**
+  - Contractor wagairah ki "Payment + Individual TDS" ki poori rakam kharcha hai (party ka hissa + govt ka hissa). TDS jama dobara nahi judta.
+  - Salary ka TDS jo govt ko alag se jama hua, woh staff ka kharcha hai, kyunki woh salary ka hi hissa hai.
+- **Payment ke do raaste:** bank ke liye Payment module, cash ke liye Wallet. Dono Payment list mein, Checking mein aur party ke ledger mein jaate hain.
+- **Aaj jaisa rahega:** Daily Kharch, wallet ka category kharch, PC, P2 commission, BG charges, govt ki receipt se kati katautiyan, site transfer.
+- **Udaharan (koi rakam do baar nahi):**
+  - **Supplier:** challan ₹50,000, edit ke baad bill ₹52,000, payment ₹70,000 → kharcha ₹52,000. ₹18,000 advance sirf dikhega.
+  - **Contractor:** bill ₹1,00,000; payment ₹99,000 + TDS ₹1,000 → kharcha ₹1,00,000.
+  - **Staff:** advance ₹10,000 (usi din kharcha). Salary ₹30,000 bani; advance kata, ₹18,000 diya, ₹2,000 TDS govt ko → kul ₹30,000.
+  - **Lender:** loan liya ₹5,00,000 (na kharcha, na income). Wapas diya ₹5,00,000 mool + ₹50,000 byaaj → kharcha sirf ₹50,000.
+  - **Kiraya:** godam ka jama ₹1,00,000 (usi din kharcha, aur "Jama: wapas lena hai" mein). 2 saal baad wapas aaya → usi din −₹1,00,000.
 
-### 2. Business-logic audit (testing wala audit nahi)
-Har module aur har party type ke liye guide mein ek chhota panna likha jaayega:
-- **Niyam:** upar wala niyam us module par kya kehta hai.
-- **Aaj kya hota hai:** test data par naapa hua, aur code se dekha hua.
-- **Farak:** kahan niyam se alag hai, ya kya bana hi nahi.
-- **Sudhaar ka prastaav:** kya banega ya badlega, kaunsi screen aur kaunse number.
-- **Khatra:** kaunse purane number badlenge, kya frozen module chhoota hai, kya do jagah ginti ho sakti hai.
-- **Haan chahiye:** kis cheez par owner ki alag haan zaroori hai.
+### 2. Har type ka apna hisaab (model by model)
 
-### 3. A–Z soochi (har akshar ek pocket)
-| | Pocket | Kya jaancha jaayega |
-|---|---|---|
-| A | Party types | Saare types; kiska apna module hai; challan mein type-pehle chunaav |
-| B | Challan | Har type ka challan; bill wala challan type |
-| C | Challan → Bill | Supplier bill sirf convert se; challan/bill rakam ka farak |
-| D | Supplier kharcha | Site/company kharcha mein challan (convert ke baad bill) |
-| E | Supplier payment | Payment kharcha nahi, sirf chukaana |
-| F | Supplier baaki / advance | Ledger, dues/advance list, cards |
-| G | Payment module (bank) | Har type ki payment: list, Checking, ledger |
-| H | Wallet module (cash) | Party ko cash payment: payment list, Checking, ledger |
-| I | Wallet category kharch | Checking Dashboard tak pahunch |
-| J | Lender | Moolkoot/byaaj "dena hai" kahan banta hai; challan; payment = kharcha |
-| K | Labour contractor | Deal / kist ka "dena hai"; auto-challan; payment = kharcha |
-| L | Labour register | Roz ki labour entry ka hisaab |
-| M | Staff salary | Salary slip = "dena hai"; auto-challan; payment = kharcha |
-| N | Staff advance | Advance aur uski wapsi |
-| O | Bank | FD/BG charges, byaaj: "dena hai" aur payment |
-| P | Govt | Govt ka "dena hai" aur payment |
-| Q | Rented (kiraya) | Challan se bill; payment = kharcha |
-| R | Transporter, consultant, naye types | Bina module: sirf challan se bill |
-| S | P2 counterparty | P2 deal ka party hisaab niyam mein kahan baithta hai |
-| T | Opening balance | Har type ka shuru ka baaki / advance |
-| U | Party ledger | Har type ka ledger niyam se |
-| V | Dues aur advance list | Total party dues, type-wise |
-| W | Checking Dashboard | Module entry + auto-challan dono; dono payment raaste |
-| X | Company aur site card | Naye baaki / advance number; Cumulative kharcha ki line |
-| Y | Insights reports | Concurrent Supplier / Concurrent Party mein kaun aaye; naye baaki lines; naya Cumulative kharcha tab |
-| Z | Excel, CA book | Upar ke sab number exports aur CA book mein same |
+Har type ki entry uske apne form mein hoti hai. Saath mein yeh sab niyam har type par lagte hain:
+- Har entry ka apna number hota hai, aur har entry Checking mein jaati hai. Checking ke niyam: maker aur checker alag, 30 second, pehla Reject → 2nd Opinion, final Rejected kahin nahi ginta.
+- Edit karne par entry wajah aur itihaas ke saath wapas Checking mein jaati hai. Cancel bhi wajah ke saath hota hai. Delete kabhi nahi.
+- Bill ban jaane ke baad us bill ki entry nahi badalti.
+- Kharcha hamesha payment se ginta hai. Entry ya bill sirf baaki banata hai.
+
+| # | Type | Entry kahan aur kaun-se fields | "Dena hai" (bill) kaise banta hai | Kharcha |
+|---|---|---|---|---|
+| M1 | **Supplier** (maal) | Challan: item × matra × rate, GST, transport charge, gaadi no, photo. Stock badhta hai | Challan → Convert to bill (poora ya hisson mein), Kai challan ek invoice. Seedha bill kabhi nahi | Challan / bill ki rakam |
+| M2 | **Labour contractor, subcontractor** (kaam) | Labour Register: haazri (service × ginti × rate) aur kaam (service × matra × unit × rate). Deal (rate ya Fixed kist), Subcontract theka | Register se bill, Kist ka bill, Subcontract bill (aaj jaisa) | Har payment |
+| M3 | **Transporter** (gaadi bhaada) | **Trip register:** tareekh, site, gaadi no, kahan se → kahan, kya maal, supplier challan no (agar supplier ka maal), unit (trip / ton / km / din / ghanta), matra × rate (har transporter ka rate list), katauti line (diesel humne diya, nuksaan) | **Trip se bill:** ek transporter ki kai trips tick karo → ek bill. Transporter ka bill no likha jaata hai | Har payment |
+| M4 | **Kiraya** (machine, gaadi, shuttering, office, godam) | (a) **Kiraya register**, istemal ke hisaab se: tareekh, site, kya cheez, unit (ghanta / din / mahina), meter shuru-band (machine par), matra × rate, katauti line. (b) **Kiraya agreement**, fix mahina: party, site, kya cheez, mahine ki rakam, shuru ki tareekh, band ki tareekh | (a) Register se bill. (b) **Har mahine apne aap** ek "dena hai", agreement ki tareekh par; Edit button ke saath | Har payment, jama samet |
+| M5 | **Consultant** (fees) | (a) **Fee entry:** tareekh, site, kaam / stage / visit, rakam, GST, TDS. (b) **Fee agreement**, fix mahina: mahine ki fees, shuru / band ki tareekh | (a) Fee entry khud hi bill hai. (b) Har mahine apne aap, Edit button ke saath | Har payment |
+| M6 | **Govt** (sarkari dena) | **Govt demand:** tareekh, site, kis cheez ka (Royalty / Labour cess / Fees, License / Penalty / Stamp duty / EMD, Security / Doosra), demand ya challan no, rakam, aakhri tareekh | Demand khud hi bill hai | Har payment (EMD / security bhi) |
+| M7 | **Staff** (salary) | Salary module: slip (bani, katautiyan, advance ki wapsi), advance form, wallet se staff ko | Salary slip | Salary jo di + advance + wallet se diya + salary ka TDS jama |
+| M8 | **Lender** (party ya bank) | Loans module: loan liya (party ya bank), byaaj ka schedule, payment mein mool aur byaaj alag | Mool baaki + byaaj bana | Sirf diya hua byaaj |
+| M9 | **Bank** | Bank loan → M8. BG charges, FD → FD/BG module (aaj jaisa) | Alag bill page nahi | BG charges, FD ka nuksaan (aaj jaisa); bank party ko koi payment ho to woh |
+| M10 | **Naye types** (owner banaye) | Type banate waqt owner chunta hai ki yeh kis jaisa chalega: Kaam (M2), Trip (M3), Kiraya (M4), Fees (M5), Govt (M6). Phir usi ka form aur fields | Chune hue model jaisa | Har payment |
+
+**Kuch zaroori baatein:**
+- **Katauti line:** diesel ya maal humne diya aur unke bill se kata. Hamara diesel pehle hi kharcha mein gin chuka hai. Katauti se unka baaki kam hota hai, aur payment bhi kam hoti hai, isliye kharcha do baar nahi ginta.
+- **Dohra bhaada:** trip par supplier challan no daala ho aur us challan mein pehle se transport charge ho, to entry par chetavani aayegi.
+- **Govt ki katauti:** cess, royalty jaisi katauti receipt se pehle hi kati ho, to Govt demand form yaad dilayega, taaki wahi rakam dobara na likhi jaaye.
+- **Apne aap banne wala mahina:**
+  - Har mahine ka "dena hai" agreement ki shuru wali tareekh ko, poore mahine ka banta hai.
+  - Edit button se us mahine ki rakam wajah ke saath badli ja sakti hai; woh wapas Checking mein jaata hai.
+  - Agreement ki rakam aage ke mahino ke liye badli ja sakti hai, ya agreement band kiya ja sakta hai. Itihaas rehta hai.
+  - Koi mahina do baar nahi banta. Kisi raat na bane, to agli baar bache hue mahine ban jaate hain.
+- **Challan sirf Supplier ka banega.** Challan form mein party type sirf Supplier rahega.
+- **Rate list:** cheez, service aur unit Masters → Services se aate hain, aur rate list har party ki alag hoti hai (aaj jaisa).
+
+### 3. Payment ka prakar
+- Non-supplier ki payment (Payment module ya Wallet) mein chunna hoga: **Payment / Advance / Jama (wapas milega)**. TDS wale prakar aaj jaise rahenge.
+- Teeno prakar kharcha hain. Advance aur Jama apni alag list mein bhi dikhte hain, taaki pata rahe kitna wapas lena hai ya adjust hona hai.
+- **Jama wapas aaya:** usi party ke ledger mein "Jama wapas" entry (bank mein paisa aaya). Woh Checking mein jaati hai, usi din minus kharcha hoti hai, aur "lena hai" se hat jaati hai.
+- **Lender ko payment:** loan chunna aur mool / byaaj alag likhna zaroori hai (aaj bhi). Bina loan chune lender ko saadi payment nahi banegi.
+
+### 4. Jama: wapas lena hai (Current Status aur Insights)
+- **Card par ek line "Jama (wapas lena hai)",** sirf jaankari, Total Expense mein alag se nahi judti.
+- **Drilldown:** har jama ki ek line: party, site, kis cheez ka (security, EMD, kiraye ka jama), kab diya, kitna wapas aaya, kitna baaki.
+- **Saath mein, alag lines mein, aaj jaise ginte hain:** Retention (govt ke paas ruka) aur FD mein pada mool. Isse ek jagah dikh jaata hai ki kitna kahan se lena hai.
+- **Insights mein bhi yahi:** type-wise aur party-wise.
+
+### 5. Lender ka saaf hisaab
+- **Loan liya:** Loans module mein har lender (party ya bank) ke saath juda rehta hai. Kabhi income nahi.
+- **Ledger ke upar block:** Mool liya · Mool wapas · Mool baaki · Byaaj bana · Byaaj diya (= kharcha) · Byaaj baaki.
+- **Insights ki lender report:** yahi block, aur saaf likha hoga "kharcha sirf byaaj".
+
+### 6. Ledger aur dues ke rang
+- **Unchecked entry laal dikhegi.**
+- **Supplier ka bina-bill challan peela dikhega.** Yeh rang ledger, Dues & Advance Book, Total Party Dues aur Current Status ke drilldown mein hoga.
+- Bina-bill challan supplier ke baaki mein judta hai.
+- Bill banne par peeli line hat jaati hai aur bill ki line aati hai. Aadhe challan ka bill bana ho to baaki hissa peela rehta hai.
+- Har jagah ek chhoti line samjhayegi: laal = unchecked, peela = challan jiska bill nahi bana. Final Rejected naam ke saath dikhega, ginti mein nahi.
+
+### 7. Company aur site card
+- **Tabs aur unke naam wahi rahenge.** Andar ki ginti badlegi:
+  - **Bill Value:** supplier ka challan / bill.
+  - **Advance to Supplier:** sirf jaankari.
+  - **Non-supplier payments:** M2–M6, M9, M10 ki har payment, advance aur jama; staff advance; wallet se staff ko.
+  - **Other cost:** Daily Kharch, wallet category, P2, BG, govt katautiyan, aur salary. Salary ab "jo bani" ki jagah "jo di" (TDS jama samet) ginegi.
+  - **Byaaj:** diya hua byaaj.
+  - **PC, Site transfer:** aaj jaisa.
+  - **Total Expense:** upar sab ka jod.
+  - **Supplier payment (sirf jaankari):** sirf Supplier type.
+- **Nayi jaankari lines (jod mein nahi), tap karne par breakdown:**
+  - Supplier ka baaki / advance
+  - Salary baaki
+  - Lender ka mool baaki aur byaaj baaki
+  - Baaki individuals ka baaki, type-wise
+  - Jama (wapas lena hai)
+
+### 8. Insights aur reports (S–Z)
+- **Concurrent Supplier:** sirf Supplier type.
+- **Concurrent Party (Except Suppliers):** baaki har type (M2–M10).
+- **S · P2:** apne niyam par rahega.
+- **T · Opening balance:**
+  - Supplier ka opening baaki purane bills hain; uski payment kharcha nahi. Supplier ka opening advance sirf jaankari.
+  - Baaki types ka opening baaki jab chukaya jaaye, woh payment kharcha hai. Opening advance / jama (go-live se pehle diya) aaj ka kharcha nahi, par "lena hai" mein dikhega.
+- **U · Ledger:** section 5 aur 6 jaisa.
+- **V · Dues & Advance Book, Total Party Dues:** supplier mein bina-bill challan; lender ke mool aur byaaj alag column; Jama ka column; type-wise jod. Dues aur advance kabhi aapas mein nahi ghatenge.
+- **W · Checking:** naye forms (trip, kiraya, fees, govt demand, apne aap bane mahine) Checking mein jaayenge. Wallet ka category kharch Checking Dashboard mein aayega, saare pending, sirf wahin se check hoga. Roznamcha Expense Review sirf dekhne ke liye rahega.
+- **X · Card:** section 4 aur 7.
+- **Y · Insights:** upar ke reports, lender block, Jama, aur naya tab Cumulative.
+- **Z · Exports aur baaki screens:**
+  - Excel / PDF, Universal Book, Expense reports, Site Trace, drilldowns, Android owner app aur Client portal, sab mein wahi number.
+  - Purani P&L ginti (Site Performance, Profit Settings) bhi isi niyam par aayegi.
+  - CA Book aaj jaisa rahega.
+
+### 9. Cumulative real kharcha (sirf dikhane ke liye)
+- **Cumulative = aaj ka kharcha + har non-supplier individual ka due.**
+- **Due kaise nikalega:**
+  - Har party ka alag nikalega, sirf jahan "dena hai" payment se zyada ho. Phir type-wise joda jaayega.
+  - Staff: salary bani − di.
+  - M2–M6, M10: bill / "dena hai" − payment.
+  - Lender: sirf byaaj baaki. Mool baaki sirf jaankari ki line hai, jod mein nahi.
+- **Supplier ka due nahi judega,** woh uske bill mein pehle se hai.
+- **Advance aur jama ka lena-dena nahi.** Ek party ka advance doosri ka due kam nahi karega.
+- **Drilldown:** aaj ka kharcha, phir har type ka kul due ek line mein. Misaal: "Staff: ₹48 lakh dena baaki".
+- **Kahan dikhega:** site card, company card, Insights ka naya tab, aur company reports mein ek alag line. Kisi kharcha, profit, ledger ya export ke jod mein nahi judega.
 
 ## User flow
-1. Owner plan ko haan karta hai.
-2. Audit A se Z tak chalta hai. App mein kuch nahi badalta.
-3. Har kuch pockets ke baad owner ko 2–4 line ka Hinglish saar milta hai: kya sahi mila, kya farak mila.
-4. Audit poora hone par guide taiyaar hoti hai. Usmein har module ka panna aur sudhaar ke phases hote hain, saath mein har phase mein kya banega.
-5. Owner guide dekh kar ek-ek module ke sudhaar ko haan karta hai. Pehla module Supplier hoga.
-6. Har sudhaar Preview mein banta hai, jaancha jaata hai, aur owner ke publish karne par hi Live par jaata hai.
+1. Owner yeh plan haan karta hai.
+2. Har pocket se pehle Preview ke test data par Pehle / Baad dikhaya jaata hai: purana number, naya number, farq aur wajah. Naye form wale pockets mein form ka naksha (fields) bhi.
+3. Pocket Preview mein banta hai aur jaancha jaata hai. Owner ko 2–4 line ka saar milta hai.
+4. Agla pocket owner ke "aage badho" ke baad hi shuru hota hai. Ek pocket doosre ko nahi chhoota.
+5. Live par sab tabhi jaata hai jab owner publish kare.
 
 ## UI/UX feel
-- Audit ke dauraan app ki koi screen, shabd, button ya number nahi badlega.
-- Guide saral Hinglish mein hogi. Har module ka ek chhota panna hoga: Niyam / Aaj / Farak / Sudhaar / Khatra / Haan chahiye.
-- Baad ke sudhaar maujooda screens mein hi judenge. Naya sirf wahi aayega jo niyam ke liye zaroori ho, jaise auto-challan ka nishaan aur cards ke naye baaki / advance number.
+- Aaj ki screens, tabs, button aur naam waise hi rahenge. Koi screen nahi hategi.
+- **Naye form** aaj ke Labour Register jaise saaf aur chhote hain, aur phone par aaram se bhare ja sakte hain:
+  - Pehle site aur party chuno; phir sirf usi type ke fields aate hain.
+  - Rate list se rate apne aap aata hai.
+  - Neeche jod dikhta hai.
+- **Rang:** laal = unchecked, peela = bina-bill challan, halka grey = "sirf jaankari, jod mein nahi".
+- **Lender block, Jama aur baaki ki lines** chhote saaf dabbe hain, card ke aaj ke roop mein.
+- Saare shabd saral Hinglish mein.
 
 ## Implementation phases
 
-### Phase 1 — MVP (abhi): Business-logic audit + guide
-- A se Z tak har pocket ka audit. Test data aur code dono se naapa jaayega, sirf padhna.
-- Har pocket ka panna guide mein usi waqt likha jaayega.
-- Ant mein guide ke saath Phase 2 ka kram aur har module ka "kya banega" owner ko diya jaayega.
-- App, data, Live, kuch nahi badlega.
+### Phase 1 — MVP (ab banega): kharcha ka niyam har jagah (sirf ginti; koi naya form nahi)
+Har pocket ek hi jagah ka niyam badalta hai, taaki card, Insights, Universal Book, expense reports, drilldowns aur Excel saath mein badlein.
+1. **Supplier advance:** sirf jaankari, Total Expense se bahar (Preview ST7301 mein lagbhag ₹1,91,261 kam).
+2. **Supplier ka bina-bill challan:** baaki mein judega. Peela rang ledger, dues reports aur Current Status drilldown mein; unchecked entry laal.
+3. **Contractor, subcontractor, bank, govt aur naye types:**
+   - Har payment (bank aur wallet), advance samet, kharcha banegi.
+   - "Payment + TDS" ki poori rakam ginegi.
+   - Aaj yeh kahin nahi ginta; ST7301 mein ₹6,55,777 jud jaayega.
+4. **Staff:**
+   - Salary jo di + advance (wapsi minus) + wallet se diya + salary TDS jama, yeh sab kharcha.
+   - "Salary bani" sirf baaki mein.
+5. **Lender (party aur bank):**
+   - Sirf diya hua byaaj kharcha. Mool ki wapsi kabhi nahi.
+   - Lender ko bina loan chune saadi payment band.
+   - Ledger aur Insights mein lender block.
+6. **Milaan:** purani P&L ginti bhi isi niyam par. Har screen ka number ek-doosre se milaya jaayega.
 
-### Phase 2 — Module-by-module sudhaar (har module ki alag haan ke baad)
-- Kram:
-  1. Supplier (C, D, E, F aur Y ka supplier hissa)
-  2. Lender (J)
-  3. Labour contractor (K, L)
-  4. Staff salary aur advance (M, N)
-  5. Bank aur Govt (O, P)
-  6. Rented, transporter, consultant aur naye types (Q, R)
-  7. Wallet (H, I)
-- Har module ek alag pocket hai. Pehle owner ko bataya jaayega ki kya banega, phir Preview mein banega aur jaancha jaayega. Doosra module tabhi shuru hoga jab pehla pakka ho.
+### Phase 2 — Har type ka apna hisaab + reports
+Ek model = ek pocket, is kram mein:
+1. **Payment ka prakar Payment / Advance / Jama;** "Jama wapas" entry; card aur Insights par "Jama (wapas lena hai)" drilldown ke saath.
+2. **Challan sirf Supplier;** Party Types mein har type ka "hisaab ka tareeka" (naye types ke liye chunaav).
+3. **Transporter:** Trip register → Trip se bill.
+4. **Kiraya:** Kiraya register (istemal) aur Kiraya agreement (har mahine apne aap, Edit button).
+5. **Consultant:** Fee entry aur Fee agreement (har mahine apne aap, Edit button).
+6. **Govt:** Govt demand.
+7. **Reports:**
+   - Insights grouping: Supplier report mein sirf Supplier, baaki sab Except Suppliers mein.
+   - Card par baaki ki lines.
+   - Dues book mein lender ke mool / byaaj aur jama ke column.
+8. **Wallet:** category kharch Checking Dashboard mein.
 
-### Phase 3 — Sab ek saath jode
-- Ek universal tareeka: kisi bhi module ka "dena hai" apne-aap challan banaye (W).
-- Company aur site card, aur Insights reports mein saare naye baaki / advance number (X, Y).
-- **Cumulative real kharcha:**
-  - Insights mein naya tab, breakdown ke saath.
-  - Company aur site card par ek line.
-  - Company reports mein ek alag line.
-  - Sirf dikhane ke liye, kisi total mein nahi judega (X, Y).
-- Ledger, dues/advance list, Excel aur CA book ka aapas mein milaan (T, U, V, Z).
+### Phase 3 — Cumulative real kharcha
+- **Kahan:** Insights mein naya tab, company aur site card par ek line, company reports mein alag line.
+- **Drilldown:** type-wise due.
+- Sirf dikhane ke liye; kisi total mein nahi judega.
 
 ## Assumptions (jo faisle bina pooche liye gaye)
-- "Audit" ka matlab owner wala business-logic audit hai: tay niyam ke hisaab se app chal raha hai ya nahi. Yeh testing wala audit nahi hai.
-- Audit Preview ke test data aur code par hoga. Koi entry banegi, badlegi ya delete nahi hogi.
-- Bank aur Govt "baaki individuals" ke niyam par chalenge: payment kharcha, bill / challan dikhane aur baaki ke liye (owner ka jawab).
-- Supplier ka kharcha aur baaki: convert tak challan ki rakam, convert ke baad bill ki rakam (owner ka jawab).
-- Cumulative kharcha mein due har party ka alag nikal kar type-wise joda jaayega. Ek party ka advance doosri party ka due kam nahi karega (owner: "advance ko bhool jao").
-- Cumulative kharcha Phase 3 mein banega. Uske liye zaroori aaj ke kharcha aur due ke number Phase 1 ke audit (X, Y) mein pehle hi naap liye jaayenge.
-- Frozen modules (Labour Deals, Loans, Roznamcha, Salary, Bills / Payments entry aadi) audit mein sirf padhe jaayenge. Phase 2 mein unke andar ka koi bhi badlaav us module ki alag haan ke baad hi hoga.
-- Jab Phase 2 mein koi niyam badlega, to woh poore purane test data par bhi lagega, kyunki asli entries 1 Jan 2027 se shuru hongi.
-- Pehle tay hua "Wallet kharch Checking mein" (sirf Checking se check, saare pending) Phase 2 ke Wallet pocket mein banega, audit ke baad.
-- "Concurrent Supplier / Concurrent Party" reports ka grouping badlaav audit (Y) ke baad Supplier pocket mein tay hoga.
-- Tez cache (Upstash Oregon database) aur CEO login ke chhote-bade akshar wala sudhaar is plan ka hissa nahi hain. Woh alag rehte hain.
-- Pichhla Lean audit plan /app/plan/lean_audit_plan_2026-12.md mein surakshit hai.
-- Saara kaam Preview mein hoga. Live par sirf owner ke publish karne par jaayega.
+- **Advance ya jama wapas aaye** to usi din minus kharcha hai, Other Income nahi.
+- **Salary ki doosri katautiyan** (jaise PF) tab kharcha hongi jab unki jama-payment ki entry hogi. Tab tak woh staff ke baaki mein nahi dikhti (aaj bhi nahi).
+- **Bank ka alag bill page nahi banega:** bank loan Loans mein, BG / FD apne module mein.
+- **Jama ke drilldown mein Retention aur FD** aaj ki ginti se hi alag lines mein dikhenge. Inki ginti nahi badlegi.
+- **Apne aap banne wala mahina** agreement ki shuru wali tareekh ke din, poore mahine ka banega (aadhe mahine ka hisaab nahi). Farq ho to Edit button se.
+- **Transporter ka bill** kai sites ki trips le sakta hai; har site ka hissa usi site ka baaki banta hai.
+- **Fee entry aur Govt demand** khud hi bill hain (alag "bill banao" step nahi).
+- **Aaj ke types ka model apne aap:** labour contractor aur subcontractor → Kaam, government → Govt, bank → Bank. Live ke owner-banaye types (transporter, consultant, rented) ko naam ke hisaab se Trip, Fees aur Kiraya diya jaayega; owner Party Types mein badal sakta hai.
+- **Labour Register** aaj jaise chalta rahega. Contractor / subcontractor ka seedha bill band rahega.
+- **Card ke tabs ke naam aur jagah nahi badlenge.** Sirf salary "di" se ginegi, aur advance to supplier sirf jaankari banega.
+- **Payment reversal** minus mein ginega. Pending aur 2nd Opinion ginte hain; final Rejected kahin nahi (golden rule).
+- Loan liya kabhi income nahi hai. Other Income ki list mein "loan" aaj bhi nahi hai.
+- Preview mein Supplier ke alawa kisi ka challan nahi hai, isliye challan form Supplier tak seemit karne se koi purani entry nahi hilegi.
+- **Frozen modules:** Salary, Loans, Labour Deals, Roznamcha, Bills / Payments entry, Ledgers page aur Company Report.
+  - Inke andar ka niyam nahi badlega. Sirf kharcha ki ginti, rang, lender block, payment ka prakar, aur yeh roktein badlengi: challan sirf Supplier, aur lender ki saadi payment band.
+  - Is plan par owner ki haan inhi badlaavon ki manzoori maani jaayegi.
+- Naya niyam purane test data par bhi lagega. Asli entries 1 Jan 2027 se shuru hongi.
+- Pehle / Baad ke number Preview test company ST7301 (wallet ke liye WA2606) par dikhaye jaayenge. Live par kuch nahi hoga jab tak owner publish na kare.
+- Cumulative aur Jama sirf dikhane ke number hain.
+- ElevenLabs voice entry, tez cache (Upstash Oregon) aur CEO login ke chhote-bade akshar wala sudhaar is plan ka hissa nahi hain.
+- Pichhla audit: `/app/plan/plan_individual_audit_2026-12-07_done.md` aur `/app/memory/audit/individual/GUIDE_PHASE1.md`.

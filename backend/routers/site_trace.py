@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 
 from deps import get_current_user
+from kharcha_live import advance_in_total
 from supplier_settlement import money
 from transaction_queries import site_scope
 
@@ -69,14 +70,14 @@ async def build_trace(user, site_id, date_from, date_to, with_rows=False):
         return line
     out = await asyncio.gather(*(one(*spec) for spec in lines))
     revenue = card.get("effective_revenue") or 0
+    adv = [("Advance to Supplier", card.get("advance_to_supplier") or 0)] if advance_in_total() else []   # owner 2026-12-07: only shown
     bridges = [bridge("Total expense excl suppl = Non-supplier payments + Other cost + PC", card.get("total_cost") or 0,
                       [("Non-supplier payments", card.get("non_supplier_cost") or 0), ("Other cost", card.get("other_cost") or 0),
                        ("PC", card.get("pc_cost") or 0)]),
-               # The cards' own rule (owner 2026-11-26, dashboard_widgets): Total Expense also holds Advance to Supplier and
-               # Site transfer kharcha, and Status adds Site transfer income.
-               bridge("Total Expense = Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha",
+               # The cards' own rule (dashboard_widgets): Total Expense also holds Site transfer kharcha, and Status adds Site transfer income.
+               bridge(f"Total Expense = Bill Value{' + Advance to Supplier' if adv else ''} + Total expense excl suppl + Site transfer kharcha",
                       card.get("total_expense") or 0,
-                      [("Bill Value", card.get("total_bill_value") or 0), ("Advance to Supplier", card.get("advance_to_supplier") or 0),
+                      [("Bill Value", card.get("total_bill_value") or 0), *adv,
                        ("Total expense excl suppl", card.get("total_cost") or 0), ("Site transfer kharcha", card.get("transfer_kharcha") or 0)]),
                bridge("Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense", card.get("status_value") or 0,
                       [("Recognised Govt Revenue", revenue), ("Other Income", card.get("income_from_source") or 0),

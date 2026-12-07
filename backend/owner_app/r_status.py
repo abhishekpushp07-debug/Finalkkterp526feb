@@ -2,6 +2,7 @@
 Website: /company-report. Every figure is the website endpoint's own figure; only the two screen sums the website itself adds are added here."""
 from datetime import date
 
+from kharcha_live import advance_in_total
 from . import kit
 from .kit import F, b, cols, open_link
 
@@ -44,10 +45,16 @@ def day(text):
     return date.fromisoformat(text[:10]).strftime("%d %b %Y") if text else "-"
 
 
+def role_of(field, role):
+    """Owner 2026-12-07: Advance to Supplier is information only, like Supplier payment."""
+    return "info" if field == "advance_to_supplier" and not advance_in_total() else role
+
+
 def card(row, company, span, site_id, can_pc):
     """The tabs of one card, in the screen's order. Tapping a tab opens the entries behind it."""
     out = []
     for label, field, drill, zero, role, only_company in TABS:
+        role = role_of(field, role)
         if only_company and not company:
             continue
         value = (row.get("company_other_cost") or row.get("other_cost")) if company and field == "other_cost" else row.get(field)
@@ -125,7 +132,7 @@ async def status(ask):
                          b.tile("= Company status", g.get("status_value"), M, "green")],
                         "Inactive sites · closed for new photos · every rupee still counted")] if segments and any(r.get("site_status") == "inactive" for r in rows) else []
     with_salary = g.get("calculation_basis") == "earned_source_cost_v162" or g.get("salary_earned") is not None
-    lines = [("status_value", "Status", False), *[(field, label + (" (sirf jaankari)" if role == "info" else ""), only) for label, field, _, _, role, only in TABS],
+    lines = [("status_value", "Status", False), *[(field, label + (" (sirf jaankari)" if role_of(field, role) == "info" else ""), only) for label, field, _, _, role, only in TABS],
              *([("salary_earned", "Salary earned", False), ("salary_paid", "Salary paid", False), ("salary_basis_difference", "Salary basis difference", False),
                 ("cash_salary_status_value", "Status · cash-salary comparison", False)] if with_salary else [])]
 

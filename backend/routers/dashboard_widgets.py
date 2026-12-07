@@ -43,7 +43,7 @@ DRILLDOWN_FIELD_ENUM = {
     "total_expense",        # Data #10
     "pc_cost",              # PC (govt officers) — kharcha
     "supplier_payment",     # showcase only
-    "advance_to_supplier",  # kharcha since rule v26 (paid beyond bill + unbilled challan)
+    "advance_to_supplier",  # paid beyond bill + unbilled challan; information only since 2026-12-07
     "transfer_kharcha",     # rule v26: per-counterpart received > sent
     "transfer_income",      # rule v26: per-counterpart sent > received (not Income from Source)
     "retention_money",      # Company KPI (from govt_receipts)
@@ -150,6 +150,7 @@ async def _compute_partb_site_table(
     # Owner rule 2026-11-26 (kharcha_live): supplier challan → bill difference, supplier advance, every other individual's
     # payment and per-counterpart site transfers replace the old bill / payment reads; rule="v25" keeps the old card for the Pehle / Baad sheet.
     live_rule = rule != "v25"
+    adv_in_total = kharcha_live.advance_in_total()
     (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, transfer_moves),
      rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid, live_parts) = await asyncio.gather(
         asyncio.sleep(0, []) if live_rule else db.bills.aggregate([
@@ -332,9 +333,9 @@ async def _compute_partb_site_table(
 
         # Data #9: status uses effective_revenue (Gross-Retention) since other_cost now includes govt deductions
         if lv is not None:
-            # Total Expense = Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha;
+            # Total Expense = Bill Value + Total expense excl suppl + Site transfer kharcha (Advance to Supplier only shown, owner 2026-12-07);
             # Status = Recognised revenue + Income from Source + Site transfer income − Total Expense.
-            s_total_expense = round(s_bills + s_sup_advance + s_total_cost + s_t_kharcha, 2)
+            s_total_expense = round(s_bills + (s_sup_advance if adv_in_total else 0) + s_total_cost + s_t_kharcha, 2)
             s_transfer_net = round(s_t_income - s_t_kharcha, 2)
             s_status = round(s_effective_revenue + s_income + s_t_income - s_total_expense, 2)
         elif s_transfer_net >= 0:
@@ -653,11 +654,11 @@ async def dashboard_current_status_contract_v1(
                 "total_cost": "Total expense excl suppl = non_supplier_cost + other_cost + pc_cost. Composite — drilldown shows all three.",
                 "pc_cost": "PC (govt officers) entries of the site. Names only with a PC right.",
                 "supplier_payment": "Showcase only: all payments to bill-raising parties. Never in any total.",
-                "advance_to_supplier": "Paid more than billed. Part of Total Expense under the live rule (2026-11-26).",
+                "advance_to_supplier": "Paid more than bill + un-billed challan. Information only since 2026-12-07: never in Total Expense or Status.",
                 "gross_received": "Direct. Source: receipt records (gross_amount).",
                 "cheque_received": "Direct. Source: receipt records (cheque_amount).",
                 "income_from_source": "Direct. Source: other income records (total_amount).",
-                "total_expense": "total_bill_value + advance_to_supplier + total_cost + transfer_kharcha (live rule 2026-11-26). Composite.",
+                "total_expense": "total_bill_value + total_cost + transfer_kharcha (owner rule 2026-12-07; Advance to Supplier is information only). Composite.",
                 "retention_money": "Company KPI. Source: receipt records (retention field).",
                 "p2_receivables": "Company KPI. Source: receivable deal records.",
                 "bg_amount": "Company KPI. Source: guarantee records.",

@@ -12,7 +12,7 @@ LINES = [("Govt income", ("revenue",), "rg", "income", "Gross − retention on t
           "Insights counts active sites only."),
          ("Supplier challans / bills", ("supplier_bills",), "supplier_bills", "cost", "Challan = kharcha on its date; its bill adds only the difference.",
           "Insights counts active sites only."),
-         ("Advance to supplier", ("supplier_advance",), "supplier_advance", "cost", "Paid beyond bill + un-billed challan; kharcha until a bill absorbs it.",
+         ("Advance to supplier", ("supplier_advance",), "supplier_advance", "cost", "Paid beyond bill + un-billed challan; information only since 2026-12-07, so 0 here.",
           "Insights counts active sites only."),
          ("Site transfer kharcha", ("site_transfer",), "site_transfer", "cost", "Received more from a site outside the selection than sent to it.",
           "Insights counts active sites only."),

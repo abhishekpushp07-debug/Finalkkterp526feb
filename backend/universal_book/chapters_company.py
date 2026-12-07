@@ -4,6 +4,7 @@ import re
 from collections import defaultdict
 
 from . import blocks as b
+from kharcha_live import advance_in_total
 from .filters import describe, period_text
 
 TABS = [("Financials", ["Revenue", "Current Reports", "Payments", "Cost"]), ("Status", ["Profit", "Dues", "Salary", "Analysis"]),
@@ -77,9 +78,11 @@ async def summary(ctx):
     due = sorted((-p["subtotal"]["balance"] for p in pos["parties"] if p["subtotal"]["balance_remarks"] == "DUE"), reverse=True)
     adv = [p["subtotal"]["balance"] for p in pos["parties"] if p["subtotal"]["balance_remarks"] == "ADVANCE"]
     sites = sorted(st["sites"], key=lambda s: s.get("status_value") or 0)
-    points = [f"Total expense {money(t.get('total_expense'))}: bills {money(t.get('total_bill_value'))}, advance to supplier {money(t.get('advance_to_supplier'))}, "
-              f"other cost {money(t.get('other_cost'))}, payments to other individuals {money(t.get('non_supplier_cost'))}, PC {money(t.get('pc_cost'))}"
-              + (f", site transfer kharcha {money(t.get('transfer_kharcha'))}" if t.get("transfer_kharcha") else "") + ".",
+    points = [f"Total expense {money(t.get('total_expense'))}: bills {money(t.get('total_bill_value'))}, "
+              + (f"advance to supplier {money(t.get('advance_to_supplier'))}, " if advance_in_total() else "")
+              + f"other cost {money(t.get('other_cost'))}, payments to other individuals {money(t.get('non_supplier_cost'))}, PC {money(t.get('pc_cost'))}"
+              + (f", site transfer kharcha {money(t.get('transfer_kharcha'))}" if t.get("transfer_kharcha") else "") + "."
+              + ("" if advance_in_total() or not t.get("advance_to_supplier") else f" Advance to supplier {money(t.get('advance_to_supplier'))} is information only, not kharcha."),
               due and f"{b.many(len(due), 'party is', 'parties are')} due {money(sum(due))}" + (f"; the top 3 hold {sum(due[:3]) / sum(due) * 100:.1f} % of it." if len(due) > 3 else "."),
               adv and f"{b.many(len(adv), 'party holds', 'parties hold')} an advance of {money(sum(adv))}.",
               stock["total_items"] and f"Stock on hand is worth {money(stock['total_stock_value'])} across {b.many(stock['total_items'], 'item')}.",

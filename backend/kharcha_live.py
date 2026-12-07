@@ -1,6 +1,6 @@
 """Live kharcha rule (owner approved 2026-11-26 after the Pehle / Baad sheet; guideline Pocket 1).
 Supplier: challan = kharcha on its date; its bill adds only the difference on the bill date. Supplier advance = paid
-beyond bill + un-billed challan (kharcha until absorbed). Every other individual: the payment is the kharcha (their
+beyond bill + un-billed challan (only shown since 2026-12-07, see advance_in_total). Every other individual: the payment is the kharcha (their
 challan / bill / register entry is a dues record). Site transfer: per counterpart site, received vs sent; the net is
 kharcha (received more) or Site transfer income (sent more) — separate from Income from Source; company effect 0.
 All reads are bounded by period, sites or parties (no whole-company scans)."""
@@ -25,6 +25,12 @@ CHALLAN_FIELDS = {"_id": 0, "id": 1, "challan_no": 1, "site_id": 1, "challan_dat
                   "line_items.quantity": 1, "line_items.amount": 1, "line_items.rate": 1}
 BILL_FIELDS = {"_id": 0, "id": 1, "bill_no": 1, "site_id": 1, "bill_date": 1, "grand_total": 1, "total_amount": 1, "party_id": 1,
                "party_type": 1, "bill_type": 1, "source_challan_id": 1, "source_challan_lines": 1, "created_at": 1, "checked_status": 1}
+
+
+def advance_in_total():
+    """Owner 2026-12-07: a supplier advance is only shown, never kharcha. The flag OFF brings back the 26 Nov rule."""
+    from feature_flags import flag_enabled
+    return not flag_enabled("KHARCHA_SUPPLIER_ADVANCE_INFO_V27")
 
 
 def _kind(doc, kinds):
@@ -245,7 +251,7 @@ async def expense_rows(cid, start, end, scope, site_ids, names):
                 "category": category, "checked_status": e.get("checked_status", "unchecked")}
     cost = [line(e, "supplier_bills", e["label"]) for e in events]
     cost += [{**line(a, "supplier_advance", "Advance to supplier"), "basis": "Supplier ko bill + challan se zyada diya (aaj tak); bill aane par bill ginega"}
-             for a in advances]
+             for a in advances] if advance_in_total() else []
     pairs = transfer_pairs(moves, await site_names(cid, moves, names))
     income = []
     for p in boundary_pairs([{"site_id": sid, "site_name": names.get(sid, ""), "transfer_pairs": pairs.get(sid, [])} for sid in site_ids], site_ids):

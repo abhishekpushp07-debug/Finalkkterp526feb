@@ -21,6 +21,7 @@ logger = logging.getLogger("feature_flags")
 # ─────────────────────────────────────────────────────────────────────────────
 FLAG_REGISTRY: dict = {
     "SITE_PROFIT_ONE_PASS_V1":                ("ENABLED",  "Speed: per-site profit reads every source once for all sites (same figures); DISABLED = old oracle-per-site path", "2026-11-23"),
+    "KHARCHA_SUPPLIER_ADVANCE_INFO_V27":      ("ENABLED",  "Owner 2026-12-07: Advance to Supplier is only shown (sirf jaankari), never in Total Expense / Status / profit; DISABLED = 26 Nov rule", "2026-12-07"),
     "SPECIAL_EXPENSE_SEPARATE_V1":            ("ENABLED",  "Budget Special Expense shown as its own Insights cards / column; never added into Total Expense", "2026-11-20"),
     # ── Phase 1: Canonical Party Reports (Dec 2025) ─────────────────────────
     "PARTY_LENDER_INTEREST_CANONICAL_V2":     ("ENABLED",  "C5: loans_v2 + loan_schedule_v2 instead of orphaned collections", "2025-12-01"),

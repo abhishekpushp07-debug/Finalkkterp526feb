@@ -53,7 +53,7 @@ const LOCAL_DEFAULT_SPEC = {
     { key: 'transfer_income', label_en: 'Site transfer income', format: 'money', order: 65, clickable: true, drilldown_key: 'transfer_income' },
     { key: 'total_cost', label_en: 'Total expense excl suppl', format: 'money', order: 50, clickable: true, drilldown_key: 'total_cost' },
     { key: 'supplier_payment', label_en: 'Supplier payment', format: 'money', order: 104, clickable: true, drilldown_key: 'supplier_payment', info_only: true },
-    { key: 'advance_to_supplier', label_en: 'Advance to Supplier', format: 'money', order: 15, clickable: true, drilldown_key: 'advance_to_supplier' },
+    { key: 'advance_to_supplier', label_en: 'Advance to Supplier', format: 'money', order: 15, clickable: true, drilldown_key: 'advance_to_supplier', info_only: true },
     { key: 'total_expense', label_en: 'Total Expense', format: 'money', order: 60, clickable: true, drilldown_key: 'total_expense' },
     { key: 'gross_received', label_en: 'Gross Received', format: 'money', order: 70, clickable: true, drilldown_key: 'gross_received' },
     { key: 'cheque_received', label_en: 'Cheque Received', format: 'money', order: 80, clickable: true, drilldown_key: 'cheque_received' },
@@ -1918,7 +1918,7 @@ const CompanyReportPage = () => {
     const t = data.grand_totals || {};
     const sitesShown = data.site_table || [];
     const withSalary = t.calculation_basis === 'earned_source_cost_v162' || t.salary_earned !== undefined;
-    const lines = [['Status', r => r.status_value], ['Bill Value', r => r.total_bill_value], ['Advance to Supplier', r => r.advance_to_supplier],
+    const lines = [['Status', r => r.status_value], ['Bill Value', r => r.total_bill_value], ['Advance to Supplier (sirf jaankari)', r => r.advance_to_supplier],
       ['Non-supplier payments', r => r.non_supplier_cost],
       ['Other cost', (r, grand) => (grand ? r.company_other_cost || r.other_cost : r.other_cost)], ['PC', r => r.pc_cost], ['Total expense excl suppl', r => r.total_cost],
       ['Site transfer kharcha', r => r.transfer_kharcha], ['Total Expense', r => r.total_expense], ['Site transfer income', r => r.transfer_income],
@@ -2201,7 +2201,7 @@ const CompanyReportPage = () => {
                           onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
                           rows={[
                             { l:'Bill Value',             v:g2.total_bill_value,                                        c:'#7c3aed', field:'bill_value' },
-                            { l:'Advance to Supplier',    v:g2.advance_to_supplier||0,                                  c:'#6d28d9', field:'advance_to_supplier' },
+                            { l:'Advance to Supplier',    v:g2.advance_to_supplier||0,                                  c:'#6d28d9', field:'advance_to_supplier', info:true },
                             { l:'Non-supplier payments',  v:g2.non_supplier_cost,                                       c:'#0891b2', field:'non_supplier_cost' },
                             { l:'Other cost',             v:g2.company_other_cost||g2.other_cost,                       c:'#d97706', field:'other_cost' },
                             { l:'PC',                     v:g2.pc_cost||0,                                              c:'#57534e', field:'pc_cost', lock:!canSeePc },
@@ -2277,7 +2277,7 @@ const CompanyReportPage = () => {
                                 onDrill={(field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name })}
                                 rows={[
                                   { l:'Bill Value',         v:s.total_bill_value,     c:'#7c3aed', field:'bill_value' },
-                                  { l:'Advance to Supplier', v:s.advance_to_supplier||0, c:'#6d28d9', field:'advance_to_supplier' },
+                                  { l:'Advance to Supplier', v:s.advance_to_supplier||0, c:'#6d28d9', field:'advance_to_supplier', info:true },
                                   { l:'Non-supplier payments', v:s.non_supplier_cost, c:'#0891b2', field:'non_supplier_cost' },
                                   { l:'Other cost',         v:s.other_cost,           c:'#d97706', field:'other_cost' },
                                   { l:'PC',                 v:s.pc_cost||0,           c:'#57534e', field:'pc_cost', lock:!canSeePc },
@@ -2321,7 +2321,7 @@ const CompanyReportPage = () => {
                         </div>
                         <div style={{ padding: 10, borderRadius: 10, background: '#fff1f2', border: '1px solid #fecdd3' }}>
                           <p style={{ fontSize: 9, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>Total Expense</p>
-                          <p data-testid="total-expense-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha</p>
+                          <p data-testid="total-expense-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Bill Value + Total expense excl suppl + Site transfer kharcha · Advance to Supplier sirf jaankari</p>
                         </div>
                       </div>
                       <p data-testid="transfer-rule-note" style={{ fontSize: 10, color: '#64748b', lineHeight: 1.6, margin: '10px 0 0' }}>

@@ -74,7 +74,7 @@ def test_site_card_follows_new_rule(t):
     assert (x["transfer_kharcha"], x["transfer_income"]) == (6000.0, 3000.0)
     pairs = {p["site"]: (p["received"], p["sent"], p["net"], p["counted_as"]) for p in x["transfer_pairs"]}
     assert pairs == {"Site Y": (10000.0, 4000.0, 6000.0, "kharcha"), "Site Z": (2000.0, 5000.0, 3000.0, "income")}
-    assert x["total_expense"] == 132000.0 + 68000.0 + 53000.0 + 6000.0
+    assert x["total_expense"] == 132000.0 + 53000.0 + 6000.0   # advance 68,000 shown, not counted (owner 2026-12-07)
     assert x["status_value"] == 3000.0 - x["total_expense"]
     assert (sites[t["Y"]]["transfer_income"], sites[t["Z"]]["transfer_kharcha"]) == (6000.0, 3000.0)
 
@@ -149,6 +149,6 @@ def test_source_profit_reports_follow_the_same_rule(t, chosen):
     assert net["summary"]["net_profit"] == totals["status_value"]
     families = {f["family"]: f["amount"] for f in net["cost_families"]}
     assert families["Supplier challans / bills"] == round(sum(s["total_bill_value"] for s in sites.values()), 2)
-    assert families["Advance to supplier"] == 68000.0
+    assert families.get("Advance to supplier", 0.0) == 0.0   # owner 2026-12-07: supplier advance only shown
     assert families.get("Site transfer kharcha", 0.0) == totals["transfer_kharcha"]
     assert net["summary"]["site_transfer_income"] == totals["transfer_income"]
