@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 from deps import db, get_payable_party_types
 from opening_contracts import opening_signed
-from profit_rules import COST_MIRROR_MODULES, WALLET_SPEND
+from profit_rules import WALLET_SPEND
 from status_transfers import transfer_components
 from supplier_settlement import money, external_bill_query
 from rejected_rule import counting
@@ -134,12 +134,9 @@ async def supplier_advance_rows(cid, events, df, dt, site_ids):
 
 async def payment_buckets(cid, df, dt, site_ids, old_payable):
     """Non-supplier payments under the new rule, split by why they are new: same | ex_bill_type | wallet_staff."""
-    q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": site_ids},
-         "party_type": {"$ne": SUPPLIER}, "source_module": {"$nin": COST_MIRROR_MODULES + [WALLET_SPEND]},
-         "cost_basis": {"$ne": "liability_settlement"}, "source_expense_id": {"$in": [None, ""]}}
-    mirror = {**q, "source_module": WALLET_SPEND, "party_type": {"$nin": [SUPPLIER, "lender"]}}
-    rows = await db.payments.find(counting({"$or": [q, mirror]}), {"_id": 0, "site_id": 1, "amount": 1, "party_type": 1,
-                                                         "source_module": 1}).to_list(None)
+    from kharcha_live import payment_query   # lazy: kharcha_live imports this module; one population with the live card
+    rows = await db.payments.find(payment_query(cid, df, dt, site_ids), {"_id": 0, "site_id": 1, "amount": 1, "party_type": 1,
+                                                                        "source_module": 1}).to_list(None)
     out = defaultdict(lambda: {"same": 0.0, "ex_bill_type": 0.0, "wallet_staff": 0.0})
     for p in rows:
         kind, module = p.get("party_type"), p.get("source_module")

@@ -8,7 +8,7 @@ from auth_session_helper import BASE_URL, login_session
 SPAN = {"from_date": "2020-01-01", "to_date": "2026-12-31"}
 DSPAN = {"date_from": "2020-01-01", "date_to": "2026-12-31"}
 FY = {"date_from": "2026-04-01", "date_to": "2026-11-30"}
-EXPECTED_TOTAL = 12373034.65
+# Total Expense moves with other tests' writes and with later pockets (Pocket 3 added contractor payments): every surface must equal the card.
 EXPECTED_ADV = 191261.0
 
 
@@ -46,7 +46,6 @@ class TestCard:
     def test_company_totals(self, card):
         t = card["company_totals"]
         assert t["advance_to_supplier"] == EXPECTED_ADV
-        assert t["total_expense"] == EXPECTED_TOTAL
         assert abs(t["total_expense"] - formula(t)) < 0.01
 
     def test_company_status(self, card):
@@ -88,10 +87,10 @@ class TestDrill:
 
 # --- Detailed analysis (Insights) ---
 class TestAnalysis:
-    def test_grand_totals_and_breakdown(self, st):
+    def test_grand_totals_and_breakdown(self, st, card):
         an = get(st, "/api/simple-reports/company/detailed-analysis", **DSPAN)
         g = an["grand_totals"]
-        assert g["total_expense"] == EXPECTED_TOTAL and g["advance_to_supplier"] == EXPECTED_ADV
+        assert g["total_expense"] == card["company_totals"]["total_expense"] and g["advance_to_supplier"] == EXPECTED_ADV
         kpi = next(k for k in an["kpis"] if k.get("drilldown_type") == "expense_aggregate")
         assert kpi["expense_breakdown"]["supplier_advance_in_total"] == 0
         labels = [r.get("label", "") for blk in (kpi.get("drilldown_data") or kpi.get("breakdown") or []) if isinstance(blk, dict) for r in blk.get("rows", [])]
@@ -127,13 +126,13 @@ class TestOwnerApp:
         ck = get(st, "/api/owner-app/v1/check/current-status")
         assert ck["ok"] is True and all(c["ok"] for c in ck["checks"]), [c for c in ck["checks"] if not c["ok"]]
 
-    def test_report_tiles(self, st):
+    def test_report_tiles(self, st, card):
         rp = get(st, "/api/owner-app/v1/reports/current-status", date_from="2020-01-01", date_to="2026-12-31")
         items = [i for blk in rp["blocks"] if blk.get("type") == "tiles" for i in blk["items"]]
         adv = [i for i in items if i.get("key") == "advance_to_supplier"]
         assert adv and all(i["role"] == "info" for i in adv)
         te = next(i for i in items if i["label"] == "Total Expense")
-        assert te["value"] == EXPECTED_TOTAL, te
+        assert te["value"] == card["company_totals"]["total_expense"], te
 
 
 # --- Regression FU1750 (other company) ---

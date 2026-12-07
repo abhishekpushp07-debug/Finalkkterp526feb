@@ -728,7 +728,8 @@ async def company_detailed_analysis(
         "salary": lambda: salary_components(cid, df, dt, active_site_ids, user),
         "advances": lambda: advance_rows(user, df, dt, _sites_csv),
         "pc": lambda: pc_by_site(cid, df, dt, active_site_ids),
-        "supplier_paid": lambda: supplier_payments_by_site(cid, _payable_types, df, dt, active_site_ids),
+        "supplier_paid": lambda: supplier_payments_by_site(cid, _payable_types if party_type_filter else kharcha_live.info_payment_types(_payable_types),
+                                                           df, dt, active_site_ids),
         "supplier_advances": lambda: supplier_advance_rows(user, df, dt, _sites_csv),
         "commission": lambda: commission_components(cid, df, dt, active_site_ids),
         "transfers": lambda: db.site_transfers_v2.find(counting(tr_q), {"_id": 0,
@@ -1586,7 +1587,8 @@ async def company_detailed_analysis(
     # 4. P2 commission             = total_p2_commission
     # 3. NON-SUPPLIER payments only (supplier bills already counted in #2)
     payments_non_supplier = total_pay_only
-    supplier_payments_excl = round(sum(v for pt, v in payments_by_type.items() if pt in _payable_types), 2)
+    _info_types = kharcha_live.info_payment_types(_payable_types) if live is not None else _payable_types   # Pocket 3: Supplier type only
+    supplier_payments_excl = round(sum(v for pt, v in payments_by_type.items() if pt in _info_types), 2)
     # Same population as Total Expense (owner rule), split into its parts — the parts add up exactly.
     agg_expense_total = total_expense
     expense_breakdown = {

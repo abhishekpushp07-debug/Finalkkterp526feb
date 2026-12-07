@@ -15,12 +15,12 @@ LABELS = {"non_supplier_cost": "Non-supplier payments", "other_cost": "Other cos
           "transfer_kharcha": "Site transfer kharcha", "transfer_income": "Site transfer income"}
 FORMULAS = {
     "bill_value": "Supplier challan apni tareekh par kharcha; uska bill aane par bill ki tareekh par sirf farak (bill − challan ka hissa). Subcontractor / labour ke bill yahan nahi (unka kharcha payment hai).",
-    "non_supplier_cost": "Supplier ke alawa har individual ko diya payment (bank, cash, wallet; subcontractor / labour contractor bhi) + staff advance jo abhi adjust nahi hua.",
+    "non_supplier_cost": "Supplier ke alawa har individual ko diya payment (bank, cash, wallet; subcontractor / labour contractor bhi; Payment + TDS poori rakam) + staff advance jo abhi adjust nahi hua.",
     "other_cost": "Daily Kharch + wallet ka category kharch + salary (bani hui) + P2 commission + BG charges + govt katautiyan. Wallet se kisi party ko diya paisa yahan nahi.",
     "pc_cost": "Is site ki PC entries ka jod (reverse hui entry minus me).",
     "total_cost": "Total expense excl suppl = Non-supplier payments + Other cost + PC.",
     "total_expense": "Total Expense = Bill Value + Total expense excl suppl + Site transfer kharcha. Advance to Supplier sirf jaankari hai, isme nahi.",
-    "supplier_payment": "Suppliers (bill wali parties) ko diya kul payment: bank, cash, wallet. Sirf jaankari: kisi total, Status ya profit me nahi judta.",
+    "supplier_payment": "Sirf Supplier type ko diya kul payment: bank, cash, wallet. Sirf jaankari: kisi total, Status ya profit me nahi judta. Contractor / subcontractor / baaki individuals ki payment kharcha hai (Non-supplier payments).",
     "advance_to_supplier": "Supplier ko bill + bina bill wale challan se zyada diya paisa (aaj tak). Sirf jaankari: kharcha nahi, kisi total, Status ya profit me nahi judta.",
     "transfer_kharcha": "Har dusri site ke saath: aaya maal vs bheja maal (dono dikhte hain). Aaya zyada = farak kharcha. Company card par andar ka transfer cancel ho jata hai.",
     "transfer_income": "Har dusri site ke saath: bheja maal vs aaya maal. Bheja zyada = farak Site transfer income (Income from Source se alag).",
@@ -161,7 +161,8 @@ async def source_cost_detail(user, field, start, end, site_id=None):
     if field in {"pc_cost", "total_cost", "total_expense"}:
         await add_pc()
     if field == "supplier_payment":
-        docs = await bounded(db.payments.find(counting({**base, "payment_date": {"$gte": start, "$lte": end}, "party_type": {"$in": payable}}), {"_id": 0}))
+        kinds = kharcha_live.info_payment_types(payable) if live else payable
+        docs = await bounded(db.payments.find(counting({**base, "payment_date": {"$gte": start, "$lte": end}, "party_type": {"$in": kinds}}), {"_id": 0}))
         parties = {p["id"]: p["name"] async for p in db.parties.find({"company_id": cid, "id": {"$in": list({d.get("party_id") for d in docs} - {None})}},
                                                                     {"_id": 0, "id": 1, "name": 1})}
         for doc in docs:

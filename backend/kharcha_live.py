@@ -33,6 +33,18 @@ def advance_in_total():
     return not flag_enabled("KHARCHA_SUPPLIER_ADVANCE_INFO_V27")
 
 
+def settled_payments_count():
+    """Owner 2026-12-07 (Pocket 3): a payment to a labour contractor / subcontractor / bank / govt / new type is kharcha although it
+    settles their bill (cost_basis liability_settlement). The flag OFF brings back the 26 Nov exclusion."""
+    from feature_flags import flag_enabled
+    return flag_enabled("KHARCHA_ALL_INDIVIDUAL_PAYMENTS_V27")
+
+
+def info_payment_types(payable):
+    """'Supplier payment (sirf jaankari)': only the Supplier type once every other individual's payment is kharcha."""
+    return [SUPPLIER] if settled_payments_count() else payable
+
+
 def _kind(doc, kinds):
     return kinds.get(doc.get("party_id")) or doc.get("party_type") or (SUPPLIER if doc.get("bill_type") == "supplier_bill" else "")
 
@@ -141,16 +153,18 @@ async def supplier_advances(cid, df, dt, site_ids):
 def is_kharcha_payment(p):
     """Python twin of payment_query (for rows already read)."""
     kind, module = p.get("party_type"), p.get("source_module")
-    if kind == SUPPLIER or p.get("cost_basis") == "liability_settlement" or p.get("source_expense_id"):
+    if kind == SUPPLIER or p.get("source_expense_id") or (p.get("cost_basis") == "liability_settlement" and not settled_payments_count()):
         return False
     return kind != "lender" if module == WALLET_SPEND else module not in COST_MIRROR_MODULES
 
 
 def payment_query(cid, df, dt, site_ids):
-    """Payments that are kharcha: to any individual except a supplier (bank, cash, wallet); no salary / loan / advance mirrors."""
+    """Payments that are kharcha: to any individual except a supplier (bank, cash, wallet; Payment + TDS in full); no salary / loan /
+    advance mirrors."""
     q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": site_ids}, "party_type": {"$ne": SUPPLIER},
-         "source_module": {"$nin": COST_MIRROR_MODULES + [WALLET_SPEND]}, "cost_basis": {"$ne": "liability_settlement"},
-         "source_expense_id": {"$in": [None, ""]}}
+         "source_module": {"$nin": COST_MIRROR_MODULES + [WALLET_SPEND]}, "source_expense_id": {"$in": [None, ""]}}
+    if not settled_payments_count():
+        q["cost_basis"] = {"$ne": "liability_settlement"}
     return counting({"$or": [q, {**q, "source_module": WALLET_SPEND, "party_type": {"$nin": [SUPPLIER, "lender"]}}]})
 
 

@@ -90,6 +90,8 @@ def person_row(p, no, lender):
 
 async def kind(ask):
     """One party type: every individual of it, 100 at a time."""
+    if not ask["type"]:   # opened without a type: say so (as the ledger does without a party), never a server error
+        return b.section("total-party-dues.type", "Total Party Dues", "Select a party type", [b.note("Select a party type")])
     data, kinds, _ = await load(ask, [ask["type"]])
     # The type's name from the website's own answer (like its screen): no Party Types master right is needed to open a type.
     await ask.say("type", own={k["party_type"]: k["label"] for k in kinds})
@@ -140,6 +142,8 @@ def detail(row, labels):
 async def person(ask):
     """One individual: his total, then each of his sites with the bill side and the paid side of his ledger."""
     await ask.say("sites", "All Sites")
+    if not ask["type"] or not ask["party"]:
+        return b.section("total-party-dues.party", "Total Party Dues", "Select a party", [b.note("Select a party type and a party")])
     data, kinds, _ = await load(ask, [ask["type"]])
     found = next((p for k in kinds for p in k["individuals"] if p["party_id"] == ask["party"]), None)
     if not found:

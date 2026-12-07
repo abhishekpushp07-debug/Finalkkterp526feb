@@ -203,7 +203,7 @@ async def _compute_partb_site_table(
         advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
         asyncio.sleep(0, []) if live_rule else supplier_advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
         pc_by_site(company_id, df, dt, active_site_ids),
-        supplier_payments_by_site(company_id, payable_types, df, dt, active_site_ids),
+        supplier_payments_by_site(company_id, kharcha_live.info_payment_types(payable_types) if live_rule else payable_types, df, dt, active_site_ids),
         kharcha_live.live_parts(company_id, df, dt, active_site_ids) if live_rule and active_site_ids else asyncio.sleep(0, None),
     )
     db_queries += 19
