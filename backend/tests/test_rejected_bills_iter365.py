@@ -54,7 +54,11 @@ def test_money_report_has_no_rejected_bill(owner, path):
 # Control views: rejected stays visible
 @pytest.mark.parametrize("path", CONTROL)
 def test_control_report_keeps_rejected(owner, path):
-    r = owner.get(f"{API}{path}", params=ALL, timeout=180)
+    # The report lists the latest 500 checks; the window ends on the day they were rejected (4 Dec) so newer test checks cannot push them out.
+    from pymongo import MongoClient
+    env = dotenv_values("/app/backend/.env")
+    dates = [b["bill_date"] for b in MongoClient(env["MONGO_URL"])[env["DB_NAME"]].bills.find({"id": {"$in": list(REJECTED)}}, {"_id": 0, "bill_date": 1})]
+    r = owner.get(f"{API}{path}", params={"from_date": min(dates), "to_date": "2026-12-04"}, timeout=180)
     assert r.status_code == 200
     assert all(b in r.text for b in REJECTED), path
 

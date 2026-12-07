@@ -12,6 +12,18 @@ import kharcha_live
 from rejected_rule import counting
 
 # Exclusive cost families of E01, in display order.
+
+def kharcha_rule_words():
+    """One sentence for report bases: the kharcha rule in force (Kharcha ka Ek Niyam, owner 2026-12-07; each flag OFF = its old words)."""
+    individuals = ("every other individual = what was paid (payment + TDS); their bill is a dues record" if kharcha_live.settled_payments_count()
+                   else "a payment that settles a contractor's bill is not kharcha again")
+    staff = ("salary = salary paid + Salary TDS jama (earned salary is only the staff's baaki); staff advance = given minus refund"
+             if staff_paid_rule() else "salary earned is kharcha; staff advance counts until adjusted")
+    loan = "loan interest = byaaj diya only; principal never" if interest_paid_rule() else "loan interest accrued is kharcha; principal never"
+    advance = "supplier advance is information only" if not kharcha_live.advance_in_total() else "supplier advance counts until adjusted"
+    return (f"Kharcha: supplier = challan on its date + the bill's difference; {advance}; {individuals}; {staff}; {loan}. "
+            "Paid out / cash in otherwise are cash movements. ")
+
 FAMILY = {"supplier_bills": "Supplier challans / bills", "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha",
           "payments": "Payments to other individuals", "daily_kharch": "Daily kharch",
           "salary": "Salary (paid + TDS jama)" if staff_paid_rule() else "Salary (earned)", "advance": ADVANCE_LABEL, "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",

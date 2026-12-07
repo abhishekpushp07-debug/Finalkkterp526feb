@@ -9,7 +9,7 @@ from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException
 
 from deps import db
-from loan_calculations import day_fraction, period_end, outstanding_at, rounded
+from loan_calculations import day_fraction, ist_today, period_end, outstanding_at, rounded
 
 MAX_EVENTS = 5000
 MAX_PERIODS = 602
@@ -205,7 +205,7 @@ def calculate_position(loan, sources, as_of):
 
 
 async def loan_position(loan, as_of=None):
-    return calculate_position(loan, await loan_sources(loan), as_of or date.today())
+    return calculate_position(loan, await loan_sources(loan), as_of or ist_today())
 
 
 class InterestTimeline:

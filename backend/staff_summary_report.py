@@ -89,8 +89,8 @@ async def staff_salary_advance_report(user, site_ids=None, party_ids=None, date_
     known = lambda key: money(sum(row[key] for row in table if row[key] is not None))
     return {"report_name": "Staff Salary & Advance",
             "basis": "Per staff and site: opening salary due + entitlement in period − recovered from salary − paid in period = closing "
-                     "salary due (overpayment shown separately); opening advance + given − settled = advance outstanding. Earned is the "
-                     "period salary cost, not cash. Salary paid / advance given (compatibility) are totals up to the end date.",
+                     "salary due (overpayment shown separately); opening advance + given − settled = advance outstanding. " + earned_words() +
+                     " Salary paid / advance given (compatibility) are totals up to the end date.",
             "period": {"from": start, "to": end}, "table": table, "missing_history": positions["missing_history"],
             "sources": sorted(sources, key=lambda r: (r["staff_party_id"] or "", r["site_id"] or "", r["date"], r["source_id"])),
             "tiles": {"staff_count": len({key[0] for key in rows}), "total_salary": known("salary_paid"),
@@ -99,3 +99,8 @@ async def staff_salary_advance_report(user, site_ids=None, party_ids=None, date_
                       "total_advance_pending": known("advance_pending"), "combined_net": known("combined_net"),
                       "total_salary_overpayment": known("salary_overpayment"),
                       **{f"total_{k}": known(k) for k in PERIOD_KEYS}}}
+
+def earned_words():
+    from profit_rules import staff_paid_rule
+    return ("Earned is the staff's baaki only; salary kharcha = salary paid + Salary TDS jama (Kharcha Pocket 4)." if staff_paid_rule()
+            else "Earned is the period salary cost, not cash.")

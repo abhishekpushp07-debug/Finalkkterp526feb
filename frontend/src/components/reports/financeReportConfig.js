@@ -51,7 +51,7 @@ const loanBase = { hero: true, sticky: true, tableLinks: ['positions', 'period_p
       money('interest_accrued', 'Earned so far'), money('interest_earned_covered', 'Covered by cash'), money('interest_unpaid_accrued', 'Unpaid'), chip('status', 'Status')],
     opening_sources: [text('effective_date', 'Date'), human('kind', 'Kind'), text('reference', 'Reference'), money('amount', 'Amount')] },
   tiles: [['verified_principal_outstanding', 'Principal outstanding'], ['verified_period_draws', 'Drawn in period'], ['verified_period_principal_paid', 'Principal repaid'],
-    ['verified_period_interest_accrued', 'Interest earned (cost)'], ['verified_period_interest_paid', 'Interest paid'], ['verified_period_cash_paid', 'Cash paid to lenders'],
+    ['verified_period_interest_accrued', 'Interest bana (sirf jaankari)'], ['verified_period_interest_paid', 'Interest paid (byaaj diya = kharcha)'], ['verified_period_cash_paid', 'Cash paid to lenders'],
     ['verified_interest_accrued_unpaid', 'Interest unpaid'], ['verified_interest_due_unpaid', 'Interest due now'], ['verified_accrued_not_due', 'Accrued, not yet due'],
     ['verified_prepaid_interest', 'Prepaid interest'], ['verified_opening_principal', 'Opening principal'], ['verified_period_opening_introduced', 'Opening principal added'],
     ['missing_history_count', 'Needs review', 'count']], sources: ['missing_history'] };
@@ -63,9 +63,9 @@ const loanView = data => {
 // ── Loan interest (R01, page of loans) ──
 const loanInterest = { hero: true, sticky: true, tables: ['rows'], tableLinks: ['rows'], titles: { rows: 'Loans on this page' },
   tableColumns: { rows: [text('loan_name', 'Loan'), chip('status', 'Status'), money('opening_principal', 'Opening principal'), money('closing_principal', 'Closing principal'),
-    money('period_interest_cost', 'Interest earned (cost)'), money('period_interest_cash', 'Interest cash paid'), money('closing_prepaid', 'Prepaid'),
+    money('period_interest_cost', 'Interest bana (sirf jaankari)'), money('period_interest_cash', 'Interest paid (byaaj diya = kharcha)'), money('closing_prepaid', 'Prepaid'),
     money('closing_accrued_unpaid', 'Accrued unpaid'), money('closing_due', 'Due now')] },
-  tiles: [['period_interest_cost', 'Interest earned (cost)'], ['period_interest_cash', 'Interest cash paid'], ['closing_principal', 'Closing principal'],
+  tiles: [['period_interest_cost', 'Interest bana (sirf jaankari)'], ['period_interest_cash', 'Interest paid (byaaj diya = kharcha)'], ['closing_principal', 'Closing principal'],
     ['closing_prepaid', 'Prepaid'], ['closing_accrued_unpaid', 'Accrued unpaid'], ['excluded_legacy_count', 'Legacy loans not included', 'count']] };
 
 // ── FD / BG (D12 G01–G06) ──

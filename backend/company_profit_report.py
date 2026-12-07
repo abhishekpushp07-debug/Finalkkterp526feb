@@ -1,13 +1,13 @@
 """Q17 / Q18 / F07 / F01: recognised revenue and the same exclusive cost population as the expense reports (E01), by original site.
 
 RG = govt income by the owner's rule (gross − retention; retention / refund received later = income that day); OI = other income + actual FD interest; CN = every E01 cost family
-except loan interest; CI = accrued loan interest. Gross = RG − CN; Net = RG + OI − CN − CI. Company-only / unallocated sources stay their own row.
+except loan interest; CI = loan interest (byaaj diya under Kharcha Pocket 5). Gross = RG − CN; Net = RG + OI − CN − CI. Company-only / unallocated sources stay their own row.
 Margins are recomputed from summed operands (never averaged); zero / negative revenue gives no margin.
 """
 import asyncio
 from collections import defaultdict
 
-from expense_report_sources import FAMILY, expense_sources
+from expense_report_sources import FAMILY, expense_sources, kharcha_rule_words
 from profit_rules import govt_income
 from financial_report_common import complete, period_bounds, report, scoped
 from supplier_settlement import money
@@ -85,13 +85,12 @@ def finish(summary, missing):
     return summary
 
 
-BASIS = ("Owner's rule (2026-11-26): supplier challan is kharcha on its date and its bill adds only the difference; supplier advance is "
-         "information only, never kharcha (owner 2026-12-07); for every other individual the payment is the kharcha (their bill / challan is a dues record). "
-         "Site transfer per counterpart site: received more = kharcha, sent more = Site transfer income; transfers between the chosen sites cancel. "
-         "Earned salary and accrued interest are kharcha, never what was paid. "
-         "Advances count on the day given until adjusted against a bill / salary. Govt income = gross − retention; TDS / GST / other deducted are "
-         "kharcha that day; retention or a refund is income on the day it comes. Also daily kharch, wallet spend, P2 commission, BG charges, FD loss. "
-         "Loan / FD principal and wallet transfers are money movements, not cost. Company-only / unallocated items are their own row.")
+def owner_basis():
+    return (kharcha_rule_words() +
+            "Site transfer per counterpart site: received more = kharcha, sent more = Site transfer income; transfers between the chosen sites cancel. "
+            "Govt income = gross − retention; TDS / GST / other deducted are kharcha that day; retention or a refund is income on the day it comes. "
+            "Also daily kharch, wallet spend, P2 commission, BG charges, FD loss. "
+            "Loan / FD principal and wallet transfers are money movements, not cost. Company-only / unallocated items are their own row.")
 
 
 async def gross_profit(user, start=None, end=None, sites=None):
@@ -99,14 +98,14 @@ async def gross_profit(user, start=None, end=None, sites=None):
     s = finish(operands(p["rows"]), p["missing"])
     keep = ("recognised_revenue", "non_interest_cost", "gross_profit", "gross_margin_pct", "gross_margin", "missing_history_count")
     return report("Gross Profit", start, p["end"], {k: s[k] for k in keep},
-                  basis="Gross = recognised govt revenue − non-interest source cost (other income and loan interest are in Net Profit). " + BASIS,
+                  basis="Gross = recognised govt revenue − non-interest source cost (other income and loan interest are in Net Profit). " + owner_basis(),
                   by_site=by_site(p["rows"]), cost_families=families(p["rows"], with_interest=False))
 
 
 async def net_profit(user, start=None, end=None, sites=None):
     p = await population(user, start, end, sites)
     s = finish(operands(p["rows"]), p["missing"])
-    return report("Net Profit", start, p["end"], s, basis="Net = recognised revenue + other income − non-interest cost − accrued interest. " + BASIS,
+    return report("Net Profit", start, p["end"], s, basis="Net = recognised revenue + other income − non-interest cost − loan interest. " + owner_basis(),
                   bridge=bridge(p["rows"], s), by_site=by_site(p["rows"]), cost_families=families(p["rows"]))
 
 
@@ -117,7 +116,7 @@ async def profitability(user, start=None, end=None, sites=None):
     for r in p["rows"]:
         months[r["date"][:7]].append(r)
     monthly = [{"month": k, **operands(v)} for k, v in sorted(months.items())]
-    return report("Profitability Analysis", start, p["end"], s, basis="Per site and month: gross = RG − CN, net = RG + OI − CN − CI; margins from summed amounts. " + BASIS,
+    return report("Profitability Analysis", start, p["end"], s, basis="Per site and month: gross = RG − CN, net = RG + OI − CN − CI; margins from summed amounts. " + owner_basis(),
                   by_site=by_site(p["rows"]), monthly=monthly, cost_families=families(p["rows"]))
 
 

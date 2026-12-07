@@ -20,3 +20,7 @@
 - Not deleted: no clean-up deletion without the owner's yes.
 
 - 2026-12-07 test fixture drift (NOT app bugs, seen in Pocket 2 regression): BILL00228 2nd-opinion fixture is now final Rejected (iter364 'flagged' + iter365 checking-status fail); BILL00127 now unchecked (test_p10_iter296); /checking/pending returns 502 vs 500 cap (iter315); bank-book test IndexError for a bank without today's lines (iter307). Need owner/fixture decision before touching.
+
+## 2026-12-07 Same UTC-date pattern outside loans (not changed; one small pocket each if owner sees it)
+- date.today() / UTC today in: bank_book_report.py:70, receipt_lifecycle.py:14, equipment_sources.py:27-29, opening_settlements.py:26, wp_sources.py:22,
+  routers/kpi.py::_date_today, routers/dashboard.py::_date_today, routers/company_insights.py:852. Between 00:00–05:30 IST these may treat "today" as yesterday.

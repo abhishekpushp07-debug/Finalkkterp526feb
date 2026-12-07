@@ -1199,3 +1199,20 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 ## 2026-12-07 Kharcha Pocket 4 (Preview)
 - Staff kharcha = paid salary + Salary TDS deposited + advance diya − wapsi. Tests: tests/test_kharcha_p4_staff.py (5), tests/test_t1_kharcha_p4_iter427.py (11);
   iter331/iter272/iter426 re-based to the new rule (FU1750 golden −167068.83 -> −166118.72 = salary earned 2500.19 -> paid 1550.08).
+
+## 2026-12-07 Kharcha Pocket 5 (Preview) — lender
+- Lender kharcha = byaaj DIYA only (loan_payments_v2 interest part; payment reversal / lender interest refund = minus; final Rejected = 0;
+  reversal of a Rejected payment skipped) at the loan's site. Mool kabhi kharcha nahi. Flag KHARCHA_INTEREST_PAID_V27 via expense_interest_rows.interest_paid_rule.
+- Card: tab names/places unchanged; byaaj diya sits INSIDE site Other cost (cost_components.interest_paid); Interest Accrued stays sirf jaankari.
+  Insights: no separate interest add (int_outside = 0 under the rule); bridges show '↳ of which Interest paid'.
+- Plain payment to a lender (Payment form / wallet / edit) refused 409: loan chuniye, mool / byaaj alag. Lender ledger block + Insights loan cards.
+- Fixes after iteration_428: Active Loans KPI #34 carries loan_summaries; Other-Cost KPI note; Interest modal title from backend; CompanyReportPage reuses shared LoanAggregateModal.
+- Tests: tests/test_kharcha_p5_lender.py (12), tests/test_kharcha_p5_lender_t1_iter428.py; re-based iter427 one-number (WA2606 gap closed), iter297 company-level heads,
+  iter272 FU1750 golden −166118.72 -> −169668.72 (= byaaj diya 3,550), iter420 site-trace bridge (advance only if advance_in_total), lean checking_edits ignores 'retired' markers.
+- Pehle/Baad ST7301: Other cost 9,01,149.60 -> 9,01,721.60; Total Expense 87,71,583.62 -> 87,72,155.62. WA2606 Insights/expense report 50,405.01 -> 49,983.75 (= card).
+- Found (separate pocket): loan engine uses server UTC date.today(); 00:00–05:30 IST entries dated today miss loan stats ('as on 07 Dec' at 08 Dec IST).
+
+## 2026-12-07 Pocket 5b (Preview) — loan engine uses India's date
+- loan_calculations.ist_today() (Asia/Kolkata) replaces server-UTC date.today() in loan_positions, loan_interest_cost, routers/loans, lender_ledger.
+  Before: 00:00–05:30 IST a loan payment dated today was missing from loan stats ('as on 07 Dec' on 08 Dec IST). No rule change.
+- Verified: iter391/392/405 (failed at 03:00 IST before) + iter379 = 22 passed; Pocket 5 tests pass.

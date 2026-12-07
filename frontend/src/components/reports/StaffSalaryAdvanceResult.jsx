@@ -50,7 +50,7 @@ export const StaffSalaryAdvanceResult = ({ data }) => {
     </div>
     <dl className="grid grid-cols-2 gap-6 border-b border-slate-100 pb-4">
       <div><dt className="text-xs text-slate-500">Net staff position (salary due − advance)</dt><dd className="text-lg font-bold text-slate-900" data-testid="staff-total-combined-net">{money(tiles.combined_net)}</dd></div>
-      <div><dt className="text-xs text-slate-500">Salary earned cost in period (not cash)</dt><dd className="text-lg font-bold text-slate-900" data-testid="staff-total-salary-earned">{money(tiles.total_salary_earned)}</dd></div>
+      <div><dt className="text-xs text-slate-500">Salary earned in period (sirf baaki, kharcha nahi)</dt><dd className="text-lg font-bold text-slate-900" data-testid="staff-total-salary-earned">{money(tiles.total_salary_earned)}</dd></div>
     </dl>
     <StaffRows table={data.table || []} sources={data.sources || []} />
     {!!data.missing_history?.length && <p role="status" className="text-xs text-amber-900" data-testid="staff-missing-history">{data.missing_history.length} legacy record(s) without dated history are not included.</p>}

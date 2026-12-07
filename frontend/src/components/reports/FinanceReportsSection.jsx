@@ -11,7 +11,7 @@ const GROUPS = [
   { id: 'loans', title: 'Loans & Interest', icon: HandCoins, accent: 'text-amber-700 bg-amber-50 border-amber-200', reports: [
     ['Q15', 'Lender & Interest', 'Principal, interest earned, paid and due', '/reports?open=people/lender-interest'],
     ['D11', 'Loans — detailed', 'Draws, repayments and schedule', '/reports/detailed?open=loans'],
-    ['R01', 'Earned Loan Interest', 'Interest cost vs cash, loan by loan', '/reports/loan-interest'],
+    ['R01', 'Earned Loan Interest', 'Interest bana vs diya (kharcha = diya), loan by loan', '/reports/loan-interest'],
     ['LS01', 'Monthly Lender Statements', 'Month-wise PDF / Excel, day-wise interest', '/loans/statements']] },
   { id: 'fdbg', title: 'FD & Bank Guarantee', icon: ShieldCheck, accent: 'text-teal-700 bg-teal-50 border-teal-200', reports: [
     ['D12', 'FD / BG — detailed', 'All FDs, BGs, releases and charges', '/reports/detailed?open=fd-bg'],

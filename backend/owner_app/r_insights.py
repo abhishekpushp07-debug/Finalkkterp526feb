@@ -39,6 +39,19 @@ HEADS = [
 r = kit.rupees
 
 
+def expense_heads():
+    """The popup rows; the salary / staff advance / interest words follow the kharcha rule in force (Pockets 4 and 5)."""
+    from expense_interest_rows import interest_paid_rule
+    from profit_rules import staff_paid_rule
+    words = {}
+    if staff_paid_rule():
+        words["advance"] = ("Staff Advance (Diya − Wapsi)", "Staff ko diya advance · wapsi minus · go-live se pehle ka opening advance kharcha nahi")
+        words["salary"] = ("Salary Kharcha (Paid + TDS Jama)", "Salary jo di + Salary TDS jo Govt ko jama · bani (earned) salary sirf baaki me")
+    if interest_paid_rule():
+        words["interest"] = ("Interest Paid (Byaaj Diya)", "Loan payment ka byaaj hissa · mool (principal) kabhi kharcha nahi")
+    return [(no, key, *words.get(key, (label, sub)), optional) for no, key, label, sub, optional in HEADS]
+
+
 def remark(value):
     whole = kit.js_round(value or 0)
     return "DUE" if whole < 0 else "ADVANCE" if whole > 0 else "SETTLED"
@@ -400,7 +413,7 @@ async def expenses(ask):
     total = eb.get("total") or 0
     pct = lambda v: kit.fixed(v / total * 100) if total > 0 else "0.0"
     govt = f"Govt TDS: {r(eb.get('govt_expense_tds') or 0)} · GST: {r(eb.get('govt_expense_gst') or 0)} · Other: {r(eb.get('govt_expense_other') or 0)} · Retention excluded"
-    heads = [(no, label, sub or govt, eb.get(key) or 0) for no, key, label, sub, optional in HEADS if not optional or eb.get(key)]
+    heads = [(no, label, sub or govt, eb.get(key) or 0) for no, key, label, sub, optional in expense_heads() if not optional or eb.get(key)]
     added = sum(h[3] for h in heads)
     blocks = [b.headline("1. Total Expense (Sum of 2 to 9)", total, M, "Bills + Payments + P2 + Interest + Kharch + Wallet + Salary + Govt Expense"),
               b.table(b.many(len(heads), "expense head"), cols(("no", "No"), ("head", "Expense head"), ("what", "What is counted"), ("amount", "Amount", M), ("share", "% of total")),

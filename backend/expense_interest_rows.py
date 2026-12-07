@@ -1,9 +1,12 @@
 """Read-only accrued interest buckets; no fabricated cash/expense transactions."""
+import asyncio
 from calendar import monthrange
 from datetime import date, timedelta
+
 from fastapi import HTTPException
+
 from financial_report_common import complete, scoped
-from loan_positions import sources_for_loans, calculate_position
+from loan_positions import calculate_position, sources_for_loans
 from supplier_settlement import money
 
 
@@ -54,11 +57,14 @@ async def interest_paid_rows(user, start, end, sites=None):
     if not loans:
         return []
     date_query = {**({"$gte": start} if start else {}), "$lte": end}
-    pays = await complete("loan_payments_v2", counting_for("loan_payments_v2", {"company_id": user["company_id"], "loan_id": {"$in": list(loans)}, "date": date_query}))
+    pays, rejected = await asyncio.gather(
+        complete("loan_payments_v2", counting_for("loan_payments_v2", {"company_id": user["company_id"], "loan_id": {"$in": list(loans)}, "date": date_query})),
+        complete("loan_payments_v2", {"company_id": user["company_id"], "loan_id": {"$in": list(loans)}, "checked_status": "rejected"}, 10000, {"_id": 0, "id": 1}))
+    rejected = {r["id"] for r in rejected}
     rows = []
     for p in pays:
         amount, loan = money(p.get("allocation_interest") or 0), loans[p["loan_id"]]
-        if amount:
+        if amount and p.get("reverses_payment_id") not in rejected:   # a reversal of a final-Rejected payment has nothing left to reverse
             rows.append({"source_id": p["id"], "source_type": "loan_payment", "date": p["date"], "site_id": loan.get("site_id"),
                          "party_id": loan.get("lender_party_id"), "ref": loan.get("loan_no") or loan.get("loan_name"), "amount": amount,
                          "family": "interest", "category": PAID_LABEL.get(p.get("event_type"), "Byaaj diya"),

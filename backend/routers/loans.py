@@ -9,7 +9,7 @@ import re
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
 from loan_models import LoanCreateReq, LoanUpdateReq, DisbReq, PayReq, OverrideReq
-from loan_calculations import period_end as _period_end, period_interest, outstanding_at, rounded
+from loan_calculations import ist_today, period_end as _period_end, period_interest, outstanding_at, rounded
 from transaction_queries import assert_site_access, site_scope
 from materialized_changes import on_source_change
 from payment_sources import loan_site
@@ -71,7 +71,7 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
     conv     = loan.get("day_count_convention", "ACTUAL/365")
     principal = float(loan.get("principal_amount", 0))
     tenure   = loan.get("tenure_months")
-    today    = date.today()
+    today    = ist_today()
 
     if tenure:
         horizon = start_dt + relativedelta(months=tenure) - timedelta(days=1)
@@ -179,7 +179,7 @@ async def get_loans_by_party(party_id: str, user: dict = Depends(get_current_use
     for row in loans:
         row["payment_site_id"] = row.get("site_id") or (office or {}).get("id")
         if row.get("interest_contract_version") == 2:
-            row["outstanding_amount"] = calculate_position(row, new_sources[row["id"]], date.today())["stats"]["principal_outstanding"]
+            row["outstanding_amount"] = calculate_position(row, new_sources[row["id"]], ist_today())["stats"]["principal_outstanding"]
     return {"loans": loans}
 
 
@@ -216,7 +216,7 @@ async def list_loans(
     has_more, loans = len(loans) > limit, loans[:limit]
     new_loans = [l for l in loans if l.get("interest_contract_version") == 2]
     source_map = await sources_for_loans(new_loans)
-    today = date.today().isoformat()
+    today = ist_today().isoformat()
 
     bank_ids  = {l["lender_bank_id"]  for l in loans if l.get("lender_bank_id")}
     party_ids = {l["lender_party_id"] for l in loans if l.get("lender_party_id")}
@@ -324,7 +324,7 @@ async def get_loan(loan_id: str, as_of: Optional[date] = None, user: dict = Depe
         return loan
     sched = await db.loan_schedule_v2.find({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0, "interest_due_final": 1, "interest_paid": 1, "status": 1, "due_date": 1}).to_list(2000)
     for row in sched:
-        if row["status"] == "UPCOMING" and row["due_date"] <= date.today().isoformat():
+        if row["status"] == "UPCOMING" and row["due_date"] <= ist_today().isoformat():
             row["status"] = "DUE"
     scope = {"loan_id": loan_id, "company_id": user["company_id"]}
     disbs = await db.loan_disbursements_v2.aggregate([
@@ -339,7 +339,7 @@ async def get_loan(loan_id: str, as_of: Optional[date] = None, user: dict = Depe
     total_int_paid = pays[0]["interest"] if pays else 0
     total_int_allocated = sum(s.get("interest_paid", 0) for s in sched)
     total_repaid = pays[0]["principal"] if pays else 0
-    today_str     = date.today().isoformat()
+    today_str     = ist_today().isoformat()
     next_due      = min((s["due_date"] for s in sched if s["status"] in ("DUE", "UPCOMING") and s["due_date"] >= today_str), default=None)
     loan["stats"] = {
         "principal_disbursed":   round(total_disb, 2),
@@ -390,12 +390,12 @@ async def get_schedule(
         position = await loan_position(loan, as_of)
         entries = position["schedule"]
         if period in ("1Y", "2Y", "3Y"):
-            date_from = ((as_of or date.today()) - timedelta(days=int(period[0]) * 365)).isoformat()
+            date_from = ((as_of or ist_today()) - timedelta(days=int(period[0]) * 365)).isoformat()
         entries = [row for row in entries if (not status or row["status"] == status) and
                    (not date_from or row["period_start_date"] >= date_from) and (not date_to or row["period_end_date"] <= date_to)]
         return {"schedule": entries, "as_of": position["as_of"], "summary": position["stats"]}
     q: dict = {"loan_id": loan_id, "company_id": user["company_id"]}
-    today = date.today()
+    today = ist_today()
     if period == "1Y":   q["period_start_date"] = {"$gte": (today - timedelta(days=365)).isoformat()}
     elif period == "2Y": q["period_start_date"] = {"$gte": (today - timedelta(days=730)).isoformat()}
     elif period == "3Y": q["period_start_date"] = {"$gte": (today - timedelta(days=1095)).isoformat()}

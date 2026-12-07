@@ -1330,7 +1330,7 @@ async def company_detailed_analysis(
     kpis.append({"no": n, "group": "Cost", "label": "Other Cost to Company", "value": company_other_cost, "type": "currency", "drilldown_type": "cost_other",
         "details": detail("Site-level Other Cost (DK+Salary+Wallet+P2+BG+Govt Expense) + Interest + Unalloc Salary",
             "Expenses + Salary + Roznamcha + P2 + BG + Govt Receipts + Loans + FD modules",
-            "Kharcha = what became due: TDS / GST / other deducted from a govt receipt are kharcha that day (a later refund is income). Retention is not kharcha. Interest = earned day by day on every loan.",
+            "Kharcha = what became due: TDS / GST / other deducted from a govt receipt are kharcha that day (a later refund is income). Retention is not kharcha. " + ("Interest = byaaj diya (loan payment ka byaaj hissa), already in the sites' Other Cost." if interest_paid_rule() else "Interest = earned day by day on every loan."),
             other_cost_bd,
             [{"title": "Formula Breakdown", "rows": [
                 {"label": "Daily Kharch (all sites)",        "value": total_daily_kharch},
@@ -1476,11 +1476,12 @@ async def company_detailed_analysis(
             [],
             [{"title": f"{bg_count} Active BG(s)", "rows": [{"label": f"BG #{i+1}", "value": b.get("bg_amount",0)} for i, b in enumerate(active_bgs)]}])}); n += 1
 
-    kpis.append({"no": n, "group": "Finance", "label": f"Active Loans ({active_loans_count} Loans)", "value": total_loan_amount, "type": "currency", "drilldown_type": "loan_aggregate",
+    active_loans_kpi = {"no": n, "group": "Finance", "label": f"Active Loans ({active_loans_count} Loans)", "value": total_loan_amount, "type": "currency", "drilldown_type": "loan_aggregate",
         "details": detail("COUNT + SUM(principal_amount) from Loans WHERE status ≠ 'closed'",
             "Loans module", f"Company has {active_loans_count} active loan(s) with total principal amount.",
             [],
-            [{"title": f"{active_loans_count} Active Loan(s)", "rows": [{"label": f"Loan #{i+1}", "value": loan_item.get("principal_amount",0)} for i, loan_item in enumerate(loans_cursor)]}])}); n += 1
+            [{"title": f"{active_loans_count} Active Loan(s)", "rows": [{"label": f"Loan #{i+1}", "value": loan_item.get("principal_amount",0)} for i, loan_item in enumerate(loans_cursor)]}])}
+    kpis.append(active_loans_kpi); n += 1   # its loan_summaries are attached below, once they are read
 
     kpis.append({"no": n, "group": "Finance", "label": "Interest Expense (Byaaj diya — Loan Module)" if interest_paid_rule() else "Interest Expense (Accrued — Loan Module)",
         "value": total_interest_cost, "type": "currency", "drilldown_type": "finance_interest",
@@ -1605,6 +1606,7 @@ async def company_detailed_analysis(
                 {"label": "Total Interest Due Unpaid", "value": total_int_due_all},
             ]}]),
         "loan_summaries": loan_summaries}); n += 1
+    active_loans_kpi["loan_summaries"] = loan_summaries   # the Active Loans card opens the same Loan Aggregate modal
 
     # ── KPI #41 — Aggregate All Expense ──────────────────────────────────────
     # Components (already computed above):

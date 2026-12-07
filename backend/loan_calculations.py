@@ -1,9 +1,17 @@
 """Loan calendar and value-date accrual, independent of persistence and HTTP."""
 from calendar import monthrange
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
+from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
+
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def ist_today():
+    """The owner's calendar day (India), not the server's UTC day."""
+    return datetime.now(IST).date()
 
 
 def period_end(start: date, frequency: str) -> date:

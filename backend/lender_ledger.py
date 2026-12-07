@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from fastapi import HTTPException
 
 from ledger_periods import validate_period
+from loan_calculations import ist_today
 from financial_report_common import complete
 from transaction_queries import site_scope
 from loan_positions import calculate_position
@@ -160,7 +161,7 @@ async def lender_ledger(user, party, date_from=None, date_to=None, site_ids=None
         site_names(cid))
     latest = [d for l in loans for d in [l["start_date"], *[e.get("date") or e.get("effective_date") or "" for k in ("draws", "payments", "rates", "overrides") for e in src[l["id"]][k]],
                                           *[e["effective_date"] for e in l.get("opening_events", []) + l.get("interest_openings", [])]]]
-    as_of = date_to or max([date.today().isoformat(), *latest, *[p["payment_date"] for p in payments]])
+    as_of = date_to or max([ist_today().isoformat(), *latest, *[p["payment_date"] for p in payments]])
     previous = (date.fromisoformat(date_from) - timedelta(days=1)).isoformat() if date_from else None
     rows, carry, warnings = master_opening_rows(party, selected)
     checks = []

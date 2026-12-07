@@ -3,12 +3,12 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from deps import db
-from loan_calculations import rounded
+from loan_calculations import ist_today, rounded
 from loan_positions import calculate_position, sources_for_loans
 
 
 async def accrued_loan_cost(company_id, date_from=None, date_to=None, site_ids=None):
-    end = date.fromisoformat(date_to) if date_to else date.today()
+    end = date.fromisoformat(date_to) if date_to else ist_today()
     before = date.fromisoformat(date_from) - timedelta(days=1) if date_from else None
     if before and before >= end:
         from fastapi import HTTPException
@@ -66,7 +66,7 @@ async def accrued_loan_cost_by_site(company_id, site_ids, date_from=None, date_t
     """accrued_loan_cost of every site, with all the sites' loans read together (same per-loan sums and rounding)."""
     import asyncio
     from collections import defaultdict
-    end = date.fromisoformat(date_to) if date_to else date.today()
+    end = date.fromisoformat(date_to) if date_to else ist_today()
     before = date.fromisoformat(date_from) - timedelta(days=1) if date_from else None
     if before and before >= end:
         from fastapi import HTTPException

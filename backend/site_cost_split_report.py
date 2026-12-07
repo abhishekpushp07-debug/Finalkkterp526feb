@@ -1,7 +1,8 @@
 """Q07 Site Cost Split / J27 Cost Analysis: the recognised site cost (same population as Q06 and E02) split by kind."""
 from collections import defaultdict
 
-from expense_report_sources import expense_sources
+from expense_report_sources import expense_sources, kharcha_rule_words
+from profit_rules import ADVANCE_LABEL
 from financial_report_common import complete, report
 from supplier_settlement import money
 
@@ -9,7 +10,7 @@ FAMILY_KIND = {"salary": "salary", "interest": "interest"}
 COLUMNS = ("material", "labour", "subcontract", "other_bills", "salary", "interest", "other")
 OTHER_LABELS = {"payments": "Non-supplier payments", "daily_kharch": "Daily kharch", "wallet": "Wallet kharch (category)", "pc": "PC",
                 "commission": "P2 commission", "bg_charges": "BG charges", "government": "Govt receipt deductions", "fd_loss": "FD principal loss",
-                "advance": "Staff advances (not yet adjusted)", "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha"}
+                "advance": ADVANCE_LABEL, "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha"}
 
 
 async def cost_split(user, site_ids=None, date_from=None, date_to=None, project_id=None):
@@ -48,9 +49,9 @@ async def site_cost_split_report(user, site_ids=None, date_from=None, date_to=No
     src, table, summary, other = await cost_split(user, site_ids, date_from, date_to)
     result = report("Site Cost Split", date_from, src["end"], {**summary, "site_count": len(table), "missing_history_count": len(src["missing"])},
         basis="Recognised cost per site in the period, the same source population as Site Money Snapshot and Site-wise Comparison: "
-              "bills by type (material, labour, subcontract, other bills), salary earned at the slip's site split, loan interest "
-              "accrued, and other cost (non-supplier payments, daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt receipt "
-              "deductions, FD principal loss). Supplier payments / advances settle bills and are not a cost. Columns add to total.",
+              "material = supplier challans / bills; labour / subcontract = payments to those parties; salary, interest and other cost "
+              "(daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt receipt deductions, FD principal loss). "
+              + kharcha_rule_words() + "Columns add to total.",
         sites=table, other_cost_breakdown=[{"kind": k, "amount": v} for k, v in other.items()],
         cost_sources=sorted(src["rows"], key=lambda r: (r.get("date") or "", r["source_id"] or "")), missing_history=src["missing"])
     result["tiles"] = {k: summary[k] for k in ("material", "labour", "subcontract", "other_bills", "salary", "interest", "other", "total")}

@@ -124,7 +124,7 @@ export const FinanceInterestModal = ({ kpi, onClose, token, period }) => {
   const g = h.config.gradient || ['#b45309', '#92400e'];
   return (
     <ModalShell onClose={onClose} gradient={g}>
-      <ModalHeader icon="💹" title="Loan Interest Schedule — Period-wise" subtitle={`KPI #${kpi.no} · Finance · ${h.periodStr}`} gradient={g} onClose={onClose}>
+      <ModalHeader icon="💹" title={h.config.title || 'Loan Interest Schedule — Period-wise'} subtitle={`KPI #${kpi.no} · Finance · ${h.periodStr}`} gradient={g} onClose={onClose}>
         <GrandTotalCards totals={h.grandTotals} gradient={g} />
         <DateRow {...h} />
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search lender..." /></div>

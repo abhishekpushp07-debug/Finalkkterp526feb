@@ -106,4 +106,8 @@ async def site_profit_values(company_id, site_ids, date_from=None, date_to=None)
             "gross_profit": gross_profit, "gross_margin_pct": round(gross_profit * 100 / net_rev, 1) if net_rev else 0,
             "net_profit": net_profit, "net_margin_pct": round(net_profit * 100 / total_rev, 1) if total_rev else 0,
         }
+    from old_pl_kharcha import card_kharcha, old_pl_rule, with_card_kharcha
+    if old_pl_rule(company_id):   # Kharcha Pocket 6: the card's kharcha, so this screen and the card show one number
+        by_site, _ = await card_kharcha(company_id, date_from, date_to, site_ids)
+        out = {sid: with_card_kharcha(values, by_site.get(sid, {})) for sid, values in out.items()}
     return out

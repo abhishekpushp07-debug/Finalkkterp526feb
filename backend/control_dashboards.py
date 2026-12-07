@@ -1,7 +1,7 @@
 """O58 KPI Dashboard and O60 Operations Summary — the owner's control desk.
 
-Money follows the owner's rule (same population as Q21 / F07 / Insights: bill raised, salary earned, advance until adjusted,
-interest accrued; govt income = gross − retention). Checking / approvals / exceptions come from the Batch15 control reports."""
+Money follows the owner's rule (same population as Q21 / F07 / Insights; words from expense_report_sources.kharcha_rule_words;
+govt income = gross − retention). Checking / approvals / exceptions come from the Batch15 control reports."""
 import asyncio
 from collections import defaultdict
 
@@ -12,8 +12,9 @@ from financial_report_common import complete, report, scoped
 from supplier_settlement import money
 from rejected_rule import counting
 
-OWNER = ("Income / kharcha / profit by the owner's rule (same as Q21 and Insights): kharcha = bill raised, salary earned, advance until "
-         "adjusted, interest accrued; govt income = gross − retention. Paid out / cash in are cash movements and never change profit. ")
+def owner():
+    from expense_report_sources import kharcha_rule_words
+    return "Income / kharcha / profit by the owner's rule (same as Q21 and Insights). " + kharcha_rule_words() + "Govt income = gross − retention. "
 
 
 def exceptions_of(rows):
@@ -60,7 +61,7 @@ async def kpi_dashboard(user, start=None, end=None, site_ids=None):
                "entry_count": c["count"], "checked_pct": c["checked_pct"], "pending_count": c["unchecked"] + c["flagged"], "rejected_count": c["rejected"],
                "exception_count": len(hits), "missing_history_count": len(pop["missing"])}
     return report("KPI Dashboard", start, end, summary, by_month=monthly, by_site=site_rows,
-                  basis=OWNER + "Checking = entries dated in the period (Checking-screen entries + Roznamcha); exceptions = the Exception Report rules "
+                  basis=owner() + "Checking = entries dated in the period (Checking-screen entries + Roznamcha); exceptions = the Exception Report rules "
                   "except deletions.")
 
 

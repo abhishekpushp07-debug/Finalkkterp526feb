@@ -1,0 +1,40 @@
+{
+  "summary": "Kharcha Pocket 5 (lender: kharcha = interest actually paid) tested on ST7301 + WA2606, backend and frontend. Backend: main agent's tests/test_kharcha_p5_lender.py (12/12 pass). New T1 file tests/test_kharcha_p5_lender_t1_iter428.py: 29/29 pass. It covers card interest_paid per site == DB sum of non-rejected allocation_interest on non-rejected loans, inside other_cost, and total_cost identity. One number: card == analysis KPI == analysis grand_totals == expense report, and interest matches everywhere. Owner-app check ok. Site-trace has 0 broken bridges. partb drills interest_paid/other_cost/total_cost/total_expense reconcile to 0 for both companies. Interest rows are labelled Byaaj diya / Byaaj wapas (payment reversed), reversals are negative, and basis says 'mool ... kharcha nahi'. non_supplier_cost has no lender rows. finance_interest drill: first grand total == KPI and the group sum == KPI. Bridges (Other Cost, Gross Profit, Net Profit) add up to their KPI value and show interest only as '↳ of which Interest paid (byaaj diya) (in Other Cost above)'. Refusals: POST /api/payments to a lender returns 409 'loan' even when the client lies about party_type (supplier/other), and /api/roznamcha/expense individual to a lender returns 409; no rows were created. A real loan payment (7 interest) on ST7301 LOAN00001 through /api/loans-v2 moved the site interest_paid by +7, and its reversal brought it back. Pehle/Baad: WA2606 card = Analysis = Expense report = 49,983.75, interest 0, accrued 421.26 is information only (gap closed). ST7301 is now 87,72,444.62 with interest_paid 661 (drifted from 87,72,155.62 / 572 because other tests wrote; all invariants hold). Frontend (ST7301 owner): Payment form lender works (red lender-needs-loan-note shows, submit-payment-btn is disabled, choosing loan-link-<id> hides the note and enables submit). Ledger for a lender shows ledger-lender-kharcha-note and all 6 Hinglish cards. Insights KPI #44 Loan Aggregate shows loan-aggregate-kharcha-note and all 6 Hinglish labels per loan. The Interest KPI #35 drill shows Byaaj diya / Byaaj wapas rows with total 661. Current Status card: no new tab, the Interest Accrued tile has the 'Sirf jaankari' tag, and the Other cost drill has Byaaj diya rows.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/simple-reports/company/detailed-analysis (KPI cost_other 'Other Cost to Company')", "issue": "The details.note text is stale under Pocket 5. It still says 'Interest = earned day by day on every loan.' (routers/reports_simple.py ~line 1333). It should say interest = byaaj diya (paid) when interest_paid_rule() is on. The numbers are correct."},
+      {"endpoint": "/api/simple-reports/company/detailed-analysis KPI #34 'Active Loans (25 Loans)' drilldown_type=loan_aggregate", "issue": "This KPI has no loan_summaries, so the Insights Loan Aggregate modal opened from card #34 shows '0 loans / No loans found' while the card says 25 loans. KPI #44 works. Probably existed before Pocket 5, but it hides the new Hinglish lender block from that entry point."},
+      {"endpoint": "Loan Aggregate modal / loan_positions as_of", "issue": "Shows 'Aaj ki position · as on 07 Dec 2026' while the IST date is 08 Dec. This is the known UTC as_of default the main agent already noted (same root cause as the rejected-loan tests failing 00:00-05:30 IST)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Insights > Finance & Reports > card #34 Active Loans", "issue": "The modal opens empty (0 loans) because the backend KPI has no loan_summaries. See the backend minor issue.", "affected_selectors": ["[data-testid='insight-card-34']", "[data-testid='loan-aggregate-count']"]}
+    ],
+    "design_issues": [
+      {"screen": "Insights Interest KPI #35 drill", "issues": ["The modal header title from the frontend is 'Loan Interest Schedule — Period-wise'. The backend config title 'Loan Interest — Byaaj diya (sirf yahi kharcha, mool nahi)' is not used, so the header still reads as a schedule/accrual view. Cosmetic."]},
+      {"screen": "Current Status card filter", "issues": ["From/To use the browser's native date inputs (mm/dd/yyyy), not the shadcn calendar. This was there before."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_kharcha_p5_lender_t1_iter428.py", "/app/backend/tests/test_kharcha_p5_lender.py", "/app/test_reports/pytest/iter428_p5.xml"],
+  "action_items": [
+    "Update the stale 'Other Cost to Company' KPI note text under interest_paid_rule() (reports_simple.py ~1333): interest = byaaj diya, not earned day by day.",
+    "Give KPI #34 'Active Loans' loan_summaries (or route it to the same data as #44) so the Loan Aggregate modal is not empty from that card.",
+    "Optional: use the backend config title for the finance_interest drill modal header (now 'Loan Interest Schedule — Period-wise')."
+  ],
+  "critical_code_review_comments": [
+    "interest_paid_rows counts a counted reversal even when its original payment is final Rejected. That would make byaaj diya negative. Today the checking flow blocks it (P3 cannot be rejected while R3 stands), so this is safe only as long as that guard holds.",
+    "Prepaid interest counts as kharcha when paid. ST7301 LOAN00001 has Byaaj bana 0, Byaaj diya 461, Prepaid 461. This matches the owner rule ('only interest actually paid'), but the owner should know that interest paid in advance becomes kharcha on the day it is paid.",
+    "Plain-payment guard keys on party_type == 'lender' only. A loan whose lender party has party_type 'bank' would not be guarded. All current loans in ST7301/WA2606 are PARTY lenders with party_type lender, so this is not reproducible now.",
+    "Not verified: bills (POST /api/bills) do not check that the party is not a lender, so a bill against a lender party would still count as bill kharcha. This is outside the Pocket 5 scope (payments/wallet only); consider a guard.",
+    "CompanyReportPage.js still has its own copy of LoanAggregateModal (~line 482) with the old English labels 'Interest Accrued'/'Interest Paid' and no kharcha note. It is reached only from the Part-A KPI grid, which is empty in Current Status mode, so it is mostly dead code. Remove it and reuse components/insights/LoanAggregateModal.jsx (DRY). The file is >2000 lines."
+  ],
+  "updated_files": ["/app/backend/tests/test_kharcha_p5_lender_t1_iter428.py"],
+  "success_rate": {"backend": "100% (41/41 incl. main agent's 12)", "frontend": "95% (all requested Pocket 5 UI checks pass; KPI #34 entry point opens an empty loan modal)"},
+  "seed_data_creation": "ST7301 only: 1 loan payment (7 interest, 0 principal) on LOAN00001/2026-27 (payment id 2335cb23-83b1-43cf-965c-bb946f7d2915) plus its reversal (6e077be2-e5d8-4933-b290-f7b81a48081d), dated 2026-12-08, remarks 'TEST_t1 iter428'. Net effect 0. Each run of test_loan_payment_then_reverse_moves_interest adds one more pair. No other data was written. Refusal tests created nothing.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Pocket 5 is verified. Logins come from auth_session_helper.login_session (PIN in test_credentials). The ST7301 lender with interest is party 016ee4d9-d551-4602-855a-b9f2b2ba9669 (LOAN00001, OFFICE site). Payment form needs payment-kind-payment clicked first, then payment-party-type-option-lender and payment-party-option-<id>. Ledger deep link: /ledgers?party=<id>&name=X. Insights: /dashboard?insights=1, tab-finance_reports, insight-card-44 (loan aggregate), insight-card-35 (interest). Company card: /company-report, testids company-grand-interest_accrued-info-tag and company-grand-other_cost. Totals drift, so assert invariants only."
+}

@@ -98,6 +98,18 @@ async def calculate_profit(
 
     gross_profit = v["gross_profit"]
     net_profit = v["net_profit"]
+    govt_expense, pc, salary_basis = v["govt_expense"], v["pc"], snap["definitions"]["salary"]
+    from old_pl_kharcha import card_kharcha, old_pl_rule, with_card_kharcha
+    if old_pl_rule(company_id):   # Kharcha Pocket 6: the card's kharcha (same period, same sites); revenue and FD loss unchanged
+        _, card = await card_kharcha(company_id, date_from, date_to, sites or None)
+        k = with_card_kharcha({"revenue": net_revenue, "recognized_revenue": v["effective_revenue"], "total_revenue": total_revenue,
+                               "fd_principal_loss": v["fd_principal_loss"]}, card)
+        (supplier_bill_expense, non_supplier_payments, daily_kharch_total, total_salary, roznamcha_total, p2_commission, bg_charges,
+         govt_expense, pc, interest_accrued) = (k[n] for n in ("supplier_bills", "non_supplier_payments", "daily_kharch", "salary", "roznamcha",
+                                                                "p2_commission", "bg_charges", "govt_expense", "pc", "interest"))
+        overhead, other_expense, total_expense = k["overhead"], k["other_expense"], k["total_expense"]
+        gross_profit, net_profit = k["gross_profit"], k["net_profit"]
+        salary_basis = {"basis": "salary paid + Salary TDS jama (Current Status card)"}
 
     return {
         "revenue": {
@@ -117,9 +129,9 @@ async def calculate_profit(
             "p2_commission": p2_commission,
             "interest_accrued": interest_accrued,
             "bg_charges": bg_charges,
-            "govt_expense": v["govt_expense"],
+            "govt_expense": govt_expense,
             "fd_principal_loss": v["fd_principal_loss"],
-            "pc": v["pc"],
+            "pc": pc,
             "other_expense": other_expense,
             "total": total_expense,
         },
@@ -141,7 +153,7 @@ async def calculate_profit(
         "bills_by_type": dict(bills_by_type),
         "dk_by_category": dict(dk_by_cat),
         "_source": "oracle",
-        "salary_basis": snap["definitions"]["salary"],
+        "salary_basis": salary_basis,
     }
 
 

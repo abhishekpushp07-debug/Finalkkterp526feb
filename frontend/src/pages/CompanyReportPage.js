@@ -25,6 +25,7 @@ import { canPermission } from '../services/pagePolicies';
 import { downloadFile, errorMessage } from '../services/fileDownload';
 import { todayIST } from '../utils/istDate';
 import { ExpenseAggregateModal } from '../components/insights/ExpenseAggregateModal';
+import { LoanAggregateModal } from '../components/insights/LoanAggregateModal';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -478,139 +479,6 @@ const ConcurrentPartyModal = ({ onClose, period }) => {
   );
 };
 
-// ── Loan Aggregate Modal (KPI #40) ────────────────────────────────────────────
-const LoanAggregateModal = ({ kpi, onClose }) => {
-  const loans = kpi?.loan_summaries || [];
-  const [search, setSearch] = useState('');
-  const filtered = loans.filter(l => !search || l.loan_name.toLowerCase().includes(search.toLowerCase()) || l.lender_name.toLowerCase().includes(search.toLowerCase()));
-  const fmt = v => v === 0 ? '₹0.00' : (v < 0 ? `-₹${Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}` : `₹${v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
-  const pct = (a, b) => b > 0 ? (a/b*100).toFixed(1)+'%' : '—';
-
-  const totalOutstanding = loans.reduce((s,l)=>s+l.principal_outstanding,0);
-  const totalDue         = loans.reduce((s,l)=>s+l.interest_due_unpaid,0);
-  const totalAccrued     = loans.reduce((s,l)=>s+l.total_interest_accrued,0);
-
-  return (
-    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
-      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
-
-        {/* Header */}
-        <div style={{background:'linear-gradient(135deg,#78350f,#b45309,#d97706)',padding:'18px 20px 14px',flexShrink:0}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
-            <div style={{display:'flex',alignItems:'center',gap:10}}>
-              <span style={{fontSize:22}}>🏦</span>
-              <div>
-                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Loan Aggregate Report</p>
-                <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #40 · {filtered.length} active loan{filtered.length!==1?'s':''}</p>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-4" /><button onClick={onClose} style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button></div>
-          </div>
-
-          {/* Summary strip */}
-          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,marginBottom:10}}>
-            {[['Total Loans',loans.length,'#fff'],['Outstanding',fmt(totalOutstanding),'#fde68a'],['Int Due',fmt(totalDue),'#fca5a5']].map(([l,v,c],i)=>(
-              <div key={i} style={{background:'rgba(255,255,255,0.10)',borderRadius:10,padding:'8px 10px'}}>
-                <p style={{fontSize:9,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.08em',margin:'0 0 3px'}}>{l}</p>
-                <p style={{fontSize:13,fontWeight:900,color:c,margin:0}}>{v}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Search */}
-          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
-            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search loan or lender…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
-            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
-          </div>
-          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'10px auto 0'}}/>
-        </div>
-
-        {/* Loan cards */}
-        <div style={{flex:1,overflowY:'auto',padding:'12px 16px',display:'flex',flexDirection:'column',gap:14}}>
-          {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:32}}>No loans found</p>}
-
-          {filtered.map((loan,li)=>{
-            const GRAD = ['linear-gradient(145deg,#fffbeb,#fef3c7)','linear-gradient(145deg,#f0fdfa,#ccfbf1)','linear-gradient(145deg,#eff6ff,#dbeafe)','linear-gradient(145deg,#f5f3ff,#ede9fe)'];
-            const ACCENTS = ['#b45309','#0d9488','#2563eb','#7c3aed'];
-            const SHADOWS = ['180,83,9','13,148,136','37,99,235','124,58,237'];
-            const acc = ACCENTS[li%ACCENTS.length];
-            const shd = SHADOWS[li%SHADOWS.length];
-            const isOverdue = loan.interest_due_unpaid > 0;
-
-            const rows12 = [
-              {l:'Loan No.',         v:loan.loan_no,                         c:'#475569'},
-              {l:'Lender',           v:`${loan.lender_name} (${loan.lender_type})`, c:'#0f172a'},
-              {l:'Start Date',       v:loan.start_date,                      c:'#475569'},
-              {l:'Interest Rate',    v:`${loan.interest_rate}% p.a.`,        c:acc},
-              {l:'Frequency',        v:loan.interest_frequency,              c:'#475569'},
-              {l:'Principal',        v:fmt(loan.principal_amount),           c:'#0f172a'},
-              {l:'Disbursed',        v:fmt(loan.principal_disbursed),        c:'#2563eb'},
-              {l:'Outstanding',      v:fmt(loan.principal_outstanding),      c:'#dc2626'},
-              {l:'Interest Accrued', v:fmt(loan.total_interest_accrued),     c:acc},
-              {l:'Interest Due',     v:fmt(loan.interest_due_unpaid),        c: isOverdue?'#dc2626':'#059669'},
-              {l:'Interest Paid',    v:fmt(loan.interest_paid_total),        c:'#059669'},
-              {l:'Next Due Date',    v:loan.next_due_date||'—',              c: isOverdue?'#dc2626':'#475569'},
-            ];
-
-            return (
-              <div key={loan.loan_id} style={{
-                borderRadius:16,background:GRAD[li%GRAD.length],
-                borderTop:'1.5px solid rgba(255,255,255,0.9)',
-                borderLeft:'1px solid rgba(255,255,255,0.7)',
-                borderRight:'1px solid rgba(255,255,255,0.3)',
-                borderBottom:`3px solid rgba(${shd},0.20)`,
-                boxShadow:`0 4px 12px rgba(${shd},0.10),0 8px 24px rgba(${shd},0.07),0 1px 0 rgba(255,255,255,0.9) inset`,
-                overflow:'hidden',
-              }}>
-                {/* Card header */}
-                <div style={{padding:'14px 16px 10px',borderBottom:`1px solid rgba(${shd},0.10)`}}>
-                  <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between'}}>
-                    <div style={{display:'flex',alignItems:'center',gap:10}}>
-                      <div style={{width:36,height:36,borderRadius:10,background:`linear-gradient(135deg,${acc},rgba(${shd},0.7))`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0,boxShadow:`0 4px 10px rgba(${shd},0.3)`}}>🏦</div>
-                      <div>
-                        <p style={{fontSize:13,fontWeight:900,color:'#0f172a',margin:0}}>{loan.loan_name}</p>
-                        <p style={{fontSize:10,color:'#64748b',margin:'2px 0 0'}}>{loan.lender_name} · {loan.interest_rate}% p.a. {loan.interest_frequency}</p>
-                      </div>
-                    </div>
-                    <div style={{textAlign:'right'}}>
-                      {isOverdue&&<span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'#fef2f2',color:'#dc2626',border:'1px solid #fecaca',display:'block',marginBottom:4}}>INTEREST DUE</span>}
-                      <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'#f0fdf4',color:'#059669',border:'1px solid #bbf7d0'}}>{loan.status.toUpperCase()}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 12 data grid */}
-                <div style={{padding:'12px 16px',display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'10px 12px'}}>
-                  {rows12.map((row,ri)=>(
-                    <div key={ri} style={ri<9?{paddingBottom:8,borderBottom:`1px solid rgba(${shd},0.08)`}:{}}>
-                      <p style={{fontSize:9,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.08em',margin:'0 0 2px',fontWeight:600}}>{row.l}</p>
-                      <p style={{fontSize:11,fontWeight:800,color:row.c,margin:0,lineHeight:1.3}}>{row.v}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Progress bar: interest paid vs accrued */}
-                {loan.total_interest_accrued > 0 && (
-                  <div style={{padding:'0 16px 12px'}}>
-                    <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-                      <p style={{fontSize:9,color:'#94a3b8',margin:0}}>Interest paid vs accrued</p>
-                      <p style={{fontSize:9,fontWeight:700,color:acc,margin:0}}>{pct(loan.interest_paid_total, loan.total_interest_accrued)}</p>
-                    </div>
-                    <div style={{height:5,borderRadius:3,background:`rgba(${shd},0.12)`,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:pct(loan.interest_paid_total, loan.total_interest_accrued),borderRadius:3,background:`linear-gradient(90deg,${acc},rgba(${shd},0.6))`,transition:'width 0.6s'}}/>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',paddingBottom:4}}>Active loans · Loan Module v2</p>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 
 const PartyAggModal = ({ onClose, period }) => {

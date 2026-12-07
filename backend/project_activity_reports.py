@@ -1,7 +1,7 @@
 """J29 Resource Utilization, J31 Labour Analysis, J32 Equipment, J33 Subcontractor Performance, J34 Daily, J35 Weekly, J36 Monthly.
 
-Kharcha follows the owner's rule through the same population as E01 / Q18 / Q21 (bill raised, salary earned, advance until adjusted,
-interest accrued); paid is cash and never changes kharcha; due is the settlement position. Work quantities, hours and quality are
+Kharcha follows the owner's rule through the same population as E01 / Q18 / Q21 (words: expense_report_sources.kharcha_rule_words);
+due is the settlement position. Work quantities, hours and quality are
 shown only where they are recorded — never guessed from rupees.
 """
 import asyncio
@@ -17,8 +17,9 @@ from wp_progress_reports import progress
 from wp_sources import q3, today
 from rejected_rule import counting
 
-OWNER = ("Kharcha = bill raised / salary earned / advance until adjusted / interest accrued (owner's rule, same as Q18 and Q21); "
-         "paid = cash, never kharcha; due = what is payable now.")
+def owner():
+    from expense_report_sources import kharcha_rule_words
+    return kharcha_rule_words() + "Same population as Q18 and Q21; due = what is payable now."
 POSITION_COLS = ("period_invoice_face", "period_cash_paid", "held_retention", "payable_now", "unapplied_advance", "supplier_liability", "net_position")
 
 
@@ -53,7 +54,7 @@ async def party_report(user, start, end, types, name, note):
     rows = party_rows(result)
     trend = await monthly_party(user, list({r["source_id"] for r in rows}), start, result["period"]["to"])
     return report(name, start, result["period"]["to"], party_summary(rows), parties=rows, monthly=trend,
-                  bills=result["invoice_positions"], basis=f"{OWNER} {note}")
+                  bills=result["invoice_positions"], basis=f"{owner()} {note}")
 
 
 async def labour_analysis(user, start=None, end=None):
@@ -82,7 +83,7 @@ async def resource_utilization(user, start=None, end=None):
         if r["family"] in ("supplier_bills", "advance") and r.get("party_id"):
             g = groups[label.get(ptype.get(r["party_id"]), "Other parties")]
         elif r["family"] == "salary":
-            g = groups["Staff salary (earned)"]
+            g = groups[FAMILY["salary"]]
         else:
             continue
         g["kharcha"] += r["amount"]
@@ -104,7 +105,7 @@ async def resource_utilization(user, start=None, end=None):
     summary = {"kharcha": money(sum(r["kharcha"] for r in rows)), "paid": money(sum(r["paid"] for r in rows)),
                "payable_now": money(sum(r["payable_now"] for r in rows)), "utilisation": "Not recorded"}
     return report("Resource Utilization", start, pop["end"], summary, resources=rows, parties=party_rows(result),
-                  basis=f"{OWNER} Utilisation % needs recorded working hours / capacity, which are not kept — so it is not shown (never guessed from cost).")
+                  basis=f"{owner()} Utilisation % needs recorded working hours / capacity, which are not kept — so it is not shown (never guessed from cost).")
 
 
 async def equipment_utilization(user, start=None, end=None):
@@ -194,7 +195,7 @@ async def daily_progress(user, day=None):
     day = day or today()
     w = await window(user, day, day)
     return report("Daily Progress", day, day, {"day": day, **w["flows"]}, activity=w["activity"], entries=w["entries"], material=material_lines(w["use"]),
-                  basis=f"Everything recorded for this one day on its own date. {OWNER} Monthly salary / interest stay on their own dates — never spread "
+                  basis=f"Everything recorded for this one day on its own date. {owner()} Monthly salary / interest stay on their own dates — never spread "
                   "into days. Physical progress is kept month-wise in the work programme (see Planned vs Achieved).")
 
 
@@ -212,7 +213,7 @@ async def weekly_summary(user, end=None):
                      "material_used_value": money(sum(u["value"] for u in w["use"] if u["date"] == d))})
     return report("Weekly Summary", start, end, {"week_end": end, **w["flows"]}, by_day=days, activity=w["activity"], progress=p["sites"],
                   material=material_lines(w["use"]), basis=f"Seven days {start} → {end}: flows are added day by day. Progress is the work programme "
-                  f"position at week end (cumulative), not a weekly sum. {OWNER}")
+                  f"position at week end (cumulative), not a weekly sum. {owner()}")
 
 
 def month_range(key):
@@ -242,4 +243,4 @@ async def monthly_review(user, month=None):
                "stages_behind": sum(r["status"] == "behind" for r in stages), "missing_history_count": cur["flows"]["missing_history_count"]}
     return report("Monthly Review", start, end, summary, review=review, families=families, progress=stages, sites=p["sites"], activity=cur["activity"],
                   basis=f"Calendar month {key} beside {prev} (labelled previous month). Margin = month net profit ÷ month income (never an average of "
-                  f"site %). Progress: this month's planned / achieved % and the cumulative position at month end. {OWNER}")
+                  f"site %). Progress: this month's planned / achieved % and the cumulative position at month end. {owner()}")

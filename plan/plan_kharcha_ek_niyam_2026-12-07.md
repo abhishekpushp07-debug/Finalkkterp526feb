@@ -162,18 +162,19 @@ Har type ki entry uske apne form mein hoti hai. Saath mein yeh sab niyam har typ
 ### Phase 1 — MVP (ab banega): kharcha ka niyam har jagah (sirf ginti; koi naya form nahi)
 Har pocket ek hi jagah ka niyam badalta hai, taaki card, Insights, Universal Book, expense reports, drilldowns aur Excel saath mein badlein.
 1. **Supplier advance:** sirf jaankari, Total Expense se bahar (Preview ST7301 mein lagbhag ₹1,91,261 kam). — DONE Preview 2026-12-07 (iteration_422): ₹1,25,64,295.65 → ₹1,23,73,034.65.
-2. **Supplier ka bina-bill challan:** baaki mein judega. Peela rang ledger, dues reports aur Current Status drilldown mein; unchecked entry laal.
+2. **Supplier ka bina-bill challan:** baaki mein judega. Peela rang ledger, dues reports aur Current Status drilldown mein; unchecked entry laal. — DONE Preview 2026-12-07 (iteration_425).
 3. **Contractor, subcontractor, bank, govt aur naye types:**
    - Har payment (bank aur wallet), advance samet, kharcha banegi.
    - "Payment + TDS" ki poori rakam ginegi.
-   - Aaj yeh kahin nahi ginta; ST7301 mein ₹6,55,777 jud jaayega.
+   - Aaj yeh kahin nahi ginta; ST7301 mein ₹6,55,777 jud jaayega. — DONE Preview 2026-12-07 (iteration_426).
 4. **Staff:**
    - Salary jo di + advance (wapsi minus) + wallet se diya + salary TDS jama, yeh sab kharcha.
-   - "Salary bani" sirf baaki mein.
+   - "Salary bani" sirf baaki mein. — DONE Preview 2026-12-07 (iteration_427).
 5. **Lender (party aur bank):**
    - Sirf diya hua byaaj kharcha. Mool ki wapsi kabhi nahi.
    - Lender ko bina loan chune saadi payment band.
    - Ledger aur Insights mein lender block.
+   - DONE Preview 2026-12-07 (iteration_428): byaaj diya site ke Other cost ke andar (tab ke naam/jagah same); ST7301 Other cost ₹9,01,149.60 → ₹9,01,721.60 (+₹572); WA2606 Insights ₹50,405.01 → ₹49,983.75 = card.
 6. **Milaan:** purani P&L ginti bhi isi niyam par. Har screen ka number ek-doosre se milaya jaayega.
 
 ### Phase 2 — Har type ka apna hisaab + reports

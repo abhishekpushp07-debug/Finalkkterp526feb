@@ -8,9 +8,10 @@ from pymongo import MongoClient
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from auth_session_helper import BASE_URL, login_session
+
 import expense_interest_rows
 import kharcha_live
-from auth_session_helper import BASE_URL, login_session
 
 with open("/app/backend/.env") as fh:
     env = dict(line.strip().split("=", 1) for line in fh if "=" in line and not line.startswith("#"))
@@ -108,3 +109,12 @@ def test_plain_lender_payment_is_refused():
                                "payment_mode": "cash", "spend_type": "individual", "linked_party_id": lender["id"], "paid_to_name": "x", "category": "x"}, timeout=60)
     assert w.status_code == 409 and "loan" in w.json()["detail"].lower(), (w.status_code, w.text[:200])
     assert DB.payments.count_documents({"company_id": cid, "party_id": lender["id"]}) == before
+
+
+def test_insights_loan_cards_and_note():
+    kpis = get("ST7301", "/api/simple-reports/company/detailed-analysis", **SPAN)["kpis"]
+    active = next(k for k in kpis if k["drilldown_type"] == "loan_aggregate" and k["label"].startswith("Active Loans"))
+    book = next(k for k in kpis if k["drilldown_type"] == "loan_aggregate" and k["label"].startswith("Loan Aggregate"))
+    assert active["loan_summaries"] == book["loan_summaries"] and active["loan_summaries"]
+    note = " ".join(str(v) for k in kpis if "OTHER COST" in str(k).upper() for v in [k.get("details")])
+    assert "earned day by day" not in note

@@ -17,6 +17,7 @@ from access_control.report_reader import (ReportDBProxy, ReportCacheProxy, curre
     scoped_profit as calculate_profit, scoped_profit_by_site as calculate_profit_by_site)
 from cache import report_cache as raw_report_cache, cache_key
 from rejected_rule import counting
+from old_pl_kharcha import PERF_NOTE, old_pl_rule
 
 db = ReportDBProxy(raw_db)
 report_cache = ReportCacheProxy(raw_report_cache)
@@ -354,7 +355,7 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
     """Report 26: Site Performance — CORRECTED with profit engine"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    ck = cache_key("rpt:site-performance-v1", cid, fd=sd.isoformat()[:10], td=ed.isoformat()[:10])
+    ck = cache_key("rpt:site-performance-v2", cid, fd=sd.isoformat()[:10], td=ed.isoformat()[:10])
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -370,7 +371,7 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
         "sections": {
             "summary": {"total_sites": len(perf), "best_site": max(perf, key=lambda x: x["net_profit"])["name"] if perf else "N/A"},
             "by_site": sorted(perf, key=lambda x: x["net_profit"], reverse=True),
-            "note": "Revenue = recognised client revenue (gross receipts − retention held). Total revenue = revenue + other income. Total expense = bills + non-supplier payments + daily kharch + salary earned + wallet + P2 commission + BG charges + govt receipt deductions + FD principal loss + loan interest. Gross profit = revenue − total expense before loan interest; net profit = total revenue − total expense. Net receipts (cash) shown separately. Internal site transfers excluded. Challans are not cost.",
+            "note": PERF_NOTE if old_pl_rule(cid) else "Revenue = recognised client revenue (gross receipts − retention held). Total revenue = revenue + other income. Total expense = bills + non-supplier payments + daily kharch + salary earned + wallet + P2 commission + BG charges + govt receipt deductions + FD principal loss + loan interest. Gross profit = revenue − total expense before loan interest; net profit = total revenue − total expense. Net receipts (cash) shown separately. Internal site transfers excluded. Challans are not cost.",
             "insights": [f"{len(perf)} sites analyzed with corrected profit calculation"]
         }
     }
@@ -396,7 +397,8 @@ async def project_cost(project_id: str = None, period: str = "fy", from_date: st
             by_category[r.get("category") or "Other"]["count"] += 1
             by_category[r.get("category") or "Other"]["amount"] += r["amount"]
     bills = round(sum(summary[k] for k in ("material", "labour", "subcontract", "other_bills")), 2)
-    kinds = [{"kind": "Salary earned", "amount": summary["salary"]}, {"kind": "Loan interest", "amount": summary["interest"]},
+    from expense_report_sources import FAMILY
+    kinds = [{"kind": FAMILY["salary"], "amount": summary["salary"]}, {"kind": FAMILY["interest"], "amount": summary["interest"]},
              *[{"kind": k, "amount": v} for k, v in other.items()]]
     return {
         "report_name": "Project Cost Analysis",

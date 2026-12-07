@@ -756,3 +756,7 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Pehle/Baad ST7301: Salary 55,16,819.03 -> 8,73,991 (paid 8,56,291 + TDS 17,700); staff advance 2,550 -> 1,600; Total Expense 1,34,09,811.65 -> 87,66,033.62.
 - Labels: salary basis panel 'salary kharcha = paid + TDS jama'; 'Salary TDS jama (kharcha − paid)'. CompanyReportPage now reuses the shared ExpenseAggregateModal.
 - Deferred to Pocket 6 text milaan: older screens' 'Salary earned' wording (site cost split, reports_comprehensive kinds, control_dashboards).
+
+## 2026-12-07 (h) Kharcha Pocket 5 DONE IN PREVIEW (report /app/test_reports/iteration_428.json + follow-up fixes self-verified)
+- Lender: only interest actually paid is kharcha (inside site Other cost), principal never; plain lender payment refused; lender block in ledger/Insights.
+- Next: Pocket 5b loan engine IST date; then Pocket 6 Milaan (older P&L, Site Performance, Profit Settings, screen-to-screen numbers).

@@ -48,7 +48,7 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
     Flags: LEGACY_SITE_PROFIT_CANONICAL_V2
     """
     company_id = user["company_id"]
-    ck = cache_key("rpt:site-profit-v5", company_id, fd=from_date, td=to_date)
+    ck = cache_key("rpt:site-profit-v6", company_id, fd=from_date, td=to_date)
     return await report_cache.get_or_compute(ck, company_id, lambda: _site_profit(company_id, from_date, to_date), ttl=120)
 
 
@@ -56,6 +56,11 @@ async def _site_profit(company_id, from_date, to_date):
     # Use canonical profit_engine — covers grand_total, excludes site_transfer_bill,
     # uses salary_payments (not expenses), interest from loan_schedule_v2
     from access_control.report_reader import scoped_profit_by_site as calculate_profit_by_site
+    from old_pl_kharcha import BASIS, old_pl_rule
+
+    def old_pl_basis():
+        return BASIS if old_pl_rule(company_id) else ("Per site: revenue = recognised client revenue + other income; cost = bills + salary earned + "
+                                                      "interest + other recognised cost; profit = revenue − cost. Internal transfers excluded.")
     site_data = await calculate_profit_by_site(company_id, date_from=from_date, date_to=to_date)
 
     # Name-only label for the projects of the in-scope sites; project budgets stay behind the scoped reader.
@@ -90,7 +95,7 @@ async def _site_profit(company_id, from_date, to_date):
               "total_receipts": round(sum(r["net_receipts"] for r in results), 2),
               "total_revenue": round(sum(r["total_revenue"] for r in results), 2),
               "total_profit": round(sum(r["profit"] for r in results), 2),
-              "basis": "Per site: revenue = recognised client revenue + other income; cost = bills + salary earned + interest + other recognised cost; profit = revenue − cost. Internal transfers excluded."}
+              "basis": old_pl_basis()}
     return result
 
 @router.get("/reports/party-outstanding")
