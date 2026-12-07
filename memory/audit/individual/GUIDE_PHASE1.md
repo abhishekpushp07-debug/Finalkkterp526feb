@@ -40,6 +40,12 @@ Kaise naapa:
 | D6 | Supplier ke baaki / advance mein bina-bill challan jude? | Nahi | Haan | Haan |
 | D7 | Concurrent reports: Supplier report mein sirf Supplier, baaki sab Except Suppliers mein? Bank / Govt kahan? | Payable sab supplier mein | — | Owner bataye |
 
+**Owner ke jawab (7 Dec):**
+- D1, D3, D4: Supplier ko chhod kar har individual ko diya har payment kharcha hai, advance bhi, bill chahe zero ho ya kuch bhi. Isme contractor, staff ki salary, lender, bank, govt aur naye types sab aate hain. Payment module (bank) ho ya Wallet (cash), dono payment list mein dikhte hain aur dono kharcha hain.
+- D2: supplier ka advance sirf dikhega ("itna advance diya"), kharcha nahi ginega. Supplier ki har payment payment list mein dikhegi, par kharcha nahi.
+- D6: bina-bill challan kharcha hai aur supplier ke baaki mein bhi judega. Ledger mein aise challan ka rang alag hoga (peela).
+- Abhi baaki: D5 aur D7.
+
 D3 aur D4 se Cumulative kharcha (niyam 9) seedha judta hai. Aaj salary jo bani wahi kharcha hai. Agar staff ka due bhi joda, to wahi rakam do baar gin jaayegi. Payment wala niyam ho to "kharcha + due" = har party ka (bill aur payment mein jo bada ho), aur koi dohra nahi.
 
 ---

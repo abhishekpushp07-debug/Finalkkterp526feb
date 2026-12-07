@@ -46,6 +46,11 @@ Current state for whoever picks this up: `frontend/src/pages/BudgetPage.js`, `ba
 Caution: point 6 changes company expense totals, which touches frozen Company Report KPI logic and the owner's kharcha rule (PRD Batch 13). Get explicit approval and a before/after proof when designing.
 Note: Budget already has a head called "PC". Ask the owner whether the new site-wise "PC" feature is the same thing.
 
+Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or designed yet:
+- Once the app is fully built, entries will also be made by VOICE using the ElevenLabs voice API. Plan it only after the current
+  Individual-hisaab pockets; use integration_expert for ElevenLabs when the time comes (the Emergent LLM key does not cover ElevenLabs).
+
+
 ## Standing notes
 - Nothing is deployed to live unless the owner asks.
 - 2000-user capacity not certified. Attachment storage / off-server backups status as recorded in PRD.md.

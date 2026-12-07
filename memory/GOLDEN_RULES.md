@@ -15,3 +15,14 @@ Owner gave full technical authority. Only new cost / irreversible steps go to hi
   - REAL entries start 1 Jan 2027. Everything before is TEST data: no migration / no "old entries" questions. A stored "rejected" is simply Rejected.
   - Business is LEDGER-PAYMENT: bills (and challans) sit on one side of the party ledger, payments on the other. A payment is never tied to a bill. A rejected bill only drops out of the bill side; payments are untouched. Never ask "bill paid then rejected" type questions.
   - Order chosen: Phase 2 (final Rejected out of every total) FIRST, then 2nd Opinion reminder, TDS deposit Checking + Edit (future dates allowed), P2 stuck cancel + P2 Edit on deal AND collection (reason, history, back to Checking).
+
+
+- OWNER KHARCHA RULE (2026-12-07, final, never ask again; replaces 26 Nov lines for staff / lender / supplier advance):
+  - SUPPLIER: kharcha = only its challan amount (until converted) / bill amount (after convert; bill edits go through Checking).
+    Every supplier payment (Payment module or Wallet) shows in the Payment list but is NEVER kharcha. Supplier advance (paid beyond
+    bill + challan) is only SHOWN ("itna advance diya"), never counted as kharcha.
+  - EVERY OTHER INDIVIDUAL (labour contractor, subcontractor, staff salary, lender, bank, govt, transporter, consultant, rented, any new
+    type): every payment given, advance included, whatever the bill (even zero), is kharcha of that site / company. Bank payment from the
+    Payment module and cash from a Wallet both show in the Payment list and both are kharcha. Their bills / challans = dues record only.
+  - Unbilled supplier challan: still kharcha AND part of the supplier's baaki; in the ledger show it in a different colour (yellow).
+  - Work style: one module / pocket / phase at a time, go slow, think deep, never rush.
