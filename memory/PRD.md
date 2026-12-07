@@ -702,3 +702,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   (Except Suppliers) shows only types where no bill is made (Staff, Lender, and types flagged no_bill); every other type is a
   bill type and shows on the supplier side. no_bill is read by the rules but there is no switch in the app to set it (open item).
 - Tests: iteration_420 (all pass) + iteration_421 (two minor follow-ups, all pass), retest_needed false.
+
+## 2026-12-07 Har Individual ka Hisaab — Phase 1 audit DONE (read-only, nothing changed)
+- Plan /app/plan/plan.md (owner's 9 rules, A–Z). Guide: /app/memory/audit/individual/GUIDE_PHASE1.md (findings F1–F10, decisions D1–D7, Phase 2 order).
+- Biggest: F1 payments to labour contractor / subcontractor / bank / govt / custom types are saved cost_basis=liability_settlement
+  (transactions.settles_liability, wallet_payments._payable) and kharcha_live excludes them -> their kharcha is 0 (ST7301 Rs 6,55,777 missing).
+- Owner decisions pending: D1 F1 fix, D2 supplier advance, D3 staff salary vs payment, D4 lender interest vs payment, D5 challan for
+  service individuals, D6 unbilled challan in supplier baaki, D7 Concurrent reports grouping. Tools: backend/tests/tools/lean/individual_audit*.py.
+

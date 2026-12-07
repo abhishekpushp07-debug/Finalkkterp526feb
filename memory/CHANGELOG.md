@@ -1148,3 +1148,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   (Except Suppliers) shows only types where no bill is made (Staff, Lender, and types flagged no_bill); every other type is a
   bill type and shows on the supplier side. no_bill is read by the rules but there is no switch in the app to set it (open item).
 - Tests: iteration_420 (all pass) + iteration_421 (two minor follow-ups, all pass), retest_needed false.
+
+## 2026-12-07 Phase 1 business-logic audit "Har Individual ka Hisaab" (read-only, PREVIEW data ST7301 / WA2606)
+- No app, data or Live change. Added read-only tools backend/tests/tools/lean/individual_audit.py (Mongo) and individual_audit_http.py (GET only).
+- Guide /app/memory/audit/individual/GUIDE_PHASE1.md: A–Z pages, F1–F10, owner decisions D1–D7, Phase 2 order (Supplier first).
+- Measured: card Non-supplier payments Rs 2,550 vs contractor payments Rs 6,55,777 not counted (F1); supplier advance Rs 1,91,261 counted as
+  kharcha (F2); salary earned Rs 54,66,819 vs paid Rs 8,26,291 (F3); 127 unbilled supplier challans Rs 30,675 kharcha on card but not in
+  ledger / dues (F6); old profit_engine total Rs 1,27,19,618 vs card Rs 1,25,64,296 (F10).
+
