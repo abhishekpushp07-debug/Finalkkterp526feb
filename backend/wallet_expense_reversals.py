@@ -14,6 +14,9 @@ async def reverse_cash_expense(source, request, user):
     guard_reverse(source, await db.roznamcha_expenses.find_one({"company_id": cid, "reverses_expense_id": source["id"]}, {"_id": 0, "checked_status": 1}))
     if source.get("reverses_expense_id") or source.get("amount", 0) <= 0:
         raise HTTPException(409, "Only an original positive cash expense can be reversed")
+    if source.get("payment_purpose") == "deposit":   # 2.1b: a jama with money back stays
+        from deposit_refunds import guard_refunds
+        await guard_refunds(cid, source.get("wallet_payment_id"))
     wallet = await get_wallet_source(user, source["wallet_id"], active=False)
     assert_enabled(wallet)
     original = await db.roznamcha_entries.find_one({"company_id": cid,

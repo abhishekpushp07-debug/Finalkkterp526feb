@@ -1707,6 +1707,27 @@ async def company_detailed_analysis(
                     {"label": "+ Special Expense (alag se)", "value": special["total"]},
                     {"label": "= TOTAL WITH SPECIAL EXPENSE", "value": total_with_special}]}])}); n += 1
 
+    # Phase 2.1c (owner 2026-12-07 §4): Jama (wapas lena hai), type-wise and party-wise; sirf jaankari, kisi jod mein nahi.
+    from jama_book import jama_rows
+    jama = await jama_rows(cid, [s_["id"] for s_ in target_sites], dt)
+    jama_total = round(sum(r["amount"] for r in jama), 2)
+    def jama_by(key):
+        sums = defaultdict(float)
+        for r in jama:
+            sums[r[key]] += r["amount"]
+        return [{"label": k or "—", "value": round(v, 2)} for k, v in sorted(sums.items(), key=lambda kv: -kv[1])]
+    site_names = {s_["id"]: s_["name"] for s_ in target_sites}
+    jama_sites = defaultdict(float)
+    for r in jama:
+        jama_sites[site_names.get(r["site_id"], "")] += r["amount"]
+    kpis.append({"no": n, "group": "Dues", "label": "Jama (wapas lena hai)", "value": jama_total, "type": "currency", "drilldown_type": None,
+        "details": detail("Har jama jo diya (usi din kharcha) − jitna wapas aaya = baaki, aaj tak",
+            "Payments / Wallet: prakar 'Jama' (Security, EMD, Kiraye ka jama, Doosra) · 'Jama wapas' entries",
+            "Sirf jaankari: Total Expense mein alag se nahi judta, kyunki jama dene ke din hi kharcha mein aa chuka hai. Wapas aane par usi din minus kharcha.",
+            sorted([{"site": k, "value": round(v, 2)} for k, v in jama_sites.items()], key=lambda x: -x["value"]),
+            [{"title": "Type-wise", "rows": jama_by("party_type") + [{"label": "= JAMA BAAKI", "value": jama_total}]},
+             {"title": "Party-wise", "rows": jama_by("party")},
+             {"title": "Kis cheez ka", "rows": jama_by("kind")}])}); n += 1
 
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)
@@ -1813,7 +1834,7 @@ async def partb_drilldown(
         "total_cost", "gross_received", "cheque_received", "income_from_source",
         "total_expense", "retention_money", "p2_receivables", "bg_amount",
         "interest_accrued", "retention_outstanding", "pc_cost", "supplier_payment", "advance_to_supplier",
-        "transfer_kharcha", "transfer_income", "interest_paid",
+        "transfer_kharcha", "transfer_income", "interest_paid", "jama_outstanding",
     }
     if field not in ALLOWED_FIELDS:
         return {"error": f"Invalid drilldown field: '{field}'. Allowed: {sorted(ALLOWED_FIELDS)}", "rows": [], "count": 0}
@@ -1829,7 +1850,7 @@ async def partb_drilldown(
     dt = date_to   or now.strftime("%Y-%m-%d")
 
     # Resolve site
-    if field in {"p2_receivables", "bg_amount", "interest_accrued", "retention_outstanding"}:
+    if field in {"p2_receivables", "bg_amount", "interest_accrued", "retention_outstanding", "jama_outstanding"}:
         from status_references import reference_drilldown
         return await reference_drilldown(user, field, df, dt, site_id)
     if field in {"non_supplier_cost", "other_cost", "total_cost", "total_expense", "income_from_source", "pc_cost", "supplier_payment", "advance_to_supplier",

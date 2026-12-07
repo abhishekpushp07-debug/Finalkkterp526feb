@@ -26,6 +26,7 @@ import { downloadFile, errorMessage } from '../services/fileDownload';
 import { todayIST } from '../utils/istDate';
 import { ExpenseAggregateModal } from '../components/insights/ExpenseAggregateModal';
 import { LoanAggregateModal } from '../components/insights/LoanAggregateModal';
+import { DrillSideLines } from '../components/reports/DrillSideLines';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -1195,7 +1196,7 @@ const FIELD_ICONS = {
   transfer_net: ArrowLeftRight, retention_money: Shield,
   p2_receivables: TrendingUp, bg_amount: Shield, interest_accrued: Layers,
   total_cost: Wallet, pc_cost: Stamp, supplier_payment: CreditCard, advance_to_supplier: CreditCard,
-  transfer_kharcha: ArrowLeftRight, transfer_income: ArrowLeftRight,
+  transfer_kharcha: ArrowLeftRight, transfer_income: ArrowLeftRight, jama_outstanding: Shield,
 };
 const FIELD_COLORS = {
   bill_value: { accent: '#7c3aed', shadow: '124,58,237', grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
@@ -1216,6 +1217,7 @@ const FIELD_COLORS = {
   total_expense: { accent: '#7f1d1d', shadow: '127,29,29', grad: 'linear-gradient(135deg,#7f1d1d,#991b1b)' },
   transfer_kharcha: { accent: '#b45309', shadow: '180,83,9', grad: 'linear-gradient(135deg,#b45309,#92400e)' },
   transfer_income: { accent: '#047857', shadow: '4,120,87', grad: 'linear-gradient(135deg,#047857,#065f46)' },
+  jama_outstanding: { accent: '#0f766e', shadow: '15,118,110', grad: 'linear-gradient(135deg,#0f766e,#115e59)' },
 };
 
 const TraceButton = ({ testId, onClick }) => (
@@ -1253,7 +1255,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
 
   const MONEY_KEYS = new Set(['amount','gross','net','tds','gst','retention','sent','received',
     'total_value','total_paid','total_amount','interest','paid','bill','commission',
-    'net_receivable','pending','received_total']);
+    'net_receivable','pending','received_total','given','returned']);
   // Raw IDs stay in exports and source links, not in the reading view.
   const columns = (meta.columns || []).filter(c => !/^(id|.+_id)$/.test(c));
 
@@ -1383,7 +1385,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                     {columns.map((col,i)=>{
                       const isMoney = MONEY_KEYS.has(col);
                       // Find the primary money column to show the grand total
-                      const primaryMoneyCol = columns.find(c => MONEY_KEYS.has(c));
+                      const primaryMoneyCol = meta.total_column || columns.find(c => MONEY_KEYS.has(c));
                       if (i === 0) return <td key={i} style={{ padding:'9px 12px',fontWeight:900,color:'rgba(255,255,255,0.6)',fontSize:9,letterSpacing:'0.08em' }}>GRAND TOTAL</td>;
                       if (isMoney && col === primaryMoneyCol) return <td key={i} style={{ padding:'9px 12px',textAlign:'right',fontWeight:900,color:'#fff',fontSize:13,fontFamily:'monospace' }}>{formatCurrency(meta.total)}</td>;
                       return <td key={i} style={{ padding:'9px 12px' }}></td>;
@@ -1394,6 +1396,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
             </table>
           )}
         </div>
+        {!loading && <DrillSideLines lines={meta.side_lines} />}
       </div>
     </div>
   );
@@ -1676,7 +1679,7 @@ const CompanyReportPage = () => {
       ['Site transfer kharcha', r => r.transfer_kharcha], ['Total Expense', r => r.total_expense], ['Site transfer income', r => r.transfer_income],
       ['Gross Received', r => r.gross_received],
       ['Income from Source', r => r.income_from_source], ['Cheque Received', r => r.cheque_received], ['Retention Money', r => r.retention_money],
-      ['Retention Outstanding', r => r.retention_outstanding], ['P2 Receivables', (r, grand) => (grand ? r.p2_receivables : null)],
+      ['Retention Outstanding', r => r.retention_outstanding], ['Jama (wapas lena hai, sirf jaankari)', r => r.jama_outstanding || 0], ['P2 Receivables', (r, grand) => (grand ? r.p2_receivables : null)],
       ['BG Amount', (r, grand) => (grand ? r.bg_amount : null)], ['Interest Accrued (sirf jaankari)', (r, grand) => (grand ? r.total_interest_accrued : null)],
       ['Supplier payment (sirf jaankari)', r => r.supplier_payment],
       ...(withSalary ? [['Salary earned (sirf baaki)', r => r.salary_earned], ['Salary paid', r => r.salary_paid], ['Salary TDS jama (kharcha − paid)', r => r.salary_basis_difference],
@@ -1966,6 +1969,7 @@ const CompanyReportPage = () => {
                             { l:'Cheque Received',        v:g2.cheque_received,                                         c:'#0284c7', field:'cheque_received' },
                             { l:'Retention Money',        v:g2.retention_money,                                         c:'#94a3b8', field:'retention_money' },
                             { l:'Retention Outstanding',  v:g2.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:g2.retention_outstanding_coverage },
+                            { l:'Jama (wapas lena hai)',  v:g2.jama_outstanding||0,                                     c:'#0f766e', field:'jama_outstanding', info:true },
                             { l:'P2 Receivables',         v:g2.p2_receivables,                                          c:'#7c3aed', field:'p2_receivables' },
                             { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
                             { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued', info:true },
@@ -2042,6 +2046,7 @@ const CompanyReportPage = () => {
                                   { l:'Cheque Received',    v:s.cheque_received,      c:'#0284c7', field:'cheque_received' },
                                   { l:'Retention Money',    v:s.retention_money,      c:'#94a3b8', field:'retention_money' },
                                   { l:'Retention Outstanding', v:s.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:s.retention_outstanding_coverage },
+                                  { l:'Jama (wapas lena hai)', v:s.jama_outstanding||0, c:'#0f766e', field:'jama_outstanding', info:true },
                                   { l:'Supplier payment',   v:s.supplier_payment||0,   c:'#64748b', field:'supplier_payment', info:true },
                                 ]}
                               />

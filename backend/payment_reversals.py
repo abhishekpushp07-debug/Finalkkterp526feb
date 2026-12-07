@@ -53,6 +53,8 @@ async def reverse_payment(payment_id, request, user):
         raise HTTPException(400, "Linked/module payments must be corrected in their originating workflow")
     if original.get("amount", 0) <= 0 or request.reversal_date < original["payment_date"]:
         raise HTTPException(400, "Invalid reversal amount/date")
+    from deposit_refunds import guard_refunds
+    await guard_refunds(user["company_id"], original["id"])
     now = datetime.now(timezone.utc).isoformat()
     reversal = {**original, **key, "id": str(uuid.uuid4()),
                 "payment_no": await get_next_number(user["company_id"], "payment", "REV"),

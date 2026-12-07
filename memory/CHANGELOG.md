@@ -1216,3 +1216,16 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - loan_calculations.ist_today() (Asia/Kolkata) replaces server-UTC date.today() in loan_positions, loan_interest_cost, routers/loans, lender_ledger.
   Before: 00:00–05:30 IST a loan payment dated today was missing from loan stats ('as on 07 Dec' on 08 Dec IST). No rule change.
 - Verified: iter391/392/405 (failed at 03:00 IST before) + iter379 = 22 passed; Pocket 5 tests pass.
+
+## 2026-12-07 Kharcha Pocket 6 Milaan (Preview) — iteration_429 all pass (64/64)
+- 6a: backend/old_pl_kharcha.py (flag KHARCHA_OLD_PL_MILAAN_V27): profit_engine.calculate_profit + profit_site_batch take kharcha pieces from
+  compute_partb_site_table (card). Per site old cost = card total_expense − transfer_kharcha + FD loss; company = card (+FD loss) = Insights.
+  Revenue / FD loss / profit formulas unchanged. Cache keys rpt:site-profit-v6, rpt:site-performance-v2 (a42 registry updated).
+  Pehle/Baad ST7301 1,34,61,873.27 -> 87,72,533.62; WA2606 47,269.01 -> 49,983.75. /api/profit-settings/* is not mounted (404): no screen.
+- 6b words: expense_report_sources.kharcha_rule_words() used by company_profit_report.owner_basis, control_dashboards.owner, project_activity_reports.owner,
+  site_cost_split_report; cost-analysis kinds use FAMILY labels; staff_summary_report.earned_words; owner app expense_heads() and website ExpenseAggregateModal
+  heads 'Staff Advance (Diya − Wapsi)', 'Interest Paid (Byaaj Diya)', 'Salary Kharcha (Paid + TDS Jama)'; loan-interest report tiles 'Interest paid (byaaj diya = kharcha)'
+  first, 'Interest bana (sirf jaankari)'; Staff Salary & Advance tile 'Salary earned in period (sirf baaki, kharcha nahi)'.
+- Tests: tests/test_kharcha_p6_old_pl.py (14), tests/test_kharcha_p6_t1_iter429.py (28); diagnostic tests/tools/lean/pocket6_old_pl_check.py.
+  test_rejected_bills_iter365 control check windowed to 4 Dec (Checking Status lists latest 500 checks); lean checking_edits ignores 'retired' markers.
+- Harness note: tests/test_rule_v26_iter267.py direct-call tests fail only after other files in the same pytest process (event loop); pass alone.

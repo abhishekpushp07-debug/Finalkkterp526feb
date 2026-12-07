@@ -19,7 +19,9 @@ import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { todayIST } from '../utils/istDate';
 import { KIND_LABEL, TdsChip, kindOf, rupees } from '../components/payments/TdsChip';
+import { PaymentPurposeFilter, purposeText } from '../components/payments/PaymentPurposePick';
 import { PaymentKindFilter } from '../components/payments/PaymentKindFilter';
+import { DepositRefundButton, canRefund } from '../components/payments/DepositRefundDialog';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 
 const PAYMENT_TYPES = [
@@ -61,6 +63,7 @@ const PaymentsPage = () => {
     from_date: '',
     to_date: '',
     kind: '',
+    purpose: '',
     ...rejectedFromUrl(),
   }));
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
@@ -83,6 +86,7 @@ const PaymentsPage = () => {
       if (filters.from_date)              params.from_date    = filters.from_date;
       if (filters.to_date)                params.to_date      = filters.to_date;
       if (filters.kind)                   params.payment_kind = filters.kind;
+      if (filters.purpose)                params.payment_purpose = filters.purpose;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await paymentAPI.getPayments(params);
       setPayments(response.data.payments || []);
@@ -104,7 +108,7 @@ const PaymentsPage = () => {
   };
 
   const resetFilters = () => {
-    setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', kind: '' });
+    setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', kind: '', purpose: '' });
     setPagination(p => ({ ...p, page: 1 }));
   };
 
@@ -115,6 +119,7 @@ const PaymentsPage = () => {
     !!filters.party_id,
     !!(filters.from_date || filters.to_date),
     !!filters.kind,
+    !!filters.purpose,
   ].filter(Boolean).length;
 
   // FIX CM-C002: Type label helper (hook already called above, before early return)
@@ -140,6 +145,7 @@ const PaymentsPage = () => {
       <div className="flex flex-col gap-0.5">
         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">{typeLabels[r.payment_type] || r.payment_type}</span>
         {kindOf(r) !== 'payment' && <TdsChip kind={kindOf(r)} testId={`payment-kind-chip-${r.id}`} />}
+        {purposeText(r) && <span className="w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800" data-testid={`payment-purpose-chip-${r.id}`}>{purposeText(r)}</span>}
         {r.source_module === 'loan' && <span className="text-[9px] font-bold text-blue-600">Loan Linked</span>}
         {r.source_module === 'salary' && <span className="text-[9px] font-bold text-amber-600">Salary Linked</span>}
       </div>
@@ -153,6 +159,7 @@ const PaymentsPage = () => {
         <AttachmentHeartBadge entityType="payment" entityId={r.id} count={(r.attachments || []).length} />
         <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}`); }}><CreditCard className="w-4 h-4" /></Button>
         {hasPermission('payment_edit') && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
+        {hasPermission('payment_create') && canRefund(r) && <DepositRefundButton payment={r} onDone={loadPayments} />}
       </div>
     )},
   ];
@@ -267,6 +274,7 @@ const PaymentsPage = () => {
 
             <div style={{ marginTop: 10 }}>
               <PaymentKindFilter value={filters.kind || ''} onChange={kind => { setFilters(f => ({ ...f, kind })); setPagination(p => ({ ...p, page: 1 })); }} />
+              <div style={{ marginTop: 6 }}><PaymentPurposeFilter value={filters.purpose || ''} onChange={purpose => { setFilters(f => ({ ...f, purpose })); setPagination(p => ({ ...p, page: 1 })); }} /></div>
             </div>
 
             {/* Advanced date filters */}

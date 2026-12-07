@@ -27,6 +27,7 @@ import { PaymentKindPicker } from '../components/payments/PaymentKindPicker';
 import { TdsAmountFields, kindTotal } from '../components/payments/TdsAmountFields';
 import { BillTdsNote } from '../components/payments/BillTdsNote';
 import { DealPick } from '../components/labour/subcontract/DealPick';
+import { PaymentPurposePick, purposeApplies, purposePayload } from '../components/payments/PaymentPurposePick';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -59,7 +60,8 @@ const PaymentFormPage = () => {
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '', party_bank_account_id: '',
     source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: '',
-    payment_kind: isEdit ? 'payment' : '', party_part: '', tds_amount: '', tds_challan_no: '', sc_deal_id: ''
+    payment_kind: isEdit ? 'payment' : '', party_part: '', tds_amount: '', tds_challan_no: '', sc_deal_id: '',
+    payment_purpose: 'payment', deposit_kind: ''
   });
   const [keptPartyBank, setKeptPartyBank] = useState(null);
   const [wasCash, setWasCash] = useState(false);   // only an old cash payment may stay cash
@@ -91,7 +93,8 @@ const PaymentFormPage = () => {
         bank_account_id: p.bank_account_id ?? '', is_cash: p.is_cash ?? false,
         amount: p.amount ?? 0, reference_no: p.reference_no ?? '',
         bill_references: p.bill_references ?? [], remarks: p.remarks ?? '', party_bank_account_id: p.party_bank?.id ?? '',
-        payment_kind: p.payment_kind || 'payment', party_part: p.party_amount ?? '', tds_amount: p.tds_amount ?? '', tds_challan_no: p.tds_challan_no ?? '', sc_deal_id: p.sc_deal_id ?? ''
+        payment_kind: p.payment_kind || 'payment', party_part: p.party_amount ?? '', tds_amount: p.tds_amount ?? '', tds_challan_no: p.tds_challan_no ?? '', sc_deal_id: p.sc_deal_id ?? '',
+        payment_purpose: p.payment_purpose || 'payment', deposit_kind: p.deposit_kind || ''
       });
       setKeptPartyBank(p.party_bank || null);
       setWasCash(!!p.is_cash);
@@ -165,7 +168,10 @@ const PaymentFormPage = () => {
   const slipHasTds = linkedSlips.some(s => s.id === formData.source_salary_slip_id && s.salary_tds > 0);  // TDS is never cut twice on one slip
   const plainOnly = ['staff_advance', 'loan_repayment'].includes(formData.payment_type) || !!formData.source_loan_id || formData.is_cash;
   const lenderNeedsLoan = formData.party_type === 'lender' && !!formData.party_id && !formData.source_loan_id;   // Kharcha Pocket 5
-  const kindLocks = plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
+  const showPurpose = purposeApplies(formData.party_type) && !formData.source_loan_id && !formData.source_salary_slip_id;
+  const purposeLock = showPurpose && formData.payment_purpose !== 'payment';   // Advance / Jama: no bill, no TDS-only; Jama: no TDS
+  const kindLocks = purposeLock ? { tds_only: 'Advance / Jama: Only Individual TDS nahi', ...(formData.payment_purpose === 'deposit' ? { payment_tds: 'Jama par Individual TDS nahi' } : {}) }
+    : plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
     : linkedBillId ? { tds_only: 'Bill se judi payment me Only Individual TDS nahi' }
       : slipHasTds ? { payment_tds: "Is slip par Salary TDS kata hai; woh 'Deposit Salary TDS' se jama hota hai" } : {};
   const kind = formData.payment_kind;
@@ -178,7 +184,7 @@ const PaymentFormPage = () => {
   });
   useEffect(() => { if (kindLocks[formData.payment_kind]) setFormData(prev => ({ ...prev, payment_kind: 'payment', amount: kindTotal(prev), tds_amount: '', party_part: '' })); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [plainOnly, linkedBillId, slipHasTds, formData.payment_kind]);
+    [plainOnly, linkedBillId, slipHasTds, formData.payment_kind, purposeLock, formData.payment_purpose]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -194,6 +200,7 @@ const PaymentFormPage = () => {
     if (kind !== 'payment' && !formData.tds_challan_no.trim()) { toast.error('Individual TDS challan no. is required'); return; }
     if (total <= 0) { toast.error('Enter valid amount'); return; }
     if (!paymentTypes.some(type => type.is_active !== false && type.code === formData.payment_type)) { toast.error('Choose an active payment type'); return; }
+    if (showPurpose && formData.payment_purpose === 'deposit' && !formData.deposit_kind) { toast.error('Jama kis cheez ka hai chuniye'); return; }
     setLoading(true);
     try {
       const { party_part, ...rest } = formData;
@@ -204,7 +211,9 @@ const PaymentFormPage = () => {
         source_salary_slip_id: formData.source_salary_slip_id || null,
         loan_allocation_principal: formData.source_loan_id ? Number(formData.loan_allocation_principal) : null,
         loan_allocation_interest: formData.source_loan_id ? Number(formData.loan_allocation_interest) : null,
-        sc_deal_id: formData.sc_deal_id || null
+        sc_deal_id: formData.sc_deal_id || null,
+        ...(showPurpose ? purposePayload(formData.party_type, formData) : { payment_purpose: 'payment', deposit_kind: null }),
+        ...(purposeLock ? { bill_references: [] } : {})
       };
       let entityId = id;
       if (isEdit) { await paymentAPI.updatePayment(id, submitData); toast.success('Payment updated!'); }
@@ -313,6 +322,8 @@ const PaymentFormPage = () => {
               /></div>
             <DealPick siteId={formData.site_id} partyId={formData.party_id} value={formData.sc_deal_id} className="md:col-span-2"
               onChange={v => setFormData(prev => ({ ...prev, sc_deal_id: v }))} testId="payment-deal" />
+            {showPurpose && kind !== 'tds_only' && <PaymentPurposePick className="md:col-span-2" value={formData.payment_purpose} depositKind={formData.deposit_kind}
+              onChange={v => setFormData(prev => ({ ...prev, ...v }))} />}
 
             {/* Quick Note — visible in payment list without clicking */}
             <div className="space-y-2 md:col-span-2">

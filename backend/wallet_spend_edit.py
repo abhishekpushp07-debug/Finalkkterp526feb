@@ -30,6 +30,8 @@ class WalletSpendEdit(BaseModel):
     remarks: Optional[str] = Field(None, max_length=1000)
     correction_reason: str = Field(default="", max_length=500)
     sc_deal_id: Optional[str] = None      # C5: the contractor's deal (ledger only); sent empty = Common
+    payment_purpose: Optional[str] = None  # Phase 2.1: payment | advance | deposit (party spends only); not sent = unchanged
+    deposit_kind: Optional[str] = None
 
 
 async def edit_wallet_spend(expense_id, req, user):
@@ -47,6 +49,10 @@ async def edit_wallet_spend(expense_id, req, user):
     leg = await db.roznamcha_entries.find_one({"company_id": cid, "expense_id": expense_id, "entry_type": "DEBIT"}, {"_id": 0})
     if not leg:
         raise HTTPException(409, "Is kharch ki wallet line nahi mili; reviewed reconciliation chahiye")
+    if spend.get("payment_purpose") == "deposit":   # 2.1b: money already back keeps its jama in place
+        from deposit_refunds import guard_refunds
+        stays = req.site_id == spend.get("site_id") and ("payment_purpose" not in req.model_fields_set or req.payment_purpose == "deposit")
+        await guard_refunds(cid, spend.get("wallet_payment_id"), req.amount if stays else None)
     reason = req.correction_reason.strip()
     if spend.get("checked_status") == "checked" and len(reason) < 3:
         raise HTTPException(400, "A correction reason is required for a checked entry")
@@ -67,6 +73,10 @@ async def edit_wallet_spend(expense_id, req, user):
                "narration": req.remarks or f"Expense: {spend.get('category')} - {paid_to}"}
     spend_set = {**common, "expense_date": req.entry_date, "paid_to": paid_to, "remarks": req.remarks,
                  "revision": int(spend.get("revision") or 1) + 1}
+    if spend.get("party_id") and {"payment_purpose", "deposit_kind"} & req.model_fields_set:
+        from payment_purpose import purpose_fields
+        spend_set.update(purpose_fields(spend.get("party_type"), req.payment_purpose, req.deposit_kind))
+        leg_set.update({k: spend_set[k] for k in ("payment_purpose", "deposit_kind")})
     deal = {}
     if spend.get("party_id") and ("sc_deal_id" in req.model_fields_set or (spend.get("sc_deal_id") and req.site_id != spend.get("site_id"))):
         from sc_deal_ledger import pay_fields
@@ -83,7 +93,8 @@ async def edit_wallet_spend(expense_id, req, user):
         pay_set = {"payment_date": req.entry_date, "amount": req.amount, "site_id": req.site_id, "project_id": project, "wallet_id": wallet["id"],
                    "wallet_name": wallet["name"], "cash_wallet_id": wallet["id"], "payment_mode_label": f"Wallet — {wallet['name']}",
                    "remarks": req.remarks or payment.get("remarks"), "checked_status": "unchecked", "correction_reason": reason or None,
-                   "updated_by": user["id"], "updated_at": now, **deal}
+                   "updated_by": user["id"], "updated_at": now, **deal,
+                   **{k: spend_set[k] for k in ("payment_purpose", "deposit_kind") if k in spend_set}}
         await db.payments.update_one({"company_id": cid, "id": payment["id"]}, {"$set": pay_set, "$unset": UNCHECK})
         after_pay = {**{k: v for k, v in payment.items() if k not in UNCHECK}, **pay_set}
         await on_source_change(cid, "payments", payment, after_pay)

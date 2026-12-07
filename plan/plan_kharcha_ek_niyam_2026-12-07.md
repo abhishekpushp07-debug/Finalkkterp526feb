@@ -176,6 +176,7 @@ Har pocket ek hi jagah ka niyam badalta hai, taaki card, Insights, Universal Boo
    - Ledger aur Insights mein lender block.
    - DONE Preview 2026-12-07 (iteration_428): byaaj diya site ke Other cost ke andar (tab ke naam/jagah same); ST7301 Other cost ₹9,01,149.60 → ₹9,01,721.60 (+₹572); WA2606 Insights ₹50,405.01 → ₹49,983.75 = card.
 6. **Milaan:** purani P&L ginti bhi isi niyam par. Har screen ka number ek-doosre se milaya jaayega.
+   - DONE Preview 2026-12-07 (iteration_429): Site-wise P&L + Site Performance kharcha = card (ST7301 ₹1,34,61,873.27 → ₹87,72,533.62; WA2606 ₹47,269.01 → ₹49,983.75); purane reports ke shabd naye niyam par. Profit Settings ka screen hai hi nahi (route mounted nahi).
 
 ### Phase 2 — Har type ka apna hisaab + reports
 Ek model = ek pocket, is kram mein:

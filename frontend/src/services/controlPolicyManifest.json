@@ -20063,5 +20063,110 @@
     "owner": "FixDeals",
     "line": 28,
     "code": "onClick={() => setAll(v => !v)}"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:PaymentPurposePick:e77f8029f990": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "line": 325,
+    "code": "onChange={v => setFormData(prev => ({ ...prev, ...v }))}"
+  },
+  "pages/PaymentsPage.js:PaymentsPage:PaymentPurposeFilter:c2138d161fa2": {
+    "action": "local",
+    "file": "pages/PaymentsPage.js",
+    "owner": "PaymentsPage",
+    "line": 275,
+    "code": "onChange={purpose => { setFilters(f => ({ ...f, purpose })); setPagination(p => ({ ...p, page: 1 })); }}"
+  },
+  "components/payments/PaymentPurposePick.jsx:PaymentPurposePick:button:b875872faac8": {
+    "action": "local",
+    "file": "components/payments/PaymentPurposePick.jsx",
+    "owner": "PaymentPurposePick",
+    "line": 18,
+    "code": "onClick={() => onChange({ payment_purpose: p.key, deposit_kind: p.key === 'deposit' ? depositKind : '' })}"
+  },
+  "components/payments/PaymentPurposePick.jsx:PaymentPurposePick:Select:39d7aba47272": {
+    "action": "local",
+    "file": "components/payments/PaymentPurposePick.jsx",
+    "owner": "PaymentPurposePick",
+    "line": 29,
+    "code": "onValueChange={v => onChange({ payment_purpose: 'deposit', deposit_kind: v })}"
+  },
+  "components/payments/PaymentPurposePick.jsx:PaymentPurposeFilter:button:d5446984e6fb": {
+    "action": "local",
+    "file": "components/payments/PaymentPurposePick.jsx",
+    "owner": "PaymentPurposeFilter",
+    "line": 53,
+    "code": "onClick={() => onChange(key)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:SmartPartySelector:756894ce9329": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 94,
+    "code": "onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '', payment_purpose: 'payment', deposit_kind: '' }))}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:PaymentPurposePick:92f13f243d68": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 119,
+    "code": "onChange={v => setForm(f => ({ ...f, ...v }))}"
+  },
+  "components/wallet/WalletSpendEditDialog.jsx:WalletSpendEditDialog:PaymentPurposePick:92f13f243d68": {
+    "action": "local",
+    "file": "components/wallet/WalletSpendEditDialog.jsx",
+    "owner": "WalletSpendEditDialog",
+    "line": 54,
+    "code": "onChange={v => setForm(f => ({ ...f, ...v }))}"
+  },
+  "components/payments/DepositRefundDialog.jsx:RefundForm:Input:088d15db259a": {
+    "action": "local",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "RefundForm",
+    "line": 26,
+    "code": "onChange={e => setForm(f => ({ ...f, refund_date: e.target.value }))}"
+  },
+  "components/payments/DepositRefundDialog.jsx:RefundForm:Input:e545d981a27d": {
+    "action": "local",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "RefundForm",
+    "line": 29,
+    "code": "onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}"
+  },
+  "components/payments/DepositRefundDialog.jsx:RefundForm:Select:3e7143da3d50": {
+    "action": "local",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "RefundForm",
+    "line": 33,
+    "code": "onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}"
+  },
+  "components/payments/DepositRefundDialog.jsx:RefundForm:Input:5880beb13b07": {
+    "action": "local",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "RefundForm",
+    "line": 39,
+    "code": "onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))}"
+  },
+  "components/payments/DepositRefundDialog.jsx:DepositRefundDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "DepositRefundDialog",
+    "line": 84,
+    "code": "onClick={onClose}"
+  },
+  "components/payments/DepositRefundDialog.jsx:DepositRefundDialog:Button:66c8bf31338a": {
+    "permission": "finance.payment.create",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "DepositRefundDialog",
+    "line": 85,
+    "code": "onClick={save}"
+  },
+  "components/payments/DepositRefundDialog.jsx:DepositRefundButton:Button:08f42510ba26": {
+    "permission": "finance.payment.create",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "DepositRefundButton",
+    "line": 98,
+    "code": "onClick={e => { e.stopPropagation(); setOpen(true); }}"
   }
 }

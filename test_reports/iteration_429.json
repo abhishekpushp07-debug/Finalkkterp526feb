@@ -1,0 +1,33 @@
+{
+  "summary": "Tested Pocket 5b (loan India date), 6a (old P&L Milaan) and 6b (words). Testing ran at 22:48 UTC on 07 Dec = 04:18 IST on 08 Dec, inside the 00:00-05:30 IST window where the old bug showed, so the IST-date fix was tested for real. GET /api/loans-v2/{LOAN00001} as_of = 2026-12-08 (IST, not UTC 12-07). A TEST 10 rupee repayment dated 2026-12-08 raised stats.interest_paid_total by 10. It was then reversed and the stats went back to the start value. Main agent suites: 36 of 36 pass (test_kharcha_p6_old_pl 14 + the 4 loan suites 22). New T1 suite test_kharcha_p6_t1_iter429.py: 28 of 28 pass. The diagnostic pocket6_old_pl_check.py exits 0 with 0 mismatching sites, both before and after other tests added data. ST7301 card total = Insights = Site-wise P&L total_cost = Site Performance sum = 87,72,622.62 (it was 87,72,533.62 before the regression suites added data). WA2606 = 49,983.75 on all four. Per site, Site-wise P&L total_cost = card total_expense - transfer_kharcha + FD loss, salary/interest = card cost_components, profit = total_revenue - total_cost, and revenue = Site Performance revenue. No stale wording in net-profit, gross-profit, financial/profitability, kpi-dashboard, labour-analysis, cost-analysis, cost-split or staff-advance (checked for both companies). Cost-analysis kinds are 'Salary (paid + TDS jama)' and 'Loan byaaj (diya)'. Cost-split shows 'Staff advance (diya − wapsi)'. The owner-app expense popup heads are correct and /api/profit-settings is 404. UI on ST7301: the Site-wise P&L tab (/reports/old?open=site-profit) shows a total cost matching the card, the new basis text and 7 site rows. On /reports, the R01 description is correct. On /reports/loan-interest, the 'Interest bana (sirf jaankari)' and 'Interest paid (byaaj diya = kharcha)' tiles and columns are correct and the default To date is IST 08 Dec. In Staff Salary & Advance, the tile reads 'Salary earned in period (sirf baaki, kharcha nahi)'. The Insights KPI #45 popup total matches the card, and the Current Status card loads with no page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/reports/site-profit, GET /api/reports/projects/site-performance", "issue": "Code review risk, older than this pocket and not reproduced: the cache key (rpt:site-profit-v6 / rpt:site-performance-v2) is only company + dates. site-profit data is scoped by current_report_sites(), so a site-scoped user and the owner could share one cached result for 120s. I could not reproduce it because the only site-scoped actor, ST7301 9111107302, gets 403 reports.site_profit.view. site_performance calls calculate_profit_by_site directly with no site scope."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Insights KPI #45 Aggregate All Expense popup (website, components/insights/ExpenseAggregateModal.jsx)", "issues": ["Head 8 is still titled 'Salary Expense'; its subtitle is correct. Head 5 says 'Interest paid (byaaj diya)'. The owner-app popup now says 'Salary Kharcha (Paid + TDS Jama)' and 'Interest Paid (Byaaj Diya)', so the two apps use slightly different words."]},
+      {"screen": "/reports/loan-interest", "issues": ["The highlighted dark first tile is 'Interest bana (sirf jaankari)', the info-only figure. The kharcha figure 'Interest paid (byaaj diya = kharcha)' sits in a plain tile, so the emphasis may be the wrong way round."]},
+      {"screen": "Reports Site-wise P&L / loan-interest / card filters", "issues": ["Native browser date inputs are used instead of the shadcn calendar. This is an existing pattern."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_kharcha_p6_t1_iter429.py", "/app/backend/tests/test_kharcha_p6_old_pl.py", "/app/test_reports/pytest/pytest_iter429.xml"],
+  "action_items": [
+    "Optional: rename the website ExpenseAggregateModal head 8 'Salary Expense' to 'Salary Kharcha (Paid + TDS Jama)' (and match the head 5 case) to agree with the owner app.",
+    "Optional: add the user's report site scope to the site-profit / site-performance cache keys (or make sure only company-wide users reach them)."
+  ],
+  "critical_code_review_comments": [
+    "old_pl_kharcha.card_kharcha builds the company pieces as the sum of site rows. This matches the card today: the diagnostic finds 0 mismatches in ST7301 and WA2606.",
+    "No date.today() is left in loan_positions, loan_interest_cost, routers/loans or lender_ledger. routers/company_insights.py:852 (last_activity_days), bank_book_report.py:70 and opening_settlements.py:26 still use the server UTC date.today(). These are not loan code, but bank book / opening cutoffs could show the same 00:00-05:30 IST gap."
+  ],
+  "updated_files": ["/app/backend/tests/test_kharcha_p6_t1_iter429.py"],
+  "success_rate": {"backend": "100% (64/64: 36 main-agent + 28 T1)", "frontend": "100% of checked flows"},
+  "seed_data_creation": "One TEST loan repayment (10 rupees, remarks 'TEST T1 iter429 IST day') on ST7301 LOAN00001 dated 2026-12-08, reversed in the same test (reverse entry remains, as the reverse design keeps it). No other data created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Pocket 5b/6a/6b verified. Logins come from auth_session_helper.login_session; there is no UI login, because a token from the session is injected into localStorage 'token'. Site-wise P&L: /reports/old?open=site-profit, filter-from-date / filter-to-date / apply-filters-btn, site-profit-total-cost. Insights expense popup: insight-card-45 on /dashboard?insights=1 for ST7301. Site Performance has no frontend (API only). Diagnostic: python backend/tests/tools/lean/pocket6_old_pl_check.py. The IST tests are only meaningful between 18:30 and 24:00 UTC; at other times they still pass."
+}

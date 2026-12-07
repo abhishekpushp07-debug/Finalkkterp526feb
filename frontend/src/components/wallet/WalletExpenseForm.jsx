@@ -11,10 +11,11 @@ import { entryDraft } from '../masters/ItemIdentity';
 import { KharchCategoryPicker, orderCategories, useWalletKharchCategories } from './KharchCategoryPicker';
 import { todayIST } from '../../utils/istDate';
 import { DealPick } from '../labour/subcontract/DealPick';
+import { PaymentPurposePick, purposeApplies, purposePayload } from '../payments/PaymentPurposePick';
 
 const today = () => todayIST();
 const blank = () => ({ spend_type: 'individual', amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', paid_to_name: '',
-  kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '', sc_deal_id: '' });
+  kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '', sc_deal_id: '', party_type: '', payment_purpose: 'payment', deposit_kind: '' });
 const label = 'text-xs text-slate-500 block mb-1';
 export const walletExpenseDraftKey = walletId => `wallet-expense:${walletId}`;
 const TYPES = [
@@ -63,6 +64,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
     if (!individual && !form.kharch_category_id) { toast.error('Kharch category chuniye'); return; }
     if (!individual && !form.remarks.trim()) { toast.error('Remarks likhiye: kya aur kyun'); return; }
     if (!form.amount || Number(form.amount) <= 0 || !form.site_id) { toast.error('Site aur rakam bhariye'); return; }
+    if (individual && purposeApplies(form.party_type) && form.payment_purpose === 'deposit' && !form.deposit_kind) { toast.error('Jama kis cheez ka hai chuniye'); return; }
     setSaving(true);
     try {
       const res = await axios.post('/api/roznamcha/expense', {
@@ -70,6 +72,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         kharch_category_id: form.kharch_category_id || null, linked_party_id: individual ? form.party_id : null,
         paid_to_name: individual ? form.party_name : form.paid_to_name.trim(), payment_mode: 'cash', remarks: form.remarks.trim(),
         bill_ref: form.bill_ref, challan_ref: form.challan_ref, sc_deal_id: individual ? (form.sc_deal_id || null) : null,
+        ...(individual && form.party_type ? purposePayload(form.party_type, form) : {}),
       });
       toast.success(res.data.message);
       if (photos.length && res.data.expense_id) {
@@ -89,8 +92,8 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         <div>
           <label className={label}>Party (Parties master se) *</label>
           <SmartPartySelector value={form.party_id} initialLabel={form.party_name}
-            onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '' }))}
-            onPartySelect={party => setForm(f => ({ ...f, party_name: party?.name ?? '' }))}
+            onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '', payment_purpose: 'payment', deposit_kind: '' }))}
+            onPartySelect={party => setForm(f => ({ ...f, party_name: party?.name ?? '', party_type: party?.party_type ?? '' }))}
             placeholder="Party chuniye..." testId="expense-party" />
           <p className="mt-1 text-[11px] text-slate-500" data-testid="individual-payment-note">Is party ke ledger, Payments list aur Checking me Payment ban jaayega</p>
         </div>
@@ -113,6 +116,8 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
           onAdded={cat => kharch.reload().then(() => { if (cat.show_in_wallet) set('kharch_category_id', cat.id); })} />
       </div>
       {individual && <DealPick siteId={form.site_id} partyId={form.party_id} value={form.sc_deal_id} onChange={v => set('sc_deal_id', v)} testId="expense-deal" />}
+      {individual && purposeApplies(form.party_type) && <PaymentPurposePick value={form.payment_purpose} depositKind={form.deposit_kind}
+        onChange={v => setForm(f => ({ ...f, ...v }))} testId="expense-purpose" />}
       <div className="grid grid-cols-2 gap-3">
         <div><label className={label}>Rakam *</label><Input type="number" min="0" step="0.01" value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="expense-amount" /></div>
         <div><label className={label}>Tareekh *</label><Input type="date" value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="expense-date" /></div>

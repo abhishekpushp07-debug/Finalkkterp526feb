@@ -1,0 +1,4 @@
+[
+  {"match": ["components/payments/DepositRefundDialog.jsx", "DepositRefundButton", "setOpen(true)"], "decision": {"permission": "finance.payment.create"}},
+  {"match": ["components/payments/DepositRefundDialog.jsx", "DepositRefundDialog", "onClick={save}"], "decision": {"permission": "finance.payment.create"}}
+]

@@ -22,7 +22,8 @@ def _get(s, **params):
 
 
 def _payments(d):
-    return [e for e in d.get("entries", []) if e.get("_module") == "payments"]
+    # flagged payments are always listed in full beside the window; the window itself is the unchecked ones
+    return [e for e in d.get("entries", []) if e.get("_module") == "payments" and e.get("checked_status") != "flagged"]
 
 
 def test_shape_and_order(s):
@@ -40,7 +41,8 @@ def test_shape_and_order(s):
     assert cn[-1] > co[-1] and cn[0] > co[0], "newest window must reach later dates"
     overlap = len({e["id"] for e in po} & {e["id"] for e in pn})
     print("overlap", overlap, "capped", old["capped"])
-    assert overlap == max(0, 1000 - old["capped"]["payments"])
+    flagged = sum(e.get("_module") == "payments" and e.get("checked_status") == "flagged" for e in old.get("entries", []))
+    assert overlap == max(0, 1000 - (old["capped"]["payments"] - flagged))
     assert old["total"] == new["total"]
     print("oldest window", co[0][:19], co[-1][:19], "newest window", cn[0][:19], cn[-1][:19], "total", old["total"])
 

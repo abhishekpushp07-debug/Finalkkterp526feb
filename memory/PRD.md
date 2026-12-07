@@ -760,3 +760,7 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 ## 2026-12-07 (h) Kharcha Pocket 5 DONE IN PREVIEW (report /app/test_reports/iteration_428.json + follow-up fixes self-verified)
 - Lender: only interest actually paid is kharcha (inside site Other cost), principal never; plain lender payment refused; lender block in ledger/Insights.
 - Next: Pocket 5b loan engine IST date; then Pocket 6 Milaan (older P&L, Site Performance, Profit Settings, screen-to-screen numbers).
+
+## 2026-12-07 (i) Kharcha Phase 1 complete in Preview (Pockets 1–6, last report /app/test_reports/iteration_429.json)
+- Pocket 5b: loan engine uses India's date. Pocket 6: older P&L screens = card kharcha; report words follow the rule.
+- Next: Phase 2 pocket 1 (Payment ka prakar Payment / Advance / Jama + 'Jama wapas'; card + Insights 'Jama (wapas lena hai)').

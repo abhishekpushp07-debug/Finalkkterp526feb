@@ -71,6 +71,8 @@ class ExpenseDebitRequest(BaseModel):
     remarks: Optional[str] = None
     attachment: Optional[str] = None
     sc_deal_id: Optional[str] = None  # C5: money to a contractor may name his deal at this site (ledger only)
+    payment_purpose: Optional[str] = None  # Phase 2.1: payment | advance | deposit, for money to a non-supplier party (payment_purpose.py)
+    deposit_kind: Optional[str] = None
 
 
 class AdjustmentRequest(BaseModel):
@@ -408,6 +410,10 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
     if req.linked_party_id:
         from kharcha_live import refuse_plain_lender_payment
         refuse_plain_lender_payment(req.linked_party_type)
+    from payment_purpose import purpose_fields
+    if not req.linked_party_id and req.payment_purpose not in (None, "payment"):
+        raise HTTPException(400, "Advance / Jama sirf party ko diye paise par chunte hain")
+    purpose = purpose_fields(req.linked_party_type, req.payment_purpose, req.deposit_kind) if req.linked_party_id else {}
     deal = {}
     if req.sc_deal_id:
         if not req.linked_party_id:
@@ -440,7 +446,7 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
         "challan_ref": req.challan_ref,
         "narration": req.remarks or f"Expense: {req.category} - {req.paid_to_name}",
         "attachment": req.attachment,
-        **deal,
+        **deal, **purpose,
         "checked_status": "unchecked",
         "created_by": user["id"], "created_by_name": user["name"],
         "created_at": now, "updated_at": now,
@@ -468,7 +474,7 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
         "attachment": req.attachment,
         "spend_type": req.spend_type or ("individual" if req.linked_party_id else None),
         "kharch_category_id": kharch_cat["id"] if kharch_cat else None,
-        **deal,
+        **deal, **purpose,
         "checked_status": "unchecked",
         "created_by": user["id"], "created_by_name": user["name"],
         "created_at": now, "updated_at": now,

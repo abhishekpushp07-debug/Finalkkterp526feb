@@ -37,6 +37,9 @@ async def of_payment(cid, payment):
 async def before_check(user, spend, wanted, outcome):
     from rejected_cash import guard
     guard_check(spend, wanted)
+    if outcome == REJECTED and spend.get("payment_purpose") == "deposit":
+        from deposit_refunds import guard_refunds
+        await guard_refunds(user["company_id"], spend.get("wallet_payment_id"))
     await guard(user, "roznamcha_expenses", spend, outcome)
 
 

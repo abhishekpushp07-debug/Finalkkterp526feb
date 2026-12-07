@@ -53,6 +53,7 @@ async def mirror_payment(cid, expense, entry, actor=None):
                "cash_wallet_id": entry.get("wallet_id"), "cash_wallet_entry_id": entry["id"],
                "bill_ref": expense.get("bill_ref"), "challan_ref": expense.get("challan_ref"),
                **({"sc_deal_id": expense["sc_deal_id"], "sc_deal_name": expense.get("sc_deal_name")} if expense.get("sc_deal_id") else {}),
+               **{k: expense[k] for k in ("payment_purpose", "deposit_kind") if k in expense},
                "created_by": expense.get("created_by"), "created_by_name": expense.get("created_by_name"),
                "created_at": expense.get("created_at") or now, "updated_at": now, "linked_at": now}
     for key in ("checked_by", "checked_at"):

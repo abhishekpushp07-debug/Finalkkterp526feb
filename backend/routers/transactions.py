@@ -23,6 +23,7 @@ def kept_items(before, request):
     """Items an old entry already carries for the same party: an edit may keep them; only newly added items are checked."""
     return [line.get("item_id") for line in before.get("line_items", [])] if before.get("party_id") == request.party_id else []
 from payment_reversals import PaymentReversalRequest, reverse_payment
+from deposit_refunds import DepositRefundRequest
 from materialized_changes import on_source_change
 from conversion_models import ChallanConversionRequest
 from ledger_periods import validate_period
@@ -163,6 +164,8 @@ class PaymentRequest(NonNegativeAmounts):
     tds_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     tds_challan_no: Optional[str] = Field(default=None, max_length=60)
     sc_deal_id: Optional[str] = None              # C5: the contractor's deal this payment counts in (ledger only; empty = Common)
+    payment_purpose: Optional[str] = None         # Phase 2.1: payment | advance | deposit (Jama, wapas milega); payment_purpose.py
+    deposit_kind: Optional[str] = None            # Jama: security | emd | rent_deposit | other
 
 class ExpenseRequest(NonNegativeAmounts):
     equipment_id: Optional[str] = None
@@ -712,7 +715,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
 @router.get("/payments")
 async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
                        cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
-                       include_total: bool = True, payment_kind: Optional[str] = None,
+                       include_total: bool = True, payment_kind: Optional[str] = None, payment_purpose: Optional[str] = None,
                        user: dict = Depends(require_permission("payment_view"))):
     from payment_tds import KINDS, PAYMENT
     if payment_kind and payment_kind not in KINDS:
@@ -721,6 +724,10 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     if payment_kind:   # a plain Payment carries no kind field (old entries never got one)
         query["payment_kind"] = {"$nin": [k for k in KINDS if k != PAYMENT]} if payment_kind == PAYMENT else payment_kind
     if party_id: query["party_id"] = party_id
+    if payment_purpose in ("advance", "deposit"):   # Phase 2.1: the Advance / Jama list (a plain payment has no purpose or 'payment')
+        query["payment_purpose"] = payment_purpose
+    elif payment_purpose:
+        raise HTTPException(400, "payment_purpose must be advance or deposit")
     if payment_type: query["payment_type"] = payment_type
     if bank_account_id: query["bank_account_id"] = bank_account_id
     if checked_status: query["checked_status"] = checked_status
@@ -793,6 +800,8 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
         raise HTTPException(409, CASH_NOT_HERE)   # owner rule 2026-11-27: cash goes out only through a wallet or Daily Kharch
     from payment_tds import tds_fields
     tds = tds_fields(request)
+    if request.payment_purpose not in (None, "payment") and (request.payment_type == "staff_advance" or request.source_loan_id or request.source_salary_slip_id):
+        raise HTTPException(409, "Advance / Jama ka chunaav staff advance, loan ya salary payment par nahi hota")
     if request.payment_type == "staff_advance":
         from financial_access import check
         from staff_advance_models import AdvanceCreate
@@ -836,6 +845,9 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     if not party: raise HTTPException(status_code=404, detail="Party not found")
     from kharcha_live import refuse_plain_lender_payment
     refuse_plain_lender_payment(party.get("party_type"))
+    from payment_purpose import purpose_fields
+    purpose = purpose_fields(party.get("party_type"), request.payment_purpose, request.deposit_kind, request.payment_kind,
+                             bool(request.bill_references or request.allocations))
     # FIX D053: Cross-validate party_type matches actual party
     if flag_enabled("FF_VALIDATE_TXN_TYPES_V1") and request.party_type:
         if party.get("party_type") != request.party_type:
@@ -860,6 +872,7 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     payment["bill_references"] = [a["bill_id"] for a in payment["allocations"]]
     payment["party_bank"] = None if request.is_cash else party_banks.snapshot(party, request.party_bank_account_id)
     payment.update(tds)
+    payment.update(purpose)
     if await settles_liability(user["company_id"], request.party_type):
         payment["cost_basis"] = "liability_settlement"
     from factory_cash import prepare_cash, commit_cash
@@ -902,6 +915,15 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     from payment_tds import tds_fields, clear_fields
     tds = tds_fields(request, before)
     update_data.update(tds)
+    from payment_purpose import purpose_fields
+    sent = {"payment_purpose", "deposit_kind"} & request.model_fields_set   # not sent (older screen) = the payment keeps what it was
+    update_data.update(purpose_fields(party.get("party_type"), request.payment_purpose if sent else before.get("payment_purpose"),
+                                      request.deposit_kind if sent else before.get("deposit_kind"), request.payment_kind or before.get("payment_kind"),
+                                      bool(request.bill_references)))
+    if before.get("payment_purpose") == "deposit":   # 2.1b: money already back keeps its jama in place
+        from deposit_refunds import guard_refunds
+        stays = update_data["payment_purpose"] == "deposit" and (request.site_id, request.party_id) == (before.get("site_id"), before.get("party_id"))
+        await guard_refunds(user["company_id"], payment_id, request.amount if stays else None)
     clear = clear_fields(before, tds)
     if not request.is_cash:
         if not request.bank_account_id or not await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 1}):
@@ -940,6 +962,18 @@ async def settles_liability(company_id, party_type):
 @router.post("/payments/{payment_id}/reverse")
 async def reverse_manual_payment(payment_id: str, request: PaymentReversalRequest, user: dict = Depends(require_permission("payment_edit"))):
     return await reverse_payment(payment_id, request, user)
+
+
+@router.get("/payments/{payment_id}/deposit-position")
+async def get_deposit_position(payment_id: str, user: dict = Depends(require_permission("payment_view"))):
+    from deposit_refunds import deposit_position, live_deposit
+    return await deposit_position(user["company_id"], await live_deposit(user, payment_id))
+
+
+@router.post("/payments/{payment_id}/deposit-refund")
+async def create_deposit_refund(payment_id: str, request: DepositRefundRequest, user: dict = Depends(require_permission("payment_create"))):
+    from deposit_refunds import refund_deposit
+    return await refund_deposit(payment_id, request, user)
 
 # ═══ EXPENSES ═══
 
@@ -1368,6 +1402,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "payments":
         from payment_rejects import guard_check
         guard_check(entry, request.checked_status)
+        if outcome == "rejected" and entry.get("payment_purpose") == "deposit":
+            from deposit_refunds import guard_refunds
+            await guard_refunds(user["company_id"], entry["id"])
     if module == "expenses":
         from kharch_rejects import guard_check as kharch_guard
         kharch_guard(entry, request.checked_status)

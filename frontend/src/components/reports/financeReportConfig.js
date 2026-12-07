@@ -65,7 +65,7 @@ const loanInterest = { hero: true, sticky: true, tables: ['rows'], tableLinks: [
   tableColumns: { rows: [text('loan_name', 'Loan'), chip('status', 'Status'), money('opening_principal', 'Opening principal'), money('closing_principal', 'Closing principal'),
     money('period_interest_cost', 'Interest bana (sirf jaankari)'), money('period_interest_cash', 'Interest paid (byaaj diya = kharcha)'), money('closing_prepaid', 'Prepaid'),
     money('closing_accrued_unpaid', 'Accrued unpaid'), money('closing_due', 'Due now')] },
-  tiles: [['period_interest_cost', 'Interest bana (sirf jaankari)'], ['period_interest_cash', 'Interest paid (byaaj diya = kharcha)'], ['closing_principal', 'Closing principal'],
+  tiles: [['period_interest_cash', 'Interest paid (byaaj diya = kharcha)'], ['period_interest_cost', 'Interest bana (sirf jaankari)'], ['closing_principal', 'Closing principal'],
     ['closing_prepaid', 'Prepaid'], ['closing_accrued_unpaid', 'Accrued unpaid'], ['excluded_legacy_count', 'Legacy loans not included', 'count']] };
 
 // ── FD / BG (D12 G01–G06) ──

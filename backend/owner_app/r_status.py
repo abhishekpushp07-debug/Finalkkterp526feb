@@ -28,6 +28,7 @@ TABS = [
     ("Cheque Received", "cheque_received", "cheque_received", False, None, False),
     ("Retention Money", "retention_money", "retention_money", False, None, False),
     ("Retention Outstanding", "retention_outstanding", "retention_outstanding", False, None, False),
+    ("Jama (wapas lena hai)", "jama_outstanding", "jama_outstanding", True, "info", False),   # Phase 2.1c: sirf jaankari
     ("P2 Receivables", "p2_receivables", "p2_receivables", False, None, True),
     ("BG Amount", "bg_amount", "bg_amount", False, None, True),
     ("Interest Accrued", "total_interest_accrued", "interest_accrued", False, "info", True),
@@ -172,17 +173,19 @@ async def entries(ask):
     if site:
         await ask.say("site")
     money = {"amount", "gross", "net", "tds", "gst", "retention", "sent", "received", "total_value", "total_paid", "total_amount", "interest", "paid", "bill",
-             "commission", "net_receivable", "pending", "received_total"}
+             "commission", "net_receivable", "pending", "received_total", "given", "returned"}
     # The website hides raw ids in this table; so does the pipeline.
     keys = [c for c in (meta.get("columns") or []) if not (c == "id" or c.endswith("_id"))]
     rows, page = ask.page([{k: r.get(k) for k in keys} for r in data.get("rows") or []])
-    first = next((k for k in keys if k in money), None)
+    first = meta.get("total_column") or next((k for k in keys if k in money), None)
     total = {keys[0]: "GRAND TOTAL", first: meta["total"]} if keys and first and meta.get("total") is not None else None
     table = b.table(f"{data.get('count') or 0} entries", [b.col(k, k.replace("_", " "), M if k in money else "text") for k in keys], rows, total)
     table["page"] = page
+    side = [b.tile(x["label"], x["amount"], M) for x in meta.get("side_lines") or []]   # Jama: Retention / FD alag, jod mein nahi
     return b.section("current-status.entries", meta.get("label") or field, meta.get("formula") or "",
                      [b.note(INFO) if meta.get("info_only") else None,
-                      b.headline("Total", meta["total"], M, f"{data.get('count') or 0} entries") if meta.get("total") is not None else None, table])
+                      b.headline("Total", meta["total"], M, f"{data.get('count') or 0} entries") if meta.get("total") is not None else None, table,
+                      b.tiles(side, "Saath mein, alag (is jod mein nahi)") if side else None])
 
 
 async def fdbg(ask):

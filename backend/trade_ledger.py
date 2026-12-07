@@ -9,6 +9,17 @@ from payment_tds import ledger_kind, marks, part_text, parts as payment_parts
 
 
 def paid_how(payment):
+    from payment_purpose import purpose_label
+    how = _paid_how(payment)
+    return f"{how} · {purpose_label(payment)}" if purpose_label(payment) else how
+
+
+def refund_text(payment):
+    from payment_purpose import purpose_label
+    return f"Jama wapas aaya (bank mein) · {purpose_label(payment)}" if payment.get("source_module") == "deposit_refund" else ""
+
+
+def _paid_how(payment):
     """Words only: how the party was paid, read from the entry itself."""
     return "Party cash payment" if payment.get("is_cash") else "Party bank payment" if payment.get("bank_account_id") else "Party payment"
 
@@ -31,7 +42,7 @@ def trade_rows(party, src):
         for part, amount in payment_parts(payment):   # Payment + TDS: two lines, one entry number
             rows.append(effect(payment["id"], "payment", ledger_kind(part, amount),
                                payment["payment_date"], payment.get("payment_no"), payment.get("site_id"), -amount,
-                               part_text(payment, part, amount, "Payment contra / cash returned" if amount < 0 else paid_how(payment)),
+                               part_text(payment, part, amount, refund_text(payment) or ("Payment contra / cash returned" if amount < 0 else paid_how(payment))),
                                reversal_of=payment.get("reversal_of") or (payment.get("source_payment_id") if amount < 0 else None),
                                remarks=payment.get("remarks", ""), recorded_at=payment.get("created_at"), checked_status=payment.get("checked_status"), **marks(payment)))
     for challan in (src.get("challans_by_party") or {}).get(party["id"], []):     # Kharcha Pocket 2: yellow, until its bill is made

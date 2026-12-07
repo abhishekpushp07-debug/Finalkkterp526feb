@@ -45,10 +45,10 @@ def expense_heads():
     from profit_rules import staff_paid_rule
     words = {}
     if staff_paid_rule():
-        words["advance"] = ("Staff Advance (Diya − Wapsi)", "Staff ko diya advance · wapsi minus · go-live se pehle ka opening advance kharcha nahi")
-        words["salary"] = ("Salary Kharcha (Paid + TDS Jama)", "Salary jo di + Salary TDS jo Govt ko jama · bani (earned) salary sirf baaki me")
+        words["advance"] = ("Staff Advance (Diya − Wapsi)", "Staff ko diya advance usi din kharcha · wapas aaya usi din minus · salary se kata hissa salary me pehle se kam")
+        words["salary"] = ("Salary Kharcha (Paid + TDS Jama)", "Is period me di gayi salary + Salary TDS jo Govt ko jama hua · bani (earned) salary sirf baaki hai, kharcha nahi")
     if interest_paid_rule():
-        words["interest"] = ("Interest Paid (Byaaj Diya)", "Loan payment ka byaaj hissa · mool (principal) kabhi kharcha nahi")
+        words["interest"] = ("Interest Paid (Byaaj Diya)", "Loan payment ka byaaj hissa · reversal / lender refund minus · mool kabhi kharcha nahi")
     return [(no, key, *words.get(key, (label, sub)), optional) for no, key, label, sub, optional in HEADS]
 
 
