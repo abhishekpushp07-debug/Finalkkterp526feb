@@ -30,7 +30,7 @@ TABS = [
     ("Retention Outstanding", "retention_outstanding", "retention_outstanding", False, None, False),
     ("P2 Receivables", "p2_receivables", "p2_receivables", False, None, True),
     ("BG Amount", "bg_amount", "bg_amount", False, None, True),
-    ("Interest Accrued", "total_interest_accrued", "interest_accrued", False, None, True),
+    ("Interest Accrued", "total_interest_accrued", "interest_accrued", False, "info", True),
     ("Supplier payment", "supplier_payment", "supplier_payment", True, "info", False),
 ]
 COVERAGE = {"retention_outstanding": "retention_outstanding_coverage", "total_interest_accrued": "interest_accrued_coverage"}
@@ -73,9 +73,9 @@ def card(row, company, span, site_id, can_pc):
 def salary_bridge(row):
     if row.get("calculation_basis") != "earned_source_cost_v162" and row.get("salary_earned") is None:
         return []
-    facts = b.tiles([b.tile("Salary earned", row.get("salary_earned") or 0, M), b.tile("Salary paid", row.get("salary_paid") or 0, M),
-                     b.tile("Salary basis difference", row.get("salary_basis_difference") or 0, M),
-                     b.tile("Status · cash-salary comparison", row.get("cash_salary_status_value") or 0, M)], "Current Status · earned-source cost")
+    facts = b.tiles([b.tile("Salary earned (sirf baaki)", row.get("salary_earned") or 0, M), b.tile("Salary paid", row.get("salary_paid") or 0, M),
+                     b.tile("Salary TDS jama (kharcha − paid)", row.get("salary_basis_difference") or 0, M),
+                     b.tile("Status · cash-salary comparison", row.get("cash_salary_status_value") or 0, M)], "Current Status · salary kharcha = paid + TDS jama")
     unresolved = (row.get("salary_coverage") or {}).get("unresolved_source_count")
     return [facts, b.note(f"Included legacy cash-basis payroll: {rupees(row['salary_legacy_cash'])}") if row.get("salary_legacy_cash") else None,
             b.note(f"Payroll source coverage incomplete · {unresolved} unresolved record(s)") if unresolved else None]
@@ -133,7 +133,7 @@ async def status(ask):
                         "Inactive sites · closed for new photos · every rupee still counted")] if segments and any(r.get("site_status") == "inactive" for r in rows) else []
     with_salary = g.get("calculation_basis") == "earned_source_cost_v162" or g.get("salary_earned") is not None
     lines = [("status_value", "Status", False), *[(field, label + (" (sirf jaankari)" if role_of(field, role) == "info" else ""), only) for label, field, _, _, role, only in TABS],
-             *([("salary_earned", "Salary earned", False), ("salary_paid", "Salary paid", False), ("salary_basis_difference", "Salary basis difference", False),
+             *([("salary_earned", "Salary earned (sirf baaki)", False), ("salary_paid", "Salary paid", False), ("salary_basis_difference", "Salary TDS jama (kharcha − paid)", False),
                 ("cash_salary_status_value", "Status · cash-salary comparison", False)] if with_salary else [])]
 
     def side_row(no, name, row, company):

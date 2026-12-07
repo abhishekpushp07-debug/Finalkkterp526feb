@@ -2,6 +2,7 @@
 from company_profit_report import operands, population
 from expense_report_sources import FAMILY
 from profit_rules import staff_paid_rule
+from expense_interest_rows import interest_paid_rule
 from financial_report_common import report
 from supplier_settlement import money
 
@@ -32,7 +33,8 @@ LINES = [("Govt income", ("revenue",), "rg", "income", "Gross − retention on t
          ("BG charges", ("bg_charges",), "bg_charges", "cost", "Charge date.", "Insights counts active sites only."),
          ("Govt deductions", ("government",), "government", "cost", "TDS / GST / other deducted = kharcha on the receipt date.",
           "Insights counts active sites only."),
-         ("Loan interest (earned)", ("interest",), "interest", "cost", "Earned day by day on every loan, paid or not; principal is never kharcha.",
+         (FAMILY["interest"], ("interest",), "interest", "cost", "Pocket 5: interest part of each loan payment (reversal / refund minus); principal is never kharcha."
+          if interest_paid_rule() else "Earned day by day on every loan, paid or not; principal is never kharcha.",
           "Old loans without a dated interest contract: Insights uses their schedule, source profit lists them under Needs review."),
          ("FD principal loss", ("fd_loss",), "fd_loss", "cost", "On the FD close date.", "Insights counts active sites only.")]
 
@@ -70,14 +72,14 @@ async def analysis_report(user, date_from=None, date_to=None, site_ids=None, inc
               "bills": r["total_bill_value"], "payments": r["non_supplier_cost"], "other_cost": r["other_cost"], "total_expense": r["total_expense"],
               "transfers": r.get("transfer_net_effect", 0.0), "status_value": r["status_value"],
               "status": "Break-even" if not r["status_value"] else r["status_label"]} for r in insights["site_table"]]
-    company_level = money(comp["interest"] + comp["salary_company_level"] + comp["fd_loss"])
-    if company_level:  # kharcha that sits on no site: loan interest, unallocated salary, FD loss
+    company_level = money((0 if interest_paid_rule() else comp["interest"]) + comp["salary_company_level"] + comp["fd_loss"])
+    if company_level:  # kharcha that sits on no site: loan interest (Pocket 5: paid interest sits on the loan's site), unallocated salary, FD loss
         sites.append({"site": "Company level (interest, unallocated salary, FD loss)", "source_id": None, "source_type": None, "revenue": 0.0,
                       "other_income": 0.0, "bills": 0.0, "payments": 0.0, "other_cost": company_level, "total_expense": company_level,
                       "transfers": 0.0, "status_value": -company_level, "status": "Deficit"})
     return report("Detailed Company Analysis", start, end, summary,
                   basis=("Owner's rule everywhere (2026-12-07): supplier kharcha = challan / bill; every other individual = what was paid (salary paid + "
-                         "Salary TDS deposited, staff advance given minus refund); earned interest; " if staff_paid_rule() else
+                         "Salary TDS deposited, staff advance given minus refund); interest = byaaj diya; " if staff_paid_rule() else
                          "Owner's rule everywhere: kharcha = what was raised / earned (bills, earned salary, earned interest), never what was paid; "
                          "advances count until adjusted; ") + "govt income = gross − retention, deductions are kharcha that day, retention / refund is income when it comes. "
                   "Each line shows the Insights card figure and the source-profit figure; they normally match. The lines add up exactly to any difference.",

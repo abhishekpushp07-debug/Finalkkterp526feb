@@ -834,6 +834,8 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
     if not party: raise HTTPException(status_code=404, detail="Party not found")
+    from kharcha_live import refuse_plain_lender_payment
+    refuse_plain_lender_payment(party.get("party_type"))
     # FIX D053: Cross-validate party_type matches actual party
     if flag_enabled("FF_VALIDATE_TXN_TYPES_V1") and request.party_type:
         if party.get("party_type") != request.party_type:
@@ -889,6 +891,9 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, party_banks.PARTY_FIELDS)
     if not party or party.get("party_type") != request.party_type:
         raise HTTPException(400, "Payment supplier/type is invalid")
+    if party.get("party_type") == "lender" and before.get("party_id") != request.party_id:
+        from kharcha_live import refuse_plain_lender_payment
+        refuse_plain_lender_payment("lender")
     if "party_bank_account_id" in request.model_fields_set:
         update_data["party_bank"] = None if request.is_cash else party_banks.snapshot(
             party, request.party_bank_account_id, party_banks.same_party(before, request.party_id).get("party_bank"))

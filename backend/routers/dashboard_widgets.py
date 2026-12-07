@@ -16,6 +16,7 @@ from status_salary import salary_components
 from status_commission import commission_components
 from status_transfers import transfer_components
 from status_references import reference_sources, reference_totals
+from expense_interest_rows import interest_paid_rows, interest_paid_rule
 from site_status import counted_sites, is_active
 import kharcha_live
 from profit_rules import (GOVT_INCOME_EXPR, GOVT_COST_EXPR, advance_rows, supplier_advance_rows, independent_payment_query,
@@ -50,6 +51,7 @@ DRILLDOWN_FIELD_ENUM = {
     "p2_receivables",       # Company KPI (from p2_deals)
     "bg_amount",            # Company KPI (from bg_master)
     "interest_accrued",     # Company KPI (from loan_schedule_v2)
+    "interest_paid",        # Kharcha Pocket 5: byaaj diya, inside Other cost
 }
 
 
@@ -152,7 +154,7 @@ async def _compute_partb_site_table(
     live_rule = rule != "v25"
     adv_in_total = kharcha_live.advance_in_total()
     (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, transfer_moves),
-     rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid, live_parts) = await asyncio.gather(
+     rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid, live_parts, interest_paid) = await asyncio.gather(
         asyncio.sleep(0, []) if live_rule else db.bills.aggregate([
             {"$match": counting(bill_match)},
             {"$group": {"_id": "$site_id", "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
@@ -205,6 +207,8 @@ async def _compute_partb_site_table(
         pc_by_site(company_id, df, dt, active_site_ids),
         supplier_payments_by_site(company_id, kharcha_live.info_payment_types(payable_types) if live_rule else payable_types, df, dt, active_site_ids),
         kharcha_live.live_parts(company_id, df, dt, active_site_ids) if live_rule and active_site_ids else asyncio.sleep(0, None),
+        # Kharcha Pocket 5: interest actually paid on the site's loans (principal never kharcha)
+        interest_paid_rows(actor, df, dt, ",".join(active_site_ids)) if active_site_ids and interest_paid_rule() else asyncio.sleep(0, []),
     )
     db_queries += 19
     live = (await kharcha_live.assemble(company_id, live_parts, active_site_ids, transfer_moves, {s["id"]: s["name"] for s in all_sites})
@@ -213,6 +217,10 @@ async def _compute_partb_site_table(
     for row in advances:
         advance_by_site[row["site_id"]] += row["amount"]
         advance_count[row["site_id"]] += 1
+    interest_by_site, interest_count = defaultdict(float), defaultdict(int)
+    for row in interest_paid:
+        interest_by_site[row["site_id"]] += row["amount"]
+        interest_count[row["site_id"]] += 1
     sup_advance_by_site, sup_advance_count = defaultdict(float), defaultdict(int)
     for row in supplier_advances:
         sup_advance_by_site[row["site_id"]] += row["amount"]
@@ -270,6 +278,7 @@ async def _compute_partb_site_table(
         "transfer_income": 0.0,
         "effective_revenue": 0.0,
         "retention_money": 0.0,
+        "interest_paid": 0.0,
         "salary_earned": 0.0,
         "salary_paid": 0.0,
         "salary_legacy_cash": 0.0,
@@ -302,13 +311,15 @@ async def _compute_partb_site_table(
         s_bg = bg_by_site.get(sid, {}).get("total", 0)
         # Rule 3: Govt Expense (TDS+GST+Other) from receipts — NOT retention
         s_govt_exp = round(rec_by_site.get(sid, {}).get("deduction_expense", 0), 2)
-        s_other_cost = round(s_dk + s_sal + s_roz + s_p2 + s_bg + s_govt_exp, 2)
+        s_interest = round(interest_by_site.get(sid, 0), 2)   # Pocket 5: byaaj diya on the site's loans, inside Other cost (0 when the flag is off)
+        s_other_cost = round(s_dk + s_sal + s_roz + s_p2 + s_bg + s_govt_exp + s_interest, 2)
         s_other_count = (
             dk_by_site.get(sid, {}).get("count", 0)
             + salary_count_by_site.get(sid, 0)
             + roz_count_by_site.get(sid, 0)
             + p2_by_site.get(sid, {}).get("count", 0)
             + bg_by_site.get(sid, {}).get("count", 0)
+            + interest_count.get(sid, 0)
         )
 
         s_sent = round(transfer_sent.get(sid, 0), 2)
@@ -359,6 +370,7 @@ async def _compute_partb_site_table(
             "transfer_income": s_t_income,
             "transfer_pairs": lv["pairs"] if lv else [],
             "pc_cost": s_pc,
+            "interest_paid": s_interest,
             "total_cost": s_total_cost,
             "total_expense": s_total_expense,
             "supplier_payment": s_sup_paid,
@@ -377,13 +389,14 @@ async def _compute_partb_site_table(
             "advance_not_adjusted": s_advance,
             "cost_components": {"daily_kharch": round(s_dk, 2), "salary": round(s_sal, 2),
                 "wallet": round(s_roz, 2), "p2_commission": round(s_p2, 2), "bg_charges": round(s_bg, 2), "govt_deductions": s_govt_exp,
-                "pc": s_pc},
+                "interest_paid": s_interest, "pc": s_pc},
             "rule_change": _rule_change(wallet_moved.get(sid), s_sup_advance, s_nsc, s_other_cost, s_pc, s_bills, s_status),
             "counts": {
                 "bills": s_bills_count,
                 "payments": s_nsc_count,
                 "other_cost_entries": s_other_count,
                 "pc": pc_sites.get(sid, {}).get("count", 0),
+                "interest_paid": interest_count.get(sid, 0),
                 "supplier_payments": supplier_paid.get(sid, {}).get("count", 0),
                 "supplier_advances": sup_advance_count.get(sid, 0),
                 "govt_receipts": s_rec_count,
@@ -395,7 +408,7 @@ async def _compute_partb_site_table(
 
         for k in [
             "total_bill_value", "non_supplier_cost", "other_cost",
-            "transfer_net_effect", "pc_cost", "total_cost", "total_expense", "supplier_payment", "advance_to_supplier",
+            "transfer_net_effect", "pc_cost", "interest_paid", "total_cost", "total_expense", "supplier_payment", "advance_to_supplier",
             "gross_received", "cheque_received", "income_from_source",
             "status_value", "effective_revenue", "retention_money", "salary_earned", "salary_paid", "salary_legacy_cash",
             "salary_basis_difference", "cash_salary_status_value", "transfer_kharcha", "transfer_income",
@@ -652,6 +665,7 @@ async def dashboard_current_status_contract_v1(
                 "other_cost": "Aggregate of daily expense + salary + wage + receivable deals + guarantee entries.",
                 "transfer_net": "Maps to transfer_net_effect. Source: inter-site transfer records (sent - received).",
                 "total_cost": "Total expense excl suppl = non_supplier_cost + other_cost + pc_cost. Composite — drilldown shows all three.",
+                "interest_paid": "Kharcha Pocket 5: loan payments ka byaaj hissa (reversal / lender refund minus), loan ki site par, Other cost ke andar. Mool kabhi kharcha nahi.",
                 "pc_cost": "PC (govt officers) entries of the site. Names only with a PC right.",
                 "supplier_payment": "Showcase only: all payments to bill-raising parties. Never in any total.",
                 "advance_to_supplier": "Paid more than bill + un-billed challan. Information only since 2026-12-07: never in Total Expense or Status.",

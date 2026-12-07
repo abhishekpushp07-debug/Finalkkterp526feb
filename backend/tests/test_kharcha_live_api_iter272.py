@@ -58,7 +58,8 @@ def test_site_b_and_office_transfer_lines(cs):
 def test_company_totals_cancel(cs):
     t = cs["company_totals"]
     assert t["transfer_kharcha"] == 0 and t["transfer_income"] == 0
-    assert abs(t["status_value"] - (-166118.72)) <= 0.01, t["status_value"]   # Kharcha Pocket 4: salary earned 2500.19 -> paid 1550.08
+    # Kharcha Pocket 4: salary earned 2500.19 -> paid 1550.08; Pocket 5: + byaaj diya 3550 (FU1750 loan payments, Apr-Nov)
+    assert abs(t["status_value"] - (-169668.72)) <= 0.01, t["status_value"]
 
 
 def test_site_filter_keeps_own_lines(owner):

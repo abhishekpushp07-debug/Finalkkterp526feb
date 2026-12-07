@@ -405,6 +405,9 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
     if req.linked_party_id and not await db.parties.find_one({"id": req.linked_party_id,
         "company_id": cid, "party_type": req.linked_party_type}, {"_id": 0, "id": 1}):
         raise HTTPException(400, "Expense party must match this company and party type")
+    if req.linked_party_id:
+        from kharcha_live import refuse_plain_lender_payment
+        refuse_plain_lender_payment(req.linked_party_type)
     deal = {}
     if req.sc_deal_id:
         if not req.linked_party_id:

@@ -609,7 +609,7 @@ async def company_detailed_analysis(
     from profit_rules import advance_rows, pc_by_site, supplier_payments_by_site, supplier_advance_rows, independent_payment_query
     from status_salary import salary_components
     from status_commission import commission_components
-    from expense_interest_rows import interest_rows
+    from expense_interest_rows import interest_kharcha_rows, interest_paid_rule
     from special_expenses import special_summary
     from p2_reporting import sources as p2_sources
     _sites_csv = ",".join(active_site_ids) if active_site_ids else None
@@ -675,7 +675,7 @@ async def company_detailed_analysis(
     async def _interest():
         # Owner rule: interest that BECAME due day by day on every loan (active or closed, paid or not) is kharcha.
         # Loans without a dated interest contract keep their schedule interest (old basis).
-        rows_, missing_ = await interest_rows(user, df, dt, ",".join(sites_filter) if sites_filter else None)
+        rows_, missing_ = await interest_kharcha_rows(user, df, dt, ",".join(sites_filter) if sites_filter else None)   # Pocket 5: byaaj diya
         legacy_ = [m["source_id"] for m in missing_ if m.get("source_type") == "loan"]
         lg_ = await db.loan_schedule_v2.aggregate([{"$match": {"loan_id": {"$in": legacy_}, "period_end_date": {"$gte": df, "$lte": dt}}},
                                                    {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}}}]).to_list(1) if legacy_ else []
@@ -842,6 +842,7 @@ async def company_detailed_analysis(
     salary_company_level = round(_sal["company_level_cost"], 2)
     paid_rule = _sal["paid_rule"]
     sal_word = "Salary (di + TDS jama)" if paid_rule else "Salary Earned"
+    int_word = "Interest paid (byaaj diya)" if interest_paid_rule() else "Interest Earned (all loans)"
     total_salary = round(sum(salary_by_site.values()) + salary_company_level, 2)
 
     # Advances given and not yet adjusted against a bill / salary = kharcha on the day given (owner rule).
@@ -856,6 +857,10 @@ async def company_detailed_analysis(
     for a in pre["supplier_advances"]:
         sup_advance_by_site[a.get("site_id") or ""] += a["amount"]
     part_b_pc = 0.0
+    # Kharcha Pocket 5: byaaj diya sits on the loan's site (inside that site's Total expense excl suppl, like the card)
+    interest_by_site = defaultdict(float)
+    for r_ in pre["interest"][0] if interest_paid_rule() else []:
+        interest_by_site[r_.get("site_id") or ""] += r_["amount"]
 
     # P2 commission = dated Office postings incl. cancellation contras, in the period (same source as Current Status).
     p2_by_site, _p2_rows = pre["commission"]
@@ -941,6 +946,8 @@ async def company_detailed_analysis(
     for sid_r, ge_val in govt_expense_by_site.items():
         other_expense_by_site[sid_r] += ge_val
         parts_by_site["government"][sid_r] += ge_val
+    for sid_r, int_val in interest_by_site.items():   # Pocket 5: byaaj diya is the site's Other cost (like the card)
+        other_expense_by_site[sid_r] += int_val
 
     # Round
     for k in other_expense_by_site:
@@ -1006,6 +1013,7 @@ async def company_detailed_analysis(
         s_pc = round(pc_sites.get(sid, {}).get("total", 0), 2)
         part_b_pc += s_pc
         parts_by_site["pc"][sid] += s_pc
+        s_interest = round(interest_by_site.get(sid, 0), 2)   # Pocket 5: already inside s_other_expense (shown for information)
         total_cost = round(s_payments + s_other_expense + s_pc, 2)
 
         # Data #10 — Total Expense = Bill Value (Data #1) + Total Cost (Data #5)
@@ -1048,6 +1056,7 @@ async def company_detailed_analysis(
             "transfer_received":   s_recv,
             "transfer_net_effect": s_transfer_net,
             "pc_cost":             s_pc,
+            "interest_paid":       s_interest,        # Pocket 5: byaaj diya, part of other_cost
             "supplier_payment":    round(sup_paid_sites.get(sid, {}).get("total", 0), 2),   # showcase only
             "advance_to_supplier": s_sup_advance,   # shown on the card; in Total Expense only under the 26 Nov rule (owner 2026-12-07: sirf jaankari)
             "transfer_kharcha":    s_t_kharcha,
@@ -1087,6 +1096,8 @@ async def company_detailed_analysis(
     _int_rows, _legacy_loans, _lg = pre["interest"]
     _legacy_int = (_lg[0]["total"] if _lg else 0.0) if _legacy_loans else 0.0
     total_interest_cost = round(sum(r["amount"] for r in _int_rows) + _legacy_int, 2)
+    if interest_paid_rule():   # Pocket 5: the same sites as the Other cost that carries it
+        total_interest_cost = round(sum(interest_by_site.get(s_["id"], 0) for s_ in target_sites), 2)
 
     # FD principal lost on an early close is kharcha on that day.
     total_fd_loss = round(sum(m.get("principal_loss", 0) or 0 for m in pre["fd_moves"]), 2)
@@ -1103,7 +1114,8 @@ async def company_detailed_analysis(
     # NOTE: Govt Expense (Rule 3) is now site-tagged → already inside part_b_other_cost
     total_p2_commission = round(sum(v["total"] for v in p2_by_site.values()), 2)
     part_b_pc = round(part_b_pc, 2)
-    company_other_cost = round(part_b_other_cost + total_interest_cost + salary_company_level + total_fd_loss, 2)
+    int_outside = 0.0 if interest_paid_rule() else total_interest_cost   # Pocket 5: paid interest already sits in the sites' Other cost
+    company_other_cost = round(part_b_other_cost + int_outside + salary_company_level + total_fd_loss, 2)
     _target_ids = [s_["id"] for s_ in target_sites]
     def _part(key):
         return round(sum(parts_by_site[key].get(t, 0) for t in _target_ids), 2)
@@ -1119,11 +1131,12 @@ async def company_detailed_analysis(
     bills_excl_office      = sum(r["total_bill_value"]  for r in site_rows if not r["is_office"])
     payments_excl_office   = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
     other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
+    int_excl_office = round(sum(r.get("interest_paid", 0) for r in site_rows if not r["is_office"]), 2)
 
     pc_excl_office  = sum(r["pc_cost"] for r in site_rows if not r["is_office"])
     company_t_kharcha, company_t_income = kharcha_live.company_transfer(site_rows, active_site_ids) if live is not None else (0.0, 0.0)
     rule_extra = round(part_b_supplier_advance + company_t_kharcha - company_t_income, 2)   # 0 under the old rule
-    gross_profit    = round(effective_revenue_all - bills_excl_office - payments_excl_office - other_cost_excl_office - pc_excl_office - total_interest_cost - salary_company_level - total_fd_loss - live_net_excl_office, 2)
+    gross_profit    = round(effective_revenue_all - bills_excl_office - payments_excl_office - other_cost_excl_office - pc_excl_office - int_outside - salary_company_level - total_fd_loss - live_net_excl_office, 2)
     gross_margin_pct= round((gross_profit / effective_revenue_all * 100) if effective_revenue_all else 0, 2)
 
     # Total revenue = Effective Revenue + Other Income
@@ -1329,7 +1342,7 @@ async def company_detailed_analysis(
                 {"label": "  ↳ TDS Deduction",              "value": gr_tds},
                 {"label": "  ↳ GST Deduction",              "value": gr_gst},
                 {"label": "  ↳ Other Deductions",           "value": gr_other_ded},
-                {"label": "Interest Earned (all loans)",     "value": total_interest_cost},
+                {"label": int_word,                          "value": total_interest_cost},
                 {"label": "FD Principal Loss",               "value": total_fd_loss},
                 {"label": "Unallocated Salary (no site)",    "value": salary_company_level},
                 {"label": "= OTHER COST TO COMPANY",         "value": company_other_cost},
@@ -1368,7 +1381,7 @@ async def company_detailed_analysis(
                 {"label": "− Other Cost (excl. office, incl. Govt Exp)","value": -round(other_cost_excl_office,2)},
                 {"label": "  ↳ of which Govt Expense (TDS+GST+Other)","value": total_govt_expense},
                 {"label": "− PC (excl. office site)",                  "value": -round(pc_excl_office,2)},
-                {"label": "− Interest Earned (all loans)",             "value": -total_interest_cost},
+                {"label": f"  ↳ of which {int_word} (in Other Cost above)", "value": int_excl_office} if interest_paid_rule() else {"label": f"− {int_word}", "value": -total_interest_cost},
                 {"label": "− FD Principal Loss",                       "value": -total_fd_loss},
                 {"label": "− Unallocated Salary (no site)",            "value": -salary_company_level},
                 {"label": "− Advance to Supplier & site transfer (net, excl. office)" if adv_in_total else "− Site transfer (net, excl. office)",
@@ -1402,7 +1415,7 @@ async def company_detailed_analysis(
                 {"label": "− Other Cost (DK+Wallet+Salary+P2+BG+Govt)","value": -part_b_other_cost},
                 {"label": "  ↳ of which Govt Expense (TDS+GST+Other)","value": total_govt_expense},
                 {"label": "− PC",                                     "value": -part_b_pc},
-                {"label": "− Interest Earned (all loans)",            "value": -total_interest_cost},
+                {"label": f"  ↳ of which {int_word} (in Other Cost above)", "value": total_interest_cost} if interest_paid_rule() else {"label": f"− {int_word}", "value": -total_interest_cost},
                 {"label": "− FD Principal Loss",                      "value": -total_fd_loss},
                 {"label": "− Unallocated Salary",                     "value": -salary_company_level},
                 *([{"label": "− Advance to Supplier (not yet absorbed by a bill)", "value": -round(part_b_supplier_advance, 2)}] if adv_in_total else []),
@@ -1469,9 +1482,12 @@ async def company_detailed_analysis(
             [],
             [{"title": f"{active_loans_count} Active Loan(s)", "rows": [{"label": f"Loan #{i+1}", "value": loan_item.get("principal_amount",0)} for i, loan_item in enumerate(loans_cursor)]}])}); n += 1
 
-    kpis.append({"no": n, "group": "Finance", "label": "Interest Expense (Accrued — Loan Module)", "value": total_interest_cost, "type": "currency", "drilldown_type": "finance_interest",
-        "details": detail("Interest earned day by day on every loan in the period (active or closed); old loans without a dated contract use their schedule",
-            "Loan Module v2", "Kharcha = interest that became due, paid or not. Loan principal taken or repaid is never kharcha. Included in Other Cost and Gross/Net Profit.",
+    kpis.append({"no": n, "group": "Finance", "label": "Interest Expense (Byaaj diya — Loan Module)" if interest_paid_rule() else "Interest Expense (Accrued — Loan Module)",
+        "value": total_interest_cost, "type": "currency", "drilldown_type": "finance_interest",
+        "details": detail("Interest part of every loan payment in the period (reversal / lender refund minus), at the loan's site" if interest_paid_rule()
+            else "Interest earned day by day on every loan in the period (active or closed); old loans without a dated contract use their schedule",
+            "Loan Module v2", ("Kharcha = sirf diya hua byaaj. Loan ka mool lena ya lautana kabhi kharcha nahi. Included in Other Cost and Gross/Net Profit." if interest_paid_rule()
+            else "Kharcha = interest that became due, paid or not. Loan principal taken or repaid is never kharcha. Included in Other Cost and Gross/Net Profit."),
             [])}); n += 1
 
     # Group 10: Other Income
@@ -1638,7 +1654,7 @@ async def company_detailed_analysis(
                 {"label": "3a. Staff advances (not yet adjusted)",  "value": total_advance},
                 {"label": "3b. PC",                                 "value": part_b_pc},
                 {"label": "4. P2 Commission",                       "value": round(total_p2_commission, 2)},
-                {"label": "5. Interest Earned (all loans)",         "value": round(total_interest_cost, 2)},
+                {"label": f"5. {int_word}",                         "value": round(total_interest_cost, 2)},
                 {"label": "6. Daily Kharch",                        "value": round(total_daily_kharch, 2)},
                 {"label": "7. Wallet kharch (category, dated)",     "value": total_wallet_period},
                 {"label": f"8. {sal_word}",                       "value": round(total_salary, 2)},
@@ -1795,7 +1811,7 @@ async def partb_drilldown(
         "total_cost", "gross_received", "cheque_received", "income_from_source",
         "total_expense", "retention_money", "p2_receivables", "bg_amount",
         "interest_accrued", "retention_outstanding", "pc_cost", "supplier_payment", "advance_to_supplier",
-        "transfer_kharcha", "transfer_income",
+        "transfer_kharcha", "transfer_income", "interest_paid",
     }
     if field not in ALLOWED_FIELDS:
         return {"error": f"Invalid drilldown field: '{field}'. Allowed: {sorted(ALLOWED_FIELDS)}", "rows": [], "count": 0}
@@ -1815,7 +1831,7 @@ async def partb_drilldown(
         from status_references import reference_drilldown
         return await reference_drilldown(user, field, df, dt, site_id)
     if field in {"non_supplier_cost", "other_cost", "total_cost", "total_expense", "income_from_source", "pc_cost", "supplier_payment", "advance_to_supplier",
-                 "bill_value", "transfer_kharcha", "transfer_income"}:
+                 "bill_value", "transfer_kharcha", "transfer_income", "interest_paid"}:
         from status_drilldown import source_cost_detail
         return await source_cost_detail(user, field, df, dt, site_id)
     from transaction_queries import site_scope

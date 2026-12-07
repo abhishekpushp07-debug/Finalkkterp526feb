@@ -746,3 +746,13 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Pehle/Baad ST7301: Non-supplier payments 2,550 -> 6,88,327; Total Expense 1,27,23,734.65 -> 1,34,09,511.65; Supplier payment info 53,10,408 -> 46,24,631. WA2606 +2,000 wallet subcontractor.
 - Drill category shows party name. Owner app total-party-dues.type / .party without type: 200 'Select a party type' (was 500).
 - Known (Pocket 5/6): WA2606 Insights/expense report add interest accrued, card does not (gap = interest_accrued).
+
+## 2026-12-07 (g) Kharcha Pocket 4 DONE IN PREVIEW (report /app/test_reports/iteration_427.json, all pass)
+- Staff kharcha = salary PAID (salary_payments incl. payout reversals, payment's site split) + Salary TDS DEPOSITED (salary_tds_deposits lines;
+  cancel = minus) + staff advance GIVEN minus refunds (payment mirrors; opening advances not kharcha) + wallet/Payment-module money to staff.
+  Salary earned stays only in dues/ledgers (shown as 'sirf baaki'). Flag KHARCHA_STAFF_PAID_V27 (OFF = old earned rule).
+- Code: status_salary.salary_components (rows = kharcha, earned_rows, company_level_cost, paid_rule), profit_rules.staff_paid_rule/advance_rows,
+  dashboard_widgets, reports_simple, expense_report_sources/views, status_drilldown, insights_drilldowns (TDS jama column), company_analysis_report.
+- Pehle/Baad ST7301: Salary 55,16,819.03 -> 8,73,991 (paid 8,56,291 + TDS 17,700); staff advance 2,550 -> 1,600; Total Expense 1,34,09,811.65 -> 87,66,033.62.
+- Labels: salary basis panel 'salary kharcha = paid + TDS jama'; 'Salary TDS jama (kharcha − paid)'. CompanyReportPage now reuses the shared ExpenseAggregateModal.
+- Deferred to Pocket 6 text milaan: older screens' 'Salary earned' wording (site cost split, reports_comprehensive kinds, control_dashboards).

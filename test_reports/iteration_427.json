@@ -1,0 +1,37 @@
+{
+  "summary": "Kharcha Pocket 4 (STAFF = paid) tested on ST7301 + WA2606. Backend: main agent's p4 tests 5/5 pass; my new test_t1_kharcha_p4_iter427.py 11/11 pass (one-number card==analysis==expense report==owner-check ok for ST7301; WA2606 equal except the known interest_accrued 421.26 Pocket-5 gap, verified exact; salary KPI drill first grand total 'Salary kharcha (paid + TDS jama)' == KPI == sum of site cost_components.salary, Paid == card salary_paid, 'Salary Earned (sirf baaki)' == card salary_earned; partb drills other_cost/total_expense/non_supplier_cost never carry 'Salary earned' / 'Legacy salary cash basis', reconciliation_difference 0, meta.total == card; staff ledger summary still earned-based (due-paid=balance, period_salary_cost == card salary_earned), Dues & Advance Book staff dues > 0). Writable check: test_salary_tds_reports_iter331 4/4 pass (slip/TDS cut -> total_expense 0 move, deposit +700 once, cancel returns). Regression test_kharcha_live_api_iter272 + test_t1_kharcha_p3_iter426: 38/38 pass. Probe pocket4_staff_kharcha_check: ST7301 card salary 8,78,641 = paid 8,56,641 + TDS 22,000; advance 2,400 = 2,700 given - 300 refund; total_expense 87,71,583.62 same on card/analysis/expense report; site trace broken 0 (numbers drifted from the brief's snapshot because tests wrote). Dues modules (dues_book, staff_ledger, owner_app r_dues/r_ledgers) are not touched by staff_paid_rule and do not import salary_components/advance_rows. Frontend (ST7301 owner, compiled build): Insights Aggregate All Expense modal shows '8. Salary Expense' (sub: di gayi salary + Salary TDS jama; earned sirf baaki) = 8,78,641 and '3a. Staff Advance (Diya − Wapsi)' = 2,400, reconciliation MATCHES TOTAL; Salary KPI #14 'Salary Cost (Paid + TDS jama)' drill shows Salary kharcha / Paid / Earned (sirf baaki) / Earned−Paid; Current Status card Other cost drill lists 'Salary TDS deposited' and 'Salary paid' rows. No console errors, no blank screens.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/simple-reports/kpi-drilldown?type=cost_salary", "issue": "Staff-wise groups only carry cash paid; Salary TDS deposited (22,000 in ST7301) is in the headline 'Salary kharcha' but in no staff group, so the staff rows add up to 8,56,641 and not to the 8,78,641 headline. Add a 'TDS jama' column/group or say on screen that TDS is outside the staff rows."},
+      {"endpoint": "profit_rules.ADVANCE_LABEL", "issue": "Worked out once when the module loads (staff_paid_rule() at import), so if KHARCHA_STAFF_PAID_V27 changes at runtime the label stays old until restart, while the numbers switch straight away. Make it a function."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Current Status modal, salary basis panel (data-testid company-salary-basis / site-salary-basis-*)", "issues": ["Heading still says 'Current Status · earned-source cost'. 'Salary basis difference' shows ₹22,000, which is the TDS deposited (kharcha − paid), not earned − paid, so the old label is misleading under the paid rule. This may belong to the deferred Pocket 6 text milaan."]},
+      {"screen": "CompanyReportPage.js inline ExpenseAggregateModal (line ~615, Part A KPI list)", "issues": ["This duplicate modal lists only Bills/Payments/P2/Interest/Daily/Wallet/Salary. It has no Staff advance (diya − wapsi), PC, BG or Govt heads, so its cards cannot add up to the total. In my run Part A was not reachable behind the Current Status modal. Reuse components/insights/ExpenseAggregateModal.jsx or remove the duplicate."]},
+      {"screen": "Insights / Current Status filters", "issues": ["Date filters use the browser's built-in date input, not the shadcn calendar (this was already there before Pocket 4)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_t1_kharcha_p4_iter427.py", "/app/backend/tests/test_kharcha_p4_staff.py", "/app/backend/tests/test_salary_tds_reports_iter331.py", "/app/test_reports/pytest/iter427_p4.xml", "/app/test_reports/pytest/iter427_tds331.xml"],
+  "action_items": [
+    "Optional: show Salary TDS deposited in the cost_salary staff-wise drill so the groups add up to the headline",
+    "Optional: rename the 'earned-source cost' salary basis panel / difference label under the paid rule (Pocket 6 text)",
+    "Optional: remove or fix the stale inline ExpenseAggregateModal in CompanyReportPage.js (missing advance/PC/BG/govt heads)",
+    "Optional: make ADVANCE_LABEL a function so it follows the flag at runtime"
+  ],
+  "critical_code_review_comments": [
+    "status_salary.salary_components: under the paid rule, company_level_cost is 0, so unallocated earned slips (no site_costs) correctly drop out of kharcha. But a salary payment with no site_costs on itself or its parent slip is only counted as unresolved and silently left out of kharcha. Consider showing unresolved_source_count on the card.",
+    "insights_drilldowns.salary_drilldown: Earned − Paid uses cash only (no TDS). Fine as baaki info, but its label should say so.",
+    "Wallet-to-staff kharcha path: the only wallet_spend→staff payment in the test companies (WA2606 PAY00005) is final Rejected and is correctly left out. A counting wallet→staff payment was not exercised live."
+  ],
+  "updated_files": ["/app/backend/tests/test_t1_kharcha_p4_iter427.py"],
+  "success_rate": {"backend": "100% (58/58 incl. regression; WA2606 card-vs-analysis gap = known interest_accrued Pocket 5)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "None by me. test_salary_tds_reports_iter331 (run as requested) makes its own TEST slip/deposit/cancel in ST7301, as designed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login via /login (company code, phone, PIN from TEST_LOGIN_PIN in /app/memory/test_credentials.md). Current Status: home tile data-testid kpi-company-report -> /company-report opens the current-status-modal (other cost drill: company-grand-other_cost). Insights: /dashboard?insights=1; insight-card-45 = Aggregate All Expense (expense-head-salary / expense-head-advance), insight-card-14 = Salary cost_salary drill. WA2606 card total_expense + interest_accrued == analysis/expense report total (Pocket 5 known gap)."
+}

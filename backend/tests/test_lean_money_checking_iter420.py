@@ -37,7 +37,9 @@ def test_site_trace_total_expense_bridge_uses_the_cards_rule():
     s = owner_session(db, db.companies.find_one({"code": "ST7301"}, {"_id": 0, "id": 1, "code": 1}))
     d = s.get(API + "/simple-reports/company/site-trace", timeout=180).json()
     expense = next(b for b in d["bridges"] if b["label"].startswith("Total Expense"))
-    assert [p["label"] for p in expense["parts"]] == ["Bill Value", "Advance to Supplier", "Total expense excl suppl", "Site transfer kharcha"]
+    import kharcha_live
+    adv = ["Advance to Supplier"] if kharcha_live.advance_in_total() else []   # Pocket 1 (owner 2026-12-07): supplier advance is information only
+    assert [p["label"] for p in expense["parts"]] == ["Bill Value", *adv, "Total expense excl suppl", "Site transfer kharcha"]
     assert d["all_match"] is True
 
 

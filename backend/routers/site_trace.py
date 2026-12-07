@@ -19,6 +19,7 @@ router = APIRouter(prefix="/api/simple-reports/company", tags=["Site Trace"])
 LINES = [  # field, card key, label, group
     ("bill_value", "total_bill_value", "Bill Value", "cost"), ("non_supplier_cost", "non_supplier_cost", "Non-supplier payments", "cost"),
     ("other_cost", "other_cost", "Other cost", "cost"), ("pc_cost", "pc_cost", "PC", "cost"),
+    ("interest_paid", "interest_paid", "  ↳ of which Interest paid (byaaj diya)", "info"),
     ("total_cost", "total_cost", "Total expense excl suppl", "cost"),
     ("total_expense", "total_expense", "Total Expense", "cost"), ("transfer_net", "transfer_net_effect", "Transfer Net", "transfer"),
     ("gross_received", "gross_received", "Gross Received", "income"), ("income_from_source", "income_from_source", "Income from Source", "income"),

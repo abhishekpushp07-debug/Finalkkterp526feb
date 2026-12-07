@@ -1195,3 +1195,7 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 ## 2026-12-07 Kharcha Pocket 3 (Preview)
 - kharcha_live settled_payments_count/info_payment_types + flag; dashboard_widgets, reports_simple, status_drilldown supplier-info = supplier only; rule_v26 payment_buckets; ExpenseAggregateModal subtitle; owner_app r_dues guards.
 - Tests: tests/test_kharcha_p3_payments.py (6), tests/test_t1_kharcha_p3_iter426.py (18, testing agent); iter422 re-based to 'equals card'.
+
+## 2026-12-07 Kharcha Pocket 4 (Preview)
+- Staff kharcha = paid salary + Salary TDS deposited + advance diya − wapsi. Tests: tests/test_kharcha_p4_staff.py (5), tests/test_t1_kharcha_p4_iter427.py (11);
+  iter331/iter272/iter426 re-based to the new rule (FU1750 golden −167068.83 -> −166118.72 = salary earned 2500.19 -> paid 1550.08).

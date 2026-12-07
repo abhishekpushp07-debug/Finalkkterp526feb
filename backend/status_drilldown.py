@@ -8,17 +8,19 @@ from status_salary import salary_components, bounded
 from status_commission import commission_components
 from profit_rules import (advance_rows, supplier_advance_rows, govt_cost, independent_payment_query, WALLET_KHARCH, pc_match, staff_paid_rule)
 from rejected_rule import counting, counting_for
+from expense_interest_rows import interest_paid_rows, interest_paid_rule
 
 LABELS = {"non_supplier_cost": "Non-supplier payments", "other_cost": "Other cost", "pc_cost": "PC", "total_cost": "Total expense excl suppl",
           "total_expense": "Total Expense", "supplier_payment": "Supplier payment (sirf jaankari)", "bill_value": "Bill Value (supplier)",
           "advance_to_supplier": "Advance to Supplier", "income_from_source": "Income From Source",
-          "transfer_kharcha": "Site transfer kharcha", "transfer_income": "Site transfer income"}
+          "transfer_kharcha": "Site transfer kharcha", "transfer_income": "Site transfer income", "interest_paid": "Interest paid (byaaj diya)"}
 FORMULAS = {
     "bill_value": "Supplier challan apni tareekh par kharcha; uska bill aane par bill ki tareekh par sirf farak (bill − challan ka hissa). Subcontractor / labour ke bill yahan nahi (unka kharcha payment hai).",
     "non_supplier_cost": "Supplier ke alawa har individual ko diya payment (bank, cash, wallet; subcontractor / labour contractor bhi; Payment + TDS poori rakam) + staff advance (diya plus, wapsi minus).",
-    "other_cost": "Daily Kharch + wallet ka category kharch + salary (jo di + Salary TDS jama; bani hui salary sirf baaki) + P2 commission + BG charges + govt katautiyan. Wallet se kisi party ko diya paisa yahan nahi.",
+    "other_cost": "Daily Kharch + wallet ka category kharch + salary (jo di + Salary TDS jama; bani hui salary sirf baaki) + P2 commission + BG charges + govt katautiyan + byaaj diya (loan ki site par; mool nahi). Wallet se kisi party ko diya paisa yahan nahi.",
     "pc_cost": "Is site ki PC entries ka jod (reverse hui entry minus me).",
     "total_cost": "Total expense excl suppl = Non-supplier payments + Other cost + PC.",
+    "interest_paid": "Lender ko diya hua byaaj hi kharcha hai (loan payment ka byaaj hissa; payment reverse ho ya lender byaaj lautaye to minus), loan ki site par. Mool ki wapsi kabhi kharcha nahi.",
     "total_expense": "Total Expense = Bill Value + Total expense excl suppl + Site transfer kharcha. Advance to Supplier sirf jaankari hai, isme nahi.",
     "supplier_payment": "Sirf Supplier type ko diya kul payment: bank, cash, wallet. Sirf jaankari: kisi total, Status ya profit me nahi judta. Contractor / subcontractor / baaki individuals ki payment kharcha hai (Non-supplier payments).",
     "advance_to_supplier": "Supplier ko bill + bina bill wale challan se zyada diya paisa (aaj tak). Sirf jaankari: kharcha nahi, kisi total, Status ya profit me nahi judta.",
@@ -162,6 +164,12 @@ async def source_cost_detail(user, field, start, end, site_id=None):
         await add("govt_receipts", "receipt_date", "deduction_expense", "Government deduction (TDS / GST / other)")
     if field in {"pc_cost", "total_cost", "total_expense"}:
         await add_pc()
+    if field in {"interest_paid", "other_cost", "total_cost", "total_expense"} and live:
+        paid = [r for r in await interest_paid_rows(user, start, end, ",".join(ids)) if r["site_id"] in names] if ids and interest_paid_rule() else []
+        await load_party_names(paid)
+        for r in paid:
+            rows.append({"source": r["category"], "source_id": r["source_id"], "date": r["date"], "category": party_names.get(r.get("party_id")) or "Lender",
+                "site": names[r["site_id"]], "entry_count": 1, "total_amount": r["amount"], "basis": " · ".join(x for x in (r.get("ref"), r["basis"]) if x)})
     if field == "supplier_payment":
         kinds = kharcha_live.info_payment_types(payable) if live else payable
         docs = await bounded(db.payments.find(counting({**base, "payment_date": {"$gte": start, "$lte": end}, "party_type": {"$in": kinds}}), {"_id": 0}))

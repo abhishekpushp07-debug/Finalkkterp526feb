@@ -164,6 +164,7 @@ const PaymentFormPage = () => {
 
   const slipHasTds = linkedSlips.some(s => s.id === formData.source_salary_slip_id && s.salary_tds > 0);  // TDS is never cut twice on one slip
   const plainOnly = ['staff_advance', 'loan_repayment'].includes(formData.payment_type) || !!formData.source_loan_id || formData.is_cash;
+  const lenderNeedsLoan = formData.party_type === 'lender' && !!formData.party_id && !formData.source_loan_id;   // Kharcha Pocket 5
   const kindLocks = plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
     : linkedBillId ? { tds_only: 'Bill se judi payment me Only Individual TDS nahi' }
       : slipHasTds ? { payment_tds: "Is slip par Salary TDS kata hai; woh 'Deposit Salary TDS' se jama hota hai" } : {};
@@ -462,6 +463,12 @@ const PaymentFormPage = () => {
             </div>
           )}
 
+          {lenderNeedsLoan && !crossLinkLoading && (
+            <p role="status" data-testid="lender-needs-loan-note" className="mb-4 p-3 rounded-lg border border-rose-200 bg-rose-50 text-sm text-rose-800">
+              {linkedLoans.length ? 'Lender ko payment sirf loan chun kar hoti hai: upar loan chuniye, mool aur byaaj alag likhiye. Kharcha sirf byaaj hai.'
+                : 'Is lender ka koi chalu loan nahi. Pehle Loans mein loan banaiye; bina loan chune lender ko saadi payment nahi banti.'}
+            </p>
+          )}
           {formData.source_loan_id && <LoanPaymentSplit value={formData} onChange={setFormData} />}
           {saveError && <p role="alert" data-testid="payment-save-error" className="text-sm text-red-700 mb-4 break-words">{saveError}</p>}
           {kind !== 'payment' && <TdsAmountFields form={formData} setForm={setFormData} billDue={billDue} />}
@@ -506,7 +513,7 @@ const PaymentFormPage = () => {
 
         <div className="flex items-center justify-end gap-4">
           <Button data-testid="cancel-payment-button" type="button" variant="outline" onClick={() => navigate('/payments')}>Cancel</Button>
-          <Button type="submit" className="btn-glossy-primary" disabled={loading} data-testid="submit-payment-btn">
+          <Button type="submit" className="btn-glossy-primary" disabled={loading || lenderNeedsLoan} data-testid="submit-payment-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Payment' : 'Create Payment'}</>}
           </Button>
         </div>

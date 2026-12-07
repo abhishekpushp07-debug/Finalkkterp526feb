@@ -18,10 +18,10 @@ LINES = [("status_value", "Status", False), ("total_bill_value", "Bill Value", F
          ("cheque_received", "Cheque Received", False), ("retention_money", "Retention Money", False), ("retention_outstanding", "Retention Outstanding", False),
          ("p2_receivables", "P2 Receivables", True), ("bg_amount", "BG Amount", True), ("total_interest_accrued", "Interest Accrued", True),
          ("supplier_payment", "Supplier payment (information only)", False),
-         ("salary_earned", "Salary earned", False), ("salary_paid", "Salary paid", False), ("salary_basis_difference", "Salary basis difference", False),
+         ("salary_earned", "Salary earned (sirf baaki)", False), ("salary_paid", "Salary paid", False), ("salary_basis_difference", "Salary TDS jama (kharcha − paid)", False),
          ("cash_salary_status_value", "Status · cash-salary comparison", False)]
 FORMULA = ("Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense. "
-           "Total Expense = Bill Value (supplier challan + bill difference) + payments to other individuals + other cost + PC "
+           "Total Expense = Bill Value (supplier challan + bill difference) + payments to other individuals + other cost (byaaj diya samet) + PC "
            "+ Site transfer kharcha. Site transfer is counted per counterpart site (received more = kharcha, sent more = income); on the company card "
            "transfers between the shown sites cancel. Supplier payment and Advance to Supplier are shown for information only.")
 TONE = {"status_value": "navy", "total_expense": "rose", "total_bill_value": "blue", "gross_received": "green", "cheque_received": "green",

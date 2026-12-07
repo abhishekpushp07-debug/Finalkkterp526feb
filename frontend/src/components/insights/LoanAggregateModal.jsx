@@ -35,8 +35,9 @@ const LoanCard = ({ loan, look }) => {
   const facts = [
     ['Loan No.', loan.loan_no, '#475569'], ['Lender', `${loan.lender_name} (${loan.lender_type})`, '#0f172a'], ['Start Date', loan.start_date, '#475569'],
     ['Interest Rate', `${loan.interest_rate}% p.a.`, look.accent], ['Frequency', loan.interest_frequency, '#475569'], ['Principal', fmt(loan.principal_amount), '#0f172a'],
-    ['Disbursed', fmt(loan.principal_disbursed), '#2563eb'], ['Outstanding', fmt(loan.principal_outstanding), '#dc2626'], ['Interest Accrued', fmt(loan.total_interest_accrued), look.accent],
-    ['Interest Due', fmt(loan.interest_due_unpaid), due ? '#dc2626' : '#059669'], ['Interest Paid', fmt(loan.interest_paid_total), '#059669'], ['Next Due Date', loan.next_due_date || '—', due ? '#dc2626' : '#475569'],
+    ['Mool liya', fmt(loan.principal_disbursed), '#2563eb'], ['Mool wapas', fmt(Math.max(0, (loan.principal_disbursed || 0) - (loan.principal_outstanding || 0))), '#475569'],
+    ['Mool baaki', fmt(loan.principal_outstanding), '#dc2626'], ['Byaaj bana', fmt(loan.total_interest_accrued), look.accent],
+    ['Byaaj diya (= kharcha)', fmt(loan.interest_paid_total), '#059669'], ['Byaaj baaki', fmt(loan.interest_due_unpaid), due ? '#dc2626' : '#059669'], ['Next Due Date', loan.next_due_date || '—', due ? '#dc2626' : '#475569'],
   ];
   const paidShare = share(loan.interest_paid_total, loan.total_interest_accrued);
   return (
@@ -98,6 +99,7 @@ export const LoanAggregateModal = ({ kpi, onClose }) => {
           <p data-testid="loan-aggregate-count" style={{ fontSize: 14, fontWeight: 700, color: '#92400e', margin: 0 }}>{filtered.length} loan{filtered.length !== 1 ? 's' : ''}</p>
           <ExportButtons testId="loan-aggregate-export" disabled={!filtered.length} onExport={format => exportSummaryDetail(format, loanExport(filtered, kpi?.no))} />
         </div>
+        <p data-testid="loan-aggregate-kharcha-note" style={{ fontSize: 13, fontWeight: 700, color: '#9f1239', margin: '0 0 12px' }}>Kharcha sirf byaaj diya. Mool lena ya lautana kabhi kharcha nahi.</p>
         {filtered.length === 0 && <BodyNote testId="loan-aggregate-empty">No loans found</BodyNote>}
         <div className="dd-cards">{filtered.map((loan, i) => <LoanCard key={loan.loan_id} loan={loan} look={LOOKS[i % LOOKS.length]} />)}</div>
         <p style={{ textAlign: 'center', fontSize: 12, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '14px 0 4px', margin: 0 }}>Active loans · Loan Module v2</p>

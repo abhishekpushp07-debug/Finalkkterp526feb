@@ -63,5 +63,5 @@ def test_gap_to_current_status_card_is_only_the_company_level_heads(full_owner):
     status = full_owner.get(f"{BASE_URL}/api/dashboard/company-report/current_status_v1", params={"from_date": FY["date_from"], "to_date": FY["date_to"]}, timeout=110)
     assert status.status_code == 200, status.text[:300]
     card = status.json()["company_totals"]["total_expense"]
-    company_level = eb["interest"] + eb["fd_loss"] + data["profit_components"]["salary_company_level"]
+    company_level = eb["fd_loss"] + data["profit_components"]["salary_company_level"]   # Kharcha Pocket 5: byaaj diya sits on the loan's site card
     assert abs(eb["total"] - card - company_level) < 0.01, (eb["total"], card, company_level)

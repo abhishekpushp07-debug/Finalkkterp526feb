@@ -37,3 +37,38 @@ async def interest_rows(user, start, end, sites=None, daily=False):
             if len(rows) > 10000:
                 raise HTTPException(409, "Narrow interest report filters; no partial total returned")
     return rows, missing
+
+def interest_paid_rule():
+    """Owner 2026-12-07 (Kharcha Pocket 5): lender kharcha is only the interest actually paid; flag OFF = accrued interest."""
+    from feature_flags import flag_enabled
+    return flag_enabled("KHARCHA_INTEREST_PAID_V27")
+
+
+PAID_LABEL = {"payment_reversal": "Byaaj wapas (payment reversed)", "interest_refund": "Byaaj lender ne lautaya"}
+
+
+async def interest_paid_rows(user, start, end, sites=None):
+    """Interest part of each counted loan payment in the period (reversal / lender refund minus), at the loan's site."""
+    from rejected_rule import counting, counting_for
+    loans = {l["id"]: l for l in await complete("loans_v2", counting(scoped(user, sites)), 1000)}
+    if not loans:
+        return []
+    date_query = {**({"$gte": start} if start else {}), "$lte": end}
+    pays = await complete("loan_payments_v2", counting_for("loan_payments_v2", {"company_id": user["company_id"], "loan_id": {"$in": list(loans)}, "date": date_query}))
+    rows = []
+    for p in pays:
+        amount, loan = money(p.get("allocation_interest") or 0), loans[p["loan_id"]]
+        if amount:
+            rows.append({"source_id": p["id"], "source_type": "loan_payment", "date": p["date"], "site_id": loan.get("site_id"),
+                         "party_id": loan.get("lender_party_id"), "ref": loan.get("loan_no") or loan.get("loan_name"), "amount": amount,
+                         "family": "interest", "category": PAID_LABEL.get(p.get("event_type"), "Byaaj diya"),
+                         "checked_status": p.get("checked_status") or "unchecked", "loan_id": loan["id"],
+                         "basis": f"Loan payment ka byaaj hissa (mool {money(p.get('allocation_principal') or 0):.2f} kharcha nahi)"})
+    return rows
+
+
+async def interest_kharcha_rows(user, start, end, sites=None, daily=False):
+    """Interest that is kharcha: paid (Pocket 5) or, flag off, accrued. Returns (rows, missing)."""
+    if interest_paid_rule():
+        return await interest_paid_rows(user, start, end, sites), []
+    return await interest_rows(user, start, end, sites, daily)

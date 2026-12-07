@@ -6,7 +6,7 @@ from status_salary import salary_components
 from status_commission import commission_components
 from supplier_settlement import money
 from deps import db
-from expense_interest_rows import interest_rows
+from expense_interest_rows import interest_kharcha_rows, interest_paid_rule
 from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost, is_wallet_kharch, pc_match, staff_paid_rule
 import kharcha_live
 from rejected_rule import counting
@@ -15,7 +15,7 @@ from rejected_rule import counting
 FAMILY = {"supplier_bills": "Supplier challans / bills", "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha",
           "payments": "Payments to other individuals", "daily_kharch": "Daily kharch",
           "salary": "Salary (paid + TDS jama)" if staff_paid_rule() else "Salary (earned)", "advance": ADVANCE_LABEL, "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
-          "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)", "pc": "PC"}
+          "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan byaaj (diya)" if interest_paid_rule() else "Loan interest (accrued)", "pc": "PC"}
 
 
 async def expense_sources(user, start=None, end=None, sites=None, daily=False):
@@ -54,7 +54,7 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
         advance_rows(user, start, end, sites),
         db.pc_entries.aggregate([{"$match": pc_query}, {"$group": {"_id": {"site": "$site_id", "date": "$pc_date"},
                                                                    "amount": {"$sum": "$amount"}}}]).to_list(None),
-        interest_rows(user, start, end, sites, daily),
+        interest_kharcha_rows(user, start, end, sites, daily),   # Pocket 5: byaaj diya
         complete("opening_balances", counting({**scope, "kind": "supplier_tax", "status": "posted"})),
         complete("bill_withholding_remittances", counting({**scope, "remittance_date": date_query})))
     rows.extend(rule_rows)

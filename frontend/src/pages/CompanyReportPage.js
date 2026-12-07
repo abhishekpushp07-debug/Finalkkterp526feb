@@ -24,6 +24,7 @@ import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 import { canPermission } from '../services/pagePolicies';
 import { downloadFile, errorMessage } from '../services/fileDownload';
 import { todayIST } from '../utils/istDate';
+import { ExpenseAggregateModal } from '../components/insights/ExpenseAggregateModal';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -605,123 +606,6 @@ const LoanAggregateModal = ({ kpi, onClose }) => {
             );
           })}
           <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',paddingBottom:4}}>Active loans · Loan Module v2</p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ── Expense Aggregate Modal (KPI #41) ─────────────────────────────────────────
-const ExpenseAggregateModal = ({ kpi, onClose }) => {
-  const eb = kpi?.expense_breakdown || {};
-  const fmt = v => v===0?'₹0.00':(v<0?`-₹${Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`₹${v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`);
-  const total = eb.total || 0;
-  const pct = v => total > 0 ? (v/total*100).toFixed(1) : '0.0';
-
-  const categories = [
-    {no:2, label:'Bills (Excl. Transfer)',        sub:'Site-to-site transfer bills excluded · all active sites',  value:eb.bills||0,                  color:'#7c3aed', shadow:'124,58,237',  bg:'linear-gradient(145deg,#f5f3ff,#ede9fe)', icon:'🧾'},
-    {no:3, label:'Payments — Non-Supplier',       sub:'Contractor, labour, staff etc. · supplier excluded (in bills)', value:eb.payments_non_supplier||0,  color:'#0891b2', shadow:'8,145,178',  bg:'linear-gradient(145deg,#f0f9ff,#e0f2fe)', icon:'💸'},
-    {no:4, label:'P2 Commission',                 sub:'Active P2 deals · commission_amount',                       value:eb.p2_commission||0,          color:'#ca8a04', shadow:'202,138,4',  bg:'linear-gradient(145deg,#fefce8,#fef9c3)', icon:'🤝'},
-    {no:5, label:'Interest Accrued',              sub:'Active loans · accrual basis · period_end in range',        value:eb.interest||0,               color:'#b45309', shadow:'180,83,9',   bg:'linear-gradient(145deg,#fffbeb,#fef3c7)', icon:'🏦'},
-    {no:6, label:'Daily Kharch',                  sub:'Daily expense entries · non-salary · all active sites',     value:eb.daily_kharch||0,           color:'#ea580c', shadow:'234,88,12',  bg:'linear-gradient(145deg,#fff7ed,#ffedd5)', icon:'📋'},
-    {no:7, label:'Wallet / Roznamcha',            sub:'Roznamcha expense entries · all active sites',              value:eb.wallet||0,                 color:'#0d9488', shadow:'13,148,136', bg:'linear-gradient(145deg,#f0fdfa,#ccfbf1)', icon:'👛'},
-    {no:8, label:'Salary Expense',                sub:'Salary di + Salary TDS jama · all staff · in period',              value:eb.salary||0,                 color:'#059669', shadow:'5,150,105',  bg:'linear-gradient(145deg,#f0fdf4,#dcfce7)', icon:'👷'},
-  ];
-
-  return (
-    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
-      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
-
-        {/* Header with total */}
-        <div style={{background:'linear-gradient(135deg,#7f1d1d,#dc2626,#ef4444)',padding:'18px 20px 14px',flexShrink:0}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
-            <div style={{display:'flex',alignItems:'center',gap:10}}>
-              <span style={{fontSize:22}}>📊</span>
-              <div>
-                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Aggregate All Expense</p>
-                <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #41 · {eb.period?.from} → {eb.period?.to}</p>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-5" /><button onClick={onClose} style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button></div>
-          </div>
-
-          {/* Total Expense — hero */}
-          <div style={{background:'rgba(255,255,255,0.12)',borderRadius:14,padding:'14px 16px',border:'1px solid rgba(255,255,255,0.2)',marginBottom:10}}>
-            <p style={{fontSize:10,color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 4px'}}>1. Total Expense (Sum of 2 to 8)</p>
-            <p style={{fontSize:26,fontWeight:900,color:'#fff',margin:0,letterSpacing:'-0.02em'}}>{fmt(total)}</p>
-            <p style={{fontSize:10,color:'rgba(255,255,255,0.4)',margin:'4px 0 0'}}>Bills + Payments + P2 + Interest + Kharch + Wallet + Salary</p>
-          </div>
-          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'0 auto'}}/>
-        </div>
-
-        {/* Expense category cards */}
-        <div style={{flex:1,overflowY:'auto',padding:'12px 16px',display:'flex',flexDirection:'column',gap:10}}>
-          {categories.map(cat=>(
-            <div key={cat.no} style={{
-              borderRadius:14,background:cat.bg,
-              borderTop:'1.5px solid rgba(255,255,255,0.9)',
-              borderLeft:'1px solid rgba(255,255,255,0.7)',
-              borderRight:'1px solid rgba(255,255,255,0.3)',
-              borderBottom:`3px solid rgba(${cat.shadow},0.18)`,
-              boxShadow:`0 4px 10px rgba(${cat.shadow},0.09),0 1px 0 rgba(255,255,255,0.9) inset`,
-              padding:'12px 14px',
-            }}>
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-                <div style={{display:'flex',alignItems:'center',gap:8}}>
-                  <span style={{fontSize:18}}>{cat.icon}</span>
-                  <div>
-                    <p style={{fontSize:12,fontWeight:800,color:'#0f172a',margin:0}}>{cat.no}. {cat.label}</p>
-                    <p style={{fontSize:9,color:'#94a3b8',margin:'2px 0 0'}}>{cat.sub}</p>
-                  </div>
-                </div>
-                <div style={{textAlign:'right'}}>
-                  <p style={{fontSize:16,fontWeight:900,color:cat.color,margin:0,letterSpacing:'-0.01em'}}>{fmt(cat.value)}</p>
-                  <p style={{fontSize:9,color:'#94a3b8',margin:'2px 0 0'}}>{pct(cat.value)}% of total</p>
-                </div>
-              </div>
-              {/* Progress bar */}
-              <div style={{height:5,borderRadius:3,background:`rgba(${cat.shadow},0.10)`,overflow:'hidden'}}>
-                <div style={{height:'100%',width:`${Math.min(100,parseFloat(pct(cat.value)))}%`,borderRadius:3,background:`linear-gradient(90deg,${cat.color},rgba(${cat.shadow},0.5))`,transition:'width 0.7s'}}/>
-              </div>
-            </div>
-          ))}
-
-          {/* Grand reconciliation */}
-          <div style={{borderRadius:14,background:'#0f172a',padding:'14px 16px',border:'2px solid #1e293b'}}>
-            <p style={{fontSize:9,color:'rgba(255,255,255,0.4)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 6px'}}>Reconciliation Check</p>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-              <p style={{fontSize:11,color:'rgba(255,255,255,0.6)',margin:0,fontFamily:'monospace'}}>
-                Sum(2→8) = {fmt(categories.reduce((s,c)=>s+c.value,0))}
-              </p>
-              <span style={{fontSize:10,fontWeight:800,padding:'3px 10px',borderRadius:20,
-                background: Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'rgba(5,150,105,0.2)':'rgba(220,38,38,0.2)',
-                color: Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'#34d399':'#f87171',
-                border: Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'1px solid rgba(52,211,153,0.3)':'1px solid rgba(248,113,133,0.3)'}}>
-                {Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'✅ MATCHES TOTAL':'❌ MISMATCH'}
-              </span>
-            </div>
-          </div>
-
-          {/* 9th info card — excluded supplier payments */}
-          {(eb.supplier_payments_excl||0) > 0 && (
-            <div style={{borderRadius:14,background:'linear-gradient(145deg,#f8fafc,#f1f5f9)',border:'1.5px dashed #cbd5e1',padding:'12px 14px'}}>
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
-                <div style={{display:'flex',alignItems:'center',gap:8}}>
-                  <span style={{fontSize:16}}>ℹ️</span>
-                  <div>
-                    <p style={{fontSize:12,fontWeight:800,color:'#475569',margin:0}}>Supplier Payments (Info Only)</p>
-                    <p style={{fontSize:9,color:'#94a3b8',margin:'2px 0 0'}}>Excluded from Total Expense — already counted in Bills above</p>
-                  </div>
-                </div>
-                <p style={{fontSize:15,fontWeight:900,color:'#64748b',margin:0}}>{fmt(eb.supplier_payments_excl)}</p>
-              </div>
-              <div style={{height:4,borderRadius:2,background:'#e2e8f0',overflow:'hidden'}}>
-                <div style={{height:'100%',width:'100%',borderRadius:2,background:'repeating-linear-gradient(90deg,#94a3b8 0,#94a3b8 8px,transparent 8px,transparent 16px)'}}/>
-              </div>
-              <p style={{fontSize:9,color:'#94a3b8',margin:'6px 0 0',textAlign:'center',fontStyle:'italic'}}>Supplier payments are the cash settlement of supplier bills — showing both would double-count the expense</p>
-            </div>
-          )}
-          <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',paddingBottom:4}}>All active sites · {eb.period?.from} – {eb.period?.to}</p>
         </div>
       </div>
     </div>
@@ -1925,9 +1809,9 @@ const CompanyReportPage = () => {
       ['Gross Received', r => r.gross_received],
       ['Income from Source', r => r.income_from_source], ['Cheque Received', r => r.cheque_received], ['Retention Money', r => r.retention_money],
       ['Retention Outstanding', r => r.retention_outstanding], ['P2 Receivables', (r, grand) => (grand ? r.p2_receivables : null)],
-      ['BG Amount', (r, grand) => (grand ? r.bg_amount : null)], ['Interest Accrued', (r, grand) => (grand ? r.total_interest_accrued : null)],
+      ['BG Amount', (r, grand) => (grand ? r.bg_amount : null)], ['Interest Accrued (sirf jaankari)', (r, grand) => (grand ? r.total_interest_accrued : null)],
       ['Supplier payment (sirf jaankari)', r => r.supplier_payment],
-      ...(withSalary ? [['Salary earned', r => r.salary_earned], ['Salary paid', r => r.salary_paid], ['Salary basis difference', r => r.salary_basis_difference],
+      ...(withSalary ? [['Salary earned (sirf baaki)', r => r.salary_earned], ['Salary paid', r => r.salary_paid], ['Salary TDS jama (kharcha − paid)', r => r.salary_basis_difference],
         ['Status · cash-salary comparison', r => r.cash_salary_status_value]] : [])];
     const card = (no, name, row, grand) => [no, name, ...lines.map(([, pick]) => { const value = pick(row, grand); return value === null ? '' : money(value); })];
     try {
@@ -2216,7 +2100,7 @@ const CompanyReportPage = () => {
                             { l:'Retention Outstanding',  v:g2.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:g2.retention_outstanding_coverage },
                             { l:'P2 Receivables',         v:g2.p2_receivables,                                          c:'#7c3aed', field:'p2_receivables' },
                             { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
-                            { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued' },
+                            { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued', info:true },
                             { l:'Supplier payment',       v:g2.supplier_payment||0,                                     c:'#64748b', field:'supplier_payment', info:true },
                           ]}
                         />

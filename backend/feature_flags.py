@@ -22,6 +22,7 @@ logger = logging.getLogger("feature_flags")
 FLAG_REGISTRY: dict = {
     "SITE_PROFIT_ONE_PASS_V1":                ("ENABLED",  "Speed: per-site profit reads every source once for all sites (same figures); DISABLED = old oracle-per-site path", "2026-11-23"),
     "KHARCHA_SUPPLIER_ADVANCE_INFO_V27":      ("ENABLED",  "Owner 2026-12-07: Advance to Supplier is only shown (sirf jaankari), never in Total Expense / Status / profit; DISABLED = 26 Nov rule", "2026-12-07"),
+    "KHARCHA_INTEREST_PAID_V27":              ("ENABLED",  "Owner 2026-12-07 (Kharcha Pocket 5): lender kharcha = interest actually paid (loan payment's interest part; reversal / lender refund minus) at the loan's site; principal never; a plain payment to a lender is never kharcha", "2026-12-07"),
     "KHARCHA_STAFF_PAID_V27":                 ("ENABLED",  "Owner 2026-12-07 (Kharcha Pocket 4): staff kharcha = salary paid + Salary TDS deposited + staff advance given (refund minus) + wallet to staff; salary earned is only the staff's baaki; DISABLED = earned salary + unadjusted advance", "2026-12-07"),
     "KHARCHA_ALL_INDIVIDUAL_PAYMENTS_V27":    ("ENABLED",  "Owner 2026-12-07 (Kharcha Pocket 3): every payment to a labour contractor / subcontractor / bank / govt / new type is kharcha (Payment + TDS in full); Supplier payment (sirf jaankari) = Supplier type only; DISABLED = 26 Nov exclusion", "2026-12-07"),
     "SPECIAL_EXPENSE_SEPARATE_V1":            ("ENABLED",  "Budget Special Expense shown as its own Insights cards / column; never added into Total Expense", "2026-11-20"),

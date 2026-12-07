@@ -88,29 +88,35 @@ async def salary_drilldown(user, df, dt, s_filter):
     data = await _insights(user, df, dt, s_filter)
     sites = [r["site_id"] for r in data["site_table"]]
     sal = await salary_components(user["company_id"], df, dt, sites, user)
-    staff = defaultdict(lambda: {"earned": 0.0, "paid": 0.0})
+    staff = defaultdict(lambda: {"earned": 0.0, "paid": 0.0, "tds": 0.0})
     for r in sal["earned_rows"]:   # Pocket 4: sal["rows"] is the kharcha (paid + Salary TDS deposited); earned stays the staff's baaki
         staff[r["category"]]["earned"] += r["amount"]
     for r in sal["cash_rows"]:
         staff[r["category"]]["paid"] += r["amount"]
+    for r in sal["rows"] if sal["paid_rule"] else []:
+        if r.get("source_type") == "salary_tds":
+            staff[r["category"]]["tds"] += r["amount"]
     if sal["unallocated_earned_cost"]:
         staff["Unallocated slips (no site)"]["earned"] += sal["unallocated_earned_cost"]
     groups = []
     for name, v in sorted(staff.items(), key=lambda kv: -kv[1]["earned"]):
-        earned, paid = money(v["earned"]), money(v["paid"])
-        pending = money(earned - paid)
-        groups.append({"key": name, "label": name, "subtotals": {"earned": earned, "paid": paid, "pending": pending},
-                       "status": "settled" if pending <= 0 else "due", "status_label": "PAID" if pending <= 0 else "DUE",
-                       "rows": [{"earned": earned, "paid": paid, "pending": pending}]})
+        earned, paid, tds = money(v["earned"]), money(v["paid"]), money(v["tds"])
+        pending = money(earned - paid - tds)
+        line = {"earned": earned, "paid": paid, "tds": tds, "pending": pending}
+        groups.append({"key": name, "label": name, "subtotals": line,
+                       "status": "settled" if pending <= 0 else "due", "status_label": "PAID" if pending <= 0 else "DUE", "rows": [dict(line)]})
     kpi_total = money(_kpi(data, "cost_salary")["value"])
     paid_total = money(sum(g["subtotals"]["paid"] for g in groups))
     if sal["paid_rule"]:
         earned_total = money(sum(g["subtotals"]["earned"] for g in groups))
-        return {"config": {"title": "Salary — Paid (kharcha) vs Earned (baaki), Staff-wise", "gradient": ["#7c3aed", "#6d28d9"], "search_placeholder": "Search staff..."},
+        tds_total = money(sum(g["subtotals"]["tds"] for g in groups))
+        return {"config": {"title": "Salary — Paid + TDS jama (kharcha) vs Earned (baaki), Staff-wise", "gradient": ["#7c3aed", "#6d28d9"], "search_placeholder": "Search staff..."},
                 "grand_totals": [{"label": "Salary kharcha (paid + TDS jama)", "value": kpi_total, "type": CUR}, {"label": "Salary Paid (cash)", "value": paid_total, "type": CUR},
+                                 {"label": "Salary TDS jama (Govt ko)", "value": tds_total, "type": CUR},
                                  {"label": "Salary Earned (sirf baaki)", "value": earned_total, "type": CUR},
-                                 {"label": "Earned − Paid", "value": money(earned_total - paid_total), "type": CUR}],
-                "columns": [_col("earned", "Earned (baaki)", "34%"), _col("paid", "Paid (kharcha)", "33%"), _col("pending", "Earned − paid", "33%")], "groups": groups}
+                                 {"label": "Earned − Paid − TDS jama", "value": money(earned_total - paid_total - tds_total), "type": CUR}],
+                "columns": [_col("earned", "Earned (baaki)", "25%"), _col("paid", "Paid (kharcha)", "25%"), _col("tds", "TDS jama (kharcha)", "25%"),
+                            _col("pending", "Earned − paid − TDS", "25%")], "groups": groups}
     earned_total = kpi_total
     return {"config": {"title": "Salary — Earned (cost) vs Paid (cash), Staff-wise", "gradient": ["#7c3aed", "#6d28d9"], "search_placeholder": "Search staff..."},
             "grand_totals": [{"label": "Salary Earned (cost)", "value": earned_total, "type": CUR}, {"label": "Salary Paid (cash)", "value": paid_total, "type": CUR},
@@ -118,9 +124,31 @@ async def salary_drilldown(user, df, dt, s_filter):
             "columns": [_col("earned", "Earned (cost)", "34%"), _col("paid", "Paid (cash)", "33%"), _col("pending", "Earned − paid", "33%")], "groups": groups}
 
 
+async def interest_paid_drilldown(user, df, dt, s_filter, data):
+    """Kharcha Pocket 5: byaaj diya, loan-wise; principal never kharcha."""
+    from expense_interest_rows import interest_paid_rows
+    by_loan = defaultdict(list)
+    for r in await interest_paid_rows(user, df, dt, ",".join(s_filter) if s_filter else None):
+        by_loan[r["loan_id"]].append(r)
+    loans = {l["id"]: l for l in await db.loans_v2.find({"company_id": user["company_id"], "id": {"$in": list(by_loan)}}, {"_id": 0}).to_list(None)}
+    groups = []
+    for lid, items in by_loan.items():
+        loan, paid = loans.get(lid, {}), money(sum(i["amount"] for i in items))
+        groups.append({"key": lid, "label": loan.get("loan_name") or loan.get("loan_no") or lid, "subtotals": {"interest": paid},
+                       "status": "settled", "status_label": "CLOSED" if str(loan.get("status")).lower() == "closed" else "ACTIVE",
+                       "rows": [{"period": f"{i['date']} · {i['category']}", "interest_due": i["amount"]} for i in sorted(items, key=lambda i: i["date"])]})
+    groups.sort(key=lambda g: -g["subtotals"]["interest"])
+    return {"config": {"title": "Loan Interest — Byaaj diya (sirf yahi kharcha, mool nahi)", "gradient": ["#b45309", "#92400e"], "search_placeholder": "Search loan..."},
+            "grand_totals": [{"label": "Interest paid (kharcha)", "value": money(_kpi(data, "finance_interest")["value"]), "type": CUR},
+                             {"label": "Loans", "value": len(groups), "type": "count"}],
+            "columns": [_col("period", "Date · kya", "60%", "text"), _col("interest_due", "Byaaj diya", "40%")], "groups": groups}
+
+
 async def interest_drilldown(user, df, dt, s_filter):
-    from expense_interest_rows import interest_rows
+    from expense_interest_rows import interest_paid_rule, interest_rows
     data = await _insights(user, df, dt, s_filter)
+    if interest_paid_rule():
+        return await interest_paid_drilldown(user, df, dt, s_filter, data)
     rows, missing = await interest_rows(user, df, dt)
     by_loan = defaultdict(list)
     for r in rows:

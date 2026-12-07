@@ -5,6 +5,7 @@ from financial_report_common import report
 from supplier_settlement import money
 from expense_report_sources import FAMILY, expense_sources
 from profit_rules import staff_paid_rule
+from expense_interest_rows import interest_paid_rule
 
 NAMES = {"summary": "Total Expense Summary", "by-site": "Site-wise Comparison", "by-category": "Category Breakdown",
          "monthly-trend": "Monthly Trend", "cash-vs-accrual": "Cash vs Accrual Split", "top-expenses": "Top Expenses",
@@ -24,9 +25,9 @@ NOTES = {"supplier_bills": "Supplier challan is cost on its date, its bill adds 
          "pc": "PC entries of the site (total only); no wallet or bank is debited by a PC entry.",
          "commission": "Withheld from the P2 collection; no cash paid.", "bg_charges": "Charge cost vs bank debit (bank debit includes GST).",
          "government": "Deducted from the govt receipt; no cash paid.", "fd_loss": "FD principal lost; no cash paid.",
-         "interest": "Earned interest vs interest paid. Gap = change in interest unpaid / prepaid."}
+         "interest": ("Byaaj diya = kharcha and cash on the same day (Pocket 5)." if interest_paid_rule() else "Earned interest vs interest paid. Gap = change in interest unpaid / prepaid.")}
 BASIS = ("Owner's rule (2026-12-07): supplier challan on its date + bill difference, payments to every other individual (Payment + TDS in full), "
-         "salary paid + Salary TDS deposited, accrued interest, daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), "
+         "salary paid + Salary TDS deposited, " + ("interest paid (byaaj diya), " if interest_paid_rule() else "accrued interest, ") + "daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), "
          "FD loss, staff advance given (refund minus), and site-transfer kharcha from sites outside the selection. Supplier payments, contractor bills, earned salary, "
          "loan / FD principal and wallet transfers are not cost; a supplier advance is information only. "
          "Minus rows = reversals / corrections; known amounts only where history is incomplete.") if staff_paid_rule() else (

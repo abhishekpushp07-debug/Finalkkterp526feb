@@ -150,10 +150,28 @@ async def supplier_advances(cid, df, dt, site_ids):
     return rows
 
 
+def lender_interest_only():
+    from expense_interest_rows import interest_paid_rule
+    return interest_paid_rule()
+
+
+LENDER_NEEDS_LOAN = ("Lender ko payment sirf Loans se hoti hai: loan chuniye aur mool / byaaj alag likhiye. "
+                     "Bina loan chune lender ko saadi payment nahi banti.")
+
+
+def refuse_plain_lender_payment(party_type):
+    """Pocket 5 (owner 2026-12-07): a lender is paid only against a loan (principal / interest split)."""
+    if party_type == "lender" and lender_interest_only():
+        from fastapi import HTTPException
+        raise HTTPException(409, LENDER_NEEDS_LOAN)
+
+
 def is_kharcha_payment(p):
     """Python twin of payment_query (for rows already read)."""
     kind, module = p.get("party_type"), p.get("source_module")
     if kind == SUPPLIER or p.get("source_expense_id") or (p.get("cost_basis") == "liability_settlement" and not settled_payments_count()):
+        return False
+    if kind == "lender" and lender_interest_only():   # Pocket 5: a lender's kharcha is only the interest paid (loan engine)
         return False
     return kind != "lender" if module == WALLET_SPEND else module not in COST_MIRROR_MODULES
 
@@ -161,7 +179,8 @@ def is_kharcha_payment(p):
 def payment_query(cid, df, dt, site_ids):
     """Payments that are kharcha: to any individual except a supplier (bank, cash, wallet; Payment + TDS in full); no salary / loan /
     advance mirrors."""
-    q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": site_ids}, "party_type": {"$ne": SUPPLIER},
+    q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": site_ids},
+         "party_type": {"$nin": [SUPPLIER, "lender"]} if lender_interest_only() else {"$ne": SUPPLIER},
          "source_module": {"$nin": COST_MIRROR_MODULES + [WALLET_SPEND]}, "source_expense_id": {"$in": [None, ""]}}
     if not settled_payments_count():
         q["cost_basis"] = {"$ne": "liability_settlement"}

@@ -67,9 +67,11 @@ const POSITION_CARDS = [
   ['salary_payable', 'Salary payable', 'Entitlement − recovery − paid', 4], ['advance_outstanding', 'Advance outstanding', 'Staff owes · asset', 3],
   ['salary_entitled', 'Salary entitlement', 'This period', 6], ['salary_recovered_net', 'Recovered from salary', 'Advance recovery · noncash', 6],
   ['salary_paid_net', 'Salary paid', 'Net of reversals', 3],
-  ['principal_outstanding', 'Principal outstanding', 'Loan principal owed', 4], ['interest_accrued_unpaid', 'Interest unpaid', 'Earned, not yet paid', 4],
-  ['prepaid_interest', 'Prepaid interest', 'Interest paid ahead · asset', 3], ['interest_accrued', 'Interest accrued', 'This period', 6],
-  ['interest_paid_net', 'Interest paid', 'Net of refunds/reversals', 3],
+  // Kharcha Pocket 5 lender block: Mool liya · Mool wapas · Mool baaki · Byaaj bana · Byaaj diya (= kharcha) · Byaaj baaki
+  ['principal_received', 'Mool liya', 'Loan principal received · kharcha nahi', 6], ['principal_repaid_net', 'Mool wapas', 'Principal repaid · kharcha nahi', 3],
+  ['principal_outstanding', 'Mool baaki', 'Loan principal owed', 4], ['interest_accrued', 'Byaaj bana', 'This period', 6],
+  ['interest_paid_net', 'Byaaj diya (= kharcha)', 'Net of refunds/reversals', 3], ['interest_accrued_unpaid', 'Byaaj baaki', 'Bana, abhi diya nahi', 4],
+  ['prepaid_interest', 'Prepaid interest', 'Interest paid ahead · asset', 3],
 ];
 
 // ── TypeBadge ─────────────────────────────────────────────────────────────
@@ -525,6 +527,8 @@ const LedgersPage = () => {
 
             {/* KPI cards */}
             <SectionLabel text="Account Summary" />
+            {ledger.party?.party_type === 'lender' && <p data-testid="ledger-lender-kharcha-note" className="text-xs font-semibold text-rose-800 mb-2">
+              Lender: mool lena ya lautana kabhi kharcha nahi. Kharcha sirf "Byaaj diya".</p>}
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))', gap:10 }}>
               <SummaryCard testId="ledger-opening-balance" label="Opening Balance" value={summary.opening_balance}
                 sub={balanceSide(summary.opening_balance)} pal={PALETTE[6]} />
