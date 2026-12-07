@@ -1167,3 +1167,14 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   test_kharcha_live_iter271, test_aggregate_heads_iter297, test_rule_v26_iter267. Probe: backend/tests/tools/lean/pocket1_supplier_advance_check.py.
 - iteration_422 pass; texts flagged by it fixed and re-tested (65 + 29 passed).
 
+
+
+## 2026-12-07 (c) Contractor Deals C1-C7 (PREVIEW)
+- C1 register_billing: register bills carry subcontract_ids + refs theka_id; link_old_bills backfill (metadata only).
+- C2 sc_deals.py (deals, migration "Deal 1", live_key deal:work), subcontract_billing scope by deal; UI DealCard/DealDialog/StageWhere, deal-wise + work-wise views.
+- C3 subcontracts.stage_work (new_work_name / wp_stage_id), progress_of wp {stage_name, achieved_pct}; ThekaProgress WP bar.
+- C4 labour_register.entry_fields -> auto_deal; entries?deal_id; deals/{id}/move-entries (per-entry claim); FixDeals + DealEntries UI; auto_of_old_entries backfill.
+- C5 sc_deal_ledger.py (pay_fields, deal_ledgers), PaymentRequest/ExpenseDebitRequest/WalletSpendEdit sc_deal_id, mirror_payment copies it; DealPick, DealLedgerModal.
+- C6 LrTiles (clickable, period totals kept), URL-shared site/party, lr-filter-deal, RegisterBillDialog preset + one-deal rule.
+- C7 Old Deals tab removed; old_deals_retire.py (GET/POST /labour-register/deals/retire, Owner, reason); ST7301 preview retired. S8 frozen-deal tests skipped.
+- Deal delete refused when stages, active entries, bills or payments exist. Tests: test_contractor_c1..c5, c7, edge_iter423 (all pass); iteration_423 (no functional defect; all minor items fixed).

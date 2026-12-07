@@ -124,9 +124,11 @@ async def save_rate(body: RateBody, user: dict = Depends(get_current_user)):
 async def list_entries(date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
                        party_id: Optional[str] = None, status: Optional[str] = None, billed: Optional[bool] = None,
                        checked_status: Optional[str] = None, deal_id: Optional[str] = None, user: dict = Depends(get_current_user)):
-    rows = await lr.find_entries(user, date_from=date_from, date_to=date_to, site_ids=ids(site_ids) or None, party_id=party_id,
-                                 status=status, billed=billed, checked_status=checked_status, deal_id=deal_id)
-    return {"entries": rows, "totals": lr.totals_of(rows), "rights": lr.rights(user)}
+    filters = {"date_from": date_from, "date_to": date_to, "site_ids": ids(site_ids) or None, "party_id": party_id, "status": status,
+               "checked_status": checked_status, "deal_id": deal_id}
+    rows = await lr.find_entries(user, billed=billed, **filters)
+    whole = rows if billed is None else await lr.find_entries(user, **filters)     # C6: the tiles keep the period's totals; only the list follows the tile
+    return {"entries": rows, "totals": lr.totals_of(whole), "rights": lr.rights(user)}
 
 
 @router.post("/entries")

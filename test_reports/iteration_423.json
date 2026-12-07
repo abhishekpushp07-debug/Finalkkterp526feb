@@ -1,0 +1,50 @@
+{
+  "summary": "First independent test of contractor pockets C1-C7 in ST7301 (preview only). Backend: E1's 6 C1-C7 suites, 24/24 passed. My new edge suite test_contractor_deals_edge_iter423.py, 10/10 passed. It covers: case- and space-insensitive duplicate deal name -> 409; rename / Band with no reason -> 400; rename onto another deal's name -> 409; an empty deal can be deleted (reason needed) and its name used again; a deal that has stages cannot be deleted -> 409; the same work twice in one deal -> 409 but allowed in a second deal; a stage on a Band deal -> 409; an entry on the stage of a Band deal -> 409; a no-deal entry goes to the auto deal 'Bina deal (rate list)' with the rate-list amount; the entries?deal_id filter; a bill with entries of 2 deals -> 400 'ek hi deal' and the entries stay unbilled; move-entries rules (no reason 400, same deal 409, a stage entry 409, success writes deal_moves); a payment over the bills (advance) and a wallet spend each land in their own deal ledger, and deal balances + Common = combined, both for one site and for all sites; munshi gets 403 on deal create, move and retire; the retire check is 0/0/0 and a second POST -> 409. Wallet spend edit through the API: deal -> Common -> deal follows onto the mirrored payment, and a deal from another site -> 409. Frontend (Playwright, Owner): the old Deals tab is gone and ?tab=deals opens Subcontract; the Subcontract · Deals button is prominent; Deal-wise and Work-wise views; Naya deal opens the Stage jodo dialog; a hand-typed stage (+ Naya stage) with a Kaam rate line was saved and shows on its card; WP progress chips show; Deal Ledger modal (picks + combined); deal Edit needs a reason (Save disabled); Fix deals panel; DealEntries pick -> move to another deal with a reason (Save disabled until a reason is typed); Badlo opens the entry form, whose stage picker lists 'deal · work' plus 'Subcontract ke bahar'; the Entries tiles set the Bill filter and highlight; site/party are shared with the Subcontract tab; the Deal filter appears; Bill banao is disabled with only a site; rb-modal opens preset, a 2-deal pick shows rb-mixed and disables rb-save; Register se bill for one deal made BILL00334 with subcontract_ids, register_refs.theka_id and sc_deal_id, and it shows on the stage card; the Payment form shows payment-deal-select after site + labour contractor; the wallet spend form shows expense-deal-select and saved a payment carrying sc_deal_id; ScBillDialog (Deal ka bill) opens fine. No functional bugs found; only minor UX notes.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/labour-register/subcontracts/deals/{id}/move-entries", "issue": "update_many result is not compared with the found count; if another request moves or bills an entry between the find and the update, the reply still says N moved and N audit logs are written. Add the same filter and check modified_count (or claim per entry)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LabourRegisterPage tab switch", "issue": "After clicking the 'Subcontract · Deals' button from Entries, the URL still says ?tab=entries (site/party are kept). Refreshing or sharing the link opens the wrong tab.", "selector": "[data-testid=lr-tab-subcontract]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Subcontract > Fix deals", "issues": ["An auto deal with 0 entries / Rs 0 (all its entries moved or cancelled) stays in the red 'Fix deals' panel and as a 'Bina deal (rate list)' DealCard. Hide auto deals with no active entries, or let them close themselves."]},
+      {"screen": "Deal pickers (payment-deal-select, expense-deal-select, lr-filter-deal, sc-ledger modal)", "issues": ["Every Band deal is listed flat. Ramesh hz24270 at TEST P13 already has 34 options, mostly Band test deals. Group them as Chalu / Band (optgroup) or put Band behind a 'show closed' toggle."]},
+      {"screen": "Labour Register Entries tiles", "issues": ["Clicking 'Bill baaki' filters the list, and the other tiles then show the filtered numbers too ('Bill bana' becomes Rs 0, 'Kul kaam' = Bill baaki). Consider keeping the tile totals fixed for the period and only highlighting the chosen one."]},
+      {"screen": "Stage jodo / ThekaDialog", "issues": ["'Subcontract kab se' and the line 'from' date use the browser's native mm/dd/yyyy date input instead of the app's shadcn date picker (same as elsewhere in the app)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_contractor_deals_edge_iter423.py",
+    "/app/test_reports/pytest/contractor_edge_iter423.xml",
+    "/app/test_reports/pytest/contractor_c1_c7.xml"
+  ],
+  "action_items": [
+    "Optional: on 'Subcontract · Deals' / any tab click, write tab= into the URL",
+    "Optional: hide or close empty auto deals so they leave the Fix deals panel",
+    "Optional: group Band deals separately in the deal selects",
+    "Optional: check modified_count in move_entries"
+  ],
+  "critical_code_review_comments": [
+    "sc_deals.move_entries: no check on modified_count (race, see minor backend issue).",
+    "labour_register.entry_fields: when a rate-list entry is edited, 'kept' keeps its earlier sc_deal_id even if that deal is now Band. This is probably intended (old dues), but a Band deal can then hold entries edited after it was closed.",
+    "sc_deal_ledger.deal_ledgers: rows of a deleted deal's payments silently fall into Common (only possible via the API). Acceptable, but worth a comment.",
+    "Closing or deleting a deal does not close its stages. Entries on such stages are refused (409, verified), but the stage cards stay 'Chalu' under a Band deal."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_contractor_deals_edge_iter423.py",
+    "/app/backend/tests/tools/iter423_seed_ui.py",
+    "/app/backend/tests/tools/iter423_spend_edit.py",
+    "/app/backend/tests/tools/iter423_cleanup.py"
+  ],
+  "success_rate": {"backend": "100% (34/34: 24 existing C1-C7 + 10 new edge)", "frontend": "~95% (all C1-C7 UI flows verified except the wallet spend Edit dialog deal select in the UI, which was verified through the API)"},
+  "seed_data_creation": "ST7301 only, all TEST-named. Each edge-suite run makes TEST E1 Alpha/Beta/Gamma/Closed/BandStage deals plus stages, entries, a payment and a wallet spend; teardown cancels the entries, reverses the payment and spend, and closes the stages and deals. UI run: deal 'TEST UI Deal 423a' (now Band) with stage 'TEST UI Aadhi Chhat 423' (Band; it also made Site Work 'TEST UI Aadhi Chhat 423'), entry LR00778 (cancelled), wallet spend PAY00873 Rs 4 (reversed). LEFT BEHIND: entry LR00779 Rs 42 was billed through Register se bill as BILL00334/2026-27 (unchecked). Bills are never deleted and a billed entry cannot be cancelled (409), so the bill stays. The Checker can Reject it if it needs to go.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Fixtures: site TEST P13 Photo Site deb974e0-4e0b-4090-aeaf-5a6a9a5b902f, contractor Ramesh hz24270 75781069-e88d-4795-a3ab-a9d3648a7933, wallet TEST P9 Office Cash 6a1cab7b-4948-4cc7-8121-d01a2a8f6c70. Make a no-deal entry with outside_theka: true (otherwise 400 'Work chuniye ya Subcontract ke bahar'). Register bill endpoint: POST /api/labour-register/bill. In the UI, Payment form needs payment-kind-payment clicked first. The wallet ledger is paged 50 rows, oldest first, so today's spend Edit link is on a later page. The munshi (9111107302) has no Labour Register view in the UI ('Access not assigned'), so munshi checks are API-only. Login is rate-limited; auth_session_helper paces it.",
+  "rca of the issue": "No functional defect found in C1-C7."
+}

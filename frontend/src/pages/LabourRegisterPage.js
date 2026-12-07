@@ -16,10 +16,12 @@ import { SubcontractTab } from '../components/labour/subcontract/SubcontractTab'
 import { RejectedBadges } from '../components/RejectedBadge';
 import { attendanceText, errText, fieldClass, LR, LrShell, lrApi, StateChips, workText } from '../components/labour/lrKit';
 import { LrTiles, useDealNames } from '../components/labour/LrTiles';
+import { DealOptions } from '../components/labour/subcontract/DealPick';
 
 const monthRange = () => presetRange(RANGE_PRESETS.find(p => p.key === 'month') || RANGE_PRESETS[0]);
 const STATUS = [['active', 'Chalu'], ['cancelled', 'Cancel'], ['', 'Sab']];
 const BILLED = [['', 'Bill: sab'], ['false', 'Bill baaki'], ['true', 'Bill bana']];
+const TABS = ['subcontract', 'entries', 'month', 'report', 'summary'];
 
 const Row = ({ entry, onOpen }) => (
   <tr onClick={() => onOpen(entry)} data-testid={`lr-row-${entry.id}`}
@@ -75,7 +77,7 @@ const Entries = ({ sites, contractors, onOpen, version, onBill, canBill }) => {
           <select className={fieldClass} value={f.billed} onChange={e => setF({ ...f, billed: e.target.value })} data-testid="lr-filter-billed">{BILLED.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </div>
         {f.site && f.party && deals.length > 0 && <select className={`${fieldClass} sm:max-w-sm`} value={f.deal} onChange={e => setF({ ...f, deal: e.target.value })} data-testid="lr-filter-deal">
-          <option value="">Sab deal</option>{deals.map(d => <option key={d.id} value={d.id}>{d.name}{d.status === 'closed' ? ' (Band)' : ''}</option>)}</select>}
+          <option value="">Sab deal</option><DealOptions deals={deals} /></select>}
         {canBill && <div className="flex flex-wrap items-center gap-3" data-testid="lr-bill-bar">
           <Button size="sm" disabled={!f.site || !f.party || !(totals.unbilled > 0)} onClick={() => onBill({ site_id: f.site, party_id: f.party, deal_id: f.deal })}
             className="rounded-full bg-emerald-700 text-white hover:bg-emerald-800" data-testid="lr-create-bill"><Receipt className="mr-1.5 h-4 w-4" />Bill banao{f.deal ? ' (is deal ka)' : ''}</Button>
@@ -102,7 +104,7 @@ const Entries = ({ sites, contractors, onOpen, version, onBill, canBill }) => {
 export default function LabourRegisterPage() {
   const { sites } = useSite();
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState(() => (['deals', 'subcontract'].includes(params.get('tab')) ? 'subcontract' : 'entries'));     // C7: Old Deals tab is gone
+  const [tab, setTab] = useState(() => { const t = params.get('tab') === 'deals' ? 'subcontract' : params.get('tab'); return TABS.includes(t) ? t : 'entries'; });     // C7: Old Deals tab is gone
   const [contractors, setContractors] = useState([]);
   const [rights, setRights] = useState({});
   const [form, setForm] = useState(null);
@@ -114,14 +116,15 @@ export default function LabourRegisterPage() {
   useEffect(() => { if (wanted) lrApi.entry(wanted).then(d => setForm({ entry: d.entry })).catch(e => toast.error(errText(e, 'Entry nahi mili'))); }, [wanted]);
   const close = () => { setForm(null); if (wanted) setParams({}, { replace: true }); };
   const saved = () => { close(); setVersion(v => v + 1); };
+  const openTab = k => { setTab(k); const next = new URLSearchParams(params); next.set('tab', k); next.delete('open'); setParams(next, { replace: true }); };
   return (
     <LrShell testId="labour-register-page" title={<>Labour Register<RejectedBadges modules={['labour_register']} /></>} subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai). Contractor se shart ho to 'Subcontract · Deals' me deal banaiye: har deal me stage, har stage ka apna tareeka (Fixed milestones, Kaam rate, Haazri rate, koi bhi mix). Bina deal ki entry contractor ki rate list se apne aap deal me jaati hai."
       actions={<>
-        <Button onClick={() => setTab('subcontract')} aria-pressed={tab === 'subcontract'} data-testid="lr-tab-subcontract"
+        <Button onClick={() => openTab('subcontract')} aria-pressed={tab === 'subcontract'} data-testid="lr-tab-subcontract"
           className={`h-11 rounded-full px-5 text-base font-black shadow-md transition-[box-shadow,transform] hover:-translate-y-0.5 ${tab === 'subcontract' ? 'bg-slate-900 text-white ring-2 ring-amber-400 ring-offset-2 hover:bg-slate-800' : 'bg-amber-500 text-slate-950 hover:bg-amber-400'}`}>
           <HardHat className="mr-2 h-5 w-5" />Subcontract · Deals</Button>
         {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays], ['report', 'Contractor report', BarChart3], ['summary', 'Shaam 8 baje', BellRing]].map(([k, label, Icon]) => (
-          <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
+          <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => openTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
         ))}
         {rights.bill && <Button variant="outline" onClick={() => setBilling(true)} data-access-permission="finance.bill.create" className="rounded-full border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-testid="lr-bill-btn"><Receipt className="mr-2 h-4 w-4" />Register se bill</Button>}
         {rights.create && <Button onClick={() => setForm({ preset: {} })} data-access-permission={LR.create} className="rounded-full bg-amber-600 text-white hover:bg-amber-700" data-testid="lr-new-btn"><Plus className="mr-2 h-4 w-4" />Nayi entry</Button>}

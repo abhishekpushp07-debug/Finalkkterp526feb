@@ -116,6 +116,9 @@ async def delete(user, deal_id, reason_text):
         raise HTTPException(409, "Is deal me stage hain; pehle stage hataiye ya deal Band kariye")
     if await db.labour_register.count_documents({"company_id": user["company_id"], "sc_deal_id": deal_id, "status": "active"}):
         raise HTTPException(409, "Is deal me entries hain; pehle unhe doosre deal me daaliye ya deal Band kariye")
+    if await db.payments.find_one({"company_id": user["company_id"], "sc_deal_id": deal_id}, {"_id": 1}) or \
+            await db.bills.find_one({"company_id": user["company_id"], "sc_deal_id": deal_id}, {"_id": 1}):
+        raise HTTPException(409, "Is deal ke ledger me bill / payment hain; delete nahi hota, Band kariye")
     now = stamp()
     after = {**before, "status": "deleted", "deleted_at": now, "deleted_by": user["id"], "deleted_by_name": user.get("name", ""), "delete_reason": reason}
     await save(user, before, after, happened(user, "Deal delete", reason), unset=("live_key",))
@@ -211,11 +214,16 @@ async def move_entries(user, deal_id, body):
         raise HTTPException(409, "Kuch entries is deal ki rate-list entries nahi hain, bill ban chuka hai ya cancel hain; list dobara kholiye")
     now = stamp()
     move = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "from_deal": deal["name"], "to_deal": target["name"], "reason": reason}
-    await db.labour_register.update_many(query, {"$set": {"sc_deal_id": target["id"], "updated_at": now}, "$push": {"deal_moves": move}})
-    for e in found:
-        await create_audit_log(cid, "labour_register", e["id"], "update", user["id"], user.get("name", ""),
-                               before_data={"sc_deal_id": deal["id"], "deal": deal["name"]}, after_data={"sc_deal_id": target["id"], "deal": target["name"], "reason": reason})
-    return {"message": f"{len(found)} entry '{target['name']}' me chali gayi · history me likha hai", "moved": len(found)}
+    moved = 0
+    for e in found:      # one claim per entry: one billed or moved meanwhile by someone else is left out, never counted
+        done = await db.labour_register.update_one({**query, "id": e["id"]}, {"$set": {"sc_deal_id": target["id"], "updated_at": now}, "$push": {"deal_moves": move}})
+        if done.modified_count:
+            moved += 1
+            await create_audit_log(cid, "labour_register", e["id"], "update", user["id"], user.get("name", ""),
+                                   before_data={"sc_deal_id": deal["id"], "deal": deal["name"]}, after_data={"sc_deal_id": target["id"], "deal": target["name"], "reason": reason})
+    if not moved:
+        raise HTTPException(409, "Entries abhi kisi aur ne badal di; list dobara kholiye")
+    return {"message": f"{moved} entry '{target['name']}' me chali gayi · history me likha hai", "moved": moved}
 
 
 async def names_for(user, site_id, party_id):

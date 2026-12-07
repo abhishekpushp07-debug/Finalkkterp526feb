@@ -20042,5 +20042,19 @@
     "owner": "LabourRegisterPage",
     "line": 120,
     "code": "onClick={() => setTab('subcontract')}"
+  },
+  "pages/LabourRegisterPage.js:LabourRegisterPage:Button:63d650efb255": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "LabourRegisterPage",
+    "line": 123,
+    "code": "onClick={() => openTab('subcontract')}"
+  },
+  "pages/LabourRegisterPage.js:LabourRegisterPage:Button:0ad91b0cba13": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "LabourRegisterPage",
+    "line": 127,
+    "code": "onClick={() => openTab(k)}"
   }
 }

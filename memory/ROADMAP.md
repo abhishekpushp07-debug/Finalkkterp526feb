@@ -1,5 +1,10 @@
 # SitePe: Roadmap / prioritised backlog
 
+Updated 2026-12-07. DONE in preview: Contractor Deals C1-C7 (plan /app/plan/plan_contractor_deals_2026-12-07.md).
+NEXT (P0): owner checks Contractor Deals in preview -> publish -> Owner presses "Purane deal hatao" in live Subcontract tab.
+THEN (P0): resume Kharcha ka Ek Niyam Phase 1 pocket 2 (supplier provisional dues) per /app/plan/plan.md, then Phase 2 / 3.
+Ideas: deal-wise PDF statement for the contractor; Owner app deal ledgers; Band deal auto-closes its stages (owner to decide).
+
 Updated 2026-11-21. DONE 2026-11-21: Phase 2 audit (Steps 10–21 docs in `/app/memory/audit/`), 500-user speed (247 req/s, p50 63 ms), nightly backup 2 AM IST + 30-day keep + Excel/full data file download + upload, optional photos on Expense/Advance/Loan/Salary payment forms.
 DONE 2026-11-21: Supabase keys added and verified (photos/PDFs now go to Supabase first, Emergent fallback tested).
 Next ideas (not asked yet): photo on remaining small entries (loan drawdown/repayment, FD/BG movements, opening balances), 750+ heavy users = more server copies on deploy.

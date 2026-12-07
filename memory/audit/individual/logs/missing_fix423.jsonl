@@ -1,0 +1,2 @@
+{"key":"pages/LabourRegisterPage.js:LabourRegisterPage:Button:63d650efb255","file":"pages/LabourRegisterPage.js","owner":"LabourRegisterPage","tag":"Button","line":123,"code":"onClick={() => openTab('subcontract')}"}
+{"key":"pages/LabourRegisterPage.js:LabourRegisterPage:Button:0ad91b0cba13","file":"pages/LabourRegisterPage.js","owner":"LabourRegisterPage","tag":"Button","line":127,"code":"onClick={() => openTab(k)}"}

@@ -112,3 +112,8 @@ def test_munshi_cannot_read_deal_ledgers(fx):
     munshi = login_session("ST7301", "9111107302")
     r = munshi.get(f"{SC}/deal-ledgers", params={"party_id": fx["party"]["id"], "site_id": fx["site"]["id"]}, timeout=60)
     assert r.status_code == 403
+
+
+def test_deal_with_ledger_rows_is_never_deleted(fx):
+    r = fx["s"].post(f"{SC}/deals/{fx['deal']['id']}/delete", json={"reason": "TEST C5 delete"}, timeout=60)
+    assert r.status_code == 409 and "ledger" in r.json()["detail"]

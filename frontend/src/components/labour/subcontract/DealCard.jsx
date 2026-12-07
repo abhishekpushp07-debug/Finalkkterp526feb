@@ -46,7 +46,7 @@ export const DealCard = ({ deal, stages, siblings, money, manage, canBill, onAdd
       </div>
       {box && <ReasonBox {...box} testId={`sc-deal-ask-${deal.id}`} onClose={() => setAsk(null)} onDone={() => { setAsk(null); cardProps.onChanged(); }} />}
       {open && <DealEntries deal={deal} siblings={siblings} money={money} manage={manage} onOpenEntry={onOpenEntry} onChanged={cardProps.onChanged} />}
-      {stages.length ? <div className="grid gap-3 xl:grid-cols-2">{stages.map(t => <ThekaCard key={t.id} theka={t} money={money} manage={manage} stage {...cardProps} />)}</div>
+      {stages.length ? <div className="grid gap-3 xl:grid-cols-2">{stages.map(t => <ThekaCard key={t.id} theka={deal.status === 'active' ? t : { ...t, deal_closed: true }} money={money} manage={manage} stage {...cardProps} />)}</div>
         : !done.rate_list && <p className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-500" data-testid={`sc-deal-empty-${deal.id}`}>Is deal me abhi koi stage nahi. "Stage jodo" se Work chuniye aur uska tareeka (Fixed / Kaam rate / Haazri rate, koi bhi mix) bhariye.</p>}
     </section>
   );

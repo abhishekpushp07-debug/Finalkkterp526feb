@@ -719,3 +719,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Tests: iteration_422 (backend 14/14 + 24 re-run, frontend all pass; stale texts fixed after), local re-runs 65 + 29 passed.
 - Next: Pocket 2 (unbilled supplier challan in baaki + yellow/red) only after owner says "aage badho".
 
+
+## 2026-12-07 (c) Contractor Deals 100% flexible — C1-C7 DONE IN PREVIEW, NOT LIVE (plan /app/plan/plan_contractor_deals_2026-12-07.md)
+- Deal (sc_deals) = contractor + site + own name; many deals on the same Work; stages = Subcontracts (any mix Fixed/Kaam/Haazri).
+- Stage by hand (new Site Work) or from Work Programme (WP % shown, billing manual). No-deal entry -> auto deal "Bina deal (rate list)" + Fix deals.
+- Payment form + wallet spend pick the deal (ledger only, advance allowed); per-deal ledgers + Common = combined party ledger.
+- LR tiles clickable (period totals fixed), shared site/party filter (URL), Bill banao per deal; Old Deals tab gone; "Subcontract · Deals" big button.
+- Live: after publish the Owner presses "Purane deal hatao" (Subcontract tab) to retire old deals there (bills -> Rejected). Preview ST7301 already retired.
+- Paused behind this: Kharcha ka Ek Niyam Phase 1 pockets 2+ and Phase 2/3.

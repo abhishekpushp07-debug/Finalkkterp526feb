@@ -47,7 +47,8 @@ export const SubcontractTab = ({ sites, contractors, version, canBill, canManage
   const saved = () => { setDialog(null); load(); };
   const dealOf = Object.fromEntries((data?.deals || []).map(d => [d.id, d]));
   const thekas = (data?.thekas || []).filter(t => !partyId || t.party_id === partyId).map(t => ({ ...t, deal_name: dealOf[t.deal_id]?.name }));
-  const deals = (data?.deals || []).filter(d => !partyId || d.party_id === partyId).sort(byOrder);
+  const emptyAuto = d => d.kind === 'auto' && !d.entries?.count && !(data?.thekas || []).some(t => t.deal_id === d.id);     // nothing left to fix
+  const deals = (data?.deals || []).filter(d => (!partyId || d.party_id === partyId) && !emptyAuto(d)).sort(byOrder);
   const siteName = id => sites.find(s => s.id === id)?.name || '';
   const openBill = (t, billId) => setBill({ thekaId: t.id, siteId: t.site_id, partyId: t.party_id, partyName: t.party_name, siteName: siteName(t.site_id) || t.site_name || '', dealId: t.deal_id, dealName: dealOf[t.deal_id]?.name, billId });
   const dealBill = d => setBill({ siteId: d.site_id, partyId: d.party_id, partyName: d.party_name, siteName: siteName(d.site_id) || d.site_name || '', dealId: d.id, dealName: d.name });

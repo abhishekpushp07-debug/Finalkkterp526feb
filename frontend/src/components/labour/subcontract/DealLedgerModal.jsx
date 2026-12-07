@@ -35,7 +35,7 @@ export const DealLedgerModal = ({ target, onClose }) => {
       .then(r => live && setData(r.data)).catch(e => { if (live) { toast.error(errText(e, 'Ledger nahi khula')); onClose(); } });
     return () => { live = false; };
   }, [target, onClose]);
-  const books = data ? [...data.deals, data.common] : [];
+  const books = data ? [...data.deals.filter(b => b.status === 'active' || b.rows.length || b.id === target?.focus), data.common] : [];     // a Band deal with no rows adds nothing
   const shown = books.find(b => (b.id || 'common') === (pick || books[0]?.id || 'common')) || books[0];
   return (
     <ReportModal open={Boolean(target)} onClose={onClose} title={`Ledger · ${target?.partyName || ''}`} subtitle={target?.siteName ? `Site: ${target.siteName}` : 'Sab sites'} size="xl" testId="sc-ledger-modal">

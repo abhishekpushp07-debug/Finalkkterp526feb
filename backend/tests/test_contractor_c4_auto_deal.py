@@ -112,3 +112,10 @@ def test_old_entries_and_register_bills_learned_their_deal(fx):
     loose = {"sc_deal_id": {"$exists": False}, "subcontract_id": {"$in": [None, ""]}, "deal_part_id": {"$in": [None, ""]}, "status": {"$in": ["active", "cancelled"]}}
     assert DB.labour_register.count_documents(loose) == 0
     assert DB.bills.count_documents({"source": "labour_register", "sc_deal_id": {"$exists": False}}) == 0
+
+
+def test_tiles_keep_the_period_totals_when_a_tile_filters_the_list(fx):
+    base = {"site_ids": fx["site"]["id"], "party_id": fx["party"]["id"], "date_from": TODAY, "date_to": TODAY, "status": "active"}
+    whole = ok(fx["s"].get(f"{LR}/entries", params=base, timeout=60))
+    unbilled = ok(fx["s"].get(f"{LR}/entries", params={**base, "billed": "false"}, timeout=60))
+    assert unbilled["totals"] == whole["totals"] and all(not e.get("bill_id") for e in unbilled["entries"])

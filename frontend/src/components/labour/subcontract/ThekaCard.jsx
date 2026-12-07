@@ -65,7 +65,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, stage, canBill, onBi
             {!stage && theka.deal_name && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-[11px] font-bold text-amber-800" data-testid={`sc-theka-deal-${theka.id}`}>Deal: {theka.deal_name}</span>}</p>
           <p className="text-xs text-slate-500">{theka.start_date ? `${formatDate(theka.start_date)} se` : 'Shuruaat ki tareekh nahi'} · Plan se zyada naap: {OVER_LABEL[theka.over_plan_used]}{theka.over_plan ? '' : ' (Work ka niyam)'}{theka.note ? ` · ${theka.note}` : ''}</p>
         </div>
-        <Chip on={theka.status === 'active'} testId={`sc-theka-status-${theka.id}`} />
+        <Chip on={theka.status === 'active' && !theka.deal_closed} testId={`sc-theka-status-${theka.id}`} />
       </div>
       {money && theka.worth?.by_plan > 0 && <Worth theka={theka} />}
       {money && theka.fixed && <Fixed theka={theka} />}
