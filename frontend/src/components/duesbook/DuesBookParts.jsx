@@ -37,8 +37,8 @@ const Chip = ({ status, className = '' }) => (
   <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wider ring-1 ring-inset ${TONE[status].chip} ${className}`}>{status}</span>
 );
 
-const Challan = ({ value }) => (value > 0
-  ? <span className="mt-0.5 block whitespace-nowrap rounded bg-yellow-100 px-1.5 text-[11px] font-semibold text-yellow-800" data-testid="dues-challan-part">isme challan {rupees(value)}</span> : null);
+const Challan = ({ value, testId }) => (value > 0
+  ? <span className="mt-0.5 block whitespace-nowrap rounded bg-yellow-100 px-1.5 text-[11px] font-semibold text-yellow-800" data-testid={testId}>isme challan {rupees(value)}</span> : null);
 
 const Cell = ({ label, children, tone = 'text-slate-800' }) => (
   <span className="flex min-w-0 items-baseline justify-between gap-2 sm:block sm:text-right">
@@ -53,7 +53,7 @@ const Line = ({ title, line, ranged, bold, testId }) => (
     <div className="flex min-w-0 items-center justify-between gap-2">{title}<Chip status={line.status} className="shrink-0 sm:hidden" /></div>
     <div className="grid gap-y-1 sm:contents">
       {ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(line.before)}</Cell>}
-      <Cell label="Bill bana">{rupees(line.billed)}<Challan value={line.challan} /></Cell>
+      <Cell label="Bill bana">{rupees(line.billed)}<Challan value={line.challan} testId={`${testId}-challan`} /></Cell>
       <Cell label="Payment hua">{rupees(line.paid)}</Cell>
       <Cell label="Baaki" tone={TONE[line.status].text}>{rupees(line.baaki)}</Cell>
     </div>
@@ -120,7 +120,7 @@ const Jod = ({ label, total, ranged, testId }) => (
     <div className="min-w-0"><span className="block truncate">{label}</span><span className="block text-[11px] font-normal text-slate-600">{people(total.count)}</span></div>
     <div className="grid gap-y-1 sm:contents">
       {ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(total.before)}</Cell>}
-      <Cell label="Bill bana">{rupees(total.billed)}<Challan value={total.challan} /></Cell>
+      <Cell label="Bill bana">{rupees(total.billed)}<Challan value={total.challan} testId={`${testId}-challan`} /></Cell>
       <Cell label="Payment hua">{rupees(total.paid)}</Cell>
       <Both label="Dues" tone="text-rose-700" value={rupees(total.dues)} testId={`${testId}-dues`} />
     </div>
@@ -191,7 +191,7 @@ export const Saar = ({ book }) => {
                   <td className="border-t border-slate-200 px-2.5 py-1.5 font-semibold text-slate-800">{type.label}</td>
                   <td className={`border-t border-slate-200 ${right}`}>{fmt(type.total.count, 'count')}</td>
                   {ranged && <td className={`border-t border-slate-200 text-slate-600 ${right}`}>{beforeText(type.total.before)}</td>}
-                  <td className={`border-t border-slate-200 ${right}`}>{rupees(type.total.billed)}</td>
+                  <td className={`border-t border-slate-200 ${right}`}>{rupees(type.total.billed)}<Challan value={type.total.challan} testId={`dues-type-row-${type.type}-challan`} /></td>
                   <td className={`border-t border-slate-200 ${right}`}>{rupees(type.total.paid)}</td>
                   <td className={`border-t border-slate-200 font-bold text-rose-700 ${right}`}>{rupees(type.total.dues)}</td>
                   <td className={`border-t border-slate-200 font-bold text-teal-700 ${right}`}>{rupees(type.total.advance)}</td>
@@ -201,7 +201,7 @@ export const Saar = ({ book }) => {
                 <td className="border-t-2 border-[#0E6B6B] px-2.5 py-2 text-slate-900">Kul jod</td>
                 <td className={`border-t-2 border-[#0E6B6B] ${right}`}>{fmt(total.count, 'count')}</td>
                 {ranged && <td className={`border-t-2 border-[#0E6B6B] ${right}`}>{beforeText(total.before)}</td>}
-                <td className={`border-t-2 border-[#0E6B6B] ${right}`}>{rupees(total.billed)}</td>
+                <td className={`border-t-2 border-[#0E6B6B] ${right}`}>{rupees(total.billed)}<Challan value={total.challan} testId="dues-type-row-total-challan" /></td>
                 <td className={`border-t-2 border-[#0E6B6B] ${right}`}>{rupees(total.paid)}</td>
                 <td className={`border-t-2 border-[#0E6B6B] text-rose-700 ${right}`}>{rupees(total.dues)}</td>
                 <td className={`border-t-2 border-[#0E6B6B] text-teal-700 ${right}`}>{rupees(total.advance)}</td>

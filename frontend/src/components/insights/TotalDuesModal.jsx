@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, ChevronDown, ChevronUp } from 'lucide-react';
-import { fmt, RemarkTag, statusColor } from '../positionParts';
+import { ChallanNote, fmt, RemarkTag, statusColor } from '../positionParts';
 import { ModalHeader, ModalShell, OVERLAY, SearchBar } from '../DrilldownShared';
 import { ExportButtons, exportSummaryDetail } from '../reports/rangeExportKit';
 import { BodyNote, PickList, Spinner, useReport } from './insightModalKit';
@@ -109,6 +109,7 @@ const Parts = ({ title, parts, labels, color, id }) => (Object.keys(parts || {})
   <div style={{ marginBottom: 8 }}>
     <p style={{ fontSize: 12, fontWeight: 800, color, margin: '8px 0 4px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{title}</p>
     {Object.entries(parts).map(([k, v], i) => <Line key={k} id={`${id}-${k}`} label={labels?.[k] || typeName(k)} value={fmt(v)} color={k === 'challans' ? '#a16207' : color} shade={i % 2 === 0} yellow={k === 'challans'} />)}
+    <ChallanNote parts={parts} testId={`${id}-colours`} />
   </div>
 ));
 

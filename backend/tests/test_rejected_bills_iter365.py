@@ -81,7 +81,8 @@ def test_payables_match_oracle_and_ledger(owner):
     oracle = _oracle_billed()
     rows = {d["party_id"]: d for d in owner.get(f"{API}/outstanding/payables", timeout=180).json()["data"]}
     for pid, billed in oracle.items():
-        assert round(rows[pid]["total_billed"], 2) == billed, (pid, rows[pid]["total_billed"], billed)
+        got = round(rows[pid]["total_billed"], 2) if pid in rows else 0.0   # a party whose every bill is final Rejected has no Payables row
+        assert got == billed, (pid, got, billed)
     led = owner.get(f"{API}/ledgers/effa4e18-685c-44e6-97c0-aaf7b0ea38a3", params={"page_size": 10000}, timeout=200).json()
     yellow = round(sum(e["debit"] for e in led["entries"] if e["type"] == "challan_unbilled"), 2)   # Kharcha Pocket 2: un-billed challan is in his ledger baaki
     assert round(led["summary"]["total_debit"] - yellow, 2) == oracle["effa4e18-685c-44e6-97c0-aaf7b0ea38a3"]

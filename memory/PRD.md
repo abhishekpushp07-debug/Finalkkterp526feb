@@ -729,3 +729,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Paused behind this: Kharcha ka Ek Niyam Phase 1 pockets 2+ and Phase 2/3.
 
 ## 2026-12-07 (d) B1 + B2 done; auto-deal restart repair in PREVIEW (Live after publish). Next: Kharcha Pocket 2 waits for owner's "aage badho".
+
+## 2026-12-07 (e) Kharcha Pocket 2 DONE IN PREVIEW (not Live until owner publishes). Report /app/test_reports/iteration_425.json
+- Supplier's un-billed challan (challan minus the part its counting bills took, rule_v26.bill_shares) is in his baaki: ledger row type challan_unbilled (yellow), Dues & Advance Book 'challan' figure (inside Bill bana), Total Party Dues / Insights KPI / Current Status comparisons bill_parts.challans 'Bina-bill challan'. Total Expense unchanged.
+- One engine: backend/supplier_unbilled.py via supplier_sources(with_challans=True) only in trade_ledger, universal_book/positions.collect, current_status_comparisons.trade_cells. Outstanding Payables stays bills - payments (note on page).
+- Red 'Unchecked' chip on ledger rows (bill/payment/challan carry checked_status); legend lines in Ledger, Dues Book, TotalDuesModal, positionParts drills.
+- Pehle/Baad ST7301: supplier DUES 26,15,212.07 -> 26,45,887.02 (+30,674.95, 3 suppliers); advance 1,91,261 unchanged; expense formula diff 0.
+- Tests: backend/tests/test_kharcha_p2_unbilled_challan.py (4) + test_kharcha_p2_crosscheck_iter425.py (8). Own fixture supplier 'TEST P2 Challan Supplier' (ST7301).
+- Next: Kharcha Pocket 3 (contractor/other-type payments as expense).

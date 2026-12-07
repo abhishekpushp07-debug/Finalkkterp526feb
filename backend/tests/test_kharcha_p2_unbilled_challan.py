@@ -103,3 +103,17 @@ def test_final_rejected_challan_is_never_baaki(s):
     if not rejected:
         pytest.skip("no final Rejected open challan in ST7301")
     assert not [e for e in _ledger(s, rejected["party_id"])["entries"] if e["entity_id"] == rejected["id"]]
+
+
+def test_final_rejected_bill_brings_its_challan_back_yellow(s):
+    """Fixture BILL00009 (final Rejected, tests/tools/rj_fixture.py) was made from CH00017: a Rejected bill replaces nothing."""
+    bill = DB.bills.find_one({"company_id": CID, "bill_no": "BILL00009/2026-27", "checked_status": "rejected"}, {"_id": 0, "id": 1, "party_id": 1, "source_challan_id": 1})
+    if not bill or not bill.get("source_challan_id"):
+        pytest.skip("Rejected fixture BILL00009 not found")
+    counting = DB.bills.count_documents({"source_challan_id": bill["source_challan_id"], "checked_status": {"$ne": "rejected"}, "status": {"$ne": "cancelled"}})
+    challan = DB.challans.find_one({"id": bill["source_challan_id"]}, {"_id": 0, "grand_total": 1, "total_amount": 1})
+    entries = _ledger(s, bill["party_id"])["entries"]
+    if counting == 0:
+        rows = [(e["type"], e["debit"]) for e in entries if e["entity_id"] == bill["source_challan_id"]]
+        assert rows == [("challan_unbilled", challan.get("grand_total") or challan.get("total_amount"))]
+    assert not [e for e in entries if e["entity_id"] == bill["id"]]     # the Rejected bill itself counts nowhere

@@ -18,3 +18,5 @@
 - NI0901: 5 old removed files "TEST_iter240…jpg" whose bytes are not in storage.
 - Effect: none on any entry or real photo. Read by `backend/tests/tools/p14_storage_check.py` (reads only).
 - Not deleted: no clean-up deletion without the owner's yes.
+
+- 2026-12-07 test fixture drift (NOT app bugs, seen in Pocket 2 regression): BILL00228 2nd-opinion fixture is now final Rejected (iter364 'flagged' + iter365 checking-status fail); BILL00127 now unchecked (test_p10_iter296); /checking/pending returns 502 vs 500 cap (iter315); bank-book test IndexError for a bank without today's lines (iter307). Need owner/fixture decision before touching.

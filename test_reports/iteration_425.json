@@ -1,0 +1,36 @@
+{
+  "summary": "Tested Kharcha Pocket 2 (supplier challans with no bill yet, shown yellow) on the backend and frontend, using the ST7301 owner. BACKEND: test_kharcha_p2_unbilled_challan.py 3/3 passed. A new cross-check file, test_kharcha_p2_crosscheck_iter425.py, 8/8 passed. Across all 4 companies (ST7301/JO2026/FU1750/WA2606), these all agree: Dues & Advance Book summary dues = total-party-dues grand dues = Detailed Analysis 'Total Dues (All Party Types)' KPI, and the sum of the per-party bill_parts.challans = book summary challan. Non-supplier types always have challan = 0. Contractor/staff/lender ledgers have no challan rows, and their balance = book balance. Cancelled, transfer and final Rejected supplier challans never show in a ledger. A ledger for a set period carries the older challans in its opening balance (opening = closing up to yesterday). Total Expense counts a new 10x10 challan once (+100) and does not move when its bill is made (4 qty, then 6). The ledger closing does not move either: the yellow line turns into bill lines. Baseline in ST7301 matches: 3 suppliers with challans not yet billed, total 30,674.95 (S1 Supplier 23,818.95). Pocket 1 script: total expense is now 1,27,23,434.65, not 1,23,73,034.65. The extra 3,50,400 comes from other tests writing new bills today (e.g. a 300000 TEST P19 challan->bill), not from Pocket 2: the formula diff is 0.0, every engine agrees, and with_challans is used only by the ledger/positions/comparison engines, never by the expense engines. Advance is 1,91,261 as expected. Regression: test_dues_book_iter293, party_dues_public/ledger_iter340, party_dues_bill_tds_iter339 and lean_iter421_trace_ledger_spot gave 35/35 passed. The known failures in rejected_bills_iter364/365 came up again (3), and they come from the fixtures: the KeyError party is subcontractor 'TEST Deal Petidar ld68204', created 2026-12-01; the BILL00228 flagged fixture is now final rejected. FRONTEND: Ledger for S1 Supplier (desktop + mobile 390px) shows 30 rows 'Challan · bill baaki' with bg-yellow-50, their debits adding up to 23,818.95. There are 35 red Unchecked chips, and the legend reads exactly as asked. The Dues & Advance Book has 4 'isme challan' notes (5,800 / 23,818.95 / 956 / Jod 30,674.95), and its legend has the Peela and Final Rejected lines. In the Insights Total Dues card the KPI is 76,03,422.84, the same as the book. In the TotalDuesModal party drill the 'Bina-bill challan' line (23,818.95) has a yellow background. In the Concurrent Supplier Report (supplier-aggregate) the drill shows 'Bina-bill challan' in yellow (position-drill-bill-challans). No page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/outstanding/payables", "issue": "This is intentionally left out of Pocket 2, but the user now sees two different numbers. For S1 Supplier, Payables 'pending' is lower than the Ledger / Dues Book baaki by the yellow challan amount (23,818.95). The Payables page should at least carry a note."},
+      {"endpoint": "/api/simple-reports/company/detailed-analysis KPI 'Total Supplier Bills (excl. Transfer)'", "issue": "The card's drilldown is supplier-aggregate, and its grand bill_total now includes 'challans' (30,674.95). The card is labelled 'Bills', so card and modal grand differ by one more amount. They already differed before Pocket 2, because the aggregate also includes other trade types."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Insights TotalDuesModal + Current Status supplier/party comparison drilldowns (positionParts)", "issues": ["The yellow 'Bina-bill challan' line shows, but there is no short legend line ('Peela = challan jiska bill abhi nahi bana · Final Rejected = ginti mein nahi'). The owner's plan says 'Har jagah ek chhoti line samjhayegi'. Only the Ledger and the Dues Book have it."]},
+      {"screen": "Ledger desktop table", "issues": ["On a yellow challan row, the remarks line under it (e.g. 'TEST discount probe') is a separate <tr> without bg-yellow-50, so the yellow band looks broken. Small cosmetic issue."]},
+      {"screen": "Dues & Advance Book type-wise summary table", "issues": ["The type-wise table at the top (Supplier / Kul jod rows) has no 'isme challan' note. The note only shows on the party list and the Supplier Jod row."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_kharcha_p2_unbilled_challan.py", "/app/backend/tests/test_kharcha_p2_crosscheck_iter425.py", "/app/test_reports/pytest/iter425_p2.xml", "/app/test_reports/pytest/iter425_regress.xml"],
+  "action_items": [
+    "Optional: add the one-line Peela / Final Rejected legend to TotalDuesModal and to the positionParts drilldowns (PositionDrill / supplier & party aggregate), as the owner's plan asks for every place",
+    "Optional: add a note on Outstanding Payables that bina-bill challans are not counted there, or that the ledger baaki includes them",
+    "Optional: show the yellow tone on the ledger remarks row of a challan_unbilled entry"
+  ],
+  "critical_code_review_comments": [
+    "supplier_unbilled.unbilled_challans: challans are read through the site-scoped reader, but bills are read from db.bills with no site scope. That is fine because they are matched by source_challan_id, but there is no index hint on bills.source_challan_id; check its speed on large companies.",
+    "trade_rows adds the challan_unbilled rows with no 'Final Rejected bill brings the challan back yellow' test. The rule says a final Rejected bill replaces nothing; add a regression test for it.",
+    "with_challans is only turned on in the ledger, positions and comparisons engines. The kharcha engines do not use it, which is correct for 'Total Expense unchanged'."
+  ],
+  "updated_files": ["/app/backend/tests/test_kharcha_p2_crosscheck_iter425.py"],
+  "success_rate": {"backend": "100% (11/11 Pocket 2 tests; 35/35 regression; 3 known fixture-caused failures not related to Pocket 2)", "frontend": "100% of requested flows (Ledger desktop+mobile, Dues Book, TotalDuesModal drill, supplier comparison drill)"},
+  "seed_data_creation": "Through the normal APIs: one TEST challan (TEST-P2X-<run>, 10x10) on 'TEST P2 Challan Supplier' in ST7301, approved and turned into 2 bills (40 + 60), so nothing stays open. The main test file adds another one per run. ST7301 Total Expense goes up by 100 per run (by design).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run test_kharcha_p2_unbilled_challan.py first, then test_kharcha_p2_crosscheck_iter425.py (it reuses the TEST P2 supplier). ST7301 values move while other tests write data. Use the engines-agree checks, not fixed amounts. The Insights Total Dues card is on the 'Status' tab (/dashboard?insights=1). The supplier-aggregate modal opens from the 'Total Supplier Bills (excl. Transfer)' card on the Financials tab. The ledger can be opened directly with /ledgers?party=<id>&from=2000-01-01&to=<today>."
+}

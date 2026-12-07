@@ -68,7 +68,7 @@ export const LedgerEntries = ({ entries = [], print = false }) => {
           <td className="p-3 text-right [overflow-wrap:anywhere]" data-testid={`${tid}-credit-${entry.row_id}`}>{entry.credit ? formatCurrency(entry.credit) : '—'}</td>
           <td className="p-3 text-right font-semibold [overflow-wrap:anywhere]" data-testid={`${tid}-balance-${entry.row_id}`}>{balanceLabel(entry.balance)}</td>
         </tr>
-        {entry.remarks && <tr><td colSpan={8} className="px-3 pb-2 text-xs text-slate-500 break-words" data-testid={`${tid}-remarks-${entry.row_id}`}>{entry.remarks}</td></tr>}
+        {entry.remarks && <tr className={TONE_ROW(entry)}><td colSpan={8} className="px-3 pb-2 text-xs text-slate-500 break-words" data-testid={`${tid}-remarks-${entry.row_id}`}>{entry.remarks}</td></tr>}
         {expanded === entry.row_id && <tr><td colSpan={8}><LedgerSourceDetails entry={entry} onClose={() => setExpanded(null)} /></td></tr>}
       </React.Fragment>)}</tbody>
     </table> : <div className="divide-y" data-testid="ledger-mobile-entries">{rows.map(entry => <section key={entry.row_id} className={`p-4 text-sm ${TONE_ROW(entry)}`} data-testid={`ledger-mobile-row-${entry.row_id}`}>

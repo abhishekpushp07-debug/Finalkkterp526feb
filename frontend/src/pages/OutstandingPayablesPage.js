@@ -104,6 +104,7 @@ const OutstandingPayablesPage = () => {
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Outstanding Payables</h1>
                 <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>Universal view — all party types</p>
+                <p style={{ fontSize: 10, color: '#a16207', margin: '2px 0 0' }} data-testid="payables-challan-note">Sirf bill − payment. Supplier ka bina-bill challan yahan nahi; woh Ledger aur Dues &amp; Advance Book ke baaki mein (peela) juda hai.</p>
               </div>
             </div>
             <Button size="sm" variant="outline" onClick={handleExportCSV} disabled={!filteredData.length} data-testid="export-csv-btn">

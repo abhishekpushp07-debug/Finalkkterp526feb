@@ -40,6 +40,11 @@ export const RemarkTag = ({ r, testId }) => {
   return <span data-testid={testId} style={{ fontSize: 12, fontWeight: 800, padding: '3px 9px', borderRadius: 20, background: bg, color: txt, border: `1px solid ${bdr}`, letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{r}</span>;
 };
 
+// Kharcha Pocket 2: one short line wherever a yellow (un-billed challan) part shows.
+export const ChallanNote = ({ parts, testId }) => (paise(parts?.challans || 0) !== 0
+  ? <p style={{ fontSize: 11, color: '#64748b', margin: 0, padding: '6px 14px' }} data-testid={testId}>
+    <b style={{ background: '#fef9c3', color: '#854d0e', padding: '0 4px', borderRadius: 4 }}>Peela</b> = challan jiska bill abhi nahi bana (baaki mein juda) · Final Rejected = ginti mein nahi</p> : null);
+
 export const PartsList = ({ parts, labels, testId }) => {
   const items = Object.entries(parts || {}).filter(([, v]) => paise(v) !== 0);
   if (!items.length) return null;
@@ -101,6 +106,7 @@ const DrillLines = ({ title, parts, labels, total, color, testId }) => (
         <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>{labels[k] || k}</p><p style={{ fontSize: 13, fontWeight: 700, color: '#334155', margin: 0 }}>{fmt(v)}</p>
       </div>
     ))}
+    <ChallanNote parts={parts} testId={`${testId}-colours`} />
     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 14px', borderTop: '1px solid #f1f5f9' }}>
       <p style={{ fontSize: 13, fontWeight: 800, color, margin: 0 }}>Total</p><p style={{ fontSize: 15, fontWeight: 900, color, margin: 0 }}>{fmt(total)}</p>
     </div>

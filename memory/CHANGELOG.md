@@ -1186,3 +1186,8 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - FixDeals shows 6 rows + "Sab N dikhaiye".
 - B2 milaan: /app/plan/milaan_B2_2026-12-07.md; plan.md D (5 real decisions) and E lists cleaned.
 - Pocket 2 Pehle/Baad probe: backend/tests/tools/lean/pocket2_unbilled_challan_check.py (ST7301: 3 suppliers, un-billed challan 30,674.95; supplier dues 26,15,212.07 -> 26,45,787.02; advance 1,91,261 same).
+
+## 2026-12-07 Kharcha Pocket 2 (Preview)
+- New backend/supplier_unbilled.py; supplier_report_sources.with_challans; trade_ledger challan_unbilled rows + checked_status on bill/payment rows; BILL_SIDE challans; labels in party_dues_card, chapters_parties, owner_app r_insights/r_ledgers; dues_book challan figure.
+- Frontend: LedgerEntries yellow rows + Unchecked chip + legend; DuesBookParts 'isme challan' notes + legend; TotalDuesModal / positionParts yellow part + ChallanNote; OutstandingPayables note.
+- Re-based tests (deliberate rule change): iter293, iter295, iter307 PLAIN_KEYS, iter339 P10, iter340 (FU1750; ST7301/WA2606 engines-agree), iter365 payables (ledger minus yellow), iter421 EXPENSE_PARTS (Pocket 1).
