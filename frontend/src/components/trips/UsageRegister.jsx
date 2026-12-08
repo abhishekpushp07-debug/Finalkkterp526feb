@@ -95,7 +95,16 @@ const Entries = ({ book, sites, parties, onOpen, version }) => {
 };
 
 // One usage register screen (Trip, Kiraya): the list with tiles and filters, the entry form, and 'Register se bill'.
-export const UsageRegister = ({ book, testId }) => {
+const Tabs = ({ book, views, view, onPick }) => (
+  <div className="inline-flex rounded-full border border-slate-200 bg-white p-1" data-testid={`${book.p}-tabs`}>
+    {[['register', book.registerTab], ...views.map(v => [v.key, v.label])].map(([k, label]) => (
+      <button key={k} type="button" onClick={() => onPick(k)} data-testid={`${book.p}-tab-${k}`}
+        className={`rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${view === k ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>{label}</button>))}
+  </div>
+);
+
+// views: extra screens of the same book (Kiraya: monthly agreements), shown as tabs beside the register.
+export const UsageRegister = ({ book, testId, views = [] }) => {
   const { sites } = useSite();
   const [params, setParams] = useSearchParams();
   const [parties, setParties] = useState([]);
@@ -110,16 +119,22 @@ export const UsageRegister = ({ book, testId }) => {
   useEffect(() => { if (wanted) book.api.entry(wanted).then(d => setForm({ entry: d.entry })).catch(e => toast.error(errText(e, 'Entry nahi mili'))); }, [wanted, book]);
   const close = () => { setForm(null); if (wanted) setParams({}, { replace: true }); };
   const saved = () => { close(); setVersion(v => v + 1); };
+  const view = views.some(v => v.key === params.get('view')) ? params.get('view') : 'register';
+  const pickView = k => setParams(k === 'register' ? {} : { view: k }, { replace: true });
+  const Other = views.find(v => v.key === view)?.View;
   return (
     <LrShell testId={testId} eyebrow={book.eyebrow} title={<>{book.name}<RejectedBadges modules={[book.key]} /></>} subtitle={book.subtitle}
-      actions={<>
+      actions={!Other && <>
         {rights.bill && <Button variant="outline" onClick={() => setBilling(true)} data-access-permission="finance.bill.create" className="rounded-full border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-testid={`${book.p}-bill-btn`}><Receipt className="mr-2 h-4 w-4" />{book.billLabel}</Button>}
         {rights.create && <Button onClick={() => setForm({})} data-access-permission={book.create} className="rounded-full bg-sky-700 text-white hover:bg-sky-800" data-testid={`${book.p}-new-btn`}><Plus className="mr-2 h-4 w-4" />{book.newLabel}</Button>}
       </>}>
       {ready && !parties.length && <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-testid={`${book.p}-no-party`}>Abhi koi {book.who.toLowerCase()} nahi. Parties me party type banaiye jiska hisaab '{book.model}' ho (Parties → Hisaab ka tareeka), phir us type ki party aur uski service jodiye.</p>}
-      <Entries book={book} sites={siteList} parties={parties} onOpen={t => setForm({ entry: t })} version={version} />
-      <UsageBillDialog book={book} open={billing} parties={parties} onClose={() => setBilling(false)} onDone={() => setVersion(v => v + 1)} />
-      <UsageForm book={book} open={Boolean(form)} entry={form?.entry} parties={parties} sites={siteList} rights={rights} onClose={close} onSaved={saved} />
+      {views.length > 0 && <Tabs book={book} views={views} view={view} onPick={pickView} />}
+      {Other ? <Other book={book} parties={parties} sites={siteList} rights={rights} /> : <>
+        <Entries book={book} sites={siteList} parties={parties} onOpen={t => setForm({ entry: t })} version={version} />
+        <UsageBillDialog book={book} open={billing} parties={parties} onClose={() => setBilling(false)} onDone={() => setVersion(v => v + 1)} />
+        <UsageForm book={book} open={Boolean(form)} entry={form?.entry} parties={parties} sites={siteList} rights={rights} onClose={close} onSaved={saved} />
+      </>}
     </LrShell>
   );
 };

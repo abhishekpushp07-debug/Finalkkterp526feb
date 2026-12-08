@@ -20204,41 +20204,6 @@
     "line": 565,
     "code": "onChange={hisaab_model => setNewTypeForm(f => ({ ...f, hisaab_model }))}"
   },
-  "pages/TripRegisterPage.js:Row:tr:b974cbd9b50c": {
-    "action": "local",
-    "file": "pages/TripRegisterPage.js",
-    "owner": "Row",
-    "line": 36,
-    "code": "onClick={() => onOpen(trip)}"
-  },
-  "pages/TripRegisterPage.js:pick:select:cc72e7c449f5": {
-    "action": "local",
-    "file": "pages/TripRegisterPage.js",
-    "owner": "pick",
-    "line": 68,
-    "code": "onChange={e => setF({ ...f, [key]: e.target.value })}"
-  },
-  "pages/TripRegisterPage.js:Trips:BudgetPeriod:f8074fba3c2e": {
-    "action": "local",
-    "file": "pages/TripRegisterPage.js",
-    "owner": "Trips",
-    "line": 75,
-    "code": "onChange={(a, b) => setRange([a, b])}"
-  },
-  "pages/TripRegisterPage.js:TripRegisterPage:Button:32d142619403": {
-    "action": "local",
-    "file": "pages/TripRegisterPage.js",
-    "owner": "TripRegisterPage",
-    "line": 117,
-    "code": "onClick={() => setBilling(true)}"
-  },
-  "pages/TripRegisterPage.js:TripRegisterPage:Button:d7eef00bfb30": {
-    "action": "local",
-    "file": "pages/TripRegisterPage.js",
-    "owner": "TripRegisterPage",
-    "line": 118,
-    "code": "onClick={() => setForm({})}"
-  },
   "components/trips/TripForm.jsx:CancelBox:input:b825cc38ddbe": {
     "action": "local",
     "file": "components/trips/TripForm.jsx",
@@ -20252,91 +20217,6 @@
     "owner": "CancelBox",
     "line": 35,
     "code": "onClick={run}"
-  },
-  "components/trips/TripForm.jsx:TripForm:input:bb40cd10994b": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 74,
-    "code": "onChange={e => set({ entry_date: e.target.value })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:select:1a795396619a": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 75,
-    "code": "onChange={e => set({ site_id: e.target.value })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:select:eb73a40013f8": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 77,
-    "code": "onChange={e => set({ party_id: e.target.value, lines: [] })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:input:223ec1b85b28": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 81,
-    "code": "onChange={e => set({ [k]: e.target.value })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:input:517ca08eb432": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 83,
-    "code": "onChange={e => set({ supplier_challan_no: e.target.value })}|onBlur={check}"
-  },
-  "components/trips/TripForm.jsx:TripForm:TripLines:92604f9e3a28": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 88,
-    "code": "onChange={v => set({ lines: v })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:CutLines:582fd9792036": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 90,
-    "code": "onChange={v => set({ cuts: v })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:input:f648d7d8b46c": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 91,
-    "code": "onChange={e => set({ remarks: e.target.value })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:input:2104c4df0d87": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 92,
-    "code": "onChange={e => set({ reason: e.target.value })}"
-  },
-  "components/trips/TripForm.jsx:TripForm:Button:d0568f8dca0c": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 98,
-    "code": "onClick={() => setCancelling(true)}"
-  },
-  "components/trips/TripForm.jsx:TripForm:Button:5acf0fe438e1": {
-    "action": "local",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 99,
-    "code": "onClick={onClose}"
-  },
-  "components/trips/TripForm.jsx:TripForm:Button:66c8bf31338a": {
-    "action": "write",
-    "resource": "operations.trip_register",
-    "file": "components/trips/TripForm.jsx",
-    "owner": "TripForm",
-    "line": 100,
-    "code": "onClick={save}"
   },
   "components/trips/TripLines.jsx:Remove:button:84ae9fbe9dae": {
     "action": "local",
@@ -20435,48 +20315,6 @@
     "owner": "Done",
     "line": 41,
     "code": "onClick={onClose}"
-  },
-  "components/trips/TripBillDialog.jsx:TripBillDialog:select:06a642b368e6": {
-    "action": "local",
-    "file": "components/trips/TripBillDialog.jsx",
-    "owner": "TripBillDialog",
-    "line": 78,
-    "code": "onChange={e => set({ party_id: e.target.value })}"
-  },
-  "components/trips/TripBillDialog.jsx:TripBillDialog:input:ec4023ab3619": {
-    "action": "local",
-    "file": "components/trips/TripBillDialog.jsx",
-    "owner": "TripBillDialog",
-    "line": 79,
-    "code": "onChange={e => set({ bill_date: e.target.value })}"
-  },
-  "components/trips/TripBillDialog.jsx:TripBillDialog:input:77ef9dc98650": {
-    "action": "local",
-    "file": "components/trips/TripBillDialog.jsx",
-    "owner": "TripBillDialog",
-    "line": 80,
-    "code": "onChange={e => set({ transporter_bill_no: e.target.value })}"
-  },
-  "components/trips/TripBillDialog.jsx:TripBillDialog:select:ddb9ebfe2935": {
-    "action": "local",
-    "file": "components/trips/TripBillDialog.jsx",
-    "owner": "TripBillDialog",
-    "line": 87,
-    "code": "onChange={e => set({ gst_percent: e.target.value })}"
-  },
-  "components/trips/TripBillDialog.jsx:TripBillDialog:input:f648d7d8b46c": {
-    "action": "local",
-    "file": "components/trips/TripBillDialog.jsx",
-    "owner": "TripBillDialog",
-    "line": 88,
-    "code": "onChange={e => set({ remarks: e.target.value })}"
-  },
-  "components/trips/TripBillDialog.jsx:TripBillDialog:Button:66c8bf31338a": {
-    "permission": "finance.bill.create",
-    "file": "components/trips/TripBillDialog.jsx",
-    "owner": "TripBillDialog",
-    "line": 94,
-    "code": "onClick={save}"
   },
   "components/trips/TripBillDialog.jsx:UsageBillDialog:select:06a642b368e6": {
     "action": "local",
@@ -20666,5 +20504,124 @@
     "owner": "KirayaExtra",
     "line": 46,
     "code": "onClick={apply}"
+  },
+  "components/trips/AgreementsPanel.jsx:input:input:223ec1b85b28": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "input",
+    "line": 32,
+    "code": "onChange={e => set({ [k]: e.target.value })}"
+  },
+  "components/trips/AgreementsPanel.jsx:NewAgreement:select:06a642b368e6": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "NewAgreement",
+    "line": 36,
+    "code": "onChange={e => set({ party_id: e.target.value })}"
+  },
+  "components/trips/AgreementsPanel.jsx:NewAgreement:select:1a795396619a": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "NewAgreement",
+    "line": 38,
+    "code": "onChange={e => set({ site_id: e.target.value })}"
+  },
+  "components/trips/AgreementsPanel.jsx:NewAgreement:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "NewAgreement",
+    "line": 50,
+    "code": "onClick={onClose}"
+  },
+  "components/trips/AgreementsPanel.jsx:NewAgreement:Button:66c8bf31338a": {
+    "permission": "finance.bill.create",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "NewAgreement",
+    "line": 51,
+    "code": "onClick={save}"
+  },
+  "components/trips/AgreementsPanel.jsx:MonthRow:button:9bad02ae6b13": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "MonthRow",
+    "line": 75,
+    "code": "onClick={() => setEdit({ amount: String(row.subtotal), reason: '' })}"
+  },
+  "components/trips/AgreementsPanel.jsx:MonthRow:input:e0c613612bc7": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "MonthRow",
+    "line": 80,
+    "code": "onChange={e => setEdit({ ...edit, amount: e.target.value })}"
+  },
+  "components/trips/AgreementsPanel.jsx:MonthRow:input:54a2b274152f": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "MonthRow",
+    "line": 81,
+    "code": "onChange={e => setEdit({ ...edit, reason: e.target.value })}"
+  },
+  "components/trips/AgreementsPanel.jsx:MonthRow:Button:66c687ee8f8f": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "MonthRow",
+    "line": 82,
+    "code": "onClick={() => setEdit(null)}"
+  },
+  "components/trips/AgreementsPanel.jsx:MonthRow:Button:66c8bf31338a": {
+    "action": "write",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "MonthRow",
+    "line": 83,
+    "code": "onClick={save}"
+  },
+  "components/trips/AgreementsPanel.jsx:field:input:aa97a3c9e45f": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "field",
+    "line": 92,
+    "code": "onChange={e => setF({ ...f, [k]: e.target.value })}"
+  },
+  "components/trips/AgreementsPanel.jsx:ChangeBox:Button:083665ed1732": {
+    "action": "write",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "ChangeBox",
+    "line": 98,
+    "code": "onClick={() => onRun(rate ? { from_month: f.from_month, amount: +f.amount, gst_percent: +f.gst_percent || 0, reason: f.reason } : { end_date: f.end_date, reason: f.reason })}"
+  },
+  "components/trips/AgreementsPanel.jsx:Detail:Button:e16e67ba914e": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "Detail",
+    "line": 152,
+    "code": "onClick={() => setBox(box === k ? '' : k)}"
+  },
+  "components/trips/AgreementsPanel.jsx:List:tr:2023713e94c6": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "List",
+    "line": 168,
+    "code": "onClick={() => onOpen(a.id)}"
+  },
+  "components/trips/AgreementsPanel.jsx:AgreementsPanel:select:229fc4b867e5": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "AgreementsPanel",
+    "line": 199,
+    "code": "onChange={e => setStatus(e.target.value)}"
+  },
+  "components/trips/AgreementsPanel.jsx:AgreementsPanel:Button:8e2791070782": {
+    "action": "local",
+    "file": "components/trips/AgreementsPanel.jsx",
+    "owner": "AgreementsPanel",
+    "line": 201,
+    "code": "onClick={() => setAdding(true)}"
+  },
+  "components/trips/UsageRegister.jsx:Tabs:button:55282f3a8580": {
+    "action": "local",
+    "file": "components/trips/UsageRegister.jsx",
+    "owner": "Tabs",
+    "line": 101,
+    "code": "onClick={() => onPick(k)}"
   }
 }

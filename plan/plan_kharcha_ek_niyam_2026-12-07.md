@@ -187,6 +187,7 @@ Ek model = ek pocket, is kram mein:
 3. **Transporter:** Trip register → Trip se bill.
    - DONE Preview 2026-12-08 (iteration_431, 13/13 + fixes): Trip Register (sidebar) — gaadi, kahan se → kahan, maal, supplier challan no, transporter ki rate list se bhaada lines, katauti lines; Checking, Edit wajah ke saath, Cancel; Dohra bhaada chetavani; 'Trip se bill' (kai sites ki trips → har site ka apna bill, ek hi transporter bill no; katauti = bill discount); bill ke baad trip band. Bill sirf baaki, kharcha payment. Purane numbers nahi badle.
 4. **Kiraya:** Kiraya register (istemal) aur Kiraya agreement (har mahine apne aap, Edit button).
+   - 4a DONE Preview 2026-12-08 (iteration_432, 33/33 + fixes): Kiraya Register (sidebar) — machine / gaadi no, meter shuru-band ('Matra me bharo'), party ki rate list se istemal lines, katauti; Checking, Edit wajah ke saath, Cancel; 'Register se bill' (har site ka apna bill, ek hi party bill no). Trip aur Kiraya ab ek hi engine par (usage_register). Purane numbers nahi badle.
 5. **Consultant:** Fee entry aur Fee agreement (har mahine apne aap, Edit button).
 6. **Govt:** Govt demand.
 7. **Reports:**

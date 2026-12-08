@@ -13,7 +13,7 @@ const Remove = ({ onClick, testId }) => (
 );
 
 // Bhaada lines: the transporter's own services (rate list), unit trip / ton / km / din / ghanta from Masters.
-export const TripLines = ({ lines, services, onChange, prefix = 'trip', addLabel = 'Bhaada line' }) => {
+export const TripLines = ({ lines, services, onChange, prefix = 'trip', addLabel = 'Bhaada line', locked }) => {
   const byId = Object.fromEntries(services.map(s => [s.item_id, s]));
   const set = (i, patch) => onChange(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const pick = (i, id) => set(i, { item_id: id, rate: byId[id]?.rate || 0, unit: unitOf(byId[id]) });
@@ -30,18 +30,18 @@ export const TripLines = ({ lines, services, onChange, prefix = 'trip', addLabel
           <input type="number" min="0" step="any" placeholder="Rate" className={`${fieldClass} col-span-4 sm:col-span-2`} value={line.rate}
             onChange={e => set(i, { rate: e.target.value })} data-testid={`${prefix}-line-rate-${i}`} />
           <p className="col-span-10 whitespace-nowrap text-right text-sm font-bold tabular-nums text-slate-800 sm:col-span-2" data-testid={`${prefix}-line-amount-${i}`}>{formatCurrency(lineAmount(line))}</p>
-          <Remove onClick={() => onChange(lines.filter((_, j) => j !== i))} testId={`${prefix}-line-remove-${i}`} />
+          {!locked && <Remove onClick={() => onChange(lines.filter((_, j) => j !== i))} testId={`${prefix}-line-remove-${i}`} />}
         </div>
       ))}
-      <Button type="button" variant="outline" size="sm" disabled={!services.length} data-testid={`${prefix}-line-add`}
+      {!locked && <Button type="button" variant="outline" size="sm" disabled={!services.length} data-testid={`${prefix}-line-add`}
         onClick={() => onChange([...lines, { item_id: services[0].item_id, unit: unitOf(services[0]), quantity: '', rate: services[0].rate || 0 }])}>
-        <Plus className="mr-1 h-3.5 w-3.5" />{addLabel}</Button>
+        <Plus className="mr-1 h-3.5 w-3.5" />{addLabel}</Button>}
     </div>
   );
 };
 
 // Katauti: diesel / maal humne diya, nuksaan. It lowers his baaki (our diesel was already kharcha).
-export const CutLines = ({ cuts, onChange, prefix = 'trip' }) => {
+export const CutLines = ({ cuts, onChange, prefix = 'trip', locked }) => {
   const set = (i, patch) => onChange(cuts.map((c, j) => (j === i ? { ...c, ...patch } : c)));
   return (
     <div className="space-y-2" data-testid={`${prefix}-cuts`}>
@@ -51,11 +51,11 @@ export const CutLines = ({ cuts, onChange, prefix = 'trip' }) => {
             onChange={e => set(i, { label: e.target.value })} data-testid={`${prefix}-cut-label-${i}`} />
           <input type="number" min="0" step="any" placeholder="Rakam" className={`${fieldClass} col-span-10 sm:col-span-4`} value={cut.amount}
             onChange={e => set(i, { amount: e.target.value })} data-testid={`${prefix}-cut-amount-${i}`} />
-          <Remove onClick={() => onChange(cuts.filter((_, j) => j !== i))} testId={`${prefix}-cut-remove-${i}`} />
+          {!locked && <Remove onClick={() => onChange(cuts.filter((_, j) => j !== i))} testId={`${prefix}-cut-remove-${i}`} />}
         </div>
       ))}
-      <Button type="button" variant="outline" size="sm" onClick={() => onChange([...cuts, { label: '', amount: '' }])} data-testid={`${prefix}-cut-add`}>
-        <Plus className="mr-1 h-3.5 w-3.5" />Katauti line</Button>
+      {!locked && <Button type="button" variant="outline" size="sm" onClick={() => onChange([...cuts, { label: '', amount: '' }])} data-testid={`${prefix}-cut-add`}>
+        <Plus className="mr-1 h-3.5 w-3.5" />Katauti line</Button>}
     </div>
   );
 };

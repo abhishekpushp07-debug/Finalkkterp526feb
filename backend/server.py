@@ -890,6 +890,8 @@ async def command_and_settlement_indexes():
     await trip_indexes()
     from kiraya_register import ensure_indexes as kiraya_indexes
     await kiraya_indexes()
+    from agreements import ensure_indexes as agreement_indexes
+    await agreement_indexes()
     from labour_deals import ensure_indexes as deal_indexes
     await deal_indexes()
     from subcontracts import ensure_indexes as subcontract_indexes

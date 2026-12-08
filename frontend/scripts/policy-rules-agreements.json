@@ -1,0 +1,5 @@
+[
+  {"match": ["components/trips/AgreementsPanel.jsx", "NewAgreement|", "onClick={save}"], "decision": {"permission": "finance.bill.create"}},
+  {"match": ["components/trips/AgreementsPanel.jsx", "MonthRow|", "onClick={save}"], "decision": {"action": "write"}},
+  {"match": ["components/trips/AgreementsPanel.jsx", "ChangeBox|", "onRun("], "decision": {"action": "write"}}
+]

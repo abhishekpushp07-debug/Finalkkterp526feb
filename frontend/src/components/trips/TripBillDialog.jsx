@@ -50,7 +50,7 @@ export const UsageBillDialog = ({ book, open, parties, onClose, onDone }) => {
   const [saving, setSaving] = useState(false);
   const [made, setMade] = useState(null);
   const set = patch => setForm(f => ({ ...f, ...patch }));
-  useEffect(() => { if (open) { setMade(null); setChosen(new Set()); } }, [open]);
+  useEffect(() => { if (open) { setMade(null); setChosen(new Set()); setForm(f => ({ ...f, bill_date: todayIST(), bill_no: '', remarks: '', gst_percent: 0 })); } }, [open]);
   useEffect(() => {
     if (!open || !form.party_id) { setRows([]); return; }
     setLoading(true);

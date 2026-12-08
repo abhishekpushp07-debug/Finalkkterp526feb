@@ -69,12 +69,12 @@ export const UsageForm = ({ book, open, entry, parties, sites, rights, onClose, 
       {entry && entry.status !== 'cancelled' && <RejectedNote status={entry.checked_status} testId={`${p}-rejected-note`} fix="Edit (Save) karke" />}
       <fieldset disabled={Boolean(locked)} className={`space-y-4 ${LOCKED}`}>
         <Head book={book} form={form} set={set} sites={sites} parties={parties} />
-        <book.Extra form={form} set={set} />
+        <book.Extra form={form} set={set} locked={locked} />
         {form.party_id && !services.length && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid={`${p}-no-services`}>Is {book.who.toLowerCase()} par koi service category nahi judi. Parties me service category jodiye (Masters → Services).</p>}
         <section className="space-y-2"><p className="text-sm font-bold text-slate-800">{book.lineLabel} <span className="font-normal text-slate-500">· service × matra × unit × rate</span></p>
-          <TripLines lines={form.lines} services={services} onChange={v => set({ lines: v })} prefix={p} addLabel={book.addLine} /></section>
+          <TripLines lines={form.lines} services={services} onChange={v => set({ lines: v })} prefix={p} addLabel={book.addLine} locked={locked} /></section>
         <section className="space-y-2"><p className="text-sm font-bold text-slate-800">Katauti <span className="font-normal text-slate-500">· diesel ya maal humne diya, nuksaan (unka baaki kam hota hai)</span></p>
-          <CutLines cuts={form.cuts} onChange={v => set({ cuts: v })} prefix={p} /></section>
+          <CutLines cuts={form.cuts} onChange={v => set({ cuts: v })} prefix={p} locked={locked} /></section>
         <Field label="Remarks"><input className={fieldClass} maxLength={500} value={form.remarks} onChange={e => set({ remarks: e.target.value })} data-testid={`${p}-remarks`} /></Field>
         {entry && !locked && <Field label="Badalne ki wajah"><input className={fieldClass} maxLength={300} value={form.reason} onChange={e => set({ reason: e.target.value })} data-testid={`${p}-reason`} /></Field>}
       </fieldset>

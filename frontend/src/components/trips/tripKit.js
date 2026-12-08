@@ -16,7 +16,16 @@ export const tripApi = {
   ...bookApi('/api/trip-register', '/transporters'),
   challanCheck: challanNo => data(axios.get('/api/trip-register/challan-check', { params: { challan_no: challanNo } })),
 };
-export const kirayaApi = bookApi('/api/kiraya-register', '/parties');
+// Monthly agreements of a book (Kiraya; later Fees).
+const agreementApi = base => ({
+  list: params => data(axios.get(`${base}/agreements`, { params })),
+  create: body => data(axios.post(`${base}/agreements`, body)),
+  get: id => data(axios.get(`${base}/agreements/${id}`)),
+  editMonth: (id, month, body) => data(axios.put(`${base}/agreements/${id}/months/${month}`, body)),
+  rate: (id, body) => data(axios.post(`${base}/agreements/${id}/rate`, body)),
+  close: (id, body) => data(axios.post(`${base}/agreements/${id}/close`, body)),
+});
+export const kirayaApi = { ...bookApi('/api/kiraya-register', '/parties'), agreements: agreementApi('/api/kiraya-register') };
 
 export const routeText = t => [t.from_place, t.to_place].filter(Boolean).join(' → ') || '—';
 const qty = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 4 });

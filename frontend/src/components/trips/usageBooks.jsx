@@ -33,8 +33,8 @@ const TripExtra = ({ form, set }) => {
 };
 
 // Kiraya: machine / gaadi no and the meter (shuru-band); "Matra me bharo" puts the meter's hours on the first line.
-const KirayaExtra = ({ form, set }) => {
-  const used = form.meter_start !== '' && form.meter_end !== '' ? (+form.meter_end || 0) - (+form.meter_start || 0) : null;
+const KirayaExtra = ({ form, set, locked }) => {
+  const used = form.meter_start !== '' && form.meter_end !== '' ? Math.round(((+form.meter_end || 0) - (+form.meter_start || 0)) * 10000) / 10000 : null;
   const apply = () => set({ lines: form.lines.map((l, i) => (i === 0 ? { ...l, quantity: used } : l)) });
   return (
     <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-4">
@@ -43,7 +43,7 @@ const KirayaExtra = ({ form, set }) => {
       <Field label="Meter band"><input type="number" min="0" step="any" className={fieldClass} value={form.meter_end} onChange={e => set({ meter_end: e.target.value })} data-testid="kr-meter-end" /></Field>
       {used !== null && <div className="flex items-center gap-2 pb-1 text-sm" data-testid="kr-meter-used">
         <span className={used < 0 ? 'font-bold text-rose-700' : 'text-slate-700'}>Meter chala: <b>{used}</b></span>
-        {used > 0 && form.lines.length > 0 && <button type="button" onClick={apply} className="rounded-full border border-sky-300 px-2 py-0.5 text-xs font-bold text-sky-800 transition-colors hover:bg-sky-50" data-testid="kr-meter-apply">Matra me bharo</button>}
+        {used > 0 && form.lines.length > 0 && !locked && <button type="button" onClick={apply} className="rounded-full border border-sky-300 px-2 py-0.5 text-xs font-bold text-sky-800 transition-colors hover:bg-sky-50" data-testid="kr-meter-apply">Matra me bharo</button>}
       </div>}
     </div>
   );
@@ -71,4 +71,7 @@ export const KIRAYA_BOOK = {
   toBody: f => ({ ...f, meter_start: meterNumber(f.meter_start), meter_end: meterNumber(f.meter_end) }),
   columns: [['Machine / gaadi', e => <span className="font-mono text-xs">{e.thing_no || '—'}</span>], ['Meter', e => meterText(e)]],
   pick: e => [e.thing_no, e.meter_start != null ? `meter ${meterText(e)}` : ''].filter(Boolean).join(' · ') || '—',
+  registerTab: 'Istemal (register)',
+  agreement: { p: 'ka', name: 'Kiraya agreement', tab: 'Agreement (har mahine)', who: 'Kiraya party', item: 'Kya cheez', itemShort: 'Kya cheez',
+    itemHint: 'Office kiraya, godam, JCB mahine par', rule: "Tay mahine ka kiraya: har mahine shuru wali tareekh ko poore mahine ka 'dena hai' apne aap banta hai (Checking me jata hai). Kharcha payment par." },
 };

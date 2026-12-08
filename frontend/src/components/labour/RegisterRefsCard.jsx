@@ -15,7 +15,7 @@ export const RegisterRefsCard = ({ refs, title = 'Labour Register entries', path
       {refs.map(r => (
         <div key={r.entry_id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
           <Link to={`${path}?open=${r.entry_id}`} className="font-semibold text-amber-800 hover:underline" data-testid={`${testId.replace(/s$/, '')}-${r.entry_id}`}>{r.entry_no}</Link>
-          <span className="text-slate-500">{formatDate(r.entry_date)}</span>
+          <span className="text-slate-500">{formatDate(r.entry_date)}{[r.vehicle_no, r.route, r.thing_no, r.meter && `meter ${r.meter}`].filter(Boolean).map(t => ` · ${t}`).join('')}</span>
           <span className="font-bold tabular-nums">{formatCurrency(r.amount)}</span>
         </div>
       ))}

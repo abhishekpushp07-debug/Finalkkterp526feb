@@ -9764,5 +9764,59 @@
   "feature": "bill",
   "action": "create",
   "endpoint": "routers.kiraya_register.make_bill"
+ },
+ "GET /api/kiraya-register/agreements": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "view",
+  "endpoint": "routers.kiraya_register.list_agreements"
+ },
+ "POST /api/kiraya-register/agreements": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "create",
+  "endpoint": "routers.kiraya_register.create_agreement"
+ },
+ "GET /api/kiraya-register/agreements/{agreement_id}": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "view",
+  "endpoint": "routers.kiraya_register.get_agreement"
+ },
+ "PUT /api/kiraya-register/agreements/{agreement_id}/months/{month}": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "edit",
+  "endpoint": "routers.kiraya_register.edit_agreement_month"
+ },
+ "POST /api/kiraya-register/agreements/{agreement_id}/rate": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "edit",
+  "endpoint": "routers.kiraya_register.change_agreement_rate"
+ },
+ "POST /api/kiraya-register/agreements/{agreement_id}/close": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "edit",
+  "endpoint": "routers.kiraya_register.close_agreement"
  }
 }

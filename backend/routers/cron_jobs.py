@@ -119,6 +119,9 @@ async def lender_statements(request: Request, authorization: str | None = Header
     async def client_books(run):
         await book_night(run, request.app)
     await start(client_books, f"{run_id}:client-book" if run_id else "client-book-night", "client-book-night")
+    # Kiraya / Fee agreements (owner plan 2026-12-07 M4b/M5b): each due month's 'dena hai'; no cron slot is free (max 5), so it starts here.
+    from agreements import run_night as agreement_night
+    await start(agreement_night, f"{run_id}:agreements" if run_id else "agreement-months", "agreement-months")
     return {"accepted": True}
 
 

@@ -1254,3 +1254,8 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   Checking date filter uses the entry's own date (_date).
 - Tests: tests/test_p22_challan_hisaab.py (3), tests/test_p23_trip_register.py (5), T1 tests/test_p23_t1_iter431.py (13).
 - Known (same as Labour Register): a trip bill final Rejected keeps its trips locked (fix path = correct the bill).
+- 2.4a (Preview): backend usage_register.py (Book engine: party_of, entry_fields, edit/cancel, find/totals, usage_bill) + usage_billing.py
+  (one bill per site, katauti = discount); trip_register.py / trip_billing.py now thin TRIP book; kiraya_register.py (KIRAYA book: thing_no,
+  meter_start/end/used) + routers/kiraya_register.py (/api/kiraya-register/*), route policies operations.kiraya_register.*, Checking 'Kiraya'.
+  UI: components/trips/usageBooks.jsx (TRIP_BOOK, KIRAYA_BOOK), UsageRegister.jsx, UsageForm, UsageBillDialog; pages/KirayaRegisterPage.js.
+  Tests: tests/test_p24_kiraya_register.py (3), T1 tests/test_p24_t1_iter432.py (12).
