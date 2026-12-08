@@ -10,7 +10,7 @@ import json
 from datetime import datetime
 
 class ERPAPITester:
-    def __init__(self, base_url="https://labour-bill-preview--4qlzpful.preview.emergentagent.com"):
+    def __init__(self, base_url="https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"):
         self.base_url = base_url
         self.token = None
         self.company_id = None

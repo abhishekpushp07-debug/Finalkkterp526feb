@@ -9,7 +9,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(2200)
         print("Step 2: Logged in to XX0000")
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/challans/330e76a0-c470-43ef-a39e-5041ccac1060', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/challans/330e76a0-c470-43ef-a39e-5041ccac1060', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="convert-challan-btn"]', timeout=12000)
         await page.click('[data-testid="convert-challan-btn"]', force=True)
         print("Step 3: Opened conversion dialog")

@@ -28,7 +28,7 @@ async def run_test(page, output_dir, page_url):
         if not token_present:
             raise Exception("Login token not present after submit")
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/bills/6186dd9b-ff86-49fb-9ad1-7f50569db718', wait_until='networkidle')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/bills/6186dd9b-ff86-49fb-9ad1-7f50569db718', wait_until='networkidle')
         await page.wait_for_timeout(1000)
         print(f"Bill page navigation url: {page.url}")
 

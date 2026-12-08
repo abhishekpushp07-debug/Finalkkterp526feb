@@ -5,7 +5,7 @@ consumption(5MT cement), GRN(200CFT sand@SB), reorder level, rate comparison bil
 """
 import requests, json, sys
 
-API = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
+API = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

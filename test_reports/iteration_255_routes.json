@@ -917,7 +917,7 @@
     {
       "user": "JO2026/9000000209",
       "route": "/bills",
-      "ended_url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/bills",
+      "ended_url": "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/bills",
       "shows_no_perm": true,
       "error_boundary": false,
       "blank": false,
@@ -927,7 +927,7 @@
     {
       "user": "JO2026/9000000209",
       "route": "/payments",
-      "ended_url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/payments",
+      "ended_url": "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/payments",
       "shows_no_perm": true,
       "error_boundary": false,
       "blank": false,
@@ -937,7 +937,7 @@
     {
       "user": "FU1750/9017532604",
       "route": "/bills/new",
-      "ended_url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/bills/new",
+      "ended_url": "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/bills/new",
       "shows_no_perm": true,
       "error_boundary": false,
       "blank": false,
@@ -947,7 +947,7 @@
     {
       "user": "JO2026/9000000206",
       "route": "/bills/new",
-      "ended_url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/bills/new",
+      "ended_url": "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/bills/new",
       "shows_no_perm": true,
       "error_boundary": false,
       "blank": false,

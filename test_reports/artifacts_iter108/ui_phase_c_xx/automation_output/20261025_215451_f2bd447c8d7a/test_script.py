@@ -8,7 +8,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=25000)
         print('XX Step 1 PASS: login success')
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/challans', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/challans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="challans-page"]', timeout=20000)
         await page.wait_for_timeout(1200)
 

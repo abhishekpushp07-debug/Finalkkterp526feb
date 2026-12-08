@@ -1,5 +1,5 @@
 async def run_test(page, output_dir, page_url):
-    base_url = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
+    base_url = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
     owner_code = "XX0000"
     owner_phone = "1"
     emp_phone = "9000000126"

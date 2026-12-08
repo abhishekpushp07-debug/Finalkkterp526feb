@@ -36,3 +36,13 @@ Owner gave full technical authority. Only new cost / irreversible steps go to hi
   stages, each stage its own pay mix (fixed / sq ft / attendance / any mix, e.g. half roof sq ft + half roof attendance);
   stages typed by hand OR taken from Work Programme (progress shown, billing manual). Separate ledger per deal + combined ledger.
   A Labour Register entry without a deal must land in a default deal. Old Deals tab to be removed (test phase).
+
+- GOLDEN RULES PART 2 (owner 2026-12-08, never ask again):
+  - NEVER ask the owner questions. Analyse and decide yourself (full authority). If something truly needs him, park it in
+    /app/plan/plan_round_2026-12-08.md "Owner ke aane par" and ask on his visit; never stop work because of a question.
+  - Keep working pocket by pocket until all work is done. Every pocket belongs to a phase; a pocket never disturbs another pocket.
+  - Do not rush, give your best, be very sensitive to what is built: last phase, lightest + most powerful platform.
+  - FILTERS: be flexible everywhere (e.g. site filter = many sites, never a silent reset to All).
+  - RECENT FIRST: every screen with a list of transactions (dashboard drilldowns, ledgers, bills, CA Master Book / audit ...)
+    gets a "Recent First" button at the top right. It only flips the order on screen; numbers, totals, report logic and exports untouched.
+

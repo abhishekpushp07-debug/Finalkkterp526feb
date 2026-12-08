@@ -81,7 +81,7 @@ async def run_test(page, output_dir, page_url):
         # Mobile flow
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(1200)
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/reports', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="simple-reports-home"]', timeout=20000)
         await page.wait_for_timeout(1200)
         print("PASS: Mobile reports page loaded")

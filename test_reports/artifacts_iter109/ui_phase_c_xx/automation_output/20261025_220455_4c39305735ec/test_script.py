@@ -12,7 +12,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(2500)
         print("Step 2: Login submitted")
 
-        await page.goto(f"https://labour-bill-preview--4qlzpful.preview.emergentagent.com/challans/{challan_id}")
+        await page.goto(f"https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/challans/{challan_id}")
         await page.wait_for_timeout(1800)
         if await page.locator('[data-testid="approve-challan-btn"]').count() > 0:
             await page.click('[data-testid="approve-challan-btn"]', force=True)
@@ -21,7 +21,7 @@ async def run_test(page, output_dir, page_url):
         else:
             print("Step 3: Approve button not shown (already approved/converted)")
 
-        await page.goto("https://labour-bill-preview--4qlzpful.preview.emergentagent.com/challans")
+        await page.goto("https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/challans")
         await page.wait_for_selector('[data-testid="challans-page"]', timeout=15000)
         await page.wait_for_timeout(2000)
 
@@ -47,7 +47,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="conversion-cancel-button"]', force=True)
         await page.wait_for_timeout(1000)
 
-        await page.goto(f"https://labour-bill-preview--4qlzpful.preview.emergentagent.com/challans/{challan_id}")
+        await page.goto(f"https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/challans/{challan_id}")
         await page.wait_for_selector('[data-testid="challan-no"]', timeout=15000)
         await page.click('[data-testid="convert-challan-btn"]', force=True)
         await page.wait_for_selector('[data-testid="challan-conversion-dialog"]', timeout=8000)

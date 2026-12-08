@@ -14,7 +14,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(12000)
         print(f"Step 2: Logged in, current URL: {page.url}")
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/p2', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/p2', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="p2-dashboard-page"]', timeout=15000)
         print("Step 3: P2 dashboard loaded")
 
@@ -97,7 +97,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter159_ui/automation_output/20261027_092809_a6e04324c644/p2_mobile_after_resize_390x844.jpeg', type="jpeg", quality=40, full_page=False)
 
         # Fresh mobile load check
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/p2', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/p2', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="p2-dashboard-page"]', timeout=15000)
         await page.wait_for_timeout(1000)
         overflow_fresh_mobile = await page.evaluate('''() => ({

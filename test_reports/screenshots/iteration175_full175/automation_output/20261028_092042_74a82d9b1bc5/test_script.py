@@ -2,7 +2,7 @@ async def run_test(page, output_dir, page_url):
     try:
         await page.set_viewport_size({"width": 1920, "height": 1080})
         page.on("console", lambda msg: print(f"CONSOLE: {msg.type}: {msg.text}"))
-        await page.goto("https://labour-bill-preview--4qlzpful.preview.emergentagent.com", wait_until="domcontentloaded")
+        await page.goto("https://kkt-construction-erp--0j3lwram.preview.emergentagent.com", wait_until="domcontentloaded")
         await page.wait_for_timeout(1500)
         title = await page.title()
         print(f"Page title: {title}")

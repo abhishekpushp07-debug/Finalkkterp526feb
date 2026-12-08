@@ -9,7 +9,7 @@ async def run_test(page, output_dir, page_url):
 
         async def check_link(report_name, href_piece, screenshot):
             try:
-                await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/detailed')
+                await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/reports/detailed')
                 await page.wait_for_timeout(2600)
                 if await page.get_by_text(report_name, exact=True).count() > 0:
                     await page.get_by_text(report_name, exact=True).first.click(force=True)

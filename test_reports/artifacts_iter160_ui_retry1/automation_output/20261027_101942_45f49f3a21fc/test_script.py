@@ -1,6 +1,6 @@
 async def run_test(page, output_dir, page_url):
     try:
-        backend_url = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
+        backend_url = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
 
         await page.set_viewport_size({"width": 1920, "height": 800})
         print("Step 1: Desktop viewport set (1920x800)")

@@ -40,5 +40,5 @@
   "retest_needed": true,
   "should_main_agent_self_test": true,
   "context_for_next_testing_agent": "Use /app/backend/tests/test_iteration101_deployment_readiness.py as regression baseline. Public root/assets/env-config/spa refresh/login dashboard are green. Primary blocker for deployment readiness is /api/readyz still returning 503 warming_up.",
-  "rca of the issue": "Reproduction: GET https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/readyz after startup returns HTTP 503 with reason warming_up while /api/health and /api/livez are 200. Probable cause: readiness file/gate is not being marked complete in running process lifecycle, despite startup warm logs and successful app traffic."
+  "rca of the issue": "Reproduction: GET https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/api/readyz after startup returns HTTP 503 with reason warming_up while /api/health and /api/livez are 200. Probable cause: readiness file/gate is not being marked complete in running process lifecycle, despite startup warm logs and successful app traffic."
 }

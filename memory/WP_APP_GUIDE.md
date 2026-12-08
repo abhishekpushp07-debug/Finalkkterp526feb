@@ -4,7 +4,7 @@
 # Sample responses: GET /api/docs/wp-samples
 
 ===============================================================================
-BASE URL: https://labour-bill-preview--4qlzpful.preview.emergentagent.com
+BASE URL: https://kkt-construction-erp--0j3lwram.preview.emergentagent.com
 AUTH: POST /api/auth/login {"company_code":"3345","phone":"9876543210"}
 HEADER: Authorization: Bearer <token>
 ===============================================================================

@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-API_URL="https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
+API_URL="https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
 TOKEN=$(curl -s -X POST "${API_URL}/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"company_code":"0001","phone":"9000000001"}' \

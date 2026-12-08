@@ -10,7 +10,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=25000)
         print("Step 2: Logged in")
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/salary/slips')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/salary/slips')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=20000)
         print("Step 3: Salary slips page opened")
 
@@ -39,7 +39,7 @@ async def run_test(page, output_dir, page_url):
         else:
             print("Step 4: No payable slips found")
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/advances')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/advances')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=20000)
         print("Step 6: Staff advances page opened")
 

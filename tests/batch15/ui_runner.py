@@ -1,7 +1,7 @@
 import json
 JS=open('/app/tests/batch15/ui_check.js').read()
 AL=json.load(open('/app/tests/batch15/ui_alerts.json'))
-B='https://labour-bill-preview--4qlzpful.preview.emergentagent.com'
+B='https://kkt-construction-erp--0j3lwram.preview.emergentagent.com'
 async def run(page, R, phone='9017532522', shots=False, prefix=''):
     errs=[]; caps={}
     page.on("pageerror", lambda e: errs.append(str(e)))

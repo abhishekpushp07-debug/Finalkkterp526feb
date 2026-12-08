@@ -4,7 +4,7 @@ import json, re, time
 txt = open('/app/memory/test_credentials.md').read()
 m = re.search(r"TEST_LOGIN_PIN\s*[:=]\s*`?(\d{4})`?", txt)
 pin = m.group(1) if m else ""
-URL = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
+URL = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
 out = {}
 try:
     await page.set_viewport_size({"width": 412, "height": 800})

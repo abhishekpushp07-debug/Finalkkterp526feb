@@ -11,7 +11,7 @@ async def run_test(page, output_dir, page_url):
         print("Step M2: Logged in")
 
         # Check existing mobile payment before creating
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-payments-page"]', timeout=20000)
 
         existing = await page.evaluate('''async () => {
@@ -60,7 +60,7 @@ async def run_test(page, output_dir, page_url):
             print("Step M4 skipped: mobile payment already exists")
 
         # Verify list + overflow
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-payments-page"]', timeout=20000)
         overflow = await page.evaluate('''() => ({
           htmlScrollWidth: document.documentElement.scrollWidth,

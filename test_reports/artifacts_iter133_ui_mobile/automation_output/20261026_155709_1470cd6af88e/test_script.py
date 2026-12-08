@@ -15,7 +15,7 @@ async def run_test(page, output_dir, page_url):
         print("Step 2: Logged in on mobile")
 
         # Loan interest mobile
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/loan-interest')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/reports/loan-interest')
         await page.wait_for_selector('[data-testid="source-report-selection-trigger"]', timeout=10000)
         await page.click('[data-testid="source-report-selection-trigger"]', force=True)
         await page.wait_for_timeout(200)
@@ -34,7 +34,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter133_ui_mobile/automation_output/20261026_155709_1470cd6af88e/mobile_loan_interest_390x844.jpeg', type="jpeg", quality=40, full_page=False)
 
         # Bank book mobile
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/bank-book')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/reports/bank-book')
         await page.wait_for_selector('[data-testid="source-report-selection-trigger"]', timeout=10000)
         await page.click('[data-testid="source-report-selection-trigger"]', force=True)
         await page.wait_for_timeout(200)
@@ -53,7 +53,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Step 4c: Mobile bank overflow sw={overflow_bank['sw']} cw={overflow_bank['cw']}")
 
         # Site cost mobile
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/site-cost')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/reports/site-cost')
         await page.wait_for_selector('[data-testid="source-report-selection-trigger"]', timeout=10000)
         await page.click('[data-testid="source-report-selection-trigger"]', force=True)
         await page.wait_for_timeout(200)

@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://labour-bill-preview--4qlzpful.preview.emergentagent.com
-SWAGGER: https://labour-bill-preview--4qlzpful.preview.emergentagent.com/docs
-OPENAPI: https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://kkt-construction-erp--0j3lwram.preview.emergentagent.com
+SWAGGER: https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/docs
+OPENAPI: https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

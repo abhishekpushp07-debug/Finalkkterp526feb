@@ -1,0 +1,177 @@
+<analysis>**original_problem_statement**: Continue developing SitePe/KKT construction ERP (). Preserve existing accounting and operational functionality. Execute Kharcha simplification, strict typing, and resolving outstanding pockets (cron orphans, inventory report defect, speed, exports) in small, isolated, carefully tested pockets. 
+**PRODUCT REQUIREMENTS & RULES**: 
+1. Preview-only writes. Only **ST7301** and **WA2606** are writable test companies. 
+2. Business entries begin **1 January 2027**. 
+3. Pehle mujhe batao, phir hatao (Inform user before removing features). 
+4. 3–6 measurable checks per pocket; stop the same check after 3 failures. 
+5. For new issues, always ask: Are you seeing this issue on the preview or on the production?
+6. Never disclose credentials, PINs, or tokens. Preserve permissions, privacy, audit history, and reversals.
+
+**User's preferred language**: The user communicates heavily in **Hindi/Hinglish** (e.g., Pehle mujhe batao, phir hatao, Detail guide likho kya kya baki hai krna. Fir fork krenge). You MUST INSTRUCT the next agent to respond in the user's preferred language (Hindi/Hinglish).
+
+**what currently exists?**: A React 19 + FastAPI + MongoDB ERP app with heavily customized access policies (via ). Current focus is on report optimization, bug fixes (inventory reports, cron jobs), and implementing Phase 1, 2 & 3 of Kharcha simplification. The app is now published to a LIVE PRODUCTION environment.
+
+**Last working item**: 
+- Last item agent was working: Compiling a detailed guide/roadmap (P0, P1, P2 priorities) for the next fork, detailing pending Live checks, speed optimizations, export functionality, and test suite cleanups.
+- Status: NOT STARTED (Next agent needs to pick up from the P0 items in the guide)
+- Agent Testing Done: Y (Iteration 444 passed for previous inventory & cron fixes)
+- Which testing method agent to use: testing_agent / screenshot_tool / send_to_deployer (for production read-only checks)
+- User Testing Done: N
+
+**All Pending/In progress Issue list**:
+Issue 1: Production (Live) Environment Verification (P0)
+- Attempted fixes: N/A (Fresh task post-deployment)
+- Next debug checklist: Use  (READ ONLY) to verify: 1) 5 orphaned cron runs are marked interrupted. 2) Post Jan 1, 2027 night job is done and email sent. 3) Checking list database indexes are created. 4) Monday email 3 sabse slow reports line works.
+- Why fix this issue: To ensure the recent cron/index/email fixes function correctly in the newly deployed live environment without manual DB modification.
+- Status: NOT STARTED
+- Is recurring issue: N
+- Should Test frontend/backend/both after fix: backend (via deployer logs)
+- Blocked on other issue: NA
+
+Issue 2: Minor UI bugs in Inventory Reports (Iteration 444 regressions)
+- Attempted fixes: N/A
+- Next debug checklist:  (Fix decimal precision to 2 digits for Qty/Value; ensure Movement tab date picker uses the custom calendar component, not native ).
+- Why fix this issue: Formatting anomalies found during latest testing iteration.
+- Status: NOT STARTED
+- Is recurring issue: N
+- Should Test frontend/backend/both after fix: frontend
+
+Issue 3: Dashboard (R13) Parity Differences
+- Attempted fixes: N/A
+- Next debug checklist: Investigate 5 substantive differences across 240 calls in dashboard parity. 
+- Why fix this issue: Parity must be 100% before claiming simplification success.
+- Status: NOT STARTED
+- Is recurring issue: Y
+- Should Test frontend/backend/both after fix: backend
+
+Issue 4: Site Inactive Broad Test Tool Failure
+- Attempted fixes: Deactivate/reactivate cycle proved monetary values didn't change.
+- Next debug checklist: Update .
+- Why fix this issue: The test tool fails because status-change audit history entries are counted as differences. The tool needs to ignore valid audit trail additions.
+- Status: NOT STARTED
+- Is recurring issue: Y
+- Should Test frontend/backend/both after fix: backend
+
+Issue 5: Stale Route Inventories
+- Attempted fixes: N/A
+- Next debug checklist: Re-run routing coverage to update ,  and the coverage matrix.
+- Why fix this issue: Fails CI/guard tests due to old inventory mapping.
+- Status: NOT STARTED
+- Is recurring issue: Y
+- Should Test frontend/backend/both after fix: backend
+
+**In progress Task List**:
+Task 1: Legacy Mutating Test Suites
+- Where to resume:  (suites currently skipping 32 tests due to stale fixtures/non-writable company scope).
+- What will be achieved with this: Restore automated testing reliability by mapping them exclusively to ST7301/WA2606.
+- Status: NOT STARTED
+- Should Test frontend/backend/both after fix: backend
+- Blocked on something: N/A
+
+Task 2: Cleanup of read-only company test entries
+- Where to resume: Database cleanup (2 manual backups, 6 command rows, 10 audit rows generated in a read-only company by faulty legacy tests).
+- What will be achieved with this: Restores DB integrity.
+- Status: USER VERIFICATION PENDING (Must take explicit haan / approval from user before deleting).
+- Should Test frontend/backend/both after fix: N/A
+- Blocked on something: User Approval
+
+**Upcoming and Future Tasks**
+Upcoming Tasks:
+- Task 1 (P1): Speed Optimizations: Implement Brotli compression and improve dropdown rendering performance.
+- Task 2 (P1): Missing Exports: Add TDS Register PDF export, Site Cost Excel/PDF, Real Stock Status export with 'as-on' date, and Site filters for P2 & CI.
+- Task 3 (P1): Detailed Reports Export Verification: Open and verify Excel/PDF functionality for the remaining 11 Detailed Reports (Bills & Payments already done).
+- Task 4 (P1): Inventory Movement Tab Filter Check: Test UI with site & date combined filters.
+- Task 5 (P1): Large Drilldown Popups (Section C).
+- Task 6 (P1): CA buttons visual on-screen verification.
+
+Future Tasks:
+- Task 7 (P2): Complete the 2-4x LOC reduction and apply strict typing/discriminated unions across the remaining project modules.
+
+**Completed work in this session**
+- Fixed  structure mapping in  (Resolved zero items bug).
+- Fixed orphaned  claims and deferral logic in .
+- Corrected explicit access policy () for export buttons.
+- Updated frontend dependencies () to support export libraries (, ).
+
+**Earlier issues found/mentioned but not fixed**
+Issue 1: Playwright login timeout on PIN entry
+- Debug checklist: Frontend E2E tests ( for PIN fields). Check screenshot tool interaction with .
+- Why to solve this issue and what will be achieved with this: Restores automated screenshot E2E capability for protected routes.
+- Should Test frontend/backend/both after fix: frontend (screenshot tool)
+- Is recurring issue: Y
+
+**Known issue recurrence from previous fork**
+- Issue recurrence in previous fork: Legacy test suites acting on read-only databases causing false failures and data leakage. 
+- Recurrence count: 2
+- Status: NOT STARTED
+
+**Code Architecture**
+- : React 19, Tailwind, Shadcn. Uses explicit-access-plugin for build-time policy validation. 
+- : FastAPI, MongoDB. Uses  for DB injection,  for company locks.
+- : Cron definitions ().
+
+**Key Technical Concepts**
+- Hot-reload active, supervisor-managed (Frontend: 3000, Backend: 8001).
+- Frontend served via ; UI structural changes require yarn run v1.22.22
+info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command..
+- Authentication: Company Code + Phone + 4-digit PIN. (Credentials in ).
+- Two Environments: PREVIEW (for dev/writes) and PRODUCTION (read-only diagnostics via deployer tool).
+
+**key DB schema**
+- : {run_id, status, created_at}
+- : {txn_date, item_id, site_id, quantity, avg_rate, value}
+
+**changes in tech stack**
+- Added export specific typing/deps to  (, , etc).
+
+**All files of reference**
+-  (Updated data mapping)
+-  (Export fixes)
+-  (Cron job fixes)
+-  (Auth policies updated)
+- , ,  (Project trackers)
+-  (Latest test run)
+
+**Areas that need refactoring**
+- Legacy test suites in  require updating to point exclusively to writable environments (ST7301/WA2606) and modernized fixtures.
+
+**key api endpoints**
+-  (NEVER call this during tests, triggers live jobs for all companies)
+- 
+- 
+
+**Critical Info for New Agent**
+1. **LIVE PRODUCTION ALERT**: The app has been published to production. **NEVER make direct writes or deployments to production**. If an issue is reported, ALWAYS ask: *Are you seeing this issue on the preview or on the production?* Use  (READ-ONLY) to diagnose production issues.
+2. For testing/building, exclusively use ST7301 and WA2606 companies on Preview.
+3. NEVER delete business data or read-only test artifacts without explicit user permission (Pehle mujhe batao, phir hatao).
+4. ALWAYS run yarn run v1.22.22
+info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command. inside  after UI changes, as the preview serves from .
+
+**documents and test reports created in this job**
+- 
+
+**Last 10 User Messages and any pending HUMAN messages**
+- Message 129: System notification of deployment to production and user requested a detailed task list/guide for the next fork. (Completed: Assistant provided guide in Message 130). Pending Human Action: Provide authorization to delete read-only test garbage data.
+
+**Project Health Check:**
+- Broken: Legacy automated test suites; PIN locator UI timeout in E2E screenshot testing.
+- Mocked: N/A
+
+**3rd Party Integrations**
+- Upstash Redis Cache (External Redis REST URL) — requires User API Key
+- Emergent Object Storage (Supabase logic) — uses Emergent managed configuration
+- Emergent Email (owner_mail.py) — uses Emergent managed configuration
+- Clerk Auth skill — available for authentication logic modifications
+
+**Testing status**
+- Testing agent used after significant changes: YES
+- Troubleshoot agent used after agent stuck in loop: NO
+- Test files created: None
+- Known regressions: Decimal rendering regression (6 decimals instead of 2) in Inventory reports, native date picker overriding custom component.
+
+**Credentials to test flow:**
+Check . (CEO credentials:  and  with NO PIN required).
+
+**What agent forgot to execute**
+- The agent successfully diagnosed the missing UI export buttons and data mapping but forgot to fix the 6-decimal rounding issue and the native date picker UI bug mentioned in the  testing report before finishing the task.
+- The agent compiled the P0-P2 task list but did not execute the Live production validations (using ) which was flagged as priority 0.</analysis>

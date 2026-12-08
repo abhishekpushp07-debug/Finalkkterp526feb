@@ -29,7 +29,7 @@ async def run_test(page, output_dir, page_url):
         if not data.get('loanId'):
             raise Exception('No loan fixture found')
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/payments/new')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/payments/new')
         await page.wait_for_timeout(1200)
 
         overflow_desktop = await page.evaluate("""() => {
@@ -86,7 +86,7 @@ async def run_test(page, output_dir, page_url):
         print('Step 3: Loan split payment saved')
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/payments/new')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/payments/new')
         await page.wait_for_timeout(1200)
         await page.mouse.wheel(0, 1500)
         await page.wait_for_timeout(250)

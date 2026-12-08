@@ -11,7 +11,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_load_state('networkidle', timeout=30000)
         print(f"Logged in mobile URL: {page.url}")
 
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/salary/slips', wait_until='networkidle')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/salary/slips', wait_until='networkidle')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=15000)
         print("Salary slips mobile page opened")
 

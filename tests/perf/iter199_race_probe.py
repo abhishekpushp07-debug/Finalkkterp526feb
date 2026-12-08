@@ -1,5 +1,5 @@
 import requests, uuid, concurrent.futures as cf
-B = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api"
+B = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/api"
 h = {"Authorization": "Bearer " + requests.post(f"{B}/auth/login", json={"company_code": "PE9301", "phone": "9093010001"}).json()["token"]}
 SITE, PARTY = "a7dea39b-f68a-48a4-9c75-ddb32e70d5c5", "a641eaf2-3b39-4525-b14d-b94f3dc5140f"
 def body(a):

@@ -93,7 +93,7 @@ async def run_test(page, output_dir, page_url):
         await page.unroute('**/api/auth/me', me_503)
 
         # Jump login for error cases
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/login', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/login', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
 
         await page.fill('[data-testid="login-company-code"]', code_text)
@@ -136,7 +136,7 @@ async def run_test(page, output_dir, page_url):
         await page.unroute('**/api/auth/login', login_abort)
 
         # Invalid short code message in employee signup
-        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
+        await page.goto('https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
         await page.fill('[data-testid="employee-signup-company-code"]', 'AB12')
         await page.fill('[data-testid="employee-signup-name"]', 'Short Code User')
         await page.fill('[data-testid="employee-signup-phone"]', '93456713403')
@@ -147,7 +147,7 @@ async def run_test(page, output_dir, page_url):
 
         # Overflow checks on mobile
         for path in ['/login', '/signup/company', '/signup/employee']:
-          await page.goto(f'https://labour-bill-preview--4qlzpful.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+          await page.goto(f'https://kkt-construction-erp--0j3lwram.preview.emergentagent.com{path}', wait_until='domcontentloaded')
           await page.wait_for_timeout(500)
           overflow = await page.evaluate("""() => ({
             body: document.body.scrollWidth > window.innerWidth,

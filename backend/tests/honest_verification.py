@@ -4,7 +4,7 @@ Real transactions in every module. Manual math vs ERP. Failures stay failures.
 """
 import requests, json, sys, time
 
-API = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
+API = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
 PASS = 0; FAIL = 0; BUGS = []
 
 def check(name, expected, actual, tol=0.5):
