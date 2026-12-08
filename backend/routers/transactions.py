@@ -23,6 +23,7 @@ def kept_items(before, request):
     """Items an old entry already carries for the same party: an edit may keep them; only newly added items are checked."""
     return [line.get("item_id") for line in before.get("line_items", [])] if before.get("party_id") == request.party_id else []
 from payment_reversals import PaymentReversalRequest, reverse_payment
+from paid_from import add_paid_from
 from deposit_refunds import DepositRefundRequest
 from materialized_changes import on_source_change
 from conversion_models import ChallanConversionRequest
@@ -731,10 +732,9 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
     party = await db.parties.find_one({"id": payment["party_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
     payment["party_name"] = party["name"] if party else None
     if payment.get("bank_account_id"):
-        bank = await db.bank_accounts.find_one(
-            {"id": payment["bank_account_id"], "company_id": user["company_id"]},
-            {"_id": 0, "bank_name": 1, "name": 1})
-        payment["bank_name"] = (bank.get("bank_name") or bank.get("name")) if bank else None
+        bank = await db.bank_accounts.find_one({"id": payment["bank_account_id"], "company_id": user["company_id"]}, {"_id": 0, "bank_name": 1, "name": 1, "account_no": 1}) or {}
+        payment["bank_name"] = bank.get("bank_name") or bank.get("name")
+        payment["bank_account_last4"] = str(bank.get("account_no") or "")[-4:] or None
     if payment.get("cash_wallet_id"):
         wallet = await db.roznamcha_wallets.find_one({"id": payment["cash_wallet_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
         payment["cash_wallet_name"] = wallet["name"] if wallet else None
@@ -1629,10 +1629,8 @@ async def get_verification_audit(module: Optional[str] = None, entity_id: Option
 # ═══ LEDGERS ═══
 
 @router.get("/ledgers/{party_id}")
-async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(require_permission("ledger_view")), page: int = 1, page_size: int = 500):
-    """Party ledger with optional site filter. site_ids = comma-separated site IDs.
-    include_links=true (requires FF_LEDGER_INCLUDE_LINKS ON): adds entity_id + entity_type to each entry.
-    """
+async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(require_permission("ledger_view")), page: int = 1, page_size: int = 500, paid_from: bool = False):
+    """Party ledger; site_ids = comma-separated site IDs; paid_from=true adds 'Kis bank se' to each payment row (screen only)."""
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
     if page < 1 or not 1 <= page_size <= 10000:
@@ -1640,15 +1638,15 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
 
     if party.get("party_type") == "staff":
         from staff_financials import staff_party_ledger
-        return await staff_party_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
-
-    if party.get("party_type") == "lender":
+        ledger = await staff_party_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+    elif party.get("party_type") == "lender":
         from lender_ledger import lender_ledger
-        return await lender_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
-
-    # Every bills-and-payments party (supplier, labour, subcontractor, government, bank, custom) uses the dated trade statement.
-    from trade_ledger import trade_ledger
-    return await trade_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+        ledger = await lender_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+    else:
+        # Every bills-and-payments party (supplier, labour, subcontractor, government, bank, custom) uses the dated trade statement.
+        from trade_ledger import trade_ledger
+        ledger = await trade_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+    return await add_paid_from(user["company_id"], ledger) if paid_from else ledger
 
 
 @router.get("/ledgers/{party_id}/export/{fmt}")

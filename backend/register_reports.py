@@ -438,7 +438,7 @@ async def detailed_register(kind, user, start, end, sites, page=1, limit=25, *, 
         summary = bill_summary(rows, internal)
         amount = summary["invoice_amount"]
     elif kind == "payments":
-        summary = payment_totals(rows)
+        summary = {**payment_totals(rows), "by_bank": grouped(rows, "bank_account", extra=pay_split)}
         amount = summary["net_paid_amount"]
     else:
         summary = {**challan_summary(rows), "internal_transfer_challan_count": len(internal), "internal_transfer_amount": total(internal)}

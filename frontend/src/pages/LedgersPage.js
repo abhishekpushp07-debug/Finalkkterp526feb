@@ -307,7 +307,7 @@ const LedgersPage = () => {
     try {
       const dr   = dateRangeRef.current;
       const sids = siteIdsRef.current;
-      const params = frozenParams ? { ...frozenParams } : { include_links: true };
+      const params = frozenParams ? { ...frozenParams } : { include_links: true, paid_from: true };
       if (!frozenParams) {
         if (dr?.from) params.from_date = dr.from;
         if (dr?.to) params.to_date = dr.to;
@@ -337,7 +337,7 @@ const LedgersPage = () => {
     const site = query.get('site'), from = query.get('from') || '', to = query.get('to') || '';
     if (site) setSelectedSiteIds([site]);
     setPreset('custom'); setCustomFrom(from); setCustomTo(to);
-    loadLedger(party, 1, { include_links: true, ...(from ? { from_date: from } : {}), ...(to ? { to_date: to } : {}), ...(site ? { site_ids: site } : {}) });
+    loadLedger(party, 1, { include_links: true, paid_from: true, ...(from ? { from_date: from } : {}), ...(to ? { to_date: to } : {}), ...(site ? { site_ids: site } : {}) });
   }, [loadLedger]);
 
   const resetFilters = () => {
@@ -383,11 +383,11 @@ const LedgersPage = () => {
       [settleStat === 'DUE' ? 'Amount Due' : settleStat === 'ADVANCE' ? 'Advance Paid' : 'Status', money(settleStat === 'DUE' ? dueAmount : settleStat === 'ADVANCE' ? advAmount : 0),
         settleStat === 'DUE' ? 'We owe them' : settleStat === 'ADVANCE' ? 'They owe us' : 'Net balance zero'], [],
       ['Account Summary'], ['Card', 'Amount', 'Note'], ...cards.map(([label, value, note]) => [label, money(value), note]), [],
-      [`Transactions (${rows.length})`], ['Date', 'Reference', 'Type', 'Site', 'Source / event', 'Debit', 'Credit', 'Balance', 'Dr / Cr', 'Remarks'],
+      [`Transactions (${rows.length})`], ['Date', 'Reference', 'Type', 'Site', 'Source / event', 'Debit', 'Credit', 'Balance', 'Dr / Cr', 'Remarks', 'Kis bank se'],
       ...rows.map(entry => [formatDate(entry.date), entry.ref_no || '', typeLabel(entry.type) || '', entry.site_name || '',
         `${entry.description || ''}${entry.effect_amount != null ? ` · ${formatCurrency(entry.effect_amount)}` : ''}`,
         entry.debit ? money(entry.debit) : '', entry.credit ? money(entry.credit) : '', money(Math.abs(entry.balance || 0)),
-        entry.balance > 0 ? 'Dr' : entry.balance < 0 ? 'Cr' : '', entry.remarks || '']),
+        entry.balance > 0 ? 'Dr' : entry.balance < 0 ? 'Cr' : '', entry.remarks || '', entry.paid_from || '']),
     ] }]);
   };
 

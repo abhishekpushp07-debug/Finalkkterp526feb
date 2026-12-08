@@ -2276,19 +2276,33 @@
     "line": 351,
     "code": "onChange={v=>setF('party_ids',v)}"
   },
-  "pages/DetailedReportsPage.js:FilterPanel:MultiSelectDropdown:3d8ee4921ff0": {
+  "pages/DetailedReportsPage.js:Pick:MultiSelectDropdown:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "pages/DetailedReportsPage.js",
+    "owner": "Pick",
+    "line": 247,
+    "code": "onChange={onChange}"
+  },
+  "pages/DetailedReportsPage.js:FilterPanel:Pick:3d8ee4921ff0": {
     "action": "local",
     "file": "pages/DetailedReportsPage.js",
     "owner": "FilterPanel",
-    "line": 363,
+    "line": 397,
     "code": "onChange={v=>setF('party_types',v)}"
   },
-  "pages/DetailedReportsPage.js:FilterPanel:MultiSelectDropdown:c5261c2bd526": {
+  "pages/DetailedReportsPage.js:FilterPanel:Pick:c5261c2bd526": {
     "action": "local",
     "file": "pages/DetailedReportsPage.js",
     "owner": "FilterPanel",
-    "line": 375,
+    "line": 398,
     "code": "onChange={v=>setF('payment_modes',v)}"
+  },
+  "pages/DetailedReportsPage.js:FilterPanel:Pick:af778eda55ef": {
+    "action": "local",
+    "file": "pages/DetailedReportsPage.js",
+    "owner": "FilterPanel",
+    "line": 399,
+    "code": "onChange={v=>setF('bank_ids',v)}"
   },
   "pages/DetailedReportsPage.js:FilterPanel:MultiSelectDropdown:0fb53bce295f": {
     "action": "local",

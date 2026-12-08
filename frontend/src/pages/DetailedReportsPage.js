@@ -145,7 +145,8 @@ const cardFacts = card => {
   const party   = card.party_name||card.staff_name||card.counterparty_name||card.paid_to||'';
   const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||card.site_split||'';
   const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||(minus ? card.entry : '')||'').replace(/_/g,' ');
-  return { refNo, date, amount, minus, party, site, module };
+  const bank    = card.mode === 'cash' ? 'Cash' : card.bank_display || '';
+  return { refNo, date, amount, minus, party, site, module, bank };
 };
 
 const TxnCard = ({ card, reportId }) => {
@@ -156,7 +157,7 @@ const TxnCard = ({ card, reportId }) => {
 
   const mainFields = Object.entries(card).filter(([k]) => !SKIP_KEYS.has(k) && !Array.isArray(card[k]) && typeof card[k] !== 'object');
   const lineItems  = card.line_items || card.items || [];
-  const { refNo, date, amount, minus, party, site, module } = cardFacts(card);
+  const { refNo, date, amount, minus, party, site, module, bank } = cardFacts(card);
   const isUnchk = card.checked_status === 'unchecked';
   const isRejected = card.checked_status === 'rejected';
   const cardId  = card.id || card.source_id;
@@ -182,6 +183,7 @@ const TxnCard = ({ card, reportId }) => {
               {date && formatDate(date)}
               {site && <> · {site}</>}
               {party && <> · {party}</>}
+              {reportId === 'payments' && bank && <span data-testid={`txn-card-${cardId}-bank`}> · {bank}</span>}
             </p>
             {card.reversal_link && <p data-testid={`txn-card-${cardId}-link`} style={{ fontSize:10,fontWeight:700,color:minus?'#be123c':'#64748b',margin:'2px 0 0' }}>{card.reversal_link}</p>}
           </div>
@@ -240,6 +242,12 @@ const TxnCard = ({ card, reportId }) => {
 };
 
 /* ─────────── FilterPanel — generic, configurable per-report ─────────── */
+const LABEL = { fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' };
+const Pick = ({ label, options, value, onChange, all, testId }) => <div><label style={LABEL}>{label}</label>
+  <MultiSelectDropdown options={options} selected={value||[]} onChange={onChange} placeholder={all} allLabel={all} data-testid={testId} /></div>;
+// Payments: total of every bank (and Cash) for the filters on screen; the same rows go in the Excel / PDF summary.
+const BankTotals = ({ rows, pal }) => <div data-testid="detailed-bank-totals" style={{ display:'flex',flexWrap:'wrap',gap:8 }}>
+  {rows.map((b, i) => <span key={b.bank_account} data-testid={`detailed-bank-total-${i}`} style={{ fontSize:11,fontWeight:700,padding:'5px 10px',borderRadius:10,background:'#fff',border:`1px solid rgba(${pal.shadow},0.2)`,color:'#334155' }}>{b.bank_account} · {b.count} · <b style={{ color:pal.accent }}>{formatCurrency(b.amount)}</b></span>)}</div>;
 const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -250,6 +258,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
   const [itemList, setItemList]       = useState([]);
   const [incomeSrcs, setIncomeSrcs]   = useState([]);
   const [rozCats, setRozCats]         = useState([]);
+  const [banks, setBanks]             = useState([]);
   // FIX CM-C002: Use dynamic party types from hook
   const { partyTypes: hookPT } = usePartyTypes();
   const dynPartyTypes = [...hookPT.map(pt => ({ value: pt.code, label: pt.label })), { value: 'other', label: 'Other' }];
@@ -269,9 +278,8 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
         }
         if (reportId === 'payments') {
           const ptypes = filters.party_types?.length ? filters.party_types : [];
-          const r = await api.get('/api/detailed-reports/filter-options/party-types',
-            ptypes.length ? { params: { party_type: ptypes[0] } } : {});
-          setParties(r.data.parties || []);
+          const [r, b] = await Promise.all([api.get('/api/detailed-reports/filter-options/party-types', ptypes.length ? { params: { party_type: ptypes[0] } } : {}), api.get('/api/bank-accounts').catch(() => ({ data: {} }))]);
+          setParties(r.data.parties || []); setBanks(b.data.accounts || []);
         }
         if (reportId === 'p2-deals') {
           const r = await api.get('/api/detailed-reports/filter-options/party-types');
@@ -308,6 +316,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
   const itemOptions   = itemList.map(i=>({ value:i.id, label:`${i.name}${i.unit?` (${i.unit})`:''}` }));
   const rozCatOptions = rozCats.map(c=>({ value:c, label:c }));
   const srcOptions    = incomeSrcs.map(s=>({ value:s, label:s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) }));
+  const bankOptions   = banks.map(b=>({ value:b.id, label:`${b.bank_name||b.account_name||'Bank'}${b.account_no ? ` - ${String(b.account_no).slice(-4)}` : ''}` }));
 
   const setF = (key, val) => setFilters(f => ({ ...f, [key]: val }));
 
@@ -384,29 +393,12 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
             </div>
           )}
 
-          {/* Party Type (payments) */}
-          {reportId === 'payments' && (
-            <div>
-              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Party Type</label>
-              <MultiSelectDropdown
-                options={dynPartyTypes} selected={filters.party_types||[]}
-                onChange={v=>setF('party_types',v)}
-                placeholder="All Types" allLabel="All Types"
-              />
-            </div>
-          )}
-
-          {/* Payment Mode (payments) */}
-          {reportId === 'payments' && (
-            <div>
-              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Payment Mode</label>
-              <MultiSelectDropdown
-                options={PAYMENT_MODES} selected={filters.payment_modes||[]}
-                onChange={v=>setF('payment_modes',v)}
-                placeholder="All Modes" allLabel="All Modes"
-              />
-            </div>
-          )}
+          {/* Party Type, Payment Mode and Bank (payments) */}
+          {reportId === 'payments' && <>
+            <Pick label="Party Type" options={dynPartyTypes} value={filters.party_types} onChange={v=>setF('party_types',v)} all="All Types" />
+            <Pick label="Payment Mode" options={PAYMENT_MODES} value={filters.payment_modes} onChange={v=>setF('payment_modes',v)} all="All Modes" />
+            <Pick label="Bank" options={bankOptions} value={filters.bank_ids} onChange={v=>setF('bank_ids',v)} all="All Banks" testId="detailed-filter-bank" />
+          </>}
 
           {/* Challan Status (challans) */}
           {reportId === 'challans' && (
@@ -660,7 +652,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
 const defaultFilters = () => {
   const fy = DATE_PRESETS[0].get();
   return { datePreset:'this_fy', date_from:fy.from, date_to:fy.to, site_ids:[], checked:'all',
-           bill_types:[], party_ids:[], party_types:[], payment_modes:[], challan_status:[],
+           bill_types:[], party_ids:[], party_types:[], payment_modes:[], bank_ids:[], challan_status:[],
            expense_types:[], categories:[], staff_ids:[], month:'', income_sources:[],
            source_sites:[], dest_sites:[], statuses:[], item_ids:[], txn_types:[],
            p2_txn_type:'deals', loan_txn_type:'loans', loan_statuses:[], fd_bg_type:'all',
@@ -688,6 +680,7 @@ const buildParams = (reportId, filters, page) => {
     if (filters.party_ids?.length)    p.party_ids     = filters.party_ids.join(',');
     if (filters.party_types?.length)  p.party_types   = filters.party_types.join(',');
     if (filters.payment_modes?.length)p.payment_modes = filters.payment_modes.join(',');
+    if (filters.bank_ids?.length)     p.bank_ids      = filters.bank_ids.join(',');
   }
   if (EXPENSE_REPORT_IDS.has(reportId)) { if (filters.expense_types?.length) p.expense_types = filters.expense_types.join(','); }
   if (reportId === 'roznamcha')       { if (filters.categories?.length) p.categories = filters.categories.join(','); }
@@ -743,12 +736,13 @@ const DetailedExport = ({ rpt, filters, summary, pal }) => {
         cards.push(...(res.data.cards || []));
         pages = res.data.pages || 1;
       }
-      const rows = cards.map(c => { const f = cardFacts(c); return [f.refNo, f.date ? formatDate(f.date) : '', f.party, f.site, f.module, typeof f.amount === 'number' ? f.amount : '', c.checked_status || '']; });
+      const isPay = rpt.id === 'payments';
+      const rows = cards.map(c => { const f = cardFacts(c); return [f.refNo, f.date ? formatDate(f.date) : '', f.party, f.site, f.module, typeof f.amount === 'number' ? f.amount : '', c.checked_status || '', ...(isPay ? [f.bank] : [])]; });
       const period = [filters.date_from && formatDate(filters.date_from), filters.date_to && formatDate(filters.date_to)].filter(Boolean).join(' to ');
-      const totals = [['Records', rows.length], ...(summary?.total_amount ? [['Total Amount', summary.total_amount]] : [])];
+      const totals = [['Records', rows.length], ...(summary?.total_amount ? [['Total Amount', summary.total_amount]] : []), ...(summary?.by_bank || []).map(b => [`Bank: ${b.bank_account}`, b.amount])];
       await exportSummaryDetail(fmt, { filename: `detailed_${rpt.id}`, title: rpt.name, period,
         summary: { totals, head: ['Type', 'Records', 'Amount'], rows: byType(rows, rpt.name) },
-        detail: { head: ['Ref No', 'Date', 'Party', 'Site', 'Type', 'Amount', 'Checking'], rows } });
+        detail: { head: ['Ref No', 'Date', 'Party', 'Site', 'Type', 'Amount', 'Checking', ...(isPay ? ['Bank'] : [])], rows } });
     } catch (error) { toast.error(error.response?.data?.detail || 'Export failed'); }
     finally { setBusy(false); }
   };
@@ -858,6 +852,7 @@ const DetailedReportsPage = () => {
 
         {/* One filter panel: Period, Site, Party and report-specific options */}
         <FilterPanel reportId={activeRpt.id} sites={sites} filters={filters} setFilters={setFilters} onApply={handleApply} pal={pal}/>
+        {activeRpt.id === 'payments' && summary?.by_bank?.length > 0 && <BankTotals rows={summary.by_bank} pal={pal} />}
 
         {/* Cards */}
         {!sourceReport && cards.length > 0 && canPermission(user, 'reports.export.export') && <DetailedExport rpt={activeRpt} filters={filters} summary={summary} pal={pal} />}

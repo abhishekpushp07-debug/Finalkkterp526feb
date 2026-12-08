@@ -176,6 +176,10 @@ Har pocket ke saath likha hai ki aapko kya dikhega.
 - 3D.7 Tracking: is quarter vs pichhle quarter ki tulna.
 - 3D.8 Naya kharcha lagega, isliye aapki alag haan ke baad hi: voice entry (ElevenLabs), paas ke region mein tez cache.
 
+## Aapke aane par (kaam nahi rukta)
+- 1A.1 Live jaanch: platform ka tool is fork ko Live se jod nahi pa raha ("deployment not found"). App ke baare mein kuch galat nahi mila; baad mein dobara koshish.
+
+
 ## Assumptions (jo faisle bina pooche liye gaye)
 - **Kram:**
   - Phase 1 ka kram: attachment ke kaam (bank, kataution, receivables) Recent First se pehle, jaisa aapne kaha.

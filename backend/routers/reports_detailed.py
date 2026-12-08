@@ -1,8 +1,4 @@
-"""
-Detailed Reports Router — Full transaction views for every ERP module.
-Canonical logic reference: /app/memory/canonical_logic.md
-Each endpoint maps exactly to its ERP module (sidebar) with proper filters.
-"""
+"""Detailed Reports Router: every ERP module's transactions with its own filters (canonical logic: /app/memory/canonical_logic.md)."""
 import re
 from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
@@ -68,6 +64,7 @@ async def detailed_payments(
     party_ids:      Optional[str] = None,
     party_types:    Optional[str] = None,  # supplier,labour_contractor,subcontractor,staff,lender
     payment_modes:  Optional[str] = None,  # cash,bank,upi,cheque,neft,rtgs
+    bank_ids:       Optional[str] = None,  # comma-separated bank account ids; any number of banks
     checked:        Optional[str] = None,
     date_from:      Optional[str] = None,
     date_to:        Optional[str] = None,
@@ -80,7 +77,7 @@ async def detailed_payments(
     """D02: every payment (cancelled + its minus reversal row) as a card; totals = the Payment Register (L04/Q22/F03)."""
     from register_reports import detailed_register
     return await detailed_register("payments", user, date_from, date_to, sites, page, limit, keyword=keyword, amount_min=amount_min,
-                                   amount_max=amount_max, party_ids=party_ids, party_types=party_types, modes=payment_modes, checked=checked)
+                                   amount_max=amount_max, party_ids=party_ids, party_types=party_types, modes=payment_modes, bank_ids=bank_ids, checked=checked)
 
 
 # ── 3. GOVT RECEIPTS ──────────────────────────────────────────────────────────

@@ -96,6 +96,9 @@ const BillDetail = ({ detail }) => (
   </div>
 );
 
+const SMALL = { fontSize:11,color:'#64748b',margin:'2px 0 0',overflowWrap:'anywhere' };
+const paidFrom = d => (d.is_cash ? ['Cash', d.cash_wallet_name || d.wallet_name] : [d.bank_name || 'Bank', d.bank_account_last4 && `a/c ••${d.bank_account_last4}`]).filter(Boolean).join(d.is_cash ? ' — ' : ' · ');
+
 const PaymentDetail = ({ detail }) => (
   <div className="space-y-3">
     <TdsPartsCard payment={detail} />
@@ -105,22 +108,17 @@ const PaymentDetail = ({ detail }) => (
         <p style={{ fontSize:20,fontWeight:900,color:'#059669',margin:0 }}>{formatCurrency(detail.amount)}</p>
       </div>
       <div style={{ padding:'12px',background:'rgba(5,150,105,0.05)',borderRadius:10,border:'1px solid rgba(5,150,105,0.1)' }}>
-        <p style={{ fontSize:10,fontWeight:700,color:'#94a3b8',margin:'0 0 3px',textTransform:'uppercase' }}>Mode</p>
-        <p style={{ fontSize:14,fontWeight:700,color:'#059669',margin:0 }}>{detail.is_cash ? 'Cash' : 'Bank Transfer'}</p>
-        {detail.reference_no && <p style={{ fontSize:11,color:'#64748b',margin:'2px 0 0' }}>Ref: {detail.reference_no}</p>}
+        <p style={{ fontSize:10,fontWeight:700,color:'#94a3b8',margin:'0 0 3px',textTransform:'uppercase' }}>Kis bank se</p>
+        <p style={{ fontSize:14,fontWeight:700,color:'#059669',margin:0,overflowWrap:'anywhere' }} data-testid="checking-payment-paid-from">{paidFrom(detail)}</p>
+        <p style={SMALL} data-testid="checking-payment-date">Date: {formatDate(detail.payment_date)}</p>
+        {detail.reference_no && <p style={SMALL} data-testid="checking-payment-utr">UTR / Ref: {detail.reference_no}</p>}{detail.cheque_no && <p style={SMALL} data-testid="checking-payment-cheque">Cheque: {detail.cheque_no}</p>}
       </div>
     </div>
-    {detail.bill_references?.length > 0 && (
-      <div>
-        <p style={{ fontSize:11,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6 }}>Against Bills</p>
-        {detail.bill_references.map((br,i)=>(
-          <div key={i} style={{ display:'flex',justifyContent:'space-between',padding:'6px 10px',background:'rgba(5,150,105,0.04)',borderRadius:8,marginBottom:4 }}>
-            <span style={{ fontSize:12,fontWeight:600,color:'#0f172a' }}>{br.bill_no||br.bill_id}</span>
-            <span style={{ fontSize:12,fontWeight:700,color:'#059669' }}>{formatCurrency(br.amount)}</span>
-          </div>
-        ))}
-      </div>
-    )}
+    {detail.bill_references?.length > 0 && <div>
+      <p style={{ fontSize:11,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6 }}>Against Bills</p>
+      {detail.bill_references.map((br,i)=>(<div key={i} style={{ display:'flex',justifyContent:'space-between',padding:'6px 10px',background:'rgba(5,150,105,0.04)',borderRadius:8,marginBottom:4 }}>
+        <span style={{ fontSize:12,fontWeight:600,color:'#0f172a' }}>{br.bill_no||br.bill_id}</span><span style={{ fontSize:12,fontWeight:700,color:'#059669' }}>{formatCurrency(br.amount)}</span></div>))}
+    </div>}
   </div>
 );
 
