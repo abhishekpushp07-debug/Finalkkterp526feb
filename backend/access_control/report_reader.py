@@ -269,17 +269,6 @@ class ReportCacheProxy:
         return await self.cache.get_or_compute(self.scoped_key(key), company_id, compute, ttl=ttl)
 
 
-async def scoped_profit(company_id, **kwargs):
-    from profit_engine import calculate_profit
-    ids = current_report_sites()
-    if ids:
-        supplied = kwargs.get("site_ids")
-        if supplied and not set(supplied).issubset(ids):
-            raise HTTPException(403, "Profit scope exceeds assigned sites")
-        kwargs["site_ids"] = supplied or ids
-    return await calculate_profit(company_id, **kwargs)
-
-
 async def scoped_profit_by_site(company_id, **kwargs):
     from profit_engine import calculate_profit_by_site
     return await calculate_profit_by_site(company_id, site_ids=current_report_sites() or None, **kwargs)

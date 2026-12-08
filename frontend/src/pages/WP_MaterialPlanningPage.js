@@ -20,7 +20,6 @@ const WP_MaterialPlanningPage = () => {
   const [stageId, setStageId] = useState('');
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [newItem, setNewItem] = useState({ item_id: '', item_name: '', uom: '', expected_qty: 0, expected_rate: 0, target_qty: 0, target_rate: 0 });
 

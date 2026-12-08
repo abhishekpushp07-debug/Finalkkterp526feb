@@ -409,12 +409,6 @@ export const outstandingAPI = {
 };
 
 // Salary API
-export const salaryAPI = {
-  getEntries: (params) => api.get(`${API}/salary/entries`, { params }),
-  createEntry: (data) => api.post(`${API}/salary/entries`, data),
-  getSiteResolution: (staffPartyId) => api.get(`${API}/salary/site-resolution/${staffPartyId}`),
-};
-
 // Saved Filters API
 export const savedFiltersAPI = {
   list: (page) => api.get(`${API}/saved-filters`, { params: { page } }),

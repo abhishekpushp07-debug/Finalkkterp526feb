@@ -2,10 +2,9 @@
 Real Stock Status Report — Premium card-based report for Work Programme.
 One endpoint returns everything: KPI blocks + item cards.
 """
-from fastapi import APIRouter, Depends, Query
-from typing import Optional, List
+from fastapi import APIRouter, Depends
+from typing import Optional
 from collections import defaultdict
-from datetime import datetime, timezone
 
 from deps import db, get_current_user
 from rejected_rule import counting
@@ -39,7 +38,6 @@ async def real_stock_status(
     # Get all items
     all_items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "unit": 1}).to_list(None)
     item_map = {i["id"]: i for i in all_items}
-    item_name_map = {i["name"]: i for i in all_items}
 
     # ═══ STOCK DATA ═══
     stock_q = {"company_id": cid, "site_id": {"$in": filter_site_ids}}

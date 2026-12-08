@@ -8,7 +8,7 @@ from typing import Optional
 from datetime import datetime, timezone
 import uuid
 
-from deps import db, get_current_user, require_permission, create_audit_log
+from deps import db, get_current_user, require_permission
 
 router = APIRouter(prefix="/api/bill-types", tags=["Bill Types"])
 

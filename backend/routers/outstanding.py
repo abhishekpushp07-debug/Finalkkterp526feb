@@ -3,12 +3,12 @@ Outstanding Payables & Receivables Router — Universal, filterable, correct.
 """
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from typing import Optional, List
+from typing import Optional
 from datetime import datetime, timezone
 from collections import defaultdict
 import uuid
 
-from deps import db, get_current_user, require_permission, serialize_doc
+from deps import db, get_current_user, serialize_doc
 from rejected_rule import counted, counting
 from transaction_queries import site_scope
 

@@ -2,7 +2,7 @@
 Database Models for Construction ERP
 """
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional, Any
+from typing import List, Optional
 from datetime import datetime, timezone
 from enum import Enum
 import uuid
@@ -182,22 +182,6 @@ class Item(BaseModel):
     hsn_code: Optional[str] = None
     category: Optional[str] = None
     description: Optional[str] = None
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class BankAccount(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    bank_name: str
-    account_name: str
-    account_no: str
-    ifsc_code: str
-    branch: Optional[str] = None
-    opening_balance: float = 0.0
-    opening_balance_date: Optional[datetime] = None
     status: str = "active"
     created_by: str
     created_at: datetime = Field(default_factory=utc_now)
@@ -383,206 +367,7 @@ class Loan(BaseModel):
     updated_by: Optional[str] = None
     updated_at: datetime = Field(default_factory=utc_now)
 
-class InterestEntry(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    loan_id: str
-    entry_no: str
-    period_start: datetime
-    period_end: datetime
-    principal_outstanding: float = 0.0
-    interest_amount: float = 0.0
-    is_paid: bool = False
-    payment_id: Optional[str] = None
-    checked_status: CheckedStatus = CheckedStatus.UNCHECKED
-    checked_by: Optional[str] = None
-    checked_at: Optional[datetime] = None
-    checker_comment: Optional[str] = None
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_by: Optional[str] = None
-    updated_at: datetime = Field(default_factory=utc_now)
-
-# Cash/Advance Management
-class StaffAdvance(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    advance_no: str
-    advance_date: datetime
-    staff_party_id: str
-    amount: float = 0.0
-    bank_account_id: Optional[str] = None
-    is_cash: bool = True
-    purpose: Optional[str] = None
-    status: str = "outstanding"  # outstanding, settled, partially_settled
-    settled_amount: float = 0.0
-    remarks: Optional[str] = None
-    checked_status: CheckedStatus = CheckedStatus.UNCHECKED
-    checked_by: Optional[str] = None
-    checked_at: Optional[datetime] = None
-    checker_comment: Optional[str] = None
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_by: Optional[str] = None
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class SiteCashAllocation(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    allocation_no: str
-    allocation_date: datetime
-    from_staff_party_id: str
-    to_site_id: str
-    amount: float = 0.0
-    remarks: Optional[str] = None
-    checked_status: CheckedStatus = CheckedStatus.UNCHECKED
-    checked_by: Optional[str] = None
-    checked_at: Optional[datetime] = None
-    checker_comment: Optional[str] = None
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_by: Optional[str] = None
-    updated_at: datetime = Field(default_factory=utc_now)
-
-# Audit Log
-class AuditLog(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    entity_type: str  # e.g., "challan", "bill", "payment"
-    entity_id: str
-    action: str  # e.g., "create", "update", "delete"
-    user_id: str
-    user_name: str
-    before_data: Optional[dict] = None
-    after_data: Optional[dict] = None
-    changes: Optional[dict] = None
-    ip_address: Optional[str] = None
-    created_at: datetime = Field(default_factory=utc_now)
-
-# Number Series
-class NumberSeries(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    series_type: str  # challan, bill, payment, etc.
-    prefix: str
-    current_number: int = 0
-    financial_year: str  # e.g., "2024-25"
-
-
-
 # ==================== Smart Masters & Mappings ====================
-
-class UnitOfMeasurement(BaseModel):
-    """Standard units of measurement"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    name: str  # e.g., "Kilogram", "Bags", "Cubic Meter"
-    symbol: str  # e.g., "Kg", "Bags", "Cum"
-    unit_type: str  # weight, volume, count, length, area
-    conversion_factor: float = 1.0  # relative to base unit
-    base_unit_id: Optional[str] = None  # for conversion
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class ItemCategory(BaseModel):
-    """Item categories for grouping materials"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    name: str  # e.g., "Cement", "Steel", "Sand", "Electrical"
-    code: Optional[str] = None
-    parent_id: Optional[str] = None  # for sub-categories
-    description: Optional[str] = None
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class ItemUnitMapping(BaseModel):
-    """Valid units for each item"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    item_id: str
-    unit_id: str
-    is_primary: bool = False  # default unit for this item
-    conversion_factor: float = 1.0  # to primary unit
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-
-class ItemSupplierMapping(BaseModel):
-    """Which suppliers supply which items with rates"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    item_id: str
-    supplier_party_id: str  # party with type=supplier
-    unit_id: Optional[str] = None
-    last_rate: float = 0.0
-    min_order_qty: float = 0.0
-    lead_time_days: int = 0
-    is_preferred: bool = False
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class RateContract(BaseModel):
-    """Pre-negotiated rates with suppliers"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    contract_no: str
-    supplier_party_id: str
-    item_id: str
-    unit_id: str
-    rate: float
-    valid_from: datetime
-    valid_to: datetime
-    min_qty: float = 0.0
-    max_qty: Optional[float] = None
-    terms: Optional[str] = None
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class SitePartyMapping(BaseModel):
-    """Which parties are associated with which sites"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    site_id: str
-    party_id: str
-    relationship: str  # supplier, subcontractor, labour_contractor
-    is_active: bool = True
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-
-class ExpenseCategory(BaseModel):
-    """Standard expense categories"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    name: str  # e.g., "Fuel", "Travel", "Repairs"
-    code: Optional[str] = None
-    parent_id: Optional[str] = None
-    is_reimbursable: bool = False
-    requires_approval: bool = False
-    gl_code: Optional[str] = None  # for accounting
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
 
 class Vehicle(BaseModel):
     """Company or registered vehicles"""
@@ -594,20 +379,6 @@ class Vehicle(BaseModel):
     owner_type: str  # own, hired
     owner_party_id: Optional[str] = None  # if hired, link to party
     capacity: Optional[str] = None
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class LabourCategory(BaseModel):
-    """Types of labour with standard rates"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    name: str  # Mistry, Helper, Operator, Welder
-    code: Optional[str] = None
-    daily_rate: float = 0.0
-    overtime_rate: float = 0.0
     status: str = "active"
     created_by: str
     created_at: datetime = Field(default_factory=utc_now)
@@ -630,33 +401,6 @@ class Equipment(BaseModel):
     created_by: str
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)
-
-class CostCenter(BaseModel):
-    """Cost centers for expense categorization"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    name: str
-    code: str
-    site_id: Optional[str] = None
-    parent_id: Optional[str] = None
-    budget: float = 0.0
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-
-class HSNCode(BaseModel):
-    """GST HSN codes master"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=generate_id)
-    company_id: str
-    code: str  # e.g., "2523", "7213"
-    description: str
-    gst_rate: float = 18.0
-    status: str = "active"
-    created_by: str
-    created_at: datetime = Field(default_factory=utc_now)
 
 class Department(BaseModel):
     """Organizational departments"""

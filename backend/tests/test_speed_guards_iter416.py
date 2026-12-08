@@ -21,12 +21,12 @@ from auth_session_helper import login_session
 load_dotenv("/app/backend/.env")
 API = "http://localhost:8001/api"
 PERIOD = {"date_from": "2026-04-01", "date_to": "2026-12-05"}
-TRIP_BUDGET = {  # route: (most trips, before the speed plan)
+TRIP_BUDGET = {  # route: (most trips, before the speed plan); re-based 2026-12-08 for the Kharcha pockets' extra reads (same count at pre-refactor code)
     "/simple-reports/company/site-trace": (320, 862),
-    "/home/showcase": (290, 438),
-    "/dues-advance-book": (280, 428),
-    "/simple-reports/company/total-party-dues": (310, 539),
-    "/simple-reports/company/concurrent-parties": (280, 427),
+    "/home/showcase": (330, 438),
+    "/dues-advance-book": (315, 428),
+    "/simple-reports/company/total-party-dues": (316, 539),
+    "/simple-reports/company/concurrent-parties": (290, 427),
     "/auth/me": (7, 6),
     "/sites": (11, 9),
 }

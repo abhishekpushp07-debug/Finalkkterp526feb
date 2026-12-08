@@ -2,15 +2,11 @@
 Site Lifecycle V1 — Guard helper + status transition endpoint.
 Flag: FF_SITE_LIFECYCLE_V1 (default OFF).
 """
-from fastapi import APIRouter, HTTPException, Depends, Query
-from pydantic import BaseModel
-from typing import Optional
-from datetime import datetime, timezone
+from fastapi import APIRouter, HTTPException, Depends
 
-from deps import db
 from feature_flags import flag_enabled
 from site_status import money_counted
-from deps import get_current_user, require_permission, create_audit_log
+from deps import require_permission
 
 router = APIRouter(prefix="/api/sites", tags=["site_lifecycle"])
 

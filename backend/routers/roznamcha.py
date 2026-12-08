@@ -9,13 +9,12 @@ RULES:
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import Optional
 from datetime import datetime, timezone
-from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
-from wallet_sources import wallet_owner, get_wallet_source, balance_of, require_available, validate_cash, visible_wallet_query
+from wallet_sources import wallet_owner, get_wallet_source, balance_of, validate_cash, visible_wallet_query
 from material_movements import valid_site
 from ledger_periods import validate_period
 from supplier_settlement import money

@@ -3,7 +3,6 @@ CI Pipeline API — Nightly Regression Dashboard
 Endpoints for viewing test results, history, triggering runs, and health badges.
 """
 import asyncio
-import logging
 
 from fastapi import APIRouter, Depends, BackgroundTasks, Query
 

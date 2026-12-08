@@ -6,7 +6,6 @@ from deps import db, get_current_user
 from access_control.service import require_super
 from global_audit.service import clean
 from global_audit.names import SEARCH_CAP, id_names, records_named
-from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api/global-audit", tags=["Global Audit"])
 

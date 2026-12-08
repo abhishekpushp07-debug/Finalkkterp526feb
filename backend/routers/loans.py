@@ -13,7 +13,7 @@ from loan_calculations import ist_today, period_end as _period_end, period_inter
 from transaction_queries import assert_site_access, site_scope
 from materialized_changes import on_source_change
 from payment_sources import loan_site
-from loan_positions import loan_position, calculate_position, loan_sources, sources_for_loans
+from loan_positions import loan_position, calculate_position, sources_for_loans
 
 router = APIRouter(prefix="/api/loans-v2", tags=["Loans"])
 

@@ -3,9 +3,9 @@ Income from Other Source — Entry + 3 Reports.
 Sources: Service, Rental, Interest, Consultation, Commission, Other.
 Payment: Cash / Bank / Both. Site-linked. Advanced filters.
 """
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from typing import Optional, List
+from typing import Optional
 from datetime import datetime, timezone
 import uuid
 

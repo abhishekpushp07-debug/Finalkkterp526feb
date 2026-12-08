@@ -77,7 +77,7 @@ async def update_payment_type(type_id: str, request: PaymentTypeRequest, user: d
     # FIX F022: Prevent deactivating system payment types
     if existing.get("is_system") and request.is_active is False:
         raise HTTPException(400, "Cannot deactivate system payment type")
-    result = await db.payment_types.update_one(
+    await db.payment_types.update_one(
         {"id": type_id, "company_id": user["company_id"]},
         {"$set": {"name": request.name, "code": request.code, "description": request.description, "applicable_party_types": request.applicable_party_types, "is_active": request.is_active, "updated_at": datetime.now(timezone.utc).isoformat()}}
     )

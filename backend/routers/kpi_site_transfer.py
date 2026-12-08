@@ -2,7 +2,7 @@
 Site Transfer KPI Reports — 8 production-grade KPIs with advanced filters.
 Source site income, destination cost, depreciation impact, stock utilization, ageing, etc.
 """
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from typing import Optional
 from datetime import datetime, timezone
 from collections import defaultdict

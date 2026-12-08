@@ -1,6 +1,6 @@
 """Loan reports share the source-driven interest engine; current status is not a cutoff."""
 from fastapi import HTTPException
-from financial_report_common import complete, scoped, group, period_bounds, inside, known_sum, report
+from financial_report_common import complete, scoped, period_bounds, inside, known_sum, report
 from loan_positions import sources_for_loans, calculate_position
 from supplier_settlement import money
 

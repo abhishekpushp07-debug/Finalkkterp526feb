@@ -4,6 +4,8 @@ import { Bookmark, X, ChevronDown } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
+import { canPermission } from '../services/pagePolicies';
 
 /**
  * SavedFilters — Reusable component for saving/loading filter presets
@@ -17,8 +19,11 @@ export const SavedFilters = ({ page, currentFilters, onApply }) => {
   const [showSave, setShowSave] = useState(false);
   const [showList, setShowList] = useState(false);
   const [name, setName] = useState('');
+  const { user } = useAuth();
+  const canView = canPermission(user, 'operations.saved_filters.view');   // no right: no call (was a harmless 403)
 
   const load = async () => {
+    if (!canView) return;
     try {
       const res = await savedFiltersAPI.list(page);
       setSavedList(res.data?.filters || []);
@@ -26,7 +31,7 @@ export const SavedFilters = ({ page, currentFilters, onApply }) => {
   };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { load(); }, [page]);
+  useEffect(() => { load(); }, [page, canView]);
 
   const handleSave = async () => {
     if (!name.trim()) { toast.error('Enter a filter name'); return; }

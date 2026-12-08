@@ -8,7 +8,7 @@ Collection: ceo_support_tickets (NEW, no touch to existing)
 """
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from typing import Optional, List
+from typing import Optional
 from datetime import datetime, timezone, timedelta
 import uuid
 

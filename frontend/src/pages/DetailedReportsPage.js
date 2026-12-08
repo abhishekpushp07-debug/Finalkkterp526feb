@@ -70,14 +70,6 @@ const BILL_TYPES = [
   { value:'office_expense',    label:'Office Expense'    },
   { value:'site_transfer_bill',label:'Site Transfer Bill'},
 ];
-const PARTY_TYPES_DEFAULT = [
-  { value:'supplier',           label:'Supplier'          },
-  { value:'subcontractor',      label:'Subcontractor'     },
-  { value:'labour_contractor',  label:'Labour Contractor' },
-  { value:'staff',              label:'Staff'             },
-  { value:'lender',             label:'Lender'            },
-  { value:'other',              label:'Other'             },
-];
 const PAYMENT_MODES = [
   { value:'cash',  label:'Cash'  },
   { value:'bank',  label:'Bank'  },
@@ -307,7 +299,6 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
   const partyOptions  = parties.map(p=>({ value:p.id, label:p.name }));
   const staffOptions  = staffList.map(s=>({ value:s.id, label:`${s.name}${s.designation?` (${s.designation})`:''}` }));
   const itemOptions   = itemList.map(i=>({ value:i.id, label:`${i.name}${i.unit?` (${i.unit})`:''}` }));
-  const catOptions    = categories.map(c=>({ value:c, label:c }));
   const rozCatOptions = rozCats.map(c=>({ value:c, label:c }));
   const srcOptions    = incomeSrcs.map(s=>({ value:s, label:s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) }));
 

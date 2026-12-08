@@ -1310,3 +1310,23 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - R2 dead modules deleted (never imported/mounted; route table 1080 = 1080): report_pipelines.py, routers/company_report_v1.py, routers/async_export.py, routers/profit_settings.py, seed_data.py, wp_report_movements.py, canonical/ (backend, ~3.4k lines); frontend DealsTab.jsx, KistBillDialog.jsx, MetalGatewayCard.jsx, services/runtimeConfig.js, utils/theme.js + their manifest keys; their dead-only tests.
 - R3 pages/CompanyReportPage.js 2536 -> 1416 lines, findings 76 -> 22: removed the Part-A KPI UI that could never render (data.kpis always []), unused vars/imports. UI parity 0 differences. Added test ids company-modal-reset, company-filter-reset.
 - test_p21_jama_t1_iter430: Jama KPI found by label (Phase 3 added KPIs after it).
+
+## 2026-12-08 — Simplicity programme R4–R12 (Preview; iteration_441 all pass, 139/139 backend regression)
+- Owner 2026-12-08: "You are my CTO, decide yourself, never risk making it worse, never stop."
+- R4 CompanyReportPage.js 1416 -> 1171: removed the hidden spec/registry debug system (?debugSpec / ?debugCoverage, one extra API call on every load); deleted components/debug/DebugSpecPanel.js, utils/specCoverage.js. Modal Reset now refetches like the page Reset (company-modal-reset). UI parity 0 diff.
+- R5 backend: 54 never-referenced helper functions deleted (~780 lines; _retired_* in transactions / inventory / work_programme, unused validators, ledger_periods.period_opening ...). 139/139 regression tests pass.
+- R6 frontend: ~309 unused import specifiers removed in 84 files; dead exports SmartVehicleSelector, PremiumTableHeader, DRILL_GRID3, getDocumentStatus, siteTransferReportsAPI, refreshToken, unused FF_* constants.
+- R8 dashboard_widgets.py 954 -> 543: removed 5 switched-OFF endpoints (widget1_site_summary_v2, current_status_contract_v1/v2, current_status_registry_v1, current_status_v2) + their 5 flags + route policies.
+- R10 frontend: orphan pages with no link removed: WP_ReconciliationPage (its API was removed Feb 2026, page gave 404), SalaryEntryPage (/salary/old, old salary API). Backend old salary router (routers/salary.py, /api/salary alias) removed: no reader of salary_entries anywhere, data untouched.
+- R12 next-themes dependency removed (never imported).
+- Kept on purpose: Insights v1 API (read by site_inactive_proof on every site status change), Seed Center + CI dashboard (tests and admins use them).
+
+## 2026-12-08 — Simplicity R13–R15 + fixes found by the full regression (Preview)
+- R13 backend: 95 unused imports, dead local reads (one unused DB query in work-programme schedule summary), 285 lines of never-used classes/constants. Static check: every `from X import Y` and `module.attr` across backend resolves (tool /root/check_imports.py). Routes 1071 unchanged. GET parity: work_programme 1440/0, real_stock_status 80/0 (order noise only).
+- R14 frontend: 29 unused locals (PlaceholderPage, unused useNavigate/useAuth/useSite reads, unused lookup tables). Build OK.
+- R15 SavedFilters: no call to /api/saved-filters when the user lacks operations.saved_filters.view (S1 supervisor console 403 gone).
+- FIX (real, from Phase 3): Owner app Company Insights had 3 tabs / 57 KPIs vs website 4 tabs / 59 KPIs; added the Cumulative tab -> owner-app Report check ok=True again.
+- FIX D1: CEO sign-in compares the CEO code ignoring capitals (login box sends capitals). Wrong code still 401.
+- Stale tests re-based (deliberate rule changes / data growth, not code faults): checking pending lists use newest=True (p24b/p25/p26); iter422 advance figure = card (no fixed number); iter421 ledger closing minus un-billed challan rows (Kharcha Pocket 2); trial_checking skips owner retire of old deals; checking_edits treats stock-count approve fields as workflow; iter416 trip budgets re-based (same trip counts measured on pre-refactor code 4d17ee95, so the rise came from Kharcha pockets).
+- 360 px /company-report: measured 0 px overflow now (E item closed).
+

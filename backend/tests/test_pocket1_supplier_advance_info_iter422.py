@@ -9,7 +9,6 @@ SPAN = {"from_date": "2020-01-01", "to_date": "2026-12-31"}
 DSPAN = {"date_from": "2020-01-01", "date_to": "2026-12-31"}
 FY = {"date_from": "2026-04-01", "date_to": "2026-11-30"}
 # Total Expense moves with other tests' writes and with later pockets (Pocket 3 added contractor payments): every surface must equal the card.
-EXPECTED_ADV = 191261.0
 
 
 def get(s, path, **p):
@@ -45,7 +44,7 @@ def card(st):
 class TestCard:
     def test_company_totals(self, card):
         t = card["company_totals"]
-        assert t["advance_to_supplier"] == EXPECTED_ADV
+        assert t["advance_to_supplier"] > 0   # the figure moves with other tests' writes; every surface below must equal the card
         assert abs(t["total_expense"] - formula(t)) < 0.01
 
     def test_company_status(self, card):
@@ -59,7 +58,7 @@ class TestCard:
         assert not bad, bad
         bad_s = [(r["site_name"], r["status_value"], status_of(r)) for r in rows if abs(r["status_value"] - status_of(r)) > 0.01]
         assert not bad_s, bad_s
-        assert abs(sum(r.get("advance_to_supplier") or 0 for r in rows) - EXPECTED_ADV) < 0.01
+        assert abs(sum(r.get("advance_to_supplier") or 0 for r in rows) - card["company_totals"]["advance_to_supplier"]) < 0.01
 
 
 # --- Part B drilldown ---
@@ -72,10 +71,10 @@ class TestDrill:
         assert m["info_only"] is False
         assert not [r for r in d["rows"] if "advance to supplier" in str(r.get("source", "")).lower()]
 
-    def test_advance_drill(self, st):
+    def test_advance_drill(self, st, card):
         d = get(st, "/api/simple-reports/company/partb-drilldown", field="advance_to_supplier", **DSPAN)
-        assert d["meta"]["total"] == EXPECTED_ADV and d["meta"]["info_only"] is True
-        assert abs(sum(r.get("total_amount") or 0 for r in d["rows"]) - EXPECTED_ADV) < 0.01
+        assert d["meta"]["total"] == card["company_totals"]["advance_to_supplier"] and d["meta"]["info_only"] is True
+        assert abs(sum(r.get("total_amount") or 0 for r in d["rows"]) - card["company_totals"]["advance_to_supplier"]) < 0.01
 
     def test_site_level_drill(self, st, card):
         site = max(card["site_table"], key=lambda r: r.get("advance_to_supplier") or 0)
@@ -90,7 +89,7 @@ class TestAnalysis:
     def test_grand_totals_and_breakdown(self, st, card):
         an = get(st, "/api/simple-reports/company/detailed-analysis", **DSPAN)
         g = an["grand_totals"]
-        assert g["total_expense"] == card["company_totals"]["total_expense"] and g["advance_to_supplier"] == EXPECTED_ADV
+        assert g["total_expense"] == card["company_totals"]["total_expense"] and g["advance_to_supplier"] == card["company_totals"]["advance_to_supplier"]
         kpi = next(k for k in an["kpis"] if k.get("drilldown_type") == "expense_aggregate")
         assert kpi["expense_breakdown"]["supplier_advance_in_total"] == 0
         labels = [r.get("label", "") for blk in (kpi.get("drilldown_data") or kpi.get("breakdown") or []) if isinstance(blk, dict) for r in blk.get("rows", [])]

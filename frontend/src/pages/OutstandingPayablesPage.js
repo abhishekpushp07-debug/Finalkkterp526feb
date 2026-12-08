@@ -10,7 +10,6 @@ import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { todayIST } from '../utils/istDate';
 
-const API = '';
 
 const OutstandingPayablesPage = () => {
   const { sites } = useSite();

@@ -10,7 +10,7 @@ import asyncio
 import uuid
 import re
 
-from deps import db, get_current_user, require_permission, serialize_doc, create_audit_log
+from deps import db, get_current_user, require_permission, create_audit_log
 from access_control.service import require_super
 from master_changes import delete_master, in_use_map, live
 from item_identity import (unit_fields, category_fields, category_counts, party_categories, describe_items,

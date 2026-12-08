@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { InactiveChip, InactiveHeadingRow, SegmentSubtotalRow, useSiteSegment } from '../components/reports/InactiveSegment';
 import { siteCellKey } from '../components/reports/siteSegments';
@@ -191,7 +190,6 @@ const MiniChart = ({ data, xKey = 'month', yKey = 'amount' }) => {
 // ══════════════════════════════════════════════
 
 const ReportsCenterPage = () => {
-  const { user } = useAuth();
   const { sites } = useSite();
   const [catalog, setCatalog] = useState(null);
   const [activeSection, setActiveSection] = useState(null);

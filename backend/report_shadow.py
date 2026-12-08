@@ -26,13 +26,12 @@ Usage in endpoint:
 """
 import asyncio
 import json
-import hashlib
 import logging
 import random
 import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Any, Callable, Coroutine, Optional
+from typing import Any
 
 IST = timezone(timedelta(hours=5, minutes=30))
 SHADOW_LOG_DIR = Path("/app/ci/report_migration/shadow_logs")

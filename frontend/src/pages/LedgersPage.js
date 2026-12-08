@@ -52,12 +52,6 @@ const DATE_PRESETS = [
 
 const balanceSide = value => Math.abs(Number(value) || 0) < 0.005 ? 'Settled' : value > 0 ? 'Dr — We Owe' : 'Cr — They Owe';
 
-const PARTY_TYPES_FALLBACK = [
-  { value:'', label:'All Types' }, { value:'supplier', label:'Suppliers' },
-  { value:'subcontractor', label:'Subcontractors' }, { value:'labour_contractor', label:'Labour' },
-  { value:'staff', label:'Staff' }, { value:'lender', label:'Lenders' },
-];
-
 const POSITION_CARDS = [
   ['salary_payable', 'Salary payable', 'Entitlement − recovery − paid', 4], ['advance_outstanding', 'Advance outstanding', 'Staff owes · asset', 3],
   ['salary_entitled', 'Salary entitlement', 'This period', 6], ['salary_recovered_net', 'Recovered from salary', 'Advance recovery · noncash', 6],

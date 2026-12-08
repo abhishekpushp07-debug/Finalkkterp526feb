@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import { Plus, Eye, Filter, Shield, Link2, DollarSign, Pencil, Trash2 } from 'lucide-react';
@@ -43,7 +43,6 @@ const deleteBlock = b => (b.status !== 'ACTIVE' ? 'This BG is closed: it cannot 
 const BG_REJECTED = ['bg_master', 'bg_charges'];
 
 const BGPage = () => {
-  const navigate = useNavigate();
   const [sourceParams] = useSearchParams();
   const [intent, setIntent] = useState(sourceParams.get('intent') || '');
   const [intentKey, setIntentKey] = useState(0);

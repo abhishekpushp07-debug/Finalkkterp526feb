@@ -3,18 +3,16 @@ Comprehensive Reports Router - 60 Reports across 5 Sections
 Each report queries real data from MongoDB collections.
 FIX: B003 — Uses shared deps.py DB connection + cached auth
 """
-from fastapi import APIRouter, Depends, Query, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from collections import defaultdict
-import io
 
-from deps import db as raw_db, get_current_user, get_payable_party_types, get_labour_party_types
+from deps import db as raw_db, get_current_user
 from site_status import counted_sites
 from access_control.report_reader import (ReportDBProxy, ReportCacheProxy, current_report_sites,
-    scoped_profit as calculate_profit, scoped_profit_by_site as calculate_profit_by_site)
+    scoped_profit_by_site as calculate_profit_by_site)
 from cache import report_cache as raw_report_cache, cache_key
 from rejected_rule import counting
 from old_pl_kharcha import PERF_NOTE, old_pl_rule
@@ -357,7 +355,7 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
 @router.get("/projects/cost-analysis")
 async def project_cost(project_id: str = None, period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
     """Report 27: recognised cost (Q06/E02 population) by bill type, cost kind, daily kharch category and site."""
-    from site_cost_split_report import cost_split, OTHER_LABELS
+    from site_cost_split_report import cost_split
     sd, ed = get_date_range(period, from_date, to_date)
     start, end = sd.isoformat()[:10], ed.isoformat()[:10]
     src, table, summary, other = await cost_split(user, None, start, end, project_id)

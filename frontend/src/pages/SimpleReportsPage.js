@@ -37,7 +37,6 @@ const SourceReportLinks = () => {
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const ICONS = { suppliers: Truck, sites: Building2, people: Users, company: TrendingUp, payments: CreditCard };
-const COLORS = { suppliers: 'from-orange-600 to-orange-800', sites: 'from-sky-600 to-sky-800', people: 'from-violet-600 to-violet-800', company: 'from-teal-600 to-teal-800', payments: 'from-rose-600 to-rose-800' };
 const SECTION_PALS = { suppliers: PALETTE[2], sites: PALETTE[6], people: PALETTE[1], company: PALETTE[0], payments: PALETTE[4] };
 
 // ── Helper: Labeled MultiSelectDropdown for sub-report filters ──
@@ -50,14 +49,6 @@ const MSD = ({ label, options, value, onChange, testId, placeholder = "All", onS
 // Typing in a filter searches the whole master list, not only the first page.
 const searchSuppliers = partySearcher({ types: ['supplier', 'subcontractor', 'labour_contractor'] });
 const searchParties = partySearcher({ withType: true });
-
-// ── Tile ──
-const Tile = ({ label, value, isCurrency = true }) => (
-  <div style={{ background: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)', borderRadius: 12, padding: '12px 14px', border: '1px solid rgba(13,148,136,0.15)' }} data-testid={`tile-${label}`}>
-    <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{label}</p>
-    <p style={{ fontSize: 15, fontWeight: 900, color: '#0d9488', margin: 0, letterSpacing: '-0.02em' }}>{isCurrency ? formatReportMoney(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
-  </div>
-);
 
 // ── Report Table (unchecked = RED) ──
 const ReportTable = ({ data: given, maxRows = 200, countsOnly = false }) => {
@@ -105,7 +96,6 @@ const ReportTable = ({ data: given, maxRows = 200, countsOnly = false }) => {
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════
 const SimpleReportsPage = () => {
-  const { user } = useAuth();
   const { sites } = useSite();
   const inactiveSites = useInactiveSites();
   const [catalog, setCatalog] = useState(null);
@@ -186,7 +176,6 @@ const SimpleReportsPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (report) loadReport(report); }, []);
 
-  const siteOptions = (sites || []).map(s => ({ value: s.id, label: s.name }));
   const supplierOptions = parties.filter(p => ['supplier','subcontractor','labour_contractor'].includes(p.party_type)).map(p => ({ value: p.id, label: p.name }));
   const partyOptions = parties.map(p => ({ value: p.id, label: `${p.name} (${(p.party_type||'').replace('_',' ')})` }));
   const itemOptions = items.map(i => ({ value: i.id, label: i.name }));

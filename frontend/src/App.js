@@ -123,7 +123,6 @@ const FDPage                 = lazyRetry(() => import('./pages/FDPage'));
 const BGPage                 = lazyRetry(() => import('./pages/BGPage'));
 const FDBGReportsPage        = lazyRetry(() => import('./pages/FDBGReportsPage'));
 const P2ReportsPage          = lazyRetry(() => import('./pages/P2ReportsPage'));
-const SalaryEntryPage        = lazyRetry(() => import('./pages/SalaryEntryPage'));
 const SalaryHomePage         = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.SalaryHomePage })));
 const StaffMasterPage        = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.StaffMasterPage })));
 const PayrollRunPage         = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.PayrollRunPage })));
@@ -143,7 +142,6 @@ const WP_MatrixPage          = lazyRetry(() => import('./pages/WP_MatrixPage'));
 const WP_StageDetailPage     = lazyRetry(() => import('./pages/WP_StageDetailPage'));
 const WP_BOQPage             = lazyRetry(() => import('./pages/WP_BOQPage'));
 const WP_MaterialPlanningPage= lazyRetry(() => import('./pages/WP_MaterialPlanningPage'));
-const WP_ReconciliationPage  = lazyRetry(() => import('./pages/WP_ReconciliationPage'));
 const WP_ReportsPage         = lazyRetry(() => import('./pages/WP_ReportsPage'));
 const RealStockStatusPage    = lazyRetry(() => import('./pages/RealStockStatusPage'));
 const WP_ApprovalsPage       = lazyRetry(() => import('./pages/WP_ApprovalsPage'));
@@ -310,13 +308,6 @@ const CeoGuard = () => {
 };
 
 // Placeholder pages for modules not yet fully implemented
-const PlaceholderPage = ({ title, description }) => (
-  <div className="glass-card p-8 text-center animate-slide-in">
-    <h1 className="text-2xl font-bold text-slate-800 mb-2">{title}</h1>
-    <p className="text-slate-500">{description}</p>
-  </div>
-);
-
 function AppRoutes() {
   return (
     <Suspense fallback={<PageLoader />}>
@@ -439,7 +430,6 @@ function AppRoutes() {
         <Route path="salary/payments" element={<SalaryPaymentsPage />} />
         <Route path="salary/ledger" element={<StaffLedgerPage />} />
         <Route path="salary/reports" element={<SalaryReportsPage />} />
-        <Route path="salary/old" element={<SalaryEntryPage />} />
         <Route path="other-income" element={<OtherIncomePage />} />
         <Route path="other-expenses" element={<OtherExpensesPage />} />
         <Route path="company-report" element={<CompanyReportPage />} />
@@ -515,7 +505,6 @@ function AppRoutes() {
         <Route path="work-programme/stage/:stageId" element={<WP_StageDetailPage />} />
         <Route path="work-programme/boq/:siteId" element={<WP_BOQPage />} />
         <Route path="work-programme/materials/:siteId" element={<WP_MaterialPlanningPage />} />
-        <Route path="work-programme/reconciliation/:siteId" element={<WP_ReconciliationPage />} />
         <Route path="work-programme/reports" element={<WP_ReportsPage />} />
         <Route path="work-programme/reports/real-stock-status" element={<RealStockStatusPage />} />
         <Route path="work-programme/approvals" element={<WP_ApprovalsPage />} />

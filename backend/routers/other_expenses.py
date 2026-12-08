@@ -2,7 +2,7 @@
 Other Expenses — Aggregates all non-supplier costs from different modules.
 Sources: Daily Kharch, Loan Interest, Salary, Wallet/Roznamcha, P2 Commission, BG Charges.
 """
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from typing import Optional
 from collections import defaultdict
 from datetime import datetime, timezone

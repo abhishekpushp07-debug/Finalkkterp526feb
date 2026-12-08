@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 from typing import Optional
 from datetime import datetime, timezone, timedelta
 from deps import db, get_current_user
-from materialization import rebuild_range, get_summary_range
+from materialization import rebuild_range
 
 router = APIRouter(prefix="/api/admin", tags=["Admin Summary"])
 

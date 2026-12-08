@@ -2,12 +2,11 @@
 Site Pe - Main FastAPI Application
 Fully modularized: Only Settings routes remain here. All other modules in /routers/.
 """
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
-from typing import Optional
 from datetime import datetime, timezone
-import os, uuid, time, logging, re, asyncio
+import os, time, logging, asyncio
 import fast_json
 fast_json.install()
 
@@ -22,8 +21,7 @@ if not perf_logger.handlers:
 _BOOT_TS = time.time()
 
 from deps import (
-    db, client, get_current_user, require_permission,
-    create_audit_log, UPLOAD_DIR, SERVICE_ROLE
+    db, client, get_current_user, SERVICE_ROLE
 )
 
 # Create the main app
@@ -235,10 +233,6 @@ async def dashboard_alias(user: dict = Depends(get_current_user)):
     """Alias: redirects to /api/dashboard/stats"""
     return RedirectResponse(url="/api/dashboard/stats", status_code=307)
 
-@api_router.get("/salary")
-async def salary_alias(user: dict = Depends(get_current_user)):
-    return RedirectResponse(url="/api/salary/entries", status_code=307)
-
 @api_router.get("/fd")
 async def fd_alias(user: dict = Depends(get_current_user)):
     return RedirectResponse(url="/api/fd-bg/fd", status_code=307)
@@ -427,8 +421,6 @@ app.include_router(salary_ctc_router)
 from routers.p2_reports import router as p2_reports_router
 app.include_router(p2_reports_router)
 
-from routers.salary import router as salary_router
-app.include_router(salary_router)
 
 from routers.salary_v2 import router as salary_v2_router
 app.include_router(salary_v2_router)
@@ -767,7 +759,6 @@ async def shutdown_db_client():
     client.close()
     # Shutdown the CI scheduler
     try:
-        from apscheduler.schedulers.asyncio import AsyncIOScheduler
         if hasattr(app.state, "ci_scheduler"):
             app.state.ci_scheduler.shutdown(wait=False)
     except Exception:

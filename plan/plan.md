@@ -142,7 +142,7 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 
 ### Simplicity programme (owner 2026-12-08, AGENTS.md)
 - R0 rules + lean check, R1 reports_simple.py, R2 dead modules, R3 CompanyReportPage.js: DONE IN PREVIEW (iteration_440).
-- Owner se poochna hai: purana Insights v1 API (company_insights.py, website use nahi karti); Current Status debug panel.
+- R4-R12 DONE IN PREVIEW (iteration_441). Owner 2026-12-08: CTO decides; Insights v1 rakha (site-inactive proof use karta hai).
 - Agla: transactions.py (1856), phir masters.py (1505), ceo.py (1220); har ek apna pocket, snapshot se proof.
 
 ### Phase 3 — Uske baad

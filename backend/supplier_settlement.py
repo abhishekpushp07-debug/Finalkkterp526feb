@@ -132,7 +132,7 @@ async def resolve_allocations(user, payment, requested=None, references=None, ex
 
 
 async def guard_allocated_bill_edit(user, before, request):
-    from bill_settlement_core import invoice_fields, allocation_timeline, event_totals
+    from bill_settlement_core import invoice_fields, allocation_timeline
     fields = invoice_fields(request)
     paid = (await allocated_by_bill(user["company_id"], [before["id"]])).get(before["id"], 0)
     if paid and (request.party_id != before.get("party_id") or request.site_id != before.get("site_id")):

@@ -14,8 +14,8 @@ Response schema:
   "period": { "from", "to" }
 }
 """
-from fastapi import APIRouter, Depends, Query, Request
-from typing import Optional, List
+from fastapi import APIRouter, Depends, Query
+from typing import Optional
 from datetime import datetime, timezone, timedelta, date
 from collections import defaultdict
 from deps import db, get_current_user

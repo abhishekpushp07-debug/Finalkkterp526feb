@@ -54,10 +54,6 @@ class OpeningPost(BaseModel):
     confirmed: Literal[True]
 
 
-class OpeningReverse(BaseModel):
-    reason: str = Field(min_length=3, max_length=500)
-
-
 def opening_signed(record, cutoff=None):
     """Materialized history is the sole owner when present; legacy field is fallback."""
     events = record.get("opening_events")

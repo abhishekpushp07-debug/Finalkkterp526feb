@@ -1,5 +1,4 @@
 """Cash conservation uses source entries and dated availability, never mutable cached balance."""
-from datetime import date
 
 from fastapi import HTTPException
 

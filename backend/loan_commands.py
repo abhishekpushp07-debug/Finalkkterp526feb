@@ -1,5 +1,5 @@
 """New loan contract commands; original sources and dated contras remain auditable."""
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 import uuid
 
 from fastapi import HTTPException

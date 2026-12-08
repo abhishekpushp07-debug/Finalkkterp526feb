@@ -134,9 +134,6 @@ const CeoCompaniesPage = () => {
   const hasActiveFilters = healthMin || healthMax || activeWithin || inactiveDays || outstandingMin || outstandingMax || moduleFilter;
 
   const all      = companies.length;
-  const healthy  = companies.filter(c=>c.health_label==='green').length;
-  const atrisk   = companies.filter(c=>c.health_label==='amber').length;
-  const critical = companies.filter(c=>c.health_label==='red').length;
 
   // C1: status filters (active/disabled/archived + health)
   const FILTERS = [

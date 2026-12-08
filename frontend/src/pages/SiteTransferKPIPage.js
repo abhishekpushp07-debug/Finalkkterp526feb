@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useSite } from '../context/SiteContext';
 import { InactiveChip, InactiveHeadingRow, SegmentSubtotalRow, useSiteSegment } from '../components/reports/InactiveSegment';
 import { siteCellKey } from '../components/reports/siteSegments';
 import { formatCurrency } from '../services/api';
@@ -109,7 +108,6 @@ const TileGrid = ({ tiles }) => {
 };
 
 const SiteTransferKPIPage = () => {
-  const { sites } = useSite();
   const [catalog, setCatalog] = useState(null);
   const [filterOpts, setFilterOpts] = useState({ sites: [], items: [], statuses: [] });
   const [activeKPI, setActiveKPI] = useState(null);

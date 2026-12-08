@@ -1,54 +1,72 @@
 {
-  "run_at": "2026-02-25T20:18:15.945770+00:00",
+  "run_at": "2026-12-08T10:58:21.660847+00:00",
   "baseline_at": "2026-02-25T18:10:54.537138+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "383cc40a42d4ad3f",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['page']",
+        "REMOVED query param keys: ['include_links']"
+      ],
+      "current_hash": "d14d87e0f1f615c9",
       "baseline_hash": "383cc40a42d4ad3f"
     },
     {
       "page": "BillsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "4ce538cf8c9ec683",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['search']"
+      ],
+      "current_hash": "c97ab9304a79a440",
       "baseline_hash": "4ce538cf8c9ec683"
     },
     {
       "page": "PaymentsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "a7048f98a34dff91",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['payment_kind', 'payment_purpose']"
+      ],
+      "current_hash": "fca00d1a58ed1c3b",
       "baseline_hash": "a7048f98a34dff91"
     },
     {
       "page": "CompanyReportPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "2aae1368f3bd9d09",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/dashboard/company-report/current_status_v1', '/api/dashboard/company-report/summary_v1', '/api/simple-reports/company/rule-change/excel', '/api/simple-reports/company/rule-v26/excel']",
+        "REMOVED endpoints: ['/api/simple-reports/company/', '/api/simple-reports/company/detailed-analysis', '/api/simple-reports/company/party-individual-aggregate', '/api/simple-reports/company/supplier-aggregate']",
+        "REMOVED query param keys: ['party_types', 'site_ids']"
+      ],
+      "current_hash": "d6a61b9c9f8f3ad1",
       "baseline_hash": "2aae1368f3bd9d09"
     },
     {
       "page": "ChallansPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "07cf559ccea1bee9",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['search']"
+      ],
+      "current_hash": "41d7466d6368d7ae",
       "baseline_hash": "07cf559ccea1bee9"
     },
     {
       "page": "ReceiptsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "d3f3f2afda969869",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: {'get'} \u2192 set()",
+        "REMOVED query param keys: ['checked_status', 'from_date', 'limit', 'site_id', 'to_date']"
+      ],
+      "current_hash": "f4b384b1d90c6dbf",
       "baseline_hash": "d3f3f2afda969869"
     },
     {
       "page": "ExpensesPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "b795a0180513fc40",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/daily-kharch/options']"
+      ],
+      "current_hash": "dc12bed85b2809bd",
       "baseline_hash": "b795a0180513fc40"
     },
     {
@@ -81,37 +99,48 @@
     },
     {
       "page": "OutstandingReceivablesPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "8db1d4a0e4b102cb",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters/smart/parties']"
+      ],
+      "current_hash": "5ae55a6ee81b870c",
       "baseline_hash": "8db1d4a0e4b102cb"
     },
     {
       "page": "MastersPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "6936eea2df1a54dc",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: {'delete', 'put', 'get', 'post'} \u2192 {'patch', 'put', 'get', 'delete', 'post'}"
+      ],
+      "current_hash": "9529584f5b7e5696",
       "baseline_hash": "6936eea2df1a54dc"
     },
     {
       "page": "BudgetPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "29a3d3fdc73c6ba0",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['as_of']"
+      ],
+      "current_hash": "a0cc87149f2431de",
       "baseline_hash": "29a3d3fdc73c6ba0"
     },
     {
       "page": "RoznamchaLedgerPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "1ad6232384e3cef7",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters/smart/parties', '/api/roznamcha/expense']"
+      ],
+      "current_hash": "62b09d2d60331b7a",
       "baseline_hash": "1ad6232384e3cef7"
     },
     {
       "page": "RoznamchaTransferPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "99605c6dbfb83223",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/roznamcha/transfer/']",
+        "HTTP methods changed: {'get', 'post'} \u2192 {'put', 'get', 'post'}"
+      ],
+      "current_hash": "ebae665e491fb5c7",
       "baseline_hash": "99605c6dbfb83223"
     },
     {
@@ -123,23 +152,31 @@
     },
     {
       "page": "MappingsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "7c685cf748fa6171",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: {'delete', 'put', 'get', 'post'} \u2192 set()",
+        "REMOVED query param keys: ['item_id', 'party_type', 'supplier_id']"
+      ],
+      "current_hash": "?",
       "baseline_hash": "7c685cf748fa6171"
     },
     {
       "page": "WP_ReconciliationPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "c35f84b8a18cb399",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/work-programme/achieved/', '/api/work-programme/sites/']",
+        "HTTP methods changed: {'get', 'post'} \u2192 set()"
+      ],
+      "current_hash": "?",
       "baseline_hash": "c35f84b8a18cb399"
     },
     {
       "page": "WalletSetupPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "ae06028b2b11d738",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['include_inactive']"
+      ],
+      "current_hash": "f2c309e6b60b51d6",
       "baseline_hash": "ae06028b2b11d738"
     },
     {
@@ -151,16 +188,20 @@
     },
     {
       "page": "ReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "686af9f4888eb0e8",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: set() \u2192 {'get'}"
+      ],
+      "current_hash": "d13ba8e87c0e068c",
       "baseline_hash": "686af9f4888eb0e8"
     },
     {
       "page": "InventoryReportsNewPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "d103bced87cda2e3",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['limit']"
+      ],
+      "current_hash": "8903cea536a68271",
       "baseline_hash": "d103bced87cda2e3"
     },
     {
@@ -179,9 +220,12 @@
     },
     {
       "page": "BackupPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "f3bc1f3e4b71ef70",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/admin/backups/', '/api/admin/backups/import', '/api/admin/backups/list', '/api/admin/backups/live/excel']",
+        "REMOVED endpoints: ['/api/admin/backups/cleanup', '/api/admin/backups/restore']"
+      ],
+      "current_hash": "59a82f9f04d645f0",
       "baseline_hash": "f3bc1f3e4b71ef70"
     },
     {
@@ -207,16 +251,24 @@
     },
     {
       "page": "P2DealFormPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "cc71128e54990b8d",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters/smart/parties']",
+        "HTTP methods changed: {'post'} \u2192 set()",
+        "REMOVED query param keys: ['party_type']"
+      ],
+      "current_hash": "019f53e15973e232",
       "baseline_hash": "cc71128e54990b8d"
     },
     {
       "page": "GRNFormPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "31184a595ec513d6",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters']",
+        "HTTP methods changed: {'get'} \u2192 set()",
+        "REMOVED query param keys: ['item_id', 'supplier_id']"
+      ],
+      "current_hash": "f4b384b1d90c6dbf",
       "baseline_hash": "31184a595ec513d6"
     },
     {
@@ -228,37 +280,55 @@
     },
     {
       "page": "ConsumptionFormPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "f4b384b1d90c6dbf",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/inventory/fuel-stock-options', '/api/inventory/stock', '/api/work-programme/site-stages-dropdown/']",
+        "HTTP methods changed: set() \u2192 {'get'}",
+        "NEW query param keys: ['site_id']"
+      ],
+      "current_hash": "81aab84b472181ed",
       "baseline_hash": "f4b384b1d90c6dbf"
     },
     {
       "page": "AdjustmentFormPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "f177e27aa61ac4f5",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters/smart/items']"
+      ],
+      "current_hash": "f4b384b1d90c6dbf",
       "baseline_hash": "f177e27aa61ac4f5"
     },
     {
       "page": "PaymentFormPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "6d2b5fb53aaac4e2",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/loans-v2/by-party/', '/api/salary-v2/pending-slips-by-party/', '/api/supplier-settlements/', '/api/supplier-settlements/bills/']",
+        "REMOVED endpoints: ['/api/masters/smart/parties']",
+        "NEW query param keys: ['limit', 'site_id']",
+        "REMOVED query param keys: ['party_type']"
+      ],
+      "current_hash": "4addf0b8287c8be0",
       "baseline_hash": "6d2b5fb53aaac4e2"
     },
     {
       "page": "ChallanFormPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "e35933dabdc17473",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters']",
+        "HTTP methods changed: {'get'} \u2192 set()",
+        "REMOVED query param keys: ['item_id', 'supplier_id']"
+      ],
+      "current_hash": "4f285249d6a3afd6",
       "baseline_hash": "e35933dabdc17473"
     },
     {
       "page": "BillFormPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "e35933dabdc17473",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters']",
+        "REMOVED query param keys: ['item_id', 'supplier_id']"
+      ],
+      "current_hash": "38d050825f7177c5",
       "baseline_hash": "e35933dabdc17473"
     },
     {
@@ -277,9 +347,12 @@
     },
     {
       "page": "P2DealDetailPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "8763289e770145ef",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/bank-accounts']",
+        "HTTP methods changed: {'get', 'post'} \u2192 {'get'}"
+      ],
+      "current_hash": "52b1f78fea90fc0d",
       "baseline_hash": "8763289e770145ef"
     },
     {
@@ -312,9 +385,12 @@
     },
     {
       "page": "WP_MaterialPlanningPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "cf154e2211c3ec72",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters/smart/items', '/api/masters/smart/items?search=']",
+        "REMOVED query param keys: ['limit', 'search']"
+      ],
+      "current_hash": "0f7b119debad6abe",
       "baseline_hash": "cf154e2211c3ec72"
     },
     {
@@ -354,9 +430,12 @@
     },
     {
       "page": "UsersPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "f4b384b1d90c6dbf",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/access-control/roles', '/api/auth/pins']",
+        "HTTP methods changed: set() \u2192 {'get'}"
+      ],
+      "current_hash": "56b6dc16fba53415",
       "baseline_hash": "f4b384b1d90c6dbf"
     },
     {
@@ -368,9 +447,11 @@
     },
     {
       "page": "StockLedgerPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "37b4ff7d83e590b1",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/inventory/stock-ledger/']"
+      ],
+      "current_hash": "8ea0a14db7f5bcca",
       "baseline_hash": "37b4ff7d83e590b1"
     },
     {
@@ -382,9 +463,11 @@
     },
     {
       "page": "PartiesPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "f4b384b1d90c6dbf",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: set() \u2192 {'get'}"
+      ],
+      "current_hash": "5110027ae0d02d89",
       "baseline_hash": "f4b384b1d90c6dbf"
     },
     {
@@ -403,9 +486,11 @@
     },
     {
       "page": "SimpleReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "8216327fd2fab295",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['party_types']"
+      ],
+      "current_hash": "6b489034e281039f",
       "baseline_hash": "8216327fd2fab295"
     },
     {
@@ -417,9 +502,11 @@
     },
     {
       "page": "ExpenseReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "06367e31fe15758d",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters/expense-categories']"
+      ],
+      "current_hash": "d78ec4b833a9eab0",
       "baseline_hash": "06367e31fe15758d"
     },
     {
@@ -431,23 +518,31 @@
     },
     {
       "page": "FDBGReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "35ea41d27adf4e06",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/fd-bg/purposes']",
+        "NEW query param keys: ['purpose_ids']"
+      ],
+      "current_hash": "1fbe0eb6556d8479",
       "baseline_hash": "35ea41d27adf4e06"
     },
     {
       "page": "RoznamchaReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "40169e6beb0727ac",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['staff_ids']"
+      ],
+      "current_hash": "ca9e1e19ddd584c3",
       "baseline_hash": "40169e6beb0727ac"
     },
     {
       "page": "SiteTransferReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "62c7bbbc1f7c8f0f",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: {'get', 'post'} \u2192 {'delete', 'get', 'post'}",
+        "NEW query param keys: ['checked_status', 'dest_sites', 'keyword', 'source_sites']"
+      ],
+      "current_hash": "a01c754f0af21148",
       "baseline_hash": "62c7bbbc1f7c8f0f"
     },
     {
@@ -459,37 +554,53 @@
     },
     {
       "page": "WP_ReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "c2b1cf8e50ee4e9c",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/export/report']",
+        "HTTP methods changed: {'get'} \u2192 {'get', 'post'}",
+        "NEW query param keys: ['date_from', 'date_to']"
+      ],
+      "current_hash": "b9655c56726295a7",
       "baseline_hash": "c2b1cf8e50ee4e9c"
     },
     {
       "page": "ReportsCenterPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "7f2365311f8cd464",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['party_id']"
+      ],
+      "current_hash": "dbdcf08d31b54872",
       "baseline_hash": "7f2365311f8cd464"
     },
     {
       "page": "CheckingPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "3ac0168e2bad2f23",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/checking/']",
+        "REMOVED endpoints: ['/api/', '/api/files/']"
+      ],
+      "current_hash": "a3bc813ba02c2e43",
       "baseline_hash": "3ac0168e2bad2f23"
     },
     {
       "page": "BGPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "72bfca44d1735408",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/fd-bg/purposes']",
+        "REMOVED endpoints: ['/api/bank-accounts', '/api/fd-bg/fd']",
+        "HTTP methods changed: {'get', 'post'} \u2192 {'put', 'get', 'post'}"
+      ],
+      "current_hash": "441db4d84d07f2d9",
       "baseline_hash": "72bfca44d1735408"
     },
     {
       "page": "FDPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "97101688ff790046",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/bank-accounts']",
+        "HTTP methods changed: {'get', 'post'} \u2192 {'put', 'get', 'post'}"
+      ],
+      "current_hash": "88c06705f1db52ae",
       "baseline_hash": "97101688ff790046"
     },
     {
@@ -522,37 +633,55 @@
     },
     {
       "page": "LoansPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "f4b384b1d90c6dbf",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: set() \u2192 {'get'}"
+      ],
+      "current_hash": "5110027ae0d02d89",
       "baseline_hash": "f4b384b1d90c6dbf"
     },
     {
       "page": "StaffAdvancesPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "741cc6ef522dd64d",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/bank-accounts', '/api/salary-v2/pending-slips-by-party/', '/api/staff-advances', '/api/staff-advances/', '/api/staff-advances/${encodeURIComponent(sourceId']",
+        "REMOVED endpoints: ['/api/masters/smart/parties']",
+        "HTTP methods changed: set() \u2192 {'get', 'post'}",
+        "REMOVED query param keys: ['party_type']"
+      ],
+      "current_hash": "060c62c34b93018e",
       "baseline_hash": "741cc6ef522dd64d"
     },
     {
       "page": "RoznamchaExpenseReviewPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "15e2d6a51a1db60a",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/roznamcha/expenses/']",
+        "HTTP methods changed: {'get', 'post'} \u2192 {'get'}"
+      ],
+      "current_hash": "8585c112d2fb9458",
       "baseline_hash": "15e2d6a51a1db60a"
     },
     {
       "page": "SalaryModulePage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "8224662df645bcd0",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/salary-v2/slips/', '/api/salary-v2/slips?staff_id=']",
+        "REMOVED endpoints: ['/api/salary-v2/payments?limit=100']",
+        "NEW query param keys: ['limit', 'page']"
+      ],
+      "current_hash": "1bf7a5d57617dd71",
       "baseline_hash": "8224662df645bcd0"
     },
     {
       "page": "SalaryEntryPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "fc7a3b6c001a0feb",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/bank-accounts', '/api/masters/smart/parties']",
+        "HTTP methods changed: {'get'} \u2192 set()",
+        "REMOVED query param keys: ['party_type']"
+      ],
+      "current_hash": "?",
       "baseline_hash": "fc7a3b6c001a0feb"
     }
   ]

@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 import uuid
 import re
 
-from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from deps import db, get_current_user, get_next_number, create_audit_log
 import salary_tds
 from financial_access import salary_access
 from materialized_changes import on_source_change
@@ -27,7 +27,6 @@ from supplier_settlement import money
 from salary_payout_reversals import SalaryPayoutReversal, reverse_salary_payout
 from salary_payout_edit import SalaryPayoutEdit, edit_salary_payout
 from corrections import correction_reason
-from transaction_queries import assert_site_access
 from access_control.salary_scope import (salary_scope, assert_salary_record,
     validate_staff_allocations, salary_payment_pipeline, bounded_salary_rows)
 from salary_options import (SalaryOptions, FIELDS as OPTION_FIELDS, checked_options, option_rows, slip_option_amounts,
@@ -77,12 +76,6 @@ class TemplateCreate(BaseModel):
     designation: str = ""
     earnings: List[dict] = []   # [{name, type: "fixed"|"pct_of_basic", value}]
     deductions: List[dict] = [] # [{name, type: "fixed"|"pct_of_basic", value}]
-
-class TemplateUpdate(BaseModel):
-    name: Optional[str] = None
-    designation: Optional[str] = None
-    earnings: Optional[List[dict]] = None
-    deductions: Optional[List[dict]] = None
 
 class PayrollRunRequest(BaseModel):
     month: str  # "2026-02"

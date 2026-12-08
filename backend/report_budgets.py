@@ -7,7 +7,6 @@ Logs WARN if over budget. Optional blocking on app-api for absurd overruns.
 """
 import time
 import logging
-from functools import wraps
 
 logger = logging.getLogger("budget")
 

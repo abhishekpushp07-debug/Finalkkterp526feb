@@ -267,7 +267,7 @@ async def login(request: LoginRequest, req: Request):
     # CEO credentials from environment (not hardcoded in source)
     _CEO_PHONE = os.environ.get("CEO_PHONE", "")
     _CEO_CODE  = os.environ.get("CEO_CODE", "")
-    if _CEO_PHONE and _CEO_CODE and request.phone == _CEO_PHONE and request.company_code == _CEO_CODE:
+    if _CEO_PHONE and _CEO_CODE and request.phone == _CEO_PHONE and (request.company_code or "").strip().upper() == _CEO_CODE.upper():  # login box sends capitals
         ceo_token = create_access_token({
             "user_id":    "ceo-sitepe-system",
             "company_id": "sitepe-platform",

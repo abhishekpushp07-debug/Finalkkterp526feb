@@ -8,9 +8,7 @@ CANARY  = enabled for testing only, return NEW
 ENABLED = fully live, return NEW
 DISABLED = rollback, return OLD
 """
-import os
 import logging
-from datetime import datetime, timezone
 
 logger = logging.getLogger("feature_flags")
 

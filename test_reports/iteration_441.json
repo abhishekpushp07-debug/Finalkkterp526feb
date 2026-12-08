@@ -1,0 +1,47 @@
+{
+  "summary": "READ-ONLY regression check after the unused-import and dead-code cleanup (84 frontend files, 5 DISABLED dashboard endpoints, 54+ unused backend helpers). Backend: 19/19 pytest pass (new test_dead_endpoints_removed_iter441.py plus test_refactor_parity_iter440.py). Frontend: logged in as ST7301 owner and opened 101 routes with Playwright. Every page rendered. No error boundary, no ReferenceError or 'is not defined' error, no chunk-load error. No 4xx/5xx and no console errors, with one exception: the pre-existing WP Reconciliation 404. CEO screens (7 routes) render with the CEO token. Current Status modal Reset now brings back company-wide numbers straight away. Page-level Reset is unchanged. The page makes no call to the removed endpoints, and ?debugSpec=1 shows the normal page. Insights tabs and KPI drill modal work. The only writes were POST /api/auth/login; no business data was created, edited or deleted.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/admin/feature-flags (as CEO)", "issue": "The brief says this returns 200 as CEO. It actually returns 403 'Platform identity cannot access company resources', from access_control/guard.py, which this round did not change. That is by design, not a regression. As ST7301 owner it returns 200 and lists none of the 5 removed flags. The CEO equivalent, /api/ceo/reports/feature-flags, returns 200 (135 flags)."},
+      {"endpoint": "GET /api/work-programme/sites/{site_id}/reconciliation", "issue": "Pre-existing, not a regression: the route was removed in commit a38c4dce (Feb 2026). WP_ReconciliationPage still calls it, so the page logs a 404 console error and shows only its header."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LoginPage company code box (CEO sign-in)", "issue": "Pre-existing, not from this round: companyCodeInput() upper-cases the code and cuts it to 6 characters. In preview the env CEO_CODE is mixed-case, and backend routers/auth.py compares the code exactly, so CEO sign-in through the UI gives 401. CEO screens were tested with a token from the API. Check whether the live CEO_CODE is upper-case and 6 characters or fewer.", "selector": "[data-testid='login-company-code']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Work Programme Reconciliation", "issue": "Pre-existing 404 on reconciliation API (see backend minor).", "affected_selectors": ["[data-testid='wp-reconciliation']"]}
+    ],
+    "design_issues": [
+      {"screen": "Current Status modal", "issues": ["From/To still use the browser's native date input. Pre-existing.", "Modal Reset keeps the party-type filter (fetchData(..., filterPartyTypes)); page-level Reset clears it. The modal has no party-type control, so the user sees no difference. Noted for consistency only."]}
+    ]
+  },
+  "verified": [
+    "Backend: all 5 removed endpoints (widget1_site_summary_v2, current_status_contract_v1, current_status_registry_v1, current_status_v2, current_status_contract_v2) return 404. current_status_v1 and summary_v1 return 200 with site_table (list) and company_totals.",
+    "Backend: server imports clean, with 1075 app routes. git diff shows that only those 5 @router decorators were removed and route_policies.json lost only their 5 entries. No remaining code or tests import any of the 62 deleted def names. No live frontend source or build file mentions the removed endpoints, SmartVehicleSelector or debugSpec.",
+    "UI owner smoke, all rendered and clean: dashboard, bills (list, detail, new), challans (list, detail, new), payments (list, detail, new), expenses, other-expenses, other-income, ledgers, parties, masters, banks, users, designations, budget, loans, loans/statements, fd, bg, reports/fd-bg, the 8 salary routes, advances, roznamcha (wallets, ledger, reports, transfer, expenses), inventory (dashboard, stock, ledger, ledger/:item, stock-count, reports, reports/inventory), GRN, consumption, adjustment, site-transfers (list, new, reports), inventory transfer, market-rates, outstanding payables and receivables, reports (hub, advanced, simple, old, detailed, expenses), audit-trail, checking, p2 (dashboard, deal detail, new, reports), the 9 WP routes, ci-pipeline, receipts, cash-day-book, dues-advance-book, universal-report, settings items and sites.",
+    "Interactions: all 11 Masters tabs switch and show content. The Bills view-bill drill opens the bill detail. In the Payment form, after picking a kind, SmartPartySelector opens with 50 options, and searching 'Ramesh' gives 6. In the GRN form the site select works, SmartSupplierSelector opens with 50 options, and once a supplier is chosen SmartItemSelector and SmartUnitSelector open with options. The support widget panel opens. The Insights KPI drilldown opens (Receipt Ledger).",
+    "Current Status: /company-report auto-opens the modal. Choosing S1 in the modal and clicking Apply shows 1 site (net -94,24,816.02). Modal Reset calls current_status_v1?site_id=all at once and brings back 7 sites (net -94,43,822.12), with no Apply needed. Page-level filter S1 + Apply gives 1 site, and page Reset (inside the Date panel) gives 7 sites with site_id=all. The page made no request to registry, v2 or contract endpoints. ?debugSpec=1 shows the normal page with no spec or registry panel.",
+    "Insights /dashboard?insights=1: tab-revenue_cost, tab-profit_dues, tab-finance_reports and tab-cumulative all switch.",
+    "CEO (token injected): /ceo, /ceo/companies, /ceo/company/<ST7301>, /ceo/broadcasts, /ceo/alerts, /ceo/support and /ceo/reports (Report Migration Monitor, 23 reports) render with no console errors and no 4xx."
+  ],
+  "test_report_links": ["/app/backend/tests/test_dead_endpoints_removed_iter441.py", "/app/backend/tests/test_refactor_parity_iter440.py", "/app/backend/tests/tools_ids_iter441.py", "/app/test_reports/pytest/iter441.xml"],
+  "action_items": [
+    "Optional, pre-existing: WP_ReconciliationPage calls a route that was removed in Feb 2026. Either restore the route or hide or remove the page, so the user does not get a 404 console error.",
+    "Optional, pre-existing: check that the live CEO_CODE can be typed into the 6-character upper-case login box, or compare the CEO code case-insensitively in routers/auth.py.",
+    "Correct the brief: /api/admin/feature-flags returns 200 for the owner. CEO gets 403 by design and uses /api/ceo/reports/feature-flags."
+  ],
+  "critical_code_review_comments": [
+    "frontend/src/services/controlPolicyManifest.json still has entries keyed 'ChallanFormPage:SmartVehicleSelector' and 'GRNFormPage:SmartVehicleSelector'. Neither page renders that component, so this is stale but harmless metadata.",
+    "CompanyReportPage.js is still 1171 lines (over 700). Future pocket: split the modal and the filter bar into their own components.",
+    "tests/test_ultimate_erp_mutations.py and tests/all_routes.json still list the removed endpoints. The mutations test already accepts 404; all_routes.json is a stale snapshot."
+  ],
+  "updated_files": ["/app/backend/tests/test_dead_endpoints_removed_iter441.py", "/app/backend/tests/tools_ids_iter441.py"],
+  "success_rate": {"backend": "100% (19/19)", "frontend": "100% of this round's changes (101 owner routes and 7 CEO routes render; only the pre-existing WP reconciliation 404)"},
+  "seed_data_creation": "None. Read-only. Note: my first browser login used a wrong PIN once for the ST7301 owner (my mistake; it showed '4 tries left'). Every later login with the correct PIN succeeded, so there is no lockout.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301 ids: S1 site 19d839b6-160b-4059-a39b-fbf5d0488528, company c3e85d16-fede-4ce2-ab36-468fde877400, WP stage c0c9c3e0-68b0-4b6e-9f27-c9b5206d4dc5, wallet 6a1cab7b-4948-4cc7-8121-d01a2a8f6c70, P2 deal 44378505-3641-4b2d-9026-f0cfcb496c98. To list detail ids: python tests/tools_ids_iter441.py. CEO UI login fails because the code box upper-cases; post /api/auth/login with the env CEO values and an empty PIN, then put the token in localStorage['token']. Payment form needs a kind first: payment-kind-<key>, then payment-party, payment-party-search. GRN needs grn-site, then grn-party; only some suppliers have items (S1 Supplier does). Page Reset is inside the 'Date ▼' panel. MultiSelect options are <testid>-option-<id>, closed with the 'Done' button. Run pytest with -p no:xdist."
+}

@@ -553,7 +553,6 @@ const ShowMore = ({ shown, total, onMore }) => (
 const CheckingPage = () => {
   const { hasPermission, user } = useAuth();
   const { sites } = useSite();
-  const navigate = useNavigate();
   const [entries,         setEntries]         = useState([]);
   const [loading,         setLoading]         = useState(true);
   const [moduleFilter,    setModuleFilter]     = useState('');

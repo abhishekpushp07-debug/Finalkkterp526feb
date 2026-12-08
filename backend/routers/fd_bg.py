@@ -4,12 +4,11 @@ BG (Bank Guarantee) Module — Commission/charges ARE site expenses.
 """
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional, List, Literal
-from datetime import datetime, timezone, timedelta
-from collections import defaultdict
+from typing import Optional, Literal
+from datetime import datetime, timezone
 import uuid
 
-from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from deps import db, get_current_user, serialize_doc, create_audit_log
 from material_movements import valid_site
 from payment_sources import payment_bank
 from transaction_queries import assert_site_access, site_scope

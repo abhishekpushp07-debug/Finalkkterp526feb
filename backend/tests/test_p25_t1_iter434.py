@@ -76,7 +76,7 @@ def test_create_is_bill(w):
     got = s().get(f"{API}/entries/{e['id']}", timeout=60)
     assert got.status_code == 200 and got.json()["entry"]["id"] == e["id"]
     assert s().get(f"{API}/entries/{uuid.uuid4()}", timeout=60).status_code == 404
-    pend = s().get(f"{BASE_URL}/api/checking/pending", params={"module": "bills"}, timeout=120).json()
+    pend = s().get(f"{BASE_URL}/api/checking/pending", params={"module": "bills", "newest": True}, timeout=120).json()
     assert e["id"] in [x["id"] for x in pend["entries"]]
     assert e["bill_no"] in s().get(f"{BASE_URL}/api/ledgers/{FEE_PARTY}", params={"from_date": DAY, "to_date": DAY}, timeout=60).text
     # second entry with no GST/TDS, other site

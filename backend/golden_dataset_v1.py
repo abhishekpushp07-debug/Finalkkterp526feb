@@ -6,7 +6,6 @@ Flow: Masters → Mappings → Challans → Bills (convert+direct) → Payments 
 Every row has seed_run_id + seed_version for rollback.
 """
 import uuid
-import hashlib
 from datetime import datetime, timezone, timedelta
 
 SEED_VERSION = "golden_v1"

@@ -1,7 +1,6 @@
 """Dated capacity checks for opening retention; no invented bill is persisted."""
 from collections import defaultdict
 from fastapi import HTTPException
-from deps import db
 from financial_report_common import complete
 from opening_adapters import supplier_openings
 from supplier_settlement import money

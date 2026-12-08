@@ -4,11 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from deps import db, require_permission, create_audit_log
-from supplier_settlement import PaymentAllocation, allocated_by_bill, external_bill_query, money, resolve_allocations, unreversed_at
+from supplier_settlement import PaymentAllocation, external_bill_query, money, resolve_allocations, unreversed_at
 from transaction_queries import site_scope
 from ledger_periods import validate_period
 from transaction_queries import assert_site_access
-from bill_settlement_core import positions, liability_expression
+from bill_settlement_core import positions
 from routers.bill_settlements import router as bill_settlements_router
 from rejected_rule import counting, counts
 from payment_rejects import REJECTED_ALLOCATION

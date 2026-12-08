@@ -1,6 +1,5 @@
 """Reference amounts only. Never add these balances to the approved Status formula."""
 import asyncio
-from deps import db
 from transaction_queries import site_scope
 from financial_report_common import complete, known_sum
 from receipt_reports import receipt_report

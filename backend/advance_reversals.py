@@ -2,7 +2,6 @@
 import uuid
 from fastapi import HTTPException
 from deps import db, get_next_number
-from financial_access import check
 from access_control.salary_scope import assert_salary_record
 from staff_advance_service import stamp
 from supplier_settlement import money

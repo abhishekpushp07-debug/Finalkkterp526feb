@@ -79,7 +79,8 @@ def audit(db, company, owner, problems, counts):
             problems.append(f"{company['code']} {pid[:8]}: ledger HTTP {r.status_code}")
             continue
         counts["parties"] += 1
-        closing = r.json()["summary"]["closing_balance"]
+        body = r.json()   # Kharcha Pocket 2: un-billed challans sit in the ledger (yellow) but are not payable yet
+        closing = body["summary"]["closing_balance"] - sum((e.get("debit") or 0) - (e.get("credit") or 0) for e in body["entries"] if e.get("type") == "challan_unbilled")
         legacy = legacy_salary(db, company, pid, cutoff)
         if legacy and abs(closing + legacy - value) < 0.005:
             counts["legacy_slipless_salary_parties"] += 1   # old direct salary payments; new ones need a slip (409 since)

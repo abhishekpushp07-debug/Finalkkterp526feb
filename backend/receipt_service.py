@@ -1,5 +1,5 @@
 """Append-only receipt deductions, cash settlements and dated contra sources."""
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 import uuid
 from fastapi import HTTPException

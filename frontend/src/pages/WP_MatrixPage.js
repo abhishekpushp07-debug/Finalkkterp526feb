@@ -68,13 +68,6 @@ const WP_MatrixPage = () => {
     return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
   };
 
-  const getMonthLabelFull = (idx) => {
-    if (!startMonth) return `M${idx}`;
-    const [y, m] = startMonth.split('-').map(Number);
-    const date = new Date(y, m - 1 + idx - 1);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-  };
-
   const getRowSum = (stageId) => {
     let sum = 0;
     for (let mi = 1; mi <= totalMonths; mi++) {

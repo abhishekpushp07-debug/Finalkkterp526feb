@@ -3287,17 +3287,6 @@
   "action": "view",
   "endpoint": "routers.roznamcha.get_wallet"
  },
- "GET /api/salary": {
-  "kind": "business",
-  "permission": "finance.salary.view",
-  "legacy_permissions": [
-   "salary_view"
-  ],
-  "module": "finance",
-  "feature": "salary",
-  "action": "view",
-  "endpoint": "server.salary_alias"
- },
  "GET /api/salary-v2/ctc-reports/catalog": {
   "kind": "business",
   "permission": "finance.salary.view",
@@ -3550,28 +3539,6 @@
   "feature": "salary",
   "action": "view",
   "endpoint": "routers.salary_v2.get_staff"
- },
- "GET /api/salary/entries": {
-  "kind": "business",
-  "permission": "finance.salary.view",
-  "legacy_permissions": [
-   "salary_view"
-  ],
-  "module": "finance",
-  "feature": "salary",
-  "action": "view",
-  "endpoint": "routers.salary.list_salary_entries"
- },
- "GET /api/salary/site-resolution/{staff_party_id}": {
-  "kind": "business",
-  "permission": "finance.salary.view",
-  "legacy_permissions": [
-   "salary_view"
-  ],
-  "module": "finance",
-  "feature": "salary",
-  "action": "view",
-  "endpoint": "routers.salary.get_salary_site_resolution"
  },
  "GET /api/saved-filters": {
   "kind": "business",
@@ -6203,17 +6170,6 @@
   "feature": "salary",
   "action": "create",
   "endpoint": "routers.salary_v2.create_staff"
- },
- "POST /api/salary/entries": {
-  "kind": "business",
-  "permission": "finance.salary.create",
-  "legacy_permissions": [
-   "salary_create"
-  ],
-  "module": "finance",
-  "feature": "salary",
-  "action": "create",
-  "endpoint": "routers.salary.create_salary_entry"
  },
  "POST /api/saved-filters": {
   "kind": "business",

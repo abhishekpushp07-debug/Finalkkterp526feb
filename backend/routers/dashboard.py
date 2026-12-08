@@ -1,15 +1,14 @@
 """Dashboard router: Stats, Recent Activity, Analytics - with optional filters"""
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from datetime import datetime, timezone, timedelta
-from collections import defaultdict
 import asyncio
 from datetime import date as Date
 
 from deps import db, get_current_user, require_not_ceo
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled
-from materialization import get_summary_range, rebuild_range, summary_range_is_verified
+from materialization import get_summary_range, summary_range_is_verified
 from transaction_queries import site_scope
 from supplier_settlement import external_bill_query
 from ledger_periods import validate_period
@@ -254,7 +253,6 @@ async def get_dashboard_analytics(
     for i in range(month_count):
         offset = first_month.year * 12 + first_month.month - 1 + i
         month_start = Date(offset // 12, offset % 12 + 1, 1)
-        ms = month_start.strftime("%Y-%m-%d")
         ym = month_start.strftime("%Y-%m")
         label = month_start.strftime("%b %y")
         monthly_data.append({

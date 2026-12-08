@@ -171,7 +171,7 @@ def _decide(person, bill_id, status):
 def test_reject_and_resend(w):
     a = W["a"]
     m = a["months"][2]          # 2026-09
-    pend = s().get(f"{BASE_URL}/api/checking/pending", params={"module": "bills"}, timeout=120).json()
+    pend = s().get(f"{BASE_URL}/api/checking/pending", params={"module": "bills", "newest": True}, timeout=120).json()
     assert m["id"] in [x["id"] for x in pend["entries"]]
     r1 = _decide(other("9111107303"), m["id"], "rejected")
     print("first reject", r1.status_code, r1.text[:150])

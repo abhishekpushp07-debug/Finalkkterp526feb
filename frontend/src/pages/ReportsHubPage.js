@@ -179,7 +179,6 @@ const ReportsHubPage = () => {
         </div>
       ) : (
         Object.entries(grouped).map(([group, sections], gi) => {
-          const groupPal = PALETTE[gi % PALETTE.length];
           return (
             <div key={group}>
               <SectionLabel text={group} />

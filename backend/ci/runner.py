@@ -3,10 +3,8 @@ Nightly Regression Test Runner
 Runs all 3 pytest suites, captures results, stores in MongoDB.
 """
 import subprocess
-import json
 import os
 import re
-import sys
 import uuid
 from datetime import datetime, timezone
 

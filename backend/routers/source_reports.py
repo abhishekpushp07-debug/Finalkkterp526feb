@@ -1,6 +1,6 @@
 """Individually reconciled source reports. No detached balance materialization."""
 from datetime import date, timedelta
-from typing import Optional, Any
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 

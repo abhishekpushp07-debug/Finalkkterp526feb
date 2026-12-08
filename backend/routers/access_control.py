@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import uuid
 import re
-from typing import Any, Optional
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, ConfigDict
 from deps import db, raw_db, get_current_user, auth_cache_invalidate

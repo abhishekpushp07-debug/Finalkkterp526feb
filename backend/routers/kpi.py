@@ -6,14 +6,13 @@ N+1 per-site / per-month loops replaced by single $group aggregations.
 import asyncio
 import time
 import logging
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from typing import Optional
 from datetime import datetime, timezone, timedelta
 
-from deps import db, get_current_user, require_not_ceo
+from deps import db, require_not_ceo
 from site_status import counted_sites
 from cache import report_cache, cache_key
-from feature_flags import flag_enabled
 from transaction_queries import site_scope
 from supplier_settlement import external_bill_query
 from ledger_periods import validate_period

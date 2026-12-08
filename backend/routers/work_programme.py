@@ -5,12 +5,12 @@ NO BOQ. Stage-month overlap allowed. Unlimited materials per stage.
 Inventory matching (READ-ONLY from ERP).
 """
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid as uuid_mod
 
-from deps import db, get_current_user, create_audit_log
+from deps import db, get_current_user
 from transaction_queries import assert_site_access, site_scope
 from rejected_rule import counting
 
@@ -225,13 +225,10 @@ async def schedule_summary(site_id: str, user: dict = Depends(get_current_user))
     """Schedule summary for frontend overview page."""
     cid = user["company_id"]
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
-    stage_ids = [s["id"] for s in stages]
-    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     total = len(stages)
     stage_rows = []
     for s in stages:
-        planned = sum(p.get("planned_pct", 0) for p in all_plans if p["stage_id"] == s["id"])
         achieved = sum(a.get("achieved_pct", 0) for a in all_achieved if a["stage_id"] == s["id"])
         stage_rows.append({"id": s["id"], "name": s["stage_name"], "sequence": s["seq_no"],
                           "status": "completed" if achieved >= 100 else "in_progress" if achieved > 0 else "not_started",
@@ -280,7 +277,7 @@ async def update_stage(stage_id: str, req: StageUpdate, user: dict = Depends(get
         raise HTTPException(400, "Cannot rename system stage 'Unstaged'")
     update = {k: v for k, v in req.model_dump().items() if v is not None}
     update["updated_at"] = _now()
-    r = await db.wp_stage.update_one({"id": stage_id, "company_id": cid}, {"$set": update})
+    await db.wp_stage.update_one({"id": stage_id, "company_id": cid}, {"$set": update})
     return {"message": "Stage updated"}
 
 
@@ -338,7 +335,6 @@ async def get_timeline_grid(site_id: str, user: dict = Depends(get_current_user)
     config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
     total_months = config["total_months"] if config else 18
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
-    stage_ids = [s["id"] for s in stages]
     all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     # Build lookup maps
@@ -433,7 +429,6 @@ async def list_stage_materials(stage_id: str, user: dict = Depends(get_current_u
     cid = user["company_id"]
     plans = await db.wp_stage_material_plan.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).to_list(None)
     # Bulk fetch executed
-    item_ids = [p.get("item_id", p.get("item_name")) for p in plans]
     execs = await db.wp_stage_material_exec.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).to_list(None)
     exec_map = {}
     for e in execs:
@@ -762,7 +757,6 @@ async def list_approvals(status: str = "pending", user: dict = Depends(get_curre
 @router.post("/sites/{site_id}/auto-progress")
 async def auto_progress(site_id: str, user: dict = Depends(get_current_user)):
     """Auto-update progress based on executed materials."""
-    cid = user["company_id"]
     return {"message": "Auto-progress checked", "updated": 0}
 
 

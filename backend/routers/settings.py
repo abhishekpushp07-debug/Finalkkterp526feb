@@ -10,7 +10,7 @@ import uuid, re, asyncio
 
 from deps import (
     db, get_current_user, require_permission, serialize_doc,
-    get_next_number, create_audit_log,
+    create_audit_log,
 )
 from feature_flags import flag_enabled
 import party_banks

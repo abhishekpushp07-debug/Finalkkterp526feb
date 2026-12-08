@@ -34,7 +34,7 @@ def main():
     totals, samples = {}, []
     for coll in collections:
         fields = {k: 1 for k in ("company_id", "created_by", "created_at", "updated_by", "updated_at", "checked_status", "checked_by",
-                                 "checked_at", "flagged_by", "flagged_at", "status", *NUMBER)}
+                                 "checked_at", "flagged_by", "flagged_at", "status", "old_deal_retired", *NUMBER)}
         decided = db[coll].find({"checked_status": {"$in": ["checked", "rejected", "flagged"]}}, {"_id": 0, **fields})
         row = {"decided": 0, "own": 0, "same2": 0, "before": 0, "edited": 0, "old_own": 0, "old_same2": 0}
         for d in decided:
@@ -42,7 +42,7 @@ def main():
             who = d.get("checked_by") if d["checked_status"] != "flagged" else d.get("flagged_by")
             when = (d.get("checked_at") if d["checked_status"] != "flagged" else d.get("flagged_at")) or ""
             tag = f"{codes.get(d.get('company_id'), '?')} {coll} {label(d)} {d['checked_status']}"
-            if who and who == d.get("created_by"):
+            if who and who == d.get("created_by") and not d.get("old_deal_retired"):  # owner retire of old deals is not a Checking decision
                 key = "own" if str(when) >= MAKER_RULE else "old_own"
                 row[key] += 1
                 samples.append(f"{key}: {tag}")

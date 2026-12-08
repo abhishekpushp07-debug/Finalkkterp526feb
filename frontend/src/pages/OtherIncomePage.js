@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import { ArrowLeft, Plus, Loader2, TrendingUp, Trash2, Save, ChevronRight, Filter, BarChart3 } from 'lucide-react';
@@ -25,7 +24,6 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 const SOURCES = ["Service Income", "Rental Income", "Interest Income", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Other"];
 
 const OtherIncomePage = () => {
-  const navigate = useNavigate();
   const { sites } = useSite();
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +35,6 @@ const OtherIncomePage = () => {
   const [sourceFilter, setSourceFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
   const [view, setView] = useState('entries'); // entries | reports
 
   const load = useCallback(() => {
@@ -72,7 +69,6 @@ const OtherIncomePage = () => {
   };
 
   const total = entries.reduce((s, e) => s + (e.checked_status === 'rejected' ? 0 : (e.total_amount || 0)), 0);   // a final Rejected entry counts nowhere
-  const siteName = (id) => (sites || []).find(s => s.id === id)?.name || id;
 
   if (view === 'reports') return <OtherIncomeReports onBack={() => setView('entries')} sites={sites} />;
 

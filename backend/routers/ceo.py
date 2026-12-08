@@ -30,11 +30,6 @@ CEO_COLLECTIONS = [
     "daily_summary", "ceo_audit_logs", "wallet_access", "user_pins",
 ]
 
-DATE_FIELDS = {
-    "bills":"bill_date", "challans":"challan_date", "payments":"payment_date",
-    "expenses":"expense_date", "govt_receipts":"receipt_date",
-}
-
 def _ist_now() -> str:
     return datetime.now(IST).isoformat()
 
@@ -175,15 +170,12 @@ async def ceo_overview(
 
     # Build fast lookup maps
     bills_map    = {r["_id"]: r for r in bills_agg}
-    payments_map = {r["_id"]: r for r in payments_agg}
-    users_map    = {r["_id"]: r["owner"] for r in users_agg}
 
     # Filter out seed/test companies
     real_companies = [c for c in companies if (c.get("name") or c.get("company_name")) and c.get("code") not in (None, "TEST", "SALTEST")]
     if not real_companies:
         real_companies = companies  # fallback: show all
 
-    now_epoch = now_ist.timestamp()
     total_gmv         = sum(r["total"] for r in bills_agg)
     total_collections = sum(r["total"] for r in payments_agg)
     total_exp         = expenses_sum[0]["total"] if expenses_sum else 0
@@ -590,7 +582,6 @@ async def ceo_alerts(
     today     = now_ist.strftime("%Y-%m-%d")
     ago_7     = (now_ist - timedelta(days=7)).strftime("%Y-%m-%d")
     ago_14    = (now_ist - timedelta(days=14)).strftime("%Y-%m-%d")
-    ago_30    = (now_ist - timedelta(days=30)).strftime("%Y-%m-%d")
 
     companies, bills_recent, payments_recent = await asyncio.gather(
         db.companies.find({}, {"_id":0,"id":1,"name":1,"company_name":1,"code":1}).to_list(200),

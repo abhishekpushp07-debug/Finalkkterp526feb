@@ -18,7 +18,7 @@ load_dotenv("/app/backend/.env")
 BOOKKEEPING = re.compile(r"check|flag|updated|_at$|opened|viewed|revision|version|journal|lock|^status$|_bill_id|invoice|allocat|settle|"
                          r"linked|source_|mirror|sync|history|attachments|first_|last_|count$|seen|cache|ledger_|remark_html|_ids$|"
                          r"reversal|reversed|page_session|withdrawn|cancel|pending_amount|^active$|received_total|total_charges|"
-                         r"_name$|balance|outstanding|closed|matured|renew|consumed|used_|legacy_rule_fix|retired|paid_amount|payment_status|remaining_amount")
+                         r"_name$|approved_by|approve_remarks|moved_since_count|balance|outstanding|closed|matured|renew|consumed|used_|legacy_rule_fix|retired|paid_amount|payment_status|remaining_amount")
 
 
 def content_fields(changed):

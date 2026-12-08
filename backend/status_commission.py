@@ -1,6 +1,5 @@
 """Office-owned dated commission facts reused by Status and its drilldown."""
 from collections import defaultdict
-from deps import db
 from p2_reporting import complete, commission_rows
 from supplier_settlement import money
 from rejected_rule import counting

@@ -89,7 +89,7 @@ def test_create(w):
     assert r3.status_code == 200, r3.text[:200]
     W["e3"] = r3.json()["entry"]
     assert W["e3"]["due_date"] == "2027-06-30" and W["e3"]["govt_demand_no"] is None
-    pend = s().get(f"{BASE_URL}/api/checking/pending", params={"module": "bills"}, timeout=120).json()
+    pend = s().get(f"{BASE_URL}/api/checking/pending", params={"module": "bills", "newest": True}, timeout=120).json()
     assert e["id"] in [x["id"] for x in pend["entries"]]
     assert e["bill_no"] in s().get(f"{BASE_URL}/api/ledgers/{w['gov']}", params={"from_date": DAY, "to_date": DAY}, timeout=60).text
 

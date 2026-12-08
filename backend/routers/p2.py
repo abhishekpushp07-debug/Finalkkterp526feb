@@ -12,10 +12,9 @@ from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Literal
 from decimal import Decimal
 from datetime import datetime, timezone
-from collections import defaultdict
 import uuid
 
-from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from deps import db, get_current_user, get_next_number, create_audit_log
 from financial_access import p2_access
 from p2_source_evidence import source_evidence
 from source_corrections import SourceCorrection

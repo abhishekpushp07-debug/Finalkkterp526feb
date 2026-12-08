@@ -1135,13 +1135,6 @@
     "line": 355,
     "code": "onChange={(id) => setFormData({ ...formData, party_id: id, party_name: '' })}"
   },
-  "pages/ChallanFormPage.js:ChallanFormPage:SmartVehicleSelector:98c55dda387c": {
-    "action": "local",
-    "file": "pages/ChallanFormPage.js",
-    "owner": "ChallanFormPage",
-    "line": 369,
-    "code": "onChange={(val) => setFormData({ ...formData, vehicle_no: val })}"
-  },
   "pages/ChallanFormPage.js:ChallanFormPage:Input:3bcd278d8004": {
     "action": "local",
     "file": "pages/ChallanFormPage.js",
@@ -2989,13 +2982,6 @@
     "owner": "GRNFormPage",
     "line": 140,
     "code": "onChange={(id) => setForm({ ...form, party_id: id })}"
-  },
-  "pages/GRNFormPage.js:GRNFormPage:SmartVehicleSelector:8e5c2f1fea4c": {
-    "action": "local",
-    "file": "pages/GRNFormPage.js",
-    "owner": "GRNFormPage",
-    "line": 152,
-    "code": "onChange={(val) => setForm({ ...form, vehicle_no: val })}"
   },
   "pages/GRNFormPage.js:GRNFormPage:Button:26f9e0f525eb": {
     "action": "local",
@@ -6541,132 +6527,6 @@
     "line": 124,
     "code": "onClick={() => navigate(`/roznamcha/ledger/${w.id}`)}"
   },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Button:01609ae0b088": {
-    "action": "export",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 144,
-    "code": "onClick={() => {\n            if (!filteredEntries.length) return;\n            const rows = [['Salary No','Staff','Month','Amount','Site','Resolution','Mode','Date']];\n            filteredEntries.forEach(e => rows.push([e.salary_no, e.staff_name, e.salary_month, e.amount, e.site_name, e.site_resolution, e.payment_mode, e.payment_date]));\n            const csv = rows.map(r => r.map(v => `\"${v || ''}\"`).join(',')).join('\\n');\n            const blob = new Blob([csv], { type: 'text/csv' });\n            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `salary_${filters.salary_month || 'all'}.csv`; a.click();\n            toast.success('CSV exported');\n          }}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Button:ac0b79ff7f94": {
-    "action": "create",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 153,
-    "code": "onClick={() => setShowForm(true)}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:form:a2c996449184": {
-    "action": "write",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 169,
-    "code": "onSubmit={handleSubmit}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:ServerSelect:9450612ffb7a": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 173,
-    "code": "onValueChange={handleStaffChange}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Input:e545d981a27d": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 197,
-    "code": "onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Input:fd53b9e0d863": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 203,
-    "code": "onChange={e => setForm(f => ({ ...f, salary_month: e.target.value }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Input:a6757dd7451e": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 213,
-    "code": "onChange={e => setForm(f => ({ ...f, payment_date: e.target.value }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Select:561ac1da1e87": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 219,
-    "code": "onValueChange={v => setForm(f => ({ ...f, payment_mode: v }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Select:3e7143da3d50": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 234,
-    "code": "onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Select:a7dc2c229daa": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 248,
-    "code": "onValueChange={v => setForm(f => ({ ...f, override_site_id: v === 'auto' ? '' : v }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Input:5880beb13b07": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 262,
-    "code": "onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Button:49d032cd0b73": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 269,
-    "code": "onClick={() => { setShowForm(false); setSiteResolution(null); }}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Button:bbf00c748144": {
-    "action": "submit",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 270,
-    "code": "SUBMIT"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Input:c41ef0d939d4": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 282,
-    "code": "onChange={e => setFilters(f => ({ ...f, salary_month: e.target.value }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Select:b98bc188b809": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 288,
-    "code": "onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:ServerSelect:36a6daad2bba": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 298,
-    "code": "onValueChange={v => setFilters(f => ({ ...f, staff_party_id: v }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Button:8943f9767bbd": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 308,
-    "code": "onClick={loadData}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:Input:95fb0ebb1326": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 332,
-    "code": "onChange={e => setSearch(e.target.value)}"
-  },
   "pages/SalaryModulePage.js:SalaryHomePage:MultiSelectDropdown:d0f9035b12bc": {
     "action": "local",
     "file": "pages/SalaryModulePage.js",
@@ -8648,49 +8508,6 @@
     "owner": "WP_OverviewPage",
     "line": 408,
     "code": "onClick={saveConfig}"
-  },
-  "pages/WP_ReconciliationPage.js:WP_ReconciliationPage:Button:81a98e5bf8e3": {
-    "action": "navigate",
-    "destination": "/work-programme",
-    "file": "pages/WP_ReconciliationPage.js",
-    "owner": "WP_ReconciliationPage",
-    "line": 41,
-    "code": "onClick={() => navigate('/work-programme')}"
-  },
-  "pages/WP_ReconciliationPage.js:WP_ReconciliationPage:Input:effbd68d4fd5": {
-    "action": "local",
-    "file": "pages/WP_ReconciliationPage.js",
-    "owner": "WP_ReconciliationPage",
-    "line": 43,
-    "code": "onChange={e => setMonth(e.target.value)}"
-  },
-  "pages/WP_ReconciliationPage.js:WP_ReconciliationPage:Button:aae6bfbe2d45": {
-    "action": "create",
-    "file": "pages/WP_ReconciliationPage.js",
-    "owner": "WP_ReconciliationPage",
-    "line": 64,
-    "code": "onClick={() => setShowReconcile(a.id)}"
-  },
-  "pages/WP_ReconciliationPage.js:WP_ReconciliationPage:Textarea:b825cc38ddbe": {
-    "action": "local",
-    "file": "pages/WP_ReconciliationPage.js",
-    "owner": "WP_ReconciliationPage",
-    "line": 77,
-    "code": "onChange={e => setReason(e.target.value)}"
-  },
-  "pages/WP_ReconciliationPage.js:WP_ReconciliationPage:Button:5d59a1ee9e07": {
-    "action": "local",
-    "file": "pages/WP_ReconciliationPage.js",
-    "owner": "WP_ReconciliationPage",
-    "line": 78,
-    "code": "onClick={() => setShowReconcile(null)}"
-  },
-  "pages/WP_ReconciliationPage.js:WP_ReconciliationPage:Button:ae9585ddd5ed": {
-    "action": "create",
-    "file": "pages/WP_ReconciliationPage.js",
-    "owner": "WP_ReconciliationPage",
-    "line": 78,
-    "code": "onClick={reconcile}"
   },
   "pages/WP_ReportsPage.js:WP_ReportsPage:button:81a98e5bf8e3": {
     "action": "navigate",
@@ -16588,13 +16405,6 @@
     "owner": "SalaryPaymentsPage",
     "line": 846,
     "code": "onChange={v => setFormData(f => ({ ...f, pay_from_wallet_id: v }))}"
-  },
-  "pages/SalaryEntryPage.js:SalaryEntryPage:CashWalletPicker:45554826ee34": {
-    "action": "local",
-    "file": "pages/SalaryEntryPage.js",
-    "owner": "SalaryEntryPage",
-    "line": 247,
-    "code": "onChange={v => setForm(f => ({ ...f, pay_from_wallet_id: v }))}"
   },
   "components/AdvanceDialogs.js:AdvanceDialogs:CashWalletPicker:08b63df6571a": {
     "action": "local",

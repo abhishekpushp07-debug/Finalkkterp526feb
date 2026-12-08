@@ -289,12 +289,6 @@ const CeoCompanyPage = () => {
     { key:'amount',       label:'Amount', right:true, render:r=>formatCurrency(r.amount||0), color:r=>C.red, bold:true },
   ];
 
-  const AUDIT_COLS = [
-    { key:'ts',      label:'Time', render:r=>(r.ts||'').slice(0,16).replace('T',' ') },
-    { key:'action',  label:'Action', bold:true, color:r=>C.text },
-    { key:'actor',   label:'Actor' },
-  ];
-
   return (
     <div data-testid="ceo-company-page" style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1000 }}>
       {/* Back + Actions */}

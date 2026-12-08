@@ -116,9 +116,6 @@ async def on_payment_create(company_id: str, site_id: str, date: str, amount: fl
 async def on_expense_create(company_id: str, site_id: str, date: str, amount: float):
     await _inc_site_and_company(company_id, _ist_date(date), {"kpis.expenses.count":1,"kpis.expenses.total":amount,"kpis.expenses.unchecked":1}, site_id)
 
-async def on_receipt_create(company_id: str, site_id: str, date: str, amount: float):
-    await _inc_site_and_company(company_id, _ist_date(date), {"kpis.receipts.count":1,"kpis.receipts.total":amount}, site_id)
-
 # ── Read helpers ──────────────────────────────────────────────────────────
 
 async def summary_range_is_verified(company_id, from_date, to_date, site_ids=None):

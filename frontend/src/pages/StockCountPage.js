@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import { ClipboardCheck, Plus, ArrowLeft, Check, X, Loader2, AlertTriangle, ChevronRight, PackageCheck, Filter } from 'lucide-react';
@@ -27,7 +26,6 @@ api.interceptors.request.use(config => {
 });
 
 const StockCountPage = () => {
-  const { user } = useAuth();
   const { sites } = useSite();
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -30,7 +30,7 @@ const specs = [
   ['roznamcha/transfer', 'finance.roznamcha', 'create'],
   ['p2|p2/:dealId', 'finance.p2'], ['p2/new', 'finance.p2', 'create'],
   ['fd|bg', 'finance.fd_bg'],
-  ['salary|salary/staff|salary/slips|salary/payments|salary/ledger|salary/reports|salary/old', 'finance.salary'],
+  ['salary|salary/staff|salary/slips|salary/payments|salary/ledger|salary/reports', 'finance.salary'],
   ['salary/payroll', 'finance.salary', 'create'],
   ['other-income', 'operations.other_income'], ['other-expenses', 'operations.other_expenses'],
   ['company-report', 'reports.dashboard'], ['budget', 'operations.budget'], ['market-rates', 'operations.market'],
@@ -50,7 +50,7 @@ const specs = [
   ['settings/android-app|settings/security', 'admin.access_control'],
   // Owner / Super Admin only (owner plan 2026-12-03): the Client Portal (the page and the server both refuse anyone else).
   ['settings/client-portal', 'admin.access_control'],
-  ['work-programme|work-programme/matrix/:siteId|work-programme/stage/:stageId|work-programme/boq/:siteId|work-programme/materials/:siteId|work-programme/reconciliation/:siteId|work-programme/approvals|work-programme/templates', 'operations.work_programme'],
+  ['work-programme|work-programme/matrix/:siteId|work-programme/stage/:stageId|work-programme/boq/:siteId|work-programme/materials/:siteId|work-programme/approvals|work-programme/templates', 'operations.work_programme'],
   ['work-programme/reports|work-programme/reports/real-stock-status', 'reports.wp_reports'],
   ['reports', 'reports.simple_reports'], ['reports/expenses', 'reports.expense_reports'], ['reports/inventory', 'reports.inventory_reports'],
   ['reports/detailed', 'reports.detailed_reports'], ['reports/site-transfers', 'operations.site_transfer'],

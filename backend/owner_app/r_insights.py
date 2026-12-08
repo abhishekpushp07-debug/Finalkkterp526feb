@@ -8,7 +8,7 @@ ANALYSIS = "/api/simple-reports/company/detailed-analysis"
 DRILL = "/api/simple-reports/kpi-drilldown"
 M = "money2"
 TABS = [("Financials", ["Revenue", "Current Reports", "Payments", "Cost"]), ("Status", ["Profit", "Dues", "Salary", "Analysis"]),
-        ("Ad-Hoc", ["Finance", "Income", "Materials", "Loans"])]
+        ("Ad-Hoc", ["Finance", "Income", "Materials", "Loans"]), ("Cumulative", ["Cumulative"])]
 MERGED = ("Suppliers", "Parties", "Expense", "Bills")   # the page shows these four groups together as "Current Reports", in this order
 DEDICATED = ["revenue_gross", "revenue_retention", "revenue_net", "revenue_gst", "revenue_tds", "revenue_other_ded", "cost_dk", "cost_wallet", "cost_salary",
              "cost_p2", "cost_other", "cost_total_expense", "profit_gross", "profit_gross_pct", "profit_net", "profit_net_pct", "payment_by_type", "payment_all",
@@ -114,7 +114,7 @@ async def page(ask):
                     tile.update({"key": kpi["no"], "open": target(kpi, span)})
                     tiles.append(tile)
                 blocks.append(b.tiles(tiles, name))
-    return b.section("company-insights", "Company Insights", f"{len(kpis)} KPIs · 3 Tabs · Live Data · {span['from']} to {span['to']}", blocks)
+    return b.section("company-insights", "Company Insights", f"{len(kpis)} KPIs · {len(TABS)} Tabs · Live Data · {span['from']} to {span['to']}", blocks)
 
 
 async def one_kpi(ask):
