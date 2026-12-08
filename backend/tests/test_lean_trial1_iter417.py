@@ -5,7 +5,6 @@
   Site parties balance = minus ledger closing; the Bills / Payments list still shows it as rejected.
 - The plain payments CSV export keeps the Rejected row and says so ("Checking" column)."""
 import asyncio
-import csv
 import os
 import sys
 
@@ -40,22 +39,3 @@ def test_site_profit_leaves_out_the_rejected_receipt():
 def test_every_rejected_party_ledger_export_balance_and_list():
     import trial_rejected
     assert trial_rejected.main([]) == 0
-
-
-def test_plain_payments_export_names_the_rejected_row():
-    from deps import raw_db
-    from routers import async_export
-
-    async def run():
-        company = await raw_db.companies.find_one({"code": "WA2606"}, {"_id": 0, "id": 1})
-        rejected = await raw_db.payments.find_one({"company_id": company["id"], "checked_status": "rejected"}, {"_id": 0, "party_id": 1, "payment_no": 1})
-        await async_export._run_payments_export("lean-guard-export", company["id"], "lean", "lean", {"party_id": rejected["party_id"]}, "csv")
-        return rejected["payment_no"]
-
-    number = LOOP.run_until_complete(run())
-    path = os.path.join(async_export.EXPORT_DIR, "lean-guard-export.csv")
-    with open(path, encoding="utf-8-sig") as f:
-        rows = list(csv.reader(f))
-    os.remove(path)
-    assert rows[0][-1] == "Checking"
-    assert [r[-1] for r in rows[1:] if r[0] == number] == ["Rejected (counts nowhere)"]

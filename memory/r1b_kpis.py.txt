@@ -1,0 +1,342 @@
+    # ── BUILD KPIs (dynamic) ──────────────────────────────────────────
+    kpis: list[dict] = []
+
+    def add(group: str, label: str, value: object, drill: Optional[str], details: dict, kind: str = "currency", **more: object) -> dict:
+        kpis.append({"no": len(kpis) + 1, "group": group, "label": label, "value": value, "type": kind, "drilldown_type": drill, "details": details, **more})
+        return kpis[-1]
+
+    def by_site(key: str) -> list[dict]:
+        return [{"site": r["site_name"], "value": r[key]} for r in sorted(site_rows, key=lambda x: -x[key])]
+
+    def receipts_by_site(key: str) -> list[dict]:
+        return [{"site": v["site"], "value": v[key]} for v in site_receipt_list]
+
+    paid_interest = interest_paid_rule()
+    # Group 1: Revenue / Receipts
+    gr = "Govt Receipts module"
+    add("Revenue", "Gross Govt Receipt", gr_gross, "revenue_gross",
+        detail("SUM(gross_amount) from Govt Receipts", gr, "Total government payment received before any deductions.", receipts_by_site("gross")))
+    add("Revenue", "Retention Held (not income yet)", gr_retention, "revenue_retention",
+        detail("SUM(retention_deduction) from Govt Receipts", gr, "Amount held back by government as security/retention. Not income until it comes back (then it counts on that date).",
+               receipts_by_site("retention")))
+    add("Revenue", "Net Govt Receipt", gr_net, "revenue_net",
+        detail("SUM(net_amount) from Govt Receipts = Gross − TDS − GST − Retention − Other Deductions", gr, "Actual amount received in hand after all deductions.",
+               receipts_by_site("net"), [section("Deduction Breakdown", ("TDS Deduction", gr_tds), ("GST Deduction", gr_gst), ("Retention Amount", gr_retention),
+                                                 ("Other Deductions", gr_other_ded), ("Total Deductions", round(gr_tds + gr_gst + gr_retention + gr_other_ded, 2)))]))
+    add("Revenue", "GST Deduction", gr_gst, "revenue_gst", detail("SUM(gst_deduction) from Govt Receipts", gr, "GST amount deducted by government at source.", receipts_by_site("gst")))
+    add("Revenue", "TDS Deduction", gr_tds, "revenue_tds", detail("SUM(tds_deduction) from Govt Receipts", gr, "Tax Deducted at Source by the government client.", receipts_by_site("tds")))
+    add("Revenue", "Other Deductions", gr_other_ded, "revenue_other_ded",
+        detail("SUM(other_deduction) from Govt Receipts", gr, "Miscellaneous deductions not classified as TDS/GST/Retention.", receipts_by_site("other")))
+
+    # Group 2: Bills
+    bills_site_bd = by_site("total_bill_value")
+    add("Bills", "Total Supplier Bills (excl. Transfer)", part_b_total_bills, "supplier_aggregate",
+        detail("SUM(grand_total) from Bills WHERE bill_type ≠ 'site_transfer_bill'", "Bills module",
+               "All supplier bills across active sites, excluding internal site-to-site transfers to prevent double counting.", bills_site_bd))
+
+    # Group 3: Dynamic payments by party type
+    pay_site_bd = by_site("non_supplier_cost")
+    for pt in sorted(payments_by_type):
+        add("Payments", f"Total Payment — {pt.title()}", round(payments_by_type[pt], 2), "payment_by_type",
+            detail(f"SUM(amount) from Payments WHERE party_type = '{pt}'", "Payments module", f"All payments made to {pt.title()} parties across active sites.", pay_site_bd),
+            drilldown_party_type=pt)
+    add("Payments", "Total Payments (All Party Types)", total_payments_all, "payment_all",
+        detail("SUM of all party-type payment totals", "Payments module", "Grand total of all payments made to all party types.", pay_site_bd,
+               [section("By Party Type", *((pt.title(), round(v, 2)) for pt, v in sorted(payments_by_type.items())))]))
+
+    # Group 4: Other Costs
+    def site_values(values: dict) -> list[dict]:
+        return sorted([{"site": r["site_name"], "value": round(values.get(r["site_id"], 0), 2)} for r in site_rows], key=lambda x: -x["value"])
+
+    dk_by_site: dict = defaultdict(float)
+    for e in dk_entries:
+        dk_by_site[e.get("site_id")] += e.get("amount", 0)
+    add("Cost", "Daily Kharch (Total)", total_daily_kharch, "cost_dk",
+        detail("SUM(amount) from Expenses WHERE expense_type ≠ 'salary' (Daily Kharch module)", "Daily Kharch / Expenses module",
+               "Day-to-day operational expenses across all active sites.", site_values(dk_by_site)))
+    add("Cost", "Wallet / Roznamcha Expenses", total_wallet_period, "cost_wallet",
+        detail("SUM(amount) from Roznamcha Expenses dated in the period", "Roznamcha / Wallet module",
+               "Petty cash and wallet-based expense entries across active sites, on their own dates.", site_values(parts_by_site["wallet"])))
+    _tds_dep = round(sum(v.get("tds_deposited", 0) for v in _sal["by_site"].values()), 2)
+    _earned = round(sum(v.get("earned", 0) for v in _sal["by_site"].values()) + _sal["unallocated_earned_cost"], 2)
+    salary_split = (section("Paid vs earned", ("Salary paid (cost)", round(total_salary - _tds_dep, 2)), ("Salary TDS deposited (cost)", _tds_dep),
+                            ("Salary earned (sirf baaki, kharcha nahi)", _earned)) if paid_rule else
+                    section("Earned vs paid", ("Salary earned (cost)", total_salary), ("  ↳ of which no-site (company-level)", salary_company_level),
+                            ("Salary paid in the period (cash)", salary_paid_total)))
+    add("Cost", "Salary Cost (Paid + TDS jama)" if paid_rule else "Salary Cost (Earned)", total_salary, "cost_salary",
+        detail("Salary PAID in the period (payment's own site split) + Salary TDS deposited with the Govt (slip's site)" if paid_rule
+               else "Salary EARNED on the slip date (paid or not), split by the slip's own sites; no-site slips are company-level",
+               "Salary Module (salary payments, Salary TDS deposits)" if paid_rule else "Salary Module (salary slips)",
+               "Owner 2026-12-07: staff ka kharcha = jo diya (salary + Salary TDS jama); salary jo bani sirf staff ka baaki hai." if paid_rule
+               else "Kharcha = salary that became due. Paying it later (or not) does not change the cost; paid salary is a separate card.",
+               site_values(salary_by_site), [salary_split]))
+    p2_site_bd = [{"site": site_name_map.get(sid_, sid_) or sid_, "value": v["total"]} for sid_, v in p2_by_site.items() if v["total"]]
+    add("Cost", "Total P2 Commission", total_p2_commission, "cost_p2",
+        detail("Dated P2 commission postings in the period, minus cancellation contras", "P2 Module (commission postings)",
+               "Commission withheld on P2 deals is a non-cash Office cost on the deal date; a cancelled uncollected deal reverses it on the cancellation date.",
+               sorted(p2_site_bd, key=lambda x: -x["value"]), [section("Note", ("P2 Commission is an Office cost", "Included in the OFFICE card Other Cost only"))]))
+    add("Cost", "Other Cost to Company", company_other_cost, "cost_other",
+        detail("Site-level Other Cost (DK+Salary+Wallet+P2+BG+Govt Expense) + Interest + Unalloc Salary",
+               "Expenses + Salary + Roznamcha + P2 + BG + Govt Receipts + Loans + FD modules",
+               "Kharcha = what became due: TDS / GST / other deducted from a govt receipt are kharcha that day (a later refund is income). Retention is not kharcha. "
+               + ("Interest = byaaj diya (loan payment ka byaaj hissa), already in the sites' Other Cost." if paid_interest else "Interest = earned day by day on every loan."),
+               by_site("other_cost"),
+               [section("Formula Breakdown", ("Daily Kharch (all sites)", total_daily_kharch), (f"{sal_word} (sites)", round(total_salary - salary_company_level, 2)),
+                        ("Wallet / Roznamcha (dated)", total_wallet_period), ("P2 Commission (company)", total_p2_commission), ("BG Charges (dated)", total_bg_period),
+                        ("Govt Expense (TDS+GST+Other)", total_govt_expense), ("  ↳ TDS Deduction", gr_tds), ("  ↳ GST Deduction", gr_gst),
+                        ("  ↳ Other Deductions", gr_other_ded), (int_word, total_interest_cost), ("FD Principal Loss", total_fd_loss),
+                        ("Unallocated Salary (no site)", salary_company_level), ("= OTHER COST TO COMPANY", company_other_cost))]))
+    spent = lambda r: r["total_bill_value"] + r["non_supplier_cost"] + r["other_cost"] + r["pc_cost"]  # noqa: E731
+    add("Cost", "Total Expense (Bills + Payments + Other Cost)", total_expense, "cost_total_expense",
+        detail("Bills raised + Independent payments + Advances not yet adjusted + Other Cost to Company",
+               "Bills + Payments + Advances + Expenses + Salary + Govt Receipts + Loans modules",
+               "Kharcha = what was raised / earned, never what was paid. An advance counts until a bill / salary replaces it.",
+               [{"site": r["site_name"], "value": spent(r)} for r in sorted(site_rows, key=lambda x: -spent(x))],
+               [section("Formula Breakdown", ("Total Supplier Bills", part_b_total_bills), ("Independent Payments", total_pay_only),
+                        ("Staff advances (not yet adjusted)", total_advance), ("Other Cost to Company", company_other_cost), ("PC", part_b_pc),
+                        ("  ↳ incl. Govt Expense (TDS+GST+Other)", total_govt_expense), ("= TOTAL EXPENSE", total_expense))]))
+
+    # Group 5: Profit
+    def _rule_part(r: dict) -> float:   # site-transfer kharcha − transfer income (+ supplier advance only under the 26 Nov rule)
+        return (r["advance_to_supplier"] if adv_in_total else 0.0) + r["transfer_kharcha"] - r["transfer_income"] if live is not None else 0.0
+
+    def site_profit(r: dict, income: bool) -> float:
+        return r["effective_revenue"] + (r.get("income_from_source", 0) if income else 0) - spent(r) - _rule_part(r)
+
+    profit_bd_excl = [{"site": r["site_name"], "value": round(site_profit(r, False), 2)}
+                      for r in sorted(site_rows, key=lambda x: -site_profit(x, False)) if not r["is_office"]]
+    add("Profit", "Gross Profit (Office Excluded)", gross_profit, "profit_gross",
+        detail("Effective Revenue (Gross − Retention + retention / refund received) − Bills − Payments & Advances − Other Cost − Interest − FD Loss − Unalloc Salary",
+               "Govt Receipts + Bills + Payments + Expenses + P2 + Loan Module",
+               "Profitability of field operations. Office site costs excluded. Govt deductions (TDS+GST+Other) are in Other Cost; Revenue adjusted to Gross−Retention to avoid double-counting.",
+               profit_bd_excl,
+               [section("Formula Components", ("Gross Govt Receipt", gr_gross), ("− Retention (income only when it comes)", -gr_retention),
+                        ("+ Retention / refund received", gr_refunds), ("= Effective Revenue", effective_revenue_all),
+                        ("− Bills (excl. office site)", -round(bills_excl_office, 2)), ("− Payments & Advances (excl. office site)", -round(payments_excl_office, 2)),
+                        ("− Other Cost (excl. office, incl. Govt Exp)", -round(other_cost_excl_office, 2)), ("  ↳ of which Govt Expense (TDS+GST+Other)", total_govt_expense),
+                        ("− PC (excl. office site)", -round(pc_excl_office, 2)),
+                        (f"  ↳ of which {int_word} (in Other Cost above)", int_excl_office) if paid_interest else (f"− {int_word}", -total_interest_cost),
+                        ("− FD Principal Loss", -total_fd_loss), ("− Unallocated Salary (no site)", -salary_company_level),
+                        ("− Advance to Supplier & site transfer (net, excl. office)" if adv_in_total else "− Site transfer (net, excl. office)", -round(live_net_excl_office, 2)),
+                        ("= GROSS PROFIT", gross_profit))]))
+    add("Profit", "Gross Margin %", gross_margin_pct, "profit_gross_pct",
+        detail("Gross Profit ÷ Effective Revenue × 100", "Derived from Gross Profit and Effective Revenue (Gross − Retention)",
+               "Percentage of effective revenue retained as gross profit after all field costs including govt deductions.", [],
+               [section("Calculation", ("Gross Profit", gross_profit), ("Effective Revenue", effective_revenue_all), ("= Gross Margin %", f"{gross_margin_pct}%"))]), "percent")
+    profit_bd_incl = [{"site": r["site_name"], "value": round(site_profit(r, True), 2)} for r in sorted(site_rows, key=lambda x: -site_profit(x, True))]
+    add("Profit", "Net Profit (All Income − All Cost)", net_profit, "profit_net",
+        detail("(Effective Revenue + Other Income) − Bills − Payments & Advances − Other Cost to Company (incl. Govt Expense, Interest, FD Loss)", "All modules",
+               "Owner's rule: kharcha = what was raised / earned; income = gross − retention (retention / refund counts when it comes). Includes Office, P2, interest.",
+               profit_bd_incl,
+               [section("Formula Components", ("Effective Revenue (Gross − Retention + received)", effective_revenue_all),
+                        ("+ Other Income (incl. FD interest)", total_other_income), ("= Total Revenue", total_revenue), ("− Total Bills (incl. office)", -part_b_total_bills),
+                        ("− Independent Payments", -total_pay_only), ("− Staff advances (not yet adjusted)", -total_advance),
+                        ("− Other Cost (DK+Wallet+Salary+P2+BG+Govt)", -part_b_other_cost), ("  ↳ of which Govt Expense (TDS+GST+Other)", total_govt_expense),
+                        ("− PC", -part_b_pc),
+                        (f"  ↳ of which {int_word} (in Other Cost above)", total_interest_cost) if paid_interest else (f"− {int_word}", -total_interest_cost),
+                        ("− FD Principal Loss", -total_fd_loss), ("− Unallocated Salary", -salary_company_level),
+                        *([("− Advance to Supplier (not yet absorbed by a bill)", -round(part_b_supplier_advance, 2))] if adv_in_total else []),
+                        ("− Site transfer kharcha (from sites outside the selection)", -company_t_kharcha),
+                        ("+ Site transfer income (to sites outside the selection)", company_t_income), ("= NET PROFIT", net_profit))]))
+    add("Profit", "Net Margin %", net_margin_pct, "profit_net_pct",
+        detail("Net Profit ÷ Total Revenue × 100", "Derived from Net Profit and Total Revenue (Effective Revenue + Other Income)",
+               "Percentage of total revenue retained after all costs including govt deductions, office overhead, P2 and interest.", [],
+               [section("Calculation", ("Net Profit", net_profit), ("Total Revenue", total_revenue), ("  (Effective Revenue + Other Income)", ""),
+                        ("= Net Margin %", f"{net_margin_pct}%"))]), "percent")
+
+    # Group 6: Dynamic dues by party type — each party's own ledger (same as the Dues & Advance Book)
+    for pt in sorted(dues_by_type):
+        add("Dues", f"Dues — {pt.title()}", dues_by_type[pt], "dues_by_type", detail(DUES_FORMULA, DUES_SOURCE, DUES_NOTE, [], dues_sections(dues_types.get(pt))),
+            drilldown_party_type=pt)
+    add("Dues", "Total Dues (All Party Types)", total_dues_all, "total_party_dues",
+        detail(DUES_FORMULA + " Added for every party type.", DUES_SOURCE, DUES_NOTE + dues_unread(dues_view), [],
+               [section("By Party Type", *((pt.title(), v) for pt, v in sorted(dues_by_type.items()))), *dues_sections({"subtotal": dues_view["grand_total"]})]))
+
+    # Group 7: Salary
+    add("Salary", "Salary Paid — Cash (All Staff)", salary_paid_total, "salary_all",
+        detail("SUM(amount) from Salary Payments across all staff and all sites", "Salary Payments module",
+               "Cash paid as salary in the period. This is money movement — the salary COST is the earned card.", []))
+
+    # Group 8: Analysis
+    add("Analysis", "Bills as % of Net Receipt", bills_pct_of_receipt, "analysis_bill_pct",
+        detail("(Total Supplier Bills ÷ Net Receipt) × 100", "Bills + Govt Receipts modules",
+               "Indicates what proportion of received money was spent on supplier bills. >100% means bills exceed receipts.", bills_site_bd,
+               [section("Calculation", ("Total Supplier Bills", part_b_total_bills), ("Net Receipt", gr_net), ("= Bills as % of Receipt", f"{bills_pct_of_receipt}%"))]),
+        "percent")
+
+    # Group 9: FD / BG / Loans
+    add("Finance", f"Active Fixed Deposits ({fd_count} FDs)", fd_total_val, "finance_fd",
+        detail("COUNT + SUM(principal_amount) from FD Master WHERE status = 'ACTIVE'", "Fixed Deposit module",
+               f"Company has {fd_count} active Fixed Deposit(s) with a total locked principal.", [],
+               [section(f"{fd_count} Active FD(s)", *((f"FD #{i + 1}", f.get("principal_amount", 0)) for i, f in enumerate(active_fds)))]))
+    add("Finance", f"Active Bank Guarantees ({bg_count} BGs)", bg_total_val, "finance_bg",
+        detail("COUNT + SUM(bg_amount) from BG Master WHERE status = 'ACTIVE'", "Bank Guarantee module", f"Company has {bg_count} active Bank Guarantee(s) issued.", [],
+               [section(f"{bg_count} Active BG(s)", *((f"BG #{i + 1}", b.get("bg_amount", 0)) for i, b in enumerate(active_bgs)))]))
+    active_loans_kpi = add("Finance", f"Active Loans ({active_loans_count} Loans)", total_loan_amount, "loan_aggregate",
+                           detail("COUNT + SUM(principal_amount) from Loans WHERE status ≠ 'closed'", "Loans module",
+                                  f"Company has {active_loans_count} active loan(s) with total principal amount.", [],
+                                  [section(f"{active_loans_count} Active Loan(s)",
+                                           *((f"Loan #{i + 1}", loan.get("principal_amount", 0)) for i, loan in enumerate(active_loans_v2)))]))
+    add("Finance", "Interest Expense (Byaaj diya — Loan Module)" if paid_interest else "Interest Expense (Accrued — Loan Module)", total_interest_cost, "finance_interest",
+        detail("Interest part of every loan payment in the period (reversal / lender refund minus), at the loan's site" if paid_interest
+               else "Interest earned day by day on every loan in the period (active or closed); old loans without a dated contract use their schedule",
+               "Loan Module v2",
+               "Kharcha = sirf diya hua byaaj. Loan ka mool lena ya lautana kabhi kharcha nahi. Included in Other Cost and Gross/Net Profit." if paid_interest
+               else "Kharcha = interest that became due, paid or not. Loan principal taken or repaid is never kharcha. Included in Other Cost and Gross/Net Profit.", []))
+
+    # Group 10: Other Income
+    oi = "Income from Other Source module"
+    add("Income", "Total Income from Other Source", total_other_income, "income_total",
+        detail("SUM(total_amount) from Other Income module", oi,
+               "Non-government income such as FD interest, rental, consultancy etc. Internal site-transfer entries excluded.", by_site("income_from_source"),
+               [section("By Income Source", *((src, round(v, 2)) for src, v in sorted(other_income_by_source.items(), key=lambda x: -x[1])))]))
+    for src in sorted(other_income_by_source):
+        add("Income", f"Other Income — {src}", round(other_income_by_source[src], 2), "income_by_source",
+            detail(f"SUM(total_amount) from Other Income WHERE income_source = '{src}'", oi, f"Total income received from source: {src}.", []), drilldown_source_key=src)
+
+    # Group 11: Material Recent Rates (click-to-view)
+    add("Materials", f"Material Recent Rates ({len(material_rates)} items)", len(material_rates), "material_rates",
+        detail("Most recent purchase rate per item from supplier bills across all active sites", "Bills module (line_items)",
+               "Shows the latest purchase rate for each material. If same item is bought on different dates across sites, only the most recent is shown.", [],
+               [section("Recent Material Rates", *((f"{m['item_name']} ({m['unit']}) — {m['site_name']} [{m['date']}]", m["rate"]) for m in material_rates))]),
+        "number")
+
+    # Concurrent reports (supplier = Supplier type only; parties = every other type)
+    sup_count, all_party_count = pre["supplier_count"], pre["other_party_count"]
+    add("Suppliers", f"Concurrent Supplier Report ({sup_count} suppliers)", sup_count, "supplier_aggregate",
+        detail("Site-wise Bills vs Payments per supplier — click to view full report", "Bills + Payments modules (party_type = supplier only)",
+               "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
+               bills_site_bd, [section("How to Read", ("Status = Payment − Bill", ""), ("Status < 0 → DUE", ""), ("Status > 0 → ADVANCE", ""), ("Status = 0 → SETTLED", ""))]),
+        "number")
+    add("Parties", f"Concurrent Party (Except Suppliers) ({all_party_count} parties)", all_party_count, "party_individual_aggregate",
+        detail("Party Type → Individual → Site-wise Bill vs Paid from each party's own ledger (excludes suppliers)",
+               "Party ledgers: bills, payments, salary, advances, loans, interest, openings (every type except Supplier)",
+               "Lender: loan received + interest vs repayments. Staff: salary earned vs salary paid + advance. Status = Paid − Bill.", [],
+               [section("Party Types Included", *((pt.title(), 0) for pt in sorted(pre["other_party_types"])))]), "number")
+    add("Suppliers", "Concurrent Site Report (Site-wise)", 0, "concurrent_suppliers",
+        detail("Select sites → See all suppliers active on those sites with bill/payment/status", "Bills + Payments modules (supplier party type)",
+               "Site-filter driven supplier view. Select one/multiple/all sites to see which suppliers worked there and their outstanding status.", bills_site_bd,
+               [section("How to Use", ("Select site(s) in the report", ""), ("Grand total shows at top", ""))]), "number")
+    add("Parties", "Concurrent Party Report (Site-wise)", 0, "concurrent_parties",
+        detail("Select sites → See all parties (all types) active on those sites with bill/payment/status", "Bills + Payments modules (all party types)",
+               "Site-filter driven all-party view. Select one/multiple/all sites to see who worked there and their outstanding status.", [],
+               [section("How to Use", ("Select site(s) in the report", ""), ("Party type shown as sub-label", ""))]), "number")
+
+    # Loan Aggregate Report: the loans, their lenders' names and each loan's schedule figures were read at the top.
+    bank_names = {b["id"]: b.get("bank_name") or b.get("account_name") or b.get("name") or "Unknown Bank" for b in pre.get("loan_banks", [])}
+    lender_names = {p["id"]: p.get("name") or "Unknown" for p in pre.get("loan_parties", [])}
+    loan_summaries = [loan_summary(loan, reads, bank_names, lender_names) for loan, reads in zip(active_loans_v2, pre["loan_reads"])]
+    total_outstanding_all = sum(x["principal_outstanding"] for x in loan_summaries)
+    total_int_due_all = sum(x["interest_due_unpaid"] for x in loan_summaries)
+    add("Loans", f"Loan Aggregate Report ({len(loan_summaries)} active loans)", len(loan_summaries), "loan_aggregate",
+        detail("All active loans from Loan Module — principal, interest schedule, outstanding, next due", "Loan Module v2 (loans_v2 + loan_schedule_v2)",
+               f"{len(loan_summaries)} active loan(s). Total outstanding principal: ₹{total_outstanding_all:,.2f}. Total interest due unpaid: ₹{total_int_due_all:,.2f}.", [],
+               [section("Summary", ("Active Loans", len(loan_summaries)), ("Total Principal Outstanding", total_outstanding_all),
+                        ("Total Interest Due Unpaid", total_int_due_all))]), "number", loan_summaries=loan_summaries)
+    active_loans_kpi["loan_summaries"] = loan_summaries   # the Active Loans card opens the same Loan Aggregate modal
+
+    # Aggregate All Expense: the same population as Total Expense, split into its parts (the parts add up exactly).
+    _info_types = kharcha_live.info_payment_types(_payable_types) if live is not None else _payable_types   # Pocket 3: Supplier type only
+    supplier_payments_excl = round(sum(v for pt, v in payments_by_type.items() if pt in _info_types), 2)
+    agg_expense_total = total_expense
+    supplier_advance_info = round(sum(r["advance_to_supplier"] for r in site_rows), 2)
+    expense_breakdown = {
+        "total": agg_expense_total, "bills": round(part_b_total_bills, 2), "payments_non_supplier": total_pay_only, "advance": total_advance, "pc": part_b_pc,
+        "supplier_payments_excl": supplier_payments_excl,   # info only, not in total
+        "advance_to_supplier": supplier_advance_info,   # information only since 2026-12-07 (see the next line)
+        "supplier_advance_in_total": round(part_b_supplier_advance, 2),   # the part of the line above that the total carries (0 since 2026-12-07)
+        "transfer_kharcha": company_t_kharcha, "p2_commission": round(total_p2_commission, 2), "interest": round(total_interest_cost, 2),
+        "daily_kharch": round(total_daily_kharch, 2), "wallet": total_wallet_period, "salary": round(total_salary, 2), "bg_charges": total_bg_period,
+        "fd_loss": total_fd_loss, "govt_expense": total_govt_expense, "govt_expense_tds": gr_tds, "govt_expense_gst": gr_gst, "govt_expense_other": gr_other_ded,
+        "period": {"from": df, "to": dt},
+    }
+    live_adv = live is not None and adv_in_total
+    add("Expense", "Aggregate All Expense Report", agg_expense_total, "expense_aggregate",
+        detail(f"Bills + Independent Payments + Advances + P2 + Interest + DK + Wallet + {sal_word} + BG + FD Loss + Govt Expense",
+               "Bills + Payments + Advances + P2 + Loans + Expenses + Roznamcha + Salary + BG + FD + Govt Receipts modules",
+               "Same total as Total Expense. Kharcha = what was raised / earned. Supplier payments excluded (the bill is the cost). Retention is not kharcha.",
+               by_site("total_expense"),
+               [section("Expense Breakdown (No Double Count)", ("2. Bills (excl. site-to-site transfer)", round(part_b_total_bills, 2)),
+                        *([("2a. Advance to Supplier (not yet absorbed by a bill)", round(part_b_supplier_advance, 2))] if live_adv else []),
+                        *([("2b. Site transfer kharcha (from sites outside the selection)", company_t_kharcha)] if live is not None else []),
+                        ("3. Independent Payments", total_pay_only), ("3a. Staff advances (not yet adjusted)", total_advance), ("3b. PC", part_b_pc),
+                        ("4. P2 Commission", round(total_p2_commission, 2)), (f"5. {int_word}", round(total_interest_cost, 2)),
+                        ("6. Daily Kharch", round(total_daily_kharch, 2)), ("7. Wallet kharch (category, dated)", total_wallet_period),
+                        (f"8. {sal_word}", round(total_salary, 2)), ("8a. BG Charges", total_bg_period), ("8b. FD Principal Loss", total_fd_loss),
+                        ("9. Govt Expense (TDS+GST+Other)", total_govt_expense), ("   ↳ TDS Deduction", gr_tds), ("   ↳ GST Deduction", gr_gst),
+                        ("   ↳ Other Deductions", gr_other_ded), ("= 1. TOTAL EXPENSE", agg_expense_total), ("--- Excluded ---", ""),
+                        ("Supplier Payments (already in Bills)", supplier_payments_excl),
+                        *([] if live_adv else [("Advance to Supplier (kharcha nahi; sirf jaankari)", supplier_advance_info)]),
+                        ("Retention (income when it comes, not kharcha)", gr_retention))]),
+        expense_breakdown=expense_breakdown)
+
+    # Owner-rule cards (appended so earlier card numbers stay the same).
+    add("Cost", "Staff Advance (Diya − Wapsi)" if paid_rule else "Advances Given (Not Yet Adjusted)", total_advance, None,
+        detail("Staff advance given in the period minus advance returned in the period" if paid_rule
+               else "Advance given in the period and not yet adjusted against a bill / salary (as of today)",
+               "Staff advance payments (refunds minus)" if paid_rule else "Staff advances + supplier / contractor payments above their bills",
+               "Owner 2026-12-07: advance usi din kharcha jis din diya, wapsi usi din minus. Salary se kata hissa salary payment me pehle se kam hai, isliye kabhi do baar nahi." if paid_rule
+               else "Advance is kharcha on the day it is given. When a bill / salary later absorbs it, the bill / salary counts instead and the advance drops out — never both.",
+               sorted([{"site": r["site_name"], "value": r["advance_not_adjusted"]} for r in site_rows if r["advance_not_adjusted"]], key=lambda x: -x["value"])))
+    add("Revenue", "Retention / Refund Received (Income)", gr_refunds, None,
+        detail("Retention released or TDS / GST / other refund received in the period", "Govt Receipts — 'Retention received' / 'Refund received' actions",
+               "Retention is income only on the day it actually comes; a deduction refund is income on the day it comes. Already inside Effective Revenue.", []))
+
+    # Special Expense (Budget, typed by hand): its own cards beside the totals, never inside them (owner rule 2026-11-20).
+    if flag_enabled("SPECIAL_EXPENSE_SEPARATE_V1", company_id=cid):
+        special = pre["special"] if not site_ids else {"total": 0.0, "heads": []}
+        total_with_special = round(agg_expense_total + special["total"], 2)
+        expense_breakdown.update({"special_expense": special["total"], "special_heads": special["heads"], "total_with_special": total_with_special})
+        add("Expense", "Special Expense (Budget, alag se)", special["total"], None,
+            detail("Sum of Special Expense entries in the period, head-wise", "Budget → Special Expense",
+                   "Budget page par haath se dala kharcha (jaise zameen, FD, agreement). Total Expense mein nahi juda, kyunki aisa kharcha asset bhi ho sakta hai."
+                   + (" Site filter laga hai: Special Expense company level ka hai, isliye yahan 0 hai." if site_ids else ""), [],
+                   [section("Special Expense head-wise", *((h.get("name") or "Special Expense", h["amount"]) for h in special["heads"]), ("= SPECIAL EXPENSE", special["total"]))]))
+        add("Expense", "Total Expense with Special Expense", total_with_special, None,
+            detail("Total Expense + Special Expense", "Aggregate All Expense + Budget → Special Expense",
+                   "Grand total sirf dekhne ke liye. Total Expense aur profit ke figures jaise the waise hi hain.", [],
+                   [section("Grand Total", ("Total Expense", agg_expense_total), ("+ Special Expense (alag se)", special["total"]),
+                            ("= TOTAL WITH SPECIAL EXPENSE", total_with_special))]))
+
+    # Phase 2.1c (owner 2026-12-07 §4): Jama (wapas lena hai), type-wise and party-wise; sirf jaankari, kisi jod mein nahi.
+    from jama_book import jama_rows
+    jama = await jama_rows(cid, [s_["id"] for s_ in target_sites], dt)
+    jama_total = round(sum(r["amount"] for r in jama), 2)
+
+    def jama_by(key: str) -> list[tuple]:
+        sums: dict = defaultdict(float)
+        for r in jama:
+            sums[r[key]] += r["amount"]
+        return [(k or "—", round(v, 2)) for k, v in sorted(sums.items(), key=lambda kv: -kv[1])]
+    site_names = {s_["id"]: s_["name"] for s_ in target_sites}
+    jama_sites: dict = defaultdict(float)
+    for r in jama:
+        jama_sites[site_names.get(r["site_id"], "")] += r["amount"]
+    add("Dues", "Jama (wapas lena hai)", jama_total, None,
+        detail("Har jama jo diya (usi din kharcha) − jitna wapas aaya = baaki, aaj tak",
+               "Payments / Wallet: prakar 'Jama' (Security, EMD, Kiraye ka jama, Doosra) · 'Jama wapas' entries",
+               "Sirf jaankari: Total Expense mein alag se nahi judta, kyunki jama dene ke din hi kharcha mein aa chuka hai. Wapas aane par usi din minus kharcha.",
+               sorted([{"site": k, "value": round(v, 2)} for k, v in jama_sites.items()], key=lambda x: -x["value"]),
+               [section("Type-wise", *jama_by("party_type"), ("= JAMA BAAKI", jama_total)), section("Party-wise", *jama_by("party")),
+                section("Kis cheez ka", *jama_by("kind"))]))
+
+    # Phase 3 (owner 2026-12-07 §9): Cumulative real kharcha = aaj ka kharcha + har non-supplier individual ka due. Sirf dikhane ke liye.
+    import baaki_lines
+    cum_types = (pre.get("cumulative_dues") or pre["dues"][1])["types"]
+    cum_due = baaki_lines.card(cum_types)["due"]
+    cumulative = round(agg_expense_total + cum_due["total"], 2)
+    site_due = {r["site_id"]: baaki_lines.card(cum_types, r["site_id"])["due"]["total"] for r in site_rows}
+    cum_note = ("Sirf dikhane ke liye: kisi kharcha, profit, ledger ya export ke jod mein nahi. Har party ka due alag (sirf jahan dena payment se zyada), "
+                "phir type-wise jod. Supplier ka due nahi judta (woh uske bill mein pehle se hai). Ek party ka advance doosri ka due kam nahi karta. "
+                "Lender: sirf byaaj baaki; mool baaki sirf jaankari.")
+    due_rows = [(f"{t['label']}: dena baaki", t["due"]) for t in cum_due["types"]]
+    add("Cumulative", "Cumulative real kharcha", cumulative, None,
+        detail("Aaj ka kharcha (Total Expense) + har non-supplier individual ka due", f"Total Expense + har party ka apna ledger, shuru se {dt} tak",
+               cum_note, sorted([{"site": r["site_name"], "value": round(r["total_expense"] + site_due[r["site_id"]], 2)} for r in site_rows], key=lambda x: -x["value"]),
+               [section("Cumulative", ("Aaj ka kharcha (Total Expense)", agg_expense_total), *due_rows, ("= CUMULATIVE REAL KHARCHA", cumulative)),
+                section("Sirf jaankari (jod mein nahi)", ("Lender mool baaki", cum_due["principal_info"]))]))
+    add("Cumulative", "Non-supplier due (Cumulative ka hissa)", cum_due["total"], None,
+        detail("Har non-supplier individual ka 'dena hai' jahan payment se zyada, type-wise", f"Har party ka apna ledger, shuru se {dt} tak",
+               cum_note, sorted([{"site": r["site_name"], "value": site_due[r["site_id"]]} for r in site_rows], key=lambda x: -x["value"]),
+               [section("Type-wise due", *due_rows, ("= NON-SUPPLIER DUE", cum_due["total"]))]))
+

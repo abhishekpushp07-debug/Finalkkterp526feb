@@ -11796,13 +11796,6 @@
     "line": 82,
     "code": "onClick={onClose}"
   },
-  "components/home/MetalGatewayCard.jsx:MetalGatewayCard:article:814b97783d35": {
-    "action": "local",
-    "file": "components/home/MetalGatewayCard.jsx",
-    "owner": "MetalGatewayCard",
-    "line": 10,
-    "code": "onClick={onClick}|onKeyDown={e => activate(e, onClick)}"
-  },
   "components/insights/InsightCards.jsx::article:2ccee08155c1": {
     "action": "local",
     "file": "components/insights/InsightCards.jsx",
@@ -17612,83 +17605,6 @@
     "line": 81,
     "code": "onClick={() => setOpen(true)}"
   },
-  "components/labour/DealsTab.jsx:StatusBox:input:b825cc38ddbe": {
-    "action": "local",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "StatusBox",
-    "line": 28,
-    "code": "onChange={e => setReason(e.target.value)}"
-  },
-  "components/labour/DealsTab.jsx:StatusBox:Button:362da41b7b9f": {
-    "action": "explicit",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "StatusBox",
-    "line": 29,
-    "code": "onClick={run}"
-  },
-  "components/labour/DealsTab.jsx:StatusBox:Button:5acf0fe438e1": {
-    "action": "local",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "StatusBox",
-    "line": 30,
-    "code": "onClick={onClose}"
-  },
-  "components/labour/DealsTab.jsx:PartRow:Button:1356bee148f9": {
-    "permission": "finance.bill.create",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "PartRow",
-    "line": 49,
-    "code": "onClick={() => onKist({ site_id: deal.site_id, party_id: deal.party_id, part_id: p.id })}"
-  },
-  "components/labour/DealsTab.jsx:PartRow:Button:671f16c151f0": {
-    "action": "explicit",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "PartRow",
-    "line": 50,
-    "code": "onClick={() => onEdit(p)}"
-  },
-  "components/labour/DealsTab.jsx:PartRow:Button:b09df7c20b99": {
-    "action": "explicit",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "PartRow",
-    "line": 51,
-    "code": "onClick={() => onStatus(p)}"
-  },
-  "components/labour/DealsTab.jsx:DealCard:Button:1f832262f4a1": {
-    "action": "local",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "DealCard",
-    "line": 65,
-    "code": "onClick={() => setHistory(h => !h)}"
-  },
-  "components/labour/DealsTab.jsx:DealCard:Button:f0d3534397ac": {
-    "action": "explicit",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "DealCard",
-    "line": 66,
-    "code": "onClick={() => onAdd(deal)}"
-  },
-  "components/labour/DealsTab.jsx:DealsTab:select:8f9d485e5662": {
-    "action": "local",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "DealsTab",
-    "line": 105,
-    "code": "onChange={e => setF({ ...f, site: e.target.value })}"
-  },
-  "components/labour/DealsTab.jsx:DealsTab:select:7c6a089a6096": {
-    "action": "local",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "DealsTab",
-    "line": 106,
-    "code": "onChange={e => setF({ ...f, party: e.target.value })}"
-  },
-  "components/labour/DealsTab.jsx:DealsTab:Button:6f774e4e8bc8": {
-    "action": "explicit",
-    "file": "components/labour/DealsTab.jsx",
-    "owner": "DealsTab",
-    "line": 107,
-    "code": "onClick={() => setDialog({ mode: 'new' })}"
-  },
   "components/labour/DealDialog.jsx:DealDialog:select:b1790c249f86": {
     "action": "local",
     "file": "components/labour/DealDialog.jsx",
@@ -17744,90 +17660,6 @@
     "owner": "DealDialog",
     "line": 60,
     "code": "onClick={save}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:5acf0fe438e1": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 56,
-    "code": "onClick={onClose}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:select:cc9824223239": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 62,
-    "code": "onChange={e => set({ site_id: e.target.value, part_id: '' })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:select:70a92d772e8f": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 63,
-    "code": "onChange={e => set({ party_id: e.target.value, part_id: '' })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:select:8198d85a4efb": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 64,
-    "code": "onChange={e => set({ part_id: e.target.value })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:input:8480afb73a9c": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 77,
-    "code": "onChange={e => set({ amount: e.target.value })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:input:ec4023ab3619": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 78,
-    "code": "onChange={e => set({ bill_date: e.target.value })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:select:ddb9ebfe2935": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 79,
-    "code": "onChange={e => set({ gst_percent: e.target.value })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:input:3dc59b73d59a": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 80,
-    "code": "onChange={e => set({ contractor_bill_no: e.target.value })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:input:f648d7d8b46c": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 81,
-    "code": "onChange={e => set({ remarks: e.target.value })}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:66c8bf31338a": {
-    "permission": "finance.bill.create",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 89,
-    "code": "onClick={save}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:f91656297950": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 90,
-    "code": "onClick={() => setAsking(false)}"
-  },
-  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:1bb39acb2e4e": {
-    "action": "local",
-    "file": "components/labour/KistBillDialog.jsx",
-    "owner": "KistBillDialog",
-    "line": 97,
-    "code": "onClick={() => setAsking(true)}"
   },
   "components/labour/PartFields.jsx:PartFields:input:ce9929fafd44": {
     "action": "local",

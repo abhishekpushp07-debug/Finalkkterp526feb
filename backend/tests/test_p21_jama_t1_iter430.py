@@ -223,8 +223,8 @@ def test_drill_and_owner_app_and_insights_agree():
     assert abs(side["Retention (govt ke paas ruka)"] - g["retention_outstanding"]) < 0.01 and "FD mein pada mool" in side
     assert abs(sum(r["amount"] for r in d["rows"]) - d["total"]) < 0.01
     a = s().get(f"{BASE_URL}/api/simple-reports/company/detailed-analysis", params=PERIOD, timeout=200).json()["kpis"]
-    k = a[-1]
-    assert k["label"] == "Jama (wapas lena hai)" and k["group"] == "Dues" and abs(k["value"] - g["jama_outstanding"]) < 0.01
+    k = next(x for x in a if x["label"] == "Jama (wapas lena hai)")   # Phase 3's Cumulative cards come after it
+    assert k["group"] == "Dues" and abs(k["value"] - g["jama_outstanding"]) < 0.01
     titles = [x["title"] for x in k["details"]["extra_sections"]]
     assert {"Type-wise", "Party-wise", "Kis cheez ka"} <= set(titles), titles
     o = s().get(f"{BASE_URL}/api/owner-app/v1/reports/current-status", params={"date_from": PERIOD["from_date"], "date_to": PERIOD["to_date"]}, timeout=200)

@@ -85,3 +85,8 @@ credentials.json
 
 backups/companies/
 backups/statements/
+memory/parity/routers_reports_simple_r1b_after1.json
+memory/parity/routers_reports_simple_r1b_after3.json
+memory/parity/routers_reports_simple_r1b_after2.json
+memory/parity/routers_reports_simple_r1b_before1.json
+memory/parity/routers_reports_simple_r1b_before2.json
