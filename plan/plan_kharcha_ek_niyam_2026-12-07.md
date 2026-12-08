@@ -205,6 +205,7 @@ Ek model = ek pocket, is kram mein:
 - **Kahan:** Insights mein naya tab, company aur site card par ek line, company reports mein alag line.
 - **Drilldown:** type-wise due.
 - Sirf dikhane ke liye; kisi total mein nahi judega.
+- DONE Preview 2026-12-08 (iteration_438 + fixes, iteration_439 all pass): company card aur har site card par 'Cumulative real kharcha · sirf jaankari' line (= kharcha + due), tap par type-wise due ('Staff: dena baaki ₹...'), lender mool sirf jaankari; card ki To tareekh aur Site Filter ke hisaab se. Insights mein naya tab 'Cumulative' (2 KPI). Current Status Excel mein alag line + column. ST7301: ₹91,34,591.12 + ₹77,60,304.40 = ₹1,68,94,895.52. Koi aur number nahi badla.
 
 ## Assumptions (jo faisle bina pooche liye gaye)
 - **Advance ya jama wapas aaye** to usi din minus kharcha hai, Other Income nahi.

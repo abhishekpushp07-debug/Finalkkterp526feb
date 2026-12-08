@@ -31,12 +31,12 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 3. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 2:** supplier ka bina-bill challan baaki mein judega. Peela rang (bina-bill challan) aur laal (unchecked) ledger, dues reports aur Current Status drilldown mein.
 4. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 3:** contractor, subcontractor, bank, govt aur naye types ki har payment (bank + wallet, advance samet, Payment + TDS ki poori rakam) kharcha banegi. ST7301 mein lagbhag ₹6,55,777 judega. Deal chun kar di gayi payment bhi isi tarah ginegi; deal sirf ledger ka hissa batata hai.
 5. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 4:** staff. Salary jo di + advance (wapsi minus) + wallet se diya + salary TDS jama = kharcha. "Salary bani" sirf baaki mein.
-6. **Kharcha Pocket 5:** lender (party aur bank).
+6. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 5:** lender (party aur bank).
    - Sirf diya hua byaaj kharcha.
    - Bina loan chune lender ko saadi payment band.
    - Ledger aur Insights mein lender block.
-7. **Kharcha Pocket 6:** milaan. Purani P&L ginti (Site Performance, Profit Settings) bhi isi niyam par aayegi, aur har screen ka number ek-doosre se milega.
-8. **Kharcha Phase 2, har type ka apna hisaab** (ek model = ek pocket):
+7. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 6:** milaan. Purani P&L ginti (Site Performance, Profit Settings) bhi isi niyam par aayegi, aur har screen ka number ek-doosre se milega.
+8. **[HO GAYA 8 Dec, Preview, iterations 430-437] Kharcha Phase 2, har type ka apna hisaab** (ek model = ek pocket):
    - Payment ka prakar (Payment / Advance / Jama), "Jama wapas" entry, aur "Jama (wapas lena hai)" line.
    - Challan sirf Supplier ka. Party Types mein "hisaab ka tareeka" ka switch (aaj yeh switch app mein nahi hai).
    - Transporter: Trip register aur Trip se bill.
@@ -45,7 +45,7 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
    - Govt demand.
    - Reports: Insights grouping, card par baaki ki lines, Dues book ke naye column.
    - Wallet ka category kharch Checking Dashboard mein.
-9. **Kharcha Phase 3:** Cumulative real kharcha (sirf dikhane ke liye), card, Insights tab aur reports mein.
+9. **[HO GAYA 8 Dec, Preview] Kharcha Phase 3:** Cumulative real kharcha (sirf dikhane ke liye), card, Insights tab aur Current Status Excel mein (iteration_439). Kharcha ka poora programme (B3-B9) Preview mein poora; Live owner ke publish par.
 
 ### C. Live par owner ke kadam (agent Live nahi badal sakta)
 - Contractor Deals: "Purane deal hatao" dabana (B1 ke baad).
@@ -81,7 +81,7 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 - **CA:**
   - CA Master Book ke buttons ki screen par doosri jaanch.
   - Ek asli TDS jama entry se "TDS deposited" ki jaanch (Live).
-- **Android owner app:** pipeline mein "Total Party Dues" bina type ke 500 deta hai (7 Dec ko Preview mein pakka).
+- **[HO GAYA 7 Dec, Preview] Android owner app:** "Total Party Dues" bina type ab 500 nahi, "Select a party type" (8 Dec ko dobara jaancha: type / party dono levels 200).
 - **Tests aur chhoti baatein:**
   - Purane tests jinke number purane ho gaye: backups / lender trace, entry documents, access regression, section count.
   - S1 supervisor par bina nuksaan wala console 403.

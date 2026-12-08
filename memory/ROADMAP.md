@@ -1,5 +1,10 @@
 # SitePe: Roadmap / prioritised backlog
 
+Updated 2026-12-08. DONE in preview: the whole Kharcha ka Ek Niyam programme (Phase 1 pockets 1-6, Phase 2.1-2.8, Phase 3 Cumulative; last reports iteration_437-439).
+NEXT (P0): owner checks Preview -> publish -> agent reads Live only (send_to_deployer debug) for the night jobs line and the agreement cron.
+THEN (P1, /app/plan/plan.md section E, one pocket at a time): Speed (report check cache, Monday-mail slow line, Checking indexes, brotli, dropdown), Site inactive (pre-image proof tool, reports regression), Reports B1 (Excel/PDF + date on remaining reports) and C (bigger drilldown popups), CA buttons screen check, stale tests, S1 console 403, /company-report 360 px overflow.
+P2: section D only after owner's decision; F ideas only on request.
+
 Updated 2026-12-07. DONE in preview: Contractor Deals C1-C7 (plan /app/plan/plan_contractor_deals_2026-12-07.md).
 NEXT (P0): owner checks Contractor Deals in preview -> publish -> Owner presses "Purane deal hatao" in live Subcontract tab.
 THEN (P0): resume Kharcha ka Ek Niyam Phase 1 pocket 2 (supplier provisional dues) per /app/plan/plan.md, then Phase 2 / 3.

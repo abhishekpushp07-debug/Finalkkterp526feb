@@ -1,0 +1,18 @@
+{
+  "summary": "Retest of iteration_438 Phase 3 Cumulative fixes as ST7301 owner, read-only, frontend focus. All 4 retest items pass. (1) HIGH fixed: in the Current Status modal, Site Filter = S1 Site 230741 makes the call /api/simple-reports/company/baaki-lines?as_of=2026-12-08&sites=4784f552-...; the Grand Total Cumulative reads '= kharcha ₹20,817.00 + due ₹27,299.93' (value ₹48,116.93), which is the same as that site's card. The Grand Baaki block also follows the filter (supplier ₹20,537 / salary ₹27,299.93, same as the site's Baaki block). The grand cumulative modal shows Total Expense ₹20,817 + Staff ₹27,299.93 = ₹48,116.93, with mool ₹0. Reset + Apply returns to 7 sites and company-wide numbers. (2) LOW fixed: with To=2026-09-30 all 7 site cards show a Cumulative block (sites with no ledger rows read 'kharcha X + due ₹0.00'). The grand total is kharcha ₹3,300 + due ₹9,12,400, and the Excel column has no blank cells (0 / 912400 / 3200 / 100). On today's date the P14 sites also show due ₹0.00. (3) Insights > Cumulative tab: the KPI cards now use the non-metal slate card. ₹1,68,94,895.52 and ₹77,60,304.40 each fit on one line at 1920px and at 390px mobile (measured height = 1 line, no overflow). Tabs: Financials 29, Status 19, Ad-Hoc 9, Cumulative 2. Subtitle reads '59 KPIs · 4 Tabs · Live Data'. (4) Excel: cumulative cells are rounded (S1 Site 15998801.74, grand 16894895.52, filtered 48116.93). No unrounded floats anywhere in the 3 exported workbooks. Regression: the grand modal has expense + 9 type lines (Lender sirf byaaj ₹1,000), no supplier line, and the note 'Lender mool baaki ₹8,300.00 · sirf jaankari'. The S1 Site modal sums to ₹1,59,98,801.74. The Insights #58 KPI modal shows the type-wise rows. tests/test_p3_cumulative_http_iter438.py passes 5/5, including the as_of validation.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_p3_cumulative_http_iter438.py", "/app/test_reports/pytest/iter439.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CardCumulativeBlock / CardCumulativeModal still have the '!due' guard. It is now only reached when info is null (still loading or not allowed), which is fine.",
+    "The page-level Site Filter (company-filter-site) and the modal filter share one filterSites state. Only the modal path was exercised; it shares the same fetchData path.",
+    "CompanyReportPage.js (~2500 lines) and reports_simple.py (~2500 lines) are still well over the 700-line guideline."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (5/5 HTTP regression, read-only)", "frontend": "100%"},
+  "seed_data_creation": "None. Read-only. The filter and date were changed in the UI only; nothing was saved.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "/company-report opens the 'Current Status · Site Summary' modal. Use company-modal-site-select (click its first button, then company-modal-site-select-option-<site_id>), company-modal-to, company-modal-apply, and the Reset button (role=button name 'Reset'; it has no testid). Export with company-modal-export-excel. ST7301 site ids: S1 Site 19d839b6-160b-4059-a39b-fbf5d0488528, S1 Site 230741 4784f552-7518-428b-9b16-f7ef423f3cf7. Insights: /dashboard?insights=1, tab-cumulative, insight-section-Cumulative."
+}

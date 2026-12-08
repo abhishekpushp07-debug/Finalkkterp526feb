@@ -1293,3 +1293,12 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - routers/roznamcha.py POST /expenses/{id}/check closed (404 unknown, 409 known). checking_reports.checker_rows: a logged roznamcha check is not counted again.
 - Frontend: RoznamchaExpenseReviewPage view-only + link to /checking; CheckingPage MODULE_CFG 'Wallet kharch'.
 - Tests: test_p28_wallet_checking.py (5), T1 test_t1_p28_wallet_checking_iter437.py (5); updated iter369, wallet_kharch_maker_checker, iter385, roznamcha_module to the new rule.
+
+## 2026-12-08 — Kharcha Phase 3: Cumulative real kharcha (iteration_438 + fixes, iteration_439 all pass) — PREVIEW ONLY
+- Cumulative = card Total Expense + har non-supplier individual ka due (sirf DUES, type-wise; staff salary baaki, lender sirf byaaj, supplier kabhi nahi; ek ka advance doosre ka due kam nahi karta). Sirf jaankari, kisi total mein nahi.
+- backend/baaki_lines.py: card() -> 'due' (due_of: total, types, principal_info); view(user, sites, as_of). party_dues_card.view(..., end) clamped to today. Route /simple-reports/company/baaki-lines?as_of=&sites=.
+- Insights (company detailed-analysis, cache company:detailed-v9): 2 last KPIs in group 'Cumulative' ('Cumulative real kharcha', 'Non-supplier due (Cumulative ka hissa)'); site filter / past date read their own dues.
+- Frontend: components/reports/CardCumulative.jsx (block + modal) on Grand + every site card; useCardBaaki(allowed, asOf, sites) follows card's To date and Site Filter (Grand Baaki block too); Current Status Excel top line + column (rounded); Insights 4th tab 'Cumulative'.
+- Preview ST7301: kharcha ₹91,34,591.12 + due ₹77,60,304.40 = ₹1,68,94,895.52 (staff ₹48,49,976.24 ...). No other number moved.
+- Tests: test_p3_cumulative.py (5), test_p3_cumulative_http_iter438.py (5).
+- PRD.md split: checkpoint history moved to memory/PRD_CHECKPOINTS_2026-11_12.md.
