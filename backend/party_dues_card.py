@@ -80,8 +80,8 @@ def jod(lines):
     return out
 
 
-async def view(user, sites=None, party_types=None):
-    end = today_ist()
+async def view(user, sites=None, party_types=None, end=None):
+    end = min(end or today_ist(), today_ist())   # Phase 3: a card's own last day (never past today)
     allowed = site_scope(user, sites).get("site_id", {}).get("$in")   # a site-limited person: only his sites, always
     requested = ",".join(allowed) if allowed else None
     data = await positions.collect(user, dues_book.BEGINNING, end, requested, party_types or None, None, False)

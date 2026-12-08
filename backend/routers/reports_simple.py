@@ -584,7 +584,7 @@ async def company_detailed_analysis(
     _payable_types = await get_payable_party_types(cid)
 
     # ── CACHING: 3 minute TTL for repeated requests ────────────────────
-    ck = cache_key("company:detailed-v8", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
+    ck = cache_key("company:detailed-v9", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -772,6 +772,11 @@ async def company_detailed_analysis(
         _jobs["loan_parties"] = lambda: db.parties.find({"company_id": cid, "id": {"$in": list(party_ids_loan)}}, {"_id":0,"id":1,"name":1}).to_list(100)
     if flag_enabled("SPECIAL_EXPENSE_SEPARATE_V1", company_id=cid) and not site_ids:
         _jobs["special"] = lambda: special_summary(cid, df, dt)
+    if sites_filter or dt < now.strftime("%Y-%m-%d"):   # Phase 3: Cumulative dues of these sites up to the period's last day (else the Dues KPIs' own read)
+        async def _cumulative_dues():
+            import party_dues_card
+            return await party_dues_card.view(user, ",".join(sites_filter) if sites_filter else None, end=dt)
+        _jobs["cumulative_dues"] = _cumulative_dues
     _gate = asyncio.Semaphore(8)
 
     async def _one(job):
@@ -1732,6 +1737,27 @@ async def company_detailed_analysis(
              {"title": "Party-wise", "rows": jama_by("party")},
              {"title": "Kis cheez ka", "rows": jama_by("kind")}])}); n += 1
 
+    # Phase 3 (owner 2026-12-07 §9): Cumulative real kharcha = aaj ka kharcha + har non-supplier individual ka due. Sirf dikhane ke liye.
+    import baaki_lines
+    cum_types = (pre.get("cumulative_dues") or pre["dues"][1])["types"]
+    cum_due = baaki_lines.card(cum_types)["due"]
+    cumulative = round(agg_expense_total + cum_due["total"], 2)
+    site_due = {r["site_id"]: baaki_lines.card(cum_types, r["site_id"])["due"]["total"] for r in site_rows}
+    cum_note = ("Sirf dikhane ke liye: kisi kharcha, profit, ledger ya export ke jod mein nahi. Har party ka due alag (sirf jahan dena payment se zyada), "
+                "phir type-wise jod. Supplier ka due nahi judta (woh uske bill mein pehle se hai). Ek party ka advance doosri ka due kam nahi karta. "
+                "Lender: sirf byaaj baaki; mool baaki sirf jaankari.")
+    due_rows = [{"label": f"{t['label']}: dena baaki", "value": t["due"]} for t in cum_due["types"]]
+    kpis.append({"no": n, "group": "Cumulative", "label": "Cumulative real kharcha", "value": cumulative, "type": "currency", "drilldown_type": None,
+        "details": detail("Aaj ka kharcha (Total Expense) + har non-supplier individual ka due", f"Total Expense + har party ka apna ledger, shuru se {dt} tak",
+            cum_note, sorted([{"site": r["site_name"], "value": round(r["total_expense"] + site_due[r["site_id"]], 2)} for r in site_rows], key=lambda x: -x["value"]),
+            [{"title": "Cumulative", "rows": [{"label": "Aaj ka kharcha (Total Expense)", "value": agg_expense_total}, *due_rows,
+                                              {"label": "= CUMULATIVE REAL KHARCHA", "value": cumulative}]},
+             {"title": "Sirf jaankari (jod mein nahi)", "rows": [{"label": "Lender mool baaki", "value": cum_due["principal_info"]}]}])}); n += 1
+    kpis.append({"no": n, "group": "Cumulative", "label": "Non-supplier due (Cumulative ka hissa)", "value": cum_due["total"], "type": "currency", "drilldown_type": None,
+        "details": detail("Har non-supplier individual ka 'dena hai' jahan payment se zyada, type-wise", f"Har party ka apna ledger, shuru se {dt} tak",
+            cum_note, sorted([{"site": r["site_name"], "value": site_due[r["site_id"]]} for r in site_rows], key=lambda x: -x["value"]),
+            [{"title": "Type-wise due", "rows": [*due_rows, {"label": "= NON-SUPPLIER DUE", "value": cum_due["total"]}]}])}); n += 1
+
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)
     from p2_reporting import position as p2_position
@@ -2443,10 +2469,11 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
 # TOTAL PARTY DUES — Detailed drilldown for KPI #24
 # ═══════════════════════════════════════════════════════════════════════════════
 @router.get("/company/baaki-lines")
-async def baaki_lines(sites: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """Phase 2.7b: the Current Status card's baaki lines (sirf jaankari), company and each site, as of today."""
+async def baaki_lines(sites: Optional[str] = None, as_of: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Phase 2.7b: the Current Status card's baaki lines (sirf jaankari), company and each site, from the beginning to the card's last day
+    (as_of, default today). Each card also carries Phase 3's Cumulative due (card['due'])."""
     import baaki_lines as bl
-    return await bl.view(user, sites)
+    return await bl.view(user, sites, as_of)
 
 
 @router.get("/company/total-party-dues")

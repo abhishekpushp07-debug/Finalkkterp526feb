@@ -28,6 +28,7 @@ import { ExpenseAggregateModal } from '../components/insights/ExpenseAggregateMo
 import { LoanAggregateModal } from '../components/insights/LoanAggregateModal';
 import { DrillSideLines } from '../components/reports/DrillSideLines';
 import { CardBaakiBlock, CardBaakiModal, useCardBaaki } from '../components/reports/CardBaaki';
+import { CardCumulativeBlock, CardCumulativeModal } from '../components/reports/CardCumulative';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -1537,8 +1538,9 @@ const CompanyReportPage = () => {
   const closeTrace = useCallback(() => setTrace(null), []);
   const companyName = company?.name || 'Company';
   const fdBg = useCardFdBg(data?.applied_sites, !!data && canPermission(user, 'finance.fd_bg.view'));
-  const baaki = useCardBaaki(!!data && canPermission(user, 'reports.simple_reports.view'));   // Phase 2.7b: baaki lines, sirf jaankari
+  const baaki = useCardBaaki(!!data && canPermission(user, 'reports.simple_reports.view'), data?.period?.to || null);   // Phase 2.7b + 3: baaki + cumulative due, sirf jaankari
   const [baakiOpen, setBaakiOpen] = useState(null);  // { siteId, title }
+  const [cumulativeOpen, setCumulativeOpen] = useState(null);  // { siteId, title, expense }
 
   // ── Advanced Filters ─────────────────────────────────────────────────────
   const today = () => todayIST();
@@ -1676,13 +1678,16 @@ const CompanyReportPage = () => {
     const t = data.grand_totals || {};
     const sitesShown = data.site_table || [];
     const withSalary = t.calculation_basis === 'earned_source_cost_v162' || t.salary_earned !== undefined;
+    // Phase 3: card's Total Expense + non-supplier due (sirf jaankari); blank until the baaki read is in.
+    const cumulativeOf = (r, grand) => { const due = baaki && (grand ? baaki.company : baaki.sites?.[r.site_id])?.due; return due ? (r.total_expense || 0) + due.total : null; };
     const lines = [['Status', r => r.status_value], ['Bill Value', r => r.total_bill_value], ['Advance to Supplier (sirf jaankari)', r => r.advance_to_supplier],
       ['Non-supplier payments', r => r.non_supplier_cost],
       ['Other cost', (r, grand) => (grand ? r.company_other_cost || r.other_cost : r.other_cost)], ['PC', r => r.pc_cost], ['Total expense excl suppl', r => r.total_cost],
       ['Site transfer kharcha', r => r.transfer_kharcha], ['Total Expense', r => r.total_expense], ['Site transfer income', r => r.transfer_income],
       ['Gross Received', r => r.gross_received],
       ['Income from Source', r => r.income_from_source], ['Cheque Received', r => r.cheque_received], ['Retention Money', r => r.retention_money],
-      ['Retention Outstanding', r => r.retention_outstanding], ['Jama (wapas lena hai, sirf jaankari)', r => r.jama_outstanding || 0], ['P2 Receivables', (r, grand) => (grand ? r.p2_receivables : null)],
+      ['Retention Outstanding', r => r.retention_outstanding], ['Jama (wapas lena hai, sirf jaankari)', r => r.jama_outstanding || 0],
+      ['Cumulative real kharcha (sirf jaankari)', cumulativeOf], ['P2 Receivables', (r, grand) => (grand ? r.p2_receivables : null)],
       ['BG Amount', (r, grand) => (grand ? r.bg_amount : null)], ['Interest Accrued (sirf jaankari)', (r, grand) => (grand ? r.total_interest_accrued : null)],
       ['Supplier payment (sirf jaankari)', r => r.supplier_payment],
       ...(withSalary ? [['Salary earned (sirf baaki)', r => r.salary_earned], ['Salary paid', r => r.salary_paid], ['Salary TDS jama (kharcha − paid)', r => r.salary_basis_difference],
@@ -1692,7 +1697,8 @@ const CompanyReportPage = () => {
       await exportScreenExcel(`Current_Status_${data.period?.from || 'all'}_to_${data.period?.to || 'today'}`, [{ name: 'Current Status', rows: [
         ['Current Status', companyName], ['Period', `${data.period?.from || 'All dates'} to ${data.period?.to || 'today'}`], [],
         ['Recognised Income', money((t.effective_revenue || 0) + (t.income_from_source || 0))], ['Total Expense', money(t.total_expense)],
-        ['Current Status', money(t.status_value)], ['Active Sites', sitesShown.length], [],
+        ['Current Status', money(t.status_value)], ['Active Sites', sitesShown.length],
+        ...(cumulativeOf(t, true) === null ? [] : [['Cumulative real kharcha (sirf jaankari, jod mein nahi)', money(cumulativeOf(t, true))]]), [],
         ['#', 'Card', ...lines.map(([label]) => label)],
         card('', `Grand Total · ${sitesShown.length} sites`, t, true),
         ...sitesShown.map((s, i) => card(s.sl_no || i + 1, `${s.site_name}${s.is_office ? ' (Office)' : ''}${s.site_status === 'inactive' ? ' (Inactive)' : ''}`, s, false)),
@@ -1982,6 +1988,7 @@ const CompanyReportPage = () => {
                       </div>
                       <CardFdBgBlock info={fdBg} testId="company-grand-fdbg" onOpen={() => setFdBgOpen({ siteId: null, title: `${companyName} · Grand Total` })} />
                       <CardBaakiBlock info={baaki} testId="company-grand-baaki" onOpen={() => setBaakiOpen({ siteId: null, title: `${companyName} · Grand Total` })} />
+                      <CardCumulativeBlock info={baaki} expense={g2.total_expense || 0} testId="company-grand-cumulative" onOpen={() => setCumulativeOpen({ siteId: null, title: `${companyName} · Grand Total`, expense: g2.total_expense || 0 })} />
                     </div>
                   </FloatCard>
 
@@ -2058,6 +2065,7 @@ const CompanyReportPage = () => {
                             <TransferPairs pairs={s.transfer_pairs} siteId={s.site_id} period={data.period} testId={`site-transfer-pairs-${s.site_id}`} />
                             <CardFdBgBlock info={fdBg} siteId={s.site_id} testId={`company-site-${s.site_id}-fdbg`} onOpen={() => setFdBgOpen({ siteId: s.site_id, title: s.site_name })} />
                             <CardBaakiBlock info={baaki} siteId={s.site_id} testId={`company-site-${s.site_id}-baaki`} onOpen={() => setBaakiOpen({ siteId: s.site_id, title: s.site_name })} />
+                            <CardCumulativeBlock info={baaki} siteId={s.site_id} expense={totalExpAll} testId={`company-site-${s.site_id}-cumulative`} onOpen={() => setCumulativeOpen({ siteId: s.site_id, title: s.site_name, expense: totalExpAll })} />
                           </div>
                         </FloatCard>
                         </React.Fragment>
@@ -2501,6 +2509,7 @@ const CompanyReportPage = () => {
         )}
         {fdBgOpen && fdBg && <CardFdBgList info={fdBg} siteId={fdBgOpen.siteId} title={fdBgOpen.title} onClose={() => setFdBgOpen(null)} />}
         <CardBaakiModal info={baaki} open={Boolean(baakiOpen)} siteId={baakiOpen?.siteId} title={baakiOpen?.title} onClose={() => setBaakiOpen(null)} />
+        <CardCumulativeModal info={baaki} open={Boolean(cumulativeOpen)} siteId={cumulativeOpen?.siteId} expense={cumulativeOpen?.expense || 0} title={cumulativeOpen?.title} onClose={() => setCumulativeOpen(null)} />
 
 
         <p style={{ textAlign: 'center', fontSize: 9, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.15em', paddingBottom: 8 }}>

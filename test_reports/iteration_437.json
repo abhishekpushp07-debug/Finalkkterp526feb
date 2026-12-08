@@ -1,0 +1,22 @@
+{
+  "summary": "Phase 2.8 pocket 8 'Wallet kharch in Checking' tested on preview (WA2606), backend + frontend. Backend: test_p28_wallet_checking.py 5/5 pass. The updated historical tests pass: test_rejected_expenses_iter369, test_wallet_kharch_maker_checker, test_t1_wallet_spend_edit_iter385 = 42 passed, 6 skipped (they need REACT_APP_BACKEND_URL exported). The new T1 file test_t1_p28_wallet_checking_iter437.py passes 5/5 (after fixing my own query parameter name). It checks: the All Modules pending list holds category spends, reverse rows labelled 'Wallet kharch reverse' with a negative amount (-3), and the party spend's Payment, but not the party spend itself. Opening or reading a party spend under the roznamcha_expenses module gives 404. The CA-only user gets 403 on the old /check; the checker gets 409 'Checking Dashboard'. Rejecting a reversed spend gives 409 'reverse ho chuka'. Approving a spend and its reverse row works. A first reject goes to flagged. Each wallet ledger line (roznamcha_entries.expense_id) carries the same mark. Checking the party Payment syncs 'checked' back to the wallet spend. A final reject by WK Checker Two (9111102608, who exists in WA2606) puts the Rs 2 back in the wallet; the wallet balance change is exact. The Expense Review checked filter and the GET /reports/operations/checking-status endpoint (200) work. UI: as WK Checker, /checking shows 'Wallet kharch (25)' in the module filter, the cards (label, Food as ref, paid_to, amount, -Rs 3 reverse cards), the popup detail fields, the 30 s timer (Verify disabled until the time is up and the checkbox is ticked), and Approve, after which the card leaves the list. DB confirmed the spend and its wallet line are both checked. Expense Review as the owner is view-only: 0 check-/reject-/maker-note test ids, subtitle and link card present, the link goes to /checking, the Status filter (All/Unchecked/2nd Opinion/Checked/Rejected), search, total, REVERSED/REVERSE/INDIVIDUAL/2nd-opinion chips and the Reverse buttons (8 on the Checked filter) all work. No bugs found.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "verify roznamcha_expenses -> wallet_spend_rejects.checked", "issue": "The mirrored wallet ledger line (roznamcha_entries) gets only checked_status. checked_by, checked_at and flag/comment are not copied, so the ledger line cannot show who checked it or when. Cosmetic or audit only."}
+  ]},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [
+    {"screen": "Expense Review filters", "issues": ["From/To use the browser's native date inputs (mm/dd/yyyy) instead of the shadcn calendar. This was already there before this pocket."]}
+  ]},
+  "test_report_links": ["/app/backend/tests/test_t1_p28_wallet_checking_iter437.py", "/app/backend/tests/test_p28_wallet_checking.py", "/app/test_reports/pytest/iter437.xml"],
+  "action_items": ["None blocking. Optional: also copy checked_by/checked_at to the wallet ledger line in wallet_spend_rejects.checked()."],
+  "critical_code_review_comments": [
+    "check_expense: the 403 comes from the route-level access_control/rules.py entry (finance.roznamcha.approve), then 404, then 409. This is correct.",
+    "There are no orphan party spends: every waiting party spend has its wallet payment, so none of them drops out of Checking because of the party_id filter.",
+    "verify_entry calls wallet_spend_checked in both the flagged branch and the final branch. Each passes once; this is correct."
+  ],
+  "updated_files": ["/app/backend/tests/test_t1_p28_wallet_checking_iter437.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "WA2606 TEST wallet category spends of Rs 1-3 (remarks 'TEST t1p28*'), 2 runs of 3 category spends + 1 party spend of Rs 1 each. Per run: 1 reversed (+ its checked reverse row), 1 checked, 1 final Rejected (cash back), and the party spend/payment checked. Plus 1 Rs 1 spend approved via the UI (id 1779c392...). Nothing deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "WK Checker Two 9111102608 exists in WA2606, so a final Reject is possible there. Radix Select options in the Checking module filter: use get_by_role('option', name='Wallet kharch (') with scroll_into_view (a force click on the test id picked the wrong item). The Expense Review list uses the query param checked_status, not status. Export REACT_APP_BACKEND_URL before running the historical wallet tests."
+}

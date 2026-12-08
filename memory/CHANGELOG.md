@@ -1286,3 +1286,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - dues_book.py side_lines/side_total/total_of: jama (jama_book.jama_rows, as of end) per line; lender principal/interest/other split (party_dues_card.lender_effects); BASIS['info']. dues_book_files.py: PDF Jama / Mool / Byaaj columns; Excel 3 columns appended after Status (Saar after Settled).
 - Frontend: components/reports/CardBaaki.jsx + CompanyReportPage wiring; DuesBookParts.jsx (GRID via --dues-cols, Side cells, Saar columns, Legend, Basis 'Sirf jaankari'); PositionModals + CompanyReportPage use type label.
 - Tests: test_p27_reports.py (5), T1 test_p27_reports_http_iter436.py (9+1 skip); test_dues_book_iter293 / _files_iter295 updated to the new contract (total_of, basis info, PDF cells).
+
+## 2026-12-08 — Phase 2.8 Wallet kharch in Checking (Preview)
+- checking_types.TYPES['roznamcha_expenses'] (party_id None/'', every=True: no legacy cut; control=False: control_sources already reads Roznamcha); label 'Wallet kharch' / 'Wallet kharch reverse'.
+- routers/transactions.py verify_entry: wallet_spend_rejects.before_check + new wallet_spend_rejects.checked (wallet line mark, payment sync, after_check: cash back on final Reject).
+- routers/roznamcha.py POST /expenses/{id}/check closed (404 unknown, 409 known). checking_reports.checker_rows: a logged roznamcha check is not counted again.
+- Frontend: RoznamchaExpenseReviewPage view-only + link to /checking; CheckingPage MODULE_CFG 'Wallet kharch'.
+- Tests: test_p28_wallet_checking.py (5), T1 test_t1_p28_wallet_checking_iter437.py (5); updated iter369, wallet_kharch_maker_checker, iter385, roznamcha_module to the new rule.

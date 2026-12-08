@@ -9,14 +9,17 @@ import { ReportModal } from '../ReportModal.jsx';
 const LOCAL = { action: 'local' };
 
 // Baaki lines of the cards on screen (party ledgers, shuru se aaj tak). Read apart from the card, so the card opens as fast as before.
-export const useCardBaaki = allowed => {
+// asOf = the card's last day (default today): Baaki and the Cumulative due stand on that day.
+export const useCardBaaki = (allowed, asOf) => {
   const [info, setInfo] = useState(null);
   useEffect(() => {
     if (!allowed) { setInfo(null); return undefined; }
     let alive = true;
-    axios.get('/api/simple-reports/company/baaki-lines').then(r => { if (alive) setInfo(r.data); }).catch(() => { if (alive) setInfo(null); });
+    setInfo(null);
+    axios.get('/api/simple-reports/company/baaki-lines', { params: asOf ? { as_of: asOf } : {} })
+      .then(r => { if (alive) setInfo(r.data); }).catch(() => { if (alive) setInfo(null); });
     return () => { alive = false; };
-  }, [allowed]);
+  }, [allowed, asOf]);
   return info;
 };
 
@@ -39,7 +42,7 @@ export const CardBaakiBlock = ({ info, siteId = null, onOpen, testId }) => {
         <Scale className="h-3 w-3 shrink-0 text-slate-500" />
         <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-600">Baaki</span>
         <span className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wider text-slate-500">Sirf jaankari · jod mein nahi</span>
-        <span className="text-[9px] font-semibold text-slate-500" data-testid={`${testId}-as-of`}>Shuru se aaj tak · {formatDate(info.as_of)}</span>
+        <span className="text-[9px] font-semibold text-slate-500" data-testid={`${testId}-as-of`}>Shuru se {formatDate(info.as_of)} tak</span>
         <ChevronRight className="ml-auto h-3 w-3 shrink-0 text-slate-400" />
       </span>
       <span className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
@@ -81,7 +84,7 @@ export const CardBaakiModal = ({ info, open, siteId = null, title, onClose }) =>
   const c = info && (siteId ? info.sites[siteId] : info.company);
   if (!open || !c) return null;
   return (
-    <ReportModal open onClose={onClose} size="xl" testId="card-baaki-modal" title={`Baaki · ${title}`} subtitle={`Shuru se aaj tak · ${formatDate(info.as_of)} · ${info.note}`}>
+    <ReportModal open onClose={onClose} size="xl" testId="card-baaki-modal" title={`Baaki · ${title}`} subtitle={`Shuru se ${formatDate(info.as_of)} tak · ${info.note}`}>
       <div className="space-y-3">
         <Section title="Supplier" total={`${formatCurrency(c.supplier.dues)} dena · ${formatCurrency(c.supplier.advance)} advance`} testId="card-baaki-supplier"><People rows={c.supplier.people} testId="card-baaki-supplier-people" /></Section>
         <Section title="Staff (salary baaki)" total={`${formatCurrency(c.salary.dues)} dena`} testId="card-baaki-salary"><People rows={c.salary.people} testId="card-baaki-salary-people" /></Section>

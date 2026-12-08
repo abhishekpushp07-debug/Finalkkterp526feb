@@ -98,6 +98,7 @@ const GROUP_THEMES = {
   Expense:    { bg: 'linear-gradient(145deg,#fff7ed,#fed7aa,#fef3c7)', accent: '#F97316', shadow: '194,65,12',   badge: '#C2410C', cat: 'EXPENSE' },
   Loans:      { bg: 'linear-gradient(145deg,#fdf4ff,#fae8ff,#f5d0fe)', accent: '#D946EF', shadow: '168,34,191',  badge: '#A21CAF', cat: 'LOANS' },
   'Current Reports': { bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe,#bae6fd)', accent: '#0EA5E9', shadow: '2,132,199', badge: '#0284C7', cat: 'REPORTS' },
+  Cumulative: { bg: 'linear-gradient(145deg,#f8fafc,#e2e8f0,#cbd5e1)', accent: '#475569', shadow: '51,65,85', badge: '#334155', cat: 'SIRF JAANKARI' },
 };
 const DEFAULT_THEME = { bg: 'linear-gradient(145deg,#f8fafc,#f1f5f9,#e2e8f0)', accent: '#64748B', shadow: '100,116,139', badge: '#475569', cat: 'KPI' };
 
@@ -114,10 +115,11 @@ const TAB_GROUPS = {
   revenue_cost:    ['Revenue', 'Current Reports', 'Payments', 'Cost'],
   profit_dues:     ['Profit', 'Dues', 'Salary', 'Analysis'],
   finance_reports: ['Finance', 'Income', 'Materials', 'Loans'],
+  cumulative:      ['Cumulative'],   // Phase 3 (owner 2026-12-07 §9): sirf dikhane ke liye, kisi total mein nahi
 };
 
 // Summary groups (first group in each tab gets metallic cards)
-const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance']);
+const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance', 'Cumulative']);
 
 // Metal offset per tab for different color cycles
 
@@ -160,6 +162,9 @@ const TabIconRevenue = () => (
 const TabIconProfit = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="7" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.5"/><rect x="5.5" y="4" width="3" height="9" rx="0.5" fill="currentColor" opacity="0.7"/><rect x="10" y="1" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
 );
+const TabIconCumulative = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 12h12M3 9.5h8M5 7h4M6.2 4.5h1.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+);
 const TabIconFinance = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polygon points="7,1 9,5 13,5.5 10,8.5 11,12.5 7,10.5 3,12.5 4,8.5 1,5.5 5,5" fill="currentColor" opacity="0.8"/></svg>
 );
@@ -168,6 +173,7 @@ const TABS = [
   { key: 'revenue_cost',    label: 'Financials',          Icon: TabIconRevenue, color: '#10B981' },
   { key: 'profit_dues',     label: 'Status',              Icon: TabIconProfit,  color: '#F59E0B' },
   { key: 'finance_reports', label: 'Ad-Hoc',              Icon: TabIconFinance, color: '#3B82F6' },
+  { key: 'cumulative',      label: 'Cumulative',          Icon: TabIconCumulative, color: '#64748B' },
 ];
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -433,7 +439,7 @@ const InsightsPrint = ({ grouped, kpis, period, tk, companyName, onClose }) => {
           <Eyebrow color={tk.muted}>{companyName ? `${companyName} · ` : ''}Part A · Live KPIs</Eyebrow>
           <h1 style={{ fontSize: 44, fontWeight: 800, color: tk.text, margin: '10px 0 0', letterSpacing: '-0.045em', lineHeight: 1.02 }}>Company Insights</h1>
           <p data-testid="insights-print-subtitle" style={{ fontSize: 14, color: tk.muted, margin: '10px 0 0' }}>
-            {kpis.length} KPIs · 3 Tabs · Live Data{period && <span style={{ color: tk.textSoft, fontWeight: 700 }}> · {period.from} to {period.to}</span>}
+            {kpis.length} KPIs · {TABS.length} Tabs · Live Data{period && <span style={{ color: tk.textSoft, fontWeight: 700 }}> · {period.from} to {period.to}</span>}
           </p>
         </header>
         {TABS.map(tab => {
@@ -581,7 +587,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
               <Eyebrow color={tk.muted}>Part A · Live KPIs</Eyebrow>
               <h1 style={{ fontSize: 'clamp(30px, 4.6vw, 50px)', fontWeight: 800, color: tk.text, margin: '10px 0 0', letterSpacing: '-0.045em', lineHeight: 1.02 }} data-testid="insights-title">Company Insights</h1>
               <p style={{ fontSize: 14, color: tk.muted, margin: '10px 0 0' }} data-testid="insights-subtitle">
-                {loading ? 'Loading...' : error ? (denied ? 'Not available for your access' : 'Load nahi hua') : `${kpis.length} KPIs · 3 Tabs · Live Data`}
+                {loading ? 'Loading...' : error ? (denied ? 'Not available for your access' : 'Load nahi hua') : `${kpis.length} KPIs · ${TABS.length} Tabs · Live Data`}
                 {period && <span style={{ color: tk.textSoft, fontWeight: 700 }}> · {period.from} to {period.to}</span>}
               </p>
             </div>

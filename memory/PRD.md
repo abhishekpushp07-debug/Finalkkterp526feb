@@ -778,4 +778,5 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - 2.5: Fee Register /fee-register: fee entry = bill (source fee_entry, TDS informational), Fee agreement (FA, same engine); bill page source card + Checking Edit to source (report iteration_434).
 - 2.6: Govt Demand /govt-demand: demand = bill (source govt_demand, kinds, aakhri tareekh), receipt katauti reminder (seigniorage / labour cess); fee + govt share backend/direct_bills.py (report iteration_435).
 - 2.7: Reports — Supplier reports = Supplier type only; Current Status card 'Baaki' block (sirf jaankari, GET /api/simple-reports/company/baaki-lines, baaki_lines.py on party_dues_card); Dues & Advance Book Jama + lender mool/byaaj columns (screen, PDF, Excel) (report iteration_436).
-- Next: Phase 2 pocket 8 (Wallet: category kharch Checking Dashboard mein, saare pending; Roznamcha Expense Review sirf dekhne ke liye).
+- 2.8: Wallet category kharch in Checking (module roznamcha_expenses 'Wallet kharch', every pending, no legacy cut); Roznamcha Expense Review view-only; old POST /api/roznamcha/expenses/{id}/check = 409 (report iteration_437).
+- Next: Phase 3 Cumulative real kharcha (sirf dikhane ke liye): Insights tab, company + site card line, company reports line; drilldown type-wise due.
