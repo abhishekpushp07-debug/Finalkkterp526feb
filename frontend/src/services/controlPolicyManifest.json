@@ -20288,6 +20288,20 @@
     "line": 22,
     "code": "onClick={() => onExport(fmt)}"
   },
+  "pages/InventoryReportsPage.js:SitePick:MultiSelectDropdown:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "SitePick",
+    "line": 52,
+    "code": "onChange={onChange}"
+  },
+  "pages/InventoryReportsPage.js:MovementReportTab:PeriodDropdown:0cbfaaaa9e5b": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "MovementReportTab",
+    "line": 162,
+    "code": "onChange={setPeriod}"
+  },
   "pages/InventoryReportsPage.js:ValuationReportTab:SitePick:c0b2fdd0d828": {
     "action": "local",
     "file": "pages/InventoryReportsPage.js",
@@ -20430,5 +20444,145 @@
     "owner": "RefundFyPick",
     "line": 32,
     "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "pages/AccessControlPage.jsx:AccessControlPage:SectionAccess:d353d2f81e4a": {
+    "action": "local",
+    "file": "pages/AccessControlPage.jsx",
+    "owner": "AccessControlPage",
+    "line": 50,
+    "code": "reviewed 1J.2: form-state only (CA Master Book tick also ticks Payment view)"
+  },
+  "pages/AccessControlPage.jsx:AccessControlPage:PermissionTree:d353d2f81e4a": {
+    "action": "local",
+    "file": "pages/AccessControlPage.jsx",
+    "owner": "AccessControlPage",
+    "line": 51,
+    "code": "reviewed 1J.2: form-state only (CA Master Book tick also ticks Payment view)"
+  },
+  "components/receivables/RetentionGot.jsx:RetentionGot:button:afcf80c9a820": {
+    "permission": "finance.receipt.create",
+    "file": "components/receivables/RetentionGot.jsx",
+    "owner": "RetentionGot",
+    "line": 21,
+    "code": "onClick={start}"
+  },
+  "components/receivables/RetentionGot.jsx:RetentionGot:span:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/receivables/RetentionGot.jsx",
+    "owner": "RetentionGot",
+    "line": 24,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/income/RefundEdit.jsx:RefundEdit:button:05df56e70f0f": {
+    "permission": "operations.other_income.edit",
+    "file": "components/income/RefundEdit.jsx",
+    "owner": "RefundEdit",
+    "line": 27,
+    "code": "onClick={() => setForm(...)} opens refund FY / bank editor"
+  },
+  "components/income/RefundEdit.jsx:RefundEdit:RefundFyPick:f7b13b641163": {
+    "action": "local",
+    "file": "components/income/RefundEdit.jsx",
+    "owner": "RefundEdit",
+    "line": 34,
+    "code": "onChange={v => setForm(f => ({ ...f, refund_fy: v }))}"
+  },
+  "components/income/RefundEdit.jsx:RefundEdit:IncomeBankPick:20d68f4d368e": {
+    "action": "local",
+    "file": "components/income/RefundEdit.jsx",
+    "owner": "RefundEdit",
+    "line": 35,
+    "code": "onChange={v => setForm(f => ({ ...f, bank_account_id: v }))}"
+  },
+  "components/income/RefundEdit.jsx:RefundEdit:Button:cde2e853f737": {
+    "action": "local",
+    "file": "components/income/RefundEdit.jsx",
+    "owner": "RefundEdit",
+    "line": 37,
+    "code": "onClick={() => setForm(null)}"
+  },
+  "components/income/RefundEdit.jsx:RefundEdit:Button:66c8bf31338a": {
+    "permission": "operations.other_income.edit",
+    "file": "components/income/RefundEdit.jsx",
+    "owner": "RefundEdit",
+    "line": 38,
+    "code": "onClick={save}"
+  },
+  "components/receipts/RaBillGst.jsx:RaBillGst:input:95f222dd3e59": {
+    "action": "local",
+    "file": "components/receipts/RaBillGst.jsx",
+    "owner": "RaBillGst",
+    "line": 13,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/receipts/RaBillGst.jsx:RaBillGst:button:728189725793": {
+    "action": "local",
+    "file": "components/receipts/RaBillGst.jsx",
+    "owner": "RaBillGst",
+    "line": 16,
+    "code": "onClick={() => onChange(String(r2((g * rate) / (100 + rate))))}"
+  },
+  "components/receipts/RaBillGstCard.jsx:RaBillGstCard:button:6e9bfcd5b562": {
+    "permission": "finance.receipt.edit",
+    "file": "components/receipts/RaBillGstCard.jsx",
+    "owner": "RaBillGstCard",
+    "line": 27,
+    "code": "onClick={() => setValue(saved ?? '')}"
+  },
+  "components/receipts/RaBillGstCard.jsx:RaBillGstCard:RaBillGst:049f9c3d06e0": {
+    "action": "local",
+    "file": "components/receipts/RaBillGstCard.jsx",
+    "owner": "RaBillGstCard",
+    "line": 31,
+    "code": "onChange={setValue}"
+  },
+  "components/receipts/RaBillGstCard.jsx:RaBillGstCard:button:66c8bf31338a": {
+    "permission": "finance.receipt.edit",
+    "file": "components/receipts/RaBillGstCard.jsx",
+    "owner": "RaBillGstCard",
+    "line": 32,
+    "code": "onClick={save}"
+  },
+  "components/receipts/RaBillGstCard.jsx:RaBillGstCard:button:195da01a6944": {
+    "action": "local",
+    "file": "components/receipts/RaBillGstCard.jsx",
+    "owner": "RaBillGstCard",
+    "line": 33,
+    "code": "onClick={() => setValue(null)}"
+  },
+  "components/tax/GstSheetButtons.jsx:GstSheetButtons:select:effbd68d4fd5": {
+    "action": "local",
+    "file": "components/tax/GstSheetButtons.jsx",
+    "owner": "GstSheetButtons",
+    "line": 23,
+    "code": "onChange={e => setMonth(e.target.value)}"
+  },
+  "components/tax/GstSheetButtons.jsx:GstSheetButtons:button:dd9b8f0b8b29": {
+    "permission": "finance.receipt.view",
+    "file": "components/tax/GstSheetButtons.jsx",
+    "owner": "GstSheetButtons",
+    "line": 25,
+    "code": "onClick={() => get('excel')}"
+  },
+  "components/tax/GstSheetButtons.jsx:GstSheetButtons:button:3e03291cdc11": {
+    "permission": "finance.receipt.view",
+    "file": "components/tax/GstSheetButtons.jsx",
+    "owner": "GstSheetButtons",
+    "line": 27,
+    "code": "onClick={() => get('pdf')}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:RaBillGst:894fe51c88da": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 142,
+    "code": "onChange={v => setFormData(f => ({ ...f, ra_bill_gst: v }))}"
+  },
+  "components/RecentFirstButton.jsx:RecentFirstButton:button:38b31dcb1bae": {
+    "action": "local",
+    "file": "components/RecentFirstButton.jsx",
+    "owner": "RecentFirstButton",
+    "line": 6,
+    "code": "onClick={onToggle}"
   }
 }

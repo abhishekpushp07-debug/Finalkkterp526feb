@@ -1,5 +1,6 @@
 """One screen, native settlement commands; no separate competing money ledger."""
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
@@ -23,7 +24,7 @@ def require_action(user, permission):
 
 
 async def position(entry, user, cutoff=None):
-    when = cutoff or date.today().isoformat()
+    when = cutoff or datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # 1F.1 India date
     if entry["status"] != "posted" or when < entry["effective_date"] or entry.get("checked_status") == "rejected":
         return {"effective": False, "remaining": 0}
     if entry["kind"].startswith("supplier_"):

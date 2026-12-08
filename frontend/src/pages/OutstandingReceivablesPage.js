@@ -155,7 +155,7 @@ const OutstandingReceivablesPage = () => {
           </div>
         )}
         <GovtBoxes boxes={data?.govt?.boxes} onPick={setGovtPick} />
-        <GovtBillsDialog pick={govtPick} bills={data?.govt?.bills} onClose={() => setGovtPick(null)} />
+        <GovtBillsDialog pick={govtPick} bills={data?.govt?.bills} onClose={() => setGovtPick(null)} onSaved={load} />
 
         {/* Search */}
         <div className="relative">

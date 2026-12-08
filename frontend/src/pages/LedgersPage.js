@@ -17,6 +17,8 @@ import { PrintSheet } from '../components/print/PrintSheet';
 import { exportScreenExcel, money } from '../utils/screenExcel';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 const T = FF_THEME_LEDGERS_V1 ? {
@@ -291,6 +293,8 @@ const LedgersPage = () => {
   // ── Stale-closure-free refs ───────────────────────────────────────────
   const dateRangeRef = useRef(effectiveDateRange);
   const siteIdsRef   = useRef(selectedSiteIds);
+  const [newest, toggleNewest] = useRecentFirst('ledgers');
+  const newestRef    = useRef(newest);
   useEffect(() => { dateRangeRef.current = effectiveDateRange; });
   useEffect(() => { siteIdsRef.current   = selectedSiteIds; });
 
@@ -314,7 +318,8 @@ const LedgersPage = () => {
         if (sids?.length) params.site_ids = sids.join(',');
       }
       params.page = page;
-      const r = await ledgerAPI.getPartyLedger(partyId, params);
+      // Nayi pehle: the server turns the whole period over (page 1 = newest); balances stay; export / print keep the old order.
+      const r = await ledgerAPI.getPartyLedger(partyId, newestRef.current ? { ...params, newest_first: true } : params);
       if (sequence !== requestSequence.current) return;
       setLedger(r.data);
       setAppliedFilters({ partyId, params });
@@ -328,6 +333,11 @@ const LedgersPage = () => {
   }, []);
 
   const refresh = () => { if (selectedPartyId) loadLedger(selectedPartyId); };
+  const turnOrder = () => {
+    newestRef.current = !newest;
+    toggleNewest();
+    if (appliedFilters) loadLedger(appliedFilters.partyId, 1, appliedFilters.params);
+  };
 
   // Opened from the Dues & Advance Book (?party=&name=&site=&from=&to=): that party's ledger for that site and those dates.
   const [linkedName] = useState(() => new URLSearchParams(window.location.search).get('name') || '');
@@ -677,7 +687,10 @@ const LedgersPage = () => {
         {ledger && !loading && (
           <>
             {ledgerTop}
-            <SectionLabel text={`Transactions (${ledger.total_entries ?? ledger.entries?.length ?? 0})`} />
+            <div className="flex items-center justify-between gap-3">
+              <SectionLabel text={`Transactions (${ledger.total_entries ?? ledger.entries?.length ?? 0})`} />
+              <RecentFirstButton on={newest} onToggle={turnOrder} testId="ledger-recent-first" />
+            </div>
             <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
               {!ledger.entries?.length ? (
                 <div style={{padding:'36px 20px',textAlign:'center'}}>

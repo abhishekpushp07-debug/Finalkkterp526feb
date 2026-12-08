@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { GstMonths, TaxBox, TaxLedger } from '../components/tax/TaxOfficeParts';
 import { GstMonthDialog } from '../components/tax/GstMonthDialog';
+import { GstSheetButtons } from '../components/tax/GstSheetButtons';
 
 const thisFy = () => { const d = new Date(Date.now() + 330 * 60000); const y = d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; return y; };
 const FYS = Array.from({ length: 4 }, (_, i) => thisFy() + 1 - i).map(y => `${y}-${String(y + 1).slice(2)}`);
@@ -54,9 +55,10 @@ export default function TaxOfficePage() {
       </div>
       {data ? <>
         <TaxBox data={data} taxDue={taxDue} setTaxDue={setTaxDue} canEdit={hasPermission('receipt_edit')} onSave={save} saving={saving} />
-        {data.head === 'gst' && <GstMonths months={data.months || []} onPick={setGstPick} />}
+        {data.head === 'gst' && <GstSheetButtons months={data.months || []} />}
+        {data.head === 'gst' && <GstMonths months={data.months || []} onPick={setGstPick} hidden={data.hidden_parts || []} />}
         <GstMonthDialog pick={gstPick} onClose={() => setGstPick(null)} />
-        <TaxLedger lines={data.lines} />
+        <TaxLedger lines={data.lines} paymentsHidden={data.payments_hidden} />
       </> : <p className="text-sm text-slate-500" data-testid="tax-office-loading">Loading…</p>}
     </div>
   );

@@ -6,13 +6,15 @@ from wallet_sources import get_wallet_source
 from datetime import date, timedelta
 from opening_contracts import opening_signed
 
+ORDER = {False: {"entry_date": 1, "created_at": 1, "id": 1}, True: {"entry_date": -1, "created_at": -1, "id": -1}}
 
-async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
+
+async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit, newest=False):
     validate_period(date_from, date_to)
     wallet = await get_wallet_source(user, wallet_id, active=False)
     from wallet_access import sees_balance, hidden
     if not await sees_balance(user, wallet):
-        return await own_entries(user, hidden(wallet), date_from, date_to, page, limit)
+        return await own_entries(user, hidden(wallet), date_from, date_to, page, limit, newest)
     wallet = {**wallet, "balance_hidden": False}
     base = {"company_id": user["company_id"], "wallet_id": wallet_id}
     from rejected_cash import AMOUNT   # a Rejected entry's line stays in the book at 0 (its cash is back)
@@ -43,7 +45,7 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
                 "expense": {"$sum": {"$cond": ["$is_expense", {"$multiply": [delta, -1]}, 0]}}}}, {"$project": {"_id": 0}}],
             "entries": [{"$setWindowFields": {"sortBy": {"entry_date": 1, "created_at": 1, "id": 1},
                 "output": {"_running": {"$sum": delta, "window": {"documents": ["unbounded", "current"]}}}}},
-                {"$sort": {"entry_date": 1, "created_at": 1, "id": 1}}, {"$skip": (page - 1) * limit}, {"$limit": limit},
+                {"$sort": ORDER[newest]}, {"$skip": (page - 1) * limit}, {"$limit": limit},   # newest: page 1 = latest; balances as computed
                 {"$set": {"running_balance": {"$round": [{"$add": [opening, "$_running", {"$cond": [
                     {"$gte": ["$entry_date", wallet.get("opening_date", "")]}, introduced, 0]}]}, 2]}}},
                 {"$project": {"_id": 0, "_running": 0}}],
@@ -64,14 +66,14 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
             "current_balance": closing, "closing_balance": closing},
         "filters_applied": {"date_from": date_from, "date_to": date_to}}
 
-async def own_entries(user, wallet, date_from, date_to, page, limit):
+async def own_entries(user, wallet, date_from, date_to, page, limit, newest=False):
     """A wallet this person may use but whose balance is hidden: only the entries they made themselves, no balance anywhere."""
     query = {"company_id": user["company_id"], "wallet_id": wallet["id"], "created_by": user["id"]}
     when = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}
     if when:
         query["entry_date"] = when
     total = await db.roznamcha_entries.count_documents(query)
-    entries = await db.roznamcha_entries.find(query, {"_id": 0}).sort([("entry_date", 1), ("created_at", 1), ("id", 1)]) \
+    entries = await db.roznamcha_entries.find(query, {"_id": 0}).sort(list(ORDER[newest].items())) \
         .skip((page - 1) * limit).limit(limit).to_list(limit)
     ids = [e["id"] for e in entries]
     reversed_ids = set(await db.roznamcha_entries.distinct("reverses_entry_id", {"company_id": user["company_id"], "wallet_id": wallet["id"],

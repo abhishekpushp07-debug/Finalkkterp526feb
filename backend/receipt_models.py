@@ -14,7 +14,7 @@ class ReceiptInput(BaseModel):
         return date.fromisoformat(value).isoformat()
 
     @field_validator("gross_amount", "net_amount", "expected_amount", "tds_deduction", "gst_deduction", "retention_deduction", "other_deduction", "amount",
-                     "seigniorage_fee", "time_extension_charge", "labour_cess", check_fields=False)
+                     "seigniorage_fee", "time_extension_charge", "labour_cess", "ra_bill_gst", check_fields=False)
     @classmethod
     def paise(cls, value):
         if value is not None and (value < 0 or Decimal(str(value)).quantize(Decimal("0.01")) != Decimal(str(value))):
@@ -37,6 +37,7 @@ class GovtReceiptRequest(ReceiptInput):
     time_extension_charge: float = 0
     labour_cess: float = 0
     net_amount: float
+    ra_bill_gst: float | None = None   # 1M.1 GST inside the RA bill gross: only for the GST Return Sheet (no income / kharcha / pending change)
     # Owner rule: deductions are kharcha on the receipt date; retention is income only when it comes.
     tds_treatment: Literal["expense"] = "expense"
     gst_treatment: Literal["expense"] = "expense"
@@ -55,6 +56,8 @@ class GovtReceiptRequest(ReceiptInput):
             raise ValueError("Net must exactly equal gross minus all deductions")
         if sum(Decimal(str(v)) for v in (self.seigniorage_fee, self.time_extension_charge, self.labour_cess)) > Decimal(str(self.other_deduction)):
             raise ValueError("Royalty / Seigniorage, Penalty / Time Extension and Labour Cess are part of Other Deduction (non-refundable) and cannot be more than it")
+        if self.ra_bill_gst is not None and self.ra_bill_gst > self.gross_amount:
+            raise ValueError("RA bill ka GST gross se zyada nahi ho sakta")
         if self.expected_amount is not None and self.expected_amount < self.gross_amount:
             raise ValueError("Expected gross cannot be below this certified gross")
         if self.net_amount and (not self.bank_account_id or not (self.cheque_no or "").strip()):
@@ -64,6 +67,10 @@ class GovtReceiptRequest(ReceiptInput):
 
 class GovtReceiptEdit(GovtReceiptRequest):
     correction_reason: Optional[str] = Field(None, max_length=500)
+
+
+class RaBillGst(ReceiptInput):
+    ra_bill_gst: float | None = None
 
 
 class ReceiptAction(ReceiptInput):

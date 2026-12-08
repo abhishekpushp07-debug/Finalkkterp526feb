@@ -87,8 +87,8 @@ async def supplier_payments_by_site(company_id, payable, start=None, end=None, s
 
 
 def govt_income(doc):
-    if doc.get("record_type") in CASH_IN:
-        return money(doc.get("net_amount"))
+    if doc.get("record_type") in CASH_IN:   # 1K.2: an "Already earned" retention that comes back adds bank money, not income
+        return money(0) if doc.get("earned_before") else money(doc.get("net_amount"))
     return money((doc.get("gross_amount") or 0) - (doc.get("retention_deduction") or 0))
 
 
@@ -100,7 +100,8 @@ def _f(name):
     return {"$ifNull": [f"${name}", 0]}
 
 
-GOVT_INCOME_EXPR = {"$cond": [{"$in": [{"$ifNull": ["$record_type", "original"]}, list(CASH_IN)]}, _f("net_amount"),
+GOVT_INCOME_EXPR = {"$cond": [{"$in": [{"$ifNull": ["$record_type", "original"]}, list(CASH_IN)]},
+                              {"$cond": [{"$eq": ["$earned_before", True]}, 0, _f("net_amount")]},
                               {"$subtract": [_f("gross_amount"), _f("retention_deduction")]}]}
 GOVT_COST_EXPR = {"$add": [_f("tds_deduction"), _f("gst_deduction"), _f("other_deduction")]}
 

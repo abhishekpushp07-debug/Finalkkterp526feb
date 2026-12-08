@@ -7,6 +7,8 @@ import { X, Loader2, ChevronDown, ChevronUp, Search, Download } from 'lucide-rea
 import { QuickRange, exportSummaryDetail, todayText } from './reports/rangeExportKit';
 import { DRILL_CSS, ddGrid, ddMinWidth } from './reports/drillStyles';
 import { FullscreenToggle } from './ui/fullscreen-toggle';
+import { useRecentFirst, recentOrder } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from './RecentFirstButton';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -81,11 +83,14 @@ export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) 
   const toggle = key => setExpanded(p => ({ ...p, [key]: !p[key] }));
   const toggleSite = id => setSelSites(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
 
+  // Recent First (one choice for every KPI popup): rows newest date first on screen; _rows keeps the file order.
+  const [newest] = useRecentFirst('kpi_popup');
+  const dateKey = (data?.columns || []).find(c => c.type === 'date')?.key;
   const filteredGroups = (data?.groups || []).filter(g => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return g.label?.toLowerCase().includes(q) || g.rows?.some(r => Object.values(r).some(v => String(v).toLowerCase().includes(q)));
-  });
+  }).map(g => (newest && dateKey && g.rows?.length > 1 ? { ...g, rows: recentOrder(g.rows, true, dateKey), _rows: g.rows } : g));
 
   return {
     data, loading, search, setSearch, expanded, toggle, dateFrom, setDateFrom, dateTo, setDateTo,
@@ -195,13 +200,14 @@ export const buildSummaryDetail = (columns, groups, totals = []) => {
   return {
     summary: { totals: totals.map(t => [t.label, t.value]), head: ['Group', ...subKeys.map(headLabel), 'Entries', 'Status'],
       rows: groups.map(g => [g.label, ...subKeys.map(k => cell(g.subtotals?.[k])), g.rows?.length || 0, g.status_label || '']) },
-    detail: { head: ['Group', ...columns.map(c => c.label)], rows: groups.flatMap(g => (g.rows || []).map(r => [g.label, ...columns.map(c => cell(r[c.key]))])) },
+    detail: { head: ['Group', ...columns.map(c => c.label)], rows: groups.flatMap(g => (g._rows || g.rows || []).map(r => [g.label, ...columns.map(c => cell(r[c.key]))])) },
   };
 };
 
 const HEAD_BTN = { fontSize: 13, fontWeight: 700, padding: '7px 14px', borderRadius: 9, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.14)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 };
 
 export const ExportBar = ({ columns, groups, config, periodStr, totals }) => {
+  const [newest, toggleNewest] = useRecentFirst('kpi_popup');
   const totalRows = groups.reduce((s, g) => s + (g.rows?.length || 0), 0);
   const handleExport = (type) => exportSummaryDetail(type, {
     filename: (config.title || 'report').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase(), title: config.title || 'Report', period: periodStr,
@@ -220,6 +226,7 @@ export const ExportBar = ({ columns, groups, config, periodStr, totals }) => {
       <span data-testid="drilldown-row-count" style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, marginLeft: 'auto' }}>
         {groups.length} group{groups.length !== 1 ? 's' : ''} · {totalRows} row{totalRows !== 1 ? 's' : ''}
       </span>
+      {columns.some(c => c.type === 'date') && <RecentFirstButton on={newest} onToggle={toggleNewest} testId="drilldown-recent-first" />}
     </div>
   );
 };

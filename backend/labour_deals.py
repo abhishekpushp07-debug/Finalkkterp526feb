@@ -29,6 +29,14 @@ def boss(user):
     return bool(user.get("is_owner") or user.get("is_super_admin"))
 
 
+DEAL_RIGHTS = {"operations.labour_deal.create", "operations.labour_deal.edit"}
+
+
+def deal_maker(user):
+    """1F.5: Deal and Subcontract are made / changed by the Owner, a Super Admin, or whoever has the "Deal aur Subcontract" tick (default off)."""
+    return boss(user) or bool(DEAL_RIGHTS & set(user.get("permission_keys") or []))
+
+
 def sees_money(user):
     """Fixed amount and installments: the Owner, a Super Admin and whoever can make a bill today."""
     return boss(user) or rights(user)["bill"]

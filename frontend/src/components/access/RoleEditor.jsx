@@ -5,6 +5,7 @@ import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { PermissionTree } from './PermissionTree';
 import { SectionGrid } from './SectionGrid';
+import { withCaPayment } from './caPaymentTick';
 
 const NONE = new Set();
 
@@ -15,6 +16,7 @@ export const RoleEditor = ({ role, catalogue, onClose, onSaved }) => {
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   useEffect(() => { api.get('/api/access-control/sections').then(r => setLayout(r.data.sections)).catch(() => setError('Section list load nahi hui')); }, []);
   const have = useMemo(() => new Set(keys), [keys]);
+  const change = next => setKeys(withCaPayment(keys, next));
   const submit = async e => {
     e.preventDefault(); setBusy(true); setError('');
     try { const data = { name, permission_keys: keys, expected_revision: role?.revision }; if (role?.id) await api.put(`/api/access-control/roles/${role.id}`, data); else await api.post('/api/access-control/roles', data); await onSaved(); onClose(); }
@@ -28,10 +30,10 @@ export const RoleEditor = ({ role, catalogue, onClose, onSaved }) => {
           <label className="block text-sm">Role name<Input data-testid="role-name" required minLength={2} maxLength={80} value={name} onChange={e => setName(e.target.value)} /></label>
           <div className="space-y-2">
             <p className="text-sm font-semibold text-slate-900">Section access <span className="font-normal text-slate-500">· {keys.length} permissions chuni hain</span></p>
-            <SectionGrid layout={layout} have={have} locked={NONE} selected={keys} onChange={setKeys} disabled={busy} prefix="role-section" />
+            <SectionGrid layout={layout} have={have} locked={NONE} selected={keys} onChange={change} disabled={busy} prefix="role-section" />
             <p className="text-xs text-slate-500">Section par tick = uske saare hisse. Section kholkar jo hissa is role ko nahi dena, uska tick hata dijiye.</p>
           </div>
-          <details className="border-y py-3"><summary className="cursor-pointer text-sm font-semibold" data-testid="role-advanced">Advanced: poora permission ped</summary><div className="mt-3"><PermissionTree catalogue={catalogue} selected={keys} onChange={setKeys} prefix="role-permissions" /></div></details>
+          <details className="border-y py-3"><summary className="cursor-pointer text-sm font-semibold" data-testid="role-advanced">Advanced: poora permission ped</summary><div className="mt-3"><PermissionTree catalogue={catalogue} selected={keys} onChange={change} prefix="role-permissions" /></div></details>
           {error && <p role="alert" className="text-sm text-red-700" data-testid="role-save-error">{error}</p>}
           <div className="sticky bottom-0 flex justify-end gap-2 bg-white py-2"><Button type="button" variant="outline" onClick={onClose} data-testid="role-cancel">Cancel</Button><Button disabled={busy} type="submit" data-testid="role-save">{busy ? 'Saving…' : 'Save role'}</Button></div>
         </form>

@@ -262,9 +262,9 @@ async def get_stock_ledger_multi(
 
 
 @router.get("/inventory/stock-ledger/{item_id}")
-async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, txn_type: Optional[str] = None, unit: Optional[str] = None, limit: int = Query(200, ge=1, le=200), cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, user: dict = Depends(require_permission("challan_view"))):
+async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, txn_type: Optional[str] = None, unit: Optional[str] = None, limit: int = Query(200, ge=1, le=200), cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, newest_first: bool = False, user: dict = Depends(require_permission("challan_view"))):
     from stock_periods import stock_ledger
-    return await stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id, unit)
+    return await stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id, unit, newest_first)
 
 
 # ── GRN ──
@@ -465,7 +465,7 @@ async def inventory_valuation(site_id: Optional[str] = None, user: dict = Depend
         by_item[iid]["sites"].append({"site_name": s.get("site_name"), "quantity": s.get("quantity", 0), "value": s.get("value", 0), "avg_rate": s.get("avg_rate", 0)})
     data = sorted(by_item.values(), key=lambda x: x["total_value"], reverse=True)
     total_value = sum(d["total_value"] for d in data)
-    return {"data": data, "total_value": total_value}
+    return {"data": data, "total_value": total_value, "total_qty": sum(d["total_qty"] for d in data)}
 
 @router.get("/inventory/reports/movement")
 async def inventory_movement(site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):

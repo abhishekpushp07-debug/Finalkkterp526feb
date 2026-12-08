@@ -66,7 +66,7 @@ def calculate_receipt(source, events, as_of):
             continue
         included.append(e)
         cash += money(e["cash_amount"])
-        if e["kind"] in ("collection", "collection_reversal"):
+        if e["kind"] in ("collection", "collection_reversal") and not e.get("earned_before"):
             revenue += money(e["amount"])
         if e.get("component"):
             pending[e["component"]] -= money(e["amount"])
@@ -106,6 +106,23 @@ UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_ope
            "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
 
 
+async def set_ra_bill_gst(receipt_id, value, user):
+    """1M.1 the GST inside an RA bill is information for the GST Return Sheet: history keeps it, Checking and every number stay as they are."""
+    cid = user["company_id"]
+    before = await db.govt_receipts.find_one({"company_id": cid, "id": receipt_id, "receipt_contract_version": 2, "record_type": "original"}, {"_id": 0})
+    if not before:
+        raise HTTPException(404, "Receipt not found")
+    assert_site_access(user, before["site_id"])
+    if value is not None and value > (before.get("gross_amount") or 0):
+        raise HTTPException(400, "RA bill ka GST gross se zyada nahi ho sakta")
+    now = datetime.now(timezone.utc).isoformat()  # noqa: UP017
+    await db.govt_receipts.update_one({"company_id": cid, "id": receipt_id}, {"$set": {"ra_bill_gst": value, "updated_at": now}})
+    after = {**before, "ra_bill_gst": value, "updated_at": now}
+    await on_source_change(cid, "govt_receipts", before, after)
+    await create_audit_log(cid, "govt_receipt", receipt_id, "ra_bill_gst", user["id"], user.get("name", ""), {"ra_bill_gst": before.get("ra_bill_gst")}, {"ra_bill_gst": value})
+    return {"message": "RA bill ka GST save hua (sirf GST sheet ke liye; Checking wahi)", "receipt": after}
+
+
 async def update_receipt(receipt_id, req, user):
     """Edit of an original receipt (owner 2026-12: Edit everywhere). Once a settlement or reversal sits on it, those come off first."""
     from corrections import correction_reason
@@ -116,6 +133,10 @@ async def update_receipt(receipt_id, req, user):
     assert_site_access(user, before["site_id"])
     if before.get("receipt_contract_version") != 2 or before.get("record_type") != "original":
         raise HTTPException(409, "Only an original receipt is edited; a settlement or reversal entry is corrected by reversing it")
+    values = req.model_dump(exclude={"correction_reason"})
+    same = lambda a, b: a == b or (a in (None, "", 0) and b in (None, "", 0))
+    if all(same(before.get(k), v) for k, v in values.items() if k != "ra_bill_gst"):
+        return await set_ra_bill_gst(receipt_id, req.ra_bill_gst, user)   # only the RA bill GST box: a small change, stays checked
     if await db.govt_receipt_events.find_one({"company_id": cid, "receipt_id": receipt_id}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "Is receipt par settlement / reversal entry hai. Pehle use reverse kariye, phir receipt Edit hogi.")
     reason = correction_reason(before, req)
@@ -125,7 +146,6 @@ async def update_receipt(receipt_id, req, user):
     if reference and await db.govt_receipts.find_one({"company_id": cid, "bank_account_id": req.bank_account_id, "cheque_no": reference,
             "receipt_contract_version": 2, "record_type": "original", "id": {"$ne": receipt_id}}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "This bank reference already has a receipt")
-    values = req.model_dump(exclude={"correction_reason"})
     now = datetime.now(timezone.utc).isoformat()
     update = {**values, "project_id": site.get("project_id"), "cheque_no": reference, "recognized_revenue": govt_income(values),
         "deduction_expense": govt_cost(values), "pending_amount": float(money(req.expected_amount or req.gross_amount) - money(req.gross_amount)),
@@ -161,7 +181,8 @@ async def post_event(source, req, user, **values):
         "gross_amount": 0, **{f"{k}_deduction": 0 for k in COMPONENTS}, "net_amount": event["cash_amount"],
         "recognized_revenue": event["revenue_amount"], "deduction_expense": event["expense_amount"], "pending_amount": 0,
         "bank_account_id": event.get("bank_account_id"), "cheque_no": req.reference, "payment_mode": "neft", "remarks": req.reason,
-        "checked_status": "unchecked", "attachments": [], "created_by": user["id"], "created_at": now, "updated_at": now}
+        "checked_status": "unchecked", "attachments": [], "created_by": user["id"], "created_at": now, "updated_at": now,
+        **({"earned_before": True} if event.get("earned_before") else {})}
     if event["kind"] == "receipt_reversal":
         for field in ("gross_amount", *[f"{k}_deduction" for k in COMPONENTS]):
             mirror[field] = -source[field]
@@ -185,9 +206,11 @@ async def settle_receipt(receipt_id, req, user):
     cash = req.amount if req.kind == "collection" else 0
     await active_bank(user["company_id"], req.bank_account_id, cash)
     # Owner rule: money that comes back (retention / refund) is income that day; an IT adjustment / write-off changes no profit.
+    # 1K.2: an opening retention marked "Already earned" was income before; its money comes to the bank, income is not added again.
+    earned = bool(source.get("source_opening_balance_id")) and source.get("retention_basis") == "earned" and req.component == "retention"
     return await post_event(source, req, user, kind=req.kind, component=req.component, amount=req.amount,
         cash_amount=cash, bank_account_id=req.bank_account_id if cash else None,
-        revenue_amount=req.amount if req.kind == "collection" else 0, expense_amount=0)
+        revenue_amount=req.amount if req.kind == "collection" and not earned else 0, expense_amount=0, **({"earned_before": True} if earned else {}))
 
 
 async def reverse_event(receipt_id, event_id, req, user):
@@ -197,7 +220,7 @@ async def reverse_event(receipt_id, event_id, req, user):
         raise HTTPException(409, "Select an original settlement that has not already been reversed")
     return await post_event(source, req, user, kind=f"{original['kind']}_reversal", component=original["component"], amount=-original["amount"],
         cash_amount=-original["cash_amount"], revenue_amount=-original["revenue_amount"], expense_amount=-original["expense_amount"],
-        bank_account_id=original.get("bank_account_id"), reverses_event_id=event_id)
+        bank_account_id=original.get("bank_account_id"), reverses_event_id=event_id, **({"earned_before": True} if original.get("earned_before") else {}))
 
 
 async def reverse_receipt(receipt_id, req, user):

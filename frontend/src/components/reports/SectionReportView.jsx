@@ -10,6 +10,8 @@ import { formatLedgerMoney } from '../ledger/ledgerFormat';
 import { useInactiveSites } from '../../context/SiteContext';
 import { InactiveBand, InactiveChip, InactiveHeadingRow } from './InactiveSegment';
 import { isInactiveRow, segmentRows } from './siteSegments';
+import { recentOrder, useRecentFirst } from '../../hooks/useRecentFirst';
+import { RecentFirstButton } from '../RecentFirstButton';
 
 // Table/tile report view driven by a config: { tiles, tables, columns | tableColumns, link, sources, hero, sticky }.
 // Stored Checking words shown in the owner's words: 'flagged' / 'senior review' = waiting for the 2nd opinion.
@@ -211,8 +213,14 @@ const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky
 </section>;
 };
 
-export const SectionReportView = ({ view, data, prefix, bridge = null, showExport = true, onRefresh }) => {
+// recent = the screen's name: a Recent First button; dated rows newest first on screen (active / inactive parts each), files keep their order.
+const turned = (rows, columns, on) => (on && columns.some(c => c.key === 'date') ? recentOrder(rows, true, 'date') : rows);
+const turnedSeg = (seg, columns, on) => seg && { ...seg, rows: [...turned(seg.rows.slice(0, seg.split), columns, on), ...turned(seg.rows.slice(seg.split), columns, on)] };
+
+export const SectionReportView = ({ view, data, prefix, bridge = null, showExport = true, onRefresh, recent }) => {
   const [exporting, setExporting] = useState(false);
+  const [newest, toggleNewest] = useRecentFirst(recent || 'section_report');
+  const on = Boolean(recent) && newest;
   const sections = data.sections || {};
   const summary = sections.summary || {};
   const sources = (view.sources || []).filter(name => (sections[name] || []).length);
@@ -229,15 +237,17 @@ export const SectionReportView = ({ view, data, prefix, bridge = null, showExpor
         <p className="text-sm font-medium text-slate-700" data-testid={`${prefix}-report-period`}>{data.period?.from} → {data.period?.to}</p>
         <p className="text-xs text-slate-500 flex gap-1.5 [overflow-wrap:anywhere]" data-testid={`${prefix}-report-basis`}><Info size={14} className="shrink-0 mt-0.5" />{data.basis}</p>
       </div>
-      {showExport && <div className="flex gap-2 shrink-0">
-        {['excel', 'pdf'].map(format => <ScopedControl key={format} policy={{ action: 'export', permission: 'reports.export.export' }} onClick={() => exportReport(format)} disabled={exporting}
+      {(showExport || recent) && <div className="flex gap-2 shrink-0 items-center">
+        {recent && <RecentFirstButton on={newest} onToggle={toggleNewest} testId={`${prefix}-recent-first`} />}
+        {showExport && ['excel', 'pdf'].map(format => <ScopedControl key={format} policy={{ action: 'export', permission: 'reports.export.export' }} onClick={() => exportReport(format)} disabled={exporting}
           data-testid={`${prefix}-export-${format}`} className="inline-flex items-center gap-2 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-slate-50 transition-colors disabled:opacity-50">
           {format === 'excel' ? <FileSpreadsheet size={15} /> : <FileText size={15} />}{format === 'excel' ? 'Excel' : 'PDF'}</ScopedControl>)}
       </div>}
     </header>
     <Tiles tiles={view.tiles} summary={summary} prefix={prefix} hero={view.hero} />
     {bridge}
-    {view.tables.map(name => { const seg = segmentRows(name, sections[name], inactive); return <ReportTable key={name} name={name} title={view.titles?.[name]} rows={seg ? seg.rows : sections[name] || []} columns={view.tableColumns?.[name] || view.columns}
+    {view.tables.map(name => { const columns = view.tableColumns?.[name] || view.columns; const seg = turnedSeg(segmentRows(name, sections[name], inactive), columns, on);
+      return <ReportTable key={name} name={name} title={view.titles?.[name]} rows={seg ? seg.rows : turned(sections[name] || [], columns, on)} columns={columns}
       summary={name === view.tables[0] && !bridge ? summary : null} link={view.tableLinks ? view.tableLinks.includes(name) : view.link} prefix={prefix} sticky={view.sticky}
       action={view.actions?.[name]} actionLabel={view.actionLabels?.[name]} data={data} page={view.mobilePage} seg={seg} inactive={inactive} onRefresh={onRefresh} />; })}
     {sources.length > 0 && <details className="bg-white border border-slate-200 rounded-xl p-4 min-w-0" data-testid={`${prefix}-sources`}>

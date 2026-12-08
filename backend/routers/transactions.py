@@ -200,7 +200,7 @@ class CheckRequest(BaseModel):
 @router.get("/challans")
 async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = None, status: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
                        cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
-                       include_total: bool = True, search: Optional[str] = None,
+                       include_total: bool = True, search: Optional[str] = None, oldest_first: bool = False,
                        user: dict = Depends(require_permission("challan_view"))):
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if search and search.strip(): query.update(await search_filter("challans", user["company_id"], search))
@@ -209,7 +209,7 @@ async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = 
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["challan_date"] = {"$gte": from_date}
     if to_date: query.setdefault("challan_date", {})["$lte"] = to_date
-    challans, meta = await transaction_page(db.challans, query, "challan_date", page, limit, cursor_date, cursor_id, include_total)
+    challans, meta = await transaction_page(db.challans, query, "challan_date", page, limit, cursor_date, cursor_id, include_total, oldest=oldest_first)
     site_ids_set = {c.get("site_id") for c in challans if c.get("site_id")}
     party_ids_set = {c.get("party_id") for c in challans if c.get("party_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
@@ -395,7 +395,7 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
                     # Cursor pagination (Fix 5): pass last_date + last_id from previous page → skips skip() entirely
                     cursor_date: Optional[str] = None,   # last bill_date from previous page
                     cursor_id:   Optional[str] = None,   # last _id from previous page
-                    include_total: bool = True, include_internal: bool = False, search: Optional[str] = None,
+                    include_total: bool = True, include_internal: bool = False, search: Optional[str] = None, oldest_first: bool = False,
                     user: dict = Depends(require_permission("bill_view"))):
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if search and search.strip(): query.update(await search_filter("bills", user["company_id"], search))
@@ -408,7 +408,7 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     if from_date: query["bill_date"] = {"$gte": from_date}
     if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
 
-    bills, meta = await transaction_page(db.bills, query, "bill_date", page, limit, cursor_date, cursor_id, include_total)
+    bills, meta = await transaction_page(db.bills, query, "bill_date", page, limit, cursor_date, cursor_id, include_total, oldest=oldest_first)
     # Bulk prefetch sites + parties (eliminates N+1)
     site_ids_set = {b.get("site_id") for b in bills if b.get("site_id")}
     party_ids_set = {b.get("party_id") for b in bills if b.get("party_id")}
@@ -688,7 +688,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
 @router.get("/payments")
 async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
                        cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
-                       include_total: bool = True, payment_kind: Optional[str] = None, payment_purpose: Optional[str] = None,
+                       include_total: bool = True, payment_kind: Optional[str] = None, payment_purpose: Optional[str] = None, oldest_first: bool = False,
                        user: dict = Depends(require_permission("payment_view"))):
     from payment_tds import KINDS, PAYMENT
     if payment_kind and payment_kind not in KINDS:
@@ -706,7 +706,7 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["payment_date"] = {"$gte": from_date}
     if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
-    payments, meta = await transaction_page(db.payments, query, "payment_date", page, limit, cursor_date, cursor_id, include_total)
+    payments, meta = await transaction_page(db.payments, query, "payment_date", page, limit, cursor_date, cursor_id, include_total, oldest=oldest_first)
     # Bulk prefetch sites + parties + banks (eliminates N+1)
     site_ids_set = {p.get("site_id") for p in payments if p.get("site_id")}
     party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
@@ -1056,12 +1056,12 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
 # ═══ GOVT RECEIPTS ═══
 
 @router.get("/govt-receipts")
-async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, include_total: bool = True, user: dict = Depends(require_permission("receipt_view"))):
+async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, include_total: bool = True, oldest_first: bool = False, user: dict = Depends(require_permission("receipt_view"))):
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["receipt_date"] = {"$gte": from_date}
     if to_date: query.setdefault("receipt_date", {})["$lte"] = to_date
-    receipts, meta = await transaction_page(db.govt_receipts, query, "receipt_date", page, limit, cursor_date, cursor_id, include_total)
+    receipts, meta = await transaction_page(db.govt_receipts, query, "receipt_date", page, limit, cursor_date, cursor_id, include_total, oldest=oldest_first)
     # Bulk prefetch sites (eliminates N+1)
     site_ids_set = {r.get("site_id") for r in receipts if r.get("site_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
@@ -1638,7 +1638,7 @@ async def get_verification_audit(module: Optional[str] = None, entity_id: Option
 # ═══ LEDGERS ═══
 
 @router.get("/ledgers/{party_id}")
-async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(require_permission("ledger_view")), page: int = 1, page_size: int = 500, paid_from: bool = False):
+async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(require_permission("ledger_view")), page: int = 1, page_size: int = 500, paid_from: bool = False, newest_first: bool = False):
     """Party ledger; site_ids = comma-separated site IDs; paid_from=true adds 'Kis bank se' to each payment row (screen only)."""
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
@@ -1647,14 +1647,14 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
 
     if party.get("party_type") == "staff":
         from staff_financials import staff_party_ledger
-        ledger = await staff_party_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+        ledger = await staff_party_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page, newest=newest_first)
     elif party.get("party_type") == "lender":
         from lender_ledger import lender_ledger
-        ledger = await lender_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+        ledger = await lender_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page, newest=newest_first)
     else:
         # Every bills-and-payments party (supplier, labour, subcontractor, government, bank, custom) uses the dated trade statement.
         from trade_ledger import trade_ledger
-        ledger = await trade_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+        ledger = await trade_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page, newest=newest_first)
     return await add_paid_from(user["company_id"], ledger) if paid_from else ledger
 
 

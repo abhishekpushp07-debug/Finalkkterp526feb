@@ -87,6 +87,6 @@ async def salary_cost_by_site(company_id, site_ids, date_from=None, date_to=None
     return {s: money(money(new.get(s, 0)) + money(old.get(s, 0))) for s in site_ids}
 
 
-async def staff_party_ledger(user, party, from_date=None, to_date=None, site_ids=None, *, limit=500, page=1):
+async def staff_party_ledger(user, party, from_date=None, to_date=None, site_ids=None, *, limit=500, page=1, newest=False):
     from staff_ledger import staff_ledger
-    return await staff_ledger(user, party, from_date, to_date, site_ids, limit=limit, page=page)
+    return await staff_ledger(user, party, from_date, to_date, site_ids, limit=limit, page=page, newest=newest)

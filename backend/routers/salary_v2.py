@@ -346,7 +346,7 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
 @router.get("/slips")
 async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None, site_id: Optional[str] = None,
                      payment_status: Optional[str] = None, designation: Optional[str] = None,
-                     page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=200), user: dict = Depends(get_current_user)):
+                     page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=200), oldest_first: bool = False, user: dict = Depends(get_current_user)):
     q = {"company_id": user["company_id"], **salary_scope(user, site_id)}
     if month:
         q["month"] = month
@@ -357,7 +357,7 @@ async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None
     if designation:
         q["designation"] = designation
     total = await db.salary_slips.count_documents(q)
-    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).skip((page - 1) * limit).limit(limit).to_list(limit)
+    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", 1 if oldest_first else -1), ("staff_name", 1)]).skip((page - 1) * limit).limit(limit).to_list(limit)
     await salary_tds.mark_slips(user["company_id"], slips)
     return {"slips": slips, "total": total, "page": page, "pages": (total + limit - 1) // limit}
 

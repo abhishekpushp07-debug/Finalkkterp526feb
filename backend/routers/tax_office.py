@@ -1,6 +1,6 @@
 """Tax Office (owner plan 1E): two offices per company, receipt tax credits, tax payments, FY "Tax bana" box."""
 from typing import Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from deps import get_current_user
@@ -29,3 +29,12 @@ async def tax_office_tax_due(req: TaxDueRequest, user: dict = Depends(get_curren
 async def tax_office_gst_month(month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"), part: str = Query(pattern="^(deposited|govt_cut|itc|itc_no_gstin)$"),
                                user: dict = Depends(get_current_user)):
     return await gst_month_items(user, month, part)
+
+
+@router.get("/gst-sheet/{fmt}")
+async def tax_office_gst_sheet(fmt: str, month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"), user: dict = Depends(get_current_user)):
+    from deps import create_audit_log
+    from gst_return_sheet import tax_office_file
+    content, media, name = await tax_office_file(user, month, fmt)
+    await create_audit_log(user["company_id"], "tax_office", "gst_sheet", "export", user["id"], user.get("name", ""), after_data={"format": fmt, "month": month})
+    return Response(content, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})

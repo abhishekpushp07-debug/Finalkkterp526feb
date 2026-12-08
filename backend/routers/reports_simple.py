@@ -562,7 +562,7 @@ async def company_detailed_analysis(
     _jobs = {
         "receipts": lambda: db.govt_receipts.find(counting(rec_q), {"_id": 0,
             "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
-            "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1}).to_list(None),
+            "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1, "earned_before": 1}).to_list(None),
         "payments": lambda: db.payments.find(counting(pay_q), {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None),
         "dues": _dues,
         "expenses": lambda: db.expenses.find(counting(dk_q), {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),

@@ -5,6 +5,8 @@ import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const ENTITY_TYPES_FALLBACK = [
   { value: 'challan', label: 'Challans' }, { value: 'bill', label: 'Bills' },
@@ -35,7 +37,10 @@ const AuditTrailPage = () => {
     }).catch(() => {});
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadLogs(); }, [filters.entity_type, filters.user_id, pagination.page]);
+  // History already opens newest first (server pages); Recent First off = the same pages from the oldest.
+  const [newest, toggleNewest] = useRecentFirst('audit_trail', true);
+  useEffect(() => { loadLogs(); }, [filters.entity_type, filters.user_id, pagination.page, newest]);
+  const turnOrder = () => { setPagination(p => ({ ...p, page: 1 })); toggleNewest(); };
 
   const loadUsers = async () => {
     try { const r = await userAPI.getUsers(); setUsers(r.data.users || []); } catch {}
@@ -44,7 +49,7 @@ const AuditTrailPage = () => {
   const loadLogs = async () => {
     setLoading(true);
     try {
-      const params = { page: pagination.page, limit: pagination.limit, ...filters };
+      const params = { page: pagination.page, limit: pagination.limit, ...filters, ...(newest ? {} : { oldest_first: true }) };
       Object.keys(params).forEach(k => { if (!params[k]) delete params[k]; });
       const res = await auditAPI.getLogs(params);
       setLogs(res.data.logs || []);
@@ -128,6 +133,7 @@ const AuditTrailPage = () => {
           </div>
         </FloatCard>
 
+        <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={turnOrder} testId="audit-trail-recent-first" /></div>
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#7c3aed" shadow="124,58,237">
           <div style={{ overflow: 'hidden' }}>
             {loading ? (

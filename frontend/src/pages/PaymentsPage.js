@@ -23,6 +23,8 @@ import { PaymentPurposeFilter, purposeText } from '../components/payments/Paymen
 import { PaymentKindFilter } from '../components/payments/PaymentKindFilter';
 import { DepositRefundButton, canRefund } from '../components/payments/DepositRefundDialog';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const PAYMENT_TYPES = [
   { value: 'supplier_payment',      label: 'Supplier' },
@@ -73,7 +75,10 @@ const PaymentsPage = () => {
   const { getLabel: getPayLabel } = usePaymentTypes();
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadPayments(); }, [filters, pagination.page]);
+  // Payments already open newest first (server pages); Recent First off = the same pages from the oldest.
+  const [newest, toggleNewest] = useRecentFirst('payments', true);
+  useEffect(() => { loadPayments(); }, [filters, pagination.page, newest]);
+  const turnOrder = () => { setPagination(p => ({ ...p, page: 1 })); toggleNewest(); };
 
   const loadPayments = async () => {
     setLoading(true);
@@ -87,6 +92,7 @@ const PaymentsPage = () => {
       if (filters.to_date)                params.to_date      = filters.to_date;
       if (filters.kind)                   params.payment_kind = filters.kind;
       if (filters.purpose)                params.payment_purpose = filters.purpose;
+      if (!newest)                        params.oldest_first = true;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await paymentAPI.getPayments(params);
       setPayments(response.data.payments || []);
@@ -128,7 +134,7 @@ const PaymentsPage = () => {
   const handleCSV = () => {
     if (!payments.length) return;
     const rows = [['Payment No','Date','Type','Kind','Site','Party','Mode','Amount','Individual TDS','Individual TDS challan','Status']];
-    payments.forEach(p => rows.push([p.payment_no, p.payment_date, p.payment_type, KIND_LABEL[kindOf(p)], p.site_name, p.party_name, p.is_cash?'Cash':'Bank', p.amount, p.tds_amount || '', p.tds_challan_no || '', p.checked_status]));
+    (newest ? payments : [...payments].reverse()).forEach(p => rows.push([p.payment_no, p.payment_date, p.payment_type, KIND_LABEL[kindOf(p)], p.site_name, p.party_name, p.is_cash?'Cash':'Bank', p.amount, p.tds_amount || '', p.tds_challan_no || '', p.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `payments_${todayIST()}.csv`; a.click();
@@ -320,6 +326,8 @@ const PaymentsPage = () => {
         </FloatCard>
 
         <SavedFilters page="payments" currentFilters={filters} onApply={f => { setFilters({ kind: '', ...f }); setPagination(p => ({...p, page: 1})); }} />
+
+        <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={turnOrder} testId="payments-recent-first" /></div>
 
         {/* ── Table ── */}
         <StableBlock deps={[listLoading, listRows, pagination.page, pagination.pages, pagination.total, pagination.limit]}>

@@ -15,12 +15,14 @@ import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { OTHER_PARTS } from '../components/receipts/receiptMath';
 import { todayIST } from '../utils/istDate';
+import { RaBillGst } from '../components/receipts/RaBillGst';
 
 const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction', ...OTHER_PARTS.map(([k]) => k)];
 const r2 = v => Math.round(v * 100) / 100;
 // The Other box holds any other cut; the named non-refundable parts are saved by name and counted inside Other Deduction.
 const withOther = f => ({ ...f, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(f[k]) || 0])),
-  other_deduction: r2((Number(f.other_deduction) || 0) + OTHER_PARTS.reduce((s, [k]) => s + (Number(f[k]) || 0), 0)), expected_amount: f.expected_amount ? Number(f.expected_amount) : null });
+  other_deduction: r2((Number(f.other_deduction) || 0) + OTHER_PARTS.reduce((s, [k]) => s + (Number(f[k]) || 0), 0)), expected_amount: f.expected_amount ? Number(f.expected_amount) : null,
+  ra_bill_gst: f.ra_bill_gst === '' || f.ra_bill_gst === null || f.ra_bill_gst === undefined ? null : Number(f.ra_bill_gst) });
 // Owner note 8 Dec: every govt cut shown under its own heading. Same saved fields; only the grouping and names are new.
 const CUT_GROUPS = [
   ['Tax Credit', 'Income Tax (TDS) and GST cut by the department: kharcha on this date as today, and your tax credit.', [['tds_deduction', 'Income Tax (TDS)', 'receipt-tds'], ['gst_deduction', 'GST (TDS on GST)', 'receipt-gst']]],
@@ -39,7 +41,7 @@ const ReceiptFormPage = () => {
     receipt_date: todayIST(),
     site_id: '', ra_bill_no: '', gross_amount: '',
     tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '', seigniorage_fee: '', time_extension_charge: '', labour_cess: '',
-    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: '', expected_amount: ''
+    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: '', expected_amount: '', ra_bill_gst: ''
   });
 
   useEffect(() => {
@@ -50,7 +52,7 @@ const ReceiptFormPage = () => {
         tds_deduction: r.tds_deduction || '', gst_deduction: r.gst_deduction || '', retention_deduction: r.retention_deduction || '',
         other_deduction: r2((r.other_deduction || 0) - parts) || '', ...Object.fromEntries(OTHER_PARTS.map(([k]) => [k, r[k] || ''])),
         net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
-        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', correction_reason: '', _checked: r.checked_status === 'checked' });
+        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', ra_bill_gst: r.ra_bill_gst ?? '', correction_reason: '', _checked: r.checked_status === 'checked' });
     }).catch(() => toast.error('Receipt could not be loaded'));
   }, [editId]);
 
@@ -75,8 +77,8 @@ const ReceiptFormPage = () => {
     try {
       if (editId) {
         const { _checked, ...edited } = formData;
-        await receiptAPI.updateReceipt(editId, withOther(edited));
-        toast.success('Receipt updated · it goes back to Checking');
+        const res = await receiptAPI.updateReceipt(editId, withOther(edited));
+        toast.success(res.data?.message?.startsWith('RA bill') ? 'RA bill ka GST save hua · Checking wahi' : 'Receipt updated · it goes back to Checking');
         navigate(`/receipts/${editId}`);
         return;
       }
@@ -137,6 +139,7 @@ const ReceiptFormPage = () => {
               <Input type="number" step="0.01" min="0" value={formData.expected_amount} onChange={(e) => setFormData({ ...formData, expected_amount: e.target.value })} className="input-glossy" placeholder="Blank = same as gross" data-testid="receipt-expected" />
               <p className="text-xs text-slate-500">Fill only when Govt certified less than the full bill. The rest shows as Govt pending until it comes.</p>
             </div>
+            <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} onChange={v => setFormData(f => ({ ...f, ra_bill_gst: v }))} />
           </div>
         </div>
 

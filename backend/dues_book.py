@@ -53,7 +53,8 @@ def party_line(entry, whole):
     party = entry["party"]
     sites = [{"site_id": r["site_id"], "site_name": r["site_name"] if r["site_id"] else "Site tay nahi", **figures(r, whole)} for r in entry["rows"]]
     return {"id": party["id"], "name": party["name"], "type": party.get("party_type") or "other", "phone": party.get("phone") or "",
-            **figures(entry["subtotal"], whole), "sites": sites}
+            **figures(entry["subtotal"], whole), "sites": sites,
+            "last_at": max(entry.get("last_bill") or "", entry.get("last_paid") or "")}   # Recent First on screen only
 
 
 async def type_labels(cid):

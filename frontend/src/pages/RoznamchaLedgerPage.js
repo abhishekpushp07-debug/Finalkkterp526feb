@@ -19,6 +19,8 @@ import { WalletSpendEditDialog } from '../components/wallet/WalletSpendEditDialo
 import { AdjustmentEditDialog } from '../components/wallet/AdjustmentEditDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -51,6 +53,7 @@ const RoznamchaLedgerPage = () => {
   const focus = searchParams.get('entry'), focusDate = searchParams.get('date') || '';
   const [filters, setFilters] = useState({ date_from: focusDate, date_to: focusDate });
   const [wallets, setWallets] = useState([]);
+  const [newest, toggleNewest] = useRecentFirst('roznamcha_ledger');
 
   // Modal state
   const [showTransfer, setShowTransfer] = useState(false);
@@ -61,7 +64,7 @@ const RoznamchaLedgerPage = () => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const params = { page: pagination.page, limit: 50 };
+      const params = { page: pagination.page, limit: 50, ...(newest ? { newest_first: true } : {}) };
       if (filters.date_from) params.date_from = filters.date_from;
       if (filters.date_to) params.date_to = filters.date_to;
       const res = await api.get(`/api/roznamcha/ledger/${walletId}`, { params });
@@ -73,7 +76,7 @@ const RoznamchaLedgerPage = () => {
     } catch (err) { toast.error(err.response?.status === 403 ? (err.response?.data?.detail || 'Yeh wallet aapko diya nahi gaya hai') : 'Failed to load ledger'); navigate('/roznamcha/wallets'); }
     finally { setLoading(false); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletId, pagination.page, filters]);
+  }, [walletId, pagination.page, filters, newest]);
  // eslint-disable-next-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
@@ -168,6 +171,7 @@ const RoznamchaLedgerPage = () => {
         <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
         <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
         <Button size="sm" className="h-9" onClick={() => { setPagination(p => ({ ...p, page: 1 })); load(); }} data-testid="apply-filter-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
+        <div className="ml-auto"><RecentFirstButton on={newest} onToggle={() => { setPagination(p => ({ ...p, page: 1 })); toggleNewest(); }} testId="roznamcha-ledger-recent-first" /></div>
       </div>
 
       {focus && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" data-testid="ledger-focus-banner">

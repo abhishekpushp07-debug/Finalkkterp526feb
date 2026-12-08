@@ -10,6 +10,8 @@ import { CashBookWallets, CashBookTransfers } from '../components/cashbook/CashB
 import { OneDayDownload } from '../components/cashbook/OneDayDownload';
 import { fetchCashBook, exportCashBook, errorText } from '../components/cashbook/cashBookApi';
 import { todayIST } from '../utils/istDate';
+import { recentOrder, useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const ScopeNote = ({ scope }) => (!scope.all_wallets || !scope.cheques || !scope.p2_bank) ? (
   <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2" data-testid="cash-book-scope-note">
@@ -26,6 +28,7 @@ export default function CashDayBookPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const latest = useRef(0);
+  const [newest, toggleNewest] = useRecentFirst('cash_day_book');
 
   const load = useCallback(async (f, t, s) => {
     const ticket = ++latest.current;
@@ -57,14 +60,17 @@ export default function CashDayBookPage() {
         {loading && !data && <p className="flex items-center gap-2 text-sm text-slate-500" data-testid="cash-book-loading"><Loader2 className="animate-spin" size={16} />Load ho raha hai…</p>}
         {data && (
           <div className={`space-y-5 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-            <p className="text-xs font-semibold text-slate-500" data-testid="cash-book-period">{data.period.from === '0001-01-01' ? 'Shuru se' : data.period.from} — {data.period.to}</p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-slate-500" data-testid="cash-book-period">{data.period.from === '0001-01-01' ? 'Shuru se' : data.period.from} — {data.period.to}</p>
+              <RecentFirstButton on={newest} onToggle={toggleNewest} testId="cash-book-recent-first" />
+            </div>
             <ScopeNote scope={data.scope} />
             <CashBookTiles summary={data.summary} />
             {data.segments.length === 0 && data.transfers.length === 0 && (
               <p className="text-sm text-slate-500 bg-white border rounded-xl px-4 py-6 text-center" data-testid="cash-book-empty">Is samay mein koi cash entry nahi hai.</p>
             )}
-            {data.segments.map((seg, i) => <CashBookSegment key={seg.site_id || 'company'} seg={seg} index={i} />)}
-            {data.transfers.length > 0 && <CashBookTransfers transfers={data.transfers} />}
+            {data.segments.map((seg, i) => <CashBookSegment key={seg.site_id || 'company'} seg={seg} index={i} recent={newest} />)}
+            {data.transfers.length > 0 && <CashBookTransfers transfers={recentOrder(data.transfers, newest, 'date')} />}
             {data.wallets.length > 0 && <CashBookWallets wallets={data.wallets} siteFilter={data.scope.site_filter.length > 0} />}
           </div>
         )}

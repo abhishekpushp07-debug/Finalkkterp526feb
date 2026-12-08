@@ -11,7 +11,8 @@ IN_TYPES = ["grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "r
 OUT_TYPES = ["consumption", "transfer_out", "adjustment_minus", "return_out", "issue"]
 
 
-async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id, unit=None):
+async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id, unit=None, newest=False):
+    """newest: pages from the latest movement back (Recent First); every row keeps the balance it has in date order."""
     validate_period(from_date, to_date)
     item = await db.items.find_one({"id": item_id, "company_id": user["company_id"]}, {"_id": 0})
     if not item:
@@ -54,14 +55,23 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
         if not ObjectId.is_valid(cursor_id) or (to_date and cursor_date > to_date) or (from_date and cursor_date < from_date):
             raise HTTPException(400, "Invalid stock cursor")
         oid = ObjectId(cursor_id)
-        boundary = {"$or": [{"txn_date": {"$gt": cursor_date}}, {"txn_date": cursor_date, "_id": {"$gt": oid}}]}
+        side = "$lt" if newest else "$gt"
+        boundary = {"$or": [{"txn_date": {side: cursor_date}}, {"txn_date": cursor_date, "_id": {side: oid}}]}
         query = {"$and": [query, boundary]}
-        preceding = await totals({"$and": [base, {"$or": [{"txn_date": {"$lt": cursor_date}},
-            {"txn_date": cursor_date, "_id": {"$lte": oid}}]}]})
-        page_opening = preceding["in"] - preceding["out"]
-    docs = await db.stock_transactions.find(counting(query)).sort([("txn_date", 1), ("_id", 1)]).limit(limit + 1).to_list(limit + 1)
+        if not newest:
+            preceding = await totals({"$and": [base, {"$or": [{"txn_date": {"$lt": cursor_date}},
+                {"txn_date": cursor_date, "_id": {"$lte": oid}}]}]})
+            page_opening = preceding["in"] - preceding["out"]
+    way = -1 if newest else 1
+    docs = await db.stock_transactions.find(counting(query)).sort([("txn_date", way), ("_id", way)]).limit(limit + 1).to_list(limit + 1)
     has_more, docs = len(docs) > limit, docs[:limit]
     next_cursor = {"cursor_date": docs[-1]["txn_date"], "cursor_id": str(docs[-1]["_id"])} if has_more else None
+    if newest and docs:   # balance before the oldest movement on this page, then the page is read in date order
+        oldest = docs[-1]
+        preceding = await totals({"$and": [base, {"$or": [{"txn_date": {"$lt": oldest["txn_date"]}},
+            {"txn_date": oldest["txn_date"], "_id": {"$lt": oldest["_id"]}}]}]})
+        page_opening = preceding["in"] - preceding["out"]
+        docs = docs[::-1]
     ids = list({t["site_id"] for t in docs})
     sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": user["company_id"], "id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(len(ids))} if ids else {}
     entries, running = [], page_opening
@@ -84,6 +94,8 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
                 "checked_status": doc.get("checked_status", "unchecked"),
                 "source_challan_id": doc.get("source_challan_id"), "source_bill_id": doc.get("source_bill_id"),
                 "source_consumption_id": doc.get("source_consumption_id"), "transfer_id": doc.get("transfer_id")})
+    if newest:
+        entries.reverse()
     current = await db.inventory_stock.aggregate([
         {"$match": {**scope, "item_id": item_id, **({"unit": unit} if unit else {})}}, {"$group": {"_id": None, "quantity": {"$sum": "$quantity"}}},
     ]).to_list(1)

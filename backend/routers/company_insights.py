@@ -845,7 +845,8 @@ async def _build_operational_summary(company_id, company_totals, from_date, to_d
     # ── KPI: last_activity_days (derived from latest bill/payment date) ──
     try:
         from datetime import date
-        today = date.today()
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Asia/Kolkata")).date()   # 1F.2 the India date
         latest_bill = await db.bills.find_one(
             {"company_id": company_id}, {"_id": 0, "bill_date": 1},
             sort=[("bill_date", -1)],

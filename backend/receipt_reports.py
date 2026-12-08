@@ -8,7 +8,7 @@ from profit_rules import CASH_IN, govt_income, govt_cost
 
 def rule_revenue(source, event):
     if event["kind"] in CASH_IN:
-        return money(event.get("amount", 0))
+        return 0.0 if event.get("earned_before") else money(event.get("amount", 0))
     return -govt_income(source) if event["kind"] == "receipt_reversal" else 0.0
 
 
@@ -38,7 +38,8 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
         native = source.get("receipt_contract_version") == 2 and source.get("record_type") == "original"
         # Owner 1C.3: receipt date, else the site's date; passed by the end date = Due, blank or later = Deferred.
         due_on = source.get("retention_due_date") or sites.get(source.get("site_id"), {}).get("retention_due_date") or ""
-        due = source.get("retention_basis") == "earned" or (source.get("retention_basis") == "deferred" and bool(due_on) and due_on <= end)
+        # 1K.1: an "Already earned" opening retention follows the same date rule (blank = Deferred); its income stays as it was.
+        due = bool(due_on) and due_on <= end
         row = {"source_id": source["id"], "source_type": "opening" if source.get("source_opening_balance_id") else "receipt", "receipt_no": source.get("receipt_no", ""),
             "site_id": source.get("site_id"), "date": source["receipt_date"], "checked": source.get("checked_status", "unchecked"),
             "recorded_gross": money(source.get("gross_amount", 0)), "history_status": "verified_source" if native else "classification_missing",
@@ -59,7 +60,7 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
                 "recoverable_tds": close["balances"]["tds"], "recoverable_gst": close["balances"]["gst"],
                 "recoverable_other": close["balances"]["other"], "refund_pending": money(sum(close["refund_pending"].values())),
                 "earned_retention": close["balances"]["retention"] if due else 0,
-                "deferred_retention": close["balances"]["retention"] if source.get("retention_basis") == "deferred" and not due else 0})
+                "deferred_retention": close["balances"]["retention"] if not due else 0})
             row["earned_receivable"] = money(row["recoverable_tds"] + row["recoverable_gst"] + row["recoverable_other"] + row["earned_retention"])
         else:
             row.update({key: None for key in ("opening_recoverables", "period_revenue_recognized", "period_deduction_expense", "refund_pending",

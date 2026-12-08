@@ -22,6 +22,8 @@ import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog
 import { useDirectBill } from '../hooks/useDirectBill';
 import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const BILL_TYPES = [
   { value: 'supplier_bill',      label: 'Supplier' },
@@ -74,7 +76,10 @@ const BillsPage = () => {
   const { getLabel: getBillLabel, getStyle: getBillStyle } = useBillTypes();
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadBills(); }, [filters, pagination.page]);
+  // Bills already open newest first (server pages); Recent First off = the same pages from the oldest.
+  const [newest, toggleNewest] = useRecentFirst('bills', true);
+  useEffect(() => { loadBills(); }, [filters, pagination.page, newest]);
+  const turnOrder = () => { setNextCursor(null); setPagination(p => ({ ...p, page: 1 })); toggleNewest(); };
 
   const loadBills = async (useCursor = false) => {
     setLoading(true);
@@ -94,6 +99,7 @@ const BillsPage = () => {
       if (filters.from_date)        params.from_date = filters.from_date;
       if (filters.to_date)          params.to_date   = filters.to_date;
       if ((filters.search || '').trim()) params.search = filters.search.trim();
+      if (!newest) params.oldest_first = true;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await billAPI.getBills(params);
       setBills(response.data.bills || []);
@@ -139,7 +145,7 @@ const BillsPage = () => {
   const handleCSV = () => {
     if (!bills.length) return;
     const rows = [['Bill No','Company Challan No','System Challan No','Vehicle No','Date','Type','Site','Party','Amount','Status']];
-    bills.forEach(b => rows.push([b.bill_no, b.company_challan_nos, b.system_challan_nos, b.vehicle_nos, b.bill_date, b.bill_type, b.site_name, b.party_name, b.grand_total ?? b.total_amount ?? 0, b.checked_status]));
+    (newest ? bills : [...bills].reverse()).forEach(b => rows.push([b.bill_no, b.company_challan_nos, b.system_challan_nos, b.vehicle_nos, b.bill_date, b.bill_type, b.site_name, b.party_name, b.grand_total ?? b.total_amount ?? 0, b.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bills_${todayIST()}.csv`; a.click();
@@ -338,6 +344,8 @@ const BillsPage = () => {
         </FloatCard>
 
         <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setSearchText(f.search || ''); setPagination(p => ({...p, page: 1})); }} />
+
+        <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={turnOrder} testId="bills-recent-first" /></div>
 
         {/* ── Table ── */}
         <StableBlock deps={[listLoading, listRows, pagination.page, pagination.pages, pagination.total, pagination.limit, nextCursor, getBillLabel, getBillStyle]}>

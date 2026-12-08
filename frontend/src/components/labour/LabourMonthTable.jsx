@@ -5,6 +5,8 @@ import { Button } from '../ui/button';
 import { formatCurrency } from '../../services/api';
 import { attendanceText, errText, fieldClass, lrApi, StateChips, workText } from './lrKit';
 import { todayIST } from '../../utils/istDate';
+import { recentOrder, useRecentFirst } from '../../hooks/useRecentFirst';
+import { RecentFirstButton } from '../RecentFirstButton';
 
 const thisMonth = () => todayIST().slice(0, 7);
 
@@ -15,6 +17,7 @@ export const LabourMonthTable = ({ sites, contractors, canCreate, onFill, onOpen
   const [month, setMonth] = useState(thisMonth);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [newest, toggleNewest] = useRecentFirst('labour_month');   // latest day on top; a day's own entries keep their order
   useEffect(() => { if (!siteId && sites.length) setSiteId(sites[0].id); }, [sites, siteId]);
   const load = useCallback(async () => {
     if (!siteId || !month) return;
@@ -33,6 +36,7 @@ export const LabourMonthTable = ({ sites, contractors, canCreate, onFill, onOpen
           <option value="">Sab contractor</option>{contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label className="text-xs font-bold text-slate-600">Mahina<input type="month" className={fieldClass} value={month} onChange={e => setMonth(e.target.value)} data-testid="lr-month-month" /></label>
         {data && <p className="ml-auto text-sm font-bold text-slate-700" data-testid="lr-month-total">{data.totals.entries} entries · {formatCurrency(data.totals.amount)}</p>}
+        <RecentFirstButton on={newest} onToggle={toggleNewest} testId="lr-month-recent-first" />
       </div>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
         {loading || !data ? <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div> : (
@@ -41,7 +45,7 @@ export const LabourMonthTable = ({ sites, contractors, canCreate, onFill, onOpen
               <tr>{['Din', 'Contractor', 'Haazri', 'Kaam', 'Rakam', 'Haal', ''].map(h => <th key={h} className={`px-4 py-3 ${h === 'Rakam' ? 'text-right' : ''}`}>{h}</th>)}</tr>
             </thead>
             <tbody>
-              {data.days.map(day => day.entries.length ? day.entries.map((e, i) => (
+              {recentOrder(data.days, newest, 'date').map(day => day.entries.length ? day.entries.map((e, i) => (
                 <tr key={e.id} onClick={() => onOpen(e)} className="cursor-pointer border-b border-slate-100 transition-colors hover:bg-amber-50/60" data-testid={`lr-month-row-${day.date}-${i}`}>
                   <td className="whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums text-slate-800">{i === 0 ? day.date.slice(8) : ''}</td>
                   <td className="px-4 py-2.5 font-semibold text-slate-900">{e.party_name}</td>

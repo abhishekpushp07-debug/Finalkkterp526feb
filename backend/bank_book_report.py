@@ -1,7 +1,8 @@
 """L07 / R02 Bank Book: every posted bank line from the same sources as the balance engine, with a running balance per bank."""
 import asyncio
 from collections import defaultdict
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from deps import db
 from bank_ledger import bank_book, _compute_bank_book, bank_specs
@@ -67,7 +68,7 @@ async def names(collection, ids, field):
 
 
 async def bank_book_report(company_id, bank_account_id=None, start=None, end=None, site_ids=None):
-    end = end or date.today().isoformat()
+    end = end or datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # 1F.2 India date
     book = await (_compute_bank_book(company_id, bank_account_id, start, end, site_ids=site_ids) if site_ids else bank_book(company_id, bank_account_id, start, end))
     banks = {b["bank_id"]: b for b in book["banks"]}
     found = await asyncio.gather(*(lines_for(spec, company_id, list(banks), start, end) for spec in bank_specs(company_id, site_ids)))

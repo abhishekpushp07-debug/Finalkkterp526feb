@@ -22,7 +22,8 @@ def assert_site_access(user: dict, site_id: str):
 
 
 async def transaction_page(collection, query, date_field, page, limit,
-                           cursor_date=None, cursor_id=None, include_total=True, projection=None):
+                           cursor_date=None, cursor_id=None, include_total=True, projection=None, oldest=False):
+    """Newest first; oldest=True (the screen's Recent First turned off) walks the same rows from the oldest."""
     if page < 1 or limit < 1:
         raise HTTPException(400, "page and limit must be positive")
     limit = min(limit, 200)
@@ -32,16 +33,17 @@ async def transaction_page(collection, query, date_field, page, limit,
     if cursor_id:
         if not ObjectId.is_valid(cursor_id):
             raise HTTPException(400, "Invalid cursor_id")
+        past = "$gt" if oldest else "$lt"
         boundary = {"$or": [
-            {date_field: {"$lt": cursor_date}},
-            {date_field: cursor_date, "_id": {"$lt": ObjectId(cursor_id)}},
+            {date_field: {past: cursor_date}},
+            {date_field: cursor_date, "_id": {past: ObjectId(cursor_id)}},
         ]}
         filtered = {"$and": [filtered, boundary]}
     skip = 0 if cursor_id else (page - 1) * limit
     if skip > 10000:
         raise HTTPException(400, "Use cursor pagination beyond 10,000 records")
     cursor = (collection.find(filtered, projection or {"line_items": 0})
-              .sort([(date_field, -1), ("_id", -1)])
+              .sort([(date_field, 1 if oldest else -1), ("_id", 1 if oldest else -1)])
               .skip(skip).limit(limit + 1).max_time_ms(10000))
     if include_total:
         docs, total = await asyncio.gather(cursor.to_list(limit + 1), collection.count_documents(query, maxTimeMS=10000))

@@ -147,10 +147,12 @@ const Jod = ({ label, total, cols, testId }) => (
   </div>
 );
 
-export const TypeChapter = ({ book, type, canLedger, allOpen }) => {
+// recent: Recent First on screen = the latest bill / payment first (same figures); print keeps the book's order.
+export const TypeChapter = ({ book, type, canLedger, allOpen, recent = false }) => {
   const [shown, setShown] = useState(STEP);
   const cols = columnsOf(book, type.total);
-  const list = allOpen ? type.parties : type.parties.slice(0, shown);
+  const parties = recent && !allOpen ? [...type.parties].sort((a, b) => ((a.last_at || '') < (b.last_at || '') ? 1 : (a.last_at || '') > (b.last_at || '') ? -1 : 0)) : type.parties;
+  const list = allOpen ? parties : parties.slice(0, shown);
   return (
     <section className="space-y-3" data-testid={`dues-type-${type.type}`}>
       <div data-print-head>

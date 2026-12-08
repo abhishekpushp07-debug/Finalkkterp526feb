@@ -8,6 +8,7 @@ import { Input } from '../components/ui/input';
 import { ReceiptAction } from '../components/ReceiptAction';
 import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 import { RetentionTracker } from '../components/receipts/RetentionTracker';
+import { RaBillGstCard } from '../components/receipts/RaBillGstCard';
 import { DeductionTracker } from '../components/receipts/DeductionTracker';
 import { ReceiptEvents } from '../components/receipts/ReceiptEvents';
 import { pendingOf, rupee } from '../components/receipts/receiptMath';
@@ -61,6 +62,7 @@ export default function ReceiptDetailPage() {
       <div className="flex gap-3 flex-wrap items-end"><label className="text-sm space-y-1">Position as of<Input data-testid="receipt-as-of" type="date" value={asOf} onChange={e => setAsOf(e.target.value)} /></label><p className="text-sm font-semibold capitalize" data-testid="receipt-position-status">{position.status.replaceAll('_', ' ')}</p></div>
       <Position position={position} />
       {live && !checked && <p className="text-sm rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900" data-testid="receipt-verify-first">Verify this receipt first — then you can record {open ? 'retention / refund received or ' : ''}a reversal.</p>}
+      {receipt.gross_amount > 0 && <RaBillGstCard receipt={receipt} onSaved={() => setRevision(r => r + 1)} />}
       <RetentionTracker receipt={receipt} position={position} canAct={canAct} onAction={setAction} />
       <DeductionTracker position={position} canAct={canAct} onAction={setAction} />
       <div className="flex flex-wrap gap-2">

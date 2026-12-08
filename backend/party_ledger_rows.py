@@ -45,7 +45,7 @@ def master_opening_rows(party, scope_ids):
     return rows, amount if not events else 0, warnings
 
 
-def statement(party, rows, sites, date_from, date_to, scope_ids, *, carry=0, warnings=None, limit=500, page=1, extra=None):
+def statement(party, rows, sites, date_from, date_to, scope_ids, *, carry=0, warnings=None, limit=500, page=1, extra=None, newest=False):
     rows = [row for row in rows if not date_to or row["date"] <= date_to]
     rows.sort(key=record_order)
     prior = [row for row in rows if date_from and row["date"] < date_from]
@@ -57,7 +57,7 @@ def statement(party, rows, sites, date_from, date_to, scope_ids, *, carry=0, war
         running = money(running + row["debit"] - row["credit"])
         row.update(balance=running, site_name=sites.get(row.get("site_id"), "Unassigned"))
     start = (page - 1) * limit
-    selected = period[start:start + limit]
+    selected = (period[::-1] if newest else period)[start:start + limit]  # newest: display order only, balances as computed
     closing = money(opening + debit - credit)
     summary = {"opening_balance": opening, "total_debit": debit, "total_credit": credit,
                "closing_balance": closing, "due_amount": max(0, closing), "advance_amount": max(0, -closing),
@@ -70,6 +70,6 @@ def statement(party, rows, sites, date_from, date_to, scope_ids, *, carry=0, war
                        "opening_balance": abs(opening), "opening_balance_type": "dr" if opening < 0 else "cr"},
             "entries": selected, "summary": summary, "reconciliation": proof, "missing_history": warnings or [],
             "total_entries": len(period), "entries_complete": len(selected) == len(period),
-            "page": page, "page_size": limit, "has_more": start + limit < len(period),
+            "page": page, "page_size": limit, "has_more": start + limit < len(period), "newest_first": newest,
             "filters_applied": {"from_date": date_from, "to_date": date_to, "site_ids": scope_ids},
             "basis": "Positive balance is payable; negative is an advance. Debits/credits include noncash positions and dated contras, not only bills/cash."}

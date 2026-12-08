@@ -13,6 +13,8 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { RejectedBadges } from '../components/RejectedBadge';
 import { RejectedRows, rejectedPickFromUrl } from '../components/RejectedRows';
+import { recentOrder, useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -60,6 +62,8 @@ const P2DashboardPage = () => {
     !search || d.party?.toLowerCase().includes(search.toLowerCase()) || d.deal_no?.toLowerCase().includes(search.toLowerCase())
   );
 
+  const [newest, toggleNewest] = useRecentFirst('p2_deals');   // screen order only; the file keeps the list order
+  const shownDeals = recentOrder(filteredDeals, newest, 'deal_date');
   const tiles = data?.tiles || {};
   const shownSuppliers = (supplierData?.suppliers || []).filter(s => !search || s.supplier_name?.toLowerCase().includes(search.toLowerCase()));
 
@@ -194,6 +198,7 @@ const P2DashboardPage = () => {
       )}
 
       {/* Deals View (existing) */}
+      {!rejectedPick && viewMode === 'deals' && <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={toggleNewest} testId="p2-deals-recent-first" /></div>}
       {!rejectedPick && viewMode === 'deals' && (loading ? (
         <SkeletonTable rows={6} cols={5} />
       ) : (
@@ -209,7 +214,7 @@ const P2DashboardPage = () => {
             { key: 'status', label: 'Status', priority: 1, render: d => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[d.status] || 'bg-slate-100 text-slate-600'}`}>{d.status}</span> },
             { key: 'action', label: '', priority: 1, render: d => <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/p2/${d.id}`); }}><Eye className="w-4 h-4" /></Button> },
           ]}
-          data={filteredDeals}
+          data={shownDeals}
           testIdPrefix="p2-deals"
           emptyMessage="No P2 deals found"
           onRowClick={d => navigate(`/p2/${d.id}`)}

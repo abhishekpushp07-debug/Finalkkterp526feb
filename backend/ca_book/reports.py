@@ -26,7 +26,7 @@ BILL_FIELDS = {"_id": 0, "id": 1, "bill_no": 1, "party_id": 1, "site_id": 1, "bi
                "transport_charge": 1, "labour_charge": 1, "other_charge": 1, "gst_percent": 1, "transport_gst_percent": 1, "labour_gst_percent": 1,
                "other_gst_percent": 1, "gst_amount": 1, "tax_amount": 1, "total_amount": 1, "grand_total": 1, "withholding_amount": 1, "is_audit": 1}
 SEGMENTS = {"summary": "Overview", "gst_register": "Purchases", "gst_balance": "Balance with Govt authority", "tds_balance": "Balance with Govt authority",
-            "tax_credit": "Balance with Govt authority",
+            "tax_credit": "Balance with Govt authority", "gst_return": "Balance with Govt authority",
             "party_payments": "Payments", "expenses": "Payments", "salary": "Payments", "govt": "Receipts", "bank": "Bank and finance", "loans": "Bank and finance"}
 
 
@@ -101,8 +101,9 @@ class Desk:
         await book.named(flat)
         for rows in self.rows.values():
             rows.sort(key=lambda r: (r["date"], r["ref"], r["id"] or ""))
-        self.parties, self.bills, _ = await asyncio.gather(self.load_parties({r["pid"] for r in flat if r["pid"]}),
-                                                           self.load_bills([r["id"] for r in self.rows["bills"]]), self.load_tds())
+        self.parties, self.bills, _, self.ra_gst = await asyncio.gather(self.load_parties({r["pid"] for r in flat if r["pid"]}),
+                                                                        self.load_bills([r["id"] for r in self.rows["bills"]]), self.load_tds(),
+                                                                        self.load_ra_gst({r.get("source_id") for r in self.rows["govt"]} - {None}))
         self.own_state = (tax.state_of(self.own["gstin"]) or (None, None))[0]
         self.register = [self.invoice(r) for r in self.rows["bills"]]
         banked = lambda keys: money(sum(r["amount"] for key in keys for r in self.rows[key] if r["mode"] == BANK))  # noqa: E731
@@ -115,6 +116,10 @@ class Desk:
             return {}
         return {p["id"]: p async for p in db.parties.find({"company_id": self.cid, "id": {"$in": list(ids)}},
                                                           {"_id": 0, "id": 1, "name": 1, "gstin": 1, "pan": 1, "party_type": 1})}
+
+    async def load_ra_gst(self, ids):
+        """1M.3 the RA bill GST box of each receipt (a cancel line reads its original's)."""
+        return {x["id"]: x async for x in db.govt_receipts.find({"company_id": self.cid, "id": {"$in": list(ids)}}, {"_id": 0, "id": 1, "ra_bill_gst": 1})} if ids else {}
 
     async def load_bills(self, ids):
         if not ids:
@@ -590,7 +595,13 @@ def loans(d):
     ])
 
 
-REPORTS = (summary, gst_register, gst_balance, tds_balance, tax_credit, party_payments, expenses, salary, govt, bank, loans)
+def gst_return(d):
+    """1M.3 the GST Return Sheet inside the CA's date range and rights."""
+    import gst_return_sheet
+    return gst_return_sheet.section(gst_return_sheet.desk_data(d))
+
+
+REPORTS = (summary, gst_register, gst_balance, tds_balance, tax_credit, gst_return, party_payments, expenses, salary, govt, bank, loans)
 KINDS = {"date": "date", "text": "text", "money": R}
 
 

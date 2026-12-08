@@ -3,7 +3,8 @@ programme-month calendar, dated net stock use (consumption − linked returns, s
 import asyncio
 import calendar
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from financial_report_common import complete, requested_sites
 from transaction_queries import site_scope
@@ -19,7 +20,7 @@ def pct(value):
 
 
 def today():
-    return date.today().isoformat()
+    return datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # 1F.2 the India date
 
 
 def month_key(config, n):

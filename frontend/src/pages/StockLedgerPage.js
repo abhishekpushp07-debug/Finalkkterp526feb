@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { recentOrder, useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -237,6 +239,8 @@ const StockLedgerPage = () => {
   const [showAdv,      setShowAdv]      = useState(false);
   const [nextCursor, setNextCursor] = useState(null);
   const [loadError, setLoadError] = useState('');
+  // Recent First: one item = the server pages from the latest movement; many items = the loaded rows turned. Balances stay per row.
+  const [newest, toggleNewest] = useRecentFirst('stock_ledger');
 
   const loadLedger = useCallback(async (cursor) => {
     setLoading(true);
@@ -250,6 +254,7 @@ const StockLedgerPage = () => {
       if (txnType)                params.txn_type  = txnType;
 
       const single = selectedItemIds.length === 1;
+      if (single && newest)       params.newest_first = true;
       const page = single && cursor?.cursor_date ? cursor : null;
       const res = await api.get(single ? `/api/inventory/stock-ledger/${selectedItemIds[0]}` : '/api/inventory/stock-ledger-multi', { params: { ...params, ...(page || {}) } });
       const rows = (res.data.ledger || []).map(row => single ? { ...row, item_id: res.data.item.id, item_name: res.data.item.name, unit: res.data.item.unit } : row);
@@ -265,9 +270,9 @@ const StockLedgerPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedItemIds, siteIds, dateFrom, dateTo, txnType]);
+  }, [selectedItemIds, siteIds, dateFrom, dateTo, txnType, newest]);
 
-  useEffect(() => { loadLedger(); }, [selectedItemIds, siteIds, dateFrom, dateTo, txnType]);
+  useEffect(() => { loadLedger(); }, [selectedItemIds, siteIds, dateFrom, dateTo, txnType, newest]);
 
   const getIcon = (t) => {
     if (['grn_receive','bill_receive','opening_stock','return_in'].includes(t)) return <ArrowDownToLine className="w-4 h-4 text-emerald-500" />;
@@ -288,6 +293,7 @@ const StockLedgerPage = () => {
   const totalOut   = ledgerData.reduce((s, e) => s + (e.qty_out || 0), 0);
   const totalVal   = ledgerData.reduce((s, e) => s + (e.amount  || 0), 0);
   const showItemCol = selectedItemIds.length !== 1;
+  const shownRows = showItemCol ? recentOrder(ledgerData, newest, 'date') : ledgerData;
   const activeFilters = (siteIds.length?1:0)+(dateFrom?1:0)+(dateTo?1:0)+(txnType?1:0);
 
   return (
@@ -414,6 +420,7 @@ const StockLedgerPage = () => {
               {' · '}<strong>{ledgerData.length}</strong> transactions
             </p>
             <div className="flex items-center gap-4 text-xs font-semibold">
+              <RecentFirstButton on={newest} onToggle={toggleNewest} testId="stock-ledger-recent-first" />
               <span className="text-emerald-600">In: +{totalIn.toLocaleString('en-IN')}</span>
               <span className="text-red-600">Out: −{totalOut.toLocaleString('en-IN')}</span>
               <span className="text-slate-700">{formatCurrency(totalVal)}</span>
@@ -421,7 +428,7 @@ const StockLedgerPage = () => {
           </div>
 
           <div className="divide-y divide-slate-200 md:hidden" data-testid="stock-ledger-mobile">
-            {ledgerData.map((entry, index) => <article key={index} className="min-w-0 space-y-2 p-4" data-testid={`stock-mobile-row-${index}`}>
+            {shownRows.map((entry, index) => <article key={index} className="min-w-0 space-y-2 p-4" data-testid={`stock-mobile-row-${index}`}>
               <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500"><span>{entry.date}</span><span>{typeLabel(entry.txn_type)}</span></div>
               <p className="break-words text-sm font-semibold">{entry.item_name}</p>
               <p className="break-words text-xs text-slate-500">{entry.site_name}</p>
@@ -445,7 +452,7 @@ const StockLedgerPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {ledgerData.map((e, idx) => (
+                {shownRows.map((e, idx) => (
                   <tr key={idx} className={`border-b border-slate-100 hover:bg-slate-50/70 ${idx % 2 === 1 ? 'bg-slate-50/30' : ''}`}>
                     <td className="px-3 py-2 text-xs font-mono">{e.date}</td>
                     {showItemCol && (

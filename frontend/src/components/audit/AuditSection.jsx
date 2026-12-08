@@ -4,6 +4,8 @@ import { ChevronDown, ChevronRight, ExternalLink, Loader2, Search } from 'lucide
 import { formatDate } from '../../services/api';
 import { StatusChip } from '../pc/pcKit';
 import { auditApi, errText, EXTRA_LABELS, rupees } from './auditKit';
+import { recentOrder, useRecentFirst } from '../../hooks/useRecentFirst';
+import { RecentFirstButton } from '../RecentFirstButton';
 
 const PAGE = 50;
 const TH = 'px-3 py-2.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-teal-800';
@@ -42,6 +44,7 @@ const SectionRows = ({ sectionKey, part, query, api, links }) => {
   const [error, setError] = useState('');
   const [find, setFind] = useState('');
   const [shown, setShown] = useState(PAGE);
+  const [newest, toggleNewest] = useRecentFirst('audit_book');
   useEffect(() => {
     let live = true;
     setData(null); setError('');
@@ -55,8 +58,9 @@ const SectionRows = ({ sectionKey, part, query, api, links }) => {
   const rows = useMemo(() => {
     if (!data) return [];
     const q = find.trim().toLowerCase();
-    return q ? data.rows.filter(r => columns.some(c => String(r[c[0]] ?? '').toLowerCase().includes(q))) : data.rows;
-  }, [data, find, columns]);
+    const found = q ? data.rows.filter(r => columns.some(c => String(r[c[0]] ?? '').toLowerCase().includes(q))) : data.rows;
+    return recentOrder(found, newest, columns.find(c => c[2] === 'date')?.[0]);
+  }, [data, find, columns, newest]);
   if (error) return <p className="px-4 py-6 text-sm font-semibold text-red-700" data-testid={`audit-rows-error-${sectionKey}`}>{error}</p>;
   if (!data) return <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>;
   return (
@@ -67,7 +71,10 @@ const SectionRows = ({ sectionKey, part, query, api, links }) => {
           <input value={find} onChange={e => { setFind(e.target.value); setShown(PAGE); }} placeholder="Search in these entries" data-testid={`audit-search-${sectionKey}`}
             className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm outline-none transition-colors focus:border-teal-500" />
         </label>
-        <p className="text-xs text-slate-500" data-testid={`audit-rows-count-${sectionKey}`}>{Math.min(shown, rows.length)} of {rows.length} entries</p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs text-slate-500" data-testid={`audit-rows-count-${sectionKey}`}>{Math.min(shown, rows.length)} of {rows.length} entries</p>
+          <RecentFirstButton on={newest} onToggle={() => { toggleNewest(); setShown(PAGE); }} testId={`audit-recent-first-${sectionKey}`} />
+        </div>
       </div>
       <div className="overflow-x-auto"><RowsTable columns={columns} rows={rows.slice(0, shown)} sectionKey={sectionKey} part={part} links={links} /></div>
       {rows.length > shown && (

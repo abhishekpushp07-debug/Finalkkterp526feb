@@ -1,5 +1,6 @@
 """Assignment history and explicit charge references, never inferred usage or hours."""
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import math
 import uuid
 from fastapi import HTTPException
@@ -24,9 +25,10 @@ async def validate_equipment(request, user, previous=None):
 async def record_assignment(equipment, previous, user, effective_date=None, reason="Assignment recorded with equipment source"):
     if previous and previous.get("current_site_id") == equipment.get("current_site_id"):
         return
-    when = effective_date or date.today().isoformat()
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # 1F.1 India date
+    when = effective_date or today
     validate_period(when, when)
-    if when > date.today().isoformat():
+    if when > today:
         raise HTTPException(409, "Future assignment must not overwrite today's current site")
     scope = {"company_id": user["company_id"], "equipment_id": equipment["id"]}
     latest = await db.equipment_assignments.find_one(scope, {"_id": 0}, sort=[("effective_date", -1), ("created_at", -1)])

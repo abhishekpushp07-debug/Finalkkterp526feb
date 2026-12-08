@@ -2,6 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { formatCurrency } from '../../services/api';
+import { RetentionGot } from './RetentionGot';
+
+const RETENTION_KEYS = ['refundable', 'retention_due', 'retention_deferred', 'recoverable_now'];
 
 // Owner note 8 Dec: Govt cuts in three boxes; Recoverable Now = Retention Due only.
 const BOXES = [['tax_credit', 'Tax Credit', 'TDS + GST cut: kharcha, and your tax credit'], ['refundable', 'Refundable', 'Security Deposit / Retention not yet back'],
@@ -18,25 +21,27 @@ export const GovtBoxes = ({ boxes, onPick }) => (boxes ? (
     </button>))}</div>) : null);
 
 // Any Govt amount opens its RA bill-wise list; a receipt row opens that receipt.
-export const GovtBillsDialog = ({ pick, bills, onClose }) => {
+export const GovtBillsDialog = ({ pick, bills, onClose, onSaved }) => {
   const navigate = useNavigate();
   const key = pick?.key === 'recoverable_now' ? 'retention_due' : pick?.key;
+  const retention = RETENTION_KEYS.includes(pick?.key);
   const rows = (bills || []).filter(b => (!pick?.siteId || b.site_id === pick.siteId) && Math.abs(b[key] || 0) > 0.004);
   return (
     <Dialog open={!!pick} onOpenChange={open => !open && onClose()}>
       <DialogContent className="max-w-3xl" data-testid="govt-bills-dialog">
         <DialogHeader><DialogTitle>{pick?.title} · RA bill-wise ({rows.length})</DialogTitle></DialogHeader>
         <div className="max-h-[60vh] overflow-auto"><table className="w-full text-xs" data-testid="govt-bills-table">
-          <thead><tr className="text-left text-slate-500">{['RA bill', 'Receipt', 'Date', 'Site', 'Retention date', 'Amount'].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
+          <thead><tr className="text-left text-slate-500">{['RA bill', 'Receipt', 'Date', 'Site', 'Retention date', 'Amount', ...(retention ? [''] : [])].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
           <tbody>{rows.map(b => (
             <tr key={b.id} data-testid={`govt-bill-${b.id}`} onClick={() => b.source_type === 'receipt' && navigate(`/receipts/${b.id}`)}
               className={`border-t ${b.source_type === 'receipt' ? 'cursor-pointer hover:bg-emerald-50' : ''}`}>
               <td className="p-2 font-semibold">{b.ra_bill_no || '-'}</td><td className="p-2">{b.receipt_no}{b.source_type === 'opening' ? ' (opening)' : ''}</td>
               <td className="p-2">{b.date}</td><td className="p-2">{b.site}</td><td className="p-2">{b.retention_due_on || '-'}</td>
               <td className="p-2 text-right font-bold tabular-nums">{formatCurrency(b[key])}</td>
+              {retention && <td className="p-2 text-right"><RetentionGot bill={b} onSaved={onSaved} /></td>}
             </tr>))}</tbody>
           <tfoot><tr className="border-t font-bold"><td className="p-2" colSpan={5}>Total</td>
-            <td className="p-2 text-right tabular-nums" data-testid="govt-bills-total">{formatCurrency(rows.reduce((s, b) => s + (b[key] || 0), 0))}</td></tr></tfoot>
+            <td className="p-2 text-right tabular-nums" data-testid="govt-bills-total">{formatCurrency(rows.reduce((s, b) => s + (b[key] || 0), 0))}</td>{retention && <td />}</tr></tfoot>
         </table></div>
       </DialogContent>
     </Dialog>

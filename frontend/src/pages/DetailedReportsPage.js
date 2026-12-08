@@ -138,7 +138,7 @@ const fieldValue = (k, v, card) => {
 const OPEN_TYPES = { bills: 'bill', payments: 'payment', challans: 'challan', receipts: 'receipt' };
 // The card's headline facts; the screen and the Excel / PDF file read the same ones.
 const cardFacts = card => {
-  const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||card.entry_no||(card.id||'').slice(0,8)||'';
+  const refNo   = (card.source_type === 'bill' && card.bill_no)||card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||card.entry_no||(card.id||'').slice(0,8)||'';
   const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
   const amount  = typeof card.register_amount === 'number' ? card.register_amount : card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
   const minus   = card.entry === 'reversal' || card.entry === 'refund';
@@ -733,8 +733,12 @@ const DetailedExport = ({ rpt, filters, summary, pal }) => {
       const cards = [];
       for (let page = 1, pages = 1; page <= pages && page <= 100; page += 1) {
         const res = await api.get(`/api/detailed-reports${rpt.endpoint}`, { params: { ...buildParams(rpt.id, filters, page), limit: 100 } });
-        cards.push(...(res.data.cards || []));
         pages = res.data.pages || 1;
+        if (pages > 100) {   // 1F.4 never cut the list silently: more than 10,000 entries is said plainly
+          toast.error(`Is export me ${recordCount(res.data) || 'bahut'} entries hain (10,000 se zyada). Tareekh ya site chhoti karke dobara Excel / PDF banaiye.`, { duration: 9000 });
+          return;
+        }
+        cards.push(...(res.data.cards || []));
       }
       const isPay = rpt.id === 'payments';
       const rows = cards.map(c => { const f = cardFacts(c); return [f.refNo, f.date ? formatDate(f.date) : '', f.party, f.site, f.module, typeof f.amount === 'number' ? f.amount : '', c.checked_status || '', ...(isPay ? [f.bank] : [])]; });
@@ -861,7 +865,7 @@ const DetailedReportsPage = () => {
           <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
             <Loader2 style={{ width:28,height:28,color:pal.accent,animation:'spin 1s linear infinite' }}/>
           </div>
-        ) : sourceReport ? (registerView(sourceReport) ? <SectionReportView key={JSON.stringify(sourceReport.period) + activeRpt.id} view={registerView(sourceReport)} data={sourceReport} prefix="detailed" />
+        ) : sourceReport ? (registerView(sourceReport) ? <SectionReportView key={JSON.stringify(sourceReport.period) + activeRpt.id} view={registerView(sourceReport)} data={sourceReport} prefix="detailed" recent="detailed_reports" />
           : <SourcePositionReport data={sourceReport} showExport />) : cards.length === 0 ? (
           <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
             <div style={{ textAlign:'center',padding:'48px 20px' }}>

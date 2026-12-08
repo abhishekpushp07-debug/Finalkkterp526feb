@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import uuid
 
 from deps import db, get_current_user, get_next_number, create_audit_log
+from transaction_queries import assert_site_access, site_scope
 
 router = APIRouter(prefix="/api/other-income", tags=["Other Income"])
 
@@ -118,6 +119,16 @@ class OtherIncomeUpdate(BaseModel):
     bank_account_id: Optional[str] = None
     reference_no: Optional[str] = None
     remarks: Optional[str] = None
+    refund_fy: str | None = Field(default=None, max_length=7)
+
+
+async def own_site(user: dict, site_id: str) -> dict:
+    """1L.2: a site-limited person adds / changes income only of their own sites."""
+    assert_site_access(user, site_id)
+    site = await db.sites.find_one({"id": site_id, "company_id": user["company_id"]}, {"_id": 0, "name": 1})
+    if not site:
+        raise HTTPException(400, "Site chuniye")
+    return site
 
 # ═══ CRUD ═══
 
@@ -127,14 +138,11 @@ async def list_entries(site_id: Optional[str] = None, income_source: Optional[st
                        date_to: Optional[str] = None, received_from: Optional[str] = None,
                        min_amount: Optional[float] = None, max_amount: Optional[float] = None,
                        auto_sync_fd: bool = True,
-                       page: int = 1, limit: int = 50, user: dict = Depends(get_current_user)):
+                       page: int = 1, limit: int = 50, oldest_first: bool = False, user: dict = Depends(get_current_user)):
     # Auto-sync FD interest on every list fetch (idempotent, fast if already synced)
     if auto_sync_fd:
         await sync_fd_interest(user)
-    q = {"company_id": user["company_id"]}
-    if site_id:
-        ids = [s.strip() for s in site_id.split(",") if s.strip()]
-        q["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
+    q = {"company_id": user["company_id"], **site_scope(user, site_id)}   # a site-limited person: only his own sites
     if income_source: q["income_source"] = income_source
     if payment_mode: q["payment_mode"] = payment_mode
     if date_from: q["income_date"] = {"$gte": date_from}
@@ -143,7 +151,7 @@ async def list_entries(site_id: Optional[str] = None, income_source: Optional[st
     if min_amount: q["total_amount"] = {"$gte": min_amount}
     if max_amount: q.setdefault("total_amount", {})["$lte"] = max_amount
     total = await db.other_income.count_documents(q)
-    entries = await db.other_income.find(q, {"_id": 0}).sort("income_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+    entries = await db.other_income.find(q, {"_id": 0}).sort("income_date", 1 if oldest_first else -1).skip((page-1)*limit).limit(limit).to_list(limit)
     return {"entries": entries, "total": total, "page": page}
 
 @router.post("/entries")
@@ -158,13 +166,13 @@ async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_
     if req.payment_mode in ("bank", "both") and req.bank_amount > 0:   # bank money lands in a company bank, so the Bank Book shows it
         from receipt_service import active_bank
         await active_bank(cid, req.bank_account_id, req.bank_amount)
-    site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "name": 1})
+    site = await own_site(user, req.site_id)
     from tax_office import refund_fy_of
     refund_fy = refund_fy_of(req.income_source, req.refund_fy)
     entry_no = await get_next_number(cid, "other_income", "OI")
     entry = {
         "id": str(uuid.uuid4()), "company_id": cid, "entry_no": entry_no,
-        "site_id": req.site_id, "site_name": site["name"] if site else "",
+        "site_id": req.site_id, "site_name": site["name"],
         "income_source": req.income_source, "received_from": req.received_from,
         "income_date": req.income_date, "payment_mode": req.payment_mode,
         "cash_amount": req.cash_amount, "bank_amount": req.bank_amount, "total_amount": total,
@@ -190,6 +198,20 @@ async def income_banks(user: dict = Depends(get_current_user)):
     banks = await db.bank_accounts.find({"company_id": user["company_id"], "status": "active"}, {"_id": 0, "id": 1, "bank_name": 1, "account_no": 1}).to_list(500)
     return {"banks": [{"id": b["id"], "bank_name": b.get("bank_name") or "Bank", "last4": str(b.get("account_no") or "")[-4:]} for b in banks]}
 
+@router.get("/refund-years")
+async def refund_years(user: dict = Depends(get_current_user)):
+    """1L.3: next FY back to the company's first year (its earliest entry or opening), never fewer than 10 years back."""
+    from tax_office import fy_bounds
+    this = int(fy_bounds(None)[0][:4])
+    company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0, "created_at": 1})
+    days = [(company or {}).get("created_at") or ""]
+    for collection, field in (("opening_balances", "effective_date"), ("govt_receipts", "receipt_date"), ("other_income", "income_date")):
+        first = await db[collection].find_one({"company_id": user["company_id"], field: {"$gt": ""}}, {"_id": 0, field: 1}, sort=[(field, 1)])
+        days.append((first or {}).get(field) or "")
+    fy = lambda day: int(day[:4]) if day[5:7] >= "04" else int(day[:4]) - 1
+    start = min([this - 10, *(fy(d) for d in days if len(d) >= 7)])
+    return {"years": [f"{y}-{str(y + 1)[2:]}" for y in range(this + 1, start - 1, -1)]}
+
 @router.put("/entries/{entry_id}")
 async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depends(get_current_user)):
     update = {k: v for k, v in req.model_dump().items() if v is not None}
@@ -198,11 +220,11 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         cash = update.get("cash_amount", existing.get("cash_amount", 0))
         bank = update.get("bank_amount", existing.get("bank_amount", 0))
         update["total_amount"] = round(cash + bank, 2)
-    if "site_id" in update:
-        site = await db.sites.find_one({"id": update["site_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
-        if site: update["site_name"] = site["name"]
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
+    assert_site_access(user, before["site_id"])
+    if "site_id" in update:
+        update["site_name"] = (await own_site(user, update["site_id"]))["name"]
     if {"bank_amount", "bank_account_id", "payment_mode"} & update.keys() and update.get("payment_mode", before.get("payment_mode")) in ("bank", "both") \
             and (update.get("bank_amount", before.get("bank_amount")) or 0) > 0:
         from receipt_service import active_bank
@@ -223,6 +245,7 @@ async def delete_entry(entry_id: str, user: dict = Depends(get_current_user)):
     # Deletion stays physical (user decision); the full deleted entry is kept in the audit log.
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
+    assert_site_access(user, before["site_id"])
     await db.other_income.delete_one({"id": entry_id, "company_id": user["company_id"]})
     await create_audit_log(user["company_id"], "other_income", entry_id, "delete", user["id"], user["name"], before_data=before)
     return {"message": "Entry deleted"}

@@ -23,12 +23,14 @@ export const IncomeBankPick = ({ value, onChange }) => {
   );
 };
 
-const fyList = () => { const d = new Date(Date.now() + 330 * 60000); const y = d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
-  return [y, y - 1, y - 2, y - 3, y - 4].map(v => `${v}-${String(v + 1).slice(2)}`); };
-
-// A refund says which FY it belongs to, so Tax Office closes that year's refund.
-export const RefundFyPick = ({ value, onChange }) => (
-  <div><label className="text-xs text-slate-500">Refund kis FY ka hai *</label>
-    <select value={value} onChange={e => onChange(e.target.value)} className="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" data-testid="oi-refund-fy">
-      <option value="">FY chuniye</option>{fyList().map(f => <option key={f} value={f}>{f}</option>)}</select></div>
-);
+// A refund says which FY it belongs to, so Tax Office closes that year's refund. 1L.3: next FY back to the company's first year.
+export const RefundFyPick = ({ value, onChange }) => {
+  const [years, setYears] = useState([]);
+  useEffect(() => { axios.get('/api/other-income/refund-years').then(r => setYears(r.data?.years || [])).catch(() => setYears([])); }, []);
+  const list = value && !years.includes(value) ? [value, ...years] : years;   // a year sent from Tax Office always shows as chosen
+  return (
+    <div><label className="text-xs text-slate-500">Refund kis FY ka hai *</label>
+      <select value={value} onChange={e => onChange(e.target.value)} className="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" data-testid="oi-refund-fy">
+        <option value="">FY chuniye</option>{list.map(f => <option key={f} value={f}>{f}</option>)}</select></div>
+  );
+};

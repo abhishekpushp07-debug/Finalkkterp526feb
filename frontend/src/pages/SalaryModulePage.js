@@ -37,6 +37,8 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { RejectedBadges } from '../components/RejectedBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { ListPager } from '../components/common/ListPager';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -349,16 +351,18 @@ const SalarySlipsPage = () => {
   const canCorrect = s => s.payment_status !== 'paid' && !s.is_locked && !sourceId;
   const photos = useFormPhotos();
 
+  // Slips already open newest month first (server pages); Recent First off = from the oldest month.
+  const [newest, toggleNewest] = useRecentFirst('salary_slips', true);
   const loadSlips = useCallback(() => {
     setLoading(true);
-    const params = { page: paging.page, limit: 50 };
+    const params = { page: paging.page, limit: 50, ...(newest ? {} : { oldest_first: true }) };
     if (month) params.month = month;
     const request = sourceId ? api.get(`/api/salary-v2/slips/${encodeURIComponent(sourceId)}`) : api.get('/api/salary-v2/slips', { params });
     request.then(r => {
       setSlips(sourceId ? [r.data.slip] : r.data?.slips || []);
       if (!sourceId) setPaging(p => ({ ...p, pages: r.data?.pages || 1, total: r.data?.total || 0 }));
     }).catch(() => { setSlips([]); toast.error('Salary source could not be loaded'); }).finally(() => setLoading(false));
-  }, [month, sourceId, paging.page]);
+  }, [month, sourceId, paging.page, newest]);
   useEffect(() => { loadSlips(); }, [loadSlips]);
   useEffect(() => { setPaging(p => ({ ...p, page: 1 })); }, [month]);
 
@@ -393,6 +397,7 @@ const SalarySlipsPage = () => {
           <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" disabled={!!sourceId} value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
           {!sourceId && <DepositSalaryTdsButton month={month} onDone={loadSlips} className="h-9" />}
           {!sourceId && <CompanyLogoButton className="h-9" />}
+          {!sourceId && <RecentFirstButton on={newest} onToggle={() => { setPaging(p => ({ ...p, page: 1 })); toggleNewest(); }} testId="salary-slips-recent-first" />}
         </div>
       </div>
 

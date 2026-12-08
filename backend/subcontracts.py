@@ -15,7 +15,7 @@ from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
 from deps import create_audit_log, db
-from labour_deals import boss, reason_of, sees_money, services_for
+from labour_deals import deal_maker, reason_of, sees_money, services_for
 from labour_register import PUBLIC, clean, number, site_ids_of, stamp, today
 from master_changes import GONE
 from rejected_rule import counting
@@ -27,8 +27,8 @@ MAX_LINES, MAX_MILESTONES = 100, 30
 
 
 def need_boss(user):
-    if not boss(user):
-        raise HTTPException(403, "Subcontract sirf Owner ya Super Admin banate / badalte hain")
+    if not deal_maker(user):
+        raise HTTPException(403, "Subcontract banane / badalne ka haq nahi (Role Access: 'Deal aur Subcontract banana / badalna')")
 
 
 def a_date(value, what="Tareekh"):
@@ -228,7 +228,7 @@ async def site_view(user, site_id):
     deals = await of_sites(cid, [site_id])
     done = await entry_totals(cid, deals, money_view)
     return {"site": site, "works": list(works.values()), "thekas": [{**shown(t, works, money_view), "progress": progress[t["id"]], **billing.get(t["id"], {})} for t in thekas],
-            "deals": [{**d, "entries": done[d["id"]]} for d in deals], "can_manage": boss(user), "sees_money": money_view}
+            "deals": [{**d, "entries": done[d["id"]]} for d in deals], "can_manage": deal_maker(user), "sees_money": money_view}
 
 
 async def party_view(user, party_id):
@@ -246,7 +246,7 @@ async def party_view(user, party_id):
     done = await entry_totals(cid, deals, money_view)
     deals = [{**d, "entries": done[d["id"]]} for d in deals]
     return {"thekas": [{**shown(t, works, money_view), "site_name": sites.get(t["site_id"]), "progress": progress[t["id"]], **billing.get(t["id"], {})} for t in thekas],
-            "deals": deals, "can_manage": boss(user), "sees_money": money_view}
+            "deals": deals, "can_manage": deal_maker(user), "sees_money": money_view}
 
 
 async def stage_work(user, site, body):

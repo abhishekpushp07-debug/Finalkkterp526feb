@@ -7,10 +7,12 @@ import { LABEL, lastDate, num, rupee } from './receipts/receiptMath';
 
 // Owner rule: money that comes back (retention / refund) is income on its date; an income-tax adjustment or write-off changes no profit.
 const MODES = {
-  retention: { title: 'Retention Received', note: 'Counts as income on this date. Part payment is fine — the rest stays pending for next time.', kind: 'collection', parts: ['retention'] },
+  retention: { title: 'Retention mil gaya', note: 'Counts as income on this date. Part payment is fine — the rest stays pending for next time.', kind: 'collection', parts: ['retention'] },
   refund: { title: 'Refund Received (TDS / GST / Other)', note: 'Counts as income on this date — the deduction was already kharcha on the receipt date.', kind: 'collection', parts: ['tds', 'gst', 'other'] },
   writeoff: { title: 'Adjusted in IT / Will not come', note: 'Closes the pending amount. Profit does not change: the deduction was already kharcha, retention was never income.', kind: 'writeoff', parts: ['tds', 'gst', 'other', 'retention'] },
 };
+
+const EARNED_NOTE = 'Yeh retention pehle hi income me gin li gayi thi (Already earned): paisa bank me aayega, income dobara nahi judegi. Thodi rakam bhi chalegi, baaki Due rahegi.';
 
 export const ReceiptAction = ({ receipt, action, asOf, events = [], pending = {}, onClose, onSaved }) => {
   const mode = MODES[action.mode];
@@ -36,7 +38,7 @@ export const ReceiptAction = ({ receipt, action, asOf, events = [], pending = {}
   };
   const input = (key, title, type = 'text', extra = {}) => <label className="block space-y-1 text-sm" key={key}>{title}<Input data-testid={`receipt-action-${key}`} required value={form[key]} type={type} onChange={e => set(key, e.target.value)} {...extra} /></label>;
   return <Dialog open onOpenChange={open => !open && !busy && onClose()}><DialogContent className="max-h-[90dvh] overflow-y-auto" data-testid="receipt-action-dialog"><DialogHeader><DialogTitle data-testid="receipt-action-title">{mode ? mode.title : action.event ? 'Reverse this entry' : 'Reverse the whole receipt'}</DialogTitle></DialogHeader><form onSubmit={submit} data-access-permission={`finance.receipt.${mode ? 'create' : 'edit'}`} className="space-y-4">
-    <p className="text-sm text-slate-600 rounded-lg bg-slate-50 border p-3" data-testid="receipt-action-note">{mode ? mode.note : 'A dated minus entry is added; the original stays in history.'}</p>
+    <p className="text-sm text-slate-600 rounded-lg bg-slate-50 border p-3" data-testid="receipt-action-note">{action.earned ? EARNED_NOTE : mode ? mode.note : 'A dated minus entry is added; the original stays in history.'}</p>
     {input('date', 'Date it happened', 'date', { min: minDate })}
     {mode && <>
       {parts.length > 1 && <label className="block text-sm">Which deduction<select className="w-full border rounded bg-white p-2" data-testid="receipt-action-component" value={form.component} onChange={e => { set('component', e.target.value); set('amount', String(pending[e.target.value] || '')); }}>{parts.map(k => <option key={k} value={k}>{LABEL[k]} · pending {rupee(pending[k])}</option>)}</select></label>}

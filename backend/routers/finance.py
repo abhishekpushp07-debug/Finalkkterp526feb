@@ -100,7 +100,7 @@ async def settle_advance(advance_id: str, request: SettlementRequest, user: dict
 # ═══ AUDIT LOGS ═══
 
 @router.get("/audit-logs")
-async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[str] = None, user_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = Query(1, ge=1), limit: int = Query(50, ge=0, le=500), user: dict = Depends(require_permission("audit_view"))):
+async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[str] = None, user_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = Query(1, ge=1), limit: int = Query(50, ge=0, le=500), oldest_first: bool = False, user: dict = Depends(require_permission("audit_view"))):
     query = {"company_id": user["company_id"]}
     from transaction_queries import site_scope
     scope = site_scope(user)
@@ -115,7 +115,7 @@ async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[
     skip = (page - 1) * limit
     total = await db.audit_logs.count_documents(query)
     # limit=0 asks only for the total and the entity types (filter dropdown), never for every row.
-    logs = await db.audit_logs.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit) if limit else []
+    logs = await db.audit_logs.find(query, {"_id": 0}).sort("created_at", 1 if oldest_first else -1).skip(skip).limit(limit).to_list(limit) if limit else []
     # Bulk prefetch user data
     _log_uids = {log.get("user_id") for log in logs if log.get("user_id")}
     _log_um = {u["id"]: u for u in await db.users.find({"id": {"$in": list(_log_uids)}}, {"_id": 0, "id": 1, "name": 1, "phone": 1}).to_list(500)} if _log_uids else {}

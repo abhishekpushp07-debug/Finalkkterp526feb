@@ -255,13 +255,13 @@ def advance_rows(advances, settlements, visible, selected, end, warnings):
     return rows
 
 
-async def staff_ledger(user, party, date_from=None, date_to=None, site_ids=None, *, limit=500, page=1):
+async def staff_ledger(user, party, date_from=None, date_to=None, site_ids=None, *, limit=500, page=1, newest=False):
     validate_period(date_from, date_to)
     sources = await staff_sources(user, party["id"], date_to or "9999-12-31", site_ids)
-    return staff_statement(user, party, date_from, date_to, site_ids, sources, limit=limit, page=page)
+    return staff_statement(user, party, date_from, date_to, site_ids, sources, limit=limit, page=page, newest=newest)
 
 
-def staff_statement(user, party, date_from, date_to, site_ids, sources, *, limit=500, page=1):
+def staff_statement(user, party, date_from, date_to, site_ids, sources, *, limit=500, page=1, newest=False):
     """The staff statement from already read sources (staff_sources / staff_sources_many for the same end day)."""
     validate_period(date_from, date_to)
     end = date_to or "9999-12-31"
@@ -289,7 +289,7 @@ def staff_statement(user, party, date_from, date_to, site_ids, sources, *, limit
              "advance_recovered_net": flow({"advance_recovery", "advance_recovery_reversal"})}
     unique = {(w["source_id"], w["reason"]): w for w in warnings}
     result = statement(party, rows, sites, date_from, date_to, selected, carry=carry, warnings=list(unique.values()),
-                       limit=limit, page=page, extra=extra)
+                       limit=limit, page=page, extra=extra, newest=newest)
     result["basis"] = ("Positive balance is salary payable to staff; negative is an advance the staff owes. "
                        "Entitlement is before advance recovery; recovery reduces both salary payable and the advance asset; "
                        "statutory deductions and employer cost are excluded.")

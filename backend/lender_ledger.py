@@ -149,7 +149,7 @@ async def lender_loans(cid, party_id, scope):
     return copy.deepcopy(await asyncio.shield(memo[key]))
 
 
-async def lender_ledger(user, party, date_from=None, date_to=None, site_ids=None, *, limit=500, page=1):
+async def lender_ledger(user, party, date_from=None, date_to=None, site_ids=None, *, limit=500, page=1, newest=False):
     validate_period(date_from, date_to)
     cid = user["company_id"]
     scope = site_scope(user, site_ids)
@@ -213,7 +213,7 @@ async def lender_ledger(user, party, date_from=None, date_to=None, site_ids=None
              "loan_positions": checks}
     unique = {(w["source_id"], w["reason"]): w for w in warnings}
     result = statement(party, rows, sites, date_from, as_of if date_to else None, selected, carry=carry,
-                       warnings=list(unique.values()), limit=limit, page=page, extra=extra)
+                       warnings=list(unique.values()), limit=limit, page=page, extra=extra, newest=newest)
     result["basis"] = ("Positive balance is owed to the lender: principal plus earned unpaid interest less prepaid interest. "
                        "Interest is value-dated by the loan engine and recognised at each period end (or the statement date); principal is not cost.")
     return result

@@ -6,7 +6,7 @@ COLUMNS = {"view": ("view",), "add": ("create",), "edit": ("edit", "delete"), "c
 # section -> features ("module.feature"); the names match Employee Tracking's main sections.
 SECTIONS = {
     "Dashboard": ("reports.dashboard", "reports.kpi", "operations.user"),
-    "Challans": ("operations.challan", "reports.challan_register", "operations.labour_register", "operations.trip_register", "operations.kiraya_register", "operations.fee_register", "operations.govt_demand"),
+    "Challans": ("operations.challan", "reports.challan_register", "operations.labour_register", "operations.labour_deal", "operations.trip_register", "operations.kiraya_register", "operations.fee_register", "operations.govt_demand"),
     "Bills": ("finance.bill", "reports.bill_register", "operations.supplier_settlements"),
     "Payments": ("finance.payment", "reports.payment_register", "reports.dues_summary"),
     "Receipts & Income": ("finance.receipt", "operations.other_income", "operations.outstanding"),
@@ -54,7 +54,7 @@ CONVERT_NEEDS = ("finance.bill.create", {"operations.challan.view", "operations.
 
 PART_LABELS = {
     "reports.dashboard": "Dashboard", "reports.kpi": "KPI cards", "operations.user": "Apna dashboard setting",
-    "operations.challan": "Challan entry", "operations.labour_register": "Labour Register (haazri / kaam)", "operations.trip_register": "Trip Register (gaadi bhaada)", "operations.kiraya_register": "Kiraya Register (istemal)", "operations.fee_register": "Fee Register (consultant fees)", "operations.govt_demand": "Govt Demand (royalty, cess, fees, penalty, EMD)", "finance.bill": "Bill entry", "operations.supplier_settlements": "Supplier settlement",
+    "operations.challan": "Challan entry", "operations.labour_register": "Labour Register (haazri / kaam)", "operations.labour_deal": "Deal aur Subcontract banana / badalna", "operations.trip_register": "Trip Register (gaadi bhaada)", "operations.kiraya_register": "Kiraya Register (istemal)", "operations.fee_register": "Fee Register (consultant fees)", "operations.govt_demand": "Govt Demand (royalty, cess, fees, penalty, EMD)", "finance.bill": "Bill entry", "operations.supplier_settlements": "Supplier settlement",
     "finance.payment": "Payment entry", "finance.receipt": "Govt receipt", "operations.other_income": "Other income", "operations.outstanding": "Outstanding / receivables",
     "finance.expense": "Daily Kharch (expense)", "operations.other_expenses": "Other expenses", "finance.roznamcha": "Wallet / Roznamcha",
     "operations.inventory": "Stock (GRN, consumption, adjustment)", "operations.site_transfer": "Site transfer", "operations.site_transfer_kpi": "Site transfer KPI",

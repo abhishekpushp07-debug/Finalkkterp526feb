@@ -9,6 +9,7 @@ import { PermissionTree } from '../components/access/PermissionTree';
 import { RoleEditor } from '../components/access/RoleEditor';
 import { SectionAccess, AccessMatrix } from '../components/access/SectionAccess';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
+import { withCaPayment } from '../components/access/caPaymentTick';
 
 export default function AccessControlPage() {
   const { user, refreshAccess } = useAuth();
@@ -28,6 +29,7 @@ export default function AccessControlPage() {
     catch (e) { setError('User access could not be loaded'); } finally { if (current === seq.current) setBusy(false); }
   };
   const inherited = roles.filter(r => roleIds.includes(r.id)).flatMap(r => r.permission_keys);
+  const changeDirect = next => setDirect(withCaPayment(direct, next, inherited));
   const save = async () => {
     setBusy(true); setError(''); setMessage('');
     try { await api.put(`/api/access-control/users/${target.user.id}`, { role_ids: roleIds, direct_permission_keys: direct, expected_revision: target.access_revision, confirm_super_admin: confirmSuper }); setMessage('Access saved. Effective on the next request.'); await selectUser(target.user.id); await refreshAccess(); setMessage('Access saved. Effective on the next request.'); }
@@ -45,8 +47,8 @@ export default function AccessControlPage() {
           <div className="flex gap-3 justify-between flex-wrap"><div><h2 className="text-lg font-semibold" data-testid="access-selected-name">{target.user.name}</h2><p className="text-xs text-slate-500" data-testid="access-user-basis">{target.is_super_admin ? 'Super Admin · unrestricted' : target.legacy_access ? 'Existing grants preserved until saved' : 'Roles + direct grants'}</p></div><GlobalHistoryButton module="users" recordId={target.user.id} /></div>
           <details className="border-y py-3" open><summary className="text-sm font-semibold cursor-pointer" data-testid="access-roles-dropdown">Assigned roles · {roleIds.length}</summary><div className="mt-3 space-y-2">{roles.map(r => <div key={r.id} className="flex gap-2 items-center justify-between"><label className="text-sm flex gap-2 items-center min-w-0"><Checkbox disabled={target.is_super_admin || busy} data-testid={`access-role-${r.id}`} checked={roleIds.includes(r.id)} onCheckedChange={v => setRoleIds(p => v ? [...p, r.id] : p.filter(id => id !== r.id))} /><span className="break-words">{r.name}{r.protected ? ' · protected' : ''}</span></label>{!r.protected && <div className="flex"><Button aria-label={`Edit ${r.name}`} title="Edit role" size="icon" variant="ghost" data-testid={`access-edit-role-${r.id}`} onClick={() => setEditing(r)}><Pencil size={14} /></Button><Button aria-label={`Delete ${r.name}`} title="Delete role" size="icon" variant="ghost" data-testid={`access-delete-role-${r.id}`} onClick={() => removeRole(r)}><Trash2 size={14} /></Button></div>}</div>)}</div></details>
           {roles.some(r => r.protected && roleIds.includes(r.id)) && !target.is_super_admin && <label className="flex gap-2 items-center text-amber-700 text-sm" data-testid="access-super-warning"><Checkbox data-testid="access-confirm-super" checked={confirmSuper} onCheckedChange={setConfirmSuper} />I confirm this protected Super Admin grant cannot later be restricted.</label>}
-          {!target.is_super_admin && <SectionAccess target={target} direct={direct} inherited={inherited} onChange={setDirect} disabled={busy} onSitesSaved={() => selectUser(target.user.id)} />}
-          <details className="border-y py-3"><summary className="text-sm font-semibold cursor-pointer" data-testid="access-advanced">Advanced: poora permission ped</summary><div className="mt-3"><PermissionTree catalogue={catalogue} selected={target.is_super_admin ? catalogue.map(p => p.key) : direct} inherited={inherited} onChange={setDirect} disabled={target.is_super_admin || busy} prefix="user-permissions" /></div></details>
+          {!target.is_super_admin && <SectionAccess target={target} direct={direct} inherited={inherited} onChange={changeDirect} disabled={busy} onSitesSaved={() => selectUser(target.user.id)} />}
+          <details className="border-y py-3"><summary className="text-sm font-semibold cursor-pointer" data-testid="access-advanced">Advanced: poora permission ped</summary><div className="mt-3"><PermissionTree catalogue={catalogue} selected={target.is_super_admin ? catalogue.map(p => p.key) : direct} inherited={inherited} onChange={changeDirect} disabled={target.is_super_admin || busy} prefix="user-permissions" /></div></details>
           {!target.is_super_admin && <Button disabled={busy} data-testid="access-save" onClick={save}><Save size={15} className="mr-1" />{busy ? 'Saving…' : 'Save access'}</Button>}
         </>}
       </section>

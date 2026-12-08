@@ -17,6 +17,8 @@ import { RejectedBadges } from '../components/RejectedBadge';
 import { attendanceText, errText, fieldClass, LR, LrShell, lrApi, StateChips, workText } from '../components/labour/lrKit';
 import { LrTiles, useDealNames } from '../components/labour/LrTiles';
 import { DealOptions } from '../components/labour/subcontract/DealPick';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const monthRange = () => presetRange(RANGE_PRESETS.find(p => p.key === 'month') || RANGE_PRESETS[0]);
 const STATUS = [['active', 'Chalu'], ['cancelled', 'Cancel'], ['', 'Sab']];
@@ -64,7 +66,9 @@ const Entries = ({ sites, contractors, onOpen, version, onBill, canBill }) => {
   }, [from, to, f]);
   useEffect(() => { load(); }, [load, version]);
   const totals = data?.totals || {};
-  const rows = data?.entries || [];
+  // Entries already come newest first; Recent First off = the same list from the oldest.
+  const [newest, toggleNewest] = useRecentFirst('labour_register', true);
+  const rows = newest ? data?.entries || [] : [...(data?.entries || [])].reverse();
   return (
     <div className="space-y-4">
       <LrTiles totals={totals} from={from} to={to} billed={f.billed} onPick={billed => setF({ ...f, billed, status: 'active' })} />
@@ -84,6 +88,7 @@ const Entries = ({ sites, contractors, onOpen, version, onBill, canBill }) => {
           <span className="text-xs text-slate-500">{!f.site || !f.party ? 'Bill ke liye site aur contractor chuniye.' : totals.unbilled > 0 ? 'Bill baaki entries se bill; ek bill me ek hi deal.' : 'Is filter me bill baaki entry nahi.'}</span>
         </div>}
       </div>
+      <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={toggleNewest} testId="lr-recent-first" /></div>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white" id="lr-list">
         {loading ? <div className="flex justify-center py-14"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div> : (
           <table className="w-full min-w-[1100px] text-sm" data-testid="lr-table">

@@ -9039,57 +9039,63 @@
  },
  "POST /api/labour-register/subcontracts": {
   "kind": "business",
-  "permission": "operations.labour_register.create",
+  "permission": "operations.labour_deal.create",
   "legacy_permissions": [],
   "module": "operations",
-  "feature": "labour_register",
+  "feature": "labour_deal",
   "action": "create",
-  "endpoint": "routers.subcontracts.create_theka"
+  "endpoint": "routers.subcontracts.create_theka",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  },
  "PUT /api/labour-register/subcontracts/{theka_id}": {
   "kind": "business",
-  "permission": "operations.labour_register.edit",
+  "permission": "operations.labour_deal.edit",
   "legacy_permissions": [],
   "module": "operations",
-  "feature": "labour_register",
+  "feature": "labour_deal",
   "action": "edit",
-  "endpoint": "routers.subcontracts.edit_theka"
+  "endpoint": "routers.subcontracts.edit_theka",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  },
  "POST /api/labour-register/subcontracts/{theka_id}/delete": {
   "kind": "business",
-  "permission": "operations.labour_register.edit",
+  "permission": "operations.labour_deal.edit",
   "legacy_permissions": [],
   "module": "operations",
-  "feature": "labour_register",
+  "feature": "labour_deal",
   "action": "edit",
-  "endpoint": "routers.subcontracts.delete_theka"
+  "endpoint": "routers.subcontracts.delete_theka",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  },
  "POST /api/labour-register/subcontracts/{theka_id}/lines": {
   "kind": "business",
-  "permission": "operations.labour_register.edit",
+  "permission": "operations.labour_deal.edit",
   "legacy_permissions": [],
   "module": "operations",
-  "feature": "labour_register",
+  "feature": "labour_deal",
   "action": "edit",
-  "endpoint": "routers.subcontracts.add_theka_line"
+  "endpoint": "routers.subcontracts.add_theka_line",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  },
  "PUT /api/labour-register/subcontracts/{theka_id}/lines/{line_id}": {
   "kind": "business",
-  "permission": "operations.labour_register.edit",
+  "permission": "operations.labour_deal.edit",
   "legacy_permissions": [],
   "module": "operations",
-  "feature": "labour_register",
+  "feature": "labour_deal",
   "action": "edit",
-  "endpoint": "routers.subcontracts.change_theka_line"
+  "endpoint": "routers.subcontracts.change_theka_line",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  },
  "POST /api/labour-register/subcontracts/{theka_id}/lines/{line_id}/remove": {
   "kind": "business",
-  "permission": "operations.labour_register.edit",
+  "permission": "operations.labour_deal.edit",
   "legacy_permissions": [],
   "module": "operations",
-  "feature": "labour_register",
+  "feature": "labour_deal",
   "action": "edit",
-  "endpoint": "routers.subcontracts.remove_theka_line"
+  "endpoint": "routers.subcontracts.remove_theka_line",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  },
  "GET /api/masters/site-works/in-use": {
   "kind": "business",
@@ -9169,13 +9175,13 @@
  },
  "POST /api/labour-register/subcontracts/{theka_id}/reprice": {
   "kind": "business",
-  "permission": "operations.labour_register.edit",
+  "permission": "operations.labour_deal.edit",
   "legacy_permissions": [],
   "module": "operations",
-  "feature": "labour_register",
+  "feature": "labour_deal",
   "action": "edit",
   "endpoint": "routers.subcontracts.reprice_apply",
-  "note": "Rate re-apply (owner 2026-12-03): Owner / Super Admin only (handler), un-billed theka entries only."
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  },
  "GET /api/labour-register/subcontracts/report": {
   "kind": "business",
@@ -9928,5 +9934,74 @@
   "feature": "simple_reports",
   "action": "view",
   "endpoint": "routers.reports_simple.baaki_lines"
+ },
+ "GET /api/other-income/refund-years": {
+  "kind": "business",
+  "permission": "operations.other_income.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "other_income",
+  "action": "create",
+  "endpoint": "routers.other_income.refund_years"
+ },
+ "PUT /api/govt-receipts/{receipt_id}/ra-bill-gst": {
+  "kind": "business",
+  "permission": "finance.receipt.edit",
+  "legacy_permissions": [
+   "receipt_edit"
+  ],
+  "module": "finance",
+  "feature": "receipt",
+  "action": "edit",
+  "endpoint": "routers.receipt_lifecycle.ra_bill_gst"
+ },
+ "GET /api/tax-office/gst-sheet/{fmt}": {
+  "kind": "business",
+  "permission": "finance.receipt.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "receipt",
+  "action": "view",
+  "endpoint": "routers.tax_office.tax_office_gst_sheet"
+ },
+ "POST /api/labour-register/subcontracts/deals": {
+  "kind": "business",
+  "permission": "operations.labour_deal.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_deal",
+  "action": "create",
+  "endpoint": "routers.subcontracts.create_deal",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
+ },
+ "PUT /api/labour-register/subcontracts/deals/{deal_id}": {
+  "kind": "business",
+  "permission": "operations.labour_deal.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_deal",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.edit_deal",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
+ },
+ "POST /api/labour-register/subcontracts/deals/{deal_id}/move-entries": {
+  "kind": "business",
+  "permission": "operations.labour_deal.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_deal",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.move_deal_entries",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
+ },
+ "POST /api/labour-register/subcontracts/deals/{deal_id}/delete": {
+  "kind": "business",
+  "permission": "operations.labour_deal.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_deal",
+  "action": "edit",
+  "endpoint": "routers.subcontracts.delete_deal",
+  "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
  }
 }

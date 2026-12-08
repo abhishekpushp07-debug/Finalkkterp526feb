@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import { ArrowLeft, Plus, Loader2, TrendingUp, Trash2, Save, ChevronRight, Filter, BarChart3 } from 'lucide-react';
@@ -18,6 +18,9 @@ import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { useSearchParams } from 'react-router-dom';
 import { IncomeBankPick, REFUND_FROM, RefundFyPick, isRefund } from '../components/income/IncomeBankPick';
+import { RefundEdit } from '../components/income/RefundEdit';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -33,6 +36,7 @@ const OtherIncomePage = () => {
   const photos = useFormPhotos();
   const [form, setForm] = useState({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' });
   const [saving, setSaving] = useState(false);
+  const saveKey = useRef(crypto.randomUUID());   // 1L.2 a second tap / retry of the same save makes one entry only
   const [siteFilter, setSiteFilter] = useState([]);
   const [sourceFilter, setSourceFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -41,15 +45,17 @@ const OtherIncomePage = () => {
   const [params] = useSearchParams();
   useEffect(() => { const refund = REFUND_FROM[params.get('refund')]; if (refund) { setForm(f => ({ ...f, ...refund, refund_fy: params.get('fy') || '' })); setShowForm(true); } }, [params]);
   const bankIn = (form.payment_mode === 'bank' || form.payment_mode === 'both') && form.bank_amount > 0;
+  // Entries already open newest first; Recent First off = from the oldest (server order).
+  const [newest, toggleNewest] = useRecentFirst('other_income', true);
   const load = useCallback(() => {
     setLoading(true);
-    const params = {};
+    const params = newest ? {} : { oldest_first: true };
     if (siteFilter.length) params.site_id = siteFilter.join(',');
     if (sourceFilter) params.income_source = sourceFilter;
     if (dateFrom) params.date_from = dateFrom;
     if (dateTo) params.date_to = dateTo;
     api.get('/api/other-income/entries', { params }).then(r => setEntries(r.data?.entries || [])).catch(() => toast.error('Failed')).finally(() => setLoading(false));
-  }, [siteFilter, sourceFilter, dateFrom, dateTo]);
+  }, [siteFilter, sourceFilter, dateFrom, dateTo, newest]);
   useEffect(() => { load(); }, [load]);
 
   const handleSave = async () => {
@@ -61,12 +67,13 @@ const OtherIncomePage = () => {
     setSaving(true);
     try {
       const res = await api.post('/api/other-income/entries', { ...form, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null,
-        refund_fy: isRefund(form.income_source) ? form.refund_fy : null });
+        refund_fy: isRefund(form.income_source) ? form.refund_fy : null }, { headers: { 'Idempotency-Key': saveKey.current } });
+      saveKey.current = crypto.randomUUID();
       toast.success('Income entry created');
       await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
       load();
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+    } catch (e) { if (e.response) saveKey.current = crypto.randomUUID(); toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Failed'); }
     finally { setSaving(false); }
   };
 
@@ -116,6 +123,7 @@ const OtherIncomePage = () => {
       </div>
 
       {/* Entries List */}
+      <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={toggleNewest} testId="other-income-recent-first" /></div>
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
@@ -126,13 +134,13 @@ const OtherIncomePage = () => {
                   <td className="p-3 text-xs font-mono">{e.income_date}</td>
                   <td className="p-3 text-xs text-teal-700">{e.entry_no}<div><CheckStatusText status={e.checked_status} testId={`other-income-status-${e.id}`} /></div></td>
                   <td className="p-3 text-xs">{e.site_name}</td>
-                  <td className="p-3 text-xs"><span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">{e.income_source}</span></td>
+                  <td className="p-3 text-xs"><span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">{e.income_source}</span>{e.refund_fy && <div className="mt-1 text-[10px] text-slate-500" data-testid={`oi-refund-fy-${e.id}`}>FY {e.refund_fy}</div>}</td>
                   <td className="p-3 text-xs">{e.received_from}</td>
                   <td className="p-3 text-right text-xs">{e.cash_amount > 0 ? formatCurrency(e.cash_amount) : '-'}</td>
                   <td className="p-3 text-right text-xs">{e.bank_amount > 0 ? formatCurrency(e.bank_amount) : '-'}</td>
                   <td className="p-3 text-right font-bold">{formatCurrency(e.total_amount)}</td>
                   <td className="p-3"><AttachmentHeartBadge entityType="other_income" entityId={e.id} count={e.attachments?.length || 0} title={`Income ${e.entry_no} photos`} /></td>
-                  <td className="p-3"><button onClick={() => handleDelete(e.id)} className="tap-32 p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></td>
+                  <td className="p-3 whitespace-nowrap"><RefundEdit entry={e} onSaved={load} /><button onClick={() => handleDelete(e.id)} className="tap-32 p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></td>
                 </tr>
               ))}
               {entries.length === 0 && <tr><td colSpan={10} className="p-8 text-center text-slate-400">No income entries. Click "Add Income" to start.</td></tr>}

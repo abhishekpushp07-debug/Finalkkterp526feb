@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Gem, Sparkle } from 'lucide-react';
 import { cellText, delta, fmt, isNumber } from './bookFormat';
+import { recentOrder } from '../../hooks/useRecentFirst';
 
 export const SERIF = { fontFamily: "'Noto Serif', Georgia, 'Times New Roman', serif" };
 const TONES = { navy: ['#0A1130', '#22315F'], teal: ['#0A5A61', '#13868F'], blue: ['#122C86', '#2C54C6'], green: ['#09613F', '#179A63'],
@@ -143,9 +144,14 @@ const heatOf = (block) => {
   return (row, key) => (tops[key] && row[key] ? HEAT[Math.min(2, Math.floor(Math.abs(row[key]) / tops[key] * 3))] : undefined);
 };
 
-const DataTable = ({ block, unit, testId }) => {
+// A dated table is the kind Recent First turns (screen only); tables with inline totals keep their order.
+export const datedColumn = block => (block.type === 'table' && !block.rows.some(row => row._total) ? block.columns.find(col => col.kind === 'date') : undefined);
+
+const DataTable = ({ block, unit, testId, recent }) => {
   const [shown, setShown] = useState(STEP);
   const heat = heatOf(block);
+  const dated = recent && datedColumn(block);
+  const rows = dated ? recentOrder(block.rows, true, dated.key) : block.rows;
   const align = col => (isNumber(col) ? 'text-right tabular-nums whitespace-nowrap' : 'text-left');
   return (
     <div data-testid={testId}>
@@ -158,7 +164,7 @@ const DataTable = ({ block, unit, testId }) => {
             </tr>
           </thead>
           <tbody>
-            {block.rows.slice(0, shown).map((row, index) => (
+            {rows.slice(0, shown).map((row, index) => (
               <tr key={index} className={row._total ? 'bg-[#E9EEF6] font-bold' : index % 2 ? 'bg-[#F3F6FA]' : 'bg-white'}>
                 {block.columns.map(col => <td key={col.key} className={`max-w-[260px] border-t border-slate-200 px-2.5 py-1.5 text-slate-800 ${align(col)}`} style={{ background: heat(row, col.key) }}>{row._total && [null, undefined, ''].includes(row[col.key]) ? '' : cellText(row, col, unit)}</td>)}
               </tr>
@@ -196,14 +202,14 @@ const Bullets = ({ block, testId }) => (
 
 const KINDS = { headline: Headline, tiles: Tiles, donut: Donut, bars: Bars, columns: Columns, table: DataTable, facts: Facts, bullets: Bullets };
 
-export const Blocks = ({ blocks, unit, prefix }) => (
+export const Blocks = ({ blocks, unit, prefix, recent = false }) => (
   <div className="space-y-6">
     {blocks.map((block, index) => {
       const testId = `${prefix}-${block.type}-${index}`;
       if (block.type === 'note') return <p key={testId} className="text-xs leading-relaxed text-slate-500" data-testid={testId}>{block.text}</p>;
       if (block.type === 'heading') return <h3 key={testId} className="border-t border-slate-200 pt-5 text-lg font-bold text-slate-900" style={SERIF} data-testid={testId}>{block.text}</h3>;
       const Kind = KINDS[block.type];
-      return Kind ? <Kind key={testId} block={block} unit={unit} testId={testId} /> : null;
+      return Kind ? <Kind key={testId} block={block} unit={unit} testId={testId} recent={recent} /> : null;
     })}
   </div>
 );

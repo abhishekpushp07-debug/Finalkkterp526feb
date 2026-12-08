@@ -19,6 +19,8 @@ import PageSkeleton from '../components/PageSkeleton';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 import { todayIST } from '../utils/istDate';
 
 const CHALLAN_STATUSES = [
@@ -73,7 +75,10 @@ const ChallansPage = () => {
   };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadChallans(); }, [filters, pagination.page]);
+  // Challans already open newest first (server pages); Recent First off = the same pages from the oldest.
+  const [newest, toggleNewest] = useRecentFirst('challans', true);
+  useEffect(() => { loadChallans(); }, [filters, pagination.page, newest]);
+  const turnOrder = () => { setPagination(p => ({ ...p, page: 1 })); toggleNewest(); };
 
   const loadChallans = async () => {
     setLoading(true);
@@ -86,6 +91,7 @@ const ChallansPage = () => {
       if (filters.from_date)           params.from_date    = filters.from_date;
       if (filters.to_date)             params.to_date      = filters.to_date;
       if ((filters.search || '').trim()) params.search    = filters.search.trim();
+      if (!newest)                     params.oldest_first = true;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await challanAPI.getChallans(params);
       setChallans(response.data.challans || []);
@@ -127,7 +133,7 @@ const ChallansPage = () => {
   const handleCSV = () => {
     if (!challans.length) return;
     const rows = [['Company Challan No','System Challan No','Vehicle No','Date','Status','Site','Party','Amount','Checked']];
-    challans.forEach(c => rows.push([c.company_challan_no, c.challan_no, c.vehicle_no, c.challan_date, c.status, c.site_name, c.party_name, c.grand_total ?? c.total_amount ?? 0, c.checked_status]));
+    (newest ? challans : [...challans].reverse()).forEach(c => rows.push([c.company_challan_no, c.challan_no, c.vehicle_no, c.challan_date, c.status, c.site_name, c.party_name, c.grand_total ?? c.total_amount ?? 0, c.checked_status]));
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `challans_${todayIST()}.csv`; a.click();
@@ -329,6 +335,8 @@ const ChallansPage = () => {
         </FloatCard>
 
         <SavedFilters page="challans" currentFilters={filters} onApply={f => { setFilters(f); setSearchText(f.search || ''); setPagination(p => ({...p, page: 1})); }} />
+
+        <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={turnOrder} testId="challans-recent-first" /></div>
 
         <StableBlock deps={[listLoading, listRows, pagination.page, pagination.pages, pagination.total, pagination.limit, conversionLoadingId]}>
         {listLoading ? <SkeletonTable rows={8} cols={6} /> : (

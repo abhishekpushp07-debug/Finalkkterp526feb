@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { formatCurrency } from '../../services/api';
+import { recentOrder } from '../../hooks/useRecentFirst';
 
 const Row = ({ r, i, testId }) => (
   <tr className="border-b border-slate-100 hover:bg-teal-50/40 transition-colors" data-testid={`${testId}-row-${i}`}>
@@ -23,7 +24,7 @@ const Money = ({ label, value, color }) => (
   <span className="text-xs text-slate-500 whitespace-nowrap">{label} <b className="tabular-nums" style={{ color }}>{formatCurrency(value)}</b></span>
 );
 
-export const CashBookSegment = ({ seg, index }) => {
+export const CashBookSegment = ({ seg, index, recent = false }) => {
   const [open, setOpen] = useState(true);
   const testId = `cash-book-site-${index}`;
   return (
@@ -47,7 +48,7 @@ export const CashBookSegment = ({ seg, index }) => {
                 <th key={h} className={`py-2 px-3 text-[10px] font-extrabold uppercase tracking-wider text-teal-800 ${i === 5 || i === 6 ? 'text-right' : 'text-left'}`}>{h}</th>
               ))}
             </tr></thead>
-            <tbody>{seg.rows.map((r, i) => <Row key={`${r.id}-${i}`} r={r} i={i} testId={testId} />)}</tbody>
+            <tbody>{recentOrder(seg.rows, recent, 'date').map((r, i) => <Row key={`${r.id}-${i}`} r={r} i={i} testId={testId} />)}</tbody>
           </table>
         </div>
       )}

@@ -24,7 +24,7 @@ export const RetentionTracker = ({ receipt, position, canAct, onAction }) => {
         </span>
         {canAct && pending > 0 && (
           <Button className="ml-auto bg-emerald-700 hover:bg-emerald-800 text-white" onClick={() => onAction({ mode: 'retention' })} data-testid="retention-received-btn">
-            <HandCoins size={16} className="mr-1.5" />Retention Received
+            <HandCoins size={16} className="mr-1.5" />Retention mil gaya
           </Button>
         )}
       </div>

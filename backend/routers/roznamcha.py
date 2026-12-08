@@ -550,8 +550,8 @@ async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_cur
 
 @router.get("/ledger/{wallet_id}")
 async def get_ledger(wallet_id: str, date_from: Optional[str] = None, date_to: Optional[str] = None,
-                     page: int = Query(1, ge=1, le=200), limit: int = Query(100, ge=1, le=200), user: dict = Depends(get_current_user)):
-    return await read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit)
+                     page: int = Query(1, ge=1, le=200), limit: int = Query(100, ge=1, le=200), newest_first: bool = False, user: dict = Depends(get_current_user)):
+    return await read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit, newest_first)
 
 
 # ═══════════════════════════════════════

@@ -36,7 +36,8 @@ def _date_1y_ago():
 
 
 def _date_today():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # 1F.2 the India date
 
 
 @router.get("/kpi/pack")

@@ -2,7 +2,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, FileDown, FileSpreadsheet, Gem, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Blocks, ChapterTitle, SERIF } from '../universal/BookBlocks';
+import { Blocks, ChapterTitle, SERIF, datedColumn } from '../universal/BookBlocks';
+import { useRecentFirst } from '../../hooks/useRecentFirst';
+import { RecentFirstButton } from '../RecentFirstButton';
 import { problem } from './caApi';
 
 const PILL = 'flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-40';
@@ -78,6 +80,7 @@ export const MasterBook = ({ source, query, canDownload }) => {
   const [state, setState] = useState({ data: null, error: '', loading: true });
   const [active, setActive] = useState('summary');
   const [busy, setBusy] = useState('');
+  const [newest, toggleNewest] = useRecentFirst('ca_master_book');
 
   useEffect(() => {
     let live = true;
@@ -111,11 +114,14 @@ export const MasterBook = ({ source, query, canDownload }) => {
           <SideNav segments={segments} active={entry.key} onGo={go} />
           <article className="min-w-0 scroll-mt-4 space-y-5" data-testid="ca-book-report">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A7A32]" data-testid="ca-book-segment">{entry.segment} · report {entry.number} of {list.length}</p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A7A32]" data-testid="ca-book-segment">{entry.segment} · report {entry.number} of {list.length}</p>
+                {entry.blocks.some(datedColumn) && <RecentFirstButton on={newest} onToggle={toggleNewest} testId="ca-book-recent-first" />}
+              </div>
               <div className="mt-1"><ChapterTitle text={entry.title} testId="ca-book-title" /></div>
               <p className="mt-2 text-sm text-slate-600" data-testid="ca-book-tagline">{entry.tagline}</p>
             </div>
-            <Blocks key={entry.key} blocks={entry.blocks} unit={meta.unit} prefix={`ca-${entry.key}`} />
+            <Blocks key={entry.key} blocks={entry.blocks} unit={meta.unit} prefix={`ca-${entry.key}`} recent={newest} />
             <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
               <button type="button" disabled={at === 0} onClick={() => go(list[at - 1].key)} data-testid="ca-book-prev" className={PILL}><ChevronLeft className="h-3.5 w-3.5" />Previous report</button>
               <span className="text-xs font-semibold tabular-nums text-slate-500" data-testid="ca-book-position">{at + 1} / {list.length}</span>

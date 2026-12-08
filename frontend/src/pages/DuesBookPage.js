@@ -11,6 +11,8 @@ import { SERIF } from '../components/universal/BookBlocks';
 import { fmt } from '../components/universal/bookFormat';
 import { DuesBookFilters } from '../components/duesbook/DuesBookFilters';
 import { Basis, Legend, Saar, TypeChapter, people } from '../components/duesbook/DuesBookParts';
+import { useRecentFirst } from '../hooks/useRecentFirst';
+import { RecentFirstButton } from '../components/RecentFirstButton';
 
 export const periodText = period => (period.whole ? `Shuru se ${fmt(period.to, 'date')} tak` : `${fmt(period.from, 'date')} se ${fmt(period.to, 'date')} tak`);
 
@@ -33,6 +35,7 @@ export default function DuesBookPage() {
   const [filters, setFilters] = useState(EMPTY);
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [newest, toggleNewest] = useRecentFirst('dues_book');
   const [error, setError] = useState('');
   const [denied, setDenied] = useState(false);
   const fail = useCallback((e, words) => (e.response?.status === 403 ? setDenied(true) : setError(apiError(e, words))), []);
@@ -104,7 +107,8 @@ export default function DuesBookPage() {
             </div>
           )}
           <Saar book={book} />
-          {book.types.map(type => <TypeChapter key={type.type} book={book} type={type} canLedger={canLedger} />)}
+          {book.types.length > 0 && <div className="flex justify-end"><RecentFirstButton on={newest} onToggle={toggleNewest} testId="dues-book-recent-first" /></div>}
+          {book.types.map(type => <TypeChapter key={type.type} book={book} type={type} canLedger={canLedger} recent={newest} />)}
           {!book.types.length && <p className="rounded-2xl bg-slate-50 px-5 py-8 text-center text-sm text-slate-600" data-testid="dues-book-empty">In filters me koi individual nahi mila.</p>}
           <Basis basis={book.basis} />
           {book.notes.length > 0 && (

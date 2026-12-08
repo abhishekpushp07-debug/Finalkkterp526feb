@@ -13,7 +13,8 @@ def bill(r: dict) -> dict:
     return {"id": r["source_id"], "source_type": r["source_type"], "receipt_no": r["receipt_no"], "ra_bill_no": r["ra_bill_no"],
             "date": r["date"], "site_id": r["site_id"], "site": r["site"], "expected": r["expected"], "received": r["cash_received_to_date"],
             "tax_credit": money(r["recorded_tds"] + r["recorded_gst"]), "non_refundable": r["recorded_other"], "refundable": left,
-            "retention_due": due, "retention_deferred": money(left - due), "retention_due_on": r["retention_due_on"], "pending": money(unbilled + left)}
+            "retention_due": due, "retention_deferred": money(left - due), "retention_due_on": r["retention_due_on"], "pending": money(unbilled + left),
+            "retention_basis": r.get("retention_basis") or ""}
 
 
 async def govt_bills(user: dict, site_ids: str | None, date_from: str | None, date_to: str | None) -> tuple[list, dict]:

@@ -206,7 +206,7 @@ class Book:
             rows.append(line(p, head, in_bank or allowed, reason, date=p["payment_date"], ref=p.get("payment_no") or "", kind=kind, mode=mode,
                              bank_id=p.get("bank_account_id") if in_bank else None, wallet=p.get("wallet_name") or "", detail=p.get("remarks") or "",
                              amount=money((p.get("amount") or 0) - tds_of(p)), principal=money(p.get("allocation_principal") or 0),
-                             interest=money(p.get("allocation_interest") or 0), loan_id=p.get("source_loan_id"), tax_period=p.get("tax_period") or "", link=f"/payments/{p['id']}"))
+                             interest=money(p.get("allocation_interest") or 0), loan_id=p.get("source_loan_id"), tax_period=p.get("tax_period") or "", challan=p.get("reference_no") or "", link=f"/payments/{p['id']}"))
         return rows
 
     async def salary_payments(self):
@@ -316,6 +316,7 @@ class Book:
                      bank_id=g.get("bank_account_id") if g["id"] in banked else None, detail=g.get("remarks") or "",
                      gross=money(g.get("gross_amount") or 0), tds=money(g.get("tds_deduction") or 0), gst=money(g.get("gst_deduction") or 0),
                      retention=money(g.get("retention_deduction") or 0), other=money(g.get("other_deduction") or 0), amount=money(g.get("net_amount") or 0),
+                     source_id=g.get("source_receipt_id") or g["id"], record_type=g.get("record_type") or "original",
                      link=f"/receipts/{g.get('source_receipt_id') or g['id']}") for g in {**{d["id"]: d for d in docs}, **banked}.values()]
 
     async def received(self):

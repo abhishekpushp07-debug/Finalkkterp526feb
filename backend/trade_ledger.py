@@ -61,7 +61,7 @@ def trade_rows(party, src):
     return rows, carry, warnings
 
 
-async def trade_ledger(user, party, date_from=None, date_to=None, site_ids=None, limit=500, page=1):
+async def trade_ledger(user, party, date_from=None, date_to=None, site_ids=None, limit=500, page=1, newest=False):
     validate_period(date_from, date_to)
     src = await supplier_sources(user, date_from, date_to or "9999-12-31", site_ids, party_ids=[party["id"]], party_types=[party["party_type"]], with_challans=True)
     rows, carry, warnings = trade_rows(party, src)
@@ -73,4 +73,4 @@ async def trade_ledger(user, party, date_from=None, date_to=None, site_ids=None,
              "payable_now": money(sum(p["payable_now"] for p in positions)),
              "unapplied_advance": money(sum(p["unapplied_advance"] for p in positions))}
     return statement(party, rows, src["sites"], date_from, date_to, src["scope_ids"],
-                     carry=carry, warnings=warnings, limit=limit, page=page, extra=extra)
+                     carry=carry, warnings=warnings, limit=limit, page=page, extra=extra, newest=newest)

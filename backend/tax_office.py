@@ -74,6 +74,10 @@ def tax_payment_fields(cid: str, party: dict, req, before: dict | None = None) -
     return {"tax_head": head, "tax_period": period, "category": "Tax"}
 
 
+def sees(user: dict, key: str) -> bool:
+    return bool(user.get("is_owner") or user.get("is_super_admin") or key in (user.get("permission_keys") or []))
+
+
 async def office_view(user: dict, head: str, fy: str | None, site_ids: str | None = None) -> dict:
     if head not in HEADS:
         raise HTTPException(400, "head = income_tax ya gst")
@@ -91,7 +95,8 @@ async def office_view(user: dict, head: str, fy: str | None, site_ids: str | Non
     pid = office_id(cid, head)
     from transaction_queries import site_scope
     own_sites = site_scope(user, site_ids)   # a site-limited person sees only their own sites' tax payments and refunds
-    pays = await db.payments.find(counting({"company_id": cid, "party_id": pid, **own_sites}), {"_id": 0}).to_list(5000)
+    money_seen = sees(user, PAYMENT_RIGHT)   # 1J.1 tax payments and refunds only with the Payment view right (owner always)
+    pays = await db.payments.find(counting({"company_id": cid, "party_id": pid, **own_sites}), {"_id": 0}).to_list(5000) if money_seen else []
     paid = [{"date": p["payment_date"], "kind": "payment", "ref": p.get("payment_no") or "", "challan": p.get("reference_no") or "",
              "period": p.get("tax_period") or "", "amount": money(p.get("amount") or 0), "link": f"/payments/{p['id']}", "label": "Tax jama kiya",
              "checked_status": p.get("checked_status") or "unchecked"}
@@ -99,23 +104,25 @@ async def office_view(user: dict, head: str, fy: str | None, site_ids: str | Non
             or (head == "gst" and p.get("tax_period") and start[:7] <= p["tax_period"] <= end[:7])]
     refunds = [{"date": o["income_date"], "kind": "refund", "ref": o.get("entry_no") or "", "amount": money(o.get("total_amount") or 0),
                 "period": f"FY {o['refund_fy']}" if o.get("refund_fy") else "", "link": "/other-income", "label": "Refund aaya (Other income)"}
-               for o in await db.other_income.find(counting({"company_id": cid, "income_source": REFUND_SOURCE[head], **own_sites,   # its own FY, else the FY it came in
+               for o in ([] if not money_seen else await db.other_income.find(counting({"company_id": cid, "income_source": REFUND_SOURCE[head], **own_sites,   # its own FY, else the FY it came in
                                                               "$or": [{"refund_fy": fy}, {"refund_fy": {"$in": [None, ""]}, "income_date": {"$gte": start, "$lte": end}}]}),
-                                                   {"_id": 0}).to_list(2000)]
+                                                   {"_id": 0}).to_list(2000))]
     saved = await db.tax_office_years.find_one({"company_id": cid, "head": head, "fy": fy}, {"_id": 0})
     credit, paid_total, refund = (money(sum(x["amount"] for x in rows)) for rows in (credits, paid, refunds))
     tax_due = saved.get("tax_due") if saved else None
-    net = money(credit + paid_total - refund - tax_due) if tax_due is not None else None   # a refund already received is no longer due
+    net = money(credit + paid_total - refund - tax_due) if tax_due is not None and money_seen else None   # a refund already received is no longer due
     verdict = None if net is None else "refund" if net > 0 else "aur_dena" if net < 0 else "barabar"
     return {"head": head, "name": HEADS[head], "party_id": pid, "fy": fy, "fy_start": start, "fy_end": end,
             "offices": [{"head": h, "name": n, "party_id": office_id(cid, h)} for h, n in HEADS.items()],
-            "box": {"credit": credit, "paid": paid_total, "refund": refund, "tax_due": tax_due, "net": net, "verdict": verdict},
+            "box": {"credit": credit, "paid": paid_total if money_seen else None, "refund": refund if money_seen else None, "tax_due": tax_due, "net": net, "verdict": verdict},
+            "payments_hidden": not money_seen, "hidden_parts": [k for k, right in PART_RIGHT.items() if not sees(user, right)],
             "months": await gst_months(user, start, end, site_ids) if head == "gst" else [],
             "lines": sorted(credits + paid + refunds, key=lambda x: (x["date"], x["kind"], x["ref"]))}
 
 
 GST_PARTS = ("deposited", "govt_cut", "itc", "itc_no_gstin")
-PART_RIGHT = {"deposited": "finance.payment.view", "govt_cut": "finance.receipt.view", "itc": "finance.bill.view", "itc_no_gstin": "finance.bill.view"}
+PAYMENT_RIGHT = "finance.payment.view"
+PART_RIGHT = {"deposited": PAYMENT_RIGHT, "govt_cut": "finance.receipt.view", "itc": "finance.bill.view", "itc_no_gstin": "finance.bill.view"}
 
 
 def refund_fy_of(source: str | None, fy: str | None) -> str | None:
@@ -136,8 +143,6 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
     from transaction_queries import site_scope
     cid, scope = user["company_id"], site_scope(user, site_ids)
     months: dict = {}
-    def sees(key):
-        return bool(user.get("is_owner") or user.get("is_super_admin") or key in (user.get("permission_keys") or []))
     row = lambda m: months.setdefault(m, {"month": m, **dict.fromkeys(GST_PARTS, 0.0), "bills": 0, "bills_no_gstin": 0, "items": {k: [] for k in GST_PARTS}})  # noqa: E731
 
     def add(m, part, amount, **item):
@@ -151,16 +156,20 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
         if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get("recorded_gst") or 0) > 0:
             add(r["date"][:7], "govt_cut", r["recorded_gst"], date=r["date"], kind="Govt receipt" if r["source_type"] == "receipt" else "Opening b/f", ref=r["receipt_no"],
                 party=r.get("ra_bill_no") or "", site=r["site"], link=f"/receipts/{r['source_id']}" if r["source_type"] == "receipt" else None)
-    for p in [] if not sees(PART_RIGHT["deposited"]) else await db.payments.find(counting({"company_id": cid, "party_id": office_id(cid, "gst"), **scope}),
-                                    {"_id": 0, "id": 1, "payment_no": 1, "reference_no": 1, "tax_period": 1, "payment_date": 1, "amount": 1}).to_list(5000):
+    pays = [] if not sees(user, PART_RIGHT["deposited"]) else await db.payments.find(counting({"company_id": cid, "party_id": office_id(cid, "gst"), **scope}),
+                                    {"_id": 0, "id": 1, "payment_no": 1, "reference_no": 1, "tax_period": 1, "payment_date": 1, "amount": 1, "site_id": 1}).to_list(5000)
+    bills = [] if not sees(user, PART_RIGHT["itc"]) else await db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "bill_date": {"$gte": start, "$lte": end}, **scope, **external_bill_query(),
+                                 "$or": [{"tax_amount": {"$gt": 0}}, {"gst_amount": {"$gt": 0}}]},
+                                {"_id": 0, "id": 1, "bill_no": 1, "supplier_invoice_no": 1, "party_id": 1, "bill_date": 1, "tax_amount": 1, "gst_amount": 1,
+                                 "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(20000)
+    from register_reports import lookup
+    sites = await lookup(user, "sites", [x.get("site_id") for x in pays + bills]) if items else {}   # 1L.4 the site of each bill / payment
+    site = lambda x: (sites.get(x.get("site_id")) or {}).get("name") or ""
+    for p in pays:
         m = p.get("tax_period") or p["payment_date"][:7]
         if start[:7] <= m <= end[:7]:
             add(m, "deposited", p.get("amount") or 0, date=p["payment_date"], kind="GST payment", ref=p.get("payment_no") or "",
-                party=f"Challan {p['reference_no']}" if p.get("reference_no") else "", site="", link=f"/payments/{p['id']}")
-    bills = [] if not sees(PART_RIGHT["itc"]) else await db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "bill_date": {"$gte": start, "$lte": end}, **scope, **external_bill_query(),
-                                 "$or": [{"tax_amount": {"$gt": 0}}, {"gst_amount": {"$gt": 0}}]},
-                                {"_id": 0, "id": 1, "bill_no": 1, "supplier_invoice_no": 1, "party_id": 1, "bill_date": 1, "tax_amount": 1, "gst_amount": 1,
-                                 "grand_total": 1, "total_amount": 1}).to_list(20000)
+                party=f"Challan {p['reference_no']}" if p.get("reference_no") else "", challan=p.get("reference_no") or "", site=site(p), link=f"/payments/{p['id']}")
     parties = {p["id"]: p async for p in db.parties.find({"company_id": cid, "id": {"$in": list({x.get("party_id") for x in bills})}}, {"_id": 0, "id": 1, "gstin": 1, "name": 1})}
     for x in bills:
         gst = tax.totals(x)[1]
@@ -168,13 +177,13 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
             party = parties.get(x.get("party_id")) or {}
             named = bool(tax.state_of(party.get("gstin")))
             add(x["bill_date"][:7], "itc" if named else "itc_no_gstin", gst, date=x["bill_date"], kind="Bill", ref=x.get("bill_no") or x.get("supplier_invoice_no") or "",
-                party=party.get("name") or "", site="", link=f"/bills/{x['id']}")["bills" if named else "bills_no_gstin"] += 1
+                party=party.get("name") or "", gstin=tax.clean(party.get("gstin")) if named else "", site=site(x), link=f"/bills/{x['id']}")["bills" if named else "bills_no_gstin"] += 1
     return [{**{k: v for k, v in r.items() if items or k != "items"}, **{k: money(r[k]) for k in GST_PARTS}} for _, r in sorted(months.items())]
 
 
 async def gst_month_items(user: dict, month: str, part: str) -> dict:
     """Drilldown: the exact receipts, bills or GST payments behind one GST month amount (same rule as the month table)."""
-    if not (user.get("is_owner") or user.get("is_super_admin") or PART_RIGHT[part] in (user.get("permission_keys") or [])):
+    if not sees(user, PART_RIGHT[part]):
         raise HTTPException(403, f"Source permission required: {PART_RIGHT[part]}")
     y = int(month[:4]) if month[5:] >= "04" else int(month[:4]) - 1   # same FY window as the month table, so a later reversal reads the same
     rows = [r for r in await gst_months(user, f"{y}-04-01", f"{y + 1}-03-31", None, items=True) if r["month"] == month]

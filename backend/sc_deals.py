@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
 from deps import create_audit_log, db
-from labour_deals import boss, reason_of
+from labour_deals import deal_maker, reason_of
 from labour_register import clean, contractor, stamp
 from master_changes import GONE
 
@@ -24,8 +24,8 @@ def key_of(name):
 
 
 def need_boss(user):
-    if not boss(user):
-        raise HTTPException(403, "Deal sirf Owner ya Super Admin banate / badalte hain")
+    if not deal_maker(user):
+        raise HTTPException(403, "Deal banane / badalne ka haq nahi (Role Access: 'Deal aur Subcontract banana / badalna')")
 
 
 def name_of(text):
