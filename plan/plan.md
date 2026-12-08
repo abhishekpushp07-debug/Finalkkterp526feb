@@ -140,6 +140,11 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 - B8: Kharcha Phase 2, har type ka apna hisaab, ek model = ek pocket.
 - B9: Kharcha Phase 3, Cumulative real kharcha.
 
+### Simplicity programme (owner 2026-12-08, AGENTS.md)
+- R0 rules + lean check, R1 reports_simple.py, R2 dead modules, R3 CompanyReportPage.js: DONE IN PREVIEW (iteration_440).
+- Owner se poochna hai: purana Insights v1 API (company_insights.py, website use nahi karti); Current Status debug panel.
+- Agla: transactions.py (1856), phir masters.py (1505), ceo.py (1220); har ek apna pocket, snapshot se proof.
+
 ### Phase 3 — Uske baad
 - E ke khule kaam, B2 ke milaan ke baad kram se.
 - D ke kaam, sirf owner ke faisle ke baad.

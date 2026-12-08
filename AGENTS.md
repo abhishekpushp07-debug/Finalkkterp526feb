@@ -21,6 +21,7 @@
 - One module per pocket. Never touch another pocket's files.
 - Same behaviour, proven: snapshot the outputs before, the same snapshot must be identical after (numbers, screens, rights, audit, history).
 - A feature that looks useless or duplicated: tell the owner first, remove only after his yes.
+- Proof tools (read-only): `cd backend && PYTHONHASHSEED=0 python tools/parity.py <module> <label>` (every GET route, every user) and `python tools/ui_parity.py <label>` (screen text + test ids); compare with `--diff`. Snapshots live in `memory/parity/`.
 - Preview only; the owner publishes.
 
 ## Lean check (run before saying done)

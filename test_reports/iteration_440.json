@@ -1,0 +1,46 @@
+{
+  "summary": "READ-ONLY regression check of the dead-code refactor (CompanyReportPage.js 2536->1415, reports_simple.py 2511->1673, unmounted backend modules deleted). Backend: 15/15 pytest pass (new test_refactor_parity_iter440.py plus the existing test_p3_cumulative_http_iter438.py). A GET-only scan of 225 static /api literals used by the frontend found no 5xx and no missing routes. Frontend (ST7301 owner, Playwright): everything in the review list behaves as before. No console errors and no failed API calls (4xx/5xx) on any flow. No business data was created, edited or deleted.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/simple-reports/company/partb-drilldown?field=<invalid>", "issue": "Pre-existing, not a regression: an invalid field returns HTTP 200 with an {error} body instead of 400."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Current Status modal filter bar", "issues": ["Pre-existing (same in the base commit 941087d5): the modal 'Reset' button only clears the fields. The numbers come back only after the user also clicks Apply (page-level Reset refetches straight away, so the two behave differently). The modal Reset button has no data-testid.", "From/To use the browser's native date input (mm/dd/yyyy), not the shadcn calendar. Pre-existing."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_refactor_parity_iter440.py", "/app/backend/tests/test_p3_cumulative_http_iter438.py", "/app/backend/tests/tools_route_scan_iter440.py", "/app/test_reports/pytest/iter440.xml"],
+  "verified": [
+    "Backend: current_status_v1 returns 200 with no error for all sites, one site (S1), and party_type=supplier with dates. current_status_registry_v1 returns 200.",
+    "Backend: detailed-analysis returns 200 for ST7301 (59 KPIs) and WA2606 (51 KPIs). KPIs are numbered 1..n and the Cumulative group is present.",
+    "Backend: partb-drilldown returns 200 with rows for all 21 allowed fields, at company level and for site S1. Invalid field returns the expected error body.",
+    "Backend: baaki-lines, total-party-dues, supplier-aggregate, concurrent-suppliers, concurrent-parties and party-individual-aggregate all return 200. iter438 cumulative checks pass: due = staff + lender interest + others; cumulative = expense + due.",
+    "Backend: server.py is unchanged. No live import of the deleted modules (report_pipelines, company_report_v1, async_export, profit_settings, seed_data, wp_report_movements, canonical/); only text mentions remain. A GET scan of the frontend's /api literals found 0 errors (the 6 '404' hits are base prefixes of template URLs such as /api/fee-register/..., not real routes). ruff F/E9 clean on reports_simple.py.",
+    "UI /company-report: the page loads, the modal opens by itself, and the title reads 'Current Status · Site Summary'. The landing card reads 'Current Status · Detailed View'. 'Part B' does not appear anywhere. company-grand-net-status = -₹94,38,648.12 and company-grand-cumulative = ₹1,72,74,995.52, which matches the API (expense 94,94,734.12 + due 77,80,261.40). All 7 site cards render.",
+    "UI modal: choosing S1 Site and Apply changes the numbers (1 SITES, net -₹94,19,689.93). Reset + Apply brings back the company-wide net. Dates 2026-10-01..2026-11-30 + Apply refresh the numbers and the period text. company-modal-close closes the modal and company-open-site-summary opens it again.",
+    "UI page filters: site S1 + party type Suppliers + dates + company-apply-filters sends current_status_v1 with site_id/from_date/to_date/party_type=supplier. The cards update (Active sites 1, net -₹75,97,775.55) and the modal reopens with the filtered period.",
+    "UI Part-B drill: the S1 bill_value cell opens partb-drill-table (402 rows, total ₹77,55,641.02, which matches the cell). Searching 'CH00011/' leaves 2 rows and a nonsense search leaves 0. The source link opens /bills/<id> in a new tab. Esc closes the drill.",
+    "UI site-card blocks: Baaki opens card-baaki-modal with per-type lines (supplier, salary, lender, government, labour_contractor, subcontractor, TEST types). Cumulative opens card-cumulative-modal with type lines and the total ₹1,63,78,801.74 = 94,52,501.93 + 69,26,299.81, plus the lender principal info line. FD/BG opens its list. All close with Esc.",
+    "UI exports: modal and page Excel both download Current_Status_2026-04-01_to_2026-12-08.xlsx. PDF opens the current-status-print dialog (same as before: it prints, it does not download) and the dialog closes. No error toast.",
+    "UI Insights /dashboard?insights=1: company-insights-shell loads with tabs Financials(29), Status(19), Ad-Hoc(9) and Cumulative(2), all sections render, and there is no error badge. The Concurrent Supplier Report modal (86 suppliers, grand total), the Concurrent Party (Except Suppliers) modal (613 individuals, 10 types) and the Total Supplier Bills modal all open with rows. The Cumulative real kharcha KPI modal shows ₹1,72,74,995.52."
+  ],
+  "action_items": [
+    "None blocking. Optional, pre-existing: make the modal Reset refetch like the page Reset, or leave it as is (owner asked for no visible change), and add data-testid='company-modal-reset'.",
+    "Optional cleanup: controlPolicyManifest.json still has entries for DashboardPage MetalGatewayCard, whose component file was deleted (stale manifest keys, harmless)."
+  ],
+  "critical_code_review_comments": [
+    "CompanyReportPage.js still fails the project's own eslint.lean.config.mjs (21 complexity/max-lines/nested-ternary errors: fetchData has complexity 23, a site-card render arrow function is 72 lines long). This is fine for this pass but not yet at the 'extreme simplicity' target.",
+    "partb_drilldown returns 200 + {error} for a bad field; a 400 would be cleaner (pre-existing, kept for parity).",
+    "Old KeyError 'summary' traceback in status_references.jama_drilldown, seen in the backend log, is from the pre-refactor code. The current code uses fd['sections']['summary'] and the jama_outstanding drill returns 200."
+  ],
+  "updated_files": ["/app/backend/tests/test_refactor_parity_iter440.py", "/app/backend/tests/tools_route_scan_iter440.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. All tests are read-only (GET plus UI viewing). Excel files were downloaded only into the test browser.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301 S1 Site id 19d839b6-160b-4059-a39b-fbf5d0488528. Drill cells: company-site-<id>-<field>. Page filter options: company-filter-site-option-<id> and company-filter-party-type-option-<type>. The page Date toggle button is named 'Date ▼'. PDF = current-status-print dialog (close: current-status-print-close). Insights tabs: tab-revenue_cost, tab-profit_dues, tab-finance_reports, tab-cumulative. Agg KPI modals use drilldown-overlay and modal-close-btn. The route scan is a script (python tests/tools_route_scan_iter440.py), not collected by pytest. Run pytest with -p no:xdist and the paced login helper."
+}

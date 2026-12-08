@@ -1302,3 +1302,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Preview ST7301: kharcha ₹91,34,591.12 + due ₹77,60,304.40 = ₹1,68,94,895.52 (staff ₹48,49,976.24 ...). No other number moved.
 - Tests: test_p3_cumulative.py (5), test_p3_cumulative_http_iter438.py (5).
 - PRD.md split: checkpoint history moved to memory/PRD_CHECKPOINTS_2026-11_12.md.
+
+## 2026-12-08 — Simplicity programme R0–R3 (Preview, iteration_440 all pass)
+- R0: AGENTS.md (+ CLAUDE.md link) with owner's simplicity words; backend/ruff.lean.toml, frontend/eslint.lean.config.mjs, scripts/lean_check.py (ratchet vs a base commit).
+- Proof tools: backend/tools/parity.py (API snapshot, every GET route × user), backend/tools/ui_parity.py (screen text + test ids). Snapshots in memory/parity/.
+- R1 routers/reports_simple.py 2511 -> 1673 lines, lint findings 138 -> 83; API parity 3380 calls, 0 real differences; site_trace parity 280/280. Removed the disabled CANON_PAYABLES_V1 shadow compare inside detailed-analysis (never shown).
+- R2 dead modules deleted (never imported/mounted; route table 1080 = 1080): report_pipelines.py, routers/company_report_v1.py, routers/async_export.py, routers/profit_settings.py, seed_data.py, wp_report_movements.py, canonical/ (backend, ~3.4k lines); frontend DealsTab.jsx, KistBillDialog.jsx, MetalGatewayCard.jsx, services/runtimeConfig.js, utils/theme.js + their manifest keys; their dead-only tests.
+- R3 pages/CompanyReportPage.js 2536 -> 1416 lines, findings 76 -> 22: removed the Part-A KPI UI that could never render (data.kpis always []), unused vars/imports. UI parity 0 differences. Added test ids company-modal-reset, company-filter-reset.
+- test_p21_jama_t1_iter430: Jama KPI found by label (Phase 3 added KPIs after it).
