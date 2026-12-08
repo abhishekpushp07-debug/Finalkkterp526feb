@@ -1338,3 +1338,13 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Night job: monthly book no longer waits 1 h in memory (a restart killed it, leaving 'running' rows in Live); it now starts right after the lender statements. cron start() marks 'running' rows older than 6 h as 'interrupted' (honest, not 'done'). Live RCA: deployer-agent-docs/RCA_88731720-...MD.
 - FIX /inventory/reports: was showing 0 items (read wrong response key / fields, sent object as site id). Now 98 items + total = API; Movement tab by type; Excel/PDF; one site at a time; avg rate 2 decimals.
 - NEW Detailed Reports: Excel/PDF of every record of the open report (all pages; Bills 560 = Count chip, total = summary). Needs reports.export.export.
+
+## 2026-12-08 — Phase 1C + 1D (Govt kataution, Outstanding Receivables)
+- 1C.1 Receipt form: cuts grouped Tax Credit / Refundable / Non-refundable; new names; saved fields unchanged.
+- 1C.2 Receipts list + receipt page: Tax Credit / Refundable / Non-refundable boxes (expense = tax credit + non-refundable).
+- 1C.3 Retention return date: site master field (retention_due_date) + optional receipt override; date <= report as-of = Due, later/blank = Deferred. Positions report shows "Retention date". Blank dates = old numbers (parity SAME).
+- 1D.1/1D.2 Outstanding Receivables Govt: pending = gross not yet certified + retention not yet back (TDS/GST/Other excluded); built from Receipt Positions (mirror rows, rejected, reversed excluded; openings included). Six boxes: Tax Credit, Refundable, Non-refundable, Recoverable Now (= Retention Due), Retention Due, Deferred. Party/P2 rows unchanged.
+- 1D.3 Positions report: "Recoverable now (= Retention due)" tile (verified_recoverable_now); old tile renamed "Govt recoverable incl. opening b/f". receipt_service.receivable(): in-app receipt TDS/GST/Other never a recoverable balance (old 'recoverable' receipts moved to refund_pending; profit unchanged); opening b/f stays recoverable.
+- 1D.4 Every Govt box / site pending opens RA bill-wise list; receipt row opens the receipt (components/receivables/GovtBills.jsx).
+- Fixes from review: receipt Edit now keeps expected_amount; Outstanding age days were always 0 (naive vs UTC date) — fixed.
+- Testing: /app/.emergent/testing/reports/iteration_1 (cold whole-app review; 36 findings, most belong to later pockets).

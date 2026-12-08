@@ -18,3 +18,5 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - What was built, by date: `/app/memory/CHANGELOG.md`
 - Backlog: `/app/memory/ROADMAP.md` and `/app/plan/plan.md`
 - 2026-12-08 (later): speed pockets (report check, Checking indexes, Monday slow line), monthly-book night-job fix, /inventory/reports fix, Detailed Reports Excel/PDF. Preview only; last report iteration_444 (100%). Details: CHANGELOG.md, ROADMAP.md.
+
+- 2026-12-08: Phase 1B done (bank visibility). Phase 1C (1C.1-1C.3) and 1D (1D.1-1D.4) implemented and self-verified; next 1E Tax Office. Aapke aane par: opening retention marked 'Already earned' counts as Due regardless of date; no Expected Gross box on new receipt form (unbilled gross = 0) — owner to confirm.

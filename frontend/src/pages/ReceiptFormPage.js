@@ -50,7 +50,7 @@ const ReceiptFormPage = () => {
         tds_deduction: r.tds_deduction || '', gst_deduction: r.gst_deduction || '', retention_deduction: r.retention_deduction || '',
         other_deduction: r2((r.other_deduction || 0) - parts) || '', ...Object.fromEntries(OTHER_PARTS.map(([k]) => [k, r[k] || ''])),
         net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
-        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', correction_reason: '', _checked: r.checked_status === 'checked' });
+        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? null, correction_reason: '', _checked: r.checked_status === 'checked' });
     }).catch(() => toast.error('Receipt could not be loaded'));
   }, [editId]);
 
