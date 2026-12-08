@@ -446,6 +446,8 @@ from routers.rule_v26_sheet import router as rule_v26_router
 app.include_router(rule_v26_router)
 from routers.labour_register import router as labour_register_router
 app.include_router(labour_register_router)
+from routers.trip_register import router as trip_register_router
+app.include_router(trip_register_router)
 
 from routers.subcontracts import router as subcontracts_router
 app.include_router(subcontracts_router)
@@ -882,6 +884,8 @@ async def command_and_settlement_indexes():
     await ca_indexes()
     from labour_register import ensure_indexes as lr_indexes
     await lr_indexes()
+    from trip_register import ensure_indexes as trip_indexes
+    await trip_indexes()
     from labour_deals import ensure_indexes as deal_indexes
     await deal_indexes()
     from subcontracts import ensure_indexes as subcontract_indexes

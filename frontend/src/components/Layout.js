@@ -19,7 +19,7 @@ import {
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
-  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole, Globe2
+  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole, Globe2, Truck
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -84,6 +84,7 @@ const Layout = () => {
       permission: 'challan_view' 
     },
     { path: '/labour-register', label: 'Labour Register', icon: HardHat, permission: null },
+    { path: '/trip-register', label: 'Trip Register', icon: Truck, permission: null },
     { 
       path: '/bills', 
       label: 'Bills', 
@@ -356,6 +357,7 @@ const Layout = () => {
     '/bills': () => import(/* webpackChunkName: "bills" */ '../pages/BillsPage'),
     '/challans': () => import('../pages/ChallansPage'),
     '/labour-register': () => import('../pages/LabourRegisterPage'),
+    '/trip-register': () => import('../pages/TripRegisterPage'),
     '/checking': () => import('../pages/CheckingPage'),
     '/expenses': () => import('../pages/ExpensesPage'),
     '/inventory': () => import('../pages/InventoryDashboardPage'),

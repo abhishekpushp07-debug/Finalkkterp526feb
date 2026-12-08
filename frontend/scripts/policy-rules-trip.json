@@ -1,0 +1,5 @@
+[
+  {"match": ["components/trips/TripForm.jsx", "TripForm|", "onClick={save}"], "decision": {"action": "write", "resource": "operations.trip_register"}},
+  {"match": ["components/trips/TripForm.jsx", "CancelBox|", "onClick={run}"], "decision": {"permission": "operations.trip_register.edit"}},
+  {"match": ["components/trips/TripBillDialog.jsx", "TripBillDialog|", "onClick={save}"], "decision": {"permission": "finance.bill.create"}}
+]

@@ -304,7 +304,8 @@ const ChallanFormPage = () => {
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
-                  {challanPartyTypes.map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
+                  {/* Phase 2.2: challan sirf Supplier ka (an older challan keeps its own type) */}
+                  {challanPartyTypes.filter(pt => pt.code === 'supplier' || pt.code === formData.party_type).map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

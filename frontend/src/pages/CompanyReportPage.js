@@ -1269,7 +1269,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
     <div style={{ position:'fixed',inset:0,zIndex:10001,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
       onClick={onClose}>
       <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{
-        width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'90vh',
+        width:'100%',maxWidth:columns.length > 6 ? 960 : 720,margin:'0 auto',maxHeight:'90vh',
         background:'#f8fafc',borderRadius:'24px 24px 0 0',
         display:'flex',flexDirection:'column',overflow:'hidden',
         boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',

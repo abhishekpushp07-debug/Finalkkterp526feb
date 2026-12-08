@@ -1229,3 +1229,17 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Tests: tests/test_kharcha_p6_old_pl.py (14), tests/test_kharcha_p6_t1_iter429.py (28); diagnostic tests/tools/lean/pocket6_old_pl_check.py.
   test_rejected_bills_iter365 control check windowed to 4 Dec (Checking Status lists latest 500 checks); lean checking_edits ignores 'retired' markers.
 - Harness note: tests/test_rule_v26_iter267.py direct-call tests fail only after other files in the same pytest process (event loop); pass alone.
+
+## 2026-12-08 Phase 2.1 Payment ka prakar + Jama wapas + Jama (wapas lena hai) (Preview) — iteration_430 + fixes, 32/32
+- 2.1a backend/payment_purpose.py: non-supplier payments (Payment form + wallet individual spend) carry payment_purpose payment/advance/deposit and
+  deposit_kind (security/emd/rent_deposit/other). Supplier/lender/staff refuse Advance/Jama (409). Jama needs a kind; no TDS on Jama; Advance/Jama never
+  link to a bill (payment form, and PUT /api/supplier-settlements/payments/{id}/allocations). Edits: a field not sent keeps its stored value.
+  Ledger words 'Party bank payment · Jama (Security)'. Payments list chip + filter; payment detail chip; settlement panel hidden for Advance/Jama.
+- 2.1b backend/deposit_refunds.py: POST /api/payments/{id}/deposit-refund (payment_create) + GET /api/payments/{id}/deposit-position. Wapsi = negative
+  payment source_module 'deposit_refund' (JW numbers), bank credit, unchecked (Checking), minus kharcha on its date, never more than baaki, per-jama lock.
+  A jama with live wapsi cannot be edited below / moved / changed / reversed / final-Rejected (payments, wallet edit, wallet reverse, wallet reject).
+  A wapsi is corrected by Reject in Checking (generic edit refused). UI: DepositRefundDialog from the Payments list row (clicks stay in the dialog).
+- 2.1c backend/jama_book.py jama_rows; status_references key jama_outstanding (card + site cards, info only), partb drill with Retention + FD mool side lines
+  (meta.side_lines, total_column); Insights card #51 'Jama (wapas lena hai)' appended last (Type-wise, Party-wise, Kis cheez ka); owner app tile + entries.
+- Tests: tests/test_p21_payment_purpose.py (8), test_p21b_deposit_refund.py (4), test_p21c_jama_line.py (2), T1 test_p21_jama_t1_iter430.py (18).
+  test_checking_order_iter428 window now leaves flagged payments out (they are always listed beside the window).

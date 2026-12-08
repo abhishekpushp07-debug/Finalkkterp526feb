@@ -8,7 +8,7 @@ COUNTS = {"$nor": [{"checked_status": REJECTED}]}
 RULE_ON = frozenset({"bills", "challans", "payments", "expenses", "roznamcha_expenses", "stock_transactions", "govt_receipts", "other_income", "bill_withholding_remittances",
                      "p2_deals", "p2_receipts", "p2_expenses", "salary_payments", "salary_slips", "staff_advances", "staff_advance_settlements", "loan_payments_v2", "loan_disbursements_v2",
                      "fd_master", "fd_cash_movements", "fd_income", "bg_master", "bg_charges", "bg_expenses", "site_transfers_v2", "opening_balances", "salary_tds_deposits", "stock_counts",
-                     "labour_register", "loan_rate_events"})
+                     "labour_register", "loan_rate_events", "trip_register"})
 REJECTED_CHALLAN = "Rejected challan ka bill nahi banta. Pehle challan ko Edit karke theek kariye; Checking se pass hone par bill banega."
 
 

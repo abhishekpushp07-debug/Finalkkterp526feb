@@ -9603,5 +9603,90 @@
   "kind": "self",
   "endpoint": "routers.rejected_counts.get_rejected_rows",
   "note": "Owner 2026-12-06: the entries behind a Rejected pill (Loans, P2, FD, BG); same walls and query as the count (handler checks)."
+ },
+ "GET /api/trip-register/transporters": {
+  "kind": "business",
+  "permission": "operations.trip_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "trip_register",
+  "action": "view",
+  "endpoint": "routers.trip_register.list_transporters"
+ },
+ "GET /api/trip-register/entries": {
+  "kind": "business",
+  "permission": "operations.trip_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "trip_register",
+  "action": "view",
+  "endpoint": "routers.trip_register.list_entries"
+ },
+ "GET /api/trip-register/challan-check": {
+  "kind": "business",
+  "permission": "operations.trip_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "trip_register",
+  "action": "view",
+  "endpoint": "routers.trip_register.challan_check"
+ },
+ "POST /api/trip-register/entries": {
+  "kind": "business",
+  "permission": "operations.trip_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "trip_register",
+  "action": "create",
+  "endpoint": "routers.trip_register.create_entry"
+ },
+ "GET /api/trip-register/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "operations.trip_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "trip_register",
+  "action": "view",
+  "endpoint": "routers.trip_register.get_entry"
+ },
+ "PUT /api/trip-register/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "operations.trip_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "trip_register",
+  "action": "edit",
+  "endpoint": "routers.trip_register.update_entry"
+ },
+ "POST /api/trip-register/entries/{entry_id}/cancel": {
+  "kind": "business",
+  "permission": "operations.trip_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "trip_register",
+  "action": "edit",
+  "endpoint": "routers.trip_register.cancel_entry"
+ },
+ "PUT /api/trip-register/rates": {
+  "kind": "business",
+  "permission": "masters.rate_contract.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "rate_contract",
+  "action": "edit",
+  "endpoint": "routers.trip_register.save_rate"
+ },
+ "POST /api/trip-register/bill": {
+  "kind": "business",
+  "permission": "finance.bill.create",
+  "legacy_permissions": [
+   "bill_create"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "create",
+  "endpoint": "routers.trip_register.make_bill"
  }
 }

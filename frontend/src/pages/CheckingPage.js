@@ -162,7 +162,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const amount  = entry._generic ? entry._amount : entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
 
   // Edit routes
-  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, pc_entries:`/pc/${entry.id}/edit`, labour_register:`/labour-register?open=${entry.id}` };
+  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, pc_entries:`/pc/${entry.id}/edit`, labour_register:`/labour-register?open=${entry.id}`, trip_register:`/trip-register?open=${entry.id}` };
   const editUrl = editRoutes[entry._module];
 
   // On mount: parallel — (1) call /open for timer, (2) fetch detail

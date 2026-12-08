@@ -22,6 +22,7 @@ import { Undo2 } from 'lucide-react';
 import { usePaymentTypes } from '../hooks/useMasterTypes';
 import { TdsPartsCard } from '../components/payments/TdsPartsCard';
 import { TdsChip, kindOf } from '../components/payments/TdsChip';
+import { purposeText } from '../components/payments/PaymentPurposePick';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
 
 const PaymentDetailPage = () => {
@@ -93,6 +94,7 @@ const PaymentDetailPage = () => {
                 {typeBadge.label}
               </span>
               {kindOf(payment) !== 'payment' && <TdsChip kind={kindOf(payment)} testId="payment-kind-chip" />}
+              {purposeText(payment) && <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800" data-testid="payment-purpose-chip">{purposeText(payment)}</span>}
               <CheckStatusBadge status={payment.checked_status} testId="payment-check-status" />
             </div>
             <RejectedNote status={payment.checked_status} testId="payment-rejected-note" />
@@ -209,7 +211,7 @@ const PaymentDetailPage = () => {
       )}
 
       {/* Attachments */}
-      {isSettlementParty(payment.party_type) && kindOf(payment) !== 'tds_only' && <SupplierSettlementPanel key={payment.reversal_id || 'live'} partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
+      {isSettlementParty(payment.party_type) && kindOf(payment) !== 'tds_only' && !['advance', 'deposit'].includes(payment.payment_purpose) && <SupplierSettlementPanel key={payment.reversal_id || 'live'} partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
       <EntryDocuments module="payments" entityId={id} onChange={loadPayment} />
 
       {/* Meta Info */}

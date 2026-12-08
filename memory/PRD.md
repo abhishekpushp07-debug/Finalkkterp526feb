@@ -764,3 +764,8 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 ## 2026-12-07 (i) Kharcha Phase 1 complete in Preview (Pockets 1–6, last report /app/test_reports/iteration_429.json)
 - Pocket 5b: loan engine uses India's date. Pocket 6: older P&L screens = card kharcha; report words follow the rule.
 - Next: Phase 2 pocket 1 (Payment ka prakar Payment / Advance / Jama + 'Jama wapas'; card + Insights 'Jama (wapas lena hai)').
+
+## 2026-12-08 (a) Kharcha Phase 2.1 DONE IN PREVIEW (report /app/test_reports/iteration_430.json + fixes, 32/32)
+- Payment ka prakar Payment / Advance / Jama (Payment form + Wallet); "Jama wapas" entry (bank, Checking, usi din minus); card/site card/owner app line
+  "Jama (wapas lena hai)" sirf jaankari with drill (Retention + FD mool alag); Insights #51 type-wise/party-wise. Details: CHANGELOG 2026-12-08.
+- Next: Phase 2 pocket 2 (Challan sirf Supplier; Party Types "hisaab ka tareeka").

@@ -10,6 +10,7 @@ import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { HisaabPick, PartyTypeModelsButton } from '../components/masters/PartyTypeModels';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
@@ -66,7 +67,7 @@ const PartiesPage = () => {
   const [partyTypes, setPartyTypes] = useState([]);
   const { categories: itemCategories } = useItemCategories(true);
   const [showNewTypeDialog, setShowNewTypeDialog] = useState(false);
-  const [newTypeForm, setNewTypeForm] = useState({ code: '', label: '' });
+  const [newTypeForm, setNewTypeForm] = useState({ code: '', label: '', hisaab_model: '' });
   const PAGE_SIZE = 50;
   const scrollRef = useRef(null);
   const abortRef = useRef(null);
@@ -254,15 +255,17 @@ const PartiesPage = () => {
     return pt ? getIconComponent(pt.icon) : Users;
   };
 
+  const reloadTypes = async () => { const r = await partyTypeAPI.list(); setPartyTypes(r.data?.party_types || []); };
+
   const handleCreateType = async () => {
     if (!newTypeForm.code || !newTypeForm.label) { toast.error('Code and Label required'); return; }
+    if (!newTypeForm.hisaab_model) { toast.error('Hisaab ka tareeka chuniye'); return; }
     try {
-      await partyTypeAPI.create({ code: newTypeForm.code, label: newTypeForm.label });
+      await partyTypeAPI.create({ code: newTypeForm.code, label: newTypeForm.label, hisaab_model: newTypeForm.hisaab_model });
       toast.success('Party type created!');
       setShowNewTypeDialog(false);
-      setNewTypeForm({ code: '', label: '' });
-      const r = await partyTypeAPI.list();
-      setPartyTypes(r.data?.party_types || []);
+      setNewTypeForm({ code: '', label: '', hisaab_model: '' });
+      await reloadTypes();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to create'); }
   };
 
@@ -322,6 +325,7 @@ const PartiesPage = () => {
                 <Plus style={{ width: 14, height: 14, color: '#64748b' }} />
               </button>
             )}
+            <PartyTypeModelsButton types={partyTypes} canEdit={hasPermission('master_party')} onSaved={reloadTypes} />
           </div>
         </FloatCard>
 
@@ -555,6 +559,11 @@ const PartiesPage = () => {
           <div className="space-y-2">
             <Label>Display Label *</Label>
             <Input value={newTypeForm.label} onChange={e => setNewTypeForm({ ...newTypeForm, label: e.target.value })} placeholder="e.g. Electrician, Transporter" data-testid="new-type-label" />
+          </div>
+          <div className="space-y-2">
+            <Label>Hisaab ka tareeka *</Label>
+            <HisaabPick value={newTypeForm.hisaab_model} onChange={hisaab_model => setNewTypeForm(f => ({ ...f, hisaab_model }))} testId="new-type-hisaab" />
+            <p className="text-xs text-slate-400">Is type ki entry kis form mein hogi. Kharcha hamesha payment se ginta hai.</p>
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setShowNewTypeDialog(false)}>Cancel</Button>

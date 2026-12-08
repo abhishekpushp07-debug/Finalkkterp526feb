@@ -123,6 +123,7 @@ const BillDetailPage = () => {
         </div>
       )}
       {bill.register_refs?.length > 0 && <RegisterRefsCard refs={bill.register_refs} />}
+      {bill.trip_refs?.length > 0 && <RegisterRefsCard refs={bill.trip_refs} title="Trip Register trips" path="/trip-register" testId="bill-trip-refs" />}
       <ScBillFacts bill={bill} />
       {bill.deal_part_id && (
         <div className="glass-card border-l-4 border-indigo-400 bg-indigo-50/40 p-4" data-testid="bill-kist-card">

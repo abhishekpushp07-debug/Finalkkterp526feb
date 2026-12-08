@@ -232,9 +232,16 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
         challan["party_name"] = party["name"] if party else None
     return {"challan": challan}
 
+def supplier_only(party_type):
+    """Phase 2.2 (owner 2026-12-07): challan sirf Supplier ka; contractor and other types use their own forms."""
+    if party_type != "supplier" and flag_enabled("CHALLAN_SUPPLIER_ONLY_V27"):
+        raise HTTPException(409, "Challan sirf Supplier ka banta hai. Contractor / doosre types ka kaam unke apne form mein likhiye (jaise Labour Register).")
+
+
 @router.post("/challans")
 async def create_challan(request: ChallanRequest, user: dict = Depends(require_permission("challan_create"))):
     validate_invoice(request)
+    supplier_only(request.party_type)
     await reject_service_items(user["company_id"], [line.item_id for line in request.line_items])
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     assert_site_access(user, request.site_id)
@@ -338,6 +345,8 @@ async def update_challan(challan_id: str, request: ChallanRequest, user: dict = 
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     before = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Challan not found")
+    if request.party_type != before.get("party_type"):
+        supplier_only(request.party_type)   # an older challan of another type may be corrected, never moved to a non-supplier
     assert_site_access(user, before["site_id"])
     assert_site_access(user, request.site_id)
     await assert_party_items(user["company_id"], request.party_id, [line.item_id for line in request.line_items], kept_items(before, request))
@@ -515,7 +524,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             raise HTTPException(409, "Rejected bill ka adjustment nahi banta; pehle bill Edit karke Checking se pass karaiye")
         if not adjustment_parent or adjustment_parent["site_id"] != request.site_id or adjustment_parent["party_id"] != request.party_id:
             raise HTTPException(400, "Adjustment must preserve its source supplier and site")
-        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill"):
+        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill") or adjustment_parent.get("trip_entry_ids"):
             raise HTTPException(409, "Labour Register se bane bill ka adjustment nahi banta; register entries hi iska aadhaar hain")
         if len((request.correction_reason or "").strip()) < 3:
             raise HTTPException(400, "A linked adjustment needs a correction reason")
@@ -683,7 +692,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     protect_linked_invoice(before, request)
     await protect_used_receipt(before, request)
     await guard_allocated_bill_edit(user, before, request)
-    challan_refs = None if before.get("register_entry_ids") or before.get("deal_part_id") else await prepare_bill_refs(request, user["company_id"], before)
+    challan_refs = None if before.get("register_entry_ids") or before.get("deal_part_id") or before.get("trip_entry_ids") else await prepare_bill_refs(request, user["company_id"], before)
     # S-KPI2: due_date auto-fill when flag ON
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
@@ -916,9 +925,9 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     tds = tds_fields(request, before)
     update_data.update(tds)
     from payment_purpose import purpose_fields
-    sent = {"payment_purpose", "deposit_kind"} & request.model_fields_set   # not sent (older screen) = the payment keeps what it was
-    update_data.update(purpose_fields(party.get("party_type"), request.payment_purpose if sent else before.get("payment_purpose"),
-                                      request.deposit_kind if sent else before.get("deposit_kind"), request.payment_kind or before.get("payment_kind"),
+    sent = request.model_fields_set   # a field not sent (older screen) keeps what the payment had
+    update_data.update(purpose_fields(party.get("party_type"), request.payment_purpose if "payment_purpose" in sent else before.get("payment_purpose"),
+                                      request.deposit_kind if "deposit_kind" in sent else before.get("deposit_kind"), request.payment_kind or before.get("payment_kind"),
                                       bool(request.bill_references)))
     if before.get("payment_purpose") == "deposit":   # 2.1b: money already back keeps its jama in place
         from deposit_refunds import guard_refunds
@@ -1429,7 +1438,7 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "stock_counts":
         from stock_count_rejects import guard as stock_count_guard
         await stock_count_guard(user, entry, outcome)
-    if module == "labour_register":
+    if module in ("labour_register", "trip_register"):     # a trip already on a bill waits like a register entry
         from labour_rejects import guard as labour_guard
         await labour_guard(user, entry, outcome)
     if module == "loan_rate_events":

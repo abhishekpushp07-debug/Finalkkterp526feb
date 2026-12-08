@@ -1,0 +1,46 @@
+{
+  "summary": "Phase 2.1 (Payment ka prakar / Jama wapsi / Jama (wapas lena hai)) tested in ST7301 (backend + frontend). Main agent's own tests: 13/13 pass. My new file test_p21_jama_t1_iter430.py: 15/18 pass, and the 3 failures are real bugs. Regression (Pocket 5 lender + Pocket 6): 57/57 pass. What works: the purpose rules (400/409 for Jama without a kind, unknown purpose, Jama with Payment+TDS, Advance with Only-TDS or a bill, supplier/lender/staff with Advance/Jama). A Jama raises Total Expense and the jama line once each, and a wapsi lowers both. The wapsi shows in the bank book and in the ledger ('Jama wapas aaya (bank mein)'). A reversed or final-Rejected jama gets no wapsi (409). Moving site or party, or changing away from Jama after money came back, gets 409. The Checking flow with 2 checkers works: the final reject of a jama with a live wapsi gives 409 'wapas'; once the wapsi is final Rejected the baaki comes back and the jama can then be final Rejected. The card drill, side lines, Insights #51 (sections Type-wise, Party-wise, Kis cheez ka) and the owner-app tile and entries all agree. UI: the purpose picker shows only for non-supplier/lender/staff types and the save without a kind is refused. Saving a Jama from the UI works. The chips and purpose filters work, and so do the Current Status tiles, the drill and the Insights card. CRITICAL UI bug: every click inside the deposit-refund dialog takes you to the payment detail page.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "PUT /api/supplier-settlements/payments/{id}/allocations", "issue": "Lets an Advance (and a Jama) payment be linked to a bill: returns 200 and sets bill_references. This breaks the rule 'Advance / Jama kisi bill se nahi judta'. change_allocations in routers/supplier_settlements.py has no payment_purpose check. The 'Party settlement' panel on the payment detail page of a Jama (PAY01033) shows the bill allocation inputs, so a user can reach this from the UI. Reproduced on a TEST advance and undone.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "PUT /api/roznamcha/expenses/{expense_id}", "issue": "If the edit sends only deposit_kind (no payment_purpose), a wallet Jama that already has money back silently becomes a plain Payment (200), and its live wapsi is left hanging. RCA: in wallet_spend_edit.py line 54, `stays` is True because payment_purpose was not sent. Line 78 then calls purpose_fields(party_type, None, kind), which defaults to 'payment'. Fix: when a field is not sent, fall back to spend.get('payment_purpose') / spend.get('deposit_kind'). Today's UI always sends both fields, so this is API-only. Reproduced; the TEST entry was put back to Jama."},
+      {"endpoint": "PUT /api/payments/{id}", "issue": "Same pattern as above: sending only deposit_kind turns a Jama with no money back into a Payment. RCA: transactions.py lines 919-921 pass request.payment_purpose (None) whenever either field is sent. With money back the guard correctly gives 409. Not reachable from today's UI."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DepositRefundDialog (PaymentsPage row)", "issue": "Any click inside the dialog (date input, amount, bank select, Save, even Enter on Save) bubbles up to the table row's onClick and navigates to /payments/{id}. The dialog closes and no wapsi is saved. RCA: DepositRefundButton renders the Radix Dialog inside the row's actions cell. React portal events bubble through the React tree to the row's navigate onClick, and only the trigger button calls stopPropagation. Fix: wrap the dialog, e.g. `{open && <span onClick={e => e.stopPropagation()}><DepositRefundDialog .../></span>}`, or add onClick={e=>e.stopPropagation()} on DialogContent, then rebuild the frontend. Verified: with navigation blocked by a test hook, the dialog itself works (over-baaki error, save, list reload with the JW row and its 'Jama wapas' chip, position updates).", "selector": "[data-testid=deposit-refund-dialog]", "priority": "CRITICAL"},
+      {"component": "PaymentsPage JW (wapsi) rows", "issue": "An Edit pencil shows on 'Jama wapas' rows, but the backend refuses a wapsi edit (409; a wapsi is corrected by Reject in Checking). Hide it for source_module=deposit_refund.", "selector": "tbody tr (JW rows)", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Payment detail of an Advance/Jama", "issue": "The 'Party settlement' panel offers bill allocation for an Advance/Jama (see the backend critical issue). Hide it when payment_purpose is advance or deposit.", "affected_selectors": ["SupplierSettlementPanel"]}
+    ],
+    "design_issues": [
+      {"screen": "Current Status > Jama (wapas lena hai) drill (1920px)", "issues": ["The drill table is wider than the modal, so the key AMOUNT (baaki) column and the GRAND TOTAL value are cut off on the right (horizontal scroll needed). Consider a wider modal or narrower columns."]},
+      {"screen": "Payment detail of a Jama", "issues": ["The header shows only 'Supplier Payment'. The Jama / kind label is not shown on the detail page (it is shown in the list chip)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p21_jama_t1_iter430.py", "/app/test_reports/pytest/p21_t1_iter430.xml", "/app/backend/tests/test_p21_payment_purpose.py", "/app/backend/tests/test_p21b_deposit_refund.py", "/app/backend/tests/test_p21c_jama_line.py"],
+  "action_items": [
+    "CRITICAL: stop click propagation from DepositRefundDialog to the payments row (wrap in a stopPropagation span or put it on DialogContent), rebuild the frontend, then re-verify that the dialog saves from /payments.",
+    "HIGH: in routers/supplier_settlements.py change_allocations, refuse (409) allocations on payments whose payment_purpose is advance or deposit. Hide the Party settlement panel for those payments on the detail page.",
+    "MEDIUM: wallet_spend_edit.py and transactions.py PUT: when only one of payment_purpose / deposit_kind is sent, fall back to the stored value for the other. Make the refund guard use the resulting purpose.",
+    "LOW: hide Edit on JW (deposit_refund) rows; let the jama drill table fit or show the amount column; show the Jama label on the payment detail page.",
+    "Note: the Insights page route is /dashboard?insights=1 (/company-insights shows 'Page unavailable'); the review request had the wrong path."
+  ],
+  "critical_code_review_comments": [
+    "supplier_settlements.change_allocations bypasses payment_purpose.purpose_fields (the bills=True rule). Every path that sets bill_references should go through one purpose check.",
+    "Purpose partial-update semantics differ between POST (default 'payment') and edits ('not sent = unchanged'), but the edit code treats the two fields as one unit. Make each field independent.",
+    "deposit_refunds.refund_deposit holds a per-jama lock (refund_busy, 30s expiry) and releases it in finally: good. The audit log and materialization run after the lock is released, which is fine.",
+    "jama_rows treats any negative payment with source_payment_id (other than deposit_refund) as a reversal contra. That is fine today, but keep source_payment_id used only for contras and refunds."
+  ],
+  "updated_files": ["/app/backend/tests/test_p21_jama_t1_iter430.py (new)"],
+  "success_rate": {"backend": "93% (15/18 own + 13/13 main + 57/57 regression; 3 real bugs)", "frontend": "85% (purpose picker, save, chips, filters, Current Status tiles and drill, Insights #51 all OK; the refund dialog is unusable without a test hook)"},
+  "seed_data_creation": "Only small TEST entries in ST7301 (S1 Site, party Petidar lr10287), remarks 'TEST t1 p21 ...': jamas, advances, wapsis (JW...), 1 reversed jama, 2 final-Rejected entries per run of the checker test (a jama and its wapsi, made by Step Checker + Step Checker Two), 1 UI jama PAY01033 with UI wapsi JW01034 (₹1.50), wallet jamas in 'TEST P9 Office Cash'. Nothing deleted. The kind-only wallet edit and the allocation probe were undone (checked: no refund hangs on a non-Jama, no advance/jama linked to a bill).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login by injecting the token from auth_session_helper.login_session('ST7301','9111107301') into localStorage 'token'. Payment form: click payment-kind-payment first, then payment-party-type / payment-party (search payment-party-search, option payment-party-option-{id}). Workaround for the refund dialog bug: monkeypatch history.pushState to skip /payments/<uuid> while the dialog is open. Insights: /dashboard?insights=1, Status tab button 'Status 15', card insight-card-51. The checker reject test takes about 100s (3 x 31s review wait). Re-run test_p21_jama_t1_iter430.py after the fixes: all 18 should pass.",
+  "rca of the issue": "Refund dialog navigation: React synthetic events from portal content bubble through the React component tree, not the DOM tree. DepositRefundDialog is a child of the row's actions cell, whose <tr onClick={navigate}> receives every click from the dialog. Reproduce: /payments, then filter Jama, then the refund icon, then click the date field, and the URL changes to /payments/{id}. Fix: stopPropagation on a wrapper around the dialog."
+}

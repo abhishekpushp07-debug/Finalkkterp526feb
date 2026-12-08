@@ -22,7 +22,7 @@ def protect_linked_invoice(before, request):
         raise HTTPException(409, "Subcontract bill: badlaav Labour Register > Subcontract me 'Bill badlo' se kariye")
     if before.get("document_type") == "site_to_site" or before.get("bill_type") == "site_transfer_bill":
         raise HTTPException(409, "Correct internal transfer documents through their physical transfer journey")
-    from_register = before.get("register_entry_ids") or before.get("deal_part_id")     # made from register entries, or a Fixed deal installment
+    from_register = before.get("register_entry_ids") or before.get("deal_part_id") or before.get("trip_entry_ids")     # register entries / trips, or a Fixed deal installment
     if not before.get("source_challan_id") and not from_register:
         return
     def physical(line):
@@ -31,6 +31,8 @@ def protect_linked_invoice(before, request):
     changed = (request.site_id != before.get("site_id") or request.party_id != before.get("party_id")
         or request.grand_total != before.get("grand_total")
         or [physical(line.model_dump()) for line in request.line_items] != [physical(line) for line in before.get("line_items", [])])
+    if changed and before.get("trip_entry_ids"):
+        raise HTTPException(409, "Trip Register se bana bill: site, transporter, line aur rakam trips se aate hain, yahan nahi badalte.")
     if changed and from_register:
         raise HTTPException(409, "Labour Register se bana bill: site, contractor, line aur rakam register se aate hain, yahan nahi badalte.")
     if changed:

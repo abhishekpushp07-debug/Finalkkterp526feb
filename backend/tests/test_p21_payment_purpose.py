@@ -99,3 +99,16 @@ def test_wallet_money_to_a_party_carries_its_purpose():
     bad = s().post(f"{BASE_URL}/api/roznamcha/expense", json={**body, "spend_type": "category", "linked_party_id": None, "paid_to_name": "TEST x",
                                                               "kharch_category_id": spend.get("kharch_category_id")}, timeout=60)
     assert bad.status_code == 400
+
+
+def test_advance_never_links_to_a_bill_and_one_field_edit_keeps_the_other():
+    sub, _, site, bank = ids()
+    adv = pay(sub, "subcontractor", site, bank, payment_purpose="advance").json()["payment"]
+    r = s().put(f"{BASE_URL}/api/supplier-settlements/payments/{adv['id']}/allocations",
+                json={"allocations": [{"bill_id": "any-bill", "amount": 1}], "reason": "TEST p21 link"}, timeout=60)
+    assert r.status_code == 409 and "bill" in r.json()["detail"]
+    jama = pay(sub, "subcontractor", site, bank, payment_purpose="deposit", deposit_kind="security").json()["payment"]
+    body = {"payment_date": DAY, "payment_type": "supplier", "site_id": site, "party_id": sub, "party_type": "subcontractor",
+            "bank_account_id": bank, "amount": 11, "remarks": "TEST p21 kind only", "correction_reason": "TEST p21 kind", "deposit_kind": "emd"}
+    assert s().put(f"{BASE_URL}/api/payments/{jama['id']}", json=body, timeout=60).status_code == 200
+    assert DB.payments.find_one({"id": jama["id"]}, {"_id": 0, "payment_purpose": 1, "deposit_kind": 1}) == {"payment_purpose": "deposit", "deposit_kind": "emd"}

@@ -48,12 +48,14 @@ class PartyTypeCreate(BaseModel):
     code: str
     label: str
     icon: Optional[str] = "Users"
+    hisaab_model: Optional[str] = None   # Phase 2.2: Kaam / Trip / Kiraya / Fees / Govt (older screens: guessed from the name)
 
 
 class PartyTypeUpdate(BaseModel):
     label: Optional[str] = None
     icon: Optional[str] = None
     is_active: Optional[bool] = None
+    hisaab_model: Optional[str] = None
 
 
 @router.get("")
@@ -64,7 +66,8 @@ async def list_party_types(user: dict = Depends(get_current_user)):
     if count == 0:
         await ensure_defaults(cid)
         types = await active()
-    return {"party_types": types}
+    from party_models import with_model
+    return {"party_types": [with_model(t) for t in types]}
 
 
 @router.post("")
@@ -76,6 +79,8 @@ async def create_party_type(req: PartyTypeCreate, user: dict = Depends(require_p
     # FIX G016: Reject empty code
     if not code:
         raise HTTPException(400, "Party type code cannot be empty")
+    from party_models import SYSTEM, chosen, guessed
+    model = chosen(req.hisaab_model) if req.hisaab_model else guessed(code, req.label)
     # FIX G017: Max length check
     if len(code) > 50:
         raise HTTPException(400, "Party type code too long (max 50 characters)")
@@ -87,7 +92,8 @@ async def create_party_type(req: PartyTypeCreate, user: dict = Depends(require_p
         if not existing.get("is_active"):
             await db.party_types.update_one(
                 {"company_id": cid, "code": code},
-                {"$set": {"is_active": True, "label": req.label, "icon": req.icon or "Users", "updated_at": datetime.now(timezone.utc).isoformat()}}
+                {"$set": {"is_active": True, "label": req.label, "icon": req.icon or "Users", "updated_at": datetime.now(timezone.utc).isoformat(),
+                          **({} if code in SYSTEM else {"hisaab_model": model})}}
             )
             return {"message": "Party type re-activated", "code": code}
         raise HTTPException(400, f"Party type '{code}' already exists")
@@ -107,12 +113,13 @@ async def create_party_type(req: PartyTypeCreate, user: dict = Depends(require_p
         "sort_order": next_order,
         "is_system": False,
         "is_active": True,
+        "hisaab_model": model,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.party_types.insert_one(doc)
     doc.pop("_id", None)
-    await create_audit_log(cid, "party_types", doc["id"], "create", user["id"], user["name"], after_data={"code": code, "label": req.label})
+    await create_audit_log(cid, "party_types", doc["id"], "create", user["id"], user["name"], after_data={"code": code, "label": req.label, "hisaab_model": model})
 
     # FIX C003: Auto-create associated bill_type for custom party type
     bill_type_code = f"{code}_bill"
@@ -173,6 +180,11 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
         updates["label"] = req.label
     if req.icon is not None:
         updates["icon"] = req.icon
+    if req.hisaab_model is not None:
+        from party_models import SYSTEM, chosen
+        if existing.get("code") in SYSTEM:
+            raise HTTPException(409, "Is type ka hisaab ka tareeka fix hai")
+        updates["hisaab_model"] = chosen(req.hisaab_model)
     if req.is_active is not None:
         # FIX A013: Prevent deactivating system party types
         if existing.get("is_system") and not req.is_active:

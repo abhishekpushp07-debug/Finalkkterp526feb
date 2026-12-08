@@ -1,0 +1,4 @@
+{"key":"components/masters/PartyTypeModels.jsx:HisaabPick:button:e8a0dba799d1","file":"components/masters/PartyTypeModels.jsx","owner":"HisaabPick","tag":"button","line":20,"code":"onClick={() => onChange(c.key)}"}
+{"key":"components/masters/PartyTypeModels.jsx:TypeRow:HisaabPick:4d34f826ebd3","file":"components/masters/PartyTypeModels.jsx","owner":"TypeRow","tag":"HisaabPick","line":46,"code":"onChange={change}"}
+{"key":"components/masters/PartyTypeModels.jsx:PartyTypeModelsButton:button:6be369a8b915","file":"components/masters/PartyTypeModels.jsx","owner":"PartyTypeModelsButton","tag":"button","line":56,"code":"onClick={() => setOpen(true)}"}
+{"key":"pages/PartiesPage.js:PartiesPage:HisaabPick:5f75211fc460","file":"pages/PartiesPage.js","owner":"PartiesPage","tag":"HisaabPick","line":565,"code":"onChange={hisaab_model => setNewTypeForm(f => ({ ...f, hisaab_model }))}"}

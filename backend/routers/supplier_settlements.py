@@ -36,6 +36,8 @@ async def change_allocations(payment_id: str, request: AllocationChange,
     from payment_tds import kind_of, ONLY_TDS
     if kind_of(before) == ONLY_TDS and request.allocations:
         raise HTTPException(409, "Only Individual TDS cannot be linked to a bill, salary slip or loan")
+    if before.get("payment_purpose") in ("advance", "deposit") and request.allocations:
+        raise HTTPException(409, "Advance / Jama kisi bill se nahi judta")   # Phase 2.1: same rule as the payment form
     allocations = await resolve_allocations(user, before, request.allocations, exclude_id=payment_id)
     changes = {"allocations": allocations, "bill_references": [a["bill_id"] for a in allocations],
                "checked_status": "unchecked", "updated_by": user["id"],

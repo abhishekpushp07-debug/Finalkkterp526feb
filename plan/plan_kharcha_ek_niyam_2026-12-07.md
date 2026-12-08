@@ -181,7 +181,9 @@ Har pocket ek hi jagah ka niyam badalta hai, taaki card, Insights, Universal Boo
 ### Phase 2 — Har type ka apna hisaab + reports
 Ek model = ek pocket, is kram mein:
 1. **Payment ka prakar Payment / Advance / Jama;** "Jama wapas" entry; card aur Insights par "Jama (wapas lena hai)" drilldown ke saath.
+   - DONE Preview 2026-12-08 (iteration_430 + fixes, 32/32): prakar Payment / Advance / Jama (Payment form + Wallet); "Jama wapas" entry (bank mein, Checking mein, usi din minus); card + site card + owner app line "Jama (wapas lena hai)" sirf jaankari, drill mein Retention aur FD mool alag; Insights #51 type-wise / party-wise. Purane numbers nahi badle (sirf naye TEST jama).
 2. **Challan sirf Supplier;** Party Types mein har type ka "hisaab ka tareeka" (naye types ke liye chunaav).
+   - DONE Preview 2026-12-08: naya challan sirf Supplier (API 409, form mein sirf Supplier; flag CHALLAN_SUPPLIER_ONLY_V27); Parties → "Hisaab ka tareeka" button: har type ka model (system fix; naya type Kaam / Trip / Kiraya / Fees / Govt chunta hai, purane naam se). Koi number nahi badla.
 3. **Transporter:** Trip register → Trip se bill.
 4. **Kiraya:** Kiraya register (istemal) aur Kiraya agreement (har mahine apne aap, Edit button).
 5. **Consultant:** Fee entry aur Fee agreement (har mahine apne aap, Edit button).

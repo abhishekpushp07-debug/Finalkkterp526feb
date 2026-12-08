@@ -98,7 +98,8 @@ export const DepositRefundButton = ({ payment, onDone }) => {
       <Button size="sm" variant="ghost" title="Jama wapas aaya" onClick={e => { e.stopPropagation(); setOpen(true); }} data-testid={`deposit-refund-btn-${payment.id}`}>
         <Undo2 className="w-4 h-4 text-emerald-700" />
       </Button>
-      {open && <DepositRefundDialog payment={payment} open={open} onClose={() => setOpen(false)} onDone={() => { setOpen(false); onDone(); }} />}
+      {/* the dialog sits inside a clickable table row: its clicks must not open the row */}
+      {open && <span onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}><DepositRefundDialog payment={payment} open={open} onClose={() => setOpen(false)} onDone={() => { setOpen(false); onDone(); }} /></span>}
     </>
   );
 };

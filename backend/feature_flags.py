@@ -20,6 +20,7 @@ logger = logging.getLogger("feature_flags")
 # Format: 'FLAG_NAME': ('STATE', 'description', 'date_added')
 # ─────────────────────────────────────────────────────────────────────────────
 FLAG_REGISTRY: dict = {
+    "CHALLAN_SUPPLIER_ONLY_V27":              ("ENABLED",  "Owner 2026-12-07 (Phase 2.2): a new challan is only for a Supplier (maal); other types use their own forms; DISABLED = any party type", "2026-12-08"),
     "SITE_PROFIT_ONE_PASS_V1":                ("ENABLED",  "Speed: per-site profit reads every source once for all sites (same figures); DISABLED = old oracle-per-site path", "2026-11-23"),
     "KHARCHA_SUPPLIER_ADVANCE_INFO_V27":      ("ENABLED",  "Owner 2026-12-07: Advance to Supplier is only shown (sirf jaankari), never in Total Expense / Status / profit; DISABLED = 26 Nov rule", "2026-12-07"),
     "KHARCHA_OLD_PL_MILAAN_V27":              ("ENABLED",  "Owner 2026-12-07 (Kharcha Pocket 6 Milaan): Site-wise P&L and Site Performance take their kharcha from the Current Status card (one number); OFF = old oracle costs", "2026-12-07"),

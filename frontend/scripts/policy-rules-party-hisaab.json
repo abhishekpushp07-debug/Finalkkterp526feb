@@ -1,0 +1,3 @@
+[
+  {"match": ["components/masters/PartyTypeModels.jsx", "TypeRow", "onChange={change}"], "decision": {"permission": "masters.party_type.edit"}}
+]

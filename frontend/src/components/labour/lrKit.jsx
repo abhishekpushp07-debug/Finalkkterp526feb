@@ -53,12 +53,12 @@ export const StateChips = ({ entry, testId }) => {
   );
 };
 
-export const LrShell = ({ title, subtitle, actions, testId, children }) => (
+export const LrShell = ({ title, subtitle, actions, testId, children, eyebrow = 'Contractor · Haazri aur kaam' }) => (
   <div className="-m-4 min-h-screen sm:-m-6" style={{ background: 'linear-gradient(160deg,#fafaf9 0%,#f5f5f4 55%,#fef3c7 140%)' }}>
     <div className="mx-auto max-w-[1400px] space-y-5 px-4 py-6" data-testid={testId}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-700">Contractor · Haazri aur kaam</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-700">{eyebrow}</p>
           <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{title}</h1>
           {subtitle && <p className="mt-1 max-w-3xl text-sm text-slate-600">{subtitle}</p>}
         </div>

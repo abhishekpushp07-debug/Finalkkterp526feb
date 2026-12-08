@@ -158,7 +158,7 @@ const PaymentsPage = () => {
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="payment" entityId={r.id} count={(r.attachments || []).length} />
         <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}`); }}><CreditCard className="w-4 h-4" /></Button>
-        {hasPermission('payment_edit') && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
+        {hasPermission('payment_edit') && r.source_module !== 'deposit_refund' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
         {hasPermission('payment_create') && canRefund(r) && <DepositRefundButton payment={r} onDone={loadPayments} />}
       </div>
     )},

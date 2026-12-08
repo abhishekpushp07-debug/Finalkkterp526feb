@@ -49,9 +49,11 @@ async def edit_wallet_spend(expense_id, req, user):
     leg = await db.roznamcha_entries.find_one({"company_id": cid, "expense_id": expense_id, "entry_type": "DEBIT"}, {"_id": 0})
     if not leg:
         raise HTTPException(409, "Is kharch ki wallet line nahi mili; reviewed reconciliation chahiye")
+    purpose_now = req.payment_purpose if "payment_purpose" in req.model_fields_set else spend.get("payment_purpose")   # not sent = kept
+    kind_now = req.deposit_kind if "deposit_kind" in req.model_fields_set else spend.get("deposit_kind")
     if spend.get("payment_purpose") == "deposit":   # 2.1b: money already back keeps its jama in place
         from deposit_refunds import guard_refunds
-        stays = req.site_id == spend.get("site_id") and ("payment_purpose" not in req.model_fields_set or req.payment_purpose == "deposit")
+        stays = req.site_id == spend.get("site_id") and purpose_now == "deposit"
         await guard_refunds(cid, spend.get("wallet_payment_id"), req.amount if stays else None)
     reason = req.correction_reason.strip()
     if spend.get("checked_status") == "checked" and len(reason) < 3:
@@ -75,7 +77,7 @@ async def edit_wallet_spend(expense_id, req, user):
                  "revision": int(spend.get("revision") or 1) + 1}
     if spend.get("party_id") and {"payment_purpose", "deposit_kind"} & req.model_fields_set:
         from payment_purpose import purpose_fields
-        spend_set.update(purpose_fields(spend.get("party_type"), req.payment_purpose, req.deposit_kind))
+        spend_set.update(purpose_fields(spend.get("party_type"), purpose_now, kind_now))
         leg_set.update({k: spend_set[k] for k in ("payment_purpose", "deposit_kind")})
     deal = {}
     if spend.get("party_id") and ("sc_deal_id" in req.model_fields_set or (spend.get("sc_deal_id") and req.site_id != spend.get("site_id"))):

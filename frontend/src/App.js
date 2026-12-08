@@ -159,6 +159,7 @@ const TdsRegisterPage       = lazyRetry(() => import('./pages/TdsRegisterPage'))
 const StorageUsagePage       = lazyRetry(() => import('./pages/StorageUsagePage'));
 const PcPage                 = lazyRetry(() => import('./pages/PcPage'));
 const LabourRegisterPage     = lazyRetry(() => import('./pages/LabourRegisterPage'));
+const TripRegisterPage       = lazyRetry(() => import('./pages/TripRegisterPage'));
 const SubcontractReportPage  = lazyRetry(() => import('./pages/SubcontractReportPage'));
 const PcFormPage             = lazyRetry(() => import('./pages/PcFormPage'));
 const PcOfficersPage         = lazyRetry(() => import('./pages/PcOfficersPage'));
@@ -457,6 +458,7 @@ function AppRoutes() {
         {/* PC (govt officers): pages are gated by finance.pc.* in pagePolicies */}
         <Route path="pc" element={<PcPage />} />
         <Route path="labour-register" element={<LabourRegisterPage />} />
+        <Route path="trip-register" element={<TripRegisterPage />} />
         <Route path="labour-register/subcontract-report" element={<SubcontractReportPage />} />
         <Route path="pc/new" element={<PcFormPage />} />
         <Route path="pc/officers" element={<PcOfficersPage />} />
