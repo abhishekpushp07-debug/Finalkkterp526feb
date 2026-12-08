@@ -20230,13 +20230,6 @@
     "line": 22,
     "code": "onClick={() => onExport(fmt)}"
   },
-  "pages/InventoryReportsPage.js:SitePick:MultiSelectDropdown:0317a4b0e39c": {
-    "action": "local",
-    "file": "pages/InventoryReportsPage.js",
-    "owner": "SitePick",
-    "line": 45,
-    "code": "onChange={v => onChange(v.length === 1 ? v[0] : '')}"
-  },
   "pages/InventoryReportsPage.js:ValuationReportTab:SitePick:c0b2fdd0d828": {
     "action": "local",
     "file": "pages/InventoryReportsPage.js",
@@ -20271,5 +20264,12 @@
     "owner": "DetailedExport",
     "line": 757,
     "code": "onClick={() => run(fmt)}"
+  },
+  "pages/InventoryReportsPage.js:SitePick:MultiSelectDropdown:5a7af1e3bf6c": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "SitePick",
+    "line": 46,
+    "code": "onChange={v => onChange(v.find(id => id !== selected) || (v.includes(selected) ? selected : ''))}"
   }
 }

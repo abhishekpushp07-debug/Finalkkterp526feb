@@ -1330,3 +1330,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Stale tests re-based (deliberate rule changes / data growth, not code faults): checking pending lists use newest=True (p24b/p25/p26); iter422 advance figure = card (no fixed number); iter421 ledger closing minus un-billed challan rows (Kharcha Pocket 2); trial_checking skips owner retire of old deals; checking_edits treats stock-count approve fields as workflow; iter416 trip budgets re-based (same trip counts measured on pre-refactor code 4d17ee95, so the rise came from Kharcha pockets).
 - 360 px /company-report: measured 0 px overflow now (E item closed).
 
+
+## 2026-12-08 — Speed + night job + report fixes (Preview, iteration_444 100%)
+- Owner app Report check: duplicate Dues Book reads removed (2290 -> 1974 DB trips, ok=True, ~2.5 s).
+- Checking pending: new cursor indexes on bills/payments/challans/expenses/govt_receipts; capped-list note keys in fixed order.
+- Monday mail: new slow_reads counter (reports taking > 3 s, measured at response start, owner-app check excluded, one row per company/week/path, 60-day TTL); top 3 shown in the Monday mail. tests/test_slow_reads_monday_line.py.
+- Night job: monthly book no longer waits 1 h in memory (a restart killed it, leaving 'running' rows in Live); it now starts right after the lender statements. cron start() marks 'running' rows older than 6 h as 'interrupted' (honest, not 'done'). Live RCA: deployer-agent-docs/RCA_88731720-...MD.
+- FIX /inventory/reports: was showing 0 items (read wrong response key / fields, sent object as site id). Now 98 items + total = API; Movement tab by type; Excel/PDF; one site at a time; avg rate 2 decimals.
+- NEW Detailed Reports: Excel/PDF of every record of the open report (all pages; Bills 560 = Count chip, total = summary). Needs reports.export.export.

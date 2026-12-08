@@ -1,5 +1,10 @@
 # SitePe: Roadmap / prioritised backlog
 
+Updated 2026-12-08 (later). DONE in preview: report-check speed (2290 -> 1974 reads), Checking indexes, Monday-mail slow-report line, monthly-book night job fix (no 1 h in-memory wait; old 'running' rows > 6 h -> 'interrupted'), /inventory/reports fixed, Detailed Reports Excel/PDF (all pages).
+NEXT (P0): owner publishes -> agent reads Live (send_to_deployer debug) after the next 1st-of-month night: the monthly-book row must be done, and the 5 old 'running' rows become 'interrupted' at the next night job.
+THEN (P1): brotli + dropdown speed; Site inactive broad tool (audit rows counted as differences); TDS Register PDF, Site Cost Excel/PDF, Real Stock Status export (small, owner may not need); bigger drilldown popups; legacy document/backup tests rewritten for ST7301 (now 32 skipped); route inventory files refresh.
+NOTE: earlier legacy test runs wrote 2 manual backups + 6 command rows + 10 audit rows in a read-only company (preview). Not deleted: owner to decide.
+
 Updated 2026-12-08. DONE in preview: the whole Kharcha ka Ek Niyam programme (Phase 1 pockets 1-6, Phase 2.1-2.8, Phase 3 Cumulative; last reports iteration_437-439).
 NEXT (P0): owner checks Preview -> publish -> agent reads Live only (send_to_deployer debug) for the night jobs line and the agreement cron.
 THEN (P1, /app/plan/plan.md section E, one pocket at a time): Speed (report check cache, Monday-mail slow line, Checking indexes, brotli, dropdown), Site inactive (pre-image proof tool, reports regression), Reports B1 (Excel/PDF + date on remaining reports) and C (bigger drilldown popups), CA buttons screen check, stale tests, S1 console 403, /company-report 360 px overflow.

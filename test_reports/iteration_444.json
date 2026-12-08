@@ -1,0 +1,31 @@
+{
+  "summary": "Tested as the ST7301 owner on the preview URL. Nothing was written: only GET calls and file downloads. (1) The bug from iteration 443 is fixed. Stock Valuation on /inventory/reports shows 98 items and Total Value ₹78,18,365.03, the same as GET /api/inventory/reports/valuation (98 rows, 7818365.03). Picking the single site 'S1 Site 230741' sends ?site_id=4784f552... and shows 22 items / ₹19,685.59, matching the API for that site. (2) Movement tab, date range 2026-11-01 to 2026-12-31, all sites: all 9 rows (entries and qty) and Total In 28,796 / Total Out 249 match the API summary exactly. Site + date together was not tried in the UI. (3) Inventory Excel and PDF work on both tabs: stock_valuation.xlsx/.pdf and stock_movement.xlsx/.pdf. The valuation Excel has a Summary sheet (98 items) and a Detail sheet (123 site lines). No console errors. (4) Detailed Reports: the Bills and Payments reports show the detailed-export-excel and detailed-export-pdf buttons. The files are detailed_bills.xlsx/.pdf (560 rows, matching the Count chip of 560; amount total 11081582.73 = summary total_amount) and detailed_payments.xlsx/.pdf (1142 rows, matching the chip of 1,142; total 6694743.5 = summary). Each export reads every page (6 and 12 pages at limit=100), 1-2 s each. With no records (keyword filter that matches nothing) the page says 'No transactions found' and both buttons are gone. On-screen cards still show ref / date / site / party / amount (e.g. BILL00502/2026-27 · 08 Dec 2026 · S1 Site · TEST Architect p2595290 · ₹14,160.00), and git diff shows cardFacts has the same field order as the old TxnCard code. Other Expenses opens its own source-report view with its own Excel/PDF buttons, so DetailedExport does not appear there (as coded: !sourceReport). (5) Regression: /company-report, /reports, /reports/inventory (10 cards) and /checking (3722 pending, list renders) load with no API 4xx/5xx and no console errors. GET /api/owner-app/v1/check returns 200 with ok=true. (6) tests/test_slow_reads_monday_line.py: 2 passed. New regression file test_inventory_reports_iter444.py: 8 passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InventoryReportsPage SitePick (MultiSelectDropdown)", "issue": "The dropdown lets you tick more than one site, but SitePick turns any choice other than exactly one site into '' (All Sites). Ticking 2 sites quietly resets it to All Sites and shows all 98 items. Either make it a single-select or send the chosen sites to the API.", "selector": "InventoryReportsPage.js line 45", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/inventory/reports", "issues": ["The review asked for testids inventory-reports-page, tab-valuation, tab-movement and site-filter. The page actually uses inventory-reports-title, inventory-tab-valuation, inventory-tab-movement and inventory-{valuation|movement}-export-{excel|pdf}. The site dropdown and the page root have no testid (MultiSelectDropdown gets no testId prop).", "Avg Rate shows up to 6 decimals (₹284.00408, ₹108.154938). Round it to 2.", "The Movement from/to fields use the browser's own date picker (type=date) instead of the app's calendar component."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_inventory_reports_iter444.py", "/app/backend/tests/test_slow_reads_monday_line.py", "/app/test_reports/pytest/iter444.xml"],
+  "action_items": [
+    "Optional: add data-testid to the InventoryReportsPage root and pass a testId to SitePick, e.g. site-filter.",
+    "Optional: make the inventory site picker single-select, or support several sites.",
+    "Optional: round Avg Rate to 2 decimals."
+  ],
+  "critical_code_review_comments": [
+    "Older code, not a regression: cardFacts takes challan_no before bill_no. Challan-linked bills therefore show a CH... ref instead of their BILL no, on screen and in the new export. detailed_bills.xlsx has 560 rows but only 540 different refs. If owners want bill numbers in the bill register, change the order for reportId 'bills'.",
+    "DetailedExport stops after 100 pages x 100 = 10,000 records and does not warn the user if there are more. Consider a toast when pages > 100.",
+    "The export summary groups by 'Type' using the module text, so Payments shows 'reversal', 'refund' and a fallback 'Payments' row. Correct, but the labels mix lower case and title case.",
+    "DetailedReportsPage.js is 950 lines (over the 700-line guideline)."
+  ],
+  "updated_files": ["/app/backend/tests/test_inventory_reports_iter444.py"],
+  "success_rate": {"backend": "100% (10/10)", "frontend": "100% of requested checks"},
+  "seed_data_creation": "None. No writes in any company.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Log in through the UI: fill login-company-code and login-phone, click login-pin and type the PIN (preview PIN is in test_credentials.md). Detailed Reports cards use the testid txn-card-<id>. Select them with '[data-testid^=\"txn-card-\"]:has(> button)', because the plain prefix also matches nested testids. The MultiSelectDropdown popup is the div[style*='z-index: 99999']. ST7301 numbers on 2026-12-08: valuation 98 items / 7818365.03. Movement Nov-Dec: in 28796, out 249. Bills FY 560, Payments FY 1142."
+}

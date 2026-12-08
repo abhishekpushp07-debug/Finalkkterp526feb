@@ -41,8 +41,9 @@ const Empty = ({ icon: Icon, title, text }) => (
   </div>
 );
 
+// One site at a time: a new tick replaces the old one.
 const SitePick = ({ sites, selected, onChange }) => (
-  <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))} selected={selected ? [selected] : []} onChange={v => onChange(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" />
+  <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))} selected={selected ? [selected] : []} onChange={v => onChange(v.find(id => id !== selected) || (v.includes(selected) ? selected : ''))} placeholder="All Sites" allLabel="All Sites" data-testid="inventory-site-filter" />
 );
 
 // Stock Valuation: the stock on hand today, item by item (API: data[] with total_qty / total_value and its site lines).
@@ -62,13 +63,13 @@ const ValuationReportTab = ({ sites }) => {
 
   useEffect(() => { loadReport(); }, [loadReport]);
 
-  const rate = item => (item.total_qty ? item.total_value / item.total_qty : 0);
+  const rate = item => (item.total_qty ? Math.round((item.total_value / item.total_qty) * 100) / 100 : 0);
   const totalQty = report.data.reduce((s, i) => s + (i.total_qty || 0), 0);
   const onExport = fmt => exportSummaryDetail(fmt, {
     filename: 'stock_valuation', title: 'Stock Valuation', period: `As on ${todayText()}`,
     summary: { totals: [['Items', report.data.length], ['Total Value', report.total_value]], head: ['Item', 'Unit', 'Qty', 'Avg Rate', 'Value'],
       rows: report.data.map(i => [i.item_name, i.unit, i.total_qty, rate(i), i.total_value]) },
-    detail: { head: ['Item', 'Site', 'Qty', 'Avg Rate', 'Value'], rows: report.data.flatMap(i => (i.sites || []).map(s => [i.item_name, s.site_name || '', s.quantity, s.avg_rate, s.value])) },
+    detail: { head: ['Item', 'Site', 'Qty', 'Avg Rate', 'Value'], rows: report.data.flatMap(i => (i.sites || []).map(s => [i.item_name, s.site_name || '', s.quantity, Math.round((s.avg_rate || 0) * 100) / 100, s.value])) },
   });
 
   return (
@@ -195,7 +196,7 @@ const InventoryReportsPage = () => {
   const [activeTab, setActiveTab] = useState('valuation');
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+    <div data-testid="inventory-reports-page" className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
         <div className="flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate('/inventory')} data-testid="inventory-reports-back"><ArrowLeft className="w-5 h-5" /></Button>

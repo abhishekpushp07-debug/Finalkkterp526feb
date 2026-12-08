@@ -17,3 +17,4 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - History of every checkpoint (2026-11-19 → 2026-12-08): `/app/memory/PRD_CHECKPOINTS_2026-11_12.md`
 - What was built, by date: `/app/memory/CHANGELOG.md`
 - Backlog: `/app/memory/ROADMAP.md` and `/app/plan/plan.md`
+- 2026-12-08 (later): speed pockets (report check, Checking indexes, Monday slow line), monthly-book night-job fix, /inventory/reports fix, Detailed Reports Excel/PDF. Preview only; last report iteration_444 (100%). Details: CHANGELOG.md, ROADMAP.md.
