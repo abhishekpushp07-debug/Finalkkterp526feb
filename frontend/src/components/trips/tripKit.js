@@ -26,6 +26,13 @@ const agreementApi = base => ({
   close: (id, body) => data(axios.post(`${base}/agreements/${id}/close`, body)),
 });
 export const kirayaApi = { ...bookApi('/api/kiraya-register', '/parties'), agreements: agreementApi('/api/kiraya-register') };
+export const feeApi = {
+  parties: () => data(axios.get('/api/fee-register/parties')).then(d => ({ parties: d.parties || [], rights: d.rights || {} })),
+  entries: params => data(axios.get('/api/fee-register/entries', { params })),
+  entry: id => data(axios.get(`/api/fee-register/entries/${id}`)),
+  save: (body, id) => data(id ? axios.put(`/api/fee-register/entries/${id}`, body) : axios.post('/api/fee-register/entries', body)),
+  agreements: agreementApi('/api/fee-register'),
+};
 
 export const routeText = t => [t.from_place, t.to_place].filter(Boolean).join(' → ') || '—';
 const qty = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 4 });

@@ -22,7 +22,7 @@ from deps import (
 from labour_register import PUBLIC, UNCHECK, clean, number, stamp, today
 from materialization import on_bill_create
 from materialized_changes import on_source_change
-from supplier_settlement import money
+from supplier_settlement import allocated_by_bill, money
 
 MAX_MONTHS = 120
 SYSTEM = {"id": "system", "name": "Apne aap (agreement)"}
@@ -58,6 +58,15 @@ def rate_for(agreement, month):
     return [r for r in agreement["rates"] if r["from_month"] <= month][-1]
 
 
+def amount_now(agreement, last_made):
+    """Running: this month's amount. Closed: the last made month's (a later rate never applies)."""
+    if agreement["status"] == "closed":
+        month = last_made or month_of(agreement["start_date"])
+    else:
+        month = max(month_of(today()), month_of(agreement["start_date"]))
+    return rate_for(agreement, month)["amount"]
+
+
 def can_bill(book, user, action="create"):
     ur.allowed(book, user, action)
     if not ur.rights(book, user)["bill"]:
@@ -78,22 +87,31 @@ def gst_in(value):
     return gst
 
 
+def amounts(amount, gst_percent, label, unit, note):
+    """The money part of a one-line bill (a month of an agreement, a fee entry): line, subtotal, GST, grand total."""
+    gst = money(amount * gst_percent / 100)
+    line = {"item_id": None, "item_name": label, "unit": unit, "rate": amount, "quantity": 1.0, "amount": amount, "description": note,
+            "tax_percent": 0.0, "tax_amount": 0.0, "total_amount": amount, "track_inventory": False}
+    return {"line_items": [line], "subtotal": amount, "total_amount": amount, "gst_percent": gst_percent, "gst_amount": gst, "tax_amount": gst,
+            "grand_total": money(amount + gst), "is_audit": gst > 0}
+
+
+def one_line_bill(head, day, bill_type, by, now, money_part):
+    """A bill that is its own source: head = company, site, project, party, party_type, source fields; Checking like every bill."""
+    return {"id": str(uuid4()), "bill_date": day, "due_date": day, "bill_type": bill_type, "source_challan_id": None,
+            "document_type": "external_purchase", "discount_type": "flat", "discount_value": 0.0, "discount_amount": 0.0, "transport_charge": 0.0,
+            "labour_charge": 0.0, "other_charge": 0.0, "rounding_adjustment": 0.0, "supplier_invoice_no": None, "attachments": [], "challan_refs": [],
+            "checked_status": "unchecked", "physical_receipt_date": day, "created_by": by["id"], "created_by_name": by.get("name", ""),
+            "created_at": now, "updated_at": now, **head, **money_part}
+
+
 def month_bill(agreement, month, day, bill_type, now):
     rate = rate_for(agreement, month)
-    gst = money(rate["amount"] * rate["gst_percent"] / 100)
     label = f"{agreement['item']} · {calendar.month_abbr[int(month[5:])]} {month[:4]}"
-    line = {"item_id": None, "item_name": label, "unit": "mahina", "rate": rate["amount"], "quantity": 1.0, "amount": rate["amount"],
-            "description": agreement["name"], "tax_percent": 0.0, "tax_amount": 0.0, "total_amount": rate["amount"], "track_inventory": False}
-    return {"id": str(uuid4()), "company_id": agreement["company_id"], "bill_date": day, "due_date": day, "bill_type": bill_type,
-            "site_id": agreement["site_id"], "project_id": agreement.get("project_id"), "party_id": agreement["party_id"],
-            "party_type": agreement["party_type"], "source_challan_id": None, "document_type": "external_purchase", "source": "agreement",
-            "agreement_id": agreement["id"], "agreement_no": agreement["agreement_no"], "agreement_month": month, "agreement_model": agreement["model"],
-            "line_items": [line], "subtotal": rate["amount"], "total_amount": rate["amount"], "discount_type": "flat", "discount_value": 0.0,
-            "discount_amount": 0.0, "transport_charge": 0.0, "labour_charge": 0.0, "other_charge": 0.0, "gst_percent": rate["gst_percent"],
-            "gst_amount": gst, "tax_amount": gst, "grand_total": money(rate["amount"] + gst), "rounding_adjustment": 0.0, "supplier_invoice_no": None,
-            "remarks": f"{agreement['name']} {agreement['agreement_no']}: {label}", "attachments": [], "challan_refs": [],
-            "checked_status": "unchecked", "is_audit": gst > 0, "physical_receipt_date": day, "created_by": SYSTEM["id"],
-            "created_by_name": SYSTEM["name"], "created_at": now, "updated_at": now}
+    head = {k: agreement.get(k) for k in ("company_id", "site_id", "project_id", "party_id", "party_type")}
+    head |= {"source": "agreement", "agreement_id": agreement["id"], "agreement_no": agreement["agreement_no"], "agreement_month": month,
+             "agreement_model": agreement["model"], "remarks": f"{agreement['name']} {agreement['agreement_no']}: {label}"}
+    return one_line_bill(head, day, bill_type, SYSTEM, now, amounts(rate["amount"], rate["gst_percent"], label, "mahina", agreement["name"]))
 
 
 async def catch_up(agreement, upto=None):
@@ -174,7 +192,7 @@ async def load(book, user, agreement_id):
         raise HTTPException(404, "Agreement nahi mila")
     assert_site_access(user, doc["site_id"])
     rows = await months(user["company_id"], doc["id"])
-    return {**doc, "amount_now": rate_for(doc, max(month_of(today()), month_of(doc["start_date"])))["amount"],
+    return {**doc, "amount_now": amount_now(doc, rows[-1]["agreement_month"] if rows else None),
             "months": rows, "months_total": money(sum(r.get("grand_total") or 0 for r in rows if r.get("checked_status") != "rejected"))}
 
 
@@ -191,8 +209,7 @@ async def listing(book, user, status=None, party_id=None):
     counts = {r["_id"]: r for r in await db.bills.aggregate([
         {"$match": {"company_id": user["company_id"], "agreement_id": {"$in": [r["id"] for r in rows]}}},
         {"$group": {"_id": "$agreement_id", "n": {"$sum": 1}, "last": {"$max": "$agreement_month"}}}]).to_list(None)} if rows else {}
-    now = month_of(today())
-    return [{**r, "amount_now": rate_for(r, max(now, month_of(r["start_date"])))["amount"], "months_made": counts.get(r["id"], {}).get("n", 0),
+    return [{**r, "amount_now": amount_now(r, counts.get(r["id"], {}).get("last")), "months_made": counts.get(r["id"], {}).get("n", 0),
              "last_month": counts.get(r["id"], {}).get("last")} for r in rows]
 
 
@@ -217,12 +234,21 @@ async def edit_month(book, user, agreement_id, month, body):
     amount = money_in(body.amount)
     if amount == before["subtotal"] and before.get("checked_status") != "rejected":
         raise HTTPException(409, "Kuch badla nahi hai")
-    gst = money(amount * float(before.get("gst_percent") or 0) / 100)
-    line = {**before["line_items"][0], "rate": amount, "amount": amount, "total_amount": amount}
+    line = before["line_items"][0]
+    part = amounts(amount, float(before.get("gst_percent") or 0), line["item_name"], line["unit"], line.get("description"))
+    return await rewrite_bill(user, before, part, reason)
+
+
+async def rewrite_bill(user, before, change, reason):
+    """Edit of a bill that is its own source: back to Checking, the change kept in edits[] and the audit; never below what is paid."""
+    cid = user["company_id"]
+    paid = (await allocated_by_bill(cid, [before["id"]])).get(before["id"], 0)
+    if paid and (paid > change.get("grand_total", before["grand_total"]) or change.get("party_id", before["party_id"]) != before["party_id"]
+                 or change.get("site_id", before["site_id"]) != before["site_id"]):
+        raise HTTPException(409, f"Is bill par {paid} ki payment judi hai; rakam usse kam ya party / site badal nahi sakti")
     now = stamp()
-    change = {"line_items": [line], "subtotal": amount, "total_amount": amount, "gst_amount": gst, "tax_amount": gst, "grand_total": money(amount + gst),
-              "checked_status": "unchecked", "updated_at": now, "updated_by": user["id"]}
-    edit = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "reason": reason, "from": before["subtotal"], "to": amount,
+    change = {**change, "checked_status": "unchecked", "updated_at": now, "updated_by": user["id"]}
+    edit = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "reason": reason, "from": before["subtotal"], "to": change.get("subtotal", before["subtotal"]),
             "was_status": before.get("checked_status") or "unchecked"}
     await db.bills.update_one({"company_id": cid, "id": before["id"]}, {"$set": change, "$unset": UNCHECK, "$push": {"edits": edit}})
     after = {**before, **change, "edits": [*(before.get("edits") or []), edit]}
@@ -243,10 +269,14 @@ async def change_rate(book, user, agreement_id, body):
     first = next_month(made[-1]) if made else month_of(agreement["start_date"])
     if body.from_month < first:
         raise HTTPException(409, f"{body.from_month} ka mahina ban chuka hai; uski rakam 'Edit' se badliye. Nayi rakam {first} ya baad se lagegi")
+    amount, gst = money_in(body.amount), gst_in(body.gst_percent)
+    current = rate_for(agreement, body.from_month)
+    if current["amount"] == amount and current["gst_percent"] == gst:
+        raise HTTPException(409, f"{body.from_month} se yahi rakam pehle se hai")
     now = stamp()
-    rate = {"from_month": body.from_month, "amount": money_in(body.amount), "gst_percent": gst_in(body.gst_percent), "at": now,
+    rate = {"from_month": body.from_month, "amount": amount, "gst_percent": gst, "at": now,
             "by": user["id"], "by_name": user.get("name", ""), "reason": ur.reason_of(body.reason)}
-    rates = sorted([r for r in agreement["rates"] if r["from_month"] != body.from_month] + [rate], key=lambda r: r["from_month"])
+    rates = sorted([*agreement["rates"], rate], key=lambda r: (r["from_month"], r["at"]))      # history kept; the latest row of a month wins
     await db.agreements.update_one({"company_id": user["company_id"], "id": agreement["id"]}, {"$set": {"rates": rates, "updated_at": now}})
     await create_audit_log(user["company_id"], "agreements", agreement["id"], "rate_change", user["id"], user.get("name", ""),
                            before_data=agreement, after_data={**agreement, "rates": rates})
@@ -278,9 +308,10 @@ async def close(book, user, agreement_id, body):
 
 
 async def run_night(run_id=None):
-    """Nightly catch-up for every active agreement (and a just-closed one's last months)."""
-    made = 0
-    async for agreement in db.agreements.find({"status": {"$in": ["active", "closed"]}}, PUBLIC):
+    """Nightly catch-up for every active agreement, and a closed one whose end date can still bring a month."""
+    from datetime import timedelta
+    made, since = 0, (date.fromisoformat(today()) - timedelta(days=40)).isoformat()
+    async for agreement in db.agreements.find({"$or": [{"status": "active"}, {"status": "closed", "end_date": {"$gte": since}}]}, PUBLIC):
         try:
             made += await catch_up(agreement)
         except Exception:      # one company's lock or bad row never stops the rest

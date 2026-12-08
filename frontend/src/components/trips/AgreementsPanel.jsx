@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CalendarClock, Loader2, Lock, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatCurrency, formatDate } from '../../services/api';
@@ -11,7 +12,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const monthText = m => (m ? `${MONTHS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}` : '—');
 const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 const CHECK = { checked: ['Checked', 'bg-emerald-50 text-emerald-800'], rejected: ['Rejected', 'bg-rose-50 text-rose-700'], second_opinion: ['Second opinion', 'bg-amber-50 text-amber-800'] };
-const Chip = ({ status, testId }) => {
+export const CheckChip = ({ status, testId }) => {
   const [label, cls] = CHECK[status] || ['Checking me', 'bg-slate-100 text-slate-700'];
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${cls}`} data-testid={testId}>{label}</span>;
 };
@@ -71,7 +72,7 @@ const MonthRow = ({ cfg, api, agreementId, row, canEdit, onDone }) => {
       <td className="px-3 py-2 tabular-nums text-slate-700">{formatDate(row.bill_date)}</td>
       <td className="px-3 py-2 font-mono text-xs text-slate-700">{row.bill_no}</td>
       <td className={`px-3 py-2 text-right font-black tabular-nums ${row.checked_status === 'rejected' ? 'text-slate-400 line-through' : 'text-slate-900'}`} data-testid={`${cfg.p}-month-amount-${id}`}>{formatCurrency(row.grand_total)}</td>
-      <td className="px-3 py-2"><Chip status={row.checked_status} testId={`${cfg.p}-month-state-${id}`} />{row.edits?.length > 0 && <span className="ml-1 text-[11px] text-slate-500">· {row.edits.length} badlaav</span>}</td>
+      <td className="px-3 py-2"><CheckChip status={row.checked_status} testId={`${cfg.p}-month-state-${id}`} />{row.edits?.length > 0 && <span className="ml-1 text-[11px] text-slate-500">· {row.edits.length} badlaav</span>}</td>
       <td className="px-3 py-2 text-right">{canEdit && !edit && <button type="button" onClick={() => setEdit({ amount: String(row.subtotal), reason: '' })}
         className="inline-flex items-center gap-1 rounded-full border border-slate-300 px-2 py-0.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50" data-testid={`${cfg.p}-month-edit-${id}`}><Pencil className="h-3 w-3" />Edit</button>}</td>
     </tr>
@@ -112,8 +113,11 @@ const Facts = ({ a }) => (
 const Rates = ({ cfg, rates }) => (
   <div className="space-y-1" data-testid={`${cfg.p}-rates`}>
     <p className="text-sm font-bold text-slate-800">Rakam ka itihaas</p>
-    {rates.map(r => <p key={`${r.from_month}-${r.at}`} className="text-sm text-slate-700" data-testid={`${cfg.p}-rate-${r.from_month}`}>
-      {monthText(r.from_month)} se <b>{formatCurrency(r.amount)}</b>{r.gst_percent > 0 && ` + GST ${r.gst_percent}%`} · <span className="text-slate-500">{r.by_name} · {r.reason}</span></p>)}
+    {rates.map((r, i) => {
+      const replaced = rates.slice(i + 1).some(x => x.from_month === r.from_month);
+      return <p key={`${r.from_month}-${r.at}`} className={`text-sm ${replaced ? 'text-slate-400 line-through' : 'text-slate-700'}`} data-testid={`${cfg.p}-rate-${r.from_month}-${i}`}>
+        {monthText(r.from_month)} se <b>{formatCurrency(r.amount)}</b>{r.gst_percent > 0 && ` + GST ${r.gst_percent}%`} · <span className="text-slate-500">{r.by_name} · {r.reason}</span></p>;
+    })}
   </div>
 );
 
@@ -188,7 +192,9 @@ export const AgreementsPanel = ({ book, parties, sites, rights }) => {
   const [status, setStatus] = useState('active');
   const [rows, setRows] = useState(null);
   const [adding, setAdding] = useState(false);
-  const [openId, setOpenId] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const [openId, setOpenId] = useState(params.get('agreement'));
+  const closeDetail = () => { setOpenId(null); if (params.get('agreement')) setParams({ view: 'agreements' }, { replace: true }); };
   const load = useCallback(() => api.list(status ? { status } : {}).then(d => setRows(d.agreements)).catch(e => toast.error(errText(e, 'Agreements load nahi hue'))), [api, status]);
   useEffect(() => { load(); }, [load]);
   return (
@@ -203,7 +209,7 @@ export const AgreementsPanel = ({ book, parties, sites, rights }) => {
       </div>
       {rows === null ? <div className="flex justify-center py-14"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div> : <List cfg={cfg} rows={rows} onOpen={setOpenId} />}
       <NewAgreement cfg={cfg} api={api} open={adding} parties={parties} sites={sites} onClose={() => setAdding(false)} onDone={a => { setAdding(false); load(); setOpenId(a.id); }} />
-      <Detail cfg={cfg} api={api} id={openId} rights={rights} onClose={() => setOpenId(null)} onChanged={load} />
+      <Detail cfg={cfg} api={api} id={openId} rights={rights} onClose={closeDetail} onChanged={load} />
     </div>
   );
 };

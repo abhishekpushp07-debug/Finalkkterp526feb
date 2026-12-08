@@ -1259,3 +1259,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   meter_start/end/used) + routers/kiraya_register.py (/api/kiraya-register/*), route policies operations.kiraya_register.*, Checking 'Kiraya'.
   UI: components/trips/usageBooks.jsx (TRIP_BOOK, KIRAYA_BOOK), UsageRegister.jsx, UsageForm, UsageBillDialog; pages/KirayaRegisterPage.js.
   Tests: tests/test_p24_kiraya_register.py (3), T1 tests/test_p24_t1_iter432.py (12).
+
+## 2026-12-08 — Phase 2.4b Kiraya agreement (Preview)
+- backend/agreements.py (generic monthly-agreement engine, model kiraya now, fees next): create, catch_up (unique bills index agreement_month_once), edit_month (reason, back to Checking, allocation guard), change_rate (history kept, latest row of a month wins, same amount 409), close, run_night (via lender-statements cron; no free cron slot).
+- routes /api/kiraya-register/agreements* (6, route policies operations.kiraya_register.*, mutations also need bill rights).
+- Month bills: source=agreement; PUT /api/bills and adjustments refused (corrections.protect_linked_invoice, transactions).
+- Frontend: UsageRegister views/tabs; components/trips/AgreementsPanel.jsx; KirayaRegisterPage tab 'Agreement (har mahine)'.
+- Tests: test_p24b_kiraya_agreement.py (3), T1 test_p24b_t1_iter433.py (11).

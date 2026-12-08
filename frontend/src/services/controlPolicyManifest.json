@@ -535,14 +535,6 @@
     "line": 66,
     "code": "onClick={() => navigate(`/bills/new?adjustment_of=${id}`)}"
   },
-  "pages/BillDetailPage.js:BillDetailPage:Button:03a967c9a500": {
-    "action": "navigate",
-    "destination": "/bills/${id}/edit",
-    "file": "pages/BillDetailPage.js",
-    "owner": "BillDetailPage",
-    "line": 69,
-    "code": "onClick={() => navigate(`/bills/${id}/edit`)}"
-  },
   "pages/BillDetailPage.js:BillDetailPage:button:46c7d5c3857e": {
     "action": "navigate",
     "destination": "/challans/${bill.source_challan_id}",
@@ -20623,5 +20615,82 @@
     "owner": "Tabs",
     "line": 101,
     "code": "onClick={() => onPick(k)}"
+  },
+  "components/fees/FeeForm.jsx:Pick:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/fees/FeeForm.jsx",
+    "owner": "Pick",
+    "line": 20,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/fees/FeeForm.jsx:input:input:223ec1b85b28": {
+    "action": "local",
+    "file": "components/fees/FeeForm.jsx",
+    "owner": "input",
+    "line": 41,
+    "code": "onChange={e => set({ [k]: e.target.value })}"
+  },
+  "components/fees/FeeForm.jsx:FeeForm:Pick:43e4a8333881": {
+    "action": "local",
+    "file": "components/fees/FeeForm.jsx",
+    "owner": "FeeForm",
+    "line": 48,
+    "code": "onChange={v => set({ site_id: v })}"
+  },
+  "components/fees/FeeForm.jsx:FeeForm:Pick:b9cfe482326a": {
+    "action": "local",
+    "file": "components/fees/FeeForm.jsx",
+    "owner": "FeeForm",
+    "line": 49,
+    "code": "onChange={v => set({ party_id: v })}"
+  },
+  "components/fees/FeeForm.jsx:FeeForm:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/fees/FeeForm.jsx",
+    "owner": "FeeForm",
+    "line": 65,
+    "code": "onClick={onClose}"
+  },
+  "components/fees/FeeForm.jsx:FeeForm:Button:66c8bf31338a": {
+    "permission": "finance.bill.create",
+    "file": "components/fees/FeeForm.jsx",
+    "owner": "FeeForm",
+    "line": 66,
+    "code": "onClick={save}"
+  },
+  "components/fees/FeeEntries.jsx:Row:tr:316457acf08b": {
+    "action": "local",
+    "file": "components/fees/FeeEntries.jsx",
+    "owner": "Row",
+    "line": 31,
+    "code": "onClick={() => onOpen(e)}"
+  },
+  "components/fees/FeeEntries.jsx:pick:select:cc72e7c449f5": {
+    "action": "local",
+    "file": "components/fees/FeeEntries.jsx",
+    "owner": "pick",
+    "line": 67,
+    "code": "onChange={e => setF({ ...f, [key]: e.target.value })}"
+  },
+  "components/fees/FeeEntries.jsx:FeeEntries:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "components/fees/FeeEntries.jsx",
+    "owner": "FeeEntries",
+    "line": 75,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "components/fees/FeeEntries.jsx:FeeEntries:Button:d7eef00bfb30": {
+    "action": "local",
+    "file": "components/fees/FeeEntries.jsx",
+    "owner": "FeeEntries",
+    "line": 76,
+    "code": "onClick={() => setForm({})}"
+  },
+  "pages/BillDetailPage.js:BillDetailPage:Button:64a5eab54f7d": {
+    "action": "navigate",
+    "file": "pages/BillDetailPage.js",
+    "owner": "BillDetailPage",
+    "line": 83,
+    "code": "onClick={() => navigate(billSourceUrl(bill) || `/bills/${id}/edit`)}"
   }
 }

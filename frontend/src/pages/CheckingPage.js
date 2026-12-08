@@ -31,6 +31,7 @@ import { PHOTO_MODULES } from '../services/documentPipeline';
 import { DriveFilePeek } from '../components/drive/DriveFilePeek';
 import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker } from '../services/makerChecker';
 import { FirstOpinion } from '../components/checking/FirstOpinion';
+import { billSourceUrl } from '../components/trips/BillSourceCard';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -163,7 +164,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
 
   // Edit routes
   const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, pc_entries:`/pc/${entry.id}/edit`, labour_register:`/labour-register?open=${entry.id}`, trip_register:`/trip-register?open=${entry.id}`, kiraya_register:`/kiraya-register?open=${entry.id}` };
-  const editUrl = editRoutes[entry._module];
+  const editUrl = (entry._module === 'bills' && billSourceUrl(entry)) || editRoutes[entry._module];
 
   // On mount: parallel — (1) call /open for timer, (2) fetch detail
   useEffect(() => {

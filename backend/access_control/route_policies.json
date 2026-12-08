@@ -9818,5 +9818,104 @@
   "feature": "kiraya_register",
   "action": "edit",
   "endpoint": "routers.kiraya_register.close_agreement"
+ },
+ "GET /api/fee-register/parties": {
+  "kind": "business",
+  "permission": "operations.fee_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "view",
+  "endpoint": "routers.fee_register.fee_parties"
+ },
+ "GET /api/fee-register/entries": {
+  "kind": "business",
+  "permission": "operations.fee_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "view",
+  "endpoint": "routers.fee_register.list_fee_entries"
+ },
+ "GET /api/fee-register/entries/{bill_id}": {
+  "kind": "business",
+  "permission": "operations.fee_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "view",
+  "endpoint": "routers.fee_register.get_fee_entry"
+ },
+ "POST /api/fee-register/entries": {
+  "kind": "business",
+  "permission": "operations.fee_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "create",
+  "endpoint": "routers.fee_register.create_fee_entry"
+ },
+ "PUT /api/fee-register/entries/{bill_id}": {
+  "kind": "business",
+  "permission": "operations.fee_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "edit",
+  "endpoint": "routers.fee_register.edit_fee_entry"
+ },
+ "GET /api/fee-register/agreements": {
+  "kind": "business",
+  "permission": "operations.fee_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "view",
+  "endpoint": "routers.fee_register.list_fee_agreements"
+ },
+ "POST /api/fee-register/agreements": {
+  "kind": "business",
+  "permission": "operations.fee_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "create",
+  "endpoint": "routers.fee_register.create_fee_agreement"
+ },
+ "GET /api/fee-register/agreements/{agreement_id}": {
+  "kind": "business",
+  "permission": "operations.fee_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "view",
+  "endpoint": "routers.fee_register.get_fee_agreement"
+ },
+ "PUT /api/fee-register/agreements/{agreement_id}/months/{month}": {
+  "kind": "business",
+  "permission": "operations.fee_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "edit",
+  "endpoint": "routers.fee_register.edit_fee_agreement_month"
+ },
+ "POST /api/fee-register/agreements/{agreement_id}/rate": {
+  "kind": "business",
+  "permission": "operations.fee_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "edit",
+  "endpoint": "routers.fee_register.change_fee_agreement_rate"
+ },
+ "POST /api/fee-register/agreements/{agreement_id}/close": {
+  "kind": "business",
+  "permission": "operations.fee_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "fee_register",
+  "action": "edit",
+  "endpoint": "routers.fee_register.close_fee_agreement"
  }
 }

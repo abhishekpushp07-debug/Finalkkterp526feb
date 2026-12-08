@@ -8,7 +8,7 @@ const NAMES = {
   site_transfers_v2: 'Site Transfers', p2_deals: 'P2 Deals', p2_receipts: 'P2 Collections', salary_slips: 'Salary Slips', salary_staff: 'Salary Staff',
   salary_payments: 'Salary Payments', loans_v2: 'Loans', staff_advances: 'Advances', other_income: 'Other Income', roznamcha_wallets: 'Wallets',
   roznamcha_entries: 'Wallet Entries', roznamcha_expenses: 'Wallet Kharch', pc_entries: 'PC Entries', pc_officers: 'PC Officers',
-  labour_register: 'Labour Register', trip_register: 'Trip Register', kiraya_register: 'Kiraya Register', monthly_budgets: 'Budget', special_expenses: 'Special Expenses', parties: 'Parties', items: 'Items',
+  labour_register: 'Labour Register', trip_register: 'Trip Register', kiraya_register: 'Kiraya Register', agreements: 'Agreement (har mahine)', monthly_budgets: 'Budget', special_expenses: 'Special Expenses', parties: 'Parties', items: 'Items',
   sites: 'Sites', projects: 'Projects', bank_accounts: 'Banks', users: 'Users', designations: 'Designations', opening_balances: 'Opening Balances',
   stock_transactions: 'Stock Entries', inventory_stock: 'Stock',
 };

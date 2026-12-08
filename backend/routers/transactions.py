@@ -525,7 +525,11 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             raise HTTPException(409, "Rejected bill ka adjustment nahi banta; pehle bill Edit karke Checking se pass karaiye")
         if not adjustment_parent or adjustment_parent["site_id"] != request.site_id or adjustment_parent["party_id"] != request.party_id:
             raise HTTPException(400, "Adjustment must preserve its source supplier and site")
-        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill") or usage_bill(adjustment_parent) or adjustment_parent.get("agreement_id"):
+        if adjustment_parent.get("source") == "fee_entry":
+            raise HTTPException(409, "Fee entry ka adjustment nahi banta; Fee Register me 'Edit' se badliye")
+        if adjustment_parent.get("agreement_id"):
+            raise HTTPException(409, f"Agreement {adjustment_parent.get('agreement_no') or ''} ke mahine ka adjustment nahi banta; rakam Agreement screen ke 'Edit' se badliye")
+        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill") or usage_bill(adjustment_parent):
             raise HTTPException(409, "Labour Register se bane bill ka adjustment nahi banta; register entries hi iska aadhaar hain")
         if len((request.correction_reason or "").strip()) < 3:
             raise HTTPException(400, "A linked adjustment needs a correction reason")

@@ -774,4 +774,5 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - 2.2: naya challan sirf Supplier (flag CHALLAN_SUPPLIER_ONLY_V27); Parties → "Hisaab ka tareeka" (system fix; naya type Kaam/Trip/Kiraya/Fees/Govt).
 - 2.3: Trip Register /trip-register (trips of Trip-model types, katauti, Dohra bhaada warning, Checking) + 'Trip se bill' (one bill per site, same transporter bill no).
 - 2.4a: Kiraya Register /kiraya-register (istemal, meter, katauti, Checking) + 'Register se bill' (report iteration_432). Trip + Kiraya share usage_register engine.
-- Next: Phase 2 pocket 4b (Kiraya agreement: har mahine apne aap 'dena hai', Edit button, itihaas).
+- 2.4b: Kiraya agreement (tab on /kiraya-register?view=agreements): har mahine apne aap 'dena hai' (bill), month Edit with reason, aage ki rakam, band karo; nightly via lender-statements cron (report iteration_433).
+- Next: Phase 2 pocket 5 (Consultant: Fee entry khud bill + Fee agreement on the same agreements engine).

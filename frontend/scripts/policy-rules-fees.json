@@ -1,0 +1,3 @@
+[
+  {"match": ["components/fees/FeeForm.jsx", "FeeForm|", "onClick={save}"], "decision": {"permission": "finance.bill.create"}}
+]

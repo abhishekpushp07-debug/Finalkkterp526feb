@@ -450,6 +450,8 @@ from routers.trip_register import router as trip_register_router
 app.include_router(trip_register_router)
 from routers.kiraya_register import router as kiraya_register_router
 app.include_router(kiraya_register_router)
+from routers.fee_register import router as fee_register_router
+app.include_router(fee_register_router)
 
 from routers.subcontracts import router as subcontracts_router
 app.include_router(subcontracts_router)
@@ -892,6 +894,8 @@ async def command_and_settlement_indexes():
     await kiraya_indexes()
     from agreements import ensure_indexes as agreement_indexes
     await agreement_indexes()
+    from fee_register import ensure_indexes as fee_indexes
+    await fee_indexes()
     from labour_deals import ensure_indexes as deal_indexes
     await deal_indexes()
     from subcontracts import ensure_indexes as subcontract_indexes

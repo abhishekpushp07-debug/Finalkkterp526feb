@@ -1,0 +1,39 @@
+{
+  "summary": "Phase 2.4b Kiraya agreement (har mahine apne aap) tested end-to-end in ST7301 (preview only, no deploy, cron endpoint NOT called). New file tests/test_p24b_t1_iter433.py: 11/11 pass. Covered: create validation (subcontractor/end<start/no site/no item/bad date -> 400; amount 0 / GST 30 -> 422), start 2026-07-31 makes exactly Jul..Nov with bill_date 31/31/30/31/30 (Dec 31 not yet), grand_total = amount+GST, source=agreement, created_by=system, unchecked; total_expense unchanged; unique partial index agreement_month_once; future start -> 0 months, months_made 0; month Edit (reason<3 ->400, month not made / bad month ->404, OK -> line/subtotal/GST/grand_total + edits[] + unchecked, same amount ->409); PUT /api/bills on month bill -> 409 'Agreement'; adjustment POST /api/bills -> 409 and nothing saved; rate change (made / earlier month ->409, bad format ->400, short reason ->400, later month twice -> rates [20000,25000], no month doubled, each month count==1 in DB); Checking pending contains month bill; 2-checker final Reject -> months_total drops; Edit with SAME amount on rejected month re-sends (200, unchecked) and total restored; close (before last bill_date ->409, before start ->400, short reason ->400, OK -> closed + close_reason, twice ->409, rate after close ->409); list ?status/?party_id with months_made/last_month; party ledger shows month bill_no; checker 9111107303 and supervisor 9111107302 -> 403 on list/create/edit/close. Regression: test_p24b_kiraya_agreement.py + test_p24_t1_iter432.py + test_p23_t1_iter431.py = 28/28 pass. UI (Playwright, 1920x1080): kr-tab-register / kr-tab-agreements tabs, ?view=agreements deep link, ka-filter-status (Chalu/Band/Sab), ka-new-modal full form -> KA00007 made with 2 months (Oct 15, Nov 15) and detail opens, month Edit inline (save disabled without reason) -> Nov 11,800 and total updated, rate box (month input) -> rate history 2 rows, close box -> ka-closed-note and rate/close buttons hidden. Kiraya usage register tab and Trip Register render as before, no page errors. Cron wiring and run_night reviewed by code only.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/bills (adjustment_of_bill_id = agreement month bill)", "issue": "Correctly refused with 409, but message says 'Labour Register se bane bill ka adjustment nahi banta; register entries hi iska aadhaar hain' - wrong for an Agreement month (should point to the Agreement Edit button)."},
+      {"endpoint": "POST /api/kiraya-register/agreements/{id}/rate", "issue": "When from_month equals an existing rate's from_month (e.g. future agreement with 0 months, from_month = start month), the old rate row (incl. the original 'Agreement bana' row) is silently replaced, so the rate history (itihaas) is lost. Verified: KA00006 rates became only [('2027-01', 6000, new reason)]. Owner rule says itihaas rehta hai."},
+      {"endpoint": "GET /agreements, GET /agreements/{id} (amount_now)", "issue": "For a CLOSED agreement amount_now shows a later rate whose month will never be made (KA00007 closed 08 Dec with Dec rate 13,000 -> 'Abhi ki rakam' / 'Mahine ki rakam' shows 13,000; KA00005 shows 25,000). Should show the last made month's rate (or '-') once closed."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ka-detail-modal (closed agreement)", "issues": ["Abhi ki rakam shows a never-applied future rate after close (see backend minor)", "Edit buttons still shown on months of a closed agreement - fine if intended, but no hint that agreement is band near the table"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p24b_t1_iter433.py", "/app/test_reports/pytest/p24b_t1_iter433.xml", "/app/test_reports/pytest/p24b_regress_iter433.xml"],
+  "action_items": [
+    "Fix adjustment-refusal message for agreement month bills in routers/transactions.py (~line 528) to mention Agreement / Edit button",
+    "change_rate: do not drop an existing rate row with the same from_month; keep history (e.g. append and use latest 'at' per month, or mark replaced)",
+    "amount_now for closed agreements: use rate of last made month (or end month) instead of max(today, start) month"
+  ],
+  "critical_code_review_comments": [
+    "agreements.edit_month has no guard against payments already allocated to the month bill: lowering the amount below what was paid (or editing a paid month) is allowed and sends it back to unchecked - consider a check like other bill-correction paths (paid/allocated amount).",
+    "catch_up / edit_month do not check any accounting period lock / financial-year close before inserting or changing month bills dated in the past (run_night could insert a bill dated in a locked period). Confirm with existing lock helpers.",
+    "catch_up calls get_next_number before insert; on DuplicateKeyError the bill number is consumed -> gap in BILL numbering (rare race).",
+    "run_night iterates all closed agreements forever (each does a bills find). Fine now; consider skipping closed agreements whose end_date month already made.",
+    "Site-scope: listing uses ur.site_ids_of and load/live use assert_site_access (code OK) but could not be exercised live because the only site-scoped user (9111107302) has no kiraya view right (403).",
+    "cron_jobs.py wiring: start(agreement_night, '<run>:agreements' | 'agreement-months', 'agreement-months') matches run_night(run_id) signature - OK (not executed)."
+  ],
+  "updated_files": ["/app/backend/tests/test_p24b_t1_iter433.py"],
+  "success_rate": {"backend": "100% (11/11 new + 28/28 regression)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "ST7301 only, party 'TEST Kiraya p2492212', site S1 Site: agreements KA00003 (active, Jul-Nov, Aug edited, Dec rate 25000), KA00004 (future 2027-01-15), KA00005 (closed 2026-12-05, Sep rejected then re-sent), KA00006 (future, rate replaced), KA00007 (UI, Oct-Nov, closed 2026-12-08); plus month bills BILL00445..BILL00454 range, a few rejected/re-sent. Regression suites also added their usual TEST entries/agreements. Nothing deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run tests/test_p24b_t1_iter433.py (-p no:xdist; ~90s incl. two 31s checker waits) - each run creates 2 new TEST agreements. Site-scope of agreements needs a site-scoped user with operations.kiraya_register.view to verify. Cron endpoint intentionally not called.",
+  "test_credentials": "From /app/memory/test_credentials.md: ST7301 owner 9111107301, checkers 9111107303/9111107304, supervisor 9111107302; PIN via preview_pin()."
+}

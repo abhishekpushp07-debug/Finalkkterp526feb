@@ -95,7 +95,7 @@ const Entries = ({ book, sites, parties, onOpen, version }) => {
 };
 
 // One usage register screen (Trip, Kiraya): the list with tiles and filters, the entry form, and 'Register se bill'.
-const Tabs = ({ book, views, view, onPick }) => (
+export const Tabs = ({ book, views, view, onPick }) => (
   <div className="inline-flex rounded-full border border-slate-200 bg-white p-1" data-testid={`${book.p}-tabs`}>
     {[['register', book.registerTab], ...views.map(v => [v.key, v.label])].map(([k, label]) => (
       <button key={k} type="button" onClick={() => onPick(k)} data-testid={`${book.p}-tab-${k}`}

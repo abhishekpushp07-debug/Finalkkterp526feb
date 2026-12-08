@@ -23,6 +23,7 @@ import { InvoiceGroupCard } from '../components/bills/InvoiceGroupCard';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { ChargeGstNote } from '../components/entry/PricingParts';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
+import { BillSourceCard, billSourceUrl } from '../components/trips/BillSourceCard';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -76,10 +77,10 @@ const BillDetailPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {hasPermission('bill_create') && bill.document_type !== 'site_to_site' && bill.bill_type !== 'site_transfer_bill' && !bill.register_entry_ids?.length && !bill.deal_part_id && !bill.subcontract_bill && <Button variant="outline" onClick={() => navigate(`/bills/new?adjustment_of=${id}`)} data-testid="bill-linked-adjustment-button">Linked adjustment</Button>}
+          {hasPermission('bill_create') && bill.document_type !== 'site_to_site' && bill.bill_type !== 'site_transfer_bill' && !bill.register_entry_ids?.length && !bill.deal_part_id && !bill.subcontract_bill && !bill.trip_entry_ids?.length && !bill.kiraya_entry_ids?.length && !billSourceUrl(bill) && <Button variant="outline" onClick={() => navigate(`/bills/new?adjustment_of=${id}`)} data-testid="bill-linked-adjustment-button">Linked adjustment</Button>}
           <AttachmentHeartBadge entityType="bill" entityId={id} count={(bill.attachments || []).length} size="md" />
           {hasPermission('bill_edit') && !bill.subcontract_bill && (
-            <Button variant="outline" onClick={() => navigate(`/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
+            <Button variant="outline" onClick={() => navigate(billSourceUrl(bill) || `/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
           )}
         </div>
       </div>
@@ -126,6 +127,7 @@ const BillDetailPage = () => {
       {bill.trip_refs?.length > 0 && <RegisterRefsCard refs={bill.trip_refs} title="Trip Register trips" path="/trip-register" testId="bill-trip-refs" />}
       {bill.kiraya_refs?.length > 0 && <RegisterRefsCard refs={bill.kiraya_refs} title="Kiraya Register entries" path="/kiraya-register" testId="bill-kiraya-refs" />}
       <ScBillFacts bill={bill} />
+      <BillSourceCard bill={bill} />
       {bill.deal_part_id && (
         <div className="glass-card border-l-4 border-indigo-400 bg-indigo-50/40 p-4" data-testid="bill-kist-card">
           <h2 className="text-base font-semibold text-slate-800">Fixed deal ki kist · Hissa: {bill.deal_part_name}</h2>
