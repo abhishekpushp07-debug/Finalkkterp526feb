@@ -1273,3 +1273,9 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - corrections + transactions: fee_entry bills locked from bill page edit/adjustment. PENDING_LIGHT_KEYS + source, agreement_id, agreement_model (T1 fix) so Checking Edit goes to the source screen.
 - Frontend: pages/FeeRegisterPage.js, components/fees/FeeEntries.jsx + FeeForm.jsx, trips/BillSourceCard.jsx (BillDetailPage + CheckingPage), AgreementsPanel ?agreement= deep link, GST prefill in rate box.
 - Tests: test_p25_fee_register.py (3), T1 test_p25_t1_iter434.py (8).
+
+## 2026-12-08 — Phase 2.6 Govt Demand (Preview)
+- backend/direct_bills.py (shared by fee_register + govt_demand), backend/govt_demand.py + routers/govt_demand.py (6 routes, operations.govt_demand.*): demand = bill (source govt_demand, govt_kind/label/detail/demand_no, due_date); receipt_check reminder from govt_receipts seigniorage_fee / labour_cess (original, not Rejected, not reversed, ~400 days).
+- Locks: bill page edit / adjustment refused for govt_demand. BillSourceCard covers govt demand.
+- Frontend: pages/GovtDemandPage.js, components/govt/GovtEntries.jsx + GovtForm.jsx; stale-response guard in Fee + Govt lists.
+- Tests: test_p26_govt_demand.py (2), T1 test_p26_t1_iter435.py (7).

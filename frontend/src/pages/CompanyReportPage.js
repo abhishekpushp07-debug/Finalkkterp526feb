@@ -27,6 +27,7 @@ import { todayIST } from '../utils/istDate';
 import { ExpenseAggregateModal } from '../components/insights/ExpenseAggregateModal';
 import { LoanAggregateModal } from '../components/insights/LoanAggregateModal';
 import { DrillSideLines } from '../components/reports/DrillSideLines';
+import { CardBaakiBlock, CardBaakiModal, useCardBaaki } from '../components/reports/CardBaaki';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -1536,6 +1537,8 @@ const CompanyReportPage = () => {
   const closeTrace = useCallback(() => setTrace(null), []);
   const companyName = company?.name || 'Company';
   const fdBg = useCardFdBg(data?.applied_sites, !!data && canPermission(user, 'finance.fd_bg.view'));
+  const baaki = useCardBaaki(!!data && canPermission(user, 'reports.simple_reports.view'));   // Phase 2.7b: baaki lines, sirf jaankari
+  const [baakiOpen, setBaakiOpen] = useState(null);  // { siteId, title }
 
   // ── Advanced Filters ─────────────────────────────────────────────────────
   const today = () => todayIST();
@@ -1978,6 +1981,7 @@ const CompanyReportPage = () => {
                         />
                       </div>
                       <CardFdBgBlock info={fdBg} testId="company-grand-fdbg" onOpen={() => setFdBgOpen({ siteId: null, title: `${companyName} · Grand Total` })} />
+                      <CardBaakiBlock info={baaki} testId="company-grand-baaki" onOpen={() => setBaakiOpen({ siteId: null, title: `${companyName} · Grand Total` })} />
                     </div>
                   </FloatCard>
 
@@ -2053,6 +2057,7 @@ const CompanyReportPage = () => {
                             </div>
                             <TransferPairs pairs={s.transfer_pairs} siteId={s.site_id} period={data.period} testId={`site-transfer-pairs-${s.site_id}`} />
                             <CardFdBgBlock info={fdBg} siteId={s.site_id} testId={`company-site-${s.site_id}-fdbg`} onOpen={() => setFdBgOpen({ siteId: s.site_id, title: s.site_name })} />
+                            <CardBaakiBlock info={baaki} siteId={s.site_id} testId={`company-site-${s.site_id}-baaki`} onOpen={() => setBaakiOpen({ siteId: s.site_id, title: s.site_name })} />
                           </div>
                         </FloatCard>
                         </React.Fragment>
@@ -2495,6 +2500,7 @@ const CompanyReportPage = () => {
             onDrill={field => setPartBDrill({ field, siteId: trace.siteId, siteName: trace.siteName })} />
         )}
         {fdBgOpen && fdBg && <CardFdBgList info={fdBg} siteId={fdBgOpen.siteId} title={fdBgOpen.title} onClose={() => setFdBgOpen(null)} />}
+        <CardBaakiModal info={baaki} open={Boolean(baakiOpen)} siteId={baakiOpen?.siteId} title={baakiOpen?.title} onClose={() => setBaakiOpen(null)} />
 
 
         <p style={{ textAlign: 'center', fontSize: 9, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.15em', paddingBottom: 8 }}>

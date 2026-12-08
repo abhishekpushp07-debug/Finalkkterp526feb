@@ -192,6 +192,7 @@ Ek model = ek pocket, is kram mein:
 5. **Consultant:** Fee entry aur Fee agreement (har mahine apne aap, Edit button).
    - DONE Preview 2026-12-08 (iteration_434, 8/8 + 39/39 regression + fixes): Fee Register (sidebar) — fee entry (tareekh, site, consultant, kaam / stage / visit, rakam, GST, TDS %, unka bill no) khud hi bill (Checking me); Edit sirf yahin wajah ke saath; TDS sirf jaankari (payment par 'Payment + TDS' se katta hai), dues poora bill; tab 'Agreement (har mahine)' wahi engine. Bill page par 'Agreement / Fee entry' card + Edit source screen par; Checking ka Edit bhi wahin. Kharcha sirf payment.
 6. **Govt:** Govt demand.
+   - DONE Preview 2026-12-08 (iteration_435, 7/7 + 24/24 regression + fixes): Govt Demand (sidebar) — tareekh, site, govt vibhag, kis cheez ka (Royalty / Labour cess / Fees, License / Penalty / Stamp duty / EMD, Security / Doosra + detail), demand / challan no, rakam, aakhri tareekh; khud hi bill (Checking me); Edit sirf yahin wajah ke saath. Royalty / labour cess pehle se receipt (seigniorage / labour cess) me kata ho to peeli yaad-dihani ('Wahi rakam!' agar barabar); Rejected receipt nahi ginti. Kharcha sirf payment par (EMD / security bhi).
 7. **Reports:**
    - Insights grouping: Supplier report mein sirf Supplier, baaki sab Except Suppliers mein.
    - Card par baaki ki lines.

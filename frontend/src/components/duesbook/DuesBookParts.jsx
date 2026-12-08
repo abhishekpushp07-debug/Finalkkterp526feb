@@ -12,10 +12,11 @@ const TONE = {
   ADVANCE: { text: 'text-teal-700', chip: 'bg-teal-50 text-teal-700 ring-teal-200' },
   SETTLED: { text: 'text-slate-500', chip: 'bg-slate-100 text-slate-600 ring-slate-200' },
 };
-const GRID = {
-  true: 'sm:grid-cols-[minmax(0,1.7fr)_repeat(4,minmax(0,1fr))_88px]',
-  false: 'sm:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))_88px]',
-};
+// The money columns of a chapter: Pehle ka baaki (a first date), Jama (a type holding jama), Mool + Byaaj baaki (lender) — Phase 2.7c.
+const GRID = 'sm:grid-cols-[minmax(0,1.7fr)_repeat(var(--dues-cols),minmax(0,1fr))_88px]';
+const across = cols => ({ '--dues-cols': 3 + Number(cols.ranged) + Number(cols.jama) + 2 * Number(cols.lender) });
+const columnsOf = (book, total) => ({ ranged: !book.period.whole, jama: total.jama > 0, lender: 'principal_due' in total });
+const loanOf = (line, key) => (line.status === 'DUES' && key in line ? rupees(line[key]) : '—');
 const CAPS = 'text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A7A32]';
 
 export const rupees = value => moneyText(value, 'exact');
@@ -29,6 +30,8 @@ export const Legend = () => (
     <span><b className="text-teal-700">ADVANCE</b> = unse lena hai <span className="text-slate-500">(hamara paisa unke paas hai)</span></span>
     <span><b className="text-slate-600">SETTLED</b> = hisaab barabar</span>
     <span><b className="rounded bg-yellow-100 px-1 text-yellow-800">Peela</b> = supplier ka challan jiska bill abhi nahi bana (Bill bana mein juda)</span>
+    <span><b className="text-slate-600">Jama</b> = unke paas pada hamara jama, wapas lena hai <span className="text-slate-500">(Payment hua ka hissa, sirf jaankari)</span></span>
+    <span><b className="text-slate-600">Lender</b>: Baaki = mool + byaaj <span className="text-slate-500">(alag column)</span></span>
     <span className="text-slate-500">Final Rejected = ginti mein nahi</span>
   </div>
 );
@@ -40,39 +43,49 @@ const Chip = ({ status, className = '' }) => (
 const Challan = ({ value, testId }) => (value > 0
   ? <span className="mt-0.5 block whitespace-nowrap rounded bg-yellow-100 px-1.5 text-[11px] font-semibold text-yellow-800" data-testid={testId}>isme challan {rupees(value)}</span> : null);
 
-const Cell = ({ label, children, tone = 'text-slate-800' }) => (
+const Cell = ({ label, children, tone = 'text-slate-800', testId }) => (
   <span className="flex min-w-0 items-baseline justify-between gap-2 sm:block sm:text-right">
     <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:hidden">{label}</span>
-    <span className={`whitespace-nowrap tabular-nums ${tone}`}>{children}</span>
+    <span className={`whitespace-nowrap tabular-nums ${tone}`} data-testid={testId}>{children}</span>
   </span>
 );
 
-// One line of the book: the five columns, the same for an individual, a site and a total.
-const Line = ({ title, line, ranged, bold, testId }) => (
-  <div className={`grid items-center gap-x-3 gap-y-1.5 ${GRID[ranged]} ${bold ? 'text-sm font-bold' : 'text-[13px]'}`} data-testid={testId} data-status={line.status}>
+// Sirf jaankari cells: the jama inside Payment hua, a lender's baaki split. Shown only in a chapter that has them.
+const Side = ({ cols, line, testId }) => (
+  <>
+    {cols.jama && <Cell label="Jama (lena hai)" tone="text-slate-500" testId={`${testId}-jama`}>{line.jama ? rupees(line.jama) : '—'}</Cell>}
+    {cols.lender && <Cell label="Mool baaki" tone="text-slate-600" testId={`${testId}-mool`}>{loanOf(line, 'principal_due')}</Cell>}
+    {cols.lender && <Cell label="Byaaj baaki" tone="text-slate-600" testId={`${testId}-byaaj`}>{loanOf(line, 'interest_due')}</Cell>}
+  </>
+);
+
+// One line of the book: the same columns for an individual, a site and a total.
+const Line = ({ title, line, cols, bold, testId }) => (
+  <div className={`grid items-center gap-x-3 gap-y-1.5 ${GRID} ${bold ? 'text-sm font-bold' : 'text-[13px]'}`} style={across(cols)} data-testid={testId} data-status={line.status}>
     <div className="flex min-w-0 items-center justify-between gap-2">{title}<Chip status={line.status} className="shrink-0 sm:hidden" /></div>
     <div className="grid gap-y-1 sm:contents">
-      {ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(line.before)}</Cell>}
+      {cols.ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(line.before)}</Cell>}
       <Cell label="Bill bana">{rupees(line.billed)}<Challan value={line.challan} testId={`${testId}-challan`} /></Cell>
       <Cell label="Payment hua">{rupees(line.paid)}</Cell>
+      <Side cols={cols} line={line} testId={testId} />
       <Cell label="Baaki" tone={TONE[line.status].text}>{rupees(line.baaki)}</Cell>
     </div>
     <div className="hidden text-right sm:block"><Chip status={line.status} /></div>
   </div>
 );
 
-const SiteLine = ({ book, party, site, ranged, canLedger }) => {
+const SiteLine = ({ book, party, site, cols, canLedger }) => {
   const title = <span className="flex min-w-0 items-center gap-1.5 text-slate-700"><CornerDownRight className="h-3.5 w-3.5 shrink-0 text-slate-400" /><span className="truncate">{site.site_name}</span>
     {canLedger && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#2A52C4]" />}</span>;
   const testId = `dues-site-${party.id}-${site.site_id || 'none'}`;
-  const body = <Line title={title} line={site} ranged={ranged} testId={`${testId}-line`} />;
+  const body = <Line title={title} line={site} cols={cols} testId={`${testId}-line`} />;
   const box = 'block border-t border-slate-200/70 px-4 py-2.5';
   return canLedger
     ? <Link to={ledgerLink(book, party, site)} title="Is site ki ledger kholo" data-testid={testId} className={`${box} transition-colors hover:bg-[#E9EEF6]`}>{body}</Link>
     : <div data-testid={testId} className={box}>{body}</div>;
 };
 
-const PartyCard = ({ book, party, ranged, canLedger, allOpen }) => {
+const PartyCard = ({ book, party, cols, canLedger, allOpen }) => {
   const [open, setOpen] = useState(false);
   const shown = open || allOpen;
   const title = (
@@ -88,22 +101,25 @@ const PartyCard = ({ book, party, ranged, canLedger, allOpen }) => {
     <article data-print-keep className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_2px_10px_rgba(16,27,63,0.04)]" data-testid={`dues-party-${party.id}`}>
       <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={shown} data-testid={`dues-party-toggle-${party.id}`}
         className="block w-full px-4 py-3 text-left transition-colors hover:bg-slate-50">
-        <Line title={title} line={party} ranged={ranged} bold testId={`dues-party-line-${party.id}`} />
+        <Line title={title} line={party} cols={cols} bold testId={`dues-party-line-${party.id}`} />
       </button>
       {shown && (
         <div className="bg-[#F6F8FB]" data-testid={`dues-party-sites-${party.id}`}>
-          {party.sites.map(site => <SiteLine key={site.site_id || 'none'} book={book} party={party} site={site} ranged={ranged} canLedger={canLedger} />)}
+          {party.sites.map(site => <SiteLine key={site.site_id || 'none'} book={book} party={party} site={site} cols={cols} canLedger={canLedger} />)}
         </div>
       )}
     </article>
   );
 };
 
-const Head = ({ ranged }) => (
-  <div className={`hidden gap-x-3 px-4 text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:grid ${GRID[ranged]}`} data-print-head>
+const Head = ({ cols, testId }) => (
+  <div className={`hidden gap-x-3 px-4 text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:grid ${GRID}`} style={across(cols)} data-print-head data-testid={testId}>
     <span>Individual</span>
-    {ranged && <span className="text-right">Pehle ka baaki</span>}
-    <span className="text-right">Bill bana</span><span className="text-right">Payment hua</span><span className="text-right">Baaki</span><span className="text-right">Status</span>
+    {cols.ranged && <span className="text-right">Pehle ka baaki</span>}
+    <span className="text-right">Bill bana</span><span className="text-right">Payment hua</span>
+    {cols.jama && <span className="text-right">Jama (lena hai)</span>}
+    {cols.lender && <><span className="text-right">Mool baaki</span><span className="text-right">Byaaj baaki</span></>}
+    <span className="text-right">Baaki</span><span className="text-right">Status</span>
   </div>
 );
 
@@ -115,13 +131,16 @@ const Both = ({ label, tone, value, testId }) => (
 );
 
 // The sum of a type (or of the whole book): dues and advance stay two figures.
-const Jod = ({ label, total, ranged, testId }) => (
-  <div data-print-keep className={`grid items-center gap-x-3 gap-y-1.5 rounded-2xl bg-[#E9EEF6] px-4 py-3 text-sm font-bold text-slate-900 ${GRID[ranged]}`} data-testid={testId}>
+const Jod = ({ label, total, cols, testId }) => (
+  <div data-print-keep className={`grid items-center gap-x-3 gap-y-1.5 rounded-2xl bg-[#E9EEF6] px-4 py-3 text-sm font-bold text-slate-900 ${GRID}`} style={across(cols)} data-testid={testId}>
     <div className="min-w-0"><span className="block truncate">{label}</span><span className="block text-[11px] font-normal text-slate-600">{people(total.count)}</span></div>
     <div className="grid gap-y-1 sm:contents">
-      {ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(total.before)}</Cell>}
+      {cols.ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(total.before)}</Cell>}
       <Cell label="Bill bana">{rupees(total.billed)}<Challan value={total.challan} testId={`${testId}-challan`} /></Cell>
       <Cell label="Payment hua">{rupees(total.paid)}</Cell>
+      {cols.jama && <Cell label="Jama (lena hai)" tone="text-slate-500" testId={`${testId}-jama`}>{rupees(total.jama)}</Cell>}
+      {cols.lender && <Cell label="Mool baaki" tone="text-slate-600" testId={`${testId}-mool`}>{rupees(total.principal_due)}</Cell>}
+      {cols.lender && <Cell label="Byaaj baaki" tone="text-slate-600" testId={`${testId}-byaaj`}>{rupees(total.interest_due)}</Cell>}
       <Both label="Dues" tone="text-rose-700" value={rupees(total.dues)} testId={`${testId}-dues`} />
     </div>
     <Both label="Advance" tone="text-teal-700" value={rupees(total.advance)} testId={`${testId}-advance`} />
@@ -130,7 +149,7 @@ const Jod = ({ label, total, ranged, testId }) => (
 
 export const TypeChapter = ({ book, type, canLedger, allOpen }) => {
   const [shown, setShown] = useState(STEP);
-  const ranged = !book.period.whole;
+  const cols = columnsOf(book, type.total);
   const list = allOpen ? type.parties : type.parties.slice(0, shown);
   return (
     <section className="space-y-3" data-testid={`dues-type-${type.type}`}>
@@ -138,15 +157,15 @@ export const TypeChapter = ({ book, type, canLedger, allOpen }) => {
         <ChapterTitle text={type.label} testId={`dues-type-title-${type.type}`} />
         <p className="mt-2 text-xs text-slate-600">{people(type.total.count)} · <b className="text-rose-700">{type.total.dues_count} par dues</b> · <b className="text-teal-700">{type.total.advance_count} ke paas advance</b> · {type.total.settled_count} settled</p>
       </div>
-      <Head ranged={ranged} />
-      {list.map(party => <PartyCard key={party.id} book={book} party={party} ranged={ranged} canLedger={canLedger} allOpen={allOpen} />)}
+      <Head cols={cols} testId={`dues-type-head-${type.type}`} />
+      {list.map(party => <PartyCard key={party.id} book={book} party={party} cols={cols} canLedger={canLedger} allOpen={allOpen} />)}
       {!allOpen && shown < type.parties.length && (
         <button type="button" onClick={() => setShown(count => count + STEP * 2)} data-testid={`dues-type-more-${type.type}`}
           className="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50">
           Aur dikhao ({type.parties.length - shown} baaki)
         </button>
       )}
-      <Jod label={`${type.label} ka jod`} total={type.total} ranged={ranged} testId={`dues-type-total-${type.type}`} />
+      <Jod label={`${type.label} ka jod`} total={type.total} cols={cols} testId={`dues-type-total-${type.type}`} />
     </section>
   );
 };
@@ -162,8 +181,10 @@ const Tile = ({ tone, label, value, sub, testId }) => (
 );
 
 export const Saar = ({ book }) => {
-  const total = book.summary, ranged = !book.period.whole;
+  const total = book.summary, ranged = !book.period.whole, lender = 'principal_due' in total;
   const right = 'px-2.5 py-2 text-right tabular-nums whitespace-nowrap';
+  const info = `${right} text-slate-500`;
+  const loan = (t, key) => (key in t ? rupees(t[key]) : '—');
   return (
     <section className="space-y-4" data-testid="dues-book-saar">
       <ChapterTitle text="Saar" testId="dues-book-saar-title" />
@@ -174,7 +195,7 @@ export const Saar = ({ book }) => {
         <Tile tone="slate" label="Settled · hisaab barabar" value={fmt(total.settled_count, 'count')} sub="individuals" testId="dues-tile-settled" />
       </div>
       <div data-print-keep>
-        <p className={`${CAPS} mb-2`}>Type-wise</p>
+        <p className={`${CAPS} mb-2`}>Type-wise <span className="font-semibold normal-case tracking-normal text-slate-500">· Jama aur lender ka mool / byaaj sirf jaankari, jod mein nahi</span></p>
         <div className="overflow-x-auto rounded-xl border border-[#5CC6D6]">
           <table className="w-full min-w-max border-collapse text-xs" data-testid="dues-book-type-table">
             <thead>
@@ -183,6 +204,8 @@ export const Saar = ({ book }) => {
                 {ranged && <th className={`${right} font-bold`}>Pehle ka baaki</th>}
                 <th className={`${right} font-bold`}>Bill bana</th><th className={`${right} font-bold`}>Payment hua</th>
                 <th className={`${right} font-bold`}>Dues (dena hai)</th><th className={`${right} font-bold`}>Advance (lena hai)</th>
+                <th className={`${right} font-semibold text-white/80`}>Jama (lena hai)</th>
+                {lender && <><th className={`${right} font-semibold text-white/80`}>Lender mool baaki</th><th className={`${right} font-semibold text-white/80`}>Lender byaaj baaki</th></>}
               </tr>
             </thead>
             <tbody>
@@ -195,6 +218,9 @@ export const Saar = ({ book }) => {
                   <td className={`border-t border-slate-200 ${right}`}>{rupees(type.total.paid)}</td>
                   <td className={`border-t border-slate-200 font-bold text-rose-700 ${right}`}>{rupees(type.total.dues)}</td>
                   <td className={`border-t border-slate-200 font-bold text-teal-700 ${right}`}>{rupees(type.total.advance)}</td>
+                  <td className={`border-t border-slate-200 ${info}`} data-testid={`dues-type-row-${type.type}-jama`}>{type.total.jama ? rupees(type.total.jama) : '—'}</td>
+                  {lender && <><td className={`border-t border-slate-200 ${info}`} data-testid={`dues-type-row-${type.type}-mool`}>{loan(type.total, 'principal_due')}</td>
+                    <td className={`border-t border-slate-200 ${info}`} data-testid={`dues-type-row-${type.type}-byaaj`}>{loan(type.total, 'interest_due')}</td></>}
                 </tr>
               ))}
               <tr className="bg-[#E3F1F1] font-bold" data-testid="dues-type-row-total">
@@ -205,6 +231,9 @@ export const Saar = ({ book }) => {
                 <td className={`border-t-2 border-[#0E6B6B] ${right}`}>{rupees(total.paid)}</td>
                 <td className={`border-t-2 border-[#0E6B6B] text-rose-700 ${right}`}>{rupees(total.dues)}</td>
                 <td className={`border-t-2 border-[#0E6B6B] text-teal-700 ${right}`}>{rupees(total.advance)}</td>
+                <td className={`border-t-2 border-[#0E6B6B] ${info}`} data-testid="dues-type-row-total-jama">{rupees(total.jama)}</td>
+                {lender && <><td className={`border-t-2 border-[#0E6B6B] ${info}`} data-testid="dues-type-row-total-mool">{rupees(total.principal_due)}</td>
+                  <td className={`border-t-2 border-[#0E6B6B] ${info}`} data-testid="dues-type-row-total-byaaj">{rupees(total.interest_due)}</td></>}
               </tr>
             </tbody>
           </table>
@@ -219,8 +248,8 @@ export const Basis = ({ basis }) => (
   <section className="rounded-2xl border border-slate-200 bg-white px-4 py-4 sm:px-6" data-testid="dues-book-basis" data-print-keep>
     <h3 className="text-lg font-bold text-slate-900" style={SERIF}>Kya ginta hai</h3>
     <p className="mt-1 text-xs text-slate-500">Wahi jo us individual ki ledger ginti hai. Is book ka apna koi alag niyam nahi.</p>
-    <div className="mt-3 grid gap-4 sm:grid-cols-2">
-      {[['Bill bana', basis.billed], ['Payment hua', basis.paid]].map(([name, items]) => (
+    <div className="mt-3 grid gap-4 sm:grid-cols-3">
+      {[['Bill bana', basis.billed], ['Payment hua', basis.paid], ['Sirf jaankari', basis.info || []]].map(([name, items]) => (
         <div key={name}>
           <p className={CAPS}>{name}</p>
           <ul className="mt-1.5 space-y-1 text-sm text-slate-800">

@@ -9971,5 +9971,16 @@
   "feature": "govt_demand",
   "action": "edit",
   "endpoint": "routers.govt_demand.edit_govt_demand"
+ },
+ "GET /api/simple-reports/company/baaki-lines": {
+  "kind": "business",
+  "permission": "reports.simple_reports.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "simple_reports",
+  "action": "view",
+  "endpoint": "routers.reports_simple.baaki_lines"
  }
 }

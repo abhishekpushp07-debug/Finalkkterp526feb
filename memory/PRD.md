@@ -776,4 +776,5 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - 2.4a: Kiraya Register /kiraya-register (istemal, meter, katauti, Checking) + 'Register se bill' (report iteration_432). Trip + Kiraya share usage_register engine.
 - 2.4b: Kiraya agreement (tab on /kiraya-register?view=agreements): har mahine apne aap 'dena hai' (bill), month Edit with reason, aage ki rakam, band karo; nightly via lender-statements cron (report iteration_433).
 - 2.5: Fee Register /fee-register: fee entry = bill (source fee_entry, TDS informational), Fee agreement (FA, same engine); bill page source card + Checking Edit to source (report iteration_434).
-- Next: Phase 2 pocket 6 (Govt demand: khud hi bill; royalty / cess / fees / penalty / EMD; aakhri tareekh).
+- 2.6: Govt Demand /govt-demand: demand = bill (source govt_demand, kinds, aakhri tareekh), receipt katauti reminder (seigniorage / labour cess); fee + govt share backend/direct_bills.py (report iteration_435).
+- Next: Phase 2 pocket 7 (Reports: Insights Supplier vs Except Suppliers grouping, card baaki lines, Dues book lender mool/byaaj + jama columns).

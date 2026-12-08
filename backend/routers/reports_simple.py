@@ -88,6 +88,8 @@ async def site_name_map(company_id):
 # SECTION A: SUPPLIERS (5 reports)
 # ══════════════════════════════════════════════════════════════
 
+SUPPLIER_ONLY = ["supplier"]     # Phase 2.7: the Insights supplier reports hold only the Supplier type
+
 @router.get("/suppliers/due-summary", response_model=SupplierReport)
 async def a1_supplier_due_summary(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
@@ -744,9 +746,10 @@ async def company_detailed_analysis(
         "bgs": lambda: db.bg_master.find(counting({"company_id": cid, "status": "ACTIVE"}), {"_id": 0, "bg_amount": 1}).to_list(500),
         "rate_bills": lambda: db.bills.find(counting(bill_q2), {"_id": 0,
             "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(None),
-        "supplier_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"}),
-        "other_party_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$nin": _payable_types}}),
-        "other_party_types": lambda: db.parties.distinct("party_type", {"company_id": cid, "party_type": {"$nin": _payable_types}}),
+        # Phase 2.7 (owner 2026-12-07 §8): Concurrent Supplier = only the Supplier type; Except Suppliers = every other type
+        "supplier_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$in": SUPPLIER_ONLY}, "status": "active"}),
+        "other_party_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$nin": SUPPLIER_ONLY}}),
+        "other_party_types": lambda: db.parties.distinct("party_type", {"company_id": cid, "party_type": {"$nin": SUPPLIER_ONLY}}),
         "loan_reads": lambda: asyncio.gather(*[_loan_reads(lid) for lid in _loan_ids]),
         "p2": lambda: p2_sources(user, None, dt),
     }
@@ -1514,7 +1517,7 @@ async def company_detailed_analysis(
     sup_count = pre["supplier_count"]
     kpis.append({"no": n, "group": "Suppliers", "label": f"Concurrent Supplier Report ({sup_count} suppliers)", "value": sup_count, "type": "number", "drilldown_type": "supplier_aggregate",
         "details": detail("Site-wise Bills vs Payments per supplier — click to view full report",
-            "Bills + Payments modules (party_type = supplier)", "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
+            "Bills + Payments modules (party_type = supplier only)", "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
             [{"site": r["site_name"], "value": r["total_bill_value"]} for r in sorted(site_rows, key=lambda x: -x["total_bill_value"])],
             [{"title": "How to Read", "rows": [
                 {"label": "Status = Payment − Bill", "value": ""},
@@ -1523,12 +1526,12 @@ async def company_detailed_analysis(
                 {"label": "Status = 0 → SETTLED",     "value": ""},
             ]}])}); n += 1
 
-    # KPI #35 — Individual Aggregate (all party types EXCEPT payable types; staff salary comes from the staff's own ledger)
+    # KPI #35 — Individual Aggregate (every party type except Supplier; staff salary comes from the staff's own ledger)
     all_party_count = pre["other_party_count"]
     all_pt = pre["other_party_types"]
     kpis.append({"no": n, "group": "Parties", "label": f"Concurrent Party (Except Suppliers) ({all_party_count} parties)", "value": all_party_count, "type": "number", "drilldown_type": "party_individual_aggregate",
         "details": detail("Party Type → Individual → Site-wise Bill vs Paid from each party's own ledger (excludes suppliers)",
-            "Party ledgers: bills, payments, salary, advances, loans, interest, openings", "Lender: loan received + interest vs repayments. Staff: salary earned vs salary paid + advance. Status = Paid − Bill.",
+            "Party ledgers: bills, payments, salary, advances, loans, interest, openings (every type except Supplier)", "Lender: loan received + interest vs repayments. Staff: salary earned vs salary paid + advance. Status = Paid − Bill.",
             [],
             [{"title": "Party Types Included", "rows": [{"label": pt.title(), "value": 0} for pt in sorted(all_pt)]}])}); n += 1
 
@@ -2320,10 +2323,9 @@ async def party_individual_aggregate(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    """KPI #34: every party type except payable (supplier/contractor) types → individual → site."""
+    """KPI #34: every party type except Supplier → individual → site (Phase 2.7: contractors, transporters, govt... are here too)."""
     from current_status_comparisons import comparison, combine
-    data = await comparison(user, date_from, date_to, site_ids,
-                            exclude=await get_payable_party_types(user["company_id"]), keep_empty=True)
+    data = await comparison(user, date_from, date_to, site_ids, exclude=SUPPLIER_ONLY, keep_empty=True)
     groups, serial = defaultdict(list), 1
     for item in data["parties"]:
         rows, serial = _serial_rows(item["rows"], serial)
@@ -2354,9 +2356,8 @@ async def concurrent_suppliers(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    """KPI #35: Supplier-wise positions for selected sites, grand total at top."""
-    return await _concurrent(user, date_from, date_to, site_ids,
-                             await get_payable_party_types(user["company_id"]), "supplier", "suppliers")
+    """KPI #35: Supplier-wise positions for selected sites, grand total at top (only the Supplier type)."""
+    return await _concurrent(user, date_from, date_to, site_ids, SUPPLIER_ONLY, "supplier", "suppliers")
 
 
 @router.get("/company/concurrent-parties")
@@ -2377,10 +2378,9 @@ async def supplier_aggregate_report(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    """KPI #33: Supplier → site positions with supplier subtotals and grand total."""
+    """KPI #33: Supplier → site positions with supplier subtotals and grand total (only the Supplier type)."""
     from current_status_comparisons import comparison
-    data = await comparison(user, date_from, date_to, site_ids,
-                            include=await get_payable_party_types(user["company_id"]))
+    data = await comparison(user, date_from, date_to, site_ids, include=SUPPLIER_ONLY)
     suppliers, serial = [], 1
     for item in data["parties"]:
         rows, serial = _serial_rows(item["rows"], serial)
@@ -2440,6 +2440,13 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
 # ═══════════════════════════════════════════════════════════════════════════════
 # TOTAL PARTY DUES — Detailed drilldown for KPI #24
 # ═══════════════════════════════════════════════════════════════════════════════
+@router.get("/company/baaki-lines")
+async def baaki_lines(sites: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Phase 2.7b: the Current Status card's baaki lines (sirf jaankari), company and each site, as of today."""
+    import baaki_lines as bl
+    return await bl.view(user, sites)
+
+
 @router.get("/company/total-party-dues")
 async def total_party_dues(
     date_from: Optional[str] = None,

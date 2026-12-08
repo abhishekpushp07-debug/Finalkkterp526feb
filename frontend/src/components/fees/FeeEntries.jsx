@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -51,12 +51,15 @@ export const FeeEntries = ({ parties, sites, rights }) => {
   const [data, setData] = useState(null);
   const [form, setForm] = useState(null);
   const [params, setParams] = useSearchParams();
+  const asked = useRef(0);
   const load = useCallback(async () => {
     if (from > to) return;
+    const mine = ++asked.current;     // only the latest filter's answer is shown
     setData(null);
     try {
-      setData(await feeApi.entries({ date_from: from, date_to: to, ...(f.site ? { site_ids: f.site } : {}), ...(f.party ? { party_id: f.party } : {}) }));
-    } catch (e) { toast.error(errText(e, 'List load nahi hui')); setData({ entries: [], totals: {} }); }
+      const got = await feeApi.entries({ date_from: from, date_to: to, ...(f.site ? { site_ids: f.site } : {}), ...(f.party ? { party_id: f.party } : {}) });
+      if (mine === asked.current) setData(got);
+    } catch (e) { if (mine === asked.current) { toast.error(errText(e, 'List load nahi hui')); setData({ entries: [], totals: {} }); } }
   }, [from, to, f]);
   useEffect(() => { load(); }, [load]);
   const wanted = params.get('open');

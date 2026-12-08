@@ -119,12 +119,19 @@ def test_pdf_book_is_the_screen(fu):
     for at, kind in enumerate(data["types"], 2):
         lines = [x.strip() for x in pages[at].split("\n")]
         assert kind["label"] in lines and f"{kind['label']} ka jod" in lines
+        jama, lender = kind["total"]["jama"] > 0, "principal_due" in kind["total"]   # Phase 2.7c: sirf jaankari columns before Baaki
+
+        def cells(line):
+            side = [*([files.money(line["jama"]) if line["jama"] else "—"] if jama else []),
+                    *([files.money(v) if v is not None else "—" for v in (files.loan_of(line, "principal_due"), files.loan_of(line, "interest_due"))] if lender else [])]
+            return [files.money(line["billed"]), files.money(line["paid"]), *side, files.money(line["baaki"]), line["status"]]
+        step = 5 + jama + 2 * lender
         for person in kind["parties"]:
             top = lines.index(person["name"])
-            assert lines[top + 1:top + 5] == [files.money(person["billed"]), files.money(person["paid"]), files.money(person["baaki"]), person["status"]], person["name"]
+            assert lines[top + 1:top + step] == cells(person), person["name"]
             for n, site in enumerate(person["sites"]):
-                row = lines[top + 5 * (n + 1):top + 5 * (n + 2)]
-                assert row == ["– " + site["site_name"], files.money(site["billed"]), files.money(site["paid"]), files.money(site["baaki"]), site["status"]], (person["name"], site["site_name"])
+                row = lines[top + step * (n + 1):top + step * (n + 2)]
+                assert row == ["– " + site["site_name"], *cells(site)], (person["name"], site["site_name"])
     assert "Kya ginta hai" in pages[-1] and all(word in text for word in dues_book.BASIS["billed"][:1] + dues_book.BASIS["paid"][:1])
 
 

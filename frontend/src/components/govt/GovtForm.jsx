@@ -31,7 +31,6 @@ export const GovtForm = ({ open, entry, parties, sites, kinds, rights, onClose, 
   const [f, setF] = useState(blank);
   const [saving, setSaving] = useState(false);
   const [warnings, setWarnings] = useState([]);
-  useEffect(() => { if (open) { setF(entry ? fromEntry(entry) : blank()); setWarnings([]); } }, [open, entry]);
   const set = v => setF(x => ({ ...x, ...v }));
   const check = (next = f) => {
     if (!next.site_id || !['royalty', 'labour_cess'].includes(next.kind)) { setWarnings([]); return; }
@@ -39,6 +38,7 @@ export const GovtForm = ({ open, entry, parties, sites, kinds, rights, onClose, 
       .then(d => setWarnings(d.warnings || [])).catch(() => setWarnings([]));
   };
   const pick = v => { const next = { ...f, ...v }; setF(next); check(next); };
+  useEffect(() => { if (open) { const start = entry ? fromEntry(entry) : blank(); setF(start); setWarnings([]); if (entry) check(start); } }, [open, entry]); // eslint-disable-line react-hooks/exhaustive-deps
   const ok = f.site_id && f.party_id && f.kind && +f.amount > 0 && (f.kind !== 'other' || f.detail.trim()) && (!entry || f.reason.trim().length >= 3);
   const save = async () => {
     setSaving(true);
@@ -55,7 +55,7 @@ export const GovtForm = ({ open, entry, parties, sites, kinds, rights, onClose, 
     <ReportModal open={open} onClose={onClose} size="lg" testId="gd-form-modal" subtitle="Govt Demand" title={entry ? `${entry.bill_no} · govt demand` : 'Nayi govt demand'}>
       {entry && <RejectedNote status={entry.checked_status} testId="gd-rejected-note" fix="Edit (Save) karke" />}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Tareekh">{input('entry_date', { type: 'date' })}</Field>
+        <Field label="Tareekh">{input('entry_date', { type: 'date', onBlur: () => check() })}</Field>
         <Pick label="Site" value={f.site_id} list={sites.map(s => [s.id, s.name])} onChange={v => pick({ site_id: v })} testId="gd-site" />
         <Pick label="Govt vibhag" value={f.party_id} list={parties.map(p => [p.id, p.name])} onChange={v => set({ party_id: v })} testId="gd-party" />
         <Pick label="Kis cheez ka" value={f.kind} list={Object.entries(kinds)} onChange={v => pick({ kind: v })} testId="gd-kind" />

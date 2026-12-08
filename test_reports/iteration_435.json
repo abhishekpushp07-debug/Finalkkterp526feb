@@ -1,0 +1,37 @@
+{
+  "summary": "Phase 2.6 Govt Demand (M6) tested on ST7301 only, in preview, with nothing deployed. Backend: the new T1 suite test_p26_t1_iter435.py passed 7/7. It covers validation (Govt-model party only, so subcontractor, fee and kiraya parties get 400; bad kind; 'other' without detail; due_date before entry_date; future entry_date; bad dates; no site; amount 0 or negative gives 422), a demand being a BILL (source, bill_no, govt_kind/label/detail/demand_no, due date defaults to the demand date, future due date allowed, no GST, unchecked, Current Status total_expense unchanged, shows in Checking pending and in the party ledger), receipt-check (REC00027 reminded for royalty 20 and labour cess 5, 'Wahi rakam!' only on an exact match, Rejected REC00026 never reminded, other kinds give [], nothing outside the ~400-day window, other site gives []), listing with filters and totals.by_kind, edit (reason under 3 chars gives 400, back to unchecked, edits[], same values give 409), locks (PUT /api/bills gives 409 'Govt Demand', adjustment gives 409 and none is created), book isolation (Fee Register and Govt Demand each return 404 for the other's ids), permissions (checker 9111107303 and supervisor 9111107302 get 403 on all routes, including create/edit; another company gets 403/404), and Final Reject by two checkers (amount and by_kind drop by 777, the entries count stays, and an Edit re-sends the entry as unchecked). Regression passed: test_p26_govt_demand 2/2, test_p25_fee_register 3/3, test_p25_t1_iter434 8/8, test_p24b_t1_iter433 (Kiraya) 11/11. Frontend: on /govt-demand (sidebar 'Govt Demand') the tiles, filters, table, row amount and state, new demand form, amber reminder (after site + Royalty or Labour cess, updated on amount blur to 'Wahi rakam!', cleared for Penalty), form total, save with the warning toast, ?open= edit with reason, and the kind and site filters all work. The bill detail page shows bill-source-card 'Govt demand · Labour cess' with the 'Wahan kholo' link; Edit goes to /govt-demand?open=…; there is no Linked adjustment button. The supervisor sees no sidebar item and gets 'Access not assigned'. On mobile (390px) the form has no horizontal scroll. Fee Register and Kiraya UI load as before.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/govt-demand/receipt-check", "issue": "There is no upper date bound: receipts dated after the demand's entry_date are also reminded. This is harmless (only a reminder), but the window is really [date-400d, +inf)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GovtEntries load()", "issue": "List requests can finish out of order and nothing ignores a stale response. Changing the kind filter to 'Sab' and then the site filter right away once showed all 6 rows with the site filter set (an older response overwrote the newer one). Changing one filter at a time works.", "selector": "[data-testid=gd-filter-site], [data-testid=gd-filter-kind]", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Govt demand edit form", "issue": "When an existing royalty or labour cess demand is opened (row click or ?open=), the reminder is not checked until the site, kind or amount changes. Changing entry_date also does not re-run receipt-check. The save toast still shows the reminder.", "affected_selectors": ["gd-receipt-warning", "gd-entry-date"]}
+    ],
+    "design_issues": [
+      {"screen": "Govt Demand form / period", "issues": ["Tareekh, Aakhri tareekh and period From/To use the browser's native date input. This is the same pattern as the other registers, not a regression."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p26_t1_iter435.py", "/app/backend/tests/test_p26_govt_demand.py", "/app/backend/tests/test_p25_t1_iter434.py", "/app/backend/tests/test_p24b_t1_iter433.py", "/app/test_reports/pytest/pytest_iter435.xml"],
+  "action_items": [
+    "Optional: in GovtEntries.load, ignore stale responses (request id or AbortController).",
+    "Optional: GovtForm should run receipt-check when an existing royalty or labour_cess entry is opened, and when entry_date changes.",
+    "Optional: decide whether receipt-check should ignore receipts dated after the demand date."
+  ],
+  "critical_code_review_comments": [
+    "direct_bills.py refactor is clean. fee_register and govt_demand share can_write, party_and_site, create, own, edit and find, and the Fee regression is unchanged.",
+    "govt_demand.fields checks the party before the kind, so a bad party returns its own 400 first. The order of the messages is fine.",
+    "With every system 'government' party in ST7301 inactive, no system-type government party was selectable. The test made an active TEST one. party_of correctly returns 409 'band hai' for inactive parties."
+  ],
+  "updated_files": ["/app/backend/tests/test_p26_t1_iter435.py"],
+  "success_rate": {"backend": "100%", "frontend": "97%"},
+  "seed_data_creation": "ST7301 only, nothing deleted. A party 'TEST t1i435-97396 Nagar Nigam' (system type government). Demands BILL00533 (labour_cess changed to royalty ₹20, S1, 05 Dec), BILL00534 (other 'TEST tree cutting' ₹777, TEST P13 Photo Site, custom type test_p26_govt party; Final Rejected and then re-sent as unchecked), BILL00535 (EMD / Security ₹1000, due 2027-06-30), BILL00541 (UI: labour cess UI/LC/435, ₹20 edited to ₹7, 06 Dec). The p26 main test run also created its own TEST Khanij Vibhag party and demand.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run test_p26_t1_iter435.py (about 100s, includes two 31s checker waits) with -p no:xdist. All ST7301 system 'government' parties are inactive; the test makes or reuses a 'TEST t1i435… Nagar Nigam' party. REC00027 (S1, seigniorage 20, labour cess 5) is the live receipt and REC00026 is Rejected. Checker and supervisor have no operations.govt_demand view (403 everywhere). UI login reads the PIN from test_credentials.md and never prints it."
+}

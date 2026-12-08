@@ -4,6 +4,8 @@ DUES = we have to pay. ADVANCE = they hold our money. SETTLED = square (to the r
 Every figure is the party's own ledger (universal_book.positions, the engine of the Ledgers screen and of the
 Universal Book's "Dues and advances" chapter). Nothing is calculated here except sums; no bill or payment is listed.
 """
+from collections import defaultdict
+
 from fastapi import HTTPException
 
 from control_sources import today_ist
@@ -18,7 +20,10 @@ WORD = {"DUE": "DUES", "ADVANCE": "ADVANCE", "SETTLED": "SETTLED"}
 ORDER = {"DUES": 0, "ADVANCE": 1, "SETTLED": 2}
 SHOW = {"all": None, "dues": "DUES", "advance": "ADVANCE"}
 BASIS = {"billed": ["Bills", "Supplier ka bina-bill challan (peela)", "Opening baaki (dues)", "Staff ki salary jo bani", "Lender ka mool (loan liya)", "Lender ka byaaj"],
-         "paid": ["Bank / cash / wallet se diya paisa", "Individual TDS ki entry", "Advance", "Salary se recovery", "Opening advance"]}
+         "paid": ["Bank / cash / wallet se diya paisa", "Individual TDS ki entry", "Advance", "Salary se recovery", "Opening advance"],
+         "info": ["Jama (wapas lena hai): Payment hua ka woh hissa jo unke paas jama pada hai (security, EMD, kiraye ka jama) aur tareekh tak wapas nahi aaya",
+                  "Lender ka baaki alag: mool baaki + byaaj baaki + doosra (opening / doosri payment)",
+                  "Yeh dono sirf jaankari hain; Baaki, Dues aur Advance inse nahi badalte"]}
 
 
 def ids(value):
@@ -60,6 +65,41 @@ def label_of(labels, code):
     return labels.get(code) or str(code or "other").replace("_", " ").title()
 
 
+async def side_lines(user, lines, end, allowed):
+    """Phase 2.7c, sirf jaankari (the balance stays the ledger's): each line's Jama still to come back on `end`, and a lender's
+    baaki split into mool, byaaj and doosra — the Total Party Dues split, from the lender's own statement."""
+    import party_dues_card
+    from jama_book import jama_rows
+    held = defaultdict(float)
+    for r in await jama_rows(user["company_id"], allowed or await db.sites.distinct("id", {"company_id": user["company_id"]}), end):
+        held[(r["party_id"], r["site_id"])] += r["amount"]
+    lenders = [p["id"] for p in lines if p["type"] == "lender"]
+    effects = await party_dues_card.lender_effects(user, lenders, end, ",".join(allowed) if allowed else None) if lenders else {}
+    split = lambda line, principal, interest: party_dues_card.loan_split({"status": line["balance"]}, principal, interest)  # noqa: E731
+    for p in lines:
+        for s in p["sites"]:
+            s["jama"] = money(held[(p["id"], s["site_id"])])
+        p["jama"] = money(sum(s["jama"] for s in p["sites"]))
+        sums = effects.get(p["id"])
+        if sums is not None:
+            for s in p["sites"]:
+                s.update(split(s, *sums.get(s["site_id"], (0.0, 0.0))))
+            p.update(split(p, sum(v[0] for v in sums.values()), sum(v[1] for v in sums.values())))
+
+
+def side_total(lines):
+    """Jama of everyone shown; a lender split only of the lenders we owe (their split adds up to their dues)."""
+    out = {"jama": money(sum(r.get("jama", 0) for r in lines))}
+    if any("principal_due" in r for r in lines):
+        owed = [r for r in lines if r["status"] == "DUES" and "principal_due" in r]
+        out.update({key: money(sum(r[key] for r in owed)) for key in ("principal_due", "interest_due", "other_due")})
+    return out
+
+
+def total_of(lines):
+    return {**jod(lines), **side_total(lines)}
+
+
 async def options(user):
     """The filter lists: types, individuals and the sites this person may see."""
     cid = user["company_id"]
@@ -91,15 +131,16 @@ async def book(user, date_from=None, date_to=None, site_ids=None, party_types=No
     data = await positions.collect(user, start, end, ",".join(allowed) if allowed else None, ids(party_types) or None, ids(party_ids) or None, False)
     lines = [party_line(e, whole) for e in data["parties"] if not e.get("ledger_error")]   # a ledger that could not be read is named in "unread", never shown as settled
     lines = [r for r in lines if (not SHOW[show] or r["status"] == SHOW[show]) and not (hide_settled and r["status"] == "SETTLED")]
+    await side_lines(user, lines, end, allowed)
     key = (lambda r: r["name"].lower()) if sort == "name" else (lambda r: (ORDER[r["status"]], -r["baaki"], r["name"].lower()))
     labels = await type_labels(user["company_id"])
     types = []
     for code in dict.fromkeys([*labels, *(r["type"] for r in lines)]):
         mine = sorted((r for r in lines if r["type"] == code), key=key)
         if mine:
-            types.append({"type": code, "label": label_of(labels, code), "total": jod(mine), "parties": mine})
+            types.append({"type": code, "label": label_of(labels, code), "total": total_of(mine), "parties": mine})
     return {"as_of": end, "period": {"from": None if whole else start, "to": end, "whole": whole},
             "first_line": "Chuni hui sites" if chosen else "Aapki sites" if allowed else "All sites",
             "filters": {"site_ids": chosen, "party_types": ids(party_types), "party_ids": ids(party_ids), "show": show, "hide_settled": hide_settled, "sort": sort},
-            "summary": jod(lines), "types": types, "basis": BASIS,
+            "summary": total_of(lines), "types": types, "basis": BASIS,
             "notes": [w["reason"] for w in data["warnings"]][:20], "unread": data["incomplete"]}

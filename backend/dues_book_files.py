@@ -86,13 +86,20 @@ def meta_of(user, company, data, opts):
 
 # ── PDF ──────────────────────────────────────────────────────────────────────
 
-def type_columns(ranged):
+def type_columns(ranged, lender=False):
+    """Jama and the lender split are sirf jaankari, after the two sums (Phase 2.7c)."""
     return [b.col("label", "Individual type"), b.col("count", "Individuals", "count"), *([b.col("before_text", "Pehle ka baaki")] if ranged else []),
-            b.col("billed", "Bill bana", "money"), b.col("paid", "Payment hua", "money"), b.col("dues", "Dues (dena hai)", "money"), b.col("advance", "Advance (lena hai)", "money")]
+            b.col("billed", "Bill bana", "money"), b.col("paid", "Payment hua", "money"), b.col("dues", "Dues (dena hai)", "money"), b.col("advance", "Advance (lena hai)", "money"),
+            b.col("jama", "Jama (lena hai)", "money"), *([b.col("principal_due", "Mool baaki", "money"), b.col("interest_due", "Byaaj baaki", "money")] if lender else [])]
+
+
+def loan_of(row, key):
+    """A lender line's mool / byaaj baaki; '—' (None) on a line that is not a due."""
+    return row[key] if row["status"] == "DUES" and key in row else None
 
 
 def total_row(label, total, bold=False):
-    return {"label": label, **total, "before_text": before_words(total["before"]), "_total": bold}
+    return {"principal_due": None, "interest_due": None, "label": label, **total, "before_text": before_words(total["before"]), "_total": bold}
 
 
 def saar(data):
@@ -103,21 +110,28 @@ def saar(data):
                      b.tile("Settled · hisaab barabar", total["settled_count"], "count", "slate", "individuals")])
     unread = [b.note(f"{people(len(data['unread']))} ki ledger padhi nahi ja saki, isliye woh is book me nahi: " + "; ".join(f"{r['party_name']} ({r['reason']})" for r in data["unread"]))] if data["unread"] else []
     rows = [total_row(kind["label"], kind["total"]) for kind in data["types"]]
-    return [b.bullets(MEANING), *unread, tiles, b.table("Type-wise", type_columns(ranged), rows, total=total_row("Kul jod", total)) if rows else b.note("In filters me koi individual nahi mila.")]
+    return [b.bullets(MEANING), *unread, tiles, b.table("Type-wise", type_columns(ranged, "principal_due" in total), rows, total=total_row("Kul jod", total)) if rows else b.note("In filters me koi individual nahi mila.")]
 
 
 def segments(kind, ranged, width):
-    """An individual is one bold line with its sites under it. Tables of about CHUNK lines, each with its own heading row."""
-    head = ["Individual / site", *(["Pehle ka baaki"] if ranged else []), "Bill bana", "Payment hua", "Baaki", "Status"]
+    """An individual is one bold line with its sites under it. Tables of about CHUNK lines, each with its own heading row.
+    A type holding jama gets the Jama column; the lender type gets Mool baaki and Byaaj baaki (sirf jaankari, Phase 2.7c)."""
+    jama, lender = kind["total"].get("jama", 0) > 0, "principal_due" in kind["total"]
+    head = ["Individual / site", *(["Pehle ka baaki"] if ranged else []), "Bill bana", "Payment hua", *(["Jama (lena hai)"] if jama else []),
+            *(["Mool baaki", "Byaaj baaki"] if lender else []), "Baaki", "Status"]
     numbers = len(head) - 2
-    widths = [width - 76 * numbers - 52, *[76] * numbers, 52]
+    each = min(76, (width - 52 - 130) / numbers)
+    widths = [width - each * numbers - 52, *[each] * numbers, 52]
     base = [("FONT", (0, 0), (-1, 0), ub.BOLD, SIZE), ("TEXTCOLOR", (0, 0), (-1, 0), white), ("BACKGROUND", (0, 0), (-1, 0), ub.TEAL),
             ("FONT", (0, 1), (-1, -1), ub.REG, SIZE), ("TEXTCOLOR", (0, 1), (-1, -1), ub.INK), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("TOPPADDING", (0, 0), (-1, -1), 2.6), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6), ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4),
             ("LINEBELOW", (0, 1), (-1, -1), 0.3, ub.LINE), ("BOX", (0, 0), (-1, -1), 0.8, ub.FRAME), ("ALIGN", (1, 0), (-1, -1), "RIGHT")]
 
     def line(name, face, row):
-        return [ub.fit(name, face, SIZE, widths[0] - 10), *([before_words(row["before"])] if ranged else []), money(row["billed"]), money(row["paid"]), money(row["baaki"]), row["status"]]
+        side = [*([money(row["jama"]) if row["jama"] else "—"] if jama else []),
+                *([money(v) if v is not None else "—" for v in (loan_of(row, "principal_due"), loan_of(row, "interest_due"))] if lender else [])]
+        return [ub.fit(name, face, SIZE, widths[0] - 10), *([before_words(row["before"])] if ranged else []), money(row["billed"]), money(row["paid"]), *side,
+                money(row["baaki"]), row["status"]]
 
     chunks = [([head], [])]
     for party in kind["parties"]:
@@ -167,10 +181,11 @@ def pdf_of(meta, data):
         counts = kind["total"]
         words = f"{people(counts['count'])} · {counts['dues_count']} par dues · {counts['advance_count']} ke paas advance · {counts['settled_count']} settled"
         story += [PageBreak(), mark(run, f"type-{kind['type']}", kind["label"]), ub.Title(kind["label"]), Paragraph(escape(words), ub.NOTE), Spacer(1, 3),
-                  *segments(kind, ranged, inner), *ub.flow([b.table(f"{kind['label']} ka jod", type_columns(ranged), [total_row(kind["label"], counts, True)])], "exact", inner)]
-    last = [b.table("Kul jod", type_columns(ranged), [total_row("Kul jod", total, True)]), b.heading("Kya ginta hai"),
+                  *segments(kind, ranged, inner), *ub.flow([b.table(f"{kind['label']} ka jod", type_columns(ranged, "principal_due" in counts), [total_row(kind["label"], counts, True)])], "exact", inner)]
+    last = [b.table("Kul jod", type_columns(ranged, "principal_due" in total), [total_row("Kul jod", total, True)]), b.heading("Kya ginta hai"),
             b.note("Wahi jo us individual ki ledger ginti hai. Is book ka apna koi alag niyam nahi."),
-            b.facts([("Bill bana:", ", ".join(data["basis"]["billed"])), ("Payment hua:", ", ".join(data["basis"]["paid"]))]),
+            b.facts([("Bill bana:", ", ".join(data["basis"]["billed"])), ("Payment hua:", ", ".join(data["basis"]["paid"])),
+                     ("Sirf jaankari:", " · ".join(data["basis"]["info"]))]),
             b.note("Ledger ke note: " + " · ".join(data["notes"])) if data["notes"] else None]
     story += [PageBreak(), mark(run, "end", "Kul jod aur kya ginta hai"), ub.Title("Kul jod aur kya ginta hai"), *ub.flow([x for x in last if x], "exact", inner)]
     doc.build(story, canvasmaker=ub.canvas_of(run))
@@ -188,6 +203,8 @@ def xlsx_of(meta, data):
         for offset, key in enumerate([*(["before"] if ranged else []), "billed", "paid", "baaki"]):
             sheet.put(at + offset, row[key], "count")
         sheet.put(at + len(early) + 3, row["status"])
+        for offset, value in enumerate((row.get("jama") or None, loan_of(row, "principal_due"), loan_of(row, "interest_due")), at + len(early) + 4):
+            sheet.put(offset, value, "count")    # Phase 2.7c: sirf jaankari, after Status so the old columns keep their place
 
     sheet = pen.sheet("Saar")
     sheet.line([meta["title"]], pen.title)
@@ -197,11 +214,13 @@ def xlsx_of(meta, data):
         sheet.put(1, text)
         sheet.row += 1
     sheet.row += 1
-    sheet.line(["Individual type", "Individuals", *early, "Bill bana", "Payment hua", "Dues (dena hai)", "Advance (lena hai)", "Dues wale", "Advance wale", "Settled"], pen.head)
+    sheet.line(["Individual type", "Individuals", *early, "Bill bana", "Payment hua", "Dues (dena hai)", "Advance (lena hai)", "Dues wale", "Advance wale", "Settled",
+                "Jama (wapas lena hai)", "Lender mool baaki", "Lender byaaj baaki"], pen.head)
     for label, row, bold in [*((kind["label"], kind["total"], False) for kind in data["types"]), ("Kul jod", total, True)]:
         sheet.put(0, label, bold=bold)
-        for at, key in enumerate(["count", *(["before"] if ranged else []), "billed", "paid", "dues", "advance", "dues_count", "advance_count", "settled_count"], 1):
-            sheet.put(at, row[key], "count", bold)
+        for at, key in enumerate(["count", *(["before"] if ranged else []), "billed", "paid", "dues", "advance", "dues_count", "advance_count", "settled_count",
+                                  "jama", "principal_due", "interest_due"], 1):
+            sheet.put(at, row.get(key), "count", bold)
         sheet.row += 1
     if data["unread"]:
         sheet.row += 1
@@ -211,7 +230,7 @@ def xlsx_of(meta, data):
     sheet.done()
 
     sheet = pen.sheet("Individual-wise")
-    sheet.line(["Individual type", "Individual", "Phone", "Sites", *early, "Bill bana", "Payment hua", "Baaki", "Status"], pen.head)
+    sheet.line(["Individual type", "Individual", "Phone", "Sites", *early, "Bill bana", "Payment hua", "Baaki", "Status", "Jama (wapas lena hai)", "Lender mool baaki", "Lender byaaj baaki"], pen.head)
     for kind in data["types"]:
         for party in kind["parties"]:
             sheet.line([kind["label"], party["name"], party["phone"]])
@@ -222,7 +241,7 @@ def xlsx_of(meta, data):
     sheet.done(freeze=True)
 
     sheet = pen.sheet("Site-wise")
-    sheet.line(["Individual type", "Individual", "Site", *early, "Bill bana", "Payment hua", "Baaki", "Status"], pen.head)
+    sheet.line(["Individual type", "Individual", "Site", *early, "Bill bana", "Payment hua", "Baaki", "Status", "Jama (wapas lena hai)", "Lender mool baaki", "Lender byaaj baaki"], pen.head)
     for kind in data["types"]:
         for party in kind["parties"]:
             for site in party["sites"]:

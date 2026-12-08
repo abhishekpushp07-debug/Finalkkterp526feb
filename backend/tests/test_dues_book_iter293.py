@@ -86,12 +86,12 @@ def test_book_opens_whole_and_every_sum_holds(fu):
             assert line["before"] == 0.0 and line["balance"] == money(line["paid"] - line["billed"]) and line["baaki"] == abs(line["balance"])
             assert line["status"] == ("ADVANCE" if round(line["balance"]) > 0 else "DUES" if round(line["balance"]) < 0 else "SETTLED")
     for t in data["types"]:   # type = the sum of its individuals
-        assert t["total"] == dues_book.jod(t["parties"]) and t["total"]["count"] == len(t["parties"])
+        assert t["total"] == dues_book.total_of(t["parties"]) and t["total"]["count"] == len(t["parties"])   # Phase 2.7c: jod + sirf jaankari (jama, lender split)
         assert {p["type"] for p in t["parties"]} == {t["type"]}
-    assert data["summary"] == dues_book.jod(people)
+    assert data["summary"] == dues_book.total_of(people)
     for key in ("count", "before", "billed", "paid", "dues", "advance", "dues_count", "advance_count", "settled_count"):   # Saar = the sum of the types
         assert money(sum(t["total"][key] for t in data["types"])) == data["summary"][key], key
-    assert set(data["basis"]) == {"billed", "paid"}
+    assert set(data["basis"]) == {"billed", "paid", "info"}
 
 
 def test_every_figure_is_the_party_ledger(fu):
@@ -139,7 +139,7 @@ def test_filters(fu):
     assert [t["type"] for t in only["types"]] == [kind] and only["types"][0] == data["types"][0]
     one = people[-1]
     picked = book(fu, party_ids=one["id"])
-    assert everyone(picked) == [one] and picked["summary"] == dues_book.jod([one])
+    assert everyone(picked) == [one] and picked["summary"] == dues_book.total_of([one])
     # one site: the first line is "Chuni hui sites" and holds only that site
     sid = next(s["site_id"] for p in people for s in p["sites"] if s["site_id"])
     sited = book(fu, site_ids=sid)
@@ -192,7 +192,7 @@ def test_site_limited_person_sees_only_his_sites(fu):
         assert {s["site_id"] for s in p["sites"]} <= allowed
         theirs = [s for s in everybody[p["id"]]["sites"] if s["site_id"] in allowed]
         assert p["sites"] == theirs and p["balance"] == money(sum(s["balance"] for s in theirs)), p["name"]
-    assert mine["summary"] == dues_book.jod(people) and mine["summary"]["billed"] <= whole["summary"]["billed"]
+    assert mine["summary"] == dues_book.total_of(people) and mine["summary"]["billed"] <= whole["summary"]["billed"]
 
 
 def test_unread_ledger_is_named_never_shown_as_settled(fu, monkeypatch):
@@ -208,4 +208,4 @@ def test_unread_ledger_is_named_never_shown_as_settled(fu, monkeypatch):
     data = fu["run"](dues_book.book(fu["owner"]))
     lost = data["unread"][0]["party_name"]
     assert lost and lost not in {p["name"] for p in everyone(data)} and data["summary"]["settled_count"] == 0
-    assert data["summary"] == dues_book.jod(everyone(data))
+    assert data["summary"] == dues_book.total_of(everyone(data))
