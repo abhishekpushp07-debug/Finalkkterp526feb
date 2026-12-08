@@ -1,161 +1,202 @@
-# SitePe: Baaki kaam ki poori list (master list, 7 Dec 2026)
+# SitePe: poora plan, phases aur chhote pockets (8 Dec 2026)
 
-Yeh SitePe ke har bache hue kaam ki ek jagah list hai, kram aur haalat (status) ke saath, taaki fork ke baad kuch na chhoote.
-Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par kuch bhi tabhi jaata hai jab owner publish kare.
+SitePe (KKT construction ERP) ko 1 Jan 2027 ki asli entries se pehle sahi aur roz ke kaam ke liye aasaan banana hai. Isliye pehle Govt kataution, Tax Office, payment ka bank, Recent First aur tareekh wali galtiyan theek hongi.
+Uske baad reports, exports, January ki Live jaanch, andar ke tests aur aapke bataye baaki kaam hain. Har kaam ek chhota pocket hai, aur ek pocket doosre ko nahi chhoota.
 
 ## Kiske liye
-- **Owner:** dekhta hai kya bacha hai, kis kram mein banega, aur kahan uska faisla ya Live par uska ek kadam chahiye.
-- **Fork ke baad aane wala agent:** isi list se kaam uthata hai. Kharcha ke niyam `/app/plan/plan_kharcha_ek_niyam_2026-12-07.md` se lega (owner ka manzoor plan, poora safe rakha hai). Contractor Deals ka kaam `/app/plan/plan_contractor_deals_2026-12-07.md` mein hai.
+- **Owner / Super Admin:** roz ledger, bills, dashboard, CA book aur tax ka hisaab dekhte hain.
+- **Checker:** payment, bill aur receipt check karte hain. Unhe bank, UTR aur tareekh ek nazar mein chahiye.
+- **CA / accountant:** TDS credit, GST ke teen hisse, Govt kataution aur exports.
+- **Site staff:** Labour Register, deal aur payment par entry karte hain.
 
-## Core features aur experience (poori list)
-
-### A. Abhi tak poora hua (Preview mein; Live par owner ne publish kar diya)
-- **Kharcha Pocket 1:** supplier advance sirf jaankari, Total Expense se bahar.
-- **Contractor Deals C1–C7:**
-  - Ek contractor ke kai deal, ek hi Work par bhi.
-  - Stage haath se ya Work Programme se.
-  - Bina deal ki entry apne aap deal mein, aur "Fix deals" jagah.
-  - Payment aur wallet par deal chunna; har deal ka ledger aur poora ledger.
-  - Labour Register ke clickable total, Bill banao.
-  - Old Deals tab hata.
-  - Live mein ab tak pakka nahi hua; neeche B1 dekhiye.
-
-### B. Agla kaam, kram mein (agent banayega)
-1. **[HO GAYA 7 Dec] Live jaanch: Contractor Deals (sirf padhna, kuch nahi badlega)** — Live par bug theek (4 register bill jude), migration 0, Live mein purana deal 0 (button ki zaroorat nahi). Nayi galti mili: server restart par 'Bina deal' wale deal chhup jaate the; Preview mein theek (iteration_424), Live mein agle publish par apne aap.
-   - Jo galti owner ne Live par dekhi thi (Register se bana bill subcontract card par nahi dikhta tha), woh ab theek dikhe.
-   - Purane bills ka link bhi jud gaya ho.
-   - Deals aur ledger ke number poore contractor ledger se milein.
-   - Purane deal abhi Live par bache hain ya nahi, aur kitne bill unke saath hain.
-   - Natija owner ko 2–4 line mein. Phir owner khud Subcontract tab mein "Purane deal hatao" dabata hai (wajah ke saath).
-2. **[HO GAYA 7 Dec] Baaki list ka milaan (sirf padhna, koi code nahi):** neeche D aur E ka har purana kaam Preview ke code aur notes se jaancha jaayega: **ho gaya / abhi khula / ab bekaar**. List usi hisaab se saaf hogi. Misaal: "Rejected kist bill 'bill bana' mein ginta hai" shayad Old Deals hatne se khatam ho chuka hai.
-3. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 2:** supplier ka bina-bill challan baaki mein judega. Peela rang (bina-bill challan) aur laal (unchecked) ledger, dues reports aur Current Status drilldown mein.
-4. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 3:** contractor, subcontractor, bank, govt aur naye types ki har payment (bank + wallet, advance samet, Payment + TDS ki poori rakam) kharcha banegi. ST7301 mein lagbhag ₹6,55,777 judega. Deal chun kar di gayi payment bhi isi tarah ginegi; deal sirf ledger ka hissa batata hai.
-5. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 4:** staff. Salary jo di + advance (wapsi minus) + wallet se diya + salary TDS jama = kharcha. "Salary bani" sirf baaki mein.
-6. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 5:** lender (party aur bank).
-   - Sirf diya hua byaaj kharcha.
-   - Bina loan chune lender ko saadi payment band.
-   - Ledger aur Insights mein lender block.
-7. **[HO GAYA 7 Dec, Preview] Kharcha Pocket 6:** milaan. Purani P&L ginti (Site Performance, Profit Settings) bhi isi niyam par aayegi, aur har screen ka number ek-doosre se milega.
-8. **[HO GAYA 8 Dec, Preview, iterations 430-437] Kharcha Phase 2, har type ka apna hisaab** (ek model = ek pocket):
-   - Payment ka prakar (Payment / Advance / Jama), "Jama wapas" entry, aur "Jama (wapas lena hai)" line.
-   - Challan sirf Supplier ka. Party Types mein "hisaab ka tareeka" ka switch (aaj yeh switch app mein nahi hai).
-   - Transporter: Trip register aur Trip se bill.
-   - Kiraya: register aur har mahine apne aap banne wala agreement.
-   - Consultant: Fee entry aur Fee agreement.
-   - Govt demand.
-   - Reports: Insights grouping, card par baaki ki lines, Dues book ke naye column.
-   - Wallet ka category kharch Checking Dashboard mein.
-9. **[HO GAYA 8 Dec, Preview] Kharcha Phase 3:** Cumulative real kharcha (sirf dikhane ke liye), card, Insights tab aur Current Status Excel mein (iteration_439). Kharcha ka poora programme (B3-B9) Preview mein poora; Live owner ke publish par.
-
-### C. Live par owner ke kadam (agent Live nahi badal sakta)
-- Contractor Deals: "Purane deal hatao" dabana (B1 ke baad).
-- Har bade pocket ke baad publish. Phir agent Live ko sirf padh kar jaanchega.
-- Asli phone par: Slip PDF WhatsApp par bhejna; Checking ke 50 cards; Home aur Payments ek baar kholna.
-- Raat ke kaam Live par: photo-night 2:30 AM IST, subah ki mail, backup se wapas laana (yeh Preview mein sabit nahi ho sakte).
-- CA: company ka GSTIN save karna, asli CA ke liye link banana, Audit total aur Bank Book seal dekhna.
-- Client Portal (January): Krishna Kant Thakur company sign-up aur KKT Constructions client, `LIVE_CLIENT_SETUP.md` ke hisaab se.
-
-### D. Aapka faisla chahiye (owner ke kahe bina in par kaam nahi) — B2 milaan ke baad (7 Dec, `/app/plan/milaan_B2_2026-12-07.md`)
-1. **[HO GAYA 8 Dec, Preview]** CEO login: code ab chhote/bade aksharon se farak nahi padta (owner ne faisla agent ko diya; galat code ab bhi 401).
-2. `memory/test_credentials.md` repository mein rahe ya nahi.
-3. Budget rework ka baaki hissa: tareekh ki range, company-level "Special Expense", Budget ka "PC" head kya naye site-wise PC jaisa hi hai? ("Provide Budget" aur as-of tareekh ho chuke.)
-4. Employee tracking ka baaki hissa: kaun dekhe, idle ka niyam, kaam ke din. (Page, laal alert, "Kya edit kiya" ho chuke.)
-5. "PC" site-wise, individuals ke liye. Aap samjhayenge.
-- Faisla ho chuka, list se hata (milaan file mein saboot): TDS jama Checking + Edit (ho gaya), Rejected P2 cancel (ho gaya), CA Bank Book P2 line (mat karo), BG/FD minimum % (koi nahi), Rejected kist bill (Old Deals ke saath khatam; Live mein button ke baad), PC entries ka Factory wallet (test data, bekaar), KK5528 (rahne do).
-- Owner ke kehne par baad mein: Deep API Audit (sabse aakhir), Preview test data hatana (abhi nahi).
-
-### E. Purane khule kaam (B2 milaan se pakke; Kharcha ke baad kram se, ek-ek pocket)
-- **Raat ke kaam:** monthly book ki raat wali line "running" mein atki (Live par dekhna).
-- **Speed:**
-  - **[8 Dec, Preview]** Report check: Dues Book ek hi baar padha jata hai (2290 -> 1974 trips, ~2.4 s). 0.5 s tak bina hisaab ka code badle nahi pahunchta (54 reports, CPU-bound); aage nahi kiya.
-  - **[HO GAYA 8 Dec, Preview]** Monday team mail mein ek line: is hafte kaun se reports 3 s se zyada me khule (sirf address + kitni baar; koi figure nahi). `backend/slow_reads.py`.
-  - **[HO GAYA 8 Dec, Preview]** Checking indexes (company, checked_status, created_at) on bills/payments/challans/expenses/govt_receipts: Checking list ~130-180 -> ~95 ms. Live mein publish ke baad server start par khud banenge.
-  - Brotli files: **nahi kiya (faisla)** — sirf deploy ke baad pehli baar ~33 KB bachta, file server ka raasta har screen ka hai.
-  - Dropdown ~310 ms (4x dheema phone): **nahi kiya (faisla)** — app ka ek hi Select har screen par hai; badalne ka risk fayde se bada.
-  - Live par server workers ki ginti: platform ka sawaal, Emergent support ko bheja hua.
-- **Site inactive:**
-  - Pre-image proof galat pass hota hai (sirf test tool).
-  - Inactive sites wale reports ki regression jaanch.
-- **Reports:**
-  - Bache reports mein Excel/PDF + tareekh (Part B1).
-  - Drilldown popups bade aur aaram se padhne layak (Part C).
-- **CA:**
-  - CA Master Book ke buttons ki screen par doosri jaanch.
-  - Ek asli TDS jama entry se "TDS deposited" ki jaanch (Live).
-- **[HO GAYA 7 Dec, Preview] Android owner app:** "Total Party Dues" bina type ab 500 nahi, "Select a party type" (8 Dec ko dobara jaancha: type / party dono levels 200).
-- **Tests aur chhoti baatein:**
-  - Purane tests jinke number purane ho gaye: backups / lender trace, entry documents, access regression, section count.
-  - **[HO GAYA 8 Dec]** S1 supervisor console 403 (Saved Filters ab bina haq call nahi karta); /company-report 360 px par 0 px bahar (naapa).
-  - **[HO GAYA 8 Dec]** 16 purane tests (naye niyam / data badhne se) re-base; Owner app Cumulative tab jodi (Report check phir ok).
-- Milaan mein ho gaye nikle (list se hata): Dues Book lender ek saath, purana status raasta 410, Govt Receipt save, Budget pichhli tareekh, Current Status BG/FD, Dashboard P2, Aggregate tareekh range, WP 423 retry, Cash Day Book All Time, Salary slip wallet, P2 Checking, CA `part=out`, Masters Phase 1 (chain, Mappings, unit family).
-
-### F. Baad ke kaam / ideas (abhi maange nahi gaye; aapke kehne par hi)
-- **Voice entry (ElevenLabs):** naya kharcha aur naya key lagega. Kharcha ka kaam poora hone ke baad.
-- **Tez cache paas ke region mein** (Upstash, Live Oregon mein hai): naya kharcha lagega. Aaj door hone ke kaaran MongoDB hi chal raha hai.
-- **Contractor:**
-  - Har deal ka PDF statement contractor ke liye.
-  - Owner app mein deal ledgers.
-- **CA / GST:**
-  - GSTR-2B match.
-  - TDS 26Q sheet.
-  - CA link WhatsApp button.
-  - GST summary maal vs charges.
-  - Party-wise purchases ka Excel.
-- **Payroll:** PF / ESI jama, TDS sections, 24Q, Form 16.
-- **Universal Book:**
-  - "Meri usual order" mein chuni site cards bhi save hon.
-  - Desktop par drag se order badalna.
-- **Photos Phase 2:**
-  - 2 minute ka private photo link.
-  - Archive ke liye sasti storage.
-  - Atki photo ke liye "try again".
-- **Client Portal baad mein:**
-  - WhatsApp pack.
-  - Photos ka switch.
-  - Owner website / Android mein client filters aur logs.
-- **Tracking:** is quarter vs pichhle quarter ki tulna.
-- **Date picker:** Tracking / Budget par saada date box ki jagah calendar (sirf dikhawat).
+## Core features aur experience
+1. **Payment ka bank:**
+   - Checking, party ledger aur report mein har payment ke saath bank, account ke aakhri 4 ank, tareekh aur UTR dikhenge.
+   - Bank-wise payments ka total bhi milega.
+2. **Govt kataution teen khaanon mein:**
+   - **Tax Credit:** TDS, GST.
+   - **Refundable:** Security Deposit / Retention.
+   - **Non-refundable:** Labour Cess, Royalty, Penalty, Other.
+   - Kharcha aaj jaisa rahega: TDS / GST kharcha bhi rahenge aur Tax Credit mein bhi dikhenge.
+3. **Outstanding Receivables sahi:**
+   - Sirf asli baaki paisa "pending" ginega.
+   - Retention Due ya Deferred tareekh se tay hoga.
+   - Har amount par click karne se RA bill-wise list khulegi.
+4. **Tax Office (Individuals mein naya type) ke do naam, "Income Tax (TDS)" aur "GST":**
+   - Receipts ka TDS / GST apne aap credit line ban kar aayega.
+   - Payment mein "Tax payment" ka option.
+   - Income Tax ka FY box: aur kitna dena hai ya kitna refund milega.
+   - GST ke teen hisse: humne jama kiya, Govt ne kaata, aur supplier bills ka ITC.
+   - CA Master Book mein Tax Credit ka hissa.
+5. **Recent First:** har list wali screen par upar right mein button. Sirf kram ulta hoga, hisaab aur Excel/PDF wahi rahenge.
+6. **Flexible filters:** site filter mein kai sites ek saath chun sakenge. Ab chupke se "All Sites" nahi hoga.
+7. **Sahi tareekh:** raat 12 se subah 5:30 ke beech bhi "aaj" India ki tareekh hogi.
+8. **Deal / Subcontract ka haq Role Access se:** naya tick, default band.
+9. **Reports aur exports:**
+   - Baaki reports mein Excel/PDF aur tareekh.
+   - TDS Register PDF, Site Cost, Real Stock Status (as-on tareekh).
+   - Bade drilldown popup.
+10. **Baad ke kaam:** Budget rework, Employee tracking, site-wise PC, GST / TDS ke CA papers, payroll, photos, client portal aur voice entry, sab apni-apni baari par.
 
 ## User flow
-1. Owner yeh list haan karta hai, phir fork karta hai.
-2. Agent B1 se shuru karta hai aur B ke kram mein chalta hai. Har pocket se pehle Pehle / Baad dikhata hai.
-3. Har pocket Preview mein banta hai aur alag se test hota hai. Owner ko 2–4 line ka saar milta hai.
-4. Kharcha ke pockets mein agla pocket owner ke "aage badho" ke baad hi shuru hota hai (manzoor plan ka niyam).
-5. D ki list ka koi bhi kaam tabhi shuru hota hai jab owner us par faisla de. C ke kaam owner khud karta hai.
-6. Koi nayi dikkat aaye to agent pehle poochhta hai: Preview par ya Live par?
+1. **Kaam ka tareeka:** ek pocket = ek chhota kaam, sirf Preview par (ST7301 / WA2606).
+   - Har pocket mein pehle aur baad ka saboot banega, aur jo pehle se bana hai woh wahi rahega.
+   - Har pocket ke baad alag testing hogi, aur aapko 2–4 line ka saar milega.
+2. **Rukna nahi:** aapse sawaal nahi poochha jayega, kaam chalta rahega.
+   - Jo cheez sirf aap bata sakte hain, woh "Aapke aane par" list mein jaayegi. Us beech doosra pocket chalta rahega.
+3. **Live:** sirf padha jayega, publish aap karenge. Live par dikkat aaye to pehle poochha jayega: Preview par ya Live par?
+4. **Aapke roz ke kaam mein badlaav:**
+   - **Govt receipt:** kataution teen headings mein bharein. TDS / GST apne aap Tax Office mein aa jayenge.
+   - **Tax jama:** Payments > Tax payment > Income Tax ya GST > bank, UTR, period. Check hone ke baad us din kharcha banega.
+   - **Saal ke aakhir mein:** Income Tax office > FY box > "Tax bana" bharein. App batayega aur dena hai ya refund milega. Refund aaye to income entry karein.
+   - **Kisi bhi list par:** "Recent First" dabayein, sabse nayi entry upar aa jayegi.
 
 ## UI/UX feel
-- Aaj ki screens, naam aur buttons waise hi rahenge. Sirf wahi jagah badlegi jo pocket ka kaam hai.
-- Naye hisse aaj ke Labour Register / Subcontract jaise saaf, chhote aur phone par aasaan.
-- Rang ka niyam: laal = unchecked, peela = bina-bill challan, halka grey = "sirf jaankari, jod mein nahi".
-- Saare shabd saral Hinglish mein.
+- Aaj ka look, naam aur buttons wahi rahenge. Sirf pocket wali jagah badlegi. Labels saral Hinglish mein.
+- Rangon ka niyam:
+  - Laal = unchecked, peela = bina-bill challan, halka grey = "sirf jaankari, jod mein nahi".
+  - Naya: Tax Credit neela, Refundable amber, Non-refundable grey.
+- Har amount click karne layak hoga, aur phone par ek haath se chalega.
+- Recent First ek chhota pill button hoga, har screen par usi jagah.
 
 ## Implementation phases
 
-### Phase 1 — Ab (fork ke baad)
-- B1: Live jaanch, Contractor Deals (sirf padhna).
-- B2: baaki list ka milaan (sirf padhna).
-- B3–B7: Kharcha ka Ek Niyam ke Pocket 2 se 6, har pocket owner ke "aage badho" ke saath.
+### Phase 1: 1 Jan 2027 se pehle (abhi yahi banega)
+Har pocket ke saath likha hai ki aapko kya dikhega.
 
-### Phase 2 — Phir
-- B8: Kharcha Phase 2, har type ka apna hisaab, ek model = ek pocket.
-- B9: Kharcha Phase 3, Cumulative real kharcha.
+**1A. Live jaanch (koi code nahi)**
+- 1A.1 Live sirf padh kar dekhna: Checking ke indexes bane ya nahi, 5 purani atki raat wali entries ka haal, aur Monday mail ki slow-report line.
 
-### Simplicity programme (owner 2026-12-08, AGENTS.md)
-- R0 rules + lean check, R1 reports_simple.py, R2 dead modules, R3 CompanyReportPage.js: DONE IN PREVIEW (iteration_440).
-- R4-R12 DONE IN PREVIEW (iteration_441). Owner 2026-12-08: CTO decides; Insights v1 rakha (site-inactive proof use karta hai).
-- Agla: transactions.py (1856), phir masters.py (1505), ceo.py (1220); har ek apna pocket, snapshot se proof.
+**1B. Payment ka bank (attachment 3)**
+- 1B.1 Checking ke payment card par: bank, a/c aakhri 4 ank, tareekh, UTR. Cash ya wallet ho to uska naam.
+- 1B.2 Party ledger ki har payment line par "Kis bank se", screen aur Excel/PDF dono mein.
+- 1B.3 Detailed Reports > Payments mein: bank filter (kai bank), bank column aur har bank ka total.
 
-### Phase 3 — Uske baad
-- E ke khule kaam, B2 ke milaan ke baad kram se.
-- D ke kaam, sirf owner ke faisle ke baad.
-- F ke ideas, sirf owner ke kehne par.
+**1C. Govt kataution (attachment 1)**
+- 1C.1 Receipt form: kataution teen headings mein, naye naam (Royalty / Seigniorage, Penalty / Time Extension, Security Deposit / Retention). Save hui rakam nahi badlegi.
+- 1C.2 Receipt page aur Receipts list ka saar: Tax Credit / Refundable / Non-refundable box. Kharcha ka number wahi.
+- 1C.3 Retention wapas milne ki tareekh: site par ek baar bharein, receipt par alag bhi bhar sakte hain. Tareekh nikal gayi to "Due", warna "Deferred".
+
+**1D. Outstanding Receivables (attachment 2)**
+- 1D.1 Govt Pending sahi: sirf aana baaki gross aur wapas na aayi retention. Kharcha wali kataution pending se bahar.
+- 1D.2 Teen box (Refundable, Tax Credit, Non-refundable), Recoverable Now (= Retention Due), Retention Due aur Deferred.
+- 1D.3 "Government Receipt Positions" report ke TDS / GST / Other to Recover aur Retention ke number bhi isi niyam se sahi.
+- 1D.4 Har amount par click karne se RA bill-wise list khulegi, aur wahan se receipt.
+
+**1E. Tax Office**
+- 1E.1 Individuals mein naya type "Tax Office". Har company mein do naam apne aap banenge: "Income Tax (TDS)" aur "GST". Yeh bill wali party nahi hain, aur inhe delete nahi kar sakte.
+- 1E.2 Income Tax ledger: har Govt receipt ka TDS apne aap credit line, receipt ke link ke saath. Yeh dobara kharcha nahi banegi.
+- 1E.3 Payment form mein "Tax payment": Income Tax ya GST, bank, challan / UTR, period. Checking ke baad us din kharcha banega.
+- 1E.4 Income Tax ka FY box: TDS credit, diya tax aur "Tax bana" (bharna zaroori nahi). App batayega "Aur dena hai" ya "Refund milega". Refund = Other income, Income Tax office se.
+- 1E.5 GST ledger, mahine ke hisaab se: hamne jama kiya, Govt ne kaata (GST TDS), supplier bills ka ITC (bina GSTIN wala ITC alag).
+- 1E.6 CA Master Book mein "Tax Credit": TDS FY-wise aur GST ke teen hisse mahine-wise, Excel/PDF ke saath.
+- 1E.7 Kharcha milaan: Company Report, Insights aur Cumulative pehle jaise hi rahenge. Sirf naye tax payment ka kharcha "Tax" naam se judega.
+
+**1F. 1 Jan se pehle ki chhoti galtiyan**
+- 1F.1 Entry wali jagah India ki "aaj" ki tareekh: receipt, opening, equipment.
+- 1F.2 Report wali jagah India ki "aaj" ki tareekh: Bank Book, Work Programme, KPI, Dashboard, Insights.
+- 1F.3 Detailed Reports > Bills mein har bill ka apna BILL number dikhega (aaj challan wale bill par CH number aata hai).
+- 1F.4 Detailed export: 10,000 se zyada entries hon to saaf sandesh aayega. Chupke se list nahi katengi.
+- 1F.5 Role Access mein tick "Deal aur Subcontract banana / badalna", default band.
+
+**1G. Inventory report**
+- 1G.1 Avg Rate, Qty aur Value 2 decimal mein (screen aur Excel/PDF).
+- 1G.2 Movement ki tareekh mein app ka calendar.
+- 1G.3 Kai sites ek saath (Valuation aur Movement). 2 sites ka jod = dono alag-alag ka jod.
+- 1G.4 Site aur tareekh dono filter ek saath: screen = server ka number.
+
+**1H. Recent First**
+- 1H.1 Saari list wali screens ki ginti (koi code nahi).
+- 1H.2 Ek chhota button, jo har jagah ek jaisa chalega.
+- 1H.3 Ledgers. Har line ka balance wahi, opening line neeche.
+- 1H.4 Bills (panno wali list: pehle panne par sabse naya).
+- 1H.5 Dashboard / KPI popup.
+- 1H.6 CA Master Book.
+- 1H.7 Audit Book aur Audit Trail.
+- 1H.8 Dues & Advance Book.
+- 1H.9 Cash Day Book aur Bank Book.
+- 1H.10 Payments aur Challans list.
+- 1H.11 Detailed Reports.
+- 1H.12 Roznamcha ledger aur Stock ledger.
+- 1H.13 Baaki list screens: Receipts, Labour Register, P2, Salary. Checking mein yeh pehle se hai, wahan sirf jaanch.
+
+### Phase 2: January (asli entries ke saath)
+**2A. Live jaanch**
+- 2A.1 2 Jan: 1 January ki raat ki monthly book "done" hai aur mail aaya.
+- 2A.2 Pehli asli TDS jama entry se "TDS deposited" ki jaanch.
+- 2A.3 Client portal: KKT Constructions setup ki checklist. Live ke kadam aap karenge.
+
+**2B. Reports aur exports**
+- 2B.1 TDS Register PDF.
+- 2B.2 Site Cost Excel/PDF.
+- 2B.3 Real Stock Status export, as-on tareekh ke saath.
+- 2B.4 P2 aur CI par site filter.
+- 2B.5 Baaki 11 Detailed Reports ke Excel/PDF khol kar jaanch.
+- 2B.6 Bache reports mein Excel/PDF aur tareekh (Part B1), ek report ek pocket.
+- 2B.7 Bade drilldown popup (Part C), ek popup parivar ek pocket.
+- 2B.8 CA Master Book ke buttons ki screen par jaanch.
+- 2B.9 Inactive sites wale reports ki jaanch.
+
+**2C. Flexible filters aur chhoti dikhawat**
+- 2C.1 Har screen ke site filter ki list, phir ek screen ek pocket: kai sites, koi chupke ka reset nahi.
+- 2C.2 Tracking aur Budget par saade date box ki jagah calendar.
+- 2C.3 P2 receipts ka TDS bhi Income Tax office mein.
+
+### Phase 3: Uske baad
+**3A. Andar ke tools aur tests (sirf zaroori hissa)**
+- 3A.1 Site-inactive tool: audit history ki nayi line ab galti nahi ginegi.
+- 3A.2 Routes ki purani list taaza.
+- 3A.3 32 skip hone wale purane tests sirf ST7301 par.
+- 3A.4 Purane tests jinke number badal gaye (backups / lender trace, entry documents, access regression, section count).
+- 3A.5 Dashboard milaan ke 5 farq ki wajah. Asli bug nikla tabhi theek hoga.
+- 3A.6 Screenshot test ka PIN login.
+
+**3B. Code chhota aur hulka (har ek ka pehle / baad ka saboot)**
+- 3B.1 transactions.py.
+- 3B.2 masters.py.
+- 3B.3 ceo.py.
+- 3B.4 DetailedReportsPage.
+- 3B.5 Speed ek baar naapna (Brotli aur dropdown tabhi, jab fayda bada aur safe ho).
+
+**3C. Aapke samjhane ke baad (aap aayenge tab baat, phir pocket)**
+- 3C.1 Budget rework ka baaki: tareekh ki range, company-level Special Expense, Budget ka "PC" head.
+- 3C.2 Employee tracking ka baaki: kaun dekhe, idle ka niyam, kaam ke din.
+- 3C.3 Individuals ke liye site-wise "PC".
+- 3C.4 `test_credentials.md` repository mein rahe ya nahi.
+- 3C.5 Preview ke purane test data hatana (aapki haan ke baad hi).
+- 3C.6 Deep API Audit, sabse aakhir mein.
+
+**3D. Ideas (aapke kehne par, ek-ek pocket)**
+- 3D.1 Contractor ke har deal ka PDF statement; Owner app mein deal ledgers.
+- 3D.2 GSTR-2B match, TDS 26Q sheet, CA link ka WhatsApp button, GST summary maal vs charges, party-wise purchases Excel.
+- 3D.3 Payroll: PF / ESI jama, TDS sections, 24Q, Form 16.
+- 3D.4 Universal Book: chuni site cards bhi "meri usual order" mein save hon; desktop par drag karke order badalna.
+- 3D.5 Photos Phase 2: 2 minute ka private link, archive ke liye sasti storage, atki photo ke liye "try again".
+- 3D.6 Client portal: WhatsApp pack, photos ka switch, owner website / Android mein client filters aur logs.
+- 3D.7 Tracking: is quarter vs pichhle quarter ki tulna.
+- 3D.8 Naya kharcha lagega, isliye aapki alag haan ke baad hi: voice entry (ElevenLabs), paas ke region mein tez cache.
 
 ## Assumptions (jo faisle bina pooche liye gaye)
-- **Pehle ka manzoor kharcha plan** `/app/plan/plan_kharcha_ek_niyam_2026-12-07.md` mein jaisa tha waisa safe rakha gaya hai. Uske niyam, udaharan aur rokein nahi badle. Yeh list sirf kram aur haalat batati hai.
-- **Deal Band karne par** uske stage apne aap band nahi honge (owner ka faisla, abhi jaisa).
-- **Live sirf padha jaata hai.** Live par data owner ke publish aur owner ke button se hi badalta hai. Purane deal Live par tabhi hatenge jab owner "Purane deal hatao" dabaye. Us waqt unke bill Rejected ho jaayenge, yaani kahin nahi ginenge.
-- **D aur E ki haalat** memory notes se li gayi hai aur B2 mein pakki hogi. Jo pehle hi ho chuka nikle, woh list se hat jaayega, aur kaam dobara nahi hoga.
-- **Speed, Masters aur Reports ke purane kaam** Kharcha ke kaam ke baad aate hain. Agar inmein se koi asli entries (1 Jan 2027) se pehle zaroori lage, to agent owner se poochhega.
-- **Naye kharche wale kaam** (voice, tez cache) owner ki alag haan ke bina shuru nahi honge.
-- Test hamesha Preview ki test company ST7301 par hoga (wallet ke liye WA2606). Har pocket ke baad alag testing.
+- **Kram:**
+  - Phase 1 ka kram: attachment ke kaam (bank, kataution, receivables) Recent First se pehle, jaisa aapne kaha.
+  - Tax Office attachment ke saath hi aata hai, isliye Recent First se pehle hai.
+  - Inventory ki galti aankde ko galat dikhati hai, isliye Recent First se pehle hai, par woh chhoti hai.
+- **Kharcha aur profit:**
+  - Aaj ka niyam wahi rahega. TDS / GST kharcha bhi rahenge aur Tax Credit mein bhi dikhenge (aapka faisla).
+  - Tax payment us din kharcha banega. Refund jis din aaye, us din income.
+- **Tax Office:**
+  - Credit lines receipts se padh kar dikhengi, koi naya paisa entry nahi banega. Isliye kharcha do baar nahi judega.
+  - "Tax bana" sirf jaankari hai. App khud tax ka hisaab nahi lagayega.
+  - Jo TDS hum dusron se kaatte hain (Individual TDS, Salary TDS), woh hamara tax nahi hai. Woh Tax Office mein nahi aayega.
+  - GST ITC = supplier bills ka GST (Rejected bill chhod kar), sirf jaankari. Bina GSTIN wale supplier ka ITC alag dikhega.
+- **Kataution:**
+  - Labour Cess, Royalty, Penalty aur bina naam ki Other wapas nahi milti. Kabhi aaye to us din income.
+  - Sirf label badlenge, save hui rakam nahi. Purani receipts apne aap sahi khaane mein dikhengi.
+  - Retention ki tareekh site par bharegi, receipt par alag bhi bhar sakte hain. Khaali tareekh = Deferred. Recoverable Now = sirf Retention Due.
+- **Bank:**
+  - Account sirf naam aur aakhri 4 ank ke saath dikhega. Poora number Bank master mein hi rahega.
+  - Bank-wise Payments alag report nahi hogi, Detailed Reports > Payments ke andar hogi.
+- **Recent First:** Excel/PDF ka kram nahi badlega. Pasand har screen par usi device par yaad rahegi.
+- **Deal / Subcontract tick:** default band. Aaj jo entry, payment aur bill karte hain, woh karte rahenge.
+- **Pehle ke faisle wahi:** Brotli aur dropdown abhi nahi; read-only company ki test entries nahi hategi; 1 Jan ki raat wali jaanch 2 Jan ko.
+- **Purane plan:** kharcha, contractor deals aur baaki purane manzoor plan waise hi safe rahenge. Unke khule kaam upar ke pockets mein aa gaye hain. Purani list git history mein hai.

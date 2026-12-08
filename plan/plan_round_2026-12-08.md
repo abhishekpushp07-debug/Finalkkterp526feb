@@ -1,3 +1,4 @@
+# SUPERSEDED: everything below is merged into /app/plan/plan.md (8 Dec 2026, full phases + pockets). Kept only as history.
 # Round plan (owner 2026-12-08, fork) — Preview only, ST7301 / WA2606, one pocket at a time
 Rules: GOLDEN_RULES.md (part 2: no questions, keep working), AGENTS.md (lean check, parity snapshot before/after).
 Owner answers: site filter = many sites; read-only company test rows stay; 1 Jan 2027 night job checked in January.
