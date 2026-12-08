@@ -115,6 +115,7 @@ async def office_view(user: dict, head: str, fy: str | None, site_ids: str | Non
 
 
 GST_PARTS = ("deposited", "govt_cut", "itc", "itc_no_gstin")
+PART_RIGHT = {"deposited": "finance.payment.view", "govt_cut": "finance.receipt.view", "itc": "finance.bill.view", "itc_no_gstin": "finance.bill.view"}
 
 
 def refund_fy_of(source: str | None, fy: str | None) -> str | None:
@@ -135,6 +136,8 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
     from transaction_queries import site_scope
     cid, scope = user["company_id"], site_scope(user, site_ids)
     months: dict = {}
+    def sees(key):
+        return bool(user.get("is_owner") or user.get("is_super_admin") or key in (user.get("permission_keys") or []))
     row = lambda m: months.setdefault(m, {"month": m, **dict.fromkeys(GST_PARTS, 0.0), "bills": 0, "bills_no_gstin": 0, "items": {k: [] for k in GST_PARTS}})  # noqa: E731
 
     def add(m, part, amount, **item):
@@ -148,13 +151,13 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
         if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get("recorded_gst") or 0) > 0:
             add(r["date"][:7], "govt_cut", r["recorded_gst"], date=r["date"], kind="Govt receipt" if r["source_type"] == "receipt" else "Opening b/f", ref=r["receipt_no"],
                 party=r.get("ra_bill_no") or "", site=r["site"], link=f"/receipts/{r['source_id']}" if r["source_type"] == "receipt" else None)
-    for p in await db.payments.find(counting({"company_id": cid, "party_id": office_id(cid, "gst"), **scope}),
+    for p in [] if not sees(PART_RIGHT["deposited"]) else await db.payments.find(counting({"company_id": cid, "party_id": office_id(cid, "gst"), **scope}),
                                     {"_id": 0, "id": 1, "payment_no": 1, "reference_no": 1, "tax_period": 1, "payment_date": 1, "amount": 1}).to_list(5000):
         m = p.get("tax_period") or p["payment_date"][:7]
         if start[:7] <= m <= end[:7]:
             add(m, "deposited", p.get("amount") or 0, date=p["payment_date"], kind="GST payment", ref=p.get("payment_no") or "",
                 party=f"Challan {p['reference_no']}" if p.get("reference_no") else "", site="", link=f"/payments/{p['id']}")
-    bills = await db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "bill_date": {"$gte": start, "$lte": end}, **scope, **external_bill_query(),
+    bills = [] if not sees(PART_RIGHT["itc"]) else await db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "bill_date": {"$gte": start, "$lte": end}, **scope, **external_bill_query(),
                                  "$or": [{"tax_amount": {"$gt": 0}}, {"gst_amount": {"$gt": 0}}]},
                                 {"_id": 0, "id": 1, "bill_no": 1, "supplier_invoice_no": 1, "party_id": 1, "bill_date": 1, "tax_amount": 1, "gst_amount": 1,
                                  "grand_total": 1, "total_amount": 1}).to_list(20000)
@@ -171,9 +174,10 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
 
 async def gst_month_items(user: dict, month: str, part: str) -> dict:
     """Drilldown: the exact receipts, bills or GST payments behind one GST month amount (same rule as the month table)."""
-    import calendar
-    last = calendar.monthrange(int(month[:4]), int(month[5:]))[1]
-    rows = await gst_months(user, f"{month}-01", f"{month}-{last:02d}", None, items=True)
+    if not (user.get("is_owner") or user.get("is_super_admin") or PART_RIGHT[part] in (user.get("permission_keys") or [])):
+        raise HTTPException(403, f"Source permission required: {PART_RIGHT[part]}")
+    y = int(month[:4]) if month[5:] >= "04" else int(month[:4]) - 1   # same FY window as the month table, so a later reversal reads the same
+    rows = [r for r in await gst_months(user, f"{y}-04-01", f"{y + 1}-03-31", None, items=True) if r["month"] == month]
     found = rows[0] if rows else {"items": {part: []}, part: 0.0}
     return {"month": month, "part": part, "total": found[part], "items": sorted(found["items"][part], key=lambda i: (i["date"], i["ref"]))}
 

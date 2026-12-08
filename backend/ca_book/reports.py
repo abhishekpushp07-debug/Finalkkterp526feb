@@ -412,9 +412,10 @@ def tax_credit(d):
     gst_row = lambda m: months.setdefault(m, {"month": m, "deposited": 0.0, "govt_cut": 0.0, "itc": 0.0, "itc_no_gstin": 0.0})  # noqa: E731
     PART = {"deposited": "We deposited", "govt_cut": "Govt cut (GST TDS)", "itc": "Supplier bill ITC (GSTIN)", "itc_no_gstin": "ITC, party without GSTIN"}
 
-    def gst_add(r, part, amount, party, link=None):
-        gst_row(month(r))[part] += amount
-        entries.append({"month": month(r), "part": PART[part], "date": r["date"], "ref": r.get("ref") or "", "party": party, "amount": amount, "link": link or r.get("link")})
+    def gst_add(r, part, amount, party, link=None, m=None):
+        m = m or month(r)
+        gst_row(m)[part] += amount
+        entries.append({"month": m, "part": PART[part], "date": r["date"], "ref": r.get("ref") or "", "party": party, "amount": amount, "link": link or r.get("link")})
     for r in govt:
         if r.get("tds"):
             g = fy_row(fy_of(r["date"]))
@@ -422,10 +423,10 @@ def tax_credit(d):
         if r.get("gst"):
             gst_add(r, "govt_cut", r["gst"], r.get("ra_bill") or "Govt receipt")
     for r in paid:
-        if r["pid"] == it:
-            fy_row(fy_of(r["date"]))["paid"] += r["amount"]
+        if r["pid"] == it:   # a tax payment counts in its saved tax FY / GST month, as in Tax Office
+            fy_row((r.get("tax_period") or "")[:7] or fy_of(r["date"]))["paid"] += r["amount"]
         elif r["pid"] == gst_office:
-            gst_add(r, "deposited", r["amount"], "GST office")
+            gst_add(r, "deposited", r["amount"], "GST office", m=(r.get("tax_period") or "")[:7] or None)
     for r in d.rows["received"]:   # a refund counts in the FY it belongs to (else the FY it came in)
         if r.get("source") in ("Income Tax Refund", "GST Refund"):
             fy_row(r.get("refund_fy") or fy_of(r["date"]))["it_refund" if r["source"] == "Income Tax Refund" else "gst_refund"] += r["amount"]

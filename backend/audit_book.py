@@ -206,7 +206,7 @@ class Book:
             rows.append(line(p, head, in_bank or allowed, reason, date=p["payment_date"], ref=p.get("payment_no") or "", kind=kind, mode=mode,
                              bank_id=p.get("bank_account_id") if in_bank else None, wallet=p.get("wallet_name") or "", detail=p.get("remarks") or "",
                              amount=money((p.get("amount") or 0) - tds_of(p)), principal=money(p.get("allocation_principal") or 0),
-                             interest=money(p.get("allocation_interest") or 0), loan_id=p.get("source_loan_id"), link=f"/payments/{p['id']}"))
+                             interest=money(p.get("allocation_interest") or 0), loan_id=p.get("source_loan_id"), tax_period=p.get("tax_period") or "", link=f"/payments/{p['id']}"))
         return rows
 
     async def salary_payments(self):

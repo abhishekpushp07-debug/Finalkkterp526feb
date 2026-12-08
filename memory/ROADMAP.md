@@ -153,3 +153,9 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - Small open bug in the Android pipeline pocket: total-party-dues.type/.party without type = 500.
 - Later (not started): WhatsApp pack, photos/attachments toggle, client filters/logs in Owner website/Android, bank/loan/CA pockets only if asked.
 - Known, deliberate: outside site names shorter than 8 letters are caught only as a whole cell (avoids stopping reports on words like "Office"); client reader carries the website's "sees subcontract money" sign (finance.bill.create) but every client call is GET-only and portal/pipeline-only.
+
+## Open from review iteration_4 (2026-12-09)
+- P1 Tax Office page right: decide if payments/refunds need payment / income view too.
+- P1 Bank Master view implied for every entry maker (FORM_LISTS) — owner decides if refund makers should lose it.
+- P1 Other Income create: duplicate-retry guard and assigned-site check.
+- P2 GST drilldown site name for bills/payments; refund FY older than 4 years; editor for refund FY/bank.
