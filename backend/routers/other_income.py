@@ -4,7 +4,7 @@ Sources: Service, Rental, Interest, Consultation, Commission, Other.
 Payment: Cash / Bank / Both. Site-linked. Advanced filters.
 """
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import datetime, timezone
 import uuid
@@ -105,6 +105,7 @@ class OtherIncomeCreate(BaseModel):
     bank_account_id: Optional[str] = None
     reference_no: Optional[str] = None
     remarks: Optional[str] = None
+    refund_fy: Optional[str] = Field(default=None, max_length=7)   # Income Tax / GST refund: the FY it belongs to (Tax Office)
 
 class OtherIncomeUpdate(BaseModel):
     site_id: Optional[str] = None
@@ -158,6 +159,8 @@ async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_
         from receipt_service import active_bank
         await active_bank(cid, req.bank_account_id, req.bank_amount)
     site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "name": 1})
+    from tax_office import refund_fy_of
+    refund_fy = refund_fy_of(req.income_source, req.refund_fy)
     entry_no = await get_next_number(cid, "other_income", "OI")
     entry = {
         "id": str(uuid.uuid4()), "company_id": cid, "entry_no": entry_no,
@@ -167,7 +170,7 @@ async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_
         "cash_amount": req.cash_amount, "bank_amount": req.bank_amount, "total_amount": total,
         "bank_account_id": req.bank_account_id, "reference_no": req.reference_no,
         "remarks": req.remarks, "status": "approved", "checked_status": "unchecked",
-        "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
+        "created_by": user["id"], "created_at": _now(), "updated_at": _now(), **({"refund_fy": refund_fy} if refund_fy else {}),
     }
     await db.other_income.insert_one(entry)
     entry.pop("_id", None)
@@ -179,6 +182,13 @@ async def get_entry(entry_id: str, user: dict = Depends(get_current_user)):
     e = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not e: raise HTTPException(404, "Entry not found")
     return {"entry": e}
+
+
+@router.get("/banks")
+async def income_banks(user: dict = Depends(get_current_user)):
+    """The company banks an income can land in: only the bank name and the last 4 digits (no Bank Master access needed)."""
+    banks = await db.bank_accounts.find({"company_id": user["company_id"], "status": "active"}, {"_id": 0, "id": 1, "bank_name": 1, "account_no": 1}).to_list(500)
+    return {"banks": [{"id": b["id"], "bank_name": b.get("bank_name") or "Bank", "last4": str(b.get("account_no") or "")[-4:]} for b in banks]}
 
 @router.put("/entries/{entry_id}")
 async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depends(get_current_user)):
@@ -197,6 +207,10 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
             and (update.get("bank_amount", before.get("bank_amount")) or 0) > 0:
         from receipt_service import active_bank
         await active_bank(user["company_id"], update.get("bank_account_id", before.get("bank_account_id")), update.get("bank_amount", before.get("bank_amount")))
+    if {"income_source", "refund_fy"} & update.keys():
+        from tax_office import refund_fy_of
+        fy = refund_fy_of(update.get("income_source", before.get("income_source")), update.get("refund_fy", before.get("refund_fy")))
+        update["refund_fy"] = fy
     # A changed entry goes back to Checking, and whoever changed it is its maker now (he cannot check it himself).
     update.update(updated_at=_now(), updated_by=user["id"], checked_status="unchecked")
     await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]},

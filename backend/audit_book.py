@@ -337,7 +337,7 @@ class Book:
         for o in {**{x["id"]: x for x in income}, **lines["other_income"]}.values():
             in_bank = o["id"] in lines["other_income"]
             common = dict(date=o["income_date"], ref=o.get("entry_no") or "", name=o.get("received_from") or "", kind="Other income",
-                          detail=" · ".join(x for x in (o.get("income_source"), o.get("remarks")) if x))
+                          detail=" · ".join(x for x in (o.get("income_source"), o.get("remarks")) if x), source=o.get("income_source") or "", refund_fy=o.get("refund_fy") or "")
             if money(o.get("bank_amount") or 0):
                 rows.append(line(o, "received", in_bank, "Received in a bank account" if in_bank else WHY_OUT[NO_BANK], mode=BANK if in_bank else NO_BANK,
                                  bank_id=o.get("bank_account_id") if in_bank else None, amount=money(o["bank_amount"]), **common))

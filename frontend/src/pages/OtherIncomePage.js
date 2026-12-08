@@ -17,7 +17,7 @@ import { registerView } from '../components/reports/registerReportConfig';
 import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { useSearchParams } from 'react-router-dom';
-import { IncomeBankPick, REFUND_FROM } from '../components/income/IncomeBankPick';
+import { IncomeBankPick, REFUND_FROM, RefundFyPick, isRefund } from '../components/income/IncomeBankPick';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -39,7 +39,7 @@ const OtherIncomePage = () => {
   const [dateTo, setDateTo] = useState('');
   const [view, setView] = useState('entries'); // entries | reports
   const [params] = useSearchParams();
-  useEffect(() => { const refund = REFUND_FROM[params.get('refund')]; if (refund) { setForm(f => ({ ...f, ...refund })); setShowForm(true); } }, [params]);
+  useEffect(() => { const refund = REFUND_FROM[params.get('refund')]; if (refund) { setForm(f => ({ ...f, ...refund, refund_fy: params.get('fy') || '' })); setShowForm(true); } }, [params]);
   const bankIn = (form.payment_mode === 'bank' || form.payment_mode === 'both') && form.bank_amount > 0;
   const load = useCallback(() => {
     setLoading(true);
@@ -57,9 +57,11 @@ const OtherIncomePage = () => {
     const cash = form.payment_mode === 'bank' ? 0 : form.cash_amount, bankAmt = form.payment_mode === 'cash' ? 0 : form.bank_amount;   // a hidden box never adds income
     if (cash + bankAmt <= 0) { toast.error('Amount must be > 0'); return; }
     if (bankIn && !form.bank_account_id) { toast.error('Paisa kis company bank mein aaya, chuniye'); return; }
+    if (isRefund(form.income_source) && !form.refund_fy) { toast.error('Refund kis FY ka hai, chuniye'); return; }
     setSaving(true);
     try {
-      const res = await api.post('/api/other-income/entries', { ...form, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null });
+      const res = await api.post('/api/other-income/entries', { ...form, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null,
+        refund_fy: isRefund(form.income_source) ? form.refund_fy : null });
       toast.success('Income entry created');
       await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
@@ -155,6 +157,7 @@ const OtherIncomePage = () => {
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{SOURCES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select></div>
+              {isRefund(form.income_source) && <RefundFyPick value={form.refund_fy || ''} onChange={v => setForm(f => ({ ...f, refund_fy: v }))} />}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div><label className="text-xs text-slate-500">Received From</label><Input value={form.received_from} onChange={e => setForm(f => ({ ...f, received_from: e.target.value }))} placeholder="Person / Company" /></div>

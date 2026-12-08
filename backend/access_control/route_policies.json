@@ -5916,6 +5916,24 @@
   "action": "create",
   "endpoint": "routers.other_income.create_entry"
  },
+ "GET /api/other-income/banks": {
+  "kind": "business",
+  "permission": "operations.other_income.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "other_income",
+  "action": "create",
+  "endpoint": "routers.other_income.income_banks"
+ },
+ "GET /api/tax-office/gst-month": {
+  "kind": "business",
+  "permission": "finance.receipt.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "receipt",
+  "action": "view",
+  "endpoint": "routers.tax_office.tax_office_gst_month"
+ },
  "POST /api/outstanding/receivable-entries": {
   "kind": "business",
   "permission": "operations.outstanding.create",

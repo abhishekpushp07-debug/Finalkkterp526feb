@@ -98,9 +98,10 @@ async def office_view(user: dict, head: str, fy: str | None, site_ids: str | Non
             for p in pays if (p.get("tax_period") or "")[:7] == fy or (not p.get("tax_period") and start <= p["payment_date"] <= end)
             or (head == "gst" and p.get("tax_period") and start[:7] <= p["tax_period"] <= end[:7])]
     refunds = [{"date": o["income_date"], "kind": "refund", "ref": o.get("entry_no") or "", "amount": money(o.get("total_amount") or 0),
-                "link": "/other-income", "label": "Refund aaya (Other income)"}
-               for o in await db.other_income.find(counting({"company_id": cid, "income_source": REFUND_SOURCE[head], **own_sites,
-                                                              "income_date": {"$gte": start, "$lte": end}}), {"_id": 0}).to_list(2000)]
+                "period": f"FY {o['refund_fy']}" if o.get("refund_fy") else "", "link": "/other-income", "label": "Refund aaya (Other income)"}
+               for o in await db.other_income.find(counting({"company_id": cid, "income_source": REFUND_SOURCE[head], **own_sites,   # its own FY, else the FY it came in
+                                                              "$or": [{"refund_fy": fy}, {"refund_fy": {"$in": [None, ""]}, "income_date": {"$gte": start, "$lte": end}}]}),
+                                                   {"_id": 0}).to_list(2000)]
     saved = await db.tax_office_years.find_one({"company_id": cid, "head": head, "fy": fy}, {"_id": 0})
     credit, paid_total, refund = (money(sum(x["amount"] for x in rows)) for rows in (credits, paid, refunds))
     tax_due = saved.get("tax_due") if saved else None
@@ -116,36 +117,65 @@ async def office_view(user: dict, head: str, fy: str | None, site_ids: str | Non
 GST_PARTS = ("deposited", "govt_cut", "itc", "itc_no_gstin")
 
 
-async def gst_months(user: dict, start: str, end: str, site_ids: str | None = None) -> list[dict]:
+def refund_fy_of(source: str | None, fy: str | None) -> str | None:
+    """An Income Tax / GST refund says which FY it belongs to (Tax Office closes that year); any other income keeps none."""
+    if source not in REFUND_SOURCE.values():
+        return None
+    if not (fy and re.fullmatch(r"\d{4}-\d{2}", fy) and int(fy[5:]) == (int(fy[:4]) + 1) % 100):
+        raise HTTPException(400, "Refund kis FY ka hai chuniye, jaise 2025-26")
+    return fy
+
+
+async def gst_months(user: dict, start: str, end: str, site_ids: str | None = None, items: bool = False) -> list[dict]:
     """1E.5 GST month by month, only information: deposited = GST tax payments (their GST month); Govt cut = receipt GST (receipt month);
-    ITC = GST on bills that count (a Rejected bill is left out), a party without a valid GSTIN shown apart."""
+    ITC = GST on bills that count (a Rejected bill is left out), a party without a valid GSTIN shown apart. items=True keeps each entry (drilldown)."""
     from ca_book import tax
     from receipt_reports import receipt_report
     from supplier_settlement import external_bill_query
     from transaction_queries import site_scope
     cid, scope = user["company_id"], site_scope(user, site_ids)
     months: dict = {}
-    row = lambda m: months.setdefault(m, {"month": m, **dict.fromkeys(GST_PARTS, 0.0), "bills": 0, "bills_no_gstin": 0})  # noqa: E731
+    row = lambda m: months.setdefault(m, {"month": m, **dict.fromkeys(GST_PARTS, 0.0), "bills": 0, "bills_no_gstin": 0, "items": {k: [] for k in GST_PARTS}})  # noqa: E731
+
+    def add(m, part, amount, **item):
+        r = row(m)
+        r[part] += amount
+        if items:
+            r["items"][part].append({**item, "amount": money(amount)})
+        return r
     report = await receipt_report(user, None, end, site_ids)
     for r in report["sections"]["positions"]:
         if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get("recorded_gst") or 0) > 0:
-            row(r["date"][:7])["govt_cut"] += r["recorded_gst"]
+            add(r["date"][:7], "govt_cut", r["recorded_gst"], date=r["date"], kind="Govt receipt" if r["source_type"] == "receipt" else "Opening b/f", ref=r["receipt_no"],
+                party=r.get("ra_bill_no") or "", site=r["site"], link=f"/receipts/{r['source_id']}" if r["source_type"] == "receipt" else None)
     for p in await db.payments.find(counting({"company_id": cid, "party_id": office_id(cid, "gst"), **scope}),
-                                    {"_id": 0, "tax_period": 1, "payment_date": 1, "amount": 1}).to_list(5000):
+                                    {"_id": 0, "id": 1, "payment_no": 1, "reference_no": 1, "tax_period": 1, "payment_date": 1, "amount": 1}).to_list(5000):
         m = p.get("tax_period") or p["payment_date"][:7]
         if start[:7] <= m <= end[:7]:
-            row(m)["deposited"] += p.get("amount") or 0
+            add(m, "deposited", p.get("amount") or 0, date=p["payment_date"], kind="GST payment", ref=p.get("payment_no") or "",
+                party=f"Challan {p['reference_no']}" if p.get("reference_no") else "", site="", link=f"/payments/{p['id']}")
     bills = await db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "bill_date": {"$gte": start, "$lte": end}, **scope, **external_bill_query(),
                                  "$or": [{"tax_amount": {"$gt": 0}}, {"gst_amount": {"$gt": 0}}]},
-                                {"_id": 0, "party_id": 1, "bill_date": 1, "tax_amount": 1, "gst_amount": 1, "grand_total": 1, "total_amount": 1}).to_list(20000)
-    gstins = {p["id"]: p.get("gstin") async for p in db.parties.find({"company_id": cid, "id": {"$in": list({x.get("party_id") for x in bills})}}, {"_id": 0, "id": 1, "gstin": 1})}
+                                {"_id": 0, "id": 1, "bill_no": 1, "supplier_invoice_no": 1, "party_id": 1, "bill_date": 1, "tax_amount": 1, "gst_amount": 1,
+                                 "grand_total": 1, "total_amount": 1}).to_list(20000)
+    parties = {p["id"]: p async for p in db.parties.find({"company_id": cid, "id": {"$in": list({x.get("party_id") for x in bills})}}, {"_id": 0, "id": 1, "gstin": 1, "name": 1})}
     for x in bills:
         gst = tax.totals(x)[1]
         if gst > 0:
-            r, named = row(x["bill_date"][:7]), bool(tax.state_of(gstins.get(x.get("party_id"))))
-            r["itc" if named else "itc_no_gstin"] += gst
-            r["bills" if named else "bills_no_gstin"] += 1
-    return [{**r, **{k: money(r[k]) for k in GST_PARTS}} for _, r in sorted(months.items())]
+            party = parties.get(x.get("party_id")) or {}
+            named = bool(tax.state_of(party.get("gstin")))
+            add(x["bill_date"][:7], "itc" if named else "itc_no_gstin", gst, date=x["bill_date"], kind="Bill", ref=x.get("bill_no") or x.get("supplier_invoice_no") or "",
+                party=party.get("name") or "", site="", link=f"/bills/{x['id']}")["bills" if named else "bills_no_gstin"] += 1
+    return [{**{k: v for k, v in r.items() if items or k != "items"}, **{k: money(r[k]) for k in GST_PARTS}} for _, r in sorted(months.items())]
+
+
+async def gst_month_items(user: dict, month: str, part: str) -> dict:
+    """Drilldown: the exact receipts, bills or GST payments behind one GST month amount (same rule as the month table)."""
+    import calendar
+    last = calendar.monthrange(int(month[:4]), int(month[5:]))[1]
+    rows = await gst_months(user, f"{month}-01", f"{month}-{last:02d}", None, items=True)
+    found = rows[0] if rows else {"items": {part: []}, part: 0.0}
+    return {"month": month, "part": part, "total": found[part], "items": sorted(found["items"][part], key=lambda i: (i["date"], i["ref"]))}
 
 
 async def save_tax_due(user: dict, head: str, fy: str, tax_due: float | None) -> dict:

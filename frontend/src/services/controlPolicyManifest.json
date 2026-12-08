@@ -20388,14 +20388,6 @@
     "line": 330,
     "code": "onChange={v => setFormData(prev => ({ ...prev, tax_period: v }))}"
   },
-  "pages/TaxOfficePage.js:TaxOfficePage:Button:bbe28124a7c0": {
-    "action": "navigate",
-    "destination": "/other-income",
-    "file": "pages/TaxOfficePage.js",
-    "owner": "TaxOfficePage",
-    "line": 43,
-    "code": "onClick={() => navigate(`/other-income?refund=${head}`)}"
-  },
   "pages/OtherIncomePage.js:OtherIncomePage:IncomeBankPick:20d68f4d368e": {
     "action": "local",
     "file": "pages/OtherIncomePage.js",
@@ -20409,5 +20401,34 @@
     "owner": "IncomeBankPick",
     "line": 17,
     "code": "onValueChange={v => onChange(v === 'none' ? '' : v)}"
+  },
+  "pages/TaxOfficePage.js:TaxOfficePage:Button:f13d39f430c7": {
+    "action": "navigate",
+    "destination": "/other-income",
+    "file": "pages/TaxOfficePage.js",
+    "owner": "TaxOfficePage",
+    "line": 45,
+    "code": "onClick={() => navigate(`/other-income?refund=${head}&fy=${fy}`)}"
+  },
+  "components/tax/TaxOfficeParts.jsx:GstMonths:button:814c5d293fd5": {
+    "action": "local",
+    "file": "components/tax/TaxOfficeParts.jsx",
+    "owner": "GstMonths",
+    "line": 60,
+    "code": "onClick={() => onPick({ month: m.month, part: k, title: `${h} · ${MONTH(m.month)}` })}"
+  },
+  "pages/OtherIncomePage.js:OtherIncomePage:RefundFyPick:f7b13b641163": {
+    "action": "local",
+    "file": "pages/OtherIncomePage.js",
+    "owner": "OtherIncomePage",
+    "line": 160,
+    "code": "onChange={v => setForm(f => ({ ...f, refund_fy: v }))}"
+  },
+  "components/income/IncomeBankPick.jsx:RefundFyPick:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/income/IncomeBankPick.jsx",
+    "owner": "RefundFyPick",
+    "line": 32,
+    "code": "onChange={e => onChange(e.target.value)}"
   }
 }
