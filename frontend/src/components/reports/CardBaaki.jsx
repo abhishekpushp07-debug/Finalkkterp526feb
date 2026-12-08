@@ -9,17 +9,17 @@ import { ReportModal } from '../ReportModal.jsx';
 const LOCAL = { action: 'local' };
 
 // Baaki lines of the cards on screen (party ledgers, shuru se aaj tak). Read apart from the card, so the card opens as fast as before.
-// asOf = the card's last day (default today): Baaki and the Cumulative due stand on that day.
-export const useCardBaaki = (allowed, asOf) => {
+// asOf = the card's last day (default today); sites = the Site Filter's sites: Baaki and the Cumulative due stand on those.
+export const useCardBaaki = (allowed, asOf, sites = '') => {
   const [info, setInfo] = useState(null);
   useEffect(() => {
     if (!allowed) { setInfo(null); return undefined; }
     let alive = true;
     setInfo(null);
-    axios.get('/api/simple-reports/company/baaki-lines', { params: asOf ? { as_of: asOf } : {} })
+    axios.get('/api/simple-reports/company/baaki-lines', { params: { ...(asOf ? { as_of: asOf } : {}), ...(sites ? { sites } : {}) } })
       .then(r => { if (alive) setInfo(r.data); }).catch(() => { if (alive) setInfo(null); });
     return () => { alive = false; };
-  }, [allowed, asOf]);
+  }, [allowed, asOf, sites]);
   return info;
 };
 

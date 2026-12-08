@@ -119,7 +119,7 @@ const TAB_GROUPS = {
 };
 
 // Summary groups (first group in each tab gets metallic cards)
-const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance', 'Cumulative']);
+const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance']);
 
 // Metal offset per tab for different color cycles
 

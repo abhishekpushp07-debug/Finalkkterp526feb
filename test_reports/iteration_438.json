@@ -1,0 +1,37 @@
+{
+  "summary": "Phase 3 'Cumulative real kharcha' (ST7301 owner, read-only). Backend: baaki-lines due shape on company + every site card (no supplier; staff = salary.dues; lender = interest_due only; total = staff + lender byaaj + others.dues; principal_info = lender mool), as_of (2026-09-30 ok, 2099 clamped to today, 30-09-2026 -> 400), Insights detailed-analysis 2 Cumulative KPIs (#58, #59 last; no 1..59 continuous; rows first=Total Expense, middle=type dues, last=cumulative; cum = Total Expense + due), site filter (site_ids=<id>) gives that site's due, past date_to=2026-09-30 consistent with baaki-lines as_of. All pass (5 new HTTP + 9 in-process + iter436 regression 13 pass/1 skip). Frontend: Grand Total block (₹1,68,94,895.52 = kharcha ₹91,34,591.12 + due ₹77,60,304.40), modal lines (expense, 9 type lines, = cumulative, Lender mool ₹8,300 note, no supplier line), 7 site blocks (site dues sum exactly to company due), site modal, To date change to 2026-09-30 refreshes (kharcha ₹3,300 + due ₹9,12,400; Baaki reads 'Shuru se 30 Sept 2026 tak'), Excel (top line + column present, Total Expense unchanged), Insights 4th tab 'Cumulative 2', '59 KPIs · 4 Tabs · Live Data', both KPI detail modals show type-wise rows. ONE BUG: with a Current Status site filter, the Grand Total Cumulative mixes the filtered Total Expense with the company-wide due.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CompanyReportPage Grand Total CardCumulativeBlock (+ Excel cumulativeOf(t, true))", "issue": "When you pick one site in the Current Status Site Filter (e.g. S1 Site 230741), the Grand Total card shows '= kharcha ₹20,817.00 + due ₹77,60,304.40'. The kharcha is that one site's, but the due is the whole company's. The site card and Insights with site_ids=<same id> correctly show due ₹27,299.93. Cause: useCardBaaki(allowed, asOf) calls /baaki-lines with no sites param, and the Grand block / Excel read baaki.company. The grand Baaki block has the same scope (that dates from 2.7b), but Cumulative now adds the two together, so the total is wrong.", "selector": "[data-testid='company-grand-cumulative-sum']", "priority": "HIGH"},
+      {"component": "CardCumulativeBlock on site cards", "issue": "A site with no party ledger rows on or before the as_of date has no entry in baaki.sites, so its card shows NO Cumulative block and its Excel cell is blank. With To=2026-09-30 only 3 of 7 site cards had the block. Expected: kharcha X + due ₹0.", "selector": "[data-testid^='company-site-'][data-testid$='-cumulative']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Insights > Cumulative tab", "issues": ["The large metal-card values break in the middle of the number ('₹1,68,94,895.' then '52' on the next line; '₹77,60,304.4' then '0'). Use a smaller font or nowrap/clamp for long amounts."]},
+      {"screen": "Current Status Excel", "issue_note": "", "issues": ["Cumulative cells hold raw float sums (e.g. 15998801.739999998). The cell format shows 2 decimals, but the value should be rounded to 2 decimals."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p3_cumulative_http_iter438.py", "/app/backend/tests/test_p3_cumulative.py", "/app/backend/tests/test_p27_reports_http_iter436.py", "/app/test_reports/pytest/iter438.xml"],
+  "action_items": [
+    "Current Status with a site filter: pass the selected sites to /baaki-lines (useCardBaaki(allowed, asOf, filterSites) -> params.sites), or sum the filtered sites' due for the Grand Total Cumulative block, modal and Excel top line/grand row. The grand Baaki block needs the same scoping.",
+    "Show the Cumulative block on every site card even when that site has no baaki entry (due 0 -> cumulative = Total Expense), and fill the Excel cell the same way.",
+    "Insights Cumulative metal cards: stop long ₹ values from wrapping in the middle of the number.",
+    "Round cumulativeOf values to 2 decimals in the Excel export."
+  ],
+  "critical_code_review_comments": [
+    "reports_simple.py: with no site filter and dt = today, cum_types comes from pre['dues'][1] (the Dues KPI read). That is right, and it matched baaki-lines in the test.",
+    "In the Insights past-period view, the 'Dues — <type>' KPIs still show today's figures while Cumulative uses dt. This was already so, but the numbers in the same tab can now disagree; worth a note in the UI.",
+    "reports_simple.py is 2512 lines and CompanyReportPage.js 2537 lines: both are well over the 700-line guideline."
+  ],
+  "updated_files": ["/app/backend/tests/test_p3_cumulative_http_iter438.py"],
+  "success_rate": {"backend": "100%", "frontend": "88% (Current Status site-filter Grand Cumulative is wrong)"},
+  "seed_data_creation": "None. Read-only testing, no data created or modified.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 owner. The modal Excel button is [data-testid='company-modal-export-excel']; company-export-excel is behind the modal and its clicks are intercepted. The modal To date is company-modal-to with company-modal-apply. Site filter: open [data-testid='company-modal-site-select'] button, then pick option company-modal-site-select-option-<siteId>. detailed-analysis takes its site filter as 'site_ids', not 'sites'. Site 4784f552... (S1 Site 230741) has due ₹27,299.93: use it to recheck the grand-card site-filter fix (expected kharcha ₹20,817 + due ₹27,299.93).",
+  "rca of the issue": "CardBaaki.jsx useCardBaaki only sends as_of. CompanyReportPage passes info.company to the Grand CardCumulativeBlock, the modal (siteId null) and the Excel cumulativeOf(t, true), but data.grand_totals.total_expense is already filtered to the selected sites. Reproduce: Current Status > Site Filter = S1 Site 230741 > Apply. The Grand block reads due ₹77,60,304.40 instead of ₹27,299.93."
+}

@@ -82,3 +82,10 @@ def test_insights_cumulative_tab(st):
     assert rows[0]["value"] == expense["value"] and rows[-1]["value"] == cum["value"]
     assert money(sum(x["value"] for x in rows[1:-1])) == due["value"]
     assert [k["no"] for k in kpis] == list(range(1, len(kpis) + 1)) and kpis[-1]["label"] == "Non-supplier due (Cumulative ka hissa)"
+
+
+def test_site_filter_due_is_that_sites_own(st):
+    sid = max(st["cards"]["sites"], key=lambda s: st["cards"]["sites"][s]["due"]["total"])
+    one = st["get"]("/baaki-lines", params={"sites": sid})
+    assert one.status_code == 200 and set(one.json()["sites"]) == {sid}
+    assert one.json()["company"]["due"] == st["cards"]["sites"][sid]["due"]   # the Grand card under a one-site filter = that site's card

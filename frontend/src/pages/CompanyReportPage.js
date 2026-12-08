@@ -1538,7 +1538,7 @@ const CompanyReportPage = () => {
   const closeTrace = useCallback(() => setTrace(null), []);
   const companyName = company?.name || 'Company';
   const fdBg = useCardFdBg(data?.applied_sites, !!data && canPermission(user, 'finance.fd_bg.view'));
-  const baaki = useCardBaaki(!!data && canPermission(user, 'reports.simple_reports.view'), data?.period?.to || null);   // Phase 2.7b + 3: baaki + cumulative due, sirf jaankari
+  const baaki = useCardBaaki(!!data && canPermission(user, 'reports.simple_reports.view'), data?.period?.to || null, (data?.applied_sites || []).join(','));   // Phase 2.7b + 3: baaki + cumulative due, sirf jaankari
   const [baakiOpen, setBaakiOpen] = useState(null);  // { siteId, title }
   const [cumulativeOpen, setCumulativeOpen] = useState(null);  // { siteId, title, expense }
 
@@ -1679,7 +1679,7 @@ const CompanyReportPage = () => {
     const sitesShown = data.site_table || [];
     const withSalary = t.calculation_basis === 'earned_source_cost_v162' || t.salary_earned !== undefined;
     // Phase 3: card's Total Expense + non-supplier due (sirf jaankari); blank until the baaki read is in.
-    const cumulativeOf = (r, grand) => { const due = baaki && (grand ? baaki.company : baaki.sites?.[r.site_id])?.due; return due ? (r.total_expense || 0) + due.total : null; };
+    const cumulativeOf = (r, grand) => (baaki ? Math.round(((r.total_expense || 0) + ((grand ? baaki.company : baaki.sites?.[r.site_id])?.due?.total || 0)) * 100) / 100 : null);
     const lines = [['Status', r => r.status_value], ['Bill Value', r => r.total_bill_value], ['Advance to Supplier (sirf jaankari)', r => r.advance_to_supplier],
       ['Non-supplier payments', r => r.non_supplier_cost],
       ['Other cost', (r, grand) => (grand ? r.company_other_cost || r.other_cost : r.other_cost)], ['PC', r => r.pc_cost], ['Total expense excl suppl', r => r.total_cost],

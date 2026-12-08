@@ -8,7 +8,9 @@ import { ReportModal } from '../ReportModal.jsx';
 const LOCAL = { action: 'local' };
 const NOTE = 'Sirf dikhane ke liye: kisi kharcha, profit, ledger ya export ke jod mein nahi. Har party ka due alag (sirf jahan dena payment se zyada), phir type-wise jod. Supplier ka due nahi judta (woh uske bill mein pehle se hai). Ek party ka advance doosri ka due kam nahi karta. Lender: sirf byaaj baaki.';
 
-const dueOf = (info, siteId) => info && (siteId ? info.sites[siteId] : info.company)?.due;
+const NONE = { total: 0, types: [], principal_info: 0 };
+// A site with no party ledger up to that day owes nothing: kharcha + ₹0.
+const dueOf = (info, siteId) => info && ((siteId ? info.sites[siteId] : info.company)?.due || NONE);
 
 // Phase 3 (owner 2026-12-07 §9): Cumulative real kharcha = card ka Total Expense + har non-supplier individual ka due.
 export const CardCumulativeBlock = ({ info, siteId = null, expense, onOpen, testId }) => {
