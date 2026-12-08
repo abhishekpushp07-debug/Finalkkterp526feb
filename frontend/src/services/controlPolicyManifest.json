@@ -20338,14 +20338,6 @@
     "line": 40,
     "code": "onClick={() => navigate(`/payments/new?tax=${head}`)}"
   },
-  "pages/TaxOfficePage.js:TaxOfficePage:Button:10c1d3343651": {
-    "action": "navigate",
-    "destination": "/other-income",
-    "file": "pages/TaxOfficePage.js",
-    "owner": "TaxOfficePage",
-    "line": 41,
-    "code": "onClick={() => navigate('/other-income')}"
-  },
   "pages/TaxOfficePage.js:TaxOfficePage:button:ff50c3a3d1f2": {
     "action": "local",
     "file": "pages/TaxOfficePage.js",
@@ -20395,5 +20387,27 @@
     "owner": "PaymentFormPage",
     "line": 330,
     "code": "onChange={v => setFormData(prev => ({ ...prev, tax_period: v }))}"
+  },
+  "pages/TaxOfficePage.js:TaxOfficePage:Button:bbe28124a7c0": {
+    "action": "navigate",
+    "destination": "/other-income",
+    "file": "pages/TaxOfficePage.js",
+    "owner": "TaxOfficePage",
+    "line": 43,
+    "code": "onClick={() => navigate(`/other-income?refund=${head}`)}"
+  },
+  "pages/OtherIncomePage.js:OtherIncomePage:IncomeBankPick:20d68f4d368e": {
+    "action": "local",
+    "file": "pages/OtherIncomePage.js",
+    "owner": "OtherIncomePage",
+    "line": 174,
+    "code": "onChange={v => setForm(f => ({ ...f, bank_account_id: v }))}"
+  },
+  "components/income/IncomeBankPick.jsx:IncomeBankPick:Select:23884e692566": {
+    "action": "local",
+    "file": "components/income/IncomeBankPick.jsx",
+    "owner": "IncomeBankPick",
+    "line": 17,
+    "code": "onValueChange={v => onChange(v === 'none' ? '' : v)}"
   }
 }

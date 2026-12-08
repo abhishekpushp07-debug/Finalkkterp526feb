@@ -1,5 +1,5 @@
-"""The ten reports of the CA Master Book, drawn as Universal Book blocks so the screen, the PDF and the Excel show the same figures.
-Only In Audit rows are read (audit_book.Book); what the Owner left out never reaches this book."""
+"""The eleven reports of the CA Master Book, drawn as Universal Book blocks so the screen, the PDF and the Excel show the same figures.
+Only In Audit rows are read (audit_book.Book), except Tax Credit, which shows the Tax Office's own figures; what the Owner left out never reaches the other reports."""
 import asyncio
 import hashlib
 from datetime import datetime
@@ -14,6 +14,7 @@ from universal_book.filters import day_text, period_text
 
 from . import tax
 from rejected_rule import counting
+from tax_office import tax_credit_book
 
 IST = ZoneInfo("Asia/Kolkata")
 USED = [k for k in KEYS if k != "pc"]
@@ -25,6 +26,7 @@ BILL_FIELDS = {"_id": 0, "id": 1, "bill_no": 1, "party_id": 1, "site_id": 1, "bi
                "transport_charge": 1, "labour_charge": 1, "other_charge": 1, "gst_percent": 1, "transport_gst_percent": 1, "labour_gst_percent": 1,
                "other_gst_percent": 1, "gst_amount": 1, "tax_amount": 1, "total_amount": 1, "grand_total": 1, "withholding_amount": 1, "is_audit": 1}
 SEGMENTS = {"summary": "Overview", "gst_register": "Purchases", "gst_balance": "Balance with Govt authority", "tds_balance": "Balance with Govt authority",
+            "tax_credit": "Balance with Govt authority",
             "party_payments": "Payments", "expenses": "Payments", "salary": "Payments", "govt": "Receipts", "bank": "Bank and finance", "loans": "Bank and finance"}
 
 
@@ -84,7 +86,7 @@ class Desk:
     def __init__(self, user, start, end, site_ids=None):
         need(user, "view")
         self.user, self.book = user, Book(user, start, end, site_ids)
-        self.cid, self.start, self.end = self.book.cid, start, end
+        self.cid, self.start, self.end, self.site_ids = self.book.cid, start, end, site_ids
 
     async def load(self):
         book = self.book
@@ -99,8 +101,9 @@ class Desk:
         await book.named(flat)
         for rows in self.rows.values():
             rows.sort(key=lambda r: (r["date"], r["ref"], r["id"] or ""))
-        self.parties, self.bills, _ = await asyncio.gather(self.load_parties({r["pid"] for r in flat if r["pid"]}),
-                                                           self.load_bills([r["id"] for r in self.rows["bills"]]), self.load_tds())
+        self.parties, self.bills, _, self.tax_credit = await asyncio.gather(
+            self.load_parties({r["pid"] for r in flat if r["pid"]}), self.load_bills([r["id"] for r in self.rows["bills"]]), self.load_tds(),
+            tax_credit_book(self.user, self.start, self.end, self.site_ids))
         self.own_state = (tax.state_of(self.own["gstin"]) or (None, None))[0]
         self.register = [self.invoice(r) for r in self.rows["bills"]]
         banked = lambda keys: money(sum(r["amount"] for key in keys for r in self.rows[key] if r["mode"] == BANK))  # noqa: E731
@@ -399,6 +402,31 @@ def tds_balance(d):
     ])
 
 
+def tax_credit(d):
+    """Owner plan 1E.6: the Tax Office's own figures (every live entry of the chosen sites, In Audit or not)."""
+    tds, gst = d.tax_credit["tds"], d.tax_credit["gst"]
+    result = {"refund": "Refund due to us", "aur_dena": "More tax to pay", "barabar": "Settled", None: "Tax for the year not entered"}
+    fy_rows = [{"fy": x["fy"], "credit": x["credit"], "paid": x["paid"], "refund": x["refund"], "tax_due": x["tax_due"] or 0.0,
+                "net": abs(x["net"] or 0.0), "result": result[x["verdict"]]} for x in tds]
+    keys = ["deposited", "govt_cut", "itc", "itc_no_gstin"]
+    return b.section("tax_credit", "Tax Credit", "Income Tax (TDS) FY-wise and GST month-wise: the same figures as the Tax Office", [
+        b.tiles([b.tile("Govt TDS credit", total(fy_rows, "credit"), sub="whole FY, from receipts"), b.tile("Income Tax deposited", total(fy_rows, "paid"), sub="tax payments of the FY"),
+                 b.tile("GST we deposited", total(gst, "deposited"), sub="in this period"), b.tile("GST cut by Govt", total(gst, "govt_cut"), sub="from our receipts"),
+                 b.tile("Supplier bill ITC", total(gst, "itc"), sub="party with GSTIN"), b.tile("ITC, party without GSTIN", total(gst, "itc_no_gstin"), sub="shown apart")]),
+        b.heading("Income Tax (TDS): FY-wise"),
+        b.table("FY-wise", [b.col("fy", "FY"), b.col("credit", "Govt TDS credit", R), b.col("paid", "Income Tax deposited", R), b.col("refund", "Refund received", R),
+                            b.col("tax_due", "Tax for the year (entered)", R), b.col("net", "Difference", R), b.col("result", "Result")], fy_rows,
+                note="Whole financial year, for every FY this period touches. Difference = TDS credit + deposited − refund received − tax for the year."),
+        b.heading("GST: month-wise"),
+        b.table("Month-wise", [b.col("month", "Month", "month"), b.col("deposited", "We deposited", R), b.col("govt_cut", "Govt cut (GST TDS)", R),
+                               b.col("itc", "Supplier bill ITC (GSTIN)", R), b.col("itc_no_gstin", "ITC, party without GSTIN", R)], gst,
+                total={"month": "", **sums(gst, keys)}),
+        b.note("Only information. ITC is the GST on bills that count (a Rejected bill is left out); a bill of a party without a valid GSTIN is shown apart. "
+               "A Govt receipt's TDS / GST was kharcha on the receipt date; here it is only the tax credit."),
+        not (tds or gst) and b.note("No tax credit in this period."),
+    ])
+
+
 def party_payments(d):
     heads, groups = (("supplier", "Supplier / other"), ("subcontractor", "Subcontractor"), ("labour", "Labour"), ("p2", "P2 supplier")), {}
     for key, label in heads:
@@ -530,7 +558,7 @@ def loans(d):
     ])
 
 
-REPORTS = (summary, gst_register, gst_balance, tds_balance, party_payments, expenses, salary, govt, bank, loans)
+REPORTS = (summary, gst_register, gst_balance, tds_balance, tax_credit, party_payments, expenses, salary, govt, bank, loans)
 KINDS = {"date": "date", "text": "text", "money": R}
 
 

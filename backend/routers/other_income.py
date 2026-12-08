@@ -152,6 +152,9 @@ async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_
     if total <= 0: raise HTTPException(400, "Total amount must be > 0")
     if req.payment_mode == "cash" and req.cash_amount <= 0: raise HTTPException(400, "Cash amount required")
     if req.payment_mode == "bank" and req.bank_amount <= 0: raise HTTPException(400, "Bank amount required")
+    if req.payment_mode in ("bank", "both") and req.bank_amount > 0:   # bank money lands in a company bank, so the Bank Book shows it
+        from receipt_service import active_bank
+        await active_bank(cid, req.bank_account_id, req.bank_amount)
     site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "name": 1})
     entry_no = await get_next_number(cid, "other_income", "OI")
     entry = {
@@ -188,6 +191,10 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         if site: update["site_name"] = site["name"]
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
+    if {"bank_amount", "bank_account_id", "payment_mode"} & update.keys() and update.get("payment_mode", before.get("payment_mode")) in ("bank", "both") \
+            and (update.get("bank_amount", before.get("bank_amount")) or 0) > 0:
+        from receipt_service import active_bank
+        await active_bank(user["company_id"], update.get("bank_account_id", before.get("bank_account_id")), update.get("bank_amount", before.get("bank_amount")))
     # A changed entry goes back to Checking, and whoever changed it is its maker now (he cannot check it himself).
     update.update(updated_at=_now(), updated_by=user["id"], checked_status="unchecked")
     await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]},

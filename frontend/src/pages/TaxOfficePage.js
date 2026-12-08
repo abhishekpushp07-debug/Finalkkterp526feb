@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
-import { TaxBox, TaxLedger } from '../components/tax/TaxOfficeParts';
+import { GstMonths, TaxBox, TaxLedger } from '../components/tax/TaxOfficeParts';
 
 const thisFy = () => { const d = new Date(Date.now() + 330 * 60000); const y = d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; return y; };
 const FYS = Array.from({ length: 4 }, (_, i) => thisFy() + 1 - i).map(y => `${y}-${String(y + 1).slice(2)}`);
@@ -40,7 +40,7 @@ export default function TaxOfficePage() {
           <p className="text-sm text-slate-500">Govt receipt ka kata TDS / GST yahan apne aap aata hai. Tax payment = kharcha "Tax". Refund = Other income.</p></div>
         <div className="flex flex-wrap gap-2">
           {hasPermission('payment_create') && <Button size="sm" onClick={() => navigate(`/payments/new?tax=${head}`)} data-testid="tax-pay-btn"><Plus size={15} className="mr-1" />Tax payment</Button>}
-          <Button size="sm" variant="outline" onClick={() => navigate('/other-income')} data-testid="tax-refund-btn">Refund darj karo</Button>
+          <Button size="sm" variant="outline" onClick={() => navigate(`/other-income?refund=${head}`)} data-testid="tax-refund-btn">Refund darj karo</Button>
         </div>
       </header>
       <div className="flex flex-wrap items-center gap-3">
@@ -52,6 +52,7 @@ export default function TaxOfficePage() {
       </div>
       {data ? <>
         <TaxBox data={data} taxDue={taxDue} setTaxDue={setTaxDue} canEdit={hasPermission('receipt_edit')} onSave={save} saving={saving} />
+        {data.head === 'gst' && <GstMonths months={data.months || []} />}
         <TaxLedger lines={data.lines} />
       </> : <p className="text-sm text-slate-500" data-testid="tax-office-loading">Loading…</p>}
     </div>

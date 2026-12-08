@@ -27,6 +27,7 @@ import { DriveFilePeek } from '../components/drive/DriveFilePeek';
 import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker } from '../services/makerChecker';
 import { FirstOpinion } from '../components/checking/FirstOpinion';
 import { billSourceUrl } from '../components/trips/BillSourceCard';
+import { taxPeriodLabel } from '../components/tax/taxPeriod';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -111,7 +112,8 @@ const PaymentDetail = ({ detail }) => (
         <p style={{ fontSize:10,fontWeight:700,color:'#94a3b8',margin:'0 0 3px',textTransform:'uppercase' }}>Kis bank se</p>
         <p style={{ fontSize:14,fontWeight:700,color:'#059669',margin:0,overflowWrap:'anywhere' }} data-testid="checking-payment-paid-from">{paidFrom(detail)}</p>
         <p style={SMALL} data-testid="checking-payment-date">Date: {formatDate(detail.payment_date)}</p>
-        {detail.reference_no && <p style={SMALL} data-testid="checking-payment-utr">UTR / Ref: {detail.reference_no}</p>}{detail.cheque_no && <p style={SMALL} data-testid="checking-payment-cheque">Cheque: {detail.cheque_no}</p>}
+        {detail.reference_no && <p style={SMALL} data-testid="checking-payment-utr">{detail.tax_period ? 'Challan / UTR' : 'UTR / Ref'}: {detail.reference_no}</p>}{detail.cheque_no && <p style={SMALL} data-testid="checking-payment-cheque">Cheque: {detail.cheque_no}</p>}
+        {detail.tax_period && <p style={{ ...SMALL, fontWeight: 700 }} data-testid="checking-payment-tax-period">Tax period: {taxPeriodLabel(detail)}</p>}
       </div>
     </div>
     {detail.bill_references?.length > 0 && <div>

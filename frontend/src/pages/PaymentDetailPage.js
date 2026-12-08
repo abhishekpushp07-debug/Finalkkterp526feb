@@ -20,6 +20,7 @@ import { TdsPartsCard } from '../components/payments/TdsPartsCard';
 import { TdsChip, kindOf } from '../components/payments/TdsChip';
 import { purposeText } from '../components/payments/PaymentPurposePick';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
+import { taxPeriodLabel } from '../components/tax/taxPeriod';
 
 const PaymentDetailPage = () => {
   const { id } = useParams();
@@ -173,6 +174,13 @@ const PaymentDetailPage = () => {
           </div>
         )}
         {kindOf(payment) !== 'tds_only' && <PartyBankCard bank={payment.party_bank} title="Party ka account (paisa yahan gaya)" testId="payment-party-bank" />}
+        {payment.tax_period && (
+          <div className="glass-card p-4 border border-emerald-200" data-testid="payment-tax-card">
+            <div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Landmark className="w-4 h-4" />Tax period</div>
+            <p data-testid="payment-tax-period" className="font-semibold text-emerald-800 break-words">{taxPeriodLabel(payment)}</p>
+            {payment.reference_no && <p className="text-xs text-slate-500 break-words" data-testid="payment-tax-challan">Challan / UTR: {payment.reference_no}</p>}
+          </div>
+        )}
       </div>
 
       {/* Bill Reference */}

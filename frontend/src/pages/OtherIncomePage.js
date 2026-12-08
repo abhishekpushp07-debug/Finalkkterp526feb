@@ -16,6 +16,8 @@ import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { todayIST } from '../utils/istDate';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { useSearchParams } from 'react-router-dom';
+import { IncomeBankPick, REFUND_FROM } from '../components/income/IncomeBankPick';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -36,7 +38,9 @@ const OtherIncomePage = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [view, setView] = useState('entries'); // entries | reports
-
+  const [params] = useSearchParams();
+  useEffect(() => { const refund = REFUND_FROM[params.get('refund')]; if (refund) { setForm(f => ({ ...f, ...refund })); setShowForm(true); } }, [params]);
+  const bankIn = (form.payment_mode === 'bank' || form.payment_mode === 'both') && form.bank_amount > 0;
   const load = useCallback(() => {
     setLoading(true);
     const params = {};
@@ -51,9 +55,10 @@ const OtherIncomePage = () => {
   const handleSave = async () => {
     if (!form.site_id) { toast.error('Select site'); return; }
     if (form.cash_amount + form.bank_amount <= 0) { toast.error('Amount must be > 0'); return; }
+    if (bankIn && !form.bank_account_id) { toast.error('Paisa kis company bank mein aaya, chuniye'); return; }
     setSaving(true);
     try {
-      const res = await api.post('/api/other-income/entries', form);
+      const res = await api.post('/api/other-income/entries', { ...form, bank_account_id: bankIn ? form.bank_account_id : null });
       toast.success('Income entry created');
       await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
@@ -166,6 +171,7 @@ const OtherIncomePage = () => {
               {(form.payment_mode === 'bank' || form.payment_mode === 'both') && (
                 <div><label className="text-xs text-slate-500">Bank Amount</label><Input type="number" value={form.bank_amount || ''} onChange={e => setForm(f => ({ ...f, bank_amount: parseFloat(e.target.value) || 0 }))} /></div>
               )}
+              {(form.payment_mode === 'bank' || form.payment_mode === 'both') && <IncomeBankPick value={form.bank_account_id} onChange={v => setForm(f => ({ ...f, bank_account_id: v }))} />}
             </div>
             <div className="bg-slate-50 rounded-lg p-2 text-center"><span className="text-xs text-slate-500">Total: </span><span className="font-bold text-lg">{formatCurrency(form.cash_amount + form.bank_amount)}</span></div>
             <div><label className="text-xs text-slate-500">Reference / Remarks</label><Input value={form.remarks || ''} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>

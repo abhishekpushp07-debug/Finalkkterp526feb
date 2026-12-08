@@ -45,6 +45,26 @@ export const TaxBox = ({ data, taxDue, setTaxDue, canEdit, onSave, saving }) => 
 
 const KIND = { credit: 'text-emerald-700', payment: 'text-sky-700', refund: 'text-amber-700' };
 
+const MONTH = m => new Date(`${m}-01T00:00:00`).toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+const GST_COLS = [['deposited', 'Hamne jama kiya'], ['govt_cut', 'Govt ne kaata (GST TDS)'], ['itc', 'Supplier bill ITC (GSTIN)'], ['itc_no_gstin', 'ITC, bina GSTIN']];
+
+// Owner 1E.5: GST month by month, only information (no entry is made from it).
+export const GstMonths = ({ months }) => (
+  <div className="overflow-x-auto rounded-xl border border-emerald-200 bg-white/90" data-testid="gst-months">
+    <p className="px-4 pt-3 text-sm font-bold text-slate-700">GST mahine ke hisaab se <span className="font-normal text-xs text-slate-500">· Rejected bill nahi gina; bina GSTIN wale ka ITC alag</span></p>
+    <table className="w-full text-sm">
+      <thead><tr className="text-left text-xs text-slate-500"><th className="p-3">Mahina</th>{GST_COLS.map(([k, h]) => <th key={k} className="p-3 text-right">{h}</th>)}</tr></thead>
+      <tbody>{months.map(m => (
+        <tr key={m.month} className="border-t" data-testid={`gst-month-${m.month}`}><td className="p-3 font-semibold">{MONTH(m.month)}</td>
+          {GST_COLS.map(([k]) => <td key={k} className="p-3 text-right tabular-nums" data-testid={`gst-month-${m.month}-${k}`}>{formatCurrency(m[k])}</td>)}</tr>))}
+        {!months.length && <tr><td colSpan={5} className="p-6 text-center text-slate-500" data-testid="gst-months-empty">Is FY mein GST ki koi entry nahi</td></tr>}
+      </tbody>
+      {months.length > 0 && <tfoot><tr className="border-t font-bold"><td className="p-3">Total</td>{GST_COLS.map(([k]) => (
+        <td key={k} className="p-3 text-right tabular-nums" data-testid={`gst-months-total-${k}`}>{formatCurrency(months.reduce((s, m) => s + m[k], 0))}</td>))}</tr></tfoot>}
+    </table>
+  </div>
+);
+
 export const TaxLedger = ({ lines }) => (
   <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white/90" data-testid="tax-ledger">
     <table className="w-full text-sm">

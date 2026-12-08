@@ -74,7 +74,7 @@ def tax_payment_fields(cid: str, party: dict, req, before: dict | None = None) -
     return {"tax_head": head, "tax_period": period, "category": "Tax"}
 
 
-async def office_view(user: dict, head: str, fy: str | None) -> dict:
+async def office_view(user: dict, head: str, fy: str | None, site_ids: str | None = None) -> dict:
     if head not in HEADS:
         raise HTTPException(400, "head = income_tax ya gst")
     cid = user["company_id"]
@@ -82,7 +82,7 @@ async def office_view(user: dict, head: str, fy: str | None) -> dict:
     fy, start, end = fy_bounds(fy)
     from receipt_reports import receipt_report
     key = "recorded_tds" if head == "income_tax" else "recorded_gst"
-    report = await receipt_report(user, None, end, None)
+    report = await receipt_report(user, None, end, site_ids)
     credits = [{"date": r["date"], "kind": "credit", "ref": r["receipt_no"], "ra_bill_no": r.get("ra_bill_no") or "", "site": r["site"],
                 "amount": r[key], "link": f"/receipts/{r['source_id']}" if r["source_type"] == "receipt" else None,
                 "label": "Govt ne kaata (receipt)" if r["source_type"] == "receipt" else "Opening b/f"}
@@ -90,7 +90,7 @@ async def office_view(user: dict, head: str, fy: str | None) -> dict:
                if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get(key) or 0) > 0]
     pid = office_id(cid, head)
     from transaction_queries import site_scope
-    own_sites = site_scope(user)   # a site-limited person sees only their own sites' tax payments and refunds
+    own_sites = site_scope(user, site_ids)   # a site-limited person sees only their own sites' tax payments and refunds
     pays = await db.payments.find(counting({"company_id": cid, "party_id": pid, **own_sites}), {"_id": 0}).to_list(5000)
     paid = [{"date": p["payment_date"], "kind": "payment", "ref": p.get("payment_no") or "", "challan": p.get("reference_no") or "",
              "period": p.get("tax_period") or "", "amount": money(p.get("amount") or 0), "link": f"/payments/{p['id']}", "label": "Tax jama kiya",
@@ -109,7 +109,55 @@ async def office_view(user: dict, head: str, fy: str | None) -> dict:
     return {"head": head, "name": HEADS[head], "party_id": pid, "fy": fy, "fy_start": start, "fy_end": end,
             "offices": [{"head": h, "name": n, "party_id": office_id(cid, h)} for h, n in HEADS.items()],
             "box": {"credit": credit, "paid": paid_total, "refund": refund, "tax_due": tax_due, "net": net, "verdict": verdict},
+            "months": await gst_months(user, start, end, site_ids) if head == "gst" else [],
             "lines": sorted(credits + paid + refunds, key=lambda x: (x["date"], x["kind"], x["ref"]))}
+
+
+GST_PARTS = ("deposited", "govt_cut", "itc", "itc_no_gstin")
+
+
+async def gst_months(user: dict, start: str, end: str, site_ids: str | None = None) -> list[dict]:
+    """1E.5 GST month by month, only information: deposited = GST tax payments (their GST month); Govt cut = receipt GST (receipt month);
+    ITC = GST on bills that count (a Rejected bill is left out), a party without a valid GSTIN shown apart."""
+    from ca_book import tax
+    from receipt_reports import receipt_report
+    from supplier_settlement import external_bill_query
+    from transaction_queries import site_scope
+    cid, scope = user["company_id"], site_scope(user, site_ids)
+    months: dict = {}
+    row = lambda m: months.setdefault(m, {"month": m, **dict.fromkeys(GST_PARTS, 0.0), "bills": 0, "bills_no_gstin": 0})  # noqa: E731
+    report = await receipt_report(user, None, end, site_ids)
+    for r in report["sections"]["positions"]:
+        if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get("recorded_gst") or 0) > 0:
+            row(r["date"][:7])["govt_cut"] += r["recorded_gst"]
+    for p in await db.payments.find(counting({"company_id": cid, "party_id": office_id(cid, "gst"), **scope}),
+                                    {"_id": 0, "tax_period": 1, "payment_date": 1, "amount": 1}).to_list(5000):
+        m = p.get("tax_period") or p["payment_date"][:7]
+        if start[:7] <= m <= end[:7]:
+            row(m)["deposited"] += p.get("amount") or 0
+    bills = await db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "bill_date": {"$gte": start, "$lte": end}, **scope, **external_bill_query(),
+                                 "$or": [{"tax_amount": {"$gt": 0}}, {"gst_amount": {"$gt": 0}}]},
+                                {"_id": 0, "party_id": 1, "bill_date": 1, "tax_amount": 1, "gst_amount": 1, "grand_total": 1, "total_amount": 1}).to_list(20000)
+    gstins = {p["id"]: p.get("gstin") async for p in db.parties.find({"company_id": cid, "id": {"$in": list({x.get("party_id") for x in bills})}}, {"_id": 0, "id": 1, "gstin": 1})}
+    for x in bills:
+        gst = tax.totals(x)[1]
+        if gst > 0:
+            r, named = row(x["bill_date"][:7]), bool(tax.state_of(gstins.get(x.get("party_id"))))
+            r["itc" if named else "itc_no_gstin"] += gst
+            r["bills" if named else "bills_no_gstin"] += 1
+    return [{**r, **{k: money(r[k]) for k in GST_PARTS}} for _, r in sorted(months.items())]
+
+
+def fys_between(start: str, end: str) -> list[str]:
+    fy_of = lambda day: int(day[:4]) if day[5:7] >= "04" else int(day[:4]) - 1  # noqa: E731
+    return [f"{y}-{str(y + 1)[2:]}" for y in range(fy_of(start), fy_of(end) + 1)]
+
+
+async def tax_credit_book(user: dict, start: str, end: str, site_ids: list | None = None) -> dict:
+    """1E.6 for the CA Master Book: TDS FY-wise (each FY touched by the period, whole FY) and GST's three parts month-wise; the Tax Office's own figures."""
+    ids = ",".join(site_ids) if site_ids else None
+    tds = [{"fy": fy, **(await office_view(user, "income_tax", fy, ids))["box"]} for fy in fys_between(start, end)]
+    return {"tds": tds, "gst": await gst_months(user, start, end, ids)}
 
 
 async def save_tax_due(user: dict, head: str, fy: str, tax_due: float | None) -> dict:

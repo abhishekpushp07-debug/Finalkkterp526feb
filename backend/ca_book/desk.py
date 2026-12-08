@@ -16,7 +16,7 @@ async def master_book(user, start, end, site_ids):
 
 
 async def master_file(user, fmt, start, end, site_ids):
-    """(bytes, media type, file name): the ten reports as a PDF, or the reports plus every In Audit entry as an Excel."""
+    """(bytes, media type, file name): the eleven reports as a PDF, or the reports plus every In Audit entry as an Excel."""
     audit_book.need(user, "export")
     if fmt not in FILES:
         raise HTTPException(404, "Choose pdf or excel")
