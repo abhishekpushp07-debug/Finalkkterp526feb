@@ -3226,34 +3226,6 @@
     "line": 191,
     "code": "onSelect={selectReport}"
   },
-  "pages/InventoryReportsPage.js:ValuationReportTab:MultiSelectDropdown:b6beec47dc2b": {
-    "action": "local",
-    "file": "pages/InventoryReportsPage.js",
-    "owner": "ValuationReportTab",
-    "line": 49,
-    "code": "onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')}"
-  },
-  "pages/InventoryReportsPage.js:MovementReportTab:MultiSelectDropdown:b6beec47dc2b": {
-    "action": "local",
-    "file": "pages/InventoryReportsPage.js",
-    "owner": "MovementReportTab",
-    "line": 167,
-    "code": "onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')}"
-  },
-  "pages/InventoryReportsPage.js:MovementReportTab:Input:92001e6df5e1": {
-    "action": "local",
-    "file": "pages/InventoryReportsPage.js",
-    "owner": "MovementReportTab",
-    "line": 169,
-    "code": "onChange={(e) => setDateFrom(e.target.value)}"
-  },
-  "pages/InventoryReportsPage.js:MovementReportTab:Input:7b3ab7743a5d": {
-    "action": "local",
-    "file": "pages/InventoryReportsPage.js",
-    "owner": "MovementReportTab",
-    "line": 176,
-    "code": "onChange={(e) => setDateTo(e.target.value)}"
-  },
   "pages/InventoryReportsPage.js:InventoryReportsPage:Button:3e3afdc01766": {
     "action": "navigate",
     "destination": "/inventory",
@@ -10248,7 +10220,7 @@
     "file": "components/PeriodDropdown.js",
     "owner": "CustomRange",
     "line": 185,
-    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}"
+    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} \u2192 ${to||'Today'}` }); }}"
   },
   "components/PeriodDropdown.js:PeriodDropdown:button:d8e9fc99e61d": {
     "action": "local",
@@ -11886,7 +11858,7 @@
     "file": "pages/CompanyReportPage.js",
     "owner": "CompanyReportPage",
     "line": 2601,
-    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })}"
+    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites \u00b7 Grand Total' })}"
   },
   "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:01235e53e827": {
     "action": "local",
@@ -20250,5 +20222,54 @@
     "owner": "CompanyReportPage",
     "line": 2526,
     "code": "onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); fetchData([], '', '', filterPartyTypes); }}"
+  },
+  "pages/InventoryReportsPage.js:ExportButtons:Button:b940d86ef8a7": {
+    "action": "export",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "ExportButtons",
+    "line": 22,
+    "code": "onClick={() => onExport(fmt)}"
+  },
+  "pages/InventoryReportsPage.js:SitePick:MultiSelectDropdown:0317a4b0e39c": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "SitePick",
+    "line": 45,
+    "code": "onChange={v => onChange(v.length === 1 ? v[0] : '')}"
+  },
+  "pages/InventoryReportsPage.js:ValuationReportTab:SitePick:c0b2fdd0d828": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "ValuationReportTab",
+    "line": 77,
+    "code": "onChange={setSelectedSite}"
+  },
+  "pages/InventoryReportsPage.js:MovementReportTab:SitePick:c0b2fdd0d828": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "MovementReportTab",
+    "line": 153,
+    "code": "onChange={setSelectedSite}"
+  },
+  "pages/InventoryReportsPage.js:MovementReportTab:Input:dd5aab1ad1e6": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "MovementReportTab",
+    "line": 155,
+    "code": "onChange={e => setDateFrom(e.target.value)}"
+  },
+  "pages/InventoryReportsPage.js:MovementReportTab:Input:46b7bcd63632": {
+    "action": "local",
+    "file": "pages/InventoryReportsPage.js",
+    "owner": "MovementReportTab",
+    "line": 157,
+    "code": "onChange={e => setDateTo(e.target.value)}"
+  },
+  "pages/DetailedReportsPage.js:DetailedExport:button:c844a586af49": {
+    "action": "export",
+    "file": "pages/DetailedReportsPage.js",
+    "owner": "DetailedExport",
+    "line": 757,
+    "code": "onClick={() => run(fmt)}"
   }
 }

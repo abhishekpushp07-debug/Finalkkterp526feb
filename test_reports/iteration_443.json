@@ -1,0 +1,86 @@
+{
+  "summary": "Tested as the ST7301 owner on the public preview URL. Nothing was created or changed: the CA Book Save, Make secret link and Switch on buttons were not clicked, and every export used was a GET download. (1) Checking (/checking): the page opens in about 1.3 s and the API answers in 0.23 s. It shows 3722 pending, 3044 on screen, and a cap note for Bills (539) and Payments (1142). Oldest entries come first by default (20 Nov 2026 CH00003...); the 'Nayi pehle' button turns the order to newest first (08 Dec BILL00578). Bills, Payments and Challans filters each show only their own type (counts 539 / 1142 / 165). The 2nd Opinion tab shows 74 flagged entries. No console errors. The new *_checking_queue indexes exist on bills, challans, payments, expenses and govt_receipts, and the MongoDB query plan (explain) shows the oldest-first query uses payments_checking_queue. (2) Owner app: /api/owner-app/v1/check returns ok=true in 2.8 s, /check/dues-advance-book ok=true in 0.37 s, /check/total-party-dues ok=true in 0.75 s. (3) CA Master Book (/audit-book?view=book): every button works. List below in ca_master_book_buttons. (4) B1 read-only audit of 22 report screens plus 7 KPI popups: see b1_audit_table. (5) Both backend unit test files pass (3 passed). One real defect, an old one (not a regression): the old /inventory/reports page shows 0 items / ₹0 while the API returns 98 items worth ₹78,18,365.03, and its Export buttons do nothing.",
+  "ca_master_book_buttons": [
+    "View tabs: Audit entries / CA Master Book / Tally / Share with CA: all open, no error",
+    "Section nav 1-10 (Summary, GST Purchase Register, GST with Govt, TDS with Govt, Party-wise payments, Expenses, Salary and staff advance, Govt receipts, Bank summary, Loans BG and FD): each opens its report ('report N of 10'), no error text",
+    "Previous / Next report: Prev is greyed out on report 1; Next moves to 2/10, Prev goes back to 1/10",
+    "Download PDF book: file CA-Master-Book-...pdf (345 KB) in 0.9 s, toast 'PDF book downloaded'",
+    "Download Excel: .xlsx (174 KB) in 0.4 s, toast 'Excel file downloaded'",
+    "Date presets Aaj / Is hafte / Is mahine / Is saal: period line changes (08 Dec-08 Dec; 07 Dec-08 Dec; 01 Dec-08 Dec; 01 Apr-08 Dec)",
+    "From/To dates changed to 20-22 Nov 2026: period line and numbers refresh (Money paid ₹8,09,440.00, 16 entries)",
+    "Site filter (picked OFFICE): heading becomes '... · OFFICE' and numbers refresh",
+    "Audit entries tab, Excel and PDF export: Audit_CA_...pdf (361 KB) and .xlsx (113 KB) download",
+    "Tally tab, download: SitePe_Tally_...zip (7 KB), toast shown",
+    "Share with CA tab: opens. Save / Make secret link / Switch on were not clicked because they write data",
+    "No error toast, no API response of 400 or above, no console error on the whole screen"
+  ],
+  "b1_audit_table": [
+    {"page": "/reports (Simple Reports hub)", "excel": "Per report (the report it opens, e.g. Exception Report, has Excel)", "pdf": "Per report", "date_filter": "Yes (Entries 2026-04-01 -> 2026-12-08 · waiting position on <date>)", "site_filter": "Yes (in the report it opens)", "note": "Hub landing page. Tiles open /reports/advanced reports"},
+    {"page": "/reports/hub", "excel": "No (index page)", "pdf": "No (index page)", "date_filter": "No (index page)", "site_filter": "No (index page)", "note": "104-report index; links open Simple / Advanced reports"},
+    {"page": "/reports/advanced (e.g. #1 Financial Summary)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes (Period / Financial Year / Date)", "site_filter": "Yes", "note": "Landing page is a category index"},
+    {"page": "/reports/detailed (Bills)", "excel": "NO", "pdf": "NO", "date_filter": "Yes (This FY period)", "site_filter": "Yes", "note": "GAP: none of the 13 Detailed reports has any Excel/PDF/CSV export (no export code in DetailedReportsPage.js)"},
+    {"page": "/reports/expenses (#1 Total Expense Summary)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes (Date ▼)", "site_filter": "Yes", "note": ""},
+    {"page": "/reports/inventory (#1 Stock Valuation)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes + 'as of the end date' note", "site_filter": "Yes", "note": ""},
+    {"page": "/reports/site-transfers (Transfer Summary)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes", "site_filter": "Yes", "note": ""},
+    {"page": "/reports/loan-interest", "excel": "Yes (+ CSV of the current page)", "pdf": "Yes", "date_filter": "Yes (From/To)", "site_filter": "No (Loan selector only)", "note": "Excel/PDF appear only after Apply"},
+    {"page": "/reports/bank-book", "excel": "Yes (+ CSV)", "pdf": "Yes", "date_filter": "Yes (From/To)", "site_filter": "No (Bank account selector)", "note": "You must pick a bank account first"},
+    {"page": "/reports/site-cost", "excel": "NO (CSV only)", "pdf": "NO", "date_filter": "Yes (From/To)", "site_filter": "Yes (one site, required)", "note": "GAP: CSV only, no Excel/PDF"},
+    {"page": "/reports/roznamcha (Z01 Wallet Balances)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes", "site_filter": "Yes", "note": ""},
+    {"page": "/reports/cash-day-book", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes (day picker)", "site_filter": "Yes", "note": ""},
+    {"page": "/reports/fd-bg (#1 FD Summary)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes + as-on/cutoff wording", "site_filter": "Yes", "note": ""},
+    {"page": "/reports/p2 (P2 Deal Summary)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes", "site_filter": "NO (Supplier/Party only)", "note": "Gap if a site view is wanted"},
+    {"page": "/reports/tds-register", "excel": "Yes", "pdf": "NO", "date_filter": "Yes (FY + Quarter)", "site_filter": "Yes", "note": "GAP: no PDF"},
+    {"page": "/salary/reports (S01 Salary Register)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes (Earning month, Earned from / Up to)", "site_filter": "Yes", "note": "Landing page is an index of 10 reports"},
+    {"page": "/pc/reports", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes (presets + From/To)", "site_filter": "Yes (Sab sites)", "note": ""},
+    {"page": "/inventory/reports (old page)", "excel": "Button shown but does NOTHING (no onClick)", "pdf": "NO", "date_filter": "Valuation: none and no as-on note; Movement: From/To", "site_filter": "Yes", "note": "BUG: shows 0 items / ₹0 while the API returns 98 items / ₹78,18,365.03 (the page reads res.data.items, the API sends data[]); Movement reads items/movements, the API sends only summary"},
+    {"page": "/work-programme/reports (Stock vs Planned)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes ('As of' date)", "site_filter": "Yes", "note": "Landing page is an index of 13 reports"},
+    {"page": "/work-programme/reports/real-stock-status", "excel": "NO", "pdf": "NO", "date_filter": "NO (says 'Live stock position', no as-on date)", "site_filter": "Yes", "note": "GAP: no export, no as-on note"},
+    {"page": "/dues-advance-book", "excel": "Yes", "pdf": "Yes (PDF book)", "date_filter": "Yes (Tareekh: Shuru se aaj tak, as-on wording)", "site_filter": "Yes", "note": ""},
+    {"page": "/dashboard?insights=1 (Company Insights)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes (presets + From/To)", "site_filter": "NO", "note": "No site filter on the insights page itself"},
+    {"page": "KPI popup #1 Gross Govt Receipt", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes (presets + From/To)", "site_filter": "No (grouped by site, search box only)", "note": ""},
+    {"page": "KPI popup #3 Net Govt Receipt", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes", "site_filter": "No", "note": ""},
+    {"page": "KPI popup #54 Retention/Refund received", "excel": "Yes", "pdf": "Yes", "date_filter": "Uses the dashboard period (shows 2026-04-01 -> 2026-12-08); no picker of its own", "site_filter": "No", "note": ""},
+    {"page": "KPI popup #47 Concurrent Supplier Report", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes", "site_filter": "Yes", "note": ""},
+    {"page": "KPI popup #48 Concurrent Party (except suppliers)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes", "site_filter": "Yes", "note": ""},
+    {"page": "KPI popup #21 Gross Profit site-wise (Status tab)", "excel": "Yes", "pdf": "Yes", "date_filter": "Yes", "site_filter": "No (site-wise rows)", "note": ""},
+    {"page": "KPI popup #39 Active Fixed Deposits (Ad-Hoc tab)", "excel": "Yes", "pdf": "Yes", "date_filter": "As-on (position) note", "site_filter": "No", "note": ""}
+  ],
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "slow_reads collection (slow_reads.py)", "issue": "No index on (company_id, week, path) and no clean-up/TTL. Every GET of 3 s or more does an upsert that scans the whole collection. Small today (1 doc), but it grows forever."},
+      {"endpoint": "slow_reads.note", "issue": "The /api/owner-app/v1/check self-test is counted as a slow report (8 times this week, worst 3.4 s), so the Monday mail line will show a diagnostic as a slow 'report'. Consider leaving /owner-app/v1/check* out. File downloads are also timed until the whole stream is sent."},
+      {"endpoint": "/api/checking/pending", "issue": "The cap note text swaps order between loads (Bill | Payment vs Payment | Bill) because of dict order in 'capped'. Cosmetic."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InventoryReportsPage (/inventory/reports, opened from the Inventory dashboard 'Reports' quick action)", "issue": "Stock Valuation shows Total Items 0 / ₹0 / 'No Stock Data', but GET /api/inventory/reports/valuation returns 98 items and total_value 7818365.03. The page reads res.data.items (API key is 'data', item fields total_qty/total_value). It also calls inventoryAPI.getValuationReport(params) with an object where a siteId is expected. Stock Movement reads items/movements, but the API returns only {summary}.", "selector": "main (Stock Valuation / Stock Movement tabs)", "priority": "HIGH"},
+      {"component": "InventoryReportsPage export buttons", "issue": "'Export Excel' (Valuation) and 'Export' (Movement) buttons have no onClick, so clicking does nothing", "selector": "button:has-text('Export Excel')", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "All pages (owner)", "issues": ["Up to 3 stacked red alert banners (~190 px) push every page's content down"]},
+      {"screen": "CA Book / Source reports / Insights / Inventory movement", "issues": ["The browser's own date input is used instead of the shadcn calendar (same across the whole app)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_checking_owner_check_iter443.py", "/app/test_reports/pytest/iter443.xml", "/app/backend/tests/test_slow_reads_monday_line.py", "/app/backend/tests/test_site_proof_423_never_passes.py"],
+  "action_items": [
+    "Fix /inventory/reports (InventoryReportsPage.js): read res.data.data with total_qty/total_value, pass the site id correctly, map the Movement response (or send users to /reports/inventory), and wire up or remove the Export buttons",
+    "B1 gaps for the owner: Detailed Reports have no Excel/PDF; Site Cost has CSV only; TDS Register has no PDF; Real Stock Status has no export and no as-on note; P2 reports and Company Insights have no site filter",
+    "Optional: add an index (company_id, week, path) on slow_reads plus a TTL/clean-up; leave /owner-app/v1/check out of slow-read counting"
+  ],
+  "critical_code_review_comments": [
+    "transaction_indexes.py *_checking_queue (company_id, checked_status, created_at) matches the queries in _fetch_docs. The plan shows IXSCAN and the order is unchanged (oldest first by default).",
+    "_fetch_docs for challans adds status != converted and site_scope; the index still covers company_id + checked_status + created_at, which is fine.",
+    "get_pending_entries sorts the merged entries newest-first on the server (line 1164); the UI turns this back to oldest-first. Fine, but the API order does not match the UI default.",
+    "slow_reads.note uses ensure_future with a task set: safe and never touches the answer. Path normalisation only replaces UUIDs, so paths with entry numbers or other ids will create many rows."
+  ],
+  "updated_files": ["/app/backend/tests/test_checking_owner_check_iter443.py"],
+  "success_rate": {"backend": "100% (8/8 API tests + 3/3 unit tests)", "frontend": "100% of the requested flows (Checking, CA Master Book). B1 audit found 1 real bug, on the old /inventory/reports page"},
+  "seed_data_creation": "None. No records were created or changed in any company. Only GET file downloads.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: page.request.post(ABSOLUTE_URL + '/api/auth/login', {company_code, phone, pin from TEST_LOGIN_PIN in test_credentials.md}), then localStorage 'token'. Relative URLs fail in page.request. Checking rows: data-testid entry-<uuid>; the owner's own entries have no verify-<id> button ('Aapki entry'). KPI popups are not role=dialog; find them with elementFromPoint and walk up to position:fixed. Source reports (bank-book/site-cost) need source-report-selection-trigger, then source-report-selection-option-*, then source-report-apply. The CA Book uses ca-book-nav-<key>, ca-book-download-pdf/excel and audit-period-quick-<today|week|month|year>.",
+  "rca of the issue": "/inventory/reports: the frontend InventoryReportsPage expects {items:[{quantity, value, avg_rate}]}, but the backend /api/inventory/reports/valuation returns {data:[{item_id, item_name, unit, total_qty, total_value, sites}], total_value}. The page also passes a params object as the siteId argument of inventoryAPI.getValuationReport(siteId). Repro: open /inventory/reports as ST7301 owner: 0 items, while the API returns 98. Fix: map res.data.data and the field names, or redirect to /reports/inventory, which already works."
+}

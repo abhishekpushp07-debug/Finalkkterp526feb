@@ -130,6 +130,7 @@ class BusinessRequestMetadata:
                             (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), (b"retry-after", b"2")]})
                         await send({"type": "http.response.body", "body": body})
                         return
+                slow_reads.note(self.raw_db, context, (time.perf_counter() - begun) * 1000)   # time until the answer starts
                 out = MutableHeaders(scope=message)
                 if context["method"] == "GET" and "read_revision" in context:
                     # Browsers drop their short master-list copies when this number moves (a save by anyone).
@@ -143,4 +144,3 @@ class BusinessRequestMetadata:
             await self.app(scope, receive, wrapped)
         finally:
             self.request_context.reset(token)
-            slow_reads.note(self.raw_db, context, (time.perf_counter() - begun) * 1000)

@@ -1170,7 +1170,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
     not_shown = sum(n - counts.get(k, {}).get("count", 0) for k, n in capped.items())
     return {"entries": [_light_entry(e) for e in entries] if light else entries, "total": len(entries) + not_shown,
             "types": [{**k, "count": capped.get(k["key"]) or counts.get(k["key"], {}).get("count", 0)} for k in known],
-            "legacy_total": legacy_total, "capped": capped, "cap": PENDING_CAP}
+            "legacy_total": legacy_total, "capped": dict(sorted(capped.items())), "cap": PENDING_CAP}
 
 
 async def _pending_module_entries(user, company_id, modules_to_check, search="", newest=False):

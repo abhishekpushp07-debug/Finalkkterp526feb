@@ -44,11 +44,12 @@ def counted(context, ms):
 def test_only_slow_company_gets_are_counted():
     page = {"method": "GET", "company_id": "c1", "path": "/api/ledgers/4f33a03f-a747-4c5e-8592-c084f9a7fa70"}
     (query, change, upsert), = counted(page, 3500)
-    assert query["path"] == "/api/ledgers/{id}" and change["$inc"] == {"count": 1} and change["$max"] == {"worst_ms": 3500} and upsert
+    assert query["path"] == "/api/ledgers/{id}" and change["$inc"] == {"count": 1} and change["$max"]["worst_ms"] == 3500 and "at" in change["$max"] and upsert
     assert not counted(page, 2999)
     assert not counted({**page, "method": "POST"}, 9000)
     assert not counted({**page, "company_id": None}, 9000)
     assert not counted({**page, "app_inner": "x"}, 9000)   # an owner-app inner read counts under its outer read
+    assert not counted({**page, "path": "/api/owner-app/v1/check"}, 9000)   # the Report check self-test
 
 
 def test_week_line():

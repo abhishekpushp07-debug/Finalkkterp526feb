@@ -39,6 +39,9 @@ async def start(job, run_id, name):
     day = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
     claim = f"{name}:{run_id}:{day}"
     now = lambda: datetime.now(timezone.utc).isoformat()
+    # A server restart kills a running job without a word: its row would say "running" for ever. Older than 6 h = interrupted.
+    await raw_db.cron_runs.update_many({"status": "running", "started_at": {"$lt": (datetime.now(timezone.utc) - timedelta(hours=6)).isoformat()}},
+                                       {"$set": {"status": "interrupted", "finished_at": now(), "error": "server restarted before the job finished"}})
     try:
         await raw_db.cron_runs.insert_one({"_id": claim, "job": CRON_JOBS.get(name, name), "run_id": run_id, "day": day,
                                            "status": "running", "started_at": now()})
@@ -79,15 +82,16 @@ async def lender_statements(request: Request, authorization: str | None = Header
     run_id = await accept(request, authorization, x_webhook_id)
     from routers.lender_statements import run_monthly
     from lender_statements import previous_month
-    await start(run_monthly, run_id or f"statements:{previous_month()}", "STATEMENTS")
     # The monthly book had its own 3:30 AM cron; that slot went to the 8 PM haazri summary (max 5 crons per app),
-    # so this 2:30 AM call starts it an hour later, exactly as before. It keeps its own claim and history row.
+    # so it starts as soon as the statements are made (it reads them). It keeps its own claim and history row.
     from universal_book.monthly import run_monthly as run_book
 
-    async def book_later(run):
-        await asyncio.sleep(3600)
-        await run_book(run)
-    await start(book_later, f"{run_id}:book" if run_id else "monthly-book", "monthly-book")
+    async def statements_then_book(run):
+        try:
+            await run_monthly(run)
+        finally:
+            await start(run_book, f"{run_id}:book" if run_id else "monthly-book", "monthly-book")
+    await start(statements_then_book, run_id or f"statements:{previous_month()}", "STATEMENTS")
     # The employee report had its own 12:20 AM cron; that slot went to the 7 AM morning email (max 5 crons),
     # so this 2:30 AM call makes it too. Same "yesterday", same claim name, so the CEO alert still sees it.
     await start(employee_job, f"{run_id}:employee" if run_id else "employee-daily", "EMPLOYEE_DAILY")

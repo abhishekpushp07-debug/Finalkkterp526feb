@@ -22,6 +22,8 @@ import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { useOpenParam } from '../hooks/useOpenParam';
 import { todayIST } from '../utils/istDate';
+import { exportSummaryDetail } from '../components/reports/rangeExportKit';
+import { canPermission } from '../services/pagePolicies';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -134,6 +136,18 @@ const fieldValue = (k, v, card) => {
 
 /* ─────────── Transaction card ─────────── */
 const OPEN_TYPES = { bills: 'bill', payments: 'payment', challans: 'challan', receipts: 'receipt' };
+// The card's headline facts; the screen and the Excel / PDF file read the same ones.
+const cardFacts = card => {
+  const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||card.entry_no||(card.id||'').slice(0,8)||'';
+  const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
+  const amount  = typeof card.register_amount === 'number' ? card.register_amount : card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
+  const minus   = card.entry === 'reversal' || card.entry === 'refund';
+  const party   = card.party_name||card.staff_name||card.counterparty_name||card.paid_to||'';
+  const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||card.site_split||'';
+  const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||(minus ? card.entry : '')||'').replace(/_/g,' ');
+  return { refNo, date, amount, minus, party, site, module };
+};
+
 const TxnCard = ({ card, reportId }) => {
   const [exp, setExp] = useState(false);
   const meta = REPORT_META[reportId] || REPORT_META.bills;
@@ -142,14 +156,7 @@ const TxnCard = ({ card, reportId }) => {
 
   const mainFields = Object.entries(card).filter(([k]) => !SKIP_KEYS.has(k) && !Array.isArray(card[k]) && typeof card[k] !== 'object');
   const lineItems  = card.line_items || card.items || [];
-
-  const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||card.entry_no||(card.id||'').slice(0,8)||'';
-  const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
-  const amount  = typeof card.register_amount === 'number' ? card.register_amount : card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
-  const minus   = card.entry === 'reversal' || card.entry === 'refund';
-  const party   = card.party_name||card.staff_name||card.counterparty_name||card.paid_to||'';
-  const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||card.site_split||'';
-  const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||(minus ? card.entry : '')||'').replace(/_/g,' ');
+  const { refNo, date, amount, minus, party, site, module } = cardFacts(card);
   const isUnchk = card.checked_status === 'unchecked';
   const isRejected = card.checked_status === 'rejected';
   const cardId  = card.id || card.source_id;
@@ -718,9 +725,48 @@ const buildParams = (reportId, filters, page) => {
 
 
 /* ─────────── MAIN PAGE ─────────── */
+const byType = (rows, fallback) => {
+  const groups = {};
+  rows.forEach(r => { const g = (groups[r[4] || fallback] ||= [r[4] || fallback, 0, 0]); g[1] += 1; g[2] += Number(r[5]) || 0; });
+  return Object.values(groups);
+};
+
+// Excel / PDF of every record of the report with the filters on screen (all pages, not just this one).
+const DetailedExport = ({ rpt, filters, summary, pal }) => {
+  const [busy, setBusy] = useState(false);
+  const run = async fmt => {
+    setBusy(true);
+    try {
+      const cards = [];
+      for (let page = 1, pages = 1; page <= pages && page <= 100; page += 1) {
+        const res = await api.get(`/api/detailed-reports${rpt.endpoint}`, { params: { ...buildParams(rpt.id, filters, page), limit: 100 } });
+        cards.push(...(res.data.cards || []));
+        pages = res.data.pages || 1;
+      }
+      const rows = cards.map(c => { const f = cardFacts(c); return [f.refNo, f.date ? formatDate(f.date) : '', f.party, f.site, f.module, typeof f.amount === 'number' ? f.amount : '', c.checked_status || '']; });
+      const period = [filters.date_from && formatDate(filters.date_from), filters.date_to && formatDate(filters.date_to)].filter(Boolean).join(' to ');
+      const totals = [['Records', rows.length], ...(summary?.total_amount ? [['Total Amount', summary.total_amount]] : [])];
+      await exportSummaryDetail(fmt, { filename: `detailed_${rpt.id}`, title: rpt.name, period,
+        summary: { totals, head: ['Type', 'Records', 'Amount'], rows: byType(rows, rpt.name) },
+        detail: { head: ['Ref No', 'Date', 'Party', 'Site', 'Type', 'Amount', 'Checking'], rows } });
+    } catch (error) { toast.error(error.response?.data?.detail || 'Export failed'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+      {['excel', 'pdf'].map(fmt => (
+        <button key={fmt} type="button" disabled={busy} onClick={() => run(fmt)} data-testid={`detailed-export-${fmt}`}
+          style={{ padding: '6px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', background: '#fff', color: pal.accent, border: `1px solid rgba(${pal.shadow},0.3)` }}>
+          {busy ? '…' : fmt === 'excel' ? 'Excel' : 'PDF'}
+        </button>
+      ))}
+    </div>
+  );
+};
+
 const DetailedReportsPage = () => {
   const { sites: allSites } = useSite();
-  const { canAccessSite } = useAuth();
+  const { canAccessSite, user } = useAuth();
   const sites = (allSites || []).filter(s => canAccessSite(s.id));
   const [catalog, setCatalog]       = useState(null);
   const [activeRpt, setActiveRpt]   = useState(null);
@@ -814,6 +860,7 @@ const DetailedReportsPage = () => {
         <FilterPanel reportId={activeRpt.id} sites={sites} filters={filters} setFilters={setFilters} onApply={handleApply} pal={pal}/>
 
         {/* Cards */}
+        {!sourceReport && cards.length > 0 && canPermission(user, 'reports.export.export') && <DetailedExport rpt={activeRpt} filters={filters} summary={summary} pal={pal} />}
         <SectionLabel text={`${activeRpt.name}${activeRpt.id === 'p2-deals' ? ` · ${P2_TXN_TYPES.find(v => v.value === loadedView)?.label || 'Deals'}` : ''} — ${pagination.total} ${pagination.total === 1 ? 'Record' : 'Records'}`}/>
         {loading ? (
           <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
