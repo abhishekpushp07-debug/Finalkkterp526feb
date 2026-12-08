@@ -5,7 +5,13 @@ import { Label } from '../ui/label';
 const fyList = () => { const d = new Date(Date.now() + 330 * 60000); const y = d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
   return [y + 1, y, y - 1, y - 2].map(v => `${v}-${String(v + 1).slice(2)}`); };
 let officesCache = null;
-const loadOffices = () => (officesCache ||= axios.get('/api/parties', { params: { party_type: 'tax_office' } }).then(r => r.data?.data || []).catch(() => { officesCache = null; return []; }));
+let officesToken = null;
+// The cache belongs to one signed-in company: a new sign-in (another company) reads the offices again.
+const loadOffices = () => {
+  const token = localStorage.getItem('token');
+  if (token !== officesToken) { officesToken = token; officesCache = null; }
+  return (officesCache ||= axios.get('/api/parties', { params: { party_type: 'tax_office' } }).then(r => r.data?.data || []).catch(() => { officesCache = null; return []; }));
+};
 
 // /payments/new?tax=income_tax|gst (from Tax Office): the office and the Tax Payment type come chosen.
 export const useTaxPrefill = (tax, setFormData) => {

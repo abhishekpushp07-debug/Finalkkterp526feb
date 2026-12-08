@@ -24,12 +24,14 @@ export default function TaxOfficePage() {
   const show = d => { setData(d); setTaxDue(d.box.tax_due ?? ''); };
   useEffect(() => {
     const mine = ++seq.current;
+    setData(null);   // never show or save one FY / office's figures under another selection
     axios.get('/api/tax-office', { params: { head, fy } }).then(r => mine === seq.current && show(r.data)).catch(e => mine === seq.current && toast.error(detail(e)));
   }, [head, fy]);
   const save = () => {
+    const mine = seq.current;
     setSaving(true);
     axios.put('/api/tax-office/tax-due', { head, fy, tax_due: taxDue === '' ? null : Number(taxDue) })
-      .then(r => { show(r.data); toast.success('Tax bana save hua (sirf jaankari)'); }).catch(e => toast.error(detail(e))).finally(() => setSaving(false));
+      .then(r => { if (mine === seq.current) show(r.data); toast.success('Tax bana save hua (sirf jaankari)'); }).catch(e => toast.error(detail(e))).finally(() => setSaving(false));
   };
   return (
     <div className="max-w-6xl mx-auto min-w-0 space-y-6" data-testid="tax-office-page">

@@ -1348,3 +1348,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - 1D.4 Every Govt box / site pending opens RA bill-wise list; receipt row opens the receipt (components/receivables/GovtBills.jsx).
 - Fixes from review: receipt Edit now keeps expected_amount; Outstanding age days were always 0 (naive vs UTC date) — fixed.
 - Testing: /app/.emergent/testing/reports/iteration_1 (cold whole-app review; 36 findings, most belong to later pockets).
+
+## 2026-12-09 — Expected Gross, Retention Reminder, Tax Office, Tax Payment (Preview)
+- Expected Gross box on Govt receipt form (receipt-expected); breakdown shows "Full bill · still to come"; unbilled gross shows as Govt pending.
+- Dashboard Retention Due card (GET /api/outstanding/retention-due; same rows as Outstanding Receivables).
+- Tax Office (1E.1/1E.2/1E.4): protected type tax_office + two offices per company (Income Tax (TDS), GST; fixed uuid5 ids); no rename/deactivate/new/bill. /tax-office page: receipt TDS/GST credit lines (from Positions), tax payments, refunds (Other Income sources "Income Tax Refund"/"GST Refund"), FY box: credit + paid − refund − Tax bana => Aur dena / Refund milega. tax_office_years stores Tax bana (info only).
+- Tax Payment (1E.3/1E.7): payment type tax_payment; payment to an office needs FY (IT) / month (GST) + Challan/UTR + bank; plain Payment only; stored tax_head, tax_period, category "Tax"; kharcha via existing non-supplier rule.
+- Review fixes: refund now reduces the FY verdict; office picker cache per sign-in; Tax Office payments/refunds site-scoped; FY/office switch clears old figures (no save under wrong FY).
+- Testing: .emergent/testing/reports/iteration_2 (25 findings; 4 fixed, rest parked).

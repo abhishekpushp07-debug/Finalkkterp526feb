@@ -89,7 +89,9 @@ async def office_view(user: dict, head: str, fy: str | None) -> dict:
                for r in report["sections"]["positions"]
                if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get(key) or 0) > 0]
     pid = office_id(cid, head)
-    pays = await db.payments.find(counting({"company_id": cid, "party_id": pid}), {"_id": 0}).to_list(5000)
+    from transaction_queries import site_scope
+    own_sites = site_scope(user)   # a site-limited person sees only their own sites' tax payments and refunds
+    pays = await db.payments.find(counting({"company_id": cid, "party_id": pid, **own_sites}), {"_id": 0}).to_list(5000)
     paid = [{"date": p["payment_date"], "kind": "payment", "ref": p.get("payment_no") or "", "challan": p.get("reference_no") or "",
              "period": p.get("tax_period") or "", "amount": money(p.get("amount") or 0), "link": f"/payments/{p['id']}", "label": "Tax jama kiya",
              "checked_status": p.get("checked_status") or "unchecked"}
@@ -97,12 +99,12 @@ async def office_view(user: dict, head: str, fy: str | None) -> dict:
             or (head == "gst" and p.get("tax_period") and start[:7] <= p["tax_period"] <= end[:7])]
     refunds = [{"date": o["income_date"], "kind": "refund", "ref": o.get("entry_no") or "", "amount": money(o.get("total_amount") or 0),
                 "link": "/other-income", "label": "Refund aaya (Other income)"}
-               for o in await db.other_income.find(counting({"company_id": cid, "income_source": REFUND_SOURCE[head],
+               for o in await db.other_income.find(counting({"company_id": cid, "income_source": REFUND_SOURCE[head], **own_sites,
                                                               "income_date": {"$gte": start, "$lte": end}}), {"_id": 0}).to_list(2000)]
     saved = await db.tax_office_years.find_one({"company_id": cid, "head": head, "fy": fy}, {"_id": 0})
     credit, paid_total, refund = (money(sum(x["amount"] for x in rows)) for rows in (credits, paid, refunds))
     tax_due = saved.get("tax_due") if saved else None
-    net = money(credit + paid_total - tax_due) if tax_due is not None else None
+    net = money(credit + paid_total - refund - tax_due) if tax_due is not None else None   # a refund already received is no longer due
     verdict = None if net is None else "refund" if net > 0 else "aur_dena" if net < 0 else "barabar"
     return {"head": head, "name": HEADS[head], "party_id": pid, "fy": fy, "fy_start": start, "fy_end": end,
             "offices": [{"head": h, "name": n, "party_id": office_id(cid, h)} for h, n in HEADS.items()],

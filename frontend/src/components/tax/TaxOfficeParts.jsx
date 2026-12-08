@@ -36,7 +36,7 @@ export const TaxBox = ({ data, taxDue, setTaxDue, canEdit, onSave, saving }) => 
       </div>
       <div className={`rounded-xl border p-4 text-sm font-semibold ${tone}`} data-testid="tax-verdict">
         {b.verdict ? <>{word}{b.verdict !== 'barabar' && <> <span className="tabular-nums" data-testid="tax-verdict-amount">{formatCurrency(Math.abs(b.net))}</span></>}
-          <span className="block text-xs font-normal opacity-80">{formatCurrency(b.credit)} credit + {formatCurrency(b.paid)} jama − {formatCurrency(b.tax_due)} bana</span></>
+          <span className="block text-xs font-normal opacity-80">{formatCurrency(b.credit)} credit + {formatCurrency(b.paid)} jama − {formatCurrency(b.refund)} refund aaya − {formatCurrency(b.tax_due)} bana</span></>
           : 'Tax bana bhariye (zaroori nahi): app batayega "Aur dena hai" ya "Refund milega".'}
       </div>
     </section>
