@@ -202,7 +202,7 @@ async def check(run, reader):
         lenders = [p for p in people if "principal_due" in p and p["remarks"] == "DUE"]
         out.append(c("Lenders: principal due + interest due + other due = their dues",
                      round(sum(p["principal_due"] + p["interest_due"] + p["other_due"] for p in lenders), 2), round(sum(-p["status"] for p in lenders), 2)))
-    book = await reader.maybe("/api/dues-advance-book")
+    book = await reader.maybe("/api/dues-advance-book", {"show": "all", "sort": "amount"})   # same read as the Dues Book report (website defaults)
     if book:   # only for a person who may open the Dues & Advance Book
         out += [c("Total Dues: card = Dues & Advance Book", grand["dues"], book["summary"]["dues"]),
                 c("Advance: card = Dues & Advance Book", grand["advance"], book["summary"]["advance"])]

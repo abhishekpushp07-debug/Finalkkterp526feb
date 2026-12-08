@@ -56,7 +56,7 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 - Client Portal (January): Krishna Kant Thakur company sign-up aur KKT Constructions client, `LIVE_CLIENT_SETUP.md` ke hisaab se.
 
 ### D. Aapka faisla chahiye (owner ke kahe bina in par kaam nahi) — B2 milaan ke baad (7 Dec, `/app/plan/milaan_B2_2026-12-07.md`)
-1. CEO login: company code chhote aksharon mein ho to form se login fail hota hai (`routers/auth.py:270`; login ka badlaav, owner ki haan chahiye).
+1. **[HO GAYA 8 Dec, Preview]** CEO login: code ab chhote/bade aksharon se farak nahi padta (owner ne faisla agent ko diya; galat code ab bhi 401).
 2. `memory/test_credentials.md` repository mein rahe ya nahi.
 3. Budget rework ka baaki hissa: tareekh ki range, company-level "Special Expense", Budget ka "PC" head kya naye site-wise PC jaisa hi hai? ("Provide Budget" aur as-of tareekh ho chuke.)
 4. Employee tracking ka baaki hissa: kaun dekhe, idle ka niyam, kaam ke din. (Page, laal alert, "Kya edit kiya" ho chuke.)
@@ -67,10 +67,11 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 ### E. Purane khule kaam (B2 milaan se pakke; Kharcha ke baad kram se, ek-ek pocket)
 - **Raat ke kaam:** monthly book ki raat wali line "running" mein atki (Live par dekhna).
 - **Speed:**
-  - Report check pehli baar 2.0 s (lakshya 0.5 s).
-  - Monday mail mein slow report ki line.
-  - Checking ke indexes; brotli files.
-  - Dropdown kholne mein ~310 ms (dheeme phone par).
+  - **[8 Dec, Preview]** Report check: Dues Book ek hi baar padha jata hai (2290 -> 1974 trips, ~2.4 s). 0.5 s tak bina hisaab ka code badle nahi pahunchta (54 reports, CPU-bound); aage nahi kiya.
+  - **[HO GAYA 8 Dec, Preview]** Monday team mail mein ek line: is hafte kaun se reports 3 s se zyada me khule (sirf address + kitni baar; koi figure nahi). `backend/slow_reads.py`.
+  - **[HO GAYA 8 Dec, Preview]** Checking indexes (company, checked_status, created_at) on bills/payments/challans/expenses/govt_receipts: Checking list ~130-180 -> ~95 ms. Live mein publish ke baad server start par khud banenge.
+  - Brotli files: **nahi kiya (faisla)** — sirf deploy ke baad pehli baar ~33 KB bachta, file server ka raasta har screen ka hai.
+  - Dropdown ~310 ms (4x dheema phone): **nahi kiya (faisla)** — app ka ek hi Select har screen par hai; badalne ka risk fayde se bada.
   - Live par server workers ki ginti: platform ka sawaal, Emergent support ko bheja hua.
 - **Site inactive:**
   - Pre-image proof galat pass hota hai (sirf test tool).
@@ -84,8 +85,8 @@ Har kaam ek chhota, alag pocket hai. Ek pocket doosre ko nahi chhoota. Live par 
 - **[HO GAYA 7 Dec, Preview] Android owner app:** "Total Party Dues" bina type ab 500 nahi, "Select a party type" (8 Dec ko dobara jaancha: type / party dono levels 200).
 - **Tests aur chhoti baatein:**
   - Purane tests jinke number purane ho gaye: backups / lender trace, entry documents, access regression, section count.
-  - S1 supervisor par bina nuksaan wala console 403.
-  - Frozen /company-report phone (360) par ~5 px bahar.
+  - **[HO GAYA 8 Dec]** S1 supervisor console 403 (Saved Filters ab bina haq call nahi karta); /company-report 360 px par 0 px bahar (naapa).
+  - **[HO GAYA 8 Dec]** 16 purane tests (naye niyam / data badhne se) re-base; Owner app Cumulative tab jodi (Report check phir ok).
 - Milaan mein ho gaye nikle (list se hata): Dues Book lender ek saath, purana status raasta 410, Govt Receipt save, Budget pichhli tareekh, Current Status BG/FD, Dashboard P2, Aggregate tareekh range, WP 423 retry, Cash Day Book All Time, Salary slip wallet, P2 Checking, CA `part=out`, Masters Phase 1 (chain, Mappings, unit family).
 
 ### F. Baad ke kaam / ideas (abhi maange nahi gaye; aapke kehne par hi)

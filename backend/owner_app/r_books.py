@@ -472,7 +472,7 @@ REPORTS = [
 
 async def check_dues(run, reader):
     section = await run("dues-advance-book", {})
-    site, c = await reader.get(DUES), kit.checked
+    site, c = await reader.get(DUES, {"show": "all", "sort": "amount"}), kit.checked   # the website defaults, so the read above is reused
     tiles = next(x for x in section["blocks"] if x["type"] == "tiles")["items"]
     table = next((x for x in section["blocks"] if x["type"] == "table"), {"rows": [], "total": {"dues": 0, "advance": 0}})
     people_ = [p for t in site["types"] for p in t["parties"]]

@@ -1,0 +1,39 @@
+{
+  "summary": "Regression check after the simplicity removals (R10-R15) and the 3 fixes. Backend: all 8 requested pytest targets ran (50 tests), with 49 passing on the first run. The only failure was test_t1_speed_pockets_iter414::test_owner_app_check, which hit its time limit (8.6s against a 5s limit) while the other suites were running at the same time; the result itself was ok=True. Run alone it took 2.6s and passed. The new file test_simplicity_r13_r15_iter442.py passed 11/11. Frontend: 50 owner screens of ST7301, the 2 removed routes, 4 S1 screens and the CEO sign-in were checked in the browser. No blank screen, no crash, no red error toast, no console error and no API 4xx/5xx on any of them. The only console 401 came from the deliberate wrong-code CEO attempt. Read-only: nothing was created, edited or deleted.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/owner-app/v1/check (test_t1_speed_pockets_iter414::test_owner_app_check)", "issue": "Timing test is flaky under load: took 8.6s (limit 5s) while the other suites ran in parallel, and 2.6s when run alone. Result was ok=True both times, so this is load-related, not a regression."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Govt receipts, Current Status modal, Insights range, CEO Command Center", "issues": ["Use the browser's native date input (mm/dd/yyyy) instead of the app's date picker. This was there before and is not caused by this change."]}
+    ]
+  },
+  "verified": [
+    "Old salary API GET /api/salary/entries and /api/salary return 404. Salary v2 /api/salary-v2/home-kpis returns 200. All /salary sub-pages (staff, payroll, slips, payments, ledger, reports) load cleanly.",
+    "Dead endpoints current_status_v2 and current_status_registry_v1 return 404. Live endpoints current_status_v1, summary_v1 and company-insights/insights_v1 return 200.",
+    "Owner app /check ok=true. /check/company-insights ok=true, with 59 pipeline cards = 59 website cards.",
+    "Website Insights (/dashboard?insights=1) shows 4 tabs (Financials 29, Status 19, Ad-Hoc 9, Cumulative 2), and each tab shows its sections.",
+    "/company-report: the Current Status modal opens by itself. Apply refetches current_status_v1 with from_date. Reset refetches, clears From and keeps the modal open.",
+    "/challans as owner: the saved-filters bar and Save button show and GET /api/saved-filters returns 200. The owner has 0 saved filters, so the 'Saved (n)' list button is hidden by design (savedList.length>0).",
+    "S1 Site Supervisor: no /api/saved-filters request at all on /dashboard (which goes to /challans, its normal landing), /challans, /bills or /payments. No console errors and no 4xx.",
+    "CEO sign-in on the login screen with the env code typed (the box shows it in capitals) lands on /ceo Command Center. A wrong code stays on /login with an error. API: a lower-case code also works and a wrong code returns 401 with no token.",
+    "/salary/old and /work-programme/reconciliation/abc123 show the app's 'Page unavailable' screen, with no crash.",
+    "App.js route diff against pre-refactor commit 4d17ee95: only salary/old and work-programme/reconciliation/:siteId were removed (150 -> 148 routes)."
+  ],
+  "notes_on_paths": "Several paths in the brief do not exist in App.js, and did not exist before the refactor either: /reports-hub, /simple-reports, /detailed-reports, /reports-center, /real-stock-status, /stock-count, /site-transfer-kpi, /outstanding-payables. They show 'Page unavailable', which is the same as before. The real routes were tested and all load cleanly: /reports, /reports/hub, /reports/advanced, /reports/detailed, /reports/expenses, /reports/inventory, /reports/site-transfers, /work-programme/reports/real-stock-status, /inventory/stock-count, /inventory/stock, /site-transfers/kpi, /outstanding/payables. Also clean: /work-programme (+ /reports, /approvals, /templates), /work-programme/matrix/:siteId, /materials/:siteId, /boq/:siteId, /bills, /payments, /checking, /other-income, /bg, /ledgers, /expenses, /receipts, /dashboard.",
+  "test_report_links": ["/app/backend/tests/test_simplicity_r13_r15_iter442.py", "/app/test_reports/pytest/pytest_iter442.xml"],
+  "action_items": ["Optional: loosen the 5s time limit in test_t1_speed_pockets_iter414::test_owner_app_check, or run it alone, because it fails when the server is under parallel test load."],
+  "critical_code_review_comments": ["SavedFilters.js: canView gating works. The owner still calls the API and S1 makes no call. Its effect depends on [page, canView], so a change of user is handled.", "auth.py CEO fast-lane: comparing the code in upper case on both sides is fine. A wrong code goes to the normal rate-limited login path."],
+  "updated_files": ["/app/backend/tests/test_simplicity_r13_r15_iter442.py"],
+  "success_rate": {"backend": "100% (61/61 after one load-related timing retry)", "frontend": "100%"},
+  "seed_data_creation": "None (read-only run)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "flaky_tests": ["test_t1_speed_pockets_iter414::test_owner_app_check: 1 of 2 runs over the 5s limit, while running in parallel with other suites"],
+  "context_for_next_testing_agent": "Browser scripts can read /app/memory/test_credentials.md and /app/backend/.env. Log in via page.request.post('/api/auth/login') and then set localStorage 'token'. The real report routes are under /reports/*, /inventory/stock-count, /site-transfers/kpi and /outstanding/payables. S1's /dashboard goes to /challans."
+}

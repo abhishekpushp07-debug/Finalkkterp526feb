@@ -9,6 +9,9 @@ import requests
 sys.path.insert(0, "/app/backend/tests")
 from auth_session_helper import BASE_URL, login_session  # noqa: E402
 
+# 2026-12-08: it writes (uploads, backups, statements) into FU1750 / JO2026, which are read-only now; re-base to ST7301 / WA2606 before running.
+pytestmark = pytest.mark.skip(reason="writes into read-only companies FU1750 / JO2026")
+
 API = f"{BASE_URL}/api"
 SITE_A = "784cea58-f95f-4a1a-9ecb-b02c01269803"
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

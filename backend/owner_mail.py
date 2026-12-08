@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 import httpx
 from pymongo.errors import DuplicateKeyError
 
+import slow_reads
 from deps import raw_db
 
 logger = logging.getLogger(__name__)
@@ -220,6 +221,7 @@ async def team_mail(settings, start, end, today):
         red(f["short_days"] + f["absent_days"]) if f["short_days"] + f["absent_days"] else "0", str(f["entries_made"] + f["entries_changed"]),
         f"{f['errors_found']} / {f['errors_fixed']}",
         "—" if r["score"] is None else (red(r["score"]) if r["score"] < 50 else f"<b>{r['score']}</b>")] for r, f in zip(rows, facts)])
+    body += await slow_reads.week_line(raw_db, cid, start)
     html = shell(await company_name(cid), "Monday team report", lead, body, page(settings, "/employee-tracking"), "Employee Tracking kholiye")
     return await deliver(cid, "team_report", start.isoformat(), settings["email"], f"Team report: {nice(start.isoformat())} se {nice(end.isoformat())}", html)
 

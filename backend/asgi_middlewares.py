@@ -8,6 +8,8 @@ import uuid
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 
+import slow_reads
+
 perf_logger = logging.getLogger("perf")
 
 NO_STORE_PREFIXES = ("/api/masters/", "/api/designations", "/api/report/company/v1/", "/api/dashboard/company-report/")
@@ -111,7 +113,7 @@ class BusinessRequestMetadata:
                    "request_id": str(uuid.uuid4()), "peer_ip": client[0] if client else None,
                    "inner_read": headers.get("x-inner-read"), "app_inner": headers.get("x-owner-app-inner")}
         token = self.request_context.set(context)
-        replaced = False
+        replaced, begun = False, time.perf_counter()
 
         async def wrapped(message):
             nonlocal replaced
@@ -141,3 +143,4 @@ class BusinessRequestMetadata:
             await self.app(scope, receive, wrapped)
         finally:
             self.request_context.reset(token)
+            slow_reads.note(self.raw_db, context, (time.perf_counter() - begun) * 1000)

@@ -33,6 +33,8 @@ def transaction_index_specs():
         if collection in {"bills", "challans", "payments"}:
             specs[collection].append(IndexModel(
                 [("company_id", 1), ("party_id", 1), (field, -1), ("_id", -1)], name=f"{collection}_cursor_party"))
+        specs[collection].append(IndexModel([("company_id", 1), ("checked_status", 1), ("created_at", 1)], name=f"{collection}_checking_queue"))  # Checking pending, oldest first
+
     specs["payments"].append(IndexModel([("company_id", 1), ("source_payment_id", 1)],
         name="one_reversal_per_payment", unique=True, partialFilterExpression={"source_module": "payment_reversal"}))
     specs["payments"].append(IndexModel([("company_id", 1), ("source_payment_id", 1)],
