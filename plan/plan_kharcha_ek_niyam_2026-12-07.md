@@ -197,6 +197,7 @@ Ek model = ek pocket, is kram mein:
    - Insights grouping: Supplier report mein sirf Supplier, baaki sab Except Suppliers mein.
    - Card par baaki ki lines.
    - Dues book mein lender ke mool / byaaj aur jama ke column.
+   - DONE Preview 2026-12-08 (iteration_436, 9/9 HTTP + 45 regression + fixes): Insights ka Supplier report (Concurrent Supplier, Supplier aggregate, Site report) sirf Supplier type; Concurrent Party (Except Suppliers) mein baaki sab types (contractor, subcontractor, transporter, kiraya, consultant, govt...) apne naam se. Current Status company aur har site card par dashed 'Baaki · sirf jaankari · jod mein nahi' dabba: Supplier ka baaki / advance, Salary baaki, Lender mool + byaaj baaki, baaki individuals type-wise; tap par har individual. Dues & Advance Book (screen, PDF, Excel): 'Jama (lena hai)' column (Payment hua ka hissa) aur lender ke 'Mool baaki' / 'Byaaj baaki' column. Koi kharcha, Dues ya Advance ka number nahi badla (ST7301: Dues ₹1,06,14,292.42 / Advance ₹9,07,821 same; jama ₹134.50, mool ₹8,300, byaaj ₹1,000 = Total Party Dues).
 8. **Wallet:** category kharch Checking Dashboard mein.
 
 ### Phase 3 — Cumulative real kharcha

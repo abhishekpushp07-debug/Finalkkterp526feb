@@ -74,8 +74,9 @@ async def checker_rows(user, rows, start, end):
         recent.append({"when": ist(log.get("created_at"), True), "checker": log.get("operator_name") or "", "kind": row["kind"], "ref": row["ref"],
                        "party": row["party"], "site": row["site"], "amount": row["amount"], "result": action,
                        "seconds": log.get("time_spent_seconds"), "comment": log.get("comment") or "", "source_type": row["source_type"], "source_id": row["source_id"]})
-    for r in rows:  # Roznamcha is checked on its own screen (no checking log): count it from the entry itself.
-        if r["module"] == "roznamcha_expenses" and r["checked_status"] in ("checked", "rejected") and r["checked_by"] and (not start or (r["checked_on"] or "") >= start) and (r["checked_on"] or "") <= end:
+    logged = {log["entity_id"] for log in logs}
+    for r in rows:  # Roznamcha checked on its old screen (no checking log): counted from the entry; one checked in Checking has its log above
+        if r["module"] == "roznamcha_expenses" and r["entry_id"] not in logged and r["checked_status"] in ("checked", "rejected") and r["checked_by"] and (not start or (r["checked_on"] or "") >= start) and (r["checked_on"] or "") <= end:
             people[r["checked_by"]][r["checked_status"]] += 1
     out = [{"checker": k, "checked": v["checked"], "rejected": v["rejected"], "flagged": v["flagged"], "decisions": v["checked"] + v["rejected"] + v["flagged"],
             "avg_seconds": round(sum(v["seconds"]) / len(v["seconds"]), 1) if v["seconds"] else None, "blocked": v["blocked"], "last_check": ist(v["last"], True) or ""}

@@ -87,7 +87,11 @@ def test_checked_spend_needs_reason(s):
     o, c = s["owner"], s["checker"]
     own = o.post(f"{API}/roznamcha/expenses/{SPEND}/check", params={"status": "checked"})
     assert own.status_code in (400, 403, 409), own.text
-    v = c.post(f"{API}/roznamcha/expenses/{SPEND}/check", params={"status": "checked"})
+    # Phase 2.8: a party spend is checked as its Payment on the Checking Dashboard
+    pid = payment(o)["id"]
+    assert c.post(f"{API}/checking/payments/{pid}/open", json={"page_session_id": str(uuid.uuid4())}).status_code == 200
+    time.sleep(31)
+    v = c.post(f"{API}/checking/payments/{pid}/verify", json={"checked_status": "checked", "checkbox_confirmed": True})
     assert v.status_code == 200, v.text
     assert spend_doc(o)["checked_status"] == "checked"
     no_reason = o.put(f"{API}/roznamcha/expenses/{SPEND}", json=body(amount=44))

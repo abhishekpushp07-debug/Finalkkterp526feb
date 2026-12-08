@@ -41,6 +41,10 @@ TYPES = {
     "stock_counts": dict(label="Stock count", date="count_date", ref="count_no", amount="total_variance_value", site="site_id", view="operations.stock_count.view"),
     "roznamcha_entries": dict(label="Wallet top-up / transfer", date="entry_date", ref="entry_no", amount="amount", site="site_id", party="wallet_name",
                               view="finance.roznamcha.view", filter={"source_module": None, "sub_type": {"$nin": ["EXPENSE", "EXPENSE_REVERSAL"]}}),
+    # Phase 2.8 (owner 2026-12-07 §8 W): wallet category kharch (no party; a party spend is checked as its Payment) is checked only here.
+    # every = every waiting one shows (no 'purani' cut); control = False: the control reports already read it as Roznamcha.
+    "roznamcha_expenses": dict(label="Wallet kharch", date="expense_date", ref="category", amount="amount", site="site_id", party="paid_to",
+                               view="finance.roznamcha.view", filter={"party_id": {"$in": [None, ""]}}, every=True, control=False),
     "pc_entries": dict(label="PC", date="pc_date", ref="pc_no", amount="amount", site="site_id", party="officer_name", view="finance.pc.approve"),
     "labour_register": dict(label="Labour Register", date="entry_date", ref="entry_no", amount="total_amount", site="site_id", party="party_name",
                             view="workflow.checking.view", filter={"status": {"$ne": "cancelled"}}),
@@ -115,6 +119,8 @@ def label_of(kind, doc):
         return STOCK_LABELS.get(doc.get("txn_type"), "Stock entry")
     if kind == "roznamcha_entries":
         return "Wallet transfer" if doc.get("transfer_id") or doc.get("sub_type") == "WALLET_TRANSFER" else "Wallet top-up" if doc.get("entry_type") == "CREDIT" else "Wallet entry"
+    if kind == "roznamcha_expenses" and doc.get("reverses_expense_id"):
+        return "Wallet kharch reverse"
     if kind == "fd_cash_movements" and "reversal" in (doc.get("movement_type") or ""):
         return "FD release reversal"
     if kind == "bg_master" and doc.get("status") == "CLOSED":
@@ -182,8 +188,9 @@ async def pending(user, wanted=None, legacy=False):
 
     async def one(kind):
         docs = await fetch(user, kind, extra={"checked_status": {"$in": ["unchecked", "flagged", None]}})
-        old = [d for d in docs if state(d, live) == "legacy"]
-        rows = old if legacy else [d for d in docs if state(d, live) in ("unchecked", "flagged")]
+        since = "" if TYPES[kind].get("every") else live
+        old = [d for d in docs if state(d, since) == "legacy"]
+        rows = old if legacy else [d for d in docs if state(d, since) in ("unchecked", "flagged")]
         for d in rows:
             d["_legacy"] = legacy
             d["checked_status"] = d.get("checked_status") or "unchecked"
@@ -298,4 +305,5 @@ async def control_docs(user, start, end, site_ids):
         return [(kind, d) for d in await decorate(user["company_id"], kind, docs)]
 
     # Entry types are independent: read side by side, joined in the same type order as before.
-    return [pair for pairs in await asyncio.gather(*(one(kind) for kind in allowed(user))) for pair in pairs]
+    kinds = [kind for kind in allowed(user) if TYPES[kind].get("control", True)]
+    return [pair for pairs in await asyncio.gather(*(one(kind) for kind in kinds)) for pair in pairs]

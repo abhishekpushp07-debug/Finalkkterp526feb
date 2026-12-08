@@ -51,6 +51,7 @@ const MODULE_CFG = {
   expenses:     { icon: Wallet,    label: 'Expense',     color: '#d97706', bg: 'rgba(217,119,6,0.08)',    accentBg: '#fffbeb' },
   govt_receipts:{ icon: ShieldCheck,label:'Receipt',     color: '#7c3aed', bg: 'rgba(124,58,237,0.08)',   accentBg: '#faf5ff' },
   uploaded_files:{ icon: FolderOpen, label:'Drive file',  color: '#b45309', bg: 'rgba(180,83,9,0.08)',     accentBg: '#fffbeb' },
+  roznamcha_expenses:{ icon: Wallet, label:'Wallet kharch', color: '#0d9488', bg: 'rgba(13,148,136,0.08)', accentBg: '#f0fdfa' },
 };
 const getModuleCfg = (m) => MODULE_CFG[m] || { icon: Clock, label: m, color: '#64748b', bg: 'rgba(100,116,139,0.08)', accentBg: '#f8fafc' };
 

@@ -2332,7 +2332,9 @@ async def party_individual_aggregate(
         groups[item["party"].get("party_type") or "other"].append({
             "party_id": item["party"]["id"], "party_name": item["party"]["name"],
             "rows": rows, "subtotal": item["subtotal"], "ledger_error": item.get("ledger_error")})
-    types = [{"party_type": pt, "individuals": inds, "type_subtotal": combine([i["subtotal"] for i in inds])}
+    import dues_book
+    labels = await dues_book.type_labels(user["company_id"])   # the owner's own type name, not the code
+    types = [{"party_type": pt, "label": dues_book.label_of(labels, pt), "individuals": inds, "type_subtotal": combine([i["subtotal"] for i in inds])}
              for pt, inds in sorted(groups.items())]
     return {**_comparison_meta(data), "party_types": types, "grand_total": data["grand_total"]}
 

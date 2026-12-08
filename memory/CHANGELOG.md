@@ -1279,3 +1279,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Locks: bill page edit / adjustment refused for govt_demand. BillSourceCard covers govt demand.
 - Frontend: pages/GovtDemandPage.js, components/govt/GovtEntries.jsx + GovtForm.jsx; stale-response guard in Fee + Govt lists.
 - Tests: test_p26_govt_demand.py (2), T1 test_p26_t1_iter435.py (7).
+
+## 2026-12-08 — Phase 2.7 Reports (Preview)
+- routers/reports_simple.py: SUPPLIER_ONLY for supplier-aggregate, concurrent-suppliers, KPI #33/#35 labels; party-individual-aggregate = every type except Supplier, with type label. New GET /company/baaki-lines (reports.simple_reports.view).
+- backend/baaki_lines.py: card lines (supplier dues/advance, salary, lender mool/byaaj, others type-wise) from party_dues_card; company + per site; sirf jaankari.
+- dues_book.py side_lines/side_total/total_of: jama (jama_book.jama_rows, as of end) per line; lender principal/interest/other split (party_dues_card.lender_effects); BASIS['info']. dues_book_files.py: PDF Jama / Mool / Byaaj columns; Excel 3 columns appended after Status (Saar after Settled).
+- Frontend: components/reports/CardBaaki.jsx + CompanyReportPage wiring; DuesBookParts.jsx (GRID via --dues-cols, Side cells, Saar columns, Legend, Basis 'Sirf jaankari'); PositionModals + CompanyReportPage use type label.
+- Tests: test_p27_reports.py (5), T1 test_p27_reports_http_iter436.py (9+1 skip); test_dues_book_iter293 / _files_iter295 updated to the new contract (total_of, basis info, PDF cells).

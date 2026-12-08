@@ -777,4 +777,5 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - 2.4b: Kiraya agreement (tab on /kiraya-register?view=agreements): har mahine apne aap 'dena hai' (bill), month Edit with reason, aage ki rakam, band karo; nightly via lender-statements cron (report iteration_433).
 - 2.5: Fee Register /fee-register: fee entry = bill (source fee_entry, TDS informational), Fee agreement (FA, same engine); bill page source card + Checking Edit to source (report iteration_434).
 - 2.6: Govt Demand /govt-demand: demand = bill (source govt_demand, kinds, aakhri tareekh), receipt katauti reminder (seigniorage / labour cess); fee + govt share backend/direct_bills.py (report iteration_435).
-- Next: Phase 2 pocket 7 (Reports: Insights Supplier vs Except Suppliers grouping, card baaki lines, Dues book lender mool/byaaj + jama columns).
+- 2.7: Reports — Supplier reports = Supplier type only; Current Status card 'Baaki' block (sirf jaankari, GET /api/simple-reports/company/baaki-lines, baaki_lines.py on party_dues_card); Dues & Advance Book Jama + lender mool/byaaj columns (screen, PDF, Excel) (report iteration_436).
+- Next: Phase 2 pocket 8 (Wallet: category kharch Checking Dashboard mein, saare pending; Roznamcha Expense Review sirf dekhne ke liye).

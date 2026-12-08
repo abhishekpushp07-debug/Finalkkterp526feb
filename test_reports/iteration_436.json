@@ -1,0 +1,36 @@
+{
+  "summary": "Phase 2 pocket 7 'Reports' (ST7301, read-only) tested. Backend: new HTTP suite on the public URL, 9 pass + 1 skip. Regressions: test_p27_reports (5), dues_book iter293/295/296/336/294 all pass (45 pass in total). Every feature in the briefing works. (a) supplier-aggregate and concurrent-suppliers hold only the supplier type. party-individual-aggregate has no supplier type, has labour_contractor/subcontractor/lender/staff/bank/govt/custom types, and no party is in both. (b) baaki-lines returns {as_of, company, sites, unread, note}. Company supplier dues/advance (28,45,688.02 / 1,90,265), salary 48,49,976.24, lender mool 8,300 / byaaj 1,000, and others 29,09,328.16 dues / 7,15,777 advance (kept apart) all equal Total Party Dues. Site cards equal the sum of each site's supplier rows. A no-rights user (JO2026 9000000209) gets 403. (c) Dues book summary has jama 134.50 (subcontractor only), principal_due 8,300, interest_due 1,000, other_due 0. Dues/advance are unchanged and equal TPD grand. Party jama equals the sum of its site jama. Each lender's DUES line: mool + byaaj + other == baaki. basis has billed/paid/info. Excel: Individual-wise and Site-wise have Jama/Lender mool/Lender byaaj right after Status; Saar has them at the end after Settled. Column sums equal summary. PDF has 'Jama (lena hai)', 'Mool baaki', 'Byaaj baaki'. Frontend /dues-advance-book: Saar table has the 3 grey columns, the 'sirf jaankari' note, and the testids, with the right values. Subcontractor head shows JAMA (LENA HAI) and lender head shows MOOL/BYAAJ BAAKI. Supplier, labour contractor, govt, staff and custom chapters are unchanged. Column right-edges of header, party line, site line and type total match exactly (pixels checked) in both whole and 'Last 1 Month' modes; the Pehle ka baaki column appears and the grid still aligns. Legend has Jama and Lender lines. Basis has a SIRF JAANKARI block. At 390px, cells stack with labels, nothing overflows the page, and the Saar table scrolls inside its box. Frontend /company-report: the dashed BAAKI · SIRF JAANKARI · JOD MEIN NAHI block loads after the card. Total Expense (₹91,34,591.12) and Net Status are the same before and after it loads. Grand values match the API. 6 site blocks show; OFFICE is hidden because all its values are zero. The modal shows the supplier/salary/lender sections and 7 type sections, all matching the API. The site modal works. Insights: 'Concurrent Supplier Report (130 suppliers)' equals the 130 active supplier parties. The 'Concurrent Party (Except Suppliers) (611 parties)' drilldown holds 10 non-supplier types and no suppliers.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/simple-reports/company/detailed-analysis (KPI labels)", "issue": "The two counts are built differently. supplier_count counts only status=active (130). other_party_count / other_party_types count every status (611 includes 40 inactive: staff 20, bank 4, govt 4, etc.). Both counts should use the same status rule (the drilldown also lists 611, so whichever rule is chosen must hold for both)."},
+      {"endpoint": "/api/simple-reports/company/baaki-lines (site-limited user)", "issue": "Not a bug, existing privacy. S1 Site Supervisor 9111107302 has only challan rights, so over HTTP he gets 403 'Permission denied: reports.simple_reports.view' on baaki-lines, total-party-dues and dues-advance-book. The site scoping for him (sites only his own, supplier lines equal to the owner's) is proven only in-process (test_p27_reports.py::test_card_baaki_of_a_site_limited_person), not over HTTP."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Insights > Concurrent Party (Except Suppliers) modal", "issues": ["Type subtotal rows show raw lowercase codes ('bank Total', 'government Total', 'labour contractor Total') instead of the type label (probably existing before this pocket)."]},
+      {"screen": "CardBaaki.jsx hasAny()", "issues": ["The block is hidden when a card has only a salary advance or only lender byaaj (interest_due) and every other line is 0. hasAny checks only the line values plus supplier/others advance. Edge case; none in ST7301 data."]},
+      {"screen": "Company report filter bar", "issues": ["From/To use the browser's native date inputs (mm/dd/yyyy), not the shadcn calendar (existing before this pocket)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p27_reports_http_iter436.py", "/app/backend/tests/test_p27_reports.py", "/app/test_reports/pytest/iter436.xml"],
+  "action_items": [
+    "Optional: use the same status rule for the supplier_count and other_party_count KPI labels in company_detailed_analysis",
+    "Optional: in CardBaakiBlock hasAny, also count salary.advance and lender.interest_due",
+    "Optional: show the type label instead of the raw code on the subtotal rows of the Concurrent Party modal"
+  ],
+  "critical_code_review_comments": [
+    "baaki_lines route has no explicit permission check, but party_dues_card -> positions.collect enforces reports.simple_reports.view (403 confirmed over HTTP)",
+    "hasAny mixes a boolean with numbers (some(...) + advance > 0). It works, but it is fragile and hard to read",
+    "CompanyReportPage.js is 2527 lines; it should be split (existing debt)"
+  ],
+  "updated_files": ["/app/backend/tests/test_p27_reports_http_iter436.py"],
+  "success_rate": {"backend": "100% (9 pass, 1 skip for S1 rights; 45 regressions pass)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "None. Read-only. Only dues-book file jobs (PDF/XLSX) were started by the ST7301 owner, as normal export use.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 snapshot 2026-12-08: dues 1,06,14,292.42, advance 9,07,821, jama 134.50 (Petidar lr10287 subcontractor, party 4f33a03f..., S1 Site), lender mool 8,300 / byaaj 1,000. Supplier active 130 (85 with entries), non-supplier parties 611 (all statuses). Baaki block testids: company-grand-baaki-{supplier,salary,lender,others}(-sub). Insights URL: /dashboard?insights=1. S1 9111107302 has only challan rights, so 403 on reports. The HTTP suite is test_p27_reports_http_iter436.py (uses auth_session_helper)."
+}

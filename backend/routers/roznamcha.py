@@ -591,37 +591,11 @@ async def list_expenses(
 
 @router.post("/expenses/{expense_id}/check")
 async def check_expense(expense_id: str, status: str = "checked", user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    entry = await db.roznamcha_expenses.find_one({"id": expense_id, "company_id": cid}, {"_id": 0})
-    if not entry:
+    """Phase 2.8 (owner 2026-12-07 §8 W): a wallet spend is checked only on the Checking Dashboard (category kharch as 'Wallet kharch',
+    a party spend as its Payment). This old Expense Review action is closed; the screen stays to look at."""
+    if not await db.roznamcha_expenses.find_one({"id": expense_id, "company_id": user["company_id"]}, {"_id": 1}):
         raise HTTPException(404, "Expense not found")
-    assert_site_access(user, entry["site_id"])
-    if status not in ("checked", "rejected"):
-        raise HTTPException(status_code=400, detail="Status must be 'checked' or 'rejected'")
-    from maker_checker import assert_not_maker
-    assert_not_maker(user, entry)
-    import second_opinion
-    stamp_now = datetime.now(timezone.utc).isoformat()
-    fields, outcome = second_opinion.decide(entry, status, user, None, stamp_now)
-    from wallet_spend_rejects import before_check, after_check
-    await before_check(user, entry, status, outcome)
-    r = await db.roznamcha_expenses.update_one({"id": expense_id, "company_id": cid, **second_opinion.unchanged(entry)}, {"$set": fields})
-    if r.matched_count == 0:
-        raise HTTPException(status_code=409, detail=second_opinion.RACE)
-    # Also update the linked roznamcha entry
-    await db.roznamcha_entries.update_one(
-        {"expense_id": expense_id, "company_id": cid},
-        {"$set": {"checked_status": outcome}}
-    )
-    from wallet_payments import sync_check
-    await sync_check(cid, wallet_expense=entry, fields=fields)
-    await after_check(user, entry, outcome)
-    if r.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Expense not found")
-    await create_audit_log(cid, "roznamcha_expense", expense_id, status, user["id"], user["name"],
-                           before_data={"checked_status": entry.get("checked_status")}, after_data={"checked_status": outcome})
-    return {"message": "Reject 2nd Opinion me gaya. Doosra checker faisla karega." if outcome == "flagged" else f"Expense {outcome}",
-            "checked_status": outcome}
+    raise HTTPException(409, "Wallet kharch ab sirf Checking Dashboard se check hota hai (party wala kharch uski Payment se).")
 
 
 # ═══════════════════════════════════════

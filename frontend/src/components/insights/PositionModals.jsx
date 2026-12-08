@@ -158,7 +158,8 @@ export const PartyAggModal = ({ onClose, period }) => {
   const [drill, setDrill] = useState(null);
   const menuOf = name => ({ open: menu === name, onOpen: () => setMenu(m => (m === name ? '' : name)) });
 
-  const types = (report.data?.party_types || []).filter(pt => !pt.party_type.toLowerCase().includes('supplier'));
+  const types = (report.data?.party_types || []).filter(pt => pt.party_type !== 'supplier');   // Phase 2.7: only the Supplier type stays out
+  const label = pt => pt.label || typeName(pt.party_type);
   const inType = types.filter(pt => !selTypes.length || selTypes.includes(pt.party_type));
   const q = search.trim().toLowerCase();
   const shown = inType.map(pt => {
@@ -173,7 +174,7 @@ export const PartyAggModal = ({ onClose, period }) => {
     return individuals.length ? { ...pt, individuals, type_subtotal: sumPositions(individuals.map(i => i.subtotal)) } : null;
   }).filter(Boolean);
   const grand = sumPositions(shown.map(pt => pt.type_subtotal));
-  const exportFile = format => exportPositions(format, shown.map(pt => ({ title: `${pt.party_type} (${pt.individuals.length})`, rows: pt.individuals.map(ind => ({ b: ind.party_name, pos: ind.subtotal })), subtotal: { pos: pt.type_subtotal } })), grand,
+  const exportFile = format => exportPositions(format, shown.map(pt => ({ title: `${label(pt)} (${pt.individuals.length})`, rows: pt.individuals.map(ind => ({ b: ind.party_name, pos: ind.subtotal })), subtotal: { pos: pt.type_subtotal } })), grand,
     { filename: 'concurrent_party_report', title: 'Concurrent Party (Except Suppliers)', period: report.data.period, cols: ['Party Type', 'Individual'] });
 
   return (
@@ -182,7 +183,7 @@ export const PartyAggModal = ({ onClose, period }) => {
       drill={drill && <PositionDrill title={drill.partyName} subtitle={typeName(drill.partyType)} pos={drill} period={report.data?.period} color={COLOR} onClose={() => setDrill(null)} />}
       filters={<>
         <SearchBar search={search} setSearch={setSearch} placeholder="Search individual…" testId="party-agg-search" />
-        <PickList noun="Party Types" testId="party-agg-type-filter" color={COLOR} {...menuOf('type')} options={types.map(pt => ({ id: pt.party_type, name: typeName(pt.party_type) }))}
+        <PickList noun="Party Types" testId="party-agg-type-filter" color={COLOR} {...menuOf('type')} options={types.map(pt => ({ id: pt.party_type, name: label(pt) }))}
           selected={selTypes} onToggle={id => { toggleIn(setSelTypes)(id); setSelInds([]); }} onClear={() => { setSelTypes([]); setSelInds([]); }} />
         <PickList noun="Individuals" testId="party-agg-individual-filter" color={COLOR} {...menuOf('individual')} options={inType.flatMap(pt => pt.individuals.map(ind => ({ id: ind.party_id, name: ind.party_name })))}
           selected={selInds} onToggle={toggleIn(setSelInds)} onClear={() => setSelInds([])} />
@@ -196,8 +197,8 @@ export const PartyAggModal = ({ onClose, period }) => {
         <PosHeader color={COLOR} name="Individual" testId="party-agg-header" />
         {!shown.length && <Empty testId="party-agg-empty">No matching parties</Empty>}
         {shown.map(pt => (
-          <Group key={pt.party_type} testId={`party-agg-type-${pt.party_type}`} color={typeColor(pt.party_type)} title={typeName(pt.party_type)} note={plural(pt.individuals.length, 'individual')}
-            open={open[pt.party_type] === true} onToggle={flip(setOpen, pt.party_type)} totalName={`${typeName(pt.party_type)} Total`} total={pt.type_subtotal} totalTestId={`party-agg-type-total-${pt.party_type}`}>
+          <Group key={pt.party_type} testId={`party-agg-type-${pt.party_type}`} color={typeColor(pt.party_type)} title={label(pt)} note={plural(pt.individuals.length, 'individual')}
+            open={open[pt.party_type] === true} onToggle={flip(setOpen, pt.party_type)} totalName={`${label(pt)} Total`} total={pt.type_subtotal} totalTestId={`party-agg-type-total-${pt.party_type}`}>
             {pt.individuals.map((ind, i) => (
               <PosRow key={ind.party_id} no={i + 1} pos={ind.subtotal} tone={i % 2 ? '#f8fafc' : '#fff'} testId={`party-agg-ind-${ind.party_id}`}
                 onClick={() => setDrill({ partyName: ind.party_name, partyType: pt.party_type, ...ind.subtotal })}

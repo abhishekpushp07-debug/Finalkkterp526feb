@@ -198,9 +198,11 @@ def test_wallet_spend_reverse_rules(owner):
 
 def test_reversed_wallet_spend_cannot_be_rejected(owner):
     spends = owner.get(f"{API}/roznamcha/expenses", params={"checked_status": "unchecked", "limit": 200}).json()["expenses"]
-    reversed_one = next(e for e in spends if e.get("reversal_id") and e["amount"] > 0)
+    reversed_one = next(e for e in spends if e.get("reversal_id") and e["amount"] > 0 and not e.get("party_id"))
     checker = login_session("WA2606", "9111102607")
-    r = checker.post(f"{API}/roznamcha/expenses/{reversed_one['id']}/check", params={"status": "rejected"})
+    # Phase 2.8: a wallet category spend is checked only on the Checking Dashboard; the guard answers there before the 30 seconds
+    r = checker.post(f"{API}/checking/roznamcha_expenses/{reversed_one['id']}/verify", json={"checked_status": "rejected", "checkbox_confirmed": True,
+                                                                                         "comment": "TEST iter369 must be refused"})
     assert r.status_code == 409 and "reverse ho chuka" in r.json()["detail"]
     again = {e["id"]: e for e in owner.get(f"{API}/roznamcha/expenses", params={"limit": 200}).json()["expenses"]}[reversed_one["id"]]
     assert again["checked_status"] == "unchecked"

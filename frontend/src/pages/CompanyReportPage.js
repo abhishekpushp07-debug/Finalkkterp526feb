@@ -617,7 +617,7 @@ const PartyAggModal = ({ onClose, period }) => {
                     <div style={{ background: pts.bg, border: `1.5px solid ${pts.border}`, borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: isOpen ? 0 : 0 }}
                       onClick={() => setExpanded(p => ({ ...p, [ptData.party_type]: !isOpen }))}>
                       <span style={{ fontSize: 16 }}>{pts.icon}</span>
-                      <p style={{ fontSize: 13, fontWeight: 900, color: pts.color, margin: 0, flex: 1, textTransform: 'capitalize' }}>{ptData.party_type}</p>
+                      <p style={{ fontSize: 13, fontWeight: 900, color: pts.color, margin: 0, flex: 1, textTransform: 'capitalize' }}>{ptData.label || ptData.party_type}</p>
                       <span style={{ fontSize: 10, color: '#94a3b8' }}>{ptData.individuals.length} individual{ptData.individuals.length !== 1 ? 's' : ''}</span>
                       <span style={{ fontSize: 14, color: pts.color, marginLeft: 4 }}>{isOpen ? '▼' : '▶'}</span>
                     </div>
@@ -677,7 +677,7 @@ const PartyAggModal = ({ onClose, period }) => {
                         {/* Party type subtotal */}
                         <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 100px 100px 100px 72px', gap: 2, padding: '10px 14px', alignItems: 'center', background: pts.bg, borderTop: `2px solid ${pts.border}` }}>
                           <p style={{ fontSize: 12, color: pts.color, margin: 0, fontWeight: 900, padding: '0 4px' }}>Σ</p>
-                          <p style={{ fontSize: 11, fontWeight: 900, color: pts.color, margin: 0, padding: '0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{ptData.party_type} Total</p>
+                          <p style={{ fontSize: 11, fontWeight: 900, color: pts.color, margin: 0, padding: '0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{ptData.label || ptData.party_type} Total</p>
                           <p style={{ fontSize: 11, fontWeight: 900, color: '#7c3aed', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ptData.type_subtotal.bill_total)}</p>
                           <p style={{ fontSize: 11, fontWeight: 900, color: '#0891b2', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ptData.type_subtotal.pay_total)}</p>
                           <p style={{ fontSize: 11, fontWeight: 900, color: ptData.type_subtotal.status < 0 ? '#dc2626' : ptData.type_subtotal.status > 0 ? '#059669' : '#94a3b8', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ptData.type_subtotal.status)}</p>

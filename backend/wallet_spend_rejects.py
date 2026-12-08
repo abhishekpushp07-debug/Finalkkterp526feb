@@ -63,3 +63,11 @@ async def after_check(user, spend, outcome):
         if done.modified_count:
             await create_audit_log(cid, "payment", original["wallet_payment_id"], "reverse_rejected", user["id"], user.get("name", ""),
                                    before_data={"reversal_id": spend["wallet_payment_id"]}, after_data={"reversal_id": None})
+
+
+async def checked(user, spend, fields, outcome):
+    """After the Checking decision on a wallet spend: its wallet line and its payment carry the same mark, then after_check."""
+    from wallet_payments import sync_check
+    await db.roznamcha_entries.update_one({"expense_id": spend["id"], "company_id": user["company_id"]}, {"$set": {"checked_status": outcome}})
+    await sync_check(user["company_id"], wallet_expense=spend, fields=fields)
+    await after_check(user, spend, outcome)

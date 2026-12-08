@@ -4,8 +4,7 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import {
-  Loader2, Filter, CheckCircle, XCircle, AlertCircle, Search,
-  ChevronLeft, ChevronRight
+  Loader2, Filter, AlertCircle, Search, ChevronLeft, ChevronRight, ArrowRight
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -18,7 +17,7 @@ import { RejectedBadges } from '../components/RejectedBadge';
 import { useAuth } from '../context/AuthContext';
 import { useWalletKharchCategories } from '../components/wallet/KharchCategoryPicker';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
-import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker, firstOpinionText } from '../services/makerChecker';
+import { firstOpinionText } from '../services/makerChecker';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -26,7 +25,7 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const ExpenseReviewPage = () => {
   const { sites } = useSite();
-  const { user, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const { categories: kharchCategories } = useWalletKharchCategories();
   const [reversing, setReversing] = useState(null);
   const canReverse = hasPermission('finance.roznamcha.edit');
@@ -55,14 +54,6 @@ const ExpenseReviewPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [pagination.page]);
 
-  const checkExpense = async (id, status) => {
-    try {
-      const res = await api.post(`/api/roznamcha/expenses/${id}/check?status=${status}`);
-      toast.success(res.data?.message || `Expense ${status}`);
-      load();
-    } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
-  };
-
   const filtered = expenses.filter(e =>
     !search || e.paid_to?.toLowerCase().includes(search.toLowerCase()) || e.category?.toLowerCase().includes(search.toLowerCase()) || e.site_name?.toLowerCase().includes(search.toLowerCase())
   );
@@ -76,9 +67,15 @@ const ExpenseReviewPage = () => {
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600"><AlertCircle className="w-6 h-6 text-white" /></div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Expense Review<RejectedBadges modules={['roznamcha_expenses']} /></h1>
-          <p className="text-sm text-slate-500">Verify and approve roznamcha expense entries</p>
+          <p className="text-sm text-slate-500">Wallet kharch dekhne ke liye. Check sirf Checking Dashboard mein hota hai.</p>
         </div>
       </div>
+      {/* Phase 2.8 (owner 2026-12-07 §8 W): checking moved to the Checking Dashboard; this screen is only to look at */}
+      <Link to="/checking" data-testid="expense-review-checking-link"
+        className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-white/80 px-4 py-3 text-sm text-slate-700 transition-colors duration-150 hover:bg-teal-50">
+        <span><b className="text-teal-800">Check ab Checking Dashboard se:</b> category wala kharch "Wallet kharch" naam se, party wala kharch uski Payment se.</span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-teal-700" />
+      </Link>
 
       {/* Filters */}
       <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(100,116,139,0.1)', boxShadow: '0 2px 4px rgba(100,116,139,0.06)', padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="review-filters">
@@ -169,15 +166,6 @@ const ExpenseReviewPage = () => {
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       <div className="flex flex-wrap items-center justify-center gap-1">
-                      {e.checked_status === 'unchecked' && isMyEntry(e, user) && <span className="text-[10px] font-semibold text-slate-500" data-testid={`maker-note-${i}`}>{MAKER_NOTE}</span>}
-                      {e.checked_status === 'flagged' && !isMyEntry(e, user) && isFirstChecker(e, user) && <span className="text-[10px] font-semibold text-amber-700" data-testid={`first-note-${i}`}>{FIRST_NOTE}</span>}
-                      {e.checked_status === 'flagged' && isMyEntry(e, user) && <span className="text-[10px] font-semibold text-slate-500" data-testid={`maker-note-${i}`}>{MAKER_NOTE}</span>}
-                      {(e.checked_status === 'unchecked' || (e.checked_status === 'flagged' && !isFirstChecker(e, user))) && !isMyEntry(e, user) && (
-                        <div className="flex justify-center gap-1">
-                          <Button size="sm" variant="ghost" onClick={() => checkExpense(e.id, 'checked')} className="text-emerald-600 hover:text-emerald-700 h-7 px-2" data-testid={`check-${i}`}><CheckCircle className="w-4 h-4" /></Button>
-                          <Button size="sm" variant="ghost" onClick={() => checkExpense(e.id, 'rejected')} className="text-red-600 hover:text-red-700 h-7 px-2" data-testid={`reject-${i}`}><XCircle className="w-4 h-4" /></Button>
-                        </div>
-                      )}
                       {canReverse && e.amount > 0 && !e.reversal_id && !e.reverses_expense_id && e.checked_status !== 'rejected' && <ReverseButton compact onClick={() => setReversing(e)} testId={`reverse-${i}`} />}
                       </div>
                     </td>

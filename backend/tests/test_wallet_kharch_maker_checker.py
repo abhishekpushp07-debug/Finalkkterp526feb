@@ -173,10 +173,10 @@ class TestWalletSpend:
         assert p.status_code == 200
         pj = p.json().get('payment', p.json())
         assert pj.get('party_id') == SUPPLIER and float(pj.get('amount')) == 11
-        # owner (maker) cannot check own wallet spend
+        # Phase 2.8: the old Expense Review check is closed; a party spend is checked as its Payment on the Checking Dashboard
         mk = owner.post(f"{BASE_URL}/api/roznamcha/expenses/{d['expense_id']}/check", json={"status": "checked"})
         print('owner check', mk.status_code, mk.text[:200])
-        assert mk.status_code == 403 and mk.json()['detail'] == MAKER_MSG
+        assert mk.status_code == 409 and 'Checking Dashboard' in mk.json()['detail']
         # owner cannot verify own payment on Checking
         vk = owner.post(f"{BASE_URL}/api/checking/payments/{d['payment_id']}/verify", json={"checked_status": "checked"})
         print('owner verify', vk.status_code, vk.text[:200])
@@ -184,10 +184,10 @@ class TestWalletSpend:
         # checker can reverse? no
         rc = checker.post(f"{BASE_URL}/api/roznamcha/expenses/{d['expense_id']}/reverse", json={"date": TODAY, "reason": "TEST galat"})
         assert rc.status_code == 403
-        # checker can check owner entry
+        # checker: the old check is closed for him too
         ck = checker.post(f"{BASE_URL}/api/roznamcha/expenses/{d['expense_id']}/check", json={"status": "checked"})
         print('checker check', ck.status_code, ck.text[:200])
-        assert ck.status_code == 200
+        assert ck.status_code == 409
         # owner reverses (history kept)
         rv = owner.post(f"{BASE_URL}/api/roznamcha/expenses/{d['expense_id']}/reverse", json={"date": TODAY, "reason": "TEST wapas"})
         print('reverse', rv.status_code, rv.text[:300])

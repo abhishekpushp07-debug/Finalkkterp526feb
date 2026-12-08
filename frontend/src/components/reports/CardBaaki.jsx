@@ -26,7 +26,7 @@ const lines = c => [
   { key: 'lender', label: 'Lender: mool baaki', value: c.lender.principal_due || 0, sub: `Byaaj baaki ${formatCurrency(c.lender.interest_due || 0)}` },
   { key: 'others', label: 'Baaki individuals ka baaki', value: c.others.dues, sub: c.others.advance ? `Advance ${formatCurrency(c.others.advance)}` : `${c.others.types.length} type` },
 ];
-const hasAny = c => !!c && lines(c).some(l => l.value) + c.supplier.advance + c.others.advance > 0;
+const hasAny = c => !!c && [c.supplier.dues, c.supplier.advance, c.salary.dues, c.salary.advance, c.lender.dues, c.lender.advance, c.others.dues, c.others.advance].some(v => v > 0);
 
 // The dashed "sirf jaankari" block on a Current Status card. Tapping it opens the breakdown behind it.
 export const CardBaakiBlock = ({ info, siteId = null, onOpen, testId }) => {

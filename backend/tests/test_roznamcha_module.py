@@ -381,8 +381,8 @@ class TestRoznamchaModule:
         
         # Check the expense
         response = requests.post(f"{BASE_URL}/api/roznamcha/expenses/{expense_id}/check?status=checked", headers=headers)
-        assert response.status_code == 200, f"Failed to check expense: {response.text}"
-        assert response.json().get("message") == "Expense checked"
+        # Phase 2.8: wallet kharch is checked only on the Checking Dashboard (tests/test_p28_wallet_checking.py)
+        assert response.status_code == 409 and "Checking Dashboard" in response.text, response.text
         print(f"Checked expense: {expense_id}")
     
     def test_43_reject_expense(self, headers):
@@ -397,9 +397,7 @@ class TestRoznamchaModule:
         
         # Reject the expense
         response = requests.post(f"{BASE_URL}/api/roznamcha/expenses/{expense_id}/check?status=rejected", headers=headers)
-        assert response.status_code == 200, f"Failed to reject expense: {response.text}"
-        # Owner rule 2026-12: one person never rejects alone, a first reject waits for the 2nd Opinion
-        assert response.json().get("checked_status") == "flagged", response.text
+        assert response.status_code == 409 and "Checking Dashboard" in response.text, response.text   # Phase 2.8
         print(f"Rejected expense: {expense_id}")
     
     # ═══════════════════════════════════════

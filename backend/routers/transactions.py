@@ -1491,6 +1491,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "pc_entries":
         from pc_cash import guard as pc_guard
         await pc_guard(user, {**entry, "checked_status": outcome})
+    if module == "roznamcha_expenses":     # Phase 2.8: wallet category kharch, the old Expense Review rules
+        from wallet_spend_rejects import before_check as wallet_spend_before
+        await wallet_spend_before(user, entry, request.checked_status, outcome)
 
     # For flagged: skip timer + checkbox enforcement (operator just wants to tag)
     if request.checked_status == "flagged":
@@ -1514,6 +1517,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         if module == "roznamcha_entries":
             from wallet_entry_rejects import sync as wallet_entry_sync
             await wallet_entry_sync(user, entry, fields)
+        if module == "roznamcha_expenses":
+            from wallet_spend_rejects import checked as wallet_spend_checked
+            await wallet_spend_checked(user, entry, fields, outcome)
         # Audit log for flag
         await db.verification_audit.insert_one({
             "id": str(uuid.uuid4()), "request_id": request_id,
@@ -1640,6 +1646,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "pc_entries":
         from pc_entries import after_check
         await after_check(user["company_id"], entry, outcome, user)
+    if module == "roznamcha_expenses":
+        from wallet_spend_rejects import checked as wallet_spend_checked
+        await wallet_spend_checked(user, entry, fields, outcome)
 
     # Audit log: successful verification
     await db.verification_audit.insert_one({
