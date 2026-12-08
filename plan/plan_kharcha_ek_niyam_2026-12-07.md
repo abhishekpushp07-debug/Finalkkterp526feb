@@ -185,6 +185,7 @@ Ek model = ek pocket, is kram mein:
 2. **Challan sirf Supplier;** Party Types mein har type ka "hisaab ka tareeka" (naye types ke liye chunaav).
    - DONE Preview 2026-12-08: naya challan sirf Supplier (API 409, form mein sirf Supplier; flag CHALLAN_SUPPLIER_ONLY_V27); Parties → "Hisaab ka tareeka" button: har type ka model (system fix; naya type Kaam / Trip / Kiraya / Fees / Govt chunta hai, purane naam se). Koi number nahi badla.
 3. **Transporter:** Trip register → Trip se bill.
+   - DONE Preview 2026-12-08 (iteration_431, 13/13 + fixes): Trip Register (sidebar) — gaadi, kahan se → kahan, maal, supplier challan no, transporter ki rate list se bhaada lines, katauti lines; Checking, Edit wajah ke saath, Cancel; Dohra bhaada chetavani; 'Trip se bill' (kai sites ki trips → har site ka apna bill, ek hi transporter bill no; katauti = bill discount); bill ke baad trip band. Bill sirf baaki, kharcha payment. Purane numbers nahi badle.
 4. **Kiraya:** Kiraya register (istemal) aur Kiraya agreement (har mahine apne aap, Edit button).
 5. **Consultant:** Fee entry aur Fee agreement (har mahine apne aap, Edit button).
 6. **Govt:** Govt demand.

@@ -162,7 +162,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const amount  = entry._generic ? entry._amount : entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
 
   // Edit routes
-  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, pc_entries:`/pc/${entry.id}/edit`, labour_register:`/labour-register?open=${entry.id}`, trip_register:`/trip-register?open=${entry.id}` };
+  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, pc_entries:`/pc/${entry.id}/edit`, labour_register:`/labour-register?open=${entry.id}`, trip_register:`/trip-register?open=${entry.id}`, kiraya_register:`/kiraya-register?open=${entry.id}` };
   const editUrl = editRoutes[entry._module];
 
   // On mount: parallel — (1) call /open for timer, (2) fetch detail
@@ -638,8 +638,8 @@ const CheckingPage = () => {
         (e.flag_reason||'').toLowerCase().includes(q)
       );
     }
-    if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') >= dateFrom);
-    if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') <= dateTo);
+    if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'') >= dateFrom);
+    if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'') <= dateTo);
     return r;
   }, [ordered, listSites, listQuery, dateFrom, dateTo, listView]);
 

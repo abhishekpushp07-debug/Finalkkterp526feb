@@ -8,6 +8,7 @@ const ALIASES = {
   '/challans': 'challan delivery maal aaya',
   '/labour-register': 'labour register haazri attendance mistri petidar contractor kaam work done subcontract subcontractor theka old deals',
   '/trip-register': 'trip register transporter gaadi bhaada truck tractor dumper tanker freight katauti diesel',
+  '/kiraya-register': 'kiraya register rent rented hire machine jcb crane shuttering gaadi meter ghanta istemal',
   '/bills': 'bill invoice purchase',
   '/payments': 'payment bhugtan paisa diya',
   '/expenses': 'kharch kharcha expense daily wallet',

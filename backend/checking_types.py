@@ -46,6 +46,8 @@ TYPES = {
                             view="workflow.checking.view", filter={"status": {"$ne": "cancelled"}}),
     "trip_register": dict(label="Trip", date="entry_date", ref="entry_no", amount="total_amount", site="site_id", party="party_name",
                           view="workflow.checking.view", filter={"status": {"$ne": "cancelled"}}),
+    "kiraya_register": dict(label="Kiraya", date="entry_date", ref="entry_no", amount="total_amount", site="site_id", party="party_name",
+                            view="workflow.checking.view", filter={"status": {"$ne": "cancelled"}}),
     "opening_balances": dict(label="Opening balance", date="effective_date", ref="reference", amount="amount", site="site_id", party="entity_name",
                              view="masters.opening_balance.view"),
     # Company Drive files share the file register with entry photos: strict = only drive rows, only the folders this person may open.

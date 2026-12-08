@@ -185,6 +185,12 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
         if existing.get("code") in SYSTEM:
             raise HTTPException(409, "Is type ka hisaab ka tareeka fix hai")
         updates["hisaab_model"] = chosen(req.hisaab_model)
+        from kiraya_register import open_kiraya
+        from trip_register import open_trips
+        left = (await open_trips(cid, existing.get("code")) if updates["hisaab_model"] != "trip" else 0) \
+            + (await open_kiraya(cid, existing.get("code")) if updates["hisaab_model"] != "kiraya" else 0)
+        if left:     # Phase 2.3 / 2.4: never strand open register entries
+            raise HTTPException(409, f"Is type ki {left} entry abhi bill ke bina chalu hain; pehle unka bill banaiye ya cancel kariye, phir tareeka badliye")
     if req.is_active is not None:
         # FIX A013: Prevent deactivating system party types
         if existing.get("is_system") and not req.is_active:

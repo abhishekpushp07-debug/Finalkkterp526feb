@@ -88,7 +88,7 @@ const BillDetailPage = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Calendar className="w-4 h-4" />Bill Date</div><p className="font-semibold text-slate-800">{formatDate(bill.bill_date)}</p></div>
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><MapPin className="w-4 h-4" />Site</div><p className="font-semibold text-slate-800">{bill.site_name || '-'}</p></div>
-        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><User className="w-4 h-4" />Party</div><p className="font-semibold text-slate-800">{bill.party_name || '-'}</p><p className="text-xs text-slate-500 capitalize">{(bill.party_type || '').replace('_', ' ')}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><User className="w-4 h-4" />Party</div><p className="font-semibold text-slate-800">{bill.party_name || '-'}</p><p className="text-xs text-slate-500 capitalize">{(bill.party_type || '').replaceAll('_', ' ')}</p></div>
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Calendar className="w-4 h-4" />Due Date</div><p className="font-semibold text-slate-800">{bill.due_date ? formatDate(bill.due_date) : 'Not set'}</p></div>
       </div>
 
@@ -124,6 +124,7 @@ const BillDetailPage = () => {
       )}
       {bill.register_refs?.length > 0 && <RegisterRefsCard refs={bill.register_refs} />}
       {bill.trip_refs?.length > 0 && <RegisterRefsCard refs={bill.trip_refs} title="Trip Register trips" path="/trip-register" testId="bill-trip-refs" />}
+      {bill.kiraya_refs?.length > 0 && <RegisterRefsCard refs={bill.kiraya_refs} title="Kiraya Register entries" path="/kiraya-register" testId="bill-kiraya-refs" />}
       <ScBillFacts bill={bill} />
       {bill.deal_part_id && (
         <div className="glass-card border-l-4 border-indigo-400 bg-indigo-50/40 p-4" data-testid="bill-kist-card">

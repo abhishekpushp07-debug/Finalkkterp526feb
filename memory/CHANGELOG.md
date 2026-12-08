@@ -1243,3 +1243,14 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   (meta.side_lines, total_column); Insights card #51 'Jama (wapas lena hai)' appended last (Type-wise, Party-wise, Kis cheez ka); owner app tile + entries.
 - Tests: tests/test_p21_payment_purpose.py (8), test_p21b_deposit_refund.py (4), test_p21c_jama_line.py (2), T1 test_p21_jama_t1_iter430.py (18).
   test_checking_order_iter428 window now leaves flagged payments out (they are always listed beside the window).
+
+## 2026-12-08 Phase 2.2 + 2.3 (Preview)
+- 2.2 party_models.py (MODELS, SYSTEM, CHOOSABLE, guessed); party_types API returns hisaab_model/title/note/fixed; PUT hisaab_model (system 409, bad 400;
+  leaving 'trip' with open trips 409). Manual challan create/update only Supplier (409). UI: PartyTypeModels.jsx (Parties 'Hisaab ka tareeka'), new-type pick.
+- 2.3 backend trip_register.py (entries, transporter(), double_fare(), edit reason, cancel), trip_billing.py (claim race-safe, one bill per site,
+  katauti = discount, due_date checked), routers/trip_register.py (/api/trip-register/*), route policies operations.trip_register.view/create/edit,
+  checking type 'Trip', RULE_ON trip_register, billed-trip reject waits (labour_rejects guard), corrections: trip bill lines/amount/discount/GST locked.
+- UI: TripRegisterPage, components/trips/* (TripForm, TripLines, TripBillDialog, tripKit), sidebar 'Trip Register', Bill detail 'Trip Register trips' card,
+  Checking date filter uses the entry's own date (_date).
+- Tests: tests/test_p22_challan_hisaab.py (3), tests/test_p23_trip_register.py (5), T1 tests/test_p23_t1_iter431.py (13).
+- Known (same as Labour Register): a trip bill final Rejected keeps its trips locked (fix path = correct the bill).

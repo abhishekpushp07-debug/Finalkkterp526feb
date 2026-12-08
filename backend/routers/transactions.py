@@ -37,6 +37,7 @@ async def _empty():
     return []
 import party_banks
 from corrections import correction_reason, protect_invoiced_receipt, protect_linked_invoice, protect_used_receipt
+from usage_register import usage_bill
 from receipt_models import GovtReceiptRequest, GovtReceiptEdit, ReceiptResult
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
@@ -524,7 +525,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             raise HTTPException(409, "Rejected bill ka adjustment nahi banta; pehle bill Edit karke Checking se pass karaiye")
         if not adjustment_parent or adjustment_parent["site_id"] != request.site_id or adjustment_parent["party_id"] != request.party_id:
             raise HTTPException(400, "Adjustment must preserve its source supplier and site")
-        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill") or adjustment_parent.get("trip_entry_ids"):
+        if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill") or usage_bill(adjustment_parent):
             raise HTTPException(409, "Labour Register se bane bill ka adjustment nahi banta; register entries hi iska aadhaar hain")
         if len((request.correction_reason or "").strip()) < 3:
             raise HTTPException(400, "A linked adjustment needs a correction reason")
@@ -692,7 +693,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     protect_linked_invoice(before, request)
     await protect_used_receipt(before, request)
     await guard_allocated_bill_edit(user, before, request)
-    challan_refs = None if before.get("register_entry_ids") or before.get("deal_part_id") or before.get("trip_entry_ids") else await prepare_bill_refs(request, user["company_id"], before)
+    challan_refs = None if before.get("register_entry_ids") or before.get("deal_part_id") or usage_bill(before) else await prepare_bill_refs(request, user["company_id"], before)
     # S-KPI2: due_date auto-fill when flag ON
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
@@ -1438,7 +1439,7 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "stock_counts":
         from stock_count_rejects import guard as stock_count_guard
         await stock_count_guard(user, entry, outcome)
-    if module in ("labour_register", "trip_register"):     # a trip already on a bill waits like a register entry
+    if module in ("labour_register", "trip_register", "kiraya_register"):     # a trip / kiraya entry already on a bill waits like a register entry
         from labour_rejects import guard as labour_guard
         await labour_guard(user, entry, outcome)
     if module == "loan_rate_events":

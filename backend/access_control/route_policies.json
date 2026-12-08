@@ -9688,5 +9688,81 @@
   "feature": "bill",
   "action": "create",
   "endpoint": "routers.trip_register.make_bill"
+ },
+ "GET /api/kiraya-register/parties": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "view",
+  "endpoint": "routers.kiraya_register.list_parties"
+ },
+ "GET /api/kiraya-register/entries": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "view",
+  "endpoint": "routers.kiraya_register.list_entries"
+ },
+ "POST /api/kiraya-register/entries": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "create",
+  "endpoint": "routers.kiraya_register.create_entry"
+ },
+ "GET /api/kiraya-register/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "view",
+  "endpoint": "routers.kiraya_register.get_entry"
+ },
+ "PUT /api/kiraya-register/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "edit",
+  "endpoint": "routers.kiraya_register.update_entry"
+ },
+ "POST /api/kiraya-register/entries/{entry_id}/cancel": {
+  "kind": "business",
+  "permission": "operations.kiraya_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "kiraya_register",
+  "action": "edit",
+  "endpoint": "routers.kiraya_register.cancel_entry"
+ },
+ "PUT /api/kiraya-register/rates": {
+  "kind": "business",
+  "permission": "masters.rate_contract.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "rate_contract",
+  "action": "edit",
+  "endpoint": "routers.kiraya_register.save_rate"
+ },
+ "POST /api/kiraya-register/bill": {
+  "kind": "business",
+  "permission": "finance.bill.create",
+  "legacy_permissions": [
+   "bill_create"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "create",
+  "endpoint": "routers.kiraya_register.make_bill"
  }
 }

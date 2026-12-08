@@ -101,3 +101,25 @@ def test_trip_se_bill_one_per_site_dues_not_kharcha(w):
     assert again.status_code == 409
     ledger = s().get(f"{BASE_URL}/api/ledgers/{w['party']['id']}", params={"from_date": DAY, "to_date": DAY}, timeout=60).text
     assert bills[w["s1"]]["bill_no"] in ledger and bills[w["s2"]]["bill_no"] in ledger
+
+
+def test_iter431_guards(w):
+    open_trip = trip(w).json()["entry"]
+    bad = s().post(f"{API}/bill", json={"party_id": w["party"]["id"], "entry_ids": [open_trip["id"]], "bill_date": DAY, "due_date": "2026-13-45"}, timeout=60)
+    assert bad.status_code == 400
+    assert DB.trip_register.find_one({"id": open_trip["id"]}, {"_id": 0, "bill_id": 1})["bill_id"] is None     # nothing claimed
+    tid = DB.party_types.find_one({"company_id": CID, "code": "test_p23_transporter"}, {"_id": 0, "id": 1})["id"]
+    assert s().put(f"{BASE_URL}/api/party-types/{tid}", json={"hisaab_model": "kaam"}, timeout=60).status_code == 409   # open trips are never stranded
+    assert s().put(f"{BASE_URL}/api/party-types/{tid}", json={"hisaab_model": "trip"}, timeout=60).status_code == 200
+    ch = DB.challans.find_one({"company_id": CID, "party_type": "supplier", "transport_charge": {"$gt": 0}, "checked_status": {"$ne": "rejected"}},
+                              {"_id": 0, "company_challan_no": 1})
+    assert s().get(f"{API}/challan-check", params={"challan_no": f" {ch['company_challan_no'].lower()} "}, timeout=60).json()["warnings"]
+    made = s().post(f"{API}/bill", json={"party_id": w["party"]["id"], "entry_ids": [open_trip["id"]], "bill_date": DAY, "due_date": "2027-01-31"}, timeout=60)
+    assert made.status_code == 200 and made.json()["bills"][0]["due_date"] == "2027-01-31"
+    bill = DB.bills.find_one({"id": made.json()["bills"][0]["id"]}, {"_id": 0})
+    body = {k: bill.get(k) for k in ("bill_date", "bill_type", "site_id", "party_id", "party_type", "line_items", "subtotal", "total_amount", "grand_total",
+                                     "gst_percent", "gst_amount", "transport_charge", "labour_charge", "remarks")}
+    moved = s().put(f"{BASE_URL}/api/bills/{bill['id']}", json={**body, "discount_type": "flat", "discount_value": bill["discount_amount"] + 500,
+                                                                  "discount_amount": bill["discount_amount"] + 500, "other_charge": 500,
+                                                                  "correction_reason": "TEST p23 katauti badlo"}, timeout=60)
+    assert moved.status_code == 409 and "Trip Register" in moved.json()["detail"], moved.text[:300]

@@ -769,3 +769,8 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Payment ka prakar Payment / Advance / Jama (Payment form + Wallet); "Jama wapas" entry (bank, Checking, usi din minus); card/site card/owner app line
   "Jama (wapas lena hai)" sirf jaankari with drill (Retention + FD mool alag); Insights #51 type-wise/party-wise. Details: CHANGELOG 2026-12-08.
 - Next: Phase 2 pocket 2 (Challan sirf Supplier; Party Types "hisaab ka tareeka").
+
+## 2026-12-08 (b) Kharcha Phase 2.2 + 2.3 DONE IN PREVIEW (report /app/test_reports/iteration_431.json + fixes)
+- 2.2: naya challan sirf Supplier (flag CHALLAN_SUPPLIER_ONLY_V27); Parties → "Hisaab ka tareeka" (system fix; naya type Kaam/Trip/Kiraya/Fees/Govt).
+- 2.3: Trip Register /trip-register (trips of Trip-model types, katauti, Dohra bhaada warning, Checking) + 'Trip se bill' (one bill per site, same transporter bill no).
+- Next: Phase 2 pocket 4 (Kiraya register + Kiraya agreement, har mahine apne aap, Edit button).
