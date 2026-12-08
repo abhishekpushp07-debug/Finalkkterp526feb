@@ -32,7 +32,7 @@ const specs = [
   ['fd|bg', 'finance.fd_bg'],
   ['salary|salary/staff|salary/slips|salary/payments|salary/ledger|salary/reports', 'finance.salary'],
   ['salary/payroll', 'finance.salary', 'create'],
-  ['other-income', 'operations.other_income'], ['other-expenses', 'operations.other_expenses'],
+  ['other-income', 'operations.other_income'], ['other-expenses', 'operations.other_expenses'], ['tax-office', 'finance.receipt'],
   ['company-report', 'reports.dashboard'], ['budget', 'operations.budget'], ['market-rates', 'operations.market'],
   ['inventory|inventory/stock|inventory/ledger|inventory/ledger/:itemId|inventory/reports|inventory/vehicle-fuel', 'operations.inventory'],
   ['inventory/grn/new|inventory/consumption/new|inventory/transfer/new|inventory/adjustment/new|inventory/consumptions/:id/return', 'operations.inventory', 'create'],

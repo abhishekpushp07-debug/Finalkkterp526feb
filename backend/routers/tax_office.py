@@ -1,0 +1,25 @@
+"""Tax Office (owner plan 1E): two offices per company, receipt tax credits, tax payments, FY "Tax bana" box."""
+from typing import Optional
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+
+from deps import get_current_user
+from tax_office import office_view, save_tax_due
+
+router = APIRouter(prefix="/api/tax-office", tags=["Tax Office"])
+
+
+class TaxDueRequest(BaseModel):
+    head: str
+    fy: str = Field(pattern=r"^\d{4}-\d{2}$")
+    tax_due: Optional[float] = Field(default=None, allow_inf_nan=False)
+
+
+@router.get("")
+async def tax_office(head: str = "income_tax", fy: Optional[str] = None, user: dict = Depends(get_current_user)):
+    return await office_view(user, head, fy)
+
+
+@router.put("/tax-due")
+async def tax_office_tax_due(req: TaxDueRequest, user: dict = Depends(get_current_user)):
+    return await save_tax_due(user, req.head, req.fy, req.tax_due)

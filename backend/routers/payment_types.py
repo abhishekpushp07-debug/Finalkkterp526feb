@@ -45,6 +45,19 @@ async def list_payment_types(include_inactive: bool = False, user: dict = Depend
             d.update({"id": str(uuid.uuid4()), "company_id": user["company_id"], "is_active": True, "description": "", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()})
         await db.payment_types.insert_many(defaults)
         types = [{k: v for k, v in d.items() if k != "_id"} for d in defaults]
+    if not any(t.get("code") == "tax_payment" for t in types) and (include_inactive or not await db.payment_types.find_one({"company_id": user["company_id"], "code": "tax_payment"}, {"_id": 1})):
+        # owner plan 1E.3: Tax payment to the Income Tax (TDS) / GST office, made once per company
+        from tax_office import ensure_tax_office
+        await ensure_tax_office(user["company_id"])
+        now = datetime.now(timezone.utc).isoformat()
+        tax_type = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "code": "tax_payment", "name": "Tax Payment", "applicable_party_types": ["tax_office"],
+                    "is_system": True, "is_active": True, "description": "Income Tax / GST: bank, challan / UTR, period", "created_at": now, "updated_at": now}
+        try:
+            await db.payment_types.insert_one(tax_type)
+        except Exception as error:   # made a moment ago by another request
+            if "E11000" not in str(error):
+                raise
+        types.append({k: v for k, v in tax_type.items() if k != "_id"})
     return {"payment_types": types}
 
 

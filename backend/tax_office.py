@@ -1,0 +1,125 @@
+"""Owner plan 1E: Tax Office. A protected Individuals type with two offices per company: "Income Tax (TDS)" and "GST".
+Receipt TDS / GST cut = a credit line read from the receipt (never a second kharcha). A payment to the office = kharcha "Tax".
+"Tax bana" is only information: credit + paid - tax bana says "Aur dena hai" or "Refund milega". A refund = Other Income."""
+import re
+import uuid
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+
+from fastapi import HTTPException
+from deps import db
+from rejected_rule import counting
+from supplier_settlement import money
+
+TYPE = "tax_office"
+HEADS = {"income_tax": "Income Tax (TDS)", "gst": "GST"}
+REFUND_SOURCE = {"income_tax": "Income Tax Refund", "gst": "GST Refund"}
+_READY: set = set()
+
+
+def office_id(cid: str, head: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"sitepe-tax-office:{cid}:{head}"))   # fixed id: a second start can never add a copy
+
+
+async def ensure_tax_office(cid: str) -> None:
+    """The type and its two offices exist in every company (made on first need; nothing else is touched)."""
+    if cid in _READY:
+        return
+    from routers.party_types import ensure_defaults
+    await ensure_defaults(cid)   # a brand-new company still gets its normal types first
+    now = datetime.now(timezone.utc).isoformat()
+    await db.party_types.update_one({"company_id": cid, "code": TYPE}, {"$setOnInsert": {
+        "id": str(uuid.uuid4()), "company_id": cid, "code": TYPE, "label": "Tax Office", "icon": "Landmark", "sort_order": 90,
+        "is_system": True, "is_active": True, "no_bill": True, "created_at": now, "updated_at": now}}, upsert=True)
+    for head, name in HEADS.items():
+        pid = office_id(cid, head)
+        if not await db.parties.find_one({"id": pid}, {"_id": 0, "id": 1}):
+            try:
+                await db.parties.insert_one({"id": pid, "company_id": cid, "party_type": TYPE, "tax_head": head, "name": name, "name_lower": name.lower(),
+                    "code": "", "phone": "", "email": "", "address": "", "gstin": "", "pan": "", "opening_balance": 0.0, "opening_balance_type": "cr",
+                    "assigned_site_id": None, "status": "active", "is_system": True, "created_by": "system", "created_at": now, "updated_at": now})
+            except Exception as error:   # another server made it a moment ago
+                if "E11000" not in str(error):
+                    raise
+    _READY.add(cid)
+
+
+def refuse_office_change(party: dict, name: str | None = None, party_type: str | None = None, deactivate: bool = False) -> None:
+    if not party.get("tax_head"):
+        return
+    if deactivate or (name is not None and name != party.get("name")) or (party_type is not None and party_type != TYPE):
+        raise HTTPException(409, "Tax Office (Income Tax / GST) apne aap bani hai: iska naam, type nahi badalta aur yeh band / delete nahi hoti.")
+
+
+def fy_bounds(fy: str | None) -> tuple[str, str, str]:
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    first = int(fy[:4]) if fy and len(fy) == 7 and fy[:4].isdigit() else (today.year if today.month >= 4 else today.year - 1)
+    return f"{first}-{str(first + 1)[2:]}", date(first, 4, 1).isoformat(), date(first + 1, 3, 31).isoformat()
+
+
+def tax_payment_fields(cid: str, party: dict, req, before: dict | None = None) -> dict:
+    """1E.3: a payment to a Tax Office is a tax payment: bank, challan / UTR and period; kharcha 'Tax' on its date (Checking like every entry)."""
+    head = next((h for h in HEADS if party.get("id") == office_id(cid, h)), None)
+    if not head:
+        return {"tax_head": None, "tax_period": None, "category": None} if (before or {}).get("tax_head") else {}
+    period = (req.tax_period or "").strip()
+    if req.payment_kind not in (None, "", "payment") or req.bill_references or req.allocations or req.sc_deal_id or req.source_loan_id or req.source_salary_slip_id:
+        raise HTTPException(409, "Tax payment sirf saadi Payment hai: Individual TDS, bill, deal ya loan isse nahi judta.")
+    if head == "income_tax" and not (re.fullmatch(r"\d{4}-\d{2}", period) and int(period[5:]) == (int(period[:4]) + 1) % 100):
+        raise HTTPException(400, "Income Tax payment ka FY likhiye, jaise 2026-27")
+    if head == "gst" and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", period):
+        raise HTTPException(400, "GST payment ka mahina chuniye, jaise 2027-01")
+    if not (req.reference_no or "").strip():
+        raise HTTPException(400, "Tax payment ka Challan / UTR number likhiye")
+    return {"tax_head": head, "tax_period": period, "category": "Tax"}
+
+
+async def office_view(user: dict, head: str, fy: str | None) -> dict:
+    if head not in HEADS:
+        raise HTTPException(400, "head = income_tax ya gst")
+    cid = user["company_id"]
+    await ensure_tax_office(cid)
+    fy, start, end = fy_bounds(fy)
+    from receipt_reports import receipt_report
+    key = "recorded_tds" if head == "income_tax" else "recorded_gst"
+    report = await receipt_report(user, None, end, None)
+    credits = [{"date": r["date"], "kind": "credit", "ref": r["receipt_no"], "ra_bill_no": r.get("ra_bill_no") or "", "site": r["site"],
+                "amount": r[key], "link": f"/receipts/{r['source_id']}" if r["source_type"] == "receipt" else None,
+                "label": "Govt ne kaata (receipt)" if r["source_type"] == "receipt" else "Opening b/f"}
+               for r in report["sections"]["positions"]
+               if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get(key) or 0) > 0]
+    pid = office_id(cid, head)
+    pays = await db.payments.find(counting({"company_id": cid, "party_id": pid}), {"_id": 0}).to_list(5000)
+    paid = [{"date": p["payment_date"], "kind": "payment", "ref": p.get("payment_no") or "", "challan": p.get("reference_no") or "",
+             "period": p.get("tax_period") or "", "amount": money(p.get("amount") or 0), "link": f"/payments/{p['id']}", "label": "Tax jama kiya",
+             "checked_status": p.get("checked_status") or "unchecked"}
+            for p in pays if (p.get("tax_period") or "")[:7] == fy or (not p.get("tax_period") and start <= p["payment_date"] <= end)
+            or (head == "gst" and p.get("tax_period") and start[:7] <= p["tax_period"] <= end[:7])]
+    refunds = [{"date": o["income_date"], "kind": "refund", "ref": o.get("entry_no") or "", "amount": money(o.get("total_amount") or 0),
+                "link": "/other-income", "label": "Refund aaya (Other income)"}
+               for o in await db.other_income.find(counting({"company_id": cid, "income_source": REFUND_SOURCE[head],
+                                                              "income_date": {"$gte": start, "$lte": end}}), {"_id": 0}).to_list(2000)]
+    saved = await db.tax_office_years.find_one({"company_id": cid, "head": head, "fy": fy}, {"_id": 0})
+    credit, paid_total, refund = (money(sum(x["amount"] for x in rows)) for rows in (credits, paid, refunds))
+    tax_due = saved.get("tax_due") if saved else None
+    net = money(credit + paid_total - tax_due) if tax_due is not None else None
+    verdict = None if net is None else "refund" if net > 0 else "aur_dena" if net < 0 else "barabar"
+    return {"head": head, "name": HEADS[head], "party_id": pid, "fy": fy, "fy_start": start, "fy_end": end,
+            "offices": [{"head": h, "name": n, "party_id": office_id(cid, h)} for h, n in HEADS.items()],
+            "box": {"credit": credit, "paid": paid_total, "refund": refund, "tax_due": tax_due, "net": net, "verdict": verdict},
+            "lines": sorted(credits + paid + refunds, key=lambda x: (x["date"], x["kind"], x["ref"]))}
+
+
+async def save_tax_due(user: dict, head: str, fy: str, tax_due: float | None) -> dict:
+    if head not in HEADS:
+        raise HTTPException(400, "head = income_tax ya gst")
+    if tax_due is not None and (tax_due < 0 or round(tax_due, 2) != tax_due):
+        raise HTTPException(400, "Tax bana: 0 ya zyada, 2 decimal tak")
+    fy = fy_bounds(fy)[0]
+    cid = user["company_id"]
+    before = await db.tax_office_years.find_one({"company_id": cid, "head": head, "fy": fy}, {"_id": 0})
+    after = {"company_id": cid, "head": head, "fy": fy, "tax_due": tax_due, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.tax_office_years.update_one({"company_id": cid, "head": head, "fy": fy}, {"$set": after}, upsert=True)
+    from deps import create_audit_log
+    await create_audit_log(cid, "tax_office_year", f"{head}:{fy}", "update", user["id"], user.get("name", ""), before, after)
+    return await office_view(user, head, fy)

@@ -61,6 +61,8 @@ class PartyTypeUpdate(BaseModel):
 @router.get("")
 async def list_party_types(user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    from tax_office import ensure_tax_office
+    await ensure_tax_office(cid)   # owner plan 1E: the protected Tax Office type and its two offices
     active = lambda: db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0}).sort("sort_order", 1).to_list(100)
     count, types = await asyncio.gather(db.party_types.count_documents({"company_id": cid}), active())
     if count == 0:

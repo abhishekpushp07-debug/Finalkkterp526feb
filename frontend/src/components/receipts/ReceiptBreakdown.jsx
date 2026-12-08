@@ -26,7 +26,7 @@ export const ReceiptBreakdown = ({ source }) => {
   return (
     <section className="rounded-2xl border border-emerald-200 bg-white/90 p-5 space-y-5" data-testid="receipt-breakdown">
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3">
-        <Figure id="gross" label="Govt bill (gross)" value={s.gross} />
+        <Figure id="gross" label="Govt bill (gross)" value={s.gross} hint={num(source.expected_amount) > s.gross ? `Full bill ${rupee(source.expected_amount)} · ${rupee(num(source.expected_amount) - s.gross)} still to come` : ''} />
         <ArrowRight size={18} className="hidden sm:block text-slate-300" />
         <Figure id="cut" label="Cut by govt (cross)" value={s.cut} tone="rose" hint={[cuts, s.retention ? `Retention ${rupee(s.retention)}` : ''].filter(Boolean).join(' · ') || 'Nothing cut'} />
         <ArrowRight size={18} className="hidden sm:block text-slate-300" />

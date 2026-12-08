@@ -20,7 +20,7 @@ const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_de
 const r2 = v => Math.round(v * 100) / 100;
 // The Other box holds any other cut; the named non-refundable parts are saved by name and counted inside Other Deduction.
 const withOther = f => ({ ...f, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(f[k]) || 0])),
-  other_deduction: r2((Number(f.other_deduction) || 0) + OTHER_PARTS.reduce((s, [k]) => s + (Number(f[k]) || 0), 0)) });
+  other_deduction: r2((Number(f.other_deduction) || 0) + OTHER_PARTS.reduce((s, [k]) => s + (Number(f[k]) || 0), 0)), expected_amount: f.expected_amount ? Number(f.expected_amount) : null });
 // Owner note 8 Dec: every govt cut shown under its own heading. Same saved fields; only the grouping and names are new.
 const CUT_GROUPS = [
   ['Tax Credit', 'Income Tax (TDS) and GST cut by the department: kharcha on this date as today, and your tax credit.', [['tds_deduction', 'Income Tax (TDS)', 'receipt-tds'], ['gst_deduction', 'GST (TDS on GST)', 'receipt-gst']]],
@@ -39,7 +39,7 @@ const ReceiptFormPage = () => {
     receipt_date: todayIST(),
     site_id: '', ra_bill_no: '', gross_amount: '',
     tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '', seigniorage_fee: '', time_extension_charge: '', labour_cess: '',
-    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: ''
+    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: '', expected_amount: ''
   });
 
   useEffect(() => {
@@ -50,7 +50,7 @@ const ReceiptFormPage = () => {
         tds_deduction: r.tds_deduction || '', gst_deduction: r.gst_deduction || '', retention_deduction: r.retention_deduction || '',
         other_deduction: r2((r.other_deduction || 0) - parts) || '', ...Object.fromEntries(OTHER_PARTS.map(([k]) => [k, r[k] || ''])),
         net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
-        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? null, correction_reason: '', _checked: r.checked_status === 'checked' });
+        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', correction_reason: '', _checked: r.checked_status === 'checked' });
     }).catch(() => toast.error('Receipt could not be loaded'));
   }, [editId]);
 
@@ -131,6 +131,11 @@ const ReceiptFormPage = () => {
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
                 <Input type="number" step="0.01" value={formData.gross_amount} onChange={(e) => setFormData({ ...formData, gross_amount: e.target.value })} className="input-glossy text-lg font-bold" style={{ paddingLeft: '2rem' }} placeholder="0" required data-testid="receipt-gross" />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Expected gross (full RA bill)</Label>
+              <Input type="number" step="0.01" min="0" value={formData.expected_amount} onChange={(e) => setFormData({ ...formData, expected_amount: e.target.value })} className="input-glossy" placeholder="Blank = same as gross" data-testid="receipt-expected" />
+              <p className="text-xs text-slate-500">Fill only when Govt certified less than the full bill. The rest shows as Govt pending until it comes.</p>
             </div>
           </div>
         </div>

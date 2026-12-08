@@ -459,6 +459,8 @@ async def create_party(
         raise HTTPException(400, "Party name too long (max 200 characters)")
     if request.code and len(request.code) > 50:
         raise HTTPException(400, "Party code too long (max 50 characters)")
+    if request.party_type == "tax_office":
+        raise HTTPException(409, "Tax Office ke do naam (Income Tax (TDS) aur GST) apne aap bante hain; naya nahi banta.")
     if flag_enabled("FF_VALIDATE_PARTY_TYPE_V1"):
         valid_type = await db.party_types.find_one(
             {"company_id": user["company_id"], "code": request.party_type, "is_active": True},
@@ -551,6 +553,8 @@ async def update_party(
     )
     if not before:
         raise HTTPException(status_code=404, detail="Party not found")
+    from tax_office import refuse_office_change
+    refuse_office_change(before, request.name, request.party_type)
     if before.get("source_opening_balance_id") and any(getattr(request, key) != before.get(key) for key in
             ("opening_balance", "opening_balance_type", "assigned_site_id", "party_type")):
         raise HTTPException(409, "Posted opening amount, direction, party type and original site are immutable")
@@ -618,6 +622,8 @@ async def toggle_party_status(
     if not party:
         raise HTTPException(status_code=404, detail="Party not found")
     new_status = "inactive" if party.get("status") == "active" else "active"
+    from tax_office import refuse_office_change
+    refuse_office_change(party, deactivate=new_status == "inactive")
     await db.parties.update_one(
         {"id": party_id},
         {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}},

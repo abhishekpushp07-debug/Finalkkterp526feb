@@ -350,7 +350,7 @@ const BillFormPage = () => {
               <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '', party_bank_account_id: '' })}>
                 <SelectTrigger data-testid="bill-party-type"><SelectValue placeholder="Select party type" /></SelectTrigger>
                 <SelectContent>
-                  {billPartyTypes.map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
+                  {billPartyTypes.filter(pt => pt.code !== 'tax_office').map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

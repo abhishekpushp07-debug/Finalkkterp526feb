@@ -115,7 +115,7 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
   const [types, setTypes] = useState([]);
   const [saving, setSaving] = useState(false);
   const { categories, loading: catsLoading } = useItemCategories();
-  useEffect(() => { if (!lockType) partyTypeAPI.list().then(r => setTypes(r.data?.party_types || [])).catch(() => setTypes([])); }, [lockType]);
+  useEffect(() => { if (!lockType) partyTypeAPI.list().then(r => setTypes((r.data?.party_types || []).filter(t => t.code !== 'tax_office'))).catch(() => setTypes([])); }, [lockType]);
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
   const save = async () => {
     if (!form.name.trim()) { toast.error('Party ka naam likhiye'); return; }

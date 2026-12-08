@@ -168,6 +168,7 @@ class PaymentRequest(NonNegativeAmounts):
     sc_deal_id: Optional[str] = None              # C5: the contractor's deal this payment counts in (ledger only; empty = Common)
     payment_purpose: Optional[str] = None         # Phase 2.1: payment | advance | deposit (Jama, wapas milega); payment_purpose.py
     deposit_kind: Optional[str] = None            # Jama: security | emd | rent_deposit | other
+    tax_period: Optional[str] = Field(default=None, max_length=7)   # 1E.3 Tax Office payment: FY 2026-27 (Income Tax) or month 2027-01 (GST)
 
 class ExpenseRequest(NonNegativeAmounts):
     equipment_id: Optional[str] = None
@@ -472,6 +473,8 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         raise HTTPException(409, "Use the receipt conversion action to invoice received quantities safely")
     if request.bill_type == "site_transfer_bill":
         raise HTTPException(409, "Internal transfers are not supplier purchase invoices")
+    if request.party_type == "tax_office":
+        raise HTTPException(409, "Tax Office bill wali party nahi hai: Income Tax / GST ko sirf tax payment hoti hai.")
     adjustment_parent = None
     if request.adjustment_of_bill_id:
         adjustment_parent = await db.bills.find_one({"id": request.adjustment_of_bill_id, "company_id": user["company_id"], **external_bill_query(with_rejected=True)}, {"_id": 0})
@@ -817,6 +820,8 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     from payment_purpose import purpose_fields
     purpose = purpose_fields(party.get("party_type"), request.payment_purpose, request.deposit_kind, request.payment_kind,
                              bool(request.bill_references or request.allocations))
+    from tax_office import tax_payment_fields
+    tax_fields = tax_payment_fields(user["company_id"], party, request)
     # FIX D053: Cross-validate party_type matches actual party
     if flag_enabled("FF_VALIDATE_TXN_TYPES_V1") and request.party_type:
         if party.get("party_type") != request.party_type:
@@ -842,6 +847,7 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     payment["party_bank"] = None if request.is_cash else party_banks.snapshot(party, request.party_bank_account_id)
     payment.update(tds)
     payment.update(purpose)
+    payment.update(tax_fields)
     if await settles_liability(user["company_id"], request.party_type):
         payment["cost_basis"] = "liability_settlement"
     from factory_cash import prepare_cash, commit_cash
@@ -889,6 +895,8 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     update_data.update(purpose_fields(party.get("party_type"), request.payment_purpose if "payment_purpose" in sent else before.get("payment_purpose"),
                                       request.deposit_kind if "deposit_kind" in sent else before.get("deposit_kind"), request.payment_kind or before.get("payment_kind"),
                                       bool(request.bill_references)))
+    from tax_office import tax_payment_fields
+    update_data.update(tax_payment_fields(user["company_id"], party, request, before))
     if before.get("payment_purpose") == "deposit":   # 2.1b: money already back keeps its jama in place
         from deposit_refunds import guard_refunds
         stays = update_data["payment_purpose"] == "deposit" and (request.site_id, request.party_id) == (before.get("site_id"), before.get("party_id"))

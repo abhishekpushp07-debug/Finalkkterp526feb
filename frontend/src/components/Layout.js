@@ -124,6 +124,12 @@ const Layout = () => {
       permission: null
     },
     {
+      path: '/tax-office',
+      label: 'Tax Office',
+      icon: Landmark,
+      permission: 'receipt_view'
+    },
+    {
       path: '/budget',
       label: 'Budget',
       icon: IndianRupee,

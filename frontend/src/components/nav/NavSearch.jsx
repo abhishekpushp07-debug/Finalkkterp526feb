@@ -17,6 +17,7 @@ const ALIASES = {
   '/receipts': 'receipt govt sarkari income',
   '/site-transfers': 'transfer maal bheja site',
   '/other-income': 'income aamdani',
+  '/tax-office': 'tax office income tax tds gst challan refund tax bana itr',
   '/budget': 'budget special expense',
   '/other-expenses': 'kharch expense',
   '/outstanding/payables': 'dena baki due payable',

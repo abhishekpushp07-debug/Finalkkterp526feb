@@ -25,6 +25,7 @@ import { TdsAmountFields, kindTotal } from '../components/payments/TdsAmountFiel
 import { BillTdsNote } from '../components/payments/BillTdsNote';
 import { DealPick } from '../components/labour/subcontract/DealPick';
 import { PaymentPurposePick, purposeApplies, purposePayload } from '../components/payments/PaymentPurposePick';
+import { TaxPeriodField, useTaxPrefill } from '../components/tax/TaxPaymentFields';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -58,8 +59,9 @@ const PaymentFormPage = () => {
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '', party_bank_account_id: '',
     source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: '',
     payment_kind: isEdit ? 'payment' : '', party_part: '', tds_amount: '', tds_challan_no: '', sc_deal_id: '',
-    payment_purpose: 'payment', deposit_kind: ''
+    payment_purpose: 'payment', deposit_kind: '', tax_period: ''
   });
+  useTaxPrefill(isEdit ? '' : searchParams.get('tax'), setFormData);
   const [keptPartyBank, setKeptPartyBank] = useState(null);
   const [wasCash, setWasCash] = useState(false);   // only an old cash payment may stay cash
 
@@ -91,7 +93,7 @@ const PaymentFormPage = () => {
         amount: p.amount ?? 0, reference_no: p.reference_no ?? '',
         bill_references: p.bill_references ?? [], remarks: p.remarks ?? '', party_bank_account_id: p.party_bank?.id ?? '',
         payment_kind: p.payment_kind || 'payment', party_part: p.party_amount ?? '', tds_amount: p.tds_amount ?? '', tds_challan_no: p.tds_challan_no ?? '', sc_deal_id: p.sc_deal_id ?? '',
-        payment_purpose: p.payment_purpose || 'payment', deposit_kind: p.deposit_kind || ''
+        payment_purpose: p.payment_purpose || 'payment', deposit_kind: p.deposit_kind || '', tax_period: p.tax_period || ''
       });
       setKeptPartyBank(p.party_bank || null);
       setWasCash(!!p.is_cash);
@@ -167,7 +169,9 @@ const PaymentFormPage = () => {
   const lenderNeedsLoan = formData.party_type === 'lender' && !!formData.party_id && !formData.source_loan_id;   // Kharcha Pocket 5
   const showPurpose = purposeApplies(formData.party_type) && !formData.source_loan_id && !formData.source_salary_slip_id;
   const purposeLock = showPurpose && formData.payment_purpose !== 'payment';   // Advance / Jama: no bill, no TDS-only; Jama: no TDS
-  const kindLocks = purposeLock ? { tds_only: 'Advance / Jama: Only Individual TDS nahi', ...(formData.payment_purpose === 'deposit' ? { payment_tds: 'Jama par Individual TDS nahi' } : {}) }
+  const taxParty = formData.party_type === 'tax_office';   // 1E.3: a Tax Office takes only a plain Payment
+  const kindLocks = taxParty ? { payment_tds: 'Tax payment: sirf Payment', tds_only: 'Tax payment: sirf Payment' }
+    : purposeLock ? { tds_only: 'Advance / Jama: Only Individual TDS nahi', ...(formData.payment_purpose === 'deposit' ? { payment_tds: 'Jama par Individual TDS nahi' } : {}) }
     : plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
     : linkedBillId ? { tds_only: 'Bill se judi payment me Only Individual TDS nahi' }
       : slipHasTds ? { payment_tds: "Is slip par Salary TDS kata hai; woh 'Deposit Salary TDS' se jama hota hai" } : {};
@@ -181,7 +185,7 @@ const PaymentFormPage = () => {
   });
   useEffect(() => { if (kindLocks[formData.payment_kind]) setFormData(prev => ({ ...prev, payment_kind: 'payment', amount: kindTotal(prev), tds_amount: '', party_part: '' })); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [plainOnly, linkedBillId, slipHasTds, formData.payment_kind, purposeLock, formData.payment_purpose]);
+    [plainOnly, linkedBillId, slipHasTds, formData.payment_kind, purposeLock, formData.payment_purpose, taxParty]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -198,6 +202,8 @@ const PaymentFormPage = () => {
     if (total <= 0) { toast.error('Enter valid amount'); return; }
     if (!paymentTypes.some(type => type.is_active !== false && type.code === formData.payment_type)) { toast.error('Choose an active payment type'); return; }
     if (showPurpose && formData.payment_purpose === 'deposit' && !formData.deposit_kind) { toast.error('Jama kis cheez ka hai chuniye'); return; }
+    if (taxParty && !formData.tax_period) { toast.error('Tax payment ka FY / mahina chuniye'); return; }
+    if (taxParty && !formData.reference_no.trim()) { toast.error('Tax payment ka Challan / UTR likhiye'); return; }
     setLoading(true);
     try {
       const { party_part, ...rest } = formData;
@@ -208,7 +214,7 @@ const PaymentFormPage = () => {
         source_salary_slip_id: formData.source_salary_slip_id || null,
         loan_allocation_principal: formData.source_loan_id ? Number(formData.loan_allocation_principal) : null,
         loan_allocation_interest: formData.source_loan_id ? Number(formData.loan_allocation_interest) : null,
-        sc_deal_id: formData.sc_deal_id || null,
+        sc_deal_id: formData.sc_deal_id || null, tax_period: taxParty ? formData.tax_period : null,
         ...(showPurpose ? purposePayload(formData.party_type, formData) : { payment_purpose: 'payment', deposit_kind: null }),
         ...(purposeLock ? { bill_references: [] } : {})
       };
@@ -321,6 +327,7 @@ const PaymentFormPage = () => {
               onChange={v => setFormData(prev => ({ ...prev, sc_deal_id: v }))} testId="payment-deal" />
             {showPurpose && kind !== 'tds_only' && <PaymentPurposePick className="md:col-span-2" value={formData.payment_purpose} depositKind={formData.deposit_kind}
               onChange={v => setFormData(prev => ({ ...prev, ...v }))} />}
+            {taxParty && <TaxPeriodField partyId={formData.party_id} value={formData.tax_period} onChange={v => setFormData(prev => ({ ...prev, tax_period: v }))} />}
 
             {/* Quick Note — visible in payment list without clicking */}
             <div className="space-y-2 md:col-span-2">
@@ -357,10 +364,10 @@ const PaymentFormPage = () => {
                 <Select value={formData.bank_account_id} onValueChange={(v) => setFormData({ ...formData, bank_account_id: v })}><SelectTrigger data-testid="payment-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>
                   <SelectContent>{banks.map(b => <SelectItem data-testid={`payment-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {b.account_no.slice(-4)}</SelectItem>)}</SelectContent>
                 </Select></div>
-              {kind !== 'tds_only' && <div className="space-y-2"><Label>Reference No</Label><Input value={formData.reference_no} onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })} placeholder="CHQ/NEFT ref" className="input-glossy" data-testid="payment-reference" /></div>}
+              {kind !== 'tds_only' && <div className="space-y-2"><Label>{taxParty ? 'Challan / UTR *' : 'Reference No'}</Label><Input value={formData.reference_no} onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })} placeholder={taxParty ? 'Challan no. / UTR' : 'CHQ/NEFT ref'} className="input-glossy" data-testid="payment-reference" /></div>}
               {kind === 'payment_tds' && <p className="md:col-span-2 -mt-3 text-xs text-slate-500" data-testid="payment-tds-same-bank">Individual TDS bhi isi bank se, isi din Govt ko jaata hai. Reference party wale paise ka hai; Individual TDS ka challan neeche.</p>}
               {kind === 'tds_only' && <p className="space-y-2 self-end text-xs text-slate-500" data-testid="payment-tds-only-bank">Paisa Govt ko gaya, isliye party ka bank account nahi maanga jata.</p>}
-              {kind !== 'tds_only' && <div className="md:col-span-2">
+              {kind !== 'tds_only' && !taxParty && <div className="md:col-span-2">
                 <PartyBankSelect partyId={formData.party_id} partyName={formData.party_name} value={formData.party_bank_account_id} kept={keptPartyBank} autoMain={!isEdit}
                   label="Party ka bank account (paisa kis account me gaya)" testId="payment-party-bank"
                   onChange={(accountId) => setFormData(prev => ({ ...prev, party_bank_account_id: accountId }))} />

@@ -24,3 +24,14 @@ async def govt_bills(user: dict, site_ids: str | None, date_from: str | None, da
     bills = [bill(r) for r in rows]
     boxes = {k: money(sum(b[k] for b in bills)) for k in BOXES}
     return bills, {**boxes, "recoverable_now": boxes["retention_due"]}
+
+
+async def retention_due(user: dict, site_ids: str | None) -> dict:
+    """Dashboard reminder: retention whose return date has passed (as of today) and is still not back, per site."""
+    bills, _ = await govt_bills(user, site_ids, None, None)
+    sites = {}
+    for b in (b for b in bills if b["retention_due"] > 0.004):
+        row = sites.setdefault(b["site_id"], {"site_id": b["site_id"], "site": b["site"], "amount": 0.0, "bills": 0})
+        row["amount"], row["bills"] = money(row["amount"] + b["retention_due"]), row["bills"] + 1
+    rows = sorted(sites.values(), key=lambda s: -s["amount"])
+    return {"total": money(sum(s["amount"] for s in rows)), "bills": sum(s["bills"] for s in rows), "sites": rows}

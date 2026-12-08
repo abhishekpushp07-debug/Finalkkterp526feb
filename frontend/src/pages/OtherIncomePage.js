@@ -21,7 +21,7 @@ const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const SOURCES = ["Service Income", "Rental Income", "Interest Income", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Other"];
+const SOURCES = ["Service Income", "Rental Income", "Interest Income", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Income Tax Refund", "GST Refund", "Other"];
 
 const OtherIncomePage = () => {
   const { sites } = useSite();

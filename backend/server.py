@@ -411,6 +411,8 @@ app.include_router(home_showcase_router)
 
 from routers.other_income import router as other_income_router
 app.include_router(other_income_router)
+from routers.tax_office import router as tax_office_router
+app.include_router(tax_office_router)
 
 from routers.other_expenses import router as other_expenses_router
 app.include_router(other_expenses_router)

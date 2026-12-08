@@ -14,6 +14,7 @@ import { RoyalShowcase } from '../components/home/RoyalShowcase';
 import { RoyalBlackStyles } from '../components/home/RoyalBlack';
 import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RANGES, RecentActivity, rangeFrom, WidgetSettings } from '../components/home/HomePanels';
 import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
+import { RetentionDueCard } from '../components/home/RetentionDueCard';
 import { canVisitPage } from '../services/pagePolicies';
 import { useDirectBill } from '../hooks/useDirectBill';
 import { daysAgoIST, todayIST } from '../utils/istDate';
@@ -198,6 +199,7 @@ const DashboardPage = () => {
         )}
 
         {canVisitPage(user, '/insights/low-stock') && <LowStockAlertCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
+        {canVisitPage(user, '/outstanding/receivables') && <RetentionDueCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
 
         <RoyalShowcase tk={tk} user={user} navigate={navigate} companyName={company?.name} siteCount={(sites || []).length} onInsights={() => setSearchParams({ insights: '1' })} ready={!loading} />
 

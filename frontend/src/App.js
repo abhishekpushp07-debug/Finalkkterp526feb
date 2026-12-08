@@ -133,6 +133,7 @@ const SalaryPaymentsPage     = lazyRetry(() => import('./pages/SalaryModulePage'
 const BackupPage             = lazyRetry(() => import('./pages/BackupPage'));
 const MonthlyLenderStatementsPage = lazyRetry(() => import('./pages/MonthlyLenderStatementsPage'));
 const OtherIncomePage        = lazyRetry(() => import('./pages/OtherIncomePage'));
+const TaxOfficePage          = lazyRetry(() => import('./pages/TaxOfficePage'));
 const OtherExpensesPage      = lazyRetry(() => import('./pages/OtherExpensesPage'));
 const CompanyReportPage      = lazyRetry(() => import('./pages/CompanyReportPage'));
 const BudgetPage             = lazyRetry(() => import('./pages/BudgetPage'));
@@ -431,6 +432,7 @@ function AppRoutes() {
         <Route path="salary/ledger" element={<StaffLedgerPage />} />
         <Route path="salary/reports" element={<SalaryReportsPage />} />
         <Route path="other-income" element={<OtherIncomePage />} />
+        <Route path="tax-office" element={<PermissionGate permission="receipt_view"><TaxOfficePage /></PermissionGate>} />
         <Route path="other-expenses" element={<OtherExpensesPage />} />
         <Route path="company-report" element={<CompanyReportPage />} />
         <Route path="budget" element={<BudgetPage />} />

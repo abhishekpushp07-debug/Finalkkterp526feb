@@ -5,7 +5,7 @@ from fastapi import HTTPException
 
 PURPOSES = {"payment": "Payment", "advance": "Advance", "deposit": "Jama (wapas milega)"}
 DEPOSIT_KINDS = {"security": "Security", "emd": "EMD", "rent_deposit": "Kiraye ka jama", "other": "Doosra jama"}
-OWN_FLOW = ("supplier", "lender", "staff")
+OWN_FLOW = ("supplier", "lender", "staff", "tax_office")
 
 
 def purpose_fields(party_type, purpose=None, deposit_kind=None, kind=None, bills=False):

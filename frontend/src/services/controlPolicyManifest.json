@@ -5874,6 +5874,13 @@
     "line": 70,
     "code": "onSubmit={handleSubmit}"
   },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:d23db7204bdf": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 137,
+    "code": "onChange={(e) => setFormData({ ...formData, expected_amount: e.target.value })}"
+  },
   "pages/ReceiptFormPage.js:ReceiptFormPage:Input:6a9c1d7047cc": {
     "action": "local",
     "file": "pages/ReceiptFormPage.js",
@@ -10263,7 +10270,7 @@
     "file": "components/PeriodDropdown.js",
     "owner": "CustomRange",
     "line": 185,
-    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} \u2192 ${to||'Today'}` }); }}"
+    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}"
   },
   "components/PeriodDropdown.js:PeriodDropdown:button:d8e9fc99e61d": {
     "action": "local",
@@ -11594,6 +11601,14 @@
     "code": "onClick={() => navigate('/insights/low-stock')}",
     "destination": "/insights/low-stock"
   },
+  "components/home/RetentionDueCard.jsx:RetentionDueCard:button:5a4c49a66167": {
+    "action": "navigate",
+    "file": "components/home/RetentionDueCard.jsx",
+    "owner": "RetentionDueCard",
+    "line": 19,
+    "code": "onClick={() => navigate('/outstanding/receivables')}",
+    "destination": "/outstanding/receivables"
+  },
   "components/ReceiptAction.jsx:ReceiptAction:select:ae9d6d04c834": {
     "action": "local",
     "file": "components/ReceiptAction.jsx",
@@ -11901,7 +11916,7 @@
     "file": "pages/CompanyReportPage.js",
     "owner": "CompanyReportPage",
     "line": 2601,
-    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites \u00b7 Grand Total' })}"
+    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })}"
   },
   "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:01235e53e827": {
     "action": "local",
@@ -20314,5 +20329,71 @@
     "owner": "SitePick",
     "line": 46,
     "code": "onChange={v => onChange(v.find(id => id !== selected) || (v.includes(selected) ? selected : ''))}"
+  },
+  "pages/TaxOfficePage.js:TaxOfficePage:Button:e2f4d2ba7b28": {
+    "action": "navigate",
+    "destination": "/payments/new",
+    "file": "pages/TaxOfficePage.js",
+    "owner": "TaxOfficePage",
+    "line": 40,
+    "code": "onClick={() => navigate(`/payments/new?tax=${head}`)}"
+  },
+  "pages/TaxOfficePage.js:TaxOfficePage:Button:10c1d3343651": {
+    "action": "navigate",
+    "destination": "/other-income",
+    "file": "pages/TaxOfficePage.js",
+    "owner": "TaxOfficePage",
+    "line": 41,
+    "code": "onClick={() => navigate('/other-income')}"
+  },
+  "pages/TaxOfficePage.js:TaxOfficePage:button:ff50c3a3d1f2": {
+    "action": "local",
+    "file": "pages/TaxOfficePage.js",
+    "owner": "TaxOfficePage",
+    "line": 46,
+    "code": "onClick={() => setHead(o.head)}"
+  },
+  "pages/TaxOfficePage.js:TaxOfficePage:select:e0ef8704043d": {
+    "action": "local",
+    "file": "pages/TaxOfficePage.js",
+    "owner": "TaxOfficePage",
+    "line": 48,
+    "code": "onChange={e => setFy(e.target.value)}"
+  },
+  "components/tax/TaxOfficeParts.jsx:TaxBox:input:8f4c5f51947c": {
+    "action": "local",
+    "file": "components/tax/TaxOfficeParts.jsx",
+    "owner": "TaxBox",
+    "line": 32,
+    "code": "onChange={e => setTaxDue(e.target.value)}"
+  },
+  "components/tax/TaxOfficeParts.jsx:TaxBox:button:428050a53f2b": {
+    "action": "edit",
+    "permission": "finance.receipt.edit",
+    "file": "components/tax/TaxOfficeParts.jsx",
+    "owner": "TaxBox",
+    "line": 34,
+    "code": "onClick={onSave}"
+  },
+  "components/tax/TaxPaymentFields.jsx:TaxPeriodField:input:95f222dd3e59": {
+    "action": "local",
+    "file": "components/tax/TaxPaymentFields.jsx",
+    "owner": "TaxPeriodField",
+    "line": 28,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/tax/TaxPaymentFields.jsx:TaxPeriodField:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/tax/TaxPaymentFields.jsx",
+    "owner": "TaxPeriodField",
+    "line": 29,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:TaxPeriodField:c9071bbb0c8c": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "line": 330,
+    "code": "onChange={v => setFormData(prev => ({ ...prev, tax_period: v }))}"
   }
 }

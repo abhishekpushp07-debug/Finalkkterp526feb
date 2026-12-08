@@ -184,6 +184,13 @@ async def outstanding_payables(
 
 # ═══ OUTSTANDING RECEIVABLES (Universal) ═══
 
+@router.get("/retention-due")
+async def retention_due_reminder(site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Dashboard: Govt retention past its return date and not yet back (same rows as Outstanding Receivables)."""
+    from govt_outstanding import retention_due
+    return await retention_due(user, site_ids or None)
+
+
 @router.get("/receivables")
 async def outstanding_receivables(
     site_ids: Optional[str] = None,

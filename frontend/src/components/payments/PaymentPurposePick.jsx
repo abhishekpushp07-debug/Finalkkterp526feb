@@ -2,7 +2,7 @@ import React from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 // Phase 2.1: a payment to a non-supplier individual says what it is. Supplier, lender and staff keep their own flows.
-export const purposeApplies = partyType => !!partyType && !['supplier', 'lender', 'staff'].includes(partyType);
+export const purposeApplies = partyType => !!partyType && !['supplier', 'lender', 'staff', 'tax_office'].includes(partyType);
 const PURPOSES = [
   { key: 'payment', title: 'Payment', note: 'Kaam / bill ke liye' },
   { key: 'advance', title: 'Advance', note: 'Bill se pehle diya' },

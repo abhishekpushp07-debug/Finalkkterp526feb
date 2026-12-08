@@ -12,9 +12,10 @@ MODELS = {
     "staff": ("Staff", "Salary module"),
     "lender": ("Lender", "Loans module: mool aur byaaj alag"),
     "bank": ("Bank", "Bank loan Loans mein; BG / FD apne module mein"),
+    "tax": ("Tax", "Income Tax / GST: receipt ka kata tax credit; tax payment = kharcha 'Tax'"),
 }
 SYSTEM = {"supplier": "maal", "labour_contractor": "kaam", "subcontractor": "kaam", "staff": "staff",
-          "lender": "lender", "bank": "bank", "government": "govt"}
+          "lender": "lender", "bank": "bank", "government": "govt", "tax_office": "tax"}
 CHOOSABLE = ("kaam", "trip", "kiraya", "fees", "govt")
 GUESS = (("trip", ("transport", "truck", "tractor", "dumper", "tanker", "trip")),
          ("fees", ("consult", "architect", "engineer", "survey", "legal", "advocate", "ca ", "auditor", "designer")),
