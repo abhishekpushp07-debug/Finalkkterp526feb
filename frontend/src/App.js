@@ -162,6 +162,7 @@ const LabourRegisterPage     = lazyRetry(() => import('./pages/LabourRegisterPag
 const TripRegisterPage       = lazyRetry(() => import('./pages/TripRegisterPage'));
 const KirayaRegisterPage     = lazyRetry(() => import('./pages/KirayaRegisterPage'));
 const FeeRegisterPage        = lazyRetry(() => import('./pages/FeeRegisterPage'));
+const GovtDemandPage         = lazyRetry(() => import('./pages/GovtDemandPage'));
 const SubcontractReportPage  = lazyRetry(() => import('./pages/SubcontractReportPage'));
 const PcFormPage             = lazyRetry(() => import('./pages/PcFormPage'));
 const PcOfficersPage         = lazyRetry(() => import('./pages/PcOfficersPage'));
@@ -463,6 +464,7 @@ function AppRoutes() {
         <Route path="trip-register" element={<TripRegisterPage />} />
         <Route path="kiraya-register" element={<KirayaRegisterPage />} />
         <Route path="fee-register" element={<FeeRegisterPage />} />
+        <Route path="govt-demand" element={<GovtDemandPage />} />
         <Route path="labour-register/subcontract-report" element={<SubcontractReportPage />} />
         <Route path="pc/new" element={<PcFormPage />} />
         <Route path="pc/officers" element={<PcOfficersPage />} />

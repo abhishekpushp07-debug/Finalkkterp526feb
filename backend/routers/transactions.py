@@ -527,6 +527,8 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             raise HTTPException(400, "Adjustment must preserve its source supplier and site")
         if adjustment_parent.get("source") == "fee_entry":
             raise HTTPException(409, "Fee entry ka adjustment nahi banta; Fee Register me 'Edit' se badliye")
+        if adjustment_parent.get("source") == "govt_demand":
+            raise HTTPException(409, "Govt demand ka adjustment nahi banta; Govt Demand screen me 'Edit' se badliye")
         if adjustment_parent.get("agreement_id"):
             raise HTTPException(409, f"Agreement {adjustment_parent.get('agreement_no') or ''} ke mahine ka adjustment nahi banta; rakam Agreement screen ke 'Edit' se badliye")
         if adjustment_parent.get("register_entry_ids") or adjustment_parent.get("deal_part_id") or adjustment_parent.get("subcontract_bill") or usage_bill(adjustment_parent):
@@ -1165,7 +1167,7 @@ PENDING_LIGHT_KEYS = frozenset((
     "created_at", "created_by", "updated_by", "operator_name", "site_name", "party_name", "challan_no", "bill_no", "payment_no", "expense_no",
     "receipt_no", "advance_no", "reference_no", "ra_bill_no", "cheque_no", "supplier_invoice_no", "company_challan_no", "vehicle_no",
     "company_challan_nos", "system_challan_nos", "vehicle_nos", "grand_total", "total_amount", "amount", "net_amount", "bill_date", "challan_date",
-    "payment_date", "payment_kind", "tds_amount"))
+    "payment_date", "payment_kind", "tds_amount", "source", "agreement_id", "agreement_model"))
 
 
 def _light_entry(e):

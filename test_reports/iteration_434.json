@@ -1,0 +1,41 @@
+{
+  "summary": "Phase 2.5 Consultant / Fee Register (M5) tested in ST7301 (backend + frontend). Backend: new suite test_p25_t1_iter434.py 8/8 pass (validation, fee entry = bill with source fee_entry, BILL no, subtotal/GST/grand/TDS expected, supplier_invoice_no, unchecked, Current Status total_expense unchanged, Checking pending + party ledger, listing filters + totals excluding Rejected, edit with reason/edits[]/409 same values, normal PUT /api/bills 409 'Fee Register', adjustment 409 'Fee entry', final Reject by 2 checkers -> out of totals, Edit re-sends to unchecked, fee agreement create FA/model fees/months on start day, month edit, rate history, close, book isolation both ways, permissions 403 for checker 9111107303 and supervisor 9111107302 on all write routes, other-book ids / other company -> 404). Regression: test_p25_fee_register.py + test_p24b_t1_iter433.py 14/14, test_p24_t1_iter432.py + test_p23_t1_iter431.py 25/25. Frontend: /fee-register tabs, tiles, filters, table, new fee entry via form (live total + TDS line), row-click edit with reason (Save disabled without reason), ?open= deep link, site filter, Agreement tab create (FA00004, 2 months), ?view=agreements&agreement= deep link, month edit, rate box; Bill detail for fee entry / fees month / kiraya month shows bill-source-card + link, Edit goes to source screen, Linked adjustment hidden (also hidden for trip and kiraya register bills); normal bill keeps Edit -> /bills/{id}/edit and Linked adjustment. FOUND + FIXED 1 integration bug: the Checking popup Edit sent agreement-month bills to /bills/{id}/edit, because the Checking list uses ?light=true and the light list dropped source / agreement_id / agreement_model. Re-tested: kiraya month Edit in Checking now opens /kiraya-register?view=agreements&agreement=... with the detail open.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/checking/pending?light=true", "issue": "FIXED by T1: PENDING_LIGHT_KEYS (routers/transactions.py ~line 1162) did not include source, agreement_id or agreement_model, so CheckingPage billSourceUrl(entry) was always null and Edit went to /bills/{id}/edit for agreement months and fee entries. Added the 3 keys."},
+      {"endpoint": "GET /api/fee-register/entries", "issue": "No pagination: to_list(2000) without a limit param. Fine for now; a long date range could get heavy."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "FeeForm", "issue": "FIXED by T1: testid was fe-party-bill_no because k.replace('_','-') only replaces the first underscore. Changed to replaceAll, so it is now fe-party-bill-no as the spec says. Frontend rebuilt.", "selector": "[data-testid='fe-party-bill-no']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Checking -> Edit for agreement month / fee entry", "issue": "FIXED by T1 (backend light-list keys, see above). Checked in the UI for a kiraya month. Fee-entry and fees-month Edit in Checking were checked only through the API data: Owner-made entries have no popup for the Owner (maker), and the checker has no Edit button. The code path is the same.", "affected_selectors": ["[data-testid='edit-btn']"]}
+    ],
+    "design_issues": [
+      {"screen": "Agreement detail -> 'Aage ki rakam badlo' (rate box, shared AgreementsPanel)", "issues": ["The GST % field starts at 0, not at the agreement's current GST (for example 18%). If the user types only the new amount, future months silently lose GST. Pre-fill it with the current rate's gst_percent."]},
+      {"screen": "Fee Register / Agreement forms", "issues": ["Tareekh, From/To, start/end and from_month use the browser's own date/month pickers (type=date / type=month), not the shadcn calendar.", "The 'Checking me' status chip in the fe-table Haal column wraps onto 2 lines at 1920px. Add whitespace-nowrap."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_p25_t1_iter434.py", "/app/backend/tests/test_p25_fee_register.py", "/app/test_reports/pytest/iter434.xml"],
+  "action_items": [
+    "Review and keep the T1 fix in routers/transactions.py PENDING_LIGHT_KEYS (+source, agreement_id, agreement_model). Without it the Checking Edit for agreement months / fee entries goes to /bills/{id}/edit.",
+    "Rate box: pre-fill GST % with the agreement's current gst_percent (kiraya + fees share this panel).",
+    "Optional: whitespace-nowrap on the Haal chip; shadcn date pickers on the Fee Register forms."
+  ],
+  "critical_code_review_comments": [
+    "fee_register.tds_in raises 400 for >30, but FeeBody already caps it at le=30 (422). The 400 branch can never run. Harmless.",
+    "FeeBody.party_bill_no allows max_length=80, but clean(...,40) cuts it to 40 (and may 400). The UI maxLength is 40. Make the two limits the same.",
+    "listing() has no limit/pagination param (hard 2000).",
+    "Not tested: the payment-allocation guard in rewrite_bill (edit below the paid amount -> 409) on a fee entry. No TEST payment was made against a fee entry."
+  ],
+  "updated_files": ["/app/backend/routers/transactions.py", "/app/frontend/src/components/fees/FeeForm.jsx", "/app/backend/tests/test_p25_t1_iter434.py"],
+  "success_rate": {"backend": "100% (8/8 new + 39/39 regression)", "frontend": "~95% (1 integration bug found and fixed; 1 testid fixed)"},
+  "seed_data_creation": "ST7301 only, all TEST-tagged, nothing deleted. From 'TEST t1i434-*': fee entries x4 by API (2 runs; one per run final-Rejected then re-sent, now unchecked) plus 1 by UI (BILL00500, 'TEST UI t1i434 site visit', edited to 9000+18%). Fee agreements: 2 by API (closed) and FA00004 by UI ('TEST UI t1i434 PMC retainer', active, Nov edited to 10000). All on party TEST Architect p2595290. The regression runs also made their own TEST data (p25 / iter431-433 suites).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Fees party id 21139283-9eb7-4ccb-a57a-b1489ce33858 (TEST Architect p2595290). Kiraya party eb0dc94d-18a1-472a-8a02-7126817327d2. UI login: get the token through auth_session_helper.login_session and set localStorage 'token'. In Checking, the Owner (maker) cannot open his own entries, and Step Checker has no Edit button. Use a system-made agreement month (e.g. BILL00499, made by the night run) as the Owner to test the Edit link. Run pytest with -p no:xdist: the tests share module state.",
+  "rca of the issue": "Checking Edit -> wrong screen: CheckingPage calls getPendingEntries(..., light: true). The backend _light_entry() keeps only PENDING_LIGHT_KEYS, which had none of source / agreement_id / agreement_model, so billSourceUrl(entry) returned null and the code fell back to editRoutes.bills. Repro: Owner -> /checking -> search BILL00499 -> Verify -> Edit -> /bills/{id}/edit. Fix: add the 3 keys. Verified: the same steps now land on /kiraya-register?view=agreements&agreement=... with ka-detail-modal open."
+}

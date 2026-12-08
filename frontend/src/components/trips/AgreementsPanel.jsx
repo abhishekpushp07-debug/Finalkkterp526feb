@@ -14,7 +14,7 @@ const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10
 const CHECK = { checked: ['Checked', 'bg-emerald-50 text-emerald-800'], rejected: ['Rejected', 'bg-rose-50 text-rose-700'], second_opinion: ['Second opinion', 'bg-amber-50 text-amber-800'] };
 export const CheckChip = ({ status, testId }) => {
   const [label, cls] = CHECK[status] || ['Checking me', 'bg-slate-100 text-slate-700'];
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${cls}`} data-testid={testId}>{label}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${cls}`} data-testid={testId}>{label}</span>;
 };
 
 const NewAgreement = ({ cfg, api, open, parties, sites, onClose, onDone }) => {
@@ -86,8 +86,8 @@ const MonthRow = ({ cfg, api, agreementId, row, canEdit, onDone }) => {
   </>);
 };
 
-const ChangeBox = ({ cfg, kind, onRun }) => {
-  const [f, setF] = useState({ from_month: '', amount: '', gst_percent: '0', end_date: today(), reason: '' });
+const ChangeBox = ({ cfg, kind, gstNow, onRun }) => {
+  const [f, setF] = useState({ from_month: '', amount: '', gst_percent: String(gstNow ?? 0), end_date: today(), reason: '' });
   const rate = kind === 'rate';
   const ok = f.reason.trim().length >= 3 && (rate ? /^\d{4}-\d{2}$/.test(f.from_month) && +f.amount > 0 : Boolean(f.end_date));
   const field = (k, label, props) => <Field label={label}><input className={fieldClass} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} data-testid={`${cfg.p}-${kind}-${k.replace('_', '-')}`} {...props} /></Field>;
@@ -156,7 +156,7 @@ const Detail = ({ cfg, api, id, rights, onClose, onChanged }) => {
           {[['rate', 'Aage ki rakam badlo'], ['close', 'Band karo']].map(([k, label]) => <Button key={k} type="button" variant="outline" onClick={() => setBox(box === k ? '' : k)}
             className={k === 'close' ? 'text-rose-700' : ''} data-testid={`${cfg.p}-${k}-btn`}>{label}</Button>)}
         </div>}
-        {box && <ChangeBox key={box} cfg={cfg} kind={box} onRun={run} />}
+        {box && <ChangeBox key={box} cfg={cfg} kind={box} gstNow={a.rates[a.rates.length - 1]?.gst_percent} onRun={run} />}
       </div>)}
     </ReportModal>
   );

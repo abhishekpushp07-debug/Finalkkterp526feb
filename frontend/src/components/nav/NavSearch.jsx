@@ -9,6 +9,7 @@ const ALIASES = {
   '/labour-register': 'labour register haazri attendance mistri petidar contractor kaam work done subcontract subcontractor theka old deals',
   '/trip-register': 'trip register transporter gaadi bhaada truck tractor dumper tanker freight katauti diesel',
   '/kiraya-register': 'kiraya register rent rented hire machine jcb crane shuttering gaadi meter ghanta istemal agreement mahina',
+  '/govt-demand': 'govt demand government sarkari royalty labour cess fees license penalty stamp duty emd security challan vibhag',
   '/fee-register': 'fee register fees consultant architect engineer structural survey legal advocate ca auditor designer retainer agreement mahina',
   '/bills': 'bill invoice purchase',
   '/payments': 'payment bhugtan paisa diya',

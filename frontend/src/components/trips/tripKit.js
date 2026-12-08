@@ -33,6 +33,13 @@ export const feeApi = {
   save: (body, id) => data(id ? axios.put(`/api/fee-register/entries/${id}`, body) : axios.post('/api/fee-register/entries', body)),
   agreements: agreementApi('/api/fee-register'),
 };
+export const govtApi = {
+  parties: () => data(axios.get('/api/govt-demand/parties')).then(d => ({ parties: d.parties || [], rights: d.rights || {}, kinds: d.kinds || {} })),
+  entries: params => data(axios.get('/api/govt-demand/entries', { params })),
+  entry: id => data(axios.get(`/api/govt-demand/entries/${id}`)),
+  save: (body, id) => data(id ? axios.put(`/api/govt-demand/entries/${id}`, body) : axios.post('/api/govt-demand/entries', body)),
+  receiptCheck: params => data(axios.get('/api/govt-demand/receipt-check', { params })),
+};
 
 export const routeText = t => [t.from_place, t.to_place].filter(Boolean).join(' → ') || '—';
 const qty = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 4 });

@@ -9,6 +9,7 @@ const specs = [
   ['trip-register', 'operations.trip_register'],
   ['kiraya-register', 'operations.kiraya_register'],
   ['fee-register', 'operations.fee_register'],
+  ['govt-demand', 'operations.govt_demand'],
   ['bills|bills/:id', 'finance.bill'], ['bills/new', 'finance.bill', 'create'], ['bills/:id/edit', 'finance.bill', 'edit'],
   ['payments|payments/:id', 'finance.payment'], ['payments/new', 'finance.payment', 'create'], ['payments/:id/edit', 'finance.payment', 'edit'],
   ['expenses|expenses/:id', 'finance.expense'], ['expenses/new', 'finance.expense', 'create'], ['expenses/:id/edit', 'finance.expense', 'edit'],

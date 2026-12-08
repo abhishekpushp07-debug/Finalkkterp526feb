@@ -9917,5 +9917,59 @@
   "feature": "fee_register",
   "action": "edit",
   "endpoint": "routers.fee_register.close_fee_agreement"
+ },
+ "GET /api/govt-demand/parties": {
+  "kind": "business",
+  "permission": "operations.govt_demand.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "govt_demand",
+  "action": "view",
+  "endpoint": "routers.govt_demand.govt_parties"
+ },
+ "GET /api/govt-demand/receipt-check": {
+  "kind": "business",
+  "permission": "operations.govt_demand.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "govt_demand",
+  "action": "view",
+  "endpoint": "routers.govt_demand.govt_receipt_check"
+ },
+ "GET /api/govt-demand/entries": {
+  "kind": "business",
+  "permission": "operations.govt_demand.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "govt_demand",
+  "action": "view",
+  "endpoint": "routers.govt_demand.list_govt_demands"
+ },
+ "GET /api/govt-demand/entries/{bill_id}": {
+  "kind": "business",
+  "permission": "operations.govt_demand.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "govt_demand",
+  "action": "view",
+  "endpoint": "routers.govt_demand.get_govt_demand"
+ },
+ "POST /api/govt-demand/entries": {
+  "kind": "business",
+  "permission": "operations.govt_demand.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "govt_demand",
+  "action": "create",
+  "endpoint": "routers.govt_demand.create_govt_demand"
+ },
+ "PUT /api/govt-demand/entries/{bill_id}": {
+  "kind": "business",
+  "permission": "operations.govt_demand.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "govt_demand",
+  "action": "edit",
+  "endpoint": "routers.govt_demand.edit_govt_demand"
  }
 }

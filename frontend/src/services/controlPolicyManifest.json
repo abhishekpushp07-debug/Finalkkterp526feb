@@ -20692,5 +20692,82 @@
     "owner": "BillDetailPage",
     "line": 83,
     "code": "onClick={() => navigate(billSourceUrl(bill) || `/bills/${id}/edit`)}"
+  },
+  "components/govt/GovtForm.jsx:Pick:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "Pick",
+    "line": 19,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/govt/GovtForm.jsx:input:input:223ec1b85b28": {
+    "action": "local",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "input",
+    "line": 52,
+    "code": "onChange={e => set({ [k]: e.target.value })}"
+  },
+  "components/govt/GovtForm.jsx:GovtForm:Pick:ea6333a75861": {
+    "action": "local",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "GovtForm",
+    "line": 59,
+    "code": "onChange={v => pick({ site_id: v })}"
+  },
+  "components/govt/GovtForm.jsx:GovtForm:Pick:b9cfe482326a": {
+    "action": "local",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "GovtForm",
+    "line": 60,
+    "code": "onChange={v => set({ party_id: v })}"
+  },
+  "components/govt/GovtForm.jsx:GovtForm:Pick:c9b9e8ec02ad": {
+    "action": "local",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "GovtForm",
+    "line": 61,
+    "code": "onChange={v => pick({ kind: v })}"
+  },
+  "components/govt/GovtForm.jsx:GovtForm:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "GovtForm",
+    "line": 72,
+    "code": "onClick={onClose}"
+  },
+  "components/govt/GovtForm.jsx:GovtForm:Button:66c8bf31338a": {
+    "permission": "finance.bill.create",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "GovtForm",
+    "line": 73,
+    "code": "onClick={save}"
+  },
+  "components/govt/GovtEntries.jsx:Row:tr:316457acf08b": {
+    "action": "local",
+    "file": "components/govt/GovtEntries.jsx",
+    "owner": "Row",
+    "line": 29,
+    "code": "onClick={() => onOpen(e)}"
+  },
+  "components/govt/GovtEntries.jsx:pick:select:cc72e7c449f5": {
+    "action": "local",
+    "file": "components/govt/GovtEntries.jsx",
+    "owner": "pick",
+    "line": 62,
+    "code": "onChange={e => setF({ ...f, [key]: e.target.value })}"
+  },
+  "components/govt/GovtEntries.jsx:GovtEntries:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "components/govt/GovtEntries.jsx",
+    "owner": "GovtEntries",
+    "line": 70,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "components/govt/GovtEntries.jsx:GovtEntries:Button:d7eef00bfb30": {
+    "action": "local",
+    "file": "components/govt/GovtEntries.jsx",
+    "owner": "GovtEntries",
+    "line": 71,
+    "code": "onClick={() => setForm({})}"
   }
 }

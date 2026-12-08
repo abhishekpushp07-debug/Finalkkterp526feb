@@ -22,6 +22,8 @@ def protect_linked_invoice(before, request):
         raise HTTPException(409, f"Agreement {before.get('agreement_no') or ''} ka mahina: rakam Agreement screen ke 'Edit' se badliye (wajah ke saath)")
     if before.get("source") == "fee_entry":     # Phase 2.5a: a fee entry is its own bill; it changes on the Fee Register (with a reason)
         raise HTTPException(409, "Fee entry: badlaav Fee Register me 'Edit' se kariye (wajah ke saath)")
+    if before.get("source") == "govt_demand":     # Phase 2.6: a govt demand is its own bill; it changes on Govt Demand (with a reason)
+        raise HTTPException(409, "Govt demand: badlaav Govt Demand screen me 'Edit' se kariye (wajah ke saath)")
     if before.get("subcontract_bill"):     # owner rule 2026-12-03: a Subcontract bill is edited only from its own screen (with a reason)
         raise HTTPException(409, "Subcontract bill: badlaav Labour Register > Subcontract me 'Bill badlo' se kariye")
     if before.get("document_type") == "site_to_site" or before.get("bill_type") == "site_transfer_bill":

@@ -1266,3 +1266,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Month bills: source=agreement; PUT /api/bills and adjustments refused (corrections.protect_linked_invoice, transactions).
 - Frontend: UsageRegister views/tabs; components/trips/AgreementsPanel.jsx; KirayaRegisterPage tab 'Agreement (har mahine)'.
 - Tests: test_p24b_kiraya_agreement.py (3), T1 test_p24b_t1_iter433.py (11).
+
+## 2026-12-08 — Phase 2.5 Fee Register (Preview)
+- backend/fee_register.py + routers/fee_register.py (11 routes, operations.fee_register.*): fee entry is itself the bill (source fee_entry, fee_work, fee_tds_percent, fee_tds_expected; supplier_invoice_no = consultant bill no); edit with reason via agreements.rewrite_bill; Fee agreements on agreements engine (FA).
+- agreements.py refactor: amounts / one_line_bill / rewrite_bill shared; backup includes agreements collection.
+- corrections + transactions: fee_entry bills locked from bill page edit/adjustment. PENDING_LIGHT_KEYS + source, agreement_id, agreement_model (T1 fix) so Checking Edit goes to the source screen.
+- Frontend: pages/FeeRegisterPage.js, components/fees/FeeEntries.jsx + FeeForm.jsx, trips/BillSourceCard.jsx (BillDetailPage + CheckingPage), AgreementsPanel ?agreement= deep link, GST prefill in rate box.
+- Tests: test_p25_fee_register.py (3), T1 test_p25_t1_iter434.py (8).

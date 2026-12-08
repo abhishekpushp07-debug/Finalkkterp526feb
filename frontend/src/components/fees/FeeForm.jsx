@@ -38,7 +38,7 @@ export const FeeForm = ({ open, entry, parties, sites, rights, onClose, onSaved 
       toast.success(res.message); onSaved();
     } catch (e) { toast.error(errText(e, 'Fee entry save nahi hui')); } finally { setSaving(false); }
   };
-  const input = (k, props) => <input className={fieldClass} value={f[k]} onChange={e => set({ [k]: e.target.value })} data-testid={`fe-${k.replace('_', '-')}`} {...props} />;
+  const input = (k, props) => <input className={fieldClass} value={f[k]} onChange={e => set({ [k]: e.target.value })} data-testid={`fe-${k.replaceAll('_', '-')}`} {...props} />;
   const can = entry ? rights.edit && rights.bill : rights.create && rights.bill;
   return (
     <ReportModal open={open} onClose={onClose} size="lg" testId="fe-form-modal" subtitle="Fee Register" title={entry ? `${entry.bill_no} · fee entry` : 'Nayi fee entry'}>

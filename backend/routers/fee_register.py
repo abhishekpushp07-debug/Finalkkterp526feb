@@ -20,7 +20,7 @@ class FeeBody(BaseModel):
     amount: float = Field(gt=0, allow_inf_nan=False)
     gst_percent: float = Field(default=0, ge=0, le=28, allow_inf_nan=False)
     tds_percent: float = Field(default=0, ge=0, le=30, allow_inf_nan=False)
-    party_bill_no: str | None = Field(default="", max_length=80)
+    party_bill_no: str | None = Field(default="", max_length=40)
     remarks: str | None = Field(default="", max_length=1000)
     reason: str | None = Field(default="", max_length=600)
 

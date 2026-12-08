@@ -1,0 +1,3 @@
+[
+  {"match": ["components/govt/GovtForm.jsx", "GovtForm|", "onClick={save}"], "decision": {"permission": "finance.bill.create"}}
+]
