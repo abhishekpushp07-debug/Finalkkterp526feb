@@ -35,6 +35,7 @@ SECTIONS = {
     "Settings & Access": ("admin.user", "admin.employee_tracking", "audit.history", "operations.saved_filters", "operations.support"),
 }
 # Whoever may add or edit entries of these sections also needs the lists the forms read (party, item, unit, category, site).
+OWN_TICK = ("operations.labour_deal",)   # owner rule 1F.5: only its own part tick gives it, never the section-wide tick
 ENTRY_SECTIONS = ("Challans", "Bills", "Payments", "Receipts & Income", "Expenses & Daily Kharch", "Stock & Transfers", "P2", "Work Programme")
 FORM_LISTS = ("masters.party.view", "masters.item.view", "masters.unit.view", "masters.item_category.view", "masters.site.view", "masters.bank.view",
               "masters.party_type.view", "masters.bill_type.view", "masters.payment_type.view", "masters.expense_category.view", "masters.vehicle.view",
@@ -84,7 +85,7 @@ def layout():
     out = []
     for name, features in SECTIONS.items():
         parts = [{"key": feature, "label": part_label(feature), "columns": _columns((feature,))} for feature in features]
-        out.append({"section": name, "columns": _columns(features), "parts": [p for p in parts if any(p["columns"].values())],
+        out.append({"section": name, "columns": _columns(tuple(f for f in features if f not in OWN_TICK)), "parts": [p for p in parts if any(p["columns"].values())],
                     "needs": [k for k in FORM_LISTS if k in CATALOG] if name in ENTRY_SECTIONS else []})
     return out
 
@@ -96,7 +97,7 @@ def implied_keys(keys):
     """Dependent permissions travel together: Add/Edit of an entry section brings the lists its forms read; Dashboard brings the person's own widget choice."""
     global _ENTRY_KEYS
     if _ENTRY_KEYS is None:
-        _ENTRY_KEYS = {k for row in layout() if row["section"] in ENTRY_SECTIONS for col in ("add", "edit") for k in row["columns"][col]}
+        _ENTRY_KEYS = {k for row in layout() if row["section"] in ENTRY_SECTIONS for p in [row, *row["parts"]] for col in ("add", "edit") for k in p["columns"][col]}
     have = set(keys)
     out = {k for k in FORM_LISTS if k in CATALOG} if _ENTRY_KEYS & have else set()
     if have & {"reports.dashboard.view", "reports.kpi.view"}:

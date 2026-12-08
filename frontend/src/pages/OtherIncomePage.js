@@ -73,7 +73,7 @@ const OtherIncomePage = () => {
       await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
       load();
-    } catch (e) { if (e.response) saveKey.current = crypto.randomUUID(); toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Failed'); }
+    } catch (e) { if (e.response && e.response.status !== 423) saveKey.current = crypto.randomUUID(); toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Failed'); }
     finally { setSaving(false); }
   };
 

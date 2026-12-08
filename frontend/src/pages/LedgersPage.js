@@ -369,7 +369,7 @@ const LedgersPage = () => {
   // ── Export: the screen's own cards and rows. PDF = print page, Excel = same order. ──
   const exportRows = async () => {
     const total = ledger.total_entries ?? ledger.entries?.length ?? 0;
-    if (total <= (ledger.entries?.length || 0)) return ledger.entries || [];
+    if (!newestRef.current && total <= (ledger.entries?.length || 0)) return ledger.entries || [];
     const rows = [];
     for (let page = 1; rows.length < total; page += 1) {
       const r = await ledgerAPI.getPartyLedger(appliedFilters.partyId, { ...appliedFilters.params, page, page_size: 10000 });
