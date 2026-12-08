@@ -12,7 +12,7 @@ import { AdvanceDialogs } from '../components/AdvanceDialogs';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { RejectedBadges } from '../components/RejectedBadge';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
-import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { useFormPhotos } from '../components/documents/FormPhotos';
 import { toast } from 'sonner';
 import { todayIST } from '../utils/istDate';
 

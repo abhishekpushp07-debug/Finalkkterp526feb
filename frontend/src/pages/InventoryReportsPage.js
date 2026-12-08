@@ -2,20 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { inventoryAPI, formatCurrency, formatRate, formatQty } from '../services/api';
-import { 
-  ArrowLeft, Package, BarChart3, Loader2, Download, Filter,
-  TrendingUp, TrendingDown, ArrowLeftRight, FileSpreadsheet, IndianRupee
-} from 'lucide-react';
+import { ArrowLeft, Package, Loader2, Download, TrendingUp, TrendingDown, ArrowLeftRight, IndianRupee } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
-import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
-import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 // Stock Valuation Report Tab
 const ValuationReportTab = ({ sites }) => {

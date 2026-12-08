@@ -38,17 +38,6 @@ def cache_get(company_id: str, path: str, params: dict):
         del _cache[key]
     return None, False
 
-def cache_put(company_id: str, path: str, params: dict, value, ttl_sec: int = 30):
-    """Store value with TTL. Evicts oldest if over capacity."""
-    from feature_flags import flag_enabled
-    if not flag_enabled("hot_cache_v1"):
-        return
-    key = _make_key(company_id, path, params)
-    _cache[key] = (value, time.time() + ttl_sec)
-    _cache.move_to_end(key)
-    while len(_cache) > _MAX_ENTRIES:
-        _cache.popitem(last=False)
-
 def cache_invalidate_company(company_id: str):
     """Invalidate all entries for a company (call after writes)."""
     from deps import SERVICE_ROLE

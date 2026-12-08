@@ -2,16 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
-import {
-  ClipboardCheck, Plus, ArrowLeft, Check, X, Loader2,
-  AlertTriangle, ChevronDown, ChevronRight, PackageCheck, Filter
-} from 'lucide-react';
+import { ClipboardCheck, Plus, ArrowLeft, Check, X, Loader2, AlertTriangle, ChevronRight, PackageCheck, Filter } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import { ReportModal } from '../components/ReportModal.jsx';
+import { FloatCard } from '../components/Theme.jsx';
 import { RejectedBadges } from '../components/RejectedBadge';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';

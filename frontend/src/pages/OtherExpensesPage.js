@@ -8,7 +8,6 @@ import { Input } from '../components/ui/input';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { todayIST } from '../utils/istDate';
 
 const API = '';

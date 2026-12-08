@@ -1034,13 +1034,6 @@ async def ceo_audit_log(
 # C1: COMPANIES LIST FILTERS (active/disabled/archived)
 # ═══════════════════════════════════════════════════════════════════════════
 
-def _build_status_filter(status_filter: str) -> dict:
-    if status_filter == "active":    return {"ceo_status": {"$ne": "disabled"}, "$or": [{"ceo_status":{"$exists":False}},{"ceo_status":{"$ne":"archived"}}]}
-    if status_filter == "disabled":  return {"ceo_status": "disabled"}
-    if status_filter == "archived":  return {"ceo_status": "archived"}
-    return {}  # all
-
-
 # ═══════════════════════════════════════════════════════════════════════════
 # C2: BROADCAST MESSAGES — styled, targeted, audited
 # ═══════════════════════════════════════════════════════════════════════════

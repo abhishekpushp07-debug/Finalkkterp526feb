@@ -11,7 +11,6 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { SmartItemSelector, StockUnitSelect } from '../components/SmartSelectors';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { VehicleFuelFields } from '../components/VehicleFuelFields';
 import { ServerSelect } from '../components/ServerSelect';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';

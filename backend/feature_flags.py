@@ -75,13 +75,8 @@ FLAG_REGISTRY: dict = {
     # ── Batch 13-15 Fix ────────────────────────────────────────────────────────
     "PROFIT_SETTINGS_RECONCILIATION_SAFE_V2":("ENABLED",  "profit-settings/reconciliation: .get('diagnostic',{}) instead of KeyError→520", "2025-12-01"),
     # ── Dashboard Widgets (Feb 2026) ─────────────────────────────────────────
-    "FF_DASH_WIDGET1_V2":                 ("DISABLED", "Widget-1 Site Summary v2: new /api/dashboard/company-report/widget1_site_summary_v2 endpoint. Rollback = disable flag.", "2026-02-28"),
     "FF_DASH_SUMMARY_V1":                 ("ENABLED", "Summary Card v1: /api/dashboard/company-report/summary_v1 — canonical Part-B wrapper. Rollback = disable flag.", "2026-02-28"),
     "FF_DASH_CURRENT_STATUS_V1":           ("DISABLED", "Alias for Part-B Summary: GET /api/dashboard/company-report/current_status_v1. Rollback=disable flag.", "2026-02-28"),
-    "FF_DASH_CURRENT_STATUS_CONTRACT_V1": ("DISABLED", "Contract registry for current_status_v1: GET /api/dashboard/company-report/current_status_contract_v1. Rollback=disable flag.", "2026-02-28"),
-    "FF_DASH_CURRENT_STATUS_REGISTRY_V1": ("DISABLED", "Current Status UI Registry v1: /api/dashboard/company-report/current_status_registry_v1. Rollback=disable flag.", "2026-02-28"),
-    "FF_DASH_CURRENT_STATUS_V2":          ("DISABLED", "Current Status v2 skeleton: GET /api/dashboard/company-report/current_status_v2. Born-versioned, formula-safe. Rollback=disable flag.", "2026-02-28"),
-    "FF_DASH_CURRENT_STATUS_CONTRACT_V2": ("DISABLED", "Contract registry for current_status_v2: GET /api/dashboard/company-report/current_status_contract_v2. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
 
     # ── Company Insights (Feb 2026) ──────────────────────────────────────────
     "FF_DASH_INSIGHTS_V1":               ("ENABLED", "Company Insights v1: GET /api/dashboard/company-insights/insights_v1. Born-versioned KPI module. Rollback=disable flag.", "2026-02-28"),
@@ -258,12 +253,6 @@ def flag_enabled(flag_name: str, company_id: str = None) -> bool:
     return False
 
 
-def flag_is_shadow(flag_name: str) -> bool:
-    """Returns True if flag is in SHADOW mode (run both, log diff)."""
-    entry = FLAG_REGISTRY.get(flag_name)
-    return entry is not None and entry[0] == "SHADOW"
-
-
 def flag_state(flag_name: str) -> str:
     """Return raw state string: DISABLED/SHADOW/CANARY/ENABLED."""
     entry = FLAG_REGISTRY.get(flag_name)
@@ -284,11 +273,3 @@ def get_flag_status() -> dict:
         for flag, entry in FLAG_REGISTRY.items()
     }
 
-
-def require_not_frozen(module_name: str):
-    """Raise an error if module is frozen. Call at the top of any mutation."""
-    if is_frozen(module_name):
-        raise PermissionError(
-            f"Module '{module_name}' is in the FREEZE LIST. "
-            f"No changes allowed. See /app/memory/ABSOLUTE_RULES.md"
-        )

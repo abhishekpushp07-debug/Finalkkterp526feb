@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, BarChart3 } from 'lucide-react';
 import { PALETTE, FloatCard, PageWrapperWide } from './Theme.jsx';

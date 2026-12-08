@@ -42,16 +42,6 @@ async def _event_allowed(loan, event_date, bank_id):
 
 # ── Schedule helpers ──────────────────────────────────────────────────────────
 
-def _calc_interest(ps: date, pe: date, principal: float, rate: float, conv: str) -> float:
-    return period_interest(ps, pe, principal, rate, conv)
-
-
-def _outstanding_fn(disbs, pays, principal):
-    def fn(d: date) -> float:
-        return float(outstanding_at(d, disbs, pays, principal))
-    return fn
-
-
 async def ensure_schedule(loan_id: str, cid: str) -> int:
     loan = await db.loans_v2.find_one({"id": loan_id, "company_id": cid}, {"_id": 0})
     if not loan or loan.get("status") != "active":

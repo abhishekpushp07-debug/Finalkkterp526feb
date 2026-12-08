@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency } from '../services/api';
 import { ClipboardList, ArrowRight, AlertTriangle, CheckCircle, Clock, Loader2, BarChart3, Settings, Building2, Package } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 const API = '';

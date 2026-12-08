@@ -12,7 +12,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartSupplierSelector, SmartUnitSelector } from '../components/SmartSelectors';
 import { VehicleNoField } from '../components/entry/ChallanNumbers';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';

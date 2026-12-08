@@ -234,8 +234,3 @@ def get_shadow_metrics() -> dict:
         }
     return result
 
-
-def is_gate_passed(rpt_id: str, min_runs: int = 100) -> bool:
-    """Check if this endpoint has passed the shadow gate (0 mismatches over min_runs)."""
-    m = _metrics.get(rpt_id, {})
-    return m.get("runs", 0) >= min_runs and m.get("mismatches", 0) == 0

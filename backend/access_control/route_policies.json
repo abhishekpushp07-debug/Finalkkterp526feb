@@ -598,39 +598,6 @@
   "action": "view",
   "endpoint": "routers.company_insights.insights_v1"
  },
- "GET /api/dashboard/company-report/current_status_contract_v1": {
-  "kind": "business",
-  "permission": "reports.dashboard.view",
-  "legacy_permissions": [
-   "report_view"
-  ],
-  "module": "reports",
-  "feature": "dashboard",
-  "action": "view",
-  "endpoint": "routers.dashboard_widgets.dashboard_current_status_contract_v1"
- },
- "GET /api/dashboard/company-report/current_status_contract_v2": {
-  "kind": "business",
-  "permission": "reports.dashboard.view",
-  "legacy_permissions": [
-   "report_view"
-  ],
-  "module": "reports",
-  "feature": "dashboard",
-  "action": "view",
-  "endpoint": "routers.dashboard_widgets.dashboard_current_status_contract_v2"
- },
- "GET /api/dashboard/company-report/current_status_registry_v1": {
-  "kind": "business",
-  "permission": "reports.dashboard.view",
-  "legacy_permissions": [
-   "report_view"
-  ],
-  "module": "reports",
-  "feature": "dashboard",
-  "action": "view",
-  "endpoint": "routers.dashboard_widgets.dashboard_current_status_registry_v1"
- },
  "GET /api/dashboard/company-report/current_status_v1": {
   "kind": "business",
   "permission": "reports.dashboard.view",
@@ -642,17 +609,6 @@
   "action": "view",
   "endpoint": "routers.dashboard_widgets.dashboard_current_status_v1"
  },
- "GET /api/dashboard/company-report/current_status_v2": {
-  "kind": "business",
-  "permission": "reports.dashboard.view",
-  "legacy_permissions": [
-   "report_view"
-  ],
-  "module": "reports",
-  "feature": "dashboard",
-  "action": "view",
-  "endpoint": "routers.dashboard_widgets.dashboard_current_status_v2"
- },
  "GET /api/dashboard/company-report/summary_v1": {
   "kind": "business",
   "permission": "reports.dashboard.view",
@@ -663,17 +619,6 @@
   "feature": "dashboard",
   "action": "view",
   "endpoint": "routers.dashboard_widgets.dashboard_summary_v1"
- },
- "GET /api/dashboard/company-report/widget1_site_summary_v2": {
-  "kind": "business",
-  "permission": "reports.dashboard.view",
-  "legacy_permissions": [
-   "report_view"
-  ],
-  "module": "reports",
-  "feature": "dashboard",
-  "action": "view",
-  "endpoint": "routers.dashboard_widgets.widget1_site_summary_v2"
  },
  "GET /api/dashboard/recent-activity": {
   "kind": "business",

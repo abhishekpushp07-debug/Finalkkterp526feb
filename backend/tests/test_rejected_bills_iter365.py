@@ -19,7 +19,7 @@ MONEY = ["/reports/financial/summary", "/reports/financial/bills-analysis", "/re
          "/reports/parties/supplier-analysis", "/reports/parties/subcontractor-analysis", "/reports/parties/labour-contractor-analysis",
          "/reports/parties/outstanding-summary", "/reports/projects/cost-analysis",
          "/reports/projects/site-performance", "/outstanding/payables", "/dashboard/company-report/summary_v1",
-         "/dashboard/company-report/current_status_v2", "/dashboard/company-insights/insights_v1"]
+         "/dashboard/company-insights/insights_v1"]
 CONTROL = ["/reports/operations/checking-status"]
 
 

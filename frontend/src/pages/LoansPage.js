@@ -2,12 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { loanAPI, formatCurrency, formatDate } from '../services/api';
-import {
-  Plus, Landmark, ChevronDown, ChevronUp, Pencil, Check, X, ArrowLeft,
-  DollarSign, Calendar, TrendingDown, AlertCircle, Loader2,
-  CreditCard, FileText, Clock, RefreshCw, Building2
-} from 'lucide-react';
+import { loanAPI } from '../services/api';
+import { Plus, Landmark, Pencil, Check, ArrowLeft, DollarSign, Calendar, AlertCircle, Loader2, CreditCard, FileText, RefreshCw, Building2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';

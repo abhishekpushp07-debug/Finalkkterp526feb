@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from '../services/managedAxios';
-import { Loader2, MessageSquare, Send, ChevronDown, ChevronUp,
-  AlertCircle, CheckCircle, Clock, X, Plus, Filter, RefreshCw } from 'lucide-react';
+import { Loader2, MessageSquare, Send, ChevronDown, ChevronUp, Plus, RefreshCw } from 'lucide-react';
 import { C } from '../components/CeoLayout';
 
 const API = '';

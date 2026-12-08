@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
 import { RefreshCw, Play, CheckCircle, XCircle, Clock, AlertTriangle, Activity, Timer, TrendingUp, Shield } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;

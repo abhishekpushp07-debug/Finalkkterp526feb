@@ -5,9 +5,7 @@ import { billAPI, formatDate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { isSettlementParty } from '../components/ledger/settlementParty';
 import { useBillTypes } from '../hooks/useMasterTypes';
-import { 
-  ArrowLeft, Edit, Calendar, MapPin, User, FileText, Link2
-} from 'lucide-react';
+import { ArrowLeft, Edit, Calendar, MapPin, User, Link2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';

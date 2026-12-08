@@ -12,7 +12,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { RejectedBadges } from '../components/RejectedBadge';
 import { useAuth } from '../context/AuthContext';
 import { useWalletKharchCategories } from '../components/wallet/KharchCategoryPicker';

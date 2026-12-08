@@ -521,44 +521,6 @@ async def recalc_executed_from_inventory(site_id: str, user: dict = Depends(get_
     return {"message": "Executed materials reconciled from net consumption only", "updated": updated}
 
 
-async def _retired_receipts_as_execution(site_id, user):
-    """Auto-recalc executed from ERP inventory consumption/issue transactions (READ-ONLY)."""
-    cid = user["company_id"]
-    # Read stock_transactions for this site (consumption, grn, bill_receive)
-    txns = await db.stock_transactions.find(
-        counting({"company_id": cid, "site_id": site_id, "txn_type": {"$in": ["consumption", "bill_receive", "grn_receive"]}}),
-        {"_id": 0}
-    ).to_list(None)
-    # Aggregate by item
-    item_usage = {}
-    for txn in txns:
-        for ti in txn.get("items", []):
-            iname = ti.get("item_name", "")
-            iid = ti.get("item_id", "")
-            k = iid or iname
-            if k not in item_usage:
-                item_usage[k] = {"item_name": iname, "qty": 0, "amt": 0}
-            item_usage[k]["qty"] += abs(ti.get("quantity", 0))
-            item_usage[k]["amt"] += abs(ti.get("quantity", 0)) * ti.get("rate", 0)
-    # Get all material plans for this site to match stage+item
-    plans = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
-    updated = 0
-    for p in plans:
-        k = p.get("item_id") or p.get("item_name")
-        usage = item_usage.get(k)
-        if usage:
-            await db.wp_stage_material_exec.update_one(
-                {"company_id": cid, "stage_id": p["stage_id"], "item_id": k},
-                {"$set": {"company_id": cid, "site_id": site_id, "stage_id": p["stage_id"],
-                          "item_id": k, "item_name": usage["item_name"],
-                          "executed_qty": round(usage["qty"], 3), "executed_amt": round(usage["amt"], 2),
-                          "source": "auto", "as_of_date": _now(), "updated_at": _now()}},
-                upsert=True
-            )
-            updated += 1
-    return {"message": f"Recalculated executed for {updated} materials from inventory", "updated": updated}
-
-
 @router.post("/materials/manual-executed")
 async def manual_executed_entry(req: ManualExecuted, user: dict = Depends(get_current_user)):
     """Manual executed entry (fallback when inventory data not available)."""
@@ -609,38 +571,6 @@ async def site_achieved_suggestion(site_id: str, item_id: str, stage_id: Optiona
             "suggested_qty": round(sum(row["quantity"] for row in rows), 4),
             "suggested_amt": round(sum(row["value"] for row in rows), 2),
             "qty_source": "net_material_consumption", "excluded": ["receipts", "transfers", "cash_payments"]}
-
-
-async def _retired_all_movements_as_achievement(site_id, item_id, stage_id, month_from, month_to, user):
-    """Suggest achieved qty for a site+item+stage from inventory movements (stage-tagged)."""
-    cid = user["company_id"]
-    q = {"company_id": cid, "site_id": site_id}
-    if month_from:
-        q["txn_date"] = {"$gte": month_from}
-    if month_to:
-        q.setdefault("txn_date", {})["$lte"] = month_to + "-31"
-    txns = await db.stock_transactions.find(counting(q), {"_id": 0}).to_list(None)
-    total_qty = 0
-    total_amt = 0
-    for txn in txns:
-        for ti in txn.get("items", []):
-            # Match item
-            if ti.get("item_id") != item_id and ti.get("item_name") != item_id:
-                continue
-            # Match stage if specified — use wp_stage_id tag on the line item
-            if stage_id:
-                item_stage = ti.get("wp_stage_id") or txn.get("wp_stage_id")
-                if item_stage and item_stage != stage_id:
-                    continue  # Skip items tagged to different stage
-            qty = abs(ti.get("quantity", 0))
-            total_qty += qty
-            total_amt += qty * ti.get("rate", 0)
-    return {
-        "item_id": item_id, "site_id": site_id, "stage_id": stage_id,
-        "suggested_qty": round(total_qty, 3),
-        "suggested_amt": round(total_amt, 2),
-        "qty_source": "site_stage_movements" if stage_id else "site_movements",
-    }
 
 
 @router.get("/helpers/latest-rate")

@@ -29,8 +29,6 @@ def test_current_status(owner):
     assert s.status_code == 200 and not s.json().get("error")
     p = owner.get(f"{D}/current_status_v1", params={"site_id": "all", "party_type": "supplier", "from_date": "2026-04-01", "to_date": "2027-03-31"}, timeout=200)
     assert p.status_code == 200 and not p.json().get("error")
-    reg = owner.get(f"{D}/current_status_registry_v1", timeout=120)
-    assert reg.status_code == 200, reg.text[:200]
 
 
 # detailed-analysis for ST7301 and WA2606

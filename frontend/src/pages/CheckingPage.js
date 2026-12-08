@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo, useDeferredValue, memo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useDeferredValue, memo } from 'react';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { useAuth } from '../context/AuthContext';
 import { checkingAPI, formatCurrency, formatDate, formatRate } from '../services/api';
@@ -9,12 +9,7 @@ import { EntryFields } from '../components/checking/EntryFields';
 import { ScBillFacts } from '../components/labour/subcontract/ScBillFacts';
 import { EntryChanges } from '../components/checking/EntryChanges';
 import { ReceiptCheckDetail } from '../components/checking/ReceiptCheckDetail';
-import {
-  CheckCircle, XCircle, AlertCircle, FileText, Receipt,
-  CreditCard, Wallet, Clock, Filter, Timer, Search,
-  Building2, MapPin, User, Package, ChevronDown, Loader2,
-  ShieldCheck, Flag, Edit3, RotateCcw, FolderOpen, ArrowUpDown
-} from 'lucide-react';
+import { CheckCircle, XCircle, AlertCircle, FileText, Receipt, CreditCard, Wallet, Clock, Filter, Timer, Search, Building2, MapPin, User, ChevronDown, Loader2, ShieldCheck, Flag, Edit3, FolderOpen, ArrowUpDown } from 'lucide-react';
 import { TdsPartsCard } from '../components/payments/TdsPartsCard';
 import { TdsChip, hasTds, kindOf, rupees } from '../components/payments/TdsChip';
 import { Button } from '../components/ui/button';
@@ -25,7 +20,7 @@ import { toast } from 'sonner';
 import { useSite } from '../context/SiteContext';
 import { Input } from '../components/ui/input';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FloatCard } from '../components/Theme.jsx';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { PHOTO_MODULES } from '../services/documentPipeline';
 import { DriveFilePeek } from '../components/drive/DriveFilePeek';

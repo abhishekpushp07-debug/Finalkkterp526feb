@@ -38,37 +38,6 @@ async def build_site_map(cid):
     return {s["id"]: s["name"] for s in sites}
 
 
-async def build_party_map(ids):
-    if not ids: return {}
-    docs = await db.parties.find({"id": {"$in": list(ids)}}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(2000)
-    return {d["id"]: d for d in docs}
-
-
-async def _enrich(doc, cid, site_map=None):
-    if site_map and doc.get("site_id"):
-        doc["site_name"] = site_map.get(doc["site_id"], "—")
-    elif doc.get("site_id"):
-        s = await db.sites.find_one({"id": doc["site_id"]}, {"_id": 0, "name": 1})
-        doc["site_name"] = s["name"] if s else "—"
-    if doc.get("party_id"):
-        p = await db.parties.find_one({"id": doc["party_id"]}, {"_id": 0, "name": 1, "party_type": 1, "phone": 1})
-        if p:
-            doc["party_name"]         = p["name"]
-            doc["party_type_display"] = (p.get("party_type") or "").replace("_", " ").title()
-    if doc.get("bank_account_id"):
-        b = await db.bank_accounts.find_one({"id": doc["bank_account_id"]}, {"_id": 0, "bank_name": 1, "account_no": 1})
-        doc["bank_display"] = f"{b['bank_name']} ···{str(b.get('account_no',''))[-4:]}" if b else None
-    if doc.get("checked_by"):
-        u = await db.users.find_one({"id": doc["checked_by"]}, {"_id": 0, "name": 1})
-        doc["checked_by_name"] = u["name"] if u else None
-    return doc
-
-
-async def _summary_amount(q, coll, field):
-    agg = await coll.aggregate([{"$match": q}, {"$group": {"_id": None, "t": {"$sum": f"${field}"}}}]).to_list(1)
-    return round(agg[0]["t"] if agg else 0, 2)
-
-
 # ── 1. BILLS ─────────────────────────────────────────────────────────────────
 # Canonical: bills.bill_date, grand_total (with tax/discount), excludes site_transfer for P&L
 @router.get("/bills")

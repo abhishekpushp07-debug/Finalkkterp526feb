@@ -3,15 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI } from '../services/api';
-import { 
-  ArrowLeft, Plus, Trash2, Save, Loader2, AlertCircle, Upload
-} from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Save, Loader2 } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Switch } from '../components/ui/switch';
-import { Textarea } from '../components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -22,7 +19,6 @@ import {
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartPartySelector, SmartUnitSelector } from '../components/SmartSelectors';
 import { CompanyChallanNoField, SystemChallanNoField, VehicleNoField, ChallanWarningDialog, challanWarning } from '../components/entry/ChallanNumbers';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { partyTypeAPI } from '../services/api';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert, OUTSIDE_LINE_TEXT } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';

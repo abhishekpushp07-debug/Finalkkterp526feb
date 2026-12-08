@@ -9,19 +9,13 @@ import { groupSum, segmentRows } from '../components/reports/siteSegments';
 import { useSearchParams } from 'react-router-dom';
 import { reportsAPI, formatCurrency, formatDate } from '../services/api';
 import { formatReportMoney } from '../services/reportMoney';
-import { usePartyTypes } from '../hooks/useMasterTypes';
-import { 
-  BarChart3, TrendingUp, TrendingDown, DollarSign, FileText, 
-  CreditCard, Wallet, Landmark, CheckCircle, AlertCircle,
-  Filter, ChevronDown, ChevronUp, Download
-} from 'lucide-react';
+import { TrendingUp, DollarSign, FileText, CreditCard, Wallet, Landmark, CheckCircle, Filter, ChevronDown, ChevronUp, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../components/ui/select';
 import { toast } from 'sonner';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { todayIST } from '../utils/istDate';
 
 const REPORT_SECTIONS = [

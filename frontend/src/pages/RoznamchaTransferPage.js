@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import { Send, Loader2, ArrowRight, Wallet } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -8,7 +7,6 @@ import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { todayIST } from '../utils/istDate';
 import { RejectedNote } from '../components/checking/CheckStatusBadge';
 

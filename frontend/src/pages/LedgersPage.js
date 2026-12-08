@@ -4,12 +4,7 @@ import { useSite } from '../context/SiteContext';
 import { ledgerAPI, formatDate, formatRate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { usePartyTypes } from '../hooks/useMasterTypes';
-import {
-  BookOpen, ArrowUpRight, ArrowDownRight, Loader2,
-  FileSpreadsheet, FileText, Filter, CalendarDays, X,
-  TrendingUp, TrendingDown, ChevronDown, ChevronUp,
-  ChevronRight, RotateCcw, AlertCircle, Package
-} from 'lucide-react';
+import { BookOpen, ArrowUpRight, ArrowDownRight, Loader2, FileSpreadsheet, FileText, Filter, CalendarDays, TrendingUp, TrendingDown, ChevronDown, ChevronUp, ChevronRight, RotateCcw, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';

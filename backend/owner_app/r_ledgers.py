@@ -89,10 +89,6 @@ async def ledger(ask):
 
 # ── Monthly Lender Statements ──
 
-def short_month(month):
-    return b.fmt(month, "month")
-
-
 def banner(data, meta):
     saved, schedule = data.get("saved"), meta.get("schedule") or ""
     if data.get("in_progress"):

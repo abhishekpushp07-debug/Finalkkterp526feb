@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from '../services/managedAxios';
-import { Loader2, RefreshCw, Check, AlertTriangle, Clock, XCircle, TrendingUp } from 'lucide-react';
+import { Loader2, RefreshCw, Check, Clock, XCircle, TrendingUp } from 'lucide-react';
 import { C } from '../components/CeoLayout';
 
 const API = '';

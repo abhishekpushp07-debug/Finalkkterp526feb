@@ -65,31 +65,6 @@ async def _site_map(company_id: str) -> dict:
     return {s["id"]: s for s in sites}
 
 
-async def _project_map(company_id: str) -> dict:
-    projects = await db.projects.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1, "work_order_value": 1}).to_list(100)
-    return {p["id"]: p for p in projects}
-
-
-def _group_by(items, key, amount_key="total_amount"):
-    groups = defaultdict(lambda: {"count": 0, "amount": 0})
-    for item in items:
-        k = item.get(key, "unknown")
-        groups[k]["count"] += 1
-        val = item.get(amount_key, 0)
-        if isinstance(val, (int, float)):
-            groups[k]["amount"] += val
-    return dict(groups)
-
-
-def _monthly_bucket(items, date_key, amount_key="total_amount"):
-    buckets = defaultdict(float)
-    for item in items:
-        month = (item.get(date_key) or "")[:7]
-        if month:
-            buckets[month] += item.get(amount_key, 0)
-    return [{"month": k, "amount": v} for k, v in sorted(buckets.items())]
-
-
 def _safe_div(a, b):
     return round(a / b, 2) if b else 0
 

@@ -4,16 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import { paymentAPI, formatDate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { isSettlementParty } from '../components/ledger/settlementParty';
-import { 
-  ArrowLeft, CreditCard, Edit, MapPin, User, Calendar, 
-  Landmark, Banknote, Loader2, FileText
-} from 'lucide-react';
+import { ArrowLeft, Edit, MapPin, User, Calendar, Landmark, Banknote, Loader2, FileText } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { CashWalletCard } from '../components/wallet/CashWalletCard';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { CancelPaymentDialog } from '../components/wallet/CancelPaymentDialog';

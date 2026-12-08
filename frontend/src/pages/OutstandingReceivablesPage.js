@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
-import { outstandingAPI, formatCurrency, formatDate, partyTypeAPI } from '../services/api';
-import {
-  Loader2, Filter, TrendingUp, Plus, X, Search, Phone
-} from 'lucide-react';
+import { outstandingAPI, formatCurrency, partyTypeAPI } from '../services/api';
+import { Loader2, Filter, TrendingUp, Plus, X, Search } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -11,7 +9,6 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
-import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 const OutstandingReceivablesPage = () => {

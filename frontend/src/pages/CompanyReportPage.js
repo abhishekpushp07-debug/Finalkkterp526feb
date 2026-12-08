@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import { useAuth } from '../context/AuthContext';
@@ -28,11 +28,6 @@ import { DrillSideLines } from '../components/reports/DrillSideLines';
 import { CardBaakiBlock, CardBaakiModal, useCardBaaki } from '../components/reports/CardBaaki';
 import { CardCumulativeBlock, CardCumulativeModal } from '../components/reports/CardCumulative';
 
-// CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
-const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
-const LazyDebugSpecPanel = _isDebug ? lazy(() => import('../components/debug/DebugSpecPanel').catch(() => ({ default: () => null }))) : () => null;
-const LazyBuildCoverageReport = { fn: null };
-if (_isDebug) { import('../utils/specCoverage').then(m => { LazyBuildCoverageReport.fn = m.buildCoverageReport; }).catch(() => {}); }
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -41,79 +36,6 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 // ── Endpoints: Current Status (alias for summary_v1) ──
 const CURRENT_STATUS_ENDPOINT = '/api/dashboard/company-report/current_status_v1';
 const FALLBACK_ENDPOINT = '/api/dashboard/company-report/summary_v1';
-const REGISTRY_ENDPOINT = '/api/dashboard/company-report/current_status_registry_v1';
-const REGISTRY_TIMEOUT_MS = 800;
-
-// ── Local default spec: matches current UI exactly (fallback if registry unavailable) ──
-const LOCAL_DEFAULT_SPEC = {
-  card: { id: 'current_status', title: 'Current Status', subtitle: 'Site Summary · Drilldown', icon: 'ActivityPulse', theme_hint: 'status' },
-  fields: [
-    { key: 'total_bill_value', label_en: 'Bills', format: 'money', order: 10, clickable: true, drilldown_key: 'bill_value' },
-    { key: 'non_supplier_cost', label_en: 'Non-supplier payments', format: 'money', order: 20, clickable: true, drilldown_key: 'non_supplier_cost' },
-    { key: 'other_cost', label_en: 'Other cost', format: 'money', order: 30, clickable: true, drilldown_key: 'other_cost' },
-    { key: 'pc_cost', label_en: 'PC', format: 'money', order: 35, clickable: true, drilldown_key: 'pc_cost' },
-    { key: 'transfer_kharcha', label_en: 'Site transfer kharcha', format: 'money', order: 55, clickable: true, drilldown_key: 'transfer_kharcha' },
-    { key: 'transfer_income', label_en: 'Site transfer income', format: 'money', order: 65, clickable: true, drilldown_key: 'transfer_income' },
-    { key: 'total_cost', label_en: 'Total expense excl suppl', format: 'money', order: 50, clickable: true, drilldown_key: 'total_cost' },
-    { key: 'supplier_payment', label_en: 'Supplier payment', format: 'money', order: 104, clickable: true, drilldown_key: 'supplier_payment', info_only: true },
-    { key: 'advance_to_supplier', label_en: 'Advance to Supplier', format: 'money', order: 15, clickable: true, drilldown_key: 'advance_to_supplier', info_only: true },
-    { key: 'total_expense', label_en: 'Total Expense', format: 'money', order: 60, clickable: true, drilldown_key: 'total_expense' },
-    { key: 'gross_received', label_en: 'Gross Received', format: 'money', order: 70, clickable: true, drilldown_key: 'gross_received' },
-    { key: 'cheque_received', label_en: 'Cheque Received', format: 'money', order: 80, clickable: true, drilldown_key: 'cheque_received' },
-    { key: 'income_from_source', label_en: 'Other Income', format: 'money', order: 90, clickable: true, drilldown_key: 'income_from_source' },
-    { key: 'status_value', label_en: 'Status', format: 'money', order: 100, clickable: false, drilldown_key: null },
-  ],
-};
-
-// ── CS5-S3: Spec drift guard — strict version + hash check ──
-const EXPECTED_SPEC_VERSION = '1.0.0';
-const EXPECTED_BASE_SPEC_HASH = 'sha256:6e52ec7108f294311fd9ff20cb4ee4feafdf357e3cfc207547784bd800d69d07';
-
-// ── CS5-S3: Tenant-safe registry cache (keyed by company, never localStorage) ──
-const _registryCacheByTenant = {};
-const _registryMetaByTenant = {};
-
-function clearRegistryCache(tenantKey) {
-  if (tenantKey) { delete _registryCacheByTenant[tenantKey]; delete _registryMetaByTenant[tenantKey]; }
-  else { Object.keys(_registryCacheByTenant).forEach(k => delete _registryCacheByTenant[k]); Object.keys(_registryMetaByTenant).forEach(k => delete _registryMetaByTenant[k]); }
-}
-
-function getRegistryMeta(tenantKey) {
-  return _registryMetaByTenant[tenantKey] || { used: false, hash: null, fetch_ms: null, source: 'local_default', tenant_key: tenantKey, expected_version: EXPECTED_SPEC_VERSION, expected_hash: EXPECTED_BASE_SPEC_HASH, received_hash: null, received_version: null };
-}
-
-async function fetchRegistrySafe(tenantKey) {
-  if (!tenantKey) return;
-  if (_registryCacheByTenant[tenantKey]) return; // already fetched for this tenant
-  const t0 = performance.now();
-  const baseMeta = { tenant_key: tenantKey, expected_version: EXPECTED_SPEC_VERSION, expected_hash: EXPECTED_BASE_SPEC_HASH };
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), REGISTRY_TIMEOUT_MS);
-  try {
-    const token = localStorage.getItem('token');
-    const res = await fetch(`${API}${REGISTRY_ENDPOINT}`, {
-      headers: { Authorization: token ? `Bearer ${token}` : '' },
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
-    const d = await res.json();
-    if (d.error || !d.effective_spec) {
-      _registryMetaByTenant[tenantKey] = { ...baseMeta, used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'disabled', received_hash: null, received_version: null };
-      return;
-    }
-    const receivedHash = d.base_spec_hash || '';
-    const receivedVersion = d.base_spec?.spec_version || d.effective_spec?.spec_version || '';
-    if (receivedVersion !== EXPECTED_SPEC_VERSION || receivedHash !== EXPECTED_BASE_SPEC_HASH) {
-      _registryMetaByTenant[tenantKey] = { ...baseMeta, used: false, hash: receivedHash.slice(0, 15), fetch_ms: Math.round(performance.now() - t0), source: 'mismatch', received_hash: receivedHash, received_version: receivedVersion };
-      return;
-    }
-    _registryCacheByTenant[tenantKey] = d.effective_spec;
-    _registryMetaByTenant[tenantKey] = { ...baseMeta, used: true, hash: receivedHash.slice(0, 15), fetch_ms: Math.round(performance.now() - t0), source: 'registry', received_hash: receivedHash, received_version: receivedVersion };
-  } catch {
-    clearTimeout(timer);
-    _registryMetaByTenant[tenantKey] = { ...baseMeta, used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'timeout', received_hash: null, received_version: null };
-  }
-}
 
 const SITE_PALETTE = [
   { bg: 'linear-gradient(145deg,#eff6ff,#dbeafe,#e0e7ff)', accent: '#3b82f6', shadow: '59,130,246' },
@@ -399,121 +321,12 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
   );
 };
 
-// ── CS5-S4: Spec Coverage Guard Panel (debug-only, inline) ──
-const CG = {
-  panel: { background: '#0f172a', borderRadius: 12, border: '1px solid #1e293b', fontFamily: 'ui-monospace, monospace', fontSize: 10, position: 'relative', zIndex: 9999, overflow: 'hidden' },
-  head: { padding: '8px 14px', background: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', userSelect: 'none' },
-  title: { fontSize: 10, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.08em', textTransform: 'uppercase' },
-  body: { padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 10 },
-  sec: { background: '#1e293b', borderRadius: 8, padding: '8px 10px' },
-  secT: { fontSize: 8, fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 },
-  row: { display: 'flex', justifyContent: 'space-between', padding: '2px 0', borderBottom: '1px solid rgba(255,255,255,0.03)' },
-  lbl: { color: '#64748b', fontSize: 9 },
-  val: { color: '#e2e8f0', fontSize: 9, fontWeight: 600, textAlign: 'right', maxWidth: '65%', wordBreak: 'break-all' },
-  tag: (c) => ({ display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 8, fontWeight: 700, color: c, background: `${c}15`, border: `1px solid ${c}30`, marginRight: 3, marginBottom: 2 }),
-  badge: (ok) => ({ display: 'inline-block', padding: '2px 10px', borderRadius: 12, fontSize: 10, fontWeight: 900, color: ok ? '#059669' : '#dc2626', background: ok ? '#f0fdf4' : '#fff1f2', border: `1px solid ${ok ? '#bbf7d0' : '#fecaca'}`, letterSpacing: '0.06em' }),
-};
-
-const CGRow = ({ l, v, vc }) => <div style={CG.row}><span style={CG.lbl}>{l}</span><span style={{ ...CG.val, ...(vc ? { color: vc } : {}) }}>{v}</span></div>;
-
-const CoverageGuardPanel = ({ report, tenantKey, effectiveSource, registryDebug }) => {
-  const [open, setOpen] = useState(true);
-  const r = report;
-  const c = r.counts || {};
-  return (
-    <div style={CG.panel} data-testid="coverage-guard-panel">
-      <div style={CG.head} onClick={() => setOpen(o => !o)} data-testid="coverage-guard-header">
-        <span style={CG.title}>CS5-S4 Spec Coverage Guard</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={CG.badge(r.status === 'OK')} data-testid="coverage-guard-status">{r.status}</span>
-          <span style={{ color: '#475569', fontSize: 12 }}>{open ? '\u25BC' : '\u25B6'}</span>
-        </span>
-      </div>
-      {open && (
-        <div style={CG.body}>
-          {/* Section 1: Spec Source */}
-          <div style={CG.sec}>
-            <p style={CG.secT}>1. Spec Source</p>
-            <CGRow l="Tenant" v={tenantKey || 'n/a'} />
-            <CGRow l="Used Spec Source" v={effectiveSource} vc={effectiveSource === 'REGISTRY' ? '#059669' : '#d97706'} />
-            <CGRow l="Expected Version" v={EXPECTED_SPEC_VERSION} />
-            <CGRow l="Expected Hash" v={EXPECTED_BASE_SPEC_HASH.slice(0, 28) + '...'} />
-            {registryDebug && <CGRow l="Received Version" v={registryDebug.received_version || 'n/a'} vc={registryDebug.received_version === EXPECTED_SPEC_VERSION ? '#059669' : '#dc2626'} />}
-            {registryDebug && <CGRow l="Received Hash" v={(registryDebug.received_hash || 'n/a').slice(0, 28) + '...'} vc={registryDebug.received_hash === EXPECTED_BASE_SPEC_HASH ? '#059669' : '#dc2626'} />}
-          </div>
-          {/* Section 2: Response Identifiers */}
-          <div style={CG.sec}>
-            <p style={CG.secT}>2. Response Identifiers</p>
-            <CGRow l="Response Version" v={r.observed?.version || 'n/a'} />
-            <CGRow l="Active Sites" v={r.observed?.activeSites ?? 'n/a'} />
-            <CGRow l="Drilldown Fields" v={r.observed?.hasDrilldownFields ? 'present' : 'missing'} vc={r.observed?.hasDrilldownFields ? '#059669' : '#dc2626'} />
-            <CGRow l="Drilldown Base" v={r.observed?.hasDrilldownBase ? 'present' : 'missing'} vc={r.observed?.hasDrilldownBase ? '#059669' : '#dc2626'} />
-          </div>
-          {/* Section 3: Coverage Summary */}
-          <div style={CG.sec}>
-            <p style={CG.secT}>3. Coverage Summary</p>
-            <CGRow l="Spec Fields Expected" v={String(c.expectedTotals || 0)} />
-            <CGRow l="Response Totals Observed" v={String(c.observedTotals || 0)} />
-            <CGRow l="Response Row Fields" v={String(c.observedRow || 0)} />
-            <CGRow l="Total Missing" v={String(c.missingTotal || 0)} vc={(c.missingTotal || 0) > 0 ? '#dc2626' : '#059669'} />
-            <CGRow l="Type Anomalies" v={String(c.anomalyTotal || 0)} vc={(c.anomalyTotal || 0) > 0 ? '#d97706' : '#059669'} />
-          </div>
-          {/* Section 4: Missing / Extra Fields */}
-          {(r.missing?.totals?.length > 0 || r.missing?.row?.length > 0 || r.missing?.meta?.length > 0) && (
-            <div style={CG.sec}>
-              <p style={CG.secT}>4. Missing Fields</p>
-              {r.missing.totals?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginBottom: 2 }}>Totals:</p>{r.missing.totals.slice(0, 10).map(f => <span key={f} style={CG.tag('#dc2626')}>{f}</span>)}{r.missing.totals.length > 10 && <span style={CG.tag('#64748b')}>+{r.missing.totals.length - 10}</span>}</>}
-              {r.missing.row?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginTop: 4, marginBottom: 2 }}>Row:</p>{r.missing.row.slice(0, 10).map(f => <span key={f} style={CG.tag('#dc2626')}>{f}</span>)}{r.missing.row.length > 10 && <span style={CG.tag('#64748b')}>+{r.missing.row.length - 10}</span>}</>}
-              {r.missing.meta?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginTop: 4, marginBottom: 2 }}>Meta:</p>{r.missing.meta.map(f => <span key={f} style={CG.tag('#dc2626')}>{f}</span>)}</>}
-            </div>
-          )}
-          {(r.extra?.totals?.length > 0 || r.extra?.row?.length > 0) && (
-            <div style={CG.sec}>
-              <p style={CG.secT}>5. Extra Fields (not in spec)</p>
-              {r.extra.totals?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginBottom: 2 }}>Totals:</p>{r.extra.totals.slice(0, 10).map(f => <span key={f} style={CG.tag('#d97706')}>{f}</span>)}</>}
-              {r.extra.row?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginTop: 4, marginBottom: 2 }}>Row:</p>{r.extra.row.slice(0, 10).map(f => <span key={f} style={CG.tag('#d97706')}>{f}</span>)}</>}
-            </div>
-          )}
-          {/* Section 6: Type Anomalies */}
-          {r.typeAnomalies?.length > 0 && (
-            <div style={CG.sec}>
-              <p style={CG.secT}>6. Type Anomalies</p>
-              {r.typeAnomalies.slice(0, 10).map((a, i) => <CGRow key={i} l={a.path} v={`${a.anomaly} (${a.type}: ${a.value})`} vc="#d97706" />)}
-              {r.typeAnomalies.length > 10 && <CGRow l="" v={`+${r.typeAnomalies.length - 10} more`} vc="#64748b" />}
-            </div>
-          )}
-          {/* Section 7: Per-Row Spot Check */}
-          <div style={CG.sec}>
-            <p style={CG.secT}>7. Row Spot-Check</p>
-            {['row0', 'row1', 'officeRow'].map(label => {
-              const s = r.samples?.[label];
-              if (!s) return <CGRow key={label} l={label} v="n/a" vc="#64748b" />;
-              const checks = Object.entries(s.checks || {});
-              const allPresent = checks.every(([, c2]) => c2.present);
-              const allNumeric = checks.every(([, c2]) => c2.numeric);
-              return (
-                <div key={label} style={{ marginBottom: 6 }}>
-                  <CGRow l={`${label} (${s.site_name}${s.is_office ? ' [office]' : ''})`} v={allPresent && allNumeric ? 'ALL OK' : 'WARN'} vc={allPresent && allNumeric ? '#059669' : '#d97706'} />
-                  {(!allPresent || !allNumeric) && checks.filter(([, c2]) => !c2.present || !c2.numeric || c2.hasAnomaly).slice(0, 5).map(([k, c2]) => (
-                    <CGRow key={k} l={`  ${k}`} v={`present:${c2.present} num:${c2.numeric} val:${c2.coerced}`} vc="#d97706" />
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
 const CompanyReportPage = () => {
   const navigate = useNavigate();
   const { company, user } = useAuth();
   const canSeePc = canPermission(user, 'finance.pc.view');
   const { sites } = useSite();
   const [data, setData]           = useState(null);
-  const rawMetaRef = useRef(null); // CS5-S4: capture raw response meta for coverage guard
   const [loading, setLoading]     = useState(true);
   const [partBDrill, setPartBDrill] = useState(null);
   const [ruleBusy, setRuleBusy] = useState(false);
@@ -567,7 +380,6 @@ const CompanyReportPage = () => {
     }
 
     if (d) {
-      rawMetaRef.current = { version: d.version, meta: d.meta, filters: d.filters }; // CS5-S4: capture for coverage
       setData({
         grand_totals: d.company_totals || {},
         site_table: (d.site_table || []).map((s, i) => ({ ...s, sl_no: s.sl_no || i + 1 })),
@@ -590,37 +402,6 @@ const CompanyReportPage = () => {
   ];
 
   useEffect(() => { fetchData([], '', '', []); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // CS5-S3: Tenant-safe registry fetch + spec drift guard (non-blocking)
-  const [registryDebug, setRegistryDebug] = useState(null);
-  const tenantKey = company?.id || company?.code || null;
-  const debugSpec = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debugSpec') === '1';
-  useEffect(() => {
-    if (!tenantKey) { clearRegistryCache(); return; }
-    fetchRegistrySafe(tenantKey).then(() => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('debugSpec') === '1' || params.get('debugRegistry') === '1') {
-        setRegistryDebug(getRegistryMeta(tenantKey));
-      }
-    });
-  }, [tenantKey]); // re-run on tenant change
-
-  // CS5-S4: Compute effective spec/source for debug panel
-  const effectiveSpec = (tenantKey && _registryCacheByTenant[tenantKey]) || LOCAL_DEFAULT_SPEC;
-  const effectiveSource = (tenantKey && _registryCacheByTenant[tenantKey]) ? 'REGISTRY' : 'LOCAL';
-  const receivedMeta = registryDebug && registryDebug.received_hash ? { specVersion: registryDebug.received_version, baseSpecHash: registryDebug.received_hash } : null;
-
-  // CS5-S4: Spec Coverage Guard (debug-only, non-blocking)
-  const debugCoverage = typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('debugCoverage') === '1' || new URLSearchParams(window.location.search).get('debugSpec') === '1');
-  const [coverageReport, setCoverageReport] = useState(null);
-  useEffect(() => {
-    if (!debugCoverage || !data) { setCoverageReport(null); return; }
-    try {
-      if (!LazyBuildCoverageReport.fn) { setCoverageReport(null); return; }
-      const report = LazyBuildCoverageReport.fn({ spec: effectiveSpec, data, rawMeta: rawMetaRef.current });
-      setCoverageReport(report);
-    } catch { setCoverageReport(null); }
-  }, [debugCoverage, data, effectiveSpec]);
 
   // The Current Status detail opens by itself when there are site cards.
   useEffect(() => {
@@ -1085,32 +866,6 @@ const CompanyReportPage = () => {
         />
       )}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
-        {/* CS5-S4: Spec Governance Debug Panel (lazy, only with ?debugSpec=1) */}
-        {debugSpec && (
-          <Suspense fallback={null}>
-            <LazyDebugSpecPanel
-              enabled={debugSpec}
-              tenantKey={tenantKey}
-              effectiveSpec={effectiveSpec}
-              effectiveSource={effectiveSource}
-              expected={{ specVersion: EXPECTED_SPEC_VERSION, baseSpecHash: EXPECTED_BASE_SPEC_HASH }}
-              received={receivedMeta}
-              nowIso={() => new Date().toISOString()}
-              responseIdentity={rawMetaRef.current}
-            />
-          </Suspense>
-        )}
-        {/* CS5-S4: Spec Coverage Guard Panel (with ?debugCoverage=1 or ?debugSpec=1) */}
-        {debugCoverage && coverageReport && <CoverageGuardPanel report={coverageReport} tenantKey={tenantKey} effectiveSource={effectiveSource} registryDebug={registryDebug} />}
-        {/* CS5-S3: Compact debug indicator (with ?debugSpec=1 or ?debugRegistry=1, kept for quick glance) */}
-        {registryDebug && !debugSpec && (
-          <div data-testid="registry-debug" style={{ fontSize: 9, color: '#94a3b8', fontFamily: 'monospace', padding: '4px 8px', background: 'rgba(148,163,184,0.08)', borderRadius: 6, lineHeight: 1.6 }}>
-            tenant:{registryDebug.tenant_key || 'n/a'} usedSpecSource:{registryDebug.source} fetch_ms:{registryDebug.fetch_ms}<br/>
-            expected_v:{registryDebug.expected_version} received_v:{registryDebug.received_version || 'n/a'}<br/>
-            expected_hash:{(registryDebug.expected_hash || '').slice(0,22)}... received_hash:{(registryDebug.received_hash || '').slice(0,22) || 'n/a'}...
-          </div>
-        )}
-
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
         {headerCard}
 
@@ -1365,7 +1120,7 @@ const CompanyReportPage = () => {
                     {/* Reset Button */}
                     <button
                       data-testid="company-modal-reset"
-                      onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); }}
+                      onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); fetchData([], '', '', filterPartyTypes); }}
                       style={{ 
                         height: 36, padding: '0 12px', fontSize: 10, fontWeight: 700,
                         color: 'rgba(255,255,255,0.8)', borderRadius: 8, cursor: 'pointer',

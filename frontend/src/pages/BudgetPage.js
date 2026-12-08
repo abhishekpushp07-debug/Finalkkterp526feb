@@ -1,9 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import {
-  Wallet, Plus, RefreshCw, ChevronLeft, ChevronRight,
-  Edit3, Check, X, RotateCcw, AlertCircle, TrendingUp, TrendingDown,
-  Loader2, IndianRupee, CalendarDays, Info
-} from 'lucide-react';
+import { Plus, RefreshCw, ChevronLeft, ChevronRight, Edit3, Check, X, RotateCcw, AlertCircle, TrendingUp, TrendingDown, Loader2, IndianRupee, CalendarDays, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';

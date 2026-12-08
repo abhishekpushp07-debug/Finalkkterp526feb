@@ -215,7 +215,3 @@ DEFAULT_DESIGNATIONS = [
         ]
     }
 ]
-
-def check_permission(user_permissions: list, required_permission: str) -> bool:
-    """Check if user has a specific permission"""
-    return required_permission in user_permissions

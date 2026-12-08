@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { salaryAPI, formatCurrency, formatDate } from '../services/api';
-import {
-  DollarSign, Loader2, Plus, X, MapPin, User, Calendar, Building2,
-  Filter, Search, ChevronDown, Download
-} from 'lucide-react';
+import { DollarSign, Loader2, Plus, MapPin, Filter, Search, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -12,8 +9,8 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReportModal } from '../components/ReportModal.jsx';
+import { PALETTE } from '../components/Theme.jsx';
 import { todayIST } from '../utils/istDate';
 import { CashWalletPicker } from '../components/wallet/CashWalletPicker';
 

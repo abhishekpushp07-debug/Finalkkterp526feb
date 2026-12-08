@@ -399,21 +399,6 @@ export const siteTransferAPI = {
   close: (id) => api.post(`${API}/site-transfers/${id}/close`),
 };
 
-// Site Transfer Reports API
-export const siteTransferReportsAPI = {
-  catalog: () => api.get(`${API}/site-transfer-reports/catalog`),
-  summary: (params) => api.get(`${API}/site-transfer-reports/summary`, { params }),
-  inTransit: (params) => api.get(`${API}/site-transfer-reports/in-transit`, { params }),
-  bySource: (params) => api.get(`${API}/site-transfer-reports/by-source`, { params }),
-  byDestination: (params) => api.get(`${API}/site-transfer-reports/by-destination`, { params }),
-  byItem: (params) => api.get(`${API}/site-transfer-reports/by-item`, { params }),
-  register: (params) => api.get(`${API}/site-transfer-reports/register`, { params }),
-  valueImpact: (params) => api.get(`${API}/site-transfer-reports/value-impact`, { params }),
-  warehouseMovement: (params) => api.get(`${API}/site-transfer-reports/warehouse-movement`, { params }),
-  delayedReceipts: (params) => api.get(`${API}/site-transfer-reports/delayed-receipts`, { params }),
-  exceptions: (params) => api.get(`${API}/site-transfer-reports/exceptions`, { params }),
-};
-
 // Outstanding API
 export const outstandingAPI = {
   payables: (params) => api.get(`${API}/outstanding/payables`, { params }),
@@ -438,8 +423,6 @@ export const savedFiltersAPI = {
 };
 
 // Token Refresh
-export const refreshToken = () => api.post(`${API}/auth/refresh`);
-
 // Every rupee amount to the paisa (owner rule "Always perfect, no manipulation"); rates and quantities as entered.
 const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const formatCurrency = (amount) => { const n = Number(amount || 0); return INR.format(Number.isFinite(n) && Math.abs(n) >= 0.005 ? n : 0); };

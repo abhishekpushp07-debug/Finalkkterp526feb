@@ -3,22 +3,17 @@
  * Canonical logic: /app/memory/canonical_logic.md
  * Every report maps exactly to its sidebar module with proper ERP-aware filters.
  */
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
-import { formatDate, partyTypeAPI } from '../services/api';
+import { formatDate } from '../services/api';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
-import { usePartyTypes, useBillTypes, usePaymentTypes } from '../hooks/useMasterTypes';
-import {
-  FileText, Receipt, CreditCard, Wallet, TrendingUp, Package,
-  ArrowLeft, ChevronRight, ChevronDown, ChevronUp, Loader2, Filter,
-  ArrowLeftRight, BookOpen, IndianRupee, BarChart3,
-  CalendarDays, X, Users, PiggyBank
-} from 'lucide-react';
+import { usePartyTypes } from '../hooks/useMasterTypes';
+import { FileText, Receipt, CreditCard, Wallet, TrendingUp, Package, ChevronRight, ChevronDown, ChevronUp, Loader2, Filter, ArrowLeftRight, BookOpen, IndianRupee, BarChart3, X, Users, PiggyBank } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, SectionLabel, PALETTE, PageWrapperWide } from '../components/Theme.jsx';
-import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
+import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
+import { ReportShell } from '../components/ReportShell.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { searchItemOptions } from '../components/masters/masterSearch';
 import PeriodDropdown from '../components/PeriodDropdown';

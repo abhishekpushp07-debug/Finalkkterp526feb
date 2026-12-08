@@ -11,7 +11,6 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '../components/ui/dialog';
 import { toast } from 'sonner';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const BanksPage = () => {
   const { hasPermission } = useAuth();

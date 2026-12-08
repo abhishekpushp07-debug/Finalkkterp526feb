@@ -10,7 +10,6 @@ import {
 import { Button } from '../components/ui/button';
 import { CheckStatusBadge } from '../components/checking/CheckStatusBadge';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
 import { RejectedBadges } from '../components/RejectedBadge';

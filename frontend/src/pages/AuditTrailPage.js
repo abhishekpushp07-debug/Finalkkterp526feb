@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { auditAPI, userAPI, formatDate } from '../services/api';
-import { 
-  History, Filter, ChevronLeft, ChevronRight, Search, Eye, ChevronDown, ChevronUp
-} from 'lucide-react';
+import { History, Filter, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';

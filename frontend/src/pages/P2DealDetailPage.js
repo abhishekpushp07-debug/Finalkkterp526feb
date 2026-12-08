@@ -12,16 +12,13 @@ import { loadBankOptions } from '../services/bankOptions';
 import { useParams, useNavigate } from 'react-router-dom';
 import { formatDate } from '../services/api';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
-import {
-  ArrowLeft, FileText, Loader2, Plus, X, DollarSign, CheckCircle2, XCircle, Ban, Pencil
-} from 'lucide-react';
+import { ArrowLeft, FileText, Loader2, Plus, Ban, Pencil } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReportModal } from '../components/ReportModal.jsx';
+import { PALETTE } from '../components/Theme.jsx';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';

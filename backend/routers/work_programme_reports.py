@@ -20,14 +20,6 @@ router = APIRouter(prefix="/api/wp-reports", tags=["WP Reports"], dependencies=[
 def _safe_div(a, b): return round(a / b, 4) if b and b != 0 else 0
 
 
-def _stock_totals(rows):
-    totals = {}
-    for row in rows:
-        name = row.get("item_name", "")
-        totals[name] = totals.get(name, 0) + row.get("quantity", 0)
-    return totals
-
-
 async def _get_wp_data(cid, site_id):
     if not await db.sites.find_one({"company_id": cid, "id": site_id}, {"_id": 0, "id": 1}):
         raise HTTPException(404, "Site not found in this company")

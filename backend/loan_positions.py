@@ -9,7 +9,7 @@ from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException
 
 from deps import db
-from loan_calculations import day_fraction, ist_today, period_end, outstanding_at, rounded
+from loan_calculations import day_fraction, ist_today, period_end, rounded
 
 MAX_EVENTS = 5000
 MAX_PERIODS = 602
@@ -82,31 +82,6 @@ def validate_timeline(loan, sources):
             balance += pool[when]
             if balance < 0:
                 raise HTTPException(409, f"Interest refunds/reversals exceed the cash paid to this pool on {when}")
-
-
-def raw_interest(loan, sources, start, end):
-    if end < start:
-        return Decimal(0)
-    until = end + timedelta(days=1)
-    boundaries = {start, until}
-    draws = principal_events(loan, sources)
-    for row in draws + sources["payments"]:
-        changed = date.fromisoformat(row["date"])
-        if start < changed < until:
-            boundaries.add(changed)
-    for row in sources["rates"]:
-        changed = date.fromisoformat(row["effective_date"])
-        if start < changed < until:
-            boundaries.add(changed)
-    ordered, total = sorted(boundaries), Decimal(0)
-    for left, right in zip(ordered, ordered[1:]):
-        rate = Decimal(str(loan["interest_rate"]))
-        for change in sources["rates"]:
-            if change["effective_date"] <= left.isoformat():
-                rate = Decimal(str(change["interest_rate"]))
-        principal = outstanding_at(left, draws, sources["payments"], 0)
-        total += principal * rate / 100 * day_fraction(left, right, loan["day_count_convention"])
-    return total
 
 
 def period_rows(loan, sources, as_of):

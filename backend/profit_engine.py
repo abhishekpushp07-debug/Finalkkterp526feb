@@ -220,11 +220,3 @@ async def profit_by_site_per_site(company_id, sites, date_from=None, date_to=Non
         })
     return sorted(results, key=lambda x: x["net_profit"], reverse=True)
 
-
-# Backward compat stubs
-async def get_profit_settings(company_id):
-    return {"company_id": company_id, "revenue_basis": "net"}
-
-
-async def get_payment_type_config(company_id):
-    return {}

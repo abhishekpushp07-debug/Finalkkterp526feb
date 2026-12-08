@@ -33,37 +33,6 @@ ACCOUNT_NO_PATTERN = re.compile(r'^\d{9,18}$')
 PHONE_PATTERN = re.compile(r'^[6-9]\d{9}$')
 
 
-async def validate_party_type_exists(company_id: str, party_type_code: str):
-    """FIX A007: Validate party_type against party_types collection."""
-    doc = await db.party_types.find_one(
-        {"company_id": company_id, "code": party_type_code, "is_active": True},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        raise HTTPException(400, f"Invalid party_type: '{party_type_code}'. Must be an active party type.")
-
-
-async def validate_unit_exists(company_id: str, unit_symbol: str):
-    """FIX A008: Validate unit against units collection."""
-    doc = await db.units.find_one(
-        {"company_id": company_id, "status": "active",
-         "$or": [{"symbol": unit_symbol}, {"name": unit_symbol}]},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        raise HTTPException(400, f"Invalid unit: '{unit_symbol}'. Must be an active unit.")
-
-
-async def validate_item_category_exists(company_id: str, category_name: str):
-    """FIX A009: Validate category against item_categories collection."""
-    doc = await db.item_categories.find_one(
-        {"company_id": company_id, "status": "active", "name": category_name},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        raise HTTPException(400, f"Invalid item category: '{category_name}'. Must be an active category.")
-
-
 async def validate_site_exists_and_active(company_id: str, site_id: str):
     """FIX A021: Validate site exists and is active."""
     doc = await db.sites.find_one(
@@ -89,57 +58,6 @@ async def validate_party_exists(company_id: str, party_id: str, expected_type: s
     return doc
 
 
-async def validate_item_exists(company_id: str, item_id: str):
-    """FIX A026: Validate item exists."""
-    doc = await db.items.find_one(
-        {"id": item_id, "company_id": company_id, "status": "active"},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        raise HTTPException(400, f"Invalid item_id: '{item_id}'. Item not found.")
-
-
-async def validate_bank_account_exists(company_id: str, bank_account_id: str):
-    """FIX D057: Validate bank account exists."""
-    doc = await db.bank_accounts.find_one(
-        {"id": bank_account_id, "company_id": company_id},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        raise HTTPException(400, f"Invalid bank_account_id: '{bank_account_id}'. Bank account not found.")
-
-
-async def validate_expense_category_exists(company_id: str, category_name: str):
-    """FIX D007: Validate expense category exists."""
-    doc = await db.expense_categories.find_one(
-        {"company_id": company_id, "status": "active", "name": category_name},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        raise HTTPException(400, f"Invalid expense category: '{category_name}'.")
-
-
-async def validate_bill_type_exists(company_id: str, bill_type_code: str):
-    """FIX D002: Validate bill_type against bill_types collection."""
-    doc = await db.bill_types.find_one(
-        {"company_id": company_id, "code": bill_type_code, "is_active": True},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        # Soft pass: bill_types might not be fully migrated yet
-        pass
-
-
-async def validate_payment_type_exists(company_id: str, payment_type_code: str):
-    """FIX D004: Validate payment_type against payment_types collection."""
-    doc = await db.payment_types.find_one(
-        {"company_id": company_id, "code": payment_type_code},
-        {"_id": 0, "id": 1}
-    )
-    if not doc:
-        raise HTTPException(400, f"Invalid payment_type: '{payment_type_code}'.")
-
-
 def validate_ifsc(ifsc: str):
     """FIX A037: Validate IFSC code format."""
     if ifsc and not IFSC_PATTERN.match(ifsc.upper()):
@@ -162,12 +80,6 @@ def validate_account_no(account_no: str):
     """FIX A036: Validate bank account number format."""
     if account_no and not ACCOUNT_NO_PATTERN.match(account_no):
         raise HTTPException(400, f"Invalid account number: '{account_no}'. Expected 9-18 digits.")
-
-
-def validate_phone(phone: str):
-    """FIX A040: Validate Indian phone number format."""
-    if phone and not PHONE_PATTERN.match(phone):
-        raise HTTPException(400, f"Invalid phone number: '{phone}'. Expected 10-digit Indian mobile.")
 
 
 async def check_unique_code(collection_name: str, company_id: str, code: str, exclude_id: str = None):
@@ -229,13 +141,6 @@ def validate_discount(discount_type: str, discount_value: float, discount_amount
         return
     if abs(discount_amount - expected) > 1.0:
         raise HTTPException(400, f"Discount mismatch: expected {expected}, got {discount_amount}")
-
-
-def validate_govt_receipt_net(gross: float, tds: float, gst_ded: float, retention: float, other_ded: float, net: float):
-    """FIX E028: Validate govt receipt net_amount = gross - all deductions."""
-    expected = money_round(gross - tds - gst_ded - retention - other_ded)
-    if abs(net - expected) > 1.0:
-        raise HTTPException(400, f"Net amount mismatch: expected {expected} (gross {gross} - deductions), got {net}")
 
 
 async def validate_party_phone_unique(company_id: str, phone: str, exclude_id: str = None):

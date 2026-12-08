@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { todayIST } from '../utils/istDate';
 

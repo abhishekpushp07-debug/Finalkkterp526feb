@@ -1,5 +1,4 @@
 """Deny-default, auto-registered route catalogue; no role grants happen here."""
-import re
 from fastapi.routing import APIRoute
 from pymongo import UpdateOne
 
@@ -9,27 +8,6 @@ PUBLIC = {"/api/auth/login", "/api/auth/signup/company", "/api/auth/signup/emplo
 SELF = {"/api/auth/me", "/api/auth/refresh", "/api/access-control/me"}
 MASTER_ROOTS = {"projects": "project", "sites": "site", "parties": "party", "items": "item", "bank-accounts": "bank", "banks": "bank", "units": "unit", "vehicles": "vehicle", "equipment": "equipment", "designations": "designation", "departments": "department", "cost-centers": "cost_center", "item-categories": "item_category", "expense-categories": "expense_category", "labour-categories": "labour_category", "hsn-codes": "hsn_code", "site-works": "site_work", "rate-contracts": "rate_contract", "site-party-mappings": "site_party_mapping", "item-unit-mappings": "item_unit_mapping", "item-supplier-mappings": "item_supplier_mapping", "party-types": "party_type", "payment-types": "payment_type", "bill-types": "bill_type", "bg-purposes": "bg_purpose"}
 FEATURES = {"challans": ("operations", "challan"), "bills": ("finance", "bill"), "payments": ("finance", "payment"), "expenses": ("finance", "expense"), "govt-receipts": ("finance", "receipt"), "govt-receipts-summary": ("finance", "receipt"), "loans-v2": ("finance", "loan"), "loans": ("finance", "loan"), "staff-advances": ("finance", "advance"), "salary-v2": ("finance", "salary"), "salary": ("finance", "salary"), "site-transfers": ("operations", "site_transfer"), "inventory": ("operations", "inventory"), "checking": ("workflow", "checking"), "fd-bg": ("finance", "fd_bg"), "p2": ("finance", "p2"), "roznamcha": ("finance", "roznamcha"), "users": ("admin", "user"), "permissions": ("admin", "permission"), "access-control": ("admin", "access_control"), "global-audit": ("admin", "audit"), "dashboard": ("reports", "dashboard")}
-
-
-def action_for(path, method):
-    words = set(re.split(r"[/_-]", path.lower()))
-    if words & {"export", "csv", "xlsx", "excel", "pdf", "download"}: return "export"
-    if method == "DELETE" or words & {"delete", "remove", "purge"}: return "delete"
-    if words & {"approve", "verify", "reject"}: return "approve"
-    if method in ("GET", "HEAD", "OPTIONS"): return "view"
-    if method in ("PUT", "PATCH") or words & {"close", "reverse", "cancel", "status", "toggle", "update", "assign", "release", "reconcile", "refresh"}: return "edit"
-    return "create"
-
-
-def resource_for(path):
-    parts = [p for p in path.split("/") if p and p != "api" and not p.startswith("{")]
-    root = parts[0] if parts else "system"
-    if root == "masters" and len(parts) > 1:
-        root = parts[2] if parts[1] == "smart" and len(parts) > 2 else parts[1]
-    if root in MASTER_ROOTS: return "masters", MASTER_ROOTS[root]
-    if "report" in root or root in ("export", "async-export", "kpi", "kpi-drilldown", "company-insights", "outstanding-payables", "analytics"):
-        return "reports", (parts[1] if root in ("reports", "source-reports") and len(parts) > 1 else root).replace("-", "_")
-    return FEATURES.get(root, ("operations", root.replace("-", "_")))
 
 
 def dependency_permissions(dependant, method=None, path=""):

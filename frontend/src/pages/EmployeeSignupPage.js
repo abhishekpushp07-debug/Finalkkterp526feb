@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Building2, Phone, User, ArrowRight, ArrowLeft, Loader2, Clock, CheckCircle, Shield } from 'lucide-react';
+import { Building2, Phone, User, ArrowRight, ArrowLeft, Loader2, Clock, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';

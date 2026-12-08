@@ -3,7 +3,6 @@
 File format: first line `SITEPE-BACKUP-V1`, then one Fernet token per line; each token is a 4 MB slice of a gzip'd JSON-lines body.
 Off-server objects are written in 8 MB parts so large companies never need one huge request."""
 import asyncio
-import base64
 import hashlib
 import os
 from pathlib import Path
@@ -162,6 +161,3 @@ async def get_file(path):
         return resp.content
     return await asyncio.to_thread(run)
 
-
-def new_encryption_key() -> str:
-    return base64.urlsafe_b64encode(os.urandom(32)).decode()

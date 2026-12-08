@@ -177,25 +177,6 @@ export const TableCard = ({ children, shadow = HEADER_CARD.shadow }) => (
   </div>
 );
 
-// ── PremiumTable — table with sticky header ────────────────────────────────
-export const PremiumTableHeader = ({ columns, accent = '#0d9488', shadow = '13,148,136' }) => (
-  <thead>
-    <tr style={{ background: `linear-gradient(90deg,rgba(${shadow},0.07),rgba(${shadow},0.04))` }}>
-      {columns.map((col, i) => (
-        <th key={i} style={{
-          padding: '10px 14px', fontSize: 9, fontWeight: 800, color: accent,
-          textTransform: 'uppercase', letterSpacing: '0.12em',
-          textAlign: col.right ? 'right' : 'left',
-          borderBottom: `2px solid rgba(${shadow},0.12)`,
-          whiteSpace: 'nowrap',
-        }}>
-          {col.label || col}
-        </th>
-      ))}
-    </tr>
-  </thead>
-);
-
 // ── SectionHeader — card header band ─────────────────────────────────────
 export const SectionHeader = ({ icon: Icon, title, subtitle, accent, shadow, extra }) => (
   <div style={{

@@ -2,15 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { expenseAPI, formatCurrency, formatDate } from '../services/api';
-import { 
-  ArrowLeft, Receipt, Edit, MapPin, User, Calendar, 
-  Landmark, Banknote, Loader2, Tag
-} from 'lucide-react';
+import { ArrowLeft, Edit, MapPin, User, Calendar, Landmark, Banknote, Loader2, Tag } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { CashWalletCard } from '../components/wallet/CashWalletCard';
 import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
 

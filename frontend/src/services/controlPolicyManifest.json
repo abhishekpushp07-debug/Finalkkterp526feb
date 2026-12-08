@@ -1915,13 +1915,6 @@
     "line": 1521,
     "code": "onChange={e=>setSearch(e.target.value)}"
   },
-  "pages/CompanyReportPage.js:CoverageGuardPanel:div:788771695aa8": {
-    "action": "local",
-    "file": "pages/CompanyReportPage.js",
-    "owner": "CoverageGuardPanel",
-    "line": 1629,
-    "code": "onClick={() => setOpen(o => !o)}"
-  },
   "pages/CompanyReportPage.js:MetricGrid:button:41cb95b86858": {
     "action": "local",
     "file": "pages/CompanyReportPage.js",
@@ -2043,13 +2036,6 @@
     "owner": "CompanyReportPage",
     "line": 2454,
     "code": "onClick={() => { if (kpis.length === 0) navigate('/dashboard'); else setShowSiteSummary(false); }}"
-  },
-  "pages/CompanyReportPage.js:CompanyReportPage:button:7ded865acf17": {
-    "action": "local",
-    "file": "pages/CompanyReportPage.js",
-    "owner": "CompanyReportPage",
-    "line": 2526,
-    "code": "onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); }}"
   },
   "pages/ConsumptionDetailPage.jsx:ConsumptionDetailPage:form:8b7df9cd4cbc": {
     "action": "write",
@@ -10937,34 +10923,6 @@
     "line": 490,
     "code": "onClick={() => handleSelect(party)}"
   },
-  "components/SmartSelectors.js:SmartVehicleSelector:div:06dda4d8f563": {
-    "action": "local",
-    "file": "components/SmartSelectors.js",
-    "owner": "SmartVehicleSelector",
-    "line": 588,
-    "code": "onClick={() => !disabled && setOpen(true)}"
-  },
-  "components/SmartSelectors.js:SmartVehicleSelector:Button:72d5294c0b46": {
-    "action": "local",
-    "file": "components/SmartSelectors.js",
-    "owner": "SmartVehicleSelector",
-    "line": 600,
-    "code": "onClick={handleClear}"
-  },
-  "components/SmartSelectors.js:SmartVehicleSelector:Input:f40b0f09ca5a": {
-    "action": "local",
-    "file": "components/SmartSelectors.js",
-    "owner": "SmartVehicleSelector",
-    "line": 617,
-    "code": "onChange={(e) => setSearch(e.target.value.toUpperCase())}"
-  },
-  "components/SmartSelectors.js:SmartVehicleSelector:div:5e24e7b577b4": {
-    "action": "local",
-    "file": "components/SmartSelectors.js",
-    "owner": "SmartVehicleSelector",
-    "line": 641,
-    "code": "onClick={() => handleSelect(vehicle)}"
-  },
   "components/SupplierSettlementPanel.jsx:SupplierSettlementPanel:Button:06a27f506083": {
     "action": "local",
     "file": "components/SupplierSettlementPanel.jsx",
@@ -11181,132 +11139,6 @@
     "owner": "VehicleFuelFields",
     "line": 13,
     "code": "onChange={e => set('meter_unit', e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:div:788771695aa8": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 439,
-    "code": "onClick={() => setOpen(o => !o)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:textarea:3b6bbb8c8c6a": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 467,
-    "code": "onChange={e => setSimText(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:ce3cadc08393": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 475,
-    "code": "onClick={handleValidate}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:6b5f20c76525": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 476,
-    "code": "onClick={handleDiff}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:72d5294c0b46": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 477,
-    "code": "onClick={handleClear}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:select:34f0446ea891": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 545,
-    "code": "onChange={e => setCrAction(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:select:d38f9e5da631": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 549,
-    "code": "onChange={e => setCrSection(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:input:4cc06a71b4dd": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 553,
-    "code": "onChange={e => setCrFieldKey(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:select:4a544241b745": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 557,
-    "code": "onChange={e => setCrBump(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:input:dad226425985": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 562,
-    "code": "onChange={e => setCrReason(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:d03ca2ef875d": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 565,
-    "code": "onClick={handleGenerateCR}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:9e5212e4496e": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 574,
-    "code": "onClick={() => handleCopyJSON(crGenerated.json)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:textarea:f6eeb87cf12c": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 588,
-    "code": "onChange={e => setCrPasteText(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:6743a06a5426": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 596,
-    "code": "onClick={handlePasteCR}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:3a33d899cc45": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 597,
-    "code": "onClick={() => { setCrPasteText(''); setCrPasteResult(null); }}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:textarea:baea4de14f46": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 628,
-    "code": "onChange={e => setShadowSpecB(e.target.value)}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:551ccf3283c6": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 636,
-    "code": "onClick={handleShadowDiff}"
-  },
-  "components/debug/DebugSpecPanel.js:DebugSpecPanel:button:16c11aa2304a": {
-    "action": "local",
-    "file": "components/debug/DebugSpecPanel.js",
-    "owner": "DebugSpecPanel",
-    "line": 637,
-    "code": "onClick={() => { setShadowSpecB(''); setShadowResult(null); }}"
   },
   "components/loans/LoanAction.jsx:input:Input:da3c95311297": {
     "action": "local",
@@ -20601,5 +20433,12 @@
     "owner": "GovtEntries",
     "line": 71,
     "code": "onClick={() => setForm({})}"
+  },
+  "pages/CompanyReportPage.js:CompanyReportPage:button:e85e141a262b": {
+    "action": "local",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "CompanyReportPage",
+    "line": 2526,
+    "code": "onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); fetchData([], '', '', filterPartyTypes); }}"
   }
 }

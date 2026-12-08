@@ -2,7 +2,6 @@
 // Any grid row whose columns use --dd-no gets its first two cells frozen while scrolling sideways.
 const share = col => (parseFloat(col?.width) || 20) / 10;
 
-export const DRILL_GRID3 = 'var(--dd-no) minmax(var(--dd-first),1.4fr) repeat(3,minmax(var(--dd-col),1fr)) var(--dd-tag)';
 export const DRILL_MIN3 = 'calc(var(--dd-no) + var(--dd-first) + 3 * var(--dd-col) + var(--dd-tag) + 28px)';
 export const ddGrid = columns => `var(--dd-no) minmax(var(--dd-first),${share(columns[0])}fr) ${columns.slice(1).map(c => `minmax(var(--dd-col),${share(c)}fr)`).join(' ')}`;
 export const ddMinWidth = columns => `calc(var(--dd-no) + var(--dd-first) + ${Math.max(columns.length - 1, 0)} * var(--dd-col) + 20px)`;

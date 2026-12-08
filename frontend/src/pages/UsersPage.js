@@ -2,9 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { userAPI, designationAPI, siteAPI } from '../services/api';
 import api from '../services/managedAxios';
-import { 
-  Users, CheckCircle, XCircle, Clock, Edit, Shield, MapPin, KeyRound, Lock
-} from 'lucide-react';
+import { Users, CheckCircle, XCircle, Clock, Shield, MapPin, KeyRound, Lock } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
   Select,
@@ -22,7 +20,6 @@ import {
 } from '../components/ui/dialog';
 import { Checkbox } from '../components/ui/checkbox';
 import { toast } from 'sonner';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ResetPinDialog } from '../components/auth/ResetPinDialog';
 
 const UsersPage = () => {

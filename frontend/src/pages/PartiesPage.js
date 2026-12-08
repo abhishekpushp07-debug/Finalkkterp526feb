@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { HisaabPick, PartyTypeModelsButton } from '../components/masters/PartyTypeModels';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
 import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEntryReturn, partyKind } from '../components/masters/ItemIdentity';

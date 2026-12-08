@@ -4,7 +4,7 @@ import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
-import { expenseAPI, formatCurrency, formatDate } from '../services/api';
+import { expenseAPI, formatDate } from '../services/api';
 import { Plus, Filter, Wallet, Eye, Edit, ChevronLeft, ChevronRight, Download, Calendar } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';

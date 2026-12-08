@@ -48,12 +48,6 @@ def independent_payment_query(payable):
             "$nor": [{"source_module": WALLET_SPEND, "party_type": {"$in": OWN_ENGINE_TYPES}}]}
 
 
-def is_independent_payment(p, payable):
-    module, kind = p.get("source_module"), p.get("party_type")
-    return bool(kind not in payable and module not in COST_MIRROR_MODULES and not p.get("source_expense_id")
-                and p.get("cost_basis") != "liability_settlement" and not (module == WALLET_SPEND and kind in OWN_ENGINE_TYPES))
-
-
 def is_wallet_kharch(w):
     return not w.get("party_id")
 

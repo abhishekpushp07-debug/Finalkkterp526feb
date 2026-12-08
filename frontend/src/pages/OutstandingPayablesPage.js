@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { outstandingAPI, formatCurrency, partyTypeAPI } from '../services/api';
-import { Loader2, Filter, AlertTriangle, Phone, Search, Download } from 'lucide-react';
+import { Filter, AlertTriangle, Phone, Search, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';

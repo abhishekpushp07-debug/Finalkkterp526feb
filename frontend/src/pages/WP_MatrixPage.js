@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { formatCurrency } from '../services/api';
-import { ArrowLeft, Plus, Save, Loader2, Lock, Unlock, AlertTriangle, CheckCircle, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Save, Loader2, Lock, CheckCircle, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = '';
 const api = axios.create({ baseURL: API });

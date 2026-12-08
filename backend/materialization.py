@@ -107,21 +107,6 @@ async def on_bill_create(company_id: str, site_id: str, date: str, total: float,
         "kpis.bills.unchecked": 1,
     }, site_id)
 
-async def on_bill_update(company_id: str, site_id: str, date: str, old_total: float, new_total: float, old_checked: str, new_checked: str):
-    delta_total = new_total - old_total
-    delta_unc = (1 if new_checked in ("unchecked","flagged") else 0) - (1 if old_checked in ("unchecked","flagged") else 0)
-    inc = {"kpis.bills.total": delta_total}
-    if delta_unc != 0: inc["kpis.bills.unchecked"] = delta_unc
-    if delta_total != 0 or delta_unc != 0:
-        await _inc_site_and_company(company_id, _ist_date(date), inc, site_id)
-
-async def on_bill_delete(company_id: str, site_id: str, date: str, total: float, checked_status: str):
-    inc = {"kpis.bills.count": -1, "kpis.bills.total": -total}
-    if checked_status in ("unchecked","flagged"):
-        inc["kpis.bills.unchecked"] = -1
-    await _inc_site_and_company(company_id, _ist_date(date), inc, site_id)
-
-
 async def on_challan_create(company_id: str, site_id: str, date: str, total: float):
     await _inc_site_and_company(company_id, _ist_date(date), {"kpis.challans.count":1,"kpis.challans.total":total,"kpis.challans.unchecked":1}, site_id)
 
@@ -133,17 +118,6 @@ async def on_expense_create(company_id: str, site_id: str, date: str, amount: fl
 
 async def on_receipt_create(company_id: str, site_id: str, date: str, amount: float):
     await _inc_site_and_company(company_id, _ist_date(date), {"kpis.receipts.count":1,"kpis.receipts.total":amount}, site_id)
-
-async def on_checked_status_change(module: str, company_id: str, site_id: str, date: str, old_status: str, new_status: str):
-    """When operator verifies/rejects/flags — update unchecked counter."""
-    was_pending = old_status in ("unchecked","flagged")
-    is_pending  = new_status in ("unchecked","flagged")
-    if was_pending == is_pending:
-        return
-    delta = 1 if is_pending else -1
-    inc = {f"kpis.{module}.unchecked": delta}
-    await _inc_site_and_company(company_id, _ist_date(date), inc, site_id)
-
 
 # ── Read helpers ──────────────────────────────────────────────────────────
 

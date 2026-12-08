@@ -252,10 +252,6 @@ async def assemble(cid, parts, site_ids, moves, known_names):
     return out
 
 
-async def live_values(cid, df, dt, site_ids, moves, known_names):
-    return await assemble(cid, await live_parts(cid, df, dt, site_ids), site_ids, moves, known_names)
-
-
 def boundary_pairs(sites, selected_ids):
     """Counterpart lines whose other site is outside the chosen sites (a line between two chosen sites cancels)."""
     chosen = set(selected_ids)

@@ -10,25 +10,14 @@ import { SourcePositionReport, downloadSourceReport } from '../components/report
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { useOpenParam } from '../hooks/useOpenParam';
-import {
-  IndianRupee, Package, Building2, Users, ClipboardCheck,
-  ChevronRight, ChevronDown, Download, Filter, ArrowLeft,
-  TrendingUp, TrendingDown, BarChart3, FileSpreadsheet,
-  FileText, AlertCircle, Loader2
-} from 'lucide-react';
+import { IndianRupee, Package, Building2, Users, ClipboardCheck, ChevronRight, ChevronDown, ArrowLeft, BarChart3, FileSpreadsheet, FileText, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { ServerSelect } from '../components/ServerSelect';
-import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import {
-  PieChart, Pie, Cell, ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar
-} from 'recharts';
+import { PALETTE } from '../components/Theme.jsx';
+import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar } from 'recharts';
 import { todayIST } from '../utils/istDate';
 
 const API = '';

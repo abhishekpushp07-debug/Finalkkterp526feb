@@ -3,16 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { EquipmentAssignmentFields } from '../components/access/SourceFields';
-import { 
-  Plus, Edit, Search, X, Save, Loader2, Package, Scale, Truck, Users, 
-  Folder, Receipt, Wrench, Building2, FileText, RefreshCw, Database, Shield, Layers
-} from 'lucide-react';
+import { Plus, Edit, Search, Save, Loader2, Scale, Truck, Users, Folder, Receipt, Wrench, Building2, FileText, Database, Shield, Layers } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';

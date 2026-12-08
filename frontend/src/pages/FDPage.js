@@ -7,16 +7,13 @@ import { bankAccountLabel, loadBankOptions } from '../services/bankOptions';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
-import {
-  Plus, Loader2, Building2, Eye, Lock, Unlock, X, ArrowLeft,
-  Filter, Landmark, Shield, Link2, Download, Pencil, Trash2
-} from 'lucide-react';
+import { Plus, Unlock, Filter, Landmark, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
+import { ReportModal } from '../components/ReportModal.jsx';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { toast } from 'sonner';
 import { IntentBar, IntentSwitch, matchesIntent } from '../components/fdbg/BreakIntent';

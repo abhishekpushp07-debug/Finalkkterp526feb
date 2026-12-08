@@ -49,21 +49,6 @@ db = JournalDatabase(raw_db)
 # ── STEP 9C: Pool guardrail logger ──────────────────────────────────────
 _pool_warn_threshold_ms = int(os.environ.get("POOL_WARN_THRESHOLD_MS", "50"))
 
-async def guarded_db_command(collection_name, operation, *args, **kwargs):
-    """Wrapper that logs slow pool waits. Used sparingly for HEAVY operations."""
-    from feature_flags import flag_enabled
-    if not flag_enabled("pool_guard_v1"):
-        coll = db[collection_name]
-        return await getattr(coll, operation)(*args, **kwargs)
-    import time as _t
-    t0 = _t.perf_counter()
-    coll = db[collection_name]
-    result = await getattr(coll, operation)(*args, **kwargs)
-    wait_ms = (_t.perf_counter() - t0) * 1000
-    if wait_ms > _pool_warn_threshold_ms:
-        logger.warning(f"POOL_SLOW|{collection_name}.{operation}|{wait_ms:.0f}ms|service={SERVICE_ROLE}")
-    return result
-
 # ── STEP 8D: Read Replica support (OFF by default) ──────────────────────
 # When READ_REPLICA_URL is set and db_replica_reads flag is ENABLED,
 # HEAVY GET endpoints on app-api can route reads to the replica.
@@ -84,13 +69,6 @@ if _read_replica_url:
     logger.info(f"Read replica configured: {_read_replica_url[:30]}...")
 else:
     db_read = db  # fallback to primary
-
-def get_read_db():
-    """Return the read DB — replica if flag enabled, else primary."""
-    from feature_flags import flag_enabled
-    if _read_replica_url and flag_enabled("db_replica_reads"):
-        return db_read
-    return db
 
 # Upload dir
 UPLOAD_DIR = ROOT_DIR / "uploads"

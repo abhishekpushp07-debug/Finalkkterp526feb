@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
-import { Building2, Users, AlertTriangle, TrendingUp, TrendingDown, BarChart3,
-  ArrowRight, Loader2, RefreshCw, DollarSign, CheckCircle, Zap } from 'lucide-react';
+import { Building2, Users, AlertTriangle, TrendingUp, BarChart3, ArrowRight, Loader2, RefreshCw, DollarSign, CheckCircle, Zap } from 'lucide-react';
 import { formatCurrency } from '../services/api';
 import { C } from '../components/CeoLayout';
 import PageSkeleton from '../components/PageSkeleton';

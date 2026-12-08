@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
-import { ArrowLeft, Loader2, Save, Calculator, Target, RefreshCw, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Loader2, RefreshCw, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
 const API = '';
 const api = axios.create({ baseURL: API });

@@ -3,11 +3,7 @@ import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import {
-  Users, Plus, Loader2, Search, Edit2, Trash2, ArrowLeft, Building2,
-  DollarSign, Play, CreditCard, FileText, BarChart3, ChevronRight, X,
-  UserPlus, Briefcase, Save, AlertTriangle
-} from 'lucide-react';
+import { Users, Plus, Loader2, Edit2, Trash2, ArrowLeft, DollarSign, Play, CreditCard, FileText, BarChart3, ChevronRight, X, UserPlus, Briefcase, Save } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -19,9 +15,6 @@ import { SourcePositionReport } from '../components/reports/SourcePositionReport
 import { SalaryReportView } from '../components/salary/SalaryReportView';
 import { SALARY_REPORT_VIEWS, filterLabels } from '../components/salary/salaryReportConfig';
 import axios from '../services/managedAxios';
-import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
-import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { StaffLedgerView } from '../components/salary/StaffLedgerView';
 import { SlipLines } from '../components/salary/SlipLines';
 import { CorrectSlipDialog } from '../components/salary/CorrectSlipDialog';

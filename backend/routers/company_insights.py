@@ -608,10 +608,6 @@ def _spec_hash(obj: dict) -> str:
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
-def _placeholder_kpis(kpi_keys, unit="INR"):
-    return [{"kpi_key": k, "value": None, "unit": unit, "meta": {"source": "placeholder", "db_queries": 0}} for k in kpi_keys]
-
-
 def _placeholder_section(key, tab, title, kpi_defs):
     """kpi_defs: list of (kpi_key, unit) tuples or just kpi_key strings."""
     kpis = []

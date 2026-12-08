@@ -247,13 +247,6 @@ async def delete_staff(staff_id: str, user: dict = Depends(get_current_user)):
 # 3) PAYROLL RUN (Generate Slips)
 # ═══════════════════════════════════════════
 
-def _calc_component(comp, base_salary):
-    """Calculate a component value — fixed or % of basic."""
-    if comp.get("type") == "pct_of_basic":
-        return round(base_salary * comp.get("value", 0) / 100, 2)
-    return round(comp.get("value", 0), 2)
-
-
 @router.post("/payroll/run")
 async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_user)):
     cid = user["company_id"]

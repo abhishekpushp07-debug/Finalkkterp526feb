@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { formatCurrency, formatRate } from '../services/api';
-import { ArrowLeft, Plus, Loader2, Package, Lock, ChevronDown, ChevronRight, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Loader2, ChevronDown, ChevronRight, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });

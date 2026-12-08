@@ -3,19 +3,14 @@ import { UnresolvedP2Source } from '../components/access/SourceFields';
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from '../services/api';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
-import {
-  Plus, Loader2, FileText, Eye, Filter, Search,
-  ChevronLeft, ChevronRight, DollarSign, TrendingDown, TrendingUp, Clock, Download
-} from 'lucide-react';
+import { Plus, FileText, Eye, Filter, Search } from 'lucide-react';
 import { ExportButtons, exportSummaryDetail } from '../components/reports/rangeExportKit';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { RejectedBadges } from '../components/RejectedBadge';
 import { RejectedRows, rejectedPickFromUrl } from '../components/RejectedRows';
 

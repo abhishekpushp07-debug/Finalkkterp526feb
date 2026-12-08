@@ -87,10 +87,3 @@ class BudgetTracker:
             )
         return result
 
-
-def get_budget_summary() -> dict:
-    """Return budget class definitions and endpoint mappings for observability."""
-    return {
-        "classes": BUDGET_CLASSES,
-        "endpoint_map": ENDPOINT_BUDGETS,
-    }

@@ -15,12 +15,6 @@ export const PHOTO_MODULES = ['bills', 'challans', 'payments', 'roznamcha_expens
   'salary_payments', 'staff_advances', 'loans_v2', 'loan_disbursements_v2', 'loan_payments_v2', 'fd_master', 'fd_cash_movements', 'bg_master',
   'bg_charges', 'other_income', 'site_transfers_v2', 'stock_transactions', 'stock_counts', 'roznamcha_entries', 'opening_balances', 'pc_entries'];
 
-let statusRequest = null;
-export const getDocumentStatus = () => {
-  statusRequest = statusRequest || api.get('/api/documents/status').then(r => r.data).catch(e => { statusRequest = null; throw e; });
-  return statusRequest;
-};
-
 export const listDocuments = (module, entityId) => api.get(`/api/documents/entries/${module}/${entityId}`).then(r => r.data);
 export const removeDocument = (module, entityId, fileId) => api.delete(`/api/documents/entries/${module}/${entityId}/files/${fileId}`);
 

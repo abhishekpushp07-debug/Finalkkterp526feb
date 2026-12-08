@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from '../services/managedAxios';
-import { MessageSquare, Send, X, ChevronUp, Loader2 } from 'lucide-react';
+import { MessageSquare, Send, X, Loader2 } from 'lucide-react';
 
 const API = '';
 const api = axios.create({ baseURL: API });

@@ -1,13 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency, formatDate, formatRate } from '../services/api';
+import { formatDate, formatRate } from '../services/api';
 import axios from '../services/managedAxios';
-import {
-  TrendingUp, TrendingDown, Minus, Search, Filter,
-  ChevronDown, BarChart3, Package, MapPin, User,
-  RefreshCw, Calendar, ChevronLeft, ChevronRight
-} from 'lucide-react';
+import { TrendingUp, TrendingDown, Search, Filter, ChevronDown, BarChart3, Package, MapPin, User, RefreshCw, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';

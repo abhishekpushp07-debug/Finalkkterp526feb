@@ -4,9 +4,7 @@ import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
-import {
-  Plus, Loader2, Eye, X, Filter, Shield, Link2, DollarSign, Download, Pencil, Trash2
-} from 'lucide-react';
+import { Plus, Eye, Filter, Shield, Link2, DollarSign, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';

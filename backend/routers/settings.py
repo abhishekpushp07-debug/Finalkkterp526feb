@@ -84,18 +84,6 @@ class BankAccountRequest(BaseModel):
 
 # ── PII Masking ──────────────────────────────────────────────────────────────
 
-def _mask_pii(parties: list) -> list:
-    """Mask PII fields in party list view (phone, PAN, aadhaar)."""
-    for p in parties:
-        if p.get("phone"):
-            p["phone"] = p["phone"][:3] + "****" + p["phone"][-3:] if len(p["phone"]) >= 10 else "****"
-        if p.get("pan"):
-            p["pan"] = p["pan"][:2] + "****" + p["pan"][-2:] if len(p["pan"]) >= 6 else "****"
-        if p.get("aadhaar"):
-            p["aadhaar"] = "****" + p["aadhaar"][-4:] if len(p["aadhaar"]) >= 8 else "****"
-    return parties
-
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # PROJECT ROUTES
 # ═══════════════════════════════════════════════════════════════════════════════

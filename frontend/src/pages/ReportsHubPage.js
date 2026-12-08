@@ -1,10 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Search, BarChart3, Wallet, Package, IndianRupee, Building2, Users,
-  ClipboardCheck, ChevronRight, Loader2, FileSpreadsheet, FileText, Truck, CreditCard, TrendingUp
-} from 'lucide-react';
-import { Input } from '../components/ui/input';
+import { Search, BarChart3, Wallet, Package, IndianRupee, Building2, Users, ClipboardCheck, ChevronRight, Loader2, Truck, CreditCard, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 

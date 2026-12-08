@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from '../services/managedAxios';
-import { Send, Trash2, Loader2, Megaphone, Eye } from 'lucide-react';
+import { Send, Trash2, Loader2, Megaphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { C } from '../components/CeoLayout';
 

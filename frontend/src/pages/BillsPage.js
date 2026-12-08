@@ -4,7 +4,7 @@ import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
-import { billAPI, formatCurrency, formatDate } from '../services/api';
+import { billAPI, formatDate } from '../services/api';
 import { useBillTypes } from '../hooks/useMasterTypes';
 import { Plus, Filter, Receipt, Edit, ChevronLeft, ChevronRight, Download, Calendar, X, Layers } from 'lucide-react';
 import { Button } from '../components/ui/button';

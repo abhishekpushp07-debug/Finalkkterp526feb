@@ -10,7 +10,6 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { SmartItemSelector, SmartUnitSelector, StockUnitSelect, useSiteStock } from '../components/SmartSelectors';
 import { toast } from 'sonner';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { todayIST } from '../utils/istDate';
 
 const AdjustmentFormPage = () => {

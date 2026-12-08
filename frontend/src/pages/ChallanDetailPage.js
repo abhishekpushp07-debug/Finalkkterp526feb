@@ -2,15 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI, formatCurrency, formatDate, formatRate } from '../services/api';
-import { 
-  ArrowLeft, FileText, CheckCircle, ArrowRightCircle, Edit, 
-  MapPin, Truck, User, Calendar, AlertCircle, Loader2
-} from 'lucide-react';
+import { ArrowLeft, FileText, CheckCircle, ArrowRightCircle, Edit, MapPin, Truck, User, Calendar, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 import { ChargeGstNote } from '../components/entry/PricingParts';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
