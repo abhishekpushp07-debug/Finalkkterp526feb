@@ -148,6 +148,8 @@ async def list_entries(site_id: Optional[str] = None, income_source: Optional[st
 @router.post("/entries")
 async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    if req.payment_mode in ("cash", "bank"):   # the other mode's box is hidden on the form: it never adds income
+        req.bank_amount, req.cash_amount = (0, req.cash_amount) if req.payment_mode == "cash" else (req.bank_amount, 0)
     total = round(req.cash_amount + req.bank_amount, 2)
     if total <= 0: raise HTTPException(400, "Total amount must be > 0")
     if req.payment_mode == "cash" and req.cash_amount <= 0: raise HTTPException(400, "Cash amount required")

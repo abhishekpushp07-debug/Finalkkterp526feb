@@ -148,18 +148,6 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
     return [{**r, **{k: money(r[k]) for k in GST_PARTS}} for _, r in sorted(months.items())]
 
 
-def fys_between(start: str, end: str) -> list[str]:
-    fy_of = lambda day: int(day[:4]) if day[5:7] >= "04" else int(day[:4]) - 1  # noqa: E731
-    return [f"{y}-{str(y + 1)[2:]}" for y in range(fy_of(start), fy_of(end) + 1)]
-
-
-async def tax_credit_book(user: dict, start: str, end: str, site_ids: list | None = None) -> dict:
-    """1E.6 for the CA Master Book: TDS FY-wise (each FY touched by the period, whole FY) and GST's three parts month-wise; the Tax Office's own figures."""
-    ids = ",".join(site_ids) if site_ids else None
-    tds = [{"fy": fy, **(await office_view(user, "income_tax", fy, ids))["box"]} for fy in fys_between(start, end)]
-    return {"tds": tds, "gst": await gst_months(user, start, end, ids)}
-
-
 async def save_tax_due(user: dict, head: str, fy: str, tax_due: float | None) -> dict:
     if head not in HEADS:
         raise HTTPException(400, "head = income_tax ya gst")

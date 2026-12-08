@@ -54,11 +54,12 @@ const OtherIncomePage = () => {
 
   const handleSave = async () => {
     if (!form.site_id) { toast.error('Select site'); return; }
-    if (form.cash_amount + form.bank_amount <= 0) { toast.error('Amount must be > 0'); return; }
+    const cash = form.payment_mode === 'bank' ? 0 : form.cash_amount, bankAmt = form.payment_mode === 'cash' ? 0 : form.bank_amount;   // a hidden box never adds income
+    if (cash + bankAmt <= 0) { toast.error('Amount must be > 0'); return; }
     if (bankIn && !form.bank_account_id) { toast.error('Paisa kis company bank mein aaya, chuniye'); return; }
     setSaving(true);
     try {
-      const res = await api.post('/api/other-income/entries', { ...form, bank_account_id: bankIn ? form.bank_account_id : null });
+      const res = await api.post('/api/other-income/entries', { ...form, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null });
       toast.success('Income entry created');
       await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
@@ -173,7 +174,7 @@ const OtherIncomePage = () => {
               )}
               {(form.payment_mode === 'bank' || form.payment_mode === 'both') && <IncomeBankPick value={form.bank_account_id} onChange={v => setForm(f => ({ ...f, bank_account_id: v }))} />}
             </div>
-            <div className="bg-slate-50 rounded-lg p-2 text-center"><span className="text-xs text-slate-500">Total: </span><span className="font-bold text-lg">{formatCurrency(form.cash_amount + form.bank_amount)}</span></div>
+            <div className="bg-slate-50 rounded-lg p-2 text-center"><span className="text-xs text-slate-500">Total: </span><span className="font-bold text-lg">{formatCurrency((form.payment_mode === 'bank' ? 0 : form.cash_amount) + (form.payment_mode === 'cash' ? 0 : form.bank_amount))}</span></div>
             <div><label className="text-xs text-slate-500">Reference / Remarks</label><Input value={form.remarks || ''} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
             <FormPhotos photos={photos} siteId={form.site_id} />
           </div>

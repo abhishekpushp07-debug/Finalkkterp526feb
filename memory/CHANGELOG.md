@@ -1356,3 +1356,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Tax Payment (1E.3/1E.7): payment type tax_payment; payment to an office needs FY (IT) / month (GST) + Challan/UTR + bank; plain Payment only; stored tax_head, tax_period, category "Tax"; kharcha via existing non-supplier rule.
 - Review fixes: refund now reduces the FY verdict; office picker cache per sign-in; Tax Office payments/refunds site-scoped; FY/office switch clears old figures (no save under wrong FY).
 - Testing: .emergent/testing/reports/iteration_2 (25 findings; 4 fixed, rest parked).
+
+## 2026-12-09 (b) — Tax period visible, GST monthly, CA Tax Credit, refund bank (Preview)
+- Checking popup + payment detail show "Income Tax · FY 2026-27" / "GST · Nov 2026" and Challan / UTR (components/tax/taxPeriod.js).
+- Tax Office GST tab: month table (deposited by GST month, Govt cut by receipt month, supplier bill ITC with GSTIN / without GSTIN apart; Rejected bills out) — tax_office.gst_months.
+- CA Master Book: new section "Tax Credit" (segment Balance with Govt authority; in Excel + PDF): TDS FY-wise (receipts + Income Tax deposited) and GST month-wise — built ONLY from the book's own In Audit rows of the period (CA confidentiality; review fix), deposit counted on payment date; Tax bana not shown to CA.
+- Other Income: bank / both mode needs an active company bank (IncomeBankPick); entry shows in Bank Book; Tax Office "Refund darj karo" opens the form prefilled (?refund=income_tax|gst); hidden-mode amount never adds income (frontend + backend).
+- Testing: .emergent/testing/reports/iteration_3 (24 findings; fixed CA In-Audit/period scope, signed/abs issue removed, hidden amount).

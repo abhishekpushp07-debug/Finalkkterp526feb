@@ -14,7 +14,7 @@ from universal_book.filters import day_text, period_text
 
 from . import tax
 from rejected_rule import counting
-from tax_office import tax_credit_book
+from tax_office import office_id
 
 IST = ZoneInfo("Asia/Kolkata")
 USED = [k for k in KEYS if k != "pc"]
@@ -86,7 +86,7 @@ class Desk:
     def __init__(self, user, start, end, site_ids=None):
         need(user, "view")
         self.user, self.book = user, Book(user, start, end, site_ids)
-        self.cid, self.start, self.end, self.site_ids = self.book.cid, start, end, site_ids
+        self.cid, self.start, self.end = self.book.cid, start, end
 
     async def load(self):
         book = self.book
@@ -101,9 +101,8 @@ class Desk:
         await book.named(flat)
         for rows in self.rows.values():
             rows.sort(key=lambda r: (r["date"], r["ref"], r["id"] or ""))
-        self.parties, self.bills, _, self.tax_credit = await asyncio.gather(
-            self.load_parties({r["pid"] for r in flat if r["pid"]}), self.load_bills([r["id"] for r in self.rows["bills"]]), self.load_tds(),
-            tax_credit_book(self.user, self.start, self.end, self.site_ids))
+        self.parties, self.bills, _ = await asyncio.gather(self.load_parties({r["pid"] for r in flat if r["pid"]}),
+                                                           self.load_bills([r["id"] for r in self.rows["bills"]]), self.load_tds())
         self.own_state = (tax.state_of(self.own["gstin"]) or (None, None))[0]
         self.register = [self.invoice(r) for r in self.rows["bills"]]
         banked = lambda keys: money(sum(r["amount"] for key in keys for r in self.rows[key] if r["mode"] == BANK))  # noqa: E731
@@ -403,27 +402,45 @@ def tds_balance(d):
 
 
 def tax_credit(d):
-    """Owner plan 1E.6: the Tax Office's own figures (every live entry of the chosen sites, In Audit or not)."""
-    tds, gst = d.tax_credit["tds"], d.tax_credit["gst"]
-    result = {"refund": "Refund due to us", "aur_dena": "More tax to pay", "barabar": "Settled", None: "Tax for the year not entered"}
-    fy_rows = [{"fy": x["fy"], "credit": x["credit"], "paid": x["paid"], "refund": x["refund"], "tax_due": x["tax_due"] or 0.0,
-                "net": abs(x["net"] or 0.0), "result": result[x["verdict"]]} for x in tds]
+    """Owner plan 1E.6: Income Tax (TDS) FY-wise and GST month-wise, read only from this book's own In Audit entries of the period
+    (what the Owner left out, or a day outside the period, never reaches a CA). Tax bana stays with the Owner (Tax Office)."""
+    it, gst_office = office_id(d.cid, "income_tax"), office_id(d.cid, "gst")
+    govt, paid = d.rows["govt"], d.rows["supplier"]
+    fy_of = lambda day: (lambda y: f"{y}-{str(y + 1)[2:]}")(int(day[:4]) if day[5:7] >= "04" else int(day[:4]) - 1)  # noqa: E731
+    fys, months = {}, {}
+    fy_row = lambda day: fys.setdefault(fy_of(day), {"fy": fy_of(day), "entries": 0, "credit": 0.0, "paid": 0.0})  # noqa: E731
+    gst_row = lambda m: months.setdefault(m, {"month": m, "deposited": 0.0, "govt_cut": 0.0, "itc": 0.0, "itc_no_gstin": 0.0})  # noqa: E731
+    for r in govt:
+        if r.get("tds"):
+            g = fy_row(r["date"])
+            g["entries"], g["credit"] = g["entries"] + 1, g["credit"] + r["tds"]
+        if r.get("gst"):
+            gst_row(month(r))["govt_cut"] += r["gst"]
+    for r in paid:
+        if r["pid"] == it:
+            fy_row(r["date"])["paid"] += r["amount"]
+        elif r["pid"] == gst_office:
+            gst_row(month(r))["deposited"] += r["amount"]
+    for r in d.register:
+        if r["gst"] and (r["status"] or "").lower() != "rejected":
+            gst_row(r["date"][:7])["itc" if r["state"] else "itc_no_gstin"] += r["gst"]
     keys = ["deposited", "govt_cut", "itc", "itc_no_gstin"]
-    return b.section("tax_credit", "Tax Credit", "Income Tax (TDS) FY-wise and GST month-wise: the same figures as the Tax Office", [
-        b.tiles([b.tile("Govt TDS credit", total(fy_rows, "credit"), sub="whole FY, from receipts"), b.tile("Income Tax deposited", total(fy_rows, "paid"), sub="tax payments of the FY"),
-                 b.tile("GST we deposited", total(gst, "deposited"), sub="in this period"), b.tile("GST cut by Govt", total(gst, "govt_cut"), sub="from our receipts"),
+    fy_rows = [{**g, "credit": money(g["credit"]), "paid": money(g["paid"])} for _, g in sorted(fys.items())]
+    gst = [{**g, **{k: money(g[k]) for k in keys}} for _, g in sorted(months.items())]
+    return b.section("tax_credit", "Tax Credit", "Income Tax (TDS) FY-wise and GST month-wise, from the In Audit entries of this period", [
+        b.tiles([b.tile("Govt TDS credit", total(fy_rows, "credit"), sub="cut from our receipts"), b.tile("Income Tax deposited", total(fy_rows, "paid"), sub="tax payments"),
+                 b.tile("GST we deposited", total(gst, "deposited"), sub="GST payments"), b.tile("GST cut by Govt", total(gst, "govt_cut"), sub="from our receipts"),
                  b.tile("Supplier bill ITC", total(gst, "itc"), sub="party with GSTIN"), b.tile("ITC, party without GSTIN", total(gst, "itc_no_gstin"), sub="shown apart")]),
         b.heading("Income Tax (TDS): FY-wise"),
-        b.table("FY-wise", [b.col("fy", "FY"), b.col("credit", "Govt TDS credit", R), b.col("paid", "Income Tax deposited", R), b.col("refund", "Refund received", R),
-                            b.col("tax_due", "Tax for the year (entered)", R), b.col("net", "Difference", R), b.col("result", "Result")], fy_rows,
-                note="Whole financial year, for every FY this period touches. Difference = TDS credit + deposited − refund received − tax for the year."),
+        b.table("FY-wise", [b.col("fy", "FY"), b.col("entries", "Receipts", "count"), b.col("credit", "Govt TDS credit", R), b.col("paid", "Income Tax deposited", R)], fy_rows,
+                total={"fy": "Total", **sums(fy_rows, ["entries", "credit", "paid"])}, note="Only the days of this period, FY by FY."),
         b.heading("GST: month-wise"),
         b.table("Month-wise", [b.col("month", "Month", "month"), b.col("deposited", "We deposited", R), b.col("govt_cut", "Govt cut (GST TDS)", R),
                                b.col("itc", "Supplier bill ITC (GSTIN)", R), b.col("itc_no_gstin", "ITC, party without GSTIN", R)], gst,
                 total={"month": "", **sums(gst, keys)}),
-        b.note("Only information. ITC is the GST on bills that count (a Rejected bill is left out); a bill of a party without a valid GSTIN is shown apart. "
-               "A Govt receipt's TDS / GST was kharcha on the receipt date; here it is only the tax credit."),
-        not (tds or gst) and b.note("No tax credit in this period."),
+        b.note("Only information. A deposit is counted on its payment date. ITC is the GST of the bills in the GST Purchase Register (a Rejected bill is left out); "
+               "a party without a valid GSTIN is shown apart. A Govt receipt's TDS / GST was kharcha on the receipt date; here it is only the tax credit."),
+        not (fy_rows or gst) and b.note("No tax credit in this period."),
     ])
 
 
