@@ -45,7 +45,7 @@ const ProjectsSitesPage = () => {
     work_order_no: '', work_order_value: ''
   });
   const [siteForm, setSiteForm] = useState({
-    project_id: '', name: '', code: '', address: '', is_office: false
+    project_id: '', name: '', code: '', address: '', is_office: false, retention_due_date: ''
   });
   // Client Portal tag (owner plan 2026-12-03): Owner / Super Admin set it; everyone who sees sites sees the name and filter.
   const boss = Boolean(user?.is_owner || user?.is_super_admin);
@@ -135,7 +135,7 @@ const ProjectsSitesPage = () => {
       name: site.name || '',
       code: site.code || '',
       address: site.address || '',
-      is_office: site.is_office || false
+      is_office: site.is_office || false, retention_due_date: site.retention_due_date || ''
     });
     setSiteClient(site.client_company_id || NONE);
     setShowSiteDialog(true);
@@ -148,7 +148,7 @@ const ProjectsSitesPage = () => {
 
   const resetSiteForm = () => {
     setEditSite(null);
-    setSiteForm({ project_id: '', name: '', code: '', address: '', is_office: false });
+    setSiteForm({ project_id: '', name: '', code: '', address: '', is_office: false, retention_due_date: '' });
     setSiteClient(NONE);
   };
 
@@ -410,6 +410,9 @@ const ProjectsSitesPage = () => {
                 rows={2}
               />
             </div>
+            <div className="space-y-2"><Label>Retention return date (Govt)</Label>
+              <Input type="date" value={siteForm.retention_due_date} onChange={(e) => setSiteForm({ ...siteForm, retention_due_date: e.target.value })} data-testid="site-retention-due-date" />
+              <p className="text-xs text-slate-500">Every receipt of this site uses it unless the receipt has its own date. Blank = Deferred.</p></div>
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
               <div>
                 <p className="font-medium text-slate-800">Office Site</p>

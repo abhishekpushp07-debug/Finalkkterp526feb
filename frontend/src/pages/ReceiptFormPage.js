@@ -18,9 +18,15 @@ import { todayIST } from '../utils/istDate';
 
 const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction', ...OTHER_PARTS.map(([k]) => k)];
 const r2 = v => Math.round(v * 100) / 100;
-// The Other box holds any other cut; Seigniorage / Time Extension / Labour Cess are saved by name and counted inside Other Deduction.
+// The Other box holds any other cut; the named non-refundable parts are saved by name and counted inside Other Deduction.
 const withOther = f => ({ ...f, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(f[k]) || 0])),
   other_deduction: r2((Number(f.other_deduction) || 0) + OTHER_PARTS.reduce((s, [k]) => s + (Number(f[k]) || 0), 0)) });
+// Owner note 8 Dec: every govt cut shown under its own heading. Same saved fields; only the grouping and names are new.
+const CUT_GROUPS = [
+  ['Tax Credit', 'Income Tax (TDS) and GST cut by the department: kharcha on this date as today, and your tax credit.', [['tds_deduction', 'Income Tax (TDS)', 'receipt-tds'], ['gst_deduction', 'GST (TDS on GST)', 'receipt-gst']]],
+  ['Refundable', 'Comes back later: income only on the day it comes.', [['retention_deduction', 'Security Deposit / Retention', 'receipt-retention'], ['retention_due_date', 'Retention return date (blank = site date)', 'receipt-retention-date', 'date']]],
+  ['Non-refundable', 'Never comes back: kharcha on this date.', [...OTHER_PARTS.map(([k, l]) => [k, l, `receipt-${k.replaceAll('_', '-')}`]), ['other_deduction', 'Any Other Deduction', 'receipt-other']]],
+];
 
 const ReceiptFormPage = () => {
   const navigate = useNavigate();
@@ -33,7 +39,7 @@ const ReceiptFormPage = () => {
     receipt_date: todayIST(),
     site_id: '', ra_bill_no: '', gross_amount: '',
     tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '', seigniorage_fee: '', time_extension_charge: '', labour_cess: '',
-    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: ''
+    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: ''
   });
 
   useEffect(() => {
@@ -44,7 +50,7 @@ const ReceiptFormPage = () => {
         tds_deduction: r.tds_deduction || '', gst_deduction: r.gst_deduction || '', retention_deduction: r.retention_deduction || '',
         other_deduction: r2((r.other_deduction || 0) - parts) || '', ...Object.fromEntries(OTHER_PARTS.map(([k]) => [k, r[k] || ''])),
         net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
-        remarks: r.remarks || '', correction_reason: '', _checked: r.checked_status === 'checked' });
+        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', correction_reason: '', _checked: r.checked_status === 'checked' });
     }).catch(() => toast.error('Receipt could not be loaded'));
   }, [editId]);
 
@@ -130,32 +136,17 @@ const ReceiptFormPage = () => {
         </div>
 
         <div className="glass-card p-6">
-          <h2 className="text-lg font-semibold text-slate-800 mb-1">Cut by government (cross)</h2><p className="text-xs text-slate-500 mb-4">TDS / GST / Seigniorage / Time Extension / Labour Cess / Other are kharcha on this date. Retention is held — income only when it comes back.</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label>TDS Deduction</Label>
-              <Input type="number" step="0.01" value={formData.tds_deduction} onChange={(e) => setFormData({ ...formData, tds_deduction: e.target.value })} className="input-glossy" data-testid="receipt-tds" />
-            </div>
-            <div className="space-y-2">
-              <Label>GST Deduction</Label>
-              <Input type="number" step="0.01" value={formData.gst_deduction} onChange={(e) => setFormData({ ...formData, gst_deduction: e.target.value })} className="input-glossy" data-testid="receipt-gst" />
-            </div>
-            <div className="space-y-2">
-              <Label>Retention (held by govt)</Label>
-              <Input type="number" step="0.01" value={formData.retention_deduction} onChange={(e) => setFormData({ ...formData, retention_deduction: e.target.value })} className="input-glossy" data-testid="receipt-retention" />
-            </div>
-            {OTHER_PARTS.map(([k, l]) => (
+          <h2 className="text-lg font-semibold text-slate-800 mb-1">Cut by government (cross)</h2><p className="text-xs text-slate-500 mb-4">Tax Credit and Non-refundable cuts are kharcha on this date. Refundable (Security Deposit / Retention) is held — income only when it comes back.</p>
+          {CUT_GROUPS.map(([title, note, fields]) => <section key={title} className="mb-5" data-testid={`receipt-group-${title.toLowerCase().replace(/\W+/g, '-')}`}>
+            <h3 className="text-sm font-bold text-slate-700">{title}</h3><p className="text-[11px] text-slate-500 mb-2">{note}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{fields.map(([k, l, tid, type]) => (
               <div className="space-y-2" key={k}>
                 <Label>{l}</Label>
-                <Input type="number" step="0.01" min="0" value={formData[k]} onChange={(e) => setFormData({ ...formData, [k]: e.target.value })} className="input-glossy" data-testid={`receipt-${k.replaceAll('_', '-')}`} />
+                <Input type={type || 'number'} {...(type ? {} : { step: '0.01', min: '0' })} value={formData[k]} onChange={(e) => setFormData({ ...formData, [k]: e.target.value })} className="input-glossy" data-testid={tid} />
               </div>
-            ))}
-            <div className="space-y-2">
-              <Label>Any Other Deduction</Label>
-              <Input type="number" step="0.01" value={formData.other_deduction} onChange={(e) => setFormData({ ...formData, other_deduction: e.target.value })} className="input-glossy" data-testid="receipt-other" />
-            </div>
-          </div>
-          <p className="mt-3 text-xs text-slate-500" data-testid="receipt-other-note">Seigniorage Fee, Time Extension and Labour Cess are counted inside Other Deduction in every report.</p>
+            ))}</div>
+          </section>)}
+          <p className="mt-3 text-xs text-slate-500" data-testid="receipt-other-note">Royalty / Seigniorage, Penalty / Time Extension and Labour Cess are counted inside Other Deduction (non-refundable) in every report.</p>
           {formData.net_amount < 0 && <p role="alert" className="mt-4 text-sm text-red-700" data-testid="receipt-net-negative">Cuts are more than the gross amount — please check the figures.</p>}
           <p className="sr-only" data-testid="receipt-net">{formData.net_amount}</p>
         </div>

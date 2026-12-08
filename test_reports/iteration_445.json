@@ -1,0 +1,38 @@
+{
+  "summary": "Read-only test of Party Payment 'Kis bank se' (1B.1/1B.2/1B.3) on ST7301. Backend 11/11 pytest pass. UI: checking popup (JW00988 bank, REV00711 cash+UTR) exact text match; supplier ledger 24 paid-from rows + Excel last column 'Kis bank se' (24/24 filled, Dr 5126 / Cr 744 / closing 4382 match screen) + print page 24 ledger-print-paid-from; staff/lender/subcontractor ledgers show bank line on every payment row (4/1/123). Detailed Reports > Payments: Bank filter (18 options 'Name - last4'), two banks = 1065 = 1063+2 and 6693706.5 = sum; bank chips (6 incl. Cash) add up to Total Amount 6694743.5 (count 1142); cards show bank/Cash; Excel+PDF Detail have Bank column filled on all 1142 rows, Summary has 'Bank: <name>' rows. Payment Mode=Cash (71/587) and Party Type=Supplier (590) still work. Bills/Challans/Salary: no Bank filter/chips; Bills Excel has no Bank column; bill/challan checking popups unchanged. No functional bugs found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/checking/{module}/{id}/detail", "issue": "Pre-existing, not new: opening a checking popup records open tracking (first_opened_at/open_count/opened_by) on the entry. Our test openings of JW00988, REV00711, BILL00001, CH00003 set these fields as the checker. This is the app's normal behaviour, but the 'no writes' test brief can't fully hold for popups."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CheckingPage popup header", "issue": "Pre-existing: the header date uses formatDate(created_at) on a UTC timestamp. REV00711 header shows 04 Dec 2026 (created 22:58 UTC = 05 Dec IST), but 'Kis bank se' Date shows payment_date 05 Dec 2026. Two different dates in one popup can confuse the checker.", "selector": "checking popup header clock date", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Detailed Reports > Payments filters", "issues": ["The Party Type and Payment Mode Pick components have no testId (only Bank has detailed-filter-bank). Add testIds for automation.", "When the Bank multi-select is open it covers the Apply Filters button, so the user has to press Done first (common dropdown behaviour, minor)."]},
+      {"screen": "Detailed Payments export (pre-existing)", "issues": ["The Type column is blank for normal payment rows. Summary type labels mix case: 'reversal' / 'Payments' / 'refund'.", "Summary 'Bank: <name>' rows show only the amount, not the count (the screen chips show both)."]},
+      {"screen": "Detailed Reports > Salary Payments", "issues": ["Salary Month uses the browser's native month input, not the shadcn picker (pre-existing)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_paid_from_bank_iter445.py", "/app/test_reports/pytest/pytest_iter445.xml"],
+  "action_items": [
+    "Optional: add data-testid to the Party Type / Payment Mode Pick in DetailedReportsPage FilterPanel",
+    "Optional: show payment_date (or the IST date) in the checking popup header for payments, so it matches the 'Kis bank se' Date",
+    "Optional: add the count to the 'Bank: <name>' summary rows in the export; fill the Type column for normal payment rows"
+  ],
+  "critical_code_review_comments": [
+    "get_payment adds only bank_account_last4; the full account_no is never returned (verified: the full number does not appear anywhere in the JSON).",
+    "add_paid_from is additive and runs only when paid_from=true. The payload without it is byte-equal to the old one (entries plus every other key compared).",
+    "The by_bank grouping key is the bank label 'Name - last4'. Two accounts with the same bank name and the same last 4 digits would merge into one chip (edge case).",
+    "Checker role has no finance.payment.view, so GET /api/payments/{id} returns 403 for the checker. The popup uses /api/checking/payments/{id}/detail, which reuses get_payment, so last4 reaches the checker correctly."
+  ],
+  "updated_files": ["/app/backend/tests/test_paid_from_bank_iter445.py"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "None. No entries were created, verified, rejected or edited. /api/cron/* was not called. Only side effect: the app's own open-tracking on the 4 popups opened.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301 FY numbers: payments 1142 / 6694743.5; S4T19358 Bank - 9368 (id 655a7ef4...) 1063 / 6693556.5; Cash 71 / 587; four TEST T2T PayBanks have 2 / 150 each (incl. bdfd36e3... 5954). Supplier 101cb9b7 ledger: 24 payment rows, all Cash — TEST P9 Office Cash. Staff 5e5ed831, lender 211ef89a and subcontractor 4f33a03f ledgers have bank paid_from. MultiSelect: click the trigger button inside [data-testid=detailed-filter-bank], click the options, then the 'Done' button (Escape + force-click Apply hits the 'All Banks' option and resets). Detailed PDF is a jsPDF download (no print tab). Login via page.request.post needs an absolute URL."
+}

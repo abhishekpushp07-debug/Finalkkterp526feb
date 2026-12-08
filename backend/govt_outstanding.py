@@ -1,0 +1,26 @@
+"""Owner 8 Dec 2026: Govt pending = gross not yet certified + retention not yet back. TDS / GST / Other cuts are kharcha, never pending."""
+from receipt_reports import receipt_report
+from supplier_settlement import money
+
+BOXES = ("tax_credit", "refundable", "non_refundable", "retention_due", "retention_deferred", "pending")
+
+
+def bill(r: dict) -> dict:
+    known = r.get("earned_retention") is not None  # an older receipt without classification: its retention stays Deferred
+    left = money((r["earned_retention"] or 0) + (r["deferred_retention"] or 0)) if known else r["recorded_retention"]
+    due = r["earned_retention"] if known else 0.0
+    unbilled = max(money(r["expected"] - r["recorded_gross"]), 0.0) if r["source_type"] == "receipt" else 0.0
+    return {"id": r["source_id"], "source_type": r["source_type"], "receipt_no": r["receipt_no"], "ra_bill_no": r["ra_bill_no"],
+            "date": r["date"], "site_id": r["site_id"], "site": r["site"], "expected": r["expected"], "received": r["cash_received_to_date"],
+            "tax_credit": money(r["recorded_tds"] + r["recorded_gst"]), "non_refundable": r["recorded_other"], "refundable": left,
+            "retention_due": due, "retention_deferred": money(left - due), "retention_due_on": r["retention_due_on"], "pending": money(unbilled + left)}
+
+
+async def govt_bills(user: dict, site_ids: str | None, date_from: str | None, date_to: str | None) -> tuple[list, dict]:
+    """Every live RA bill (receipt or opening) as of date_to, one row each; the boxes add up the same rows."""
+    report = await receipt_report(user, None, date_to, site_ids)
+    rows = [r for r in report["sections"]["positions"]
+            if r.get("status") not in ("reversed", "not_yet_effective") and (not date_from or r["date"] >= date_from)]
+    bills = [bill(r) for r in rows]
+    boxes = {k: money(sum(b[k] for b in bills)) for k in BOXES}
+    return bills, {**boxes, "recoverable_now": boxes["retention_due"]}

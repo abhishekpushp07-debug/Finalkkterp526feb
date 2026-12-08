@@ -10,10 +10,12 @@ import { SmartPartySelector } from '../components/SmartSelectors';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
+import { GovtBoxes, GovtBillsDialog } from '../components/receivables/GovtBills';
 
 const OutstandingReceivablesPage = () => {
   const { sites } = useSite();
   const [data, setData] = useState(null);
+  const [govtPick, setGovtPick] = useState(null);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({ site_ids_arr: [], receivable_types_arr: [], date_from: '', date_to: '' });
@@ -86,7 +88,7 @@ const OutstandingReceivablesPage = () => {
               </div>
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Outstanding Receivables</h1>
-                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>Expected − Received = Pending</p>
+                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>Expected − Received = Pending · Govt: gross not yet certified + retention not yet back (TDS / GST / Other cuts are kharcha)</p>
               </div>
             </div>
             <Button onClick={() => setShowForm(true)} style={{ background: 'linear-gradient(135deg,#059669,#16a34a)', color: '#fff', border: 'none', fontSize: 11, fontWeight: 700 }} data-testid="new-entry-btn">
@@ -152,6 +154,8 @@ const OutstandingReceivablesPage = () => {
             ))}
           </div>
         )}
+        <GovtBoxes boxes={data?.govt?.boxes} onPick={setGovtPick} />
+        <GovtBillsDialog pick={govtPick} bills={data?.govt?.bills} onClose={() => setGovtPick(null)} />
 
         {/* Search */}
         <div className="relative">
@@ -187,7 +191,9 @@ const OutstandingReceivablesPage = () => {
                       <td style={{ padding: '10px 14px', color: '#64748b' }}>{r.site || '-'}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', color: '#334155' }}>{formatCurrency(r.expected)}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right', color: '#059669' }}>{formatCurrency(r.received)}</td>
-                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: '#ca8a04' }}>{formatCurrency(r.pending)}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: '#ca8a04' }}>{r.type === 'Government'
+                        ? <button type="button" className="underline decoration-dotted" onClick={() => setGovtPick({ key: 'pending', title: `Govt pending · ${r.site}`, siteId: r.site_id })} data-testid={`govt-pending-${i}`}>{formatCurrency(r.pending)}</button>
+                        : formatCurrency(r.pending)}</td>
                       <td style={{ padding: '10px 14px', textAlign: 'right' }}>
                         <span style={{ fontSize: 10, fontWeight: 700, color: r.age_days > 90 ? '#e11d48' : r.age_days > 30 ? '#ca8a04' : '#64748b' }}>
                           {r.age_days}d

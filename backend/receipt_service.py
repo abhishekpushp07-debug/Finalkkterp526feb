@@ -49,7 +49,8 @@ async def events_for(source):
 
 
 def receivable(source, component):
-    return component == "retention" or source.get(f"{component}_treatment") == "recoverable"
+    # Owner rule: a receipt's TDS / GST / Other is kharcha (refund = income when it comes); only an opening b/f balance stays recoverable.
+    return component == "retention" or (bool(source.get("source_opening_balance_id")) and source.get(f"{component}_treatment") == "recoverable")
 
 
 def calculate_receipt(source, events, as_of):

@@ -1083,11 +1083,12 @@ async def receipt_summary(site_id: Optional[str] = None, checked_status: Optiona
     if not checked_status: q = counting(q)     # a final Rejected receipt counts in no total (asked for by name, it is listed)
     rows = await db.govt_receipts.aggregate([
         {"$match": q}, {"$group": {"_id": None, "count": {"$sum": 1}, "gross": {"$sum": "$gross_amount"}, "cash": {"$sum": "$net_amount"},
-            "revenue": {"$sum": GOVT_INCOME_EXPR},
+            "revenue": {"$sum": GOVT_INCOME_EXPR}, "tax_credit": {"$sum": {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}]}},
+            "non_refundable": {"$sum": {"$ifNull": ["$other_deduction", 0]}},
             "expense": {"$sum": GOVT_COST_EXPR}, "retention_held": {"$sum": {"$ifNull": ["$retention_deduction", 0]}}}},
         {"$project": {"_id": 0}},
     ], maxTimeMS=10000).to_list(1)
-    summary = rows[0] if rows else {"count": 0, "gross": 0, "cash": 0, "revenue": 0, "expense": 0, "retention_held": 0}
+    summary = rows[0] if rows else {"count": 0, "gross": 0, "cash": 0, "revenue": 0, "tax_credit": 0, "non_refundable": 0, "expense": 0, "retention_held": 0}
     events = await db.govt_receipt_events.find(counting({"company_id": user["company_id"], "component": "retention",
         "kind": {"$in": ["collection", "collection_reversal"]}}), {"_id": 0, "mirror_receipt_id": 1}).to_list(None)
     back = await db.govt_receipts.aggregate([{"$match": {**q, "id": {"$in": [e["mirror_receipt_id"] for e in events]}}},

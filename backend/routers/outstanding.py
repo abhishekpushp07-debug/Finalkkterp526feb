@@ -202,12 +202,7 @@ async def outstanding_receivables(
     sm_t = _site_map(cid)
     pm_t = _party_map(cid)
 
-    # Build queries for all 3 sources
-    gq = {"company_id": cid}
-    if sites: gq["site_id"] = {"$in": sites}
-    if date_from: gq["receipt_date"] = {"$gte": date_from}
-    if date_to: gq.setdefault("receipt_date", {})["$lte"] = date_to
-
+    # Build queries for the party source (Govt comes from govt_outstanding)
     req = {"company_id": cid}
     if sites: req["site_id"] = {"$in": sites}
     if date_from: req["due_date"] = {"$gte": date_from}
@@ -216,7 +211,9 @@ async def outstanding_receivables(
 
     # Fetch all in parallel
     async def _empty(): return []
-    govt_t = db.govt_receipts.find(counting(gq), {"_id": 0}).to_list(None) if (not type_filter or "government" in type_filter) else _empty()
+    async def _no_govt() -> tuple[list, None]: return [], None
+    from govt_outstanding import govt_bills
+    govt_t = govt_bills(user, site_ids or None, date_from, date_to) if (not type_filter or "government" in type_filter) else _no_govt()
     recv_t = db.receivable_entries.find(req, {"_id": 0}).to_list(None) if (not type_filter or any(t != "government" for t in type_filter)) else _empty()
     async def _p2():
         # Scoped Office deals, outstanding position today; never a site-limited user's hidden Office receivable.
@@ -229,25 +226,20 @@ async def outstanding_receivables(
         return rows
     p2_t = _p2() if (not type_filter or "p2" in type_filter) else _empty()
 
-    sm, pm, receipts, recv_entries, p2_deals = await _aio.gather(sm_t, pm_t, govt_t, recv_t, p2_t)
+    sm, pm, (govt, govt_boxes), recv_entries, p2_deals = await _aio.gather(sm_t, pm_t, govt_t, recv_t, p2_t)
     results = []
 
-    # A) Government Receivables
-    by_site = defaultdict(lambda: {"expected": 0, "received": 0, "pending": 0, "count": 0, "oldest": ""})
-    for r in receipts:
-        sid = r.get("site_id", "unknown")
-        # A receipt saved without "expected" stores it as None (the form has no such box): expected = its gross, as for older receipts.
-        expected = r["expected_amount"] if r.get("expected_amount") is not None else (r.get("gross_amount") or 0)
-        received = r.get("net_amount") or 0
-        by_site[sid]["expected"] += expected
-        by_site[sid]["received"] += received
-        by_site[sid]["pending"] += expected - received
+    # A) Government Receivables: one row per site from the RA bill rows (govt_outstanding).
+    by_site = defaultdict(lambda: {"expected": 0, "received": 0, "pending": 0, "retention_due": 0, "retention_deferred": 0, "count": 0, "oldest": ""})
+    for b in govt:
+        sid = b["site_id"] or "unknown"
+        for k in ("expected", "received", "pending", "retention_due", "retention_deferred"):
+            by_site[sid][k] += b[k]
         by_site[sid]["count"] += 1
-        rd = r.get("receipt_date", "")
-        if rd and (not by_site[sid]["oldest"] or rd < by_site[sid]["oldest"]):
-            by_site[sid]["oldest"] = rd
+        if b["pending"] > 0 and b["date"] and (not by_site[sid]["oldest"] or b["date"] < by_site[sid]["oldest"]):
+            by_site[sid]["oldest"] = b["date"]
     for sid, data in by_site.items():
-        if data["pending"] > 0:
+        if data["pending"] > 0.004:
             age = 0
             if data["oldest"]:
                 try: age = (datetime.now(timezone.utc) - datetime.strptime(data["oldest"][:10], "%Y-%m-%d")).days
@@ -255,10 +247,11 @@ async def outstanding_receivables(
             results.append({
                 "source": f"Govt - {sm.get(sid, 'Unknown')}",
                 "type": "Government",
-                "site": sm.get(sid, "Unknown"),
-                "expected": data["expected"],
-                "received": data["received"],
-                "pending": data["pending"],
+                "site": sm.get(sid, "Unknown"), "site_id": sid,
+                "expected": round(data["expected"], 2),
+                "received": round(data["received"], 2),
+                "pending": round(data["pending"], 2),
+                "retention_due": round(data["retention_due"], 2), "retention_deferred": round(data["retention_deferred"], 2),
                 "entries": data["count"],
                 "age_days": age,
             })
@@ -318,8 +311,8 @@ async def outstanding_receivables(
         "report_name": "Outstanding Receivables (Universal)",
         "summary": {"total_entries": len(results), "total_pending": total_pending},
         "by_type": [{"type": k, **v} for k, v in by_type.items()],
-        "data": results,
-        "note": "Pending = Expected - Received. Govt receivables from receipt records. Party receivables from receivable entries."
+        "data": results, "govt": {"boxes": govt_boxes, "bills": govt} if govt_boxes else None,
+        "note": "Pending = Expected - Received. Govt pending = gross not yet certified + retention not yet back; TDS/GST/Other cuts are kharcha, not pending. Party receivables from receivable entries."
     }
 
 

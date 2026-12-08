@@ -8,12 +8,12 @@ const human = key => ({ key, label: key === 'type' ? 'Event' : 'Type', get: r =>
 const receiptPositions = [text('receipt_no', 'Receipt no.'), text('ra_bill_no', 'RA bill'), text('date', 'Date'), text('site', 'Site'),
   money('recorded_gross', 'Gross'), money('recorded_deductions', 'Deductions'), money('recorded_net', 'Net cheque'), money('period_cash_received', 'Cash in period'),
   money('recoverable_tds', 'TDS to recover'), money('recoverable_gst', 'GST to recover'), money('recoverable_other', 'Other to recover'),
-  money('earned_retention', 'Retention due'), money('deferred_retention', 'Retention deferred'), chip('status', 'Position'), chip('checked', 'Checking')];
+  money('earned_retention', 'Retention due'), money('deferred_retention', 'Retention deferred'), text('retention_due_on', 'Retention date'), chip('status', 'Position'), chip('checked', 'Checking')];
 const receiptMoves = [text('date', 'Date'), text('receipt_no', 'Receipt no.'), text('site', 'Site'), human('type'), text('component', 'Part'),
   text('reference', 'Reference'), money('gross', 'Gross'), money('cash', 'Cash'), money('revenue', 'Revenue'), money('deduction_expense', 'Expensed'), chip('entry', 'Entry')];
 const receiptTiles = [['verified_period_cash_received', 'Cash received (period)'], ['verified_period_gross_net', 'Gross certified (net of reversals)'],
-  ['verified_period_revenue_recognized', 'Revenue recognised'], ['verified_period_deduction_expense', 'Deductions expensed'], ['verified_earned_receivable', 'Recoverable now'],
-  ['verified_recoverable_tds', 'TDS to recover'], ['verified_recoverable_gst', 'GST to recover'], ['verified_recoverable_other', 'Other to recover'],
+  ['verified_period_revenue_recognized', 'Revenue recognised'], ['verified_period_deduction_expense', 'Deductions expensed'], ['verified_recoverable_now', 'Recoverable now (= Retention due)'],
+  ['verified_earned_receivable', 'Govt recoverable incl. opening b/f'], ['verified_recoverable_tds', 'TDS to recover'], ['verified_recoverable_gst', 'GST to recover'], ['verified_recoverable_other', 'Other to recover'],
   ['verified_earned_retention', 'Retention due'], ['verified_deferred_retention', 'Retention deferred'], ['receipt_count', 'Receipts', 'count'], ['reversed_count', 'Reversed', 'count']];
 
 const receivableRows = [text('family_label', 'What', { wrap: true }), text('name', 'Party / staff / loan'), text('site', 'Site'), money('amount', 'Amount')];

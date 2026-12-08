@@ -40,6 +40,7 @@ class SiteRequest(BaseModel):
     code: str
     address: Optional[str] = None
     is_office: bool = False
+    retention_due_date: Optional[str] = Field(None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")  # default Govt retention return date
 
 
 class PartyRequest(BaseModel):
@@ -281,7 +282,7 @@ async def create_site(
         "name": request.name,
         "code": request.code,
         "address": request.address,
-        "is_office": request.is_office,
+        "is_office": request.is_office, "retention_due_date": request.retention_due_date or None,
         "status": "active",
         "created_by": user["id"],
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -314,7 +315,7 @@ async def update_site(
         "name": request.name,
         "code": request.code,
         "address": request.address,
-        "is_office": request.is_office,
+        "is_office": request.is_office, **({"retention_due_date": request.retention_due_date or None} if "retention_due_date" in request.model_fields_set else {}),
         "updated_by": user["id"],
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }

@@ -42,6 +42,7 @@ class GovtReceiptRequest(ReceiptInput):
     gst_treatment: Literal["expense"] = "expense"
     other_treatment: Literal["expense"] = "expense"
     retention_basis: Literal["deferred"] = "deferred"
+    retention_due_date: Optional[str] = Field(None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")  # blank = the site's date
     payment_mode: Literal["cheque", "neft"] = "cheque"
     cheque_no: Optional[str] = Field(None, max_length=150)
     bank_account_id: Optional[str] = None
@@ -53,7 +54,7 @@ class GovtReceiptRequest(ReceiptInput):
         if Decimal(str(self.gross_amount)) - deductions != Decimal(str(self.net_amount)):
             raise ValueError("Net must exactly equal gross minus all deductions")
         if sum(Decimal(str(v)) for v in (self.seigniorage_fee, self.time_extension_charge, self.labour_cess)) > Decimal(str(self.other_deduction)):
-            raise ValueError("Seigniorage Fee, Time Extension and Labour Cess are part of Other Deduction and cannot be more than it")
+            raise ValueError("Royalty / Seigniorage, Penalty / Time Extension and Labour Cess are part of Other Deduction (non-refundable) and cannot be more than it")
         if self.expected_amount is not None and self.expected_amount < self.gross_amount:
             raise ValueError("Expected gross cannot be below this certified gross")
         if self.net_amount and (not self.bank_account_id or not (self.cheque_no or "").strip()):

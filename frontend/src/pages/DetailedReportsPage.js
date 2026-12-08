@@ -247,7 +247,7 @@ const Pick = ({ label, options, value, onChange, all, testId }) => <div><label s
   <MultiSelectDropdown options={options} selected={value||[]} onChange={onChange} placeholder={all} allLabel={all} data-testid={testId} /></div>;
 // Payments: total of every bank (and Cash) for the filters on screen; the same rows go in the Excel / PDF summary.
 const BankTotals = ({ rows, pal }) => <div data-testid="detailed-bank-totals" style={{ display:'flex',flexWrap:'wrap',gap:8 }}>
-  {rows.map((b, i) => <span key={b.bank_account} data-testid={`detailed-bank-total-${i}`} style={{ fontSize:11,fontWeight:700,padding:'5px 10px',borderRadius:10,background:'#fff',border:`1px solid rgba(${pal.shadow},0.2)`,color:'#334155' }}>{b.bank_account} · {b.count} · <b style={{ color:pal.accent }}>{formatCurrency(b.amount)}</b></span>)}</div>;
+  {rows.map((b, i) => <span key={b.bank_account_id || 'cash'} data-testid={`detailed-bank-total-${i}`} style={{ fontSize:11,fontWeight:700,padding:'5px 10px',borderRadius:10,background:'#fff',border:`1px solid rgba(${pal.shadow},0.2)`,color:'#334155' }}>{b.bank_account} · {b.count} · <b style={{ color:pal.accent }}>{formatCurrency(b.amount)}</b></span>)}</div>;
 const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -395,8 +395,8 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
 
           {/* Party Type, Payment Mode and Bank (payments) */}
           {reportId === 'payments' && <>
-            <Pick label="Party Type" options={dynPartyTypes} value={filters.party_types} onChange={v=>setF('party_types',v)} all="All Types" />
-            <Pick label="Payment Mode" options={PAYMENT_MODES} value={filters.payment_modes} onChange={v=>setF('payment_modes',v)} all="All Modes" />
+            <Pick label="Party Type" options={dynPartyTypes} value={filters.party_types} onChange={v=>setF('party_types',v)} all="All Types" testId="detailed-filter-party-type" />
+            <Pick label="Payment Mode" options={PAYMENT_MODES} value={filters.payment_modes} onChange={v=>setF('payment_modes',v)} all="All Modes" testId="detailed-filter-payment-mode" />
             <Pick label="Bank" options={bankOptions} value={filters.bank_ids} onChange={v=>setF('bank_ids',v)} all="All Banks" testId="detailed-filter-bank" />
           </>}
 
@@ -739,7 +739,7 @@ const DetailedExport = ({ rpt, filters, summary, pal }) => {
       const isPay = rpt.id === 'payments';
       const rows = cards.map(c => { const f = cardFacts(c); return [f.refNo, f.date ? formatDate(f.date) : '', f.party, f.site, f.module, typeof f.amount === 'number' ? f.amount : '', c.checked_status || '', ...(isPay ? [f.bank] : [])]; });
       const period = [filters.date_from && formatDate(filters.date_from), filters.date_to && formatDate(filters.date_to)].filter(Boolean).join(' to ');
-      const totals = [['Records', rows.length], ...(summary?.total_amount ? [['Total Amount', summary.total_amount]] : []), ...(summary?.by_bank || []).map(b => [`Bank: ${b.bank_account}`, b.amount])];
+      const totals = [['Records', rows.length], ...(summary?.total_amount ? [['Total Amount', summary.total_amount]] : []), ...(summary?.by_bank || []).map(b => [`Bank: ${b.bank_account} (${b.count})`, b.amount])];
       await exportSummaryDetail(fmt, { filename: `detailed_${rpt.id}`, title: rpt.name, period,
         summary: { totals, head: ['Type', 'Records', 'Amount'], rows: byType(rows, rpt.name) },
         detail: { head: ['Ref No', 'Date', 'Party', 'Site', 'Type', 'Amount', 'Checking', ...(isPay ? ['Bank'] : [])], rows } });

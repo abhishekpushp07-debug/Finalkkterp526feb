@@ -36,12 +36,17 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
     positions, movements, history = [], [], []
     for source in receipts:
         native = source.get("receipt_contract_version") == 2 and source.get("record_type") == "original"
+        # Owner 1C.3: receipt date, else the site's date; passed by the end date = Due, blank or later = Deferred.
+        due_on = source.get("retention_due_date") or sites.get(source.get("site_id"), {}).get("retention_due_date") or ""
+        due = source.get("retention_basis") == "earned" or (source.get("retention_basis") == "deferred" and bool(due_on) and due_on <= end)
         row = {"source_id": source["id"], "source_type": "opening" if source.get("source_opening_balance_id") else "receipt", "receipt_no": source.get("receipt_no", ""),
             "site_id": source.get("site_id"), "date": source["receipt_date"], "checked": source.get("checked_status", "unchecked"),
             "recorded_gross": money(source.get("gross_amount", 0)), "history_status": "verified_source" if native else "classification_missing",
             "site": site_name(source), "ra_bill_no": source.get("ra_bill_no") or "", "recorded_net": money(source.get("net_amount", 0)),
             "recorded_deductions": money(sum(source.get(f"{k}_deduction", 0) or 0 for k in ("tds", "gst", "retention", "other"))),
-            "retention_basis": source.get("retention_basis") or ""}
+            "retention_basis": source.get("retention_basis") or "", "retention_due_on": due_on,
+            "expected": money(source["expected_amount"] if source.get("expected_amount") is not None else source.get("gross_amount", 0)),
+            **{f"recorded_{k}": money(source.get(f"{k}_deduction", 0) or 0) for k in ("tds", "gst", "retention", "other")}}
         actions = sorted(by_parent[source["id"]], key=lambda e: (e["date"], e.get("created_at", ""), e["id"]))
         if native:
             close = calculate_receipt(source, actions, end)
@@ -53,8 +58,8 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
                 "period_deduction_expense": money(close["expense_recognized"] - before["expense_recognized"]),
                 "recoverable_tds": close["balances"]["tds"], "recoverable_gst": close["balances"]["gst"],
                 "recoverable_other": close["balances"]["other"], "refund_pending": money(sum(close["refund_pending"].values())),
-                "earned_retention": close["balances"]["retention"] if source.get("retention_basis") == "earned" else 0,
-                "deferred_retention": close["balances"]["retention"] if source.get("retention_basis") == "deferred" else 0})
+                "earned_retention": close["balances"]["retention"] if due else 0,
+                "deferred_retention": close["balances"]["retention"] if source.get("retention_basis") == "deferred" and not due else 0})
             row["earned_receivable"] = money(row["recoverable_tds"] + row["recoverable_gst"] + row["recoverable_other"] + row["earned_retention"])
         else:
             row.update({key: None for key in ("opening_recoverables", "period_revenue_recognized", "period_deduction_expense", "refund_pending",
@@ -82,6 +87,6 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
     counts = {"receipt_count": len(positions), "open_count": sum(r.get("status") == "open" for r in positions),
               "settled_count": sum(r.get("status") == "settled" for r in positions), "reversed_count": sum(r.get("status") == "reversed" for r in positions),
               "period_receipt_count": sum(inside(r["date"], start, end) for r in positions)}
-    return report("Government Receipt Positions", start, end, {**{f"verified_{k}": known_sum(positions, k) for k in keys}, **counts, "missing_history_count": len(history)},
+    return report("Government Receipt Positions", start, end, {**{f"verified_{k}": known_sum(positions, k) for k in keys}, "verified_recoverable_now": known_sum(positions, "earned_retention"), **counts, "missing_history_count": len(history)},
         basis="Original classified receipt plus dated settlement/reversal; mirror receipts excluded. Known amounts and missing classifications remain separate.",
         positions=positions, period_movements=sorted(movements, key=lambda r: (r["date"], r.get("event_id", r["source_id"]))), missing_history=history)
