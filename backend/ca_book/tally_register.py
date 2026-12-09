@@ -50,7 +50,28 @@ def fingerprint(v):
 
 def summary(b):
     return {k: b.get(k) for k in ("id", "number", "state", "created_at", "by", "date_from", "date_to", "vouchers", "masters", "reversals", "debit", "credit", "file_name",
-                                  "imported_at", "imported_by", "tally_created", "tally_errors", "cancelled_at", "cancelled_by", "attempts")}
+                                  "imported_at", "imported_by", "tally_created", "tally_altered", "tally_errors", "cancelled_at", "cancelled_by", "attempts")}
+
+
+def limits(user):
+    """The dates and sites a batch must lie inside for this person: a CA's shared period / sites; a normal person's own sites."""
+    from transaction_queries import site_scope as sites_of
+    from .lens import of_any
+    shared = of_any(user)
+    if shared:
+        return shared["date_from"] or "", shared["date_to"] or "", shared["site_ids"] or None
+    return "", "9999-12-31", sites_of(user, None).get("site_id", {}).get("$in")
+
+
+def fits(b, bounds):
+    start, end, sites = bounds
+    return bool(b) and b["date_from"] >= start and b["date_to"] <= end and (not sites or (bool(b.get("site_ids")) and set(b["site_ids"]) <= set(sites)))
+
+
+async def batch_for(user, batch_id, state=None):
+    """A batch of this company that lies inside what this person may see (else: not found)."""
+    b = await db.ca_tally_batches.find_one({"company_id": user["company_id"], "id": batch_id, **({"state": state} if state else {})}, {"_id": 0})
+    return b if fits(b, limits(user)) else None
 
 
 def site_scope(maker):
@@ -120,12 +141,15 @@ async def mark(maker):
     fixes.sort(key=lambda x: (x["why"] == "queued", x["date"], x["number"]))
     count = lambda s: sum(v["tally_state"] == s for v in maker.vouchers)  # noqa: E731
     checks = preflight(maker, [v for v in maker.vouchers if v["tally_state"] in ("new", "queued")], await queued_docs(maker))
+    bounds = limits(maker.user)   # a CA with a shared period / site sees only the batches inside it
     open_batch = await db.ca_tally_batches.find_one({"company_id": maker.cid, "state": "open"}, {"_id": 0, "file": 0})
-    recent = await db.ca_tally_batches.find({"company_id": maker.cid}, {"_id": 0, "file": 0}).sort("number", -1).limit(10).to_list(10)
+    other_open = bool(open_batch) and not fits(open_batch, bounds)
+    open_batch = None if other_open else open_batch
+    recent = [b for b in await db.ca_tally_batches.find({"company_id": maker.cid}, {"_id": 0, "file": 0}).sort("number", -1).limit(50).to_list(50) if fits(b, bounds)][:10]
     return {"new": count("new"), "in_file": count("in_file"), "in_tally": count("in_tally"), "changed": sum(f["why"] != "queued" for f in fixes),
             "queued": sum(f["why"] == "queued" for f in fixes), "corrections": fixes[:300],
             "maybe_dup": count("maybe_dup"), "maybe": maybe, "daybook": daybook, "preflight": checks,
-            "open_batch": summary(open_batch) if open_batch else None, "batches": [summary(b) for b in recent]}
+            "open_batch": summary(open_batch) if open_batch else None, "other_open": other_open, "batches": [summary(b) for b in recent]}
 
 
 def reversal_of(maker, d):
@@ -256,28 +280,30 @@ async def release(cid, batch_id, at):
     return freed.modified_count
 
 
-async def file_of(cid, batch_id, backup_ok=False):
+async def file_of(user, batch_id, backup_ok=False):
     if not backup_ok:
         raise HTTPException(400, "Pehle tick kijiye: 'Maine Tally ka backup le liya hai / pehle copy company me try karunga'")
-    b = await db.ca_tally_batches.find_one({"company_id": cid, "id": batch_id}, {"_id": 0})
+    b = await batch_for(user, batch_id)
     if not b or b["state"] == "cancelled":
         raise HTTPException(404, "Ye batch nahi mila ya radd ho chuka hai")
     return bytes(b["file"]), b["file_name"]
 
 
-async def confirm(cid, batch_id, created, errors, actor):
-    """Tally's Created / Errors for the vouchers file. Equal to the batch = its entries are in Tally; else the batch stays open with the difference."""
-    b = await db.ca_tally_batches.find_one({"company_id": cid, "id": batch_id, "state": "open"}, {"_id": 0, "file": 0})
+async def confirm(actor, batch_id, created, errors, altered=0):
+    """Tally's Created / Altered / Errors for the vouchers file. Created + Altered equal to the batch and no error = its entries are in Tally
+    (Altered: a re-import after a part import, 'overwrite same GUID' on); else the batch stays open with the difference."""
+    cid = actor["company_id"]
+    b = await batch_for(actor, batch_id, "open")
     if not b:
         raise HTTPException(409, "Sirf khula batch pakka hota hai")
-    attempt = {"at": now(), "by": actor["name"], "created": created, "errors": errors}
-    if created != b["vouchers"] or errors:
+    attempt = {"at": now(), "by": actor["name"], "created": created, "altered": altered, "errors": errors}
+    if created + altered != b["vouchers"] or errors:
         await db.ca_tally_batches.update_one({"id": batch_id}, {"$push": {"attempts": attempt}})
         await create_audit_log(cid, "audit_book", "tally_batch", "confirm_mismatch", actor["id"], actor["name"], after_data={"number": b["number"], **attempt})
-        return {"ok": False, "message": f"Batch me {b['vouchers']} voucher hain; Tally ne Created {created}, Errors {errors} bataya. Batch khula hai: Tally ka import report dekhiye, "
+        return {"ok": False, "message": f"Batch me {b['vouchers']} voucher hain; Tally ne Created {created}, Altered {altered}, Errors {errors} bataya. Batch khula hai: Tally ka import report dekhiye, "
                                          "ya import nahi hua to 'Batch radd karo'.", "batch": summary({**b, "attempts": b["attempts"] + [attempt]})}
     done = await db.ca_tally_batches.update_one({"id": batch_id, "state": "open"}, {"$set": {"state": "imported", "imported_at": attempt["at"], "imported_by": actor["name"],
-                                                                                           "tally_created": created, "tally_errors": errors}})
+                                                                                           "tally_created": created, "tally_altered": altered, "tally_errors": errors}})
     if not done.modified_count:
         raise HTTPException(409, "Ye batch abhi badla gaya: page refresh kijiye")
     await db.ca_tally_register.update_many({"company_id": cid, "batch_id": batch_id, "state": "in_file"}, {"$set": {"state": "in_tally", "updated_at": attempt["at"]}})
@@ -287,11 +313,12 @@ async def confirm(cid, batch_id, created, errors, actor):
         await db.ca_tally_lists.update_one({"company_id": cid, "ledgers.name": {"$ne": row["name"]}},
                                            {"$push": {"ledgers": {"name": row["name"], "parent": row["group"], "added_by_batch": b["number"]}}})
     await create_audit_log(cid, "audit_book", "tally_batch", "imported", actor["id"], actor["name"], after_data={"number": b["number"], **attempt})
-    return {"ok": True, "message": f"Batch No. {b['number']}: {created} voucher Tally me gaye", "batch": summary({**b, "state": "imported"})}
+    return {"ok": True, "message": f"Batch No. {b['number']}: {created + altered} voucher Tally me gaye", "batch": summary({**b, "state": "imported"})}
 
 
-async def cancel(cid, batch_id, actor):
-    b = await db.ca_tally_batches.find_one({"company_id": cid, "id": batch_id, "state": "open"}, {"_id": 0, "number": 1})
+async def cancel(actor, batch_id):
+    cid = actor["company_id"]
+    b = await batch_for(actor, batch_id, "open")
     if not b:
         raise HTTPException(409, "Sirf khula batch radd hota hai")
     at = now()
@@ -307,7 +334,10 @@ async def correct(maker, voucher_id, action, actor):
     """T4: the CA's choice for one Sudhaar item: reverse (ulta + naya in the next batch), manual (fixed in Tally by hand), undo (take back a reverse)."""
     cid = maker.cid
     d = await db.ca_tally_register.find_one({"company_id": cid, "voucher_id": voucher_id, "kind": "entry", "state": "in_tally"}, {"_id": 0})
-    if not d:
+    sites = maker.book.sites
+    here = d and (d["entry_key"] in {v["id"] for v in maker.vouchers}
+                  or (maker.start <= d["date"] <= maker.end and (not sites or d.get("site_id") in sites)))
+    if not here:   # only a row of the period and sites this person is looking at
         raise HTTPException(404, "Ye sudhaar nahi mila: page refresh kijiye")
     if d.get("reversal_batch"):
         raise HTTPException(409, "Iska ulta voucher khule batch me hai: pehle batch pakka ya radd kijiye")

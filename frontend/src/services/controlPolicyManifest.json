@@ -20843,5 +20843,33 @@
     "owner": "TallyPanel",
     "line": 130,
     "code": "onChange={e => setBackup(e.target.checked)}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:508dc5c4bc1a": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 168,
+    "code": "onChange={(e) => onGross(e.target.value)}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:RaBillGst:9eaba226282e": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 180,
+    "code": "onChange={onInside}"
+  },
+  "components/ca/TallyBatches.jsx:Confirm:input:126180c856dd": {
+    "action": "local",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "Confirm",
+    "line": 29,
+    "code": "onChange={e => setForm(f => ({ ...f, altered: e.target.value }))}"
+  },
+  "components/ca/TallyBatches.jsx:Confirm:button:35eb3d70b851": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "Confirm",
+    "line": 34,
+    "code": "onClick={() => onConfirm(batch, Number(form.created), Number(form.errors), Number(form.altered))}"
   }
 }

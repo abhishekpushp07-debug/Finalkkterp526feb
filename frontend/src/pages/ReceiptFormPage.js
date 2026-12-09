@@ -61,6 +61,10 @@ const ReceiptFormPage = () => {
   // G1: GST andar / alag se jodo. A new receipt starts on the site's last choice; an edit always opens on the saved final gross.
   const [gstMode, setGstMode] = useState('inside');
   const [added, setAdded] = useState({ base: '', rate: null });
+  const [insideRate, setInsideRate] = useState(null);   // the % pill picked in 'andar' mode: a new gross re-works the GST from it
+  const onInside = (value, rate = null) => { setInsideRate(rate); setFormData(f => ({ ...f, ra_bill_gst: value })); };
+  const onGross = value => setFormData(f => ({ ...f, gross_amount: value,
+    ...(insideRate ? { ra_bill_gst: Number(value) > 0 ? String(r2((Number(value) * insideRate) / (100 + insideRate))) : '' } : {}) }));
   const onAdded = v => {
     setAdded({ base: v.base, rate: v.rate });
     setFormData(f => ({ ...f, gross_amount: v.gross, ra_bill_gst: v.gst }));
@@ -161,7 +165,7 @@ const ReceiptFormPage = () => {
               <Label>{gstMode === 'added' ? 'Final Gross (bina GST + GST) *' : 'Gross Amount *'}</Label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
-                <Input type="number" step="0.01" value={formData.gross_amount} onChange={(e) => setFormData({ ...formData, gross_amount: e.target.value })} className="input-glossy text-lg font-bold" style={{ paddingLeft: '2rem' }} placeholder="0" required readOnly={gstMode === 'added'} data-testid="receipt-gross" />
+                <Input type="number" step="0.01" value={formData.gross_amount} onChange={(e) => onGross(e.target.value)} className="input-glossy text-lg font-bold" style={{ paddingLeft: '2rem' }} placeholder="0" required readOnly={gstMode === 'added'} data-testid="receipt-gross" />
               </div>
             </div>
             <div className="space-y-2">
@@ -173,7 +177,7 @@ const ReceiptFormPage = () => {
               <RaGstMode mode={gstMode} onMode={pickMode} />
               {gstMode === 'added'
                 ? <RaGstAdded key={formData.site_id} base={added.base} rate={added.rate} gross={formData.gross_amount} gst={formData.ra_bill_gst} onChange={onAdded} />
-                : <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} onChange={v => setFormData(f => ({ ...f, ra_bill_gst: v }))} />}
+                : <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} onChange={onInside} />}
             </div>
           </div>
         </div>

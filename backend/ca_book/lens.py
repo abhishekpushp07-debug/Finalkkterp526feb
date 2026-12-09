@@ -39,4 +39,10 @@ def apply(lens, start, end, site_ids):
 def guest(share):
     """The reader behind a secret link: no account, only the Audit rights the link carries."""
     return {"id": f"ca-share:{share['id']}", "name": share.get("label") or "CA", "company_id": share["company_id"], "is_owner": False, "is_admin": False,
-            "is_super_admin": False, "assigned_site_ids": [], "permission_keys": [VIEW, *([EXPORT] if share.get("download") else [])], "ca_guest": True}
+            "is_super_admin": False, "assigned_site_ids": [], "permission_keys": [VIEW, *([EXPORT] if share.get("download") else [])], "ca_guest": True,
+            "ca_lens": make(share.get("date_from"), share.get("date_to"), share.get("site_ids"), share.get("download"))}
+
+
+def of_any(user):
+    """The lens of a secret-link guest or of a CA-only sign-in; None for a normal person."""
+    return user.get("ca_lens") or of_user(user)

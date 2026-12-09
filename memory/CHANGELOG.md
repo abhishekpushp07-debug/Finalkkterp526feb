@@ -1387,3 +1387,15 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   - Not given a button: Detailed Reports card lists (server already newest first, 25 per page).
   - p1h.py / p1h_ledger.py / p1h_cursor.py: every paged list newest desc / oldest asc, totals same; ledger rows exact reverse with same balances; wallet + stock ledgers same balances.
 - Other Income list (GET /api/other-income/entries) now applies the user's own-site scope (site_scope), like create / edit / delete; owner / admin see all.
+
+## 2026-12-10 — CA Module plan: GST G1–G4, Tally T1–T6 (Preview)
+- G1 RA bill GST form: 'GST gross ke andar' / 'GST alag se jodo' (base + 18/12/5/apna % = final gross); detail card edit. G2 manual Govt GST cut + '= final gross ka X%' hint. G3 GST sheet cancellation: same month pair omitted, later month negative line with original month. G4 every month selectable; download needs reports.export.export + finance.receipt.view.
+- T1 `ca_book/tally_settings.py`: start date + books beginning required, all sections OFF by default. T2 `ca_book/tally_list.py`: Tally masters XML (UTF-16 ok), exact Tally spelling, decisions 'Tally me hai' / 'Naya ledger banao'; masters only new ledgers (party GSTIN/state/PAN); voucher type names (tick covers only the types shown).
+- T3 `ca_book/tally_register.py`: register (ca_tally_register) + numbered batches (ca_tally_batches, one open per company, zip stored, same file on re-download); confirm with Tally Created + Altered / Errors; radd frees entries; old GET /tally/file -> 409.
+- T4 sudhaar list: badli / cancel / In Audit se hatayi; 'Ulta + naya' (reversal GUID <old>-ulta on original date, Payment<->Receipt, Purchase/Sales->Journal; new version <base>-vN) or 'khud theek kiya'; undo.
+- T5 `ca_book/tally_daybook.py`: Day Book XML; date + amount + party match -> 'Shayad CA pehle hi daal chuka', out of the batch until 'Ye alag hai, bhejo' / 'Haan, Tally me pehle se hai'.
+- T6 backup tick on batch + file download (server 400 without), preflight (debit=credit, books beginning, same type+number twice), read-me Hinglish 4 steps (overwrite same GUID = Yes).
+- Portal (secret link) has the same batch / correction / Day Book routes (public kind, share session checked). Routes in access_control/route_policies.json; UI actions in controlPolicyManifest.json.
+- Review iteration_6 fixes: batches limited to a CA's shared dates/sites (lens.of_any, tally_register.limits/fits); corrections only for rows in the viewed period/sites; confirm accepts Created + Altered; receipt form re-works RA GST from the picked % when gross changes.
+- Self-check scripts: /root/.lean/pockets/p_g3.py, p_t1.py … p_t6.py. ST7301 test data: batches 1–8, Day Book test upload, all 42 purchase vouchers 'Tally mein gayi'.
+

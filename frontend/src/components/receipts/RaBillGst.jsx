@@ -30,7 +30,7 @@ export const RaBillGst = ({ gross, value, onChange, testId = 'receipt-ra-bill-gs
       <div className="flex flex-wrap items-center gap-2">
         <input id={testId} type="number" step="0.01" min="0" value={value ?? ''} onChange={e => onChange(e.target.value)} placeholder="Zaroori nahi"
           className="w-40 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums" data-testid={testId} />
-        <RatePills rate={picked} disabled={!g} testId={testId} onPick={rate => onChange(String(r2((g * rate) / (100 + rate))))} />
+        <RatePills rate={picked} disabled={!g} testId={testId} onPick={rate => onChange(String(r2((g * rate) / (100 + rate))), rate)} />
       </div>
       <p className="text-xs text-slate-500" data-testid={`${testId}-net`}>{gst === null ? 'Khaali = GST sheet me "RA bill GST nahi bhara" list me dikhega.' : `Bina GST ki rakam: ₹${r2(g - gst).toLocaleString('en-IN')}`}{gst !== null && gst > g ? ' · GST gross se zyada nahi ho sakta' : ''}</p>
     </div>

@@ -18,17 +18,20 @@ const Count = ({ label, value, tone, testId }) => (
 );
 
 const Confirm = ({ batch, busy, onConfirm }) => {
-  const [form, setForm] = useState({ created: '', errors: '0' });
-  const ready = form.created !== '' && form.errors !== '';
+  const [form, setForm] = useState({ created: '', altered: '0', errors: '0' });
+  const ready = form.created !== '' && form.altered !== '' && form.errors !== '';
   return (
     <div className="mt-4 flex flex-wrap items-end gap-3" data-testid="tally-batch-confirm">
       <label className="text-xs font-semibold text-slate-700">Tally: Created
         <input type="number" min="0" value={form.created} onChange={e => setForm(f => ({ ...f, created: e.target.value }))} className={`${INPUT} mt-1 block`} data-testid="tally-batch-created" />
       </label>
+      <label className="text-xs font-semibold text-slate-700">Altered
+        <input type="number" min="0" value={form.altered} onChange={e => setForm(f => ({ ...f, altered: e.target.value }))} className={`${INPUT} mt-1 block`} data-testid="tally-batch-altered" />
+      </label>
       <label className="text-xs font-semibold text-slate-700">Errors
         <input type="number" min="0" value={form.errors} onChange={e => setForm(f => ({ ...f, errors: e.target.value }))} className={`${INPUT} mt-1 block`} data-testid="tally-batch-errors" />
       </label>
-      <button type="button" disabled={!ready || !!busy} onClick={() => onConfirm(batch, Number(form.created), Number(form.errors))} data-testid="tally-batch-imported"
+      <button type="button" disabled={!ready || !!busy} onClick={() => onConfirm(batch, Number(form.created), Number(form.errors), Number(form.altered))} data-testid="tally-batch-imported"
         className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50">
         {busy === 'confirm' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Tally me import ho gaya
       </button>
@@ -51,7 +54,7 @@ const OpenBatch = ({ batch, busy, backup, onFile, onConfirm, onCancel }) => {
           {busy === 'file' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Yahi file dobara download
         </button>
       </div>
-      <p className="mt-3 text-xs text-slate-700">Tally me import ke baad Tally jo <b>Created</b> aur <b>Errors</b> dikhaye, wahi yahan likhiye. Number milne par hi entries "Tally mein gayi" hongi.</p>
+      <p className="mt-3 text-xs text-slate-700">Tally me import ke baad Tally jo <b>Created</b>, <b>Altered</b> aur <b>Errors</b> dikhaye, wahi yahan likhiye (aadha import hua tha aur dobara import kiya to pehle wale Altered me aate hain). Created + Altered = batch ke voucher aur Errors 0 hone par hi entries "Tally mein gayi" hongi.</p>
       {last && <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800" data-testid="tally-batch-mismatch">Pichhli baar: Created {last.created}, Errors {last.errors} (batch me {batch.vouchers}). Batch abhi khula hai.</p>}
       <Confirm batch={batch} busy={busy} onConfirm={onConfirm} />
       <div className="mt-4 border-t border-amber-200 pt-3">
@@ -77,8 +80,8 @@ export const TallyBatches = ({ register, source, canAct, backup, onDone }) => {
     try { await work(); } catch (e) { toast.error(await problem(e, 'Ye kaam nahi hua, dobara kijiye')); } finally { setBusy(''); }
   };
   const onFile = batch => run('file', async () => { await source.tallyBatchFile(batch); toast.success(`Batch No. ${batch.number} ki file download hui`); });
-  const onConfirm = (batch, created, errors) => run('confirm', async () => {
-    const r = await source.tallyBatchImported(batch.id, { created, errors });
+  const onConfirm = (batch, created, errors, altered) => run('confirm', async () => {
+    const r = await source.tallyBatchImported(batch.id, { created, errors, altered });
     if (r.ok) toast.success(r.message); else toast.error(r.message);
     onDone();
   });
@@ -95,6 +98,7 @@ export const TallyBatches = ({ register, source, canAct, backup, onDone }) => {
         <Count label="Sudhaar baaki (badli / hati)" value={register.changed} tone={register.changed ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white'} testId="tally-reg-changed" />
       </div>
       {open && canAct && <OpenBatch batch={open} busy={busy} backup={backup} onFile={onFile} onConfirm={onConfirm} onCancel={onCancel} />}
+      {register.other_open && <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900" data-testid="tally-other-open">Kisi aur period / site ka ek batch khula hai: Owner use pakka ya radd karega, tab naya batch banega.</p>}
       {open && !canAct && <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900" data-testid="tally-open-batch-readonly">Batch No. {open.number} khula hai ({open.vouchers} voucher).</p>}
       {register.batches.length > 0 && (
         <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 text-xs" data-testid="tally-batches">

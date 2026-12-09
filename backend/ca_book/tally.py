@@ -65,7 +65,7 @@ class Skip(Exception):
 class Maker:
     def __init__(self, user, start, end, site_ids=None):
         need(user, "view")
-        self.book, self.cid = Book(user, start, end, site_ids), user["company_id"]
+        self.book, self.cid, self.user = Book(user, start, end, site_ids), user["company_id"], user
         self.start, self.end = start, end
         self.ledgers, self.vouchers, self.skipped = {}, [], []
         self.skip_reason, self.extra_types = {}, set()   # T4: why a sent entry cannot be posted now; reversal voucher types
@@ -402,14 +402,14 @@ async def new_batch(user, start, end, site_ids=None, backup_ok=False):
 
 async def batch_file(user, batch_id, backup_ok=False):
     need(user, "export")
-    content, name = await tr.file_of(user["company_id"], batch_id, backup_ok)
+    content, name = await tr.file_of(user, batch_id, backup_ok)
     await create_audit_log(user["company_id"], "audit_book", "tally_batch", "download", user["id"], user.get("name", ""), after_data={"batch_id": batch_id, "file": name})
     return content, name
 
 
-async def batch_imported(user, batch_id, created, errors):
+async def batch_imported(user, batch_id, created, errors, altered=0):
     need(user, "export")
-    return await tr.confirm(user["company_id"], batch_id, created, errors, user)
+    return await tr.confirm(user, batch_id, created, errors, altered)
 
 
 async def correction(user, start, end, site_ids, voucher_id, action):
@@ -429,7 +429,7 @@ async def daybook_match(user, start, end, site_ids, entry_key, action):
 
 async def batch_cancel(user, batch_id):
     need(user, "export")
-    return await tr.cancel(user["company_id"], batch_id, user)
+    return await tr.cancel(user, batch_id)
 
 
 async def save_names(user, rows):

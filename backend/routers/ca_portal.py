@@ -86,6 +86,7 @@ class BatchPick(BaseModel):
 class BatchCounts(BaseModel):
     created: int = Field(ge=0, le=1_000_000)
     errors: int = Field(ge=0, le=1_000_000)
+    altered: int = Field(default=0, ge=0, le=1_000_000)   # a re-import with 'overwrite same GUID' shows the earlier ones as Altered
 
 
 class Correction(BatchPick):
@@ -135,7 +136,7 @@ async def portal_tally_batch_file(batch_id: str, backup_ok: bool = False, x_ca_s
 @router.post("/tally/batches/{batch_id}/imported")
 async def portal_tally_batch_imported(batch_id: str, body: BatchCounts, x_ca_session: Optional[str] = Header(None)):
     _, guest, _ = await share.reader(x_ca_session)
-    return await tally.batch_imported(guest, batch_id, body.created, body.errors)
+    return await tally.batch_imported(guest, batch_id, body.created, body.errors, body.altered)
 
 
 @router.post("/tally/batches/{batch_id}/cancel")

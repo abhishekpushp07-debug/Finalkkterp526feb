@@ -112,7 +112,7 @@ export const TallyPanel = ({ source, query, canDownload, canEdit }) => {
 
   if (error) return <p role="alert" className="rounded-2xl bg-red-50 px-5 py-4 text-sm font-semibold text-red-800" data-testid="tally-error">{error}</p>;
   if (!data) return <p className="flex items-center gap-2 py-12 text-sm text-slate-500" data-testid="tally-loading"><Loader2 className="h-4 w-4 animate-spin" />Checking every entry for Tally…</p>;
-  const blocked = data.gate.length > 0 || data.problems.length > 0 || data.register.preflight.length > 0 || !(data.register.new || data.register.queued) || !!data.register.open_batch || !data.balanced;
+  const blocked = data.gate.length > 0 || data.problems.length > 0 || data.register.preflight.length > 0 || !(data.register.new || data.register.queued) || !!data.register.open_batch || data.register.other_open || !data.balanced;
   return (
     <section className="space-y-5" data-testid="tally-panel">
       <div className={CARD}>
