@@ -25,6 +25,7 @@ def kept_items(before, request):
 from payment_reversals import PaymentReversalRequest, reverse_payment
 from paid_from import add_paid_from
 from deposit_refunds import DepositRefundRequest
+from deposit_forfeits import DepositForfeitRequest, ForfeitUndoRequest
 from materialized_changes import on_source_change
 from conversion_models import ChallanConversionRequest
 from ledger_periods import validate_period
@@ -951,6 +952,18 @@ async def get_deposit_position(payment_id: str, user: dict = Depends(require_per
 async def create_deposit_refund(payment_id: str, request: DepositRefundRequest, user: dict = Depends(require_permission("payment_create"))):
     from deposit_refunds import refund_deposit
     return await refund_deposit(payment_id, request, user)
+
+
+@router.post("/payments/{payment_id}/deposit-forfeit")
+async def create_deposit_forfeit(payment_id: str, request: DepositForfeitRequest, user: dict = Depends(require_permission("payment_create"))):
+    from deposit_forfeits import forfeit_deposit
+    return await forfeit_deposit(payment_id, request, user)
+
+
+@router.post("/payments/{payment_id}/deposit-forfeit/{forfeit_id}/undo")
+async def undo_deposit_forfeit(payment_id: str, forfeit_id: str, request: ForfeitUndoRequest, user: dict = Depends(require_permission("payment_create"))):
+    from deposit_forfeits import undo_forfeit
+    return await undo_forfeit(payment_id, forfeit_id, request, user)
 
 # ═══ EXPENSES ═══
 

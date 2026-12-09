@@ -38,6 +38,8 @@ def _helper(conn, parent):
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     from server import app
+    import shared_state
+    loop.run_until_complete(shared_state.ensure_ready())   # same Redis / MongoDB choice as the main server (a far Redis is never used)
     while True:
         try:
             token, scope = conn.recv()
@@ -103,9 +105,13 @@ def _start():
             try:
                 answer = mine.recv()
             except (EOFError, OSError) as error:
-                loop.call_soon_threadsafe(hand_over, error)
+                answer = error
+            try:
+                loop.call_soon_threadsafe(hand_over, answer)
+            except RuntimeError:   # the server's loop already closed (shutdown): nobody is waiting
                 return
-            loop.call_soon_threadsafe(hand_over, answer)
+            if isinstance(answer, BaseException):
+                return
     threading.Thread(target=read, daemon=True, name="report-lane-reader").start()
 
 

@@ -6,7 +6,7 @@ import { fmt } from '../universal/bookFormat';
 import { SERIF } from '../universal/BookBlocks';
 
 const CARD = 'rounded-3xl border border-slate-200 bg-white p-4 sm:p-6';
-const init = s => ({ start_date: s.start_date || '', books_from: s.books_from || '', sections: { ...s.sections }, voucher_types: { ...s.voucher_types }, voucher_types_ok: !!s.voucher_types_ok, voucher_types_ok_for: s.voucher_types_ok_for || [] });
+const init = s => ({ start_date: s.start_date || '', books_from: s.books_from || '', sections: { ...s.sections }, voucher_types: { ...s.voucher_types }, voucher_types_ok: !!s.voucher_types_ok, voucher_types_ok_for: s.voucher_types_ok_for || [], deposit_per_party: !!s.deposit_per_party });
 
 const Check = ({ ok, text, testId }) => (
   <li className={`flex items-center gap-2 text-sm ${ok ? 'text-emerald-800' : 'text-slate-700'}`} data-testid={testId} data-ok={ok ? 'yes' : 'no'}>
@@ -27,6 +27,17 @@ const SectionRow = ({ row, on, canEdit, onFlip }) => (
       {row.on ? `${row.vouchers} voucher` : `${row.by_hand} entry · ${fmt(row.by_hand_amount, 'rupee')}`}
     </td>
   </tr>
+);
+
+// Pocket 6: one jama ledger per kind (EMD Deposits, Security Deposits Given) or one per department.
+const DepositLedger = ({ on, canEdit, onFlip }) => (
+  <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 p-3" data-testid="tally-deposit-ledger">
+    <p className="text-xs font-bold text-slate-700">Jama (EMD / Security) ka ledger</p>
+    <button type="button" role="switch" aria-checked={on} disabled={!canEdit} onClick={onFlip} data-testid="tally-deposit-per-party"
+      className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors duration-150 disabled:cursor-not-allowed ${on ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
+      {on ? 'Har department ka alag ledger' : 'Ek ledger: EMD Deposits / Security Deposits Given'}
+    </button>
+  </div>
 );
 
 // T2: the voucher type names of the CA's Tally (found in the uploaded list, else ticked once by hand).
@@ -76,9 +87,10 @@ export const TallySettings = ({ data, canEdit, onSave, busy }) => {
           <tbody>{data.sections.map(row => <SectionRow key={row.key} row={row} on={!!form.sections[row.key]} canEdit={canEdit} onFlip={() => flip(row.key)} />)}</tbody>
         </table>
       </div>
+      <DepositLedger on={form.deposit_per_party} canEdit={canEdit} onFlip={() => setForm(f => ({ ...f, deposit_per_party: !f.deposit_per_party }))} />
       <VoucherTypes used={data.types_used} form={form} setForm={setForm} listed={data.tally_list?.voucher_types || []} canEdit={canEdit} />
       {canEdit ? (dirty && (
-        <button type="button" disabled={busy} onClick={() => onSave({ start_date: form.start_date || null, books_from: form.books_from || null, sections: form.sections, voucher_types: form.voucher_types, voucher_types_ok: form.voucher_types_ok, voucher_types_ok_for: form.voucher_types_ok_for })} data-testid="tally-settings-save"
+        <button type="button" disabled={busy} onClick={() => onSave({ start_date: form.start_date || null, books_from: form.books_from || null, sections: form.sections, voucher_types: form.voucher_types, voucher_types_ok: form.voucher_types_ok, voucher_types_ok_for: form.voucher_types_ok_for, deposit_per_party: form.deposit_per_party })} data-testid="tally-settings-save"
           className="mt-4 inline-flex items-center gap-2 rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-teal-800 disabled:opacity-50">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Settings save karo
         </button>))

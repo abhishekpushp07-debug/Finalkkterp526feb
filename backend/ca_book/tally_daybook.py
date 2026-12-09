@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from deps import db, create_audit_log
 
-from .tally_list import BAD, LIMIT, clean, decode
+from .tally_list import BAD, LIMIT, clean, decode, whole
 
 MAX = 30000
 VOUCHER = re.compile(r"<VOUCHER\b[^>]*>(.*?)</VOUCHER>", re.S)
@@ -53,6 +53,7 @@ async def load(cid):
 async def save(user, file_name, raw):
     if len(raw) > LIMIT:
         raise HTTPException(413, "Day Book file 15 MB se badi hai: chhota period export kijiye")
+    whole(raw, "Day Book")
     found = parse(raw)
     if not found:
         raise HTTPException(400, "Is file me koi Tally voucher nahi mila. Tally me Day Book kholkar Alt+E (Export) › XML chuniye.")

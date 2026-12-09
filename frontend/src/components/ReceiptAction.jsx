@@ -7,9 +7,9 @@ import { LABEL, lastDate, num, rupee } from './receipts/receiptMath';
 
 // Owner rule: money that comes back (retention / refund) is income on its date; an income-tax adjustment or write-off changes no profit.
 const MODES = {
-  retention: { title: 'Retention mil gaya', note: 'Counts as income on this date. Part payment is fine — the rest stays pending for next time.', kind: 'collection', parts: ['retention'] },
+  retention: { title: 'Wapas mila (Retention / Time Extension rok)', note: 'Counts as income on this date. Part payment is fine — the rest stays pending for next time.', kind: 'collection', parts: ['retention', 'time_extension'] },
   refund: { title: 'Refund Received (TDS / GST / Other)', note: 'Counts as income on this date — the deduction was already kharcha on the receipt date.', kind: 'collection', parts: ['tds', 'gst', 'other'] },
-  writeoff: { title: 'Adjusted in IT / Will not come', note: 'Closes the pending amount. Profit does not change: the deduction was already kharcha, retention was never income.', kind: 'writeoff', parts: ['tds', 'gst', 'other', 'retention'] },
+  writeoff: { title: 'Adjusted in IT / Will not come', note: 'Closes the pending amount. Profit does not change: the deduction was already kharcha, retention / Time Extension rok was never income.', kind: 'writeoff', parts: ['tds', 'gst', 'other', 'retention', 'time_extension'] },
 };
 
 const EARNED_NOTE = 'Yeh retention pehle hi income me gin li gayi thi (Already earned): paisa bank me aayega, income dobara nahi judegi. Thodi rakam bhi chalegi, baaki Due rahegi.';
@@ -17,7 +17,7 @@ const EARNED_NOTE = 'Yeh retention pehle hi income me gin li gayi thi (Already e
 export const ReceiptAction = ({ receipt, action, asOf, events = [], pending = {}, onClose, onSaved }) => {
   const mode = MODES[action.mode];
   const parts = mode ? mode.parts.filter(k => num(pending[k]) > 0) : [];
-  const first = parts[0] || 'retention';
+  const first = parts.includes(action.component) ? action.component : parts[0] || 'retention';   // a tracker button picks its own deduction
   const minDate = lastDate(receipt, events);
   const [form, setForm] = useState({ date: asOf < minDate ? minDate : asOf, reason: '', reference: '', component: first, amount: mode ? String(pending[first] || '') : '', bank_account_id: receipt.bank_account_id || '' });
   const [banks, setBanks] = useState([]);

@@ -1,0 +1,4 @@
+[
+  {"match": ["components/payments/DepositForfeitPanel.jsx", "ForfeitLine", "onClick={undo}"], "decision": {"permission": "finance.payment.create"}},
+  {"match": ["components/ca/TallySettings.jsx", "TallySettings", "onSave("], "decision": {"permission": "finance.audit_book.export"}}
+]

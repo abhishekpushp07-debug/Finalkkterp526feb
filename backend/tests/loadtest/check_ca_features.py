@@ -1,6 +1,6 @@
 """A1 / A2 / H2 check on ST7301 (read only: no write except the audit line of one Excel download).
 A2: Tax Office payments and Income Tax / GST refunds -> own ledgers, own section; A1: Govt receipt named deductions -> own ledgers;
-old vouchers already in Tally are not shown as changed; H2: batch entry list + Excel; a CA outside the batch period gets 404."""
+pocket 8: changed sent vouchers come in Sudhaar; H2: batch entry list + Excel; a CA outside the batch period gets 404."""
 import asyncio
 import io
 import os
@@ -43,11 +43,13 @@ async def main():
         out["A2_tax_vouchers"] = [(v["head"], v["date"], names(v)) for v in tax_v]
         out["A2_no_party_ledger"] = all(not any(k.startswith("party:") and k[6:] in offices for k, _ in v["pairs"]) for v in tax_v)
         out["A2_no_other_income"] = all(not any(k == "other_income" for k, _ in v["pairs"]) for v in tax_v if v["head"] == "received")
-        govt = [v for v in m.vouchers if v["head"] == "govt" and v.get("legacy_fp")]
-        out["A1_named_vouchers"] = [(v["date"], names(v)) for v in govt]
+        named = ("Labour Cess", "Royalty / Seigniorage", "Penalty / Time Extension", "Time Extension Held by Department")
+        govt = [v for v in m.vouchers if v["head"] == "govt" and any(n in named for n, _ in names(v))]
+        out["A1_named_vouchers"] = len(govt)
         out["all_balanced"] = all(sum(tally.paise(x) for _, x in v["pairs"]) == 0 for v in m.vouchers)
-        legacy_seen = [v for v in m.vouchers if v.get("legacy_fp")]
-        out["legacy_fp_differs"] = all(v["legacy_fp"] != tr.fingerprint(v) for v in legacy_seen)
+        page = await tr.mark(m)   # pocket 8: no old-rule exemption; a changed sent voucher is a Sudhaar item
+        out["no_legacy_exemption"] = not any("legacy_fp" in v for v in m.vouchers)
+        out["register_view"] = {k: page[k] for k in ("new", "in_file", "in_tally", "changed", "queued")}
         out["vouchers"] = len(m.vouchers)
         # H2
         b = sync.ca_tally_batches.find_one({"company_id": cid, "state": "imported"}, sort=[("number", 1)])

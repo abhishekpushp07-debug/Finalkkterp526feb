@@ -86,18 +86,25 @@ async def supplier_payments_by_site(company_id, payable, start=None, end=None, s
     return {r["_id"]: {"total": money(r["total"]), "count": r["count"]} for r in rows}
 
 
+def held_time_extension(values):
+    """Owner 9 Dec: the Time Extension a department held back (comes back later, like retention); 0 = a penalty (kharcha)."""
+    return values.get("time_extension_charge") or 0 if values.get("time_extension_basis") == "held" else 0
+
+
 def govt_income(doc):
     if doc.get("source_opening_balance_id"):   # an opening b/f balance is carried over, never income on its date
         return money(0)
     if doc.get("record_type") in CASH_IN:   # 1K.2: an "Already earned" retention that comes back adds bank money, not income
         return money(0) if doc.get("earned_before") else money(doc.get("net_amount"))
-    return money((doc.get("gross_amount") or 0) - (doc.get("retention_deduction") or 0))
+    # A held Time Extension is like retention: not income now (it is income the day it comes back).
+    return money((doc.get("gross_amount") or 0) - (doc.get("retention_deduction") or 0) - (doc.get("time_extension_held") or 0))
 
 
 def govt_cost(doc):
     if doc.get("source_opening_balance_id"):
         return money(0)
-    return money(sum(doc.get(k) or 0 for k in ("tds_deduction", "gst_deduction", "other_deduction")))
+    # ... and never kharcha (it sits inside other_deduction, so it comes off here).
+    return money(sum(doc.get(k) or 0 for k in ("tds_deduction", "gst_deduction", "other_deduction")) - (doc.get("time_extension_held") or 0))
 
 
 def _f(name):
@@ -106,8 +113,8 @@ def _f(name):
 
 GOVT_INCOME_EXPR = {"$cond": [{"$in": [{"$ifNull": ["$record_type", "original"]}, list(CASH_IN)]},
                               {"$cond": [{"$eq": ["$earned_before", True]}, 0, _f("net_amount")]},
-                              {"$subtract": [_f("gross_amount"), _f("retention_deduction")]}]}
-GOVT_COST_EXPR = {"$add": [_f("tds_deduction"), _f("gst_deduction"), _f("other_deduction")]}
+                              {"$subtract": [{"$subtract": [_f("gross_amount"), _f("retention_deduction")]}, _f("time_extension_held")]}]}
+GOVT_COST_EXPR = {"$subtract": [{"$add": [_f("tds_deduction"), _f("gst_deduction"), _f("other_deduction")]}, _f("time_extension_held")]}
 
 
 def _row(doc, when, amount, source_type, ref, party_id, category, source_id=None):

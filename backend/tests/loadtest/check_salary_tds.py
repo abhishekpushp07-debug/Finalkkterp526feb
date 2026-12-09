@@ -1,0 +1,41 @@
+"""Plan 9 Dec pocket 7: Salary TDS in Tally only — cut = Journal Salary Dr / TDS Payable Cr (last day of the salary month),
+deposit = TDS Payable Dr / Bank Cr, cancel = the other way. Read-only on ST7301 (settings not saved)."""
+import asyncio
+import os
+import sys
+from collections import Counter
+
+sys.path.insert(0, "/app/backend/tests/loadtest")
+sys.path.insert(0, "/app/backend")
+os.chdir("/app/backend")
+import maker_peek  # noqa: E402
+from supplier_settlement import money  # noqa: E402
+
+END = "2026-12-31"
+
+
+async def main():
+    import salary_tds
+    m = await maker_peek.maker(end=END)
+    out = {"1 balanced": m.preview()["balanced"]}
+    bal = Counter()
+    for v in m.vouchers:
+        for k, x in v["pairs"]:
+            bal[m.ledgers[k]["name"]] += round(x * 100)
+    cuts = [v for v in m.vouchers if v["entry_id"].startswith("tdscut-")]
+    shapes = Counter(tuple(sorted(n for n, _ in maker_peek.names(m, v))) + (v["type"],) for v in cuts)
+    out["2 cut journals: shape"] = dict(shapes)
+    dep = [v for v in m.vouchers if v["head"] == "other_out" and "Salary TDS" in v["narration"]]
+    out["3 deposits / cancels: shape"] = dict(Counter((v["type"], tuple(sorted((n, x > 0) for n, x in maker_peek.names(m, v) if n == "TDS Payable"))) for v in dep))
+    lines, _ = await salary_tds.positions(m.user, END)
+    tds, deposited = money(sum(x["tds"] for x in lines)), money(sum(x["deposited"] for x in lines))
+    out["4 cut total = TDS Register total"] = (money(sum(v["amount"] for v in cuts)), tds, len(cuts), len(lines))
+    salary_side = sum(round(x * 100) for v in cuts + dep for n, x in maker_peek.names(m, v) if n == "TDS Payable")
+    out["5 TDS Payable (salary vouchers) = TDS still to deposit"] = (money(-salary_side / 100), money(tds - deposited))
+    out["6 Salary ledger has no TDS-deposit voucher"] = not any("Salary" in [n for n, _ in maker_peek.names(m, v)] for v in dep)
+    return out
+
+
+if __name__ == "__main__":
+    for k, v in asyncio.run(main()).items():
+        print(k, v)

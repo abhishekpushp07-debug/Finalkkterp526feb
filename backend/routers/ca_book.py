@@ -62,6 +62,7 @@ class TallySettings(BaseModel):
     voucher_types: dict[str, str] = Field(default={}, max_length=10)
     voucher_types_ok: bool = False
     voucher_types_ok_for: List[str] = Field(default=[], max_length=10)
+    deposit_per_party: Optional[bool] = None
 
 
 def scope(user, date_from, date_to, site_ids):
@@ -109,6 +110,11 @@ async def save_ca_settings(body: Settings, user: dict = Depends(get_current_user
 @router.get("/tally")
 async def tally_preview(date_from: str, date_to: str, site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
     return await desk.tally_preview(user, *scope(user, date_from, date_to, site_ids))
+
+
+@router.get("/milaan")
+async def tally_milaan(date_from: str, date_to: str, site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
+    return await desk.tally_milaan(user, *scope(user, date_from, date_to, site_ids))
 
 
 @router.get("/tally/file")
@@ -163,6 +169,12 @@ async def tally_daybook_match(body: DayBookMatch, user: dict = Depends(get_curre
 async def new_tally_batch(body: BatchPick, user: dict = Depends(get_current_user)):
     """T3: a numbered batch of the Audit entries never sent to Tally (one open batch at a time)."""
     return await desk.tally_batch(user, *scope(user, body.date_from, body.date_to, body.site_ids), body.backup_ok)
+
+
+@router.get("/tally/batches")
+async def tally_batch_history(page: int = 1, q: str = "", user: dict = Depends(get_current_user)):
+    """Pocket 10: every old batch, a page at a time, with search."""
+    return await tally.batch_history(user, page, q)
 
 
 @router.get("/tally/batches/{batch_id}/file")

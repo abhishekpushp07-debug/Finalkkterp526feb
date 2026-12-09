@@ -10,6 +10,7 @@ import { TallyLedgers } from './TallyLedgers';
 import { TallyBatches } from './TallyBatches';
 import { TallyCorrections } from './TallyCorrections';
 import { TallyDaybook } from './TallyDaybook';
+import { MilaanCard } from './MilaanCard';
 
 const STEP = 60;
 const TH = 'px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-white';
@@ -164,6 +165,7 @@ export const TallyPanel = ({ source, query, canDownload, canEdit }) => {
         {!data.counts.vouchers && <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600" data-testid="tally-empty">There is no entry to send to Tally in this period.</p>}
       </div>
 
+      <MilaanCard source={source} query={query} />
       <TallyBatches register={data.register} source={source} canAct={canDownload && !!source.tallyBatchImported} backup={backup} onDone={() => setTurn(n => n + 1)} />
       <TallyCorrections register={data.register} source={source} query={query} canAct={canDownload && !!source.tallyCorrection} onDone={() => setTurn(n => n + 1)} />
       <TallyDaybook register={data.register} source={source} query={query} canAct={canDownload && !!source.tallyDaybookMatch} onDone={() => setTurn(n => n + 1)} />

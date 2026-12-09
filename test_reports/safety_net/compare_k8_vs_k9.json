@@ -1,0 +1,28 @@
+{
+ "ST7301": {
+  "money_changed": [
+   "/api/access-control/catalog? n 3->3 sum 2028.0->2034.0",
+   "/api/audit-logs?from_date=2026-04-01&to_date=2026-12-31 n 582->447 sum 1100047.0->7625106.0",
+   "/api/reports/operations/audit-trail?from_date=2026-04-01&to_date=2026-12-31 n 1554->1554 sum 8626449.89->8626467.89",
+   "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31 n 65->65 sum 47725.0->47733.0",
+   "/api/site-inactive/overview? n 518->518 sum 66646335.0->66646339.0",
+   "/api/site-inactive/<site_id:19d839b6-160b-4059-a39b-fbf5d0488528>/precheck? n 106->106 sum 49006759.84->49006761.84",
+   "/api/site-inactive/<site_id:d4ba400d-26f2-4eac-9137-0e13b9629c50>/precheck? n 58->58 sum 1309290.9->1309296.9"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ },
+ "WA2606": {
+  "money_changed": [
+   "/api/access-control/catalog? n 3->3 sum 2028.0->2034.0",
+   "/api/audit-logs?from_date=2026-04-01&to_date=2026-12-31 n 40->38 sum 66543.0->66541.0",
+   "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31 n 65->65 sum 6575.0->6579.0"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ }
+}

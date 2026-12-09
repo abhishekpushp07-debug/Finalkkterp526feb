@@ -28,7 +28,7 @@ export const ReceiptBreakdown = ({ source }) => {
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3">
         <Figure id="gross" label="Govt bill (gross)" value={s.gross} hint={num(source.expected_amount) > s.gross ? `Full bill ${rupee(source.expected_amount)} · ${rupee(num(source.expected_amount) - s.gross)} still to come` : ''} />
         <ArrowRight size={18} className="hidden sm:block text-slate-300" />
-        <Figure id="cut" label="Cut by govt (cross)" value={s.cut} tone="rose" hint={[cuts, s.retention ? `Retention ${rupee(s.retention)}` : ''].filter(Boolean).join(' · ') || 'Nothing cut'} />
+        <Figure id="cut" label="Cut by govt (cross)" value={s.cut} tone="rose" hint={[cuts, s.retention ? `Retention ${rupee(s.retention)}` : '', s.held ? `inme Time Extension rok ${rupee(s.held)}` : ''].filter(Boolean).join(' · ') || 'Nothing cut'} />
         <ArrowRight size={18} className="hidden sm:block text-slate-300" />
         <Figure id="cheque" label="Cheque amount (to bank)" value={s.cheque} tone="emerald" />
       </div>
@@ -37,7 +37,7 @@ export const ReceiptBreakdown = ({ source }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Note id="kharcha" icon={Scissors} tone="bg-rose-50 border-rose-100 text-rose-900" value={s.kharcha} title="Tax Credit + Non-refundable = kharcha"
           body="Counted as expense on the receipt date. If any of it comes back later, record it as a refund — it becomes income that day." />
-        <Note id="retention" icon={Hourglass} tone="bg-amber-50 border-amber-100 text-amber-900" value={s.retention} title="Refundable (Security Deposit / Retention) — held by govt"
+        <Note id="retention" icon={Hourglass} tone="bg-amber-50 border-amber-100 text-amber-900" value={s.retention + s.held} title={s.held ? 'Refundable (Retention + Time Extension rok) — held by govt' : 'Refundable (Security Deposit / Retention) — held by govt'}
           body="Not income yet. When it comes (all at once or in parts), press “Retention Received” — it becomes income on that date." />
       </div>
       <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600" data-testid="breakdown-effect">

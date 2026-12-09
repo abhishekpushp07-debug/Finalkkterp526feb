@@ -213,6 +213,7 @@ FLAG_REGISTRY: dict = {
     "FAIR_SHARE_V1":                  ("ENABLED",   "Fairness: per server process a company runs one heavy report at a time and at most 2 heavy reports run together, so one company's big reports never slow other companies' screens", "2026-12-11"),
     "REPORT_LANE_V1":                 ("CANARY",  "Fairness: heavy reads (found by FAIR_SHARE_V1) are answered by a helper process running the same app, so big reports never hold up routine screens", "2026-12-11"),
     "READ_REPLAY_V1":                 ("ENABLED",   "Speed: a screen read that met someone's save is read again by the server (after the save, max 2 times) instead of the phone waiting 2 s; same consistent answers", "2026-12-11"),
+    "SHARED_REDIS_V1":                ("DISABLED", "Redis for shared state / report cache (owner: off by default). Even ENABLED it is used only when it answers in under REDIS_MAX_RTT_MS.", "2026-12-09"),
     "ONE_TRIP_ACCESS_V1":             ("ENABLED",   "Speed: user + grants + Emergency Lock + read revision + save lock read in one database command per request (was five); same rows, same checks", "2026-12-11"),
 }
 
@@ -266,9 +267,27 @@ def flag_mode(flag_name: str, company_id: str = None) -> str:
     if state == "SHADOW":
         return "shadow"
     if state == "CANARY":
-        import hashlib
-        return "new" if company_id and int(hashlib.sha256(f"{flag_name}:{company_id}".encode()).hexdigest()[:8], 16) % 100 < 20 else "old"
+        if flag_name in CANARY_COUNT:   # owner 9 Dec: a fixed number of companies, picked once at server start
+            return "new" if company_id in _canary_sets.get(flag_name, ()) else "old"
+        return "new" if company_id and _rank(flag_name, company_id) % 100 < 20 else "old"
     return "old"
+
+
+CANARY_COUNT = {"REPORT_LANE_V1": 20}
+_canary_sets = {}
+
+
+def _rank(flag_name, company_id):
+    import hashlib
+    return int(hashlib.sha256(f"{flag_name}:{company_id}".encode()).hexdigest()[:8], 16)
+
+
+async def load_canary_sets(db):
+    """Startup: each counted canary = the same N companies on every server copy (lowest stable hash of the company id)."""
+    ids = await db.companies.distinct("id", {"is_deleted": {"$ne": True}})
+    for flag_name, count in CANARY_COUNT.items():
+        _canary_sets[flag_name] = frozenset(sorted(ids, key=lambda cid: _rank(flag_name, cid))[:count])
+        logger.info("FLAGS|%s canary companies %d of %d", flag_name, len(_canary_sets[flag_name]), len(ids))
 
 
 STATES = ("DISABLED", "SHADOW", "CANARY", "ENABLED")

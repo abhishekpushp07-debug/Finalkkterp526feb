@@ -1,14 +1,13 @@
 // T3: the Tally register (what went, what is in a file, what is new) and the one open batch: re-download, confirm with Tally's count, or cancel.
 import React, { useState } from 'react';
-import { Ban, CheckCircle2, ChevronDown, Download, Loader2 } from 'lucide-react';
+import { Ban, CheckCircle2, Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { fmt } from '../universal/bookFormat';
 import { SERIF } from '../universal/BookBlocks';
 import { problem } from './caApi';
-import { TallyBatchEntries } from './TallyBatchEntries';
+import { TallyHistory } from './TallyHistory';
 
 const CARD = 'rounded-3xl border border-slate-200 bg-white p-4 sm:p-6';
-const STATES = { open: ['Khula', 'bg-amber-100 text-amber-900'], imported: ['Tally me gaya', 'bg-emerald-100 text-emerald-900'], cancelled: ['Radd', 'bg-slate-200 text-slate-700'] };
 const INPUT = 'w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-sm tabular-nums focus:border-teal-600 focus:outline-none';
 
 const Count = ({ label, value, tone, testId }) => (
@@ -76,7 +75,6 @@ const OpenBatch = ({ batch, busy, backup, onFile, onConfirm, onCancel }) => {
 
 export const TallyBatches = ({ register, source, canAct, backup, onDone }) => {
   const [busy, setBusy] = useState('');
-  const [shown, setShown] = useState('');
   const run = async (kind, work) => {
     setBusy(kind);
     try { await work(); } catch (e) { toast.error(await problem(e, 'Ye kaam nahi hua, dobara kijiye')); } finally { setBusy(''); }
@@ -99,29 +97,11 @@ export const TallyBatches = ({ register, source, canAct, backup, onDone }) => {
         <Count label="Tally mein gayi" value={register.in_tally} tone="border-emerald-200 bg-emerald-50" testId="tally-reg-in-tally" />
         <Count label="Sudhaar baaki (badli / hati)" value={register.changed} tone={register.changed ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white'} testId="tally-reg-changed" />
       </div>
+      {register.waiting > 0 && <p className="mt-3 rounded-xl bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900" data-testid="tally-reg-waiting">{register.waiting} naya voucher apne purane voucher ke ulte ka intezaar kar raha hai: pehle us ulte ke period / site ka batch banaiye aur Tally me import kijiye, phir ye naya voucher apne aap "Nahi bheji" me aa jaayega.</p>}
       {open && canAct && <OpenBatch batch={open} busy={busy} backup={backup} onFile={onFile} onConfirm={onConfirm} onCancel={onCancel} />}
       {register.other_open && <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900" data-testid="tally-other-open">Kisi aur period / site ka ek batch khula hai: Owner use pakka ya radd karega, tab naya batch banega.</p>}
       {open && !canAct && <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900" data-testid="tally-open-batch-readonly">Batch No. {open.number} khula hai ({open.vouchers} voucher).</p>}
-      {register.batches.length > 0 && (
-        <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 text-xs" data-testid="tally-batches">
-          {register.batches.map(b => (
-            <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2" data-testid={`tally-batch-${b.number}`}>
-              <span className="font-bold text-slate-900">Batch No. {b.number}</span>
-              <span className="text-slate-600">{fmt(b.date_from, 'date')} – {fmt(b.date_to, 'date')} · {b.vouchers} voucher · {b.by}</span>
-              <span className="flex items-center gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${(STATES[b.state] || STATES.open)[1]}`}>{(STATES[b.state] || STATES.open)[0]}</span>
-                {source.tallyBatchEntries && (
-                  <button type="button" onClick={() => setShown(s => (s === b.id ? '' : b.id))} aria-expanded={shown === b.id} data-testid={`tally-batch-${b.number}-entries-toggle`}
-                    className="inline-flex items-center gap-1 rounded-full border border-slate-300 px-2 py-0.5 text-[10px] font-bold text-slate-700 transition-colors hover:bg-slate-50">
-                    Entries dekho<ChevronDown className={`h-3 w-3 transition-transform ${shown === b.id ? 'rotate-180' : ''}`} />
-                  </button>
-                )}
-              </span>
-              {shown === b.id && <TallyBatchEntries batch={b} source={source} canExport={canAct} />}
-            </li>
-          ))}
-        </ul>
-      )}
+      <TallyHistory first={register.batches} source={source} canAct={canAct} turn={register} />
     </div>
   );
 };

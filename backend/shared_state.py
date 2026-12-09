@@ -99,7 +99,11 @@ def _redis_url():
 _mongo = MongoStore()
 _redis = None
 _note = "no redis set"
-if _redis_url():
+from feature_flags import flag_state  # noqa: E402
+
+if _redis_url() and flag_state("SHARED_REDIS_V1") != "ENABLED":
+    _note = "redis off (switch SHARED_REDIS_V1)"
+elif _redis_url():
     try:
         _redis = RedisStore(_redis_url())
         _note = "redis set"

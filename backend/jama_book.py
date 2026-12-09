@@ -19,6 +19,8 @@ async def jama_rows(cid, site_ids, end):
         return []
     backs = await db.payments.find(counting({"company_id": cid, "source_payment_id": {"$in": [d["id"] for d in deposits]},
         "amount": {"$lt": 0}, "payment_date": {"$lte": end}}), {"_id": 0, "source_payment_id": 1, "source_module": 1, "amount": 1}).to_list(None)
+    from deposit_forfeits import forfeited
+    kept = await forfeited(cid, [d["id"] for d in deposits], end)   # pocket 6: a zabt jama is not coming back
     returned, reversed_ = defaultdict(float), set()
     for b in backs:
         if b.get("source_module") == REFUND:
@@ -30,11 +32,11 @@ async def jama_rows(cid, site_ids, end):
     types = {t["code"]: t.get("label") or t["code"] for t in await db.party_types.find({"company_id": cid}, {"_id": 0, "code": 1, "label": 1}).to_list(None)}
     rows = []
     for d in sorted(deposits, key=lambda d: (d["payment_date"], d.get("payment_no") or "")):
-        left = money(d["amount"] - returned[d["id"]])
+        left = money(d["amount"] - returned[d["id"]] - kept.get(d["id"], 0))
         if d["id"] in reversed_ or left <= 0:
             continue
         rows.append({"source_type": "payment", "source_id": d["id"], "site_id": d["site_id"], "reference": d.get("payment_no", ""),
                      "party": parties.get(d["party_id"], ""), "party_id": d["party_id"], "party_type": types.get(d.get("party_type"), d.get("party_type")),
                      "kind": DEPOSIT_KINDS.get(d.get("deposit_kind"), "Jama"), "date": d["payment_date"], "given": money(d["amount"]),
-                     "returned": money(returned[d["id"]]), "amount": left, "status": d.get("checked_status")})
+                     "returned": money(returned[d["id"]]), "forfeited": kept.get(d["id"], 0), "amount": left, "status": d.get("checked_status")})
     return rows

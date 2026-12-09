@@ -1,0 +1,4 @@
+[
+  {"match": ["components/ca/TallyHistory.jsx", "TallyHistory", "SUBMIT"], "decision": {"action": "local"}},
+  {"match": ["components/ca/TallyHistory.jsx", "TallyHistory", "onSubmit="], "decision": {"action": "local"}}
+]

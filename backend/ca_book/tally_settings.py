@@ -33,7 +33,7 @@ TYPES = ("Payment", "Receipt", "Journal", "Purchase", "Sales", "Contra")
 
 def blank():
     return {"start_date": None, "books_from": None, "sections": {key: False for key, _ in SECTIONS},
-            "voucher_types": {k: k for k in TYPES}, "voucher_types_ok": False, "voucher_types_ok_for": []}
+            "voucher_types": {k: k for k in TYPES}, "voucher_types_ok": False, "voucher_types_ok_for": [], "deposit_per_party": False}
 
 
 async def load(cid):
@@ -44,6 +44,7 @@ async def load(cid):
     out["voucher_types"].update({k: v for k, v in (saved.get("voucher_types") or {}).items() if k in TYPES and v})
     out["voucher_types_ok"] = bool(saved.get("voucher_types_ok"))
     out["voucher_types_ok_for"] = [k for k in saved.get("voucher_types_ok_for") or [] if k in TYPES]   # the tick covers only the types shown when ticked
+    out["deposit_per_party"] = bool(saved.get("deposit_per_party"))
     return out
 
 
@@ -82,7 +83,8 @@ async def save(user, body):
     before = await load(cid)
     after = {"start_date": start, "books_from": books, "sections": {**before["sections"], **{k: bool(v) for k, v in (body.sections or {}).items()}},
              "voucher_types": {**before["voucher_types"], **names}, "voucher_types_ok": bool(body.voucher_types_ok),
-             "voucher_types_ok_for": sorted({k for k in body.voucher_types_ok_for or [] if k in TYPES}) if body.voucher_types_ok else []}
+             "voucher_types_ok_for": sorted({k for k in body.voucher_types_ok_for or [] if k in TYPES}) if body.voucher_types_ok else [],
+             "deposit_per_party": before["deposit_per_party"] if body.deposit_per_party is None else bool(body.deposit_per_party)}
     await db.ca_tally_settings.update_one({"company_id": cid}, {"$set": {"company_id": cid, **after, "updated_by": user["id"],
                                                                         "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
     await create_audit_log(cid, "audit_book", "tally_settings", "update", user["id"], user.get("name", ""), before, after)

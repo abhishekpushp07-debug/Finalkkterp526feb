@@ -35,22 +35,30 @@ FIXED = {
     "loan_unknown": ("Loan (lender not named)", "Loans (Liability)"), "bg_charges": ("Bank Guarantee Charges", "Indirect Expenses"),
     "bg_gst": ("Input GST on Bank Charges", "Duties & Taxes"), "fd": ("Fixed Deposits", "Deposits (Asset)"), "fd_interest": ("Interest on Fixed Deposit", "Indirect Incomes"),
     "tds_receivable": ("TDS Receivable", "Current Assets"), "gst_tds_receivable": ("GST TDS Receivable", "Current Assets"),
-    "retention_receivable": ("Retention Money with Department", "Current Assets"), "other_deduction": ("Deductions by Department", "Indirect Expenses"),
+    "retention_receivable": ("Security Deposit / Retention with Department", "Current Assets"), "other_deduction": ("Deductions by Department", "Indirect Expenses"),
     "other_income": ("Other Income", "Indirect Incomes"),
     "gst_cash": ("GST Electronic Cash Ledger", "Current Assets"), "labour_cess": ("Labour Cess", "Direct Expenses"),
     "royalty": ("Royalty / Seigniorage", "Direct Expenses"), "penalty": ("Penalty / Time Extension", "Indirect Expenses"),
+    "te_held": ("Time Extension Held by Department", "Current Assets"), "penalty_refund": ("Penalty / Time Extension Refund", "Indirect Incomes"),
+    "deposit:emd": ("EMD Deposits", "Deposits (Asset)"), "deposit:security": ("Security Deposits Given", "Deposits (Asset)"),
+    "deposit:rent_deposit": ("Rent Deposits Given", "Deposits (Asset)"), "deposit:other": ("Other Deposits Given", "Deposits (Asset)"),
+    "deposit_forfeited": ("EMD / Security Forfeited", "Indirect Expenses"),
 }
-COMPONENT = {"tds": "tds_receivable", "gst": "gst_tds_receivable", "retention": "retention_receivable", "other": "other_deduction"}
+DEPOSIT_SHORT = {"emd": "EMD", "security": "Security Deposit", "rent_deposit": "Rent Deposit", "other": "Deposit"}
+COMPONENT = {"tds": "tds_receivable", "gst": "gst_tds_receivable", "retention": "retention_receivable", "other": "other_deduction", "time_extension": "te_held"}
 NOTES = [
     "First try the file in a copy (backup) of the Tally company. Import the masters file first, then the vouchers file.",
     "Cash and wallet payments are credited to the Cash ledger. Cash drawn from the bank is not an Audit entry, so enter that in Tally yourself.",
     "Govt receipts are credited to a Department ledger (Sundry Debtors), one per site. Sales / RA bills are not entered in SitePe.",
     "Importing the same file twice makes the same vouchers again in Tally unless 'overwrite voucher with same GUID' is on. Import each period once.",
     "Payment + Individual TDS / Only Individual TDS: the Individual TDS part is its own voucher (party debit, bank credit, challan no. in the narration); it was cut and deposited the same day, so TDS Payable is not used.",
-    "Salary TDS deposit: the Salary ledger is debited and the bank credited (challan reference and salary month in the narration). Net pay and this deposit together make the "
-    "Gross salary. A cancelled deposit comes as its own Receipt voucher (bank debit, Salary credit).",
+    "Salary TDS: on the last day of the salary month a Journal 'Salary Dr / TDS Payable Cr' (the TDS cut from the slip); net pay is Salary Dr / Bank Cr; "
+    "the deposit is TDS Payable Dr / Bank Cr (challan reference and salary month in the narration). Salary = Gross, TDS Payable = TDS still to deposit. "
+    "A cancelled deposit comes as its own Receipt voucher (bank debit, TDS Payable credit).",
     "Tax jama aur refund: Income Tax payment -> 'Advance Tax / Income Tax Paid FY ..' (us FY ka), GST payment -> 'GST Electronic Cash Ledger'; refund ulta (bank debit). "
     "Govt receipt: Labour Cess, Royalty / Seigniorage, Penalty / Time Extension apne ledger me; baaki katauti 'Deductions by Department'. Jo voucher pehle Tally me ja chuke, wo waise hi rahenge.",
+    "Jama (EMD / Security / Kiraya) diya: 'EMD Deposits' / 'Security Deposits Given' (asset) debit; wapas aaya to wahi ledger credit; zabt hua to "
+    "'EMD / Security Forfeited' debit (Journal). Settings me 'har department ka alag jama ledger' chalu karne par har party ka apna jama ledger banta hai.",
 ]
 BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
@@ -79,7 +87,6 @@ class Maker:
         self.start, self.end = start, end
         self.ledgers, self.vouchers, self.skipped = {}, [], []
         self.skip_reason, self.extra_types = {}, set()   # T4: why a sent entry cannot be posted now; reversal voucher types
-        self.plain = False   # True = the rules before A1/A2 (only to recognise a voucher already in Tally)
 
     # ── ledgers ───────────────────────────────────────────────────────────────
 
@@ -102,6 +109,15 @@ class Maker:
         if not party:
             raise Skip("No party on the entry")
         return self.ledger(f"party:{party['id']}", f"Party: {party.get('name')}", party.get("name"), "Sundry Creditors")
+
+    def deposit(self, row):
+        """Pocket 6: the jama asset ledger, one per kind, or one per party when the CA has switched that on."""
+        kind = row.get("deposit_kind") if row.get("deposit_kind") in DEPOSIT_SHORT else "other"
+        party = self.parties.get(row.get("party_id"))
+        if self.settings.get("deposit_per_party") and party:
+            name = f"{DEPOSIT_SHORT[kind]} - {party.get('name')}"
+            return self.ledger(f"deposit:{kind}:{party['id']}", f"Jama: {name}", name, "Deposits (Asset)")
+        return self.ledger(f"deposit:{kind}")
 
     def money_side(self, row, cash_ok=True):
         account = self.accounts.get(row.get("bank_id"))
@@ -131,8 +147,14 @@ class Maker:
             return self.tax(head, row)
         if head == "bills":
             return self.purchase(row)
+        if row.get("deposit_zabt"):   # pocket 6: the department kept the jama (Journal, no bank)
+            return [(self.ledger("deposit_forfeited"), amount), (self.deposit(row), -amount)]
+        if head in ("supplier", "subcontractor", "labour") and row.get("purpose") == "deposit":
+            return [(self.deposit(row), amount), (self.money_side(row), -amount)]   # a jama given (or, minus, coming back) is an asset
         if head in ("supplier", "subcontractor", "labour"):
             return [(self.party(row), amount), (self.money_side(row), -amount)]
+        if row.get("tds_cut"):   # pocket 7: Salary TDS cut from the slip; its deposit (other_out) later clears TDS Payable
+            return [(self.ledger("salary"), amount), (self.ledger("tds_payable"), -amount)]
         if head == "salary":
             return [(self.ledger("staff_advance" if row["kind"] == "Staff advance" else "salary"), amount), (self.money_side(row, cash_ok=False), -amount)]
         if head == "expenses":
@@ -147,8 +169,6 @@ class Maker:
             return [(self.ledger("bg_charges"), row.get("base") or 0), (self.ledger("bg_gst"), row.get("gst") or 0), (self.money_side(row, cash_ok=False), -amount)]
         if head == "other_out" and row.get("from_payment"):   # TDS of a payment: cut and deposited the same day, so it settles the party directly
             return [(self.party(row), amount), (self.money_side(row, cash_ok=False), -amount)]
-        if head == "other_out" and row["kind"].startswith("Salary TDS"):   # the salary cost is the slip's Gross: the net pay and this deposit together make it
-            return [(self.ledger("salary"), amount), (self.money_side(row, cash_ok=False), -amount)]
         if head == "other_out":
             return [(self.ledger("fd" if row["kind"] == "FD placed" else "tds_payable"), amount), (self.money_side(row, cash_ok=False), -amount)]
         if head == "govt":
@@ -167,7 +187,12 @@ class Maker:
         return [(ledger, amount), (bank, -amount)] if head == "supplier" else [(bank, amount), (ledger, -amount)]
 
     def tagged(self, head, row):
-        """A2: a payment to a Tax Office, or an Income Tax / GST refund, is a tax entry (section 'TDS / Tax jama aur refund')."""
+        """A2: a payment to a Tax Office, or an Income Tax / GST refund, is a tax entry (section 'TDS / Tax jama aur refund').
+        Owner 9 Dec: a held Time Extension written off (zabt), or that write-off undone, is a Journal of the event amount."""
+        if head == "govt":
+            doc = self.receipts.get(row["id"]) or {}
+            if doc.get("component") == "time_extension" and doc.get("event_kind") in ("writeoff", "writeoff_reversal"):
+                return {**row, "te_zabt": True, "amount": money(doc.get("event_amount") or 0)}
         tax_head = (self.offices.get(row.get("party_id")) if head == "supplier"
                     else self.refunds.get(row.get("source")) if head == "received" and row["kind"] == "Other income" else None)
         return {**row, "tax_head": tax_head} if tax_head else row
@@ -177,22 +202,11 @@ class Maker:
         doc, sign = self.receipts.get(row["id"]) or {}, 1
         if row.get("record_type") == "receipt_reversal":   # a cancelled receipt reverses the named parts of its original
             doc, sign = self.receipts.get(row.get("source_id")) or {}, -1
-        parts = [(key, sign * paise(doc.get(field))) for key, field in (("labour_cess", "labour_cess"), ("royalty", "seigniorage_fee"), ("penalty", "time_extension_charge"))]
+        te = "te_held" if doc.get("time_extension_basis") == "held" else "penalty"   # owner 9 Dec: a held Time Extension is an asset, not a penalty
+        parts = [(key, sign * paise(doc.get(field))) for key, field in (("labour_cess", "labour_cess"), ("royalty", "seigniorage_fee"), (te, "time_extension_charge"))]
         parts = [(key, p) for key, p in parts if p]
         named, other = sum(p for _, p in parts), paise(row.get("other"))
         return parts if parts and all((p > 0) == (other > 0) for _, p in parts) and abs(named) <= abs(other) else []
-
-    def legacy(self, head, row):
-        """The pairs of this entry by the rules before A1/A2: a voucher sent with them stays 'in Tally', it is not shown as changed."""
-        if not (row.get("tax_head") or (head == "govt" and row["kind"] == "Receipt" and self.named(row))):
-            return None
-        self.plain = True
-        try:
-            return [(key, money(value)) for key, value in self.pairs(head, {k: v for k, v in row.items() if k != "tax_head"}) if paise(value)]
-        except Skip:
-            return None
-        finally:
-            self.plain = False
 
     def purchase(self, row):
         doc = self.bills.get(row["id"]) or {}
@@ -217,15 +231,21 @@ class Maker:
         return out + ([(self.ledger("round_off"), gap)] if gap else [])
 
     def receipt(self, row):
+        if row.get("te_zabt"):   # owner 9 Dec: a held Time Extension that will never come back (Journal, no bank)
+            return [(self.ledger("penalty"), row["amount"]), (self.ledger("te_held"), -row["amount"])]
         bank = self.money_side(row, cash_ok=False)
         debtor = self.ledger(f"govt:{row.get('site_id') or 'none'}", f"Govt receipts of site: {self.sites.get(row.get('site_id'), 'no site')}",
                              f"{self.sites.get(row.get('site_id')) or 'Govt'} - Department", "Sundry Debtors")
         if row["kind"] != "Receipt":
-            part = COMPONENT.get((self.receipts.get(row["id"]) or {}).get("component"))
+            doc = self.receipts.get(row["id"]) or {}
+            part = COMPONENT.get(doc.get("component"))
             if not part:
                 raise Skip("Later collection without a deduction type")
+            if part == "other_deduction" and paise((self.receipts.get(row.get("source_id")) or {}).get("time_extension_charge")) and \
+                    (self.receipts.get(row.get("source_id")) or {}).get("time_extension_basis") != "held":
+                part = "penalty_refund"   # money back on a receipt that had a Time Extension penalty: its own income ledger
             return [(bank, row["amount"]), (self.ledger(part), -row["amount"])]
-        named = [] if self.plain else self.named(row)
+        named = self.named(row)
         cut = [(self.ledger(COMPONENT[k]), row.get(k) or 0) for k in ("tds", "gst", "retention")]
         cut += [(self.ledger(key), p / 100) for key, p in named] + [(self.ledger("other_deduction"), (paise(row.get("other")) - sum(p for _, p in named)) / 100)]
         if paise(row["amount"]) + sum(paise(v) for _, v in cut) != paise(row.get("gross") or 0):
@@ -258,13 +278,25 @@ class Maker:
         self.parties = {x["id"]: x for x in await find("parties", ids("party_id"), {"name": 1, "gstin": 1, "pan": 1})}
         self.loans = {x["id"]: x for x in await find("loans_v2", ids("loan_id"), {"lender_name": 1, "loan_no": 1})}
         self.bills = {x["id"]: x for x in await db.bills.find({"company_id": cid, "id": {"$in": ids("id", rows["bills"])}}, BILL_FIELDS).to_list(None)}
-        self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]) + ids("source_id", rows["govt"]), {"component": 1, "labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1})}
+        self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]) + ids("source_id", rows["govt"]),
+                                                         {"labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1, "time_extension_basis": 1, "source_event_id": 1})}
+        # a later collection / write-off mirror carries its deduction type and amount on its event
+        events = {e["id"]: e for e in await find("govt_receipt_events", [d["source_event_id"] for d in self.receipts.values() if d.get("source_event_id")], {"component": 1, "amount": 1, "kind": 1})}
+        for d in self.receipts.values():
+            e = events.get(d.get("source_event_id")) or {}
+            d.update(component=e.get("component"), event_amount=e.get("amount"), event_kind=e.get("kind"))
+        from rejected_rule import counting
+        originals = [r["id"] for r in rows["govt"] if r.get("record_type") == "original"]
+        self.cancelled = set(await db.govt_receipts.distinct("source_receipt_id", counting({"company_id": cid, "record_type": "receipt_reversal",
+                                                                                            "source_receipt_id": {"$in": originals}}))) if originals else set()
         self.offices, self.refunds = {office_id(cid, h): h for h in TAX_HEADS}, {source: h for h, source in REFUND_SOURCE.items()}
         self.fd_moves = {x["id"]: x for x in await find("fd_cash_movements", ids("id", rows["received"]), {"principal_returned": 1, "interest_received": 1})}
         self.sites = {s["id"]: s.get("name") or "" async for s in db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1})}
         self.saved = {x["key"]: x async for x in db.ca_tally_ledgers.find({"company_id": cid}, {"_id": 0})}
         self.own_state = (tax.state_of((await tax.settings(cid))["gstin"]) or (None, None))[0]
         self.settings, self.before_start, self.by_hand, self.tally_list = await ts.load(cid), [0, 0.0], {}, await tl.load(cid)
+        for head, row in await self.forfeits() + await self.tds_cuts():
+            rows[head].append(row)
         for head in USED:
             for row in sorted(rows[head], key=lambda r: (r["date"], r["ref"] or "", r["id"] or "")):
                 self.add(head, row)
@@ -272,6 +304,45 @@ class Maker:
         self.ledgers = {key: {**row, "uses": used[key]} for key, row in self.ledgers.items() if used[key]}
         self.decide()
         return self
+
+    async def tds_cuts(self):
+        """Pocket 7: each slip's Salary TDS, cut on the last day of its salary month (the same day the TDS Register uses)."""
+        import salary_tds
+        from rejected_rule import counting
+        query = counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "deductions.code": "salary_tds",
+                          "month": {"$gte": self.start[:7], "$lte": self.end[:7]}, **self.book.scope})
+        out = []
+        for s in await db.salary_slips.find(query, salary_tds.SLIP_FIELDS).to_list(None):
+            day = salary_tds.month_end(s["month"]) if salary_tds.MONTH.match(s.get("month") or "") else ""
+            tds = salary_tds.slip_tds(s) if day else 0
+            if tds > 0 and self.start <= day <= self.end:
+                out.append(("salary", {"id": f"tdscut-{s['id']}", "head": "salary", "audit": True, "date": day, "ref": salary_tds.month_label(s["month"]),
+                                       "kind": "Salary TDS cut", "mode": "", "detail": "", "name": s.get("staff_name") or "", "site_id": s.get("site_id"),
+                                       "party_id": None, "amount": money(tds), "tds_cut": True, "status": s.get("checked_status") or ""}))
+        return out
+
+    async def forfeits(self):
+        """Pocket 6: each jama zabt of the period whose jama is an In Audit payment (bank, or cash / wallet where the Book allows it)."""
+        from audit_book import party_head
+        book = self.book
+        found = await db.deposit_forfeits.find({"company_id": self.cid, "undone_at": None, "forfeit_date": book.when, **book.scope}, {"_id": 0}).to_list(None)
+        if not found:
+            return []
+        deposits = {d["id"]: d for d in await db.payments.find({"company_id": self.cid, "id": {"$in": [f["payment_id"] for f in found]}},
+                                                              {"_id": 0, "id": 1, "party_type": 1, "bank_account_id": 1, "is_cash": 1, "source_module": 1, "payment_no": 1}).to_list(None)}
+        ok, out = await book.cash_ok(), []
+        missing = list({f["party_id"] for f in found if f.get("party_id") not in self.parties})
+        self.parties.update({p["id"]: p for p in await db.parties.find({"company_id": self.cid, "id": {"$in": missing}}, {"_id": 0, "id": 1, "name": 1, "gstin": 1, "pan": 1}).to_list(None)})
+        for f in found:
+            d = deposits.get(f["payment_id"]) or {}
+            head = party_head(d.get("party_type") or "", ok)
+            banked = d.get("bank_account_id") and not d.get("is_cash") and d.get("source_module") != "wallet_spend"
+            if head not in ("subcontractor", "labour") and not banked:
+                continue   # the jama itself never went to Tally
+            out.append((head, {"id": f["id"], "head": head, "audit": True, "date": f["forfeit_date"], "ref": f.get("payment_no") or "", "kind": "Jama zabt",
+                               "mode": "", "detail": f.get("reason") or "", "site_id": f.get("site_id"), "party_id": f.get("party_id"),
+                               "amount": money(f["amount"]), "deposit_zabt": True, "deposit_kind": f.get("deposit_kind"), "status": ""}))
+        return out
 
     def decide(self):
         """T2: each used ledger is either found in the CA's Tally (exact Tally spelling), confirmed by hand, or to be made new; else undecided."""
@@ -317,6 +388,9 @@ class Maker:
         row = self.tagged(head, row)
         section, start, books = ts.section_of(head, row), self.settings["start_date"], self.settings["books_from"]
         vid = self.vid(head, row)
+        if head == "govt" and (row.get("record_type") == "receipt_reversal" or row["id"] in self.cancelled):
+            self.outcome[vid] = "cancelled"   # pocket 8: a cancelled receipt and its cancellation never go as two vouchers; a sent one comes in Sudhaar
+            return
         if section and start and row["date"] < start:   # T1: before the Tally start date = never in a file
             self.before_start[0], self.before_start[1] = self.before_start[0] + 1, self.before_start[1] + abs(row["amount"] or 0)
             self.outcome[vid] = "before_start"
@@ -325,6 +399,9 @@ class Maker:
             hand = self.by_hand.setdefault(section, [0, 0.0])
             hand[0], hand[1] = hand[0] + 1, hand[1] + abs(row["amount"] or 0)
             self.outcome[vid] = "by_hand"
+            if section == "tax_paid":   # pocket 10: each tax entry held back by the switch is listed by name, with the reason
+                self.skipped.append({"section": TITLES[head], "tally_section": section, "date": row["date"], "ref": row["ref"] or "", "party": party, "amount": row["amount"],
+                                     "reason": f"Section '{ts.LABELS[section]}' band hai: CA khud Tally me karta hai (settings me 'File se bhejo' karne par file me jaayegi)"})
             return
         self.outcome[vid] = "skipped"
         try:
@@ -340,15 +417,14 @@ class Maker:
             self.skipped.append({"section": TITLES[head], "tally_section": section, "date": row["date"], "ref": row["ref"] or "", "party": party, "amount": row["amount"], "reason": str(why)})
             return
         cash = sum(paise(v) for key, v in pairs if key == "cash" or key.startswith("bank:"))
-        kind = "Purchase" if head == "bills" else "Payment" if cash < 0 else "Receipt"
+        kind = "Purchase" if head == "bills" else "Journal" if row.get("te_zabt") or row.get("deposit_zabt") or row.get("tds_cut") else "Payment" if cash < 0 else "Receipt"
         pairs.sort(key=lambda p: p[1] < 0 if kind == "Payment" else p[1] > 0)   # Payment: debit lines first; Receipt and Purchase: credit lines first
-        doc, old = self.bills.get(row["id"]) or {}, self.legacy(head, row)
+        doc = self.bills.get(row["id"]) or {}
         words = " | ".join(x for x in (f"SitePe {TITLES[head]}", row["ref"], party, row.get("ra_bill") and f"RA bill {row['ra_bill']}", row["kind"], row["detail"]) if x)
         self.outcome[vid] = "voucher"
         self.vouchers.append({"id": vid, "head": head, "entry_id": row["id"], "site_id": row.get("site_id"), "section": section, "type": kind, "date": row["date"], "number": text(row["ref"], 40),
                               "reference": text(doc.get("supplier_invoice_no"), 40), "narration": text(words, 240), "pairs": pairs,
-                              "party": next((key for key, _ in pairs if key.startswith(("party:", "govt:"))), None), "amount": abs(row["amount"]),
-                              "legacy_fp": old and tr.fingerprint({"type": kind, "date": row["date"], "pairs": old})})
+                              "party": next((key for key, _ in pairs if key.startswith(("party:", "govt:"))), None), "amount": abs(row["amount"])})
 
     def problems(self):
         seen, out = {}, []
@@ -462,6 +538,12 @@ async def batch_file(user, batch_id, backup_ok=False):
     content, name = await tr.file_of(user, batch_id, backup_ok)
     await create_audit_log(user["company_id"], "audit_book", "tally_batch", "download", user["id"], user.get("name", ""), after_data={"batch_id": batch_id, "file": name})
     return content, name
+
+
+async def batch_history(user, page, q):
+    need(user, "view")
+    await tr.heal(user["company_id"])
+    return await tr.history(user, page, q)
 
 
 async def batch_entries(user, batch_id):

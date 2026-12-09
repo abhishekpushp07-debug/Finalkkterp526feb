@@ -1,0 +1,121 @@
+"""Pocket 12 (owner 9 Dec): Business aur CA ka milaan. Read only: the business books (the Dashboard rule) next to the Tally file of the same
+period and sites, and every rule reason the two differ, with its amount and count. Nothing is saved and no figure anywhere changes."""
+from collections import defaultdict
+
+from audit_book import need
+from supplier_settlement import money
+
+from .tally import Maker, paise
+
+EXPENSE_GROUPS = {"Purchase Accounts", "Direct Expenses", "Indirect Expenses"}
+INCOME_GROUPS = {"Sales Accounts", "Direct Incomes", "Indirect Incomes"}
+PARTY = ("supplier", "subcontractor", "labour")
+# key -> (label, business side, Tally side, "kharcha" / "income", sign of Business − Tally)
+LINES = {
+    "deposit_given": ("Jama / EMD diya", "Kharcha (us din)", "Deposit ledger (asset)", "kharcha", 1),
+    "deposit_back": ("Jama / EMD wapas aaya", "Kharcha minus (us din)", "Deposit ledger kam", "kharcha", -1),
+    "deposit_zabt": ("Jama / EMD zabt", "Koi badlaav nahi (kharcha pehle hi hua)", "'EMD / Security Forfeited' kharcha", "kharcha", -1),
+    "te_back": ("Time Extension rok wapas mila", "Income (us din)", "'Time Extension Held' asset kam", "income", 1),
+    "te_zabt": ("Time Extension rok zabt", "Koi badlaav nahi", "Penalty kharcha", "kharcha", -1),
+    "retention_back": ("Retention wapas mila", "Income (us din)", "Retention asset kam", "income", 1),
+    "salary_tds_cut": ("Salary TDS kata (mahine ka aakhri din)", "Salary kharcha jab TDS jama ho", "Salary kharcha / TDS Payable", "kharcha", -1),
+    "salary_tds_jama": ("Salary TDS jama kiya", "Salary kharcha (TDS jama)", "TDS Payable kam", "kharcha", 1),
+    "tax_paid": ("Tax payment (Income Tax / GST)", "Kharcha 'Tax'", "Advance Tax / GST Cash (asset)", "kharcha", 1),
+    "tax_refund": ("Tax refund (Income Tax / GST)", "Other income", "Advance Tax / GST Cash kam", "income", 1),
+    "govt_cut": ("Govt receipt se TDS / GST kata", "Kharcha (us din)", "TDS / GST Receivable (asset)", "kharcha", 1),
+    "govt_income": ("Govt receipt income (gross − retention − Time Extension rok)", "Income", "Department ledger (RA bill / Sales CA khud daalta hai)", "income", 1),
+    "deduction_back": ("Doosri katauti wapas mili (TDS / GST / other)", "Income (us din)", "Receivable kam", "income", 1),
+}
+SALARY_LINES = ("salary_tds_cut", "salary_tds_jama")
+
+
+class Match(Maker):
+    """The Tally file of the period as if every In Audit section went in the file (no start date / books beginning / by-hand switch)."""
+
+    def __init__(self, user, start, end, site_ids=None):
+        super().__init__(user, start, end, site_ids)
+        self.lines, self.opened = defaultdict(lambda: [0, 0.0]), False
+
+    def add(self, head, row):
+        if not self.opened:
+            self.settings = {**self.settings, "start_date": None, "books_from": None, "sections": {k: True for k in self.settings["sections"]}}
+            self.opened = True
+        super().add(head, row)
+        if self.outcome.get(self.vid(head, row)) == "voucher":
+            for key, amount in self.reasons(head, self.tagged(head, row)):
+                if paise(amount):
+                    line = self.lines[key]
+                    line[0], line[1] = line[0] + 1, line[1] + amount
+
+    def reasons(self, head, row):
+        a = row["amount"]
+        if row.get("deposit_zabt"):
+            return [("deposit_zabt", a)]
+        if head in PARTY and row.get("purpose") == "deposit":
+            return [("deposit_given", a)] if a > 0 else [("deposit_back", -a)]
+        if row.get("tax_head"):
+            return [("tax_paid" if head == "supplier" else "tax_refund", a)]
+        if row.get("tds_cut"):
+            return [("salary_tds_cut", a)]
+        if head == "other_out" and str(row.get("kind") or "").startswith("Salary TDS"):
+            return [("salary_tds_jama", a)]
+        if head != "govt":
+            return []
+        if row.get("te_zabt"):
+            return [("te_zabt", a)]
+        doc = self.receipts.get(row["id"]) or {}
+        if row["kind"] != "Receipt":
+            part, source = doc.get("component"), self.receipts.get(row.get("source_id")) or {}
+            if part in ("retention", "time_extension"):
+                return [("retention_back" if part == "retention" else "te_back", a)]
+            if part == "other" and paise(source.get("time_extension_charge")) and source.get("time_extension_basis") != "held":
+                return []   # penalty money back: income on both sides
+            return [("deduction_back", a)]
+        held = (doc.get("time_extension_charge") or 0) if doc.get("time_extension_basis") == "held" else 0
+        return [("govt_income", (row.get("gross") or 0) - (row.get("retention") or 0) - held), ("govt_cut", (row.get("tds") or 0) + (row.get("gst") or 0))]
+
+    def totals(self):
+        kharcha = income = 0
+        for v in self.vouchers:
+            for key, value in v["pairs"]:
+                group = self.ledgers[key]["group"]
+                kharcha += paise(value) if group in EXPENSE_GROUPS else 0
+                income -= paise(value) if group in INCOME_GROUPS else 0
+        return money(kharcha / 100), money(income / 100)
+
+
+def business(data):
+    kpis = {k.get("drilldown_type"): k for k in data["kpis"] if k.get("drilldown_type")}
+    rows = kpis["profit_net"]["details"]["extra_sections"][0]["rows"]
+    revenue = next((r["value"] for r in rows if str(r["label"]).strip() == "= Total Revenue"), None)
+    return {"kharcha": money(kpis["cost_total_expense"]["value"]), "income": money(revenue or 0), "profit": money(kpis["profit_net"]["value"]),
+            "salary_paid_rule": "Paid" in str(kpis.get("cost_salary", {}).get("label") or "")}
+
+
+async def build(user, start, end, site_ids=None):
+    need(user, "view")
+    from insights_drilldowns import _insights
+    match = await Match(user, start, end, site_ids).load()
+    biz = business(await _insights(user, start, end, match.book.sites))
+    tally_kharcha, tally_income = match.totals()
+    lines, effect = [], {"kharcha": 0, "income": 0}
+    for key, (label, b_side, t_side, side, sign) in LINES.items():
+        count, amount = match.lines.get(key) or (0, 0.0)
+        if not count:
+            continue
+        if key in SALARY_LINES and not biz["salary_paid_rule"]:
+            sign, b_side = 0, "Salary kharcha me pehle hi (kamaai ke hisaab se)"
+        diff = paise(amount) * sign
+        effect[side] += diff
+        lines.append({"key": key, "label": label, "business": b_side, "tally": t_side, "count": count, "amount": money(amount),
+                      "kharcha_effect": money(diff / 100) if side == "kharcha" else 0, "income_effect": money(diff / 100) if side == "income" else 0})
+    gap = {"kharcha": paise(biz["kharcha"]) - paise(tally_kharcha), "income": paise(biz["income"]) - paise(tally_income)}
+    outside = [r for r in match.skipped]
+    return {"filters": {"date_from": start, "date_to": end}, "business": biz,
+            "tally": {"kharcha": tally_kharcha, "income": tally_income, "vouchers": len(match.vouchers)},
+            "gap": {k: money(v / 100) for k, v in gap.items()}, "lines": lines,
+            "explained": {k: money(v / 100) for k, v in effect.items()},
+            "rest": {k: money((gap[k] - effect[k]) / 100) for k in gap},
+            "not_in_file": {"count": len(match.not_audit), "skipped": len(outside), "skipped_amount": money(sum(abs(r["amount"] or 0) for r in outside))},
+            "note": "Sirf dekhne ke liye: is card se koi entry, report ya figure nahi badalta. Tally ki rakam = is period ki saari In Audit entries agar file se jaayen. "
+                    "'Baaki farak' = party bill / payment ka tareeka, cash entries, staff advance, interest jaise doosre rule."}

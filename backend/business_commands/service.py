@@ -14,7 +14,7 @@ from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from .context import active_journal, inner_reads, is_command_path, request_context
 from .journal import Journal
-from .recovery import INSTANCE, INTERRUPTED, LOCK_FIELDS, keep_alive, new_lease, recover
+from .recovery import INSTANCE, INTERRUPTED, LOCK_FIELDS, keep_alive, lapsed, new_lease, recover
 
 logger = logging.getLogger("erp.commands")
 
@@ -55,8 +55,19 @@ async def guard_company_access(raw_db, user, read=None):
         context["own_lock"] = True
         return
     command = await raw_db.business_commands.find_one(
-        {"_id": lock["command_id"]}, {"_id": 0, "state": 1})
+        {"_id": lock["command_id"]}, {"_id": 0, "state": 1, "projections": 1})
     if command and command["state"] in ("succeeded", "rolled_back"):
+        # A12: a committed save whose after-commit step failed (or whose server stopped in it) is repaired before its lock goes.
+        if command["state"] == "succeeded" and (command.get("projections") == "failed" or (command.get("projections") == "pending" and lapsed(lock))):
+            from .projections import repair
+            try:
+                await repair(raw_db, user["company_id"], lock["command_id"])
+            except Exception:
+                logger.error("BUSINESS_PROJECTION_REPAIR_FAILED company=%s command=%s", user["company_id"], lock["command_id"], exc_info=True)
+                raise HTTPException(423, "A company save is finishing its dashboard figures. Retry in a moment.", headers={"Retry-After": "2"}) from None
+            if context["method"] == "GET":
+                context["read_revision"] = (await raw_db.business_read_versions.find_one(
+                    {"_id": user["company_id"]}, {"_id": 0, "revision": 1}) or {}).get("revision", 0)
         # Cleanup after a lost release acknowledgement is safe only for a
         # terminal command. Never steal a running/recovery-required lock.
         await raw_db.business_locks.delete_one(
@@ -227,6 +238,10 @@ def command_handler(fn, raw_db):
             # The save is committed (state "succeeded"): it must answer success, or a retry with a fresh key would save it twice.
             # Pending counters stay marked for the A12 repair, caches follow the bumped revision, a left lock is cleared as terminal.
             logger.error("BUSINESS_AFTER_COMMIT_CLEANUP_FAILED command=%s", command_id, exc_info=True)
+            try:   # the next request on this company repairs it before the lock goes (guard_company_access)
+                await journal.commands.update_one({"_id": command_id, "projections": "pending"}, {"$set": {"projections": "failed"}})
+            except Exception:
+                pass
         finally:
             lease.cancel()
         return encoded

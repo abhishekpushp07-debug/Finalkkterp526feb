@@ -21,14 +21,24 @@ const Row = ({ r, i }) => (
 
 export const TallyBatchEntries = ({ batch, source, canExport }) => {
   const [page, setPage] = useState(null);
+  const [failed, setFailed] = useState('');
+  const [turn, setTurn] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    source.tallyBatchEntries(batch.id).then(setPage).catch(async e => { toast.error(await problem(e, 'Batch ki entries nahi khuli')); setPage({ rows: [] }); });
-  }, [batch.id, source]);
+    setPage(null); setFailed('');
+    source.tallyBatchEntries(batch.id).then(setPage).catch(async e => setFailed(await problem(e, 'Batch ki entries nahi khuli')));
+  }, [batch.id, source, turn]);
   const excel = async () => {
     setBusy(true);
     try { await source.tallyBatchEntriesFile(batch); } catch (e) { toast.error(await problem(e, 'Excel nahi bani, dobara kijiye')); } finally { setBusy(false); }
   };
+  if (failed) return (
+    <div className="flex flex-wrap items-center gap-2 px-3 py-3 text-xs" role="alert" data-testid={`tally-batch-${batch.number}-entries-failed`}>
+      <span className="font-semibold text-red-800">{failed}</span>
+      <button type="button" onClick={() => setTurn(n => n + 1)} data-testid={`tally-batch-${batch.number}-entries-retry`}
+        className="rounded-full border border-slate-300 bg-white px-3 py-1 font-bold text-slate-800 transition-colors hover:bg-slate-50">Dobara try kijiye</button>
+    </div>
+  );
   if (!page) return <p className="px-3 py-3 text-xs text-slate-500" data-testid={`tally-batch-${batch.number}-entries-loading`}><Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" />Entries khul rahi hain…</p>;
   return (
     <div className="w-full px-1 pb-3" data-testid={`tally-batch-${batch.number}-entries`}>

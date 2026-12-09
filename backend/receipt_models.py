@@ -36,6 +36,10 @@ class GovtReceiptRequest(ReceiptInput):
     seigniorage_fee: float = 0
     time_extension_charge: float = 0
     labour_cess: float = 0
+    # Owner 9 Dec: Time Extension is a penalty (kharcha, never back) or held back by the department (like retention:
+    # no kharcha, income only when it comes back; forfeited = no profit change). Old / unchosen = penalty.
+    time_extension_basis: Literal["penalty", "held"] = "penalty"
+    time_extension_due_date: Optional[str] = Field(None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")  # blank = not known (may never come)
     net_amount: float
     ra_bill_gst: float | None = None   # 1M.1 GST inside the RA bill gross: only for the GST Return Sheet (no income / kharcha / pending change)
     # Owner rule: deductions are kharcha on the receipt date; retention is income only when it comes.
@@ -87,7 +91,7 @@ class ReceiptAction(ReceiptInput):
 
 
 class DeductionSettlement(ReceiptAction):
-    component: Literal["tds", "gst", "retention", "other"]
+    component: Literal["tds", "gst", "retention", "other", "time_extension"]
     kind: Literal["collection", "writeoff"]
     amount: float = Field(gt=0)
     bank_account_id: Optional[str] = None

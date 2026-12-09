@@ -4,6 +4,7 @@ Read with plain patterns (no XML parser), so a Tally file with odd characters st
 import html
 import re
 from datetime import datetime, timezone
+from xml.parsers import expat
 
 from fastapi import HTTPException
 
@@ -26,6 +27,22 @@ def decode(raw: bytes) -> str:
         return raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         return raw.decode("cp1252", errors="replace")
+
+
+DTD = re.compile(r"<!DOCTYPE|<!ENTITY", re.I)
+DECL = re.compile(r"^\s*<\?xml[^>]*\?>")
+
+
+def whole(raw: bytes, what):
+    """Pocket 11: the whole file must be one complete, well-formed XML document before anything is read from it, so a cut or broken
+    file never replaces the last good upload. A DOCTYPE / ENTITY is refused (nothing can expand)."""
+    text = BAD.sub("", decode(raw))
+    if DTD.search(text):
+        raise HTTPException(400, f"Is {what} file me DOCTYPE / ENTITY hai: Tally ka seedha XML export chahiye. Pichhli file waise hi hai.")
+    try:
+        expat.ParserCreate().Parse(DECL.sub("", text, count=1), True)
+    except expat.ExpatError as e:
+        raise HTTPException(400, f"Ye {what} XML file poori ya sahi nahi hai (line {e.lineno}): Tally se dobara export kijiye. Pichhli file waise hi hai.") from None
 
 
 def clean(value):
@@ -53,6 +70,7 @@ async def load(cid):
 async def save(user, file_name, raw):
     if len(raw) > LIMIT:
         raise HTTPException(413, "Tally file 15 MB se badi hai. Sirf Masters (ledgers) export kijiye.")
+    whole(raw, "Tally list")
     found = parse(raw)
     if not found["ledgers"]:
         raise HTTPException(400, "Is file me koi Tally ledger nahi mila. Tally me Alt+E (Export) › Masters › XML chun kar file banaiye.")

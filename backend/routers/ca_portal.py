@@ -76,6 +76,12 @@ async def portal_tally(date_from: str, date_to: str, site_ids: Optional[str] = N
     return await desk.tally_preview(guest, *picked)
 
 
+@router.get("/milaan")
+async def portal_milaan(date_from: str, date_to: str, site_ids: Optional[str] = None, x_ca_session: Optional[str] = Header(None)):
+    _, guest, picked = await reading(x_ca_session, date_from, date_to, site_ids)
+    return await desk.tally_milaan(guest, *picked)
+
+
 class BatchPick(BaseModel):
     date_from: str
     date_to: str
@@ -123,6 +129,12 @@ async def portal_tally_daybook_match(body: DayBookMatch, x_ca_session: Optional[
 async def portal_tally_batch(body: BatchPick, x_ca_session: Optional[str] = Header(None)):
     _, guest, picked = await reading(x_ca_session, body.date_from, body.date_to, body.site_ids)
     return await desk.tally_batch(guest, *picked, body.backup_ok)
+
+
+@router.get("/tally/batches")
+async def portal_tally_batch_history(page: int = 1, q: str = "", x_ca_session: Optional[str] = Header(None)):
+    _, guest, _ = await share.reader(x_ca_session)
+    return await tally.batch_history(guest, page, q)
 
 
 @router.get("/tally/batches/{batch_id}/file")

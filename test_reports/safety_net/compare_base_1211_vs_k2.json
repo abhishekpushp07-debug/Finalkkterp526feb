@@ -1,0 +1,21 @@
+{
+ "ST7301": {
+  "money_changed": [
+   "/api/access-control/catalog? n 3->3 sum 2020.0->2026.0",
+   "/api/ca-book/tally?date_from=2026-04-01&date_to=2026-12-31 n 297->297 sum 25199974.92->25199974.92"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ },
+ "WA2606": {
+  "money_changed": [
+   "/api/access-control/catalog? n 3->3 sum 2020.0->2026.0"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ }
+}

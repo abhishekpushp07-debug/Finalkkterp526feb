@@ -1,0 +1,23 @@
+{
+ "ST7301": {
+  "money_changed": [
+   "/api/audit-logs?from_date=2026-04-01&to_date=2026-12-31 n 443->443 sum 4162670.0->4162673.0",
+   "/api/ca-book/tally?date_from=2026-04-01&date_to=2026-12-31 n 297->297 sum 25452283.92->25596014.12",
+   "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31 n 65->65 sum 47691.0->47697.0"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ },
+ "WA2606": {
+  "money_changed": [
+   "/api/audit-logs?from_date=2026-04-01&to_date=2026-12-31 n 50->44 sum 66551.0->66547.0",
+   "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31 n 65->65 sum 6567.0->6571.0"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ }
+}

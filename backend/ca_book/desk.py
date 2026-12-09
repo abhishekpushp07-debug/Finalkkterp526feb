@@ -35,6 +35,11 @@ async def tally_preview(user, start, end, site_ids):
     return await tally.preview(user, start, end, site_ids)
 
 
+async def tally_milaan(user, start, end, site_ids):
+    from .tally_match import build
+    return await build(user, start, end, site_ids)
+
+
 async def tally_file(user, start, end, site_ids):
     return await tally.package(user, start, end, site_ids)
 

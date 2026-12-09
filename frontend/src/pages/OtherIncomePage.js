@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import { ArrowLeft, Plus, Loader2, TrendingUp, Trash2, Save, ChevronRight, Filter, BarChart3 } from 'lucide-react';
@@ -36,7 +36,6 @@ const OtherIncomePage = () => {
   const photos = useFormPhotos();
   const [form, setForm] = useState({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' });
   const [saving, setSaving] = useState(false);
-  const saveKey = useRef(crypto.randomUUID());   // 1L.2 a second tap / retry of the same save makes one entry only
   const [siteFilter, setSiteFilter] = useState([]);
   const [sourceFilter, setSourceFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -66,16 +65,17 @@ const OtherIncomePage = () => {
     if (isRefund(form.income_source) && !form.refund_fy) { toast.error('Refund kis FY ka hai, chuniye'); return; }
     setSaving(true);
     try {
-      const res = await api.post('/api/other-income/entries', { ...form, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null,
-        refund_fy: isRefund(form.income_source) ? form.refund_fy : null }, { headers: { 'Idempotency-Key': saveKey.current } });
-      saveKey.current = crypto.randomUUID();
+      // 1L.2: no own key. The shared save key (saveIntent) is made from these exact values and kept in this tab until a sure answer,
+      // so a second tap, a retry or a page reload with the same entry replays the first save, never a second entry. Fixed field order.
+      const body = { site_id: form.site_id, income_source: form.income_source, received_from: form.received_from, income_date: form.income_date,
+        payment_mode: form.payment_mode, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null,
+        reference_no: form.reference_no, remarks: form.remarks, refund_fy: isRefund(form.income_source) ? form.refund_fy : null };
+      const res = await api.post('/api/other-income/entries', body);
       toast.success('Income entry created');
       await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
       load();
     } catch (e) {
-      // A new save key only after a sure "not saved" (rejected / rolled back). A server error after the save keeps the key, so pressing Save again replays it, never a second entry.
-      if ([400, 401, 403, 404, 422].includes(e.response?.status) || e.response?.headers?.['x-business-command-state'] === 'rolled_back') saveKey.current = crypto.randomUUID();
       toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Failed'); }
     finally { setSaving(false); }
   };

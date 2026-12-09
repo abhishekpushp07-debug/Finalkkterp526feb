@@ -46,6 +46,8 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
             "site": site_name(source), "ra_bill_no": source.get("ra_bill_no") or "", "recorded_net": money(source.get("net_amount", 0)),
             "recorded_deductions": money(sum(source.get(f"{k}_deduction", 0) or 0 for k in ("tds", "gst", "retention", "other"))),
             "retention_basis": source.get("retention_basis") or "", "retention_due_on": due_on,
+            # Owner 9 Dec: a Time Extension the department held back (inside Other), its return date (blank = not known)
+            "recorded_te_held": money(source.get("time_extension_held") or 0), "te_due_on": source.get("time_extension_due_date") or "",
             "expected": money(source["expected_amount"] if source.get("expected_amount") is not None else source.get("gross_amount", 0)),
             **{f"recorded_{k}": money(source.get(f"{k}_deduction", 0) or 0) for k in ("tds", "gst", "retention", "other")}}
         actions = sorted(by_parent[source["id"]], key=lambda e: (e["date"], e.get("created_at", ""), e["id"]))
@@ -59,11 +61,12 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
                 "period_deduction_expense": money(close["expense_recognized"] - before["expense_recognized"]),
                 "recoverable_tds": close["balances"]["tds"], "recoverable_gst": close["balances"]["gst"],
                 "recoverable_other": close["balances"]["other"], "refund_pending": money(sum(close["refund_pending"].values())),
+                "te_held_left": close["balances"].get("time_extension", 0),
                 "earned_retention": close["balances"]["retention"] if due else 0,
                 "deferred_retention": close["balances"]["retention"] if not due else 0})
             row["earned_receivable"] = money(row["recoverable_tds"] + row["recoverable_gst"] + row["recoverable_other"] + row["earned_retention"])
         else:
-            row.update({key: None for key in ("opening_recoverables", "period_revenue_recognized", "period_deduction_expense", "refund_pending",
+            row.update({key: None for key in ("te_held_left", "opening_recoverables", "period_revenue_recognized", "period_deduction_expense", "refund_pending",
                 "recoverable_tds", "recoverable_gst", "recoverable_other", "earned_retention", "deferred_retention", "earned_receivable")})
             row["period_cash_received"] = money(source.get("net_amount", 0)) if inside(source["receipt_date"], start, end) else 0
             row["cash_received_to_date"] = money(source.get("net_amount", 0))

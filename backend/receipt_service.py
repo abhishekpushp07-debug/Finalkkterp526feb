@@ -9,7 +9,7 @@ from rejected_rule import counting
 from transaction_queries import assert_site_access
 from material_movements import valid_site
 from materialized_changes import on_source_change
-from profit_rules import govt_income, govt_cost
+from profit_rules import govt_income, govt_cost, held_time_extension
 
 COMPONENTS = ("tds", "gst", "retention", "other")
 def money(value):
@@ -50,13 +50,17 @@ async def events_for(source):
 
 def receivable(source, component):
     # Owner rule: a receipt's TDS / GST / Other is kharcha (refund = income when it comes); only an opening b/f balance stays recoverable.
-    return component == "retention" or (bool(source.get("source_opening_balance_id")) and source.get(f"{component}_treatment") == "recoverable")
+    # A held Time Extension (owner 9 Dec) is recoverable like retention.
+    return component in ("retention", "time_extension") or (bool(source.get("source_opening_balance_id")) and source.get(f"{component}_treatment") == "recoverable")
 
 
 def calculate_receipt(source, events, as_of):
     """Pending = deducted − settled per component. Revenue / expense follow the owner rule (profit_rules), whatever the old classification."""
     active = source["receipt_date"] <= as_of
     pending = {k: money(source[f"{k}_deduction"]) if active else Decimal(0) for k in COMPONENTS}
+    held = money(source.get("time_extension_held") or 0) if active else Decimal(0)   # part of Other, tracked on its own
+    pending["other"] -= held
+    pending["time_extension"] = held
     cash = money(source["net_amount"]) if active else Decimal(0)
     revenue = money(govt_income(source)) if active else Decimal(0)
     expense = money(govt_cost(source)) if active else Decimal(0)
@@ -73,7 +77,7 @@ def calculate_receipt(source, events, as_of):
         if e["kind"] == "receipt_reversal":
             revenue -= money(govt_income(source))
             expense -= money(govt_cost(source))
-            pending = {k: Decimal(0) for k in COMPONENTS}
+            pending = {k: Decimal(0) for k in pending}
             cancelled = True
         if any(v < 0 for v in pending.values()):
             raise HTTPException(409, "Deduction source timeline is over-settled")
@@ -92,9 +96,10 @@ async def create_receipt(req, user):
         "cheque_no": reference, "receipt_contract_version": 2, "record_type": "original"}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "This bank reference already has a receipt")
     now = datetime.now(timezone.utc).isoformat()
-    doc = {**req.model_dump(), "id": str(uuid.uuid4()), "company_id": user["company_id"], "project_id": site.get("project_id"),
+    values = {**req.model_dump(), "time_extension_held": held_time_extension(req.model_dump())}
+    doc = {**values, "id": str(uuid.uuid4()), "company_id": user["company_id"], "project_id": site.get("project_id"),
         "receipt_no": await get_next_number(user["company_id"], "receipt", "REC"), "receipt_contract_version": 2, "record_type": "original", "revision": 1,
-        "cheque_no": reference, "recognized_revenue": govt_income(req.model_dump()), "deduction_expense": govt_cost(req.model_dump()), "pending_amount": float(money(req.expected_amount or req.gross_amount) - money(req.gross_amount)),
+        "cheque_no": reference, "recognized_revenue": govt_income(values), "deduction_expense": govt_cost(values), "pending_amount": float(money(req.expected_amount or req.gross_amount) - money(req.gross_amount)),
         "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
     await db.govt_receipts.insert_one(dict(doc))
     await create_audit_log(user["company_id"], "govt_receipt", doc["id"], "create", user["id"], user.get("name", ""), after_data=doc)
@@ -134,8 +139,10 @@ async def update_receipt(receipt_id, req, user):
     if before.get("receipt_contract_version") != 2 or before.get("record_type") != "original":
         raise HTTPException(409, "Only an original receipt is edited; a settlement or reversal entry is corrected by reversing it")
     values = req.model_dump(exclude={"correction_reason"})
+    values["time_extension_held"] = held_time_extension(values)
     same = lambda a, b: a == b or (a in (None, "", 0) and b in (None, "", 0))
-    if all(same(before.get(k), v) for k, v in values.items() if k != "ra_bill_gst"):
+    old = {**before, "time_extension_basis": before.get("time_extension_basis") or "penalty"}   # an older receipt = penalty
+    if all(same(old.get(k), v) for k, v in values.items() if k != "ra_bill_gst"):
         return await set_ra_bill_gst(receipt_id, req.ra_bill_gst, user)   # only the RA bill GST box: a small change, stays checked
     if await db.govt_receipt_events.find_one({"company_id": cid, "receipt_id": receipt_id}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "Is receipt par settlement / reversal entry hai. Pehle use reverse kariye, phir receipt Edit hogi.")
@@ -186,6 +193,8 @@ async def post_event(source, req, user, **values):
     if event["kind"] == "receipt_reversal":
         for field in ("gross_amount", *[f"{k}_deduction" for k in COMPONENTS]):
             mirror[field] = -source[field]
+        if source.get("time_extension_held"):   # the cancelled receipt's held Time Extension comes off income and kharcha the same way
+            mirror["time_extension_held"] = -source["time_extension_held"]
     event["mirror_receipt_id"] = mirror["id"]
     await db.govt_receipt_events.insert_one(dict(event))
     await db.govt_receipts.insert_one(dict(mirror))

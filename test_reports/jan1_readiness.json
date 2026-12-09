@@ -1,0 +1,432 @@
+{
+ "at": "2026-12-09T13:37:28",
+ "companies": [
+  {
+   "code": "JO2026",
+   "name": "Journey Construction",
+   "created_at": "2026-10-24T22:26:09.990329+00:00",
+   "users": 9,
+   "rows": 2590,
+   "top": {
+    "audit_logs": 1946,
+    "business_commands": 280,
+    "permissions": 54,
+    "universal_book_parts": 54,
+    "employee_screen_time": 32,
+    "designations": 21,
+    "employee_daily_reports": 15,
+    "backup_records": 13
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "FU1750",
+   "name": "Full175 Fictional Company",
+   "created_at": "2026-10-28T09:23:04.542567+00:00",
+   "users": 4,
+   "rows": 10265,
+   "top": {
+    "audit_logs": 7085,
+    "client_portal_log": 1109,
+    "business_commands": 826,
+    "client_portal_sessions": 386,
+    "client_portal_keys": 106,
+    "universal_book_parts": 69,
+    "client_companies": 57,
+    "permissions": 54
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "ST7301",
+   "name": "Step One Test Co",
+   "created_at": "2026-11-20T23:06:03.985945+00:00",
+   "users": 4,
+   "rows": 81005,
+   "top": {
+    "audit_logs": 44686,
+    "business_commands": 22636,
+    "verification_audit": 1905,
+    "payments": 1232,
+    "labour_register": 831,
+    "parties": 777,
+    "stock_transactions": 656,
+    "bills": 578
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "NI0901",
+   "name": "Nine Final Co",
+   "created_at": "2026-11-21T06:35:22.788622+00:00",
+   "users": 29,
+   "rows": 4644,
+   "top": {
+    "audit_logs": 2526,
+    "business_commands": 1222,
+    "universal_book_parts": 69,
+    "stock_transactions": 66,
+    "permissions": 54,
+    "challans": 52,
+    "employee_screen_time": 46,
+    "uploaded_files": 35
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "WA2606",
+   "name": "Wallet Kharch Test Co",
+   "created_at": "2026-11-21T20:32:06.312364+00:00",
+   "users": 6,
+   "rows": 12340,
+   "top": {
+    "audit_logs": 7132,
+    "business_commands": 2581,
+    "loan_schedule_v2": 510,
+    "roznamcha_entries": 396,
+    "pc_entries": 212,
+    "owner_app_links": 198,
+    "payments": 126,
+    "bills": 104
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "TE2520",
+   "name": "TEST IT252 Co",
+   "created_at": "2026-11-23T09:40:57.019959+00:00",
+   "users": 1,
+   "rows": 200,
+   "top": {
+    "audit_logs": 110,
+    "permissions": 54,
+    "backup_records": 10,
+    "party_types": 7,
+    "designations": 7,
+    "payment_types": 4,
+    "checking_settings": 1,
+    "employee_daily_reports": 1
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "TE2571",
+   "name": "TEST PIN Co",
+   "created_at": "2026-11-23T19:46:08.644527+00:00",
+   "users": 1,
+   "rows": 334,
+   "top": {
+    "audit_logs": 146,
+    "universal_book_parts": 59,
+    "permissions": 54,
+    "backup_records": 28,
+    "business_commands": 19,
+    "party_types": 7,
+    "designations": 7,
+    "payment_types": 4
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "DA2698",
+   "name": "Day One Rehearsal",
+   "created_at": "2026-12-05T08:53:52.365602+00:00",
+   "users": 1,
+   "rows": 1029,
+   "top": {
+    "audit_logs": 553,
+    "business_commands": 154,
+    "permissions": 54,
+    "bank_accounts": 21,
+    "budget_categories": 20,
+    "daily_summary": 16,
+    "sites": 15,
+    "projects": 15
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  },
+  {
+   "code": "PR1212",
+   "name": "Probe Audit Co",
+   "created_at": "2026-12-05T10:30:40.169241+00:00",
+   "users": 2,
+   "rows": 922,
+   "top": {
+    "business_commands": 378,
+    "audit_logs": 360,
+    "permissions": 54,
+    "sites": 8,
+    "party_types": 7,
+    "expense_categories": 7,
+    "wp_stage": 7,
+    "designations": 7
+   },
+   "test": true,
+   "why": "Owner rule: 31 Dec 2026 tak ka sab data testing hai"
+  }
+ ],
+ "orphans": {
+  "companies_missing": 59,
+  "rows": 2092,
+  "by_collection": {
+   "party_types": 182,
+   "audit_logs": 185,
+   "sites": 29,
+   "govt_receipts": 260,
+   "fd_income": 160,
+   "payments": 24,
+   "other_income": 160,
+   "bills": 700,
+   "it113_bc_counter": 6,
+   "it113_bc_docs": 11,
+   "permissions": 375
+  }
+ },
+ "cross_company": {
+  "payments.party_id": {
+   "other_company": 0,
+   "not_found": 24
+  },
+  "payments.site_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "payments.bank_account_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "bills.party_id": {
+   "other_company": 0,
+   "not_found": 700
+  },
+  "bills.site_id": {
+   "other_company": 0,
+   "not_found": 30
+  },
+  "challans.party_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "challans.site_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "govt_receipts.site_id": {
+   "other_company": 0,
+   "not_found": 13
+  },
+  "govt_receipts.bank_account_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "salary_slips.staff_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "salary_slips.site_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "salary_payments.staff_id": {
+   "other_company": 0,
+   "not_found": 0
+  },
+  "other_income.site_id": {
+   "other_company": 0,
+   "not_found": 6
+  }
+ },
+ "money": {
+  "payments": {
+   "amount": 0
+  },
+  "bills": {
+   "grand_total": 0,
+   "subtotal": 0,
+   "gst_amount": 0
+  },
+  "govt_receipts": {
+   "gross_amount": 0,
+   "net_amount": 0,
+   "tds_deduction": 0,
+   "gst_deduction": 0,
+   "retention_deduction": 0,
+   "other_deduction": 0
+  },
+  "salary_payments": {
+   "amount": 0
+  },
+  "other_income": {
+   "amount": 0
+  },
+  "govt_receipts gross \u2212 katauti \u2260 net": {
+   "bina company (purani hatayi company)": 34
+  }
+ },
+ "stuck": {
+  "command_states": {
+   "rolled_back": 8352,
+   "succeeded": 19734,
+   "running": 11
+  },
+  "open_older_than_10_min": [
+   {
+    "company": "FU1750",
+    "operation": "/api/admin/backups/4adf591b-03c4-4fa9-b70f-9f648772da1b/restore",
+    "state": "running",
+    "created_at": "2026-11-18T18:47:13.314834+00:00"
+   },
+   {
+    "company": "FU1750",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-11-18T18:42:48.282934+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-12-05T16:37:32.114646+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-12-05T15:50:43.569581+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-12-05T15:21:43.925762+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-11-28T05:38:10.037783+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-11-27T14:04:12.111161+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-11-27T13:40:10.534279+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-11-27T12:59:09.685089+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-11-27T12:52:47.126390+00:00"
+   },
+   {
+    "company": "TE2571",
+    "operation": "/api/admin/backups/run",
+    "state": "running",
+    "created_at": "2026-11-27T12:46:58.200193+00:00"
+   }
+  ],
+  "locks_held": 0,
+  "tally_batches_preparing": 0
+ },
+ "tally": [
+  {
+   "company": "ST7301",
+   "register_rows": 51,
+   "batches": {
+    "cancelled": 5,
+    "imported": 4,
+    "failed": 3
+   },
+   "tally_start_date": "2026-11-01"
+  }
+ ],
+ "test_marks": {
+  "fixture_run_rows": {},
+  "loadtest_named_rows": {}
+ },
+ "golden": {
+  "JO2026": {
+   "revenue_gross": 0,
+   "cost_total_expense": 0.0,
+   "profit_net": 0.0,
+   "total_party_dues": 240142.46,
+   "ms": 254
+  },
+  "FU1750": {
+   "revenue_gross": 1000.0,
+   "cost_total_expense": 170818.72,
+   "profit_net": -169668.72,
+   "total_party_dues": 227914.57,
+   "ms": 167
+  },
+  "ST7301": {
+   "revenue_gross": 83200.0,
+   "cost_total_expense": 9514257.12,
+   "profit_net": -9401009.12,
+   "total_party_dues": 11402947.42,
+   "ms": 160
+  },
+  "NI0901": {
+   "revenue_gross": 0,
+   "cost_total_expense": 42515.0,
+   "profit_net": -42515.0,
+   "total_party_dues": 33000.0,
+   "ms": 148
+  },
+  "WA2606": {
+   "revenue_gross": 1000.0,
+   "cost_total_expense": 49997.75,
+   "profit_net": -48997.75,
+   "total_party_dues": 75775.86,
+   "ms": 152
+  },
+  "TE2520": {
+   "revenue_gross": 0,
+   "cost_total_expense": 0.0,
+   "profit_net": 0.0,
+   "total_party_dues": 0.0,
+   "ms": 140
+  },
+  "TE2571": {
+   "revenue_gross": 0,
+   "cost_total_expense": 0.0,
+   "profit_net": 0.0,
+   "total_party_dues": 0.0,
+   "ms": 147
+  },
+  "DA2698": {
+   "revenue_gross": 0,
+   "cost_total_expense": 52000.0,
+   "profit_net": -52000.0,
+   "total_party_dues": 32500.0,
+   "ms": 161
+  },
+  "PR1212": {
+   "revenue_gross": 0,
+   "cost_total_expense": 60.0,
+   "profit_net": -60.0,
+   "total_party_dues": 1045.0,
+   "ms": 157
+  }
+ }
+}

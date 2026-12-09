@@ -9,18 +9,31 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { formatLedgerMoney } from '../ledger/ledgerFormat';
 import { walletApi, errorText } from '../wallet/factoryCashApi';
 import { todayIST } from '../../utils/istDate';
+import { ForfeitForm, ForfeitList } from './DepositForfeitPanel';
 
 // Phase 2.1b: a Jama coming back is its own entry on the day it comes — minus kharcha that day, money into the bank.
 export const canRefund = p => p.payment_purpose === 'deposit' && p.amount > 0 && p.source_module !== 'deposit_refund'
   && p.status !== 'reversed' && p.checked_status !== 'rejected';
 
-const RefundForm = ({ payment, pos, banks, form, setForm }) => (
+const Position = ({ pos }) => (
+  <div className="grid grid-cols-4 gap-2 rounded-xl bg-emerald-50 p-3 text-xs" data-testid="deposit-refund-position">
+    <div><p className="text-slate-500">Jama diya</p><p className="font-bold text-slate-800" data-testid="deposit-refund-given">{formatLedgerMoney(pos.amount)}</p></div>
+    <div><p className="text-slate-500">Wapas aaya</p><p className="font-bold text-slate-800" data-testid="deposit-refund-returned">{formatLedgerMoney(pos.returned)}</p></div>
+    <div><p className="text-slate-500">Zabt</p><p className="font-bold text-amber-800" data-testid="deposit-refund-forfeited">{formatLedgerMoney(pos.forfeited || 0)}</p></div>
+    <div><p className="text-slate-500">Baaki</p><p className="font-bold text-emerald-800" data-testid="deposit-refund-left">{formatLedgerMoney(pos.left)}</p></div>
+  </div>
+);
+
+const Modes = ({ mode, setMode }) => (
+  <div className="flex gap-2" role="tablist" data-testid="deposit-mode">
+    {[['refund', 'Paisa wapas aaya'], ['zabt', 'Zabt hua (wapas nahi aayega)']].map(([k, label]) => (
+      <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)} data-testid={`deposit-mode-${k}`}
+        className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors duration-150 ${mode === k ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>{label}</button>))}
+  </div>
+);
+
+const RefundForm = ({ payment, banks, form, setForm }) => (
   <div className="space-y-3">
-    <div className="grid grid-cols-3 gap-2 rounded-xl bg-emerald-50 p-3 text-xs" data-testid="deposit-refund-position">
-      <div><p className="text-slate-500">Jama diya</p><p className="font-bold text-slate-800" data-testid="deposit-refund-given">{formatLedgerMoney(pos.amount)}</p></div>
-      <div><p className="text-slate-500">Wapas aaya</p><p className="font-bold text-slate-800" data-testid="deposit-refund-returned">{formatLedgerMoney(pos.returned)}</p></div>
-      <div><p className="text-slate-500">Baaki</p><p className="font-bold text-emerald-800" data-testid="deposit-refund-left">{formatLedgerMoney(pos.left)}</p></div>
-    </div>
     <div className="grid grid-cols-2 gap-3">
       <div className="space-y-1"><Label>Wapsi ki tareekh</Label>
         <Input type="date" min={payment.payment_date} value={form.refund_date} onChange={e => setForm(f => ({ ...f, refund_date: e.target.value }))} data-testid="deposit-refund-date" />
@@ -45,29 +58,40 @@ export const DepositRefundDialog = ({ payment, open, onClose, onDone }) => {
   const [pos, setPos] = useState(null);
   const [banks, setBanks] = useState([]);
   const [form, setForm] = useState({ refund_date: '', amount: '', bank_account_id: '', remarks: '' });
+  const [zabt, setZabt] = useState({ forfeit_date: '', amount: '', reason: '' });
+  const [mode, setMode] = useState('refund');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!open) return;
     const t = todayIST();
+    const day = t < payment.payment_date ? payment.payment_date : t;
     setPos(null); setError('');
     Promise.all([walletApi.get(`/api/payments/${payment.id}/deposit-position`), walletApi.get('/api/bank-accounts')]).then(([p, b]) => {
       const list = b.data.bank_accounts || b.data.accounts || [];
       setPos(p.data); setBanks(list);
-      setForm({ refund_date: t < payment.payment_date ? payment.payment_date : t, amount: String(p.data.left || ''), bank_account_id: payment.bank_account_id || list[0]?.id || '', remarks: '' });
+      setForm({ refund_date: day, amount: String(p.data.left || ''), bank_account_id: payment.bank_account_id || list[0]?.id || '', remarks: '' });
+      setZabt({ forfeit_date: day, amount: String(p.data.left || ''), reason: '' });
     }).catch(err => setError(errorText(err, 'Jama ki jaankari nahi mili')));
-  }, [open, payment.id, payment.payment_date, payment.bank_account_id]);
+  }, [open, tick, payment.id, payment.payment_date, payment.bank_account_id]);
 
   const save = async () => {
-    const amount = Number(form.amount);
+    const amount = Number(mode === 'zabt' ? zabt.amount : form.amount);
     if (!(amount > 0) || amount > pos.left) { setError(`Amount 0 se zyada aur baaki (${formatLedgerMoney(pos.left)}) tak hona chahiye`); return; }
-    if (!form.bank_account_id) { setError('Bank chuniye'); return; }
+    if (mode === 'refund' && !form.bank_account_id) { setError('Bank chuniye'); return; }
+    if (mode === 'zabt' && !zabt.reason.trim()) { setError('Zabt hone ka kaaran likhiye'); return; }
     setSaving(true); setError('');
     try {
-      await walletApi.post(`/api/payments/${payment.id}/deposit-refund`, { ...form, amount, remarks: form.remarks.trim() });
-      toast.success('Jama wapas likh diya; usi din kharcha mein minus');
+      if (mode === 'zabt') {
+        await walletApi.post(`/api/payments/${payment.id}/deposit-forfeit`, { ...zabt, amount, reason: zabt.reason.trim() });
+        toast.success('Jama zabt likh diya; kharcha nahi badla');
+      } else {
+        await walletApi.post(`/api/payments/${payment.id}/deposit-refund`, { ...form, amount, remarks: form.remarks.trim() });
+        toast.success('Jama wapas likh diya; usi din kharcha mein minus');
+      }
       onDone();
-    } catch (err) { setError(errorText(err, 'Jama wapas save nahi hua')); }
+    } catch (err) { setError(errorText(err, mode === 'zabt' ? 'Zabt save nahi hua' : 'Jama wapas save nahi hua')); }
     finally { setSaving(false); }
   };
 
@@ -75,15 +99,22 @@ export const DepositRefundDialog = ({ payment, open, onClose, onDone }) => {
     <Dialog open={open} onOpenChange={o => !o && !saving && onClose()}>
       <DialogContent className="max-w-md" data-testid="deposit-refund-dialog">
         <DialogHeader>
-          <DialogTitle>Jama wapas aaya · {payment.payment_no}</DialogTitle>
-          <DialogDescription>Wapsi ki nayi entry banegi: usi din kharcha mein minus, paisa bank mein. Jama ki entry nahi badalti.</DialogDescription>
+          <DialogTitle>Jama wapas / zabt · {payment.payment_no}</DialogTitle>
+          <DialogDescription>Wapsi: nayi entry, usi din kharcha mein minus, paisa bank mein. Zabt: kharcha nahi badalta, sirf baaki kam. Jama ki entry nahi badalti.</DialogDescription>
         </DialogHeader>
-        {pos ? <RefundForm payment={payment} pos={pos} banks={banks} form={form} setForm={setForm} /> : !error && <p className="text-sm text-slate-500" data-testid="deposit-refund-loading">Loading…</p>}
+        {pos ? (
+          <div className="space-y-3">
+            <Position pos={pos} />
+            <Modes mode={mode} setMode={m => { setMode(m); setError(''); }} />
+            {mode === 'zabt' ? <ForfeitForm payment={payment} form={zabt} setForm={setZabt} /> : <RefundForm payment={payment} banks={banks} form={form} setForm={setForm} />}
+            <ForfeitList payment={payment} rows={pos.forfeits} onDone={() => setTick(n => n + 1)} />
+          </div>
+        ) : !error && <p className="text-sm text-slate-500" data-testid="deposit-refund-loading">Loading…</p>}
         {error && <p role="alert" className="text-sm text-red-700 break-words" data-testid="deposit-refund-error">{error}</p>}
         <DialogFooter>
           <Button variant="outline" disabled={saving} onClick={onClose} data-testid="deposit-refund-close">Band karein</Button>
           <Button onClick={save} data-access-permission="finance.payment.create" disabled={saving || !pos || pos.left <= 0} className="bg-emerald-700 hover:bg-emerald-800" data-testid="deposit-refund-save">
-            {saving ? 'Saving…' : 'Wapsi save karein'}
+            {saving ? 'Saving…' : mode === 'zabt' ? 'Zabt save karein' : 'Wapsi save karein'}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -95,7 +126,7 @@ export const DepositRefundButton = ({ payment, onDone }) => {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="sm" variant="ghost" title="Jama wapas aaya" onClick={e => { e.stopPropagation(); setOpen(true); }} data-testid={`deposit-refund-btn-${payment.id}`}>
+      <Button size="sm" variant="ghost" title="Jama wapas aaya / zabt hua" onClick={e => { e.stopPropagation(); setOpen(true); }} data-testid={`deposit-refund-btn-${payment.id}`}>
         <Undo2 className="w-4 h-4 text-emerald-700" />
       </Button>
       {/* the dialog sits inside a clickable table row: its clicks must not open the row */}

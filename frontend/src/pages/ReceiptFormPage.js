@@ -15,12 +15,15 @@ import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { OTHER_PARTS } from '../components/receipts/receiptMath';
 import { todayIST } from '../utils/istDate';
-import { RaBillGst } from '../components/receipts/RaBillGst';
+import { RaBillGst, RATES } from '../components/receipts/RaBillGst';
 import { RaGstMode, RaGstAdded, readSiteGst, rememberSiteGst, addedValues } from '../components/receipts/RaGstEntry';
 import { GstCutHint } from '../components/receipts/GstCutHint';
+import { TimeExtensionChoice } from '../components/receipts/TimeExtensionChoice';
 
 const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction', ...OTHER_PARTS.map(([k]) => k)];
 const r2 = v => Math.round(v * 100) / 100;
+// The % that the gross and RA GST on the form already stand for (first the given ones, then 18 / 12 / 5); null = a typed amount.
+const fitRate = (g, t, ...given) => [...given, ...RATES].find(r => r > 0 && Number(g) > 0 && t !== '' && t !== null && t !== undefined && r2((Number(g) * r) / (100 + r)) === Number(t)) ?? null;
 // The Other box holds any other cut; the named non-refundable parts are saved by name and counted inside Other Deduction.
 const withOther = f => ({ ...f, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(f[k]) || 0])),
   other_deduction: r2((Number(f.other_deduction) || 0) + OTHER_PARTS.reduce((s, [k]) => s + (Number(f[k]) || 0), 0)), expected_amount: f.expected_amount ? Number(f.expected_amount) : null,
@@ -43,6 +46,7 @@ const ReceiptFormPage = () => {
     receipt_date: todayIST(),
     site_id: '', ra_bill_no: '', gross_amount: '',
     tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '', seigniorage_fee: '', time_extension_charge: '', labour_cess: '',
+    time_extension_basis: 'penalty', time_extension_due_date: '',
     net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: '', expected_amount: '', ra_bill_gst: ''
   });
 
@@ -53,8 +57,10 @@ const ReceiptFormPage = () => {
       setFormData({ receipt_date: r.receipt_date, site_id: r.site_id, ra_bill_no: r.ra_bill_no || '', gross_amount: r.gross_amount,
         tds_deduction: r.tds_deduction || '', gst_deduction: r.gst_deduction || '', retention_deduction: r.retention_deduction || '',
         other_deduction: r2((r.other_deduction || 0) - parts) || '', ...Object.fromEntries(OTHER_PARTS.map(([k]) => [k, r[k] || ''])),
+        time_extension_basis: r.time_extension_basis || 'penalty', time_extension_due_date: r.time_extension_due_date || '',
         net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
         remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', ra_bill_gst: r.ra_bill_gst ?? '', correction_reason: '', _checked: r.checked_status === 'checked' });
+      setInsideRate(fitRate(r.gross_amount, r.ra_bill_gst));   // a saved 12% receipt keeps re-working its GST when the gross is corrected
     }).catch(() => toast.error('Receipt could not be loaded'));
   }, [editId]);
 
@@ -72,6 +78,7 @@ const ReceiptFormPage = () => {
   };
   const pickMode = (mode, rate = added.rate, keepBase = false) => {
     setGstMode(mode);
+    if (mode === 'inside') setInsideRate(fitRate(formData.gross_amount, formData.ra_bill_gst, rate, added.rate));   // never an old site's / old mode's %
     let next = rate;
     if (mode === 'added' && keepBase && added.base) {
       const v = addedValues(added.base, rate);   // site changed while adding: same base, that site's %
@@ -194,6 +201,7 @@ const ReceiptFormPage = () => {
               </div>
             ))}</div>
           </section>)}
+          <TimeExtensionChoice form={formData} set={patch => setFormData(f => ({ ...f, ...patch }))} />
           <p className="mt-3 text-xs text-slate-500" data-testid="receipt-other-note">Royalty / Seigniorage, Penalty / Time Extension and Labour Cess are counted inside Other Deduction (non-refundable) in every report.</p>
           {formData.net_amount < 0 && <p role="alert" className="mt-4 text-sm text-red-700" data-testid="receipt-net-negative">Cuts are more than the gross amount — please check the figures.</p>}
           <p className="sr-only" data-testid="receipt-net">{formData.net_amount}</p>

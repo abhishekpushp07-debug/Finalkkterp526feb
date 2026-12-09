@@ -8,6 +8,7 @@ import { Input } from '../components/ui/input';
 import { ReceiptAction } from '../components/ReceiptAction';
 import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 import { RetentionTracker } from '../components/receipts/RetentionTracker';
+import { TimeExtensionTracker } from '../components/receipts/TimeExtensionTracker';
 import { RaBillGstCard } from '../components/receipts/RaBillGstCard';
 import { DeductionTracker } from '../components/receipts/DeductionTracker';
 import { ReceiptEvents } from '../components/receipts/ReceiptEvents';
@@ -64,6 +65,7 @@ export default function ReceiptDetailPage() {
       {live && !checked && <p className="text-sm rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900" data-testid="receipt-verify-first">Verify this receipt first — then you can record {open ? 'retention / refund received or ' : ''}a reversal.</p>}
       {receipt.gross_amount > 0 && <RaBillGstCard receipt={receipt} onSaved={() => setRevision(r => r + 1)} />}
       <RetentionTracker receipt={receipt} position={position} canAct={canAct} onAction={setAction} />
+      <TimeExtensionTracker receipt={receipt} position={position} canAct={canAct} onAction={setAction} />
       <DeductionTracker position={position} canAct={canAct} onAction={setAction} />
       <div className="flex flex-wrap gap-2">
         {hasPermission('checking_verify') && !checked && <Button variant="outline" onClick={() => setReview(true)} data-testid="receipt-review"><CheckCircle size={15} className="mr-1" />Review original</Button>}

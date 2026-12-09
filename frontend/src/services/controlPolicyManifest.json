@@ -20885,5 +20885,159 @@
     "owner": "TallyBatchEntries",
     "line": 38,
     "code": "onClick={excel}"
+  },
+  "components/receipts/TimeExtensionChoice.jsx:TimeExtensionChoice:button:fea05916a266": {
+    "action": "local",
+    "file": "components/receipts/TimeExtensionChoice.jsx",
+    "owner": "TimeExtensionChoice",
+    "line": 15,
+    "code": "onClick={() => set({ time_extension_basis: key, ...(key === 'penalty' ? { time_extension_due_date: '' } : {}) })}"
+  },
+  "components/receipts/TimeExtensionChoice.jsx:TimeExtensionChoice:Input:80329aa30fe4": {
+    "action": "local",
+    "file": "components/receipts/TimeExtensionChoice.jsx",
+    "owner": "TimeExtensionChoice",
+    "line": 24,
+    "code": "onChange={e => set({ time_extension_due_date: e.target.value })}"
+  },
+  "components/receipts/TimeExtensionTracker.jsx:TimeExtensionTracker:Button:170240d600f3": {
+    "action": "create",
+    "file": "components/receipts/TimeExtensionTracker.jsx",
+    "owner": "TimeExtensionTracker",
+    "line": 22,
+    "code": "onClick={() => onAction({ mode: 'retention', component: 'time_extension' })}"
+  },
+  "components/receipts/TimeExtensionTracker.jsx:TimeExtensionTracker:Button:47d5ab7d5a65": {
+    "action": "create",
+    "file": "components/receipts/TimeExtensionTracker.jsx",
+    "owner": "TimeExtensionTracker",
+    "line": 23,
+    "code": "onClick={() => onAction({ mode: 'writeoff', component: 'time_extension' })}"
+  },
+  "components/payments/DepositRefundDialog.jsx:Modes:button:a526fbb59033": {
+    "action": "local",
+    "file": "components/payments/DepositRefundDialog.jsx",
+    "owner": "Modes",
+    "line": 30,
+    "code": "onClick={() => setMode(k)}"
+  },
+  "components/payments/DepositForfeitPanel.jsx:ForfeitForm:Input:d57e2f3ec404": {
+    "action": "local",
+    "file": "components/payments/DepositForfeitPanel.jsx",
+    "owner": "ForfeitForm",
+    "line": 15,
+    "code": "onChange={e => setForm(f => ({ ...f, forfeit_date: e.target.value }))}"
+  },
+  "components/payments/DepositForfeitPanel.jsx:ForfeitForm:Input:e545d981a27d": {
+    "action": "local",
+    "file": "components/payments/DepositForfeitPanel.jsx",
+    "owner": "ForfeitForm",
+    "line": 18,
+    "code": "onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}"
+  },
+  "components/payments/DepositForfeitPanel.jsx:ForfeitForm:Input:137118eb2c96": {
+    "action": "local",
+    "file": "components/payments/DepositForfeitPanel.jsx",
+    "owner": "ForfeitForm",
+    "line": 22,
+    "code": "onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}"
+  },
+  "components/payments/DepositForfeitPanel.jsx:ForfeitLine:Button:788771695aa8": {
+    "action": "local",
+    "file": "components/payments/DepositForfeitPanel.jsx",
+    "owner": "ForfeitLine",
+    "line": 46,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/payments/DepositForfeitPanel.jsx:ForfeitLine:Input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/payments/DepositForfeitPanel.jsx",
+    "owner": "ForfeitLine",
+    "line": 50,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/payments/DepositForfeitPanel.jsx:ForfeitLine:Button:ff5e0ce52628": {
+    "permission": "finance.payment.create",
+    "file": "components/payments/DepositForfeitPanel.jsx",
+    "owner": "ForfeitLine",
+    "line": 51,
+    "code": "onClick={undo}"
+  },
+  "components/ca/TallySettings.jsx:DepositLedger:button:a230d0107cf7": {
+    "action": "local",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "DepositLedger",
+    "line": 36,
+    "code": "onClick={onFlip}"
+  },
+  "components/ca/TallySettings.jsx:TallySettings:button:f26166dcebd7": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "TallySettings",
+    "line": 93,
+    "code": "onClick={() => onSave({ start_date: form.start_date || null, books_from: form.books_from || null, sections: form.sections, voucher_types: form.voucher_types, voucher_types_ok: form.voucher_types_ok, voucher_types_ok_for: form.voucher_types_ok_for, deposit_per_party: form.deposit_per_party })}"
+  },
+  "components/ca/TallyHistory.jsx:BatchRow:button:e30614ac3c30": {
+    "action": "local",
+    "file": "components/ca/TallyHistory.jsx",
+    "owner": "BatchRow",
+    "line": 18,
+    "code": "onClick={() => setShown(s => (s === b.id ? '' : b.id))}"
+  },
+  "components/ca/TallyHistory.jsx:Pager:button:0f947aa8dac2": {
+    "action": "local",
+    "file": "components/ca/TallyHistory.jsx",
+    "owner": "Pager",
+    "line": 29,
+    "code": "onClick={() => setPage(page.page - 1)}"
+  },
+  "components/ca/TallyHistory.jsx:Pager:button:94b156812924": {
+    "action": "local",
+    "file": "components/ca/TallyHistory.jsx",
+    "owner": "Pager",
+    "line": 31,
+    "code": "onClick={() => setPage(page.page + 1)}"
+  },
+  "components/ca/TallyHistory.jsx:TallyHistory:form:9244b329df6c": {
+    "action": "local",
+    "file": "components/ca/TallyHistory.jsx",
+    "owner": "TallyHistory",
+    "line": 51,
+    "code": "onSubmit={e => { e.preventDefault(); setWant({ page: 1, q: typed.trim() }); }}"
+  },
+  "components/ca/TallyHistory.jsx:TallyHistory:input:778af757dc90": {
+    "action": "local",
+    "file": "components/ca/TallyHistory.jsx",
+    "owner": "TallyHistory",
+    "line": 53,
+    "code": "onChange={e => setTyped(e.target.value)}"
+  },
+  "components/ca/TallyHistory.jsx:TallyHistory:button:bbf00c748144": {
+    "action": "local",
+    "file": "components/ca/TallyHistory.jsx",
+    "owner": "TallyHistory",
+    "line": 55,
+    "code": "SUBMIT"
+  },
+  "components/ca/TallyHistory.jsx:TallyHistory:button:69d83fffdbf5": {
+    "action": "local",
+    "file": "components/ca/TallyHistory.jsx",
+    "owner": "TallyHistory",
+    "line": 61,
+    "code": "onClick={() => setWant(w => ({ ...w }))}"
+  },
+  "components/ca/TallyBatchEntries.jsx:TallyBatchEntries:button:a488ba2431b5": {
+    "action": "local",
+    "file": "components/ca/TallyBatchEntries.jsx",
+    "owner": "TallyBatchEntries",
+    "line": 38,
+    "code": "onClick={() => setTurn(n => n + 1)}"
+  },
+  "components/ca/MilaanCard.jsx:MilaanCard:button:39a3a9b6ae07": {
+    "action": "local",
+    "file": "components/ca/MilaanCard.jsx",
+    "owner": "MilaanCard",
+    "line": 73,
+    "code": "onClick={() => setWant(n => n + 1)}"
   }
 }

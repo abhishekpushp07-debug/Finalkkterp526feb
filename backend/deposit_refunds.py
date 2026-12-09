@@ -1,6 +1,7 @@
 """Phase 2.1b (owner 2026-12-07, Kharcha ka Ek Niyam §3): a Jama coming back is an entry of its own on the day it comes —
 minus kharcha that day, money into the bank, the jama's 'baaki' goes down. The jama itself never changes."""
 import uuid
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from datetime import date as Date
 
@@ -44,21 +45,43 @@ async def returned(cid, deposit_ids):
 
 
 async def guard_refunds(cid, payment_id, keep_at_least=None):
-    """A jama with money already back cannot be rejected, reversed, moved or cut below that amount."""
+    """A jama with money already back (or zabt) cannot be rejected, reversed, moved or cut below that amount."""
     if not payment_id:
         return
+    from deposit_forfeits import forfeited
     back = (await returned(cid, [payment_id])).get(payment_id, 0)
-    if back and (keep_at_least is None or keep_at_least < back):
+    kept = (await forfeited(cid, [payment_id])).get(payment_id, 0)
+    if (back or kept) and (keep_at_least is None or keep_at_least < back + kept):
+        if kept:
+            raise HTTPException(409, f"Is jama ka ₹{kept:,.2f} zabt likha hai. Pehle woh zabt hataiye, phir yeh badlaav kariye.")
         raise HTTPException(409, f"Is jama mein se ₹{back:,.2f} wapas aa chuka hai. Pehle woh 'Jama wapas' entry Reject kariye, phir yeh badlaav kariye.")
+
+
+@asynccontextmanager
+async def busy(cid, deposit_id):
+    """One wapsi / zabt at a time for a jama, so two clicks never take out more than was given."""
+    now = datetime.now(UTC)
+    held = await db.payments.update_one(
+        {"company_id": cid, "id": deposit_id, "$or": [{"refund_busy": {"$exists": False}}, {"refund_busy": {"$lt": (now - timedelta(seconds=30)).isoformat()}}]},
+        {"$set": {"refund_busy": now.isoformat()}})
+    if not held.modified_count:
+        raise HTTPException(409, "Is jama ki ek wapsi / zabt abhi save ho rahi hai; thodi der baad dobara try kariye")
+    try:
+        yield
+    finally:
+        await db.payments.update_one({"company_id": cid, "id": deposit_id}, {"$unset": {"refund_busy": ""}})
 
 
 async def deposit_position(cid, deposit):
     refunds = await db.payments.find({"company_id": cid, "source_module": REFUND, "source_payment_id": deposit["id"]},
         {"_id": 0, "id": 1, "payment_no": 1, "payment_date": 1, "amount": 1, "checked_status": 1, "remarks": 1}).sort("payment_date", 1).to_list(None)
+    from deposit_forfeits import forfeit_list
     back = money(sum(-r["amount"] for r in refunds if counts(r)))
+    zabt = await forfeit_list(cid, deposit["id"])
+    kept = money(sum(f["amount"] for f in zabt if not f.get("undone_at")))
     return {"payment_id": deposit["id"], "payment_no": deposit.get("payment_no"), "payment_date": deposit["payment_date"],
-            "deposit_kind": deposit.get("deposit_kind"), "amount": money(deposit["amount"]), "returned": back,
-            "left": money(deposit["amount"] - back), "refunds": [{**r, "amount": money(-r["amount"])} for r in refunds]}
+            "deposit_kind": deposit.get("deposit_kind"), "amount": money(deposit["amount"]), "returned": back, "forfeited": kept,
+            "left": money(deposit["amount"] - back - kept), "refunds": [{**r, "amount": money(-r["amount"])} for r in refunds], "forfeits": zabt}
 
 
 async def live_deposit(user, payment_id):
@@ -87,12 +110,7 @@ async def refund_deposit(payment_id, request, user):
     if not await db.bank_accounts.find_one({"company_id": cid, "id": request.bank_account_id}, {"_id": 1}):
         raise HTTPException(400, "Paisa kis bank mein aaya, woh company bank chuniye")
     now = datetime.now(UTC)
-    held = await db.payments.update_one(   # one wapsi at a time for a jama, so two clicks never return more than was given
-        {"company_id": cid, "id": deposit["id"], "$or": [{"refund_busy": {"$exists": False}}, {"refund_busy": {"$lt": (now - timedelta(seconds=30)).isoformat()}}]},
-        {"$set": {"refund_busy": now.isoformat()}})
-    if not held.modified_count:
-        raise HTTPException(409, "Is jama ki ek wapsi abhi save ho rahi hai; thodi der baad dobara try kariye")
-    try:
+    async with busy(cid, deposit["id"]):
         left = (await deposit_position(cid, deposit))["left"]
         if request.amount > left:
             raise HTTPException(409, f"Is jama mein sirf ₹{left:,.2f} baaki hai")
@@ -107,8 +125,6 @@ async def refund_deposit(payment_id, request, user):
                   "created_at": now.isoformat(), "updated_at": now.isoformat(),
                   **{k: deposit[k] for k in ("sc_deal_id", "sc_deal_name", "cost_basis") if deposit.get(k)}}
         await db.payments.insert_one(dict(refund))
-    finally:
-        await db.payments.update_one({"company_id": cid, "id": deposit["id"]}, {"$unset": {"refund_busy": ""}})
     await create_audit_log(cid, "payment", refund["id"], "create", user["id"], user["name"], after_data=refund)
     await create_audit_log(cid, "payment", deposit["id"], "deposit_refund", user["id"], user["name"], None,
                            {"refund_id": refund["id"], "amount": request.amount, "refund_date": request.refund_date})

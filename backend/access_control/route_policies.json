@@ -7995,6 +7995,17 @@
   "owner_grant_only": true,
   "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
  },
+ "GET /api/ca-book/milaan": {
+  "kind": "business",
+  "permission": "finance.audit_book.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "view",
+  "endpoint": "routers.ca_book.tally_milaan",
+  "owner_grant_only": true,
+  "note": "Pocket 12: Business aur CA ka milaan (read only). CA Master Book is part of Audit (CA); rights are given by name only."
+ },
  "GET /api/ca-book/tally/file": {
   "kind": "business",
   "permission": "finance.audit_book.export",
@@ -8193,6 +8204,10 @@
  "GET /api/ca-portal/tally": {
   "kind": "public",
   "endpoint": "routers.ca_portal.portal_tally"
+ },
+ "GET /api/ca-portal/milaan": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_milaan"
  },
  "POST /api/ca-portal/tally/corrections": {
   "kind": "public",
@@ -10162,5 +10177,64 @@
   "action": "edit",
   "endpoint": "routers.subcontracts.delete_deal",
   "note": "Owner plan 1F.5 (9 Dec 2026): Deal aur Subcontract banana / badalna, a separate tick, default off."
+ },
+ "GET /api/payments/{payment_id}/deposit-position": {
+  "kind": "business",
+  "permission": "finance.payment.view",
+  "legacy_permissions": [
+   "payment_view"
+  ],
+  "module": "finance",
+  "feature": "payment",
+  "action": "view",
+  "endpoint": "routers.transactions.get_deposit_position"
+ },
+ "POST /api/payments/{payment_id}/deposit-refund": {
+  "kind": "business",
+  "permission": "finance.payment.create",
+  "legacy_permissions": [
+   "payment_create"
+  ],
+  "module": "finance",
+  "feature": "payment",
+  "action": "create",
+  "endpoint": "routers.transactions.create_deposit_refund"
+ },
+ "POST /api/payments/{payment_id}/deposit-forfeit": {
+  "kind": "business",
+  "permission": "finance.payment.create",
+  "legacy_permissions": [
+   "payment_create"
+  ],
+  "module": "finance",
+  "feature": "payment",
+  "action": "create",
+  "endpoint": "routers.transactions.create_deposit_forfeit"
+ },
+ "POST /api/payments/{payment_id}/deposit-forfeit/{forfeit_id}/undo": {
+  "kind": "business",
+  "permission": "finance.payment.create",
+  "legacy_permissions": [
+   "payment_create"
+  ],
+  "module": "finance",
+  "feature": "payment",
+  "action": "create",
+  "endpoint": "routers.transactions.undo_deposit_forfeit"
+ },
+ "GET /api/ca-book/tally/batches": {
+  "kind": "business",
+  "permission": "finance.audit_book.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "view",
+  "endpoint": "routers.ca_book.tally_batch_history",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "GET /api/ca-portal/tally/batches": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_batch_history"
  }
 }
