@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { receiptAPI, bankAPI } from '../services/api';
@@ -16,7 +16,7 @@ import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { OTHER_PARTS } from '../components/receipts/receiptMath';
 import { todayIST } from '../utils/istDate';
 import { RaBillGst, RATES } from '../components/receipts/RaBillGst';
-import { RaGstMode, RaGstAdded, readSiteGst, rememberSiteGst, addedValues } from '../components/receipts/RaGstEntry';
+import { RaGstMode, RaGstAdded, addedValues } from '../components/receipts/RaGstEntry';
 import { GstCutHint } from '../components/receipts/GstCutHint';
 import { TimeExtensionChoice } from '../components/receipts/TimeExtensionChoice';
 
@@ -71,17 +71,16 @@ const ReceiptFormPage = () => {
   const [gstMode, setGstMode] = useState('inside');
   const [added, setAdded] = useState({ base: '', rate: null });
   const [insideRate, setInsideRate] = useState(null);   // the % pill picked in 'andar' mode: a new gross re-works the GST from it
+  const touched = useRef(false);   // R-BUG-211: the person's own GST choice after a site change wins over a late site lookup
   const onInside = (value, rate = null) => {
     setInsideRate(rate);
     setFormData(f => ({ ...f, ra_bill_gst: value }));
-    if (!editId && rate) rememberSiteGst(formData.site_id, { mode: 'inside', rate });
   };
   const onGross = value => setFormData(f => ({ ...f, gross_amount: value,
     ...(insideRate ? { ra_bill_gst: Number(value) > 0 ? String(r2((Number(value) * insideRate) / (100 + insideRate))) : '' } : {}) }));
   const onAdded = v => {
     setAdded({ base: v.base, rate: v.rate });
     setFormData(f => ({ ...f, gross_amount: v.gross, ra_bill_gst: v.gst }));
-    if (!editId) rememberSiteGst(formData.site_id, { mode: 'added', rate: v.rate });
   };
   const pickMode = (mode, rate = added.rate, keepBase = false) => {
     setGstMode(mode);
@@ -96,29 +95,39 @@ const ReceiptFormPage = () => {
       setAdded(a => ({ ...a, base: g ? String(r2(g - t)) : '' }));   // taken from the gross already there: no recalculation until base or % is changed
     }
     setAdded(a => ({ ...a, rate: next }));
-    if (!editId) rememberSiteGst(formData.site_id, { mode, rate: next });
   };
+  // R-BUG-131/203: a site's GST way + % come only from that site's last SAVED receipt (never an unsaved choice on this device);
+  // the form's own gross stays the money that came in, re-worked at that site's %.
   const applySiteGst = memo => {
-    if (!memo.rate) {   // R-BUG-131: a site with no saved % starts clean, never on the previous site's %
+    const g = Number(formData.gross_amount) || 0, t = Number(formData.ra_bill_gst) || 0;
+    if (!memo?.rate) {   // a site with no saved % starts clean, never on the previous site's %
       setInsideRate(null);
       setAdded(a => ({ ...a, rate: null }));
       if (gstMode === 'added' && added.base) setFormData(f => ({ ...f, gross_amount: added.base, ra_bill_gst: '' }));
       else if (insideRate) setFormData(f => ({ ...f, ra_bill_gst: '' }));
       return;
     }
-    pickMode(memo.mode, memo.rate, gstMode === 'added');
-    const g = Number(formData.gross_amount) || 0;   // a site's own % re-works the GST already on the form
-    if (memo.mode === 'inside' && g > 0) onInside(String(r2((g * memo.rate) / (100 + memo.rate))), memo.rate);
+    if (memo.mode === 'added') {
+      const base = gstMode === 'added' ? Number(added.base) || 0 : (g > t ? r2(g - t) : 0);
+      setGstMode('added');
+      setInsideRate(null);
+      setAdded({ base: base ? String(base) : '', rate: memo.rate });
+      if (base) { const v = addedValues(String(base), memo.rate); setFormData(f => ({ ...f, gross_amount: v.gross, ra_bill_gst: v.gst })); }
+      return;
+    }
+    setGstMode('inside');
+    setAdded({ base: '', rate: null });
+    setInsideRate(memo.rate);
+    if (g > 0) setFormData(f => ({ ...f, ra_bill_gst: String(r2((g * memo.rate) / (100 + memo.rate))) }));
   };
   useEffect(() => {
     if (editId || !formData.site_id) return undefined;
     let live = true;
-    const local = readSiteGst(formData.site_id);
-    if (local.rate) applySiteGst(local);
-    else receiptAPI.getReceipts({ site_id: formData.site_id, limit: 10, include_total: false }).then(({ data }) => {   // plan 10 Dec: the site's last saved way + %, on any device
-      const last = (data.receipts || []).find(r => r.ra_gst_rate && (r.record_type || 'original') === 'original');
-      if (live) applySiteGst(last ? { mode: last.ra_gst_mode || 'inside', rate: last.ra_gst_rate } : local);
-    }).catch(() => { if (live) applySiteGst(local); });
+    touched.current = false;
+    receiptAPI.getReceipts({ site_id: formData.site_id, limit: 10, include_total: false }).then(({ data }) => {
+      const last = (data.receipts || []).find(r => r.ra_gst_rate && (r.record_type || 'original') === 'original' && r.checked_status !== 'rejected');
+      if (live && !touched.current) applySiteGst(last ? { mode: last.ra_gst_mode || 'inside', rate: last.ra_gst_rate } : null);
+    }).catch(() => {});
     return () => { live = false; };
   }, [formData.site_id, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -207,10 +216,10 @@ const ReceiptFormPage = () => {
               <p className="text-xs text-slate-500">Fill only when Govt certified less than the full bill. The rest shows as Govt pending until it comes.</p>
             </div>
             <div className="space-y-3">
-              <RaGstMode mode={gstMode} onMode={pickMode} />
+              <RaGstMode mode={gstMode} onMode={m => { touched.current = true; pickMode(m); }} />
               {gstMode === 'added'
-                ? <RaGstAdded key={formData.site_id} base={added.base} rate={added.rate} gross={formData.gross_amount} gst={formData.ra_bill_gst} onChange={onAdded} />
-                : <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} rate={insideRate} onChange={onInside} />}
+                ? <RaGstAdded key={formData.site_id} base={added.base} rate={added.rate} gross={formData.gross_amount} gst={formData.ra_bill_gst} onChange={v => { touched.current = true; onAdded(v); }} />
+                : <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} rate={insideRate} onChange={(v, r) => { touched.current = true; onInside(v, r); }} />}
             </div>
           </div>
         </div>

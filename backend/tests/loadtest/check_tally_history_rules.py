@@ -44,6 +44,9 @@ async def main():
         ghost = {**r, "voucher_id": "sitepe-p10ghost", "entry_key": "sitepe-p10ghost-none"}
         whys, _ = await tr.today_of(user, elsewhere, [ghost])
         out["4 a voucher truly gone stays 'cancel'"] = whys["sitepe-p10ghost"]
+        far = (d - timedelta(days=800)).isoformat()
+        whys, _ = await tr.today_of(user, {"date_from": far, "date_to": far, "site_ids": None}, [r])
+        out["5 R-BUG-147 moved more than a year: not 'cancel'"] = (whys[r["voucher_id"]] in (None, "badli"), whys[r["voucher_id"]])
     else:
         out["3 voucher outside the batch's period"] = "no in-Tally voucher in ST7301 to try"
     return out

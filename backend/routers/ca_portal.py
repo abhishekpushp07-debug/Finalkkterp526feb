@@ -76,6 +76,14 @@ async def portal_tally(date_from: str, date_to: str, site_ids: Optional[str] = N
     return await desk.tally_preview(guest, *picked)
 
 
+@router.get("/overdue-jama")
+async def portal_overdue_jama(x_ca_session: Optional[str] = Header(None)):
+    """R-BUG-198: the overdue jama of only the sites shared with this link (sirf jaankari)."""
+    from deposit_return import overdue
+    _, guest, _ = await share.reader(x_ca_session)
+    return await overdue(guest)
+
+
 @router.get("/milaan")
 async def portal_milaan(date_from: str, date_to: str, site_ids: Optional[str] = None, x_ca_session: Optional[str] = Header(None)):
     _, guest, picked = await reading(x_ca_session, date_from, date_to, site_ids)

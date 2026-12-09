@@ -8,6 +8,7 @@ import { quartersIn } from './caApi';
 import { BAND, MasterBook } from './MasterBook';
 import { EntriesBook } from './EntriesBook';
 import { TallyPanel } from './TallyPanel';
+import { CaOverdueJama } from './CaOverdueJama';
 
 const VIEWS = [['book', 'CA Master Book', BookOpenCheck], ['entries', 'Entries', ListChecks], ['tally', 'Tally', ArrowRightLeft]];
 const CHIP = on => `rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${on ? 'border-[#101B3F] bg-[#101B3F] text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-teal-600'}`;
@@ -83,6 +84,7 @@ export const CaDesk = ({ source, desk, onExit, exitLabel }) => {
             ))}
           </div>
 
+          {source.overdueJama && <CaOverdueJama source={source} />}
           {inside && view === 'book' && <MasterBook source={source} query={query} canDownload={canDownload} />}
           {inside && view === 'entries' && <EntriesBook source={source} query={query} canDownload={canDownload} siteText={siteText} />}
           {inside && view === 'tally' && <TallyPanel source={source} query={query} canDownload={canDownload} canEdit={false} />}

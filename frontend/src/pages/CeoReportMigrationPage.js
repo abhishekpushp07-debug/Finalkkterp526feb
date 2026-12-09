@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from '../services/managedAxios';
 import { Loader2, RefreshCw, Check, Clock, XCircle, TrendingUp } from 'lucide-react';
 import { C } from '../components/CeoLayout';
+import { SpeedSwitchCard } from './CeoSpeedSwitch';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -74,6 +75,8 @@ const ReportMigrationPage = () => {
           Refresh
         </button>
       </div>
+
+      <SpeedSwitchCard />
 
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>

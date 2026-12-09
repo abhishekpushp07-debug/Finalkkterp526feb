@@ -1,128 +1,126 @@
-# SitePe: save ke turant baad tez Dashboard aur Dues Book, aur baaki bacha poora kaam
+# SitePe — 1 January launch ki taiyaari: bache sudhaar, Company Other Income aur har company ke liye save ke baad tezi
 
-SitePe construction business ka hisaab rakhne wala platform hai: kharcha, income, munafa, baaki (dues), jama, Checking, CA ki Master Book aur Tally file.
-Is plan mein do kaam hain. Pehla, kisi bhi save ke turant baad Dashboard aur Dues Book tez khulein aur hamesha sahi figure dikhayein. Doosra, review mein aaye baaki points aur adhoori jaanchein poori hon.
+SitePe ek construction ERP hai. Isme site ka kharcha, aamdani, salary, jama, Checking aur CA ki Tally file ek jagah chalti hai.
+Is round ka lakshya: jo figure galat ya purane dikh sakte hain wo band hon, company ki "Other Income" ki ek jagah bane, aur 1 January ko aane wali har company ko save ke baad turant sahi figure milein.
 
-## Who it's for
-- **Malik / Owner:** save karte hi Dashboard aur Dues Book par naye, sahi figure turant dekhna chahta hai.
-- **Staff / site wale log:** din bhar entries save karte hain aur har baar screen ka intezaar nahi karna chahte.
-- **CA (login ya secret link se):** Master Book, Tally file aur Milaan par paisa-paisa sahi aur samajh mein aane wala hisaab chahta hai.
+## Kiske liye
+- **Owner, super admin aur accountant:** roz entry daalte hain aur Dashboard / Dues Book dekhte hain.
+- **Checker:** har entry pakki karta hai.
+- **CA:** poori company ki ya sirf share ki gayi sites ki Tally file aur Milaan dekhta hai.
 
-## Core features and experience
+## Mukhya kaam aur anubhav
 
-### 1. Save ke turant baad tezi (sabse pehla kaam)
-Aaj kya hota hai: har save ke baad Dashboard aur Dues Book sab kuch shuru se dobara ginte hain. Sabse badi test company mein isme lagbhag 0.5 se 0.9 second lagte hain. Save ke bina dobara kholne par ye pehle hi bahut tez hai (10–20 ms).
+### 1. Figure kabhi galat ya purane nahi
+- **Dashboard:** jab koi doosra save chal raha ho, us beech pichhle figure nahi dikhenge. "Figure update ho rahe hain…" likha aayega, phir naye figure.
+- **Salary TDS, sarkari niyam (Section 192: TDS asli payment par kat-ta hai):**
+  - Jo Journal CA ko ja chuka hai, wo kabhi nahi badlega, na uski tareekh, na rakam.
+  - Galat payment ulti hui, to ulti wale din ulta Journal banega.
+  - Asli zinda payment ke din naya Journal banega. Agar wo din CA ko bheje ja chuke mahine mein padta hai, to naya Journal ulti wale din banega.
+  - Pichhli tareekh par baad mein daali gayi payment kisi bheje hue Journal ko nahi hilayegi.
+  - Cash payment kabhi bhi ho, bank payment se pehle ya baad, Milaan mein "Salary TDS: payment Audit me nahi" ki line sahi aayegi.
+- **Royalty / cess wapsi:** wapsi ulti karne par bhi Tally mein wahi khaata lagega jo wapsi ke waqt chuna tha.
+- **Kai sites wali salary:** har site ka hissa paisa-paisa payroll jaisa hoga. Site CA ke figure payroll se bilkul milenge.
 
-Kya badlega (figure kabhi nahi badlenge, sirf ginne ka tareeka tez hoga):
-- **Ek saath padhna:** har party ka hisaab alag-alag padhne ki jagah ek hi baar mein saare parties ka padha jayega. Aaj database ke saikdon chhote chakkar lagte hain, ve kuch hi reh jayenge.
-- **Sirf badla hua dobara ginna:** har party ki taaza position yaad rakhi jayegi. Save sirf jin parties ko chhoota hai, sirf unhi ko dobara gina jayega. Baaki seedhe istemal honge.
-- **Save ke baad turant taiyaari:** save safal hote hi peeche-peeche Dashboard aur Dues Book ke figure taiyaar hone lagenge, taaki screen kholte hi mil jayein. Save khud dheema nahi hoga.
-- **Sab servers ki ek saanjhi yaad (paid memory store):** taiyaar figure ek tez, servers ke paas wale memory store mein rakhe jayenge, taaki jo bhi server jawab de, use dobara ginna na pade. Ye sirf tab chalu hoga jab ye server se 30 ms ke andar jawab de. Varna apne aap band rahega aur kuch nahi bigdega.
-- **Suraksha pehle jaisi:** agar figure abhi taiyaar ho rahe hon, to "Figure update ho rahe hain…" dikhega. Purane ya galat figure kabhi nahi dikhenge.
-- **Har tareeka apne switch ke peeche:** band → chupchaap milaan (naya aur purana dono ginkar paisa-paisa milana) → kuch companies → sab. Ek switch se turant purana tareeka wapas aa sakta hai.
+### 2. Company Other Income (nayi jagah)
+- Company ki random aamdani ke liye ek hi jagah. Misaal:
+  - staff ne paisa lautaya
+  - scrap bika
+  - koi aur chhoti aamdani
+- **Entry mein:** tareekh, rakam, kahan se aaya, bank ya cash, aur note.
+- **Kaun daal sakta hai:** owner, super admin aur accountant.
+- Har entry baaki entries ki tarah Checking mein jayegi. Galti ho to Checking se pehle edit hogi, uske baad pehle jaisa sudhaar.
+- **Kahan gini jayegi:** sirf company ke munafe mein. Kisi site ka kharcha ya aamdani nahi badlegi. Dashboard aur Company Analysis mein alag line aayegi.
+- **Staff ne salary lautayi:**
+  - Wo Other Income mein usi din jayegi.
+  - Salary ka kharcha usi office / site par rahega jahan diya gaya tha.
+  - Kata hua TDS nahi badlega.
+- **CA ki Tally file:** bank wali Other Income "Other Income" khaate mein jayegi. Cash wali baaki cash entries ki tarah Audit se bahar rahegi. Milaan mein iski line hogi.
 
-Lakshya (Preview mein naapa jayega):
-- **Save ke turant baad server ka samay:** Dashboard aur Dues Book 150 ms ke andar (95% baar) normal companies ke liye, aur sabse badi test company ke liye 300 ms ke andar.
-- **Dobara kholne par:** 50 ms ke andar.
-- **Save khud:** 300 ms ke andar, aur peeche wali taiyaari se save dheema nahi hoga.
-- **Galti:** 0.1% se kam.
+### 3. Form aur screen ke sudhaar
+- **Receipt ka GST %:** har site ka tareeka aur % usi site ki aakhri save hui receipt se aayega.
+  - Bina save kiya chunaav agli receipt mein nahi aayega.
+  - Site ka data der se aaye, to bhi aapka chuna % nahi mitega.
+  - "GST andar" se "GST alag se joda" wali site par jaane par purana % nahi rahega.
+- Time Extension ka switch band ho, tab bhi royalty wapsi ho sakegi.
+- Wapsi ki tareekh ka "Badlein" button sirf payment edit ka haq rakhne walon ko dikhega.
+- **Dashboard ka overdue card:** har jama ki alag baaki rakam dikhegi.
+- **CA secret link:** share ki gayi sites ki overdue jama dikhengi, CA ki maujooda screen ke andar.
 
-Pass ka matlab: 9 companies ke figure naye tareeke se bhi purane jaise paisa-paisa same hon. Save ke baad ka samay lakshya ke andar ho. Koi company doosri company ka figure kabhi na dekhe.
+### 4. Save ke baad tezi, har company ke liye apne aap
+- Saari companies ko apne aap milegi, 1 January ko aane wali nayi companies ko bhi.
+- **Kai server ho tab bhi:** har server khud dekhega ki kisi company mein naya save hua hai. Jo screen wahan haal mein khuli thi, uske naye figure turant taiyaar karega. Ye ek bahut halka check hai, iske liye koi naya kharcha nahi.
+- **Chalu karne ka tareeka:**
+  - Pehle production mein "chupchaap milaan" chalega. Taiyaar figure ko naye hisaab se ek-ek paise tak milaya jayega.
+  - Kam se kam 3 din aur 200 milaan bina ek paisa farak ke poore hon, tabhi tareeka apne aap sab par chalu hoga.
+  - Kabhi bhi ek paisa farak aaya, to tareeka turant apne aap band ho jayega aur purana tareeka chalega.
+- **Super admin ka switch:** bina server restart ke kisi bhi tareeke ko turant band ya chalu kar sakega.
+- Jo do naye tareeke abhi production mein sab par chalu hain, wo bhi isi milaan se guzrenge.
+- Site wale CA ki Tally file data badhne par bhi tez rahegi. Iske liye database mein do index judenge.
 
-### 2. Salary TDS ke bache niyam (CA ki Tally file; business ki kitabein nahi badlengi)
-- **Payment ulti hone par:** jo mahina CA ko ja chuka hai, vo kabhi nahi badlega. Pehli payment baad mein ulti ho to ulti hone wale din ek ulta Journal banega. Agli zinda (live) payment ke din naya Journal banega.
-- **Sirf In Audit payment se Journal:** jo salary payment CA ki Tally file mein nahi hai (jaise Audit se bahar ka cash), usse TDS Journal nahi banega. Milaan card par ye ek alag line mein dikhega: "Salary TDS: payment Audit me nahi".
-- **Kai sites ki salary:** payment bhi usi hisse mein baantegi jis hisse mein slip ka kharcha sites mein baanta hai, paisa-paisa poora. Site wale CA ko sirf apni site ka hissa dikhega.
+### 5. Upstash (saanjha memory store)
+- **Pichhli galti ka sudhaar:** US East wale store ki chaabi 9 December se app mein maujood hai. Maine galat kaha tha ki nahi mili.
+- 237 ms ki raftaar Preview server se naapi gayi thi. Asli app (production) ka server kahin aur ho sakta hai.
+- Agle Publish ke baad production server khud store ki raftaar naap kar apne record (log) mein likhega. Main wahan se padh lunga.
+- 30 ms ke andar aaya to store isi milaan wale tareeke se chalu hoga. Usme sirf figure jayenge, party ka naam ya phone nahi.
+- 30 ms se upar aaya to store band rahega. App bina store ke bhi har server par tez rahegi, upar bataye halke check se.
 
-### 3. CA / Tally ki safai
-- **Purane batch** jinme "bheja tab" ki details save nahi thi, unpar saaf likha hoga: "Purana batch — bheja tab ki details save nahi thi". Andaaze se koi figure nahi bharenge.
-- **Doosre batch mein gaya voucher** "Cancel" nahi, "Doosre batch me gaya" dikhayega.
-- **Site wale CA ka Milaan:** usmein site ka apna FD nuksaan bhi hoga. Company-level cheezein (jo kisi site ki nahi) ek alag line mein dikhengi, unke number nahi.
-- **"Other" katauti mein kai hisse hon** (royalty, cess, penalty) aur paisa wapas aaye: wapsi wale form mein ek chhota chunav hoga, "Kaunsa hissa wapas aaya". Ek hi hissa ho to ye apne aap chun jayega.
+## Kaam ka flow
+1. Main sab Preview mein banata hoon, chhote alag-alag pocket mein. Har pocket ki 3–6 jaanch hongi.
+2. Ek pocket ka kaam doosre ko nahi chhuega.
+3. Sab pass hone par aap Publish karte hain.
+4. Production mein chupchaap milaan chalta hai. 3 din saaf rahe to tezi apne aap sab companies par chalu hoti hai.
+5. Store ki production raftaar ka record padh kar store ka faisla hota hai.
 
-### 4. Receipt ka RA GST
-- Har site ka apna yaad kiya hua GST tareeka aur % (jaise 7.5%) agli receipt mein apne aap aayega.
-- Receipt ke detail card par bhi wahi saved tareeka aur % dikhega.
+## UI/UX ka ehsaas
+- Nayi screen sirf Other Income ki. Wo bhi Receipts ke paas, waise hi saadi jaise baaki entries.
+- Baaki sab maujooda screen par chhote sudhaar hain, koi redesign nahi.
+- Saaf Hinglish sandesh, jaise "Figure update ho rahe hain…", "Dobara dekhein", "Sirf jaankari".
 
-### 5. Jama overdue ki chhoti kamiyan
-- **CA secret link:** jitni sites share ki gayi hain, sirf unhi ke overdue jama dikhenge.
-- **Dashboard card ki list:** har jama ki bachi hui rakam alag dikhegi.
-- **Tareekh badalne ka button** sirf unhe dikhega jinke paas payment edit ka haq hai.
-- **Itihaas:** poora dikhega, kisne badla aur kab (din aur samay).
-- **Load na ho to:** saaf message aur "Dobara dekhein" button.
+## Kaam ke phase
 
-### 6. Adhoori jaanchein poori karna
-- **Tally ki upload ki hui ledger list aur Day Book:** poori jaanch, aur sahi upload sambhaal kar rakha jayega.
-- **Time Extension:** screens par shuru se ant tak (penalty / rok / wapas / zabt) poori jaanch.
-- **Report helper:** theek 20 chuni hui companies par chalne ka saboot.
-- **Har request ka jawaab:** jo 200 nahi aaye, unka kaaran likh kar varg banana. Do purani jaanchein jo hatayi gayi test companies par tiki thi, unhe ST7301 / WA2606 par laana.
+### Phase 1 (abhi banega)
+- Upar ke 1–5 saare kaam:
+  - figure ke sudhaar
+  - sarkari niyam wala Salary TDS
+  - Company Other Income
+  - form ke sudhaar
+  - har server par save ke baad tezi, chupchaap milaan, apne aap chalu aur band, bina restart ka switch
+  - do index
+  - production mein store ki raftaar ka record
+- Poori jaanch ke saath:
+  - 9 companies ka ek-ek paise tak milaan
+  - companies ka aapas mein alag rehna
+  - pehle se bane kaam par koi asar nahi
+  - save ke baad Dashboard aur Dues Book: badi test company 300 ms, baaki 150 ms, dobara kholna 50 ms, save 300 ms, galtiyan 0.1% se kam
 
-### 7. Aakhri saboot
-- **Golden figure:** har company ke purane figure se milaan.
-- **Har screen ek jaisa figure:** Analysis, Reports, Ledger, Dues Book, Jama Book, Checking, CA Master Book.
-- **Company alagaav:** koi company doosri ka data na dekhe.
-- **Purana sab chalta rahe:** regression jaanch.
-- **Speed report:** har screen ka pehle aur baad ka samay.
+### Phase 2 (har kharche par aapki haan ke baad)
+- Production jaisa bhaari load: 20 companies aur unke poore staff ek saath.
+- Zaroorat ho to bade ya apne aap badhne wale server.
+- Dheeme 4G par pehli baar khulna 2.5 second mein.
+- Saanjha store, agar production mein 30 ms ke andar aaye.
+- "Sirf badla hua dobara ginna", chupchaap milaan ke saath, taaki peeche ka kaam aur halka ho.
+- Raat ki jobs ki jaanch 2 January 2027 ke baad.
 
-## User flow
-1. Staff ek entry save karta hai. Save pehle jaisa tez rehta hai aur "Saved" dikhta hai.
-2. Usi pal peeche Dashboard aur Dues Book ke naye figure taiyaar hone lagte hain.
-3. Malik Dashboard kholta hai aur naye figure turant dikhte hain. Agar figure abhi bhi taiyaar ho rahe hon, to kuch pal "Figure update ho rahe hain…" dikhta hai, phir naye figure aate hain.
-4. Dues Book kholne par naya baaki turant dikhta hai, aur wahi Ledger aur Company Analysis mein bhi dikhta hai.
-5. CA Master Book / Tally kholta hai. Salary TDS, batch ki history aur Milaan naye niyamon ke saath saaf aur sahi dikhte hain.
-
-## UI/UX feel
-- Koi nayi screen nahi. Sab kuch maujooda jagah aur maujooda button ke saath.
-- Naya sirf: wapsi form mein "Kaunsa hissa wapas aaya" ka chunav, Milaan ki ek nayi line, aur purane batch ka saaf label.
-- Hinglish shabd, chhote aur seedhe. Galat ya purana figure kabhi nahi, intezaar ho to saaf "update ho rahe hain".
-- Phone par bhi wahi tezi aur wahi layout.
-
-## Implementation phases
-
-### Phase 1 — abhi banega (MVP)
-- **Save ke baad tezi**, chhote alag-alag pakkon mein, har ek apne switch ke peeche:
-  1. ek saath padhna
-  2. sirf badla hua ginna
-  3. save ke baad turant taiyaari
-  4. paid saanjha memory store (sirf 30 ms se tez mile to)
-- **Salary TDS ke teen niyam:** ulti payment, sirf In Audit, kai sites.
-- **CA / Tally safai, receipt RA GST aur jama overdue ki kamiyan.**
-- **Adhoori jaanchein aur aakhri saboot:** golden, har screen ek jaisa figure, alagaav, regression, speed.
-- Har pakke ki 3–6 jaanchein hongi. Fail pakka pass nahi maana jayega. Ek jaanch 3 baar fail ho to ruk kar baaki kaam chalta rahega.
-
-### Phase 2 — baad mein (har kharche ki alag "haan" ke saath)
-- **Production jaisa load test:** bahut log ek saath save aur read karein.
-- **Bade ya apne aap badhne wale servers**, agar load test inki zaroorat dikhaye.
-- **Dheeme 4G par pehli baar app khulna 2.5 second ke andar:** app ka download chhota karna aur app ki files phone mein sambhaal kar rakhna.
-- **Raat ke jobs ki jaanch:** 2 January 2027 ke baad.
-- **Bahut badi companies:** lakhon entries wali companies ke reports.
-
-### Phase 3 — bade paimaane ke liye
-- Companies ko alag-alag database hisson mein baantna.
+### Phase 3
+- Database ka batwara.
 - India mein hosting.
-- 10 lakh staff tak ke liye infrastructure.
+- 10 lakh staff ki taiyaari.
 
-## Assumptions
-- **Saara kaam sirf Preview mein.** Production ab live hai. Publish sirf malik karega, aur raat ke jobs (cron) ko chhua nahi jayega.
-- **Test entries sirf ST7301 aur WA2606 mein.** LO2600 aur baaki sab companies ko sirf padha jayega. Koi data delete nahi hoga.
-- **Kharcha:** paid memory store Upstash (fixed 250 MB plan) hoga, lagbhag $10 yaani karib ₹850 har mahine. Servers ke sabse paas wala region chuna jayega. Agar ye 30 ms ke andar jawab na de, to chalu nahi hoga aur band kar diya jayega. Iske alawa koi naya kharcha nahi.
-- **Malik ka ek hi kaam:** memory store ka naya database aur uski key secure card mein dena. Key na mile to baaki saara Phase 1 bina iske chalega, aur tezi code ke sudhaar se aayegi.
-- **Memory store mein sirf gine hue figure rahenge**, har company ke apne save-number ke saath. Kisi bhi save ke baad purani copy kabhi istemal nahi hogi. Koi PIN, password ya nijee jaankari wahan nahi jayegi.
+## Maan kar chal rahe hain (bina pooche liye gaye faisle)
 - **Salary TDS:**
-  - Jo mahina CA ko bheja ja chuka hai, use kabhi badla nahi jayega. Ulti payment ka asar ulti hone wale din dikhega.
-  - Sirf In Audit payment se TDS Journal banega.
-  - Kai sites ki salary payment slip ke kharche wale hisse mein hi baantegi.
-- **Purane batch ki gayab details andaaze se nahi bhari jayengi.** Saaf label dikhega.
-- **Site wale CA ko company-level figure nahi dikhenge**, sirf ek line ki suchna.
-- **"Kaunsa hissa wapas aaya"** ka chunav sirf tab dikhega jab "other" katauti mein ek se zyada hisse hon.
-- **Har figure badalne wala ya tezi wala sudhaar switch ke peeche hoga:** band → chupchaap milaan → kuch companies → sab. Ek switch se turant purana tareeka wapas.
-- **Sahi hona tezi se upar hai.** Kisi bhi company mein ek paisa bhi farak aaya to wo tareeka chalu nahi hoga.
-- **Koi nayi screen nahi**, aur maujooda controls, jagah aur haq (permissions) jaise hain waise rahenge.
-- **Report helper theek 20 chuni hui companies par rahega.**
-- **Time Extension ki wapsi tareekh optional rahegi.** EMD aur Security ki tareekh naye jama par zaroori rahegi.
-
-
-## Status (10 Dec 2026, Preview)
-- Done: 1 (save-after speed: prewarm + fast positions + single-flight; targets met for ST7301 / WA2606; shared store off — 237 ms), 2 (Salary TDS rules), 3 (CA clean-up), 4 (RA GST), 5 (Jama overdue), 6 (XML upload checks, helper 20 proof, non-200 classes, old checks moved), 7 (golden, canonical, speed report).
-- Not built: "sirf badla hua dobara ginna" (prewarm already meets the targets; it would only cut background work).
-- Open from the review: see /app/memory/ROADMAP.md.
+  - Sarkari niyam: TDS asli payment par kat-ta hai.
+  - CA ko bheja hua kabhi nahi badalta. Sudhaar hamesha nayi tareekh par.
+  - Business ki Salary / Bank kitaab nahi badalti, ye sirf CA ki Tally file ka niyam hai.
+- **Salary lautana:** staff ka lautaya paisa Company Other Income hai. Salary ka kharcha kam nahi hoga. Ye aapka niyam hai.
+- **"Ulta" button wahi rahega:** ye sirf galat entry sudharne ke liye hai, Checking ya CA ke baad. Asli lautaya paisa Other Income mein jata hai.
+- **Other Income:**
+  - Owner, super admin aur accountant dekh sakte hain, Checking wale checker bhi.
+  - Site tak seemit staff aur CA site link isme nahi dekhenge, kyunki ye company-level hai.
+- **Chupchaap milaan halka rahega:** har 10 mein se 1 khulne par, aur sirf jab server khaali ho.
+- **Apne aap chalu hone ki shart:** 3 din, 200 milaan, 0 paisa farak. Ek bhi farak aaya to turant band.
+- **Store:** production raftaar padhne ke liye koi nayi screen nahi. Server ka record (log) padha jayega.
+- **Kaam ka tareeka:**
+  - Kaam sirf Preview mein. Test entries sirf ST7301 aur WA2606 mein.
+  - Koi data delete nahi hoga, raat ki jobs nahi chalayi jayengi.
+  - Publish sirf aap karenge.
+- Golden / diamond rules hamesha follow honge.

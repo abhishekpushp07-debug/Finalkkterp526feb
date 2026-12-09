@@ -22,7 +22,8 @@ LIVE = ("in_file", "in_tally")
 COUNTED = ("in_file", "in_tally", "reversed")
 REVERSE = {"Payment": "Receipt", "Receipt": "Payment", "Purchase": "Journal", "Sales": "Journal", "Journal": "Journal", "Contra": "Contra"}
 WHY = {"badli": "Bhejne ke baad badli", "skip": "Bhejne ke baad badli: ab file me nahi ja sakti", "cancel": "Bhejne ke baad cancel hui / is period me nahi",
-       "hatayi": "In Audit se hatayi"}
+       "hatayi": "In Audit se hatayi",
+       "door": "Is period me nahi mili; pakka cancel nahi (bahut door ki tareekh?) — Tally se milaan karein"}
 MAX_ZIP = 8 * 1024 * 1024
 # A batch is written in steps; each step is finished (or undone) on the next look, so no half batch ever stays (review R-BUG-130):
 # preparing -> open (register rows first, then visible) | open -> confirming -> imported | open -> cancelling -> cancelled.
@@ -570,11 +571,22 @@ async def today_of(user, b, rows):
             if v:
                 whys[r["voucher_id"]] = None if same(wide, r, v) else "badli"
                 nows[r["voucher_id"]] = now_of(wide, v)
+    still = [r for r in gone if whys[r["voucher_id"]] == "cancel"]
+    if still:   # R-BUG-147: moved more than a year away — once more over all the dates this person may see
+        full = await wider(user, b, everything=True)
+        found = {v["id"]: v for v in full.vouchers} if full else {}
+        for r in still:
+            v = found.get(r["entry_key"])
+            if v:
+                whys[r["voucher_id"]] = None if same(full, r, v) else "badli"
+                nows[r["voucher_id"]] = now_of(full, v)
+            elif full is None:
+                whys[r["voucher_id"]] = "door"   # too much to read: never claim a cancel we could not prove
     return whys, nows
 
 
-async def wider(user, b):
-    """Today's Tally entries a year either side of the batch's period (inside what this person may see); None when too many to read."""
+async def wider(user, b, everything=False):
+    """Today's Tally entries a year either side of the batch's period (or every date) inside what this person may see; None when too many."""
     from datetime import date, timedelta
     from control_sources import today_ist
     from .lens import apply, of_any
@@ -582,6 +594,8 @@ async def wider(user, b):
     lens = of_any(user)
     start = (date.fromisoformat(b["date_from"]) - timedelta(days=365)).isoformat()
     end = min((date.fromisoformat(b["date_to"]) + timedelta(days=365)).isoformat(), today_ist())
+    if everything:
+        start, end = "2000-01-01", today_ist()
     if lens:
         start, end = max(start, lens["date_from"] or start), min(end, lens["date_to"] or end)
     try:

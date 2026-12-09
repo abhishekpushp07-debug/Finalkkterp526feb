@@ -44,6 +44,8 @@ def transaction_index_specs():
     for field in ("source_salary_payment_id", "source_expense_id", "source_loan_payment_id"):   # bank_ledger.exclude_mirrored joins
         specs["payments"].append(IndexModel([(field, 1), ("company_id", 1)], name=f"payments_mirror_{field}",
                                             partialFilterExpression={field: {"$type": "string"}}))
+    specs["payments"].append(IndexModel([("company_id", 1), ("source_salary_slip_id", 1), ("payment_date", 1)],   # R-BUG-210
+        name="payments_salary_slip_date", partialFilterExpression={"source_salary_slip_id": {"$type": "string"}}))
     specs["stock_transactions"] = [
         IndexModel([("company_id", 1), ("id", 1)], unique=True, name="stock_txn_tenant_id"),
         IndexModel([("company_id", 1), ("source_bill_id", 1)], name="stock_txn_bill_source"),
@@ -71,6 +73,7 @@ def transaction_index_specs():
     specs["salary_slips"] = [
         IndexModel([("company_id", 1), ("financial_contract_version", 1), ("salary_date", 1)], name="payroll_cost_period"),
         IndexModel([("company_id", 1), ("staff_id", 1), ("month", 1)], name="ix_salslip_cid_staff_month"),
+        IndexModel([("company_id", 1), ("site_costs.site_id", 1)], name="salary_slip_site_share"),   # R-BUG-212: a site CA's mixed-site slips
     ]
     specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance"),
         IndexModel([("company_id", 1), ("reverses_salary_payment_id", 1)], unique=True, name="salary_one_payout_reversal",

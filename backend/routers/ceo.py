@@ -1181,6 +1181,32 @@ async def ceo_shadow_metrics(ceo: dict = Depends(require_ceo)):
         return {"error": str(e), "summary": {}, "by_report": {}}
 
 
+class SpeedSwitchIn(BaseModel):
+    state: str
+
+
+@router.get("/speed-switch")
+async def ceo_speed_switch(ceo: dict = Depends(require_ceo)):
+    """Plan 10 Dec: the after-save speed bundle — state, the quiet check so far, the shared store's measured distance."""
+    import prewarm
+    import shared_state
+    import speed_rollout
+    from deps import raw_db
+    return {**await speed_rollout.snapshot(raw_db), "shared_store": shared_state.status(), "keep_ready": dict(prewarm.stats)}
+
+
+@router.post("/speed-switch")
+async def ceo_set_speed_switch(body: SpeedSwitchIn, ceo: dict = Depends(require_ceo)):
+    """Super admin, no restart: DISABLED / SHADOW (fresh check) / CANARY (test companies) / ENABLED (only after the check passed)."""
+    import speed_rollout
+    from deps import raw_db
+    if body.state not in speed_rollout.STATES:
+        raise HTTPException(400, "Galat switch")
+    if await speed_rollout.set_state(raw_db, body.state, f"super admin ({ceo.get('name')})") is None:
+        raise HTTPException(409, "Abhi sab par chalu nahi ho sakta: 3 din, 200 milaan aur 0 paisa farak pehle poore hone chahiye")
+    return await speed_rollout.snapshot(raw_db)
+
+
 @router.get("/reports/feature-flags")
 async def ceo_feature_flags(ceo: dict = Depends(require_ceo)):
     """Get all feature flag states for audit/monitoring."""

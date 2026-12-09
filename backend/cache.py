@@ -18,6 +18,7 @@ Usage:
     await report_cache.invalidate_pattern("report:*:company123")
 """
 import json
+import re
 import time
 import hashlib
 import logging
@@ -36,6 +37,21 @@ def _versioned(key: str) -> Optional[str]:
     if "read_revision" not in ctx or not ctx.get("company_id"):
         return None
     return f"{key}|db-rev:{ctx['company_id']}:{ctx['read_revision']}"
+
+
+_SAFE_TEXT = re.compile(r"^(\d{4}-\d{2}(-\d{2})?([T ][0-9:.+Z-]*)?|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$")
+_FIELD = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+def figures_only(value):
+    """Numbers, dates and ids only (field names as keys): anything with words, names or phone numbers stays local."""
+    if isinstance(value, dict):
+        return all(isinstance(k, str) and (_FIELD.match(k) or _SAFE_TEXT.match(k)) and figures_only(v) for k, v in value.items())
+    if isinstance(value, (list, tuple)):
+        return all(figures_only(v) for v in value)
+    if isinstance(value, str):
+        return bool(_SAFE_TEXT.match(value))
+    return value is None or isinstance(value, (bool, int, float))
 
 
 def _shared():
@@ -96,7 +112,7 @@ class InMemoryTTLCache:
                 del self._store[oldest_key]
         self._store[key] = (json.dumps(value, default=str), time.time() + ttl)
         shared = _shared()
-        if shared:
+        if shared and figures_only(value):   # plan 10 Dec: names, phones, notes never leave this server
             try:
                 await shared.cache_set(key, self._store[key][0], ttl)
             except Exception:

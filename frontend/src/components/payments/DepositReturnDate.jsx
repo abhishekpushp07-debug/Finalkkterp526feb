@@ -6,6 +6,7 @@ import { CalendarClock, Loader2 } from 'lucide-react';
 import { Input } from '../ui/input';
 import { walletApi, errorText } from '../wallet/factoryCashApi';
 import { todayIST } from '../../utils/istDate';
+import { useAuth } from '../../context/AuthContext';
 
 const when = at => { const d = new Date(at); return Number.isNaN(d.getTime()) ? String(at || '') : d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }); };
 
@@ -23,6 +24,7 @@ export const DepositReturnDate = ({ payment, pos, onSaved }) => {
   const [day, setDay] = useState(pos.expected_return_date || '');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const canEdit = useAuth().hasPermission('payment_edit');   // R-BUG-206: only someone who may change a payment sees the date change
   const due = pos.expected_return_date;
   const late = due && pos.left > 0 && due < todayIST();
   const save = async () => {
@@ -40,10 +42,10 @@ export const DepositReturnDate = ({ payment, pos, onSaved }) => {
           <span className={late ? 'text-rose-800' : 'text-slate-900'} data-testid="deposit-return-date-value">{due || 'Tareekh pata nahi'}</span>
           {late && <span className="font-bold text-rose-800" data-testid="deposit-return-overdue">· overdue</span>}
         </span>
-        {!edit && <button type="button" onClick={() => setEdit(true)} data-access-permission="finance.payment.edit" data-testid="deposit-return-date-edit"
+        {!edit && canEdit && <button type="button" onClick={() => setEdit(true)} data-access-permission="finance.payment.edit" data-testid="deposit-return-date-edit"
           className="rounded-full border border-slate-300 px-2.5 py-0.5 font-bold text-slate-700 transition-colors hover:bg-slate-50">{due ? 'Badlein' : 'Tareekh bharein'}</button>}
       </div>
-      {edit && (
+      {edit && canEdit && (
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Input type="date" min={payment.payment_date} value={day} onChange={e => setDay(e.target.value)} data-testid="deposit-return-date-input" />
           <Input value={note} maxLength={200} placeholder="Kyun badli (optional)" onChange={e => setNote(e.target.value)} data-testid="deposit-return-date-note" />

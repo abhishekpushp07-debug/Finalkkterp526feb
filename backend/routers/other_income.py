@@ -16,7 +16,9 @@ router = APIRouter(prefix="/api/other-income", tags=["Other Income"])
 
 def _now(): return datetime.now(timezone.utc).isoformat()
 
-INCOME_SOURCES = ["Service Income", "Rental Income", "Interest Income", "FD Interest", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Other"]
+INCOME_SOURCES = ["Service Income", "Rental Income", "Interest Income", "FD Interest", "Consultation", "Commission Received", "Dividend", "Scrap Sale",
+                  "Staff ne salary lautayi", "Other"]
+COMPANY = "Company (kisi site ka nahi)"   # owner 10 Dec: company-level other income, counted only in the company's profit
 
 
 async def sync_fd_interest(user: dict):
@@ -96,7 +98,7 @@ async def sync_fd_interest(user: dict):
     return {"message": f"FD Interest sync complete: {created} new entries, {skipped} already existed", "created": created, "skipped": skipped}
 
 class OtherIncomeCreate(BaseModel):
-    site_id: str
+    site_id: str = ""   # blank = company-level (no site)
     income_source: str
     received_from: str = ""
     income_date: str
@@ -123,12 +125,27 @@ class OtherIncomeUpdate(BaseModel):
 
 
 async def own_site(user: dict, site_id: str) -> dict:
-    """1L.2: a site-limited person adds / changes income only of their own sites."""
+    """1L.2: a site-limited person adds / changes income only of their own sites. Blank site = the company's own income (owner 10 Dec):
+    only someone who sees the whole company may add or change it."""
+    if not site_id:
+        company_only(user)
+        return {"name": COMPANY}
     assert_site_access(user, site_id)
     site = await db.sites.find_one({"id": site_id, "company_id": user["company_id"]}, {"_id": 0, "name": 1})
     if not site:
         raise HTTPException(400, "Site chuniye")
     return site
+
+def company_only(user: dict):
+    if site_scope(user, None).get("site_id"):
+        raise HTTPException(403, "Company ki income sirf poori company dekhne wale daal / badal sakte hain")
+
+
+def may_touch(user: dict, entry: dict):
+    if entry.get("site_id"):
+        assert_site_access(user, entry["site_id"])
+    else:
+        company_only(user)
 
 # ═══ CRUD ═══
 
@@ -189,6 +206,7 @@ async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_
 async def get_entry(entry_id: str, user: dict = Depends(get_current_user)):
     e = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not e: raise HTTPException(404, "Entry not found")
+    may_touch(user, e)   # a site-limited person never opens another site's or the company's own income
     return {"entry": e}
 
 
@@ -222,7 +240,7 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         update["total_amount"] = round(cash + bank, 2)
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
-    assert_site_access(user, before["site_id"])
+    may_touch(user, before)
     if "site_id" in update:
         update["site_name"] = (await own_site(user, update["site_id"]))["name"]
     if {"bank_amount", "bank_account_id", "payment_mode"} & update.keys() and update.get("payment_mode", before.get("payment_mode")) in ("bank", "both") \
@@ -245,7 +263,7 @@ async def delete_entry(entry_id: str, user: dict = Depends(get_current_user)):
     # Deletion stays physical (user decision); the full deleted entry is kept in the audit log.
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
-    assert_site_access(user, before["site_id"])
+    may_touch(user, before)
     await db.other_income.delete_one({"id": entry_id, "company_id": user["company_id"]})
     await create_audit_log(user["company_id"], "other_income", entry_id, "delete", user["id"], user["name"], before_data=before)
     return {"message": "Entry deleted"}

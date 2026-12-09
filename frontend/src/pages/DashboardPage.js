@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
@@ -65,7 +65,10 @@ const DashboardPage = () => {
     to_date: todayIST(),
   });
 
+  const busy = useRef(false);
+  const waiting = useRef(false);
   const loadDashboard = useCallback(async () => {
+    busy.current = true;
     setLoading(true);
     try {
       const params = {};
@@ -97,20 +100,30 @@ const DashboardPage = () => {
         period: pack.period,
       });
       if (widgetRes.data.widgets) setVisibleWidgets(widgetRes.data.widgets);
+      waiting.current = false;
       setUpdating(0);
     } catch (error) {
       setStats(null);   // R-BUG-176: a failed refresh never leaves the earlier figures on screen as if current
       if (error?.response?.status === 423) setUpdating(n => n + 1);
       else { setUpdating(-1); toast.error('Failed to load dashboard'); }
     } finally {
+      busy.current = false;
       setLoading(false);
     }
   }, [filters]);
 
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
+  useEffect(() => {   // R-BUG-176: the moment any read waits for a save, the earlier figures leave the screen; when it is done, fresh ones load
+    const onStatus = ({ detail }) => {
+      if (detail?.state === 'pending' && String(detail.message || '').startsWith('Figure')) { waiting.current = true; setStats(null); setUpdating(n => (n > 0 ? n : 1)); }
+      if (detail?.state === 'ready' && waiting.current && !busy.current) loadDashboard();
+    };
+    window.addEventListener('sitepe-save-status', onStatus);
+    return () => window.removeEventListener('sitepe-save-status', onStatus);
+  }, [loadDashboard]);
   useEffect(() => {
     if (updating <= 0 || updating > 6) return undefined;
-    const timer = setTimeout(loadDashboard, 2500);
+    const timer = setTimeout(() => { if (!busy.current) loadDashboard(); }, 2500);
     return () => clearTimeout(timer);
   }, [updating, loadDashboard]);
 

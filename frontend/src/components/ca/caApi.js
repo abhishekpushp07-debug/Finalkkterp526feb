@@ -68,6 +68,7 @@ export const portalSource = (session, onGone) => {
     tallyBatchFile: batch => save(http.get(`/tally/batches/${batch.id}/file`, { params: { backup_ok: true }, responseType: 'blob' }), batch.file_name),
     tallyBatchHistory: params => data(http.get('/tally/batches', { params })),
     milaan: params => data(http.get('/milaan', { params })),
+    overdueJama: () => data(http.get('/overdue-jama')),   // R-BUG-198: the shared sites' overdue jama
     tallyBatchEntries: id => data(http.get(`/tally/batches/${id}/entries`)),
     tallyBatchEntriesFile: batch => save(http.get(`/tally/batches/${batch.id}/entries/file`, { responseType: 'blob' }), `Tally-Batch-${batch.number}-entries.xlsx`),
     tallyBatchImported: (id, body) => data(http.post(`/tally/batches/${id}/imported`, body)),

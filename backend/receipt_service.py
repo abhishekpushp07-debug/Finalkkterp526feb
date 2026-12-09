@@ -264,7 +264,8 @@ async def reverse_event(receipt_id, event_id, req, user):
         raise HTTPException(409, "Select an original settlement that has not already been reversed")
     return await post_event(source, req, user, kind=f"{original['kind']}_reversal", component=original["component"], amount=-original["amount"],
         cash_amount=-original["cash_amount"], revenue_amount=-original["revenue_amount"], expense_amount=-original["expense_amount"],
-        bank_account_id=original.get("bank_account_id"), reverses_event_id=event_id, **({"earned_before": True} if original.get("earned_before") else {}))
+        bank_account_id=original.get("bank_account_id"), reverses_event_id=event_id, **({"earned_before": True} if original.get("earned_before") else {}),
+        **({"other_part": original["other_part"]} if original.get("other_part") else {}))   # R-BUG-195: the reversal hits the same Tally ledger
 
 
 async def reverse_receipt(receipt_id, req, user):

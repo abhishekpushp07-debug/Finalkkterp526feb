@@ -13,6 +13,7 @@ KEEP_S, MAX_PER_COMPANY, QUIET_S, LOCK_WAIT = 1200, 4, 0.05, 25
 _seen: dict = {}      # company -> {(path, query, auth): last time it was opened}
 _timers: dict = {}
 _running: dict = {}   # company -> True while a round runs ("again" = one more round after it)
+_known: dict = {}     # company -> the save revision last seen here (plan 10 Dec: a save on another server copy counts too)
 stats = {"scheduled": 0, "rounds": 0, "asked": 0, "not_ok": 0}
 _one = []   # one background round at a time on this server (all companies together): at most one extra read is ever running
 
@@ -44,6 +45,26 @@ def watch(scope, send, company):
                     rows.pop(key, None)
         await send(message)
     return remembering
+
+
+async def poll_revisions():
+    """Every few seconds (speed_rollout.run): one small read for the companies opened here lately; a new save revision
+    made by any server copy gets the same background round as a save made here."""
+    from deps import raw_db
+    now = time.time()
+    cids = [cid for cid, rows in _seen.items() if any(now - at < KEEP_S for at in rows.values())]
+    if not cids:
+        return
+    revs = {r["_id"]: r.get("revision", 0) async for r in raw_db.business_read_versions.find({"_id": {"$in": cids}}, {"revision": 1})}
+    locked = {r["_id"] async for r in raw_db.business_locks.find({"_id": {"$in": cids}}, {"_id": 1})}
+    for cid in cids:
+        rev = revs.get(cid, 0)
+        if cid not in _known or cid in locked:
+            _known.setdefault(cid, rev)
+        elif rev != _known[cid]:
+            _known[cid] = rev
+            stats["seen_elsewhere"] = stats.get("seen_elsewhere", 0) + 1
+            after_save(cid)
 
 
 def after_save(cid):
@@ -90,6 +111,7 @@ async def _ask_all(cid):
     now = time.time()
     rows = {k: at for k, at in _seen.get(cid, {}).items() if now - at < KEEP_S}
     _seen[cid] = rows
+    _known[cid] = ((await raw_db.business_read_versions.find_one({"_id": cid}, {"revision": 1})) or {}).get("revision", 0)
     stats["rounds"] += 1
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://prewarm", timeout=60) as client:
         for path, query, auth in sorted(rows, key=rows.get, reverse=True)[:MAX_PER_COMPANY]:

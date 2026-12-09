@@ -1153,6 +1153,8 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
     if receipt.get("bank_account_id"):
         bank = await db.bank_accounts.find_one({"id": receipt["bank_account_id"], "company_id": user["company_id"]}, {"_id": 0, "bank_name": 1, "account_no": 1})
         if bank: receipt["bank_label"] = " · ".join(filter(None, [bank.get("bank_name"), f"A/C ••••{str(bank['account_no'])[-4:]}" if bank.get("account_no") else None]))
+    from receipt_service import other_parts
+    receipt["other_parts"] = other_parts(receipt)   # R-BUG-207: the parts of 'Other' exactly as the server counts them (Time Extension switch included)
     return {"receipt": serialize_doc(receipt)}
 
 # ═══ CHECKING / VERIFICATION ═══

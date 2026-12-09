@@ -503,6 +503,8 @@ async def company_detailed_analysis(
     tr_q = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt},
             **({"$or": [{"source_site_id": {"$in": active_site_ids}}, {"destination_site_id": {"$in": active_site_ids}}]} if active_site_ids else {})}
     oi_q = dated("income_date", auto_source={"$ne": "fd_interest"})
+    if on_sites and not sites_filter:   # owner 10 Dec: the company's own other income (no site) counts in the company's profit only
+        oi_q["site_id"] = {"$in": [*active_site_ids, "", None]}
     fd_q = dated("income_date")
     bg_q_site = dated("expense_date")
     fdl_q = {"company_id": cid, "movement_date": {"$gte": df, "$lte": dt}, **({"site_id": {"$in": sites_filter}} if sites_filter else {})}
@@ -1200,7 +1202,8 @@ async def company_detailed_analysis(
     add("Income", "Total Income from Other Source", total_other_income, "income_total",
         detail("SUM(total_amount) from Other Income module", oi,
                "Non-government income such as FD interest, rental, consultancy etc. Internal site-transfer entries excluded.", by_site("income_from_source"),
-               [section("By Income Source", *((src, round(v, 2)) for src, v in sorted(other_income_by_source.items(), key=lambda x: -x[1])))]))
+               [section("By Income Source", *((src, round(v, 2)) for src, v in sorted(other_income_by_source.items(), key=lambda x: -x[1]))),
+                section("Company ki apni (kisi site ka nahi)", ("Company Other Income", round(other_income_by_site.get("", 0) + other_income_by_site.get(None, 0), 2)))]))
     for src in sorted(other_income_by_source):
         add("Income", f"Other Income — {src}", round(other_income_by_source[src], 2), "income_by_source",
             detail(f"SUM(total_amount) from Other Income WHERE income_source = '{src}'", oi, f"Total income received from source: {src}.", []), drilldown_source_key=src)

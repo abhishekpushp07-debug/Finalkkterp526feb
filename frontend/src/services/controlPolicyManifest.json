@@ -20606,12 +20606,12 @@
     "line": 6,
     "code": "onClick={onToggle}"
   },
-  "pages/ReceiptFormPage.js:ReceiptFormPage:RaGstAdded:e243bcf08d80": {
+  "pages/ReceiptFormPage.js:ReceiptFormPage:RaGstAdded:735d937eacdc": {
     "action": "local",
     "file": "pages/ReceiptFormPage.js",
     "owner": "ReceiptFormPage",
-    "line": 174,
-    "code": "onChange={onAdded}"
+    "line": 221,
+    "code": "onChange={v => { touched.current = true; onAdded(v); }}"
   },
   "components/receipts/RaBillGst.jsx:RatePills:button:bbd73b832f29": {
     "action": "local",
@@ -20872,12 +20872,12 @@
     "line": 168,
     "code": "onChange={(e) => onGross(e.target.value)}"
   },
-  "pages/ReceiptFormPage.js:ReceiptFormPage:RaBillGst:9eaba226282e": {
+  "pages/ReceiptFormPage.js:ReceiptFormPage:RaBillGst:8b35a1baf338": {
     "action": "local",
     "file": "pages/ReceiptFormPage.js",
     "owner": "ReceiptFormPage",
-    "line": 180,
-    "code": "onChange={onInside}"
+    "line": 222,
+    "code": "onChange={(v, r) => { touched.current = true; onInside(v, r); }}"
   },
   "components/ca/TallyBatches.jsx:Confirm:input:126180c856dd": {
     "action": "local",
@@ -21102,6 +21102,13 @@
     "owner": "JamaOverdueCard",
     "line": 39,
     "code": "onClick={() => navigate(`/company-report?drill=jama_outstanding${where}`)}"
+  },
+  "components/ca/CaOverdueJama.jsx:CaOverdueJama:button:9e7acce8d27a": {
+    "action": "local",
+    "file": "components/ca/CaOverdueJama.jsx",
+    "owner": "CaOverdueJama",
+    "line": 17,
+    "code": "onClick={load}"
   },
   "components/home/JamaOverdueCard.jsx:Failed:button:1a2631b0f1e2": {
     "action": "local",

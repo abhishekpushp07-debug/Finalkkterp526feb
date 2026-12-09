@@ -13,7 +13,9 @@ const MODES = {
 };
 
 // Plan 10 Dec: money back on 'Other' — which part came back (asked only when 'Other' has more than one part).
+const PART_LABEL = { labour_cess: 'Labour cess', royalty: 'Royalty', penalty: 'Penalty (Time Extension)', other: 'Baaki (other)' };
 const otherParts = r => {
+  if (r.other_parts) return Object.entries(r.other_parts).map(([k, v]) => [k, PART_LABEL[k] || k, v]);   // R-BUG-207: the server's own count
   const held = r.time_extension_basis === 'held' ? num(r.time_extension_charge) : 0;
   const named = [['labour_cess', 'Labour cess', num(r.labour_cess)], ['royalty', 'Royalty', num(r.seigniorage_fee)], ['penalty', 'Penalty (Time Extension)', held ? 0 : num(r.time_extension_charge)]];
   const rest = Math.round((num(r.other_deduction) - named.reduce((s, x) => s + x[2], 0) - held) * 100) / 100;

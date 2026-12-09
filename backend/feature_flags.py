@@ -271,6 +271,8 @@ def flag_mode(flag_name: str, company_id: str = None) -> str:
     state = flag_state(flag_name)
     if state == "ENABLED":
         return "new"
+    if state == "SHADOW" and _in_bundle(flag_name):
+        return "old"   # the bundle's quiet check samples 1 in 10 opens; no double work on every open
     if state == "SHADOW":
         return "shadow"
     if state == "CANARY":
@@ -281,7 +283,12 @@ def flag_mode(flag_name: str, company_id: str = None) -> str:
 
 
 CANARY_COUNT = {"REPORT_LANE_V1": 20}
-CANARY_CODES = {"PREWARM_V1": ("ST7301", "WA2606")}   # plan 10 Dec: a new speed step first runs only for the two test companies
+CANARY_CODES = {name: ("ST7301", "WA2606") for name in ("PREWARM_V1", "POSITIONS_FAST_V1", "SHOWCASE_SHARE_V1", "DUES_BOOK_CACHE_V1")}   # plan 10 Dec: CANARY = the two test companies only
+
+
+def _in_bundle(flag_name):
+    import speed_rollout
+    return flag_name in speed_rollout.BUNDLE
 _canary_sets = {}
 
 
@@ -309,7 +316,10 @@ def flag_state(flag_name: str) -> str:
     if entry is None:
         return "DISABLED"
     override = (os.environ.get(f"FLAG_{flag_name}") or "").strip().upper()
-    return override if override in STATES else entry[0]
+    if override in STATES:
+        return override
+    import speed_rollout
+    return speed_rollout.current() if flag_name in speed_rollout.BUNDLE else entry[0]   # plan 10 Dec: runtime switch + quiet check
 
 
 def is_frozen(module_name: str) -> bool:

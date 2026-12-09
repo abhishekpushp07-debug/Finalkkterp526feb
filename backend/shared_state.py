@@ -55,16 +55,16 @@ class RedisStore:
     def __init__(self, url):
         import redis.asyncio as aioredis
         self.client = aioredis.from_url(url, socket_timeout=2, socket_connect_timeout=2, health_check_interval=30)
-        self.rtt_ms = None
+        self.rtt_ms = self.rtt_p95 = None
 
     async def ensure(self):
         await self.client.ping()
         times = []
-        for _ in range(5):
+        for _ in range(10):
             started = time.perf_counter()
             await self.client.ping()
             times.append((time.perf_counter() - started) * 1000)
-        self.rtt_ms = round(statistics.median(times), 1)
+        self.rtt_ms, self.rtt_p95 = round(statistics.median(times), 1), round(sorted(times)[8], 1)
 
     async def incr(self, key, ttl):
         key = f"{NAMESPACE}:{key}"
@@ -98,21 +98,21 @@ def _redis_url():
 
 _mongo = MongoStore()
 _redis = None
+_near = False   # plan 10 Dec: each server measures the store at start; used only when it answers within REDIS_MAX_RTT_MS
 _note = "no redis set"
 from feature_flags import flag_state  # noqa: E402
 
-if _redis_url() and flag_state("SHARED_REDIS_V1") != "ENABLED":
-    _note = "redis off (switch SHARED_REDIS_V1)"
-elif _redis_url():
+_state_on = flag_state("SHARED_REDIS_V1") == "ENABLED"   # login limits / holds: the owner's switch, off by default
+if _redis_url():
     try:
-        _redis = RedisStore(_redis_url())
+        _redis = RedisStore(_redis_url())   # always measured (deploy log); used only near + switched on
         _note = "redis set"
     except Exception as exc:
         logger.warning("SHARED_STATE|redis client could not be created (%s); using MongoDB", type(exc).__name__)
 
 
 async def _call(op, *args):
-    if _redis:
+    if _redis and _near and _state_on:
         try:
             return await getattr(_redis, op)(*args)
         except Exception as exc:
@@ -121,26 +121,23 @@ async def _call(op, *args):
 
 
 async def ensure_ready():
-    global _redis, _note
+    global _near, _note
     await _mongo.ensure()
-    if _redis:
-        try:
-            await _redis.ensure()
-        except Exception as exc:
-            _note = f"redis not reachable ({type(exc).__name__})"
-            logger.warning("SHARED_STATE|redis not reachable (%s); MongoDB fallback", type(exc).__name__)
-            return
-        if _redis.rtt_ms > REDIS_MAX_RTT_MS:
-            _note = f"redis too far ({_redis.rtt_ms:.0f} ms > {REDIS_MAX_RTT_MS:.0f} ms)"
-            logger.warning("SHARED_STATE|%s; MongoDB kept", _note)
-            _redis = None
-            return
-        _note = f"redis {_redis.rtt_ms:.0f} ms"
-        logger.info("SHARED_STATE|redis connected (%.0f ms)", _redis.rtt_ms)
+    if not _redis:
+        return
+    try:
+        await _redis.ensure()
+    except Exception as exc:
+        _note = f"redis not reachable ({type(exc).__name__})"
+        logger.warning("SHARED_STATE|store probe: not reachable (%s); MongoDB / this server's memory kept", type(exc).__name__)
+        return
+    _near = _redis.rtt_p95 <= REDIS_MAX_RTT_MS
+    _note = f"redis median {_redis.rtt_ms:.0f} ms, p95 {_redis.rtt_p95:.0f} ms ({'within' if _near else 'over'} the {REDIS_MAX_RTT_MS:.0f} ms gate)"
+    logger.warning("SHARED_STATE|store probe: %s -> %s", _note, "usable through the speed rollout" if _near else "not used")
 
 
 def backend_name():
-    return _redis.name if _redis else _mongo.name
+    return _redis.name if (_redis and _near and _state_on) else _mongo.name
 
 
 def status():
@@ -149,8 +146,13 @@ def status():
 
 
 def shared_cache():
-    """Second-level report cache across servers: only with Redis (MongoDB gains nothing here)."""
-    return _redis
+    """Second-level figures cache across servers: only a near store, and only where the speed bundle is on for this company."""
+    if not (_redis and _near):
+        return None
+    from business_commands.context import request_context
+    from feature_flags import flag_mode
+    company = (request_context.get() or {}).get("company_id")
+    return _redis if company and flag_mode("SHOWCASE_SHARE_V1", company) == "new" else None
 
 
 def client_ip(request):

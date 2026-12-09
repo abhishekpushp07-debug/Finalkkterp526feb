@@ -941,6 +941,9 @@ async def command_and_settlement_indexes():
             except Exception:
                 pass
     asyncio.get_running_loop().create_task(warm_storage())
+    # Plan 10 Dec: the speed switch is read from MongoDB every few seconds (no restart) and saves made on other server copies are seen.
+    import speed_rollout
+    asyncio.get_running_loop().create_task(speed_rollout.run(raw_db))
 
 
 app.add_middleware(BusinessRequestMetadata, request_context=request_context, raw_db=raw_db)

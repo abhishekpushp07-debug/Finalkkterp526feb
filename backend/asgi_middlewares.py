@@ -112,10 +112,22 @@ class BusinessRequestMetadata:
     def __init__(self, app, request_context, raw_db):
         self.app, self.request_context, self.raw_db = app, request_context, raw_db
         self.in_flight = 0
+        import speed_rollout
+        speed_rollout.meter["busy"] = lambda: self.in_flight
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        import speed_rollout
+        way = speed_rollout.forced_from(scope, report_lane.in_child())   # plan 10 Dec: a quiet-check read / the helper answers this way
+        held = speed_rollout.forced.set(way) if way else None
+        try:
+            return await self.serve(scope, receive, send)
+        finally:
+            if held:
+                speed_rollout.forced.reset(held)
+
+    async def serve(self, scope, receive, send):
         if scope["method"] != "GET":
             return await self.once(scope, receive, send, True)
         from feature_flags import flag_mode
@@ -125,6 +137,10 @@ class BusinessRequestMetadata:
         # a background 'keep ready' read (prewarm.py) is answered here, never by the helper, and never counted as a heavy read
         fair = company and not prewarm.is_replay(scope) and not report_lane.in_child() and flag_mode("FAIR_SHARE_V1", company) == "new"
         send = prewarm.watch(scope, send, company)
+        import speed_rollout
+        if speed_rollout.sample(scope, company):   # 1 in 10, idle only: compared the other way after it is answered
+            send, rev = speed_rollout.capture(scope, send, company)
+            await speed_rollout.note_revision(self.raw_db, company, rev)
         self.in_flight += 1
         worked = None
         try:

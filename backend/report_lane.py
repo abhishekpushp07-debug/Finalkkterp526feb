@@ -146,7 +146,11 @@ async def _ask(plain):
 async def serve(scope, receive, send):
     """Answers one heavy read through the helper; returns the helper's own working time in ms (None when it failed)."""
     try:
-        status, headers, body, worked = await _ask({k: scope[k] for k in KEYS if k in scope})
+        import speed_rollout
+        from asgi_middlewares import _token_company
+        plain = {k: scope[k] for k in KEYS if k in scope}
+        plain["headers"] = speed_rollout.child_headers(plain.get("headers", []), _token_company(scope))
+        status, headers, body, worked = await _ask(plain)
     except (TimeoutError, EOFError, OSError):
         stats["failed"] += 1
         await JSONResponse({"detail": "Report abhi ban nahi paayi. Thodi der me phir kholiye."}, status_code=503,

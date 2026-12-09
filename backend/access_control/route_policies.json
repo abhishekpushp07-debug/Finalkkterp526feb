@@ -8209,6 +8209,10 @@
   "kind": "public",
   "endpoint": "routers.ca_portal.portal_milaan"
  },
+ "GET /api/ca-portal/overdue-jama": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_overdue_jama"
+ },
  "POST /api/ca-portal/tally/corrections": {
   "kind": "public",
   "endpoint": "routers.ca_portal.portal_tally_correction"
@@ -10258,5 +10262,13 @@
  "GET /api/ca-portal/tally/batches": {
   "kind": "public",
   "endpoint": "routers.ca_portal.portal_tally_batch_history"
+ },
+ "GET /api/ceo/speed-switch": {
+  "kind": "platform",
+  "endpoint": "routers.ceo.ceo_speed_switch"
+ },
+ "POST /api/ceo/speed-switch": {
+  "kind": "platform",
+  "endpoint": "routers.ceo.ceo_set_speed_switch"
  }
 }

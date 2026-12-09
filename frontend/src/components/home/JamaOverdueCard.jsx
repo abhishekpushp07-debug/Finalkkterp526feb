@@ -43,6 +43,12 @@ export const JamaOverdueCard = ({ tk, siteIds, navigate }) => {
       <span style={{ flex: 1, minWidth: 200, fontSize: 13, color: tk.textSoft }} data-testid="home-jama-overdue-text">
         <strong style={{ color: tk.text }} data-testid="home-jama-overdue-count">{data.count} jama overdue</strong> · kul <strong style={{ color: tk.text }} data-testid="home-jama-overdue-total">{formatCurrency(data.amount)}</strong>
         {' '}· sabse purana {data.oldest_days} din (sirf jaankari, kharcha nahi badalta)
+        <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 4, fontSize: 12 }} data-testid="home-jama-overdue-rows">
+          {data.rows.slice(0, 6).map((r, i) => (   // R-BUG-196: each overdue jama with its own remaining amount
+            <span key={`${r.reference}-${i}`} data-testid={`home-jama-overdue-row-${i}`}>{r.reference} · baaki <strong style={{ color: tk.text }}>{formatCurrency(r.amount)}</strong> · {r.due_text}</span>
+          ))}
+          {data.rows.length > 6 && <span data-testid="home-jama-overdue-more">+{data.rows.length - 6} aur (Jama Book me)</span>}
+        </span>
       </span>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#be123c', whiteSpace: 'nowrap' }}>Jama Book<ArrowRight style={{ width: 13, height: 13 }} /></span>
     </button>

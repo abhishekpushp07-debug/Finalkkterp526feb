@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
+import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../services/api';
 import { ArrowLeft, Plus, Loader2, TrendingUp, Trash2, Save, ChevronRight, Filter, BarChart3 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -26,10 +27,12 @@ const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const SOURCES = ["Service Income", "Rental Income", "Interest Income", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Income Tax Refund", "GST Refund", "Other"];
+const SOURCES = ["Service Income", "Rental Income", "Interest Income", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Staff ne salary lautayi", "Income Tax Refund", "GST Refund", "Other"];
+const COMPANY = '__company';   // owner 10 Dec: the company's own income, counted only in the company's profit (no site)
 
 const OtherIncomePage = () => {
   const { sites } = useSite();
+  const { user } = useAuth();
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -58,7 +61,7 @@ const OtherIncomePage = () => {
   useEffect(() => { load(); }, [load]);
 
   const handleSave = async () => {
-    if (!form.site_id) { toast.error('Select site'); return; }
+    if (!form.site_id) { toast.error('Site ya Company chuniye'); return; }
     const cash = form.payment_mode === 'bank' ? 0 : form.cash_amount, bankAmt = form.payment_mode === 'cash' ? 0 : form.bank_amount;   // a hidden box never adds income
     if (cash + bankAmt <= 0) { toast.error('Amount must be > 0'); return; }
     if (bankIn && !form.bank_account_id) { toast.error('Paisa kis company bank mein aaya, chuniye'); return; }
@@ -67,7 +70,7 @@ const OtherIncomePage = () => {
     try {
       // 1L.2: no own key. The shared save key (saveIntent) is made from these exact values and kept in this tab until a sure answer,
       // so a second tap, a retry or a page reload with the same entry replays the first save, never a second entry. Fixed field order.
-      const body = { site_id: form.site_id, income_source: form.income_source, received_from: form.received_from, income_date: form.income_date,
+      const body = { site_id: form.site_id === COMPANY ? '' : form.site_id, income_source: form.income_source, received_from: form.received_from, income_date: form.income_date,
         payment_mode: form.payment_mode, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null,
         reference_no: form.reference_no, remarks: form.remarks, refund_fy: isRefund(form.income_source) ? form.refund_fy : null };
       const res = await api.post('/api/other-income/entries', body);
@@ -161,8 +164,12 @@ const OtherIncomePage = () => {
               <div><label className="text-xs text-slate-500">Site *</label>
                 <Select value={form.site_id || 'none'} onValueChange={v => setForm(f => ({ ...f, site_id: v === 'none' ? '' : v }))}>
                   <SelectTrigger><SelectValue placeholder="Select site" /></SelectTrigger>
-                  <SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-                </Select></div>
+                  <SelectContent>
+                    {!user?.assigned_site_ids?.length && <SelectItem value={COMPANY} data-testid="oi-site-company">Company (kisi site ka nahi)</SelectItem>}
+                    {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                {form.site_id === COMPANY && <p className="mt-1 text-[11px] text-slate-500" data-testid="oi-company-note">Sirf company ke munafe mein judegi, kisi site mein nahi</p>}</div>
               <div><label className="text-xs text-slate-500">Source *</label>
                 <Select value={form.income_source} onValueChange={v => setForm(f => ({ ...f, income_source: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -190,7 +197,7 @@ const OtherIncomePage = () => {
             </div>
             <div className="bg-slate-50 rounded-lg p-2 text-center"><span className="text-xs text-slate-500">Total: </span><span className="font-bold text-lg">{formatCurrency((form.payment_mode === 'bank' ? 0 : form.cash_amount) + (form.payment_mode === 'cash' ? 0 : form.bank_amount))}</span></div>
             <div><label className="text-xs text-slate-500">Reference / Remarks</label><Input value={form.remarks || ''} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
-            <FormPhotos photos={photos} siteId={form.site_id} />
+            <FormPhotos photos={photos} siteId={form.site_id === COMPANY ? '' : form.site_id} />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
