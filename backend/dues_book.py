@@ -138,7 +138,8 @@ async def book(user, date_from=None, date_to=None, site_ids=None, party_types=No
     mode = flag_mode("DUES_BOOK_CACHE_V1", user["company_id"])
     if mode == "old":
         return await fresh_book(user, **args)
-    key = cache_key("dues-book:v1", user["company_id"], actor=user.get("id"), today=today_ist(), **args)
+    scope = [sorted(user.get("assigned_site_ids") or []), bool(user.get("is_owner")), bool(user.get("is_admin")), sorted(user.get("permission_keys") or [])]
+    key = cache_key("dues-book:v1", user["company_id"], actor=user.get("id"), scope=scope, today=today_ist(), **args)   # a changed right = a new copy
     if mode == "new":
         return await report_cache.get_or_compute(key, user["company_id"], lambda: fresh_book(user, **args), ttl=180)
     kept, value = await report_cache.get(key), await fresh_book(user, **args)

@@ -98,12 +98,28 @@ const ReceiptFormPage = () => {
     setAdded(a => ({ ...a, rate: next }));
     if (!editId) rememberSiteGst(formData.site_id, { mode, rate: next });
   };
-  useEffect(() => {
-    if (editId || !formData.site_id) return;
-    const memo = readSiteGst(formData.site_id);
+  const applySiteGst = memo => {
+    if (!memo.rate) {   // R-BUG-131: a site with no saved % starts clean, never on the previous site's %
+      setInsideRate(null);
+      setAdded(a => ({ ...a, rate: null }));
+      if (gstMode === 'added' && added.base) setFormData(f => ({ ...f, gross_amount: added.base, ra_bill_gst: '' }));
+      else if (insideRate) setFormData(f => ({ ...f, ra_bill_gst: '' }));
+      return;
+    }
     pickMode(memo.mode, memo.rate, gstMode === 'added');
-    const g = Number(formData.gross_amount) || 0;   // R-BUG-131: a new site's own % re-works the GST already on the form
-    if (memo.mode === 'inside' && memo.rate && g > 0) onInside(String(r2((g * memo.rate) / (100 + memo.rate))), memo.rate);
+    const g = Number(formData.gross_amount) || 0;   // a site's own % re-works the GST already on the form
+    if (memo.mode === 'inside' && g > 0) onInside(String(r2((g * memo.rate) / (100 + memo.rate))), memo.rate);
+  };
+  useEffect(() => {
+    if (editId || !formData.site_id) return undefined;
+    let live = true;
+    const local = readSiteGst(formData.site_id);
+    if (local.rate) applySiteGst(local);
+    else receiptAPI.getReceipts({ site_id: formData.site_id, limit: 10, include_total: false }).then(({ data }) => {   // plan 10 Dec: the site's last saved way + %, on any device
+      const last = (data.receipts || []).find(r => r.ra_gst_rate && (r.record_type || 'original') === 'original');
+      if (live) applySiteGst(last ? { mode: last.ra_gst_mode || 'inside', rate: last.ra_gst_rate } : local);
+    }).catch(() => { if (live) applySiteGst(local); });
+    return () => { live = false; };
   }, [formData.site_id, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

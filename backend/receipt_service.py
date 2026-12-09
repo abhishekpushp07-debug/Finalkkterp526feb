@@ -125,7 +125,7 @@ async def set_ra_bill_gst(receipt_id, value, user, entry=None):
     await db.govt_receipts.update_one({"company_id": cid, "id": receipt_id}, {"$set": {**gst, "updated_at": now}})
     after = {**before, **gst, "updated_at": now}
     await on_source_change(cid, "govt_receipts", before, after)
-    await create_audit_log(cid, "govt_receipt", receipt_id, "ra_bill_gst", user["id"], user.get("name", ""), {"ra_bill_gst": before.get("ra_bill_gst")}, {"ra_bill_gst": value})
+    await create_audit_log(cid, "govt_receipt", receipt_id, "ra_bill_gst", user["id"], user.get("name", ""), {k: before.get(k) for k in gst}, gst)
     return {"message": "RA bill ka GST save hua (sirf GST sheet ke liye; Checking wahi)", "receipt": after}
 
 
@@ -209,11 +209,37 @@ async def post_event(source, req, user, **values):
     return {"message": "Source-linked receipt event recorded", "event": event}
 
 
+def other_parts(source):
+    """Plan 10 Dec: the parts inside a receipt's 'Other' deduction (cess / royalty / penalty / the rest), rupees, only those present."""
+    from profit_rules import held_rule
+    held = source.get("time_extension_basis") == "held" and held_rule()   # a held Time Extension is its own deduction, not 'Other'
+    cents = lambda field: round(float(source.get(field) or 0) * 100)  # noqa: E731
+    named = {"labour_cess": cents("labour_cess"), "royalty": cents("seigniorage_fee"), "penalty": 0 if held else cents("time_extension_charge")}
+    rest = cents("other_deduction") - sum(named.values()) - (cents("time_extension_charge") if held else 0)
+    return {k: v / 100 for k, v in {**named, "other": rest}.items() if v > 0}
+
+
+def other_part_of(source, req):
+    """Money back on 'Other': the part that came back. Asked only when 'Other' has more than one part; a single part is taken by itself."""
+    if req.component != "other" or req.kind != "collection":
+        return {}
+    parts = other_parts(source)
+    if req.other_part and req.other_part not in parts:
+        raise HTTPException(400, "Ye hissa is receipt ki 'Other' katauti me nahi hai")
+    if not req.other_part and len(parts) > 1:
+        raise HTTPException(400, "Kaunsa hissa wapas aaya chuniye (royalty / cess / penalty / baaki)")
+    part = req.other_part or next(iter(parts), None)
+    if part and round(float(req.amount) * 100) > round(parts[part] * 100):
+        raise HTTPException(409, "Rakam us hisse se zyada hai jo is receipt me kata tha")
+    return {"other_part": part} if part else {}
+
+
 async def settle_receipt(receipt_id, req, user):
     source, events = await mutable_source(receipt_id, req, user)
     position = calculate_receipt(source, events, req.date)
     if money(req.amount) > money(position["balances"][req.component] + position["refund_pending"][req.component]):
         raise HTTPException(409, "Amount exceeds what is still pending for this deduction")
+    part = other_part_of(source, req)
     if any(e["reference"] == req.reference for e in events):
         raise HTTPException(409, "This settlement reference is already recorded")
     cash = req.amount if req.kind == "collection" else 0
@@ -223,7 +249,7 @@ async def settle_receipt(receipt_id, req, user):
     earned = bool(source.get("source_opening_balance_id")) and source.get("retention_basis") == "earned" and req.component == "retention"
     return await post_event(source, req, user, kind=req.kind, component=req.component, amount=req.amount,
         cash_amount=cash, bank_account_id=req.bank_account_id if cash else None,
-        revenue_amount=req.amount if req.kind == "collection" and not earned else 0, expense_amount=0, **({"earned_before": True} if earned else {}))
+        revenue_amount=req.amount if req.kind == "collection" and not earned else 0, expense_amount=0, **({"earned_before": True} if earned else {}), **part)
 
 
 async def reverse_event(receipt_id, event_id, req, user):

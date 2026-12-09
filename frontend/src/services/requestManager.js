@@ -125,7 +125,7 @@ async function sendWithBusyRetry(axiosInstance, config, isWrite) {
       const delays = isWrite ? BUSY_WRITE_DELAYS_MS : BUSY_READ_DELAYS_MS;
       if ((isWrite && (!keyed || recovery)) || error.response?.status !== 423 || attempt >= delays.length
           || config.signal?.aborted) throw error;
-      if (!isWrite) signalSaveStatus('pending', 'Figure update ho rahe hain…');
+      if (!isWrite) { config._busyRetried = true; signalSaveStatus('pending', 'Figure update ho rahe hain…'); }
       await new Promise(resolve => setTimeout(resolve, delays[attempt]));
     }
   }
@@ -168,7 +168,8 @@ export function managedRequest(axiosInstance, config) {
         if (isWrite) clearMasterCache();
         else if (mk) masterCache.set(mk, { at: Date.now(), response: copyResponse(response) });
       }
-      if (!String(config.url).includes('/auth/') && !String(config.url).includes('/business-commands')) {
+      // R-BUG-176: only the save itself, or the read that waited for it, clears "update ho rahe hain" (an unrelated quick read never does)
+      if ((isWrite || config._busyRetried) && !String(config.url).includes('/auth/') && !String(config.url).includes('/business-commands')) {
         signalSaveStatus('ready');
       }
       return response;

@@ -48,6 +48,7 @@ const Rest = ({ data }) => (
     <p>In wajahon se: kharcha <b><Money value={data.explained.kharcha} testId="milaan-explained-kharcha" /></b>, income <b><Money value={data.explained.income} testId="milaan-explained-income" /></b></p>
     <p>Baaki farak: kharcha <b><Money value={data.rest.kharcha} testId="milaan-rest-kharcha" /></b>, income <b><Money value={data.rest.income} testId="milaan-rest-income" /></b>, munafa <b><Money value={data.rest.profit} testId="milaan-rest-profit" /></b></p>
     <p className="text-xs text-slate-500">{data.not_in_file.count} entry In Audit nahi (cash / wallet) · {data.not_in_file.skipped} entry file me nahi ja sakti ({moneyText(data.not_in_file.skipped_amount)})</p>
+    {data.business.company_level && <p className="text-xs text-slate-500" data-testid="milaan-company-level">{data.business.company_level}</p>}
     <p className="text-xs text-slate-500" data-testid="milaan-note">{data.note}</p>
   </div>
 );

@@ -21,7 +21,7 @@ import { todayIST } from '../utils/istDate';
 import { KIND_LABEL, TdsChip, kindOf, rupees } from '../components/payments/TdsChip';
 import { PaymentPurposeFilter, purposeText } from '../components/payments/PaymentPurposePick';
 import { PaymentKindFilter } from '../components/payments/PaymentKindFilter';
-import { DepositRefundButton, canRefund } from '../components/payments/DepositRefundDialog';
+import { DepositDateButton, DepositRefundButton, canRefund } from '../components/payments/DepositRefundDialog';
 import { CheckStatusText } from '../components/checking/CheckStatusBadge';
 import { useRecentFirst } from '../hooks/useRecentFirst';
 import { RecentFirstButton } from '../components/RecentFirstButton';
@@ -165,6 +165,7 @@ const PaymentsPage = () => {
         <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}`); }}><CreditCard className="w-4 h-4" /></Button>
         {hasPermission('payment_edit') && r.source_module !== 'deposit_refund' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
         {hasPermission('payment_create') && canRefund(r) && <DepositRefundButton payment={r} onDone={loadPayments} />}
+        {!hasPermission('payment_create') && hasPermission('payment_edit') && canRefund(r) && <DepositDateButton payment={r} onDone={loadPayments} />}
       </div>
     )},
   ];

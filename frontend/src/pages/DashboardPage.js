@@ -99,10 +99,9 @@ const DashboardPage = () => {
       if (widgetRes.data.widgets) setVisibleWidgets(widgetRes.data.widgets);
       setUpdating(0);
     } catch (error) {
-      if (error?.response?.status === 423) {
-        setStats(null);
-        setUpdating(n => n + 1);
-      } else toast.error('Failed to load dashboard');
+      setStats(null);   // R-BUG-176: a failed refresh never leaves the earlier figures on screen as if current
+      if (error?.response?.status === 423) setUpdating(n => n + 1);
+      else { setUpdating(-1); toast.error('Failed to load dashboard'); }
     } finally {
       setLoading(false);
     }
@@ -110,7 +109,7 @@ const DashboardPage = () => {
 
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
   useEffect(() => {
-    if (!updating || updating > 6) return undefined;
+    if (updating <= 0 || updating > 6) return undefined;
     const timer = setTimeout(loadDashboard, 2500);
     return () => clearTimeout(timer);
   }, [updating, loadDashboard]);
@@ -145,8 +144,8 @@ const DashboardPage = () => {
       <div className={shell} style={{ colorScheme: tk.colorScheme }} data-testid="dashboard-page" data-mode={mode}>
         <HomeStyles /><RoyalBlackStyles />
         <div role="status" className="mx-auto mt-16 max-w-md rounded-3xl border border-amber-300 bg-amber-50 p-6 text-center text-amber-950" data-testid="dashboard-updating">
-          <p className="text-base font-bold">Figure update ho rahe hain…</p>
-          <p className="mt-1 text-sm">Abhi koi save chal raha hai. Purane figure nahi dikhaye ja rahe; kuch second me naye figure aa jayenge.</p>
+          <p className="text-base font-bold" data-testid="dashboard-updating-title">{updating < 0 ? 'Dashboard ke figure load nahi hue' : 'Figure update ho rahe hain…'}</p>
+          <p className="mt-1 text-sm">{updating < 0 ? 'Purane figure nahi dikhaye ja rahe. Dobara dekhein dabaiye.' : 'Abhi koi save chal raha hai. Purane figure nahi dikhaye ja rahe; kuch second me naye figure aa jayenge.'}</p>
           <button type="button" onClick={loadDashboard} disabled={loading} className="mt-4 rounded-full bg-amber-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-800 disabled:opacity-60" data-testid="dashboard-updating-retry">Dobara dekhein</button>
         </div>
       </div>

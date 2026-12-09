@@ -101,8 +101,12 @@ async def overdue(user, site_ids=None, party_id=None):
     """Every jama overdue today for the sites this person may see (optionally one party): count, amount, oldest first."""
     from jama_book import jama_rows
     from transaction_queries import site_scope
+    from ca_book.lens import of_any
     allowed = site_scope(user, site_ids).get("site_id", {}).get("$in")
     sites = allowed or await db.sites.distinct("id", {"company_id": user["company_id"]})
+    shared = (of_any(user) or {}).get("site_ids")
+    if shared:   # plan 10 Dec: a CA secret link sees only the overdue jama of the sites shared with it
+        sites = [s for s in sites if s in set(shared)]
     rows = [r for r in await jama_rows(user["company_id"], sites, today_ist()) if r["due_state"] == "overdue" and (not party_id or r["party_id"] == party_id)]
     rows.sort(key=lambda r: (-r["overdue_days"], r["date"]))
     return {"count": len(rows), "amount": money(sum(r["amount"] for r in rows)), "oldest_days": rows[0]["overdue_days"] if rows else 0,

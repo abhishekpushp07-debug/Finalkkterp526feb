@@ -27,17 +27,20 @@ async def main():
     out["2 cut journals: shape"] = dict(shapes)
     dep = [v for v in m.vouchers if v["head"] == "other_out" and "Salary TDS" in v["narration"]]
     out["3 deposits / cancels: shape"] = dict(Counter((v["type"], tuple(sorted((n, x > 0) for n, x in maker_peek.names(m, v) if n == "TDS Payable"))) for v in dep))
-    from ca_book.tally import first_paid
-    paid = await first_paid(m.cid, "2025-04-01", END)   # owner 10 Dec: only a slip whose salary was paid has its TDS Journal (on the first payment day)
-    expect = money(sum(salary_tds.slip_tds(s) for s in maker_peek.sync.salary_slips.find({"company_id": m.cid, "id": {"$in": list(paid)}, "deductions.code": "salary_tds"})))
+    from ca_book.tally import tds_events
+    events, _ = await tds_events(m.cid, "2025-04-01", END)   # plan 10 Dec: booked on the In Audit payment day, opposite on its reversal day
+    tds = {s["id"]: salary_tds.slip_tds(s) for s in maker_peek.sync.salary_slips.find({"company_id": m.cid, "id": {"$in": list(events)}, "deductions.code": "salary_tds"})}
+    expect = money(sum(tds[k] * sign for k, rows in events.items() if k in tds for _, sign, _ in rows))
+    signed = lambda v: sum(x for n, x in maker_peek.names(m, v) if n == "Salary")  # noqa: E731
+    days = {(k, d) for k, rows in events.items() for d, _, _ in rows}
     slips = {v["entry_id"][len("tdscut-"):len("tdscut-") + 36] for v in cuts}   # a multi-site slip = one share journal per site
-    out["4 cut total = TDS of the paid slips, each on its first payment day"] = (money(sum(v["amount"] for v in cuts)) == expect, len(slips),
-                                                                              all(v["date"] == paid[v["entry_id"][7:43]] for v in cuts))
+    out["4 cut total = TDS of the paid slips (booked − reversed), each on an In Audit payment / reversal day"] = (
+        money(sum(signed(v) for v in cuts)) == expect, len(slips), all((v["entry_id"][7:43], v["date"]) in days for v in cuts))
     numbers = Counter(v["number"] for v in cuts)
     out["4b every cut journal has its own number"] = (len(numbers) == len(cuts), len(cuts))
     salary_side = sum(round(x * 100) for v in cuts + dep for n, x in maker_peek.names(m, v) if n == "TDS Payable")
     dep_net = sum(round(x * 100) for v in dep for n, x in maker_peek.names(m, v) if n == "TDS Payable")
-    out["5 TDS Payable (salary vouchers) = cut − deposited"] = money(-salary_side / 100) == money(sum(v["amount"] for v in cuts) - dep_net / 100)
+    out["5 TDS Payable (salary vouchers) = cut − deposited"] = money(-salary_side / 100) == money(sum(signed(v) for v in cuts) - dep_net / 100)
     out["6 Salary ledger has no TDS-deposit voucher"] = not any("Salary" in [n for n, _ in maker_peek.names(m, v)] for v in dep)
     return out
 

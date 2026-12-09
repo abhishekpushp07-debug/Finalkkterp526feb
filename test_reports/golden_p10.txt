@@ -1,0 +1,10 @@
+DA2698 SAME  224 ms
+FU1750 SAME  309 ms
+JO2026 SAME  484 ms
+NI0901 SAME  182 ms
+PR1212 SAME  178 ms
+ST7301 TEST-WRITES {'revenue_gross': (83200.0, 183200.0), 'cost_total_expense': (9514257.12, 9560801.43), 'profit_net': (-9401009.12, -9347253.43), 'total_party_dues': (11402947.42, 11399424.11)} 802 ms
+TE2520 SAME  166 ms
+TE2571 SAME  179 ms
+WA2606 TEST-WRITES {'cost_total_expense': (49997.75, 50000.75), 'profit_net': (-48997.75, -49000.75), 'total_party_dues': (75775.86, 74375.86)} 667 ms
+REGRESSIONS []

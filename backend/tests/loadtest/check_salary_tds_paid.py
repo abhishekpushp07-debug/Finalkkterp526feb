@@ -51,7 +51,7 @@ async def main():
     out["2 first payment: Journal on that day, full TDS (site shares add up)"] = (p1.status_code, {d for d, _ in after1} == {D1},
                                                                                 round(sum(a for _, a in after1), 2) == round(tds, 2), len(after1))
     out["3 second payment: same day, no second Journal"] = (p2.status_code, after2 == after1)
-    out["4 first payment reversed: Journal moves to the next live payment"] = (rv.status_code, {d for d, _ in after3} == {D2}, round(sum(a for _, a in after3), 2) == round(tds, 2))
+    out["4 first payment reversed while the second is still live: the first day stays, nothing else (plan 10 Dec)"] = (rv.status_code, after3 == after1)
     os.environ["FLAG_SALARY_TDS_TALLY_V1"] = "DISABLED"
     try:
         m = await maker_peek.maker()

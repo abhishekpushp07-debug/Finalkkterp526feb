@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Undo2 } from 'lucide-react';
+import { CalendarClock, Undo2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -55,7 +55,7 @@ const RefundForm = ({ payment, banks, form, setForm }) => (
   </div>
 );
 
-export const DepositRefundDialog = ({ payment, open, onClose, onDone }) => {
+export const DepositRefundDialog = ({ payment, open, onClose, onDone, canMove = true }) => {
   const [pos, setPos] = useState(null);
   const [banks, setBanks] = useState([]);
   const [form, setForm] = useState({ refund_date: '', amount: '', bank_account_id: '', remarks: '' });
@@ -107,20 +107,33 @@ export const DepositRefundDialog = ({ payment, open, onClose, onDone }) => {
           <div className="space-y-3">
             <Position pos={pos} />
             <DepositReturnDate payment={payment} pos={pos} onSaved={() => setTick(n => n + 1)} />
-            <Modes mode={mode} setMode={m => { setMode(m); setError(''); }} />
-            {mode === 'zabt' ? <ForfeitForm payment={payment} form={zabt} setForm={setZabt} /> : <RefundForm payment={payment} banks={banks} form={form} setForm={setForm} />}
+            {canMove && <Modes mode={mode} setMode={m => { setMode(m); setError(''); }} />}
+            {canMove && (mode === 'zabt' ? <ForfeitForm payment={payment} form={zabt} setForm={setZabt} /> : <RefundForm payment={payment} banks={banks} form={form} setForm={setForm} />)}
             <ForfeitList payment={payment} rows={pos.forfeits} onDone={() => setTick(n => n + 1)} />
           </div>
         ) : !error && <p className="text-sm text-slate-500" data-testid="deposit-refund-loading">Loading…</p>}
         {error && <p role="alert" className="text-sm text-red-700 break-words" data-testid="deposit-refund-error">{error}</p>}
         <DialogFooter>
           <Button variant="outline" disabled={saving} onClick={onClose} data-testid="deposit-refund-close">Band karein</Button>
-          <Button onClick={save} data-access-permission="finance.payment.create" disabled={saving || !pos || pos.left <= 0} className="bg-emerald-700 hover:bg-emerald-800" data-testid="deposit-refund-save">
+          {canMove && <Button onClick={save} data-access-permission="finance.payment.create" disabled={saving || !pos || pos.left <= 0} className="bg-emerald-700 hover:bg-emerald-800" data-testid="deposit-refund-save">
             {saving ? 'Saving…' : mode === 'zabt' ? 'Zabt save karein' : 'Wapsi save karein'}
-          </Button>
+          </Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+};
+
+// R-BUG-181: a payment editor without the create right still opens the jama to see / change its return date (no refund or zabt there).
+export const DepositDateButton = ({ payment, onDone }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="ghost" title="Wapsi ki tareekh" onClick={e => { e.stopPropagation(); setOpen(true); }} data-testid={`deposit-date-btn-${payment.id}`}>
+        <CalendarClock className="w-4 h-4 text-slate-600" />
+      </Button>
+      {open && <span onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}><DepositRefundDialog payment={payment} open={open} canMove={false} onClose={() => setOpen(false)} onDone={() => { setOpen(false); onDone(); }} /></span>}
+    </>
   );
 };
 

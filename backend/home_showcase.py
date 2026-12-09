@@ -33,7 +33,27 @@ async def cash(user):
     return {"value": s["cash_out"], "entries": s["entries"], "date": today}
 
 
+_flying = {}
+
+
 async def figures(user):
+    """One calculation per person + rights + save revision at a time: a second open while the first (or the after-save
+    background read) is still counting waits for that same answer instead of counting again (switch SHOWCASE_SHARE_V1)."""
+    import json
+    from cache import _versioned
+    from feature_flags import flag_mode
+    key = _versioned("showcase|" + json.dumps([user["company_id"], user.get("id"), sorted(user.get("permission_keys") or []),
+                                               sorted(user.get("assigned_site_ids") or []), bool(user.get("is_owner")), bool(user.get("is_super_admin"))]))
+    if key is None or flag_mode("SHOWCASE_SHARE_V1", user["company_id"]) != "new":
+        return await _figures(user)
+    task = _flying.get(key)
+    if task is None:
+        task = _flying[key] = asyncio.ensure_future(_figures(user))
+        task.add_done_callback(lambda _done: _flying.pop(key, None))
+    return await asyncio.shield(task)
+
+
+async def _figures(user):
     from feature_flags import flag_mode
     from universal_book import positions
     if flag_mode("SHOWCASE_SHARE_V1", user["company_id"]) == "new":

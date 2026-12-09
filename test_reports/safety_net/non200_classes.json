@@ -1,0 +1,750 @@
+{
+ "ST7301": [
+  {
+   "url": "/api/bills/{bill_id}/source-challan?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Yeh bill kisi challan se nahi bana",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/bills/{bill_id}/source-challan?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Yeh bill kisi challan se nahi bana",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/budget/monthly?as_of=2026-12-31&month=2026-11",
+   "status_then": 400,
+   "status_now": 400,
+   "detail": "month must be YYYY-MM-DD (use 1st of month)",
+   "class": "refused: needs a different input",
+   "why": "The screen always sends the missing / matching input; the capture's generic query does not"
+  },
+  {
+   "url": "/api/ceo/alerts?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/audit-log?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/broadcasts/inbox/{company_id}?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/broadcasts?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/companies?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/activity?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/audit-log?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/bills?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/challans?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/expenses?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/govt-receipts?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/kpis?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/payments?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/overview?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/reports/feature-flags?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/reports/shadow-metrics?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/support/stats?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/support/tickets?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/company/logo/image?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No company logo",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/fee-register/agreements/{agreement_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Agreement nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/fee-register/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/fee-register/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/fee-register/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/govt-demand/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/govt-demand/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/govt-demand/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/govt-receipts/{receipt_id}/position?as_of=2026-12-31",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Use a version2 original receipt; historical classifications need reviewed reconciliation",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/govt-receipts/{receipt_id}/position?as_of=2026-12-31",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Use a version2 original receipt; historical classifications need reviewed reconciliation",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/kiraya-register/agreements/{agreement_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Agreement nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/kiraya-register/agreements/{agreement_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Agreement nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/labour-register/subcontract-bills/billable?party_id=0014497b-9e84-4c8e-953e-fda146f37836&site_id=19d839b6-160b-4059-a39b-fbf5d0488528",
+   "status_then": 400,
+   "status_now": 400,
+   "detail": "Contractor chuniye (supplier, staff aur lender register me nahi aate)",
+   "class": "refused: needs a different input",
+   "why": "The screen always sends the missing / matching input; the capture's generic query does not"
+  },
+  {
+   "url": "/api/labour-register/subcontracts/statement/{party_id}?date_from=2026-04-01&date_to=2026-12-31",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "In filters me is subcontractor ka koi subcontract nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/labour-register/subcontracts/statement/{party_id}?date_from=2026-04-01&date_to=2026-12-31",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "In filters me is subcontractor ka koi subcontract nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/labour-register/subcontracts/statement/{party_id}?date_from=2026-04-01&date_to=2026-12-31",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "In filters me is subcontractor ka koi subcontract nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/loans/{loan_id}/interest-entries?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Loan not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/loans/{loan_id}/interest-entries?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Loan not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/loans/{loan_id}/interest-entries?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Loan not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/payments/{payment_id}/deposit-position?",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Yeh payment Jama nahi hai; wapsi sirf Jama ki hoti hai",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/payments/{payment_id}/deposit-position?",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Yeh payment Jama nahi hai; wapsi sirf Jama ki hoti hai",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/payments/{payment_id}/deposit-position?",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Yeh payment Jama nahi hai; wapsi sirf Jama ki hoti hai",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/roznamcha/transfer/{transfer_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Transfer not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/roznamcha/transfer/{transfer_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Transfer not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/roznamcha/transfer/{transfer_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Transfer not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/seed/golden-v1/report?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "Test tools are switched off on this server. Real company data is never seeded or test-run here.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/simple-reports/people/transactions?date_from=2026-04-01&date_to=2026-12-31",
+   "status_then": 400,
+   "status_now": 400,
+   "detail": "Select a party type or up to 200 parties for one register",
+   "class": "refused: needs a different input",
+   "why": "The screen always sends the missing / matching input; the capture's generic query does not"
+  },
+  {
+   "url": "/api/site-photos/{site_id}/certificate?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No photo of this site has been through the delete yet",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/site-photos/{site_id}/certificate?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No photo of this site has been through the delete yet",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/site-photos/{site_id}/certificate?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No photo of this site has been through the delete yet",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/site-photos/{site_id}/certificate?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No photo of this site has been through the delete yet",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/site-photos/{site_id}/certificate?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No photo of this site has been through the delete yet",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  }
+ ],
+ "WA2606": [
+  {
+   "url": "/api/bills/{bill_id}/source-challan?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Yeh bill kisi challan se nahi bana",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/budget/monthly?as_of=2026-12-31&month=2026-11",
+   "status_then": 400,
+   "status_now": 400,
+   "detail": "month must be YYYY-MM-DD (use 1st of month)",
+   "class": "refused: needs a different input",
+   "why": "The screen always sends the missing / matching input; the capture's generic query does not"
+  },
+  {
+   "url": "/api/ceo/alerts?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/audit-log?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/broadcasts/inbox/{company_id}?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/broadcasts?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/companies?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/activity?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/audit-log?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/bills?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/challans?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/expenses?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/govt-receipts?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/kpis?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/company/{company_id}/payments?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/overview?from_date=2026-04-01&to_date=2026-12-31",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/reports/feature-flags?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/reports/shadow-metrics?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/support/stats?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/ceo/support/tickets?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "CEO access only. Unauthorized.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/company/logo/image?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No company logo",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/fee-register/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/fee-register/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/fee-register/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/govt-demand/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/govt-demand/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/govt-demand/entries/{bill_id}?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Entry nahi mili",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/labour-register/subcontract-bills/billable?party_id=041622e3-281b-4a34-9a27-5acb915dd865&site_id=776830be-c00a-43b3-818a-ddc1ecca3746",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Is site par is subcontractor ka koi Subcontract nahi",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/labour-register/subcontracts/statement/{party_id}?date_from=2026-04-01&date_to=2026-12-31",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "In filters me is subcontractor ka koi subcontract nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/labour-register/subcontracts/statement/{party_id}?date_from=2026-04-01&date_to=2026-12-31",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "In filters me is subcontractor ka koi subcontract nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/labour-register/subcontracts/statement/{party_id}?date_from=2026-04-01&date_to=2026-12-31",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "In filters me is subcontractor ka koi subcontract nahi mila",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/loans/{loan_id}/interest-entries?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Loan not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/loans/{loan_id}/interest-entries?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Loan not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/loans/{loan_id}/interest-entries?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "Loan not found",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/payments/{payment_id}/deposit-position?",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Yeh payment Jama nahi hai; wapsi sirf Jama ki hoti hai",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/payments/{payment_id}/deposit-position?",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Yeh payment Jama nahi hai; wapsi sirf Jama ki hoti hai",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/payments/{payment_id}/deposit-position?",
+   "status_then": 409,
+   "status_now": 409,
+   "detail": "Yeh payment Jama nahi hai; wapsi sirf Jama ki hoti hai",
+   "class": "refused: not that kind of entry",
+   "why": "Asked for a jama / receipt position of an entry that is not an original jama / receipt"
+  },
+  {
+   "url": "/api/seed/golden-v1/report?",
+   "status_then": 403,
+   "status_now": 403,
+   "detail": "Test tools are switched off on this server. Real company data is never seeded or test-run here.",
+   "class": "refused: CEO / platform only",
+   "why": "Company owner is not the platform CEO: refusing is correct"
+  },
+  {
+   "url": "/api/site-photos/{site_id}/certificate?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No photo of this site has been through the delete yet",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  },
+  {
+   "url": "/api/site-photos/{site_id}/certificate?",
+   "status_then": 404,
+   "status_now": 404,
+   "detail": "No photo of this site has been through the delete yet",
+   "class": "not found: nothing of that kind for the sample id",
+   "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
+  }
+ ]
+}

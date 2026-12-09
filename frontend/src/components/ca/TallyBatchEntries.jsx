@@ -7,13 +7,21 @@ import { problem } from './caApi';
 
 const TONE = t => (t.includes('Sudhaar') ? 'text-rose-800' : t.startsWith('Tally me hai') ? 'text-emerald-800' : t.startsWith('File') ? 'text-amber-800' : 'text-slate-600');
 
-const Row = ({ r, i }) => (
-  <tr className="border-t border-slate-100 align-top" data-testid={`tally-batch-entry-${i}`}>
+const Sent = ({ r, i }) => (r.legacy ? (
+  <td colSpan={5} className="px-2 py-1.5 italic text-slate-500" data-testid={`tally-batch-entry-${i}-legacy`}>Purana batch — bheja tab ki details save nahi thi</td>
+) : (
+  <>
     <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">{fmt(r.date, 'date')}</td>
     <td className="px-2 py-1.5">{r.section}</td>
     <td className="px-2 py-1.5">{r.number || '—'}</td>
     <td className="px-2 py-1.5">{r.party || '—'}</td>
     <td className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums">{fmt(r.amount, 'rupee')}</td>
+  </>
+));
+
+const Row = ({ r, i }) => (
+  <tr className="border-t border-slate-100 align-top" data-testid={`tally-batch-entry-${i}`}>
+    <Sent r={r} i={i} />
     <td className="break-all px-2 py-1.5 font-mono text-[10px] text-slate-500">{r.voucher_id}</td>
     <td className={`px-2 py-1.5 font-semibold ${TONE(r.today)}`} data-testid={`tally-batch-entry-${i}-today`}>{r.today}</td>
   </tr>

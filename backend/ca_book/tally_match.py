@@ -21,8 +21,9 @@ LINES = {
     "te_back": ("Time Extension rok wapas mila", "Income (us din)", "'Time Extension Held' asset kam", "income", 1),
     "te_zabt": ("Time Extension rok zabt", "Koi badlaav nahi", "Penalty kharcha", "kharcha", -1),
     "retention_back": ("Retention wapas mila", "Income (us din)", "Retention asset kam", "income", 1),
-    "salary_tds_cut": ("Salary TDS kata (pehli salary payment ke din)", "Salary kharcha jab TDS jama ho", "Salary kharcha / TDS Payable", "kharcha", -1),
+    "salary_tds_cut": ("Salary TDS kata (In Audit salary payment ke din; payment ulti ho to ulta)", "Salary kharcha jab TDS jama ho", "Salary kharcha / TDS Payable", "kharcha", -1),
     "salary_tds_jama": ("Salary TDS jama kiya", "Salary kharcha (TDS jama)", "TDS Payable kam", "kharcha", 1),
+    "salary_tds_outside": ("Salary TDS: payment Audit me nahi", "Salary kharcha (business me)", "Journal nahi bana (payment Tally file me nahi)", "kharcha", 0),
     "tax_paid": ("Tax payment (Income Tax / GST)", "Kharcha 'Tax'", "Advance Tax / GST Cash (asset)", "kharcha", 1),
     "tax_refund": ("Tax refund (Income Tax / GST)", "Other income", "Advance Tax / GST Cash kam", "income", 1),
     "govt_cut": ("Govt receipt se TDS / GST kata", "Kharcha (us din)", "TDS / GST Receivable (asset)", "kharcha", 1),
@@ -75,7 +76,7 @@ class Match(Maker):
             if part in ("retention", "time_extension"):
                 return [("retention_back" if part == "retention" else "te_back", a)]
             if part == "other":
-                return [] if self.refund_part(source) == "penalty_refund" else [("other_back", a)]   # penalty money back: income on both sides
+                return [] if self.refund_part(source, doc.get("other_part")) == "penalty_refund" else [("other_back", a)]   # penalty money back: income on both sides
             return [("deduction_back", a)]
         held = (doc.get("time_extension_charge") or 0) if is_held(doc) else 0
         return [("govt_income", (row.get("gross") or 0) - (row.get("retention") or 0) - held), ("govt_cut", (row.get("tds") or 0) + (row.get("gst") or 0))]
@@ -103,11 +104,15 @@ def limited(user):
     return bool((of_any(user) or {}).get("site_ids")) or (bool(user.get("assigned_site_ids")) and not (user.get("is_owner") or user.get("is_admin")))
 
 
+COMPANY_LEVEL = "Company-level kharcha (jo kisi site ka nahi, jaise bina site ki salary ya loan byaaj) is Milaan me nahi gina gaya"
+
+
 def site_business(data, sites):
     rows = [r for r in data["site_table"] if r.get("site_id") in sites]
-    kharcha, profit = sum(paise(r.get("total_expense")) for r in rows), sum(paise(r.get("status_value")) for r in rows)
+    fd = paise((data.get("profit_components") or {}).get("fd_loss"))   # R-BUG-186: these sites' own FD principal loss (read for these sites only)
+    kharcha, profit = sum(paise(r.get("total_expense")) for r in rows) + fd, sum(paise(r.get("status_value")) for r in rows) - fd
     return {"kharcha": money(kharcha / 100), "income": money((kharcha + profit) / 100), "profit": money(profit / 100), "sites_only": True,
-            "salary_paid_rule": business(data)["salary_paid_rule"]}
+            "fd_loss": money(fd / 100), "company_level": COMPANY_LEVEL, "salary_paid_rule": business(data)["salary_paid_rule"]}
 
 
 async def business_of(user, start, end, sites):
@@ -123,6 +128,8 @@ async def build(user, start, end, site_ids=None):
     need(user, "view")
     start, end, site_ids = apply(of_any(user), start, end, site_ids)   # same scope however it is called
     match = await Match(user, start, end, site_ids).load()
+    if match.tds_outside[0]:
+        match.lines["salary_tds_outside"] = list(match.tds_outside)   # only shown: it moves no figure (sign 0)
     biz = await business_of(user, start, end, match.book.sites)
     tally_kharcha, tally_income = match.totals()
     lines, effect = [], {"kharcha": 0, "income": 0}

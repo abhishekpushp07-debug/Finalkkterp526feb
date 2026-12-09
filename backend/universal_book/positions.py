@@ -5,6 +5,7 @@ so a party's balance here is its ledger closing. On top, it keeps what a party p
 show: month-wise billed / paid and the last bill / payment dates. No ledger row is ever listed.
 """
 import asyncio
+import logging
 from collections import defaultdict
 from contextvars import ContextVar
 from datetime import date, timedelta
@@ -42,6 +43,8 @@ def note_rows(info, rows, start, end):
 
 
 SHARED = ContextVar("positions_shared", default=None)
+FAST = {"compared": 0, "mismatch": 0}
+log = logging.getLogger(__name__)
 
 
 async def collect(user, start, end, site_ids=None, party_types=None, party_ids=None, keep_empty=False):
@@ -92,6 +95,8 @@ async def fresh_collect(user, start, end, site_ids=None, party_types=None, party
             warnings += warns
 
     gate, previous = asyncio.Semaphore(8), (date.fromisoformat(start) - timedelta(days=1)).isoformat()
+    from feature_flags import flag_mode
+    mode, beginning = flag_mode("POSITIONS_FAST_V1", user["company_id"]), start <= "1900-01-01"
 
     def whole(party, ledger):
         if not ledger.get("entries_complete", True):
@@ -120,10 +125,24 @@ async def fresh_collect(user, start, end, site_ids=None, party_types=None, party
         return (whole(party, staff_statement(user, party, start, end, requested, src, limit=10000)),
                 whole(party, staff_statement(user, party, None, previous, requested, sources_until(src, previous), limit=10000)))
 
+    async def from_beginning(party):
+        """Speed pocket 7a (POSITIONS_FAST_V1): from the very beginning there is nothing before the period, so the 'before' statement is
+        not read again; its opening is the period's own opening (SHADOW reads both and compares)."""
+        period = await fetch(party, start, end)
+        if mode == "new":
+            return period, {"entries": [], "summary": {"opening_balance": period["summary"]["opening_balance"]}}
+        prior = await fetch(party, None, previous)
+        if prior["entries"] or money(prior["summary"]["opening_balance"]) != money(period["summary"]["opening_balance"]):
+            FAST["mismatch"] += 1
+            log.warning("POSITIONS_FAST|shadow mismatch party=%s", party["id"])
+        FAST["compared"] += 1
+        return period, prior
+
     async def one(party):
         async with gate:
             try:
                 period, prior = (await staff_pair(party) if party.get("party_type") == "staff"
+                                 else await from_beginning(party) if beginning and mode != "old"
                                  else await asyncio.gather(fetch(party, start, end), fetch(party, None, previous)))
             except HTTPException as error:
                 if error.status_code == 403:

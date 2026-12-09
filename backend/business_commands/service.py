@@ -258,6 +258,8 @@ def command_handler(fn, raw_db):
             from cache import report_cache
             await report_cache.invalidate_company(cid)
             await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+            import prewarm
+            prewarm.after_save(cid)   # speed pocket 7c: the screens opened lately are made ready again in the background
         except Exception:
             # The save is committed (state "succeeded"): it must answer success, or a retry with a fresh key would save it twice.
             # Pending counters stay marked for the A12 repair, caches follow the bumped revision, a left lock is cleared as terminal.

@@ -7,10 +7,13 @@ import { Input } from '../ui/input';
 import { walletApi, errorText } from '../wallet/factoryCashApi';
 import { todayIST } from '../../utils/istDate';
 
+const when = at => { const d = new Date(at); return Number.isNaN(d.getTime()) ? String(at || '') : d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }); };
+
+// R-BUG-182: every change, newest first, with the day and the time it was made.
 const History = ({ rows }) => rows.length > 0 && (
-  <ul className="mt-2 space-y-0.5 text-[11px] text-slate-500" data-testid="deposit-return-history">
-    {rows.slice(-5).reverse().map((h, i) => (
-      <li key={`${h.at}-${i}`} data-testid={`deposit-return-history-${i}`}>{String(h.at).slice(0, 10)} · {h.by_name || '—'}: {h.from || 'pata nahi'} → {h.to || 'pata nahi'}{h.note ? ` · ${h.note}` : ''}</li>
+  <ul className="mt-2 max-h-40 space-y-0.5 overflow-auto text-[11px] text-slate-500" data-testid="deposit-return-history">
+    {[...rows].reverse().map((h, i) => (
+      <li key={`${h.at}-${i}`} data-testid={`deposit-return-history-${i}`}>{when(h.at)} · {h.by_name || '—'}: {h.from || 'pata nahi'} → {h.to || 'pata nahi'}{h.note ? ` · ${h.note}` : ''}</li>
     ))}
   </ul>
 );

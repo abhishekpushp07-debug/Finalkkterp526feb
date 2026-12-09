@@ -77,6 +77,7 @@ class GovtReceiptEdit(GovtReceiptRequest):
 
 class RaBillGst(ReceiptInput):
     ra_bill_gst: float | None = None
+    ra_gst_rate: Optional[float] = Field(None, gt=0, le=100)   # R-BUG-185: the % the detail card used (blank = a typed GST amount)
 
 
 class ReceiptAction(ReceiptInput):
@@ -97,6 +98,7 @@ class DeductionSettlement(ReceiptAction):
     kind: Literal["collection", "writeoff"]
     amount: float = Field(gt=0)
     bank_account_id: Optional[str] = None
+    other_part: Optional[Literal["labour_cess", "royalty", "penalty", "other"]] = None   # plan 10 Dec: which part of 'Other' came back
 
 
 class ReceiptResult(BaseModel):

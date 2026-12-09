@@ -331,8 +331,13 @@ const CompanyReportPage = () => {
   const [partBDrill, setPartBDrill] = useState(null);
   const [askedDrill, setAskedDrill] = useState(() => new URLSearchParams(window.location.search).get('drill'));   // pocket 4: Dashboard card opens the Jama Book
   useEffect(() => {
-    if (askedDrill === 'jama_outstanding' && data) { setPartBDrill({ field: askedDrill, siteId: null, siteName: 'All Sites' }); setAskedDrill(null); }
-  }, [askedDrill, data]);
+    if (askedDrill === 'jama_outstanding' && data) {   // R-BUG-179: the sites the Dashboard card was showing
+      const asked = new URLSearchParams(window.location.search).get('sites') || '';
+      const one = asked && !asked.includes(',') ? (sites || []).find(s => s.id === asked) : null;
+      setPartBDrill({ field: askedDrill, siteId: asked || null, siteName: !asked ? 'All Sites' : one ? one.name : `${asked.split(',').length} sites` });
+      setAskedDrill(null);
+    }
+  }, [askedDrill, data, sites]);
   const [ruleBusy, setRuleBusy] = useState(false);
   const [ruleV26Busy, setRuleV26Busy] = useState(false);
   const [printing, setPrinting] = useState(false);

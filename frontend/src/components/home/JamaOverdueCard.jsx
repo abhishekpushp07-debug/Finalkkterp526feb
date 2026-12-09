@@ -1,26 +1,42 @@
 // Plan 10 Dec pocket 4: overdue jama — the Dashboard card (opens the Jama Book) and the party page line. Sirf jaankari, kisi jod mein nahi.
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, CalendarX2 } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowRight, CalendarX2, RotateCw } from 'lucide-react';
 import axios from '../../services/managedAxios';
 import { formatCurrency } from '../../services/api';
 
 const useOverdue = params => {
-  const [data, setData] = useState(null);
+  const [state, setState] = useState({ data: null, failed: false });
+  const [turn, setTurn] = useState(0);
   const key = JSON.stringify(params);
   useEffect(() => {
     if (key === 'null') return undefined;
     let live = true;
-    axios.get('/api/deposits/overdue', { params: JSON.parse(key), _cancelGroup: 'jama-overdue' }).then(r => live && setData(r.data)).catch(() => live && setData(null));
+    setState(s => ({ ...s, failed: false }));
+    axios.get('/api/deposits/overdue', { params: JSON.parse(key), _cancelGroup: 'jama-overdue' })
+      .then(r => live && setState({ data: r.data, failed: false }))
+      .catch(e => live && e?.code !== 'ERR_CANCELED' && setState({ data: null, failed: true }));   // R-BUG-188: a failed read says so
     return () => { live = false; };
-  }, [key]);
-  return data;
+  }, [key, turn]);
+  return { ...state, retry: useCallback(() => setTurn(n => n + 1), []) };
 };
 
+const Failed = ({ retry, testId, style, className }) => (
+  <div role="alert" className={className} style={style} data-testid={`${testId}-failed`}>
+    <span>Overdue jama ki jaankari load nahi hui.</span>
+    <button type="button" onClick={retry} data-testid={`${testId}-retry`}
+      className="ml-2 inline-flex items-center gap-1 rounded-full border border-rose-300 bg-white px-2.5 py-0.5 text-xs font-bold text-rose-800 transition-colors hover:bg-rose-50">
+      <RotateCw className="h-3 w-3" />Dobara dekhein
+    </button>
+  </div>
+);
+
 export const JamaOverdueCard = ({ tk, siteIds, navigate }) => {
-  const data = useOverdue(siteIds.length ? { site_ids: siteIds.join(',') } : {});
+  const { data, failed, retry } = useOverdue(siteIds.length ? { site_ids: siteIds.join(',') } : {});
+  if (failed) return <Failed retry={retry} testId="home-jama-overdue" style={{ padding: '12px 18px', borderRadius: 20, fontSize: 13, color: '#9f1239', border: '1px solid rgba(225,29,72,0.28)', background: tk.surface }} />;
   if (!data?.count) return null;
+  const where = siteIds.length ? `&sites=${encodeURIComponent(siteIds.join(','))}` : '';   // R-BUG-179: the Jama Book opens on the same sites
   return (
-    <button type="button" onClick={() => navigate('/company-report?drill=jama_outstanding')} data-testid="home-jama-overdue-card" className="sp-rise sp-press"
+    <button type="button" onClick={() => navigate(`/company-report?drill=jama_outstanding${where}`)} data-testid="home-jama-overdue-card" className="sp-rise sp-press"
       style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', width: '100%', textAlign: 'left', padding: '14px 18px', borderRadius: 20, cursor: 'pointer',
         background: `linear-gradient(100deg, rgba(225,29,72,${tk.mode === 'dark' ? 0.16 : 0.08}), rgba(225,29,72,0) 70%), ${tk.surface}`, border: '1px solid rgba(225,29,72,0.28)' }}>
       <CalendarX2 style={{ width: 18, height: 18, color: '#be123c', flexShrink: 0 }} />
@@ -34,12 +50,18 @@ export const JamaOverdueCard = ({ tk, siteIds, navigate }) => {
 };
 
 export const PartyJamaOverdue = ({ partyId }) => {
-  const data = useOverdue(partyId ? { party_id: partyId } : null);
-  if (!partyId || !data?.count) return null;
+  const { data, failed, retry } = useOverdue(partyId ? { party_id: partyId } : null);
+  if (!partyId) return null;
+  if (failed) return <Failed retry={retry} testId="party-jama-overdue" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-900" />;
+  if (!data?.count) return null;
   return (
     <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-900" data-testid="party-jama-overdue">
       <b data-testid="party-jama-overdue-count">{data.count} jama overdue</b> · {formatCurrency(data.amount)} · sabse purana {data.oldest_days} din
-      <span className="mt-1 block text-[11px] text-rose-800">{data.rows.slice(0, 3).map(r => `${r.reference} (${r.kind}) ${r.due_text}`).join(' · ')}</span>
+      <ul className="mt-1 space-y-0.5 text-[11px] text-rose-800" data-testid="party-jama-overdue-list">
+        {data.rows.map((r, i) => (   // R-BUG-180: every overdue jama with its own remaining amount
+          <li key={`${r.reference}-${i}`} data-testid={`party-jama-overdue-row-${i}`}>{r.reference} ({r.kind}) · baaki <b>{formatCurrency(r.amount)}</b> · {r.due_text}</li>
+        ))}
+      </ul>
     </div>
   );
 };

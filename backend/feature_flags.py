@@ -219,6 +219,8 @@ FLAG_REGISTRY: dict = {
     "SALARY_TDS_TALLY_V1":            ("ENABLED",  "Owner 10 Dec: the CA Tally file has a Salary TDS Journal (Salary Dr / TDS Payable Cr) on the day the slip's salary is first paid. Business books never change. DISABLED = no Salary TDS Journal", "2026-12-10"),
     "DUES_BOOK_CACHE_V1":             ("ENABLED",  "Speed: the Dues & Advance Book (and the Home dues card) answer is kept for 3 minutes per person + filters; any save in the company makes a fresh one (key carries the save revision). SHADOW = answer fresh, compare with the kept copy", "2026-12-10"),
     "SHOWCASE_SHARE_V1":              ("ENABLED",  "Speed: on the Home showcase the insights and dues figures read the same party positions once per request (same function, same moment); DISABLED/SHADOW = each reads its own", "2026-12-10"),
+    "POSITIONS_FAST_V1":              ("ENABLED",  "Speed after a save: party positions from the very beginning (Dues Book, Dues card, Home) read each lender / other ledger once instead of twice (nothing exists before the beginning). SHADOW = read both and compare", "2026-12-10"),
+    "PREWARM_V1":                     ("CANARY",   "Speed after a save: the Home / Dues Book / Company Analysis reads opened in the last 20 minutes are asked again in the background through the app's own front door, so the next open is ready. SHADOW/DISABLED = not asked", "2026-12-10"),
     "ONE_TRIP_ACCESS_V1":             ("ENABLED",   "Speed: user + grants + Emergency Lock + read revision + save lock read in one database command per request (was five); same rows, same checks", "2026-12-11"),
 }
 
@@ -272,13 +274,14 @@ def flag_mode(flag_name: str, company_id: str = None) -> str:
     if state == "SHADOW":
         return "shadow"
     if state == "CANARY":
-        if flag_name in CANARY_COUNT:   # owner 9 Dec: a fixed number of companies, picked once at server start
+        if flag_name in CANARY_COUNT or flag_name in CANARY_CODES:   # owner 9 Dec: a fixed set of companies, picked once at server start
             return "new" if company_id in _canary_sets.get(flag_name, ()) else "old"
         return "new" if company_id and _rank(flag_name, company_id) % 100 < 20 else "old"
     return "old"
 
 
 CANARY_COUNT = {"REPORT_LANE_V1": 20}
+CANARY_CODES = {"PREWARM_V1": ("ST7301", "WA2606")}   # plan 10 Dec: a new speed step first runs only for the two test companies
 _canary_sets = {}
 
 
@@ -293,6 +296,8 @@ async def load_canary_sets(db):
     for flag_name, count in CANARY_COUNT.items():
         _canary_sets[flag_name] = frozenset(sorted(ids, key=lambda cid: _rank(flag_name, cid))[:count])
         logger.info("FLAGS|%s canary companies %d of %d", flag_name, len(_canary_sets[flag_name]), len(ids))
+    for flag_name, codes in CANARY_CODES.items():
+        _canary_sets[flag_name] = frozenset(await db.companies.distinct("id", {"code": {"$in": list(codes)}, "is_deleted": {"$ne": True}}))
 
 
 STATES = ("DISABLED", "SHADOW", "CANARY", "ENABLED")

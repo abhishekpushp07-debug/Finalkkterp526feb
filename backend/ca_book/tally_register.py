@@ -321,7 +321,8 @@ def sent_of(maker, v):
 
 def send_of(row):
     """Pocket 3 (plan 10 Dec): what this batch carried, kept per batch, so a later resend never changes an old batch's details."""
-    return {"batch_id": row["batch_id"], "batch_no": row["batch_no"], "date": row["date"], "amount": row["amount"], "type": row["type"], "sent": row["sent"]}
+    return {"batch_id": row["batch_id"], "batch_no": row["batch_no"], "date": row["date"], "amount": row["amount"], "type": row["type"], "sent": row["sent"],
+            "section": row.get("section"), "title": row.get("title")}
 
 
 def entry_row(maker, v, batch, now_at):
@@ -486,6 +487,7 @@ async def correct(maker, voucher_id, action, actor):
     return {"message": words[action]}
 
 
+LEGACY = "Purana batch — bheja tab ki details save nahi thi"
 ENTRY_COLS = [("date", "Tareekh (bheja tab)"), ("section", "Section"), ("number", "Number (bheja tab)"), ("party", "Party (bheja tab)"), ("amount", "Rakam (bheja tab)"),
               ("voucher_id", "Voucher ID"), ("type", "Voucher type"), ("today", "Aaj ki haalat")]
 
@@ -523,16 +525,26 @@ async def entries_of(user, batch_id):
     rows = await db.ca_tally_register.find({"company_id": cid, "$or": [{"batch_id": batch_id}, {"batches": batch_id}]}, {"_id": 0}).sort([("date", 1), ("voucher_id", 1)]).to_list(None)
     newest = {}
     async for d in db.ca_tally_register.find({"company_id": cid, "kind": "entry", "entry_key": {"$in": list({r["entry_key"] for r in rows})}, "state": {"$in": list(COUNTED)}},
-                                             {"_id": 0, "entry_key": 1, "voucher_id": 1, "rev": 1}):
+                                             {"_id": 0, "entry_key": 1, "voucher_id": 1, "rev": 1, "batch_id": 1, "batch_no": 1}):
         if d["rev"] >= newest.get(d["entry_key"], {"rev": -1})["rev"]:
             newest[d["entry_key"]] = d
     whys, nows = await today_of(user, b, rows)
     out = []
     for r in rows:
-        snap = next((s for s in r.get("sends") or [] if s["batch_id"] == batch_id), None) or r   # what THIS batch carried
+        snap = next((s for s in r.get("sends") or [] if s["batch_id"] == batch_id), None)   # what THIS batch carried
+        if snap is None and r["batch_id"] != batch_id:   # R-BUG-161: an old send kept no details; today's row belongs to a later batch
+            out.append({"date": "", "section": "", "number": "", "party": "", "amount": "", "voucher_id": r["voucher_id"], "type": "", "kind": r["kind"],
+                        "state": r["state"], "today_why": None, "legacy": True,
+                        "today": f"{LEGACY} · yahi voucher Batch No. {r['batch_no']} me gaya · {standing(r, newest.get(r['entry_key']))}"})
+            continue
+        snap = snap or r
         sent, why, now_v = snap.get("sent") or {}, whys.get(r["voucher_id"]), nows.get(r["voucher_id"])
-        today = standing(r, newest.get(r["entry_key"]), why, now_v)
-        out.append({"date": snap["date"], "section": section_label(r), "number": sent.get("number") or "", "party": sent.get("party") or "",
+        top = newest.get(r["entry_key"])
+        today = standing(r, top, why, now_v)
+        if why == "cancel" and top and top["voucher_id"] != r["voucher_id"] and top.get("batch_id") != batch_id:
+            today = f"Doosre batch me gaya (Batch No. {top.get('batch_no')})"   # plan 10 Dec: moved, not cancelled
+        section = section_label({**r, "section": snap["section"], "title": snap.get("title") or r.get("title")}) if "section" in snap else section_label(r)
+        out.append({"date": snap["date"], "section": section, "number": sent.get("number") or "", "party": sent.get("party") or "",
                     "amount": money(snap.get("amount") or 0), "voucher_id": r["voucher_id"], "type": sent.get("type") or snap.get("type") or "",
                     "kind": r["kind"], "state": r["state"], "today_why": why,
                     "today": today if r["batch_id"] == batch_id else f"Ye batch radd hua; yahi voucher Batch No. {r['batch_no']} me gaya · {today}"})
@@ -549,7 +561,34 @@ async def today_of(user, b, rows):
     current = {v["id"]: v for v in maker.vouchers}
     whys = {r["voucher_id"]: why_of(maker, current, r["entry_key"], r) for r in sent}
     nows = {r["voucher_id"]: now_of(maker, current.get(r["entry_key"])) for r in sent if whys[r["voucher_id"]] == "badli"}
+    gone = [r for r in sent if whys[r["voucher_id"]] == "cancel"]
+    wide = await wider(user, b) if gone else None
+    if wide:   # R-BUG-147: a voucher whose date / site moved outside the batch's own period is changed, not cancelled
+        found = {v["id"]: v for v in wide.vouchers}
+        for r in gone:
+            v = found.get(r["entry_key"])
+            if v:
+                whys[r["voucher_id"]] = None if same(wide, r, v) else "badli"
+                nows[r["voucher_id"]] = now_of(wide, v)
     return whys, nows
+
+
+async def wider(user, b):
+    """Today's Tally entries a year either side of the batch's period (inside what this person may see); None when too many to read."""
+    from datetime import date, timedelta
+    from control_sources import today_ist
+    from .lens import apply, of_any
+    from .tally import Maker
+    lens = of_any(user)
+    start = (date.fromisoformat(b["date_from"]) - timedelta(days=365)).isoformat()
+    end = min((date.fromisoformat(b["date_to"]) + timedelta(days=365)).isoformat(), today_ist())
+    if lens:
+        start, end = max(start, lens["date_from"] or start), min(end, lens["date_to"] or end)
+    try:
+        start, end, sites = apply(lens, start, end, None)
+        return await Maker(user, start, end, sites).load()
+    except HTTPException:
+        return None
 
 
 def entries_xlsx(page):

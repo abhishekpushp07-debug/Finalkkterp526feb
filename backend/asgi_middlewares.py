@@ -119,9 +119,12 @@ class BusinessRequestMetadata:
         if scope["method"] != "GET":
             return await self.once(scope, receive, send, True)
         from feature_flags import flag_mode
+        import prewarm
         company = _token_company(scope)   # each switch can be on for only some companies (CANARY)
         replay = flag_mode("READ_REPLAY_V1", company) == "new"
-        fair = company and not report_lane.in_child() and flag_mode("FAIR_SHARE_V1", company) == "new"
+        # a background 'keep ready' read (prewarm.py) is answered here, never by the helper, and never counted as a heavy read
+        fair = company and not prewarm.is_replay(scope) and not report_lane.in_child() and flag_mode("FAIR_SHARE_V1", company) == "new"
+        send = prewarm.watch(scope, send, company)
         self.in_flight += 1
         worked = None
         try:
