@@ -28,8 +28,16 @@ export const appSource = {
   exportCopy: params => data(managed.get('/api/audit-book/export', { params })),
   tally: params => data(managed.get('/api/ca-book/tally', { params })),
   file: (fmt, params) => save(managed.get(`/api/ca-book/files/${fmt}`, { params, responseType: 'blob' }), bookFile(fmt)),
-  tallyFile: params => save(managed.get('/api/ca-book/tally/file', { params, responseType: 'blob' }), 'SitePe_Tally.zip'),
+  newTallyBatch: body => data(managed.post('/api/ca-book/tally/batches', body)),
+  tallyCorrection: body => data(managed.post('/api/ca-book/tally/corrections', body)),
+  tallyDaybookMatch: body => data(managed.post('/api/ca-book/tally/daybook/match', body)),
+  uploadTallyDaybook: file => { const form = new FormData(); form.append('file', file); return data(managed.post('/api/ca-book/tally/daybook', form, { headers: { 'Content-Type': 'multipart/form-data' } })); },
+  tallyBatchFile: batch => save(managed.get(`/api/ca-book/tally/batches/${batch.id}/file`, { params: { backup_ok: true }, responseType: 'blob' }), batch.file_name),
+  tallyBatchImported: (id, body) => data(managed.post(`/api/ca-book/tally/batches/${id}/imported`, body)),
+  tallyBatchCancel: id => data(managed.post(`/api/ca-book/tally/batches/${id}/cancel`, {})),
   saveTallyNames: ledgers => data(managed.put('/api/ca-book/tally/ledgers', { ledgers })),
+  saveTallySettings: body => data(managed.put('/api/ca-book/tally/settings', body)),
+  uploadTallyList: file => { const form = new FormData(); form.append('file', file); return data(managed.post('/api/ca-book/tally/list', form, { headers: { 'Content-Type': 'multipart/form-data' } })); },
 };
 
 const GONE = /^(This link is switched off|Too many wrong codes)/;
@@ -49,7 +57,13 @@ export const portalSource = (session, onGone) => {
     exportCopy: params => data(http.get('/export', { params })),
     tally: params => data(http.get('/tally', { params })),
     file: (fmt, params) => save(http.get(`/files/${fmt}`, { params, responseType: 'blob' }), bookFile(fmt)),
-    tallyFile: params => save(http.get('/tally/file', { params, responseType: 'blob' }), 'SitePe_Tally.zip'),
+    newTallyBatch: body => data(http.post('/tally/batches', body)),
+    tallyCorrection: body => data(http.post('/tally/corrections', body)),
+    tallyDaybookMatch: body => data(http.post('/tally/daybook/match', body)),
+    uploadTallyDaybook: file => { const form = new FormData(); form.append('file', file); return data(http.post('/tally/daybook', form, { headers: { 'Content-Type': 'multipart/form-data' } })); },
+    tallyBatchFile: batch => save(http.get(`/tally/batches/${batch.id}/file`, { params: { backup_ok: true }, responseType: 'blob' }), batch.file_name),
+    tallyBatchImported: (id, body) => data(http.post(`/tally/batches/${id}/imported`, body)),
+    tallyBatchCancel: id => data(http.post(`/tally/batches/${id}/cancel`, {})),
   };
 };
 

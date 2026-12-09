@@ -35,6 +35,8 @@ async def tax_office_gst_month(month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2
 async def tax_office_gst_sheet(fmt: str, month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"), user: dict = Depends(get_current_user)):
     from deps import create_audit_log
     from gst_return_sheet import tax_office_file
+    from access_control.source_checks import require_source
+    require_source(user, "finance.receipt.view")   # G4: the Export right downloads; the sheet itself still needs the receipt view
     content, media, name = await tax_office_file(user, month, fmt)
     await create_audit_log(user["company_id"], "tax_office", "gst_sheet", "export", user["id"], user.get("name", ""), after_data={"format": fmt, "month": month})
     return Response(content, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})

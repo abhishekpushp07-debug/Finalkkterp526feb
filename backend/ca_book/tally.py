@@ -3,9 +3,7 @@
 Safety rules: every voucher is checked to add up to zero before it is written; each voucher carries a fixed id, so the same
 entry is always the same voucher; nothing is altered or deleted in Tally (ACTION is always Create); an entry that cannot be
 posted with certainty is not guessed, it is listed under "Not sent to Tally" with the reason."""
-import io
 import re
-import zipfile
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -18,6 +16,9 @@ from deps import db, create_audit_log
 from supplier_settlement import money
 
 from . import tax
+from . import tally_list as tl
+from . import tally_register as tr
+from . import tally_settings as ts
 from .reports import BILL_FIELDS
 
 USED = [k for k in KEYS if k != "pc"]
@@ -67,6 +68,7 @@ class Maker:
         self.book, self.cid = Book(user, start, end, site_ids), user["company_id"]
         self.start, self.end = start, end
         self.ledgers, self.vouchers, self.skipped = {}, [], []
+        self.skip_reason, self.extra_types = {}, set()   # T4: why a sent entry cannot be posted now; reversal voucher types
 
     # ── ledgers ───────────────────────────────────────────────────────────────
 
@@ -76,9 +78,13 @@ class Maker:
             default, default_group = FIXED.get(key) or (text(name, 90) or "Not named", group)
             kept = self.saved.get(key) or {}
             row = self.ledgers[key] = {"key": key, "source": source or default, "default": default, "name": text(kept.get("name"), 90) or default,
-                                       "group": kept.get("group") if kept.get("group") in GROUPS else default_group, "uses": 0}
+                                       "group": kept.get("group") if kept.get("group") in self.groups() else default_group, "uses": 0}
         row["uses"] += 1
         return key
+
+    def groups(self):
+        """Tally's own groups plus any group of the CA's uploaded Tally list."""
+        return list(GROUPS) + [g["name"] for g in (self.tally_list or {}).get("groups", []) if g["name"] not in GROUPS]
 
     def party(self, row):
         party = self.parties.get(row.get("party_id"))
@@ -190,11 +196,12 @@ class Maker:
         book, cid = self.book, self.cid
         data = await book.rows(USED)
         rows = {key: [r for r in group if r["audit"]] for key, group in data.items()}
+        self.outcome, self.not_audit = {}, {self.vid(key, r) for key, group in data.items() for r in group if not r["audit"]}
         every = [r for group in rows.values() for r in group]
         ids = lambda field, group=every: list({r[field] for r in group if r.get(field)})  # noqa: E731
         find = lambda coll, wanted, fields: db[coll].find({"company_id": cid, "id": {"$in": wanted}}, {"_id": 0, "id": 1, **fields}).to_list(None)  # noqa: E731
         self.accounts = (await book.bank())["accounts"]
-        self.parties = {x["id"]: x for x in await find("parties", ids("party_id"), {"name": 1, "gstin": 1})}
+        self.parties = {x["id"]: x for x in await find("parties", ids("party_id"), {"name": 1, "gstin": 1, "pan": 1})}
         self.loans = {x["id"]: x for x in await find("loans_v2", ids("loan_id"), {"lender_name": 1, "loan_no": 1})}
         self.bills = {x["id"]: x for x in await db.bills.find({"company_id": cid, "id": {"$in": ids("id", rows["bills"])}}, BILL_FIELDS).to_list(None)}
         self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]), {"component": 1})}
@@ -202,30 +209,87 @@ class Maker:
         self.sites = {s["id"]: s.get("name") or "" async for s in db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1})}
         self.saved = {x["key"]: x async for x in db.ca_tally_ledgers.find({"company_id": cid}, {"_id": 0})}
         self.own_state = (tax.state_of((await tax.settings(cid))["gstin"]) or (None, None))[0]
+        self.settings, self.before_start, self.by_hand, self.tally_list = await ts.load(cid), [0, 0.0], {}, await tl.load(cid)
         for head in USED:
             for row in sorted(rows[head], key=lambda r: (r["date"], r["ref"] or "", r["id"] or "")):
                 self.add(head, row)
         used = Counter(key for v in self.vouchers for key, _ in v["pairs"])   # a ledger is listed only when a voucher really uses it
         self.ledgers = {key: {**row, "uses": used[key]} for key, row in self.ledgers.items() if used[key]}
+        self.decide()
         return self
+
+    def decide(self):
+        """T2: each used ledger is either found in the CA's Tally (exact Tally spelling), confirmed by hand, or to be made new; else undecided."""
+        names = {x["name"].lower(): x["name"] for x in (self.tally_list or {}).get("ledgers", [])}
+        for row in self.ledgers.values():
+            decision = (self.saved.get(row["key"]) or {}).get("decision") or ""
+            exact = names.get(row["name"].lower())
+            if exact:   # it is in Tally already: never a second one
+                row["name"], row["state"] = exact, "in_tally"
+            elif decision == "new":
+                row["state"] = "new"
+            elif decision == "tally" and not names:
+                row["state"] = "in_tally"
+            elif row["key"] == "cash" and row["name"] == "Cash" and not names:
+                row["state"] = "in_tally"   # every Tally company has the Cash ledger
+            else:
+                row["state"] = "not_found" if decision == "tally" else "undecided"
+            row["decision"] = decision
+
+    def types_used(self):
+        return sorted({v["type"] for v in self.vouchers} | self.extra_types)
+
+    def vtype(self, kind):
+        return text(self.settings["voucher_types"].get(kind) or kind, 60)
+
+    def gate(self):
+        out = ts.gate(self.settings)
+        open_rows = [r for r in self.ledgers.values() if r["state"] in ("undecided", "not_found")]
+        if open_rows:
+            out.append(f"{len(open_rows)} ledger ka faisla baaki hai: 'Tally me hai' chuniye ya 'Naya ledger banao' (group ke saath)")
+        listed = {x["name"].lower() for x in (self.tally_list or {}).get("voucher_types", [])}
+        kinds = self.types_used()
+        used, ticked = [self.vtype(k) for k in kinds], self.settings["voucher_types_ok"] and set(kinds) <= set(self.settings["voucher_types_ok_for"])
+        if used and not (all(n.lower() in listed for n in used) if listed else ticked):
+            out.append("Voucher type ke naam pakke kijiye: " + ", ".join(used) + (" (Tally list me nahi mile)" if listed else ""))
+        return out
+
+    def vid(self, head, row):
+        return f"sitepe-{self.cid}-{head}-{row['id']}"
 
     def add(self, head, row):
         party = (self.parties.get(row.get("party_id")) or {}).get("name") or row.get("name") or ""
+        section, start, books = ts.section_of(head, row), self.settings["start_date"], self.settings["books_from"]
+        vid = self.vid(head, row)
+        if section and start and row["date"] < start:   # T1: before the Tally start date = never in a file
+            self.before_start[0], self.before_start[1] = self.before_start[0] + 1, self.before_start[1] + abs(row["amount"] or 0)
+            self.outcome[vid] = "before_start"
+            return
+        if section and not self.settings["sections"].get(section):   # T1: this section the CA enters in Tally by hand
+            hand = self.by_hand.setdefault(section, [0, 0.0])
+            hand[0], hand[1] = hand[0] + 1, hand[1] + abs(row["amount"] or 0)
+            self.outcome[vid] = "by_hand"
+            return
+        self.outcome[vid] = "skipped"
         try:
+            if section and books and row["date"] < books:
+                raise Skip("Tally books ki shuruaat (Books beginning) se pehle ki tareekh")
             if not paise(row["amount"]):
                 raise Skip("Zero amount")
             pairs = [(key, money(value)) for key, value in self.pairs(head, row) if paise(value)]
             if sum(paise(v) for _, v in pairs) or len(pairs) < 2:
                 raise Skip("The entry does not add up to zero")
         except Skip as why:
-            self.skipped.append({"section": TITLES[head], "date": row["date"], "ref": row["ref"] or "", "party": party, "amount": row["amount"], "reason": str(why)})
+            self.skip_reason[vid] = str(why)
+            self.skipped.append({"section": TITLES[head], "tally_section": section, "date": row["date"], "ref": row["ref"] or "", "party": party, "amount": row["amount"], "reason": str(why)})
             return
         cash = sum(paise(v) for key, v in pairs if key == "cash" or key.startswith("bank:"))
         kind = "Purchase" if head == "bills" else "Payment" if cash < 0 else "Receipt"
         pairs.sort(key=lambda p: p[1] < 0 if kind == "Payment" else p[1] > 0)   # Payment: debit lines first; Receipt and Purchase: credit lines first
         doc = self.bills.get(row["id"]) or {}
         words = " | ".join(x for x in (f"SitePe {TITLES[head]}", row["ref"], party, row.get("ra_bill") and f"RA bill {row['ra_bill']}", row["kind"], row["detail"]) if x)
-        self.vouchers.append({"id": f"sitepe-{self.cid}-{head}-{row['id']}", "type": kind, "date": row["date"], "number": text(row["ref"], 40),
+        self.outcome[vid] = "voucher"
+        self.vouchers.append({"id": vid, "head": head, "entry_id": row["id"], "site_id": row.get("site_id"), "section": section, "type": kind, "date": row["date"], "number": text(row["ref"], 40),
                               "reference": text(doc.get("supplier_invoice_no"), 40), "narration": text(words, 240), "pairs": pairs,
                               "party": next((key for key, _ in pairs if key.startswith(("party:", "govt:"))), None), "amount": abs(row["amount"])})
 
@@ -251,47 +315,67 @@ class Maker:
                 "by_type": [{"type": k, "count": n, "amount": money(a)} for k, (n, a) in sorted(kinds.items())],
                 "ledgers": sorted(self.ledgers.values(), key=lambda x: (GROUPS.index(x["group"]) if x["group"] in GROUPS else 99, x["name"].lower())),
                 "skipped": self.skipped[:500], "skipped_by_reason": [{"reason": k, "count": n, "amount": money(a)} for k, (n, a) in sorted(reasons.items(), key=lambda x: -x[1][0])],
-                "debit": money(debit), "credit": money(credit), "balanced": paise(debit) == paise(credit), "problems": self.problems(), "notes": NOTES, "groups": list(GROUPS)}
+                "debit": money(debit), "credit": money(credit), "balanced": paise(debit) == paise(credit), "problems": self.problems(), "notes": NOTES, "groups": self.groups(),
+                "settings": self.settings, "gate": self.gate(), "sections": self.section_rows(), "types_used": self.types_used(),
+                "tally_list": self.list_view(),
+                "before_start": {"count": self.before_start[0], "amount": money(self.before_start[1])}}
+
+    def list_view(self):
+        doc = self.tally_list
+        if not doc:
+            return None
+        return {"file_name": doc.get("file_name") or "", "uploaded_at": doc.get("uploaded_at"), "by": doc.get("uploaded_by_name") or "",
+                "ledgers": [x["name"] for x in doc.get("ledgers", [])], "groups": [x["name"] for x in doc.get("groups", [])],
+                "voucher_types": [x["name"] for x in doc.get("voucher_types", [])]}
+
+    def section_rows(self):
+        sent = Counter(v["section"] for v in self.vouchers)
+        return [{"key": key, "label": label, "on": self.settings["sections"][key], "later": ts.LATER.get(key, ""), "vouchers": sent[key],
+                 "by_hand": (self.by_hand.get(key) or [0])[0], "by_hand_amount": money((self.by_hand.get(key) or [0, 0.0])[1])} for key, label in ts.SECTIONS]
 
     # ── XML ───────────────────────────────────────────────────────────────────
 
     def name(self, key):
         return escape(self.ledgers[key]["name"], {'"': "&quot;"})
 
-    def masters_xml(self):
+    def masters_xml(self, keys=None):
+        """T2: only the ledgers marked 'Naya ledger banao'; a new party ledger carries its GSTIN, state and PAN. keys = only these (a batch)."""
         body = "".join(
             f'<TALLYMESSAGE xmlns:UDF="TallyUDF"><LEDGER NAME="{self.name(row["key"])}" ACTION="Create"><NAME.LIST><NAME>{self.name(row["key"])}</NAME></NAME.LIST>'
-            f'<PARENT>{escape(row["group"])}</PARENT></LEDGER></TALLYMESSAGE>\n'
-            for row in self.ledgers.values() if not (row["key"] == "cash" and row["name"] == "Cash"))
+            f'<PARENT>{escape(row["group"])}</PARENT>{self.party_tax(row["key"])}</LEDGER></TALLYMESSAGE>\n'
+            for row in self.ledgers.values() if row["state"] == "new" and (keys is None or row["key"] in keys))
         return envelope("All Masters", body)
 
-    def vouchers_xml(self):
-        out = []
-        for v in self.vouchers:
-            entries = "".join(
-                f'<ALLLEDGERENTRIES.LIST><LEDGERNAME>{self.name(key)}</LEDGERNAME><ISDEEMEDPOSITIVE>{"Yes" if value > 0 else "No"}</ISDEEMEDPOSITIVE>'
-                f'<AMOUNT>{-value:.2f}</AMOUNT></ALLLEDGERENTRIES.LIST>' for key, value in v["pairs"])   # Tally: debit is negative, credit is positive
-            out.append(
-                f'<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="{escape(v["id"])}" VCHTYPE="{v["type"]}" ACTION="Create" OBJVIEW="Accounting Voucher View">'
-                f'<DATE>{v["date"].replace("-", "")}</DATE><GUID>{escape(v["id"])}</GUID><VOUCHERTYPENAME>{v["type"]}</VOUCHERTYPENAME>'
-                + (f'<VOUCHERNUMBER>{escape(v["number"])}</VOUCHERNUMBER>' if v["number"] else "") + (f'<REFERENCE>{escape(v["reference"])}</REFERENCE>' if v["reference"] else "")
-                + (f'<PARTYLEDGERNAME>{self.name(v["party"])}</PARTYLEDGERNAME>' if v["party"] else "")
-                + f'<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><ISINVOICE>No</ISINVOICE><NARRATION>{escape(v["narration"])}</NARRATION>{entries}</VOUCHER></TALLYMESSAGE>\n')
-        return envelope("Vouchers", "".join(out))
+    def party_tax(self, key):
+        if not key.startswith("party:"):
+            return ""
+        party = self.parties.get(key[6:]) or {}
+        state, pan = tax.state_of(party.get("gstin")), tax.clean(party.get("pan"))[:10]
+        out = f"<INCOMETAXNUMBER>{escape(pan)}</INCOMETAXNUMBER>" if pan else ""
+        if not state:
+            return out + "<GSTREGISTRATIONTYPE>Unregistered</GSTREGISTRATIONTYPE>"
+        gstin, since = escape(tax.clean(party["gstin"])), (self.settings["books_from"] or self.start).replace("-", "")
+        return (out + f"<GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE><PARTYGSTIN>{gstin}</PARTYGSTIN><LEDSTATENAME>{escape(state[1])}</LEDSTATENAME>"
+                f"<COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE><LEDGSTREGDETAILS.LIST><APPLICABLEFROM>{since}</APPLICABLEFROM>"
+                f"<GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE><STATE>{escape(state[1])}</STATE><GSTIN>{gstin}</GSTIN></LEDGSTREGDETAILS.LIST>")
 
-    def read_me(self, firm):
-        view = self.preview()
-        lines = [f"SitePe to Tally · {firm}", f"Period {self.start} to {self.end}", "",
-                 f"Vouchers in this file: {view['counts']['vouchers']} (debit {view['debit']:.2f} = credit {view['credit']:.2f})",
-                 *[f"  {x['type']}: {x['count']} vouchers, {x['amount']:.2f}" for x in view["by_type"]],
-                 f"Ledgers used: {view['counts']['ledgers']}", f"Entries NOT in this file: {view['counts']['skipped']}",
-                 *[f"  {x['count']} x {x['reason']} ({x['amount']:.2f})" for x in view["skipped_by_reason"]], "", "HOW TO IMPORT",
-                 "1. Take a backup of the Tally company, or open a copy of it.",
-                 "2. TallyPrime: Alt+O (Import) > Masters > choose 1_Tally_Masters.xml. Existing ledgers with the same name are kept.",
-                 "3. TallyPrime: Alt+O (Import) > Transactions > choose 2_Tally_Vouchers.xml.",
-                 "   (Tally ERP 9: Gateway of Tally > Import of Data > Masters, then Vouchers.)",
-                 "4. Check the Day Book for the period against the SitePe CA Master Book.", "", "NOTES", *[f"- {n}" for n in NOTES]]
-        return "\r\n".join(lines)
+    def vouchers_xml(self, vouchers=None, extra=""):
+        """extra = ready-made voucher messages (T4 reversal vouchers) put after these vouchers in the same file."""
+        out = [voucher_xml(v.get("guid") or v["id"], self.vtype(v["type"]), v["date"], v["number"], v["reference"], v["party"] and self.ledgers[v["party"]]["name"],
+                           v["narration"], [(self.ledgers[key]["name"], value) for key, value in v["pairs"]]) for v in (self.vouchers if vouchers is None else vouchers)]
+        return envelope("Vouchers", "".join(out) + extra)
+
+
+def voucher_xml(guid, vtype, date, number, reference, party, narration, entries):
+    """One voucher; entries are (Tally ledger name, value), value > 0 = debit. Tally: debit is negative, credit is positive."""
+    quote = {'"': "&quot;"}
+    lines = "".join(f'<ALLLEDGERENTRIES.LIST><LEDGERNAME>{escape(name, quote)}</LEDGERNAME><ISDEEMEDPOSITIVE>{"Yes" if value > 0 else "No"}</ISDEEMEDPOSITIVE>'
+                    f'<AMOUNT>{-value:.2f}</AMOUNT></ALLLEDGERENTRIES.LIST>' for name, value in entries)
+    return (f'<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="{escape(guid)}" VCHTYPE="{escape(vtype, quote)}" ACTION="Create" OBJVIEW="Accounting Voucher View">'
+            f'<DATE>{date.replace("-", "")}</DATE><GUID>{escape(guid)}</GUID><VOUCHERTYPENAME>{escape(vtype)}</VOUCHERTYPENAME>'
+            + (f'<VOUCHERNUMBER>{escape(number)}</VOUCHERNUMBER>' if number else "") + (f'<REFERENCE>{escape(reference)}</REFERENCE>' if reference else "")
+            + (f'<PARTYLEDGERNAME>{escape(party, quote)}</PARTYLEDGERNAME>' if party else "")
+            + f'<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><ISINVOICE>No</ISINVOICE><NARRATION>{escape(narration)}</NARRATION>{lines}</VOUCHER></TALLYMESSAGE>\n')
 
 
 def envelope(report, body):
@@ -300,39 +384,67 @@ def envelope(report, body):
 
 
 async def preview(user, start, end, site_ids=None):
-    return (await Maker(user, start, end, site_ids).load()).preview()
+    maker = await Maker(user, start, end, site_ids).load()
+    register = await tr.mark(maker)   # first: it adds the voucher types of queued reversals
+    return {**maker.preview(), "register": register}
 
 
 async def package(user, start, end, site_ids=None):
-    """(zip bytes, file name): masters, vouchers and a read-me. Refused while two ledgers share a name."""
+    """T3: a Tally file is made only as a numbered batch, so that the register knows every voucher that left SitePe."""
     need(user, "export")
+    raise HTTPException(409, "Tally file ab numbered batch se banti hai: 'Naya batch banao' dabaiye")
+
+
+async def new_batch(user, start, end, site_ids=None, backup_ok=False):
+    need(user, "export")
+    return await tr.create(await Maker(user, start, end, site_ids).load(), user, backup_ok)
+
+
+async def batch_file(user, batch_id, backup_ok=False):
+    need(user, "export")
+    content, name = await tr.file_of(user["company_id"], batch_id, backup_ok)
+    await create_audit_log(user["company_id"], "audit_book", "tally_batch", "download", user["id"], user.get("name", ""), after_data={"batch_id": batch_id, "file": name})
+    return content, name
+
+
+async def batch_imported(user, batch_id, created, errors):
+    need(user, "export")
+    return await tr.confirm(user["company_id"], batch_id, created, errors, user)
+
+
+async def correction(user, start, end, site_ids, voucher_id, action):
+    """T4: the CA's choice on one Sudhaar item (reverse / manual / undo)."""
+    need(user, "export")
+    return await tr.correct(await Maker(user, start, end, site_ids).load(), voucher_id, action, user)
+
+
+async def daybook_match(user, start, end, site_ids, entry_key, action):
+    """T5: the CA's word on an entry that looks like a voucher already in Tally."""
+    need(user, "export")
+    from . import tally_daybook as td
     maker = await Maker(user, start, end, site_ids).load()
-    if maker.problems():
-        raise HTTPException(409, maker.problems()[0])
-    if not maker.vouchers:
-        raise HTTPException(409, "There is no entry to send to Tally in this period")
-    firm = (await db.companies.find_one({"id": maker.cid}, {"_id": 0, "name": 1}) or {}).get("name") or ""
-    out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as box:
-        box.writestr("0_Read_me_first.txt", maker.read_me(firm))
-        box.writestr("1_Tally_Masters.xml", maker.masters_xml())
-        box.writestr("2_Tally_Vouchers.xml", maker.vouchers_xml())
-    await create_audit_log(maker.cid, "audit_book", "tally", "export", user["id"], user.get("name", ""),
-                           after_data={"date_from": start, "date_to": end, "vouchers": len(maker.vouchers), "ledgers": len(maker.ledgers)})
-    return out.getvalue(), f"SitePe_Tally_{start}_to_{end}.zip"
+    await tr.mark(maker)
+    return await td.decide(maker, entry_key, action, user, tr.fingerprint, tr.entry_row)
+
+
+async def batch_cancel(user, batch_id):
+    need(user, "export")
+    return await tr.cancel(user["company_id"], batch_id, user)
 
 
 async def save_names(user, rows):
     """The Owner / CA writes the exact ledger name and group used in their Tally, so no second ledger is made there."""
     now = datetime.now(timezone.utc).isoformat()
+    listed = {g["name"] for g in ((await tl.load(user["company_id"])) or {}).get("groups", [])}
     for row in rows[:2000]:
-        name, group = text(row.name, 90), row.group if row.group in GROUPS else None
+        name, decision = text(row.name, 90), getattr(row, "decision", None)
+        group = row.group if row.group in GROUPS or row.group in listed else None
         if not row.key or len(row.key) > 160:
             continue
-        if not name and not group:
-            await db.ca_tally_ledgers.update_one({"company_id": user["company_id"], "key": row.key}, {"$set": {"name": "", "group": None, "updated_at": now}})
+        if not name and not group and not decision:
+            await db.ca_tally_ledgers.update_one({"company_id": user["company_id"], "key": row.key}, {"$set": {"name": "", "group": None, "decision": None, "updated_at": now}})
             continue
         await db.ca_tally_ledgers.update_one({"company_id": user["company_id"], "key": row.key}, {"$set": {
-            "id": f"{user['company_id']}:{row.key}", "name": name, "group": group, "updated_by": user["id"], "updated_at": now}}, upsert=True)
+            "id": f"{user['company_id']}:{row.key}", "name": name, "group": group, "decision": decision, "updated_by": user["id"], "updated_at": now}}, upsert=True)
     await create_audit_log(user["company_id"], "audit_book", "tally_ledgers", "update", user["id"], user.get("name", ""), after_data={"ledgers": len(rows)})
     return {"message": "Tally names saved"}

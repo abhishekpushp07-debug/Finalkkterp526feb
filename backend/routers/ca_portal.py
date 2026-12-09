@@ -1,12 +1,12 @@
 """The CA's secret link: no account. POST /open exchanges the link + access code for a short session; every other call
 carries that session in X-CA-Session and is checked against the link again (switched off, expired, locked, period, sites)."""
-from typing import Optional
+from typing import Literal, Optional
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, File, Header, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 import audit_book
-from ca_book import desk, lens, share
+from ca_book import desk, lens, share, tally
 from routers.ca_book import attachment
 
 router = APIRouter(prefix="/api/ca-portal", tags=["CA portal"])
@@ -74,6 +74,74 @@ async def portal_file(fmt: str, date_from: str, date_to: str, site_ids: Optional
 async def portal_tally(date_from: str, date_to: str, site_ids: Optional[str] = None, x_ca_session: Optional[str] = Header(None)):
     _, guest, picked = await reading(x_ca_session, date_from, date_to, site_ids)
     return await desk.tally_preview(guest, *picked)
+
+
+class BatchPick(BaseModel):
+    date_from: str
+    date_to: str
+    site_ids: Optional[str] = None
+    backup_ok: bool = False   # T6: 'Maine Tally ka backup le liya hai' ticked
+
+
+class BatchCounts(BaseModel):
+    created: int = Field(ge=0, le=1_000_000)
+    errors: int = Field(ge=0, le=1_000_000)
+
+
+class Correction(BatchPick):
+    voucher_id: str = Field(min_length=8, max_length=200)
+    action: Literal["reverse", "manual", "undo"]
+
+
+@router.post("/tally/corrections")
+async def portal_tally_correction(body: Correction, x_ca_session: Optional[str] = Header(None)):
+    _, guest, picked = await reading(x_ca_session, body.date_from, body.date_to, body.site_ids)
+    return await desk.tally_correction(guest, *picked, body.voucher_id, body.action)
+
+
+class DayBookMatch(BatchPick):
+    entry_key: str = Field(min_length=8, max_length=200)
+    action: Literal["send", "in_tally", "undo"]
+
+
+@router.post("/tally/daybook")
+async def portal_tally_daybook(file: UploadFile = File(...), x_ca_session: Optional[str] = Header(None)):
+    _, guest, _ = await share.reader(x_ca_session)
+    audit_book.need(guest, "export")
+    from ca_book import tally_daybook
+    return await tally_daybook.save(guest, file.filename, await file.read(tally_daybook.LIMIT + 1))
+
+
+@router.post("/tally/daybook/match")
+async def portal_tally_daybook_match(body: DayBookMatch, x_ca_session: Optional[str] = Header(None)):
+    _, guest, picked = await reading(x_ca_session, body.date_from, body.date_to, body.site_ids)
+    return await desk.tally_daybook_match(guest, *picked, body.entry_key, body.action)
+
+
+@router.post("/tally/batches")
+async def portal_tally_batch(body: BatchPick, x_ca_session: Optional[str] = Header(None)):
+    _, guest, picked = await reading(x_ca_session, body.date_from, body.date_to, body.site_ids)
+    return await desk.tally_batch(guest, *picked, body.backup_ok)
+
+
+@router.get("/tally/batches/{batch_id}/file")
+async def portal_tally_batch_file(batch_id: str, backup_ok: bool = False, x_ca_session: Optional[str] = Header(None)):
+    doc, guest, _ = await share.reader(x_ca_session)
+    content, name = await tally.batch_file(guest, batch_id, backup_ok)
+    await share.downloaded(doc, "tally_batch", {"batch_id": batch_id})
+    return attachment(content, "application/zip", name)
+
+
+@router.post("/tally/batches/{batch_id}/imported")
+async def portal_tally_batch_imported(batch_id: str, body: BatchCounts, x_ca_session: Optional[str] = Header(None)):
+    _, guest, _ = await share.reader(x_ca_session)
+    return await tally.batch_imported(guest, batch_id, body.created, body.errors)
+
+
+@router.post("/tally/batches/{batch_id}/cancel")
+async def portal_tally_batch_cancel(batch_id: str, x_ca_session: Optional[str] = Header(None)):
+    _, guest, _ = await share.reader(x_ca_session)
+    return await tally.batch_cancel(guest, batch_id)
 
 
 @router.get("/tally/file")

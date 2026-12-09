@@ -134,6 +134,14 @@ def refund_fy_of(source: str | None, fy: str | None) -> str | None:
     return fy
 
 
+async def cancel_dates(cid: str, ids: list) -> dict:
+    """G3: receipt id -> the date of its cancel (receipt reversal), whenever it is; a final-Rejected cancel does not count."""
+    if not ids:
+        return {}
+    return {e["receipt_id"]: e["date"] async for e in db.govt_receipt_events.find(
+        counting({"company_id": cid, "kind": "receipt_reversal", "receipt_id": {"$in": list(ids)}}), {"_id": 0, "receipt_id": 1, "date": 1})}
+
+
 async def gst_months(user: dict, start: str, end: str, site_ids: str | None = None, items: bool = False) -> list[dict]:
     """1E.5 GST month by month, only information: deposited = GST tax payments (their GST month); Govt cut = receipt GST (receipt month);
     ITC = GST on bills that count (a Rejected bill is left out), a party without a valid GSTIN shown apart. items=True keeps each entry (drilldown)."""
@@ -152,10 +160,18 @@ async def gst_months(user: dict, start: str, end: str, site_ids: str | None = No
             r["items"][part].append({**item, "amount": money(amount)})
         return r
     report = await receipt_report(user, None, end, site_ids)
-    for r in report["sections"]["positions"]:
-        if start <= r["date"] <= end and r.get("status") not in ("reversed", "not_yet_effective") and (r.get("recorded_gst") or 0) > 0:
-            add(r["date"][:7], "govt_cut", r["recorded_gst"], date=r["date"], kind="Govt receipt" if r["source_type"] == "receipt" else "Opening b/f", ref=r["receipt_no"],
-                party=r.get("ra_bill_no") or "", site=r["site"], link=f"/receipts/{r['source_id']}" if r["source_type"] == "receipt" else None)
+    # G4: an opening (app se pehle ka) GST TDS shows once, as Opening b/f in the Tax Office ledger, never as a month's Govt cut.
+    cuts = [r for r in report["sections"]["positions"] if r["source_type"] == "receipt" and r.get("status") != "not_yet_effective" and (r.get("recorded_gst") or 0) > 0]
+    gone = await cancel_dates(cid, [r["source_id"] for r in cuts])
+    for r in cuts:
+        m, cancel = r["date"][:7], gone.get(r["source_id"])
+        if cancel and cancel[:7] == m:
+            continue   # G3: cancelled in its own month = never in a GST month
+        item = {"ref": r["receipt_no"], "party": r.get("ra_bill_no") or "", "site": r["site"], "link": f"/receipts/{r['source_id']}"}
+        if start <= r["date"] <= end:
+            add(m, "govt_cut", r["recorded_gst"], date=r["date"], kind="Govt receipt", **item)
+        if cancel and start <= cancel <= end:   # cancelled in a later month (or FY): its month stays, the cancel month takes it back
+            add(cancel[:7], "govt_cut", -r["recorded_gst"], date=cancel, kind=f"Cancel (asli mahina {m})", orig=m, **item)
     pays = [] if not sees(user, PART_RIGHT["deposited"]) else await db.payments.find(counting({"company_id": cid, "party_id": office_id(cid, "gst"), **scope}),
                                     {"_id": 0, "id": 1, "payment_no": 1, "reference_no": 1, "tax_period": 1, "payment_date": 1, "amount": 1, "site_id": 1}).to_list(5000)
     bills = [] if not sees(user, PART_RIGHT["itc"]) else await db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "bill_date": {"$gte": start, "$lte": end}, **scope, **external_bill_query(),

@@ -20558,14 +20558,14 @@
     "code": "onChange={e => setMonth(e.target.value)}"
   },
   "components/tax/GstSheetButtons.jsx:GstSheetButtons:button:dd9b8f0b8b29": {
-    "permission": "finance.receipt.view",
+    "permission": "reports.export.export",
     "file": "components/tax/GstSheetButtons.jsx",
     "owner": "GstSheetButtons",
     "line": 25,
     "code": "onClick={() => get('excel')}"
   },
   "components/tax/GstSheetButtons.jsx:GstSheetButtons:button:3e03291cdc11": {
-    "permission": "finance.receipt.view",
+    "permission": "reports.export.export",
     "file": "components/tax/GstSheetButtons.jsx",
     "owner": "GstSheetButtons",
     "line": 27,
@@ -20584,5 +20584,264 @@
     "owner": "RecentFirstButton",
     "line": 6,
     "code": "onClick={onToggle}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:RaGstAdded:e243bcf08d80": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 174,
+    "code": "onChange={onAdded}"
+  },
+  "components/receipts/RaBillGst.jsx:RatePills:button:bbd73b832f29": {
+    "action": "local",
+    "file": "components/receipts/RaBillGst.jsx",
+    "owner": "RatePills",
+    "line": 14,
+    "code": "onClick={() => { setOwn(''); onPick(r); }}"
+  },
+  "components/receipts/RaBillGst.jsx:RatePills:input:e9f12525d4cb": {
+    "action": "local",
+    "file": "components/receipts/RaBillGst.jsx",
+    "owner": "RatePills",
+    "line": 15,
+    "code": "onChange={e => { setOwn(e.target.value); if (okRate(e.target.value)) onPick(Number(e.target.value)); }}"
+  },
+  "components/receipts/RaGstEntry.jsx:RaGstMode:button:62c281f4c194": {
+    "action": "local",
+    "file": "components/receipts/RaGstEntry.jsx",
+    "owner": "RaGstMode",
+    "line": 24,
+    "code": "onClick={() => onMode(key)}"
+  },
+  "components/receipts/RaGstEntry.jsx:RaGstAdded:input:f2c60e03fa9c": {
+    "action": "local",
+    "file": "components/receipts/RaGstEntry.jsx",
+    "owner": "RaGstAdded",
+    "line": 32,
+    "code": "onChange={e => onChange(addedValues(e.target.value, rate))}"
+  },
+  "components/ca/TallySettings.jsx:SectionRow:button:a230d0107cf7": {
+    "action": "local",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "SectionRow",
+    "line": 21,
+    "code": "onClick={onFlip}"
+  },
+  "components/ca/TallySettings.jsx:date:input:8ca4dd8c71f7": {
+    "action": "local",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "date",
+    "line": 40,
+    "code": "onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}"
+  },
+  "components/ca/TallySettings.jsx:TallySettings:button:3789af7bcacb": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "TallySettings",
+    "line": 60,
+    "code": "onClick={() => onSave({ start_date: form.start_date || null, books_from: form.books_from || null, sections: form.sections })}"
+  },
+  "components/ca/TallySettings.jsx:VoucherTypes:input:eb601064c018": {
+    "action": "local",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "VoucherTypes",
+    "line": 41,
+    "code": "onChange={e => setForm(f => ({ ...f, voucher_types: { ...f.voucher_types, [kind]: e.target.value }, voucher_types_ok: false }))}"
+  },
+  "components/ca/TallySettings.jsx:VoucherTypes:input:a845048b5d2e": {
+    "action": "local",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "VoucherTypes",
+    "line": 46,
+    "code": "onChange={e => setForm(f => ({ ...f, voucher_types_ok: e.target.checked }))}"
+  },
+  "components/ca/TallySettings.jsx:TallySettings:button:0d40a86f60f3": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "TallySettings",
+    "line": 81,
+    "code": "onClick={() => onSave({ start_date: form.start_date || null, books_from: form.books_from || null, sections: form.sections, voucher_types: form.voucher_types, voucher_types_ok: form.voucher_types_ok })}"
+  },
+  "components/ca/TallyLedgers.jsx:ListBox:input:50965526f0f1": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "ListBox",
+    "line": 24,
+    "code": "onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onUpload(f); }}"
+  },
+  "components/ca/TallyLedgers.jsx:ListBox:button:31ede0e5880c": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "ListBox",
+    "line": 25,
+    "code": "onClick={() => pick.current?.click()}"
+  },
+  "components/ca/TallyLedgers.jsx:Row:input:0e1521fd07ba": {
+    "action": "local",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "Row",
+    "line": 39,
+    "code": "onChange={e => onName(l, { name: e.target.value })}"
+  },
+  "components/ca/TallyLedgers.jsx:Row:select:db0c8340c36e": {
+    "action": "local",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "Row",
+    "line": 44,
+    "code": "onChange={e => onName(l, { decision: e.target.value })}"
+  },
+  "components/ca/TallyLedgers.jsx:Row:select:565a0434912f": {
+    "action": "local",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "Row",
+    "line": 50,
+    "code": "onChange={e => onName(l, { group: e.target.value })}"
+  },
+  "components/ca/TallyLedgers.jsx:TallyLedgers:button:9e6af04c6fd1": {
+    "action": "local",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "TallyLedgers",
+    "line": 79,
+    "code": "onClick={() => { setOnlyOpen(v => !v); setShown(STEP); }}"
+  },
+  "components/ca/TallyLedgers.jsx:TallyLedgers:input:04d916d19dc9": {
+    "action": "local",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "TallyLedgers",
+    "line": 83,
+    "code": "onChange={e => { setFind(e.target.value); setShown(STEP); }}"
+  },
+  "components/ca/TallyLedgers.jsx:TallyLedgers:button:1f256c38b584": {
+    "action": "local",
+    "file": "components/ca/TallyLedgers.jsx",
+    "owner": "TallyLedgers",
+    "line": 99,
+    "code": "onClick={() => setShown(n => n + STEP * 3)}"
+  },
+  "components/ca/TallyBatches.jsx:Confirm:input:aca9d8abec84": {
+    "action": "local",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "Confirm",
+    "line": 26,
+    "code": "onChange={e => setForm(f => ({ ...f, created: e.target.value }))}"
+  },
+  "components/ca/TallyBatches.jsx:Confirm:input:41e2d4fd6e0c": {
+    "action": "local",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "Confirm",
+    "line": 29,
+    "code": "onChange={e => setForm(f => ({ ...f, errors: e.target.value }))}"
+  },
+  "components/ca/TallyBatches.jsx:Confirm:button:4c0b74893baa": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "Confirm",
+    "line": 31,
+    "code": "onClick={() => onConfirm(batch, Number(form.created), Number(form.errors))}"
+  },
+  "components/ca/TallyBatches.jsx:OpenBatch:button:8bb817cf3c15": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "OpenBatch",
+    "line": 49,
+    "code": "onClick={() => onFile(batch)}"
+  },
+  "components/ca/TallyBatches.jsx:OpenBatch:button:b5f0bfea8439": {
+    "action": "local",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "OpenBatch",
+    "line": 59,
+    "code": "onClick={() => setSure(true)}"
+  },
+  "components/ca/TallyBatches.jsx:OpenBatch:button:21b0c516fab8": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "OpenBatch",
+    "line": 64,
+    "code": "onClick={() => onCancel(batch)}"
+  },
+  "components/ca/TallyBatches.jsx:OpenBatch:button:36d2501565d2": {
+    "action": "local",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "OpenBatch",
+    "line": 65,
+    "code": "onClick={() => setSure(false)}"
+  },
+  "components/ca/TallyCorrections.jsx:Item:button:c19b74f3abab": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyCorrections.jsx",
+    "owner": "Item",
+    "line": 40,
+    "code": "onClick={() => onPick(item, 'undo')}"
+  },
+  "components/ca/TallyCorrections.jsx:Item:button:85b31cc2462a": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyCorrections.jsx",
+    "owner": "Item",
+    "line": 45,
+    "code": "onClick={() => onPick(item, 'reverse')}"
+  },
+  "components/ca/TallyCorrections.jsx:Item:button:38d5b08c6c21": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyCorrections.jsx",
+    "owner": "Item",
+    "line": 48,
+    "code": "onClick={() => onPick(item, 'manual')}"
+  },
+  "components/ca/TallySettings.jsx:VoucherTypes:input:de44087233f0": {
+    "action": "local",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "VoucherTypes",
+    "line": 46,
+    "code": "onChange={e => setForm(f => ({ ...f, voucher_types_ok: e.target.checked, voucher_types_ok_for: e.target.checked ? used : [] }))}"
+  },
+  "components/ca/TallySettings.jsx:TallySettings:button:aa79b47d223a": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallySettings.jsx",
+    "owner": "TallySettings",
+    "line": 81,
+    "code": "onClick={() => onSave({ start_date: form.start_date || null, books_from: form.books_from || null, sections: form.sections, voucher_types: form.voucher_types, voucher_types_ok: form.voucher_types_ok, voucher_types_ok_for: form.voucher_types_ok_for })}"
+  },
+  "components/ca/TallyDaybook.jsx:Upload1:input:ca7d3e7659aa": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyDaybook.jsx",
+    "owner": "Upload1",
+    "line": 21,
+    "code": "onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) onUpload(file); }}"
+  },
+  "components/ca/TallyDaybook.jsx:Upload1:button:0af6381fb997": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyDaybook.jsx",
+    "owner": "Upload1",
+    "line": 23,
+    "code": "onClick={() => input.current?.click()}"
+  },
+  "components/ca/TallyDaybook.jsx:Match:button:c19b74f3abab": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyDaybook.jsx",
+    "owner": "Match",
+    "line": 41,
+    "code": "onClick={() => onPick(item, 'undo')}"
+  },
+  "components/ca/TallyDaybook.jsx:Match:button:9fba263becbb": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyDaybook.jsx",
+    "owner": "Match",
+    "line": 45,
+    "code": "onClick={() => onPick(item, 'send')}"
+  },
+  "components/ca/TallyDaybook.jsx:Match:button:ee3c54888db2": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyDaybook.jsx",
+    "owner": "Match",
+    "line": 48,
+    "code": "onClick={() => onPick(item, 'in_tally')}"
+  },
+  "components/ca/TallyPanel.jsx:TallyPanel:input:895e4e919f09": {
+    "action": "local",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "TallyPanel",
+    "line": 130,
+    "code": "onChange={e => setBackup(e.target.checked)}"
   }
 }

@@ -119,7 +119,7 @@ class Desk:
 
     async def load_ra_gst(self, ids):
         """1M.3 the RA bill GST box of each receipt (a cancel line reads its original's)."""
-        return {x["id"]: x async for x in db.govt_receipts.find({"company_id": self.cid, "id": {"$in": list(ids)}}, {"_id": 0, "id": 1, "ra_bill_gst": 1})} if ids else {}
+        return {x["id"]: x async for x in db.govt_receipts.find({"company_id": self.cid, "id": {"$in": list(ids)}}, {"_id": 0, "id": 1, "ra_bill_gst": 1, "receipt_date": 1})} if ids else {}
 
     async def load_bills(self, ids):
         if not ids:

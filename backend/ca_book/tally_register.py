@@ -1,0 +1,328 @@
+"""T3 + T4 Tally register: each voucher that goes into a file is written down, so no entry ever goes to Tally twice.
+A download is a numbered batch (only entries never sent, plus the corrections the CA asked for); the same batch always gives the
+same file; one batch is open at a time; the CA confirms the import with Tally's own Created / Errors count, or cancels the batch.
+T4: an entry changed / cancelled / taken out of Audit after it went to Tally comes in the Sudhaar list. The CA picks
+'Ulta + naya voucher' (an exact opposite voucher with a new GUID, and the entry as it is now with a new GUID) or
+'Maine Tally me khud theek kiya'. A voucher in Tally is never altered or deleted from here."""
+import hashlib
+import io
+import uuid
+import zipfile
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+
+from bson import Binary
+from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
+
+from deps import db, create_audit_log
+from supplier_settlement import money
+
+LIVE = ("in_file", "in_tally")
+COUNTED = ("in_file", "in_tally", "reversed")
+REVERSE = {"Payment": "Receipt", "Receipt": "Payment", "Purchase": "Journal", "Sales": "Journal", "Journal": "Journal", "Contra": "Contra"}
+WHY = {"badli": "Bhejne ke baad badli", "skip": "Bhejne ke baad badli: ab file me nahi ja sakti", "cancel": "Bhejne ke baad cancel hui / is period me nahi",
+       "hatayi": "In Audit se hatayi"}
+MAX_ZIP = 8 * 1024 * 1024
+_READY: set = set()
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+async def ready():
+    if _READY:
+        return
+    await db.ca_tally_register.create_index([("company_id", 1), ("voucher_id", 1)], unique=True, name="tally_register_voucher")
+    await db.ca_tally_register.create_index([("company_id", 1), ("batch_id", 1)], name="tally_register_batch")
+    await db.ca_tally_register.create_index([("company_id", 1), ("entry_key", 1)], name="tally_register_entry")
+    await db.ca_tally_batches.create_index([("company_id", 1), ("number", 1)], unique=True, name="tally_batch_number")
+    await db.ca_tally_batches.create_index([("company_id", 1)], unique=True, name="tally_one_open_batch", partialFilterExpression={"state": "open"})
+    _READY.add(True)
+
+
+def fingerprint(v):
+    from .tally import paise
+    raw = "|".join([v["type"], v["date"], *sorted(f"{key}:{paise(value)}" for key, value in v["pairs"])])
+    return hashlib.sha256(raw.encode()).hexdigest()[:24]
+
+
+def summary(b):
+    return {k: b.get(k) for k in ("id", "number", "state", "created_at", "by", "date_from", "date_to", "vouchers", "masters", "reversals", "debit", "credit", "file_name",
+                                  "imported_at", "imported_by", "tally_created", "tally_errors", "cancelled_at", "cancelled_by", "attempts")}
+
+
+def site_scope(maker):
+    sites = maker.book.sites
+    return {"site_id": {"$in": sites}} if sites else {}
+
+
+async def entry_docs(maker):
+    """Register rows of the entries of this view: those whose voucher is here now, and those sent with a date in this period."""
+    keys = [v["id"] for v in maker.vouchers]
+    here = {"date": {"$gte": maker.start, "$lte": maker.end}, **site_scope(maker)}
+    found = defaultdict(list)
+    async for d in db.ca_tally_register.find({"company_id": maker.cid, "kind": "entry", "$or": [{"entry_key": {"$in": keys}}, here]}, {"_id": 0}):
+        found[d["entry_key"]].append(d)
+    return found
+
+
+def latest(docs):
+    live = [d for d in docs if d["state"] in LIVE]
+    return max(live, key=lambda d: d["rev"]) if live else None
+
+
+def now_of(maker, v):
+    return v and {"date": v["date"], "amount": v["amount"], "entries": [[maker.ledgers[key]["name"], float(value)] for key, value in v["pairs"]]}
+
+
+async def mark(maker):
+    """Each voucher gets its register state and the GUID it would go with; returns the strip counts, the open batch and the Sudhaar list."""
+    await ready()
+    found = await entry_docs(maker)
+    current = {v["id"]: v for v in maker.vouchers}
+    for v in maker.vouchers:
+        docs, top = found.get(v["id"], []), latest(found.get(v["id"], []))
+        if not top:
+            rev = max((d["rev"] for d in docs if d["state"] in COUNTED), default=0) + 1
+            v["tally_state"], v["guid"], v["rev"] = "new", v["id"] if rev == 1 else f"{v['id']}-v{rev}", rev
+        elif top["state"] == "in_file":
+            v["tally_state"] = "in_file"
+        elif top.get("resolution") == "reverse":
+            v["tally_state"], v["guid"], v["rev"] = "queued", f"{v['id']}-v{top['rev'] + 1}", top["rev"] + 1
+        else:
+            v["tally_state"] = "changed" if top["fingerprint"] != fingerprint(v) else "in_tally"
+    from . import tally_daybook as td
+    maybe, daybook = await td.match(maker, fingerprint)   # T5: looks like a voucher already in Tally -> out of the file until the CA says
+    fixes = []
+    for key, docs in found.items():
+        top = latest(docs)
+        if not top or top["state"] != "in_tally":
+            continue
+        v, outcome = current.get(key), maker.outcome.get(key)
+        if top.get("resolution") == "reverse":
+            why = "queued"
+        elif v:
+            why = "badli" if top["fingerprint"] != fingerprint(v) else None
+        elif outcome in ("by_hand", "before_start") or top["fingerprint"] == "gone":
+            why = None   # the CA enters this section by hand now / already settled by hand
+        else:
+            why = "skip" if outcome == "skipped" else "hatayi" if key in maker.not_audit else "cancel"
+        if why:
+            sent = top["sent"]
+            if why == "queued":
+                maker.extra_types.add(REVERSE[top["type"]])
+            fixes.append({"voucher_id": top["voucher_id"], "entry_key": key, "why": why, "why_text": WHY.get(why, "Agle batch me ulta + naya jaayega"),
+                          "section": top.get("title") or top["head"], "date": top["date"], "number": sent.get("number") or "", "party": sent.get("party") or "",
+                          "batch_no": top["batch_no"], "sent": {"date": top["date"], "amount": top["amount"], "entries": sent["entries"]}, "now": now_of(maker, v),
+                          "reason": maker.skip_reason.get(key, ""), "in_open_batch": bool(top.get("reversal_batch"))})
+    fixes.sort(key=lambda x: (x["why"] == "queued", x["date"], x["number"]))
+    count = lambda s: sum(v["tally_state"] == s for v in maker.vouchers)  # noqa: E731
+    checks = preflight(maker, [v for v in maker.vouchers if v["tally_state"] in ("new", "queued")], await queued_docs(maker))
+    open_batch = await db.ca_tally_batches.find_one({"company_id": maker.cid, "state": "open"}, {"_id": 0, "file": 0})
+    recent = await db.ca_tally_batches.find({"company_id": maker.cid}, {"_id": 0, "file": 0}).sort("number", -1).limit(10).to_list(10)
+    return {"new": count("new"), "in_file": count("in_file"), "in_tally": count("in_tally"), "changed": sum(f["why"] != "queued" for f in fixes),
+            "queued": sum(f["why"] == "queued" for f in fixes), "corrections": fixes[:300],
+            "maybe_dup": count("maybe_dup"), "maybe": maybe, "daybook": daybook, "preflight": checks,
+            "open_batch": summary(open_batch) if open_batch else None, "batches": [summary(b) for b in recent]}
+
+
+def reversal_of(maker, d):
+    """The exact opposite of what was sent: every line's debit / credit turned over, a new GUID, on the date of the sent voucher."""
+    from .tally import text, voucher_xml
+    sent, kind = d["sent"], REVERSE[d["type"]]
+    number = text(f"{sent.get('number') or ''}/ULTA".lstrip("/"), 40)
+    words = text(f"ULTA (reversal) of SitePe voucher {sent.get('number') or ''} dt {d['date']} · {sent.get('narration') or ''}", 240)
+    entries = [(name, -value) for name, value in sent["entries"]]
+    guid = f"{d['voucher_id']}-ulta"
+    return guid, kind, entries, voucher_xml(guid, maker.vtype(kind), d["date"], number, sent.get("reference") or "", sent.get("party"), words, entries)
+
+
+def read_me(maker, firm, number, vouchers, masters, reversals):
+    from .tally import paise
+    debit = sum(paise(x) for v in vouchers for _, x in v["pairs"] if x > 0) / 100
+    fix = [f"Sudhaar: {reversals} ulta voucher (pehle bheje voucher ka bilkul ulta, nayi GUID ke saath). Tally me pehle wala voucher badla ya mita nahi jaata.", ""] if reversals else []
+    return "\r\n".join([
+        "PEHLE YE PADHIYE",
+        "1. Backup lein: Tally company ka backup lijiye, ya pehle copy company me import kijiye.",
+        "2. Tally me Import > Configuration me \"Overwrite voucher when a voucher with same GUID exists = Yes\" rakhein.",
+        "   (Galti se yahi file dobara import ho jaaye to voucher do baar nahi banega.)",
+        "3. Pehle Masters, phir Vouchers: TallyPrime Alt+O (Import) > Masters > 1_Tally_Masters.xml, phir Alt+O > Transactions > 2_Tally_Vouchers.xml.",
+        "   (Tally ERP 9: Gateway of Tally > Import of Data > Masters, phir Vouchers.)",
+        f"4. App me import pakka karein: Tally jo 'Created' aur 'Errors' dikhaye, SitePe me Batch No. {number} par 'Tally me import ho gaya' dabakar wahi number likhiye.",
+        "   Import nahi kiya to SitePe me 'Batch radd karo' dabaiye; ye entries agle batch me aayengi.", "",
+        f"SitePe se Tally · {firm} · Batch No. {number}", f"Entries ki tareekh: {maker.start} se {maker.end}",
+        f"Is file me {len(vouchers) + reversals} voucher ({len(vouchers)} entry, debit {debit:.2f} = credit {debit:.2f}) aur {masters} naya ledger hai.", "", *fix,
+        "Ye batch dobara download karne par bilkul yahi file milegi. Is batch ki entry kisi naye batch me nahi aayegi."])
+
+
+async def queued_docs(maker):
+    return await db.ca_tally_register.find({"company_id": maker.cid, "kind": "entry", "state": "in_tally", "resolution": "reverse", "reversal_batch": None,
+                                            **site_scope(maker)}, {"_id": 0}).to_list(None)
+
+
+def preflight(maker, fresh, queued):
+    """T6: every voucher of the next file checked once more; any fault stops the file with the reason."""
+    from .tally import paise
+    out, books = [], maker.settings["books_from"]
+    if any(sum(paise(x) for _, x in v["pairs"]) for v in fresh):
+        out.append("Kisi voucher me debit aur credit barabar nahi")
+    early = [v["number"] or v["date"] for v in fresh if books and v["date"] < books] + [d["sent"].get("number") or d["date"] for d in queued if books and d["date"] < books]
+    if early:
+        out.append(f"{len(early)} voucher Tally ki Books beginning ({books}) se pehle ke hain: " + ", ".join(early[:5]))
+    numbers = Counter((maker.vtype(v["type"]), v["number"]) for v in fresh if v["number"])
+    numbers.update((maker.vtype(REVERSE[d["type"]]), f"{d['sent'].get('number') or ''}/ULTA".lstrip("/")[:40]) for d in queued)
+    twice = sorted(f"{kind} {n}" for (kind, n), c in numbers.items() if c > 1)
+    if twice:
+        out.append(f"{len(twice)} voucher number file me do baar hain: " + ", ".join(twice[:5]) + ". SitePe me number theek kijiye.")
+    return out
+
+
+def entry_row(maker, v, batch, now_at):
+    from .tally import TITLES
+    return {"company_id": maker.cid, "voucher_id": v["guid"], "entry_key": v["id"], "kind": "entry", "rev": v["rev"], "head": v["head"], "title": TITLES[v["head"]],
+            "entry_id": v["entry_id"], "date": v["date"], "site_id": v.get("site_id"), "type": v["type"], "amount": v["amount"], "fingerprint": fingerprint(v),
+            "state": "in_file", "batch_id": batch["id"], "batch_no": batch["number"], "resolution": None, "reversal_batch": None,
+            "sent": {"type": maker.vtype(v["type"]), "number": v["number"], "reference": v["reference"], "narration": v["narration"],
+                     "party": maker.ledgers[v["party"]]["name"] if v["party"] else None,
+                     "entries": [[maker.ledgers[key]["name"], float(value)] for key, value in v["pairs"]]}, "updated_at": now_at}
+
+
+async def create(maker, actor, backup_ok=False):
+    """A new numbered batch: the entries never sent, and the corrections asked for (refused while another batch is open)."""
+    cid = maker.cid
+    if not backup_ok:
+        raise HTTPException(400, "Pehle tick kijiye: 'Maine Tally ka backup le liya hai / pehle copy company me try karunga'")
+    await ready()
+    if await db.ca_tally_batches.find_one({"company_id": cid, "state": "open"}, {"_id": 0, "number": 1}):
+        raise HTTPException(409, "Ek batch pehle se khula hai: pehle 'Tally me import ho gaya' ya 'Batch radd karo' kijiye")
+    await mark(maker)
+    queued = await queued_docs(maker)
+    maker.extra_types.update(REVERSE[d["type"]] for d in queued)
+    fresh = [v for v in maker.vouchers if v["tally_state"] in ("new", "queued")]
+    blocked = maker.gate() + maker.problems() + preflight(maker, fresh, queued)
+    if blocked:
+        raise HTTPException(409, blocked[0])
+    if not fresh and not queued:
+        raise HTTPException(409, "Is period me Tally ke liye koi nayi entry ya sudhaar nahi (sab pehle bheji ja chuki hain ya faisle me hain)")
+    used = {key for v in fresh for key, _ in v["pairs"]}
+    new_ledgers = sorted(k for k in used if maker.ledgers[k]["state"] == "new")
+    last = await db.ca_tally_batches.find_one({"company_id": cid}, {"_id": 0, "number": 1}, sort=[("number", -1)])
+    number = (last or {}).get("number", 0) + 1
+    firm = (await db.companies.find_one({"id": cid}, {"_id": 0, "name": 1}) or {}).get("name") or ""
+    flips = [(d, *reversal_of(maker, d)) for d in queued]
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as box:
+        box.writestr("0_Read_me_first.txt", read_me(maker, firm, number, fresh, len(new_ledgers), len(flips)))
+        box.writestr("1_Tally_Masters.xml", maker.masters_xml(set(new_ledgers)))
+        box.writestr("2_Tally_Vouchers.xml", maker.vouchers_xml(fresh, "".join(x[4] for x in flips)))
+    blob = out.getvalue()
+    if len(blob) > MAX_ZIP:
+        raise HTTPException(413, "Ye batch bahut bada hai: chhota period chuniye")
+    from .tally import paise
+    debit = money((sum(paise(x) for v in fresh for _, x in v["pairs"] if x > 0) + sum(paise(x) for f in flips for _, x in f[3] if x > 0)) / 100)
+    at = now()
+    batch = {"id": str(uuid.uuid4()), "company_id": cid, "number": number, "state": "open", "created_at": at, "by": actor["name"], "by_id": actor["id"],
+             "date_from": maker.start, "date_to": maker.end, "site_ids": maker.book.sites or [], "vouchers": len(fresh) + len(flips), "reversals": len(flips),
+             "masters": len(new_ledgers), "backup_ok_by": actor["name"], "new_ledgers": [{"key": k, "name": maker.ledgers[k]["name"], "group": maker.ledgers[k]["group"]} for k in new_ledgers],
+             "debit": debit, "credit": debit, "file_name": f"SitePe_Tally_Batch_{number:04d}.zip", "file": Binary(blob), "attempts": []}
+    try:
+        await db.ca_tally_batches.insert_one(dict(batch))
+    except DuplicateKeyError:
+        raise HTTPException(409, "Abhi kisi aur ne batch banaya: page refresh kijiye") from None
+    rows = [entry_row(maker, v, batch, at) for v in fresh]
+    rows += [{"company_id": cid, "voucher_id": guid, "entry_key": d["entry_key"], "kind": "reversal", "rev": d["rev"], "of": d["voucher_id"], "head": d["head"],
+              "title": d.get("title"), "entry_id": d["entry_id"], "date": d["date"], "site_id": d.get("site_id"), "type": kind, "amount": d["amount"], "fingerprint": "",
+              "state": "in_file", "batch_id": batch["id"], "batch_no": number, "sent": {"type": maker.vtype(kind), "entries": [[n, float(x)] for n, x in entries]},
+              "updated_at": at} for d, guid, kind, entries, _ in flips]
+    try:
+        for row in rows:   # a voucher id already live in the register can never be written again
+            await db.ca_tally_register.update_one({"company_id": cid, "voucher_id": row["voucher_id"], "state": {"$nin": list(COUNTED)}}, {"$set": row}, upsert=True)
+    except DuplicateKeyError:
+        await release(cid, batch["id"], at)
+        await db.ca_tally_batches.update_one({"id": batch["id"]}, {"$set": {"state": "cancelled", "cancelled_at": at, "cancelled_by": "system"}})
+        raise HTTPException(409, "Ek entry pehle hi bheji ja chuki hai: page refresh karke dobara kijiye") from None
+    if flips:
+        await db.ca_tally_register.update_many({"company_id": cid, "voucher_id": {"$in": [d["voucher_id"] for d, *_ in flips]}}, {"$set": {"reversal_batch": batch["id"]}})
+    await create_audit_log(cid, "audit_book", "tally_batch", "create", actor["id"], actor["name"],
+                           after_data={k: batch[k] for k in ("number", "vouchers", "reversals", "masters", "date_from", "date_to")})
+    return summary(batch)
+
+
+async def release(cid, batch_id, at):
+    freed = await db.ca_tally_register.update_many({"company_id": cid, "batch_id": batch_id, "state": "in_file"}, {"$set": {"state": "released", "updated_at": at}})
+    await db.ca_tally_register.update_many({"company_id": cid, "reversal_batch": batch_id}, {"$set": {"reversal_batch": None, "updated_at": at}})
+    return freed.modified_count
+
+
+async def file_of(cid, batch_id, backup_ok=False):
+    if not backup_ok:
+        raise HTTPException(400, "Pehle tick kijiye: 'Maine Tally ka backup le liya hai / pehle copy company me try karunga'")
+    b = await db.ca_tally_batches.find_one({"company_id": cid, "id": batch_id}, {"_id": 0})
+    if not b or b["state"] == "cancelled":
+        raise HTTPException(404, "Ye batch nahi mila ya radd ho chuka hai")
+    return bytes(b["file"]), b["file_name"]
+
+
+async def confirm(cid, batch_id, created, errors, actor):
+    """Tally's Created / Errors for the vouchers file. Equal to the batch = its entries are in Tally; else the batch stays open with the difference."""
+    b = await db.ca_tally_batches.find_one({"company_id": cid, "id": batch_id, "state": "open"}, {"_id": 0, "file": 0})
+    if not b:
+        raise HTTPException(409, "Sirf khula batch pakka hota hai")
+    attempt = {"at": now(), "by": actor["name"], "created": created, "errors": errors}
+    if created != b["vouchers"] or errors:
+        await db.ca_tally_batches.update_one({"id": batch_id}, {"$push": {"attempts": attempt}})
+        await create_audit_log(cid, "audit_book", "tally_batch", "confirm_mismatch", actor["id"], actor["name"], after_data={"number": b["number"], **attempt})
+        return {"ok": False, "message": f"Batch me {b['vouchers']} voucher hain; Tally ne Created {created}, Errors {errors} bataya. Batch khula hai: Tally ka import report dekhiye, "
+                                         "ya import nahi hua to 'Batch radd karo'.", "batch": summary({**b, "attempts": b["attempts"] + [attempt]})}
+    done = await db.ca_tally_batches.update_one({"id": batch_id, "state": "open"}, {"$set": {"state": "imported", "imported_at": attempt["at"], "imported_by": actor["name"],
+                                                                                           "tally_created": created, "tally_errors": errors}})
+    if not done.modified_count:
+        raise HTTPException(409, "Ye batch abhi badla gaya: page refresh kijiye")
+    await db.ca_tally_register.update_many({"company_id": cid, "batch_id": batch_id, "state": "in_file"}, {"$set": {"state": "in_tally", "updated_at": attempt["at"]}})
+    await db.ca_tally_register.update_many({"company_id": cid, "reversal_batch": batch_id}, {"$set": {"state": "reversed", "resolution": "reversed", "updated_at": attempt["at"]}})
+    for row in b.get("new_ledgers") or []:   # made in Tally now: never made again (also added to the CA's uploaded Tally list)
+        await db.ca_tally_ledgers.update_one({"company_id": cid, "key": row["key"]}, {"$set": {"id": f"{cid}:{row['key']}", "decision": "tally", "updated_at": attempt["at"]}}, upsert=True)
+        await db.ca_tally_lists.update_one({"company_id": cid, "ledgers.name": {"$ne": row["name"]}},
+                                           {"$push": {"ledgers": {"name": row["name"], "parent": row["group"], "added_by_batch": b["number"]}}})
+    await create_audit_log(cid, "audit_book", "tally_batch", "imported", actor["id"], actor["name"], after_data={"number": b["number"], **attempt})
+    return {"ok": True, "message": f"Batch No. {b['number']}: {created} voucher Tally me gaye", "batch": summary({**b, "state": "imported"})}
+
+
+async def cancel(cid, batch_id, actor):
+    b = await db.ca_tally_batches.find_one({"company_id": cid, "id": batch_id, "state": "open"}, {"_id": 0, "number": 1})
+    if not b:
+        raise HTTPException(409, "Sirf khula batch radd hota hai")
+    at = now()
+    done = await db.ca_tally_batches.update_one({"id": batch_id, "state": "open"}, {"$set": {"state": "cancelled", "cancelled_at": at, "cancelled_by": actor["name"]}})
+    if not done.modified_count:
+        raise HTTPException(409, "Ye batch abhi badla gaya: page refresh kijiye")
+    freed = await release(cid, batch_id, at)
+    await create_audit_log(cid, "audit_book", "tally_batch", "cancel", actor["id"], actor["name"], after_data={"number": b["number"], "entries_freed": freed})
+    return {"message": f"Batch No. {b['number']} radd hua: {freed} voucher phir se 'Nahi bheji'"}
+
+
+async def correct(maker, voucher_id, action, actor):
+    """T4: the CA's choice for one Sudhaar item: reverse (ulta + naya in the next batch), manual (fixed in Tally by hand), undo (take back a reverse)."""
+    cid = maker.cid
+    d = await db.ca_tally_register.find_one({"company_id": cid, "voucher_id": voucher_id, "kind": "entry", "state": "in_tally"}, {"_id": 0})
+    if not d:
+        raise HTTPException(404, "Ye sudhaar nahi mila: page refresh kijiye")
+    if d.get("reversal_batch"):
+        raise HTTPException(409, "Iska ulta voucher khule batch me hai: pehle batch pakka ya radd kijiye")
+    at, current = now(), next((v for v in maker.vouchers if v["id"] == d["entry_key"]), None)
+    if action == "reverse":
+        change = {"resolution": "reverse", "resolution_at": at, "resolution_by": actor["name"]}
+    elif action == "manual":
+        change = {"resolution": "manual", "fingerprint": fingerprint(current) if current else "gone", "resolution_at": at, "resolution_by": actor["name"],
+                  "manual_from": d["fingerprint"]}
+    elif d.get("resolution") == "reverse":
+        change = {"resolution": None, "resolution_at": at, "resolution_by": actor["name"]}
+    else:
+        raise HTTPException(409, "Wapas lene ko kuch nahi")
+    await db.ca_tally_register.update_one({"company_id": cid, "voucher_id": voucher_id, "state": "in_tally", "reversal_batch": None}, {"$set": {**change, "updated_at": at}})
+    await create_audit_log(cid, "audit_book", "tally_correction", action, actor["id"], actor["name"],
+                           before_data={"voucher_id": voucher_id, "resolution": d.get("resolution")}, after_data={"voucher_id": voucher_id, "resolution": change["resolution"]})
+    words = {"reverse": "Agle batch me ulta voucher + naya voucher jaayega", "manual": "Theek: Tally me khud theek kiya, aage nahi dikhega", "undo": "Wapas liya"}
+    return {"message": words[action]}

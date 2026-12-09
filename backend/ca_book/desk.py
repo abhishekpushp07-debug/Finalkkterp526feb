@@ -37,3 +37,15 @@ async def tally_preview(user, start, end, site_ids):
 
 async def tally_file(user, start, end, site_ids):
     return await tally.package(user, start, end, site_ids)
+
+
+async def tally_correction(user, start, end, site_ids, voucher_id, action):
+    return await tally.correction(user, start, end, site_ids, voucher_id, action)
+
+
+async def tally_daybook_match(user, start, end, site_ids, entry_key, action):
+    return await tally.daybook_match(user, start, end, site_ids, entry_key, action)
+
+
+async def tally_batch(user, start, end, site_ids, backup_ok=False):
+    return await tally.new_batch(user, start, end, site_ids, backup_ok)

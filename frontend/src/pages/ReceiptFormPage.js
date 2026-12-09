@@ -16,6 +16,8 @@ import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { OTHER_PARTS } from '../components/receipts/receiptMath';
 import { todayIST } from '../utils/istDate';
 import { RaBillGst } from '../components/receipts/RaBillGst';
+import { RaGstMode, RaGstAdded, readSiteGst, rememberSiteGst, addedValues } from '../components/receipts/RaGstEntry';
+import { GstCutHint } from '../components/receipts/GstCutHint';
 
 const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction', ...OTHER_PARTS.map(([k]) => k)];
 const r2 = v => Math.round(v * 100) / 100;
@@ -55,6 +57,34 @@ const ReceiptFormPage = () => {
         remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', ra_bill_gst: r.ra_bill_gst ?? '', correction_reason: '', _checked: r.checked_status === 'checked' });
     }).catch(() => toast.error('Receipt could not be loaded'));
   }, [editId]);
+
+  // G1: GST andar / alag se jodo. A new receipt starts on the site's last choice; an edit always opens on the saved final gross.
+  const [gstMode, setGstMode] = useState('inside');
+  const [added, setAdded] = useState({ base: '', rate: null });
+  const onAdded = v => {
+    setAdded({ base: v.base, rate: v.rate });
+    setFormData(f => ({ ...f, gross_amount: v.gross, ra_bill_gst: v.gst }));
+    if (!editId) rememberSiteGst(formData.site_id, { mode: 'added', rate: v.rate });
+  };
+  const pickMode = (mode, rate = added.rate, keepBase = false) => {
+    setGstMode(mode);
+    let next = rate;
+    if (mode === 'added' && keepBase && added.base) {
+      const v = addedValues(added.base, rate);   // site changed while adding: same base, that site's %
+      setFormData(f => ({ ...f, gross_amount: v.gross, ra_bill_gst: v.gst }));
+    } else if (mode === 'added') {
+      const g = Number(formData.gross_amount) || 0, t = Number(formData.ra_bill_gst) || 0;
+      if (g && t && g > t) next = r2((t * 100) / (g - t));
+      setAdded(a => ({ ...a, base: g ? String(r2(g - t)) : '' }));   // taken from the gross already there: no recalculation until base or % is changed
+    }
+    setAdded(a => ({ ...a, rate: next }));
+    if (!editId) rememberSiteGst(formData.site_id, { mode, rate: next });
+  };
+  useEffect(() => {
+    if (editId || !formData.site_id) return;
+    const memo = readSiteGst(formData.site_id);
+    pickMode(memo.mode, memo.rate, gstMode === 'added');
+  }, [formData.site_id, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     bankAPI.getBankAccounts().then(r => setBanks(r.data.accounts || r.data.bank_accounts || [])).catch(() => toast.error('Bank accounts could not be loaded'));
@@ -128,10 +158,10 @@ const ReceiptFormPage = () => {
               <Input value={formData.ra_bill_no} onChange={(e) => setFormData({ ...formData, ra_bill_no: e.target.value })} placeholder="e.g., RA-001" className="input-glossy" data-testid="receipt-ra-bill" />
             </div>
             <div className="space-y-2">
-              <Label>Gross Amount *</Label>
+              <Label>{gstMode === 'added' ? 'Final Gross (bina GST + GST) *' : 'Gross Amount *'}</Label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
-                <Input type="number" step="0.01" value={formData.gross_amount} onChange={(e) => setFormData({ ...formData, gross_amount: e.target.value })} className="input-glossy text-lg font-bold" style={{ paddingLeft: '2rem' }} placeholder="0" required data-testid="receipt-gross" />
+                <Input type="number" step="0.01" value={formData.gross_amount} onChange={(e) => setFormData({ ...formData, gross_amount: e.target.value })} className="input-glossy text-lg font-bold" style={{ paddingLeft: '2rem' }} placeholder="0" required readOnly={gstMode === 'added'} data-testid="receipt-gross" />
               </div>
             </div>
             <div className="space-y-2">
@@ -139,7 +169,12 @@ const ReceiptFormPage = () => {
               <Input type="number" step="0.01" min="0" value={formData.expected_amount} onChange={(e) => setFormData({ ...formData, expected_amount: e.target.value })} className="input-glossy" placeholder="Blank = same as gross" data-testid="receipt-expected" />
               <p className="text-xs text-slate-500">Fill only when Govt certified less than the full bill. The rest shows as Govt pending until it comes.</p>
             </div>
-            <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} onChange={v => setFormData(f => ({ ...f, ra_bill_gst: v }))} />
+            <div className="space-y-3">
+              <RaGstMode mode={gstMode} onMode={pickMode} />
+              {gstMode === 'added'
+                ? <RaGstAdded key={formData.site_id} base={added.base} rate={added.rate} gross={formData.gross_amount} gst={formData.ra_bill_gst} onChange={onAdded} />
+                : <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} onChange={v => setFormData(f => ({ ...f, ra_bill_gst: v }))} />}
+            </div>
           </div>
         </div>
 
@@ -151,6 +186,7 @@ const ReceiptFormPage = () => {
               <div className="space-y-2" key={k}>
                 <Label>{l}</Label>
                 <Input type={type || 'number'} {...(type ? {} : { step: '0.01', min: '0' })} value={formData[k]} onChange={(e) => setFormData({ ...formData, [k]: e.target.value })} className="input-glossy" data-testid={tid} />
+                {k === 'gst_deduction' && <GstCutHint cut={formData.gst_deduction} gross={formData.gross_amount} raGst={formData.ra_bill_gst} />}
               </div>
             ))}</div>
           </section>)}

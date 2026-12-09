@@ -8017,6 +8017,105 @@
   "owner_grant_only": true,
   "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
  },
+ "PUT /api/ca-book/tally/settings": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.save_tally_settings",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "POST /api/ca-book/tally/list": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.upload_tally_list",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "POST /api/ca-book/tally/corrections": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.tally_correction",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "POST /api/ca-book/tally/daybook": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.upload_tally_daybook",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "POST /api/ca-book/tally/daybook/match": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.tally_daybook_match",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "POST /api/ca-book/tally/batches": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.new_tally_batch",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "GET /api/ca-book/tally/batches/{batch_id}/file": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.tally_batch_file",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "POST /api/ca-book/tally/batches/{batch_id}/imported": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.tally_batch_imported",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
+ "POST /api/ca-book/tally/batches/{batch_id}/cancel": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.ca_book.tally_batch_cancel",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-25: CA Master Book is part of Audit (CA); rights are given by name only."
+ },
  "GET /api/ca-book/shares": {
   "kind": "self",
   "endpoint": "routers.ca_book.shares"
@@ -8072,6 +8171,34 @@
  "GET /api/ca-portal/tally": {
   "kind": "public",
   "endpoint": "routers.ca_portal.portal_tally"
+ },
+ "POST /api/ca-portal/tally/corrections": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_correction"
+ },
+ "POST /api/ca-portal/tally/daybook": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_daybook"
+ },
+ "POST /api/ca-portal/tally/daybook/match": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_daybook_match"
+ },
+ "POST /api/ca-portal/tally/batches": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_batch"
+ },
+ "GET /api/ca-portal/tally/batches/{batch_id}/file": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_batch_file"
+ },
+ "POST /api/ca-portal/tally/batches/{batch_id}/imported": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_batch_imported"
+ },
+ "POST /api/ca-portal/tally/batches/{batch_id}/cancel": {
+  "kind": "public",
+  "endpoint": "routers.ca_portal.portal_tally_batch_cancel"
  },
  "GET /api/ca-portal/tally/file": {
   "kind": "public",
@@ -9957,11 +10084,13 @@
  },
  "GET /api/tax-office/gst-sheet/{fmt}": {
   "kind": "business",
-  "permission": "finance.receipt.view",
-  "legacy_permissions": [],
-  "module": "finance",
-  "feature": "receipt",
-  "action": "view",
+  "permission": "reports.export.export",
+  "legacy_permissions": [
+   "report_export"
+  ],
+  "module": "reports",
+  "feature": "export",
+  "action": "export",
   "endpoint": "routers.tax_office.tax_office_gst_sheet"
  },
  "POST /api/labour-register/subcontracts/deals": {

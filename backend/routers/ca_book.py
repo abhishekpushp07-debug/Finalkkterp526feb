@@ -1,8 +1,8 @@
 """CA Master Book API for signed-in people. Reading needs finance.audit_book.view, a file needs finance.audit_book.export;
 sharing and the company GSTIN are for the Owner / Super Admin only. A CA-only sign-in is kept inside its shared period."""
-from typing import List, Optional
+from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 
 import audit_book
@@ -48,10 +48,20 @@ class LedgerName(BaseModel):
     key: str = Field(max_length=160)
     name: str = Field("", max_length=120)
     group: Optional[str] = Field(None, max_length=60)
+    decision: Optional[Literal["tally", "new"]] = None   # T2: it is in Tally under this name / make it new
 
 
 class LedgerNames(BaseModel):
     ledgers: List[LedgerName] = Field(max_length=2000)
+
+
+class TallySettings(BaseModel):
+    start_date: Optional[str] = Field(None, max_length=10)
+    books_from: Optional[str] = Field(None, max_length=10)
+    sections: dict[str, bool] = Field(default={}, max_length=20)
+    voucher_types: dict[str, str] = Field(default={}, max_length=10)
+    voucher_types_ok: bool = False
+    voucher_types_ok_for: List[str] = Field(default=[], max_length=10)
 
 
 def scope(user, date_from, date_to, site_ids):
@@ -107,12 +117,96 @@ async def tally_file(date_from: str, date_to: str, site_ids: Optional[str] = Non
     return attachment(content, "application/zip", name)
 
 
+class BatchPick(BaseModel):
+    date_from: str
+    date_to: str
+    site_ids: Optional[str] = None
+    backup_ok: bool = False   # T6: 'Maine Tally ka backup le liya hai' ticked
+
+
+class BatchCounts(BaseModel):
+    created: int = Field(ge=0, le=1_000_000)
+    errors: int = Field(ge=0, le=1_000_000)
+
+
+class Correction(BatchPick):
+    voucher_id: str = Field(min_length=8, max_length=200)
+    action: Literal["reverse", "manual", "undo"]
+
+
+@router.post("/tally/corrections")
+async def tally_correction(body: Correction, user: dict = Depends(get_current_user)):
+    """T4: Sudhaar list choice: ulta + naya voucher in the next batch, fixed in Tally by hand, or take back."""
+    return await desk.tally_correction(user, *scope(user, body.date_from, body.date_to, body.site_ids), body.voucher_id, body.action)
+
+
+class DayBookMatch(BatchPick):
+    entry_key: str = Field(min_length=8, max_length=200)
+    action: Literal["send", "in_tally", "undo"]
+
+
+@router.post("/tally/daybook")
+async def upload_tally_daybook(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    """T5: the CA's Tally Day Book (XML): only date, amount, party and ledger names of each voucher are kept."""
+    audit_book.need(user, "export")
+    from ca_book import tally_daybook
+    return await tally_daybook.save(user, file.filename, await file.read(tally_daybook.LIMIT + 1))
+
+
+@router.post("/tally/daybook/match")
+async def tally_daybook_match(body: DayBookMatch, user: dict = Depends(get_current_user)):
+    return await desk.tally_daybook_match(user, *scope(user, body.date_from, body.date_to, body.site_ids), body.entry_key, body.action)
+
+
+@router.post("/tally/batches")
+async def new_tally_batch(body: BatchPick, user: dict = Depends(get_current_user)):
+    """T3: a numbered batch of the Audit entries never sent to Tally (one open batch at a time)."""
+    return await desk.tally_batch(user, *scope(user, body.date_from, body.date_to, body.site_ids), body.backup_ok)
+
+
+@router.get("/tally/batches/{batch_id}/file")
+async def tally_batch_file(batch_id: str, backup_ok: bool = False, user: dict = Depends(get_current_user)):
+    content, name = await tally.batch_file(user, batch_id, backup_ok)
+    return attachment(content, "application/zip", name)
+
+
+@router.post("/tally/batches/{batch_id}/imported")
+async def tally_batch_imported(batch_id: str, body: BatchCounts, user: dict = Depends(get_current_user)):
+    return await tally.batch_imported(user, batch_id, body.created, body.errors)
+
+
+@router.post("/tally/batches/{batch_id}/cancel")
+async def tally_batch_cancel(batch_id: str, user: dict = Depends(get_current_user)):
+    return await tally.batch_cancel(user, batch_id)
+
+
 @router.put("/tally/ledgers")
 async def save_tally_names(body: LedgerNames, user: dict = Depends(get_current_user)):
     audit_book.need(user, "export")
     if user.get("ca_only"):
         raise HTTPException(403, "A CA sign-in only reads. Ask the Owner to change a Tally ledger name.")
     return await tally.save_names(user, body.ledgers)
+
+
+@router.put("/tally/settings")
+async def save_tally_settings(body: TallySettings, user: dict = Depends(get_current_user)):
+    """T1: Tally start date, Books beginning date and the section switches (all start OFF)."""
+    audit_book.need(user, "export")
+    if user.get("ca_only"):
+        raise HTTPException(403, "A CA sign-in only reads. Ask the Owner to change the Tally settings.")
+    from ca_book import tally_settings
+    return await tally_settings.save(user, body)
+
+
+@router.post("/tally/list")
+async def upload_tally_list(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    """T2: the CA's Tally masters export (XML); only the ledger, group and voucher type names are kept."""
+    audit_book.need(user, "export")
+    if user.get("ca_only"):
+        raise HTTPException(403, "A CA sign-in only reads. Ask the Owner to upload the Tally list.")
+    from ca_book import tally_list
+    raw = await file.read(tally_list.LIMIT + 1)
+    return await tally_list.save(user, file.filename, raw)
 
 
 @router.get("/shares")

@@ -55,7 +55,7 @@ export default function TaxOfficePage() {
       </div>
       {data ? <>
         <TaxBox data={data} taxDue={taxDue} setTaxDue={setTaxDue} canEdit={hasPermission('receipt_edit')} onSave={save} saving={saving} />
-        {data.head === 'gst' && <GstSheetButtons months={data.months || []} />}
+        {data.head === 'gst' && <GstSheetButtons months={data.months || []} fyStart={data.fy_start} fyEnd={data.fy_end} />}
         {data.head === 'gst' && <GstMonths months={data.months || []} onPick={setGstPick} hidden={data.hidden_parts || []} />}
         <GstMonthDialog pick={gstPick} onClose={() => setGstPick(null)} />
         <TaxLedger lines={data.lines} paymentsHidden={data.payments_hidden} />
