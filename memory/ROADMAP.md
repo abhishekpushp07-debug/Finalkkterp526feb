@@ -167,3 +167,11 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - Report lane helper does not run startup checks (Redis RTT) — R-BUG-158; keep REPORT_LANE_V1 at canary until fixed. Redis-off switch (R-BUG-159).
 - Malformed whole-XML validation for Tally list / Day Book uploads (iteration_6).
 - Phase 2/3 of the scale plan: cache, per-screen one-trip reads, sharding/hosting decision, production-like load test (owner's permission).
+
+## Open after the 13-pocket plan (review iteration_8, 2026-12-09)
+- P1 R-BUG-156: Dashboard pending-projection lock can be cleared by a concurrent read; a failed repair then has no lock to retry.
+- P1 R-BUG-147 / 161: old batch history state ('Tally me hai') refreshes only when that period is previewed; a resent edited entry overwrites the cancelled batch's shown details.
+- P1 R-BUG-162: Salary TDS month-end Journal is made for unpaid slips too (accounting choice: keep, or post with the payment).
+- P2 R-BUG-169 / 168 / 170: Milaan 'Tally file' = all In Audit sections on (label it), site-restricted CA login gets 403, show business profit.
+- P2 R-BUG-164 (other refund on a penalty receipt -> penalty refund ledger), 166 (salary slip month index), 173 (deposit return date / overdue), 174 (helper restart EOF), 175 (staged switches for held TE / salary TDS).
+- 2 Jan 2027: scheduled jobs check. Owner decision: which test companies / rows to remove (JAN1_READINESS.md).

@@ -76,6 +76,17 @@ def text(value, limit=200):
     return BAD.sub("", re.sub(r"\s+", " ", str(value or "")).strip())[:limit]
 
 
+def site_shares(total, costs):
+    """Paise of a multi-site salary slip split by its site allocation (the remainder on the biggest site); None = one site only."""
+    rows = [(c["site_id"], float(c.get("allocation_pct") or 0)) for c in costs or [] if c.get("site_id")]
+    weight = sum(p for _, p in rows)
+    if len(rows) < 2 or weight <= 0:
+        return None
+    out = [[sid, int(total * p / weight)] for sid, p in rows]
+    out[max(range(len(rows)), key=lambda i: rows[i][1])][1] += total - sum(x for _, x in out)
+    return [(sid, x) for sid, x in out if x]
+
+
 class Skip(Exception):
     pass
 
@@ -309,16 +320,26 @@ class Maker:
         """Pocket 7: each slip's Salary TDS, cut on the last day of its salary month (the same day the TDS Register uses)."""
         import salary_tds
         from rejected_rule import counting
+        sites = self.book.sites
         query = counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "deductions.code": "salary_tds",
-                          "month": {"$gte": self.start[:7], "$lte": self.end[:7]}, **self.book.scope})
+                          "month": {"$gte": self.start[:7], "$lte": self.end[:7]},
+                          **({"$or": [{"site_id": {"$in": sites}}, {"site_costs.site_id": {"$in": sites}}]} if sites else {})})
         out = []
-        for s in await db.salary_slips.find(query, salary_tds.SLIP_FIELDS).to_list(None):
+        for s in await db.salary_slips.find(query, {**salary_tds.SLIP_FIELDS, "site_costs": 1}).to_list(None):
             day = salary_tds.month_end(s["month"]) if salary_tds.MONTH.match(s.get("month") or "") else ""
             tds = salary_tds.slip_tds(s) if day else 0
-            if tds > 0 and self.start <= day <= self.end:
-                out.append(("salary", {"id": f"tdscut-{s['id']}", "head": "salary", "audit": True, "date": day, "ref": salary_tds.month_label(s["month"]),
-                                       "kind": "Salary TDS cut", "mode": "", "detail": "", "name": s.get("staff_name") or "", "site_id": s.get("site_id"),
-                                       "party_id": None, "amount": money(tds), "tds_cut": True, "status": s.get("checked_status") or ""}))
+            if not (tds > 0 and self.start <= day <= self.end):
+                continue
+            number = f"STDS-{s['month']}-{s['id'].replace('-', '')[:12]}"   # one number per slip (two staff in a month never clash)
+            split = site_shares(paise(tds), s.get("site_costs"))   # a multi-site slip: each site gets its own share (a CA of one site sees only that)
+            parts = [(f"tdscut-{s['id']}-{sid}", sid, p / 100, f"{number}-{i + 1}") for i, (sid, p) in enumerate(split)] if split \
+                else [(f"tdscut-{s['id']}", s.get("site_id"), tds, number)]
+            for rid, sid, amount, ref in parts:
+                if sites and sid not in sites:
+                    continue
+                out.append(("salary", {"id": rid, "head": "salary", "audit": True, "date": day, "ref": ref, "kind": "Salary TDS cut", "mode": "",
+                                       "detail": salary_tds.month_label(s["month"]), "name": s.get("staff_name") or "", "site_id": sid,
+                                       "party_id": None, "amount": money(amount), "tds_cut": True, "status": s.get("checked_status") or ""}))
         return out
 
     async def forfeits(self):
@@ -339,7 +360,8 @@ class Maker:
             banked = d.get("bank_account_id") and not d.get("is_cash") and d.get("source_module") != "wallet_spend"
             if head not in ("subcontractor", "labour") and not banked:
                 continue   # the jama itself never went to Tally
-            out.append((head, {"id": f["id"], "head": head, "audit": True, "date": f["forfeit_date"], "ref": f.get("payment_no") or "", "kind": "Jama zabt",
+            ref = "/".join(x for x in (f.get("payment_no"), f"ZABT-{f['id'].replace('-', '')[:8]}") if x)[:40]   # each zabt of one jama has its own number
+            out.append((head, {"id": f["id"], "head": head, "audit": True, "date": f["forfeit_date"], "ref": ref, "kind": "Jama zabt",
                                "mode": "", "detail": f.get("reason") or "", "site_id": f.get("site_id"), "party_id": f.get("party_id"),
                                "amount": money(f["amount"]), "deposit_zabt": True, "deposit_kind": f.get("deposit_kind"), "status": ""}))
         return out

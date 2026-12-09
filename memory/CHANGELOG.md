@@ -1412,3 +1412,16 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - A2: Tax Office payments → 'Advance Tax / Income Tax Paid FY <fy>' / 'GST Electronic Cash Ledger', Income Tax / GST refunds the other way, section 'TDS / Tax jama aur refund'.
 - A1: Govt receipt Labour Cess, Royalty / Seigniorage, Penalty / Time Extension → own ledgers (cancel mirror reverses the same parts); vouchers already in Tally under the old rule stay 'in Tally' (legacy fingerprint).
 - Capacity evidence: `/app/memory/CAPACITY_2026-12.md`. Review: iteration_7 (28 findings; 4 fixed: 152, 154, 145, 153).
+
+## 2026-12-09 (e) — 13-pocket plan (pre 1 Jan 2027): pockets 5–13 done in Preview
+- P5 Time Extension: 'Penalty' / 'Rok liya' choice (old = Penalty), blank return date stays unknown; held = like retention (income on the day it comes back, zabt = no profit change). Tally 'Time Extension Held by Department'. check_time_extension.py (13 checks).
+- P6 EMD / Security jama: given = kharcha, wapas = minus kharcha, zabt only clears baaki (deposit_forfeits.py, DepositForfeitPanel). Tally 'EMD Deposits' / 'Security Deposits Given' / 'EMD / Security Forfeited'; optional per-department ledger switch. check_deposits.py (8).
+- P7 Salary TDS (Tally only): month-end Journal Salary Dr / TDS Payable Cr, deposit TDS Payable Dr / Bank Cr. Business books unchanged. check_salary_tds.py.
+- P8 CA sudhaar: old-rule exemption removed, renamed ledger = badli, cancel after sending = Sudhaar (no mirror voucher), ulta = exact opposite of sent snapshot, 'khud theek kiya' refreshes it. check_ca_corrections.py.
+- P9 CA period/site limits on Sudhaar list, decisions, queued ulta and batches. check_ca_scope.py.
+- P10 Batch history: all batches, 10 per page + search (app + portal GET /tally/batches), failed batch gives its number back, ulta rows keep number/party, cancelled batch keeps its list, Tally section label (Tax jama), tax entries held back listed in 'Nahi bheja'. check_ca_history.py.
+- P11 Tally list / Day Book upload: whole XML must be well-formed; DOCTYPE/ENTITY refused; bad file never replaces the last upload. check_tally_upload.py.
+- P12 'Business aur CA ka milaan' card (GET /api/ca-book/milaan + /api/ca-portal/milaan, MilaanCard.jsx): read only, Dashboard totals vs Tally totals + 13 reason lines (count + amount) + 'Baaki farak'. check_ca_milaan.py.
+- P13 1 January readiness report (read only): tests/readiness/jan1_report.py -> test_reports/jan1_readiness.json + memory/JAN1_READINESS.md (9 test companies, 2092 rows of 59 removed companies, 0 cross-company links, 11 old 'running' backup commands, ST7301 Tally register/batches, golden figures). Nothing deleted.
+- Safety net k8 -> k9: no business money change, isolation 481 probes 0 leaks.
+- Review iteration_8 (18 findings), fixed 4: R-BUG-167 Detailed Analysis now leaves a held Time Extension out of income AND kharcha (profit unchanged); R-BUG-163 each Salary TDS journal has its own number (STDS-<month>-<slip>); R-BUG-165 each jama zabt has its own number (<payment>/ZABT-<id>); R-BUG-171 (and 172) a multi-site slip's TDS is split by site allocation, a one-site CA sees only its share.

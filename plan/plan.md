@@ -185,3 +185,6 @@ Kram:
 - Test writes sirf ST7301 / WA2606 par honge. LO2600 aur doosri purani companies ko koi nahi chhuega.
 - **Diamond rules:** GOLDEN_RULES, ABSOLUTE_RULES aur owner ka kaam ka tareeka. Chhote alag pockets, jaldbaazi nahi, jo bana hai uski poori hifazat.
 - Pichhle khule chhote faisle (jaise tax payment Checking se pehle ya baad kharcha bane) ROADMAP mein waise hi rahenge. Is plan mein nahi badlenge.
+
+## Checkpoint 2026-12-09
+- Pockets 1–13 built in Preview with their checks; review iteration_8 fixed 4 (167, 163, 165, 171/172). Open items: /app/memory/ROADMAP.md 'Open after the 13-pocket plan'. Readiness report: /app/memory/JAN1_READINESS.md.

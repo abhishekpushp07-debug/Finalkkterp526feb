@@ -29,7 +29,10 @@ async def main():
     out["3 deposits / cancels: shape"] = dict(Counter((v["type"], tuple(sorted((n, x > 0) for n, x in maker_peek.names(m, v) if n == "TDS Payable"))) for v in dep))
     lines, _ = await salary_tds.positions(m.user, END)
     tds, deposited = money(sum(x["tds"] for x in lines)), money(sum(x["deposited"] for x in lines))
-    out["4 cut total = TDS Register total"] = (money(sum(v["amount"] for v in cuts)), tds, len(cuts), len(lines))
+    slips = {v["entry_id"][len("tdscut-"):len("tdscut-") + 36] for v in cuts}   # a multi-site slip = one share journal per site
+    out["4 cut total = TDS Register total"] = (money(sum(v["amount"] for v in cuts)), tds, len(slips), len(lines))
+    numbers = Counter(v["number"] for v in cuts)
+    out["4b every cut journal has its own number"] = (len(numbers) == len(cuts), len(cuts))
     salary_side = sum(round(x * 100) for v in cuts + dep for n, x in maker_peek.names(m, v) if n == "TDS Payable")
     out["5 TDS Payable (salary vouchers) = TDS still to deposit"] = (money(-salary_side / 100), money(tds - deposited))
     out["6 Salary ledger has no TDS-deposit voucher"] = not any("Salary" in [n for n, _ in maker_peek.names(m, v)] for v in dep)

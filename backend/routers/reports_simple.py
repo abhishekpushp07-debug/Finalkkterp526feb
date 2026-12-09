@@ -562,7 +562,7 @@ async def company_detailed_analysis(
     _jobs = {
         "receipts": lambda: db.govt_receipts.find(counting(rec_q), {"_id": 0,
             "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
-            "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1, "earned_before": 1}).to_list(None),
+            "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1, "earned_before": 1, "time_extension_held": 1}).to_list(None),
         "payments": lambda: db.payments.find(counting(pay_q), {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None),
         "dues": _dues,
         "expenses": lambda: db.expenses.find(counting(dk_q), {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
@@ -639,6 +639,9 @@ async def company_detailed_analysis(
     gr_refunds = round(sum(r.get("net_amount", 0) for r in all_receipts if r.get("record_type") in CASH_IN), 2)
 
     gr_gross, gr_tds, gr_gst, gr_retention, gr_other_ded, gr_net = (round(sum(r.get(k, 0) for r in all_receipts), 2) for k in RECEIPT_SUMS.values())
+    # Owner 9 Dec: a held Time Extension (inside other_deduction) is like retention: neither income nor kharcha until it comes back / is zabt
+    gr_held = round(sum(r.get("time_extension_held") or 0 for r in all_receipts), 2)
+    gr_other_cost = round(gr_other_ded - gr_held, 2)
 
     # ── 3. Dynamic Payments by party_type (dual-write salary/loan payments excluded) ──
     payments_by_type: dict = defaultdict(float)
@@ -745,8 +748,8 @@ async def company_detailed_analysis(
     # Govt Expense per site = TDS + GST + Other deductions (permanent, real expense); Retention is a receivable, not expense.
     govt_expense_by_site: dict = defaultdict(float)
     for r in all_receipts:
-        govt_expense_by_site[r.get("site_id", "")] += r.get("tds_deduction", 0) + r.get("gst_deduction", 0) + r.get("other_deduction", 0)
-    total_govt_expense = round(gr_tds + gr_gst + gr_other_ded, 2)
+        govt_expense_by_site[r.get("site_id", "")] += r.get("tds_deduction", 0) + r.get("gst_deduction", 0) + r.get("other_deduction", 0) - (r.get("time_extension_held") or 0)
+    total_govt_expense = round(gr_tds + gr_gst + gr_other_cost, 2)
 
     def entries(rows: list) -> list[tuple]:
         return [(e.get("site_id", ""), e.get("amount", 0)) for e in rows]
@@ -926,7 +929,7 @@ async def company_detailed_analysis(
     # Revenue base for profit = Effective Revenue = Gross - Retention (NOT Net)
     # because govt deductions (TDS+GST+Other) are now included in Other Cost.
     # Using Net would double-count them. Using (Gross - Retention) keeps profit identical.
-    effective_revenue_all = round(gr_gross - gr_retention + gr_refunds, 2)
+    effective_revenue_all = round(gr_gross - gr_retention - gr_held + gr_refunds, 2)
 
     # Non-office totals for Gross Profit
     bills_excl_office      = sum(r["total_bill_value"]  for r in site_rows if not r["is_office"])
@@ -1091,7 +1094,7 @@ async def company_detailed_analysis(
                [section("Formula Breakdown", ("Daily Kharch (all sites)", total_daily_kharch), (f"{sal_word} (sites)", round(total_salary - salary_company_level, 2)),
                         ("Wallet / Roznamcha (dated)", total_wallet_period), ("P2 Commission (company)", total_p2_commission), ("BG Charges (dated)", total_bg_period),
                         ("Govt Expense (TDS+GST+Other)", total_govt_expense), ("  ↳ TDS Deduction", gr_tds), ("  ↳ GST Deduction", gr_gst),
-                        ("  ↳ Other Deductions", gr_other_ded), (int_word, total_interest_cost), ("FD Principal Loss", total_fd_loss),
+                        ("  ↳ Other Deductions", gr_other_cost), (int_word, total_interest_cost), ("FD Principal Loss", total_fd_loss),
                         ("Unallocated Salary (no site)", salary_company_level), ("= OTHER COST TO COMPANY", company_other_cost))]))
     spent = lambda r: r["total_bill_value"] + r["non_supplier_cost"] + r["other_cost"] + r["pc_cost"]  # noqa: E731
     add("Cost", "Total Expense (Bills + Payments + Other Cost)", total_expense, "cost_total_expense",
@@ -1118,6 +1121,7 @@ async def company_detailed_analysis(
                "Profitability of field operations. Office site costs excluded. Govt deductions (TDS+GST+Other) are in Other Cost; Revenue adjusted to Gross−Retention to avoid double-counting.",
                profit_bd_excl,
                [section("Formula Components", ("Gross Govt Receipt", gr_gross), ("− Retention (income only when it comes)", -gr_retention),
+                        *([("− Time Extension rok (income only when it comes)", -gr_held)] if gr_held else []),
                         ("+ Retention / refund received", gr_refunds), ("= Effective Revenue", effective_revenue_all),
                         ("− Bills (excl. office site)", -round(bills_excl_office, 2)), ("− Payments & Advances (excl. office site)", -round(payments_excl_office, 2)),
                         ("− Other Cost (excl. office, incl. Govt Exp)", -round(other_cost_excl_office, 2)), ("  ↳ of which Govt Expense (TDS+GST+Other)", total_govt_expense),
@@ -1254,7 +1258,7 @@ async def company_detailed_analysis(
         "supplier_advance_in_total": round(part_b_supplier_advance, 2),   # the part of the line above that the total carries (0 since 2026-12-07)
         "transfer_kharcha": company_t_kharcha, "p2_commission": round(total_p2_commission, 2), "interest": round(total_interest_cost, 2),
         "daily_kharch": round(total_daily_kharch, 2), "wallet": total_wallet_period, "salary": round(total_salary, 2), "bg_charges": total_bg_period,
-        "fd_loss": total_fd_loss, "govt_expense": total_govt_expense, "govt_expense_tds": gr_tds, "govt_expense_gst": gr_gst, "govt_expense_other": gr_other_ded,
+        "fd_loss": total_fd_loss, "govt_expense": total_govt_expense, "govt_expense_tds": gr_tds, "govt_expense_gst": gr_gst, "govt_expense_other": gr_other_cost,
         "period": {"from": df, "to": dt},
     }
     live_adv = live is not None and adv_in_total
@@ -1271,7 +1275,7 @@ async def company_detailed_analysis(
                         ("6. Daily Kharch", round(total_daily_kharch, 2)), ("7. Wallet kharch (category, dated)", total_wallet_period),
                         (f"8. {sal_word}", round(total_salary, 2)), ("8a. BG Charges", total_bg_period), ("8b. FD Principal Loss", total_fd_loss),
                         ("9. Govt Expense (TDS+GST+Other)", total_govt_expense), ("   ↳ TDS Deduction", gr_tds), ("   ↳ GST Deduction", gr_gst),
-                        ("   ↳ Other Deductions", gr_other_ded), ("= 1. TOTAL EXPENSE", agg_expense_total), ("--- Excluded ---", ""),
+                        ("   ↳ Other Deductions", gr_other_cost), ("= 1. TOTAL EXPENSE", agg_expense_total), ("--- Excluded ---", ""),
                         ("Supplier Payments (already in Bills)", supplier_payments_excl),
                         *([] if live_adv else [("Advance to Supplier (kharcha nahi; sirf jaankari)", supplier_advance_info)]),
                         ("Retention (income when it comes, not kharcha)", gr_retention))]),
