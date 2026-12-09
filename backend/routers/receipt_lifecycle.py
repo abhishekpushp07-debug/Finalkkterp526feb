@@ -33,4 +33,5 @@ async def original_reversal(receipt_id: str, request: ReceiptAction, user=Depend
 @router.put("/{receipt_id}/ra-bill-gst", response_model=ReceiptResult)
 async def ra_bill_gst(receipt_id: str, request: RaBillGst, user=Depends(require_permission("receipt_edit"))):
     # R-BUG-185: the card works on the final gross (GST inside), so the saved way and % are that from now on
-    return await set_ra_bill_gst(receipt_id, request.ra_bill_gst, user, {"ra_gst_mode": "inside", "ra_gst_rate": request.ra_gst_rate if request.ra_bill_gst is not None else None})
+    return await set_ra_bill_gst(receipt_id, request.ra_bill_gst, user, {"ra_gst_mode": request.ra_gst_mode or "inside",
+                                                                         "ra_gst_rate": request.ra_gst_rate if request.ra_bill_gst is not None else None})

@@ -219,11 +219,16 @@ def other_parts(source):
     return {k: v / 100 for k, v in {**named, "other": rest}.items() if v > 0}
 
 
-def other_part_of(source, req):
-    """Money back on 'Other': the part that came back. Asked only when 'Other' has more than one part; a single part is taken by itself."""
+def other_part_of(source, req, events=()):
+    """Money back on 'Other': the part that came back. Asked only when 'Other' has more than one part; a single part is taken by itself.
+    R-BUG-194: a part can come back only up to what was cut for it, less what of it already came back (a reversed refund counts as not back)."""
     if req.component != "other" or req.kind != "collection":
         return {}
     parts = other_parts(source)
+    undone = {e.get("reverses_event_id") for e in events if e.get("reverses_event_id")}
+    for e in events:
+        if e.get("kind") == "collection" and e.get("component") == "other" and e.get("other_part") in parts and e["id"] not in undone:
+            parts[e["other_part"]] = round(parts[e["other_part"]] - float(e.get("amount") or 0), 2)
     if req.other_part and req.other_part not in parts:
         raise HTTPException(400, "Ye hissa is receipt ki 'Other' katauti me nahi hai")
     if not req.other_part and len(parts) > 1:
@@ -239,7 +244,7 @@ async def settle_receipt(receipt_id, req, user):
     position = calculate_receipt(source, events, req.date)
     if money(req.amount) > money(position["balances"][req.component] + position["refund_pending"][req.component]):
         raise HTTPException(409, "Amount exceeds what is still pending for this deduction")
-    part = other_part_of(source, req)
+    part = other_part_of(source, req, events)
     if any(e["reference"] == req.reference for e in events):
         raise HTTPException(409, "This settlement reference is already recorded")
     cash = req.amount if req.kind == "collection" else 0

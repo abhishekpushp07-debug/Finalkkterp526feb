@@ -18,7 +18,9 @@ export const RaBillGstCard = ({ receipt, onSaved }) => {
   const save = async () => {
     setBusy(true);
     try {
-      await axios.put(`/api/govt-receipts/${receipt.id}/ra-bill-gst`, { ra_bill_gst: value === '' ? null : Number(value), ra_gst_rate: value === '' ? null : rate });
+      const same = Number(value) === Number(saved) && (rate ?? null) === (receipt.ra_gst_rate ?? null);   // R-BUG-202: unchanged = keeps its own way
+      await axios.put(`/api/govt-receipts/${receipt.id}/ra-bill-gst`, { ra_bill_gst: value === '' ? null : Number(value), ra_gst_rate: value === '' ? null : rate,
+        ra_gst_mode: same ? (receipt.ra_gst_mode || 'inside') : 'inside' });
       toast.success('RA bill ka GST save hua (Checking wahi)'); setValue(null); onSaved?.();
     } catch (e) { toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'GST save nahi hua'); } finally { setBusy(false); }
   };

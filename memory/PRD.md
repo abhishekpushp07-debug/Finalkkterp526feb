@@ -30,3 +30,5 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 
 ## Status 2026-12-09
 Phase 1 programme (plan/plan.md) pockets 1-6 built in Preview; see CHANGELOG 2026-12-09 for evidence and open review points (iteration_9). Production untouched; nothing published.
+
+- 2026-12-10 plan (/app/plan/plan.md): save-after speed (PREWARM_V1 canary ST7301/WA2606, POSITIONS_FAST_V1) met targets in Preview; Salary TDS event rules, CA history labels, receipt part refunds / RA GST memory, Jama overdue polish done. Open: see ROADMAP "Next (iteration_10)".

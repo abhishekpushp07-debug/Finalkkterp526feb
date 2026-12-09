@@ -428,7 +428,8 @@ class Maker:
         """Plan 10 Dec: a multi-site slip's salary payment (and its reversal) is shared like the slip's site cost, paisa-exact; the payment's own
         site keeps the entry number. A site CA gets only their sites' share, also of a payment booked on another site."""
         cid, sites = self.cid, self.book.sites
-        extra = await self.salary_elsewhere() if sites else []
+        have = {r["id"] for r in rows["salary"]}
+        extra = [r for r in (await self.salary_elsewhere() if sites else []) if r["id"] not in have]   # R-BUG-209: never twice
         rows["salary"] += [r for r in extra if r["audit"]]
         self.not_audit |= {self.vid("salary", r) for r in extra if not r["audit"]}
         paid = [r for r in rows["salary"] if r.get("kind") == "Salary" and not r.get("tds_cut")]
@@ -447,13 +448,15 @@ class Maker:
                 keep.append(r)
                 continue
             own = r.get("site_id") if r.get("site_id") in {sid for sid, _ in split} else split[0][0]
-            for sid, p in split:
-                if not sites or sid in sites:
-                    keep.append({**r, "id": r["id"] if sid == own else f"{r['id']}-{sid}", "site_id": sid, "amount": money(p / 100), "site_share": True})
+            for i, (sid, p) in enumerate(split):
+                if not sites or sid in sites:   # R-BUG-192: each site's share has its own voucher number (the payment's own site keeps it)
+                    ref = r.get("ref") or ""
+                    keep.append({**r, "id": r["id"] if sid == own else f"{r['id']}-{sid}", "site_id": sid, "amount": money(p / 100), "site_share": True,
+                                 "ref": ref if sid == own else f"{ref[:36]}-S{i + 1}"})
         rows["salary"] = keep
 
     async def salary_elsewhere(self):
-        """A site CA: salary payments booked on another site whose slip's cost is shared with one of their sites (each kept like the Book does)."""
+        """A site CA: salary payments of a slip whose cost is shared with one of their sites, on whatever site booked (each kept like the Book does)."""
         from audit_book import NO_BANK, PAID_FROM_BANK, WHY_OUT, line, payment_head
         from rejected_rule import counting
         cid, sites = self.cid, self.book.sites
@@ -461,7 +464,7 @@ class Maker:
         if not slips:
             return []
         found = await db.payments.find(counting({"company_id": cid, "is_deleted": {"$ne": True}, "source_salary_slip_id": {"$in": slips},
-                                                 "site_id": {"$nin": sites}, "payment_date": self.book.when}), {"_id": 0}).to_list(None)
+                                                 "payment_date": self.book.when}), {"_id": 0}).to_list(None)   # R-BUG-209: booked on any site
         ok = await self.book.cash_ok()
         out = []
         for p in found:

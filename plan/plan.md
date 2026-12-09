@@ -120,3 +120,9 @@ Pass ka matlab: 9 companies ke figure naye tareeke se bhi purane jaise paisa-pai
 - **Koi nayi screen nahi**, aur maujooda controls, jagah aur haq (permissions) jaise hain waise rahenge.
 - **Report helper theek 20 chuni hui companies par rahega.**
 - **Time Extension ki wapsi tareekh optional rahegi.** EMD aur Security ki tareekh naye jama par zaroori rahegi.
+
+
+## Status (10 Dec 2026, Preview)
+- Done: 1 (save-after speed: prewarm + fast positions + single-flight; targets met for ST7301 / WA2606; shared store off — 237 ms), 2 (Salary TDS rules), 3 (CA clean-up), 4 (RA GST), 5 (Jama overdue), 6 (XML upload checks, helper 20 proof, non-200 classes, old checks moved), 7 (golden, canonical, speed report).
+- Not built: "sirf badla hua dobara ginna" (prewarm already meets the targets; it would only cut background work).
+- Open from the review: see /app/memory/ROADMAP.md.

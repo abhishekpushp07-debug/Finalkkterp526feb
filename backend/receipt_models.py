@@ -78,6 +78,7 @@ class GovtReceiptEdit(GovtReceiptRequest):
 class RaBillGst(ReceiptInput):
     ra_bill_gst: float | None = None
     ra_gst_rate: Optional[float] = Field(None, gt=0, le=100)   # R-BUG-185: the % the detail card used (blank = a typed GST amount)
+    ra_gst_mode: Optional[Literal["inside", "added"]] = None   # R-BUG-202: an unchanged card keeps the way it was entered
 
 
 class ReceiptAction(ReceiptInput):

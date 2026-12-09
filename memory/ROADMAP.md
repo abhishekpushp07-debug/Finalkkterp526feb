@@ -182,3 +182,9 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - P1: site-only Milaan incl. FD principal loss (186); old batches without snapshot/section (161/187); moved voucher state (147); refunded component on multi-part 'other' refunds (164); receipt site-rate memo + detail-card mode (131/185).
 - P2: overdue UI polish (179 site filter in link, 180 per-deposit amounts, 181 dialog permission, 182 full history with time, 188 error + retry).
 - Speed: cold (after-save) dues/analysis engine N+1 reads; slow-4G first load; Phase 2 paid steps only after owner 'haan'.
+
+## Next (from iteration_10 review, 2026-12-10)
+- P0: R-BUG-176 Dashboard still shows earlier stats during the 423 retry window (clear stats when a read starts waiting); R-BUG-193/204 salary TDS: reversing the first of two live instalments (owner rule reading) and freezing an already-sent event against a back-dated payout; R-BUG-195 reversal of a part refund keeps its part.
+- P1: R-BUG-131/203/211 receipt site GST memory (local unsaved choice vs saved receipt, late lookup); R-BUG-197 paise remainder rule = payroll largest-remainder; R-BUG-198 CA secret-link overdue screen; R-BUG-196 per-jama amounts on Dashboard card; R-BUG-205 cash instalment line after a bank one; R-BUG-206/207.
+- Speed: R-BUG-200 changed-party-only recalculation (not built: prewarm met the targets); R-BUG-199/208/153 rollout states + runtime switch + shadow parity for prewarm/showcase; R-BUG-201 shared store must carry figures only (no names/phones) before it is ever enabled; indexes 210/212.
+- Phase 2 (owner 'haan' per cost): nearby shared store (≤30 ms) for many servers, slow-4G 2.5 s, load test, night jobs after 2 Jan 2027.
