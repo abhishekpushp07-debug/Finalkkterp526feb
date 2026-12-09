@@ -39,6 +39,7 @@ const DashboardPage = () => {
   const directBill = useDirectBill(hasPermission('bill_create'));
   const { sites } = useSite();
   const [stats, setStats] = useState(null);
+  const [updating, setUpdating] = useState(0);   // R-BUG-176: a save is still being written: old figures are taken off, asked again shortly
   const [activities, setActivities] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -96,14 +97,23 @@ const DashboardPage = () => {
         period: pack.period,
       });
       if (widgetRes.data.widgets) setVisibleWidgets(widgetRes.data.widgets);
+      setUpdating(0);
     } catch (error) {
-      if (error?.response?.status !== 423) toast.error('Failed to load dashboard');   // 423: the 'update ho rahe hain' notice already shows
+      if (error?.response?.status === 423) {
+        setStats(null);
+        setUpdating(n => n + 1);
+      } else toast.error('Failed to load dashboard');
     } finally {
       setLoading(false);
     }
   }, [filters]);
 
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
+  useEffect(() => {
+    if (!updating || updating > 6) return undefined;
+    const timer = setTimeout(loadDashboard, 2500);
+    return () => clearTimeout(timer);
+  }, [updating, loadDashboard]);
 
   const toggleSite = (id) => {
     setFilters(f => ({
@@ -127,6 +137,19 @@ const DashboardPage = () => {
       <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>Loading Insights...</div>}>
         <CompanyInsightsShell onClose={() => setSearchParams({})} mode={mode} onToggleMode={toggleMode} />
       </Suspense>
+    );
+  }
+
+  if (updating && !stats) {
+    return (
+      <div className={shell} style={{ colorScheme: tk.colorScheme }} data-testid="dashboard-page" data-mode={mode}>
+        <HomeStyles /><RoyalBlackStyles />
+        <div role="status" className="mx-auto mt-16 max-w-md rounded-3xl border border-amber-300 bg-amber-50 p-6 text-center text-amber-950" data-testid="dashboard-updating">
+          <p className="text-base font-bold">Figure update ho rahe hain…</p>
+          <p className="mt-1 text-sm">Abhi koi save chal raha hai. Purane figure nahi dikhaye ja rahe; kuch second me naye figure aa jayenge.</p>
+          <button type="button" onClick={loadDashboard} disabled={loading} className="mt-4 rounded-full bg-amber-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-800 disabled:opacity-60" data-testid="dashboard-updating-retry">Dobara dekhein</button>
+        </div>
+      </div>
     );
   }
 

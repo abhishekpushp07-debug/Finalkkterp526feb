@@ -870,6 +870,9 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     if not before: raise HTTPException(status_code=404, detail="Payment not found")
     if before.get("source_module") == "payment_reversal" or before.get("reversal_id"):
         raise HTTPException(400, "Reversed payments and contra entries are immutable")
+    from deposit_return import ReturnDateRequest, only_return_date, set_return_date
+    if only_return_date(before, request):   # R-BUG-177: only the jama's return date changed: history kept, Checking stays
+        return await set_return_date(payment_id, ReturnDateRequest(expected_return_date=request.expected_return_date), user)
     reason = correction_reason(before, request)
     assert_site_access(user, before["site_id"])
     assert_site_access(user, request.site_id)
@@ -899,7 +902,7 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     sent = request.model_fields_set   # a field not sent (older screen) keeps what the payment had
     update_data.update(purpose_fields(party.get("party_type"), request.payment_purpose if "payment_purpose" in sent else before.get("payment_purpose"),
                                       request.deposit_kind if "deposit_kind" in sent else before.get("deposit_kind"), request.payment_kind or before.get("payment_kind"),
-                                      bool(request.bill_references), paid_on=request.payment_date,
+                                      bool(request.bill_references), paid_on=request.payment_date, required=bool(before.get("expected_return_date")),   # R-BUG-178
                                       return_date=request.expected_return_date if "expected_return_date" in sent else MISSING))
     from tax_office import tax_payment_fields
     update_data.update(tax_payment_fields(user["company_id"], party, request, before))

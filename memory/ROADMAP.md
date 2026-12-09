@@ -175,3 +175,10 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - P2 R-BUG-169 / 168 / 170: Milaan 'Tally file' = all In Audit sections on (label it), site-restricted CA login gets 403, show business profit.
 - P2 R-BUG-164 (other refund on a penalty receipt -> penalty refund ledger), 166 (salary slip month index), 173 (deposit return date / overdue), 174 (helper restart EOF), 175 (staged switches for held TE / salary TDS).
 - 2 Jan 2027: scheduled jobs check. Owner decision: which test companies / rows to remove (JAN1_READINESS.md).
+
+
+## Next (from iteration_9 review, 2026-12-09)
+- P0: Salary TDS first-paid rule with later-dated reversals and cash (non-Audit) payments (R-BUG-183/184); multi-site salary payment split for site CAs (R-BUG-189/190).
+- P1: site-only Milaan incl. FD principal loss (186); old batches without snapshot/section (161/187); moved voucher state (147); refunded component on multi-part 'other' refunds (164); receipt site-rate memo + detail-card mode (131/185).
+- P2: overdue UI polish (179 site filter in link, 180 per-deposit amounts, 181 dialog permission, 182 full history with time, 188 error + retry).
+- Speed: cold (after-save) dues/analysis engine N+1 reads; slow-4G first load; Phase 2 paid steps only after owner 'haan'.

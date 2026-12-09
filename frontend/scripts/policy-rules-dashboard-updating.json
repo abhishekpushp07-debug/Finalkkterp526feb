@@ -1,0 +1,3 @@
+[
+  {"match": ["pages/DashboardPage.js", "DashboardPage", "onClick={loadDashboard}"], "decision": {"action": "local"}}
+]

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { paymentAPI, bankAPI, billAPI, partyTypeAPI, formatCurrency } from '../services/api';
@@ -53,6 +53,7 @@ const PaymentFormPage = () => {
   const [linkedSlips, setLinkedSlips] = useState([]);
   const [crossLinkLoading, setCrossLinkLoading] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const hadReturnDate = useRef(false);   // R-BUG-178: an EMD / Security that had a return date cannot lose it in the editor
   const [formData, setFormData] = useState({
     payment_date: todayIST(), payment_type: '',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
@@ -95,6 +96,7 @@ const PaymentFormPage = () => {
         payment_kind: p.payment_kind || 'payment', party_part: p.party_amount ?? '', tds_amount: p.tds_amount ?? '', tds_challan_no: p.tds_challan_no ?? '', sc_deal_id: p.sc_deal_id ?? '',
         payment_purpose: p.payment_purpose || 'payment', deposit_kind: p.deposit_kind || '', tax_period: p.tax_period || '', expected_return_date: p.expected_return_date || ''
       });
+      hadReturnDate.current = Boolean(p.expected_return_date);
       setKeptPartyBank(p.party_bank || null);
       setWasCash(!!p.is_cash);
     } catch { toast.error('Failed to load payment'); navigate('/payments'); }
@@ -202,7 +204,7 @@ const PaymentFormPage = () => {
     if (total <= 0) { toast.error('Enter valid amount'); return; }
     if (!paymentTypes.some(type => type.is_active !== false && type.code === formData.payment_type)) { toast.error('Choose an active payment type'); return; }
     if (showPurpose && formData.payment_purpose === 'deposit' && !formData.deposit_kind) { toast.error('Jama kis cheez ka hai chuniye'); return; }
-    if (showPurpose && !isEdit && needsReturnDate(formData)) { toast.error('EMD / Security jama par wapsi ki ummeed ki tareekh bhariye'); return; }
+    if (showPurpose && (!isEdit || hadReturnDate.current) && needsReturnDate(formData)) { toast.error('EMD / Security jama par wapsi ki ummeed ki tareekh bhariye'); return; }
     if (taxParty && !formData.tax_period) { toast.error('Tax payment ka FY / mahina chuniye'); return; }
     if (taxParty && !formData.reference_no.trim()) { toast.error('Tax payment ka Challan / UTR likhiye'); return; }
     setLoading(true);

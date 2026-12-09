@@ -636,7 +636,7 @@ async def company_detailed_analysis(
     all_receipts = pre["receipts"]
     # Owner rule (profit_rules): income = gross − retention; retention / refund that comes later is income on its own date.
     from profit_rules import CASH_IN, govt_income, held_part
-    gr_refunds = round(sum(r.get("net_amount", 0) for r in all_receipts if r.get("record_type") in CASH_IN), 2)
+    gr_refunds = round(sum(govt_income(r) for r in all_receipts if r.get("record_type") in CASH_IN), 2)   # R-BUG-191: already-earned retention back = 0
 
     gr_gross, gr_tds, gr_gst, gr_retention, gr_other_ded, gr_net = (round(sum(r.get(k, 0) for r in all_receipts), 2) for k in RECEIPT_SUMS.values())
     # Owner 9 Dec: a held Time Extension (inside other_deduction) is like retention: neither income nor kharcha until it comes back / is zabt

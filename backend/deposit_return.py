@@ -52,6 +52,26 @@ class ReturnDateRequest(BaseModel):
     note: str = Field(default="", max_length=200)
 
 
+EDITOR_SKIP = {"expected_return_date", "correction_reason", "allocations"}
+BLANK = (None, "", 0, [])
+
+
+def only_return_date(before, request):
+    """R-BUG-177: the payment editor changed nothing but the jama's return date -> the small informational save (Checking stays)."""
+    sent = request.model_fields_set
+    if before.get("payment_purpose") != "deposit" or "expected_return_date" not in sent or clean(request.expected_return_date) == before.get("expected_return_date"):
+        return False
+    for key in sent - EDITOR_SKIP:
+        new = getattr(request, key)
+        old = (before.get("party_bank") or {}).get("id") if key == "party_bank_account_id" else before.get(key)
+        if key == "payment_kind":
+            new, old = new or "payment", old or "payment"
+        same = set(new or []) == set(old or []) if key == "bill_references" else new == old or (new in BLANK and old in BLANK)
+        if not same:
+            return False
+    return True
+
+
 async def set_return_date(payment_id, request, user):
     from deposit_refunds import live_deposit
     cid = user["company_id"]
