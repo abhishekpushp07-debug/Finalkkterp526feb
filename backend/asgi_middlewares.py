@@ -121,9 +121,12 @@ class BusinessRequestMetadata:
         import speed_rollout
         way = speed_rollout.forced_from(scope, report_lane.in_child())   # plan 10 Dec: a quiet-check read / the helper answers this way
         held = speed_rollout.forced.set(way) if way else None
+        fresh = speed_rollout.checking.set(True) if speed_rollout.is_check(scope) else None
         try:
             return await self.serve(scope, receive, send)
         finally:
+            if fresh:
+                speed_rollout.checking.reset(fresh)
             if held:
                 speed_rollout.forced.reset(held)
 

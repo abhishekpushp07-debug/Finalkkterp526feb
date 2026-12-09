@@ -22,6 +22,7 @@ CHECK_HEADER, CHILD_HEADER = b"x-sitepe-speed-check", b"x-sitepe-speed"
 TOKEN = secrets.token_hex(16)   # only this server's own check reads carry it
 state = {"value": DEFAULT, "by": "default", "loaded": False}
 forced = contextvars.ContextVar("speed_forced", default=None)
+checking = contextvars.ContextVar("speed_checking", default=False)   # R-BUG-217: a check read never reads or fills the kept copies
 stats = {"sampled": 0, "same": 0, "different": 0, "skipped": 0}
 meter = {"busy": lambda: 0}
 _tasks = set()
@@ -172,6 +173,13 @@ def forced_from(scope, in_child):
         if k == CHILD_HEADER and in_child and v.decode() in STATES:
             return v.decode()
     return None
+
+
+def is_check(scope):
+    for k, v in scope.get("headers", []):
+        if k == CHECK_HEADER:
+            return secrets.compare_digest(v.decode().partition(":")[0], TOKEN)
+    return False
 
 
 async def snapshot(db):

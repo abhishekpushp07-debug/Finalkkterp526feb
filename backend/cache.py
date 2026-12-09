@@ -33,8 +33,9 @@ def _versioned(key: str) -> Optional[str]:
     """Bind a cache key to the company's DB read revision (bumped by every save on any replica).
     Outside a revision-checked GET there is no safe version, so nothing is cached or served."""
     from business_commands.context import request_context
+    import speed_rollout
     ctx = request_context.get() or {}
-    if "read_revision" not in ctx or not ctx.get("company_id"):
+    if "read_revision" not in ctx or not ctx.get("company_id") or speed_rollout.checking.get():   # a quiet-check read is always worked out afresh
         return None
     return f"{key}|db-rev:{ctx['company_id']}:{ctx['read_revision']}"
 

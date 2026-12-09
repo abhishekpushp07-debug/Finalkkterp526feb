@@ -1,5 +1,12 @@
 # SitePe: Roadmap / prioritised backlog
 
+## After iteration_11 (2026-12-10, Preview)
+- P0 open from review: 225 GST prefill should pick the last SAVED receipt (created order), not latest receipt date; 131/221 a failed or late site lookup can leave the old site's GST / miss RA GST on typed gross; 214 Company Analysis income drilldown misses company-level Other Income; 176 Dashboard does not notice another user's save made while it stays open.
+- P0 CA/Tally salary TDS edge cases: 205 (bank + cash same period), 213/229 (replacement date uses whole-company last batch), 220 (TDS correction after send), 197 (instalment paise vs staff ledger running split).
+- P1: 215 edit for ordinary Other Income in the list, 219 Milaan 'Other Income' reason, 223 Dashboard Other Income line, 227 checker without Other Income view right, 218 first poll baseline, 224 per-method speed switches, 228 company super admin access to the speed switch (now CEO only), 230 zero-state card.
+- Phase 2 (owner plan): affected-party recalculation (R-200), large load, slow-4G first open 2.5 s, shared store in production only if its own startup probe is within 30 ms, post-2-Jan night-job checks. Phase 3: partitioning, India hosting, 10 lakh staff preparation.
+- Golden note: FU1750 dues +20.52/day = lender interest accrual (verified with 9 Dec code), not a regression.
+
 Updated 2026-12-08 (later). DONE in preview: report-check speed (2290 -> 1974 reads), Checking indexes, Monday-mail slow-report line, monthly-book night job fix (no 1 h in-memory wait; old 'running' rows > 6 h -> 'interrupted'), /inventory/reports fixed, Detailed Reports Excel/PDF (all pages).
 NEXT (P0): owner publishes -> agent reads Live (send_to_deployer debug) after the next 1st-of-month night: the monthly-book row must be done, and the 5 old 'running' rows become 'interrupted' at the next night job.
 THEN (P1): brotli + dropdown speed; Site inactive broad tool (audit rows counted as differences); TDS Register PDF, Site Cost Excel/PDF, Real Stock Status export (small, owner may not need); bigger drilldown popups; legacy document/backup tests rewritten for ST7301 (now 32 skipped); route inventory files refresh.

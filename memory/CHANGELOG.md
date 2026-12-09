@@ -1446,3 +1446,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Jama overdue: CA lens site filter, party line lists every jama with baaki, date button for payment-edit users (DepositDateButton), full history with IST date+time, error + 'Dobara dekhein'; Dashboard failed load never keeps old figures.
 - Proof: canon_check DIFFERENCES 0; golden_parity REGRESSIONS [] (7 read-only companies SAME); non200_classes.py: all 93 non-200 of k10 classified (CEO-only 403, sample-id 404, input 400, not-a-jama 409); check_lane_twenty (Preview has 9 companies = all; with 50 → exactly 20); old XX0000/LO2600 checks moved to ST7301/WA2606 (check_old_two.py).
 - Review iteration_10 (FAIL, 25): fixed 192 (duplicate share voucher numbers blocked batch), 209 (primary-site CA share), 194 (per-part refund cap), 202 (card kept way).
+
+## 2026-12-10 (b) — revised Phase 1 in Preview
+- Company Other Income (existing screen extended; site_id '' = company), DA company-level include + detail section; Tally ledger 'Other Income'. Self-test check_company_other_income.py all pass; canon 0 differences on 9 companies.
+- Receipt GST memory (server last saved only, gstTouched guard, inside->added uses site %), other_parts on receipt detail, Badlein gated by payment_edit, JamaOverdueCard per-deposit rows, /api/ca-portal/overdue-jama + CaOverdueJama.
+- speed_rollout.py (bundle PREWARM/POSITIONS_FAST/SHOWCASE_SHARE/DUES_BOOK_CACHE): runtime switch in speed_switches, CEO card (pages/CeoSpeedSwitch.jsx), 1-in-10 idle quiet check (27/27 same over 9 companies), auto-disable, prewarm.poll_revisions, figures_only shared cache, startup store probe log. Preview state left CANARY.
+- tally_register: >365-day moved voucher not 'cancel'; indexes salary_slip_site_share, payments_salary_slip_date.
+- After-save speed (Preview): ST7301 home p95 253 / median 20 ms, WA2606 15 ms, repeat <=20 ms, save p95 194 ms, 0 errors (64 requests).
+- iteration_11 fixes: 222, 216, 217, 226.
