@@ -10,7 +10,10 @@ const PURPOSES = [
 ];
 export const DEPOSIT_KINDS = [['security', 'Security'], ['emd', 'EMD'], ['rent_deposit', 'Kiraye ka jama'], ['other', 'Doosra jama']];
 
-export const PaymentPurposePick = ({ value = 'payment', depositKind = '', onChange, testId = 'payment-purpose', className = '' }) => (
+// Plan 10 Dec pocket 4: EMD / Security need their expected return date; Kiraya / Doosra may leave it empty.
+export const needsReturnDate = form => form.payment_purpose === 'deposit' && ['security', 'emd'].includes(form.deposit_kind) && !form.expected_return_date;
+
+export const PaymentPurposePick = ({ value = 'payment', depositKind = '', returnDate, minDate, onChange, testId = 'payment-purpose', className = '' }) => (
   <div className={className} data-testid={testId}>
     <p className="text-xs text-slate-500 mb-1">Payment ka prakar *</p>
     <div className="grid grid-cols-3 gap-2" role="radiogroup">
@@ -30,6 +33,14 @@ export const PaymentPurposePick = ({ value = 'payment', depositKind = '', onChan
           <SelectTrigger data-testid={`${testId}-deposit-kind`}><SelectValue placeholder="Chuniye..." /></SelectTrigger>
           <SelectContent>{DEPOSIT_KINDS.map(([k, label]) => <SelectItem key={k} value={k} data-testid={`${testId}-deposit-kind-option-${k}`}>{label}</SelectItem>)}</SelectContent>
         </Select>
+        {returnDate !== undefined && (
+          <div className="mt-2">
+            <p className="text-xs text-slate-500 mb-1">Wapsi ki ummeed ki tareekh{['security', 'emd'].includes(depositKind) ? ' *' : ' (optional)'}</p>
+            <input type="date" min={minDate || undefined} value={returnDate || ''} onChange={e => onChange({ expected_return_date: e.target.value })}
+              className="h-9 w-full rounded-md border border-slate-200 px-3 text-sm" data-testid={`${testId}-return-date`} />
+            <p className="mt-0.5 text-[11px] text-slate-500">Sirf jaankari: tareekh nikalne par Jama Book aur Dashboard par overdue dikhega; kharcha nahi badalta.</p>
+          </div>
+        )}
       </div>
     )}
     <p className="mt-1 text-[11px] text-slate-500" data-testid={`${testId}-note`}>
@@ -40,7 +51,8 @@ export const PaymentPurposePick = ({ value = 'payment', depositKind = '', onChan
 
 // Fields to send: a plain payment for types that keep their own flows.
 export const purposePayload = (partyType, form) => purposeApplies(partyType)
-  ? { payment_purpose: form.payment_purpose || 'payment', deposit_kind: form.payment_purpose === 'deposit' ? (form.deposit_kind || null) : null }
+  ? { payment_purpose: form.payment_purpose || 'payment', deposit_kind: form.payment_purpose === 'deposit' ? (form.deposit_kind || null) : null,
+    ...(form.expected_return_date !== undefined && form.payment_purpose === 'deposit' ? { expected_return_date: form.expected_return_date || null } : {}) }
   : { payment_purpose: 'payment', deposit_kind: null };
 
 export const purposeText = p => p.source_module === 'deposit_refund' ? 'Jama wapas'

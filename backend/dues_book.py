@@ -4,6 +4,8 @@ DUES = we have to pay. ADVANCE = they hold our money. SETTLED = square (to the r
 Every figure is the party's own ledger (universal_book.positions, the engine of the Ledgers screen and of the
 Universal Book's "Dues and advances" chapter). Nothing is calculated here except sums; no bill or payment is listed.
 """
+import json
+import logging
 from collections import defaultdict
 
 from fastapi import HTTPException
@@ -15,6 +17,7 @@ from supplier_settlement import money
 from transaction_queries import site_scope
 from universal_book import positions
 
+log = logging.getLogger(__name__)
 BEGINNING = "1900-01-01"
 WORD = {"DUE": "DUES", "ADVANCE": "ADVANCE", "SETTLED": "SETTLED"}
 ORDER = {"DUES": 0, "ADVANCE": 1, "SETTLED": 2}
@@ -123,7 +126,33 @@ def check(date_from=None, date_to=None, show="all", sort="amount", **_):
         raise HTTPException(400, "Unknown filter value")
 
 
+SHADOW = {"compared": 0, "mismatch": 0}
+
+
 async def book(user, date_from=None, date_to=None, site_ids=None, party_types=None, party_ids=None, show="all", hide_settled=False, sort="amount"):
+    """Speed pocket 6a (switch DUES_BOOK_CACHE_V1): the same answer kept for 3 minutes per person and filters. The key carries the company's
+    save revision, so any save anywhere makes a fresh one; SHADOW = answer fresh and compare with the kept copy."""
+    from cache import cache_key, report_cache
+    from feature_flags import flag_mode
+    args = dict(date_from=date_from, date_to=date_to, site_ids=site_ids, party_types=party_types, party_ids=party_ids, show=show, hide_settled=hide_settled, sort=sort)
+    mode = flag_mode("DUES_BOOK_CACHE_V1", user["company_id"])
+    if mode == "old":
+        return await fresh_book(user, **args)
+    key = cache_key("dues-book:v1", user["company_id"], actor=user.get("id"), today=today_ist(), **args)
+    if mode == "new":
+        return await report_cache.get_or_compute(key, user["company_id"], lambda: fresh_book(user, **args), ttl=180)
+    kept, value = await report_cache.get(key), await fresh_book(user, **args)
+    if kept is None:
+        await report_cache.set(key, value, ttl=180)
+    else:
+        SHADOW["compared"] += 1
+        if json.dumps(kept, sort_keys=True, default=str) != json.dumps(value, sort_keys=True, default=str):
+            SHADOW["mismatch"] += 1
+            log.warning("DUES_BOOK_CACHE|shadow mismatch company=%s (%s of %s)", user["company_id"], SHADOW["mismatch"], SHADOW["compared"])
+    return value
+
+
+async def fresh_book(user, date_from=None, date_to=None, site_ids=None, party_types=None, party_ids=None, show="all", hide_settled=False, sort="amount"):
     end, whole = date_to or today_ist(), not date_from
     start = date_from or BEGINNING
     check(date_from, date_to, show, sort)

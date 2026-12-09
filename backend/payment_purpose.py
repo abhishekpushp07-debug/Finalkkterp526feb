@@ -6,9 +6,10 @@ from fastapi import HTTPException
 PURPOSES = {"payment": "Payment", "advance": "Advance", "deposit": "Jama (wapas milega)"}
 DEPOSIT_KINDS = {"security": "Security", "emd": "EMD", "rent_deposit": "Kiraye ka jama", "other": "Doosra jama"}
 OWN_FLOW = ("supplier", "lender", "staff", "tax_office")
+MISSING = object()
 
 
-def purpose_fields(party_type, purpose=None, deposit_kind=None, kind=None, bills=False):
+def purpose_fields(party_type, purpose=None, deposit_kind=None, kind=None, bills=False, return_date=MISSING, paid_on=None, required=False):
     """The purpose fields to store on the payment; refuses a combination that cannot be right."""
     purpose = purpose or "payment"
     if party_type in OWN_FLOW:
@@ -26,7 +27,11 @@ def purpose_fields(party_type, purpose=None, deposit_kind=None, kind=None, bills
             raise HTTPException(409, "Jama par Individual TDS nahi katta; sirf Payment chuniye")
     if purpose != "payment" and bills:
         raise HTTPException(409, "Advance / Jama kisi bill se nahi judta")
-    return {"payment_purpose": purpose, "deposit_kind": deposit_kind if purpose == "deposit" else None}
+    out = {"payment_purpose": purpose, "deposit_kind": deposit_kind if purpose == "deposit" else None}
+    if return_date is not MISSING:   # plan 10 Dec pocket 4: the jama's expected return date (sirf jaankari)
+        from deposit_return import check
+        out["expected_return_date"] = check(return_date, paid_on, deposit_kind, required) if purpose == "deposit" else None
+    return out
 
 
 def purpose_label(payment):

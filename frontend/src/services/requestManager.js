@@ -19,7 +19,7 @@ function noticeFailedLoad(error, isWrite) {
   if (Date.now() - lastLoadNoticeAt < 8000) return;
   lastLoadNoticeAt = Date.now();
   toast.error(status === 423
-    ? 'Someone is saving right now. Open this page again in a moment.'
+    ? 'Figure update ho rahe hain (koi save chal raha hai). Thodi der me page dobara kholiye.'
     : 'Some data could not be loaded. Check the connection and open the page again.');
 }
 
@@ -112,6 +112,8 @@ export function cancelGroup(groupId) {
 // A keyed save that meets another user's save (423) is resent with the SAME key: the server
 // either saves it once or replays the first answer, so a busy company never makes the user click again.
 const BUSY_WRITE_DELAYS_MS = [300, 600, 900, 1200, 1500, 2000];
+// Plan 10 Dec: a screen read that meets a save still being written (423) is asked again; meanwhile "update ho rahe hain", never old figures.
+const BUSY_READ_DELAYS_MS = [700, 1500];
 
 async function sendWithBusyRetry(axiosInstance, config, isWrite) {
   for (let attempt = 0; ; attempt++) {
@@ -120,9 +122,11 @@ async function sendWithBusyRetry(axiosInstance, config, isWrite) {
     } catch (error) {
       const keyed = isWrite && config.headers?.['Idempotency-Key'];
       const recovery = error.response?.headers?.['x-business-command-state'] === 'recovery_required';
-      if (!keyed || recovery || error.response?.status !== 423 || attempt >= BUSY_WRITE_DELAYS_MS.length
+      const delays = isWrite ? BUSY_WRITE_DELAYS_MS : BUSY_READ_DELAYS_MS;
+      if ((isWrite && (!keyed || recovery)) || error.response?.status !== 423 || attempt >= delays.length
           || config.signal?.aborted) throw error;
-      await new Promise(resolve => setTimeout(resolve, BUSY_WRITE_DELAYS_MS[attempt]));
+      if (!isWrite) signalSaveStatus('pending', 'Figure update ho rahe hain…');
+      await new Promise(resolve => setTimeout(resolve, delays[attempt]));
     }
   }
 }
@@ -178,7 +182,7 @@ export function managedRequest(axiosInstance, config) {
           || error.response?.headers?.['x-business-command-state'] === 'rolled_back') clearIntent?.();
       if (status === 423) {
         const detail = error.response?.data?.detail;
-        signalSaveStatus('pending', typeof detail === 'string' ? detail : 'A save is pending. Do not create a duplicate entry.');
+        signalSaveStatus('pending', !isWrite ? 'Figure update ho rahe hain…' : typeof detail === 'string' ? detail : 'A save is pending. Do not create a duplicate entry.');
       }
       throw error;
     }

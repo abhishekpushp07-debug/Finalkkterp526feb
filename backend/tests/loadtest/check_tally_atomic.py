@@ -107,8 +107,10 @@ async def main():
         for r in (inside, outside):
             sync.ca_tally_register.update_one({"_id": r["_id"]}, {"$set": {"resolution": "reverse", "reversal_batch": None}})
         lens = {"date_from": inside["date"], "date_to": inside["date"], "site_ids": [inside["site_id"]] if inside.get("site_id") else []}
-        ca = SimpleNamespace(cid=cid, user={"company_id": cid, "ca_lens": lens}, book=SimpleNamespace(sites=lens["site_ids"] or None))
-        owner_view = SimpleNamespace(cid=cid, user={"company_id": cid, "is_owner": True, "id": owner["id"]}, book=SimpleNamespace(sites=None))
+        ca = SimpleNamespace(cid=cid, user={"company_id": cid, "ca_lens": lens}, book=SimpleNamespace(sites=lens["site_ids"] or None),
+                             start=lens["date_from"], end=lens["date_to"])   # the view's own period (pocket 9)
+        owner_view = SimpleNamespace(cid=cid, user={"company_id": cid, "is_owner": True, "id": owner["id"]}, book=SimpleNamespace(sites=None),
+                                     start="2000-01-01", end="2099-12-31")
         got_ca = {d["voucher_id"] for d in await tr.queued_docs(ca)}
         got_owner = {d["voucher_id"] for d in await tr.queued_docs(owner_view)}
         out["F"] = (inside["voucher_id"] in got_ca, outside["voucher_id"] in got_ca, len(got_owner))

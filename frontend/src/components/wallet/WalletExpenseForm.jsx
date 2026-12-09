@@ -11,11 +11,11 @@ import { entryDraft } from '../masters/ItemIdentity';
 import { KharchCategoryPicker, orderCategories, useWalletKharchCategories } from './KharchCategoryPicker';
 import { todayIST } from '../../utils/istDate';
 import { DealPick } from '../labour/subcontract/DealPick';
-import { PaymentPurposePick, purposeApplies, purposePayload } from '../payments/PaymentPurposePick';
+import { PaymentPurposePick, purposeApplies, purposePayload, needsReturnDate } from '../payments/PaymentPurposePick';
 
 const today = () => todayIST();
 const blank = () => ({ spend_type: 'individual', amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', paid_to_name: '',
-  kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '', sc_deal_id: '', party_type: '', payment_purpose: 'payment', deposit_kind: '' });
+  kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '', sc_deal_id: '', party_type: '', payment_purpose: 'payment', deposit_kind: '', expected_return_date: '' });
 const label = 'text-xs text-slate-500 block mb-1';
 export const walletExpenseDraftKey = walletId => `wallet-expense:${walletId}`;
 const TYPES = [
@@ -65,6 +65,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
     if (!individual && !form.remarks.trim()) { toast.error('Remarks likhiye: kya aur kyun'); return; }
     if (!form.amount || Number(form.amount) <= 0 || !form.site_id) { toast.error('Site aur rakam bhariye'); return; }
     if (individual && purposeApplies(form.party_type) && form.payment_purpose === 'deposit' && !form.deposit_kind) { toast.error('Jama kis cheez ka hai chuniye'); return; }
+    if (individual && purposeApplies(form.party_type) && needsReturnDate(form)) { toast.error('EMD / Security jama par wapsi ki ummeed ki tareekh bhariye'); return; }
     setSaving(true);
     try {
       const res = await axios.post('/api/roznamcha/expense', {
@@ -117,7 +118,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
       </div>
       {individual && <DealPick siteId={form.site_id} partyId={form.party_id} value={form.sc_deal_id} onChange={v => set('sc_deal_id', v)} testId="expense-deal" />}
       {individual && purposeApplies(form.party_type) && <PaymentPurposePick value={form.payment_purpose} depositKind={form.deposit_kind}
-        onChange={v => setForm(f => ({ ...f, ...v }))} testId="expense-purpose" />}
+        returnDate={form.expected_return_date} minDate={form.entry_date} onChange={v => setForm(f => ({ ...f, ...v }))} testId="expense-purpose" />}
       <div className="grid grid-cols-2 gap-3">
         <div><label className={label}>Rakam *</label><Input type="number" min="0" step="0.01" value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="expense-amount" /></div>
         <div><label className={label}>Tareekh *</label><Input type="date" value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="expense-date" /></div>

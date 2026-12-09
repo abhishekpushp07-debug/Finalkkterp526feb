@@ -635,12 +635,12 @@ async def company_detailed_analysis(
     # ── 1. Govt Receipts aggregation (Group 1 KPIs) ───────────────────
     all_receipts = pre["receipts"]
     # Owner rule (profit_rules): income = gross − retention; retention / refund that comes later is income on its own date.
-    from profit_rules import CASH_IN, govt_income
+    from profit_rules import CASH_IN, govt_income, held_part
     gr_refunds = round(sum(r.get("net_amount", 0) for r in all_receipts if r.get("record_type") in CASH_IN), 2)
 
     gr_gross, gr_tds, gr_gst, gr_retention, gr_other_ded, gr_net = (round(sum(r.get(k, 0) for r in all_receipts), 2) for k in RECEIPT_SUMS.values())
     # Owner 9 Dec: a held Time Extension (inside other_deduction) is like retention: neither income nor kharcha until it comes back / is zabt
-    gr_held = round(sum(r.get("time_extension_held") or 0 for r in all_receipts), 2)
+    gr_held = round(sum(held_part(r) for r in all_receipts), 2)
     gr_other_cost = round(gr_other_ded - gr_held, 2)
 
     # ── 3. Dynamic Payments by party_type (dual-write salary/loan payments excluded) ──
@@ -748,7 +748,7 @@ async def company_detailed_analysis(
     # Govt Expense per site = TDS + GST + Other deductions (permanent, real expense); Retention is a receivable, not expense.
     govt_expense_by_site: dict = defaultdict(float)
     for r in all_receipts:
-        govt_expense_by_site[r.get("site_id", "")] += r.get("tds_deduction", 0) + r.get("gst_deduction", 0) + r.get("other_deduction", 0) - (r.get("time_extension_held") or 0)
+        govt_expense_by_site[r.get("site_id", "")] += r.get("tds_deduction", 0) + r.get("gst_deduction", 0) + r.get("other_deduction", 0) - held_part(r)
     total_govt_expense = round(gr_tds + gr_gst + gr_other_cost, 2)
 
     def entries(rows: list) -> list[tuple]:

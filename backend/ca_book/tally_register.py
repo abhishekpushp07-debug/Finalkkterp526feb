@@ -185,15 +185,7 @@ async def mark(maker):
         top = latest(docs)
         if not top or top["state"] != "in_tally" or not inside(maker, top):
             continue
-        v, outcome = current.get(key), maker.outcome.get(key)
-        if top.get("resolution") == "reverse":
-            why = "queued"
-        elif v:
-            why = None if same(maker, top, v) else "badli"
-        elif outcome in ("by_hand", "before_start") or top["fingerprint"] == "gone":
-            why = None   # the CA enters this section by hand now / already settled by hand
-        else:
-            why = "skip" if outcome == "skipped" else "hatayi" if key in maker.not_audit else "cancel"
+        v, why = current.get(key), why_of(maker, current, key, top)
         if why:
             sent = top["sent"]
             if why == "queued":
@@ -220,6 +212,18 @@ async def mark(maker):
             "queued": sum(f["why"] == "queued" for f in fixes), "corrections": fixes[:300],
             "maybe_dup": count("maybe_dup"), "maybe": maybe, "daybook": daybook, "preflight": checks,
             "open_batch": summary(open_batch) if open_batch else None, "other_open": other_open, "batches": [summary(b) for b in recent]}
+
+
+def why_of(maker, current, key, top):
+    """Where a sent voucher stands against today's data: None = same as in Tally, else queued / badli / skip / hatayi / cancel."""
+    v, outcome = current.get(key), maker.outcome.get(key)
+    if top.get("resolution") == "reverse":
+        return "queued"
+    if v:
+        return None if same(maker, top, v) else "badli"
+    if outcome in ("by_hand", "before_start") or top["fingerprint"] == "gone":
+        return None   # the CA enters this section by hand now / already settled by hand
+    return "skip" if outcome == "skipped" else "hatayi" if key in maker.not_audit else "cancel"
 
 
 async def keep_drift(cid, found, drift):
@@ -315,6 +319,11 @@ def sent_of(maker, v):
             "party": maker.ledgers[v["party"]]["name"] if v["party"] else None, "entries": [[maker.ledgers[key]["name"], float(value)] for key, value in v["pairs"]]}
 
 
+def send_of(row):
+    """Pocket 3 (plan 10 Dec): what this batch carried, kept per batch, so a later resend never changes an old batch's details."""
+    return {"batch_id": row["batch_id"], "batch_no": row["batch_no"], "date": row["date"], "amount": row["amount"], "type": row["type"], "sent": row["sent"]}
+
+
 def entry_row(maker, v, batch, now_at):
     from .tally import TITLES
     return {"company_id": maker.cid, "voucher_id": v["guid"], "entry_key": v["id"], "kind": "entry", "rev": v["rev"], "head": v["head"], "title": TITLES[v["head"]],
@@ -375,7 +384,7 @@ async def create(maker, actor, backup_ok=False):
     try:
         for row in rows:   # a voucher id already live in the register can never be written again
             await db.ca_tally_register.update_one({"company_id": cid, "voucher_id": row["voucher_id"], "state": {"$nin": list(COUNTED)}},
-                                                  {"$set": row, "$addToSet": {"batches": batch["id"]}}, upsert=True)   # H2: every batch it was in
+                                                  {"$set": row, "$addToSet": {"batches": batch["id"]}, "$push": {"sends": send_of(row)}}, upsert=True)   # H2: every batch it was in
         if flips:
             await db.ca_tally_register.update_many({"company_id": cid, "voucher_id": {"$in": [d["voucher_id"] for d, *_ in flips]}, "reversal_batch": None},
                                                    {"$set": {"reversal_batch": batch["id"]}})
@@ -477,8 +486,8 @@ async def correct(maker, voucher_id, action, actor):
     return {"message": words[action]}
 
 
-ENTRY_COLS = [("date", "Tareekh"), ("section", "Section"), ("number", "Number"), ("party", "Party"), ("amount", "Rakam"), ("voucher_id", "Voucher ID"),
-              ("type", "Voucher type"), ("today", "Aaj ki haalat")]
+ENTRY_COLS = [("date", "Tareekh (bheja tab)"), ("section", "Section"), ("number", "Number (bheja tab)"), ("party", "Party (bheja tab)"), ("amount", "Rakam (bheja tab)"),
+              ("voucher_id", "Voucher ID"), ("type", "Voucher type"), ("today", "Aaj ki haalat")]
 
 
 def section_label(row):
@@ -487,8 +496,8 @@ def section_label(row):
     return LABELS["tax_paid"] if row.get("section") == "tax_paid" else row.get("title") or row["head"]
 
 
-def standing(row, newest):
-    """H2: where one voucher of a batch stands today."""
+def standing(row, newest, why=None, now=None):
+    """H2: where one voucher of a batch stands today (pocket 3: `why` is worked out from today's data, never a stored flag)."""
     if row["kind"] == "reversal":
         return f"Ulta voucher (pehle ka {row.get('of') or ''})" + ("" if row["state"] in COUNTED else " · batch radd, Tally me nahi")
     if row["state"] == "in_file":
@@ -499,7 +508,10 @@ def standing(row, newest):
         return "Tally me gaya, phir ulta kiya" + (f" · naya voucher {newest['voucher_id']}" if newest and newest["voucher_id"] != row["voucher_id"] else "")
     if row.get("resolution") == "reverse":
         return "Tally me hai · ulta voucher agle batch me"
-    return f"Tally me hai · {WHY[row['drift']]}: Sudhaar list me dekhiye" if row.get("drift") in WHY else "Tally me hai"
+    if why not in WHY:
+        return "Tally me hai"
+    today = f" (aaj: {now['date']} · ₹{now['amount']:,.2f})" if why == "badli" and now else ""
+    return f"Tally me hai · {WHY[why]}{today}: Sudhaar list me dekhiye"
 
 
 async def entries_of(user, batch_id):
@@ -514,11 +526,30 @@ async def entries_of(user, batch_id):
                                              {"_id": 0, "entry_key": 1, "voucher_id": 1, "rev": 1}):
         if d["rev"] >= newest.get(d["entry_key"], {"rev": -1})["rev"]:
             newest[d["entry_key"]] = d
-    out = [{"date": r["date"], "section": section_label(r), "number": (r.get("sent") or {}).get("number") or "", "party": (r.get("sent") or {}).get("party") or "",
-            "amount": money(r.get("amount") or 0), "voucher_id": r["voucher_id"], "type": (r.get("sent") or {}).get("type") or r.get("type") or "",
-            "kind": r["kind"], "state": r["state"], "today": standing(r, newest.get(r["entry_key"])) if r["batch_id"] == batch_id
-            else f"Ye batch radd hua; yahi voucher Batch No. {r['batch_no']} me gaya · " + standing(r, newest.get(r["entry_key"]))} for r in rows]
+    whys, nows = await today_of(user, b, rows)
+    out = []
+    for r in rows:
+        snap = next((s for s in r.get("sends") or [] if s["batch_id"] == batch_id), None) or r   # what THIS batch carried
+        sent, why, now_v = snap.get("sent") or {}, whys.get(r["voucher_id"]), nows.get(r["voucher_id"])
+        today = standing(r, newest.get(r["entry_key"]), why, now_v)
+        out.append({"date": snap["date"], "section": section_label(r), "number": sent.get("number") or "", "party": sent.get("party") or "",
+                    "amount": money(snap.get("amount") or 0), "voucher_id": r["voucher_id"], "type": sent.get("type") or snap.get("type") or "",
+                    "kind": r["kind"], "state": r["state"], "today_why": why,
+                    "today": today if r["batch_id"] == batch_id else f"Ye batch radd hua; yahi voucher Batch No. {r['batch_no']} me gaya · {today}"})
     return {"batch": summary(b), "columns": [{"key": k, "label": label} for k, label in ENTRY_COLS], "rows": out}
+
+
+async def today_of(user, b, rows):
+    """Pocket 3: each voucher of the batch still in Tally, checked against today's data of the batch's own period and sites."""
+    sent = [r for r in rows if r["kind"] == "entry" and r["state"] == "in_tally"]
+    if not sent:
+        return {}, {}
+    from .tally import Maker
+    maker = await Maker(user, b["date_from"], b["date_to"], b.get("site_ids") or None).load()
+    current = {v["id"]: v for v in maker.vouchers}
+    whys = {r["voucher_id"]: why_of(maker, current, r["entry_key"], r) for r in sent}
+    nows = {r["voucher_id"]: now_of(maker, current.get(r["entry_key"])) for r in sent if whys[r["voucher_id"]] == "badli"}
+    return whys, nows
 
 
 def entries_xlsx(page):

@@ -19,6 +19,7 @@ import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
 import { useRecentFirst } from '../hooks/useRecentFirst';
 import { RecentFirstButton } from '../components/RecentFirstButton';
+import { PartyJamaOverdue } from '../components/home/JamaOverdueCard';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 const T = FF_THEME_LEDGERS_V1 ? {
@@ -687,6 +688,7 @@ const LedgersPage = () => {
         {ledger && !loading && (
           <>
             {ledgerTop}
+            <PartyJamaOverdue partyId={appliedFilters?.partyId} />
             <div className="flex items-center justify-between gap-3">
               <SectionLabel text={`Transactions (${ledger.total_entries ?? ledger.entries?.length ?? 0})`} />
               <RecentFirstButton on={newest} onToggle={turnOrder} testId="ledger-recent-first" />

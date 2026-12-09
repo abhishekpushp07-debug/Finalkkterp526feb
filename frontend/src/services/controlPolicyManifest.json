@@ -21039,5 +21039,54 @@
     "owner": "MilaanCard",
     "line": 73,
     "code": "onClick={() => setWant(n => n + 1)}"
+  },
+  "components/payments/DepositReturnDate.jsx:DepositReturnDate:button:eafca93d1d97": {
+    "permission": "finance.payment.edit",
+    "file": "components/payments/DepositReturnDate.jsx",
+    "owner": "DepositReturnDate",
+    "line": 40,
+    "code": "onClick={() => setEdit(true)}"
+  },
+  "components/payments/DepositReturnDate.jsx:DepositReturnDate:Input:86515835a29a": {
+    "action": "local",
+    "file": "components/payments/DepositReturnDate.jsx",
+    "owner": "DepositReturnDate",
+    "line": 45,
+    "code": "onChange={e => setDay(e.target.value)}"
+  },
+  "components/payments/DepositReturnDate.jsx:DepositReturnDate:Input:3b53262ab877": {
+    "action": "local",
+    "file": "components/payments/DepositReturnDate.jsx",
+    "owner": "DepositReturnDate",
+    "line": 46,
+    "code": "onChange={e => setNote(e.target.value)}"
+  },
+  "components/payments/DepositReturnDate.jsx:DepositReturnDate:button:5f2db5100fff": {
+    "action": "local",
+    "file": "components/payments/DepositReturnDate.jsx",
+    "owner": "DepositReturnDate",
+    "line": 47,
+    "code": "onClick={() => setEdit(false)}"
+  },
+  "components/payments/DepositReturnDate.jsx:DepositReturnDate:button:66c8bf31338a": {
+    "permission": "finance.payment.edit",
+    "file": "components/payments/DepositReturnDate.jsx",
+    "owner": "DepositReturnDate",
+    "line": 48,
+    "code": "onClick={save}"
+  },
+  "components/home/JamaOverdueCard.jsx:JamaOverdueCard:button:3700e5b8eb08": {
+    "action": "navigate",
+    "file": "components/home/JamaOverdueCard.jsx",
+    "owner": "JamaOverdueCard",
+    "line": 23,
+    "code": "onClick={() => navigate('/company-report?drill=jama_outstanding')}"
+  },
+  "components/payments/PaymentPurposePick.jsx:PaymentPurposePick:input:951de8810039": {
+    "action": "local",
+    "file": "components/payments/PaymentPurposePick.jsx",
+    "owner": "PaymentPurposePick",
+    "line": 39,
+    "code": "onChange={e => onChange({ expected_return_date: e.target.value })}"
   }
 }

@@ -1,4 +1,4 @@
-"""Plan 9 Dec pocket 7: Salary TDS in Tally only — cut = Journal Salary Dr / TDS Payable Cr (last day of the salary month),
+"""Plan 9 Dec pocket 7: Salary TDS in Tally only — cut = Journal Salary Dr / TDS Payable Cr (day the salary is first paid),
 deposit = TDS Payable Dr / Bank Cr, cancel = the other way. Read-only on ST7301 (settings not saved)."""
 import asyncio
 import os
@@ -27,14 +27,17 @@ async def main():
     out["2 cut journals: shape"] = dict(shapes)
     dep = [v for v in m.vouchers if v["head"] == "other_out" and "Salary TDS" in v["narration"]]
     out["3 deposits / cancels: shape"] = dict(Counter((v["type"], tuple(sorted((n, x > 0) for n, x in maker_peek.names(m, v) if n == "TDS Payable"))) for v in dep))
-    lines, _ = await salary_tds.positions(m.user, END)
-    tds, deposited = money(sum(x["tds"] for x in lines)), money(sum(x["deposited"] for x in lines))
+    from ca_book.tally import first_paid
+    paid = await first_paid(m.cid, "2025-04-01", END)   # owner 10 Dec: only a slip whose salary was paid has its TDS Journal (on the first payment day)
+    expect = money(sum(salary_tds.slip_tds(s) for s in maker_peek.sync.salary_slips.find({"company_id": m.cid, "id": {"$in": list(paid)}, "deductions.code": "salary_tds"})))
     slips = {v["entry_id"][len("tdscut-"):len("tdscut-") + 36] for v in cuts}   # a multi-site slip = one share journal per site
-    out["4 cut total = TDS Register total"] = (money(sum(v["amount"] for v in cuts)), tds, len(slips), len(lines))
+    out["4 cut total = TDS of the paid slips, each on its first payment day"] = (money(sum(v["amount"] for v in cuts)) == expect, len(slips),
+                                                                              all(v["date"] == paid[v["entry_id"][7:43]] for v in cuts))
     numbers = Counter(v["number"] for v in cuts)
     out["4b every cut journal has its own number"] = (len(numbers) == len(cuts), len(cuts))
     salary_side = sum(round(x * 100) for v in cuts + dep for n, x in maker_peek.names(m, v) if n == "TDS Payable")
-    out["5 TDS Payable (salary vouchers) = TDS still to deposit"] = (money(-salary_side / 100), money(tds - deposited))
+    dep_net = sum(round(x * 100) for v in dep for n, x in maker_peek.names(m, v) if n == "TDS Payable")
+    out["5 TDS Payable (salary vouchers) = cut − deposited"] = money(-salary_side / 100) == money(sum(v["amount"] for v in cuts) - dep_net / 100)
     out["6 Salary ledger has no TDS-deposit voucher"] = not any("Salary" in [n for n, _ in maker_peek.names(m, v)] for v in dep)
     return out
 

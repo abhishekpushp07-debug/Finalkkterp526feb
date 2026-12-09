@@ -6,6 +6,7 @@ show: month-wise billed / paid and the last bill / payment dates. No ledger row 
 """
 import asyncio
 from collections import defaultdict
+from contextvars import ContextVar
 from datetime import date, timedelta
 
 from fastapi import HTTPException
@@ -40,7 +41,21 @@ def note_rows(info, rows, start, end):
             info["payments"] += 1
 
 
+SHARED = ContextVar("positions_shared", default=None)
+
+
 async def collect(user, start, end, site_ids=None, party_types=None, party_ids=None, keep_empty=False):
+    """Speed pocket 6b: inside one screen request (Home showcase) the same positions asked twice are read once."""
+    memo = SHARED.get()
+    if memo is None:
+        return await fresh_collect(user, start, end, site_ids, party_types, party_ids, keep_empty)
+    key = (user.get("id"), start, end, site_ids or None, tuple(party_types or ()), tuple(party_ids or ()), keep_empty)
+    if key not in memo:
+        memo[key] = asyncio.ensure_future(fresh_collect(user, start, end, site_ids, party_types, party_ids, keep_empty))
+    return await memo[key]
+
+
+async def fresh_collect(user, start, end, site_ids=None, party_types=None, party_ids=None, keep_empty=False):
     from routers.transactions import get_party_ledger
     from supplier_report_sources import supplier_sources
     from trade_ledger import trade_rows

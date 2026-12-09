@@ -15,6 +15,7 @@ import { RoyalBlackStyles } from '../components/home/RoyalBlack';
 import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RANGES, RecentActivity, rangeFrom, WidgetSettings } from '../components/home/HomePanels';
 import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
 import { RetentionDueCard } from '../components/home/RetentionDueCard';
+import { JamaOverdueCard } from '../components/home/JamaOverdueCard';
 import { canVisitPage } from '../services/pagePolicies';
 import { useDirectBill } from '../hooks/useDirectBill';
 import { daysAgoIST, todayIST } from '../utils/istDate';
@@ -95,8 +96,8 @@ const DashboardPage = () => {
         period: pack.period,
       });
       if (widgetRes.data.widgets) setVisibleWidgets(widgetRes.data.widgets);
-    } catch {
-      toast.error('Failed to load dashboard');
+    } catch (error) {
+      if (error?.response?.status !== 423) toast.error('Failed to load dashboard');   // 423: the 'update ho rahe hain' notice already shows
     } finally {
       setLoading(false);
     }
@@ -200,6 +201,7 @@ const DashboardPage = () => {
 
         {canVisitPage(user, '/insights/low-stock') && <LowStockAlertCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
         {canVisitPage(user, '/outstanding/receivables') && <RetentionDueCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
+        {canVisitPage(user, '/company-report') && <JamaOverdueCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
 
         <RoyalShowcase tk={tk} user={user} navigate={navigate} companyName={company?.name} siteCount={(sites || []).length} onInsights={() => setSearchParams({ insights: '1' })} ready={!loading} />
 

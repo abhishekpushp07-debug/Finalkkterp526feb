@@ -81,7 +81,8 @@ async def deposit_position(cid, deposit):
     kept = money(sum(f["amount"] for f in zabt if not f.get("undone_at")))
     return {"payment_id": deposit["id"], "payment_no": deposit.get("payment_no"), "payment_date": deposit["payment_date"],
             "deposit_kind": deposit.get("deposit_kind"), "amount": money(deposit["amount"]), "returned": back, "forfeited": kept,
-            "left": money(deposit["amount"] - back - kept), "refunds": [{**r, "amount": money(-r["amount"])} for r in refunds], "forfeits": zabt}
+            "left": money(deposit["amount"] - back - kept), "refunds": [{**r, "amount": money(-r["amount"])} for r in refunds], "forfeits": zabt,
+            "expected_return_date": deposit.get("expected_return_date"), "return_date_history": deposit.get("return_date_history") or []}
 
 
 async def live_deposit(user, payment_id):

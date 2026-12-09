@@ -91,6 +91,9 @@ def _start():
     loop = asyncio.get_running_loop()
 
     def hand_over(answer):
+        if _lane.get("conn") is not mine:   # R-BUG-174: an old helper's late reply or pipe close never reaches the new helper's request
+            stats["dropped"] = stats.get("dropped", 0) + 1
+            return
         token, waiting = _lane.get("waiting") or (None, None)
         if not isinstance(answer, BaseException):
             if answer[0] != token:   # a late reply of a request that already gave up: never handed to anyone else

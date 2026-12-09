@@ -26,6 +26,8 @@ from payment_reversals import PaymentReversalRequest, reverse_payment
 from paid_from import add_paid_from
 from deposit_refunds import DepositRefundRequest
 from deposit_forfeits import DepositForfeitRequest, ForfeitUndoRequest
+from deposit_return import ReturnDateRequest
+from payment_purpose import MISSING
 from materialized_changes import on_source_change
 from conversion_models import ChallanConversionRequest
 from ledger_periods import validate_period
@@ -169,6 +171,7 @@ class PaymentRequest(NonNegativeAmounts):
     sc_deal_id: Optional[str] = None              # C5: the contractor's deal this payment counts in (ledger only; empty = Common)
     payment_purpose: Optional[str] = None         # Phase 2.1: payment | advance | deposit (Jama, wapas milega); payment_purpose.py
     deposit_kind: Optional[str] = None            # Jama: security | emd | rent_deposit | other
+    expected_return_date: Optional[str] = Field(default=None, max_length=10)   # Jama: wapsi ki ummeed (deposit_return.py)
     tax_period: Optional[str] = Field(default=None, max_length=7)   # 1E.3 Tax Office payment: FY 2026-27 (Income Tax) or month 2027-01 (GST)
 
 class ExpenseRequest(NonNegativeAmounts):
@@ -820,7 +823,8 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     refuse_plain_lender_payment(party.get("party_type"))
     from payment_purpose import purpose_fields
     purpose = purpose_fields(party.get("party_type"), request.payment_purpose, request.deposit_kind, request.payment_kind,
-                             bool(request.bill_references or request.allocations))
+                             bool(request.bill_references or request.allocations), return_date=request.expected_return_date,
+                             paid_on=request.payment_date, required=True)
     from tax_office import tax_payment_fields
     tax_fields = tax_payment_fields(user["company_id"], party, request)
     # FIX D053: Cross-validate party_type matches actual party
@@ -895,7 +899,8 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     sent = request.model_fields_set   # a field not sent (older screen) keeps what the payment had
     update_data.update(purpose_fields(party.get("party_type"), request.payment_purpose if "payment_purpose" in sent else before.get("payment_purpose"),
                                       request.deposit_kind if "deposit_kind" in sent else before.get("deposit_kind"), request.payment_kind or before.get("payment_kind"),
-                                      bool(request.bill_references)))
+                                      bool(request.bill_references), paid_on=request.payment_date,
+                                      return_date=request.expected_return_date if "expected_return_date" in sent else MISSING))
     from tax_office import tax_payment_fields
     update_data.update(tax_payment_fields(user["company_id"], party, request, before))
     if before.get("payment_purpose") == "deposit":   # 2.1b: money already back keeps its jama in place
@@ -921,6 +926,9 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     from factory_cash import resync_cash
     update_data.update(await resync_cash(user, before, {**before, **update_data}))
     await db.payments.update_one({"id": payment_id}, {"$set": update_data, **({"$unset": clear} if clear else {})})
+    if "expected_return_date" in update_data:
+        from deposit_return import edit_history
+        await edit_history(user["company_id"], payment_id, before.get("expected_return_date"), update_data["expected_return_date"], user)
     # Edit resets checking — operator must re-verify the corrected payment
     await db.payments.update_one({"id": payment_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
     after = {k: v for k, v in {**before, **update_data, "checked_status": "unchecked"}.items() if k not in clear}
@@ -946,6 +954,18 @@ async def reverse_manual_payment(payment_id: str, request: PaymentReversalReques
 async def get_deposit_position(payment_id: str, user: dict = Depends(require_permission("payment_view"))):
     from deposit_refunds import deposit_position, live_deposit
     return await deposit_position(user["company_id"], await live_deposit(user, payment_id))
+
+
+@router.put("/payments/{payment_id}/return-date")
+async def set_deposit_return_date(payment_id: str, request: ReturnDateRequest, user: dict = Depends(require_permission("payment_edit"))):
+    from deposit_return import set_return_date
+    return await set_return_date(payment_id, request, user)
+
+
+@router.get("/deposits/overdue")
+async def get_overdue_deposits(site_ids: Optional[str] = None, party_id: Optional[str] = None, user: dict = Depends(require_permission("payment_view"))):
+    from deposit_return import overdue
+    return await overdue(user, site_ids, party_id)
 
 
 @router.post("/payments/{payment_id}/deposit-refund")

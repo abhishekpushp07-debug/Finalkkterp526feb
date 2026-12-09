@@ -28,7 +28,7 @@ export const RaBillGstCard = ({ receipt, onSaved }) => {
           className="ml-auto rounded-full border border-sky-300 px-3 py-1 text-xs font-bold text-sky-800 transition-colors hover:bg-sky-100">{saved === null || saved === undefined ? 'Bharo' : 'Badlo'}</button>}
       </div>
       {value !== null && <div className="space-y-2">
-        <RaBillGst gross={receipt.gross_amount} value={value} onChange={setValue} testId="ra-bill-gst-input" />
+        <RaBillGst gross={receipt.gross_amount} value={value} rate={receipt.ra_gst_rate} onChange={setValue} testId="ra-bill-gst-input" />
         <div className="flex gap-2"><button type="button" onClick={save} disabled={busy} data-testid="ra-bill-gst-save" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
           <button type="button" onClick={() => setValue(null)} disabled={busy} data-testid="ra-bill-gst-cancel" className="rounded-lg border px-3 py-1.5 text-sm">Cancel</button></div>
       </div>}

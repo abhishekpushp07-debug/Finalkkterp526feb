@@ -55,7 +55,8 @@ async def life():
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t", timeout=60) as c:
         e0 = await expense(c, owner)
         body = {"payment_date": DAY, "payment_type": "supplier", "site_id": site, "party_id": PARTY, "party_type": "government", "bank_account_id": bank,
-                "amount": 10000, "reference_no": f"EMD-P6-{uuid.uuid4().hex[:6]}", "remarks": "Pocket 6 EMD test", "payment_purpose": "deposit", "deposit_kind": "emd"}
+                "amount": 10000, "reference_no": f"EMD-P6-{uuid.uuid4().hex[:6]}", "remarks": "Pocket 6 EMD test", "payment_purpose": "deposit", "deposit_kind": "emd",
+                "expected_return_date": "2027-01-31"}
         r = await c.post("/api/payments", json=body, headers={**owner, **key()})
         pid = (r.json().get("payment") or r.json())["id"]
         e1 = await expense(c, owner)

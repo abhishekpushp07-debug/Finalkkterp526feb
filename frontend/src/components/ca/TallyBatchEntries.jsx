@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { fmt } from '../universal/bookFormat';
 import { problem } from './caApi';
 
-const TONE = t => (t.startsWith('Tally me hai') ? 'text-emerald-800' : t.startsWith('File') ? 'text-amber-800' : 'text-slate-600');
+const TONE = t => (t.includes('Sudhaar') ? 'text-rose-800' : t.startsWith('Tally me hai') ? 'text-emerald-800' : t.startsWith('File') ? 'text-amber-800' : 'text-slate-600');
 
 const Row = ({ r, i }) => (
   <tr className="border-t border-slate-100 align-top" data-testid={`tally-batch-entry-${i}`}>
@@ -54,6 +54,10 @@ export const TallyBatchEntries = ({ batch, source, canExport }) => {
       <div className="max-h-96 overflow-auto rounded-xl border border-slate-200">
         <table className="w-full min-w-[720px] text-left text-[11px]">
           <thead className="sticky top-0 bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+            <tr className="text-[9px] text-slate-400">
+              <th colSpan={5} className="border-b border-slate-200 px-2 pt-1.5" data-testid={`tally-batch-${batch.number}-sent-head`}>Bheja gaya tab (is batch me)</th>
+              <th className="px-2 pt-1.5" /><th className="border-b border-slate-200 px-2 pt-1.5" data-testid={`tally-batch-${batch.number}-today-head`}>Aaj ke data se</th>
+            </tr>
             <tr>{['Tareekh', 'Section', 'Number', 'Party', 'Rakam', 'Voucher ID', 'Aaj ki haalat'].map(h => <th key={h} className={`px-2 py-1.5 ${h === 'Rakam' ? 'text-right' : ''}`}>{h}</th>)}</tr>
           </thead>
           <tbody>{page.rows.map((r, i) => <Row key={r.voucher_id} r={r} i={i} />)}</tbody>

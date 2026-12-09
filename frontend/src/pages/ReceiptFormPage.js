@@ -60,7 +60,10 @@ const ReceiptFormPage = () => {
         time_extension_basis: r.time_extension_basis || 'penalty', time_extension_due_date: r.time_extension_due_date || '',
         net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
         remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', ra_bill_gst: r.ra_bill_gst ?? '', correction_reason: '', _checked: r.checked_status === 'checked' });
-      setInsideRate(fitRate(r.gross_amount, r.ra_bill_gst));   // a saved 12% receipt keeps re-working its GST when the gross is corrected
+      const mode = r.ra_gst_mode || 'inside';   // R-BUG-131: reopens the way it was entered, with its own (even custom) %
+      setGstMode(mode);
+      if (mode === 'added') setAdded({ base: r.gross_amount ? String(r2(r.gross_amount - (r.ra_bill_gst || 0))) : '', rate: r.ra_gst_rate ?? null });
+      else setInsideRate(fitRate(r.gross_amount, r.ra_bill_gst, r.ra_gst_rate));   // a saved 12% / 7.5% receipt keeps re-working its GST when the gross is corrected
     }).catch(() => toast.error('Receipt could not be loaded'));
   }, [editId]);
 
@@ -68,7 +71,11 @@ const ReceiptFormPage = () => {
   const [gstMode, setGstMode] = useState('inside');
   const [added, setAdded] = useState({ base: '', rate: null });
   const [insideRate, setInsideRate] = useState(null);   // the % pill picked in 'andar' mode: a new gross re-works the GST from it
-  const onInside = (value, rate = null) => { setInsideRate(rate); setFormData(f => ({ ...f, ra_bill_gst: value })); };
+  const onInside = (value, rate = null) => {
+    setInsideRate(rate);
+    setFormData(f => ({ ...f, ra_bill_gst: value }));
+    if (!editId && rate) rememberSiteGst(formData.site_id, { mode: 'inside', rate });
+  };
   const onGross = value => setFormData(f => ({ ...f, gross_amount: value,
     ...(insideRate ? { ra_bill_gst: Number(value) > 0 ? String(r2((Number(value) * insideRate) / (100 + insideRate))) : '' } : {}) }));
   const onAdded = v => {
@@ -95,6 +102,8 @@ const ReceiptFormPage = () => {
     if (editId || !formData.site_id) return;
     const memo = readSiteGst(formData.site_id);
     pickMode(memo.mode, memo.rate, gstMode === 'added');
+    const g = Number(formData.gross_amount) || 0;   // R-BUG-131: a new site's own % re-works the GST already on the form
+    if (memo.mode === 'inside' && memo.rate && g > 0) onInside(String(r2((g * memo.rate) / (100 + memo.rate))), memo.rate);
   }, [formData.site_id, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -106,6 +115,7 @@ const ReceiptFormPage = () => {
     setFormData(prev => ({ ...prev, net_amount: r2(v.gross_amount - v.tds_deduction - v.gst_deduction - v.retention_deduction - v.other_deduction) }));
   }, [formData.gross_amount, formData.tds_deduction, formData.gst_deduction, formData.retention_deduction, formData.other_deduction, formData.seigniorage_fee, formData.time_extension_charge, formData.labour_cess]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const gstEntry = { ra_gst_mode: gstMode, ra_gst_rate: (gstMode === 'added' ? added.rate : insideRate) || null };
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.site_id) { toast.error('Please select a site'); return; }
@@ -118,12 +128,12 @@ const ReceiptFormPage = () => {
     try {
       if (editId) {
         const { _checked, ...edited } = formData;
-        const res = await receiptAPI.updateReceipt(editId, withOther(edited));
+        const res = await receiptAPI.updateReceipt(editId, withOther({ ...edited, ...gstEntry }));
         toast.success(res.data?.message?.startsWith('RA bill') ? 'RA bill ka GST save hua · Checking wahi' : 'Receipt updated · it goes back to Checking');
         navigate(`/receipts/${editId}`);
         return;
       }
-      const response = await receiptAPI.createReceipt(withOther(formData));
+      const response = await receiptAPI.createReceipt(withOther({ ...formData, ...gstEntry }));
       toast.success('Receipt created successfully!');
       await photos.saveTo('govt_receipts', response.data.receipt.id);
       navigate(`/receipts/${response.data.receipt.id}`);
@@ -184,7 +194,7 @@ const ReceiptFormPage = () => {
               <RaGstMode mode={gstMode} onMode={pickMode} />
               {gstMode === 'added'
                 ? <RaGstAdded key={formData.site_id} base={added.base} rate={added.rate} gross={formData.gross_amount} gst={formData.ra_bill_gst} onChange={onAdded} />
-                : <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} onChange={onInside} />}
+                : <RaBillGst gross={formData.gross_amount} value={formData.ra_bill_gst} rate={insideRate} onChange={onInside} />}
             </div>
           </div>
         </div>

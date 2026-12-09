@@ -111,7 +111,7 @@ UNCHECK = {"checked_by": "", "checked_at": "", "checker_comment": "", "first_ope
            "open_count": "", "flagged_by": "", "flagged_at": "", "flag_reason": "", "flag_kind": "", "flagged_by_name": ""}
 
 
-async def set_ra_bill_gst(receipt_id, value, user):
+async def set_ra_bill_gst(receipt_id, value, user, entry=None):
     """1M.1 the GST inside an RA bill is information for the GST Return Sheet: history keeps it, Checking and every number stay as they are."""
     cid = user["company_id"]
     before = await db.govt_receipts.find_one({"company_id": cid, "id": receipt_id, "receipt_contract_version": 2, "record_type": "original"}, {"_id": 0})
@@ -121,11 +121,15 @@ async def set_ra_bill_gst(receipt_id, value, user):
     if value is not None and value > (before.get("gross_amount") or 0):
         raise HTTPException(400, "RA bill ka GST gross se zyada nahi ho sakta")
     now = datetime.now(timezone.utc).isoformat()  # noqa: UP017
-    await db.govt_receipts.update_one({"company_id": cid, "id": receipt_id}, {"$set": {"ra_bill_gst": value, "updated_at": now}})
-    after = {**before, "ra_bill_gst": value, "updated_at": now}
+    gst = {"ra_bill_gst": value, **(entry or {})}
+    await db.govt_receipts.update_one({"company_id": cid, "id": receipt_id}, {"$set": {**gst, "updated_at": now}})
+    after = {**before, **gst, "updated_at": now}
     await on_source_change(cid, "govt_receipts", before, after)
     await create_audit_log(cid, "govt_receipt", receipt_id, "ra_bill_gst", user["id"], user.get("name", ""), {"ra_bill_gst": before.get("ra_bill_gst")}, {"ra_bill_gst": value})
     return {"message": "RA bill ka GST save hua (sirf GST sheet ke liye; Checking wahi)", "receipt": after}
+
+
+GST_INFO = ("ra_bill_gst", "ra_gst_mode", "ra_gst_rate")
 
 
 async def update_receipt(receipt_id, req, user):
@@ -142,8 +146,8 @@ async def update_receipt(receipt_id, req, user):
     values["time_extension_held"] = held_time_extension(values)
     same = lambda a, b: a == b or (a in (None, "", 0) and b in (None, "", 0))
     old = {**before, "time_extension_basis": before.get("time_extension_basis") or "penalty"}   # an older receipt = penalty
-    if all(same(old.get(k), v) for k, v in values.items() if k != "ra_bill_gst"):
-        return await set_ra_bill_gst(receipt_id, req.ra_bill_gst, user)   # only the RA bill GST box: a small change, stays checked
+    if all(same(old.get(k), v) for k, v in values.items() if k not in GST_INFO):   # only the RA bill GST box: a small change, stays checked
+        return await set_ra_bill_gst(receipt_id, req.ra_bill_gst, user, {"ra_gst_mode": req.ra_gst_mode, "ra_gst_rate": req.ra_gst_rate})
     if await db.govt_receipt_events.find_one({"company_id": cid, "receipt_id": receipt_id}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "Is receipt par settlement / reversal entry hai. Pehle use reverse kariye, phir receipt Edit hogi.")
     reason = correction_reason(before, req)

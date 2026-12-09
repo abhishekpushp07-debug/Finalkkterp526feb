@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export const RATES = [18, 12, 5];
 export const r2 = v => Math.round(v * 100) / 100;
@@ -8,6 +8,9 @@ const pill = on => `rounded-full border px-3 py-1 text-xs font-bold transition-c
 // 18 / 12 / 5 pills and an "apna %" box; every pick hands back the chosen rate.
 export const RatePills = ({ rate, onPick, disabled, testId }) => {
   const [own, setOwn] = useState(rate && !RATES.includes(Number(rate)) ? String(rate) : '');
+  useEffect(() => {   // a saved custom % shows in its box when the form reopens
+    if (rate && !RATES.includes(Number(rate)) && Number(own) !== Number(rate)) setOwn(String(rate));
+  }, [rate]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="flex flex-wrap items-center gap-2">
       {RATES.map(r => (
@@ -20,10 +23,11 @@ export const RatePills = ({ rate, onPick, disabled, testId }) => {
 };
 
 // Owner 1M.1: GST inside the RA bill gross, only for the GST Return Sheet (income, kharcha and pending stay as they are).
-export const RaBillGst = ({ gross, value, onChange, testId = 'receipt-ra-bill-gst' }) => {
+export const RaBillGst = ({ gross, value, onChange, rate = null, testId = 'receipt-ra-bill-gst' }) => {
   const g = Number(gross) || 0;
   const gst = value === '' || value === null || value === undefined ? null : Number(value);
-  const picked = RATES.find(r => gst !== null && r2((g * r) / (100 + r)) === gst);
+  const fits = r => r && gst !== null && r2((g * r) / (100 + r)) === gst;
+  const picked = fits(rate) ? rate : RATES.find(fits);
   return (
     <div className="space-y-2" data-testid={`${testId}-box`}>
       <label className="text-sm font-medium text-slate-700" htmlFor={testId}>RA bill me GST (gross me shaamil)</label>

@@ -214,6 +214,11 @@ FLAG_REGISTRY: dict = {
     "REPORT_LANE_V1":                 ("CANARY",  "Fairness: heavy reads (found by FAIR_SHARE_V1) are answered by a helper process running the same app, so big reports never hold up routine screens", "2026-12-11"),
     "READ_REPLAY_V1":                 ("ENABLED",   "Speed: a screen read that met someone's save is read again by the server (after the save, max 2 times) instead of the phone waiting 2 s; same consistent answers", "2026-12-11"),
     "SHARED_REDIS_V1":                ("DISABLED", "Redis for shared state / report cache (owner: off by default). Even ENABLED it is used only when it answers in under REDIS_MAX_RTT_MS.", "2026-12-09"),
+    # ── Plan 10 Dec: the two new money rules each behind its own switch (FLAG_<NAME>=DISABLED + restart = the old rule back, nothing saved changes) ──
+    "HELD_TIME_EXTENSION_V1":         ("ENABLED",  "Owner 9 Dec: a Time Extension marked 'held' is neither income nor kharcha until it comes back / is zabt (Tally: asset). DISABLED = every Time Extension is the old penalty (kharcha on the receipt date)", "2026-12-10"),
+    "SALARY_TDS_TALLY_V1":            ("ENABLED",  "Owner 10 Dec: the CA Tally file has a Salary TDS Journal (Salary Dr / TDS Payable Cr) on the day the slip's salary is first paid. Business books never change. DISABLED = no Salary TDS Journal", "2026-12-10"),
+    "DUES_BOOK_CACHE_V1":             ("ENABLED",  "Speed: the Dues & Advance Book (and the Home dues card) answer is kept for 3 minutes per person + filters; any save in the company makes a fresh one (key carries the save revision). SHADOW = answer fresh, compare with the kept copy", "2026-12-10"),
+    "SHOWCASE_SHARE_V1":              ("ENABLED",  "Speed: on the Home showcase the insights and dues figures read the same party positions once per request (same function, same moment); DISABLED/SHADOW = each reads its own", "2026-12-10"),
     "ONE_TRIP_ACCESS_V1":             ("ENABLED",   "Speed: user + grants + Emergency Lock + read revision + save lock read in one database command per request (was five); same rows, same checks", "2026-12-11"),
 }
 

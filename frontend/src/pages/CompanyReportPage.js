@@ -329,6 +329,10 @@ const CompanyReportPage = () => {
   const [data, setData]           = useState(null);
   const [loading, setLoading]     = useState(true);
   const [partBDrill, setPartBDrill] = useState(null);
+  const [askedDrill, setAskedDrill] = useState(() => new URLSearchParams(window.location.search).get('drill'));   // pocket 4: Dashboard card opens the Jama Book
+  useEffect(() => {
+    if (askedDrill === 'jama_outstanding' && data) { setPartBDrill({ field: askedDrill, siteId: null, siteName: 'All Sites' }); setAskedDrill(null); }
+  }, [askedDrill, data]);
   const [ruleBusy, setRuleBusy] = useState(false);
   const [ruleV26Busy, setRuleV26Busy] = useState(false);
   const [printing, setPrinting] = useState(false);

@@ -34,6 +34,10 @@ async def cash(user):
 
 
 async def figures(user):
+    from feature_flags import flag_mode
+    from universal_book import positions
+    if flag_mode("SHOWCASE_SHARE_V1", user["company_id"]) == "new":
+        positions.SHARED.set({})   # the insights and dues figures read the same party positions once (this request only)
     boss = bool(user.get("is_owner") or user.get("is_super_admin"))
     jobs = {"insights": insights(user) if can(user, "reports.simple_reports.view") else None,
             "dues": dues(user) if can(user, "reports.dues_advance_book.view") else None,

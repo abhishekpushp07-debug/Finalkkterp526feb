@@ -57,8 +57,19 @@ async def guard_company_access(raw_db, user, read=None):
     command = await raw_db.business_commands.find_one(
         {"_id": lock["command_id"]}, {"_id": 0, "state": 1, "projections": 1})
     if command and command["state"] in ("succeeded", "rolled_back"):
+        projections = command.get("projections")
+        if command["state"] == "succeeded" and projections == "pending" and not lapsed(lock):
+            # R-BUG-156: the saver is still writing its dashboard figures: its lock is never taken away. Wait a moment; else retry.
+            projections = await settle(raw_db, user["company_id"], lock["command_id"])
+            if projections == "released":
+                if context["method"] == "GET":
+                    context["read_revision"] = (await raw_db.business_read_versions.find_one(
+                        {"_id": user["company_id"]}, {"_id": 0, "revision": 1}) or {}).get("revision", 0)
+                return
+            if projections == "pending":
+                raise HTTPException(423, "A company save is finishing its dashboard figures. Retry in a moment.", headers={"Retry-After": "1"})
         # A12: a committed save whose after-commit step failed (or whose server stopped in it) is repaired before its lock goes.
-        if command["state"] == "succeeded" and (command.get("projections") == "failed" or (command.get("projections") == "pending" and lapsed(lock))):
+        if command["state"] == "succeeded" and (projections == "failed" or (projections == "pending" and lapsed(lock))):
             from .projections import repair
             try:
                 await repair(raw_db, user["company_id"], lock["command_id"])
@@ -81,6 +92,19 @@ async def guard_company_access(raw_db, user, read=None):
         return
     raise HTTPException(423, "A company save is in progress or needs recovery. No partial figures are available.",
                         headers={"Retry-After": "2", "X-Business-Command-ID": lock["command_id"]})
+
+
+async def settle(raw_db, cid, command_id, tries=15):
+    """R-BUG-156: up to 1.5 s for a committed save to finish its dashboard figures: 'released' (lock gone) or its projections state."""
+    state = "pending"
+    for _ in range(tries):
+        await asyncio.sleep(0.1)
+        if not await raw_db.business_locks.find_one({"_id": cid, "command_id": command_id}, {"_id": 1}):
+            return "released"
+        state = ((await raw_db.business_commands.find_one({"_id": command_id}, {"_id": 0, "projections": 1})) or {}).get("projections")
+        if state != "pending":
+            return state
+    return state
 
 
 async def read_was_disturbed(raw_db, context):

@@ -72,6 +72,7 @@ class ExpenseDebitRequest(BaseModel):
     sc_deal_id: Optional[str] = None  # C5: money to a contractor may name his deal at this site (ledger only)
     payment_purpose: Optional[str] = None  # Phase 2.1: payment | advance | deposit, for money to a non-supplier party (payment_purpose.py)
     deposit_kind: Optional[str] = None
+    expected_return_date: Optional[str] = None   # Jama: wapsi ki ummeed (deposit_return.py)
 
 
 class AdjustmentRequest(BaseModel):
@@ -412,7 +413,8 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
     from payment_purpose import purpose_fields
     if not req.linked_party_id and req.payment_purpose not in (None, "payment"):
         raise HTTPException(400, "Advance / Jama sirf party ko diye paise par chunte hain")
-    purpose = purpose_fields(req.linked_party_type, req.payment_purpose, req.deposit_kind) if req.linked_party_id else {}
+    purpose = purpose_fields(req.linked_party_type, req.payment_purpose, req.deposit_kind, return_date=req.expected_return_date,
+                             paid_on=req.entry_date, required=True) if req.linked_party_id else {}
     deal = {}
     if req.sc_deal_id:
         if not req.linked_party_id:

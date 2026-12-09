@@ -1,0 +1,4 @@
+[
+  {"match": ["components/payments/DepositReturnDate.jsx", "DepositReturnDate", "onClick={save}"], "decision": {"permission": "finance.payment.edit"}},
+  {"match": ["components/payments/DepositReturnDate.jsx", "DepositReturnDate", "setEdit(true)"], "decision": {"permission": "finance.payment.edit"}}
+]

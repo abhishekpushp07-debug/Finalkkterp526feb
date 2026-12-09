@@ -10200,6 +10200,28 @@
   "action": "create",
   "endpoint": "routers.transactions.create_deposit_refund"
  },
+ "PUT /api/payments/{payment_id}/return-date": {
+  "kind": "business",
+  "permission": "finance.payment.edit",
+  "legacy_permissions": [
+   "payment_edit"
+  ],
+  "module": "finance",
+  "feature": "payment",
+  "action": "edit",
+  "endpoint": "routers.transactions.set_deposit_return_date"
+ },
+ "GET /api/deposits/overdue": {
+  "kind": "business",
+  "permission": "finance.payment.view",
+  "legacy_permissions": [
+   "payment_view"
+  ],
+  "module": "finance",
+  "feature": "payment",
+  "action": "view",
+  "endpoint": "routers.transactions.get_overdue_deposits"
+ },
  "POST /api/payments/{payment_id}/deposit-forfeit": {
   "kind": "business",
   "permission": "finance.payment.create",

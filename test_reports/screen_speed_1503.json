@@ -1,0 +1,400 @@
+{
+ "ST7301": {
+  "Dashboard": [
+   {
+    "path": "/api/kpi/pack",
+    "status": [
+     200
+    ],
+    "first_ms": 22.0,
+    "warm_p50": 4.0,
+    "warm_max": 6.0,
+    "phone_first": 2819,
+    "phone_p50": 100
+   },
+   {
+    "path": "/api/user/widget-settings",
+    "status": [
+     200
+    ],
+    "first_ms": 3.0,
+    "warm_p50": 3.0,
+    "warm_max": 3.0,
+    "phone_first": 91,
+    "phone_p50": 93
+   },
+   {
+    "path": "/api/home/showcase",
+    "status": [
+     200
+    ],
+    "first_ms": 685.0,
+    "warm_p50": 277.0,
+    "warm_max": 370.0,
+    "phone_first": 775,
+    "phone_p50": 367
+   },
+   {
+    "path": "/api/deposits/overdue",
+    "status": [
+     200
+    ],
+    "first_ms": 9.0,
+    "warm_p50": 9.0,
+    "warm_max": 9.0,
+    "phone_first": 97,
+    "phone_p50": 94
+   },
+   {
+    "path": "/api/outstanding/retention-due",
+    "status": [
+     200
+    ],
+    "first_ms": 8.0,
+    "warm_p50": 8.0,
+    "warm_max": 8.0,
+    "phone_first": 87,
+    "phone_p50": 91
+   },
+   {
+    "path": "/api/inventory-reports/low-stock",
+    "status": [
+     200
+    ],
+    "first_ms": 30.0,
+    "warm_p50": 28.0,
+    "warm_max": 31.0,
+    "phone_first": 202,
+    "phone_p50": 131
+   }
+  ],
+  "Analysis": [
+   {
+    "path": "/api/simple-reports/company/detailed-analysis",
+    "status": [
+     200
+    ],
+    "first_ms": 6.0,
+    "warm_p50": 7.0,
+    "warm_max": 7.0,
+    "phone_first": 95,
+    "phone_p50": 98
+   },
+   {
+    "path": "/api/dashboard/company-insights/insights_v1",
+    "status": [
+     200
+    ],
+    "first_ms": 108.0,
+    "warm_p50": 114.0,
+    "warm_max": 124.0,
+    "phone_first": 190,
+    "phone_p50": 196
+   }
+  ],
+  "Reports": [
+   {
+    "path": "/api/dues-advance-book",
+    "status": [
+     200
+    ],
+    "first_ms": 272.0,
+    "warm_p50": 278.0,
+    "warm_max": 404.0,
+    "phone_first": 360,
+    "phone_p50": 371
+   },
+   {
+    "path": "/api/detailed-reports/total-expense",
+    "status": [
+     200
+    ],
+    "first_ms": 70.0,
+    "warm_p50": 73.0,
+    "warm_max": 179.0,
+    "phone_first": 167,
+    "phone_p50": 172
+   },
+   {
+    "path": "/api/simple-reports/company/net-profit",
+    "status": [
+     200
+    ],
+    "first_ms": 67.0,
+    "warm_p50": 62.0,
+    "warm_max": 70.0,
+    "phone_first": 150,
+    "phone_p50": 146
+   },
+   {
+    "path": "/api/simple-reports/company/partb-drilldown",
+    "status": [
+     200
+    ],
+    "first_ms": 42.0,
+    "warm_p50": 44.0,
+    "warm_max": 48.0,
+    "phone_first": 123,
+    "phone_p50": 131
+   },
+   {
+    "path": "/api/ledgers/39a40383-46c5-53c6-94ce-cf231ce1865b",
+    "status": [
+     200
+    ],
+    "first_ms": 10.0,
+    "warm_p50": 9.0,
+    "warm_max": 10.0,
+    "phone_first": 105,
+    "phone_p50": 92
+   }
+  ],
+  "Checking": [
+   {
+    "path": "/api/checking/pending",
+    "status": [
+     200
+    ],
+    "first_ms": 126.0,
+    "warm_p50": 121.0,
+    "warm_max": 198.0,
+    "phone_first": 322,
+    "phone_p50": 292
+   }
+  ],
+  "CA / Tally": [
+   {
+    "path": "/api/ca-book/tally",
+    "status": [
+     200
+    ],
+    "first_ms": 89.0,
+    "warm_p50": 78.0,
+    "warm_max": 181.0,
+    "phone_first": 174,
+    "phone_p50": 166
+   },
+   {
+    "path": "/api/ca-book/tally/batches",
+    "status": [
+     200
+    ],
+    "first_ms": 5.0,
+    "warm_p50": 5.0,
+    "warm_max": 6.0,
+    "phone_first": 83,
+    "phone_p50": 88
+   },
+   {
+    "path": "/api/ca-book/milaan",
+    "status": [
+     200
+    ],
+    "first_ms": 112.0,
+    "warm_p50": 116.0,
+    "warm_max": 119.0,
+    "phone_first": 201,
+    "phone_p50": 201
+   }
+  ]
+ },
+ "WA2606": {
+  "Dashboard": [
+   {
+    "path": "/api/kpi/pack",
+    "status": [
+     200
+    ],
+    "first_ms": 16.0,
+    "warm_p50": 4.0,
+    "warm_max": 4.0,
+    "phone_first": 287,
+    "phone_p50": 93
+   },
+   {
+    "path": "/api/user/widget-settings",
+    "status": [
+     200
+    ],
+    "first_ms": 3.0,
+    "warm_p50": 3.0,
+    "warm_max": 3.0,
+    "phone_first": 79,
+    "phone_p50": 77
+   },
+   {
+    "path": "/api/home/showcase",
+    "status": [
+     200
+    ],
+    "first_ms": 467.0,
+    "warm_p50": 200.0,
+    "warm_max": 204.0,
+    "phone_first": 2902,
+    "phone_p50": 282
+   },
+   {
+    "path": "/api/deposits/overdue",
+    "status": [
+     200
+    ],
+    "first_ms": 5.0,
+    "warm_p50": 4.0,
+    "warm_max": 4.0,
+    "phone_first": 96,
+    "phone_p50": 85
+   },
+   {
+    "path": "/api/outstanding/retention-due",
+    "status": [
+     200
+    ],
+    "first_ms": 5.0,
+    "warm_p50": 6.0,
+    "warm_max": 7.0,
+    "phone_first": 115,
+    "phone_p50": 86
+   },
+   {
+    "path": "/api/inventory-reports/low-stock",
+    "status": [
+     200
+    ],
+    "first_ms": 7.0,
+    "warm_p50": 7.0,
+    "warm_max": 8.0,
+    "phone_first": 99,
+    "phone_p50": 79
+   }
+  ],
+  "Analysis": [
+   {
+    "path": "/api/simple-reports/company/detailed-analysis",
+    "status": [
+     200
+    ],
+    "first_ms": 256.0,
+    "warm_p50": 5.0,
+    "warm_max": 6.0,
+    "phone_first": 340,
+    "phone_p50": 88
+   },
+   {
+    "path": "/api/dashboard/company-insights/insights_v1",
+    "status": [
+     200
+    ],
+    "first_ms": 63.0,
+    "warm_p50": 64.0,
+    "warm_max": 68.0,
+    "phone_first": 140,
+    "phone_p50": 136
+   }
+  ],
+  "Reports": [
+   {
+    "path": "/api/dues-advance-book",
+    "status": [
+     200
+    ],
+    "first_ms": 281.0,
+    "warm_p50": 195.0,
+    "warm_max": 204.0,
+    "phone_first": 353,
+    "phone_p50": 267
+   },
+   {
+    "path": "/api/detailed-reports/total-expense",
+    "status": [
+     200
+    ],
+    "first_ms": 29.0,
+    "warm_p50": 27.0,
+    "warm_max": 28.0,
+    "phone_first": 130,
+    "phone_p50": 106
+   },
+   {
+    "path": "/api/simple-reports/company/net-profit",
+    "status": [
+     200
+    ],
+    "first_ms": 23.0,
+    "warm_p50": 23.0,
+    "warm_max": 26.0,
+    "phone_first": 105,
+    "phone_p50": 92
+   },
+   {
+    "path": "/api/simple-reports/company/partb-drilldown",
+    "status": [
+     200
+    ],
+    "first_ms": 30.0,
+    "warm_p50": 29.0,
+    "warm_max": 29.0,
+    "phone_first": 102,
+    "phone_p50": 112
+   },
+   {
+    "path": "/api/ledgers/89e076fb-9530-5600-ba25-03c81792cd1d",
+    "status": [
+     200
+    ],
+    "first_ms": 8.0,
+    "warm_p50": 8.0,
+    "warm_max": 9.0,
+    "phone_first": 79,
+    "phone_p50": 81
+   }
+  ],
+  "Checking": [
+   {
+    "path": "/api/checking/pending",
+    "status": [
+     200
+    ],
+    "first_ms": 31.0,
+    "warm_p50": 32.0,
+    "warm_max": 99.0,
+    "phone_first": 127,
+    "phone_p50": 123
+   }
+  ],
+  "CA / Tally": [
+   {
+    "path": "/api/ca-book/tally",
+    "status": [
+     200
+    ],
+    "first_ms": 30.0,
+    "warm_p50": 26.0,
+    "warm_max": 29.0,
+    "phone_first": 101,
+    "phone_p50": 101
+   },
+   {
+    "path": "/api/ca-book/tally/batches",
+    "status": [
+     200
+    ],
+    "first_ms": 5.0,
+    "warm_p50": 5.0,
+    "warm_max": 5.0,
+    "phone_first": 81,
+    "phone_p50": 76
+   },
+   {
+    "path": "/api/ca-book/milaan",
+    "status": [
+     200
+    ],
+    "first_ms": 33.0,
+    "warm_p50": 30.0,
+    "warm_max": 32.0,
+    "phone_first": 104,
+    "phone_p50": 104
+   }
+  ]
+ }
+}

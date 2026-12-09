@@ -9,11 +9,13 @@ const Money = ({ value, testId }) => <span className="tabular-nums" data-testid=
 
 const Totals = ({ data }) => (
   <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="milaan-totals">
-    {[['Business (Dashboard)', data.business, 'business'], ['Tally file', data.tally, 'tally'], ['Farak (Business − Tally)', data.gap, 'gap']].map(([label, row, key]) => (
+    {[[data.business.sites_only ? 'Business (aapki sites)' : 'Business (Dashboard)', data.business, 'business'], ['Tally (saari In Audit entries)', data.tally, 'tally'],
+      ['Farak (Business − Tally)', data.gap, 'gap']].map(([label, row, key]) => (
       <div key={key} className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
         <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p>
         <p className="mt-1 text-sm text-slate-700">Kharcha <b><Money value={row.kharcha} testId={`milaan-${key}-kharcha`} /></b></p>
         <p className="text-sm text-slate-700">Income <b><Money value={row.income} testId={`milaan-${key}-income`} /></b></p>
+        <p className="text-sm text-slate-700">Munafa <b><Money value={row.profit} testId={`milaan-${key}-profit`} /></b></p>
       </div>
     ))}
   </div>
@@ -44,7 +46,7 @@ const Lines = ({ lines }) => (
 const Rest = ({ data }) => (
   <div className="mt-3 space-y-1 text-sm text-slate-700" data-testid="milaan-rest">
     <p>In wajahon se: kharcha <b><Money value={data.explained.kharcha} testId="milaan-explained-kharcha" /></b>, income <b><Money value={data.explained.income} testId="milaan-explained-income" /></b></p>
-    <p>Baaki farak: kharcha <b><Money value={data.rest.kharcha} testId="milaan-rest-kharcha" /></b>, income <b><Money value={data.rest.income} testId="milaan-rest-income" /></b></p>
+    <p>Baaki farak: kharcha <b><Money value={data.rest.kharcha} testId="milaan-rest-kharcha" /></b>, income <b><Money value={data.rest.income} testId="milaan-rest-income" /></b>, munafa <b><Money value={data.rest.profit} testId="milaan-rest-profit" /></b></p>
     <p className="text-xs text-slate-500">{data.not_in_file.count} entry In Audit nahi (cash / wallet) · {data.not_in_file.skipped} entry file me nahi ja sakti ({moneyText(data.not_in_file.skipped_amount)})</p>
     <p className="text-xs text-slate-500" data-testid="milaan-note">{data.note}</p>
   </div>

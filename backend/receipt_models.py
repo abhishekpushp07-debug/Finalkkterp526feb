@@ -42,6 +42,8 @@ class GovtReceiptRequest(ReceiptInput):
     time_extension_due_date: Optional[str] = Field(None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")  # blank = not known (may never come)
     net_amount: float
     ra_bill_gst: float | None = None   # 1M.1 GST inside the RA bill gross: only for the GST Return Sheet (no income / kharcha / pending change)
+    ra_gst_mode: Optional[Literal["inside", "added"]] = None   # R-BUG-131: how the GST was entered, so an edit reopens the same way
+    ra_gst_rate: Optional[float] = Field(None, gt=0, le=100)     # the % picked or typed (blank = a typed GST amount)
     # Owner rule: deductions are kharcha on the receipt date; retention is income only when it comes.
     tds_treatment: Literal["expense"] = "expense"
     gst_treatment: Literal["expense"] = "expense"

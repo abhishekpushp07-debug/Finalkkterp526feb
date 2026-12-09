@@ -13,6 +13,8 @@ from fastapi import HTTPException
 
 from audit_book import BANK, CASH, KEYS, SECTIONS, WALLET, Book, need
 from deps import db, create_audit_log
+from feature_flags import flag_state
+from profit_rules import held_rule
 from supplier_settlement import money
 from tax_office import HEADS as TAX_HEADS, REFUND_SOURCE, office_id
 
@@ -52,7 +54,7 @@ NOTES = [
     "Govt receipts are credited to a Department ledger (Sundry Debtors), one per site. Sales / RA bills are not entered in SitePe.",
     "Importing the same file twice makes the same vouchers again in Tally unless 'overwrite voucher with same GUID' is on. Import each period once.",
     "Payment + Individual TDS / Only Individual TDS: the Individual TDS part is its own voucher (party debit, bank credit, challan no. in the narration); it was cut and deposited the same day, so TDS Payable is not used.",
-    "Salary TDS: on the last day of the salary month a Journal 'Salary Dr / TDS Payable Cr' (the TDS cut from the slip); net pay is Salary Dr / Bank Cr; "
+    "Salary TDS: on the day the slip's salary is first paid a Journal 'Salary Dr / TDS Payable Cr' (the TDS cut from the slip; an unpaid slip has none yet); net pay is Salary Dr / Bank Cr; "
     "the deposit is TDS Payable Dr / Bank Cr (challan reference and salary month in the narration). Salary = Gross, TDS Payable = TDS still to deposit. "
     "A cancelled deposit comes as its own Receipt voucher (bank debit, TDS Payable credit).",
     "Tax jama aur refund: Income Tax payment -> 'Advance Tax / Income Tax Paid FY ..' (us FY ka), GST payment -> 'GST Electronic Cash Ledger'; refund ulta (bank debit). "
@@ -89,6 +91,23 @@ def site_shares(total, costs):
 
 class Skip(Exception):
     pass
+
+
+def is_held(doc):
+    return doc.get("time_extension_basis") == "held" and held_rule()
+
+
+async def first_paid(cid, start, end):
+    """Slip id -> the date its salary was first paid (a live, not reversed / rejected payment), only when that date is in the period."""
+    from rejected_rule import counting
+    live = counting({"company_id": cid, "amount": {"$gt": 0}, "status": {"$ne": "reversed"}, "reversal_id": {"$in": [None, ""]}})
+    slips = await db.salary_payments.distinct("slip_id", {**live, "payment_date": {"$gte": start, "$lte": end}})
+    if not slips:
+        return {}
+    first = {}
+    async for p in db.salary_payments.find({**live, "slip_id": {"$in": slips}}, {"_id": 0, "slip_id": 1, "payment_date": 1}):
+        first[p["slip_id"]] = min(first.get(p["slip_id"]) or p["payment_date"], p["payment_date"])
+    return {k: v for k, v in first.items() if start <= v <= end}
 
 
 class Maker:
@@ -208,12 +227,20 @@ class Maker:
                     else self.refunds.get(row.get("source")) if head == "received" and row["kind"] == "Other income" else None)
         return {**row, "tax_head": tax_head} if tax_head else row
 
+    def refund_part(self, source):
+        """R-BUG-164: money back on 'other' goes to the one named part it can only be (cess / royalty / penalty), else 'Deductions by Department'."""
+        held = is_held(source)
+        named = {k: p for k, p in (("labour_cess", paise(source.get("labour_cess"))), ("royalty", paise(source.get("seigniorage_fee"))),
+                                   ("penalty_refund", 0 if held else paise(source.get("time_extension_charge")))) if p}
+        rest = paise(source.get("other_deduction")) - sum(named.values()) - (paise(source.get("time_extension_charge")) if held else 0)
+        return next(iter(named)) if len(named) == 1 and rest <= 0 else "other_deduction"
+
     def named(self, row):
         """A1: the named parts of a Govt receipt's other deduction, each to its own ledger (all in paise); [] = nothing named."""
         doc, sign = self.receipts.get(row["id"]) or {}, 1
         if row.get("record_type") == "receipt_reversal":   # a cancelled receipt reverses the named parts of its original
             doc, sign = self.receipts.get(row.get("source_id")) or {}, -1
-        te = "te_held" if doc.get("time_extension_basis") == "held" else "penalty"   # owner 9 Dec: a held Time Extension is an asset, not a penalty
+        te = "te_held" if is_held(doc) else "penalty"   # owner 9 Dec: a held Time Extension is an asset, not a penalty
         parts = [(key, sign * paise(doc.get(field))) for key, field in (("labour_cess", "labour_cess"), ("royalty", "seigniorage_fee"), (te, "time_extension_charge"))]
         parts = [(key, p) for key, p in parts if p]
         named, other = sum(p for _, p in parts), paise(row.get("other"))
@@ -243,6 +270,8 @@ class Maker:
 
     def receipt(self, row):
         if row.get("te_zabt"):   # owner 9 Dec: a held Time Extension that will never come back (Journal, no bank)
+            if not held_rule():
+                raise Skip("Time Extension rule is switched off: the penalty was already booked on the receipt")
             return [(self.ledger("penalty"), row["amount"]), (self.ledger("te_held"), -row["amount"])]
         bank = self.money_side(row, cash_ok=False)
         debtor = self.ledger(f"govt:{row.get('site_id') or 'none'}", f"Govt receipts of site: {self.sites.get(row.get('site_id'), 'no site')}",
@@ -252,9 +281,10 @@ class Maker:
             part = COMPONENT.get(doc.get("component"))
             if not part:
                 raise Skip("Later collection without a deduction type")
-            if part == "other_deduction" and paise((self.receipts.get(row.get("source_id")) or {}).get("time_extension_charge")) and \
-                    (self.receipts.get(row.get("source_id")) or {}).get("time_extension_basis") != "held":
-                part = "penalty_refund"   # money back on a receipt that had a Time Extension penalty: its own income ledger
+            if part == "other_deduction":
+                part = self.refund_part(self.receipts.get(row.get("source_id")) or {})
+            elif part == "te_held" and not held_rule():
+                part = "penalty_refund"   # switch off: a Time Extension back is penalty money back
             return [(bank, row["amount"]), (self.ledger(part), -row["amount"])]
         named = self.named(row)
         cut = [(self.ledger(COMPONENT[k]), row.get(k) or 0) for k in ("tds", "gst", "retention")]
@@ -290,7 +320,8 @@ class Maker:
         self.loans = {x["id"]: x for x in await find("loans_v2", ids("loan_id"), {"lender_name": 1, "loan_no": 1})}
         self.bills = {x["id"]: x for x in await db.bills.find({"company_id": cid, "id": {"$in": ids("id", rows["bills"])}}, BILL_FIELDS).to_list(None)}
         self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]) + ids("source_id", rows["govt"]),
-                                                         {"labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1, "time_extension_basis": 1, "source_event_id": 1})}
+                                                         {"labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1, "time_extension_basis": 1, "other_deduction": 1,
+                                                          "source_event_id": 1})}
         # a later collection / write-off mirror carries its deduction type and amount on its event
         events = {e["id"]: e for e in await find("govt_receipt_events", [d["source_event_id"] for d in self.receipts.values() if d.get("source_event_id")], {"component": 1, "amount": 1, "kind": 1})}
         for d in self.receipts.values():
@@ -317,18 +348,21 @@ class Maker:
         return self
 
     async def tds_cuts(self):
-        """Pocket 7: each slip's Salary TDS, cut on the last day of its salary month (the same day the TDS Register uses)."""
+        """Pocket 7 / owner 10 Dec (Section 192): each slip's Salary TDS on the day its salary is first paid; an unpaid slip has none yet."""
         import salary_tds
         from rejected_rule import counting
+        if flag_state("SALARY_TDS_TALLY_V1") != "ENABLED":
+            return []
+        first = await first_paid(self.cid, self.start, self.end)
+        if not first:
+            return []
         sites = self.book.sites
-        query = counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "deductions.code": "salary_tds",
-                          "month": {"$gte": self.start[:7], "$lte": self.end[:7]},
+        query = counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "deductions.code": "salary_tds", "id": {"$in": list(first)},
                           **({"$or": [{"site_id": {"$in": sites}}, {"site_costs.site_id": {"$in": sites}}]} if sites else {})})
         out = []
         for s in await db.salary_slips.find(query, {**salary_tds.SLIP_FIELDS, "site_costs": 1}).to_list(None):
-            day = salary_tds.month_end(s["month"]) if salary_tds.MONTH.match(s.get("month") or "") else ""
-            tds = salary_tds.slip_tds(s) if day else 0
-            if not (tds > 0 and self.start <= day <= self.end):
+            day, tds = first[s["id"]], salary_tds.slip_tds(s)
+            if not tds > 0:
                 continue
             number = f"STDS-{s['month']}-{s['id'].replace('-', '')[:12]}"   # one number per slip (two staff in a month never clash)
             split = site_shares(paise(tds), s.get("site_costs"))   # a multi-site slip: each site gets its own share (a CA of one site sees only that)

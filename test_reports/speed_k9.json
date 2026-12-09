@@ -1,0 +1,299 @@
+{
+ "label": "k9",
+ "companies": {
+  "ST7301": {
+   "calls": 1413,
+   "p50": 7.0,
+   "p95": 63.0,
+   "p99": 201.5,
+   "over_limit": 24,
+   "groups": {
+    "Other": {
+     "calls": 442,
+     "p95": 58.0,
+     "max": 350.0,
+     "over_limit": 3
+    },
+    "CA / Tally": {
+     "calls": 8,
+     "p95": 120.5,
+     "max": 120.5,
+     "over_limit": 0
+    },
+    "Checking / lists": {
+     "calls": 22,
+     "p95": 7.0,
+     "max": 164.5,
+     "over_limit": 1
+    },
+    "Dashboard / Analysis": {
+     "calls": 35,
+     "p95": 310.5,
+     "max": 3221.0,
+     "over_limit": 7
+    },
+    "Reports": {
+     "calls": 116,
+     "p95": 182.5,
+     "max": 512.0,
+     "over_limit": 12
+    },
+    "Ledgers / Dues Book": {
+     "calls": 790,
+     "p95": 9.0,
+     "max": 282.5,
+     "over_limit": 1
+    }
+   },
+   "slowest": [
+    {
+     "path": "/api/owner-app/v1/check?",
+     "ms": 3221.0
+    },
+    {
+     "path": "/api/reports/operations/audit-trail?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 512.0
+    },
+    {
+     "path": "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 497.0
+    },
+    {
+     "path": "/api/reports/financial/summary?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 401.5
+    },
+    {
+     "path": "/api/reports/operations/summary-dashboard?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 357.0
+    },
+    {
+     "path": "/api/employee-tracking/summary?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 350.0
+    },
+    {
+     "path": "/api/home/showcase?",
+     "ms": 324.0
+    },
+    {
+     "path": "/api/simple-reports/company/site-trace?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 310.5
+    },
+    {
+     "path": "/api/dues-advance-book?",
+     "ms": 282.5
+    },
+    {
+     "path": "/api/simple-reports/company/total-party-dues?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 276.5
+    },
+    {
+     "path": "/api/simple-reports/company/baaki-lines?as_of=2026-12-31",
+     "ms": 272.0
+    },
+    {
+     "path": "/api/simple-reports/company/money-summary?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 262.5
+    },
+    {
+     "path": "/api/simple-reports/company/concurrent-parties?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 238.5
+    },
+    {
+     "path": "/api/simple-reports/company/party-individual-aggregate?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 215.0
+    },
+    {
+     "path": "/api/reports/projects/overview?",
+     "ms": 201.5
+    },
+    {
+     "path": "/api/reports/operations/document-aging?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 182.5
+    },
+    {
+     "path": "/api/reports/operations/compliance-checklist?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 181.5
+    },
+    {
+     "path": "/api/reports/operations/kpi-dashboard?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 181.5
+    },
+    {
+     "path": "/api/simple-reports/sites/money-snapshot?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 177.5
+    },
+    {
+     "path": "/api/checking/pending?",
+     "ms": 164.5
+    },
+    {
+     "path": "/api/reports/operations/approval-workflow?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 159.0
+    },
+    {
+     "path": "/api/expense-reports/cash-vs-accrual?",
+     "ms": 157.5
+    },
+    {
+     "path": "/api/reports/operations/data-quality?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 157.5
+    },
+    {
+     "path": "/api/reports/operations/exception-report?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 155.5
+    },
+    {
+     "path": "/api/employee-tracking/score?month=2026-11",
+     "ms": 139.5
+    }
+   ]
+  },
+  "WA2606": {
+   "calls": 583,
+   "p50": 4.5,
+   "p95": 40.0,
+   "p99": 171.0,
+   "over_limit": 8,
+   "groups": {
+    "Other": {
+     "calls": 345,
+     "p95": 23.0,
+     "max": 187.0,
+     "over_limit": 1
+    },
+    "CA / Tally": {
+     "calls": 8,
+     "p95": 28.0,
+     "max": 28.0,
+     "over_limit": 0
+    },
+    "Checking / lists": {
+     "calls": 21,
+     "p95": 7.0,
+     "max": 35.0,
+     "over_limit": 0
+    },
+    "Dashboard / Analysis": {
+     "calls": 35,
+     "p95": 184.5,
+     "max": 938.0,
+     "over_limit": 6
+    },
+    "Reports": {
+     "calls": 117,
+     "p95": 64.0,
+     "max": 147.5,
+     "over_limit": 0
+    },
+    "Ledgers / Dues Book": {
+     "calls": 57,
+     "p95": 15.0,
+     "max": 188.5,
+     "over_limit": 1
+    }
+   },
+   "slowest": [
+    {
+     "path": "/api/owner-app/v1/check?",
+     "ms": 938.0
+    },
+    {
+     "path": "/api/dues-advance-book?",
+     "ms": 188.5
+    },
+    {
+     "path": "/api/home/showcase?",
+     "ms": 187.0
+    },
+    {
+     "path": "/api/simple-reports/company/total-party-dues?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 184.5
+    },
+    {
+     "path": "/api/simple-reports/company/baaki-lines?as_of=2026-12-31",
+     "ms": 176.5
+    },
+    {
+     "path": "/api/simple-reports/company/site-trace?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 171.0
+    },
+    {
+     "path": "/api/simple-reports/company/concurrent-parties?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 161.5
+    },
+    {
+     "path": "/api/simple-reports/company/party-individual-aggregate?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 159.0
+    },
+    {
+     "path": "/api/simple-reports/people/transactions?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 147.5
+    },
+    {
+     "path": "/api/reports/financial/summary?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 122.5
+    },
+    {
+     "path": "/api/reports/operations/audit-trail?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 107.5
+    },
+    {
+     "path": "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 84.0
+    },
+    {
+     "path": "/api/employee-tracking/summary?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 80.5
+    },
+    {
+     "path": "/api/simple-reports/company/money-summary?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 70.5
+    },
+    {
+     "path": "/api/simple-reports/sites/money-snapshot?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 64.5
+    },
+    {
+     "path": "/api/reports/projects/overview?",
+     "ms": 64.0
+    },
+    {
+     "path": "/api/dashboard/company-insights/insights_v1?",
+     "ms": 60.5
+    },
+    {
+     "path": "/api/reports/operations/summary-dashboard?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 59.5
+    },
+    {
+     "path": "/api/site-inactive/<site_id:79fa5aac-684c-4e17-8ede-cd0a0629ecde>/precheck?",
+     "ms": 59.5
+    },
+    {
+     "path": "/api/site-inactive/overview?",
+     "ms": 52.5
+    },
+    {
+     "path": "/api/employee-tracking/score?month=2026-11",
+     "ms": 50.5
+    },
+    {
+     "path": "/api/reports/operations/kpi-dashboard?from_date=2026-04-01&to_date=2026-12-31",
+     "ms": 49.5
+    },
+    {
+     "path": "/api/site-inactive/<site_id:776830be-c00a-43b3-818a-ddc1ecca3746>/precheck?",
+     "ms": 46.5
+    },
+    {
+     "path": "/api/expense-reports/cash-vs-accrual?",
+     "ms": 45.0
+    },
+    {
+     "path": "/api/simple-reports/company/partb-drilldown?date_from=2026-04-01&date_to=2026-12-31",
+     "ms": 44.5
+    }
+   ]
+  }
+ }
+}

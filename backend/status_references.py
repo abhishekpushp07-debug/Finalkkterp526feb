@@ -76,12 +76,13 @@ async def jama_drilldown(user, start, end, site_ids=None):
     """Har jama ki line; Retention (govt ke paas ruka) aur FD ka mool alag lines mein, aaj ki ginti se, jod mein nahi."""
     every = await reference_sources(user, start, end, site_ids)
     rows, total = every["jama_outstanding"], known_sum(every["jama_outstanding"], "amount")
+    rows = sorted(rows, key=lambda r: (r.get("due_state") != "overdue", -(r.get("overdue_days") or 0)))   # pocket 4: overdue first, oldest on top
     fd = await instrument_report(user, "fd_summary", start, end, ",".join(site_ids) if isinstance(site_ids, list) else site_ids)
     side = [{"label": "Retention (govt ke paas ruka)", "amount": known_sum(every["retention_outstanding"], "amount"), "field": "retention_outstanding"},
             {"label": "FD mein pada mool", "amount": fd["sections"]["summary"].get("verified_funded_principal_remaining")}]
     return {"rows": rows, "count": len(rows), "total": total,
         "meta": {"field": "jama_outstanding", "label": "Jama (wapas lena hai)", "period": {"from": start, "to": end}, "total": total,
             "info_only": True, "total_column": "amount", "side_lines": side,
-            "columns": ["reference", "party", "party_type", "kind", "date", "given", "returned", "amount"],
+            "columns": ["reference", "party", "party_type", "kind", "date", "given", "returned", "amount", "expected_return_date", "due_text"],
             "formula": "Har jama jo diya (usi din kharcha) − jitna wapas aaya = baaki, aaj tak. Sirf jaankari: Total Expense mein alag se nahi judta.",
             "missing_history_count": 0}}

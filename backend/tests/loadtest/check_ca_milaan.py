@@ -70,6 +70,20 @@ async def main():
     mine = await tm.build(guest, "2026-12-01", "2026-12-09")
     whole = await tm.build({**guest, "ca_lens": None}, "2026-12-01", "2026-12-09")
     out["6 CA share: own site only"] = (mine["tally"]["vouchers"] <= whole["tally"]["vouchers"], mine["filters"])
+    from insights_drilldowns import _insights
+    row = next(r for r in (await _insights({**guest, "assigned_site_ids": []}, "2026-12-01", "2026-12-09", [site]))["site_table"] if r["site_id"] == site)
+    worker = {**guest, "ca_lens": None, "ca_guest": False, "assigned_site_ids": [site]}
+    w = await tm.build(worker, "2026-12-01", "2026-12-09", [site])
+    out["8 site-limited: only that site's own figures (CA link + site login)"] = (
+        (mine["business"]["kharcha"], mine["business"]["profit"], mine["business"].get("sites_only")) == (round(row["total_expense"], 2), round(row["status_value"], 2), True),
+        w["business"]["profit"] == mine["business"]["profit"], round(mine["business"]["income"] - mine["business"]["kharcha"], 2) == mine["business"]["profit"])
+    k = tm.Match.refund_part
+    out["9 refund ledger of 'other' money back"] = (k(None, {"other_deduction": 300, "seigniorage_fee": 300}), k(None, {"other_deduction": 500, "time_extension_charge": 500}),
+                                                    k(None, {"other_deduction": 800, "time_extension_charge": 500, "seigniorage_fee": 300}),
+                                                    k(None, {"other_deduction": 800, "time_extension_charge": 500, "time_extension_basis": "held", "seigniorage_fee": 300}),
+                                                    k(None, {"other_deduction": 900, "labour_cess": 300}))
+    out["10 profit closes"] = (round(d["tally"]["income"] - d["tally"]["kharcha"], 2) == d["tally"]["profit"],
+                               round(d["gap"]["income"] - d["gap"]["kharcha"], 2) == d["gap"]["profit"])
     p = requests.get(f"{API}/api/ca-portal/milaan", params={"date_from": START, "date_to": END}, timeout=30)
     out["7 portal without session refused"] = p.status_code
     out["   lines"] = [(x["key"], x["count"], x["amount"]) for x in d["lines"]]

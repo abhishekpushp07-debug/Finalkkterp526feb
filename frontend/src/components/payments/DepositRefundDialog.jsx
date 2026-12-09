@@ -10,6 +10,7 @@ import { formatLedgerMoney } from '../ledger/ledgerFormat';
 import { walletApi, errorText } from '../wallet/factoryCashApi';
 import { todayIST } from '../../utils/istDate';
 import { ForfeitForm, ForfeitList } from './DepositForfeitPanel';
+import { DepositReturnDate } from './DepositReturnDate';
 
 // Phase 2.1b: a Jama coming back is its own entry on the day it comes — minus kharcha that day, money into the bank.
 export const canRefund = p => p.payment_purpose === 'deposit' && p.amount > 0 && p.source_module !== 'deposit_refund'
@@ -105,6 +106,7 @@ export const DepositRefundDialog = ({ payment, open, onClose, onDone }) => {
         {pos ? (
           <div className="space-y-3">
             <Position pos={pos} />
+            <DepositReturnDate payment={payment} pos={pos} onSaved={() => setTick(n => n + 1)} />
             <Modes mode={mode} setMode={m => { setMode(m); setError(''); }} />
             {mode === 'zabt' ? <ForfeitForm payment={payment} form={zabt} setForm={setZabt} /> : <RefundForm payment={payment} banks={banks} form={form} setForm={setForm} />}
             <ForfeitList payment={payment} rows={pos.forfeits} onDone={() => setTick(n => n + 1)} />
