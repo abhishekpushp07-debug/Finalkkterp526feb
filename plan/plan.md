@@ -1,109 +1,186 @@
-# SitePe CA Module: Tally file airtight, CA ka sahi hisaab, RA bill GST (10 Dec 2026)
+# SitePe: 10 lakh staff ek saath, 10,000 companies — tez, halka, airtight (11 Dec 2026)
 
-CA Master Book aur uski Tally file ko is tarah banana hai ki CA ki asli Tally mein kabhi double entry, galat ledger ya bina poochhe badlaav na ho. Har entry CA ke sahi accounting tareeke se jaaye.
-Ye sab sirf CA module ke andar hoga. App ka apna hisaab, yaani aapka business logic, ek bhi jagah nahi badlega.
+SitePe ko is tarah taiyaar karna hai ki 10,000 companies ke 10 lakh staff ek hi waqt mein kaam karein aur har screen tez rahe. Kisi company ka hisaab ek paisa na bigde, aur kisi company ka data doosri ko kabhi na dikhe.
+Ye kaam chhote, alag pockets mein hoga. Jo bana hai wo bilkul waisa hi chalta rahega. Saath mein CA module ke bache kaam aur poore app ka look bhi nikhara jaayega.
 
 ## Kiske liye
-- **Owner:** tay karte hain kaunsi entries CA ko jaayein ("In Audit"), aur Tally ki settings ek baar set karte hain.
-- **CA / accountant:** CA Master Book dekhta hai, Tally file leta hai, import karta hai aur pakka karta hai ki import ho gaya.
-- **Receipt banane wale staff:** govt receipt mein RA bill ka GST bharte hain.
+- **Owner (aap):** aapko har phase ke baad Hinglish report milegi: kya naapa, kya theek hua aur kitne bojh tak saboot hai. Aapka kaam sirf "Aapke aane par" list ki cheezein dena hai.
+- **Staff (10,000 companies × 100):**
+  - entry, list, ledger, Checking aur report har waqt tez chalengi
+  - subah 9 baje ki bheed ho ya mahine ka aakhri din, speed wahi rahegi
+- **CA:** Tally file aur CA Master Book sahi aur surakshit rahenge.
 
-## Kaam ka tareeka (owner ka niyam)
-- **Chhote, perfect pockets:** har pocket ek hi chhota kaam karega aur doosre pocket ko nahi chhuyega. Ek pocket poora sahi hone ke baad hi agla shuru hoga.
-- **Jaanch:** har pocket mein 3–6 jaanch hongi. Jo jaanch 3 baar fail ho, wahin rukna hai.
-- **Pehle wala kaam surakshit:** har pocket ke baad dekha jaayega ki pehle se bana kaam (hisaab, Checking, history, reports, aaj ki Tally file) bilkul waisa hi chal raha hai.
+## Lakshya: "perfect" ka naap
+"Perfect" ka matlab ye number hain. Har number saboot se pass hoga.
+
+| Kya | Lakshya |
+|---|---|
+| Ek saath kaam karte staff | 10 lakh (10,000 companies × 100) |
+| Bojh | Har active staff ~15 second mein ek request. Yani ~70,000 request/second aam waqt, aur bheed mein 2–3 guna (~2 lakh/second) tak ki taiyaari. |
+| Roz ki screen (list, ledger, dashboard) | Server par 95% request 150 ms ke andar |
+| Save (entry, payment, receipt) | Server par 95% request 300 ms ke andar |
+| Bhaari report / export / Tally file | Background mein banegi. Screen kabhi nahi atkegi, tayyar hone par suchna. |
+| Galti (error) | 0.1% se kam |
+| Hisaab | ST7301 / WA2606 ke "sone ke number" ek paisa bhi nahi badlenge |
+| Company ka data alag | Ek bhi aisa route nahi jo doosri company ka data de sake |
+| Phone par pehli baar app khulna | 4G par 2.5 second ke andar. Doosri baar 1 second ke andar. |
+| Ek company ka bhaari kaam | Doosri company ki speed par koi asar nahi |
+| Data ka badhna | Saalon ke arabon (billions) records par bhi wahi speed |
+
+**Do sacchi baatein:**
+- **Server ka 150 ms India ki doori ke alawa hai.** Server America mein hai, isliye India ke user ko har request par 200–300 ms aur lagte hain. Isliye har screen 1–2 request mein khulegi. India region milne par ye 200–300 ms bhi khatam honge.
+- **Preview mein 10 lakh ka asli test nahi ho sakta.** Preview chhota hai aur uska gateway bhaari bojh rok deta hai. Isliye saboot do hisson mein milega:
+  1. Preview mein har request ka asli kharcha aur ek server ki kshamata naapi jaayegi. Usse hisaab nikalega ki 10 lakh ke liye kitne server aur database chahiye.
+  2. Production jaisi jagah par 1,000 → 10,000 → 1 lakh → 10 lakh ka asli test hoga.
+
+## Kaam ka tareeka (diamond aur golden rules)
+- **Pockets:** har pocket ek hi kaam karega. Wo sirf apni jagah chhuyega aur doosre pocket ko nahi. Ek pocket poora sahi hone ke baad hi agla shuru hoga.
+- **Jaanch:** har pocket mein 3–6 jaanch hongi. Jo jaanch 3 baar fail ho, wo wahin rukegi aur kaam agle pocket par chalega.
+- **Har pocket ke baad teen milaan honge.** Ek bhi fail hua to pocket pass nahi hoga.
+  1. sone ke number, ek paisa farq nahi
+  2. speed, koi screen pehle se dheemi nahi
+  3. pehle ki saari jaanch-scripts
+- **Naya kaam band switch ke peeche aata hai.** Pehle "band", phir chupchaap saath chalna aur milaan, phir kuch hisse par, aur phir poora chalu. Koi gadbad ho to switch band karte hi purana tareeka turant wapas.
+- **Kabhi rukna nahi:** jo sirf aap de sakte hain wo "Aapke aane par" list mein jaayega. Kaam agle pocket par chalega, aur wo bhi na ho sake to agle phase par.
 - **Saar:** har pocket ke baad 2–4 line ka saar milega.
-- **Kuch hatana:** koi feature ya data hatane se pehle aapko bataya jaayega.
-- **Kahan kaam hoga:** sirf Preview par (ST7301 / WA2606). Live, publish aur cron ko haath nahi lagega.
-- **Jaldi nahi:** jo baat sirf aap bata sakte hain, wo "Aapke aane par" list mein jaayegi, aur us beech doosra pocket chalta rahega.
+- **Kuch hatana:** koi feature ya asli data hatane se pehle aapko bataya jaayega. Akela apwaad: is plan ka nakli LOADTEST data.
+- **Kahan kaam hoga:** sirf Preview par. Live, publish aur cron ko haath nahi lagega.
+- **Kharcha:** aapki manzoori ke bina koi kharcha nahi hoga.
+- **Aapka business logic nahi badlega:**
+  - Dashboard, KPI, Profit, Ledgers, Checking aur Dues Book
+  - Govt receipt ki income (gross − retention)
+  - TDS/GST katauti ko kharcha maanna
+  - retention aane par income
+  - tax payment ko turant kharcha maanna
+  - Tax Office ke figures
+- **CA ka hisaab:** sirf CA Master Book aur Tally file ka alag nazariya rahega.
 
 ## Core features aur experience
 
-### 0. Pehla niyam: aapka business logic waisa hi rahega
-Ye sab bilkul nahi badlega:
-- Dashboard, KPI, Profit, Ledgers, Checking aur Dues Book
-- Govt receipt ki income (gross − retention)
-- TDS/GST katauti ko kharcha maanna
-- retention aane par income
-- tax payment ko turant kharcha maanna
-- Tax Office ke apne figures
+### A. Suraksha jaal: badhiya banate-banate kharab na ho
+- **Sone ke number:** ST7301 aur WA2606 ke ye number ek baar likhe jaayenge, aur har pocket ke baad dobara milaye jaayenge:
+  - Dashboard KPI aur Profit
+  - har ledger ka total aur closing
+  - Checking ki ginti
+  - Dues Book
+  - bank book
+  - GST sheet
+  - CA Master Book
+  - Tally file ki pehchaan
+- **Speed ka hisaab-kitaab:** har zaroori screen aur API ka aaj ka samay likha jaayega, aur har pocket ke baad dobara naapa jaayega.
+- **Company-alag jaanch:** ek company ka login doosri company ki har cheez maange. Jawab hamesha "nahi" hona chahiye.
 
-CA ka hisaab sirf ek **alag nazariya (CA view)** hai, aur ye sirf CA Master Book aur Tally file mein dikhega. App ka data padha jaayega, badla nahi jaayega.
+### B. Scale jaanch (sirf padhna, koi badlaav nahi)
+Poore app ki line-dar-line jaanch hogi. Har baat ka nateeja "theek hai / sudhaar chahiye" ke saath milega:
 
-### 1. Tally file: airtight suraksha
+- **Har request ka kharcha:**
+  - kitni der lagi
+  - database se kitni baar poocha
+  - kitna data aaya-gaya
+  - kahin ek ke baad ek bahut saare chhote sawaal to nahi
+- **Har khoj company se shuru:** har khoj company se shuru hoti ho aur uska sahi index ho. Bina seema wali khoj roz ki screen par kahin na ho.
+- **Lambi list:** hamesha pages mein aaye, aur page agla/pichhla "nishaan" se chale. "Page 5000" jaisi dheemi ginti na ho.
+- **Ek company, kai staff:** dekhna hai ki ek company ke 100 staff ek saath save karein to ek-ek karke line mein to nahi lagte. Aaj kuch save poori company ke liye ek lock lete hain. Isse paisa sahi rehta hai, par lock ka daayra entry, party ya site tak chhota kiya ja sakta hai ya nahi, ye jaancha jaayega.
+- **Ek company ka bojh doosri par:**
+  - Pichhli jaanch mein bank ka cache sab companies ke liye ek tha. Kisi ek company ka save sab companies ka cache tod deta tha.
+  - App ke andar ki yaad (memory cache) kai server par kaam nahi karti.
+  - Dono baatein dekhi jaayengi.
+- **Database ko kai hisson mein baantne ki taiyaari (sharding):**
+  - 10 lakh ke liye database ko company ke hisaab se kai machinon mein baantna padega.
+  - Iske liye har "ek hi ho" wala niyam (jaise bill number) company se shuru hona chahiye.
+  - Jo cheezein sab companies mein ek hon (company code, login, share link), unki alag jagah chahiye.
+- **Login ki bheed:** subah ek saath hazaaron login hon to PIN jaanch aur har request ki pehchaan-jaanch kitni bhaari hai.
+- **Bhaari kaam:** kaun-sa kaam screen ke saath chalta hai aur kaun-sa background mein. Background ka kaam aaj ek saath sirf 2 chalte hain, aur companies ki baari barabar nahi hai.
+- **Badhta data:** saalon mein history, photos aur jobs ka data kaise badhega, aur purana data kahan jaayega. Entries hamesha rahengi.
+- **Phone aur browser:**
+  - app ka download size
+  - pehli screen ka samay
+  - lambi list ka scroll
+  - kahan bina zaroorat bada code ek saath aata hai
+- **Tally / CA ke naye hisse:** naye Tally register ke index abhi pehli request par bante hain. Niyam hai ki index sirf index-tool se bane, isliye ye bhi theek hoga.
 
-**1a. Shuru mein sab band (ek baar ki setting):**
-- **Tally start date:** is tareekh se pehle ki koi entry kabhi file mein nahi jaayegi. Jab tak ye date set nahi hogi, file download nahi hogi.
-- **Tally company ki "Books beginning" date:** usse pehle ki date wala voucher file mein nahi banega.
-- **Har section ka switch: "File se bhejo" ya "CA khud Tally mein karta hai".** Shuru mein **saare switch "CA khud karta hai"** par honge. Sirf wahi sections jaayenge jo Owner ya CA jaan-boojh kar on karenge. Sections ye hain:
-  - Purchase bills
-  - Party payments
-  - Salary
-  - Kharcha
-  - Loan
-  - FD/BG
-  - TDS/Tax jama
-  - Govt receipts
-  - RA bill sale
-  - Other income
-  - Bank-Cash transfer
+Nateeja: ek **Scale report**, jismein sabse badi rukawatein number ke saath hongi aur har rukawat ka ek chhota sudhaar pocket.
 
-**1b. Ledger ka milaan, bina faltu naye ledger ke:**
-- CA apni Tally se **ledger list (Tally ki XML file)** upload karta hai. App har SitePe ledger ko Tally ke exact naam se milata hai.
-- Jo ledger nahi mila, uske do hi raaste hain:
-  - Tally ki list mein se sahi ledger chunna.
-  - Saaf tick lagana: **"Naya ledger banao"**, group ke saath.
-- Jab tak har ledger ka faisla na ho, file nahi banegi.
-- Masters file mein **sirf "naya banao" wale ledger** jaayenge. Party ke naye ledger mein GSTIN, state aur PAN bhi jaayenge.
-- List upload na ho to naam haath se likh sakte hain. Lekin har naam ke aage tick zaroori hoga: "Ye naam Tally mein bilkul aisa hi hai".
-- Voucher type ke naam bhi milaye jaayenge (Payment, Receipt, Journal, Purchase, Sales, Contra).
+### C. Kshamata ka hisaab (capacity model)
+- Scale jaanch aur LOADTEST ke number se hisaab banega ki 10 lakh staff ke liye kya chahiye:
+  - kitne app server
+  - database kitne hisson mein, aur har hisse ka size
+  - kitna Redis
+  - background ke kitne worker
+  - mahine ka andaazan kharcha
+- Ye Phase 3 ka naksha hoga, aur aapko ek hi baar seedhe number ke saath milega.
 
-**1c. Har entry ka Tally register, taaki koi entry do baar na jaaye:**
-- Har entry ki ek haalat hogi:
-  - **Nahi bheji**
-  - **File mein hai** (import ka intezaar)
-  - **Tally mein gayi**
-  - **Bhejne ke baad badli**
-  - **Bhejne ke baad cancel hui**
-  - **In Audit se hatayi**
-- **Naya download** mein sirf "Nahi bheji" wali entries jaati hain.
-- **Batch:** har download ek batch hai, jiska number, tareekh, kisne liya aur kitne voucher hain, sab likha hoga.
-  - Wahi batch dobara download karne par **bilkul wahi file** milegi, same voucher ID ke saath.
-- **Import ke baad CA pakka karega:** "Tally mein import ho gaya" dabayega aur Tally ka dikhaya "Created" aur "Errors" ka number likhega.
-  - Number batch se mile to entries "Tally mein gayi" ho jaayengi.
-  - Na mile to batch khula rahega aur farq dikhega.
-  - CA "Import nahi kiya, batch radd karo" bhi chun sakta hai. Tab entries phir se "Nahi bheji" ho jaayengi.
-- Ek waqt mein ek hi khula batch hoga.
+### D. Nakli bojh (LOADTEST), sirf Preview mein
+- "LOADTEST" naam aur tag ke saath asli jaisi nakli companies banengi:
+  - kuch chhoti, kuch bahut badi
+  - kuch mein 100 staff
+  - saalon jitna data
+- Bojh Preview ke andar se chalaya jaayega. Naap aisi hogi: 1, 10, 50, 100, 200 companies ek saath, padhna aur save dono.
+- Har stage par dekha jaayega:
+  - speed
+  - galtiyan
+  - database ka bojh
+  - har save sahi likha gaya ya nahi
+- **Naap ke baad saara LOADTEST data hata diya jaayega.** Pehle aur baad ki ginti saboot ke saath milegi.
+- ST7301, WA2606 aur baaki companies ko haath nahi lagega. Pichhli baar ki load company LO2600 jaisi hai waisi rahegi.
 
-**1d. Bhejne ke baad badlaav: Tally mein kabhi alter/delete nahi:**
-- Jo entry Tally mein jaane ke baad badli, cancel hui ya In Audit se hatayi gayi, wo **"Sudhaar list"** mein aayegi. Saath mein dikhega ki pehle kya gaya tha aur ab kya hai.
-- Har entry par CA ko ek raasta chunna hoga:
-  - **"Sudhaar voucher banao":** pehle wale ka bilkul ulta voucher aur badli entry ka naya voucher. Dono nayi ID ke saath.
-  - **"Tally mein main khud theek karunga":** entry handled maan li jaayegi.
-- Jab tak chunaav na ho, wo entry kisi file mein nahi jaayegi.
+### E. Sudhaar pockets (Scale report ke hisaab se, ek pocket mein ek)
+Jo jaanch mein mila, wahi theek hoga. Bina naap ke koi badlaav nahi hoga. Sambhavit sudhaar ye hain:
+- **Index:** har khoj ka company se shuru hone wala index, index-tool ke zariye.
+- **Lambi list:** "nishaan" se chalne wale pages, aur har list ki seema.
+- **Roz ki screens:** pehle se tayyar saar (summary) padhein. Dashboard ke liye ye pehle se hai, ledger aur Dues Book ke liye bhi dekha jaayega.
+- **Cache:** har company ka apna. Ek company ka save sirf usi company ka cache tode.
+- **Ek company ke kai staff:** lock ka daayra chhota (entry / party / site), par paisa hamesha sahi.
+- **Background kaam:**
+  - companies ki baari barabar
+  - har company ki seema
+  - bhaari report, export, GST sheet aur Tally file hamesha background mein
+- **Login aur pehchaan-jaanch:** halki aur tez. Galat PIN ki baar-baar koshish par roak.
+- **Bheed mein surakshit jawab:** ek company had se zyada request bheje to use "thoda ruk kar" ka jawab mile, aur doosri companies par asar na pade.
+- **Phone par:** sirf zaroori code pehle aaye, baaki screen kholne par. Lambi list smooth scroll ho.
+- **Database ko baantne ki taiyaari:** sab "ek hi ho" niyam company se shuru hon. Sab companies wali cheezein alag rahein.
+- **Review ki do baatein:**
+  - Refund ka save dobara hone par entry do baar na bane.
+  - Tally batch banate waqt aadha likha hua na reh jaaye.
 
-**1e. Double entry ki doosri jaanch:**
-- CA chahe to apni Tally ki **Day Book (XML)** upload kare. App har jaane wali entry ko Tally ki entries se milayega: same tareekh, rakam aur party.
-- Jo milti-julti mili, wo **"Shayad CA pehle hi daal chuka"** mein aayegi aur file se apne aap bahar rahegi. CA khud "Ye alag hai, bhejo" dabaye, tabhi jaayegi.
+### F. Redis aur doosre server ke liye taiyaari
+- **Redis:** app mein Redis pehle se jud sakta hai, par aaj wala bahut door hai (215 ms), isliye app MongoDB par chalti hai.
+- **Region:** naap kar region bataya jaayega. Pichhli jaankari ke hisaab se server America West (Oregon) mein hai aur database us-central1 mein.
+- **Redis aane par:**
+  - har company ka cache
+  - lock
+  - bheed ki seema (rate limit)
+  - background ki line
 
-**1f. File se pehle aur file ke saath:**
-- File banne se pehle har voucher ki jaanch hogi:
-  - debit = credit
-  - tareekh Tally ki books ke andar ho
-  - har ledger ka faisla ho chuka ho
-  - voucher type ka naam mila ho
-  - koi voucher number do baar na ho
-  Ek bhi kami ho to file nahi banegi, aur wajah saaf dikhegi.
-- Download se pehle tick zaroori: "Maine Tally ka backup le liya hai / pehle copy company mein try karunga".
-- Zip ki read-me ki pehli lines Hinglish mein hongi:
-  1. Backup lein.
-  2. Tally mein Import › Configuration mein **"Overwrite voucher when a voucher with same GUID exists = Yes"** rakhein.
-  3. Pehle Masters, phir Vouchers import karein.
-  4. App mein "Import ho gaya" dabayein.
-- File sirf Owner, ya Export haq wala CA le sakta hai. Har batch, pakka karna, radd karna aur setting ka badlaav history mein likha jaayega.
+  Ye sab Redis par chalenge. Redis band ho to app aaj jaisi MongoDB par chalegi.
+- **Padhne wala doosra database (replica):** bhaari reports wahan se padhi jaayengi. Iska design pehle se bana hai, aur ye switch ke peeche rahega.
+- **Ek niyam hamesha:** save ke turant baad agli screen par wahi naya number dikhega. Purana cache ya replica kabhi purana hisaab nahi dikhayega.
 
-### 2. CA ka sahi hisaab (sirf CA view mein)
-- **Govt receipt:** har naam wali katauti apne sahi ledger mein jaayegi, aaj ki tarah sab ek "other" ledger mein nahi.
+### G. Look aur feel (sabse sundar, par halka)
+- Har screen ek hi design-niyam se chalegi: rang, font, jagah, buttons aur khali-haalat. Pehle in niyamon ki jaanch hogi.
+- Phir ek pocket mein ek screen ko nikhara jaayega:
+  - naam, flow aur buttons ki jagah wahi rahegi
+  - phone par pehle
+  - padhne mein saaf
+  - speed par koi asar nahi
+- Har screen ka pehle/baad ka screenshot liya jaayega. Kuch bhi achha na lage to switch se purana look wapas.
+
+### H. CA module ke bache kaam
+- **CA period ki seema (suraksha):** share wale CA ke naye batch mein sirf usi ke period/site ke ulta voucher aayenge.
+- **Batch ki entry list:**
+  - Koi bhi purana batch kholo, har entry dikhegi: tareekh, section, number, party, rakam, voucher ID aur aaj ki haalat.
+  - Excel download bhi milega.
+- **A2 Tax jama aur refund:** "Party payments" se alag apna section hoga.
+  - Income Tax → Advance Tax / Income Tax Paid (FY ke naam se)
+  - GST challan → GST Electronic Cash Ledger
+  - TDS jama → TDS Payable
+  - Byaaj / late fee / penalty (agar alag likha ho) → Interest & Late Fee on Taxes
+  - Refund mein ulta:
+    - Income Tax refund → us FY ka Advance Tax
+    - GST refund → GST Electronic Cash Ledger
+    - deposit refund → us deposit ka ledger
+    - refund ka byaaj → Interest on Refund (income)
+- **A1 Govt receipt ki katautiyan:** har naam wali katauti apne ledger mein jaayegi.
   - Bank Dr (jo aaya)
   - TDS Receivable Dr
   - GST TDS Receivable Dr
@@ -113,138 +190,102 @@ CA ka hisaab sirf ek **alag nazariya (CA view)** hai, aur ye sirf CA Master Book
   - Penalty / Time Extension Dr (Indirect Expense)
   - Baaki katauti Dr
   - Department (Debtor) Cr poore gross ka
-- **RA bill sale (switch se, shuru mein band):**
-  - Department Dr final gross
-  - Works Contract Sales Cr bina GST rakam
-  - Output CGST + SGST Cr, ya doosre state mein IGST
-
-  Ye sirf tab banega jab RA bill GST bhara ho. Na bhara ho to "Nahi bheja" ke saath wajah dikhegi.
-- **Retention wapas mili:** Bank Dr / Retention with Department Cr.
-- **Tax Office ki payment:**
-  - Income Tax → Advance Tax / Income Tax Paid (FY ke naam se, asset)
-  - GST challan → GST Electronic Cash Ledger
-  - TDS jama → TDS Payable
-  - Byaaj / late fee / penalty (agar alag likha ho) → Interest & Late Fee on Taxes
-- **Refund aaya:**
-  - Income Tax refund → us FY ka Advance Tax ledger Cr
-  - GST refund → GST Electronic Cash Ledger Cr
-  - Security / EMD / retention refund → us deposit ka ledger Cr
-  - Refund ka byaaj (agar alag ho) → Interest on Refund (income)
-- **Purchase bill:** aaj jaisa (Purchase @ rate, Input GST, Party).
-  - Supplier ka GSTIN na ho to bill nahi jaayega, wajah ke saath.
-  - CA us party ko **"Unregistered, ITC nahi milega"** mark kar sakta hai. Tab GST kharche mein jud kar poora bill Purchase mein jaayega.
-- **Contra:** bank se cash nikala, cash bank mein jama, wallet mein bank se paisa, ya ek bank se doosre mein. Aaj ye file mein nahi jaata.
-- **Salary, staff advance, loan, FD, BG, party payment, payment ka TDS:** aaj jaisa hi.
-
-### 3. Flexible settings (sirf CA module mein)
-- Har ledger ka naam aur group
-- Har section on/off
-- Voucher type ke naam
-- Voucher number: SitePe ka bheje, ya Tally khud de
-- Unregistered supplier ka tareeka
-
-### 4. RA bill GST bharna (sirf entry ki madad)
-- Receipt form mein switch hoga: **"GST gross ke andar hai"** ya **"GST alag se jodo"**.
-  - **Alag wale mein:** bina GST rakam + % se final gross apne aap banega.
-- Save hamesha **final gross** hi hoga. Income, katautiyan aur pending nahi badlenge.
-- Har site apni choice yaad rakhegi. % ke button 18, 12 aur 5 honge, saath mein "apna %". GST bharna zaroori nahi hai.
-- **Govt ki GST katauti:** hamesha aap khud likhenge aur baad mein edit kar sakte hain. Saath mein sirf jaankari line dikhegi, jaise "= final gross ka 2%".
-- **Checking:** sirf GST badla to Checking waisi rahegi. Final gross badla to aaj ki tarah dobara Checking mein jayegi.
-
-### 5. GST Return Sheet sahi (sirf jaankari)
-- **Har line mein:** final gross, bina GST rakam, %, RA bill GST, aur govt ki katauti.
-- **Cancel hui receipt:**
-  - Usi mahine cancel hui to sheet mein nahi aayegi.
-  - Baad ke mahine mein, ya agle FY mein, cancel hui to us mahine mein **minus line** aayegi, asli mahine ke naam ke saath.
-- **CA ka share:** sirf share ki gayi dates aur In Audit wali receipts dikhengi.
-- **Opening GST TDS** ek hi baar dikhega.
-- **Har mahina chun sakenge,** chahe us mahine sirf RA GST ho ya kuch bhi na ho.
-- Bina GSTIN wala ITC alag line mein dikhega.
-- Download sirf export haq walon ke liye.
+  - Retention wapas mili to: Bank Dr / Retention with Department Cr
+- **Phase 2:**
+  - A3 Unregistered supplier ("ITC nahi milega")
+  - A4 Contra (bank / cash / wallet)
+  - A5 RA bill sale voucher (shuru mein band; sirf RA GST bhara ho tab)
+  - site ko Tally Cost Centre ki tarah bhejna
+  - purchase credit/debit note
+  - nayi Tally company ke liye opening file
+  - "tax due" sirf Payment dekhne ke haq walon ko
+  - GST sheet ko download se pehle screen par dekhna
+- **Pehle se ho chuka:** GST G1–G4 aur Tally T1–T6 (CHANGELOG, 10 Dec).
 
 ## User flow
-1. **Ek baar ki Tally setup (CA Master Book › Tally › Settings):**
-   - Start date aur Books beginning date likhein.
-   - Jo sections bhejne hain, unke switch on karein.
-   - Ledger list upload karke milaan karein.
-   - Voucher type ke naam milayein.
-2. **Har mahine:**
-   - CA Master Book › Tally kholein.
-   - "Kya jaayega", "Nahi bheja" aur "Shayad pehle daal chuka" dekhein.
-   - Backup ka tick lagayein, file download karein, Tally mein import karein.
-   - App mein "Import ho gaya" dabakar Created/Errors ka number likhein.
-3. **Kuch badla:** Sudhaar list mein har entry par "Sudhaar voucher banao" ya "Main khud theek karunga" chunein.
-4. **Receipt banana:** site ki pichhli choice par switch milega. Final gross, GST aur katautiyan bharein, save karein.
-5. **GST bharna:** Tax Office › GST › mahina › GST Return Sheet › Excel/PDF.
+1. **Aapke liye:** kuch nahi badlega, app waise hi chalegi. Har phase ke baad Hinglish report milegi. Usmein hoga:
+   - pehle aur baad ki speed
+   - kya theek hua
+   - kitne bojh ka saboot hai
+   - aage kya chahiye
+2. **"Aapke aane par" list:** sirf wo cheezein jo aap hi de sakte hain. Kaam uska intezaar nahi karega. Jaise:
+   - sahi region ka Redis
+   - Phase 3 ka hosting faisla
+   - production jaisi jagah par bhaari test ki ijazat
+3. **Staff ke liye:** wahi screens, bas tez. Bhaari report ke liye "ban rahi hai, tayyar hone par batayenge" dikhega. Lambi list turant khulegi.
+4. **CA ke liye:**
+   - Tally settings mein "Tax jama aur refund" section
+   - purane batch par "Entries dekho"
+   - Govt katautiyan apne ledger mein
 
 ## UI/UX feel
-- Aaj ka look aur naam wahi rahenge. Tally screen par upar ek **saaf haalat-patti** hogi: "Nahi bheji · File mein · Tally mein gayi · Sudhaar · Shayad pehle daal chuka".
-- Settings ek seedhi checklist hogi. Har kadam hara hone par hi Download button khulega.
-- Khatre ki baatein amber/laal box mein, saral Hinglish mein. Har "Nahi bheja" ke saath wajah.
-- Receipt ka GST switch do bade pill buttons hoga, phone par aasaan.
+- Aaj ke naam, flow aur aadatein wahi rahengi. Bas har jagah ek jaisa saaf look hoga:
+  - shant rang aur saaf font
+  - zaroori number bade aur saaf
+  - phone par aaram se chalne wale bade button
+- Speed dikhni chahiye:
+  - screen turant khule, data aate hi bhar jaaye
+  - save ke baad turant "ho gaya"
+  - bhaari kaam ki progress saaf dikhe
+- Halkapan: koi bhaari animation ya bina zaroorat ki tasveer nahi, jo phone ko dheema kare.
 
 ## Implementation phases
 
-### Phase 1 (abhi banega, MVP): chhote alag pockets
-Har pocket sirf apni jagah chhuta hai. Owner ka kram (10 Dec): **pehle GST, phir Tally ki suraksha, phir CA ka hisaab.**
+### Phase 1 (abhi banega): code ko 10 lakh ke liye taiyaar karna (sab Preview mein)
+- **Suraksha jaal:** sone ke number, speed baseline aur company-alag jaanch.
+- **Scale jaanch** (sirf padhna) aur Scale report.
+- **LOADTEST:** banana, 1 → 200 companies ka naap, phir poora saaf karna (ginti ke saboot ke saath).
+- **Kshamata ka hisaab:** 10 lakh ke liye server, database aur kharche ka naksha.
+- **Sudhaar pockets:** Scale report ki rukawatein, ek pocket mein ek. Inmein ye bhi shamil hain:
+  - index
+  - pages
+  - company-wise cache
+  - lock ka daayra
+  - background ki barabar baari
+  - bheed ki seema
+  - login
+  - phone par halka code
+  - database baantne ki taiyaari
+- **Review ki do baatein:** refund ka dobara save, aur Tally batch ka poora-ya-kuch-nahi likhna.
+- **Redis ki taiyaari aur sahi region ki report.** Redis aate hi switch ke peeche chalu hoga.
+- **CA ke 4 kaam:** CA period ki seema, batch ki entry list, A2 Tax jama, A1 Govt katauti ledgers.
 
-Progress: GST poora (G1–G4), Tally T1–T6 poora (10 Dec, Preview). Agla: CA hisaab A1.
+### Phase 2: tez se aur tez, aur sundar
+- **Redis chalu:** Redis milte hi switch ke peeche chalu hoga, pehle chupchaap milaan, phir poora.
+- **Bhaari reports doosre database (replica) se,** switch ke peeche.
+- **Owner ke liye "System health" screen:**
+  - sabse dheemi screens
+  - galtiyan
+  - har company ka bojh
+  - background ki line
+- **Look aur feel:** design-niyam ki jaanch, phir ek-ek screen ko nikhaarna.
+- **CA:** A3, A4, A5 aur CA ke baaki Phase 2 kaam.
 
-**Tally suraksha:**
-- **T1 Settings aur taala:** **Ho gaya** (CA sign-in settings sirf padh sakta hai, badal Owner / Export haq wala staff sakta hai).
-  - start date
-  - Books beginning date
-  - section switch (sab band)
-  - inke bina download band
-- **T2 Ledger milaan:** **Ho gaya** (Tally XML, UTF-16 bhi; list me mila = Tally ki exact spelling; naya party ledger GSTIN/state/PAN ke saath). Tally ki ledger list upload, "naya banao" tick, voucher type ke naam. Masters file mein sirf naye ledger.
-- **T3 Tally register aur batch:** **Ho gaya** (numbered batch, ek khula batch, same file, Created/Errors milan, radd = entries free).
-  - sirf nayi entries
-  - wahi batch = wahi file
-  - "Import ho gaya" / "Batch radd"
-  - ek waqt ek khula batch
-- **T4 Sudhaar list:** **Ho gaya** (badli / cancel / hatayi; ulta voucher nayi GUID + original date, purchase ulta = Journal; naya voucher -v2 GUID; 'khud theek kiya'). bhejne ke baad badli, cancel hui ya hatayi entry ke liye ulta voucher + naya voucher, ya "main khud".
-- **T5 Day Book milaan:** **Ho gaya** (Day Book XML; tareekh + rakam + party; SitePe GUID aur cancelled voucher nahi milaye; 'Ye alag hai, bhejo' / 'Haan, Tally me pehle se hai'). "Shayad pehle daal chuka" list, jo file se bahar rahegi.
-- **T6 File ki aakhri jaanch:** **Ho gaya** (backup tick batch + download dono par; preflight: debit=credit, Books beginning, voucher number do baar; read-me Hinglish 4 step). backup tick, Hinglish read-me aur GUID setting ki salaah.
-
-**CA ka sahi hisaab:**
-- **A1 Govt receipt:** naam wali katautiyan apne sahi ledger mein.
-- **A2 Tax payment aur refund:** sahi ledger mein.
-- **A3 Unregistered supplier** ka option.
-- **A4 Contra voucher** (bank / cash / wallet).
-- **A5 RA bill sale voucher** (shuru mein band).
-
-**GST:**
-- **G1 RA bill GST switch:** andar / alag, site ki yaad, 18/12/5/apna %. **Ho gaya.** Site ki yaad isi phone/computer par rehti hai; edit hamesha "andar" par khulta hai taaki saved gross na badle.
-- **G2 Govt GST katauti:** "kitna %" ki jaankari line. **Ho gaya** (final gross ka % aur, RA GST bhara ho to, bina GST rakam ka %).
-- **G3 GST sheet: cancel ka niyam,** agle FY samet. **Ho gaya** (Tax Office GST mahine, Tax Office sheet aur CA sheet teeno me; minus line par "asli mahina").
-- **G4 GST sheet ki baaki baatein:** **Ho gaya:** download sirf Export haq (reports.export.export) + receipt dekhne ka haq; FY ka har mahina chun sakte hain; opening GST TDS mahine me nahi, sirf ledger me ek baar; bina GSTIN ITC alag aur ghataya nahi (note ke saath); CA sheet sirf CA ki dates/sites ki entries se (cancel ki minus line us cancel entry ka hissa hai).
-  - CA share
-  - opening ek baar
-  - har mahina chun sakna
-  - bina GSTIN ITC
-  - export haq
-
-### Phase 2
-- Site ko Tally mein **Cost Centre** ki tarah bhejna (on/off).
-- Purchase credit/debit note ka voucher.
-- Nayi Tally company ke liye opening balances ki file (shuru mein band).
-- Tax Office ka "tax due" sirf Payment dekhne ke haq walon ko dikhe.
-- GST sheet ko download se pehle screen par dekhna.
-
-### Phase 3
-- **Tally aur SitePe ka milaan report:** CA Tally ka Trial Balance upload kare, app har ledger ka farq dikhaye.
-- Bihar ke bahar ke kaam: state-wise IGST aur govt ki alag % katauti ki report.
-- GST sheet mein rate-wise mahine ka saar (GSTR-1 jaisa).
+### Phase 3: 10 lakh ka asli saboot
+- **Hosting:** kshamata ke hisaab ke mutabik production taiyaar hoga. Aapki manzoori ke saath, Emergent Enterprise ya apni hosting par:
+  - kai app server jo bojh ke saath apne aap badhein
+  - company ke hisaab se baanta hua database, har hisse ke saath replica
+  - Redis cluster
+  - phone/browser ke liye CDN
+  - India region
+- **Asli bojh test:** 1,000 → 10,000 → 1 lakh → 10 lakh staff, padhna aur save dono. Har stage par hisaab ki jaanch hogi.
+- **Aafat ki taiyaari:** backup se wapsi ka abhyaas, purane data ka archive (entries hamesha rahengi), monitoring aur alert.
+- **CA:** Tally Trial Balance milaan, state-wise IGST aur rate-wise GST saar.
 
 ## Assumptions
-- **Bilkul nahi badlega:** app ka apna hisaab, reports, Checking aur Tax Office ke figures. CA view sirf padhta hai.
-- Tally file sirf **CA Master Book** se niklegi. Payment, Salary ya Bill module mein alag Tally button nahi banega. Aaj ka Tally feature hataya nahi jaayega, sirf mazboot hoga.
-- Shuru mein saare section switch band honge, aur start date ke bina file nahi banegi.
-- Ledger milaan ke liye Tally ki apni XML file (ledger list aur Day Book) li jaayegi. TallyPrime aur ERP 9 dono ise export karte hain.
-- Sudhaar hamesha "ulta voucher + naya voucher" se hoga. File kabhi Tally ka voucher alter ya delete nahi karegi.
-- "Overwrite = Yes" wali Tally setting sirf isliye hai ki galti se wahi batch dobara import ho to double na bane. Nayi entries hamesha nayi ID se jaati hain.
-- RA bill sale voucher shuru mein band rahega, kyunki aaj CA RA bill khud daalta hai.
-- Bihar ke andar ka department maana gaya hai, isliye CGST + SGST aadha-aadha. Doosre state ka ho to IGST.
-- Tax payment ka jitna hissa (tax / byaaj / late fee) app mein likha hai, utna hi alag jaayega. Na likha ho to poora tax ledger mein jaayega.
-- Cancel hui receipt: bhari hui return nahi chhedi jaati, sudhar agle mahine mein hota hai. Ise CA ke liye sabse surakshit maana gaya hai.
-- Asli entries 1 January 2027 se shuru hongi, isliye Tally start date aam taur par 1 January 2027 ya CA ke bataye din se hogi.
+- 10 lakh staff ek saath active maane gaye hain. Har active staff ~15 second mein ek request bhejega, aur bheed mein 2–3 guna bojh hoga.
+- Server ka samay India ki doori (200–300 ms) se alag ginaa gaya hai. India region Phase 3 mein aayega.
+- Preview mein ek server ki kshamata saabit hogi. 10 lakh ka asli saboot sirf production jaisi jagah par, Phase 3 mein milega.
+- Hosting, Enterprise, India region ya Redis ka koi kharcha aapki haan ke bina nahi hoga. Tab tak baaki kaam chalta rahega.
+- LOADTEST data sirf Preview mein banega aur naap ke baad poora hataya jaayega. LO2600 ko haath nahi lagega.
+- **Redis:** jab tak sahi region ka Redis na mile, app MongoDB par hi chalegi. Redis band ho to bhi app chalti rahegi.
+- **Save ke baad turant sahi number:** kahin bhi purana cache ya replica nahi dikhega.
+- **Paisa pehle, speed baad mein:** lock chhota karne se paisa bigadne ka zara bhi khatra ho, to lock waisa hi rahega.
+- **Look:** naya look sirf saaf-safai aur ek jaisa-pan hai. Naam, flow aur buttons ki jagah wahi rahegi.
+- **Diamond rules:** inhe memory mein likhe Golden aur Absolute rules maana gaya hai. Wo saare lagu rahenge.
+- **CA ke niyam pichhle plan jaise:**
+  - Bihar ke andar ka department maana gaya hai, isliye CGST + SGST aadha-aadha. Doosra state ho to IGST.
+  - Tax ka jitna hissa app mein alag likha hai, utna hi alag ledger mein jaayega.
+  - Tally voucher kabhi alter ya delete nahi hoga.
+  - File sirf CA Master Book se niklegi.
+- **Asli entries:** 1 January 2027 se shuru hongi. Scheduled kaam ki jaanch 2 January 2027 ko hogi.

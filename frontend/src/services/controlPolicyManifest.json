@@ -20871,5 +20871,19 @@
     "owner": "Confirm",
     "line": 34,
     "code": "onClick={() => onConfirm(batch, Number(form.created), Number(form.errors), Number(form.altered))}"
+  },
+  "components/ca/TallyBatches.jsx:TallyBatches:button:e30614ac3c30": {
+    "action": "local",
+    "file": "components/ca/TallyBatches.jsx",
+    "owner": "TallyBatches",
+    "line": 114,
+    "code": "onClick={() => setShown(s => (s === b.id ? '' : b.id))}"
+  },
+  "components/ca/TallyBatchEntries.jsx:TallyBatchEntries:button:19296d76dd6d": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyBatchEntries.jsx",
+    "owner": "TallyBatchEntries",
+    "line": 38,
+    "code": "onClick={excel}"
   }
 }

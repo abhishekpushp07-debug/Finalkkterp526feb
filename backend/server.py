@@ -881,6 +881,10 @@ async def command_and_settlement_indexes():
     await pc_indexes()
     from ca_book.share import ensure_indexes as ca_indexes
     await ca_indexes()
+    from ca_book.tally_register import ensure_indexes as tally_register_indexes
+    await tally_register_indexes()
+    from scale_indexes import ensure_indexes as company_first_indexes
+    await company_first_indexes()
     from labour_register import ensure_indexes as lr_indexes
     await lr_indexes()
     from trip_register import ensure_indexes as trip_indexes

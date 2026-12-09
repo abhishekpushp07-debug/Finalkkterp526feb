@@ -14,6 +14,7 @@ from fastapi import HTTPException
 from audit_book import BANK, CASH, KEYS, SECTIONS, WALLET, Book, need
 from deps import db, create_audit_log
 from supplier_settlement import money
+from tax_office import HEADS as TAX_HEADS, REFUND_SOURCE, office_id
 
 from . import tax
 from . import tally_list as tl
@@ -36,6 +37,8 @@ FIXED = {
     "tds_receivable": ("TDS Receivable", "Current Assets"), "gst_tds_receivable": ("GST TDS Receivable", "Current Assets"),
     "retention_receivable": ("Retention Money with Department", "Current Assets"), "other_deduction": ("Deductions by Department", "Indirect Expenses"),
     "other_income": ("Other Income", "Indirect Incomes"),
+    "gst_cash": ("GST Electronic Cash Ledger", "Current Assets"), "labour_cess": ("Labour Cess", "Direct Expenses"),
+    "royalty": ("Royalty / Seigniorage", "Direct Expenses"), "penalty": ("Penalty / Time Extension", "Indirect Expenses"),
 }
 COMPONENT = {"tds": "tds_receivable", "gst": "gst_tds_receivable", "retention": "retention_receivable", "other": "other_deduction"}
 NOTES = [
@@ -46,12 +49,19 @@ NOTES = [
     "Payment + Individual TDS / Only Individual TDS: the Individual TDS part is its own voucher (party debit, bank credit, challan no. in the narration); it was cut and deposited the same day, so TDS Payable is not used.",
     "Salary TDS deposit: the Salary ledger is debited and the bank credited (challan reference and salary month in the narration). Net pay and this deposit together make the "
     "Gross salary. A cancelled deposit comes as its own Receipt voucher (bank debit, Salary credit).",
+    "Tax jama aur refund: Income Tax payment -> 'Advance Tax / Income Tax Paid FY ..' (us FY ka), GST payment -> 'GST Electronic Cash Ledger'; refund ulta (bank debit). "
+    "Govt receipt: Labour Cess, Royalty / Seigniorage, Penalty / Time Extension apne ledger me; baaki katauti 'Deductions by Department'. Jo voucher pehle Tally me ja chuke, wo waise hi rahenge.",
 ]
 BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
 def paise(value):
     return int((Decimal(str(value or 0)) * 100).to_integral_value())
+
+
+def fy_of(day):
+    first = int(day[:4]) - (day[5:7] < "04")
+    return f"{first}-{(first + 1) % 100:02d}"
 
 
 def text(value, limit=200):
@@ -69,6 +79,7 @@ class Maker:
         self.start, self.end = start, end
         self.ledgers, self.vouchers, self.skipped = {}, [], []
         self.skip_reason, self.extra_types = {}, set()   # T4: why a sent entry cannot be posted now; reversal voucher types
+        self.plain = False   # True = the rules before A1/A2 (only to recognise a voucher already in Tally)
 
     # ── ledgers ───────────────────────────────────────────────────────────────
 
@@ -116,6 +127,8 @@ class Maker:
             raise Skip("Challan: the bill is not made yet")
         if head == "p2":
             raise Skip("P2: there is no bank account on the deal")
+        if row.get("tax_head"):
+            return self.tax(head, row)
         if head == "bills":
             return self.purchase(row)
         if head in ("supplier", "subcontractor", "labour"):
@@ -141,6 +154,42 @@ class Maker:
         if head == "govt":
             return self.receipt(row)
         return self.other_receipt(row)
+
+    def tax(self, head, row):
+        """A2: Income Tax -> Advance Tax / Income Tax Paid of its FY; GST -> GST Electronic Cash Ledger. A refund is the same ledger, the other way."""
+        amount, bank = row["amount"], self.money_side(row, cash_ok=False)
+        if row["tax_head"] == "gst":
+            ledger = self.ledger("gst_cash")
+        else:
+            fy = row.get("tax_period") if head == "supplier" else row.get("refund_fy")
+            fy = fy if re.fullmatch(r"\d{4}-\d{2}", fy or "") else fy_of(row["date"])
+            ledger = self.ledger(f"it_paid:{fy}", f"Income Tax paid: FY {fy}", f"Advance Tax / Income Tax Paid FY {fy}", "Loans & Advances (Asset)")
+        return [(ledger, amount), (bank, -amount)] if head == "supplier" else [(bank, amount), (ledger, -amount)]
+
+    def tagged(self, head, row):
+        """A2: a payment to a Tax Office, or an Income Tax / GST refund, is a tax entry (section 'TDS / Tax jama aur refund')."""
+        tax_head = (self.offices.get(row.get("party_id")) if head == "supplier"
+                    else self.refunds.get(row.get("source")) if head == "received" and row["kind"] == "Other income" else None)
+        return {**row, "tax_head": tax_head} if tax_head else row
+
+    def named(self, row):
+        """A1: the named parts of a Govt receipt's other deduction, each to its own ledger (all in paise); [] = nothing named."""
+        doc = self.receipts.get(row["id"]) or {}
+        parts = [(key, paise(doc.get(field))) for key, field in (("labour_cess", "labour_cess"), ("royalty", "seigniorage_fee"), ("penalty", "time_extension_charge"))]
+        parts = [(key, p) for key, p in parts if p > 0]
+        return parts if parts and sum(p for _, p in parts) <= paise(row.get("other")) else []
+
+    def legacy(self, head, row):
+        """The pairs of this entry by the rules before A1/A2: a voucher sent with them stays 'in Tally', it is not shown as changed."""
+        if not (row.get("tax_head") or (head == "govt" and row["kind"] == "Receipt" and self.named(row))):
+            return None
+        self.plain = True
+        try:
+            return [(key, money(value)) for key, value in self.pairs(head, {k: v for k, v in row.items() if k != "tax_head"}) if paise(value)]
+        except Skip:
+            return None
+        finally:
+            self.plain = False
 
     def purchase(self, row):
         doc = self.bills.get(row["id"]) or {}
@@ -173,7 +222,9 @@ class Maker:
             if not part:
                 raise Skip("Later collection without a deduction type")
             return [(bank, row["amount"]), (self.ledger(part), -row["amount"])]
-        cut = [(self.ledger(COMPONENT[k]), row.get(k) or 0) for k in ("tds", "gst", "retention", "other")]
+        named = [] if self.plain else self.named(row)
+        cut = [(self.ledger(COMPONENT[k]), row.get(k) or 0) for k in ("tds", "gst", "retention")]
+        cut += [(self.ledger(key), p / 100) for key, p in named] + [(self.ledger("other_deduction"), (paise(row.get("other")) - sum(p for _, p in named)) / 100)]
         if paise(row["amount"]) + sum(paise(v) for _, v in cut) != paise(row.get("gross") or 0):
             raise Skip("Receipt figures do not add up (gross less deductions is not the net received)")
         return [(bank, row["amount"]), *cut, (debtor, -(row.get("gross") or 0))]
@@ -204,7 +255,8 @@ class Maker:
         self.parties = {x["id"]: x for x in await find("parties", ids("party_id"), {"name": 1, "gstin": 1, "pan": 1})}
         self.loans = {x["id"]: x for x in await find("loans_v2", ids("loan_id"), {"lender_name": 1, "loan_no": 1})}
         self.bills = {x["id"]: x for x in await db.bills.find({"company_id": cid, "id": {"$in": ids("id", rows["bills"])}}, BILL_FIELDS).to_list(None)}
-        self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]), {"component": 1})}
+        self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]), {"component": 1, "labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1})}
+        self.offices, self.refunds = {office_id(cid, h): h for h in TAX_HEADS}, {source: h for h, source in REFUND_SOURCE.items()}
         self.fd_moves = {x["id"]: x for x in await find("fd_cash_movements", ids("id", rows["received"]), {"principal_returned": 1, "interest_received": 1})}
         self.sites = {s["id"]: s.get("name") or "" async for s in db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1})}
         self.saved = {x["key"]: x async for x in db.ca_tally_ledgers.find({"company_id": cid}, {"_id": 0})}
@@ -259,6 +311,7 @@ class Maker:
 
     def add(self, head, row):
         party = (self.parties.get(row.get("party_id")) or {}).get("name") or row.get("name") or ""
+        row = self.tagged(head, row)
         section, start, books = ts.section_of(head, row), self.settings["start_date"], self.settings["books_from"]
         vid = self.vid(head, row)
         if section and start and row["date"] < start:   # T1: before the Tally start date = never in a file
@@ -286,12 +339,13 @@ class Maker:
         cash = sum(paise(v) for key, v in pairs if key == "cash" or key.startswith("bank:"))
         kind = "Purchase" if head == "bills" else "Payment" if cash < 0 else "Receipt"
         pairs.sort(key=lambda p: p[1] < 0 if kind == "Payment" else p[1] > 0)   # Payment: debit lines first; Receipt and Purchase: credit lines first
-        doc = self.bills.get(row["id"]) or {}
+        doc, old = self.bills.get(row["id"]) or {}, self.legacy(head, row)
         words = " | ".join(x for x in (f"SitePe {TITLES[head]}", row["ref"], party, row.get("ra_bill") and f"RA bill {row['ra_bill']}", row["kind"], row["detail"]) if x)
         self.outcome[vid] = "voucher"
         self.vouchers.append({"id": vid, "head": head, "entry_id": row["id"], "site_id": row.get("site_id"), "section": section, "type": kind, "date": row["date"], "number": text(row["ref"], 40),
                               "reference": text(doc.get("supplier_invoice_no"), 40), "narration": text(words, 240), "pairs": pairs,
-                              "party": next((key for key, _ in pairs if key.startswith(("party:", "govt:"))), None), "amount": abs(row["amount"])})
+                              "party": next((key for key, _ in pairs if key.startswith(("party:", "govt:"))), None), "amount": abs(row["amount"]),
+                              "legacy_fp": old and tr.fingerprint({"type": kind, "date": row["date"], "pairs": old})})
 
     def problems(self):
         seen, out = {}, []
@@ -404,6 +458,18 @@ async def batch_file(user, batch_id, backup_ok=False):
     need(user, "export")
     content, name = await tr.file_of(user, batch_id, backup_ok)
     await create_audit_log(user["company_id"], "audit_book", "tally_batch", "download", user["id"], user.get("name", ""), after_data={"batch_id": batch_id, "file": name})
+    return content, name
+
+
+async def batch_entries(user, batch_id):
+    need(user, "view")
+    return await tr.entries_of(user, batch_id)
+
+
+async def batch_entries_file(user, batch_id):
+    need(user, "export")
+    content, name = tr.entries_xlsx(await tr.entries_of(user, batch_id))
+    await create_audit_log(user["company_id"], "audit_book", "tally_batch", "entries_download", user["id"], user.get("name", ""), after_data={"batch_id": batch_id, "file": name})
     return content, name
 
 

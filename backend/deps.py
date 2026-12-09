@@ -112,6 +112,21 @@ def serialize_doc(doc: dict) -> dict:
     return safe(doc)
 
 
+ACCESS_SHADOW = {"same": 0, "different": 0, "failed": 0}
+
+
+def note_access_shadow(old, new):
+    """SHADOW of ONE_TRIP_ACCESS_V1: the one-trip user/grant rows must equal today's rows exactly."""
+    if isinstance(new, BaseException):
+        ACCESS_SHADOW["failed"] += 1
+        logger.warning("ONE_TRIP_ACCESS_V1 shadow failed: %s", type(new).__name__)
+    elif new[0] == old:
+        ACCESS_SHADOW["same"] += 1
+    else:
+        ACCESS_SHADOW["different"] += 1
+        logger.warning("ONE_TRIP_ACCESS_V1 shadow differs (user %s)", (old[0] or {}).get("id"))
+
+
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
     if not credentials:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -141,21 +156,32 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     context = request_context.get()
     if context and context.get("resolved_user", {}).get("id") == user_id:
         return context["resolved_user"]
-    from access_control.service import load_access, fetch_user_access
+    from access_control.service import load_access, fetch_user_access, fetch_access_one_trip
     from business_commands.service import guard_company_access
+    from feature_flags import flag_mode
     import emergency_lock
     cid = payload.get("company_id")
-    # User row + designation, grants and the company save-lock guard need only token ids: one concurrent round trip.
-    fetched, guarded, sealed = await asyncio.gather(
-        fetch_user_access(raw_db, cid, user_id),
-        guard_company_access(raw_db, {"company_id": cid}),
-        emergency_lock.session_gate(payload, context),
-        return_exceptions=True)
-    if isinstance(sealed, BaseException):   # Emergency Lock: a closed company answers blank to everyone, before anything else
-        raise sealed
-    if isinstance(fetched, BaseException):
-        raise fetched
-    user, rows = fetched
+    mode = flag_mode("ONE_TRIP_ACCESS_V1", cid)
+    if mode == "new":
+        # One database command: user + grants + Emergency Lock row + read revision + save lock; then the very same checks, same order.
+        (user, rows), read = await fetch_access_one_trip(raw_db, cid, user_id)
+        await emergency_lock.session_gate(payload, context, read["emergency"])
+        guarded = None
+    else:
+        # User row + designation, grants and the company save-lock guard need only token ids: one concurrent round trip.
+        fetched, guarded, sealed, shadow = await asyncio.gather(
+            fetch_user_access(raw_db, cid, user_id),
+            guard_company_access(raw_db, {"company_id": cid}),
+            emergency_lock.session_gate(payload, context),
+            fetch_access_one_trip(raw_db, cid, user_id) if mode == "shadow" else asyncio.sleep(0),
+            return_exceptions=True)
+        if isinstance(sealed, BaseException):   # Emergency Lock: a closed company answers blank to everyone, before anything else
+            raise sealed
+        if isinstance(fetched, BaseException):
+            raise fetched
+        if mode == "shadow":
+            note_access_shadow(fetched, shadow)
+        user, rows = fetched
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
     if user.get("status") != "approved":
@@ -165,6 +191,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=401, detail="Your sign-in PIN changed. Please sign in again.")
     if isinstance(guarded, BaseException):
         raise guarded
+    if mode == "new":
+        await guard_company_access(raw_db, {"company_id": cid}, read)
     user.update(await load_access(raw_db, user, rows))
     if context is not None:
         context["resolved_user"] = user

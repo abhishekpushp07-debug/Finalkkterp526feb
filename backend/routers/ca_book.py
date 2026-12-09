@@ -171,6 +171,18 @@ async def tally_batch_file(batch_id: str, backup_ok: bool = False, user: dict = 
     return attachment(content, "application/zip", name)
 
 
+@router.get("/tally/batches/{batch_id}/entries")
+async def tally_batch_entries(batch_id: str, user: dict = Depends(get_current_user)):
+    """H2: every voucher of an old batch and where it stands today."""
+    return await tally.batch_entries(user, batch_id)
+
+
+@router.get("/tally/batches/{batch_id}/entries/file")
+async def tally_batch_entries_file(batch_id: str, user: dict = Depends(get_current_user)):
+    content, name = await tally.batch_entries_file(user, batch_id)
+    return attachment(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name)
+
+
 @router.post("/tally/batches/{batch_id}/imported")
 async def tally_batch_imported(batch_id: str, body: BatchCounts, user: dict = Depends(get_current_user)):
     return await tally.batch_imported(user, batch_id, body.created, body.errors, body.altered)

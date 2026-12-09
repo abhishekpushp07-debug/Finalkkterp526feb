@@ -9,7 +9,7 @@ from deps import db, create_audit_log
 
 # key, label; RA bill sale (A5) and Bank-Cash transfer (A4) make vouchers only once those pockets are built.
 SECTIONS = [("purchase", "Purchase bills"), ("party_payments", "Party payments"), ("salary", "Salary"), ("expenses", "Kharcha"), ("loan", "Loan"),
-            ("fd_bg", "FD / BG"), ("tax_paid", "TDS / Tax jama"), ("govt", "Govt receipts"), ("ra_sale", "RA bill sale"), ("other_income", "Other income"),
+            ("fd_bg", "FD / BG"), ("tax_paid", "TDS / Tax jama aur refund"), ("govt", "Govt receipts"), ("ra_sale", "RA bill sale"), ("other_income", "Other income"),
             ("contra", "Bank-Cash transfer")]
 LABELS = dict(SECTIONS)
 LATER = {"ra_sale": "abhi is section ka voucher nahi banta (aage ke pocket me)", "contra": "abhi is section ka voucher nahi banta (aage ke pocket me)"}
@@ -18,6 +18,8 @@ LATER = {"ra_sale": "abhi is section ka voucher nahi banta (aage ke pocket me)",
 def section_of(head, row):
     """The Tally section of one CA Master Book entry (None = never a voucher: challan, P2)."""
     kind = row.get("kind") or ""
+    if row.get("tax_head"):   # A2: a Tax Office payment or an Income Tax / GST refund
+        return "tax_paid"
     if head == "other_out":
         return "fd_bg" if kind == "FD placed" else "tax_paid"
     if head == "received":

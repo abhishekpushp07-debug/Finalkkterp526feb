@@ -21,22 +21,22 @@ async def _roles_with_grants(db, cid, role_ids):
     return rows, grants
 
 
-async def fetch_user_access(db, cid, uid):
-    """User row (+ its designation), role assignment (+ active roles and their grants) and direct grants,
-    keyed only by the token's ids: one concurrent round trip. Same filters/limits as load_access."""
-    user_rows, assigned, direct = await asyncio.gather(
-        db.users.aggregate([
-            {"$match": {"id": uid, "company_id": cid}}, {"$limit": 1}, {"$project": {"_id": 0, "password_hash": 0}},
+def _user_pipeline(cid, uid):
+    return [{"$match": {"id": uid, "company_id": cid}}, {"$limit": 1}, {"$project": {"_id": 0, "password_hash": 0}},
             {"$lookup": {"from": "designations", "let": {"d": "$designation_id"}, "pipeline": [
                 {"$match": {"company_id": cid, "$expr": {"$eq": ["$id", "$$d"]}}}, {"$limit": 1}, {"$project": {"_id": 0}}],
-                "as": "_designation"}}]).to_list(1),
-        db.user_has_roles.aggregate([
-            {"$match": {"company_id": cid, "user_id": uid}}, {"$limit": 1},
+                "as": "_designation"}}]
+
+
+def _roles_pipeline(cid, uid):
+    return [{"$match": {"company_id": cid, "user_id": uid}}, {"$limit": 1},
             {"$lookup": {"from": "roles", "let": {"ids": {"$ifNull": ["$role_ids", []]}}, "pipeline": [
                 {"$match": {"company_id": cid, "active": True, "$expr": {"$in": ["$id", "$$ids"]}}}, {"$limit": 101},
                 {"$lookup": {"from": "role_has_permissions", "localField": "id", "foreignField": "role_id", "as": "_grants"}},
-                {"$project": {"_id": 0}}], "as": "_roles"}}]).to_list(1),
-        db.user_has_direct_permissions.find_one({"company_id": cid, "user_id": uid}, {"_id": 0}))
+                {"$project": {"_id": 0}}], "as": "_roles"}}]
+
+
+def _shaped(cid, user_rows, assigned, direct):
     user = user_rows[0] if user_rows else None
     designation = None
     if user:
@@ -45,6 +45,48 @@ async def fetch_user_access(db, cid, uid):
     roles = assigned[0].get("_roles", []) if assigned else []
     grants = [g for r in roles for g in r.pop("_grants") if g.get("company_id") == cid][:100]
     return user, (designation, roles, grants, direct or {})
+
+
+async def fetch_user_access(db, cid, uid):
+    """User row (+ its designation), role assignment (+ active roles and their grants) and direct grants,
+    keyed only by the token's ids: one concurrent round trip. Same filters/limits as load_access."""
+    user_rows, assigned, direct = await asyncio.gather(
+        db.users.aggregate(_user_pipeline(cid, uid)).to_list(1),
+        db.user_has_roles.aggregate(_roles_pipeline(cid, uid)).to_list(1),
+        db.user_has_direct_permissions.find_one({"company_id": cid, "user_id": uid}, {"_id": 0}))
+    return _shaped(cid, user_rows, assigned, direct)
+
+
+async def fetch_access_one_trip(db, cid, uid):
+    """ONE_TRIP_ACCESS_V1: the same user/grant rows plus the company's Emergency Lock row, read revision and save lock in ONE
+    database command (was five). Revision is read before the lock, exactly as guard_company_access needs."""
+    from business_commands.recovery import LOCK_FIELDS
+    rows = await db.users.aggregate([
+        *_user_pipeline(cid, uid),
+        {"$lookup": {"from": "user_has_roles", "pipeline": _roles_pipeline(cid, uid), "as": "_assigned"}},
+        {"$lookup": {"from": "user_has_direct_permissions", "pipeline": [
+            {"$match": {"company_id": cid, "user_id": uid}}, {"$limit": 1}, {"$project": {"_id": 0}}], "as": "_direct"}},
+        {"$unionWith": {"coll": "company_emergency", "pipeline": [
+            {"$match": {"_id": cid}}, {"$project": {"_id": 0, "locked": 1, "epoch": 1, "_part": {"$literal": "emergency"}}}]}},
+        {"$unionWith": {"coll": "business_read_versions", "pipeline": [
+            {"$match": {"_id": cid}}, {"$project": {"_id": 0, "revision": 1, "_part": {"$literal": "revision"}}}]}},
+        {"$unionWith": {"coll": "business_locks", "pipeline": [
+            {"$match": {"_id": cid}}, {"$project": {**LOCK_FIELDS, "_part": {"$literal": "lock"}}}]}},
+    ]).to_list(4)
+    side, user_rows = {"emergency": None, "revision": 0, "lock": None}, []
+    for row in rows:
+        part = row.pop("_part", None)
+        if part == "emergency":
+            side["emergency"] = row
+        elif part == "revision":
+            side["revision"] = row.get("revision", 0)
+        elif part == "lock":
+            side["lock"] = row
+        else:
+            user_rows.append(row)
+    assigned = user_rows[0].pop("_assigned", []) if user_rows else []
+    direct = (user_rows[0].pop("_direct", []) or [None])[0] if user_rows else None
+    return _shaped(cid, user_rows, assigned, direct), side
 
 
 async def load_access(db, user, rows=None):

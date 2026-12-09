@@ -33,6 +33,8 @@ export const appSource = {
   tallyDaybookMatch: body => data(managed.post('/api/ca-book/tally/daybook/match', body)),
   uploadTallyDaybook: file => { const form = new FormData(); form.append('file', file); return data(managed.post('/api/ca-book/tally/daybook', form, { headers: { 'Content-Type': 'multipart/form-data' } })); },
   tallyBatchFile: batch => save(managed.get(`/api/ca-book/tally/batches/${batch.id}/file`, { params: { backup_ok: true }, responseType: 'blob' }), batch.file_name),
+  tallyBatchEntries: id => data(managed.get(`/api/ca-book/tally/batches/${id}/entries`)),
+  tallyBatchEntriesFile: batch => save(managed.get(`/api/ca-book/tally/batches/${batch.id}/entries/file`, { responseType: 'blob' }), `Tally-Batch-${batch.number}-entries.xlsx`),
   tallyBatchImported: (id, body) => data(managed.post(`/api/ca-book/tally/batches/${id}/imported`, body)),
   tallyBatchCancel: id => data(managed.post(`/api/ca-book/tally/batches/${id}/cancel`, {})),
   saveTallyNames: ledgers => data(managed.put('/api/ca-book/tally/ledgers', { ledgers })),
@@ -62,6 +64,8 @@ export const portalSource = (session, onGone) => {
     tallyDaybookMatch: body => data(http.post('/tally/daybook/match', body)),
     uploadTallyDaybook: file => { const form = new FormData(); form.append('file', file); return data(http.post('/tally/daybook', form, { headers: { 'Content-Type': 'multipart/form-data' } })); },
     tallyBatchFile: batch => save(http.get(`/tally/batches/${batch.id}/file`, { params: { backup_ok: true }, responseType: 'blob' }), batch.file_name),
+    tallyBatchEntries: id => data(http.get(`/tally/batches/${id}/entries`)),
+    tallyBatchEntriesFile: batch => save(http.get(`/tally/batches/${batch.id}/entries/file`, { responseType: 'blob' }), `Tally-Batch-${batch.number}-entries.xlsx`),
     tallyBatchImported: (id, body) => data(http.post(`/tally/batches/${id}/imported`, body)),
     tallyBatchCancel: id => data(http.post(`/tally/batches/${id}/cancel`, {})),
   };

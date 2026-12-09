@@ -133,6 +133,20 @@ async def portal_tally_batch_file(batch_id: str, backup_ok: bool = False, x_ca_s
     return attachment(content, "application/zip", name)
 
 
+@router.get("/tally/batches/{batch_id}/entries")
+async def portal_tally_batch_entries(batch_id: str, x_ca_session: Optional[str] = Header(None)):
+    _, guest, _ = await share.reader(x_ca_session)
+    return await tally.batch_entries(guest, batch_id)
+
+
+@router.get("/tally/batches/{batch_id}/entries/file")
+async def portal_tally_batch_entries_file(batch_id: str, x_ca_session: Optional[str] = Header(None)):
+    doc, guest, _ = await share.reader(x_ca_session)
+    content, name = await tally.batch_entries_file(guest, batch_id)
+    await share.downloaded(doc, "tally_batch_entries", {"batch_id": batch_id})
+    return attachment(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name)
+
+
 @router.post("/tally/batches/{batch_id}/imported")
 async def portal_tally_batch_imported(batch_id: str, body: BatchCounts, x_ca_session: Optional[str] = Header(None)):
     _, guest, _ = await share.reader(x_ca_session)

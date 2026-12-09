@@ -207,6 +207,12 @@ FLAG_REGISTRY: dict = {
     "replica_drill_v1":              ("DISABLED", "S9J: Read replica drill for app-api heavy GETs.", "2026-02-26"),
     "retention_v1":                   ("DISABLED", "S9M: Data retention/archive for high-growth collections (DRY-RUN only).", "2026-02-26"),
     "hint_v1":                        ("DISABLED", "S9L: Pipeline hint system for predictable index usage.", "2026-02-26"),
+    # ── Scale plan 11 Dec 2026 (Phase 1 E): measured bottlenecks, each off -> SHADOW -> CANARY (20% of companies) -> ENABLED ──
+    "COMPANY_INDEXES_V1":             ("ENABLED",  "Scale: a company-first index on every company collection that was read with a full scan (built once at server start); answers unchanged", "2026-12-11"),
+    "FAIR_SHARE_V1":                  ("ENABLED",   "Fairness: per server process a company runs one heavy report at a time and at most 2 heavy reports run together, so one company's big reports never slow other companies' screens", "2026-12-11"),
+    "REPORT_LANE_V1":                 ("CANARY",  "Fairness: heavy reads (found by FAIR_SHARE_V1) are answered by a helper process running the same app, so big reports never hold up routine screens", "2026-12-11"),
+    "READ_REPLAY_V1":                 ("ENABLED",   "Speed: a screen read that met someone's save is read again by the server (after the save, max 2 times) instead of the phone waiting 2 s; same consistent answers", "2026-12-11"),
+    "ONE_TRIP_ACCESS_V1":             ("ENABLED",   "Speed: user + grants + Emergency Lock + read revision + save lock read in one database command per request (was five); same rows, same checks", "2026-12-11"),
 }
 
 
@@ -249,6 +255,19 @@ def flag_enabled(flag_name: str, company_id: str = None) -> bool:
         return False
     # DISABLED
     return False
+
+
+def flag_mode(flag_name: str, company_id: str = None) -> str:
+    """Scale switches: 'old' | 'shadow' (run both, answer old) | 'new'. CANARY = the same stable 20% of companies always."""
+    state = flag_state(flag_name)
+    if state == "ENABLED":
+        return "new"
+    if state == "SHADOW":
+        return "shadow"
+    if state == "CANARY":
+        import hashlib
+        return "new" if company_id and int(hashlib.sha256(f"{flag_name}:{company_id}".encode()).hexdigest()[:8], 16) % 100 < 20 else "old"
+    return "old"
 
 
 def flag_state(flag_name: str) -> str:

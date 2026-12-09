@@ -23,14 +23,19 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-async def guard_company_access(raw_db, user):
+async def guard_company_access(raw_db, user, read=None):
+    """`read` = {"revision", "lock"} already read (revision first, lock second) in the user's round trip (ONE_TRIP_ACCESS_V1)."""
     context = request_context.get()
     if not context or not user.get("company_id"):
         return
     if context["path"].startswith(("/api/auth/", "/api/business-commands")):
         return
     context["company_id"] = user["company_id"]
-    if context["method"] == "GET":
+    if read is not None:
+        if context["method"] == "GET":
+            context["read_revision"] = read["revision"]
+        lock = read["lock"]
+    elif context["method"] == "GET":
         # Order matters: a save takes the lock BEFORE bumping the revision, so the revision is read
         # first and the lock second ($unionWith runs its sub-read after the first): one round trip.
         rows = await raw_db.business_read_versions.aggregate([
@@ -218,6 +223,10 @@ def command_handler(fn, raw_db):
             from cache import report_cache
             await report_cache.invalidate_company(cid)
             await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+        except Exception:
+            # The save is committed (state "succeeded"): it must answer success, or a retry with a fresh key would save it twice.
+            # Pending counters stay marked for the A12 repair, caches follow the bumped revision, a left lock is cleared as terminal.
+            logger.error("BUSINESS_AFTER_COMMIT_CLEANUP_FAILED command=%s", command_id, exc_info=True)
         finally:
             lease.cancel()
         return encoded

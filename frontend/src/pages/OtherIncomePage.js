@@ -73,7 +73,10 @@ const OtherIncomePage = () => {
       await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
       load();
-    } catch (e) { if (e.response && e.response.status !== 423) saveKey.current = crypto.randomUUID(); toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Failed'); }
+    } catch (e) {
+      // A new save key only after a sure "not saved" (rejected / rolled back). A server error after the save keeps the key, so pressing Save again replays it, never a second entry.
+      if ([400, 401, 403, 404, 422].includes(e.response?.status) || e.response?.headers?.['x-business-command-state'] === 'rolled_back') saveKey.current = crypto.randomUUID();
+      toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Failed'); }
     finally { setSaving(false); }
   };
 

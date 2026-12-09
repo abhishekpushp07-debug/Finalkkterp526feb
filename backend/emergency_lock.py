@@ -63,10 +63,15 @@ async def epoch(company_id):
     return int((row or {}).get("epoch") or 0)
 
 
-async def session_gate(payload, context):
-    """Every signed-in request: blank when the company is closed; sign in again when the session is older than the last lock."""
+UNREAD = object()
+
+
+async def session_gate(payload, context, row=UNREAD):
+    """Every signed-in request: blank when the company is closed; sign in again when the session is older than the last lock.
+    `row` = this company's lock row already read in the same round trip as the user (ONE_TRIP_ACCESS_V1)."""
     cid = payload.get("company_id")
-    row = await box.find_one({"_id": cid}, {"_id": 0, "locked": 1, "epoch": 1}) if cid else None
+    if row is UNREAD:
+        row = await box.find_one({"_id": cid}, {"_id": 0, "locked": 1, "epoch": 1}) if cid else None
     if row and row.get("locked"):
         raise blank()
     if row and int(payload.get("ce") or 0) != int(row.get("epoch") or 0):
