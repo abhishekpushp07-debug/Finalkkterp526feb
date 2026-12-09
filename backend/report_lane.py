@@ -9,6 +9,7 @@ import multiprocessing
 import os
 import threading
 import time
+import uuid
 
 from starlette.responses import JSONResponse
 
@@ -39,7 +40,7 @@ def _helper(conn, parent):
     from server import app
     while True:
         try:
-            scope = conn.recv()
+            token, scope = conn.recv()
         except EOFError:
             os._exit(0)
         t0 = time.perf_counter()
@@ -47,7 +48,7 @@ def _helper(conn, parent):
             status, headers, body = loop.run_until_complete(_run(app, scope))
         except Exception as error:   # noqa: BLE001  answered as a plain server error, the helper carries on
             status, headers, body = 500, [(b"content-type", b"application/json")], f'{{"detail": "{type(error).__name__}"}}'.encode()
-        conn.send((status, headers, body, (time.perf_counter() - t0) * 1000))
+        conn.send((token, (status, headers, body, (time.perf_counter() - t0) * 1000)))   # the token = whose reply this is
 
 
 async def _run(app, scope):
@@ -88,7 +89,12 @@ def _start():
     loop = asyncio.get_running_loop()
 
     def hand_over(answer):
-        waiting = _lane.get("waiting")
+        token, waiting = _lane.get("waiting") or (None, None)
+        if not isinstance(answer, BaseException):
+            if answer[0] != token:   # a late reply of a request that already gave up: never handed to anyone else
+                stats["dropped"] = stats.get("dropped", 0) + 1
+                return
+            answer = answer[1]
         if waiting is not None and not waiting.done():
             waiting.set_result(answer)
 
@@ -112,10 +118,11 @@ async def _ask(plain):
                 logger.warning("REPORT_LANE|helper not alive (exit %s); starting a fresh one", _lane["proc"].exitcode)
                 _stop()
             _start()
-        _lane["waiting"] = asyncio.get_running_loop().create_future()
-        _lane["conn"].send(plain)
+        token, waiting = uuid.uuid4().hex, asyncio.get_running_loop().create_future()
+        _lane["waiting"] = (token, waiting)
+        _lane["conn"].send((token, plain))
         try:
-            answer = await asyncio.wait_for(_lane["waiting"], LIMIT_S)
+            answer = await asyncio.wait_for(waiting, LIMIT_S)
         except TimeoutError:
             logger.warning("REPORT_LANE|helper took over %ss on %s; stopped", LIMIT_S, plain.get("path"))
             _stop()   # stuck: stop it; the next heavy read starts a fresh helper

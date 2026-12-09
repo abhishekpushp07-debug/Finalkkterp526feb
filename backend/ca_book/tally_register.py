@@ -40,6 +40,7 @@ async def ensure_indexes():
     await db.ca_tally_register.create_index([("company_id", 1), ("batch_id", 1)], name="tally_register_batch")
     await db.ca_tally_register.create_index([("company_id", 1), ("entry_key", 1)], name="tally_register_entry")
     await db.ca_tally_register.create_index([("company_id", 1), ("reversal_batch", 1)], name="tally_register_reversal_batch")
+    await db.ca_tally_register.create_index([("company_id", 1), ("batches", 1)], name="tally_register_batches")
     await db.ca_tally_batches.create_index([("company_id", 1), ("number", 1)], unique=True, name="tally_batch_number")
     await db.ca_tally_batches.create_index([("company_id", 1)], unique=True, name="tally_one_open_batch", partialFilterExpression={"state": "open"})
     await db.ca_tally_batches.create_index([("company_id", 1), ("state", 1)], name="tally_batch_state")
@@ -306,7 +307,8 @@ async def create(maker, actor, backup_ok=False):
         raise HTTPException(409, "Abhi kisi aur ne batch banaya: page refresh kijiye") from None
     try:
         for row in rows:   # a voucher id already live in the register can never be written again
-            await db.ca_tally_register.update_one({"company_id": cid, "voucher_id": row["voucher_id"], "state": {"$nin": list(COUNTED)}}, {"$set": row}, upsert=True)
+            await db.ca_tally_register.update_one({"company_id": cid, "voucher_id": row["voucher_id"], "state": {"$nin": list(COUNTED)}},
+                                                  {"$set": row, "$addToSet": {"batches": batch["id"]}}, upsert=True)   # H2: every batch it was in
         if flips:
             await db.ca_tally_register.update_many({"company_id": cid, "voucher_id": {"$in": [d["voucher_id"] for d, *_ in flips]}, "reversal_batch": None},
                                                    {"$set": {"reversal_batch": batch["id"]}})
@@ -432,7 +434,7 @@ async def entries_of(user, batch_id):
     if not b:
         raise HTTPException(404, "Ye batch nahi mila (ya aapke period / site me nahi hai)")
     cid = user["company_id"]
-    rows = await db.ca_tally_register.find({"company_id": cid, "batch_id": batch_id}, {"_id": 0}).sort([("date", 1), ("voucher_id", 1)]).to_list(None)
+    rows = await db.ca_tally_register.find({"company_id": cid, "$or": [{"batch_id": batch_id}, {"batches": batch_id}]}, {"_id": 0}).sort([("date", 1), ("voucher_id", 1)]).to_list(None)
     newest = {}
     async for d in db.ca_tally_register.find({"company_id": cid, "kind": "entry", "entry_key": {"$in": list({r["entry_key"] for r in rows})}, "state": {"$in": list(COUNTED)}},
                                              {"_id": 0, "entry_key": 1, "voucher_id": 1, "rev": 1}):
@@ -440,7 +442,8 @@ async def entries_of(user, batch_id):
             newest[d["entry_key"]] = d
     out = [{"date": r["date"], "section": r.get("title") or r["head"], "number": (r.get("sent") or {}).get("number") or "", "party": (r.get("sent") or {}).get("party") or "",
             "amount": money(r.get("amount") or 0), "voucher_id": r["voucher_id"], "type": (r.get("sent") or {}).get("type") or r.get("type") or "",
-            "kind": r["kind"], "state": r["state"], "today": standing(r, newest.get(r["entry_key"]))} for r in rows]
+            "kind": r["kind"], "state": r["state"], "today": standing(r, newest.get(r["entry_key"])) if r["batch_id"] == batch_id
+            else f"Ye batch radd hua; yahi voucher Batch No. {r['batch_no']} me gaya · " + standing(r, newest.get(r["entry_key"]))} for r in rows]
     return {"batch": summary(b), "columns": [{"key": k, "label": label} for k, label in ENTRY_COLS], "rows": out}
 
 

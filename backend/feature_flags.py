@@ -9,6 +9,7 @@ ENABLED = fully live, return NEW
 DISABLED = rollback, return OLD
 """
 import logging
+import os
 
 logger = logging.getLogger("feature_flags")
 
@@ -245,7 +246,7 @@ def flag_enabled(flag_name: str, company_id: str = None) -> bool:
     if entry is None:
         logger.warning(f"[FeatureFlag] Unknown flag: {flag_name} — defaulting to DISABLED")
         return False
-    state = entry[0]
+    state = flag_state(flag_name)
     if state == "ENABLED":
         return True
     if state == "CANARY":
@@ -270,12 +271,16 @@ def flag_mode(flag_name: str, company_id: str = None) -> str:
     return "old"
 
 
+STATES = ("DISABLED", "SHADOW", "CANARY", "ENABLED")
+
+
 def flag_state(flag_name: str) -> str:
-    """Return raw state string: DISABLED/SHADOW/CANARY/ENABLED."""
+    """Return raw state string: DISABLED/SHADOW/CANARY/ENABLED. Env FLAG_<NAME>=DISABLED (etc.) overrides the code: a rollback without a code change."""
     entry = FLAG_REGISTRY.get(flag_name)
     if entry is None:
         return "DISABLED"
-    return entry[0]
+    override = (os.environ.get(f"FLAG_{flag_name}") or "").strip().upper()
+    return override if override in STATES else entry[0]
 
 
 def is_frozen(module_name: str) -> bool:

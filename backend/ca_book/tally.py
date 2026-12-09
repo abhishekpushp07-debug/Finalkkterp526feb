@@ -174,10 +174,13 @@ class Maker:
 
     def named(self, row):
         """A1: the named parts of a Govt receipt's other deduction, each to its own ledger (all in paise); [] = nothing named."""
-        doc = self.receipts.get(row["id"]) or {}
-        parts = [(key, paise(doc.get(field))) for key, field in (("labour_cess", "labour_cess"), ("royalty", "seigniorage_fee"), ("penalty", "time_extension_charge"))]
-        parts = [(key, p) for key, p in parts if p > 0]
-        return parts if parts and sum(p for _, p in parts) <= paise(row.get("other")) else []
+        doc, sign = self.receipts.get(row["id"]) or {}, 1
+        if row.get("record_type") == "receipt_reversal":   # a cancelled receipt reverses the named parts of its original
+            doc, sign = self.receipts.get(row.get("source_id")) or {}, -1
+        parts = [(key, sign * paise(doc.get(field))) for key, field in (("labour_cess", "labour_cess"), ("royalty", "seigniorage_fee"), ("penalty", "time_extension_charge"))]
+        parts = [(key, p) for key, p in parts if p]
+        named, other = sum(p for _, p in parts), paise(row.get("other"))
+        return parts if parts and all((p > 0) == (other > 0) for _, p in parts) and abs(named) <= abs(other) else []
 
     def legacy(self, head, row):
         """The pairs of this entry by the rules before A1/A2: a voucher sent with them stays 'in Tally', it is not shown as changed."""
@@ -255,7 +258,7 @@ class Maker:
         self.parties = {x["id"]: x for x in await find("parties", ids("party_id"), {"name": 1, "gstin": 1, "pan": 1})}
         self.loans = {x["id"]: x for x in await find("loans_v2", ids("loan_id"), {"lender_name": 1, "loan_no": 1})}
         self.bills = {x["id"]: x for x in await db.bills.find({"company_id": cid, "id": {"$in": ids("id", rows["bills"])}}, BILL_FIELDS).to_list(None)}
-        self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]), {"component": 1, "labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1})}
+        self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]) + ids("source_id", rows["govt"]), {"component": 1, "labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1})}
         self.offices, self.refunds = {office_id(cid, h): h for h in TAX_HEADS}, {source: h for h, source in REFUND_SOURCE.items()}
         self.fd_moves = {x["id"]: x for x in await find("fd_cash_movements", ids("id", rows["received"]), {"principal_returned": 1, "interest_received": 1})}
         self.sites = {s["id"]: s.get("name") or "" async for s in db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1})}

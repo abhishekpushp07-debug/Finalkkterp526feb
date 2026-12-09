@@ -1399,3 +1399,16 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Review iteration_6 fixes: batches limited to a CA's shared dates/sites (lens.of_any, tally_register.limits/fits); corrections only for rows in the viewed period/sites; confirm accepts Created + Altered; receipt form re-works RA GST from the picked % when gross changes.
 - Self-check scripts: /root/.lean/pockets/p_g3.py, p_t1.py … p_t6.py. ST7301 test data: batches 1–8, Day Book test upload, all 42 purchase vouchers 'Tally mein gayi'.
 
+
+## 2026-12-09 — Scale plan Phase 1 (10 lakh staff) + CA H1/H2/A1/A2 (Preview)
+- Safety net: golden figures + company isolation (`backend/tests/safety_net.py`), last run p5: money/status/leak/missing 0, isolation 481 probes 0 leaks.
+- LOADTEST: 200 throw-away companies (904,600 rows) made, ladder 1→200 run, then removed: 999,368 rows removed, 0 left (`test_reports/loadtest/cleanup_proof.json`).
+- Switches (backend/feature_flags.py, env FLAG_<NAME> overrides): ONE_TRIP_ACCESS_V1, READ_REPLAY_V1, FAIR_SHARE_V1, COMPANY_INDEXES_V1 ENABLED; REPORT_LANE_V1 CANARY (20%).
+- report_lane: each helper reply carries the request token; a late reply is dropped, never given to another request (review R-BUG-152).
+- scale_indexes.py: company_id index on 81 collections (full-scan requests 286 → 10).
+- Refund retry: Other Income keeps the same save key after an unclear failure; post-commit cleanup error no longer reads as a failed save.
+- Tally batch all-or-nothing: preparing → open / confirming → imported / cancelling → cancelled; half-done steps healed on next look (check_tally_atomic.py A–F).
+- H1 CA period: queued reversals only inside the CA's shared dates/sites. H2 'Entries dekho' on each batch + Excel (`/tally/batches/{id}/entries[/file]`, app + portal); a cancelled-then-resent voucher stays listed (register `batches`).
+- A2: Tax Office payments → 'Advance Tax / Income Tax Paid FY <fy>' / 'GST Electronic Cash Ledger', Income Tax / GST refunds the other way, section 'TDS / Tax jama aur refund'.
+- A1: Govt receipt Labour Cess, Royalty / Seigniorage, Penalty / Time Extension → own ledgers (cancel mirror reverses the same parts); vouchers already in Tally under the old rule stay 'in Tally' (legacy fingerprint).
+- Capacity evidence: `/app/memory/CAPACITY_2026-12.md`. Review: iteration_7 (28 findings; 4 fixed: 152, 154, 145, 153).
