@@ -43,3 +43,8 @@ Baad me:
 - Nayi site KKT ki bani → us site par Client company lagaiye; portal me apne aap aa jayegi.
 - Individuals (supplier / contractor / staff) apne aap aate hain jab unki entry KKT ki site par ho; sirf us site ki entries dikhti hain.
   Party par Client company sirf yeh tay karta hai ki **hamare staff** ka naam client ko dikhe ya "Other staff".
+
+## Preview test client for the billpe.com builder (2026-12-10)
+- ST7301 → **TEST billpe Preview Client** on **TEST P13 Photo Site**, website https://billpe.com, all 14 reports On, key revoked after the check
+  (owner presses Create key in Preview for the builder). Step-by-step: `docs/sitepe-client-portal-guide/PREVIEW_TO_LIVE.md`.
+- Re-check after Phase 1 speed/cache changes: `backend/tests/loadtest/check_client_portal_st7301.py` (writes only ST7301, nothing deleted): all passed.

@@ -2,6 +2,8 @@
 
 **For billpe.com: one button that opens SitePe's construction reports. You build only the button. SitePe shows everything else.**
 
+**Step by step (test in Preview first, then change 2 things for Live): [PREVIEW_TO_LIVE.md](PREVIEW_TO_LIVE.md)**
+
 ## Pipeline (3 steps)
 
 ```
