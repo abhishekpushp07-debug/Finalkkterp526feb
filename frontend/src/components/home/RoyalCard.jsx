@@ -28,7 +28,8 @@ const Edge = ({ id, box, path, edge }) => <svg className="royal-edge" width={box
 // Live figure line: a shimmer while it loads, then the number and what it is.
 const Figure = ({ testId, figure }) => <p className="royal-figure" data-testid={`${testId}-figure`}>
   {figure === 'loading' ? <span className="royal-skel" data-testid={`${testId}-figure-loading`} />
-    : <><b data-testid={`${testId}-figure-value`}>{figure.value}</b><span data-testid={`${testId}-figure-caption`}>{figure.caption}</span></>}</p>;
+    : <><b data-testid={`${testId}-figure-value`}>{figure.value}</b><span data-testid={`${testId}-figure-caption`}>{figure.caption}</span>
+      {figure.extra && <span className="royal-figure-extra" data-testid={`${testId}-figure-extra`}>{figure.extra}</span>}</>}</p>;
 
 export const RoyalCard = ({ testId, theme, tab, eyebrow, title, value, sub, cta, image, alt, onClick, figure, hero = false, delay = 0 }) => {
   const [ref, box] = useBox();

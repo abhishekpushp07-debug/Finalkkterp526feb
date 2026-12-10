@@ -21130,5 +21130,19 @@
     "owner": "DashboardPage",
     "line": 150,
     "code": "onClick={loadDashboard}"
+  },
+  "pages/OtherIncomePage.js:OtherIncomePage:Button:1b859e1fd4d3": {
+    "action": "create",
+    "file": "pages/OtherIncomePage.js",
+    "owner": "OtherIncomePage",
+    "line": 120,
+    "code": "onClick={() => { setEditId(null); setForm({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' }); setShowForm(true); }}"
+  },
+  "pages/OtherIncomePage.js:OtherIncomePage:button:4694c5d5fbc7": {
+    "permission": "operations.other_income.edit",
+    "file": "pages/OtherIncomePage.js",
+    "owner": "OtherIncomePage",
+    "line": 164,
+    "code": "onClick={() => startEdit(e)}"
   }
 }

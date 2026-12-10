@@ -591,15 +591,28 @@ async def full(run, rid, query):
     return section, table, rows
 
 
-def every_line(title, rows, want):
-    """want: id -> website position; every line of the pipeline = the website's line (bill, paid, status, balance)."""
-    seen = {}
+SHOW = 12   # Pocket 6: at most this many differing lines are named (party / site and amount)
+
+
+def every_line(title, rows, want, names=None):
+    """want: id -> website position; every line of the pipeline = the website's line (bill, paid, status, balance).
+    Each differing line is named with both amounts (R-BUG-242); a line missing, twice, or not on the website is named too."""
+    c, seen, wrong, same = kit.checked, {}, [], 0
     for r in rows:
         seen.setdefault(opened_id(r), []).append(r)
-    same = sum(1 for ident, w in want.items() if len(seen.get(ident) or []) == 1
-               and all(kit.near(seen[ident][0][key], round(w.get(src) or 0, 2)) for key, src, _ in FIG))
-    return [kit.checked(f"{title} · lines: pipeline = website (count)", len(rows), len(want)),
-            kit.checked(f"{title} · every line: Bill, Paid, Status, Balance = website", same, len(want))]
+    for ident, w in want.items():
+        got = seen.get(ident) or []
+        name = (got[0].get("name") if got else None) or (names or {}).get(ident) or ident
+        if len(got) != 1:
+            wrong.append(c(f"{title} · {name} · lines on the pipeline", len(got), 1, "Website par 1 line; pipeline par itni"))
+            continue
+        bad = [c(f"{title} · {name} · {label}", got[0][key], round(w.get(src) or 0, 2), "Farak: pipeline (client) vs website")
+               for key, src, label in FIG if not kit.near(got[0][key], round(w.get(src) or 0, 2))]
+        same += not bad
+        wrong += bad
+    wrong += [c(f"{title} · {r.get('name')} · line not on the website", 1, 0, "Pipeline par hai, website par nahi") for ident, rs in seen.items() if ident not in want for r in rs]
+    return [c(f"{title} · lines: pipeline = website (count)", len(rows), len(want)),
+            c(f"{title} · every line: Bill, Paid, Status, Balance = website", same, len(want))] + wrong[:SHOW]
 
 
 def tiles_of(section):
@@ -618,7 +631,7 @@ async def check_suppliers(run, reader):
     shown, c = [s for s in web.get("suppliers") or [] if s.get("rows")], kit.checked
     out = grand_lines("Supplier-wise", table, tiles_of(section), position([s["subtotal"] for s in shown]))
     out.append(c("Supplier-wise · website grand total = its suppliers added", round(web["grand_total"]["bill_total"], 2), money([s["subtotal"] for s in shown], "bill_total")))
-    out += every_line("Supplier-wise", rows, {str(s["supplier_id"]): s["subtotal"] for s in shown})
+    out += every_line("Supplier-wise", rows, {str(s["supplier_id"]): s["subtotal"] for s in shown}, {str(s["supplier_id"]): s["supplier_name"] for s in shown})
     out += [c(f"Suppliers party-wise = site-wise (website) · {label}", round(web["grand_total"][src] or 0, 2), round(other["grand_total"][src] or 0, 2))
             for _, src, label in FIG if src in web["grand_total"] and src in other["grand_total"]]
     return out
@@ -636,16 +649,20 @@ async def check_parties(run, reader):
     kinds = [k for k in web.get("party_types") or [] if k["party_type"] != "supplier" and k["party_type"] not in out_types]
     people, c = [i for k in kinds for i in k["individuals"] if i.get("rows")], kit.checked
     out = grand_lines("Party-wise (except suppliers)", table, tiles_of(section), position([i["subtotal"] for i in people]))
-    out += every_line("Party-wise (except suppliers)", rows, {str(i["party_id"]): i["subtotal"] for i in people})
+    out += every_line("Party-wise (except suppliers)", rows, {str(i["party_id"]): i["subtotal"] for i in people}, {str(i["party_id"]): i["party_name"] for i in people})
     types = next((x for x in section["blocks"] if x and x["type"] == "table" and x.get("title") == "Party types"), None)
     if types:
         want = {}
         for k in kinds:
             mine = [i["subtotal"] for i in k["individuals"] if i.get("rows")]
             if mine:
-                want[type_name(k["party_type"])] = money(mine, "bill_total")
-        same = sum(1 for r in types["rows"] if kit.near(r["bill"], want.get(r["type"])))
-        out.append(c("Party types · every type's Bill Value = its individuals added (website)", same, len(want)))
+                want[type_name(k["party_type"])] = position(mine)
+        got = {r["type"]: r for r in types["rows"]}
+        bad = [c(f"Party types · {name} · {label}", (got.get(name) or {}).get(key), w[src], "Farak: type ka jod vs uske individuals (website)")
+               for name, w in want.items() for key, src, label in FIG if not kit.near((got.get(name) or {}).get(key), w[src])]   # R-BUG-246: all four figures
+        out.append(c("Party types · every type's Bill, Paid, Status, Balance = its individuals added (website)",
+                     sum(1 for name, w in want.items() if all(kit.near((got.get(name) or {}).get(key), w[src]) for key, src, _ in FIG)), len(want)))
+        out += bad[:SHOW]
     return out
 
 
@@ -676,12 +693,12 @@ async def check_site_parties(run, reader):
     kept = [p for p in web.get("parties") or [] if (p.get("party_type") or "other") not in out_types]
     gone, c = [p for p in web.get("parties") or [] if (p.get("party_type") or "other") in out_types], kit.checked
     out = grand_lines("Site-wise parties", table, tiles_of(section), position(kept))
-    out.append(c("Site-wise parties · website grand total − left-out types = pipeline grand", round((web["grand_total"]["bill_total"] or 0) - money(gone, "bill_total"), 2),
-                 table["total"]["bill"]))
-    out += every_line("Site-wise parties", rows, {str(p["party_id"]): p for p in kept})
+    out += [c(f"Site-wise parties · website grand {label} − left-out types = pipeline grand", round((web["grand_total"][src] or 0) - money(gone, src), 2), table["total"][key])
+            for key, src, label in FIG]   # R-BUG-247: all four figures
+    out += every_line("Site-wise parties", rows, {str(p["party_id"]): p for p in kept}, {str(p["party_id"]): p["party_name"] for p in kept})
     sup = await reader.get("/api/simple-reports/company/supplier-aggregate", dates)
     rest = await reader.get("/api/simple-reports/company/party-individual-aggregate", dates)
-    for _, src, label in (FIG[0], FIG[3]):
+    for _, src, label in FIG:   # R-BUG-247: Paid and Status too
         out.append(c(f"Every party (website) = suppliers + other parties · {label}", round(web["grand_total"][src] or 0, 2),
                      round((sup["grand_total"][src] or 0) + (rest["grand_total"][src] or 0), 2)))
     return out

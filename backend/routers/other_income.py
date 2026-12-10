@@ -149,6 +149,25 @@ def may_touch(user: dict, entry: dict):
 
 # ═══ CRUD ═══
 
+SEEN_MSG = "Checking mein dekhi ja chuki entry delete nahi hoti, Edit se sahi kijiye"
+
+
+async def reviewed_ids(cid, entries):
+    """Pocket 1: entries seen in Checking even once (checked / flagged / rejected, the marker, or the review history): never deleted."""
+    seen = {e["id"] for e in entries if (e.get("checked_status") or "unchecked") != "unchecked" or e.get("ever_checked")}
+    rest = [e["id"] for e in entries if e["id"] not in seen]
+    if rest:
+        seen |= {r["entity_id"] async for r in db.verification_audit.find(
+            {"company_id": cid, "module": "other_income", "entity_id": {"$in": rest}, "result": "success"}, {"_id": 0, "entity_id": 1})}
+        rest = [i for i in rest if i not in seen]
+    if rest:
+        seen |= {r["entity_id"] async for r in db.audit_logs.find(
+            {"company_id": cid, "entity_type": "other_income", "entity_id": {"$in": rest}, "$or": [
+                {"before_data.checked_status": {"$nin": ["unchecked", None, ""]}}, {"after_data.checked_status": {"$nin": ["unchecked", None, ""]}}]},
+            {"_id": 0, "entity_id": 1})}
+    return seen
+
+
 @router.get("/entries")
 async def list_entries(site_id: Optional[str] = None, income_source: Optional[str] = None,
                        payment_mode: Optional[str] = None, date_from: Optional[str] = None,
@@ -169,7 +188,8 @@ async def list_entries(site_id: Optional[str] = None, income_source: Optional[st
     if max_amount: q.setdefault("total_amount", {})["$lte"] = max_amount
     total = await db.other_income.count_documents(q)
     entries = await db.other_income.find(q, {"_id": 0}).sort("income_date", 1 if oldest_first else -1).skip((page-1)*limit).limit(limit).to_list(limit)
-    return {"entries": entries, "total": total, "page": page}
+    seen = await reviewed_ids(user["company_id"], entries)
+    return {"entries": [{**e, "can_delete": e["id"] not in seen} for e in entries], "total": total, "page": page}
 
 @router.post("/entries")
 async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_user)):
@@ -253,8 +273,8 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         update["refund_fy"] = fy
     # A changed entry goes back to Checking, and whoever changed it is its maker now (he cannot check it himself).
     update.update(updated_at=_now(), updated_by=user["id"], checked_status="unchecked")
-    if before.get("checked_status") in ("checked", "flagged") or before.get("ever_checked"):
-        update["ever_checked"] = True   # R-BUG-222: an edit after Checking never makes it deletable
+    if (before.get("checked_status") or "unchecked") != "unchecked" or before.get("ever_checked"):
+        update["ever_checked"] = True   # R-BUG-222: an edit after Checking (checked / flagged / rejected) never makes it deletable
     await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]},
                                      {"$set": update, "$unset": {"checked_by": "", "checked_at": "", "opened_by": "", "first_opened_at": ""}})
     await create_audit_log(user["company_id"], "other_income", entry_id, "update", user["id"], user["name"], before_data=before, after_data={**before, **update})
@@ -266,11 +286,8 @@ async def delete_entry(entry_id: str, user: dict = Depends(get_current_user)):
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
     may_touch(user, before)
-    was = before.get("checked_status") in ("checked", "flagged") or before.get("ever_checked") or await db.audit_logs.find_one(
-        {"company_id": user["company_id"], "entity_type": "other_income", "entity_id": entry_id,
-         "$or": [{"before_data.checked_status": {"$in": ["checked", "flagged"]}}, {"after_data.checked_status": {"$in": ["checked", "flagged"]}}]}, {"_id": 1})
-    if was:   # R-BUG-222: checked income is corrected (edit -> Checking again), never removed
-        raise HTTPException(409, "Checked entry delete nahi hoti: 'Edit' se sahi kijiye, woh dobara Checking me jayegi")
+    if await reviewed_ids(user["company_id"], [before]):   # R-BUG-222: seen in Checking = corrected by Edit (back to Checking), never removed
+        raise HTTPException(409, SEEN_MSG)
     await db.other_income.delete_one({"id": entry_id, "company_id": user["company_id"]})
     await create_audit_log(user["company_id"], "other_income", entry_id, "delete", user["id"], user["name"], before_data=before)
     return {"message": "Entry deleted"}

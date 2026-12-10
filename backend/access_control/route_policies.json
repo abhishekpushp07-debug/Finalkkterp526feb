@@ -10270,5 +10270,21 @@
  "POST /api/ceo/speed-switch": {
   "kind": "platform",
   "endpoint": "routers.ceo.ceo_set_speed_switch"
+ },
+ "GET /api/govt-receipts/last-gst": {
+  "kind": "business",
+  "permission": "finance.receipt.view",
+  "legacy_permissions": [
+   "receipt_view"
+  ],
+  "module": "finance",
+  "feature": "receipt",
+  "action": "view",
+  "endpoint": "routers.transactions.last_receipt_gst"
+ },
+ "GET /api/home/revision": {
+  "kind": "self",
+  "endpoint": "routers.home_showcase.home_revision",
+  "note": "Plan Pocket 5: only the caller's own company save counter (a number, no figures); an open Dashboard polls it and reloads its figures when it moves. No new right."
  }
 }

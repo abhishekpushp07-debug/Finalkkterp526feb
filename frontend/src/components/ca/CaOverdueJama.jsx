@@ -25,6 +25,7 @@ export const CaOverdueJama = ({ source }) => {
       <p className="flex items-center gap-1.5"><CalendarX2 className="h-4 w-4" />
         <b data-testid="ca-overdue-jama-count">{data.count} jama overdue</b> · kul <b data-testid="ca-overdue-jama-total">{fmt(data.amount, 'rupee')}</b> · sabse purana {data.oldest_days} din (sirf jaankari)
       </p>
+      {data.amounts_upto && data.amounts_upto !== data.as_of && <p className="mt-0.5 text-[11px] text-rose-700" data-testid="ca-overdue-jama-upto">Rakam {data.amounts_upto} tak (share kiya period) · overdue aaj {data.as_of} ke hisaab se</p>}
       <ul className="mt-1.5 space-y-0.5 text-[11px] text-rose-800" data-testid="ca-overdue-jama-list">
         {data.rows.map((r, i) => (
           <li key={`${r.reference}-${i}`} data-testid={`ca-overdue-jama-row-${i}`}>{r.reference} ({r.kind}) · baaki <b>{fmt(r.amount, 'rupee')}</b> · {r.due_text}</li>

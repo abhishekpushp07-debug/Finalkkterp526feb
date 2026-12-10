@@ -21,6 +21,7 @@ import salary_tds
 from financial_access import salary_access
 from materialized_changes import on_source_change
 from payment_sources import salary_source, payment_bank, allocate_salary_cost
+from control_sources import today_ist
 from ledger_periods import validate_period
 from payroll_recoveries import period_end, component_total, recovery_total, prepare_recoveries, apply_recoveries, payroll_sites
 from supplier_settlement import money
@@ -431,8 +432,10 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
         update["remarks"] = req.remarks
     update.update({"updated_at": _now(), "revision": slip.get("revision", 1) + 1,
         "checked_status": "unchecked", "correction_reason": reason})
-    await db.salary_slips.update_one({"id": slip_id, "company_id": cid}, {"$set": update,
-        "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""}})
+    tds_was, tds_now = slip_option_amounts(slip)["salary_tds"], slip_option_amounts({**slip, **update})["salary_tds"]
+    change = {"$push": {"tds_changes": {"at": update["updated_at"], "day": today_ist(), "old": tds_was, "new": tds_now}}} if tds_was != tds_now else {}
+    await db.salary_slips.update_one({"id": slip_id, "company_id": cid}, {"$set": update,   # Pocket 3: CA/Tally books a TDS change on its own day
+        "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""}, **change})
     await create_audit_log(cid, "salary_slip", slip_id, "update", user["id"], user["name"], before_data=slip, after_data={**slip, **update})
     return {"message": "Slip updated"}
 

@@ -24,8 +24,10 @@ LINES = {
     "salary_tds_cut": ("Salary TDS kata (In Audit salary payment ke din; payment ulti ho to ulta)", "Salary kharcha jab TDS jama ho", "Salary kharcha / TDS Payable", "kharcha", -1),
     "salary_tds_jama": ("Salary TDS jama kiya", "Salary kharcha (TDS jama)", "TDS Payable kam", "kharcha", 1),
     "salary_tds_outside": ("Salary TDS: payment Audit me nahi", "Salary kharcha (business me)", "Journal nahi bana (payment Tally file me nahi)", "kharcha", 0),
+    "salary_tds_cash_part": ("Salary ki ek kist cash me (Audit ke bahar)", "Salary kharcha (business me)", "Tally me nahi; is slip ka TDS Journal bank kist par bana", "kharcha", 0),
     "tax_paid": ("Tax payment (Income Tax / GST)", "Kharcha 'Tax'", "Advance Tax / GST Cash (asset)", "kharcha", 1),
     "tax_refund": ("Tax refund (Income Tax / GST)", "Other income", "Advance Tax / GST Cash kam", "income", 1),
+    "other_income_cash": ("Other Income (cash, Audit ke bahar)", "Income (business me)", "Tally me nahi (cash / bina bank, Audit ke bahar)", "income", 1),
     "govt_cut": ("Govt receipt se TDS / GST kata", "Kharcha (us din)", "TDS / GST Receivable (asset)", "kharcha", 1),
     "govt_income": ("Govt receipt income (gross − retention − Time Extension rok)", "Income", "Department ledger (RA bill / Sales CA khud daalta hai)", "income", 1),
     "deduction_back": ("TDS / GST katauti wapas mili", "Income (us din)", "Receivable kam", "income", 1),
@@ -130,6 +132,11 @@ async def build(user, start, end, site_ids=None):
     match = await Match(user, start, end, site_ids).load()
     if match.tds_outside[0]:
         match.lines["salary_tds_outside"] = list(match.tds_outside)   # only shown: it moves no figure (sign 0)
+    cash_income = [r["amount"] for r in match.income_outside if paise(r.get("amount"))]
+    if cash_income:   # Pocket 4: cash / no-bank Other Income stays outside Audit
+        match.lines["other_income_cash"] = [len(cash_income), money(sum(cash_income))]
+    if match.tds_cash_part[0]:
+        match.lines["salary_tds_cash_part"] = list(match.tds_cash_part)   # Pocket 3: bank + cash in one period (only shown, sign 0)
     biz = await business_of(user, start, end, match.book.sites)
     tally_kharcha, tally_income = match.totals()
     lines, effect = [], {"kharcha": 0, "income": 0}

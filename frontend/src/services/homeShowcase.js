@@ -14,7 +14,8 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // Card id -> how its figure reads. `need` is the right of the page the figure comes from.
 export const FIGURES = {
   universal: { need: 'reports.simple_reports.view', pick: f => f.receipts && { value: shortInr(f.receipts.value), caption: `Govt receipts this FY (gross) · net ${shortInr(f.receipts.net)}` } },
-  insights: { need: 'reports.simple_reports.view', pick: f => f.expense && { value: shortInr(f.expense.value), caption: 'Total expense this FY · all heads' } },
+  insights: { need: 'reports.simple_reports.view', pick: f => f.expense && { value: shortInr(f.expense.value), caption: 'Total expense this FY · all heads',
+    extra: f.company_income ? `Company Other Income · ${shortInr(f.company_income.value)}` : null } },
   dues: { need: 'reports.dues_advance_book.view', pick: f => f.dues && { value: shortInr(f.dues.value), caption: `To pay · ${count(f.dues.count, 'individual', 'individuals')}` } },
   cash: { need: 'reports.cash_day_book.view', pick: f => f.cash && { value: shortInr(f.cash.value), caption: `Cash spent today · ${count(f.cash.entries, 'entry', 'entries')}` } },
 };

@@ -108,61 +108,100 @@ def banked(p):
     return bool(p.get("bank_account_id")) and not p.get("is_cash") and p.get("payment_mode") != "cash" and p.get("source_module") != "wallet_spend"
 
 
-async def sent_until(cid):
-    """The last day already in a Tally file sent to the CA (open / imported batches); '' when nothing is sent yet."""
-    rows = await db.ca_tally_batches.find({"company_id": cid, "state": {"$in": ["open", "confirming", "imported"]}}, {"_id": 0, "date_to": 1}).sort("date_to", -1).limit(1).to_list(1)
-    return rows[0]["date_to"] if rows else ""
+async def sent_batches(cid):
+    """The Tally files already given to the CA (open / confirming / imported): their period, sites and when each was made."""
+    return await db.ca_tally_batches.find({"company_id": cid, "state": {"$in": ["open", "confirming", "imported"]}},
+                                          {"_id": 0, "date_from": 1, "date_to": 1, "site_ids": 1, "created_at": 1}).to_list(None)
+
+
+def sent_before(batches, day, moment, sites):
+    """Pocket 3 (R-BUG-213/229): was a file holding this day, for one of these sites, already with the CA at that moment? (that month's own
+    batch, never the whole company's latest; decided by when things were entered, so a later read never moves a Journal)"""
+    return any(b["date_from"] <= day <= b["date_to"] and str(b.get("created_at") or "") < str(moment or "")
+               and (not b.get("site_ids") or not sites or set(b["site_ids"]) & sites) for b in batches)
 
 
 async def tds_events(cid, start, end):
     """Plan 10 Dec, Section 192 (TDS is cut on the actual payment): each slip's Salary TDS follows its In Audit (bank) payouts in the order they
     were entered. The first live payout books it on its own day; a later-entered payout dated earlier never moves it. When the booked payout is
     reversed: an opposite Journal on the reversal day, and if another live payout remains, a new Journal on that payout's day (on the reversal
-    day when that day is already in a file sent to the CA). With no live payout left, the next one books it again the same way.
-    Returns ({slip: [(day, +1 / -1, n)]}, {slip: day of its first cash / outside-Audit payout in the period when no Journal falls in the period})."""
+    day when that payout's own batch was already with the CA). With no live payout left, the next one books it again the same way.
+    Pocket 3: a TDS change after the booked Journal went to the CA = an opposite Journal of the old amount and a new one of the new amount on
+    the change day (the sent Journal never changes); before it went, the Journal simply carries the new amount.
+    Returns ({slip: [(day, +1 / -1, n, amount)]}, {slip: day of its first cash payout when no Journal falls in the period},
+             {slip: cash paid in the period when a bank Journal also falls in it})."""
     from rejected_rule import counting
-    base = counting({"company_id": cid, "slip_id": {"$nin": [None, ""]}, "payment_date": {"$lte": end}})
-    slips = await db.salary_payments.distinct("slip_id", {**base, "payment_date": {"$gte": start, "$lte": end}})
+    base = counting({"company_id": cid, "slip_id": {"$nin": [None, ""]}})
+    slips = set(await db.salary_payments.distinct("slip_id", {**base, "payment_date": {"$gte": start, "$lte": end}}))
+    slips |= set(await db.salary_slips.distinct("id", {"company_id": cid, "tds_changes.day": {"$gte": start, "$lte": end}}))
     if not slips:
-        return {}, {}
-    pays = await db.salary_payments.find({**base, "slip_id": {"$in": slips}}, {"_id": 0, "id": 1, "slip_id": 1, "payment_date": 1, "amount": 1, "created_at": 1,
-                                                                             "reverses_salary_payment_id": 1, "source_payment_id": 1, "bank_account_id": 1,
-                                                                             "payment_mode": 1}).to_list(None)
+        return {}, {}, {}
+    import salary_tds
+    docs = {s["id"]: s async for s in db.salary_slips.find({"company_id": cid, "id": {"$in": list(slips)}},
+                                                            {**salary_tds.SLIP_FIELDS, "site_costs": 1, "tds_changes": 1})}
+    pays = await db.salary_payments.find({**base, "slip_id": {"$in": list(slips)}}, {"_id": 0, "id": 1, "slip_id": 1, "payment_date": 1, "amount": 1,
+                                                                                    "created_at": 1, "reverses_salary_payment_id": 1, "source_payment_id": 1,
+                                                                                    "bank_account_id": 1, "payment_mode": 1}).to_list(None)
     mains = {m["id"]: m for m in await db.payments.find({"company_id": cid, "id": {"$in": [x["source_payment_id"] for x in pays if x.get("source_payment_id")]}},
                                                         {"_id": 0, "id": 1, "bank_account_id": 1, "is_cash": 1, "source_module": 1}).to_list(None)}
     audit = {x["id"]: banked(mains.get(x.get("source_payment_id")) or x) for x in pays}
-    sent = await sent_until(cid)
-    events, outside, walk = {}, {}, {}
-    for x in sorted(pays, key=lambda x: (str(x.get("created_at") or x["payment_date"]), x["payment_date"], x["id"])):
-        walk.setdefault(x["slip_id"], []).append(x)
+    batches = await sent_batches(cid)
+    walk = {}
+    for x in pays:   # the slip's history in the order it was entered: payouts, reversals and TDS changes
+        walk.setdefault(x["slip_id"], []).append((str(x.get("created_at") or x["payment_date"]), x["payment_date"], x["id"], x))
+    for sid, s in docs.items():
+        for c in s.get("tds_changes") or []:
+            walk.setdefault(sid, []).append((str(c.get("at") or ""), c.get("day") or "", f"tds-{c.get('at')}", {"change": c}))
+    events, outside, part = {}, {}, {}
     for slip, rows in walk.items():
-        live, anchor, off, out, cash = {}, None, None, [], []
-        for x in rows:
+        s = docs.get(slip) or {}
+        changes = s.get("tds_changes") or []
+        tds = money(changes[0].get("old") or 0) if changes else money(salary_tds.slip_tds(s) if s else 0)
+        sites = {c["site_id"] for c in s.get("site_costs") or [] if c.get("site_id")} | ({s["site_id"]} if s.get("site_id") else set())
+        live, anchor, off, out, cash, booked = {}, None, None, [], [], None   # booked = index in out of the live Journal
+        for moment, _, _, x in sorted(rows, key=lambda r: r[:3]):
+            if "change" in x:
+                c = x["change"]
+                if booked is not None and money(c.get("new") or 0) != out[booked][3]:
+                    day0 = out[booked][0]
+                    if sent_before(batches, day0, moment, sites):   # with the CA already: opposite of the old, new of the new, on the change day
+                        out.append((c["day"], -1, len(out), out[booked][3]))
+                        out.append((c["day"], 1, len(out), money(c.get("new") or 0)))
+                        booked = len(out) - 1
+                    else:
+                        out[booked] = (day0, 1, out[booked][2], money(c.get("new") or 0))
+                tds = money(c.get("new") or 0)
+                continue
             day = x["payment_date"]
             if money(x.get("amount") or 0) > 0:
                 if not audit[x["id"]]:
                     if start <= day <= end:
-                        cash.append(day)
+                        cash.append((day, money(x.get("amount") or 0)))
                     continue
                 live[x["id"]] = day
                 if anchor is None:
                     anchor = x["id"]
-                    out.append((day if not off or day > sent else max(day, off), 1, len(out)))
+                    out.append((day if not off or not sent_before(batches, day, moment, sites) else max(day, off), 1, len(out), tds))
+                    booked = len(out) - 1
             elif x.get("reverses_salary_payment_id") in live:
                 gone = x["reverses_salary_payment_id"]
                 live.pop(gone)
                 if gone != anchor:
                     continue
-                out.append((day, -1, len(out)))
-                anchor, off = None, day
-                if live:   # R-BUG-193: another live payout books it again, on its own day unless that day is already with the CA
+                out.append((day, -1, len(out), out[booked][3]))
+                anchor, off, booked = None, day, None
+                if live:   # R-BUG-193: another live payout books it again, on its own day unless its own batch is already with the CA
                     anchor, again = min(live.items(), key=lambda kv: (kv[1], kv[0]))
-                    out.append((again if again > sent else day, 1, len(out)))
+                    out.append((again if not sent_before(batches, again, moment, sites) else day, 1, len(out), tds))
+                    booked = len(out) - 1
+        out = [e for e in out if e[3]]   # a zero-TDS Journal is no Journal
         if out:
             events[slip] = out
-        if cash and not any(start <= d <= end for d, _, _ in out):   # R-BUG-205: a cash payout whose TDS Journal is not in this period
-            outside[slip] = min(cash)
-    return events, outside
+        if cash and not any(start <= d <= end for d, *_ in out):   # R-BUG-205: a cash payout whose TDS Journal is not in this period
+            outside[slip] = min(d for d, _ in cash)
+        elif cash:   # Pocket 3: bank and cash in the same period: the Journal is on the bank payout, the cash part is explained in Milaan
+            part[slip] = money(sum(a for _, a in cash))
+    return events, outside, part
 
 
 class Maker:
@@ -173,6 +212,7 @@ class Maker:
         self.ledgers, self.vouchers, self.skipped = {}, [], []
         self.skip_reason, self.extra_types = {}, set()   # T4: why a sent entry cannot be posted now; reversal voucher types
         self.tds_outside = [0, 0.0]   # plan 10 Dec: slips with Salary TDS paid in the period only outside Audit (no Journal): count, amount
+        self.tds_cash_part = [0, 0.0]   # Pocket 3: slips paid by bank AND cash in the period: count, cash paid (the Journal is on the bank payout)
 
     # ── ledgers ───────────────────────────────────────────────────────────────
 
@@ -371,6 +411,7 @@ class Maker:
         data = await book.rows(USED)
         rows = {key: [r for r in group if r["audit"]] for key, group in data.items()}
         self.outcome, self.not_audit = {}, {self.vid(key, r) for key, group in data.items() for r in group if not r["audit"]}
+        self.income_outside = [r for r in data.get("received") or [] if not r["audit"] and r.get("kind") == "Other income"]
         every = [r for group in rows.values() for r in group]
         ids = lambda field, group=every: list({r[field] for r in group if r.get(field)})  # noqa: E731
         find = lambda coll, wanted, fields: db[coll].find({"company_id": cid, "id": {"$in": wanted}}, {"_id": 0, "id": 1, **fields}).to_list(None)  # noqa: E731
@@ -421,29 +462,31 @@ class Maker:
         from rejected_rule import counting
         if flag_state("SALARY_TDS_TALLY_V1") != "ENABLED":
             return []
-        events, outside = await tds_events(self.cid, self.start, self.end)
-        if not events and not outside:
+        events, outside, part = await tds_events(self.cid, self.start, self.end)
+        if not events and not outside and not part:
             return []
         sites = self.book.sites
-        query = counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "deductions.code": "salary_tds", "id": {"$in": list(events) + list(outside)},
+        query = counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "deductions.code": "salary_tds", "id": {"$in": list(events) + list(outside) + list(part)},
                           **({"$or": [{"site_id": {"$in": sites}}, {"site_costs.site_id": {"$in": sites}}]} if sites else {})})
         out = []
         for s in await db.salary_slips.find(query, {**salary_tds.SLIP_FIELDS, "site_costs": 1}).to_list(None):
-            tds = salary_tds.slip_tds(s)
-            if not tds > 0:
-                continue
             number = f"STDS-{s['month']}-{s['id'].replace('-', '')[:12]}"   # one number per slip (two staff in a month never clash)
-            split = site_shares(paise(tds), s.get("site_costs"))   # a multi-site slip: each site gets its own share (a CA of one site sees only that)
-            shares = [(sid, p / 100, f"-{sid}", f"-{i + 1}") for i, (sid, p) in enumerate(split)] if split else [(s.get("site_id"), tds, "", "")]
-            shares = [x for x in shares if not sites or x[0] in sites]
+
+            def shares(amount):   # a multi-site slip: each site gets its own share (a CA of one site sees only that)
+                split = site_shares(paise(amount), s.get("site_costs"))
+                rows = [(sid, p / 100, f"-{sid}", f"-{i + 1}") for i, (sid, p) in enumerate(split)] if split else [(s.get("site_id"), amount, "", "")]
+                return [x for x in rows if not sites or x[0] in sites]
             if s["id"] in outside:
-                for _, amount, _, _ in shares:
+                for _, amount, _, _ in shares(salary_tds.slip_tds(s)):
                     self.tds_outside[0], self.tds_outside[1] = self.tds_outside[0] + 1, self.tds_outside[1] + amount
-            for day, sign, n in events.get(s["id"], []):
+            if s["id"] in part:   # Pocket 3: bank + cash in one period: the cash part is only explained (moves no figure)
+                for _, amount, _, _ in shares(part[s["id"]]):
+                    self.tds_cash_part[0], self.tds_cash_part[1] = self.tds_cash_part[0] + 1, money(self.tds_cash_part[1] + amount)
+            for day, sign, n, value in events.get(s["id"], []):
                 if not self.start <= day <= self.end:
                     continue
                 again = f"-{'U' if sign < 0 else 'A'}{n}" if n else ""   # later Journals of the same slip: U = reversed, A = booked again
-                for sid, amount, rid, cut in shares:
+                for sid, amount, rid, cut in shares(value):
                     out.append(("salary", {"id": f"tdscut-{s['id']}{f'-{n}' if n else ''}{rid}", "head": "salary", "audit": True, "date": day,
                                            "ref": f"{number}{again}{cut}", "kind": "Salary TDS cut" if sign > 0 else "Salary TDS cut reversed", "mode": "",
                                            "detail": salary_tds.month_label(s["month"]) + ("" if sign > 0 else " (payment ulti hui)"), "name": s.get("staff_name") or "",
@@ -467,9 +510,10 @@ class Maker:
         slip_of = {x.get("source_payment_id") or x["id"]: x["slip_id"] for x in links} | {x["id"]: x["slip_id"] for x in links}
         costs = {s["id"]: s.get("site_costs") async for s in db.salary_slips.find({"company_id": cid, "id": {"$in": list(set(slip_of.values()))}, "site_costs.1": {"$exists": True}},
                                                                                   {"_id": 0, "id": 1, "site_costs": 1})}
+        running = await self.running_shares(costs)
         keep, mine = [], {id(r) for r in paid}
         for r in rows["salary"]:
-            split = site_shares(paise(r["amount"]), costs.get(slip_of.get(r["id"]))) if id(r) in mine else None
+            split = (running.get(r["id"]) or site_shares(paise(r["amount"]), costs.get(slip_of.get(r["id"])))) if id(r) in mine else None
             if not split:
                 keep.append(r)
                 continue
@@ -480,6 +524,37 @@ class Maker:
                     keep.append({**r, "id": r["id"] if sid == own else f"{r['id']}-{sid}", "site_id": sid, "amount": money(p / 100), "site_share": True,
                                  "ref": ref if sid == own else f"{ref[:36]}-S{i + 1}"})
         rows["salary"] = keep
+
+    async def running_shares(self, costs):
+        """Pocket 3 (R-BUG-197): a multi-site slip's payments split on the slip's running paid total, exactly like the staff ledger
+        (payment_sources.running_payout_split), so every instalment's site shares match it to the paisa. payment id -> [(site, paise)]."""
+        from fastapi import HTTPException
+        from payment_sources import running_payout_split
+        from rejected_rule import counting
+        if not costs:
+            return {}
+        pays = await db.payments.find(counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "payment_type": "staff_salary",
+                                                "source_salary_slip_id": {"$in": list(costs)}}),
+                                      {"_id": 0, "id": 1, "amount": 1, "payment_date": 1, "created_at": 1, "source_salary_slip_id": 1,
+                                       "source_salary_payment_id": 1}).to_list(None)
+        own = {x["id"]: x.get("site_costs") async for x in db.salary_payments.find(
+            {"company_id": self.cid, "id": {"$in": [p["source_salary_payment_id"] for p in pays if p.get("source_salary_payment_id")]}}, {"_id": 0, "id": 1, "site_costs": 1})}
+        out = {}
+        for slip, slip_costs in costs.items():
+            rows = [{**p, "amount": money(p.get("amount") or 0), "site_costs": own.get(p.get("source_salary_payment_id")) or slip_costs}
+                    for p in pays if p["source_salary_slip_id"] == slip]
+            try:
+                split = running_payout_split(rows)
+            except HTTPException:   # a slip without valid site allocations keeps the plain split
+                continue
+            payout_of = {p["id"]: p.get("source_salary_payment_id") for p in rows}
+            for pid, parts in split.items():
+                cents = [(sid, paise(v)) for sid, v in parts if paise(v)]
+                if len(cents) > 1:
+                    out[pid] = cents
+                    if payout_of.get(pid):   # the same line read by its payroll payout id
+                        out[payout_of[pid]] = cents
+        return out
 
     async def salary_elsewhere(self):
         """A site CA: salary payments of a slip whose cost is shared with one of their sites, on whatever site booked (each kept like the Book does)."""

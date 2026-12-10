@@ -16,7 +16,9 @@ async def insights(user):
     from routers.reports_simple import company_detailed_analysis
     d = await company_detailed_analysis(date_from=None, date_to=None, site_ids=None, party_types=None, include_office="true", view=None, user=user)
     k = {x.get("drilldown_type"): x.get("value") for x in d["kpis"]}
-    return d["period"], k
+    total = next((x for x in d["kpis"] if x.get("drilldown_type") == "income_total"), {})
+    own = [r["value"] for s in ((total.get("details") or {}).get("extra_sections") or []) if str(s.get("title")).startswith("Company ki apni") for r in s["rows"]]
+    return d["period"], k, (own[0] if own else 0)
 
 
 async def dues(user):
@@ -70,8 +72,10 @@ async def _figures(user):
             done[name] = None
     out = {"receipts": None, "expense": None, "dues": done.get("dues"), "cash": done.get("cash")}
     if done.get("insights"):
-        period, k = done["insights"]
+        period, k, own = done["insights"]
         out["expense"] = {"value": k.get("cost_total_expense"), **period}
+        if boss or user.get("is_admin") or not user.get("assigned_site_ids"):   # Pocket 4: company's own Other Income, only for whole-company people
+            out["company_income"] = {"value": own, **period}
         if boss:   # the Universal card is the owner's and Super Admin's only
             out["receipts"] = {"value": k.get("revenue_gross"), "net": k.get("revenue_net"), **period}
     return out

@@ -9,8 +9,9 @@ from rejected_rule import counting
 from supplier_settlement import money
 
 
-async def jama_rows(cid, site_ids, end):
-    """One row per jama with money still to come back on `end`: given, wapas aaya, baaki (reversed jama is cancelled)."""
+async def jama_rows(cid, site_ids, end, clock=None):
+    """One row per jama with money still to come back on `end`: given, wapas aaya, baaki (reversed jama is cancelled).
+    `clock`: the day overdue is counted on (Pocket 7: a CA link counts amounts to its shared end, overdue as of today)."""
     deposits = await db.payments.find(counting({"company_id": cid, "payment_purpose": "deposit", "source_module": {"$in": list(OWN_SOURCES)},
         "amount": {"$gt": 0}, "payment_date": {"$lte": end}, "site_id": {"$in": site_ids}}),
         {"_id": 0, "id": 1, "payment_no": 1, "payment_date": 1, "amount": 1, "site_id": 1, "party_id": 1, "party_type": 1,
@@ -31,7 +32,7 @@ async def jama_rows(cid, site_ids, end):
         {"company_id": cid, "id": {"$in": list({d["party_id"] for d in deposits})}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)}
     types = {t["code"]: t.get("label") or t["code"] for t in await db.party_types.find({"company_id": cid}, {"_id": 0, "code": 1, "label": 1}).to_list(None)}
     from deposit_return import standing, today_ist
-    as_of, rows = min(end, today_ist()), []
+    as_of, rows = clock or min(end, today_ist()), []
     for d in sorted(deposits, key=lambda d: (d["payment_date"], d.get("payment_no") or "")):
         left = money(d["amount"] - returned[d["id"]] - kept.get(d["id"], 0))
         if d["id"] in reversed_ or left <= 0:

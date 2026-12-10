@@ -40,9 +40,21 @@ def name_of(page, ext):
     return re.sub(r"[^A-Za-z0-9_-]+", "_", page.get("title") or "report").strip("_")[:60] + f".{ext}"
 
 
+def summary(page):
+    """The headline tiles the client sees above the tables (R-BUG-234: e.g. Current Status 'Recognised Income', 'Active Sites')."""
+    return [(b.get("title") or "", t.get("label") or "", t.get("value"), t.get("sub") or "")
+            for b in page.get("blocks") or [] if b and b.get("type") == "tiles" for t in b.get("items") or []]
+
+
 def xlsx(page):
     book = Workbook()
     book.remove(book.active)
+    tiles = summary(page)
+    if tiles:
+        sheet = book.create_sheet("Summary")
+        sheet.append(["Section", "Figure", "Value", "Detail"])
+        for head, label, value, sub in tiles:
+            sheet.append([head, label, value if isinstance(value, (int, float)) else cell(value, ""), sub])
     for index, t in enumerate(tables(page) or [{"title": page.get("title"), "columns": [], "rows": []}]):
         sheet = book.create_sheet(re.sub(r"[\[\]:*?/\\]", " ", f"{index + 1} {t.get('title') or 'Table'}")[:31])
         cols = t.get("columns") or []

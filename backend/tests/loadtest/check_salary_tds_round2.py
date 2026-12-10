@@ -64,17 +64,17 @@ async def main():
         out["2 bank on D1 then cash on D3: the D3 Milaan shows 'payment Audit me nahi'"] = (cash.status_code, bool(line) and line["count"] >= 1)
         a = (await post("/api/salary-v2/payments", pay(z, D1, 300))).json()
         await post("/api/salary-v2/payments", pay(z, D1, 200))
-        real = tally.sent_until
+        real = tally.sent_batches
 
-        async def sent(_cid):
-            return D2   # as if a file up to D2 is already with the CA
-        tally.sent_until = sent
+        async def sent(_cid):   # as if a file up to D2 (all sites) went to the CA long before
+            return [{"date_from": "2000-01-01", "date_to": D2, "site_ids": None, "created_at": "2000-01-01T00:00:00+00:00"}]
+        tally.sent_batches = sent
         try:
             pid = (a.get("payment") or {}).get("id") or db.salary_payments.find_one({"company_id": c["id"], "slip_id": z["id"], "payment_date": D1}, sort=[("created_at", 1)])["id"]
             rv = await post(f"/api/salary-v2/payments/{pid}/reverse", {"reversal_date": D3, "reason": "TDS round 2: galat payment"})
             got = cuts(await maker_peek.maker(), z["id"])
         finally:
-            tally.sent_until = real
+            tally.sent_batches = real
         t = round(salary_tds.slip_tds(z), 2)
         out["3 first of two reversed, other's day already sent: opposite + new both on the reversal day"] = (rv.status_code, got == sorted([(D1, t), (D3, -t), (D3, t)]))
     costs = [{"site_id": "a", "allocation_pct": 60}, {"site_id": "b", "allocation_pct": 39}, {"site_id": "c", "allocation_pct": 1}]

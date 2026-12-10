@@ -109,10 +109,10 @@ async def overdue(user, site_ids=None, party_id=None):
         sites = [s for s in sites if s in set(shared)]
     lens = of_any(user) or {}
     lo, hi = lens.get("date_from") or "", lens.get("date_to") or "9999"   # R-BUG-216: a CA link sees only jama of its shared period
-    upto = min(today_ist(), hi)   # R-BUG-231: refunds after the shared period never show through the link
-    rows = [r for r in await jama_rows(user["company_id"], sites, upto) if r["due_state"] == "overdue" and (not party_id or r["party_id"] == party_id)
+    upto = min(today_ist(), hi)   # R-BUG-231: refunds after the shared period never show through the link; R-BUG-249: overdue still counted as of today
+    rows = [r for r in await jama_rows(user["company_id"], sites, upto, today_ist()) if r["due_state"] == "overdue" and (not party_id or r["party_id"] == party_id)
             and lo <= (r["date"] or "") <= hi]
     rows.sort(key=lambda r: (-r["overdue_days"], r["date"]))
     return {"count": len(rows), "amount": money(sum(r["amount"] for r in rows)), "oldest_days": rows[0]["overdue_days"] if rows else 0,
-            "as_of": today_ist(), "rows": [{k: r[k] for k in ("source_id", "reference", "party", "party_id", "kind", "date", "expected_return_date",
+            "as_of": today_ist(), "amounts_upto": upto, "rows": [{k: r[k] for k in ("source_id", "reference", "party", "party_id", "kind", "date", "expected_return_date",
                                                               "overdue_days", "due_text", "amount", "site_id")} for r in rows[:50]]}

@@ -110,7 +110,7 @@ async def portal_preview(client_id: str, request: Request, user: dict = Depends(
 async def portal_check(client_id: str, request: Request, user: dict = Depends(staff)):
     need_boss(user)
     result = await checker.check_client(request.app, user["company_id"], client_id, f"Owner · {user.get('name') or ''}")
-    return {"message": "Check: sab theek" if result["ok"] else "Check: kuch report me dikkat", "check": result}
+    return {"message": result.get("message") or ("Check: sab theek" if result["ok"] else "Check: kuch report me dikkat"), "check": result}
 
 
 @router.get("/admin/clients/{client_id}/logo")

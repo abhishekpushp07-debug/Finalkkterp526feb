@@ -1,0 +1,4 @@
+[
+ {"match": ["pages/OtherIncomePage.js", "startEdit(e)"], "decision": {"permission": "operations.other_income.edit"}},
+ {"match": ["pages/OtherIncomePage.js", "setEditId(null); setForm("], "decision": {"action": "create"}}
+]

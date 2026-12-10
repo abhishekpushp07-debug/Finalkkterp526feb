@@ -234,6 +234,7 @@ export const receiptAPI = {
   reverseEvent: (id, eventId, data) => api.post(`${API}/govt-receipts/${id}/events/${eventId}/reverse`, data),
   reverse: (id, data) => api.post(`${API}/govt-receipts/${id}/reverse`, data),
   getReceipts: (params) => api.get(`${API}/govt-receipts`, { params }),
+  lastGst: (siteId) => api.get(`${API}/govt-receipts/last-gst`, { params: { site_id: siteId } }),
   createReceipt: (data) => api.post(`${API}/govt-receipts`, data),
   updateReceipt: (id, data) => api.put(`${API}/govt-receipts/${id}`, data),
 };

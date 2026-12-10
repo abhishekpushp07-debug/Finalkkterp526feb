@@ -98,7 +98,10 @@ const ReceiptFormPage = () => {
   };
   // R-BUG-131/203: a site's GST way + % come only from that site's last SAVED receipt (never an unsaved choice on this device);
   // the form's own gross stays the money that came in, re-worked at that site's %.
+  const latest = useRef({});
+  latest.current = { formData, gstMode, added, insideRate };   // R-BUG-221: a late site answer works on what is on screen now
   const applySiteGst = memo => {
+    const { formData, gstMode, added, insideRate } = latest.current;
     const g = Number(formData.gross_amount) || 0, t = Number(formData.ra_bill_gst) || 0;
     if (!memo?.rate) {   // a site with no saved % starts clean, never on the previous site's %
       setInsideRate(null);
@@ -118,16 +121,19 @@ const ReceiptFormPage = () => {
     setGstMode('inside');
     setAdded({ base: '', rate: null });
     setInsideRate(memo.rate);
-    if (g > 0) setFormData(f => ({ ...f, ra_bill_gst: String(r2((g * memo.rate) / (100 + memo.rate))) }));
+    setFormData(f => (Number(f.gross_amount) > 0 ? { ...f, ra_bill_gst: String(r2((Number(f.gross_amount) * memo.rate) / (100 + memo.rate))) } : f));
   };
   useEffect(() => {
     if (editId || !formData.site_id) return undefined;
     let live = true;
     touched.current = false;
-    receiptAPI.getReceipts({ site_id: formData.site_id, limit: 10, include_total: false }).then(({ data }) => {
-      const last = (data.receipts || []).find(r => r.ra_gst_rate && (r.record_type || 'original') === 'original' && r.checked_status !== 'rejected');
-      if (live && !touched.current) applySiteGst(last ? { mode: last.ra_gst_mode || 'inside', rate: last.ra_gst_rate } : null);
-    }).catch(() => {});
+    applySiteGst(null);   // R-BUG-131: the previous site's GST never stays while this site's is asked
+    const none = () => toast.info('Is site ki pichhli GST nahi mili, khud chuniye');
+    receiptAPI.lastGst(formData.site_id).then(({ data }) => {   // R-BUG-225: the last SAVED receipt of this site
+      if (!live || touched.current) return;
+      if (data?.rate) applySiteGst({ mode: data.mode || 'inside', rate: data.rate });
+      else none();
+    }).catch(() => { if (live && !touched.current) toast.error('Is site ki GST load nahi hui: GST khud chuniye'); });
     return () => { live = false; };
   }, [formData.site_id, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 

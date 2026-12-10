@@ -26,6 +26,8 @@ export const RoyalStyles = () => <style>{`
   .royal-title { margin: 0; font-family: 'Inter', ${FONT_SANS}; font-weight: 400; font-size: clamp(30px, 2.7vw, 38px); line-height: 1.04; letter-spacing: -0.035em; overflow-wrap: anywhere; }
   .royal-figure { margin: 2px 0 0; height: 45px; max-width: 100%; display: flex; flex-direction: column; gap: 3px; }
   .royal-hero .royal-figure { height: 51px; }
+  .royal-figure:has(.royal-figure-extra) { height: auto; min-height: 45px; }
+  .royal-figure span.royal-figure-extra { color: rgba(253,230,138,0.85); }
   .royal-figure b { font-family: 'Inter', ${FONT_SANS}; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF; font-variant-numeric: tabular-nums; line-height: 26px; }
   .royal-hero .royal-figure b { font-size: 30px; line-height: 32px; }
   .royal-figure span { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .04em; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

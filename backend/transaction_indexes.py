@@ -46,6 +46,9 @@ def transaction_index_specs():
                                             partialFilterExpression={field: {"$type": "string"}}))
     specs["payments"].append(IndexModel([("company_id", 1), ("source_salary_slip_id", 1), ("payment_date", 1)],   # R-BUG-210
         name="payments_salary_slip_date", partialFilterExpression={"source_salary_slip_id": {"$type": "string"}}))
+    # Pocket 1: "seen in Checking?" reads an entry's review history (delete guard + list) without scanning the company's history
+    specs["audit_logs"] = [IndexModel([("company_id", 1), ("entity_type", 1), ("entity_id", 1), ("created_at", -1)], name="audit_co_entity_date")]
+    specs["verification_audit"] = [IndexModel([("company_id", 1), ("module", 1), ("entity_id", 1)], name="verification_by_entry")]
     specs["stock_transactions"] = [
         IndexModel([("company_id", 1), ("id", 1)], unique=True, name="stock_txn_tenant_id"),
         IndexModel([("company_id", 1), ("source_bill_id", 1)], name="stock_txn_bill_source"),

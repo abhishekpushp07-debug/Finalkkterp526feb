@@ -21,6 +21,7 @@ from .door import DOOR, session_user
 from .store import LIVE, clients, history, now, portal_of, sessions, switch
 
 logger = logging.getLogger(__name__)
+NO_TICKS = "Check nahi hua: is client ki koi report chuni nahi gayi. Pehle 'Reports' me kam se kam ek report On kijiye, phir Run check."
 REASONS = ("Aam wajah: jis staff ki salary client ki site aur doosri site me bati hai uski slip client ki list me nahi; "
            "bina-site entry (opening, bina site advance) client ko nahi; Factory Cash Wallet ki entry client ko nahi; bahar ki site ka transfer.")
 
@@ -129,6 +130,10 @@ async def check_client(app, cid, client_id, by="Check"):
     if not client:
         raise HTTPException(404, "Client company nahi mili")
     ticks = [r for r in portal_of(client)["reports"] if r in ready.READY]
+    if not ticks:   # R-BUG-235: nothing chosen is never a passed check
+        result = {"at": now(), "by": by, "ok": False, "reports": [], "reasons": REASONS, "message": NO_TICKS}
+        await raw_db.client_companies.update_one({"company_id": cid, "id": client_id}, {"$set": {"portal.check": result}})
+        return result
     request, user, sid = await client_reader(app, cid, client_id)
     lens = await guard.lens_for(cid, client_id, user["assigned_site_ids"], ready.opened(ticks))
     out = []

@@ -18,6 +18,7 @@ import { RetentionDueCard } from '../components/home/RetentionDueCard';
 import { JamaOverdueCard } from '../components/home/JamaOverdueCard';
 import { canVisitPage } from '../services/pagePolicies';
 import { useDirectBill } from '../hooks/useDirectBill';
+import { useRevisionWatch } from '../hooks/useRevisionWatch';
 import { daysAgoIST, todayIST } from '../utils/istDate';
 
 // Phase 2: Charts lazy-loaded (recharts 403KB chunk deferred until needed)
@@ -67,9 +68,12 @@ const DashboardPage = () => {
 
   const busy = useRef(false);
   const waiting = useRef(false);
-  const loadDashboard = useCallback(async () => {
+  const loadSeq = useRef(0);
+  const [fresh, setFresh] = useState(0);   // Pocket 5: moves when another user's save is seen; the showcase and alert cards read again
+  const loadDashboard = useCallback(async (quiet = false) => {
+    const seq = ++loadSeq.current;   // only the newest read may paint
     busy.current = true;
-    setLoading(true);
+    if (quiet !== true) setLoading(true);
     try {
       const params = {};
       if (filters.site_ids.length) params.site_ids = filters.site_ids.join(',');
@@ -82,6 +86,7 @@ const DashboardPage = () => {
         api.get('/api/user/widget-settings').catch(() => ({ data: {} }))
       ]);
       const pack = packRes.data;
+      if (seq !== loadSeq.current) return;
       // Extract stats from pack
       setStats({
         challans: pack.challans, bills: pack.bills, payments: pack.payments,
@@ -103,14 +108,15 @@ const DashboardPage = () => {
       waiting.current = false;
       setUpdating(0);
     } catch (error) {
+      if (seq !== loadSeq.current) return;
       setStats(null);   // R-BUG-176: a failed refresh never leaves the earlier figures on screen as if current
       if (error?.response?.status === 423) setUpdating(n => n + 1);
       else { setUpdating(-1); toast.error('Failed to load dashboard'); }
     } finally {
-      busy.current = false;
-      setLoading(false);
+      if (seq === loadSeq.current) { busy.current = false; setLoading(false); }
     }
   }, [filters]);
+  useRevisionWatch(() => { loadDashboard(true); setFresh(n => n + 1); });
 
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
   useEffect(() => {   // R-BUG-176: the moment any read waits for a save, the earlier figures leave the screen; when it is done, fresh ones load
@@ -234,11 +240,11 @@ const DashboardPage = () => {
           <AlertBar tk={tk} unchecked={stats.total_unchecked} pendingUsers={stats.pending_users} canView={canCheck} navigate={navigate} />
         )}
 
-        {canVisitPage(user, '/insights/low-stock') && <LowStockAlertCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
-        {canVisitPage(user, '/outstanding/receivables') && <RetentionDueCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
-        {canVisitPage(user, '/company-report') && <JamaOverdueCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
+        {canVisitPage(user, '/insights/low-stock') && <LowStockAlertCard key={`low-${fresh}`} tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
+        {canVisitPage(user, '/outstanding/receivables') && <RetentionDueCard key={`ret-${fresh}`} tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
+        {canVisitPage(user, '/company-report') && <JamaOverdueCard key={`jama-${fresh}`} tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
 
-        <RoyalShowcase tk={tk} user={user} navigate={navigate} companyName={company?.name} siteCount={(sites || []).length} onInsights={() => setSearchParams({ insights: '1' })} ready={!loading} />
+        <RoyalShowcase tk={tk} user={user} navigate={navigate} companyName={company?.name} siteCount={(sites || []).length} onInsights={() => setSearchParams({ insights: '1' })} ready={!loading} refresh={fresh} />
 
         {/* ── KPI CARDS ── */}
         {isWidgetVisible('kpi_cards') && (

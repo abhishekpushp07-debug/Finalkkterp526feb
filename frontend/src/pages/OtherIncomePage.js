@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../services/api';
-import { ArrowLeft, Plus, Loader2, TrendingUp, Trash2, Save, ChevronRight, Filter, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Plus, Loader2, TrendingUp, Trash2, Save, Pencil, ChevronRight, Filter, BarChart3 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -32,7 +32,9 @@ const COMPANY = '__company';   // owner 10 Dec: the company's own income, counte
 
 const OtherIncomePage = () => {
   const { sites } = useSite();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const canEdit = hasPermission('operations.other_income.edit') || hasPermission('other_income_edit');
+  const [editId, setEditId] = useState(null);   // Pocket 4: an entry is corrected by Edit (goes back to Checking)
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -73,9 +75,14 @@ const OtherIncomePage = () => {
       const body = { site_id: form.site_id === COMPANY ? '' : form.site_id, income_source: form.income_source, received_from: form.received_from, income_date: form.income_date,
         payment_mode: form.payment_mode, cash_amount: cash, bank_amount: bankAmt, bank_account_id: bankIn ? form.bank_account_id : null,
         reference_no: form.reference_no, remarks: form.remarks, refund_fy: isRefund(form.income_source) ? form.refund_fy : null };
-      const res = await api.post('/api/other-income/entries', body);
-      toast.success('Income entry created');
-      await photos.saveTo('other_income', res.data?.entry?.id);
+      if (editId) {
+        await api.put(`/api/other-income/entries/${editId}`, body);
+        toast.success('Entry badli: dobara Checking me gayi');
+      } else {
+        const res = await api.post('/api/other-income/entries', body);
+        toast.success('Income entry created');
+        await photos.saveTo('other_income', res.data?.entry?.id);
+      }
       setShowForm(false);
       load();
     } catch (e) {
@@ -83,10 +90,18 @@ const OtherIncomePage = () => {
     finally { setSaving(false); }
   };
 
+  const startEdit = (e) => {
+    setEditId(e.id);
+    setForm({ site_id: e.site_id || COMPANY, income_source: e.income_source || 'Other', received_from: e.received_from || '', income_date: e.income_date, payment_mode: e.payment_mode || 'cash',
+      cash_amount: e.cash_amount || 0, bank_amount: e.bank_amount || 0, bank_account_id: e.bank_account_id || '', reference_no: e.reference_no || '', remarks: e.remarks || '', refund_fy: e.refund_fy || '' });
+    setShowForm(true);
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this entry?')) return;
-    await api.delete(`/api/other-income/entries/${id}`);
-    toast.success('Deleted'); load();
+    try { await api.delete(`/api/other-income/entries/${id}`); toast.success('Deleted'); }
+    catch (err) { toast.error(err.response?.data?.detail || 'Delete nahi hua'); }   // R-BUG-243: say why
+    load();
   };
 
   const total = entries.reduce((s, e) => s + (e.checked_status === 'rejected' ? 0 : (e.total_amount || 0)), 0);   // a final Rejected entry counts nowhere
@@ -102,7 +117,7 @@ const OtherIncomePage = () => {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setView('reports')} data-testid="income-reports-btn"><BarChart3 className="w-4 h-4 mr-1" />Reports</Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setForm({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' }); setShowForm(true); }} data-testid="add-income-btn"><Plus className="w-4 h-4 mr-1" />Add Income</Button>
+          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setEditId(null); setForm({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' }); setShowForm(true); }} data-testid="add-income-btn"><Plus className="w-4 h-4 mr-1" />Add Income</Button>
         </div>
       </div>
 
@@ -146,7 +161,7 @@ const OtherIncomePage = () => {
                   <td className="p-3 text-right text-xs">{e.bank_amount > 0 ? formatCurrency(e.bank_amount) : '-'}</td>
                   <td className="p-3 text-right font-bold">{formatCurrency(e.total_amount)}</td>
                   <td className="p-3"><AttachmentHeartBadge entityType="other_income" entityId={e.id} count={e.attachments?.length || 0} title={`Income ${e.entry_no} photos`} /></td>
-                  <td className="p-3 whitespace-nowrap"><RefundEdit entry={e} onSaved={load} />{!['checked', 'flagged'].includes(e.checked_status) && !e.ever_checked && <button onClick={() => handleDelete(e.id)} data-testid={`other-income-delete-${e.id}`} className="tap-32 p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>}</td>
+                  <td className="p-3 whitespace-nowrap"><RefundEdit entry={e} onSaved={load} />{canEdit && !isRefund(e.income_source) && !e.auto_source && <button type="button" onClick={() => startEdit(e)} data-testid={`other-income-edit-${e.id}`} title="Edit" className="tap-32 p-1 text-slate-400 hover:text-sky-700"><Pencil className="w-3.5 h-3.5" /></button>}{e.can_delete !== false && (e.checked_status || 'unchecked') === 'unchecked' && !e.ever_checked && <button onClick={() => handleDelete(e.id)} data-testid={`other-income-delete-${e.id}`} className="tap-32 p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>}</td>
                 </tr>
               ))}
               {entries.length === 0 && <tr><td colSpan={10} className="p-8 text-center text-slate-400">No income entries. Click "Add Income" to start.</td></tr>}
@@ -158,7 +173,7 @@ const OtherIncomePage = () => {
       {/* Add Form Dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
         <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Add Other Income</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle data-testid="other-income-form-title">{editId ? 'Edit Other Income' : 'Add Other Income'}</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div><label className="text-xs text-slate-500">Site *</label>
@@ -197,11 +212,11 @@ const OtherIncomePage = () => {
             </div>
             <div className="bg-slate-50 rounded-lg p-2 text-center"><span className="text-xs text-slate-500">Total: </span><span className="font-bold text-lg">{formatCurrency((form.payment_mode === 'bank' ? 0 : form.cash_amount) + (form.payment_mode === 'cash' ? 0 : form.bank_amount))}</span></div>
             <div><label className="text-xs text-slate-500">Reference / Remarks</label><Input value={form.remarks || ''} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
-            <FormPhotos photos={photos} siteId={form.site_id === COMPANY ? '' : form.site_id} />
+            {!editId && <FormPhotos photos={photos} siteId={form.site_id === COMPANY ? '' : form.site_id} />}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="bg-emerald-600 hover:bg-emerald-700">
+            <Button onClick={handleSave} disabled={saving} data-testid="other-income-save-btn" className="bg-emerald-600 hover:bg-emerald-700">
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}Save
             </Button>
           </DialogFooter>

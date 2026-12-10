@@ -6,26 +6,27 @@ import { RoyalCard } from './RoyalCard';
 import { RoyalStyles } from './RoyalStyles';
 
 // Live figure of a card: 'loading' until the one small call returns, then the figure, or nothing without that page's right.
-const useFigures = (user, ready) => {
+const useFigures = (user, ready, refresh = 0) => {
   const [data, setData] = useState(null);
-  const asked = useRef(false);
+  const asked = useRef(null);   // the refresh number already asked (Pocket 5: another user's save asks again)
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
-    if (!ready || asked.current) return undefined;   // after Home's own data, once per visit
+    if (!ready || asked.current === refresh) return undefined;   // after Home's own data, once per visit and once per seen save
     const wait = setTimeout(() => {
-      asked.current = true;
+      asked.current = refresh;
+      setData(null);
       showcaseApi.figures().then(d => mounted.current && setData(d)).catch(() => mounted.current && setData({}));
     }, 300);
     return () => clearTimeout(wait);
-  }, [user?.id, ready]);
+  }, [user?.id, ready, refresh]);
   return id => (canPermission(user, FIGURES[id].need) ? (data ? FIGURES[id].pick(data) || undefined : 'loading') : undefined);
 };
 
 // Home showcase: Universal Report as the big card, then the gateway row. Only opens pages the user can already open.
-export const RoyalShowcase = ({ tk, user, navigate, companyName, siteCount = 0, onInsights, ready = true }) => {
+export const RoyalShowcase = ({ tk, user, navigate, companyName, siteCount = 0, onInsights, ready = true, refresh = 0 }) => {
   const universal = (user?.is_owner || user?.is_super_admin) && canVisitPage(user, '/universal-report');
-  const figure = useFigures(user, ready);
+  const figure = useFigures(user, ready, refresh);
   const companyWide = user?.is_owner || user?.is_admin || user?.is_super_admin || !user?.assigned_site_ids?.length;
   const row = [
     companyWide && { testId: 'company-insights-btn', theme: 'emerald', tab: 'Live', eyebrow: 'Company insights', title: 'Company Insights', value: companyName || 'Company',

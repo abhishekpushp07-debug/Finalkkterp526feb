@@ -28,11 +28,11 @@ async def main():
     dep = [v for v in m.vouchers if v["head"] == "other_out" and "Salary TDS" in v["narration"]]
     out["3 deposits / cancels: shape"] = dict(Counter((v["type"], tuple(sorted((n, x > 0) for n, x in maker_peek.names(m, v) if n == "TDS Payable"))) for v in dep))
     from ca_book.tally import tds_events
-    events, _ = await tds_events(m.cid, "2025-04-01", END)   # plan 10 Dec: booked on the In Audit payment day, opposite on its reversal day
+    events, _, _ = await tds_events(m.cid, "2025-04-01", END)   # plan 10 Dec: booked on the In Audit payment day, opposite on its reversal day
     tds = {s["id"]: salary_tds.slip_tds(s) for s in maker_peek.sync.salary_slips.find({"company_id": m.cid, "id": {"$in": list(events)}, "deductions.code": "salary_tds"})}
-    expect = money(sum(tds[k] * sign for k, rows in events.items() if k in tds for _, sign, _ in rows))
+    expect = money(sum(value * sign for k, rows in events.items() if k in tds for d, sign, _, value in rows if d <= END))
     signed = lambda v: sum(x for n, x in maker_peek.names(m, v) if n == "Salary")  # noqa: E731
-    days = {(k, d) for k, rows in events.items() for d, _, _ in rows}
+    days = {(k, d) for k, rows in events.items() for d, *_ in rows}
     slips = {v["entry_id"][len("tdscut-"):len("tdscut-") + 36] for v in cuts}   # a multi-site slip = one share journal per site
     out["4 cut total = TDS of the paid slips (booked − reversed), each on an In Audit payment / reversal day"] = (
         money(sum(signed(v) for v in cuts)) == expect, len(slips), all((v["entry_id"][7:43], v["date"]) in days for v in cuts))

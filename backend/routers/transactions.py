@@ -1105,6 +1105,14 @@ async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optio
         receipt["site_name"] = site_map.get(receipt.get("site_id"))
     return {"receipts": receipts, **meta}
 
+@router.get("/govt-receipts/last-gst")
+async def last_receipt_gst(site_id: str, user: dict = Depends(require_permission("receipt_view"))):
+    """Pocket 2 (R-BUG-225): a new receipt's GST way + % = the site's last SAVED receipt (save time, not receipt date)."""
+    query = {"company_id": user["company_id"], **site_scope(user, site_id), "ra_gst_rate": {"$gt": 0},
+             "record_type": {"$in": ["original", None]}, "checked_status": {"$ne": "rejected"}}
+    row = await db.govt_receipts.find_one(query, {"_id": 0, "ra_gst_mode": 1, "ra_gst_rate": 1}, sort=[("updated_at", -1), ("created_at", -1), ("id", -1)])
+    return {"mode": (row.get("ra_gst_mode") or "inside") if row else None, "rate": row.get("ra_gst_rate") if row else None}
+
 @router.post("/govt-receipts", response_model=ReceiptResult)
 async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(require_permission("receipt_create"))):
     from receipt_service import create_receipt
