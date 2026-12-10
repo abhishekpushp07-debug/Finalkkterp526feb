@@ -154,7 +154,8 @@ SEEN_MSG = "Checking mein dekhi ja chuki entry delete nahi hoti, Edit se sahi ki
 
 async def reviewed_ids(cid, entries):
     """Pocket 1: entries seen in Checking even once (checked / flagged / rejected, the marker, or the review history): never deleted."""
-    seen = {e["id"] for e in entries if (e.get("checked_status") or "unchecked") != "unchecked" or e.get("ever_checked")}
+    seen = {e["id"] for e in entries if (e.get("checked_status") or "unchecked") != "unchecked" or e.get("ever_checked")
+            or e.get("first_opened_at") or e.get("opened_by")}   # R-BUG-252: opened by a checker counts as seen in Checking
     rest = [e["id"] for e in entries if e["id"] not in seen]
     if rest:
         seen |= {r["entity_id"] async for r in db.verification_audit.find(
@@ -273,7 +274,7 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         update["refund_fy"] = fy
     # A changed entry goes back to Checking, and whoever changed it is its maker now (he cannot check it himself).
     update.update(updated_at=_now(), updated_by=user["id"], checked_status="unchecked")
-    if (before.get("checked_status") or "unchecked") != "unchecked" or before.get("ever_checked"):
+    if (before.get("checked_status") or "unchecked") != "unchecked" or before.get("ever_checked") or before.get("first_opened_at") or before.get("opened_by"):
         update["ever_checked"] = True   # R-BUG-222: an edit after Checking (checked / flagged / rejected) never makes it deletable
     await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]},
                                      {"$set": update, "$unset": {"checked_by": "", "checked_at": "", "opened_by": "", "first_opened_at": ""}})

@@ -1454,3 +1454,16 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - tally_register: >365-day moved voucher not 'cancel'; indexes salary_slip_site_share, payments_salary_slip_date.
 - After-save speed (Preview): ST7301 home p95 253 / median 20 ms, WA2606 15 ms, repeat <=20 ms, save p95 194 ms, 0 errors (64 requests).
 - iteration_11 fixes: 222, 216, 217, 226.
+
+
+## 2026-12-10 — Nine-pocket programme (plan.md "Bache hue kaam")
+- P1 Other Income: entry ever seen in Checking (checked/flagged/rejected, opened by checker, verification/audit history) never deletable (409); edit only.
+- P2 Receipt GST: GET /api/govt-receipts/last-gst = site's last SAVED receipt with GST (created_at); typed-amount receipt gives no %; site change clears previous GST incl. typed amount; message on none/failure.
+- P3 Salary TDS (CA/Tally only): tds_events walk with amounts; sent check = batch covering day + slip site, made before the action; TDS change after send -> opposite + new Journal (salary_slips.tds_changes); cash part Milaan line salary_tds_cash_part; running cumulative instalment split (= staff ledger).
+- P4 Company Other Income: income drilldown includes company rows (whole-company view); Dashboard card extra line; Milaan line other_income_cash; list Edit (pencil); Checking type other_income visible with Checking right.
+- P5 Dashboard: GET /api/home/revision polled every 5 s (useRevisionWatch) -> quiet reload.
+- P6 Run check: named mismatch lines (party/type + both amounts); type table + site-parties checks all 4 figures; empty report list -> not ok + message.
+- P7 CA-link overdue jama: amounts to shared end, overdue clock today (jama_rows clock).
+- P8 Portal page keyboard (tabindex/role/Enter/Space); portal Excel 'Summary' sheet with tiles.
+- P9 Production read-only review (deployer): Upstash 32/37 ms over 30 ms gate -> not used; zero SPEED lines; no errors; FLAG_* none.
+- Tests: backend/tests/loadtest/check_p1..p8 (pass). Independent review iteration_14: FAIL, 25 findings; fixed 252, 254, 262, 131. Open: 255/257/269 (TDS edge: removed deduction, per-site sent, reversal of unsent journal), 197 (single-site instalment fallback), 270 (dashboard dedupe in-flight), 271 (net profit drilldown company income), and medium/low items.

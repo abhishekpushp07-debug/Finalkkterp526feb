@@ -107,7 +107,7 @@ const ReceiptFormPage = () => {
       setInsideRate(null);
       setAdded(a => ({ ...a, rate: null }));
       if (gstMode === 'added' && added.base) setFormData(f => ({ ...f, gross_amount: added.base, ra_bill_gst: '' }));
-      else if (insideRate) setFormData(f => ({ ...f, ra_bill_gst: '' }));
+      else setFormData(f => (f.ra_bill_gst ? { ...f, ra_bill_gst: '' } : f));   // R-BUG-131: a typed GST amount of the previous site never stays either
       return;
     }
     if (memo.mode === 'added') {

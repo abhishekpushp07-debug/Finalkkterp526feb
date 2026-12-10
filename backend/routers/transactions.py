@@ -1107,11 +1107,14 @@ async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optio
 
 @router.get("/govt-receipts/last-gst")
 async def last_receipt_gst(site_id: str, user: dict = Depends(require_permission("receipt_view"))):
-    """Pocket 2 (R-BUG-225): a new receipt's GST way + % = the site's last SAVED receipt (save time, not receipt date)."""
-    query = {"company_id": user["company_id"], **site_scope(user, site_id), "ra_gst_rate": {"$gt": 0},
+    """Pocket 2 (R-BUG-225): a new receipt's GST way + % = the site's last SAVED receipt with GST (save time, not receipt date).
+    R-BUG-262: save time = created_at (a later settlement never makes an older receipt 'latest'); R-BUG-254: a latest receipt whose GST
+    was typed as an amount (no %) gives no % at all, never an older receipt's %."""
+    query = {"company_id": user["company_id"], **site_scope(user, site_id), "$or": [{"ra_gst_rate": {"$gt": 0}}, {"ra_bill_gst": {"$gt": 0}}],
              "record_type": {"$in": ["original", None]}, "checked_status": {"$ne": "rejected"}}
-    row = await db.govt_receipts.find_one(query, {"_id": 0, "ra_gst_mode": 1, "ra_gst_rate": 1}, sort=[("updated_at", -1), ("created_at", -1), ("id", -1)])
-    return {"mode": (row.get("ra_gst_mode") or "inside") if row else None, "rate": row.get("ra_gst_rate") if row else None}
+    row = await db.govt_receipts.find_one(query, {"_id": 0, "ra_gst_mode": 1, "ra_gst_rate": 1}, sort=[("created_at", -1), ("id", -1)])
+    rate = (row or {}).get("ra_gst_rate") or None
+    return {"mode": (row.get("ra_gst_mode") or "inside") if rate else None, "rate": rate}
 
 @router.post("/govt-receipts", response_model=ReceiptResult)
 async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(require_permission("receipt_create"))):
