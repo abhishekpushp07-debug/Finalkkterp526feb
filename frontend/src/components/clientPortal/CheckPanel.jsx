@@ -9,11 +9,24 @@ import api from '../../services/managedAxios';
 import { words } from './clientApi';
 import { KIND_WORDS, when } from './portalWords';
 
+// Real Insights Check: how many figures were compared to the website's own (paise exact), and which ones differ.
+const numbersWords = n => {
+  if (!n) return 'Numbers: check nahi hua';
+  if (n.tested === false || (n.tested === undefined && !(n.lines || []).length)) return 'Numbers: alag milaan nahi';
+  const bad = (n.lines || []).filter(l => !l.ok).length;
+  return bad ? `Numbers alag (${bad} / ${n.lines.length} milaan)` : `Numbers barabar (${n.lines.length} milaan)`;
+};
+
+const NumberMisses = ({ r }) => (r.numbers?.lines || []).filter(l => !l.ok).slice(0, 4).map((l, i) => (
+  <p key={i} className="text-rose-700" data-testid={`portal-check-miss-${r.id}-${i}`}>{l.name}: {String(l.left)} ≠ {String(l.right)}</p>
+));
+
 const CheckRow = ({ r }) => (
   <li className={`rounded-lg border px-3 py-2 text-xs ${r.ok ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50'}`} data-testid={`portal-check-row-${r.id}`}>
     <p className="flex items-center gap-1.5 font-bold text-slate-800">{r.ok ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />}{r.name}</p>
-    <p className="mt-0.5 text-slate-600">Numbers {r.numbers?.ok ? 'barabar' : 'alag'} · Bahar ki site {r.sites_ok ? 'nahi' : 'dikhi'} · Andar ke naam {r.people_ok ? 'chhupe' : 'dikhe'}{r.error ? ` · ${r.error}` : ''}</p>
+    <p className="mt-0.5 text-slate-600"><span data-testid={`portal-check-numbers-${r.id}`}>{numbersWords(r.numbers)}</span> · Bahar ki site {r.sites_ok ? 'nahi' : 'dikhi'} · Andar ke naam {r.people_ok ? 'chhupe' : 'dikhe'}{r.error ? ` · ${r.error}` : ''}</p>
     {[].concat(r.why || []).map((w, i) => <p key={i} className="text-rose-700">{w}</p>)}
+    <NumberMisses r={r} />
     {(r.differences || []).length > 0 && <p className="mt-1 text-slate-500" data-testid={`portal-check-diff-${r.id}`}>Owner ke site-filter se farak: {r.differences.map(d => `${d.label}: hamara ${d.ours} · client ${d.client}`).join(' · ')}</p>}
   </li>
 );

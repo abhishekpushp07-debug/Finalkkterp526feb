@@ -548,4 +548,140 @@ async def check(run, reader):
     return out
 
 
-CHECKS = {"company-insights": check}
+# Real Insights Check (owner 2026-12-10): each of the 4 popups (also what a client gets) against the website's own figures, to the paisa,
+# and the three website endpoints against each other (suppliers party-wise = site-wise; suppliers + others = every party).
+FIG = (("bill", "bill_total", "Bill Value"), ("paid", "pay_total", "Paid"), ("status", "status", "Period Status"), ("balance", "balance", "Balance till end"))
+ALL = {"limit": 500}
+
+
+def money(rows, key):
+    return round(sum((x.get(key) or 0) for x in rows), 2)
+
+
+def span_now():
+    from current_status_comparisons import period_of
+    start, end = period_of(None, None)
+    return {"date_from": start, "date_to": end}
+
+
+def main_table(section):
+    return [x for x in section["blocks"] if x and x["type"] == "table"][-1]
+
+
+def opened_id(row):
+    return (row.get("_open") or {}).get("params", {}).get("open")
+
+
+def grand_lines(title, table, tiles, want):
+    """Grand total (table and tiles) against the website's own position (want: bill_total, pay_total, status, balance)."""
+    c, top = kit.checked, {t["label"]: t["value"] for blk in tiles for t in blk["items"]}
+    out = [c(f"{title} · Grand {label}: pipeline = website", table["total"][key], round(want.get(src) or 0, 2)) for key, src, label in FIG]
+    out.append(c(f"{title} · Grand Total tiles = table total", top.get("Bill Value"), table["total"]["bill"]))
+    return out
+
+
+async def full(run, rid, query):
+    """The report with every line of its table (500 a page, the pipeline's most)."""
+    section = await run(rid, {**query, **ALL})
+    table = main_table(section)
+    rows, page = list(table["rows"]), table.get("page") or {}
+    while page.get("more"):
+        nxt = main_table(await run(rid, {**query, **ALL, "offset": page["offset"] + page["limit"]}))
+        rows, page = rows + nxt["rows"], nxt.get("page") or {}
+    return section, table, rows
+
+
+def every_line(title, rows, want):
+    """want: id -> website position; every line of the pipeline = the website's line (bill, paid, status, balance)."""
+    same = sum(1 for r in rows if (w := want.get(opened_id(r))) and all(kit.near(r[key], round(w.get(src) or 0, 2)) for key, src, _ in FIG))
+    return [kit.checked(f"{title} · lines: pipeline = website (count)", len(rows), len(want)),
+            kit.checked(f"{title} · every line: Bill, Paid, Status, Balance = website", same, len(want))]
+
+
+def tiles_of(section):
+    return [x for x in section["blocks"] if x and x["type"] == "tiles"]
+
+
+def position(rows):
+    return {"bill_total": money(rows, "bill_total"), "pay_total": money(rows, "pay_total"), "status": money(rows, "status"), "balance": money(rows, "balance")}
+
+
+async def check_suppliers(run, reader):
+    dates = span_now()
+    section, table, rows = await full(run, "company-insights.suppliers", dates)
+    web = await reader.get("/api/simple-reports/company/supplier-aggregate", dates)
+    other = await reader.get("/api/simple-reports/company/concurrent-suppliers", dates)
+    shown, c = [s for s in web.get("suppliers") or [] if s.get("rows")], kit.checked
+    out = grand_lines("Supplier-wise", table, tiles_of(section), position([s["subtotal"] for s in shown]))
+    out.append(c("Supplier-wise · website grand total = its suppliers added", round(web["grand_total"]["bill_total"], 2), money([s["subtotal"] for s in shown], "bill_total")))
+    out += every_line("Supplier-wise", rows, {str(s["supplier_id"]): s["subtotal"] for s in shown})
+    out += [c(f"Suppliers party-wise = site-wise (website) · {label}", round(web["grand_total"][src] or 0, 2), round(other["grand_total"][src] or 0, 2))
+            for _, src, label in FIG if src in web["grand_total"] and src in other["grand_total"]]
+    return out
+
+
+def left_out():
+    from client_portal.people import OURS_ONLY
+    return sorted(OURS_ONLY)
+
+
+async def check_parties(run, reader):
+    dates, out_types = span_now(), left_out()
+    section, table, rows = await full(run, "company-insights.parties", {**dates, "types_out": ",".join(out_types)})
+    web = await reader.get("/api/simple-reports/company/party-individual-aggregate", dates)
+    kinds = [k for k in web.get("party_types") or [] if "supplier" not in k["party_type"].lower() and k["party_type"] not in out_types]
+    people, c = [i for k in kinds for i in k["individuals"] if i.get("rows")], kit.checked
+    out = grand_lines("Party-wise (except suppliers)", table, tiles_of(section), position([i["subtotal"] for i in people]))
+    out += every_line("Party-wise (except suppliers)", rows, {str(i["party_id"]): i["subtotal"] for i in people})
+    types = next((x for x in section["blocks"] if x and x["type"] == "table" and x.get("title") == "Party types"), None)
+    if types:
+        want = {}
+        for k in kinds:
+            mine = [i["subtotal"] for i in k["individuals"] if i.get("rows")]
+            if mine:
+                want[type_name(k["party_type"])] = money(mine, "bill_total")
+        same = sum(1 for r in types["rows"] if kit.near(r["bill"], want.get(r["type"])))
+        out.append(c("Party types · every type's Bill Value = its individuals added (website)", same, len(want)))
+    return out
+
+
+async def check_site_suppliers(run, reader):
+    dates = span_now()
+    section, table, rows = await full(run, "company-insights.site-suppliers", dates)
+    web = await reader.get("/api/simple-reports/company/concurrent-suppliers", dates)
+    by_site = {}
+    for s in web.get("suppliers") or []:
+        seen = set()
+        for row in s.get("site_breakdown") or []:
+            site = row.get("site_id") or None
+            if site not in seen:   # the website's popup takes a supplier's first line of a site
+                seen.add(site)
+                by_site.setdefault(site or "unassigned", []).append(row)
+    want, c = {k: position(v) for k, v in by_site.items()}, kit.checked
+    out = grand_lines("Site-wise suppliers", table, tiles_of(section), position([r for v in by_site.values() for r in v]))
+    out.append(c("Site-wise suppliers · website grand total = its sites added", round(web["grand_total"]["bill_total"], 2),
+                 money([r for v in by_site.values() for r in v], "bill_total")))
+    out += every_line("Site-wise suppliers", rows, want)
+    return out
+
+
+async def check_site_parties(run, reader):
+    dates, out_types = span_now(), left_out()
+    section, table, rows = await full(run, "company-insights.site-parties", {**dates, "types_out": ",".join(out_types)})
+    web = await reader.get("/api/simple-reports/company/concurrent-parties", {**dates, "site_ids": "all"})
+    kept = [p for p in web.get("parties") or [] if (p.get("party_type") or "other") not in out_types]
+    gone, c = [p for p in web.get("parties") or [] if (p.get("party_type") or "other") in out_types], kit.checked
+    out = grand_lines("Site-wise parties", table, tiles_of(section), position(kept))
+    out.append(c("Site-wise parties · website grand total − left-out types = pipeline grand", round((web["grand_total"]["bill_total"] or 0) - money(gone, "bill_total"), 2),
+                 table["total"]["bill"]))
+    out += every_line("Site-wise parties", rows, {str(p["party_id"]): p for p in kept})
+    sup = await reader.get("/api/simple-reports/company/supplier-aggregate", dates)
+    rest = await reader.get("/api/simple-reports/company/party-individual-aggregate", dates)
+    for _, src, label in (FIG[0], FIG[3]):
+        out.append(c(f"Every party (website) = suppliers + other parties · {label}", round(web["grand_total"][src] or 0, 2),
+                     round((sup["grand_total"][src] or 0) + (rest["grand_total"][src] or 0), 2)))
+    return out
+
+
+CHECKS = {"company-insights": check, "company-insights.suppliers": check_suppliers, "company-insights.parties": check_parties,
+          "company-insights.site-suppliers": check_site_suppliers, "company-insights.site-parties": check_site_parties}

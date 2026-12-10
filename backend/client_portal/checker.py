@@ -80,13 +80,13 @@ def strings(node):
 async def numbers(request, user, rid):
     test = registry.CHECKS.get(rid)
     if not test:
-        return {"ok": True, "lines": []}
+        return {"ok": True, "lines": [], "tested": False}   # R-BUG-240: never shown as 'barabar' when nothing was compared
     reader = Reader(request)
 
     async def run(report_id, query):
         return (await registry.run(reader, user, report_id, scoped(user, report_id, query)))[0]
     lines = [c for c in await test(run, reader) if c]
-    return {"ok": all(c["ok"] for c in lines), "lines": lines}
+    return {"ok": all(c["ok"] for c in lines), "lines": lines, "tested": bool(lines)}
 
 
 async def looks(request, user, rid, lens):
