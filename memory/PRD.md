@@ -39,3 +39,6 @@ Phase 1 programme (plan/plan.md) pockets 1-6 built in Preview; see CHANGELOG 202
 
 ### Status 2026-12-10
 Nine-pocket programme implemented in Preview (see CHANGELOG 2026-12-10). Open from review iteration_14: TDS edge cases 255/257/269, 197, 270, 271 + medium items.
+
+### Status 2026-12-10 (b)
+Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TDS per-site/per-Journal sent rules done. Open: see CHANGELOG 2026-12-10 (b).

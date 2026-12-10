@@ -1467,3 +1467,12 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - P8 Portal page keyboard (tabindex/role/Enter/Space); portal Excel 'Summary' sheet with tiles.
 - P9 Production read-only review (deployer): Upstash 32/37 ms over 30 ms gate -> not used; zero SPEED lines; no errors; FLAG_* none.
 - Tests: backend/tests/loadtest/check_p1..p8 (pass). Independent review iteration_14: FAIL, 25 findings; fixed 252, 254, 262, 131. Open: 255/257/269 (TDS edge: removed deduction, per-site sent, reversal of unsent journal), 197 (single-site instalment fallback), 270 (dashboard dedupe in-flight), 271 (net profit drilldown company income), and medium/low items.
+
+
+## 2026-12-10 (b) — Dashboard refresh, Net Profit match, TDS edge cases
+- Dashboard: `fresh` reads skip in-flight dedupe + master cache (requestManager); only newest showcase answer paints; revision watch also compares with the revision the KPI figures were read at (X-Company-Revision).
+- Net Profit / Gross drilldown: company's own Other Income row; PC taken off site profit (PC column); loan interest row = interest not already on sites. All 9 companies: card = rows (0.00).
+- Salary TDS: per-site lanes (lanes_of / walk_lane); 'sent' for corrections = that exact Journal in a sent batch (ca_tally_register); slip with TDS removed still exports its sent Journal + opposite; TDS added back after removal = new Journal on its own day.
+- Other Income delete guard also reads first_opened_at / opened_by in old audit snapshots.
+- Review iteration_15: FAIL 16; fixed 275, 280, 281, 252. Open: 276/277 (GST default: latest-saved-without-GST and GST-corrected older receipt), 279/282/284 (drilldown modal error/race/export totals), 283 (updating banner after 6 tries), 285 (Dues Book lock across revisions), 278 (gross office interest), indexes 259/260/272, 267 (reversed cash instalment in Milaan).
+- Tests: check_p3_salary_tds.py (A-G), check_net_profit_company_income.py, check_salary_tds*.py pass.

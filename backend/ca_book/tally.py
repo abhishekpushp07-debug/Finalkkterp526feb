@@ -211,6 +211,8 @@ def walk_lane(rows, s, rid, sites, audit, batches, journals, slip, cash):
                     out.append((c["day"], -1, len(out), out[booked][3]))
                     out.append((c["day"], 1, len(out), money(c.get("new") or 0)))
                     booked = len(out) - 1
+                elif not out[booked][3]:   # R-BUG-281: no Journal stood (TDS was 0 / removed): TDS added back is a new Journal on its own day
+                    out[booked] = (c["day"], 1, out[booked][2], money(c.get("new") or 0))
                 else:
                     out[booked] = (out[booked][0], 1, out[booked][2], money(c.get("new") or 0))
             tds = money(c.get("new") or 0)

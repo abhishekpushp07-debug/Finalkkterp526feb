@@ -69,7 +69,8 @@ const DashboardPage = () => {
   const busy = useRef(false);
   const waiting = useRef(false);
   const loadSeq = useRef(0);
-  const [fresh, setFresh] = useState(0);   // Pocket 5: moves when another user's save is seen; the showcase and alert cards read again
+  const [fresh, setFresh] = useState(0);
+  const readAt = useRef(null);   // the company revision the KPI figures on screen were read at   // Pocket 5: moves when another user's save is seen; the showcase and alert cards read again
   const loadDashboard = useCallback(async (quiet = false) => {
     const seq = ++loadSeq.current;   // only the newest read may paint
     busy.current = true;
@@ -87,6 +88,8 @@ const DashboardPage = () => {
       ]);
       const pack = packRes.data;
       if (seq !== loadSeq.current) return;
+      const rev = Number(packRes.headers?.['x-company-revision']);
+      if (Number.isFinite(rev) && packRes.headers?.['x-company-revision'] !== undefined) readAt.current = rev;
       // Extract stats from pack
       setStats({
         challans: pack.challans, bills: pack.bills, payments: pack.payments,
@@ -116,7 +119,7 @@ const DashboardPage = () => {
       if (seq === loadSeq.current) { busy.current = false; setLoading(false); }
     }
   }, [filters]);
-  useRevisionWatch(() => { loadDashboard(true); setFresh(n => n + 1); });
+  useRevisionWatch(() => { loadDashboard(true); setFresh(n => n + 1); }, 5000, readAt);
 
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
   useEffect(() => {   // R-BUG-176: the moment any read waits for a save, the earlier figures leave the screen; when it is done, fresh ones load

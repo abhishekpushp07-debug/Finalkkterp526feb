@@ -9,6 +9,7 @@ import { RoyalStyles } from './RoyalStyles';
 const useFigures = (user, ready, refresh = 0) => {
   const [data, setData] = useState(null);
   const asked = useRef(null);   // the refresh number already asked (Pocket 5: another user's save asks again)
+  const latest = useRef(0);   // R-BUG-275: only the newest ask may paint (an older answer arriving last never wins)
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
@@ -16,7 +17,9 @@ const useFigures = (user, ready, refresh = 0) => {
     const wait = setTimeout(() => {
       asked.current = refresh;
       setData(null);
-      showcaseApi.figures(refresh > 0).then(d => mounted.current && setData(d)).catch(() => mounted.current && setData({}));
+      const mine = ++latest.current;
+      showcaseApi.figures(refresh > 0).then(d => mounted.current && mine === latest.current && setData(d))
+        .catch(() => mounted.current && mine === latest.current && setData({}));
     }, 300);
     return () => clearTimeout(wait);
   }, [user?.id, ready, refresh]);

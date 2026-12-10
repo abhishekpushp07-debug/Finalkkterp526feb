@@ -164,7 +164,8 @@ async def reviewed_ids(cid, entries):
     if rest:
         seen |= {r["entity_id"] async for r in db.audit_logs.find(
             {"company_id": cid, "entity_type": "other_income", "entity_id": {"$in": rest}, "$or": [
-                {"before_data.checked_status": {"$nin": ["unchecked", None, ""]}}, {"after_data.checked_status": {"$nin": ["unchecked", None, ""]}}]},
+                {"before_data.checked_status": {"$nin": ["unchecked", None, ""]}}, {"after_data.checked_status": {"$nin": ["unchecked", None, ""]}},
+                {"before_data.first_opened_at": {"$exists": True, "$nin": [None, ""]}}, {"before_data.opened_by": {"$exists": True, "$nin": [None, ""]}}]},   # R-BUG-252: opened before an edit
             {"_id": 0, "entity_id": 1})}
     return seen
 

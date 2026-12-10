@@ -59,7 +59,12 @@ async def main():
     h = {"Authorization": "Bearer " + create_access_token({"user_id": u["id"], "company_id": c, "pv": u.get("pin_version", 0)})}
     a = pick(c, [])
     b = pick(c, [a["id"]])
-    k = pick(c, [a["id"], b["id"]])
+    from salary_tds_deposits import live_deposit
+    skip = [a["id"], b["id"]]
+    k = pick(c, skip)
+    while k and await live_deposit(c, k["id"]):   # a slip whose TDS is deposited cannot be corrected (that rule is right): take another
+        skip.append(k["id"])
+        k = pick(c, skip)
     bank = db.bank_accounts.find_one({"company_id": c, "status": "active"}, {"id": 1})["id"]
     pay = lambda s, day, amount: {"slip_id": s["id"], "amount": amount, "payment_date": day, "payment_mode": "bank", "bank_account_id": bank,  # noqa: E731
                                   "remarks": f"P3 TDS {uuid.uuid4().hex[:6]}"}
