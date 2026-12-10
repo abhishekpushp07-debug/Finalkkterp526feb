@@ -29,10 +29,15 @@ async def main():
     out["3 deposits / cancels: shape"] = dict(Counter((v["type"], tuple(sorted((n, x > 0) for n, x in maker_peek.names(m, v) if n == "TDS Payable"))) for v in dep))
     from ca_book.tally import tds_events
     events, _, _ = await tds_events(m.cid, "2025-04-01", END)   # plan 10 Dec: booked on the In Audit payment day, opposite on its reversal day
-    tds = {s["id"]: salary_tds.slip_tds(s) for s in maker_peek.sync.salary_slips.find({"company_id": m.cid, "id": {"$in": list(events)}, "deductions.code": "salary_tds"})}
-    expect = money(sum(value * sign for k, rows in events.items() if k in tds for d, sign, _, value in rows if d <= END))
+    from ca_book.tally import paise, site_shares
+    docs = {s["id"]: s for s in maker_peek.sync.salary_slips.find({"company_id": m.cid, "id": {"$in": list(events)}}, {"_id": 0, "id": 1, "site_costs": 1})}
+
+    def share(k, lane, value):   # each lane books only its own site's share (R-BUG-257)
+        return value if not lane else dict(site_shares(paise(value), docs[k].get("site_costs")) or []).get(lane[1:], 0) / 100
+    expect = money(sum(share(k, lane, value) * sign for k, lanes in events.items() if k in docs for lane, rows in lanes.items()
+                       for d, sign, _, value in rows if d <= END))
     signed = lambda v: sum(x for n, x in maker_peek.names(m, v) if n == "Salary")  # noqa: E731
-    days = {(k, d) for k, rows in events.items() for d, *_ in rows}
+    days = {(k, d) for k, lanes in events.items() for rows in lanes.values() for d, *_ in rows}
     slips = {v["entry_id"][len("tdscut-"):len("tdscut-") + 36] for v in cuts}   # a multi-site slip = one share journal per site
     out["4 cut total = TDS of the paid slips (booked − reversed), each on an In Audit payment / reversal day"] = (
         money(sum(signed(v) for v in cuts)) == expect, len(slips), all((v["entry_id"][7:43], v["date"]) in days for v in cuts))

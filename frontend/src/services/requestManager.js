@@ -137,7 +137,8 @@ export function managedRequest(axiosInstance, config) {
   const dk = dedupeKey(method, config.url, config.params);
   const label = `${method.toUpperCase()} ${(config.url || '').replace(/^https?:\/\/[^/]+/, '')}`;
 
-  const mk = masterKey(config);
+  // R-BUG-270: a `fresh` read (asked because a newer save was seen) never reuses a cached or in-flight answer from before that save
+  const mk = config.fresh ? null : masterKey(config);
   const hit = mk && masterCache.get(mk);
   if (hit && Date.now() - hit.at < MASTER_TTL_MS) {
     _emit('CACHE_HIT', { label });
@@ -145,7 +146,7 @@ export function managedRequest(axiosInstance, config) {
   }
 
   // TASK C: Dedupe — reuse in-flight GET
-  if (dk && inflightGets.has(dk)) {
+  if (dk && !config.fresh && inflightGets.has(dk)) {
     _emit('DEDUPE_HIT', { label });
     return inflightGets.get(dk);
   }
@@ -190,17 +191,18 @@ export function managedRequest(axiosInstance, config) {
   };
 
   let promise;
+  const forget = () => { if (dk && inflightGets.get(dk) === promise) inflightGets.delete(dk); };   // only its own entry (a newer fresh read may own the key)
   if (inflight < MAX_CONCURRENT) {
     // Execute immediately
     inflight++;
     _emit('FIRE', { label });
-    promise = run().finally(() => { inflight--; if (dk) inflightGets.delete(dk); _emit('COMPLETE', { label }); drain(); });
+    promise = run().finally(() => { inflight--; forget(); _emit('COMPLETE', { label }); drain(); });
   } else {
     // Enqueue
     _emit('ENQUEUE', { label, queueLen: queue.length + 1 });
     promise = new Promise((resolve, reject) => {
       queue.push({ run, priority: isWrite ? 1 : 0, resolve, reject, label });
-    }).finally(() => { if (dk) inflightGets.delete(dk); });
+    }).finally(forget);
   }
 
   if (dk) inflightGets.set(dk, promise);

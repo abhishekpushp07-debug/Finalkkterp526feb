@@ -1,7 +1,7 @@
 // Home showcase figures: one small call after Home has painted; the server reads each number with its own page's code and right.
 import api from './managedAxios';
 
-export const showcaseApi = { figures: () => api.get('/api/home/showcase').then(r => r.data) };
+export const showcaseApi = { figures: (fresh = false) => api.get('/api/home/showcase', { fresh }).then(r => r.data) };
 
 // Full amount to the paisa: no Lakh / Crore short form (owner rule).
 export const shortInr = (value) => {

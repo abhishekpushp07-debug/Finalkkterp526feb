@@ -16,7 +16,7 @@ const useFigures = (user, ready, refresh = 0) => {
     const wait = setTimeout(() => {
       asked.current = refresh;
       setData(null);
-      showcaseApi.figures().then(d => mounted.current && setData(d)).catch(() => mounted.current && setData({}));
+      showcaseApi.figures(refresh > 0).then(d => mounted.current && setData(d)).catch(() => mounted.current && setData({}));
     }, 300);
     return () => clearTimeout(wait);
   }, [user?.id, ready, refresh]);

@@ -4,7 +4,10 @@ B the replacement after a reversal: decided by THAT day's own batch for THIS sli
   reversal was entered, never moves it);
 C a TDS change: before the Journal went to the CA it just carries the new amount; after, an opposite of the old + a new of the new on the
   change day (the sent Journal never changes);
-D instalment paise: each instalment's site shares follow the slip's running paid total (staff ledger rule): 1 paisa + 1 paisa at 50/50 = 1 / 1."""
+D instalment paise: each instalment's site shares follow the slip's running paid total (staff ledger rule): 1 paisa + 1 paisa at 50/50 = 1 / 1;
+E (R-BUG-255) TDS removed after the Journal went: the sent Journal and its opposite stay in the CA file;
+F (R-BUG-269) a file covering the day but WITHOUT this Journal never makes a correction an opposite + new;
+G (R-BUG-257) a multi-site slip: only site A's share went: A gets opposite + new, B's unsent share just carries the new amount."""
 import asyncio
 import os
 import sys
@@ -31,17 +34,20 @@ def pick(cid, skip):
                                      "site_costs.1": {"$exists": False}})
 
 
-async def events_with(cid, slip, batches):
-    real = tally.sent_batches
+async def events_with(cid, slip, batches, journals=None):
+    real, real_j = tally.sent_batches, tally.sent_journals
 
     async def fake(_cid):
         return batches
-    tally.sent_batches = fake
+    async def fake_j(_cid, _batches):
+        return journals or {}
+    tally.sent_batches, tally.sent_journals = fake, fake_j
     try:
         ev, _, _ = await tally.tds_events(cid, "2026-04-01", "2027-03-31")
     finally:
-        tally.sent_batches = real
-    return [(d, s, v) for d, s, _, v in ev.get(slip, [])]
+        tally.sent_batches, tally.sent_journals = real, real_j
+    lanes = ev.get(slip) or {}
+    return [(d, s, v) for d, s, _, v in lanes.get("", [])]
 
 
 async def main():
@@ -99,8 +105,26 @@ async def main():
         day = db.salary_slips.find_one({"id": k["id"]})["tds_changes"][-1]["day"]
         sent = {"date_from": D1, "date_to": D1, "site_ids": None, "created_at": LONG_AGO}
         out["C not yet sent: the Journal carries the new amount"] = (ch.status_code, await events_with(c, k["id"], []) == [(D1, 1, new)])
+        went = {f"tdscut-{k['id']}": LONG_AGO}
         out["C already sent: the sent Journal stays, opposite + new on the change day"] = (
-            await events_with(c, k["id"], [sent]) == [(D1, 1, old), (day, -1, old), (day, 1, new)])
+            await events_with(c, k["id"], [sent], went) == [(D1, 1, old), (day, -1, old), (day, 1, new)])
+        out["F a file covering the day but without this Journal: no opposite, just the new amount"] = (
+            await events_with(c, k["id"], [sent], {}) == [(D1, 1, new)])
+        gone = await post(f"/api/salary-v2/slips/{k['id']}/correct-options", {"salary_tds": 0, "reason": "P3: TDS hata diya"})
+        day2 = db.salary_slips.find_one({"id": k["id"]})["tds_changes"][-1]["day"]
+        kept = await events_with(c, k["id"], [sent], went)
+        real_j = tally.sent_journals
+
+        async def fake_j(_cid, _batches):
+            return went
+        tally.sent_journals = fake_j
+        try:
+            m = await maker_peek.maker(start=D1, end=day2)
+        finally:
+            tally.sent_journals = real_j
+        ids = sorted(v["entry_id"] for v in m.vouchers if v["entry_id"].startswith(f"tdscut-{k['id']}"))
+        out["E TDS removed after it went: sent Journal + its opposite stay (also in the CA file)"] = (
+            gone.status_code, kept == [(D1, 1, old), (day, -1, old)], ids)
 
     # D: running paise, like the staff ledger
     costs = [{"site_id": "A", "allocation_pct": 50}, {"site_id": "B", "allocation_pct": 50}]
@@ -112,6 +136,16 @@ async def main():
         for sid, v in parts:
             per_site[sid] = round(per_site.get(sid, 0) + v, 2)
     out["D 1 paisa + 1 paisa at 50/50: running shares 1 / 1 (old plain split gave 2 / 0)"] = (per_site, tally.site_shares(1, costs))
+
+    # G: synthetic multi-site slip (A 60 / B 40), TDS 100 -> 130 after a bank payout on D1; only site A's Journal went to the CA
+    slip = {"id": "G", "site_costs": [{"site_id": "A", "allocation_pct": 60}, {"site_id": "B", "allocation_pct": 40}],
+            "tds_changes": [{"at": "2026-12-05T00:00:00", "day": D2, "old": 100, "new": 130}]}
+    rows = [("2026-12-03T00:00:00", D1, "g1", {"id": "g1", "payment_date": D1, "amount": 500}),
+            ("2026-12-05T00:00:00", D2, "tds-1", {"change": slip["tds_changes"][0]})]
+    lanes = tally.lanes_of(slip)
+    walked = {rid: tally.walk_lane(rows, slip, rid, sites, {"g1": True}, [], {"tdscut-G-A": LONG_AGO}, "G", {}) for rid, sites in lanes}
+    out["G only site A's share went: A opposite + new, B just new"] = (
+        [rid for rid, _ in lanes], [(d, s, v) for d, s, _, v in walked["-A"]], [(d, s, v) for d, s, _, v in walked["-B"]])
     return out
 
 

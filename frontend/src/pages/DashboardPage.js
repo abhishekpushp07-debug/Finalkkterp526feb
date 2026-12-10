@@ -82,7 +82,7 @@ const DashboardPage = () => {
 
       // Phase 1: Single KPI Pack call (replaces 3 separate calls)
       const [packRes, widgetRes] = await Promise.all([
-        api.get('/api/kpi/pack', { params }),
+        api.get('/api/kpi/pack', { params, fresh: quiet === true }),
         api.get('/api/user/widget-settings').catch(() => ({ data: {} }))
       ]);
       const pack = packRes.data;

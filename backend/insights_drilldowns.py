@@ -44,6 +44,13 @@ async def components_drilldown(user, df, dt, s_filter, drilldown_type, title, gr
             "columns": [_col("component", "Cost Component", "60%", "text"), _col("amount", "Amount", "40%")], "groups": groups}
 
 
+def company_income(data):
+    """The company's own Other Income (no site) as the Company Analysis card shows it (its 'Company ki apni' section)."""
+    kpi = next((x for x in data["kpis"] if x.get("drilldown_type") == "income_total"), {})
+    own = [r["value"] for s in ((kpi.get("details") or {}).get("extra_sections") or []) if str(s.get("title")).startswith("Company ki apni") for r in s["rows"]]
+    return money(own[0]) if own else 0.0
+
+
 async def profit_drilldown(user, df, dt, s_filter, net):
     data = await _insights(user, df, dt, s_filter)
     comp, kpi = data["profit_components"], _kpi(data, "profit_net" if net else "profit_gross")
@@ -54,26 +61,33 @@ async def profit_drilldown(user, df, dt, s_filter, net):
         income = r["income_from_source"] if net else 0
         adv = r.get("advance_to_supplier", 0) if advance_in_total() else 0.0   # owner 2026-12-07: supplier advance only shown
         rule = money(adv + r.get("transfer_kharcha", 0) - r.get("transfer_income", 0)) if r.get("transfer_pairs") is not None else 0.0
-        profit = money(r["effective_revenue"] + income - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"] - rule)
+        pc = money(r.get("pc_cost", 0))   # R-BUG-271: the card takes PC off too
+        profit = money(r["effective_revenue"] + income - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"] - pc - rule)
         groups.append({"key": r["site_id"], "label": r["site_name"], "subtotals": {"profit": profit, "margin": _margin(profit, r["effective_revenue"] + income)},
                        "status": "settled" if profit >= 0 else "due", "status_label": "PROFIT" if profit >= 0 else "LOSS",
                        "rows": [{"eff_revenue": money(r["effective_revenue"]), "other_income": money(income), "bills": money(r["total_bill_value"]),
-                                 "payments": money(r["non_supplier_cost"]), "other_cost": money(r["other_cost"]), "advance_transfer": rule, "profit": profit,
+                                 "payments": money(r["non_supplier_cost"]), "other_cost": money(r["other_cost"]), "pc": pc, "advance_transfer": rule, "profit": profit,
                                  "margin": _margin(profit, r["effective_revenue"] + income)}]})
     groups.sort(key=lambda g: -g["subtotals"]["profit"])
-    company = [("Loan interest earned", comp["interest"]), ("FD principal loss", comp["fd_loss"]), ("Unallocated salary (no site)", comp["salary_company_level"])]
-    rest = money(kpi["value"] - sum(g["subtotals"]["profit"] for g in groups) + sum(v for _, v in company))
+    on_sites = sum(r.get("interest_paid", 0) for r in data["site_table"] if net or not r["is_office"])   # already in those sites' Other cost
+    company = [("Loan interest paid (no site)", money(comp["interest"] - on_sites)), ("FD principal loss", comp["fd_loss"]), ("Unallocated salary (no site)", comp["salary_company_level"])]
+    own = company_income(data) if net else 0.0   # R-BUG-271: the company's own Other Income (no site) is in Net Profit, so it is a company row too
+    rest = money(kpi["value"] - sum(g["subtotals"]["profit"] for g in groups) + sum(v for _, v in company) - own)
     if not net and rest:
         company.append(("Office revenue / rounding", -rest))
-    if any(v for _, v in company):
-        total = money(-sum(v for _, v in company))
+    if own or any(v for _, v in company):
+        total = money(own - sum(v for _, v in company))
+        lines = [{"eff_revenue": 0, "other_income": money(own), "bills": 0, "payments": 0, "other_cost": 0, "pc": 0, "advance_transfer": 0, "profit": money(own),
+                  "margin": "Company Other Income (kisi site ka nahi)"}] if own else []
         groups.append({"key": "company", "label": "Company-level (not on a site)", "subtotals": {"profit": total, "margin": "—"},
                        "status": "due" if total < 0 else "settled", "status_label": "COMPANY",
-                       "rows": [{"eff_revenue": 0, "other_income": 0, "bills": 0, "payments": 0, "other_cost": money(v), "advance_transfer": 0, "profit": money(-v), "margin": label}
-                                for label, v in company if v]})
+                       "rows": lines + [{"eff_revenue": 0, "other_income": 0, "bills": 0, "payments": 0, "other_cost": money(v), "pc": 0, "advance_transfer": 0, "profit": money(-v), "margin": label}
+                                        for label, v in company if v]})
     columns = [_col("eff_revenue", "Revenue", "12%"), _col("other_income", "Other income", "11%"), _col("bills", "Bills", "11%"),
                _col("payments", "Payments & advances", "13%"), _col("other_cost", "Other cost", "12%"),
                _col("advance_transfer", "Supplier adv. + transfer (net)", "13%"), _col("profit", "Profit", "14%"), _col("margin", "Margin / line", "14%", "text")]
+    if any(row.get("pc") for g in groups for row in g["rows"]):
+        columns.insert(5, _col("pc", "PC", "8%"))
     if not net:
         columns.pop(1)
     return {"config": {"title": "Net Profit — Full P&L (All Sites)" if net else "Gross Profit — Site-wise P&L (Office excluded)",
