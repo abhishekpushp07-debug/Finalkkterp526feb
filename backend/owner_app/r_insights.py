@@ -305,7 +305,7 @@ async def suppliers(ask):
 async def parties(ask):
     """Concurrent Party (Except Suppliers): every non-supplier party, by party type."""
     data, word = await positions(ask, "party-individual-aggregate")
-    kinds = [k for k in data.get("party_types") or [] if "supplier" not in k["party_type"].lower()]
+    kinds = [k for k in data.get("party_types") or [] if k["party_type"] != "supplier"]   # R-BUG-244: the website leaves out only the Supplier type
     kinds = [k for k in kinds if k["party_type"] not in ask["types_out"]]
     type_names = ask.offer("party_types", [{"id": k["party_type"], "name": type_name(k["party_type"])} for k in kinds])
     in_type = [k for k in kinds if not ask["party_types"] or k["party_type"] in ask["party_types"]]
@@ -576,7 +576,7 @@ def grand_lines(title, table, tiles, want):
     """Grand total (table and tiles) against the website's own position (want: bill_total, pay_total, status, balance)."""
     c, top = kit.checked, {t["label"]: t["value"] for blk in tiles for t in blk["items"]}
     out = [c(f"{title} · Grand {label}: pipeline = website", table["total"][key], round(want.get(src) or 0, 2)) for key, src, label in FIG]
-    out.append(c(f"{title} · Grand Total tiles = table total", top.get("Bill Value"), table["total"]["bill"]))
+    out += [c(f"{title} · Grand Total tile {label} = table total", top.get(label), table["total"][key]) for key, _, label in FIG]
     return out
 
 
@@ -593,7 +593,11 @@ async def full(run, rid, query):
 
 def every_line(title, rows, want):
     """want: id -> website position; every line of the pipeline = the website's line (bill, paid, status, balance)."""
-    same = sum(1 for r in rows if (w := want.get(opened_id(r))) and all(kit.near(r[key], round(w.get(src) or 0, 2)) for key, src, _ in FIG))
+    seen = {}
+    for r in rows:
+        seen.setdefault(opened_id(r), []).append(r)
+    same = sum(1 for ident, w in want.items() if len(seen.get(ident) or []) == 1
+               and all(kit.near(seen[ident][0][key], round(w.get(src) or 0, 2)) for key, src, _ in FIG))
     return [kit.checked(f"{title} · lines: pipeline = website (count)", len(rows), len(want)),
             kit.checked(f"{title} · every line: Bill, Paid, Status, Balance = website", same, len(want))]
 
@@ -629,7 +633,7 @@ async def check_parties(run, reader):
     dates, out_types = span_now(), left_out()
     section, table, rows = await full(run, "company-insights.parties", {**dates, "types_out": ",".join(out_types)})
     web = await reader.get("/api/simple-reports/company/party-individual-aggregate", dates)
-    kinds = [k for k in web.get("party_types") or [] if "supplier" not in k["party_type"].lower() and k["party_type"] not in out_types]
+    kinds = [k for k in web.get("party_types") or [] if k["party_type"] != "supplier" and k["party_type"] not in out_types]
     people, c = [i for k in kinds for i in k["individuals"] if i.get("rows")], kit.checked
     out = grand_lines("Party-wise (except suppliers)", table, tiles_of(section), position([i["subtotal"] for i in people]))
     out += every_line("Party-wise (except suppliers)", rows, {str(i["party_id"]): i["subtotal"] for i in people})

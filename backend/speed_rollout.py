@@ -17,6 +17,7 @@ BUNDLE = frozenset({"PREWARM_V1", "POSITIONS_FAST_V1", "SHOWCASE_SHARE_V1", "DUE
 STATES = ("DISABLED", "SHADOW", "CANARY", "ENABLED")
 DOC, DEFAULT = "speed_after_save", "SHADOW"
 NEED_DAYS, NEED_CHECKS, SAMPLE_ONE_IN, POLL_S, IDLE_WAIT_S = 3, 200, 10, 3, 20
+OWN_COPIES = ("dues-book:v1", "showcase|")   # the kept copies the bundle itself makes (a new-way check may reuse only these)
 PATHS = frozenset({"/api/home/showcase", "/api/dues-advance-book", "/api/simple-reports/company/detailed-analysis"})
 CHECK_HEADER, CHILD_HEADER = b"x-sitepe-speed-check", b"x-sitepe-speed"
 TOKEN = secrets.token_hex(16)   # only this server's own check reads carry it

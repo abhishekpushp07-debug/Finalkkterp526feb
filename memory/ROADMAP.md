@@ -1,6 +1,7 @@
 # SitePe: Roadmap / prioritised backlog
 
 ## After iteration_11 (2026-12-10, Preview)
+- Insights check (iteration_13 open): 222 flagged-then-rejected Other Income still deletable, 242 show which party/amount differs, 243 Delete 409 message for old edited entries, 245 owner Report check memoized reader, 246/247 type and cross checks for Paid/Status too, 248 audit_logs (company_id, entity_type, entity_id) index, 249 CA link overdue clock, 250 Run check writes a session/result.
 - Client Portal (iteration_12 open): 240 Insights reports marked 'Numbers barabar' without a numeric check, 235 Run check with no ticked report says OK, 237 universal-book-only link, 234 Current Status Excel tiles, 236/239 portal indexes, 238 keyboard access on the portal page.
 - P0 open from review: 225 GST prefill should pick the last SAVED receipt (created order), not latest receipt date; 131/221 a failed or late site lookup can leave the old site's GST / miss RA GST on typed gross; 214 Company Analysis income drilldown misses company-level Other Income; 176 Dashboard does not notice another user's save made while it stays open.
 - P0 CA/Tally salary TDS edge cases: 205 (bank + cash same period), 213/229 (replacement date uses whole-company last batch), 220 (TDS correction after send), 197 (instalment paise vs staff ledger running split).

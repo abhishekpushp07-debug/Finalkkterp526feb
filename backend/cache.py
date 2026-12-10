@@ -35,8 +35,9 @@ def _versioned(key: str) -> Optional[str]:
     from business_commands.context import request_context
     import speed_rollout
     ctx = request_context.get() or {}
-    if "read_revision" not in ctx or not ctx.get("company_id") or speed_rollout.checking.get() == "old":   # the old way = worked out afresh
-        return None
+    way = speed_rollout.checking.get()
+    if "read_revision" not in ctx or not ctx.get("company_id") or way == "old" or (way == "new" and not key.startswith(speed_rollout.OWN_COPIES)):
+        return None   # old-way check: all afresh; new-way check: only the bundle's own copies (R-BUG-233)
     return f"{key}|db-rev:{ctx['company_id']}:{ctx['read_revision']}"
 
 
