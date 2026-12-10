@@ -1,6 +1,7 @@
 # SitePe: Roadmap / prioritised backlog
 
 ## After iteration_11 (2026-12-10, Preview)
+- Client Portal (iteration_12 open): 240 Insights reports marked 'Numbers barabar' without a numeric check, 235 Run check with no ticked report says OK, 237 universal-book-only link, 234 Current Status Excel tiles, 236/239 portal indexes, 238 keyboard access on the portal page.
 - P0 open from review: 225 GST prefill should pick the last SAVED receipt (created order), not latest receipt date; 131/221 a failed or late site lookup can leave the old site's GST / miss RA GST on typed gross; 214 Company Analysis income drilldown misses company-level Other Income; 176 Dashboard does not notice another user's save made while it stays open.
 - P0 CA/Tally salary TDS edge cases: 205 (bank + cash same period), 213/229 (replacement date uses whole-company last batch), 220 (TDS correction after send), 197 (instalment paise vs staff ledger running split).
 - P1: 215 edit for ordinary Other Income in the list, 219 Milaan 'Other Income' reason, 223 Dashboard Other Income line, 227 checker without Other Income view right, 218 first poll baseline, 224 per-method speed switches, 228 company super admin access to the speed switch (now CEO only), 230 zero-state card.

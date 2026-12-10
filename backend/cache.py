@@ -35,7 +35,7 @@ def _versioned(key: str) -> Optional[str]:
     from business_commands.context import request_context
     import speed_rollout
     ctx = request_context.get() or {}
-    if "read_revision" not in ctx or not ctx.get("company_id") or speed_rollout.checking.get():   # a quiet-check read is always worked out afresh
+    if "read_revision" not in ctx or not ctx.get("company_id") or speed_rollout.checking.get() == "old":   # the old way = worked out afresh
         return None
     return f"{key}|db-rev:{ctx['company_id']}:{ctx['read_revision']}"
 
@@ -98,7 +98,8 @@ class InMemoryTTLCache:
         return None
     
     async def set(self, key: str, value: dict, ttl: int = 60):
-        key = _versioned(key)
+        import speed_rollout
+        key = None if speed_rollout.checking.get() else _versioned(key)   # R-BUG-233: a quiet-check read never fills a kept copy
         if key is None:
             return
         # Evict expired entries if at capacity

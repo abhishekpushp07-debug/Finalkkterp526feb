@@ -253,6 +253,8 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         update["refund_fy"] = fy
     # A changed entry goes back to Checking, and whoever changed it is its maker now (he cannot check it himself).
     update.update(updated_at=_now(), updated_by=user["id"], checked_status="unchecked")
+    if before.get("checked_status") in ("checked", "flagged") or before.get("ever_checked"):
+        update["ever_checked"] = True   # R-BUG-222: an edit after Checking never makes it deletable
     await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]},
                                      {"$set": update, "$unset": {"checked_by": "", "checked_at": "", "opened_by": "", "first_opened_at": ""}})
     await create_audit_log(user["company_id"], "other_income", entry_id, "update", user["id"], user["name"], before_data=before, after_data={**before, **update})
@@ -264,7 +266,10 @@ async def delete_entry(entry_id: str, user: dict = Depends(get_current_user)):
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
     may_touch(user, before)
-    if before.get("checked_status") in ("checked", "flagged"):   # R-BUG-222: checked income is corrected (edit -> Checking again), never removed
+    was = before.get("checked_status") in ("checked", "flagged") or before.get("ever_checked") or await db.audit_logs.find_one(
+        {"company_id": user["company_id"], "entity_type": "other_income", "entity_id": entry_id,
+         "$or": [{"before_data.checked_status": {"$in": ["checked", "flagged"]}}, {"after_data.checked_status": {"$in": ["checked", "flagged"]}}]}, {"_id": 1})
+    if was:   # R-BUG-222: checked income is corrected (edit -> Checking again), never removed
         raise HTTPException(409, "Checked entry delete nahi hoti: 'Edit' se sahi kijiye, woh dobara Checking me jayegi")
     await db.other_income.delete_one({"id": entry_id, "company_id": user["company_id"]})
     await create_audit_log(user["company_id"], "other_income", entry_id, "delete", user["id"], user["name"], before_data=before)

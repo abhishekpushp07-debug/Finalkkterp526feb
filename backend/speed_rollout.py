@@ -175,11 +175,13 @@ def forced_from(scope, in_child):
     return None
 
 
-def is_check(scope):
+def check_way(scope):
+    """'old' / 'new' for this server's own check read, else None."""
     for k, v in scope.get("headers", []):
         if k == CHECK_HEADER:
-            return secrets.compare_digest(v.decode().partition(":")[0], TOKEN)
-    return False
+            token, _, way = v.decode().partition(":")
+            return (way if way in ("old", "new") else None) if secrets.compare_digest(token, TOKEN) else None
+    return None
 
 
 async def snapshot(db):

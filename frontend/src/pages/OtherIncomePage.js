@@ -146,7 +146,7 @@ const OtherIncomePage = () => {
                   <td className="p-3 text-right text-xs">{e.bank_amount > 0 ? formatCurrency(e.bank_amount) : '-'}</td>
                   <td className="p-3 text-right font-bold">{formatCurrency(e.total_amount)}</td>
                   <td className="p-3"><AttachmentHeartBadge entityType="other_income" entityId={e.id} count={e.attachments?.length || 0} title={`Income ${e.entry_no} photos`} /></td>
-                  <td className="p-3 whitespace-nowrap"><RefundEdit entry={e} onSaved={load} />{!['checked', 'flagged'].includes(e.checked_status) && <button onClick={() => handleDelete(e.id)} data-testid={`other-income-delete-${e.id}`} className="tap-32 p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>}</td>
+                  <td className="p-3 whitespace-nowrap"><RefundEdit entry={e} onSaved={load} />{!['checked', 'flagged'].includes(e.checked_status) && !e.ever_checked && <button onClick={() => handleDelete(e.id)} data-testid={`other-income-delete-${e.id}`} className="tap-32 p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>}</td>
                 </tr>
               ))}
               {entries.length === 0 && <tr><td colSpan={10} className="p-8 text-center text-slate-400">No income entries. Click "Add Income" to start.</td></tr>}
