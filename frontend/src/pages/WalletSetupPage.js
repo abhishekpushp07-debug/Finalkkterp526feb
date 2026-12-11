@@ -243,7 +243,7 @@ const WalletSetupPage = () => {
       {/* Create Form Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="wallet-form-modal">
-          <div data-fs-panel="" className="relative bg-white rounded-xl border shadow-xl w-full max-w-md mx-4 p-6">
+          <div data-fs-panel="" className="relative bg-white rounded-xl border shadow-xl w-full max-w-md mx-4 p-6 max-h-[90dvh] overflow-y-auto overscroll-contain">
             <FullscreenToggle className="absolute right-3 top-3" testId="wallet-form-fullscreen" />
             <h2 className="text-lg font-bold text-slate-900 mb-4">Create Wallet</h2>
             <form onSubmit={handleSubmit} className="space-y-4">

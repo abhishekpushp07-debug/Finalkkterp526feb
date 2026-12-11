@@ -45,7 +45,7 @@ export const CardCumulativeModal = ({ info, open, siteId = null, expense, title,
   const due = dueOf(info, siteId);
   if (!open || !due) return null;
   return (
-    <ReportModal open onClose={onClose} size="lg" testId="card-cumulative-modal" title={`Cumulative real kharcha · ${title}`} subtitle={`Due: shuru se ${formatDate(info.as_of)} tak · ${NOTE}`}>
+    <ReportModal open onClose={onClose} size="lg" drillArea="status" testId="card-cumulative-modal" title={`Cumulative real kharcha · ${title}`} subtitle={`Due: shuru se ${formatDate(info.as_of)} tak · ${NOTE}`}>
       <table className="w-full text-sm" data-testid="card-cumulative-lines">
         <tbody>
           <Row label="Aaj ka kharcha (Total Expense)" value={expense} testId="card-cumulative-expense" />

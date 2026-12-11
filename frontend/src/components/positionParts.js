@@ -6,6 +6,8 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { exportSummaryDetail } from './reports/rangeExportKit';
 import { FullscreenToggle } from './ui/fullscreen-toggle';
+import { useDrillPage } from '../hooks/useDrillPage';
+import { DrillBack, DrillStyleSwitch, drillPageProps } from './DrillPageParts';
 
 const paise = v => Math.round((v || 0) * 100);
 const plain = v => (Math.abs(paise(v)) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -113,15 +115,20 @@ const DrillLines = ({ title, parts, labels, total, color, testId }) => (
   </div>
 );
 
-export const PositionDrill = ({ title, subtitle, pos, period, color, onClose }) => (
+export const PositionDrill = ({ title, subtitle, pos, period, color, onClose }) => {
+  const page = useDrillPage('insights', onClose);
+  return (
   <div data-testid="position-drill" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }} onClick={e => { e.stopPropagation(); onClose(); }}>
-    <div className="dd-panel" data-fs-panel="" onClick={e => e.stopPropagation()}>
+    <div className="dd-panel" data-fs-panel="" {...drillPageProps(page)} onClick={e => e.stopPropagation()}>
       <div style={{ padding: '16px 20px 14px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-        <div>
-          <p data-testid="position-drill-title" style={{ fontSize: 16, fontWeight: 900, color, margin: '0 0 3px' }}>{title}</p>
-          <p style={{ fontSize: 13, color: '#64748b', margin: 0, textTransform: 'capitalize' }}>{subtitle}</p>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <DrillBack page={page} onClose={onClose} tone="dark" testId="position-drill-back" />
+          <div>
+            <p data-testid="position-drill-title" style={{ fontSize: 16, fontWeight: 900, color, margin: '0 0 3px' }}>{title}</p>
+            <p style={{ fontSize: 13, color: '#64748b', margin: 0, textTransform: 'capitalize' }}>{subtitle}</p>
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="dark" testId="position-drill-fullscreen" /><button data-testid="position-drill-close" onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><X style={{ width: 15, height: 15, color: '#64748b' }} /></button></div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><DrillStyleSwitch area="insights" page={page} tone="dark" testId="position-drill-style" /><FullscreenToggle tone="dark" testId="position-drill-fullscreen" /><button data-testid="position-drill-close" onClick={onClose} aria-label="Close" className="drill-x" style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><X style={{ width: 15, height: 15, color: '#64748b' }} /></button></div>
       </div>
       <div style={{ overflowY: 'auto', padding: 16 }}>
         <DrillLines title="Bill side · what the party earned" parts={pos.bill_parts} labels={BILL_LABELS} total={pos.bill_total} color="#7c3aed" testId="position-drill-bill" />
@@ -133,7 +140,8 @@ export const PositionDrill = ({ title, subtitle, pos, period, color, onClose }) 
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export const IncompleteNote = ({ list, testId }) => (list || []).length > 0 && (
   <div data-testid={testId} className="dd-pin" style={{ borderRadius: 10, background: '#fef2f2', border: '1px solid #fecaca', padding: '10px 14px', marginBottom: 12 }}>

@@ -8,6 +8,9 @@ import { QuickRange, exportSummaryDetail, todayText } from './reports/rangeExpor
 import { DRILL_CSS, ddGrid, ddMinWidth } from './reports/drillStyles';
 import { FullscreenToggle } from './ui/fullscreen-toggle';
 import { useRecentFirst, recentOrder } from '../hooks/useRecentFirst';
+import { useDrillPage } from '../hooks/useDrillPage';
+import { remember, remembered, visitKey } from '../services/visitMemo';
+import { DrillBack, DrillStyleSwitch, UpdatingLine, drillPageProps } from './DrillPageParts';
 import { RecentFirstButton } from './RecentFirstButton';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -46,11 +49,24 @@ export const StatusTag = ({ label }) => {
 };
 
 // ═══ CUSTOM HOOK — useKpiDrilldown ═══
+const kpiUrl = (type, from, to, extra, sites) => {
+  let url = `${API}/api/simple-reports/kpi-drilldown?type=${type}`;
+  if (from) url += `&date_from=${from}`;
+  if (to) url += `&date_to=${to}`;
+  if (extra.party_type) url += `&party_type=${extra.party_type}`;
+  if (extra.source_key) url += `&source_key=${extra.source_key}`;
+  if (sites.length) url += `&site_ids=${sites.join(',')}`;
+  return url;
+};
+const openSmall = d => (d?.groups?.length <= 10 ? Object.fromEntries(d.groups.map(g => [g.key, true])) : null);
+
+// Figures seen in this visit show at once; while new ones load the old stay, with a thin "updating" line.
 export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) => {
-  const [data, setData] = useState(null);
+  const [first] = useState(() => remembered(visitKey(kpiUrl(drilldownType, period?.from || '', period?.to || '', extraParams, []))) || null);
+  const [data, setData] = useState(first);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [expanded, setExpanded] = useState({});
+  const [expanded, setExpanded] = useState(() => openSmall(first) || {});
   const [dateFrom, setDateFrom] = useState(period?.from || '');
   const [dateTo, setDateTo] = useState(period?.to || '');
   const [selSites, setSelSites] = useState([]);
@@ -58,22 +74,18 @@ export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) 
 
   const fetchData = useCallback(async () => {
     if (!drilldownType || !token) return;
+    const url = kpiUrl(drilldownType, dateFrom, dateTo, extraParams, selSites);
+    const key = visitKey(url);
+    const hit = remembered(key);
+    if (hit) setData(hit);
     setLoading(true);
     try {
-      let url = `${API}/api/simple-reports/kpi-drilldown?type=${drilldownType}`;
-      if (dateFrom) url += `&date_from=${dateFrom}`;
-      if (dateTo) url += `&date_to=${dateTo}`;
-      if (extraParams.party_type) url += `&party_type=${extraParams.party_type}`;
-      if (extraParams.source_key) url += `&source_key=${extraParams.source_key}`;
-      if (selSites.length) url += `&site_ids=${selSites.join(',')}`;
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       const d = await res.json();
+      if (res.ok) remember(key, d);
       setData(d);
-      if (d.groups?.length <= 10) {
-        const exp = {};
-        d.groups.forEach(g => { exp[g.key] = true; });
-        setExpanded(exp);
-      }
+      const exp = openSmall(d);
+      if (exp) setExpanded(exp);
     } catch (e) { console.error(e); }
     setLoading(false);
   }, [drilldownType, dateFrom, dateTo, selSites, token, extraParams.party_type, extraParams.source_key]);
@@ -93,7 +105,7 @@ export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) 
   }).map(g => (newest && dateKey && g.rows?.length > 1 ? { ...g, rows: recentOrder(g.rows, true, dateKey), _rows: g.rows } : g));
 
   return {
-    data, loading, search, setSearch, expanded, toggle, dateFrom, setDateFrom, dateTo, setDateTo,
+    data, loading: loading && !data, updating: loading && !!data, search, setSearch, expanded, toggle, dateFrom, setDateFrom, dateTo, setDateTo,
     selSites, setSelSites, toggleSite, drill, setDrill, filteredGroups,
     config: data?.config || {}, grandTotals: data?.grand_totals || [], columns: data?.columns || [],
     sites: data?.filters?.sites || [], periodStr: data?.period ? `${data.period.from} → ${data.period.to}` : '',
@@ -103,7 +115,11 @@ export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) 
 // ═══ MODAL SHELL ═══
 export const OVERLAY = { position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' };
 
-export const ModalShell = ({ onClose, children, testId = 'drilldown-modal', after }) => {
+const DrillCtx = React.createContext({ page: false, area: 'insights' });
+
+// Opens as a full page with ‹ Back unless this area is switched back to the old popup.
+export const ModalShell = ({ onClose, children, testId = 'drilldown-modal', after, area = 'insights' }) => {
+  const page = useDrillPage(area, onClose);
   useEffect(() => {
     const h = e => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', h);
@@ -111,21 +127,26 @@ export const ModalShell = ({ onClose, children, testId = 'drilldown-modal', afte
   }, [onClose]);
 
   return (
-    <div data-testid="drilldown-overlay" style={OVERLAY} onClick={onClose}>
-      <style>{DRILL_CSS}</style>
-      <div data-testid={testId} className="dd-sheet" data-fs-panel="" onClick={e => e.stopPropagation()}>
-        {children}
+    <DrillCtx.Provider value={{ page, area }}>
+      <div data-testid="drilldown-overlay" style={OVERLAY} onClick={onClose}>
+        <style>{DRILL_CSS}</style>
+        <div data-testid={testId} className="dd-sheet" data-fs-panel="" {...drillPageProps(page)} onClick={e => e.stopPropagation()}>
+          {children}
+        </div>
+        {after}
       </div>
-      {after}
-    </div>
+    </DrillCtx.Provider>
   );
 };
 
 // ═══ HEADER ═══
-export const ModalHeader = ({ icon, title, subtitle, gradient, onClose, children, closeTestId = 'drilldown-close-btn', subtitleTestId }) => (
+export const ModalHeader = ({ icon, title, subtitle, gradient, onClose, children, closeTestId = 'drilldown-close-btn', subtitleTestId }) => {
+  const { page, area } = React.useContext(DrillCtx);
+  return (
   <div style={{ background: `linear-gradient(135deg,${gradient.join(',')})`, padding: '16px 20px 12px', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <DrillBack page={page} onClose={onClose} testId={`${closeTestId}-back`} />
         <span style={{ fontSize: 26, lineHeight: 1 }}>{icon}</span>
         <div style={{ minWidth: 0 }}>
           <p data-testid="drilldown-title" style={{ fontSize: 18, fontWeight: 900, color: '#fff', margin: 0, lineHeight: 1.25 }}>{title}</p>
@@ -133,15 +154,17 @@ export const ModalHeader = ({ icon, title, subtitle, gradient, onClose, children
         </div>
       </div>
       <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+        <DrillStyleSwitch area={area} page={page} testId={`${closeTestId}-style`} />
         <FullscreenToggle tone="light" testId={`${closeTestId}-fullscreen`} />
-        <button onClick={onClose} data-testid={closeTestId} aria-label="Close" style={{ padding: 10, borderRadius: 12, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
+        <button onClick={onClose} data-testid={closeTestId} aria-label="Close" className="drill-x" style={{ padding: 10, borderRadius: 12, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
           <X style={{ width: 18, height: 18, color: '#fff' }} />
         </button>
       </div>
     </div>
     {children}
   </div>
-);
+  );
+};
 
 // ═══ GRAND TOTAL CARDS ═══
 export const GrandTotalCards = ({ totals }) => {
@@ -164,7 +187,8 @@ export const GrandTotalCards = ({ totals }) => {
 const DATE_LABEL = { fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.08em' };
 const DATE_INPUT = { fontSize: 13, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.14)', color: '#fff', outline: 'none', colorScheme: 'dark' };
 
-export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'drilldown' }) => (
+export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'drilldown', updating }) => (
+  <>
   <div data-testid={`${testId}-date-row`} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
     <QuickRange from={dateFrom} to={dateTo} onRange={(from, to) => { setDateFrom(from); setDateTo(to); }} testId={`${testId}-quick-range`} />
     <span style={DATE_LABEL}>FROM</span>
@@ -172,6 +196,8 @@ export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'dr
     <span style={DATE_LABEL}>TO</span>
     <input data-testid={`${testId}-date-to`} type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={DATE_INPUT} />
   </div>
+  <UpdatingLine show={updating} testId={`${testId}-updating`} />
+  </>
 );
 
 // Position reports (FD, BG, loans, rates) show today's position; a date range does not apply.
@@ -308,14 +334,17 @@ export const GroupAccordion = ({ groups, columns, gradient, expanded, toggle, on
 );
 
 // ═══ DRILL PANEL ═══
-export const DrillPanel = ({ row, columns, gradient, onClose }) => {
-  if (!row) return null;
+export const DrillPanel = props => (props.row ? <OpenDrillPanel {...props} /> : null);
+
+const OpenDrillPanel = ({ row, columns, gradient, onClose }) => {
+  const { area } = React.useContext(DrillCtx);
+  const page = useDrillPage(area, onClose);
   return (
     <div data-testid="drill-panel-overlay" style={{ ...OVERLAY, zIndex: 10001, background: 'rgba(15,23,42,0.6)' }} onClick={onClose}>
-      <div className="dd-panel" data-fs-panel="" data-testid="drill-panel" onClick={e => e.stopPropagation()}>
+      <div className="dd-panel" data-fs-panel="" {...drillPageProps(page)} data-testid="drill-panel" onClick={e => e.stopPropagation()}>
         <div style={{ padding: '16px 20px 14px', background: `linear-gradient(135deg,${gradient[0]},${gradient[1]})`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <p style={{ fontSize: 16, fontWeight: 900, color: '#fff', margin: 0 }}>Row Detail</p>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="drill-panel-fullscreen" /><button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X style={{ width: 16, height: 16, color: '#fff' }} /></button></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><DrillBack page={page} onClose={onClose} testId="drill-panel-back" /><p style={{ fontSize: 16, fontWeight: 900, color: '#fff', margin: 0 }}>Row Detail</p></div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><DrillStyleSwitch area={area} page={page} testId="drill-panel-style" /><FullscreenToggle tone="light" testId="drill-panel-fullscreen" /><button onClick={onClose} aria-label="Close" className="drill-x" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X style={{ width: 16, height: 16, color: '#fff' }} /></button></div>
         </div>
         <div style={{ overflowY: 'auto', padding: 16 }}>
           {columns.map((col, i) => {

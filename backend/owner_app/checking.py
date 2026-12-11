@@ -4,6 +4,8 @@ Check / Flag / Reject rules (a reason for Flag and Reject, the confirm box for C
 website asks for one). The detail shows the whole saved entry the website's checker window shows. Every result goes to the website's history."""
 from fastapi import HTTPException
 
+from party_banks import payee_text
+
 from .create import KEY, can
 from .inner import fail, reason
 
@@ -29,7 +31,8 @@ FACTS = {
     "payments": (("Payment no", "payment_no", "text"), ("Payment date", "payment_date", "date"), ("Site", "site_name", "text"), ("Party", "party_name", "text"),
                  ("Payment kind", "_kind", "text"), ("Paid to party", "party_amount", "money2"), ("Individual TDS to Govt", "tds_amount", "money2"),
                  ("Individual TDS challan no", "tds_challan_no", "text"), ("Amount (total credited to party)", "amount", "money2"),
-                 ("Kis bank se", "_paid_from", "text"), ("UTR / Ref (tax: Challan / UTR)", "reference_no", "text"), ("Cheque", "cheque_no", "text"),
+                 ("Kis bank se", "_paid_from", "text"), ("Kis account me gaya (party)", "_payee", "text"), ("Account kaunsa", "_payee_note", "text"),
+                 ("UTR / Ref (tax: Challan / UTR)", "reference_no", "text"), ("Cheque", "cheque_no", "text"),
                  ("Tax period", "tax_period", "text"), ("Prakar", "payment_purpose", "text")),
     "govt_receipts": (("Entry type", "_kind", "text"), ("Receipt no", "receipt_no", "text"), ("Receipt date", "receipt_date", "date"), ("Site", "site_name", "text"),
                       ("RA bill no", "ra_bill_no", "text"), ("Expected gross", "expected_amount", "money2"), ("Gross (govt bill)", "gross_amount", "money2"),
@@ -92,7 +95,8 @@ async def waiting(reader, user: dict, q: dict) -> dict:
 def shaped(module: str, entry: dict) -> dict:
     """The few boxes the website's checker window works out from the saved entry (paid from, kind, challan numbers)."""
     bank = " · ".join(x for x in (entry.get("bank_name") or "Bank", entry.get("bank_account_last4") and f"a/c ••{entry['bank_account_last4']}") if x)
-    extra = {"payments": {"_kind": PAY_KIND.get(entry.get("payment_kind") or "payment"),
+    payee = entry.get("payee_bank") or {}
+    extra = {"payments": {"_kind": PAY_KIND.get(entry.get("payment_kind") or "payment"), "_payee": payee_text(payee) if payee else None, "_payee_note": payee.get("fallback"),
                           "_paid_from": " — ".join(x for x in ("Cash", entry.get("cash_wallet_name") or entry.get("wallet_name")) if x) if entry.get("is_cash") else bank},
              "govt_receipts": {"_kind": RECEIPT_KIND.get(entry.get("record_type") or "original", "Govt receipt"),
                                "_mode": "NEFT / RTGS" if entry.get("payment_mode") == "neft" else "Cheque"},

@@ -745,6 +745,7 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
     if payment.get("cash_wallet_id"):
         wallet = await db.roznamcha_wallets.find_one({"id": payment["cash_wallet_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
         payment["cash_wallet_name"] = wallet["name"] if wallet else None
+    payment["payee_bank"] = await party_banks.payee_of(db, user["company_id"], payment, payment.get("party_id"))
     return {"payment": payment}
 
 async def chosen_party_bank(user, request):

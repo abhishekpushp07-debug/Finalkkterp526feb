@@ -72,13 +72,13 @@ const Group = ({ testId, color, title, tag, note, open, onToggle, totalName, tot
 const Sheet = ({ prefix, icon, title, subtitle, gradient, color, onClose, dates, filters, report, drill, children }) => (
   <ModalShell onClose={onClose} testId={`${prefix}-modal`} after={drill}>
     <ModalHeader icon={icon} title={title} subtitle={subtitle} gradient={gradient} onClose={onClose} closeTestId="modal-close-btn">
-      <DateRow {...dates} testId={prefix} />
+      <DateRow {...dates} testId={prefix} updating={report.updating} />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{filters}</div>
     </ModalHeader>
     <div className="dd-scroll">
-      {report.loading && <Spinner color={color} testId={`${prefix}-loading`} />}
+      {report.loading && !report.data && <Spinner color={color} testId={`${prefix}-loading`} />}
       {!report.loading && !report.data && <BodyNote testId={`${prefix}-error`} color="#dc2626">{LOAD_ERROR}</BodyNote>}
-      {!report.loading && report.data && <div className="dd-body" style={{ minWidth: POS_MIN_WIDTH }}>{children()}</div>}
+      {report.data && <div className="dd-body" style={{ minWidth: POS_MIN_WIDTH }}>{children()}</div>}
     </div>
   </ModalShell>
 );

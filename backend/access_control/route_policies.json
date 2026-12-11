@@ -10386,5 +10386,105 @@
   "kind": "self",
   "endpoint": "routers.owner_app.report_file",
   "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/salary-v2/auto/missing": {
+  "kind": "business",
+  "permission": "finance.salary.view",
+  "legacy_permissions": [
+   "salary_view"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "view",
+  "endpoint": "routers.salary_v2.missing_slips",
+  "note": "Owner plan 2026-12-11 (Salary Pocket 3): missed-month banner count, scoped to the user's salary sites. Same right as seeing Salary. No new right."
+ },
+ "POST /api/salary-v2/auto/make": {
+  "kind": "business",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "create",
+  "endpoint": "routers.salary_v2.make_missing_slips",
+  "note": "Owner plan 2026-12-11 (Salary Pocket 3): 'Abhi banaiye' makes only the missing slips of a past month. Same right as Payroll Run. No new right."
+ },
+ "POST /api/salary-v2/slips/{slip_id}/edit": {
+  "kind": "business",
+  "permission": "finance.salary.edit",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "edit",
+  "endpoint": "routers.salary_v2.edit_slip",
+  "note": "Owner plan 2026-12-11 (Salary Pocket 2): Edit slip - monthly amount, leave / days, bonus, penalty, HRA, Salary TDS and named lines of a slip not fully paid; reason always; Checking again. Same right as editing a slip. No new right."
+ },
+ "POST /api/salary-v2/slips/{slip_id}/cancel": {
+  "kind": "business",
+  "permission": "finance.salary.edit",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "edit",
+  "endpoint": "routers.salary_v2.cancel_slip",
+  "note": "Owner plan 2026-12-11 (Salary Pocket 2): Cancel (never delete) a slip with nothing paid; it stays in history and counts nowhere. Same right as editing a slip. No new right."
+ },
+ "POST /api/salary-v2/slips/{slip_id}/make-again": {
+  "kind": "business",
+  "permission": "finance.salary.edit",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "edit",
+  "endpoint": "routers.salary_v2.make_slip_again",
+  "note": "Owner plan 2026-12-11 (Salary Pocket 2): Make again a cancelled month as a new unchecked slip. Same right as editing a slip. No new right."
+ },
+ "GET /api/labour-register/deals/retire": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.old_deals_left",
+  "note": "Audit 2026-12-11 (salary plan pocket 7): route was unreviewed, so staff with the Labour Register right got 403; same right as its sibling routes, the handler keeps its own Owner / bill-maker check."
+ },
+ "POST /api/labour-register/deals/retire": {
+  "kind": "business",
+  "permission": "operations.labour_deal.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_deal",
+  "action": "edit",
+  "endpoint": "routers.labour_register.retire_old_deals",
+  "note": "Audit 2026-12-11 (salary plan pocket 7): route was unreviewed, so staff with the Labour Register right got 403; same right as its sibling routes, the handler keeps its own Owner / bill-maker check."
+ },
+ "GET /api/labour-register/subcontracts/deals": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.subcontracts.deal_names",
+  "note": "Audit 2026-12-11 (salary plan pocket 7): route was unreviewed, so staff with the Labour Register right got 403; same right as its sibling routes, the handler keeps its own Owner / bill-maker check."
+ },
+ "GET /api/labour-register/subcontracts/deal-ledgers": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.subcontracts.deal_ledgers",
+  "note": "Audit 2026-12-11 (salary plan pocket 7): route was unreviewed, so staff with the Labour Register right got 403; same right as its sibling routes, the handler keeps its own Owner / bill-maker check."
  }
 }

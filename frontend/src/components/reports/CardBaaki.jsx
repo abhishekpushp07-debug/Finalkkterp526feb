@@ -84,7 +84,7 @@ export const CardBaakiModal = ({ info, open, siteId = null, title, onClose }) =>
   const c = info && (siteId ? info.sites[siteId] : info.company);
   if (!open || !c) return null;
   return (
-    <ReportModal open onClose={onClose} size="xl" testId="card-baaki-modal" title={`Baaki · ${title}`} subtitle={`Shuru se ${formatDate(info.as_of)} tak · ${info.note}`}>
+    <ReportModal open onClose={onClose} size="xl" drillArea="status" testId="card-baaki-modal" title={`Baaki · ${title}`} subtitle={`Shuru se ${formatDate(info.as_of)} tak · ${info.note}`}>
       <div className="space-y-3">
         <Section title="Supplier" total={`${formatCurrency(c.supplier.dues)} dena · ${formatCurrency(c.supplier.advance)} advance`} testId="card-baaki-supplier"><People rows={c.supplier.people} testId="card-baaki-supplier-people" /></Section>
         <Section title="Staff (salary baaki)" total={`${formatCurrency(c.salary.dues)} dena`} testId="card-baaki-salary"><People rows={c.salary.people} testId="card-baaki-salary-people" /></Section>

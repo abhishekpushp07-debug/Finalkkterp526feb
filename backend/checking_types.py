@@ -291,6 +291,9 @@ async def detail(user, kind, entry_id):
         fields = await deleted_fields(doc)
     if kind in ("fd_master", "bg_master"):
         fields, more = await fd_bg_view(kind, doc, plain, words)
+    if kind == "salary_payments":
+        from party_banks import payout_rows
+        fields += await payout_rows(db, user["company_id"], doc, doc.get("staff_party_id"))
     if TYPES[kind].get("strict"):
         fields = [{"label": label, "value": doc[key]} for key, label in DRIVE_FIELDS if doc.get(key) not in ("", None)]
         doc = slim(kind, doc)

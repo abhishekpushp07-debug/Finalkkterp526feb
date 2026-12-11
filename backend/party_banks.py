@@ -2,7 +2,7 @@
 A payment or bill keeps its own copy of the chosen account, so a later change in the master never rewrites history."""
 import re
 import uuid
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -78,6 +78,42 @@ def snapshot(party, account_id, kept=None):
     if not found:
         raise HTTPException(400, "Party ka yeh bank account master me nahi mila. Dobara chuniye.")
     return {key: found.get(key) for key in COPIED}
+
+
+FALLBACK = "Party Master ka main account (payment me chuna nahi gaya tha)"
+
+
+async def payee_of(db: Any, company_id: str, doc: dict, party_id: str | None) -> dict | None:
+    """Checking (plan 11 Dec): the party / staff account the money went to. The copy the payment kept; an older payment that chose none
+    shows the party's main account today, marked as such. Cash, a TDS-only payment or no party = none."""
+    if doc.get("party_bank"):
+        return doc["party_bank"]
+    if doc.get("is_cash") or doc.get("payment_mode") == "cash" or doc.get("payment_kind") == "tds_only" or not party_id:
+        return None
+    party = await db.parties.find_one({"id": party_id, "company_id": company_id}, PARTY_FIELDS)
+    main = next((a for a in accounts_of(party or {}) if a.get("is_main") and a.get("active", True)), None)
+    return {**{key: main.get(key) for key in COPIED}, "fallback": FALLBACK} if main else None
+
+
+def payee_text(bank: dict) -> str:
+    """Banking name · bank · full account · IFSC (only on the entry's own detail; lists keep the last 4 digits)."""
+    return " · ".join(x for x in (bank.get("banking_name"), bank.get("bank_name"), bank.get("account_no") and f"A/c {bank['account_no']}",
+                                  bank.get("ifsc") and f"IFSC {bank['ifsc']}") if x)
+
+
+async def payout_rows(db: Any, company_id: str, doc: dict, party_id: str | None) -> list[dict]:
+    """A salary payment's Checking rows: the company bank it went from and the staff account it went to."""
+    rows = []
+    if doc.get("bank_account_id") and doc.get("payment_mode") != "cash":
+        bank = await db.bank_accounts.find_one({"id": doc["bank_account_id"], "company_id": company_id}, {"_id": 0, "bank_name": 1, "name": 1, "account_no": 1}) or {}
+        last4 = str(bank.get("account_no") or "")[-4:]
+        rows.append({"label": "Kis bank se (company)", "value": " · ".join(x for x in (bank.get("bank_name") or bank.get("name") or "Bank", last4 and f"a/c ••{last4}") if x)})
+    payee = await payee_of(db, company_id, doc, party_id)
+    if payee:
+        rows.append({"label": "Kis account me gaya (staff)", "value": payee_text(payee)})
+        if payee.get("fallback"):
+            rows.append({"label": "Account kaunsa", "value": payee["fallback"]})
+    return rows
 
 
 def same_party(before, party_id):

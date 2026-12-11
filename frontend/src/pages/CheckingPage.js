@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
 import { RejectedStrip } from '../components/RejectedBadge';
 import { EntryFields } from '../components/checking/EntryFields';
+import { PayeeBank } from '../components/checking/PayeeBank';
 import { ScBillFacts } from '../components/labour/subcontract/ScBillFacts';
 import { EntryChanges } from '../components/checking/EntryChanges';
 import { ReceiptCheckDetail } from '../components/checking/ReceiptCheckDetail';
@@ -116,6 +117,7 @@ const PaymentDetail = ({ detail }) => (
         {detail.tax_period && <p style={{ ...SMALL, fontWeight: 700 }} data-testid="checking-payment-tax-period">Tax period: {taxPeriodLabel(detail)}</p>}
       </div>
     </div>
+    <PayeeBank bank={detail.payee_bank} />
     {detail.bill_references?.length > 0 && <div>
       <p style={{ fontSize:11,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6 }}>Against Bills</p>
       {detail.bill_references.map((br,i)=>(<div key={i} style={{ display:'flex',justifyContent:'space-between',padding:'6px 10px',background:'rgba(5,150,105,0.04)',borderRadius:8,marginBottom:4 }}>

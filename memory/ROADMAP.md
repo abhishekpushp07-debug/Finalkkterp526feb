@@ -203,3 +203,9 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - P1: R-BUG-291 row check rebuilds expected rows with the same mapping (make an independent mapping); 318 release gate /check skips child reports and empty comparisons count as OK; 314 photo listing treats Checking view as entry View; 308 open without checking.create gives unstamped detail (website rule?); 287 site GST after a later zero-GST receipt (owner rule: last saved receipt with GST).
 - P2: 310 salary payout filter uses current staff designation; 311 salary slip rows no entry link, non-checker entry links for Step-4 types; 317 people-register search vs check counts; 300 can_decide ignores maker-checker; 320 rejected 11th photo object stays in storage; 321 PDFs counted in the 10-photo limit; 322 staff picker index; 323 salary check needs Detailed Reports right; 324 no checks-only switch for Jaanch (proof passed, switch not built).
 - Phase 2 (after Live): 5 more Creates, offline drafts (R-BUG-288), night jobs after 2 Jan 2027, speed targets, shared store (cost approval).
+
+## Phase 2 additions from the salary-plan audit (2026-12-11, memory/audit/AUDIT_2026-12-11_SALARY_PHASE.md)
+- Global History line when a never-used staff is deleted; one-live-slip-per-staff-per-month guard (check old data first) for Make again / Cancel double clicks.
+- Index review (200 MB indexes for 245 MB data); split the biggest files when next touched (transactions.py, CompanyReportPage.js, SalaryModulePage.js).
+- Bank account form two-column squeeze on phone; legacy KPI detail popup as a full page.
+- Salary plan Phase 2 items: haazri salary, pay many staff with a bank file, slip PDF / WhatsApp.

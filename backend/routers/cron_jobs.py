@@ -126,6 +126,9 @@ async def lender_statements(request: Request, authorization: str | None = Header
     # Kiraya / Fee agreements (owner plan 2026-12-07 M4b/M5b): each due month's 'dena hai'; no cron slot is free (max 5), so it starts here.
     from agreements import run_night as agreement_night
     await start(agreement_night, f"{run_id}:agreements" if run_id else "agreement-months", "agreement-months")
+    # Monthly salary slips (owner plan 2026-12-11): the 1st night makes last month's missing slips; no cron slot is free (max 5).
+    from salary_auto import run_night as salary_night
+    await start(salary_night, f"{run_id}:salary-month" if run_id else "salary-month-night", "salary-month-night")
     return {"accepted": True}
 
 

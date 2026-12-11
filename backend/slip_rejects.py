@@ -28,5 +28,7 @@ async def guard(user, slip, outcome):
 
 
 def refuse(slip):
+    if slip.get("cancelled"):
+        raise HTTPException(409, "Yeh salary slip cancel hai: is par payment ya recovery nahi hoti. Zarurat ho to 'Make again' dabaiye.")
     if not counts(slip):
         raise HTTPException(409, LOCKED)

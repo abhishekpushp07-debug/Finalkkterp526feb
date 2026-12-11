@@ -5,6 +5,7 @@ import { ScopedControl } from '../access/ScopedControl';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog';
+import { FIT_DIALOG, FIT_FOOTER } from './SalaryPayParts';
 import { formatLedgerMoney as formatCurrency } from '../ledger/ledgerFormat';
 
 // Edit of a salary payout: amount / date / mode / bank / remarks; the payment line and the slip balance follow; back to Checking.
@@ -26,7 +27,7 @@ export const SalaryPayoutEditDialog = ({ api, payment, onClose, onDone }) => {
     finally { setSaving(false); }
   };
   return <Dialog open onOpenChange={open => !open && !saving && onClose()}>
-    <DialogContent data-testid="salary-edit-dialog" className="max-w-md" style={{ width: 'min(28rem, calc(100vw - 2rem))' }}>
+    <DialogContent data-testid="salary-edit-dialog" className={`max-w-md ${FIT_DIALOG}`} style={{ width: 'min(28rem, calc(100vw - 2rem))' }}>
       <DialogHeader><DialogTitle className="flex items-center gap-2"><Pencil className="w-5 h-5 text-teal-700" />Edit salary payout {payment.pay_no}</DialogTitle></DialogHeader>
       <ScopedControl as="form" policy={{ permission: 'finance.salary.edit' }} onSubmit={submit} className="space-y-3" data-testid="salary-edit-form">
         <p className="text-sm text-slate-600 break-words" data-testid="salary-edit-original">{payment.staff_name} · {payment.month} · was {formatCurrency(payment.amount)}</p>
@@ -46,7 +47,7 @@ export const SalaryPayoutEditDialog = ({ api, payment, onClose, onDone }) => {
         <label className="block text-xs font-medium text-slate-700">Correction reason<ScopedControl as={Input} policy={{ action: 'local' }} value={form.correction_reason} onChange={e => set('correction_reason', e.target.value)} placeholder="Kya badla aur kyon" data-testid="salary-edit-reason" /></label>
         <p className="text-xs text-slate-500">Payment line aur slip ka balance saath badlenge; dono dobara Checking mein jayenge. Bank payout cash nahi banta (Reverse + naya cash payout).</p>
         {error && <p role="alert" className="text-sm text-red-700" data-testid="salary-edit-error">{error}</p>}
-        <DialogFooter>
+        <DialogFooter className={FIT_FOOTER}>
           <ScopedControl as={Button} policy={{ action: 'local' }} type="button" variant="outline" data-testid="salary-edit-cancel" onClick={onClose}>Cancel</ScopedControl>
           <ScopedControl as={Button} policy={{ permission: 'finance.salary.edit' }} type="submit" data-testid="salary-edit-save" disabled={saving}>{saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save changes</ScopedControl>
         </DialogFooter>

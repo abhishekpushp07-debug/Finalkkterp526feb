@@ -1,136 +1,116 @@
-# SitePe: the remaining phases of the three pipelines (धर्म app, billpe.com, platform)
+# SitePe: Salary fix-up, payee bank in Checking, page fitting and drill-down as full page, deep audit
 
-This plan lists everything still to build. It covers three pipelines: the "धर्म" Android app pipeline, the billpe.com client portal pipeline, and SitePe's own platform pipeline, which is the release gate every change passes before Live.
-Every number, right and save rule stays the website's own. Each piece is built as a small, separate pocket that does not touch the others.
+The Salary module makes each month's dues by itself. Every slip can be edited (bonus, penalty, leave, any line) and paid from a form that always shows its Save button.
+Checking shows exactly whose bank account the money went to. Popups always fit the screen, and drill-downs open as full pages with a Back button. One deep audit then says how strong the platform is.
 
 ## Who it's for
-- **Owner:** runs the company from the website and the phone, and opens Live on 1 January 2027 with real entries.
-- **Linked people (partner, staff, site people, checkers):** they get the same rights on the phone as on the website. Some have only the right to *create* an entry type, not to *view* it.
-- **KKT Constructions on billpe.com:** the first client. They see read-only SitePe reports for their own sites only.
-- **App Agent and the billpe.com builder:** they build the phone app and the website button from the guides this project gives them.
+- **Owner and accountants (website):** run salary, check payments, read reports on a laptop or phone.
+- **Checkers:** verify payments against the bank statement.
+- **Staff:** they never sign in, but the dues and payments are theirs.
 
 ## Core features and experience
 
-### Pipeline A: "धर्म" app
-- **Create Without View:** a person with only the Create right can open the form, fill it, run Jaanch and save.
-  - Lists show **names only**: party, site, wallet, item, unit, category.
-  - **No money figures** appear: no wallet balance, no party dues, no bill balances.
-  - Jaanch still shows the entry's own figures (amount, GST, TDS, net) and the website's error messages.
-  - The site's GST % from the last saved receipt is still filled in. It is a rate, not money.
-- **Photos by the Create right:** a person can add photos to **any entry of that type**, the same rule the website uses.
-  - Without the View right, they see only the photo count and the photos they added themselves.
-  - The limit is exactly 10 per entry, even when two phones upload at the same moment.
-- **Checking From Home:** the Checking item on Home opens the new phone Checking flow directly: list → open → Check / Flag / Reject.
-  - Home shows the waiting count by type.
-  - The old read-only Checking report stays under "Aur reports".
-- **Checking made complete:** the detail page shows the full entry, as on the website, with its own entry date (the business date).
-  - Opening the detail starts the review.
-  - The filters match the website: type, site, status and date.
-- **Registers made complete:**
-  - The filters match the website.
-  - "Report check" compares row by row, not only totals.
-  - Tapping a row opens its entry.
-  - PDF / Excel are offered wherever the website offers them.
-  - Individual Bill gets the "office expense" bill type.
-- **Guide 4.1** for the App Agent: only what changed, with fresh sample files.
+### 1. Salary dues made automatically every month
+- On the **1st of every month** (night, 2:30 AM IST), SitePe makes last month's salary slip for every active staff member who doesn't have one yet. It uses their saved salary and options (HRA, PF/ESI, TDS, advance recovery).
+- This runs inside the night job that already exists: no new schedule and no extra cost. New slips arrive as "unchecked" in Checking, and the morning mail gets one line: "Nov ki 23 slips bani".
+- **If a night is missed**, the Salary home page shows a banner such as "Nov ki slips abhi nahi bani – Abhi banaiye". The button only makes the missing slips; pressing it twice never makes double slips.
+- The **Payroll Run** button stays for any month, as it works today.
 
-### Pipeline B: billpe.com client portal
-- **Honest "Run check":**
-  - A report says "Numbers barabar" only after a real number match.
-  - A check with no report ticked says that nothing was checked.
-- **Client report fixes:**
-  - A link that carries only the Universal Book works.
-  - Current Status Excel includes the tiles.
-  - The portal page works from the keyboard.
-  - The portal opens quickly for many clients.
-  - The total-party-dues report no longer fails when type or party is left empty.
-- **January handover pack:** a guide zip with the Live address, a step list for the owner, and a re-check of the Preview test client.
+### 2. Edit, cancel and penalty on every slip
+- **Edit slip:** monthly amount for this month only, leave/absent days, bonus/incentive, **penalty/fine**, HRA, Salary TDS, and any number of named lines that add to or cut from the salary.
+- Every edit needs a reason, keeps the history and sends the slip to Checking again.
+- **Leave cut** = monthly amount ÷ calendar days of that month × days absent. The slip shows the working.
+- **Limits:**
+  - A slip can be edited until it is fully paid.
+  - On a partly paid slip, the net cannot go below what is already paid.
+  - A fully paid slip is corrected by an adjustment line on the next month's slip, or by reversing the payment first.
+- **Cancel slip** (instead of delete) works only while nothing is paid. The slip stays in history, counts nowhere and is not remade by the night job. A **Make again** button is available.
 
-### Pipeline C: SitePe platform (release gate)
-- **Jaanch safety proof:** the following must be proven:
-  - No one else ever sees a Jaanch's figures.
-  - A server stop in the middle of a Jaanch leaves nothing behind.
-  - Entry numbers, history, wallets and photos stay exactly as they were.
-  - If any of this cannot be proven, Jaanch switches to "checks only": the website's rules and messages, without its save.
-- **Money correctness before Live:**
-  - Govt Receipt picks the GST % of the last **saved** receipt.
-  - Dashboard drilldowns show no errors, and their exports match the totals.
-  - The Dashboard notices another person's save.
-- **Release gate:** one whole regression in Preview.
-  - The 73 phone reports, the 14 client reports and the website books must match to the paisa.
-  - Phone security is re-checked: Emergency Lock, Unlink, the 8-hour sign-in, and blocking of direct website writes.
-  - Then a publish checklist for the owner.
+### 3. Salary payment that always saves
+- In every salary payment form, the **Save button always stays visible**, on phone and laptop.
+- If a staff member has no unpaid slip, the form says so plainly and offers two buttons: **Slip banaiye** and **Advance dijiye**. It no longer fails silently with "fill required fields".
+- Staff Master gets **bank details** (banking name, bank, account no., IFSC, UPI optional). The payment form shows them, so the payer knows where to send the money.
+
+### 4. Payee bank in Checking
+- A payment's Checking detail (website and phone app) shows the **party's or staff member's bank account the money went to: full account number, IFSC, bank and banking name**. It sits next to the company bank it went from.
+- The party payment form gets a **"Party ka account"** picker, with the party's main account chosen first.
+- Older payments without a chosen account show the party's main account, labelled "Party Master ka main account (payment me chuna nahi gaya tha)".
+
+### 5. Every popup fits the screen
+- Every form popup stays within the screen height. It scrolls inside, and its Save / Cancel row stays fixed at the bottom.
+- This is one change in the single shared popup frame that every popup already uses, so all forms are fixed at once, without editing each page.
+
+### 6. Drill-down opens as a full page, with Back
+- The drill-down theme stays; only its size changes. Every drill-down opens as a full page, with the same coloured header and a **‹ Back** button at top left.
+- The phone's or browser's Back button closes only the top page. You return to the exact place you were.
+- **How this works without touching hundreds of pages:**
+  - Every popup and drill-down already sits in one shared frame, which already has a "Full screen" switch.
+  - The change goes into that shared frame and the few shared drill-down shells (Insights KPI drill-downs, Current Status drill-down, report drill-downs), not into each page.
+  - Each area is switched over in its own pocket, and checked on phone and laptop before the next one.
+  - One setting turns any area back to the old popup at once. Nothing is lost if something looks wrong.
+- **Less "fetching":**
+  - When a filter changes, the drill-down keeps showing the last figures with a thin "updating" line, not a blank spinner.
+  - Reopening the same view in the same visit opens instantly.
+  - Typing in search filters the rows already loaded, without asking the server again.
+
+### 7. Deep architecture audit (read-only)
+- **What it covers:**
+  - money correctness (every report against the books, to the paisa)
+  - data safety (backups, history, reversals)
+  - who-sees-what (company, site, role)
+  - speed and load (heaviest pages, growth to many companies and staff)
+  - screen fit (a list of every popup and drill-down)
+  - code health (lean rules)
+  - running cost
+- **What comes out:** one plain report rating every area green, amber or red, with a fix list.
+- Red items (wrong money, data leak, data at risk) are fixed inside this phase. Amber items move to Phase 2.
 
 ## User flow
-1. **Create-only person:** Home → Create → picks a type → names-only lists → photo → Jaanch (entry's own figures) → Save → "Entry ban gayi, Checking me gayi".
-2. **Checker:** Home → Checking (count by type) → list with website filters → opens an entry (full detail, date, photos) → Check / Flag / Reject → next entry.
-3. **Owner:** Home → a register → website filters → taps a row → the entry → PDF / Excel → "Report check" OK row by row.
-4. **KKT on billpe.com:** "Site Reports" button → SitePe's read-only page → only KKT's sites → an honest Run check.
-5. **Owner at go-live:** the release gate passes → the owner publishes → Live is read and checked without writing → real entries from 1 January.
+1. **1st of the month:** slips appear by themselves. The owner sees the count in the morning mail and Checking.
+2. **Change a slip:** Salary Slips → **Edit slip** (add penalty / bonus / leave, give a reason) → Save. The slip goes to Checking.
+3. **Pay:** Pay on the slip (or Salary Payments → New Payment) → the staff member's bank shows → amount, mode, company bank → **Save** (always visible).
+4. **Check a payment:** Checking → open the payment → company bank it went from, and the payee's full account, IFSC and bank → Check / Flag / Reject.
+5. **Drill down a report:** tap a figure → it opens as a full page → tap deeper → **‹ Back** (or the phone's Back) returns step by step to the report.
 
 ## UI/UX feel
-- No new website screens. Every changed piece looks and behaves the way it does today.
-- On the phone, the App Agent keeps the same drawing and form code. Hidden figures simply don't appear; there is no blank box or "0".
-- Error lines use the website's own words, with "Try again". A wrong or half-finished number never shows.
-- Light and fast: no extra screens, no extra taps, nothing heavy added.
+- Same SitePe look and colours. Drill-down pages keep their gradient header and totals cards, now using the whole screen.
+- Forms: content scrolls, and the Save row stays fixed at the bottom. Money stays in Indian style with paise.
+- Short, plain Hinglish messages that say what to do next ("Pehle slip banaiye").
 
 ## Implementation phases
 
-### Phase 1 (MVP, now, before 1 January 2027): 13 small pockets
-| Pocket | Pipeline | Work |
-|---|---|---|
-| 1 | A | Create Without View: names-only lists for all 7 forms, money figures hidden |
-| 2 | A | Photos by the Create right: any entry of that type, own photos only without View, exactly 10 |
-| 3 | A | Checking From Home: Home item opens the new flow, count by type |
-| 4 | A | Checking made complete: full detail, entry date, opening starts review, website filters |
-| 5 | A | Registers made complete: website filters, row-by-row check, row opens entry, PDF / Excel, office expense bill type |
-| 6 | A | Guide 4.1 for the App Agent |
-| 7 | B | Honest Run check on the client portal |
-| 8 | B | Client report fixes (Universal-Book-only link, Excel tiles, keyboard, speed, total-party-dues empty filter) |
-| 9 | B | January handover pack for billpe.com |
-| 10 | C | Jaanch safety proof (or switch to "checks only") |
-| 11 | C | Govt Receipt GST % from the last saved receipt |
-| 12 | C | Dashboard drilldown errors, export totals, another person's save |
-| 13 | C | Release gate and the owner's publish checklist |
+### Phase 1 – now (MVP), in small separate pockets
+1. Salary payment forms fit, Save always visible, the no-slip message with its buttons, staff bank details.
+2. Slip edit with all lines (bonus, penalty, leave, monthly amount, named lines), Cancel slip and Make again.
+3. Automatic monthly slips in the existing night job, the missed-month banner and the morning mail line.
+4. Payee bank in Checking (website and phone app), and the party account picker on payments.
+5. The shared popup frame fix: every popup fits.
+6. Drill-down as a full page with Back, area by area (Salary and Insights first, then Current Status, then the others), and no blank refreshes.
+7. The deep audit report, with red items fixed.
 
-### Phase 2 (January 2027, after Live)
-- **A:** five more Create types, for 12 in total: Wallet transfer, Other Income, GRN, Consumption, Site Transfer (Labour and PC follow if they fit the same form code).
-  - Reply to a flagged entry from the app: the person fixes their own entry and it goes back to Checking.
-  - An in-app "Khabar" list for flagged, rejected and second-opinion entries.
-  - Offline entry: the form is kept on the phone and sent once when the network returns.
-- **B:**
-  - The new registers are offered to clients, ticked per client and limited to their own sites.
-  - The monthly pack link can be shared through the phone's share sheet.
-  - A client activity log (who opened what, and when) on the owner's website and app.
-  - A photos on/off switch per client.
-- **C:**
-  - Read-only checks on Live of the night jobs (after 2 January 2027), the first monthly book (1 February), the morning mail and the backups.
-  - Speed work: the first phone open on slow 4G within 2.5 s, and Home with 20 people at once.
-  - The shared store is turned on only if its startup check is within 30 ms, and only with the owner's yes on the cost.
+### Phase 2 – after Phase 1 is approved and published
+- Salary from site attendance (haazri), where staff attendance is kept.
+- Pay many staff in one go, with a bank upload file.
+- Salary slip as PDF / WhatsApp to the staff member.
+- The audit's amber items and the smaller review items from before (photo edge cases, salary filter details).
+- The Phase 2 items already agreed earlier: 5 more phone Creates, offline forms, client registers, and night-job checks.
 
-### Phase 3 (after Phase 2 settles)
-- **A:**
-  - Settings in the app: people, rights, and the Android app and Security pages.
-  - A short "aaj ka saar" on Home.
-  - Phone push notifications, free if the app is built on a supported phone framework.
-  - Voice entry, which needs the owner's yes on the cost.
-- **B:**
-  - More client companies, each with its own key and website.
-  - A per-client role page for report choices.
-  - A WhatsApp pack.
-- **C:**
-  - Preparation for 10 lakh staff: data split, India hosting, and a production load test (cost needs the owner's yes).
-  - The Budget rework and deep employee tracking from the saved list.
+### Phase 3 – later
+- Settings and rights inside the phone app, a daily summary, more client companies.
+- Preparing for very large scale. Paid load tests or hosting changes happen only with your cost approval.
 
-## Assumptions (decisions taken without asking)
-- "buildpay.com" means the **billpe.com client portal** for KKT Constructions.
-- A create-only person sees **names only, no money figures**. The entry's own Jaanch figures and the site's GST rate are not counted as hidden figures.
-- Photos follow the website rule: **any entry of that type**. Without the View right, only the count and the person's own photos show.
-- The website's own screens, and its behaviour for create-only people, stay unchanged in Phase 1. Only the phone pipeline gets names-only lists.
-- The old read-only Checking report is not removed. It moves under "Aur reports".
-- Jaanch keeps using the website's own save and undo. It switches to "checks only" only if the safety proof fails.
-- Frozen modules keep their logic. New work goes into separate pipeline pieces.
-- Test writes happen only in ST7301 / WA2606 in Preview. Nothing is deleted, the scheduled jobs are never triggered, and test leftovers stay until the owner decides.
-- Nothing is published by the agent. The owner publishes, and Live is only read for checks.
-- No paid service in Phase 1. The shared store, the load test and voice entry each wait for the owner's yes on cost.
-- Real entries begin on 1 January 2027, and Phase 1 is planned to finish before that.
+## Assumptions
+- **Automatic slip run:**
+  - On Live, the first automatic run is **1 February 2027**, for January's salaries.
+  - December 2026 and earlier months are made with the button if needed.
+  - Preview is tested with the button, never by waiting for the night.
+- **Who is included:** active staff only. Staff who joined after the month ended or left before it began are skipped. Daily-rate staff get a slip that shows its days, and changing the days changes the amount.
+- **Leave cut** uses that month's calendar days.
+- **Full account number visibility:** only people who can open that entry (its View right or the Checking right) see the full number, IFSC and bank. Lists and reports keep showing only the last 4 digits.
+- **Rollback:** the drill-down change can be switched back per area with one setting. Data and figures are never touched by the screen changes.
+- **Delete:** no slip, payment or record is hard-deleted. "Delete" means **Cancel**, with history kept, as everywhere else in SitePe.
+- **Quality and cost:**
+  - Each pocket is checked once against its own written checklist, on phone and laptop sizes, using the test companies only (ST7301 / WA2606).
+  - One independent review happens at the end of the phase. No random or repeated test runs, no paid services.
+- **Publishing:** you alone publish. Live (production) gets nothing until you publish, and nothing is written to Live from here.
+- The golden / diamond rules stay in force. Accounting, Checking, history, reversals, CA/Tally exports and company/site separation keep working exactly as they do today.

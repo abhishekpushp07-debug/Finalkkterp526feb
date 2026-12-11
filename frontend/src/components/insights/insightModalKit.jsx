@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { ChevronDown, Check, Loader2 } from 'lucide-react';
 import { installBusyReadRetry } from '../../services/busyReadRetry';
+import { remember, remembered, visitKey } from '../../services/visitMemo';
 
 export const reportApi = installBusyReadRetry(axios.create());
 reportApi.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
@@ -9,17 +10,19 @@ reportApi.interceptors.request.use(c => { const t = localStorage.getItem('token'
 export const periodQuery = (from, to) => (from && to ? `date_from=${from}&date_to=${to}` : '');
 
 // Latest-request-wins GET: a slower earlier response can never overwrite newer filters.
+// Seen in this visit = shown at once; old figures stay while new ones load (updating = true).
 export const useReport = url => {
-  const [state, setState] = useState({ data: null, loading: true });
+  const [state, setState] = useState(() => ({ data: remembered(visitKey(url)) ?? null, loading: true }));
   useEffect(() => {
     let live = true;
-    setState(s => ({ ...s, loading: true }));
+    const key = visitKey(url);
+    setState(s => ({ data: remembered(key) ?? s.data, loading: true }));
     reportApi.get(url)
-      .then(r => live && setState({ data: r.data, loading: false }))
+      .then(r => { remember(key, r.data); if (live) setState({ data: r.data, loading: false }); })
       .catch(() => live && setState({ data: null, loading: false }));
     return () => { live = false; };
   }, [url]);
-  return state;
+  return { ...state, updating: state.loading && state.data != null };
 };
 
 // One Company Insights KPI for another period, from the same endpoint the page uses.
@@ -29,13 +32,16 @@ export const usePeriodKpi = (pick, from, to, skip) => {
   useEffect(() => {
     if (!key) return undefined;
     let live = true;
-    setState({ key, kpi: null, loading: true });
+    const memo = visitKey('detailed-analysis', from, to);
+    const hit = remembered(memo);
+    setState(s => ({ key, kpi: hit ? (hit.kpis || []).find(pick) || null : s.kpi, loading: true }));
     reportApi.get('/api/simple-reports/company/detailed-analysis', { params: { date_from: from, date_to: to } })
-      .then(res => live && setState({ key, kpi: (res.data.kpis || []).find(pick) || null, loading: false }))
+      .then(res => { remember(memo, res.data); if (live) setState({ key, kpi: (res.data.kpis || []).find(pick) || null, loading: false }); })
       .catch(() => live && setState({ key, kpi: null, loading: false }));
     return () => { live = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return state.key === key ? state : { key, kpi: null, loading: Boolean(key) };
+  // While a new period loads, the last figures stay on screen with the thin updating line.
+  return state.key === key ? state : { key, kpi: state.kpi, loading: Boolean(key) };
 };
 
 export const Spinner = ({ color, testId }) => (

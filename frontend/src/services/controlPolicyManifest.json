@@ -9313,27 +9313,6 @@
     "line": 318,
     "code": "onClick={() => onRowClick?.(row)}"
   },
-  "components/DrilldownShared.js:DrillPanel:div:5acf0fe438e1": {
-    "action": "local",
-    "file": "components/DrilldownShared.js",
-    "owner": "DrillPanel",
-    "line": 347,
-    "code": "onClick={onClose}"
-  },
-  "components/DrilldownShared.js:DrillPanel:div:5ae1b9dda521": {
-    "action": "local",
-    "file": "components/DrilldownShared.js",
-    "owner": "DrillPanel",
-    "line": 348,
-    "code": "onClick={e => e.stopPropagation()}"
-  },
-  "components/DrilldownShared.js:DrillPanel:button:5acf0fe438e1": {
-    "action": "local",
-    "file": "components/DrilldownShared.js",
-    "owner": "DrillPanel",
-    "line": 351,
-    "code": "onClick={onClose}"
-  },
   "components/ErrorBoundary.js::button:fdcae882963c": {
     "action": "local",
     "file": "components/ErrorBoundary.js",
@@ -16990,76 +16969,6 @@
     "line": 393,
     "code": "onClick={() => setLinesOf(linesOf === s.id ? null : s.id)}"
   },
-  "components/salary/CorrectSlipDialog.jsx:Chip:button:84ae9fbe9dae": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "Chip",
-    "line": 20,
-    "code": "onClick={onClick}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:641ca3fe4856": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 74,
-    "code": "onChange={e => set({ hra: e.target.value })}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:c0dfa0c5393f": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 77,
-    "code": "onChange={e => set({ salary_tds: e.target.value })}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:4ed081797335": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 80,
-    "code": "onChange={e => set({ other_name: e.target.value })}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Chip:953fa9053fd9": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 82,
-    "code": "onClick={() => set({ other_effect: 'add' })}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Chip:20d1f3cdcf03": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 83,
-    "code": "onClick={() => set({ other_effect: 'cut' })}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:dbf7d7884518": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 85,
-    "code": "onChange={e => set({ other_amount: e.target.value })}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:2104c4df0d87": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 94,
-    "code": "onChange={e => set({ reason: e.target.value })}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Button:5acf0fe438e1": {
-    "action": "local",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 98,
-    "code": "onClick={onClose}"
-  },
-  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Button:66c8bf31338a": {
-    "action": "explicit",
-    "file": "components/salary/CorrectSlipDialog.jsx",
-    "owner": "CorrectSlipDialog",
-    "line": 99,
-    "code": "onClick={save}"
-  },
   "pages/SalaryModulePage.js:SalarySlipsPage:button:97d2863d195b": {
     "action": "explicit",
     "file": "pages/SalaryModulePage.js",
@@ -21144,5 +21053,280 @@
     "owner": "OtherIncomePage",
     "line": 164,
     "code": "onClick={() => startEdit(e)}"
+  },
+  "pages/SalaryModulePage.js:SalarySlipsPage:StaffPayeeBank:a686fe93150a": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalarySlipsPage",
+    "line": 481,
+    "code": "onChange={v => setPayForm(f => ({ ...f, party_bank_account_id: v }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryPaymentsPage:Select:d28dbcf5ffbe": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryPaymentsPage",
+    "line": 861,
+    "code": "onValueChange={v => setFormData(p => ({ ...p, staff_id: v, slip_id: '', party_bank_account_id: '' }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryPaymentsPage:StaffPayeeBank:ae4aae84f693": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryPaymentsPage",
+    "line": 903,
+    "code": "onChange={v => setFormData(f => ({ ...f, party_bank_account_id: v }))}"
+  },
+  "components/salary/SalaryPayParts.jsx:StaffPayeeBank:PartyBankSelect:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/salary/SalaryPayParts.jsx",
+    "owner": "StaffPayeeBank",
+    "line": 14,
+    "code": "onChange={onChange}"
+  },
+  "components/salary/SalaryPayParts.jsx:StaffBankMaster:PartyBankSelect:a689f94db798": {
+    "action": "local",
+    "file": "components/salary/SalaryPayParts.jsx",
+    "owner": "StaffBankMaster",
+    "line": 33,
+    "code": "onChange={setShown}"
+  },
+  "components/salary/SalaryPayParts.jsx:NoSlipHelp:Button:82d1dd5b63b4": {
+    "action": "navigate",
+    "destination": "/salary/payroll",
+    "file": "components/salary/SalaryPayParts.jsx",
+    "owner": "NoSlipHelp",
+    "line": 45,
+    "code": "onClick={onSlip}"
+  },
+  "components/salary/SalaryPayParts.jsx:NoSlipHelp:Button:d782898742de": {
+    "action": "navigate",
+    "destination": "/advances",
+    "file": "components/salary/SalaryPayParts.jsx",
+    "owner": "NoSlipHelp",
+    "line": 46,
+    "code": "onClick={onAdvance}"
+  },
+  "components/salary/SalaryPayParts.jsx:StaffBankMaster:Input:e452848078a0": {
+    "action": "local",
+    "file": "components/salary/SalaryPayParts.jsx",
+    "owner": "StaffBankMaster",
+    "line": 49,
+    "code": "onChange={e => onUpi(e.target.value)}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:MoneyField:4837ef065cab": {
+    "action": "local",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 42,
+    "code": "onChange={v => set({ bonus: v })}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:MoneyField:8759280426ea": {
+    "action": "local",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 43,
+    "code": "onChange={v => set({ penalty: v })}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:MoneyField:e5b0aadc758a": {
+    "action": "local",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 44,
+    "code": "onChange={v => set({ hra: v })}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:MoneyField:539f2289e052": {
+    "action": "local",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 45,
+    "code": "onChange={v => set({ salary_tds: v })}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:NamedLines:0bdab571a97f": {
+    "action": "local",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 48,
+    "code": "onChange={lines => set({ lines })}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:Input:2104c4df0d87": {
+    "action": "local",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 52,
+    "code": "onChange={e => set({ reason: e.target.value })}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 56,
+    "code": "onClick={onClose}"
+  },
+  "components/salary/EditSlipDialog.jsx:EditSlipDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/salary/EditSlipDialog.jsx",
+    "owner": "EditSlipDialog",
+    "line": 57,
+    "code": "onClick={save}"
+  },
+  "components/salary/SlipActions.jsx:ReasonDialog:Input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/salary/SlipActions.jsx",
+    "owner": "ReasonDialog",
+    "line": 40,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/salary/SlipActions.jsx:ReasonDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/salary/SlipActions.jsx",
+    "owner": "ReasonDialog",
+    "line": 42,
+    "code": "onClick={onClose}"
+  },
+  "components/salary/SlipActions.jsx:ReasonDialog:Button:39559139bbda": {
+    "action": "explicit",
+    "file": "components/salary/SlipActions.jsx",
+    "owner": "ReasonDialog",
+    "line": 43,
+    "code": "onClick={go}"
+  },
+  "components/salary/SlipActions.jsx:SlipActions:Button:cda7e8ed74ed": {
+    "action": "explicit",
+    "file": "components/salary/SlipActions.jsx",
+    "owner": "SlipActions",
+    "line": 58,
+    "code": "onClick={() => onEdit(slip)}"
+  },
+  "components/salary/SlipActions.jsx:SlipActions:Button:e4bbac9afda1": {
+    "action": "explicit",
+    "file": "components/salary/SlipActions.jsx",
+    "owner": "SlipActions",
+    "line": 59,
+    "code": "onClick={() => setStep('cancel')}"
+  },
+  "components/salary/SlipActions.jsx:SlipActions:Button:4c9f5ad96c93": {
+    "action": "explicit",
+    "file": "components/salary/SlipActions.jsx",
+    "owner": "SlipActions",
+    "line": 60,
+    "code": "onClick={() => setStep('again')}"
+  },
+  "components/salary/SlipEditParts.jsx:Chip:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "Chip",
+    "line": 9,
+    "code": "onClick={onClick}"
+  },
+  "components/salary/SlipEditParts.jsx:MoneyField:Input:95f222dd3e59": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "MoneyField",
+    "line": 16,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/salary/SlipEditParts.jsx:BasicSection:MoneyField:1d83c0db5d3a": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "BasicSection",
+    "line": 30,
+    "code": "onChange={v => set({ month_amount: v })}"
+  },
+  "components/salary/SlipEditParts.jsx:BasicSection:MoneyField:3bbccc5beaca": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "BasicSection",
+    "line": 32,
+    "code": "onChange={v => set({ days: v })}"
+  },
+  "components/salary/SlipEditParts.jsx:BasicSection:MoneyField:9fb51cd2fdde": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "BasicSection",
+    "line": 33,
+    "code": "onChange={v => set({ absent_days: v })}"
+  },
+  "components/salary/SlipEditParts.jsx:LineRow:Input:efee130bb06f": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "LineRow",
+    "line": 42,
+    "code": "onChange={e => onLine(i, { name: e.target.value })}"
+  },
+  "components/salary/SlipEditParts.jsx:LineRow:Chip:000f192f69af": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "LineRow",
+    "line": 43,
+    "code": "onClick={() => onLine(i, { effect: 'add' })}"
+  },
+  "components/salary/SlipEditParts.jsx:LineRow:Chip:cedcd2c53ab1": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "LineRow",
+    "line": 44,
+    "code": "onClick={() => onLine(i, { effect: 'cut' })}"
+  },
+  "components/salary/SlipEditParts.jsx:LineRow:Input:d6fd2307c4e0": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "LineRow",
+    "line": 45,
+    "code": "onChange={e => onLine(i, { amount: e.target.value })}"
+  },
+  "components/salary/SlipEditParts.jsx:LineRow:button:894038faa5f9": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "LineRow",
+    "line": 46,
+    "code": "onClick={() => onRemove(i)}"
+  },
+  "components/salary/SlipEditParts.jsx:NamedLines:Button:cc1d9de977f5": {
+    "action": "local",
+    "file": "components/salary/SlipEditParts.jsx",
+    "owner": "NamedLines",
+    "line": 57,
+    "code": "onClick={() => onChange([...lines, { name: '', effect: 'add', amount: '' }])}"
+  },
+  "components/salary/MissingSlipsBanner.jsx:MissingSlipsBanner:Button:adb1d418ba90": {
+    "action": "explicit",
+    "file": "components/salary/MissingSlipsBanner.jsx",
+    "owner": "MissingSlipsBanner",
+    "line": 32,
+    "code": "onClick={make}"
+  },
+  "components/DrillPageParts.jsx:DrillBack:button:d3e8ce9ff64f": {
+    "action": "local",
+    "file": "components/DrillPageParts.jsx",
+    "owner": "DrillBack",
+    "line": 10,
+    "code": "onClick={e => { e.stopPropagation(); onClose(); }}"
+  },
+  "components/DrillPageParts.jsx:DrillStyleSwitch:button:9c410c4643dd": {
+    "action": "local",
+    "file": "components/DrillPageParts.jsx",
+    "owner": "DrillStyleSwitch",
+    "line": 26,
+    "code": "onClick={flip}"
+  },
+  "components/DrilldownShared.js:OpenDrillPanel:div:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/DrilldownShared.js",
+    "owner": "OpenDrillPanel",
+    "line": 343,
+    "code": "onClick={onClose}"
+  },
+  "components/DrilldownShared.js:OpenDrillPanel:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/DrilldownShared.js",
+    "owner": "OpenDrillPanel",
+    "line": 344,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/DrilldownShared.js:OpenDrillPanel:button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/DrilldownShared.js",
+    "owner": "OpenDrillPanel",
+    "line": 347,
+    "code": "onClick={onClose}"
   }
 }

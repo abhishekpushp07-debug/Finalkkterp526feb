@@ -21,6 +21,9 @@ import { InactiveChip, InactiveSegmentHeading } from '../components/reports/Inac
 import { TransferPairs } from '../components/reports/TransferPairs';
 import { CardFdBgBlock, CardFdBgList, fdBgSheet, useCardFdBg } from '../components/fdbg/CardFdBg';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
+import { useDrillPage } from '../hooks/useDrillPage';
+import { DrillBack, DrillStyleSwitch, drillPageProps } from '../components/DrillPageParts';
+import { remember, remembered, visitKey } from '../services/visitMemo';
 import { canPermission } from '../services/pagePolicies';
 import { downloadFile, errorMessage } from '../services/fileDownload';
 import { todayIST } from '../utils/istDate';
@@ -148,9 +151,11 @@ const TraceButton = ({ testId, onClick }) => (
 );
 
 const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const memoKey = visitKey('partb', field, siteId, period?.from, period?.to);
+  const [data, setData] = useState(() => remembered(memoKey) || null);
+  const [loading, setLoading] = useState(() => !remembered(memoKey));
   const [search, setSearch] = useState('');
+  const page = useDrillPage('status', onClose);
 
   useEffect(() => {
     const params = { field };
@@ -158,10 +163,10 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
     if (period?.from) params.date_from = period.from;
     if (period?.to)   params.date_to   = period.to;
     api.get('/api/simple-reports/company/partb-drilldown', { params })
-      .then(r => setData(r.data))
+      .then(r => { remember(memoKey, r.data); setData(r.data); })
       .catch(() => toast.error('Failed to load drilldown'))
       .finally(() => setLoading(false));
-  }, [field, siteId, period]);
+  }, [field, siteId, period, memoKey]);
 
   const fc = FIELD_COLORS[field] || FIELD_COLORS.bill_value;
   const Icon = FIELD_ICONS[field] || Receipt;
@@ -187,7 +192,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
   return (
     <div style={{ position:'fixed',inset:0,zIndex:10001,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
       onClick={onClose}>
-      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{
+      <div data-fs-panel="" {...drillPageProps(page)} onClick={e=>e.stopPropagation()} style={{
         width:'100%',maxWidth:columns.length > 6 ? 960 : 720,margin:'0 auto',maxHeight:'90vh',
         background:'#f8fafc',borderRadius:'24px 24px 0 0',
         display:'flex',flexDirection:'column',overflow:'hidden',
@@ -200,6 +205,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
         <div style={{ background: fc.grad, padding:'18px 20px 14px', flexShrink:0 }}>
           <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10 }}>
             <div style={{ display:'flex',alignItems:'center',gap:10 }}>
+              <DrillBack page={page} onClose={onClose} testId="partb-drill-back" />
               <div style={{ width:36,height:36,borderRadius:10,background:'rgba(255,255,255,0.2)',display:'flex',alignItems:'center',justifyContent:'center' }}>
                 <Icon style={{ width:18,height:18,color:'#fff' }}/>
               </div>
@@ -211,7 +217,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                 </p>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-9" /><button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><DrillStyleSwitch area="status" page={page} testId="partb-drill-style" /><FullscreenToggle tone="light" testId="company-popup-fullscreen-9" /><button onClick={onClose} className="drill-x" style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}>
               <X style={{ width:16,height:16,color:'#fff' }}/>
             </button></div>
           </div>
@@ -345,6 +351,8 @@ const CompanyReportPage = () => {
   const [trace, setTrace] = useState(null);  // { siteId, siteName } — site card trace panel
   const [fdBgOpen, setFdBgOpen] = useState(null);  // { siteId, title } — FD / BG behind a card's information block
   const closeTrace = useCallback(() => setTrace(null), []);
+  const closeSummary = useCallback(() => setShowSiteSummary(false), []);
+  const summaryPage = useDrillPage('status', closeSummary, showSiteSummary && data?.site_table?.length > 0);
   const companyName = company?.name || 'Company';
   const fdBg = useCardFdBg(data?.applied_sites, !!data && canPermission(user, 'finance.fd_bg.view'));
   const baaki = useCardBaaki(!!data && canPermission(user, 'reports.simple_reports.view'), data?.period?.to || null, (data?.applied_sites || []).join(','));   // Phase 2.7b + 3: baaki + cumulative due, sirf jaankari
@@ -990,7 +998,7 @@ const CompanyReportPage = () => {
                 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
                 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
               `}</style>
-              <div data-fs-panel="" role="dialog" aria-modal="true" aria-label="Current Status site summary" data-testid="current-status-modal"
+              <div data-fs-panel="" {...drillPageProps(summaryPage)} role="dialog" aria-modal="true" aria-label="Current Status site summary" data-testid="current-status-modal"
                 onClick={e => e.stopPropagation()}
                 style={{
                   width: '100%',
@@ -1014,6 +1022,7 @@ const CompanyReportPage = () => {
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+                      <DrillBack page={summaryPage} onClose={closeSummary} testId="company-modal-back" />
                       <div style={{
                         width: 44, height: 44, borderRadius: 12, flexShrink: 0,
                         background: 'rgba(255,255,255,0.2)',
@@ -1047,7 +1056,8 @@ const CompanyReportPage = () => {
                         style={{ height: 40, padding: '0 12px', borderRadius: 10, background: 'rgba(255,255,255,0.22)', border: '1px solid rgba(255,255,255,0.45)', color: '#fff', fontSize: 11, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                         {ruleV26Busy ? <Loader2 style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} /> : <Download style={{ width: 14, height: 14 }} />}Naya niyam · Pehle / Baad
                       </button>
-                      <FullscreenToggle tone="light" testId="company-popup-fullscreen-1" /><button aria-label="Close site summary" data-testid="company-modal-close"
+                      <DrillStyleSwitch area="status" page={summaryPage} testId="company-modal-style" />
+                      <FullscreenToggle tone="light" testId="company-popup-fullscreen-1" /><button aria-label="Close site summary" data-testid="company-modal-close" className="drill-x"
                       onClick={() => setShowSiteSummary(false)}
                       style={{
                         width: 40, height: 40, borderRadius: 10,

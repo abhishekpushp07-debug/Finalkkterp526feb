@@ -9,6 +9,7 @@ const Block = ({ title, rows, total, totalLabel, tone, testId, mark }) => (
     {rows.length ? rows.map((row, i) => (
       <div key={`${row.name}-${i}`} className="flex justify-between gap-3 border-b border-slate-100 py-1" data-testid={`${testId}-line-${i}`}>
         <span className="min-w-0 break-words text-slate-700">{row.name}<span className="text-slate-400">{how(row)}</span>
+          {row.working && <span className="block text-[10px] text-slate-500" data-testid={`${testId}-working-${i}`}>{row.working}</span>}
           {mark && row.code === 'salary_tds' && <span data-testid={`${testId}-tds-deposit`}
             className={`ml-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${mark.status === 'Deposited' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>{mark.text}</span>}
         </span>

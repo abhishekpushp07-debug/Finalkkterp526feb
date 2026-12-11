@@ -133,7 +133,8 @@ async def r1_stage_stock_summary(site_id: str, user: dict = Depends(get_current_
     """R1: Stage-wise Stock Summary (site+stage+item breakdown)."""
     cid = user["company_id"]
     # Get all stock transactions with stage tagging
-    txns = await db.stock_transactions.find(counting({"company_id": cid, "site_id": site_id}), {"_id": 0}).to_list(None)
+    # Oldest first, so "rate" is always the latest entry's rate (unsorted reads gave a different value each time).
+    txns = await db.stock_transactions.find(counting({"company_id": cid, "site_id": site_id}), {"_id": 0}).sort("created_at", 1).to_list(None)
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).to_list(500)
     stage_map = {s["id"]: s["stage_name"] for s in stages}
     stage_map["unassigned"] = "Unassigned"

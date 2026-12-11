@@ -1,0 +1,12 @@
+{
+ "ST7301->WA2606": {
+  "asked": 230,
+  "refused_or_empty": 230,
+  "leaks": []
+ },
+ "WA2606->ST7301": {
+  "asked": 255,
+  "refused_or_empty": 255,
+  "leaks": []
+ }
+}

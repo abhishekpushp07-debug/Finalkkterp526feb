@@ -10,7 +10,7 @@ SALARY MODULE V2 — Full payroll: Staff Master + Templates + Payroll Run + Paym
 - Attendance NOT attached to salary
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List, Literal
 from datetime import datetime, timezone
 import uuid
@@ -21,6 +21,7 @@ import salary_tds
 from financial_access import salary_access
 from materialized_changes import on_source_change
 from payment_sources import salary_source, payment_bank, allocate_salary_cost
+from party_banks import PARTY_FIELDS, snapshot
 from control_sources import today_ist
 from ledger_periods import validate_period
 from payroll_recoveries import period_end, component_total, recovery_total, prepare_recoveries, apply_recoveries, payroll_sites
@@ -33,6 +34,7 @@ from access_control.salary_scope import (salary_scope, assert_salary_record,
 from salary_options import (SalaryOptions, FIELDS as OPTION_FIELDS, checked_options, option_rows, slip_option_amounts,
     SlipOptionCorrection, corrected_lines)
 from staff_pan import clean_pan, set_party_pan, with_pans
+from salary_slip_edit import SlipEdit, SlipReason, daily_basic, month_days, edited_lines, editable, net_floor, employer_after, cancel_fields, CANCELLED
 
 router = APIRouter(prefix="/api/salary-v2", tags=["Salary V2"], dependencies=[Depends(salary_access)])
 
@@ -44,6 +46,12 @@ def _now():
 # PYDANTIC MODELS
 # ═══════════════════════════════════════════
 
+class StaffBank(BaseModel):
+    """Staff's UPI id (optional); bank accounts themselves live on the linked Individual in Parties Master."""
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    upi: str = Field("", max_length=100, pattern=r"^$|^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9]{2,64}$")
+
+
 class StaffCreate(SalaryOptions):
     name: str
     phone: Optional[str] = ""
@@ -52,7 +60,7 @@ class StaffCreate(SalaryOptions):
     salary_type: str = "monthly"  # monthly | daily | contract
     base_salary: float = 0
     site_allocations: List[dict] = []  # [{site_id, allocation_pct, effective_from}]
-    bank_details: Optional[dict] = None  # {upi, bank_acct, ifsc}
+    bank_details: Optional[StaffBank] = None
     pf_enabled: bool = False
     esi_enabled: bool = False
     status: str = "active"
@@ -66,7 +74,7 @@ class StaffUpdate(SalaryOptions):
     salary_type: Optional[str] = None
     base_salary: Optional[float] = None
     site_allocations: Optional[List[dict]] = None
-    bank_details: Optional[dict] = None
+    bank_details: Optional[StaffBank] = None
     pf_enabled: Optional[bool] = None
     esi_enabled: Optional[bool] = None
     status: Optional[str] = None
@@ -97,6 +105,7 @@ class SalaryPaymentRequest(BaseModel):
     bank_account_id: Optional[str] = None
     pay_from_wallet_id: Optional[str] = None   # cash salary from this wallet; empty = Factory Cash
     remarks: Optional[str] = None
+    party_bank_account_id: Optional[str] = Field(default=None, max_length=64)   # the staff's own account (Parties Master) it went to
 
 
 # ═══════════════════════════════════════════
@@ -175,7 +184,7 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
         "joining_date": req.joining_date, "salary_type": req.salary_type,
         "base_salary": req.base_salary,
         "site_allocations": allocs,
-        "bank_details": req.bank_details,
+        "bank_details": req.bank_details.model_dump() if req.bank_details else None,
         "pf_enabled": req.pf_enabled, "esi_enabled": req.esi_enabled, **options,
         "status": req.status,
         "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
@@ -241,10 +250,103 @@ async def delete_staff(staff_id: str, user: dict = Depends(get_current_user)):
 # 3) PAYROLL RUN (Generate Slips)
 # ═══════════════════════════════════════════
 
+def slip_lines(s: dict, month: str, overrides: dict) -> tuple[list, list]:
+    """Earnings and deductions of one payroll slip: Basic, the ticked options, PF / ESI and the Payroll Run extras."""
+    rate = s.get("base_salary", 0)
+    earnings = [daily_basic(rate, month_days(month)) if s.get("salary_type") == "daily" else
+                {"name": "Basic", "type": "fixed", "value": rate, "amount": rate}]
+    base = earnings[0]["amount"]
+    option_earnings, option_deductions = option_rows(s, base)
+    earnings += option_earnings
+    for key, name in (("bonus", "Bonus"), ("overtime", "Overtime")):
+        if overrides.get(key):
+            earnings.append({"name": name, "type": "fixed", "value": overrides[key], "amount": overrides[key]})
+    deductions = []
+    if s.get("pf_enabled"):
+        deductions.append({"name": "PF", "type": "pct_of_basic", "value": 12, "amount": round(base * 0.12, 2)})
+    if s.get("esi_enabled"):
+        deductions.append({"name": "ESI", "type": "pct_of_basic", "value": 0.75, "amount": round(base * 0.0075, 2)})
+    deductions += option_deductions
+    if overrides.get("penalty"):
+        deductions.append({"name": "Penalty", "type": "fixed", "value": overrides["penalty"], "amount": overrides["penalty"]})
+    if overrides.get("advance_recovery"):
+        deductions.append({"name": "Advance Recovery", "code": "advance_recovery", "type": "fixed", "value": overrides["advance_recovery"], "amount": overrides["advance_recovery"]})
+    return earnings, deductions
+
+
+async def make_slip(user: dict, s: dict, month: str, overrides: dict, extra: dict | None = None) -> dict:
+    """One staff member's slip of one month, saved unchecked (Payroll Run, Make again and the monthly night run share it).
+    A daily-rate slip starts at the month's calendar days (rate x days); changing the days on Edit slip changes the amount."""
+    cid, salary_date = user["company_id"], period_end(month)
+    earnings, deductions = slip_lines(s, month, overrides)
+    base = earnings[0]["amount"]
+    gross = component_total(earnings)
+    total_ded = component_total(deductions)
+    net = round(gross - total_ded, 2)
+    if net < 0:   # net salary cannot be negative
+        raise HTTPException(400, f"Net salary for {s['name']} is negative ({net}). Deductions ({total_ded}) exceed gross ({gross}). Reduce deductions or increase base salary.")
+    site_costs = await payroll_sites(user, s, gross)
+    from salary_report_ctc import employer_snapshot
+    recovery = recovery_total(deductions)
+    planned_recoveries = await prepare_recoveries(user, s, recovery, salary_date)
+    slip = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "staff_id": s["id"], "staff_name": s["name"],
+        "designation": s.get("designation", ""),
+        "month": month, "salary_type": s.get("salary_type", "monthly"),
+        "salary_date": salary_date, "financial_contract_version": 2,
+        "party_id": s.get("masters_party_id"), "party_type": "staff",
+        "site_id": max(site_costs, key=lambda row: row["allocation_pct"])["site_id"],
+        "salary_cost": gross, "salary_entitlement": money(net + recovery),
+        "advance_recovery_amount": recovery, "revision": 1, "checked_status": "unchecked",
+        "base_salary": s.get("base_salary", 0),
+        "employer_contributions": employer_snapshot(s, base),
+        "earnings": earnings, "deductions": deductions,
+        "gross": gross, "total_deductions": total_ded, "net_salary": net,
+        "site_costs": site_costs,
+        "paid_amount": 0, "balance": net,
+        "payment_status": "paid" if net == 0 else "unpaid",
+        "is_locked": False,
+        "remarks": "",
+        "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
+        **(extra or {}),
+    }
+    await db.salary_slips.insert_one(slip)
+    slip.pop("_id", None)
+    await apply_recoveries(user, slip, planned_recoveries)
+    await create_audit_log(cid, "salary_slip", slip["id"], "create", user["id"], user["name"], after_data=slip)
+    return slip
+
+
+class AutoMonth(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    month: Optional[str] = Field(None, max_length=7)
+
+
+@router.get("/auto/missing")
+async def missing_slips(month: Optional[str] = None, user: dict = Depends(get_current_user)) -> dict:
+    """Salary home banner: active staff (in your sites) with no slip yet for last month, or the asked past month."""
+    from salary_auto import checked_month, missing_staff, label
+    month = checked_month(month)
+    rows = await missing_staff(user["company_id"], month, salary_scope(user, field="site_allocations"))
+    return {"month": month, "label": label(month), "missing": len(rows), "names": [s["name"] for s in rows[:5]]}
+
+
+@router.post("/auto/make")
+async def make_missing_slips(req: AutoMonth, user: dict = Depends(get_current_user)) -> dict:
+    """'Abhi banaiye': only the missing slips of that month (unchecked); pressing twice never makes a second slip."""
+    from salary_auto import checked_month, make_missing
+    result = await make_missing(user, checked_month(req.month), salary_scope(user, field="site_allocations"))
+    more = f" {result['left']} aur baaki hain: dobara dabaiye." if result["left"] else ""
+    failed = f" {len(result['failed'])} nahi ban saki." if result["failed"] else ""
+    done = f"{result['label']} ki {result['made']} slips bani." if result["made"] or failed else f"{result['label']} ki sab slips pehle se bani hain."
+    return {**result, "message": f"{done}{more}{failed}"}
+
+
 @router.post("/payroll/run")
 async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    salary_date = period_end(req.month)
+    period_end(req.month)   # a wrong month format stops here, before any read
     # Get staff
     q = {"company_id": cid, "record_type": "staff_master", "status": "active", **salary_scope(user, field="site_allocations")}
     if req.staff_ids:
@@ -263,78 +365,10 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
     skipped = 0
     slips = []
     for s in staff_list:
-        # Check if slip already exists
-        existing = await db.salary_slips.find_one({"company_id": cid, "staff_id": s["id"], "month": req.month})
-        if existing:
-            skipped += 1
+        if await db.salary_slips.find_one({"company_id": cid, "staff_id": s["id"], "month": req.month}, {"_id": 0, "id": 1}):
+            skipped += 1   # a slip of this month already exists (a cancelled one too: it is made again only by "Make again")
             continue
-
-        base = s.get("base_salary", 0)
-        # Build earnings
-        earnings = [{"name": "Basic", "type": "fixed", "value": base, "amount": base}]
-        option_earnings, option_deductions = option_rows(s, base)
-        earnings += option_earnings
-
-        # Check overrides
-        overrides = (req.override_components or {}).get(s["id"], {})
-        if overrides.get("bonus"):
-            earnings.append({"name": "Bonus", "type": "fixed", "value": overrides["bonus"], "amount": overrides["bonus"]})
-        if overrides.get("overtime"):
-            earnings.append({"name": "Overtime", "type": "fixed", "value": overrides["overtime"], "amount": overrides["overtime"]})
-
-        # Build deductions
-        deductions = []
-        if s.get("pf_enabled"):
-            pf = round(base * 0.12, 2)
-            deductions.append({"name": "PF", "type": "pct_of_basic", "value": 12, "amount": pf})
-        if s.get("esi_enabled"):
-            esi = round(base * 0.0075, 2)
-            deductions.append({"name": "ESI", "type": "pct_of_basic", "value": 0.75, "amount": esi})
-        deductions += option_deductions
-        if overrides.get("penalty"):
-            deductions.append({"name": "Penalty", "type": "fixed", "value": overrides["penalty"], "amount": overrides["penalty"]})
-        if overrides.get("advance_recovery"):
-            deductions.append({"name": "Advance Recovery", "code": "advance_recovery", "type": "fixed", "value": overrides["advance_recovery"], "amount": overrides["advance_recovery"]})
-
-        gross = component_total(earnings)
-        total_ded = component_total(deductions)
-        net = round(gross - total_ded, 2)
-
-        # Guard: block over-deduction (net salary cannot be negative)
-        if net < 0:
-            raise HTTPException(400, f"Net salary for {s['name']} is negative ({net}). Deductions ({total_ded}) exceed gross ({gross}). Reduce deductions or increase base salary.")
-
-        site_costs = await payroll_sites(user, s, gross)
-        from salary_report_ctc import employer_snapshot
-        recovery = recovery_total(deductions)
-        planned_recoveries = await prepare_recoveries(user, s, recovery, salary_date)
-
-        slip = {
-            "id": str(uuid.uuid4()), "company_id": cid,
-            "staff_id": s["id"], "staff_name": s["name"],
-            "designation": s.get("designation", ""),
-            "month": req.month, "salary_type": s.get("salary_type", "monthly"),
-            "salary_date": salary_date, "financial_contract_version": 2,
-            "party_id": s.get("masters_party_id"), "party_type": "staff",
-            "site_id": max(site_costs, key=lambda row: row["allocation_pct"])["site_id"],
-            "salary_cost": gross, "salary_entitlement": money(net + recovery),
-            "advance_recovery_amount": recovery, "revision": 1, "checked_status": "unchecked",
-            "base_salary": base,
-            "employer_contributions": employer_snapshot(s, base),
-            "earnings": earnings, "deductions": deductions,
-            "gross": gross, "total_deductions": total_ded, "net_salary": net,
-            "site_costs": site_costs,
-            "paid_amount": 0, "balance": net,
-            "payment_status": "paid" if net == 0 else "unpaid",
-            "is_locked": False,
-            "remarks": "",
-            "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
-        }
-        await db.salary_slips.insert_one(slip)
-        slip.pop("_id", None)
-        await apply_recoveries(user, slip, planned_recoveries)
-        await create_audit_log(cid, "salary_slip", slip["id"], "create", user["id"], user["name"], after_data=slip)
-        slips.append(slip)
+        slips.append(await make_slip(user, s, req.month, (req.override_components or {}).get(s["id"], {})))
         created += 1
 
     return {"message": f"Payroll run complete: {created} slips generated, {skipped} skipped (already exist)", "created": created, "skipped": skipped, "slips": slips}
@@ -384,11 +418,18 @@ async def slip_pdf(slip_id: str, payments: bool = False, user: dict = Depends(ge
 
 @router.put("/slips/{slip_id}")
 async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_current_user)):
+    return await save_slip(slip_id, req, user)
+
+
+async def save_slip(slip_id: str, req: SlipUpdate, user: dict, extra: dict | None = None) -> dict:
+    """Saves changed lines of a slip; it goes to Checking again. extra = more fields of the same change (Edit slip's employer snapshot)."""
     cid = user["company_id"]
     slip = await db.salary_slips.find_one({"id": slip_id, "company_id": cid}, {"_id": 0})
     if not slip:
         raise HTTPException(404, "Slip not found")
     assert_salary_record(user, slip)
+    if slip.get("cancelled"):
+        raise HTTPException(409, CANCELLED)
     if slip.get("is_locked"):
         raise HTTPException(400, "Slip is locked. Unlock before editing.")
     reason = correction_reason(slip, req)
@@ -431,7 +472,7 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
     if req.remarks is not None:
         update["remarks"] = req.remarks
     update.update({"updated_at": _now(), "revision": slip.get("revision", 1) + 1,
-        "checked_status": "unchecked", "correction_reason": reason})
+        "checked_status": "unchecked", "correction_reason": reason, **(extra or {})})
     tds_was, tds_now = slip_option_amounts(slip)["salary_tds"], slip_option_amounts({**slip, **update})["salary_tds"]
     change = {"$push": {"tds_changes": {"at": update["updated_at"], "day": today_ist(), "old": tds_was, "new": tds_now}}} if tds_was != tds_now else {}
     await db.salary_slips.update_one({"id": slip_id, "company_id": cid}, {"$set": update,   # Pocket 3: CA/Tally books a TDS change on its own day
@@ -453,9 +494,59 @@ async def correct_slip_options(slip_id: str, req: SlipOptionCorrection, user: di
     if slip.get("payment_status") == "paid":
         raise HTTPException(409, "This slip is fully paid, so its lines are not changed. Settle any extra amount through a staff advance or recovery.")
     earnings, deductions = corrected_lines(slip, req)
-    await update_slip(slip_id, SlipUpdate(earnings=earnings, deductions=deductions, correction_reason=req.reason.strip()), user)
+    await save_slip(slip_id, SlipUpdate(earnings=earnings, deductions=deductions, correction_reason=req.reason.strip()), user)
     saved = await db.salary_slips.find_one({"id": slip_id, "company_id": cid}, {"_id": 0})
     return {"message": "Slip corrected. It is in Checking again.", "slip": saved}
+
+
+async def own_slip(user: dict, slip_id: str) -> dict:
+    slip = await db.salary_slips.find_one({"id": slip_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not slip:
+        raise HTTPException(404, "Slip not found")
+    assert_salary_record(user, slip)
+    return slip
+
+
+@router.post("/slips/{slip_id}/edit")
+async def edit_slip(slip_id: str, req: SlipEdit, user: dict = Depends(get_current_user)) -> dict:
+    """Edit slip (plan 11 Dec): monthly amount / leave / days, bonus, penalty, HRA, Salary TDS and named lines; reason always; Checking again."""
+    slip = await own_slip(user, slip_id)
+    editable(slip)
+    earnings, deductions, basic = edited_lines(slip, req)
+    net_floor(slip, earnings, deductions)
+    await save_slip(slip_id, SlipUpdate(earnings=earnings, deductions=deductions, correction_reason=req.reason.strip()), user, employer_after(slip, basic))
+    saved = await db.salary_slips.find_one({"id": slip_id, "company_id": user["company_id"]}, {"_id": 0})
+    return {"message": "Slip badal gayi. Ab yeh Checking me dobara jayegi.", "slip": saved}
+
+
+@router.post("/slips/{slip_id}/cancel")
+async def cancel_slip(slip_id: str, req: SlipReason, user: dict = Depends(get_current_user)) -> dict:
+    """Cancel (never delete) a slip with nothing paid: it stays in history, counts nowhere and is not made again by itself."""
+    slip = await own_slip(user, slip_id)
+    fields = cancel_fields(slip, user, req.reason.strip(), _now())
+    from slip_rejects import guard
+    await guard(user, slip, "rejected")   # a live payout, advance recovery or Govt TDS deposit keeps the slip
+    await db.salary_slips.update_one({"id": slip_id, "company_id": user["company_id"], "cancelled": {"$ne": True}},
+                                     {"$set": fields, "$unset": {"first_opened_at": "", "opened_by": ""}})
+    await create_audit_log(user["company_id"], "salary_slip", slip_id, "cancel", user["id"], user["name"], before_data=slip, after_data={**slip, **fields})
+    return {"message": "Slip cancel ho gayi. Yeh history me rahegi, kisi total me nahi.", "slip": {**slip, **fields}}
+
+
+@router.post("/slips/{slip_id}/make-again")
+async def make_slip_again(slip_id: str, req: SlipReason, user: dict = Depends(get_current_user)) -> dict:
+    """A cancelled month made again from the staff's saved salary, as a new unchecked slip; the cancelled one stays in history."""
+    slip = await own_slip(user, slip_id)
+    if not slip.get("cancelled"):
+        raise HTTPException(409, "Sirf cancel hui slip dobara banti hai")
+    cid = user["company_id"]
+    if await db.salary_slips.find_one({"company_id": cid, "staff_id": slip["staff_id"], "month": slip["month"], "cancelled": {"$ne": True}}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "Is staff ki is mahine ki slip pehle se bani hui hai")
+    staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": cid, "record_type": "staff_master"}, {"_id": 0})
+    if not staff or staff.get("status") != "active":
+        raise HTTPException(409, "Yeh staff ab active nahi hai, isliye slip dobara nahi banti")
+    await validate_staff_allocations(user, staff.get("site_allocations", []))
+    made = await make_slip(user, staff, slip["month"], {}, {"made_again_from": slip_id, "remarks": req.reason.strip()})
+    return {"message": "Slip dobara ban gayi. Yeh Checking me jayegi.", "slip": made}
 
 
 @router.post("/slips/{slip_id}/lock")
@@ -484,6 +575,14 @@ async def unlock_slip(slip_id: str, user: dict = Depends(get_current_user)):
 # 5) SALARY PAYMENTS (Partial allowed)
 # ═══════════════════════════════════════════
 
+async def payee_bank(cid: str, staff: dict, req: SalaryPaymentRequest) -> dict | None:
+    """A copy of the staff's chosen own account (Parties Master), like a party payment keeps; cash goes to no account."""
+    if not req.party_bank_account_id or req.payment_mode == "cash":
+        return None
+    party = await db.parties.find_one({"id": staff.get("masters_party_id"), "company_id": cid}, PARTY_FIELDS)
+    return snapshot(party or {}, req.party_bank_account_id)
+
+
 @router.post("/payments")
 async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
@@ -498,6 +597,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         raise HTTPException(400, "Salary payment must use at most two decimal places")
     if req.amount > slip["balance"]:
         raise HTTPException(400, f"Amount {req.amount} exceeds balance {slip.get('balance', 0)}")
+    payee = await payee_bank(cid, staff, req)
     # Intent-key replay protection is shared by both payment entry points.
     # Two genuinely distinct equal instalments must remain valid payments.
 
@@ -513,6 +613,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         "payment_mode": req.payment_mode,
         "bank_account_id": req.bank_account_id,
         "remarks": req.remarks,
+        **({"party_bank": payee} if payee else {}),
         "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts,
     }
     if slip.get("financial_contract_version") == 2:
@@ -550,6 +651,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
             "party_id": masters_party_id,
             "party_type": "staff",
             "bank_account_id": req.bank_account_id,
+            **({"party_bank": payee} if payee else {}),
             "is_cash": req.payment_mode == "cash",
             "is_audit": req.payment_mode != "cash",
             "amount": req.amount,

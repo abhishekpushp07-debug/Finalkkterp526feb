@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog';
+import { FIT_DIALOG, FIT_FOOTER } from './SalaryPayParts';
 import { formatLedgerMoney as formatCurrency } from '../ledger/ledgerFormat';
 import { todayIST } from '../../utils/istDate';
 
@@ -22,7 +23,7 @@ export const SalaryPayoutReverseDialog = ({ api, payment, onClose, onDone }) => 
     finally { setSaving(false); }
   };
   return <Dialog open={!!payment} onOpenChange={open => !open && onClose()}>
-    <DialogContent data-testid="salary-reverse-dialog" className="max-w-md" style={{ width: 'min(28rem, calc(100vw - 2rem))' }}>
+    <DialogContent data-testid="salary-reverse-dialog" className={`max-w-md ${FIT_DIALOG}`} style={{ width: 'min(28rem, calc(100vw - 2rem))' }}>
       <DialogHeader><DialogTitle className="flex items-center gap-2"><RotateCcw className="w-5 h-5 text-rose-600" />Reverse salary payout</DialogTitle></DialogHeader>
       <form onSubmit={submit} className="space-y-4" data-testid="salary-reverse-form">
         <p className="text-sm text-slate-600 break-words" data-testid="salary-reverse-original">{payment?.pay_no} · {payment?.staff_name} · {formatCurrency(payment?.amount)} · paid {payment?.payment_date}</p>
@@ -34,7 +35,7 @@ export const SalaryPayoutReverseDialog = ({ api, payment, onClose, onDone }) => 
           <Input data-testid="salary-reverse-reason" minLength={5} value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))} placeholder="Why is this payout being reversed?" required />
         </label>
         {error && <p role="alert" className="text-sm text-red-700" data-testid="salary-reverse-error">{error}</p>}
-        <DialogFooter>
+        <DialogFooter className={FIT_FOOTER}>
           <Button type="button" variant="outline" data-testid="salary-reverse-cancel" onClick={onClose}>Cancel</Button>
           <Button type="submit" data-testid="salary-reverse-save" className="bg-rose-600 hover:bg-rose-700" disabled={saving}>
             {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Reverse payout

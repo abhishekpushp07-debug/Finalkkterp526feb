@@ -106,7 +106,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
   return (
     <ModalShell onClose={onClose} testId="expense-aggregate-modal">
       <ModalHeader icon="📊" title="Aggregate All Expense" subtitle={`KPI #${kpi?.no} · ${dateFrom} → ${dateTo}`} subtitleTestId="expense-aggregate-period" gradient={GRADIENT} onClose={onClose} closeTestId="modal-close-btn">
-        <DateRow dateFrom={dateFrom} dateTo={dateTo} setDateFrom={setDateFrom} setDateTo={setDateTo} />
+        <DateRow dateFrom={dateFrom} dateTo={dateTo} setDateFrom={setDateFrom} setDateTo={setDateTo} updating={fetched.loading && !!eb} />
         <div style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 14, padding: '14px 18px', border: '1px solid rgba(255,255,255,0.2)' }}>
           <p style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px' }}>1. Total Expense (Sum of 2 to 9)</p>
           <p data-testid="expense-aggregate-total" style={{ fontSize: 32, fontWeight: 900, color: '#fff', margin: 0, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{eb ? fmt(total) : '—'}</p>
@@ -115,7 +115,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
       </ModalHeader>
       <div className="dd-scroll dd-body">
         {badRange && <BodyNote testId="expense-aggregate-range-error" color="#b45309">From taarikh, To taarikh se pehle honi chahiye.</BodyNote>}
-        {fetched.loading && <Spinner color="#dc2626" testId="expense-aggregate-loading" />}
+        {fetched.loading && !eb && <Spinner color="#dc2626" testId="expense-aggregate-loading" />}
         {!badRange && !fetched.loading && !eb && <BodyNote testId="expense-aggregate-error" color="#dc2626">Is period ka data load nahi hua. Taarikh badal kar dobara dekhiye.</BodyNote>}
         {eb && <>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>

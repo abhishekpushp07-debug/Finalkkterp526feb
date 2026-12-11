@@ -77,6 +77,9 @@ def transaction_index_specs():
         IndexModel([("company_id", 1), ("financial_contract_version", 1), ("salary_date", 1)], name="payroll_cost_period"),
         IndexModel([("company_id", 1), ("staff_id", 1), ("month", 1)], name="ix_salslip_cid_staff_month"),
         IndexModel([("company_id", 1), ("site_costs.site_id", 1)], name="salary_slip_site_share"),   # R-BUG-212: a site CA's mixed-site slips
+        # Pocket 3 (11 Dec): the night job and the "Abhi banaiye" button never make the same staff member's month twice
+        IndexModel([("company_id", 1), ("staff_id", 1), ("auto_month", 1)], name="salary_auto_month_once", unique=True,
+                   partialFilterExpression={"auto_month": {"$type": "string"}}),
     ]
     specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance"),
         IndexModel([("company_id", 1), ("reverses_salary_payment_id", 1)], unique=True, name="salary_one_payout_reversal",

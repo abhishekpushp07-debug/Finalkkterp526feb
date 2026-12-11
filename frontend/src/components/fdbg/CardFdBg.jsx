@@ -8,6 +8,8 @@ import { exportScreenExcel, money } from '../../utils/screenExcel';
 import { PrintSheet } from '../print/PrintSheet';
 import { ScopedControl } from '../access/ScopedControl';
 import { HAAL_TONE, haalText } from './Haal';
+import { useDrillPage } from '../../hooks/useDrillPage';
+import { DrillBack, DrillStyleSwitch, drillPageProps } from '../DrillPageParts';
 
 const LOCAL = { action: 'local' };
 const NOTE = 'Sirf jaankari: kisi total, Status ya profit me nahi judta';
@@ -158,6 +160,7 @@ export const CardFdBgList = ({ info, siteId = null, title, onClose }) => {
   const block = siteId ? info.sites[siteId] : info.company;
   const rows = { fd: info.fds.filter(f => !siteId || f.site_id === siteId), bg: info.bgs.filter(b => !siteId || b.site_id === siteId) };
   const fileName = `FD_BG_${title}_${info.as_of}`;
+  const page = useDrillPage('status', onClose);
 
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape' && !printing) { e.stopPropagation(); onClose(); } };
@@ -195,22 +198,23 @@ export const CardFdBgList = ({ info, siteId = null, title, onClose }) => {
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 10002, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={`FD / BG · ${title}`} onClick={e => e.stopPropagation()} data-testid="card-fdbg-list"
+      <div role="dialog" aria-modal="true" aria-label={`FD / BG · ${title}`} onClick={e => e.stopPropagation()} data-testid="card-fdbg-list" {...drillPageProps(page)}
         style={{ width: '100%', maxWidth: 980, margin: '0 auto', maxHeight: '90vh', background: '#f8fafc', borderRadius: '24px 24px 0 0', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 -8px 48px rgba(0,0,0,0.2)' }}>
         <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 border-b border-slate-200 bg-white px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:px-5 sm:py-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-700"><Landmark className="h-4 w-4 text-white" /></span>
+          {page ? <DrillBack page onClose={onClose} tone="dark" testId="card-fdbg-list-back" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-700"><Landmark className="h-4 w-4 text-white" /></span>}
           <div className="min-w-0">
             <p className="text-sm font-black text-slate-900" style={{ overflowWrap: 'anywhere' }} data-testid="card-fdbg-list-title">FD / BG · {title}</p>
             <p className="text-[10px] font-bold text-slate-500" data-testid="card-fdbg-list-note">{NOTE} · Aaj ki sthiti · {formatDate(info.as_of)}</p>
           </div>
           <div className="col-span-3 row-start-2 flex gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-1">
+            <DrillStyleSwitch area="status" page={page} tone="dark" testId="card-fdbg-list-style" />
             <ScopedControl as="button" policy={LOCAL} type="button" onClick={excel} data-testid="card-fdbg-list-excel"
               className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-800 transition-colors duration-150 hover:bg-emerald-100 sm:flex-none"><FileSpreadsheet className="h-3.5 w-3.5" />Excel</ScopedControl>
             <ScopedControl as="button" policy={LOCAL} type="button" onClick={() => setPrinting(true)} data-testid="card-fdbg-list-pdf"
               className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition-colors duration-150 hover:bg-rose-100 sm:flex-none"><FileText className="h-3.5 w-3.5" />PDF</ScopedControl>
           </div>
           <ScopedControl as="button" policy={LOCAL} type="button" onClick={onClose} aria-label="Band karo" data-testid="card-fdbg-list-close"
-            className="col-start-3 row-start-1 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 transition-colors duration-150 hover:bg-slate-200 sm:col-start-4"><X className="h-4 w-4 text-slate-600" /></ScopedControl>
+            className="drill-x col-start-3 row-start-1 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 transition-colors duration-150 hover:bg-slate-200 sm:col-start-4"><X className="h-4 w-4 text-slate-600" /></ScopedControl>
         </div>
         <div className="min-h-0 min-w-0 flex-1 overflow-auto p-4" style={{ WebkitOverflowScrolling: 'touch' }}>{body(false)}</div>
       </div>

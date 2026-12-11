@@ -1,6 +1,8 @@
 import React from 'react';
 import { PALETTE } from './Theme.jsx';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
+import { useDrillPage } from '../hooks/useDrillPage';
+import { DrillBack, DrillStyleSwitch, drillPageProps } from './DrillPageParts';
 
 /**
  * ReportModal — Standard modal for report-related popups.
@@ -16,7 +18,39 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dial
  *   children:   ReactNode
  *   footer:     ReactNode (optional — action buttons)
  *   testId:     string
+ *   drillArea:  set for a drill-down (e.g. 'status'): opens as a full page with ‹ Back
  */
+const Head = ({ pal, title, subtitle, testId, drillArea, page, onClose }) => (
+  <div style={{
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '16px 20px',
+    background: pal.bg,
+    borderBottom: `1px solid rgba(${pal.shadow},0.1)`,
+    flexShrink: 0,
+  }}>
+    <DrillBack page={page} onClose={onClose} tone="dark" testId={`${testId}-back`} />
+    <div style={{ minWidth: 0, flex: 1, paddingLeft: page ? 10 : 0, paddingRight: drillArea ? 108 : 64, overflowWrap: 'anywhere' }}>
+      <DialogTitle style={{ fontSize: 15, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid={`${testId}-title`}>{title}</DialogTitle>
+      {subtitle && <DialogDescription data-testid={`${testId}-subtitle`} style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>{subtitle}</DialogDescription>}
+    </div>
+    {drillArea && <div style={{ position: 'absolute', top: 12, right: page ? 16 : 80 }}><DrillStyleSwitch area={drillArea} page={page} tone="dark" testId={`${testId}-style`} /></div>}
+  </div>
+);
+
+const Foot = ({ pal, testId, children }) => (
+  <div style={{
+    display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10,
+    padding: '14px 20px',
+    borderTop: `1px solid rgba(${pal.shadow},0.1)`,
+    background: `rgba(${pal.shadow},0.03)`,
+    flexShrink: 0,
+  }} data-testid={`${testId}-footer`}>
+    {children}
+  </div>
+);
+
+const WIDTHS = { sm: 400, md: 560, lg: 720, xl: 900 };
+
 export const ReportModal = ({
   open,
   onClose,
@@ -27,13 +61,13 @@ export const ReportModal = ({
   children,
   footer,
   testId = 'report-modal',
+  drillArea,
 }) => {
   const pal = palette || PALETTE[0];
+  const asPage = useDrillPage(drillArea || 'none', onClose, Boolean(open && drillArea));
+  const page = asPage && Boolean(drillArea);
 
   if (!open) return null;
-
-  const widths = { sm: 400, md: 560, lg: 720, xl: 900 };
-  const width = widths[size] || widths.md;
 
   return (
     <Dialog open={open} onOpenChange={value => { if (!value) onClose?.(); }}>
@@ -45,7 +79,7 @@ export const ReportModal = ({
           borderRadius: 20,
           boxShadow: '0 20px 60px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.12)',
           width: 'calc(100vw - 32px)',
-          maxWidth: width,
+          maxWidth: WIDTHS[size] || WIDTHS.md,
           maxHeight: 'calc(100dvh - 32px)',
           display: 'flex',
           flexDirection: 'column',
@@ -55,38 +89,13 @@ export const ReportModal = ({
           borderBottom: `3px solid rgba(${pal.shadow},0.15)`,
         }}
         data-testid={testId}
+        {...drillPageProps(page)}
       >
-        {/* Header */}
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '16px 20px',
-          background: pal.bg,
-          borderBottom: `1px solid rgba(${pal.shadow},0.1)`,
-          flexShrink: 0,
-        }}>
-          <div style={{ minWidth: 0, paddingRight: 64, overflowWrap: 'anywhere' }}>
-            <DialogTitle style={{ fontSize: 15, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid={`${testId}-title`}>{title}</DialogTitle>
-            {subtitle && <DialogDescription data-testid={`${testId}-subtitle`} style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>{subtitle}</DialogDescription>}
-          </div>
-        </div>
-
-        {/* Body */}
+        <Head pal={pal} title={title} subtitle={subtitle} testId={testId} drillArea={drillArea} page={page} onClose={onClose} />
         <div style={{ flex: 1, minHeight: 0, minWidth: 0, overflowY: 'auto', padding: '20px', overflowWrap: 'anywhere' }} data-testid={`${testId}-body`}>
           {children}
         </div>
-
-        {/* Footer */}
-        {footer && (
-          <div style={{
-            display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10,
-            padding: '14px 20px',
-            borderTop: `1px solid rgba(${pal.shadow},0.1)`,
-            background: `rgba(${pal.shadow},0.03)`,
-            flexShrink: 0,
-          }} data-testid={`${testId}-footer`}>
-            {footer}
-          </div>
-        )}
+        {footer && <Foot pal={pal} testId={testId}>{footer}</Foot>}
       </DialogContent>
     </Dialog>
   );

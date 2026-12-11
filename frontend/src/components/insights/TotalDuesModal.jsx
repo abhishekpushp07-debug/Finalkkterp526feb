@@ -5,6 +5,8 @@ import { ModalHeader, ModalShell, OVERLAY, SearchBar } from '../DrilldownShared'
 import { ExportButtons, exportSummaryDetail } from '../reports/rangeExportKit';
 import { BodyNote, PickList, Spinner, useReport } from './insightModalKit';
 import { FullscreenToggle } from '../ui/fullscreen-toggle';
+import { useDrillPage } from '../../hooks/useDrillPage';
+import { DrillBack, DrillStyleSwitch, drillPageProps } from '../DrillPageParts';
 
 const GRADIENT = ['#7c2d12', '#c2410c'];
 const COLOR = '#c2410c';
@@ -113,12 +115,14 @@ const Parts = ({ title, parts, labels, color, id }) => (Object.keys(parts || {})
   </div>
 ));
 
-const RowDetail = ({ drill, onClose, billLabels, paidLabels }) => (
+const RowDetail = ({ drill, onClose, billLabels, paidLabels }) => {
+  const page = useDrillPage('insights', onClose);
+  return (
   <div data-testid="dues-row-detail" style={{ ...OVERLAY, zIndex: 10000, background: 'rgba(15,23,42,0.6)' }} onClick={e => { e.stopPropagation(); onClose(); }}>
-    <div className="dd-panel" data-fs-panel="" onClick={e => e.stopPropagation()}>
+    <div className="dd-panel" data-fs-panel="" {...drillPageProps(page)} onClick={e => e.stopPropagation()}>
       <div style={{ padding: '16px 20px 14px', background: 'linear-gradient(135deg,#fff7ed,#fed7aa)', borderBottom: '1px solid #fdba74', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-        <div><p style={{ fontSize: 16, fontWeight: 900, color: COLOR, margin: '0 0 3px' }}>{drill.partyName}</p><p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>{drill.site_name} · {typeName(drill.partyType)}</p></div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle testId="dues-row-detail-fullscreen" /><button data-testid="dues-row-detail-close" onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><X style={{ width: 15, height: 15, color: '#64748b' }} /></button></div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}><DrillBack page={page} onClose={onClose} tone="dark" testId="dues-row-detail-back" /><div><p style={{ fontSize: 16, fontWeight: 900, color: COLOR, margin: '0 0 3px' }}>{drill.partyName}</p><p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>{drill.site_name} · {typeName(drill.partyType)}</p></div></div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><DrillStyleSwitch area="insights" page={page} tone="dark" testId="dues-row-detail-style" /><FullscreenToggle testId="dues-row-detail-fullscreen" /><button data-testid="dues-row-detail-close" onClick={onClose} aria-label="Close" className="drill-x" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><X style={{ width: 15, height: 15, color: '#64748b' }} /></button></div>
       </div>
       <div style={{ overflowY: 'auto', padding: 16 }}>
         <Line id="bill" label="Bill (ledger bill side)" value={fmt(drill.bill_total)} color="#7c3aed" shade />
@@ -142,7 +146,8 @@ const RowDetail = ({ drill, onClose, billLabels, paidLabels }) => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 const Tile = ({ label, value, color, testId }) => (
   <div style={{ flex: '1 1 160px', padding: '10px 14px', borderRadius: 10, background: '#fff', border: `1px solid color-mix(in srgb, ${color} 25%, #fff)` }}>
