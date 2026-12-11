@@ -1,6 +1,6 @@
 # 07 — Create: 7 entry ke form (apne-aap banti hai)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ke apne forms se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.0.0 · 11 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ke apne forms se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.1.0 · 11 Dec 2026.
 
 Har form ka dhaancha `GET /api/owner-app/v1/create/{type}` se bhi milta hai (yahi boxes). Kaam ka tareeka, Jaanch, save key, photo aur Checking: `01-PIPELINE.md` §11-13 aur `05-APP-RULES.md` §8.
 
@@ -58,7 +58,7 @@ Subcontractor, labour contractor, staff claim jaise bill. Supplier ka maal sirf 
 | `bill_type` | Bill type | is form ki apni list se id | haan | `options/bill_types` | hamesha |  | Chunte hi party type usi ka (option ka party_type). |
 | `bill_date` | Bill date | tareekh YYYY-MM-DD | haan | — | hamesha | `"today"` |  |
 | `site_id` | Site | global list se id | haan | global list `sites` | hamesha |  |  |
-| `party_type` | Party type | global list se id | haan | global list `party-types` | hamesha |  | Supplier / Tax Office / Lender nahi |
+| `party_type` | Party type | global list se id | haan | global list `party-types` | hamesha |  | Supplier / Tax Office / Lender nahi (Supplier sirf Office Expense me) |
 | `party_id` | Party | global list se id | haan | global list `parties` | hamesha |  | parties list, filter type = party_type |
 | `due_date` | Due date | tareekh YYYY-MM-DD | — | — | hamesha |  |  |
 | `supplier_invoice_no` | Party ka bill / invoice no | likha hua | — | — | hamesha |  |  |

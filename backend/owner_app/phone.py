@@ -3,6 +3,7 @@ of the company, the phone is joined once with an 8-digit Link code, and after th
 The phone sees exactly what that person sees on the website, through the read-only pipeline and nothing else."""
 import asyncio
 import hashlib
+import os
 import re
 import secrets
 import uuid
@@ -21,7 +22,9 @@ from . import writes
 
 MAX_PHONES, CODE_MINUTES, SESSION_HOURS = 5, 10, 8
 TRIES, FIRST_WAIT_MINUTES, LONGEST_WAIT_MINUTES, TRIES_A_DAY = 5, 15, 24 * 60, 20
-INNER = secrets.token_urlsafe(32)   # known only inside this server: marks the pipeline's own reads of the website
+# known only inside this server: marks the pipeline's own reads of the website. Kept in this process's environment so the heavy-report
+# helper process (report_lane, the same app started as a child) knows the same mark; never written anywhere, gone with the process.
+INNER = os.environ.setdefault("SITEPE_PIPELINE_INNER_MARK", secrets.token_urlsafe(32))
 DOOR = "/api/owner-app/v1/"
 links = raw_db.owner_app_links
 LIVE = ["linked", "waiting"]

@@ -14,7 +14,6 @@ MODES = [{"id": k, "name": n} for k, n in (("cash", "Cash"), ("bank", "Bank"), (
 CHALLAN_STATUS = [{"id": "pending", "name": "Pending"}, {"id": "approved", "name": "Approved"}, {"id": "converted", "name": "Converted"}]
 TRANSFER_STATUS = [{"id": "pending", "name": "Requested / Approved"}, {"id": "in_transit", "name": "In Transit"}, {"id": "completed", "name": "Received"},
                    {"id": "cancelled", "name": "Cancelled"}]
-INCOME_SOURCES = [{"id": k, "name": n} for k, n in (("fd_interest", "FD interest"), ("rental", "Rental"), ("consultation", "Consultation"), ("service", "Service"), ("other", "Other"))]
 
 BILL_TILES = [("invoice_amount", "Invoice value"), ("paid_amount", "Paid"), ("outstanding_amount", "Outstanding"), ("payable_now_amount", "Payable now"),
               ("retention_held_amount", "Retention held"), ("withholding_amount", "Individual TDS"), ("tax_amount", "GST"), ("bill_count", "Bills", "count"),
@@ -73,7 +72,7 @@ def card_reader(report_id):
         data, page = await rk.cards(ask, f"{rk.DR}/{kind}", card_params(ask, report_id))
         s = data["summary"]
         blocks = [b.tiles(rk.detailed_tiles(s, kind)), b.tiles([b.tile(label, s.get(key) or 0, M if not rest else rest[0]) for key, label, *rest in tiles if key in s], "Register"),
-                  rk.card_table(title, data["cards"], page, bank=kind == "payments") if data["cards"] else b.note("Is period aur filter me koi entry nahi.")]
+                  rk.card_table(title, data["cards"], page, kind) if page["total"] else b.note("Is period aur filter me koi entry nahi.")]
         if kind == "payments" and s.get("by_bank") and not ask.chosen.get("offset"):
             rows = [{k: r.get(k) for k in ("bank_account", "count", "payment_count", "paid_amount", "reversed_amount", "amount")} for r in s["by_bank"]]
             block = b.table("Bank-wise", kit.cols(("bank_account", "Bank"), ("count", "Lines", "count"), ("payment_count", "Payments", "count"), ("paid_amount", "Paid", M),
@@ -87,10 +86,10 @@ def card_reader(report_id):
 def card_check(report_id):
     kind, title, _, tiles, _ = CARD[report_id]
 
-    async def check(run, reader):
-        section = await run(report_id, {})
-        day = kit.today()
-        data, rows = await rk.every_card(reader, f"{rk.DR}/{kind}", {"date_from": kit.fy_start(day).isoformat(), "date_to": day.isoformat()})
+    async def check(run, reader: object, query: dict | None = None):
+        """With the filters on the person's screen (none = the register's own defaults), every row shown compared box by box."""
+        section = await run(report_id, query or {})
+        data, rows = await rk.every_card(reader, f"{rk.DR}/{kind}", card_params(run.asks[report_id], report_id))
         s, ch = data["summary"], kit.checked
         added = kit.paise_sum([{"a": rk.facts(r)["amount"]} for r in rows if r.get("in_register_total", True)], "a")
         table = next((x for x in section["blocks"] if x.get("page")), None)
@@ -99,6 +98,8 @@ def card_check(report_id):
                ch("Total Amount = every entry added (internal transfers left out, website jaisa)", added, s["total_amount"]),
                ch("Entries on the pipeline = entries on the website", table["page"]["total"] if table else 0, len(rows)),
                *[ch(f"{label}: pipeline = website", rk.shown(section, label), s[key]) for key, label, *_ in tiles if key in s]]
+        if table:
+            out.append(rk.rows_check("Entries", table, [rk.card_line(kind, r) for r in rows]))
         if kind == "payments" and s.get("by_bank"):
             out.append(ch("Bank-wise Net added = Net paid", kit.paise_sum(s["by_bank"], "amount"), s["net_paid_amount"]))
         return out
@@ -124,7 +125,8 @@ RECEIPT_VIEW = {
                       chip("status", "Position"), chip("checked", "Checking")],
         "period_movements": [c("date", "Date", "date"), c("receipt_no", "Receipt no."), c("site", "Site"), human("type", "Event"), c("component", "Part"),
                              c("reference", "Reference"), money("gross", "Gross"), money("cash", "Cash"), money("revenue", "Revenue"), money("deduction_expense", "Expensed"),
-                             chip("entry", "Entry")]}}
+                             chip("entry", "Entry")]},
+    "links": {"positions": rk.source_link, "period_movements": rk.source_link}}
 
 INCOME_GROUP = lambda key, name: [c(key, name), count("count", "Entries"), money("cash_amount", "Cash"), money("bank_amount", "Bank"), money("amount", "Total")]  # noqa: E731
 INCOME_VIEW = {
@@ -138,7 +140,8 @@ INCOME_VIEW = {
                     c("entry_kind", "Entry", get=lambda r: "FD interest (auto)" if r.get("entry_kind") == "fd_interest_auto" else "Manual")],
         "by_source": INCOME_GROUP("income_source", "Source"), "by_site": INCOME_GROUP("site", "Site"),
         "by_mode": [c("mode", "Received in"), count("count", "Parts"), money("amount", "Amount")],
-        "monthly_trend": [c("month", "Month"), count("count", "Entries"), money("amount", "Total")]}}
+        "monthly_trend": [c("month", "Month"), count("count", "Entries"), money("amount", "Total")]},
+    "links": {"entries": rk.source_link}}
 
 KHARCH_VIEW = {
     "tiles": [("daily_kharch", "Daily kharch"), ("entry_count", "Cost entries", "count"), ("correction_amount", "Minus rows (corrections)"),
@@ -148,7 +151,8 @@ KHARCH_VIEW = {
     "columns": {
         "sources": [c("date", "Date", "date"), c("ref", "Ref / doc no."), c("category", "Category"), c("party", "Party"), c("site", "Site"), money("amount", "Amount"),
                     chip("checked_status", "Checking")],
-        "by_site": [c("site", "Site"), count("count", "Entries"), money("daily_kharch", "Daily kharch")]}}
+        "by_site": [c("site", "Site"), count("count", "Entries"), money("daily_kharch", "Daily kharch")]},
+    "links": {"sources": rk.source_link}}
 
 TRANSFER_VIEW = {
     "tiles": [("total_transfers", "Transfers", "count"), ("period_dispatched_value", "Dispatched (period)"), ("period_received_value", "Received (period)"),
@@ -161,7 +165,8 @@ TRANSFER_VIEW = {
                       money("period_dispatched", "Dispatched"), money("period_received", "Received"), money("period_returned", "Returned"),
                       money("in_transit_value", "In transit"), count("days_in_transit", "Days in transit", None)],
         "item_lines": [c("item", "Item"), c("unit", "Unit"), count("dispatched_quantity", "Dispatched qty", None), count("received_quantity", "Received qty", None),
-                       count("returned_quantity", "Returned qty", None), count("in_transit_quantity", "In transit qty", None), money("dispatched_value", "Dispatched value")]}}
+                       count("returned_quantity", "Returned qty", None), count("in_transit_quantity", "In transit qty", None), money("dispatched_value", "Dispatched value")]},
+    "links": {"positions": rk.source_link}}
 
 SCREEN = {
     "register.govt-receipts": ("receipts", "Govt Receipts (RA) Register", "Har RA bill receipt: gross, katauti, net cheque, wapas lena (TDS / GST / retention).", RECEIPT_VIEW,
@@ -196,11 +201,10 @@ def screen_reader(report_id):
 def screen_check(report_id):
     path, _, _, view, params = SCREEN[report_id]
 
-    async def check(run, reader):
-        section = await run(report_id, {})
-        day = kit.today()
-        data = await reader.get(f"{rk.DR}/{path}", {"date_from": kit.fy_start(day).isoformat(), "date_to": day.isoformat(), "limit": 1,
-                                                    **({"expense_types": "daily_kharch"} if path == "total-expense" else {})})
+    async def check(run, reader: object, query: dict | None = None):
+        """With the filters on the person's screen (none = the register's own defaults), every row shown compared box by box."""
+        section = await run(report_id, query or {})
+        data = await reader.get(f"{rk.DR}/{path}", {**params(run.asks[report_id]), "limit": 1})
         return rk.view_check(section, data, view)
     return check
 
@@ -212,7 +216,8 @@ DETAIL = "/reports/detailed → "
 
 def spec(report_id, read, website, filters, source, levels, meaning, understand, errors, rights=RIGHT):
     return {"id": report_id, "group": "registers", "name": (CARD.get(report_id) or SCREEN.get(report_id))[1], "website": website, "rights": rights, "read": read,
-            "source": source, "filters": filters, "levels": levels, "meaning": meaning, "intent": meaning, "understand": understand, "errors": errors}
+            "source": source, "filters": filters, "levels": levels, "meaning": meaning, "intent": meaning, "understand": understand, "errors": errors,
+            "files": ["excel", "pdf"]}
 
 
 CARD_ERRORS = "Kuch na ho to 'Is period aur filter me koi entry nahi.' Report check: Count aur Total Amount = website; har entry ka jod = Total Amount; Register ke tiles = website."
@@ -235,7 +240,8 @@ REPORTS = [
          "Har Govt receipt (RA bill): gross, katauti, net cheque, aur Govt se wapas lena (TDS / GST / other / retention).",
          "Positions = end date tak ka haal; movements = period ki har ghatna (minus = reversal).", SCREEN_ERRORS),
     spec("register.other-income", screen_reader("register.other-income"), DETAIL + "Other Income",
-         [*BASE_FILTERS, multi("income_sources", "Income source", INCOME_SOURCES), *SEARCH, *kit.TABLE], [f"{rk.DR}/other-income"],
+         [*BASE_FILTERS, F("income_sources", "Income source", "multi", "income-sources", "Khaali = sab. Website ke apne source naam."), *SEARCH, *kit.TABLE],
+         [f"{rk.DR}/other-income"],
          ["Company (tiles)", "Entry", "Source / site / mode / month"], "Company ki apni aamdani: har entry, source-wise, site-wise, cash / bank, mahine-wise.",
          "Other income = Cash + Bank. Site wale ko sirf apni site ki entries (website jaisa).", SCREEN_ERRORS),
     spec("register.daily-kharch", screen_reader("register.daily-kharch"), DETAIL + "Other Expenses → Daily kharch",

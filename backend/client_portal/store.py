@@ -21,6 +21,9 @@ async def ensure_indexes():
     await codes.create_index("created_at", expireAfterSeconds=86400)   # one-time links are 5 minutes; their rows go after a day
     await sessions.create_index("id", unique=True)
     await log.create_index([("company_id", 1), ("client_id", 1), ("at", -1)])
+    await log.create_index([("client_id", 1), ("kind", 1), ("at", -1)])   # R-BUG-236: the per-minute count on every report / download
+    await codes.create_index([("key_id", 1), ("created_at", -1)])   # the links-a-minute count
+    await raw_db.sites.create_index([("company_id", 1), ("client_company_id", 1)])   # R-BUG-239: the client's sites, on every request
 
 
 def now():

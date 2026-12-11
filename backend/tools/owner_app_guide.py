@@ -66,7 +66,8 @@ def report_md(spec, results):
              f"2. **Pata:** website par: {spec['website']}. Pipeline: `GET {DOOR}/reports/{spec['id']}`"
              + (f" (pehla panna) aur book ke liye `{DOOR}/universal/...` (dekho `01-PIPELINE.md`)" if spec.get("door") == "universal" else "")
              + ". Website ka apna address (jahan se number aata hai): "
-             + ", ".join(f"`{s}`" for s in spec.get("source") or []) + ".",
+             + ", ".join(f"`{s}`" for s in spec.get("source") or []) + "."
+             + (f" Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET {DOOR}/reports/{spec['id']}/files/excel` / `.../files/pdf`." if spec.get("files") else ""),
              f"3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **{'bani hai' if built else 'abhi baaki'}**.",
              f"4. **Matlab:** {spec['meaning']}", f"5. **Iraada:** {spec['intent']}", "6. **Filters:**", "",
              "   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |", "   |---|---|---|---|---|---|", *[f"   {r}" for r in filter_rows(spec)], "",

@@ -1470,6 +1470,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Unpaid: pipeline = website | 560 | 560 | OK |
 | Part paid: pipeline = website | 0 | 0 | OK |
 | From challans: pipeline = website | 191 | 191 | OK |
+| Entries: every row shown = the website's row, box by box | 100 | 100 | OK |
 
 #### Payments Register (`register.payments`) — khuli: haan
 
@@ -1490,6 +1491,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Against bills: pipeline = website | 15100.0 | 15100.0 | OK |
 | Advance / on account: pipeline = website | 12295857.58 | 12295857.58 | OK |
 | Pending check: pipeline = website | 6752511.58 | 6752511.58 | OK |
+| Entries: every row shown = the website's row, box by box | 100 | 100 | OK |
 | Bank-wise Net added = Net paid | 6764511.58 | 6764511.58 | OK |
 
 #### Supplier Challan Register (`register.challans`) — khuli: haan
@@ -1508,6 +1510,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Part billed: pipeline = website | 0 | 0 | OK |
 | Unbilled: pipeline = website | 130 | 130 | OK |
 | Internal transfer challans (total me nahi): pipeline = website | 67 | 67 | OK |
+| Entries: every row shown = the website's row, box by box | 100 | 100 | OK |
 
 #### Govt Receipts (RA) Register (`register.govt-receipts`) — khuli: haan
 
@@ -1536,11 +1539,13 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Receipt positions as of the end date · Other to recover: footer = every row added | 0.0 | 0.0 | OK |
 | Receipt positions as of the end date · Retention due: footer = every row added | 0.0 | 0.0 | OK |
 | Receipt positions as of the end date · Retention deferred: footer = every row added | 3950.0 | 3950.0 | OK |
+| Receipt positions as of the end date: every row shown = the website's row, box by box | 42 | 42 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals): lines on the pipeline = lines on the website | 93 | 93 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Gross: footer = every row added | 250850.0 | 250850.0 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Cash: footer = every row added | 239320.0 | 239320.0 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Revenue: footer = every row added | 247450.0 | 247450.0 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Expensed: footer = every row added | 8130.0 | 8130.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals): every row shown = the website's row, box by box | 93 | 93 | OK |
 
 #### Other Income Register (`register.other-income`) — khuli: haan
 
@@ -1557,18 +1562,23 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Other income entries · Cash: footer = every row added | 27756.45 | 27756.45 | OK |
 | Other income entries · Bank amount: footer = every row added | 14741.2 | 14741.2 | OK |
 | Other income entries · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+| Other income entries: every row shown = the website's row, box by box | 49 | 49 | OK |
 | By income source: lines on the pipeline = lines on the website | 7 | 7 | OK |
 | By income source · Cash: footer = every row added | 27756.45 | 27756.45 | OK |
 | By income source · Bank: footer = every row added | 14741.2 | 14741.2 | OK |
 | By income source · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+| By income source: every row shown = the website's row, box by box | 7 | 7 | OK |
 | By site: lines on the pipeline = lines on the website | 4 | 4 | OK |
 | By site · Cash: footer = every row added | 27756.45 | 27756.45 | OK |
 | By site · Bank: footer = every row added | 14741.2 | 14741.2 | OK |
 | By site · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+| By site: every row shown = the website's row, box by box | 4 | 4 | OK |
 | Cash / bank received: lines on the pipeline = lines on the website | 3 | 3 | OK |
 | Cash / bank received · Amount: footer = every row added | 42497.65 | 42497.65 | OK |
+| Cash / bank received: every row shown = the website's row, box by box | 3 | 3 | OK |
 | Monthly: lines on the pipeline = lines on the website | 2 | 2 | OK |
 | Monthly · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+| Monthly: every row shown = the website's row, box by box | 2 | 2 | OK |
 
 #### Daily Kharch Register (`register.daily-kharch`) — khuli: haan
 
@@ -1581,7 +1591,9 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Not yet checked: pipeline = website | 0.0 | 0.0 | OK |
 | Needs review: pipeline = website | 0 | 0 | OK |
 | Every Daily Kharch entry (minus rows = reversals / corrections): lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Every Daily Kharch entry (minus rows = reversals / corrections): every row shown = the website's row, box by box | 0 | 0 | OK |
 | By site (original site): lines on the pipeline = lines on the website | 0 | 0 | OK |
+| By site (original site): every row shown = the website's row, box by box | 0 | 0 | OK |
 
 #### Site Transfer Register (`register.site-transfers`) — khuli: haan
 
@@ -1601,8 +1613,10 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Every transfer · Received: footer = every row added | 17581.46 | 17581.46 | OK |
 | Every transfer · Returned: footer = every row added | 6654.88 | 6654.88 | OK |
 | Every transfer · In transit: footer = every row added | 0.0 | 0.0 | OK |
+| Every transfer: every row shown = the website's row, box by box | 57 | 57 | OK |
 | Items in the transfers: lines on the pipeline = lines on the website | 57 | 57 | OK |
 | Items in the transfers · Dispatched value: footer = every row added | 24236.34 | 24236.34 | OK |
+| Items in the transfers: every row shown = the website's row, box by box | 57 | 57 | OK |
 
 #### Salary Register (`register.salary`) — khuli: haan
 
@@ -1624,10 +1638,12 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Partial slips: pipeline = website | 101 | 101 | OK |
 | Unpaid slips: pipeline = website | 222 | 222 | OK |
 | Every payslip: lines on the pipeline = lines on the website | 329 | 329 | OK |
+| Every payslip: every row shown = the website's row, box by box | 100 | 100 | OK |
 | Net payable − Paid = Due | 5106631.16 | 5106631.16 | OK |
 | Payout total: pipeline = website | 935492.08 | 935492.08 | OK |
 | Payout total = every payout added (Rejected chhod kar) | 935492.08 | 935492.08 | OK |
 | Payouts on the pipeline = payouts on the website | 301 | 301 | OK |
+| Salary payments: every row shown = the website's row, box by box | 100 | 100 | OK |
 
 #### Labour Register (`register.labour`) — khuli: haan
 
@@ -1638,6 +1654,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Bill bana: pipeline = website | 74742.0 | 74742.0 | OK |
 | Entries: pipeline = website | 145 | 145 | OK |
 | Lines on the pipeline = lines on the website | 580 | 580 | OK |
+| Entries: every row shown = the website's row, box by box | 100 | 100 | OK |
 | Rakam = every live entry added (cancel / Rejected chhod kar) | 90942.0 | 90942.0 | OK |
 | Bill bana + Bill baaki = Rakam | 90942.0 | 90942.0 | OK |
 | Entries = live entries | 145 | 145 | OK |
@@ -1652,6 +1669,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Kul (dena hai): pipeline = website | 364220.0 | 364220.0 | OK |
 | TDS katega: pipeline = website | 24840.0 | 24840.0 | OK |
 | Lines on the pipeline = lines on the website | 17 | 17 | OK |
+| Entries: every row shown = the website's row, box by box | 17 | 17 | OK |
 | Kul = every bill added (Rejected chhod kar) | 364220.0 | 364220.0 | OK |
 | Fees = every bill's fees added | 318500.0 | 318500.0 | OK |
 
@@ -1665,6 +1683,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Bill bana: pipeline = website | 182200.0 | 182200.0 | OK |
 | Katauti: pipeline = website | 33100.0 | 33100.0 | OK |
 | Lines on the pipeline = lines on the website | 60 | 60 | OK |
+| Entries: every row shown = the website's row, box by box | 60 | 60 | OK |
 | Rakam = every live entry added (cancel / Rejected chhod kar) | 233200.0 | 233200.0 | OK |
 | Bill bana + Bill baaki = Rakam | 233200.0 | 233200.0 | OK |
 | Entries = live entries | 45 | 45 | OK |
@@ -1679,6 +1698,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Bill bana: pipeline = website | 170500.0 | 170500.0 | OK |
 | Katauti: pipeline = website | 32800.0 | 32800.0 | OK |
 | Lines on the pipeline = lines on the website | 124 | 124 | OK |
+| Entries: every row shown = the website's row, box by box | 100 | 100 | OK |
 | Rakam = every live entry added (cancel / Rejected chhod kar) | 234500.0 | 234500.0 | OK |
 | Bill bana + Bill baaki = Rakam | 234500.0 | 234500.0 | OK |
 | Entries = live entries | 104 | 104 | OK |
@@ -1688,8 +1708,9 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
 | Entries: pipeline = website | 568 | 568 | OK |
-| Ledger lines on the pipeline = lines on the website | 568 | 568 | OK |
 | Items: pipeline = website | 245 | 245 | OK |
+| Ledger lines on the pipeline = lines on the website | 568 | 568 | OK |
+| Ledger: every row shown = the website's row, box by box | 100 | 100 | OK |
 | Every item: opening + in − out = closing | 0 | 0 | OK |
 
 ### Test company W, wallet (Owner)
@@ -1713,6 +1734,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Unpaid: pipeline = website | 104 | 104 | OK |
 | Part paid: pipeline = website | 0 | 0 | OK |
 | From challans: pipeline = website | 65 | 65 | OK |
+| Entries: every row shown = the website's row, box by box | 100 | 100 | OK |
 
 #### Payments Register (`register.payments`) — khuli: haan
 
@@ -1733,6 +1755,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Against bills: pipeline = website | 0 | 0.0 | OK |
 | Advance / on account: pipeline = website | 16754.0 | 16754.0 | OK |
 | Pending check: pipeline = website | 5518.0 | 5518.0 | OK |
+| Entries: every row shown = the website's row, box by box | 100 | 100 | OK |
 | Bank-wise Net added = Net paid | 14635.0 | 14635.0 | OK |
 
 #### Supplier Challan Register (`register.challans`) — khuli: haan
@@ -1751,6 +1774,7 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Part billed: pipeline = website | 0 | 0 | OK |
 | Unbilled: pipeline = website | 23 | 23 | OK |
 | Internal transfer challans (total me nahi): pipeline = website | 0 | 0 | OK |
+| Entries: every row shown = the website's row, box by box | 65 | 65 | OK |
 
 #### Govt Receipts (RA) Register (`register.govt-receipts`) — khuli: haan
 
@@ -1779,11 +1803,13 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Receipt positions as of the end date · Other to recover: footer = every row added | 0.0 | 0.0 | OK |
 | Receipt positions as of the end date · Retention due: footer = every row added | 0.0 | 0.0 | OK |
 | Receipt positions as of the end date · Retention deferred: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date: every row shown = the website's row, box by box | 1 | 1 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals): lines on the pipeline = lines on the website | 1 | 1 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Gross: footer = every row added | 1000.0 | 1000.0 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Cash: footer = every row added | 980.0 | 980.0 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Revenue: footer = every row added | 1000.0 | 1000.0 | OK |
 | Receipts, settlements & reversals in the period (minus rows = reversals) · Expensed: footer = every row added | 20.0 | 20.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals): every row shown = the website's row, box by box | 1 | 1 | OK |
 
 #### Other Income Register (`register.other-income`) — khuli: haan
 
@@ -1797,10 +1823,15 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Largest entry: pipeline = website | 0.0 | 0.0 | OK |
 | FD interest (auto): pipeline = website | 0.0 | 0.0 | OK |
 | Other income entries: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Other income entries: every row shown = the website's row, box by box | 0 | 0 | OK |
 | By income source: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| By income source: every row shown = the website's row, box by box | 0 | 0 | OK |
 | By site: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| By site: every row shown = the website's row, box by box | 0 | 0 | OK |
 | Cash / bank received: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Cash / bank received: every row shown = the website's row, box by box | 0 | 0 | OK |
 | Monthly: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Monthly: every row shown = the website's row, box by box | 0 | 0 | OK |
 
 #### Daily Kharch Register (`register.daily-kharch`) — khuli: haan
 
@@ -1814,8 +1845,10 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Needs review: pipeline = website | 0 | 0 | OK |
 | Every Daily Kharch entry (minus rows = reversals / corrections): lines on the pipeline = lines on the website | 39 | 39 | OK |
 | Every Daily Kharch entry (minus rows = reversals / corrections) · Amount: footer = every row added | 331.0 | 331.0 | OK |
+| Every Daily Kharch entry (minus rows = reversals / corrections): every row shown = the website's row, box by box | 39 | 39 | OK |
 | By site (original site): lines on the pipeline = lines on the website | 1 | 1 | OK |
 | By site (original site) · Daily kharch: footer = every row added | 331.0 | 331.0 | OK |
+| By site (original site): every row shown = the website's row, box by box | 1 | 1 | OK |
 
 #### Site Transfer Register (`register.site-transfers`) — khuli: haan
 
@@ -1831,7 +1864,9 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Company profit impact: pipeline = website | 0 | 0 | OK |
 | Needs review: pipeline = website | 0 | 0 | OK |
 | Every transfer: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Every transfer: every row shown = the website's row, box by box | 0 | 0 | OK |
 | Items in the transfers: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Items in the transfers: every row shown = the website's row, box by box | 0 | 0 | OK |
 
 #### Salary Register (`register.salary`) — khuli: haan
 
@@ -1853,10 +1888,12 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Partial slips: pipeline = website | 0 | 0 | OK |
 | Unpaid slips: pipeline = website | 0 | 0 | OK |
 | Every payslip: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Every payslip: every row shown = the website's row, box by box | 0 | 0 | OK |
 | Net payable − Paid = Due | 0.0 | 0.0 | OK |
 | Payout total: pipeline = website | 0 | 0 | OK |
 | Payout total = every payout added (Rejected chhod kar) | 0 | 0 | OK |
 | Payouts on the pipeline = payouts on the website | 0 | 0 | OK |
+| Salary payments: every row shown = the website's row, box by box | 0 | 0 | OK |
 
 #### Labour Register (`register.labour`) — khuli: haan
 
@@ -1917,7 +1954,8 @@ Dono test companies (jahan test likhna mana nahi) me har naye register ka Report
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
 | Entries: pipeline = website | 80 | 80 | OK |
-| Ledger lines on the pipeline = lines on the website | 80 | 80 | OK |
 | Items: pipeline = website | 1 | 1 | OK |
+| Ledger lines on the pipeline = lines on the website | 80 | 80 | OK |
+| Ledger: every row shown = the website's row, box by box | 80 | 80 | OK |
 | Every item: opening + in − out = closing | 0 | 0 | OK |
 

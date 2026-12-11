@@ -1,13 +1,13 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.0.0 · 11 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.1.0 · 11 Dec 2026.
 
 Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 
 ## Suchi
 ## Home (app ka pehla report parda)
 
-`GET /api/owner-app/v1/catalog` ka `home`: 35 report, 4 group, owner ke kram me. Baaki har bani report `more` ("Aur reports") me. Line par `query` = report kholte waqt pehle se laga filter; `also` = usi report ka doosra button.
+`GET /api/owner-app/v1/catalog` ka `home`: 34 report, 4 group, owner ke kram me. Baaki har bani report `more` ("Aur reports") me. Line par `query` = report kholte waqt pehle se laga filter; `also` = usi report ka doosra button.
 
 | # | Group | Line | Report id | Pehla filter |
 |---:|---|---|---|---|
@@ -45,7 +45,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 | 32 | Books aur hisaab | Cash Day Book | `cash-day-book` | — |
 | 33 | Books aur hisaab | Individual Ledger | `ledger` | — |
 | 34 | Books aur hisaab | Universal Report | `universal-report` | — |
-| 35 | Books aur hisaab | Checking Dashboard | `checking` | — |
+| 35 | Books aur hisaab | Checking | `None` | — |
 
 
 | Group | Report | id | Phase | Pipeline |
@@ -1714,7 +1714,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.bills` · group: Registers · Phase 2
 
 1. **Naam:** Bills Register
-2. **Pata:** website par: /reports/detailed → Bills. Pipeline: `GET /api/owner-app/v1/reports/register.bills`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/bills`.
+2. **Pata:** website par: /reports/detailed → Bills. Pipeline: `GET /api/owner-app/v1/reports/register.bills`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/bills`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.bills/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har bill: party, site, type, rakam, checking. Upar Detailed Reports ke figures aur Bill Register ke tiles.
 5. **Iraada:** Har bill: party, site, type, rakam, checking. Upar Detailed Reports ke figures aur Bill Register ke tiles.
@@ -1738,7 +1738,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (tiles) → Bill.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `parties` (Individuals): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 15/15 check OK; Test company W, wallet (Owner): 15/15 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 16/16 check OK; Test company W, wallet (Owner): 16/16 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'Is period aur filter me koi entry nahi.' Report check: Count aur Total Amount = website; har entry ka jod = Total Amount; Register ke tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Payments Register
@@ -1746,7 +1746,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.payments` · group: Registers · Phase 2
 
 1. **Naam:** Payments Register
-2. **Pata:** website par: /reports/detailed → Payments. Pipeline: `GET /api/owner-app/v1/reports/register.payments`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/payments`.
+2. **Pata:** website par: /reports/detailed → Payments. Pipeline: `GET /api/owner-app/v1/reports/register.payments`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/payments`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.payments/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har payment, cancel hua payment aur uski minus (reversal) line ke saath; bank-wise jod.
 5. **Iraada:** Har payment, cancel hua payment aur uski minus (reversal) line ke saath; bank-wise jod.
@@ -1774,7 +1774,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
    - `parties` (Individuals): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `party_types` (Individual types): global list `party-types` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `banks` (Banks): global list `bank-accounts` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 16/16 check OK; Test company W, wallet (Owner): 16/16 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 17/17 check OK; Test company W, wallet (Owner): 17/17 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'Is period aur filter me koi entry nahi.' Report check: Count aur Total Amount = website; har entry ka jod = Total Amount; Register ke tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Supplier Challan Register
@@ -1782,7 +1782,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.challans` · group: Registers · Phase 2
 
 1. **Naam:** Supplier Challan Register
-2. **Pata:** website par: /reports/detailed → Challans. Pipeline: `GET /api/owner-app/v1/reports/register.challans`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/challans`.
+2. **Pata:** website par: /reports/detailed → Challans. Pipeline: `GET /api/owner-app/v1/reports/register.challans`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/challans`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.challans/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Supplier ka har challan: kitne ka bill bana, kitna bill banna baaki.
 5. **Iraada:** Supplier ka har challan: kitne ka bill bana, kitna bill banna baaki.
@@ -1806,7 +1806,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (tiles) → Challan.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `parties` (Individuals): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 12/12 check OK; Test company W, wallet (Owner): 12/12 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 13/13 check OK; Test company W, wallet (Owner): 13/13 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'Is period aur filter me koi entry nahi.' Report check: Count aur Total Amount = website; har entry ka jod = Total Amount; Register ke tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Govt Receipts (RA) Register
@@ -1814,7 +1814,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.govt-receipts` · group: Registers · Phase 2
 
 1. **Naam:** Govt Receipts (RA) Register
-2. **Pata:** website par: /reports/detailed → Govt Receipts. Pipeline: `GET /api/owner-app/v1/reports/register.govt-receipts`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/receipts`.
+2. **Pata:** website par: /reports/detailed → Govt Receipts. Pipeline: `GET /api/owner-app/v1/reports/register.govt-receipts`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/receipts`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.govt-receipts/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har Govt receipt (RA bill): gross, katauti, net cheque, aur Govt se wapas lena (TDS / GST / other / retention).
 5. **Iraada:** Har Govt receipt (RA bill): gross, katauti, net cheque, aur Govt se wapas lena (TDS / GST / other / retention).
@@ -1836,7 +1836,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Positions = end date tak ka haal; movements = period ki har ghatna (minus = reversal).
 8. **Global lists aur levels:** levels: Company (tiles) → Receipt position → Period movement.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 28/28 check OK; Test company W, wallet (Owner): 28/28 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 30/30 check OK; Test company W, wallet (Owner): 30/30 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Khaali period me tiles 0 aur tables khaali. Report check: har tile = website; har table ki lines = website; footer = lines ka jod (paisa-paisa). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Other Income Register
@@ -1844,7 +1844,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.other-income` · group: Registers · Phase 2
 
 1. **Naam:** Other Income Register
-2. **Pata:** website par: /reports/detailed → Other Income. Pipeline: `GET /api/owner-app/v1/reports/register.other-income`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/other-income`.
+2. **Pata:** website par: /reports/detailed → Other Income. Pipeline: `GET /api/owner-app/v1/reports/register.other-income`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/other-income`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.other-income/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Company ki apni aamdani: har entry, source-wise, site-wise, cash / bank, mahine-wise.
 5. **Iraada:** Company ki apni aamdani: har entry, source-wise, site-wise, cash / bank, mahine-wise.
@@ -1855,7 +1855,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
    | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = aapki sab sites (website jaisa). |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April (website ka 'This FY'). |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
-   | `income_sources` | Income source | kai chun sakte hain | `fd_interest`, `rental`, `consultation`, `service`, `other` | owner chunta hai | Khaali = sab. |
+   | `income_sources` | Income source | kai chun sakte hain | global list `income-sources` | owner chunta hai | Khaali = sab. Website ke apne source naam. |
    | `keyword` | Search | likha hua | — | owner chunta hai | Website ka apna search box (number, party, remarks). |
    | `amount_min` | Amount from | number | — | owner chunta hai |  |
    | `amount_max` | Amount up to | number | — | owner chunta hai |  |
@@ -1866,7 +1866,8 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Other income = Cash + Bank. Site wale ko sirf apni site ki entries (website jaisa).
 8. **Global lists aur levels:** levels: Company (tiles) → Entry → Source / site / mode / month.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 23/23 check OK; Test company W, wallet (Owner): 12/12 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+   - `income_sources` (Income source): global list `income-sources` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company S (Owner): 28/28 check OK; Test company W, wallet (Owner): 17/17 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Khaali period me tiles 0 aur tables khaali. Report check: har tile = website; har table ki lines = website; footer = lines ka jod (paisa-paisa). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Daily Kharch Register
@@ -1874,7 +1875,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.daily-kharch` · group: Registers · Phase 2
 
 1. **Naam:** Daily Kharch Register
-2. **Pata:** website par: /reports/detailed → Other Expenses → Daily kharch. Pipeline: `GET /api/owner-app/v1/reports/register.daily-kharch`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/total-expense?expense_types=daily_kharch`.
+2. **Pata:** website par: /reports/detailed → Other Expenses → Daily kharch. Pipeline: `GET /api/owner-app/v1/reports/register.daily-kharch`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/total-expense?expense_types=daily_kharch`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.daily-kharch/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Wallet se har Daily Kharch: tareekh, category, party, site, rakam, checking; site-wise jod.
 5. **Iraada:** Wallet se har Daily Kharch: tareekh, category, party, site, rakam, checking; site-wise jod.
@@ -1896,7 +1897,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Reject hui entry jod me nahi (website jaisa). Minus line = reverse hui entry.
 8. **Global lists aur levels:** levels: Company (tiles) → Entry → Site.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 8/8 check OK; Test company W, wallet (Owner): 10/10 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 10/10 check OK; Test company W, wallet (Owner): 12/12 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Khaali period me tiles 0 aur tables khaali. Report check: har tile = website; har table ki lines = website; footer = lines ka jod (paisa-paisa). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Site Transfer Register
@@ -1904,7 +1905,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.site-transfers` · group: Registers · Phase 2
 
 1. **Naam:** Site Transfer Register
-2. **Pata:** website par: /reports/detailed → Site Transfers. Pipeline: `GET /api/owner-app/v1/reports/register.site-transfers`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/site-transfers`.
+2. **Pata:** website par: /reports/detailed → Site Transfers. Pipeline: `GET /api/owner-app/v1/reports/register.site-transfers`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/site-transfers`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.site-transfers/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Ek site se doosri site gaya maal: bheja, mila, wapas aaya, abhi raaste me.
 5. **Iraada:** Ek site se doosri site gaya maal: bheja, mila, wapas aaya, abhi raaste me.
@@ -1930,7 +1931,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
    - `sites` (Any site (from ya to)): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `from_sites` (From sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `to_sites` (To sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 16/16 check OK; Test company W, wallet (Owner): 11/11 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 18/18 check OK; Test company W, wallet (Owner): 13/13 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Khaali period me tiles 0 aur tables khaali. Report check: har tile = website; har table ki lines = website; footer = lines ka jod (paisa-paisa). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Salary Register
@@ -1938,7 +1939,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.salary` · group: Registers · Phase 2
 
 1. **Naam:** Salary Register
-2. **Pata:** website par: /salary → Reports → S01 Salary Register (+ /reports/detailed → Salary Payments). Pipeline: `GET /api/owner-app/v1/reports/register.salary`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/salary-register`, `/api/detailed-reports/salary-payments`.
+2. **Pata:** website par: /salary → Reports → S01 Salary Register (+ /reports/detailed → Salary Payments). Pipeline: `GET /api/owner-app/v1/reports/register.salary`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/salary-register`, `/api/detailed-reports/salary-payments`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.salary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har payslip: kamaai, katauti, Salary TDS, net payable, paid, due; aur har salary payment (payout / reversal).
 5. **Iraada:** Har payslip: kamaai, katauti, Salary TDS, net payable, paid, due; aur har salary payment (payout / reversal).
@@ -1960,7 +1961,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Net payable − Paid = Due. Employer PF / ESI CTC me judte hain, staff ko milne wale me nahi. Payment list Detailed Reports ke haq se.
 8. **Global lists aur levels:** levels: Company (tiles) → Payslip → Payout.
    - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 20/20 check OK; Test company W, wallet (Owner): 20/20 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 22/22 check OK; Test company W, wallet (Owner): 22/22 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Report check: tiles = website; slips = website; footer = website ka jod; Net payable − Paid = Due; payouts ka jod = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Labour Register
@@ -1968,7 +1969,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.labour` · group: Registers · Phase 2
 
 1. **Naam:** Labour Register
-2. **Pata:** website par: /labour-register → Entries. Pipeline: `GET /api/owner-app/v1/reports/register.labour`. Website ka apna address (jahan se number aata hai): `/api/labour-register/entries`.
+2. **Pata:** website par: /labour-register → Entries. Pipeline: `GET /api/owner-app/v1/reports/register.labour`. Website ka apna address (jahan se number aata hai): `/api/labour-register/entries`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.labour/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Thekedar ki har entry: haazri, kaam, rakam, bill bana ya baaki, checking.
 5. **Iraada:** Thekedar ki har entry: haazri, kaam, rakam, bill bana ya baaki, checking.
@@ -1990,7 +1991,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (tiles) → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `party` (Individual): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 8/8 check OK; Test company W, wallet (Owner): 8/8 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 9/9 check OK; Test company W, wallet (Owner): 8/8 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'Is period me koi entry nahi.' Report check: tiles = website; Rakam = live entries ka jod; Bill bana + Bill baaki = Rakam; lines = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Fee Register
@@ -1998,7 +1999,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.fee` · group: Registers · Phase 2
 
 1. **Naam:** Fee Register
-2. **Pata:** website par: /fee-register → Entries. Pipeline: `GET /api/owner-app/v1/reports/register.fee`. Website ka apna address (jahan se number aata hai): `/api/fee-register/entries`.
+2. **Pata:** website par: /fee-register → Entries. Pipeline: `GET /api/owner-app/v1/reports/register.fee`. Website ka apna address (jahan se number aata hai): `/api/fee-register/entries`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.fee/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Consultant / architect ka har fee bill: fees, GST, kul, TDS katega.
 5. **Iraada:** Consultant / architect ka har fee bill: fees, GST, kul, TDS katega.
@@ -2018,7 +2019,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (tiles) → Fee bill.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `party` (Individual): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 8/8 check OK; Test company W, wallet (Owner): 8/8 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 9/9 check OK; Test company W, wallet (Owner): 8/8 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Report check: tiles = website; Kul aur Fees = bills ka jod; lines = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Kiraya Register
@@ -2026,7 +2027,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.kiraya` · group: Registers · Phase 2
 
 1. **Naam:** Kiraya Register
-2. **Pata:** website par: /kiraya-register → Istemal. Pipeline: `GET /api/owner-app/v1/reports/register.kiraya`. Website ka apna address (jahan se number aata hai): `/api/kiraya-register/entries`.
+2. **Pata:** website par: /kiraya-register → Istemal. Pipeline: `GET /api/owner-app/v1/reports/register.kiraya`. Website ka apna address (jahan se number aata hai): `/api/kiraya-register/entries`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.kiraya/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har kiraya istemal: machine / gaadi, meter, katauti, rakam, bill bana ya baaki.
 5. **Iraada:** Har kiraya istemal: machine / gaadi, meter, katauti, rakam, bill bana ya baaki.
@@ -2047,7 +2048,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (tiles) → Istemal.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `party` (Individual): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 9/9 check OK; Test company W, wallet (Owner): 9/9 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 10/10 check OK; Test company W, wallet (Owner): 9/9 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'Is period me koi entry nahi.' Report check: tiles = website; Rakam = live entries ka jod; Bill bana + Bill baaki = Rakam; lines = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Trip Register
@@ -2055,7 +2056,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `register.trip` · group: Registers · Phase 2
 
 1. **Naam:** Trip Register
-2. **Pata:** website par: /trip-register → Trips. Pipeline: `GET /api/owner-app/v1/reports/register.trip`. Website ka apna address (jahan se number aata hai): `/api/trip-register/entries`.
+2. **Pata:** website par: /trip-register → Trips. Pipeline: `GET /api/owner-app/v1/reports/register.trip`. Website ka apna address (jahan se number aata hai): `/api/trip-register/entries`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.trip/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har trip: gaadi, kahan se kahan, bhaada, katauti, rakam, bill bana ya baaki.
 5. **Iraada:** Har trip: gaadi, kahan se kahan, bhaada, katauti, rakam, bill bana ya baaki.
@@ -2076,7 +2077,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (tiles) → Trip.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `party` (Individual): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 9/9 check OK; Test company W, wallet (Owner): 9/9 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 10/10 check OK; Test company W, wallet (Owner): 9/9 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'Is period me koi entry nahi.' Report check: tiles = website; Rakam = live entries ka jod; Bill bana + Bill baaki = Rakam; lines = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Stock Ledger
@@ -2084,7 +2085,7 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 `stock-ledger` · group: Registers · Phase 2
 
 1. **Naam:** Stock Ledger
-2. **Pata:** website par: /inventory/stock-ledger. Pipeline: `GET /api/owner-app/v1/reports/stock-ledger`. Website ka apna address (jahan se number aata hai): `/api/inventory/stock-ledger-multi`.
+2. **Pata:** website par: /inventory/stock-ledger. Pipeline: `GET /api/owner-app/v1/reports/stock-ledger`. Website ka apna address (jahan se number aata hai): `/api/inventory/stock-ledger-multi`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/stock-ledger/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har item ka aana (GRN, transfer in), jaana (consumed, transfer out) aur bacha: item-wise aur line-wise.
 5. **Iraada:** Har item ka aana (GRN, transfer in), jaana (consumed, transfer out) aur bacha: item-wise aur line-wise.
@@ -2105,6 +2106,6 @@ Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (tiles) → Item → Ledger line.
    - `items` (Items): global list `items` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company S (Owner): 4/4 check OK; Test company W, wallet (Owner): 4/4 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company S (Owner): 5/5 check OK; Test company W, wallet (Owner): 5/5 check OK (11 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'Is filter me koi stock entry nahi.' Report check: entries = website; har item opening + in − out = closing. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 

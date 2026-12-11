@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.0.0",
+ "guide_version": "4.1.0",
  "key": "challan",
  "name": "Supplier Challan",
  "about": "Supplier se aaya maal (stock me aata hai).",

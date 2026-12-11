@@ -561,6 +561,9 @@ app.add_middleware(
     allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
+    # R-BUG-280: a browser on another origin may read the save counter and file headers the pages use
+    expose_headers=["X-Company-Revision", "X-Business-Command-ID", "X-Business-Command-State", "Retry-After",
+                    "Content-Disposition", "X-Statement-Closing", "X-Statement-Paid"],
 )
 
 

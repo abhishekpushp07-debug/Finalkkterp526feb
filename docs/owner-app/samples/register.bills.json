@@ -1,0 +1,246 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.1.0",
+ "report": {
+  "id": "register.bills",
+  "name": "Bills Register",
+  "group": "registers",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "Sab"
+   },
+   {
+    "key": "checked",
+    "label": "Checking",
+    "value": null,
+    "text": "Sab"
+   },
+   {
+    "key": "bill_types",
+    "label": "Bill types",
+    "value": [],
+    "text": "Sab"
+   },
+   {
+    "key": "parties",
+    "label": "Individuals",
+    "value": [],
+    "text": "Sab"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-11",
+   "text": "01 Apr 2026 to 11 Dec 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company (tiles)",
+  "Bill"
+ ],
+ "key": "register.bills",
+ "title": "Bills Register",
+ "tagline": "Har bill (supplier, subcontractor, labour, staff claim, office) poori detail ke saath.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Count",
+     "value": 560,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Total Amount",
+     "value": 11081582.73,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Unchecked",
+     "value": 539,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "tiles",
+   "title": "Register",
+   "items": [
+    {
+     "label": "Invoice value",
+     "value": 11081582.73,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Paid",
+     "value": 0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Outstanding",
+     "value": 11078981.73,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Payable now",
+     "value": 11072542.87,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Retention held",
+     "value": 6438.86,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Individual TDS",
+     "value": 2601.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    "... 5 more"
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Bills Register (560)",
+   "columns": [
+    {
+     "key": "ref",
+     "label": "Number",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Type",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    "... 1 more"
+   ],
+   "rows": [
+    {
+     "ref": "BILL00502/2026-27",
+     "date": "2026-12-08",
+     "amount": 14160.0,
+     "party": "TEST Architect p2595290",
+     "site": "S1 Site",
+     "type": "",
+     "bank": "",
+     "checking": "Unchecked",
+     "_open": {
+      "entry": {
+       "module": "bills",
+       "id": "fe515f3d-fb44-42b4-9cbc-95f3994237e9"
+      },
+      "path": "/entries/bills/fe515f3d-fb44-42b4-9cbc-95f3994237e9",
+      "title": "BILL00502/2026-27"
+     }
+    },
+    {
+     "ref": "BILL00400/2026-27",
+     "date": "2026-12-08",
+     "amount": 600.0,
+     "party": "Thekedar rb91262",
+     "site": "Lock Test Site",
+     "type": "",
+     "bank": "",
+     "checking": "Unchecked",
+     "_open": {
+      "entry": {
+       "module": "bills",
+       "id": "fcf8c2f6-d811-44f9-a6c2-6ba1b30dcdf6"
+      },
+      "path": "/entries/bills/fcf8c2f6-d811-44f9-a6c2-6ba1b30dcdf6",
+      "title": "BILL00400/2026-27"
+     }
+    },
+    {
+     "ref": "CH00346/2026-27",
+     "date": "2026-12-08",
+     "amount": 40.0,
+     "party": "TEST P2 Challan Supplier",
+     "site": "TEST P14 Archive Site",
+     "type": "",
+     "bank": "",
+     "checking": "Unchecked",
+     "_open": {
+      "entry": {
+       "module": "bills",
+       "id": "fa6e532f-c621-4c6c-9992-1dfb12468c19"
+      },
+      "path": "/entries/bills/fa6e532f-c621-4c6c-9992-1dfb12468c19",
+      "title": "CH00346/2026-27"
+     }
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "entries",
+   "page": {
+    "offset": 0,
+    "limit": 3,
+    "total": 560,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

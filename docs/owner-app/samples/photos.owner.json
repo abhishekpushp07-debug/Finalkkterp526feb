@@ -1,0 +1,75 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.1.0",
+ "module": "challans",
+ "entry_id": "56639853-c842-4d0a-b4e3-72786627459f",
+ "count": 10,
+ "most": 10,
+ "all": true,
+ "can_add": false,
+ "storage_ready": true,
+ "note": "Is entry par 10 photo ho chuki hain",
+ "photos": [
+  {
+   "id": "ad12c550-5a8d-4981-96f4-52facbbbf298",
+   "name": "test-v41-0.png",
+   "size": 100,
+   "type": "image/png",
+   "added_at": "2026-12-11T13:01:28.780213+00:00",
+   "by": "TEST v41 Create Only",
+   "thumb": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/ad12c550-5a8d-4981-96f4-52facbbbf298/thumb",
+   "original": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/ad12c550-5a8d-4981-96f4-52facbbbf298/original"
+  },
+  {
+   "id": "0a00a324-c34d-482b-b2f4-4c373d55558a",
+   "name": "test-v41-1.png",
+   "size": 104,
+   "type": "image/png",
+   "added_at": "2026-12-11T13:01:29.745744+00:00",
+   "by": "TEST v41 Create Only",
+   "thumb": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/0a00a324-c34d-482b-b2f4-4c373d55558a/thumb",
+   "original": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/0a00a324-c34d-482b-b2f4-4c373d55558a/original"
+  },
+  {
+   "id": "dfbc3677-b774-43f7-8b1f-470199a3ebd8",
+   "name": "test-v41-2.png",
+   "size": 103,
+   "type": "image/png",
+   "added_at": "2026-12-11T13:01:30.624396+00:00",
+   "by": "TEST v41 Create Only",
+   "thumb": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/dfbc3677-b774-43f7-8b1f-470199a3ebd8/thumb",
+   "original": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/dfbc3677-b774-43f7-8b1f-470199a3ebd8/original"
+  },
+  {
+   "id": "a3897718-a174-4c70-9a30-e9e047c63e56",
+   "name": "test-v41-3.png",
+   "size": 102,
+   "type": "image/png",
+   "added_at": "2026-12-11T13:01:31.564302+00:00",
+   "by": "TEST v41 Create Only",
+   "thumb": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/a3897718-a174-4c70-9a30-e9e047c63e56/thumb",
+   "original": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/a3897718-a174-4c70-9a30-e9e047c63e56/original"
+  },
+  {
+   "id": "c61708e4-dbcd-40ce-955a-6edf74c6a26f",
+   "name": "test-v41-4.png",
+   "size": 103,
+   "type": "image/png",
+   "added_at": "2026-12-11T13:01:32.405176+00:00",
+   "by": "TEST v41 Create Only",
+   "thumb": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/c61708e4-dbcd-40ce-955a-6edf74c6a26f/thumb",
+   "original": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/c61708e4-dbcd-40ce-955a-6edf74c6a26f/original"
+  },
+  {
+   "id": "30050719-6c0a-4005-a534-a27d96a29a22",
+   "name": "test-v41-5.png",
+   "size": 104,
+   "type": "image/png",
+   "added_at": "2026-12-11T13:01:33.752033+00:00",
+   "by": "TEST v41 Create Only",
+   "thumb": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/30050719-6c0a-4005-a534-a27d96a29a22/thumb",
+   "original": "/photos/challan/56639853-c842-4d0a-b4e3-72786627459f/30050719-6c0a-4005-a534-a27d96a29a22/original"
+  },
+  "... 4 more"
+ ]
+}

@@ -151,7 +151,7 @@ async def _drilldown_revenue_gross(cid, df, dt, s_filter, site_map, site_list, *
 
 async def _drilldown_revenue_retention(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     docs = await _revenue_base(cid, df, dt, s_filter, site_map)
-    docs = [d for d in docs if d.get("retention_deduction", 0) > 0]
+    docs = [d for d in docs if d.get("retention_deduction", 0)]   # a reversal's minus line too: the total = the KPI
     by_site = defaultdict(list)
     for d in docs: by_site[d.get("site_id", "")].append(d)
 
@@ -225,7 +225,7 @@ async def _drilldown_revenue_deduction(cid, df, dt, s_filter, site_map, site_lis
     field_map = {"revenue_gst": ("gst_deduction", "GST"), "revenue_tds": ("tds_deduction", "TDS"), "revenue_other_ded": ("other_deduction", "Other")}
     field, label = field_map.get(source_key, ("other_deduction", "Other"))
     docs = await _revenue_base(cid, df, dt, s_filter, site_map)
-    docs = [d for d in docs if d.get(field, 0) > 0]
+    docs = [d for d in docs if d.get(field, 0)]   # a reversal's minus line too: the total = the KPI
     by_site = defaultdict(list)
     for d in docs: by_site[d.get("site_id", "")].append(d)
     total = sum(d.get(field, 0) for d in docs)
@@ -236,7 +236,7 @@ async def _drilldown_revenue_deduction(cid, df, dt, s_filter, site_map, site_lis
         site_total = sum(d.get(field,0) for d in rows_data)
         rows = [{"ra_bill": d.get("ra_bill_no", d.get("receipt_no","-")), "date": str(d.get("receipt_date",""))[:10],
                  "gross": _fmt(d.get("gross_amount",0)), "deducted": _fmt(d.get(field,0)),
-                 "pct": f"{round(d.get(field,0)/d.get('gross_amount',1)*100,1)}%"} for d in sorted(rows_data, key=lambda x: x.get("receipt_date",""), reverse=True)]
+                 "pct": f"{round(d.get(field,0)/d['gross_amount']*100,1) if d.get('gross_amount') else 0}%"} for d in sorted(rows_data, key=lambda x: x.get("receipt_date",""), reverse=True)]
         groups.append({"key": sid, "label": site_map.get(sid, sid or "Office"), "subtotals": {"deducted": _fmt(site_total), "count": len(rows)}, "rows": rows})
     return {
         "config": {"title": f"{label} Deduction Detail", "gradient": ["#2563eb", "#1d4ed8"], "search_placeholder": "Search..."},

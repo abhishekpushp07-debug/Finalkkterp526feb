@@ -36,10 +36,11 @@ def figures(v):
     return gross, gst, cuts, r2(gross - sum(cuts.values()))
 
 
-async def options(reader, values, name):
+async def options(reader, user: dict, values: dict, name: str) -> list[dict]:
+    from routers.transactions import last_receipt_gst
     if not values.get("site_id"):
         return []
-    data = await reader.get("/api/govt-receipts/last-gst", {"site_id": values["site_id"]})
+    data = await last_receipt_gst(values["site_id"], user)
     return [{"id": data.get("mode") or "inside", "name": "Is site ki pichhli GST", "mode": data.get("mode") or "inside", "rate": data["rate"]}] if data.get("rate") else []
 
 

@@ -24,6 +24,7 @@ Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App
 4. `02-REPORTS.md` aur `03-GLOBAL-LISTS.md` — har report aur har list.
 5. `04-MILAAN.md` — pipeline ka number = website ka number (Report check).
 6. `07-CREATE.md` — 7 Create form ke box (§11-13 `01-PIPELINE.md` ke saath).
+6a. `08-CHANGES-4.1.md` — 4.1 me sirf kya badla (pehle yahi padhiye agar 4.0 bana chuke hain).
 7. `06-FINDINGS.md` aur `CHANGELOG.md` — faisle aur badlav.
 8. `samples/` — asli jawab ke namoone (sirf test company).
 

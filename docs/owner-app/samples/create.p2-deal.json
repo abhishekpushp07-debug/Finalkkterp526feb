@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.0.0",
+ "guide_version": "4.1.0",
  "key": "p2-deal",
  "name": "P2 New Deal",
  "about": "Naya P2 deal: gross, commission aur net receivable.",

@@ -1,6 +1,6 @@
 # 03 — Global lists aur "Global list check"
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.0.0 · 11 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.1.0 · 11 Dec 2026.
 
 ## Global lists
 
@@ -21,6 +21,7 @@ Pata: `GET /api/owner-app/v1/lists` (suchi) aur `GET /api/owner-app/v1/lists/{ke
 | `loan-interest-loans` | Loans (Loan & Interest) | `/api/source-reports/loan-interest/options` | — |
 | `site-cost-sites` | Sites (Site Cost) | `/api/source-reports/site-cost/options` | — |
 | `pc-officers` | Govt officers (PC) | `/api/pc/officers` | — |
+| `income-sources` | Other income sources | `/api/detailed-reports/filter-options/income-sources` | — |
 | `modules` | Modules (entry types) | `/api/checking/pending` | — |
 
 Har jawab: `items` (id, name, ...), `total`, `next` (agla panna maangne ke liye `after` me bhejo; `null` = list khatm), `limit`, `search`.
@@ -109,6 +110,7 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Supplier Challan Register | Individuals | `parties` | haan | haan |
 | Govt Receipts (RA) Register | Sites | `sites` | haan | haan |
 | Other Income Register | Sites | `sites` | haan | haan |
+| Other Income Register | Income source | `income-sources` | haan | haan |
 | Daily Kharch Register | Sites | `sites` | haan | haan |
 | Site Transfer Register | Any site (from ya to) | `sites` | haan | haan |
 | Site Transfer Register | From sites | `sites` | haan | haan |

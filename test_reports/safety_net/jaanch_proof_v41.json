@@ -1,0 +1,6 @@
+{"pocket": 10, "date": "2026-12-11", "script": "backend/tests/owner_app_v4/prove_jaanch.py",
+ "result": "PASS - Jaanch kept (no switch to checks-only)",
+ "no_side_effects": "Whole-database hash (every document of all collections incl. audit_logs, number_series, cash_wallets, documents, attachments) before/after a Jaanch: unchanged for daily-kharch, p2-deal, p2-receipt, govt-receipt, payment, challan (ok=True) and bill (website refusal). Only business_commands +1 (state rolled_back, dry_run true) and the revision stamps business_read_versions / report_versions move.",
+ "isolation": "12 Jaanch while 4 raw-store watchers saw the trial entry 3338 times and website reads ran in parallel: website answers containing it = 0, left behind = 0.",
+ "crash": "Server process killed (SIGKILL) while the trial entry and company lock existed: after the lease lapsed (~2 min, company writes paused and reads held meanwhile) the website's own recovery rolled it back (recovered_from running); trial entry 0, lock 0, business data hash unchanged (only bank_write_fences TTL cache fence and client_portal_meta start-up mark moved).",
+ "not_covered": "Bill ok-path (direct New Bill switch is off in both test companies; not toggled). Same journal path as the challan ok-path."}

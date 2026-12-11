@@ -90,6 +90,10 @@ async def read(request, user, report_id, query, count=True):
     query = ready.fixed(report_id, query)
     if report_id in ready.PARTY_REPORTS:
         query = await people.only_types(user, query, spec, Reader(request))
+        if query is None:   # type left empty: a short page that asks for it (no read), never an error
+            return {"report": {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of")},
+                    "applied": {"filters": [], "period": None, "choices": {}}, "levels": spec["levels"], "title": spec["name"],
+                    "blocks": [{"type": "note", "text": "Pehle Individual type chuniye: upar ki report me kisi type par tap kijiye."}]}
     wanted = {i for f in spec["filters"] if f.get("list") == "parties" for i in str(query.get(f["key"]) or "").split(",") if i}
     if wanted and not wanted <= await people.allowed_ids(user):   # an Individual with nothing on the client's sites is not the client's
         raise HTTPException(403, "Yeh individual aapki sites par nahi hai")

@@ -2,7 +2,11 @@
 PaymentPurposePick). The website save keeps every money rule (bill dues, loan split, slip balance, Individual TDS)."""
 from decimal import ROUND_HALF_UP, Decimal
 
-from .create import doc, field, line, register
+from routers.loans import get_loans_by_party
+from routers.salary_v2 import get_pending_slips_by_party
+from routers.supplier_settlements import supplier_position
+
+from .create import can, doc, field, line, register
 from .kit import rupees, today
 
 TYPE_PARTY = {"supplier_payment": "supplier", "subcontractor_payment": "subcontractor", "labour_payment": "labour_contractor", "staff_salary": "staff",
@@ -38,7 +42,12 @@ def party_type_of(type_row):
     return TYPE_PARTY.get(type_row["code"]) or type_row.get("party_type") or (type_row.get("applicable_party_types") or [None])[0] or "supplier"
 
 
-async def options(reader, values, name):
+def due(sees: bool, label: str, value) -> str:
+    return f" · {label}{rupees(value or 0)}" if sees else ""
+
+
+async def options(reader, user: dict, values: dict, name: str) -> list[dict]:
+    """The Payment form's own lists; without the bills / loan / salary view right a person gets names only, never a due."""
     if name == "payment_types":
         rows = (await reader.get("/api/payment-types")).get("payment_types") or []
         return [{"id": t["code"], "name": t["name"], "party_type": party_type_of(t)} for t in rows if t.get("is_active", True) is not False]
@@ -46,18 +55,19 @@ async def options(reader, values, name):
     if not party:
         return []
     if name == "bills":
-        site = {"site_id": values["site_id"]} if values.get("site_id") else {}
-        data = await reader.get(f"/api/supplier-settlements/{party}", {**site, "limit": 100})
-        return [{"id": b["id"], "name": f"{b.get('bill_no') or b.get('number') or 'Bill'} · {rupees(b['payable_now'])}", "payable_now": b["payable_now"]}
+        sees = can(user, "operations.supplier_settlements.view")
+        data = await supplier_position(party, values.get("site_id") or None, None, 100, None, None, user)
+        return [{"id": b["id"], "name": f"{b.get('bill_no') or b.get('number') or 'Bill'}{due(sees, '', b['payable_now'])}", "payable_now": b["payable_now"] if sees else None}
                 for b in data.get("bills") or [] if (b.get("payable_now") or 0) > 0]
     if name == "loans":
-        data = await reader.get(f"/api/loans-v2/by-party/{party}")
-        return [{"id": x["id"], "name": f"{x.get('loan_no') or 'Loan'} · baaki {rupees(x.get('outstanding_amount') or 0)}", "outstanding": x.get("outstanding_amount")}
-                for x in data.get("loans") or []]
-    data = await reader.get(f"/api/salary-v2/pending-slips-by-party/{party}")
-    return [{"id": x["id"], "name": f"{x.get('staff_name', '')} · {x.get('month', '')} · baaki {rupees(x.get('balance') or 0)}", "balance": x.get("balance"),
-             "salary_tds": x.get("salary_tds") or 0, "site_id": max(x.get("site_costs") or [{}], key=lambda c: c.get("allocation_pct") or 0).get("site_id")}
-            for x in data.get("slips") or []]
+        sees = can(user, "finance.loan.view")
+        return [{"id": x["id"], "name": f"{x.get('loan_no') or 'Loan'}{due(sees, 'baaki ', x.get('outstanding_amount'))}", "outstanding": x.get("outstanding_amount") if sees else None}
+                for x in (await get_loans_by_party(party, user)).get("loans") or []]
+    sees = can(user, "finance.salary.view")
+    return [{"id": x["id"], "name": f"{x.get('staff_name', '')} · {x.get('month', '')}{due(sees, 'baaki ', x.get('balance'))}", "balance": x.get("balance") if sees else None,
+             "salary_tds": (x.get("salary_tds") or 0) if sees else None,
+             "site_id": max(x.get("site_costs") or [{}], key=lambda c: c.get("allocation_pct") or 0).get("site_id")}
+            for x in (await get_pending_slips_by_party(party, user)).get("slips") or []]
 
 
 def locks(v):

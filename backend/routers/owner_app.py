@@ -7,7 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 
 from deps import get_current_user
-from owner_app import GUIDE_VERSION, PIPELINE, check, create, forms, home, lists, photos, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
+from owner_app import GUIDE_VERSION, PIPELINE, check, create, files, forms, home, lists, photos, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
 from owner_app.inner import Reader
 
 router = APIRouter(prefix="/api/owner-app/v1", tags=["Owner app"])
@@ -57,6 +57,13 @@ async def one_report(report_id: str, request: Request, user: dict = Depends(pers
     return out
 
 
+@router.get("/reports/{report_id}/files/{fmt}")
+async def report_file(report_id: str, fmt: str, request: Request, user: dict = Depends(person)) -> Response:
+    """A register's Excel / PDF with the filters on screen (report `files`), every row, like the website's Detailed Reports export."""
+    content, media, name = await files.make(Reader(request), user, report_id, fmt, dict(request.query_params))
+    return Response(content, media_type=media, headers={"Content-Disposition": name, "Cache-Control": "private, no-store"})
+
+
 @router.get("/files/subcontract-statement/{party_id}")
 async def subcontract_statement_file(party_id: str, request: Request, sites: str = "", date_from: str = "", date_to: str = "", user: dict = Depends(person)):
     """The website's own Subcontractor Statement PDF (block `file` of subcontract.contractor), passed through untouched."""
@@ -73,7 +80,7 @@ async def check_all(request: Request, user: dict = Depends(person)):
 
 @router.get("/check/{report_id}")
 async def check_one(report_id: str, request: Request, user: dict = Depends(person)):
-    return {**stamp(), **await check.one(Reader(request, memo=True), user, report_id)}
+    return {**stamp(), **await check.one(Reader(request, memo=True), user, report_id, dict(request.query_params))}
 
 
 # Universal Report: the website's own book maker, passed through. A book is prepared (POST), watched (GET), then read chapter by chapter.
@@ -141,7 +148,7 @@ async def create_options(key: str, name: str, request: Request, user: dict = Dep
     form = create.find(user, key)
     if name not in create.option_names(form):
         raise HTTPException(404, "No such list for this form")
-    return {**stamp(), "options": await form["options"](Reader(request), dict(request.query_params), name)}
+    return {**stamp(), "options": await form["options"](Reader(request), user, dict(request.query_params), name)}
 
 
 @router.post("/create/{key}/jaanch")
@@ -158,7 +165,7 @@ async def create_save(key: str, request: Request, body: dict = Body(...), user: 
 
 @router.get("/photos/{kind}/{entry_id}")
 async def photo_list(kind: str, entry_id: str, request: Request, user: dict = Depends(person)):
-    return {**stamp(), **await photos.listing(Reader(request), photos.module_of(kind), entry_id, f"/photos/{kind}/{entry_id}")}
+    return {**stamp(), **await photos.listing(Reader(request), user, photos.module_of(kind), entry_id, f"/photos/{kind}/{entry_id}")}
 
 
 @router.post("/photos/{kind}/{entry_id}")
@@ -181,26 +188,29 @@ async def photo_finish(upload_id: str, request: Request, user: dict = Depends(pe
 
 @router.get("/photos/{kind}/{entry_id}/{file_id}/{variant}")
 async def photo_file(kind: str, entry_id: str, file_id: str, variant: str, request: Request, user: dict = Depends(person)):
-    data, media, _ = await photos.content(Reader(request), photos.module_of(kind), entry_id, file_id, variant)
+    data, media, _ = await photos.content(Reader(request), user, photos.module_of(kind), entry_id, file_id, variant)
     return Response(data, media_type=media, headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})
 
 
 # ── pipeline v4: Checking (the website's own waiting list, 30-second review, Check / Flag / Reject) ──
 
 @router.get("/checking")
-async def checking_list(request: Request, type: str | None = None, search: str | None = None, page: int = 1, limit: int = 25,
-                        user: dict = Depends(person)):
-    return {**stamp(), **await checking.waiting(Reader(request), user, type, search, page, limit)}
+async def checking_list(request: Request, user: dict = Depends(person)) -> dict:
+    """Waiting list; query: type, search, sites, status, date_from, date_to, page, limit (see checking.waiting)."""
+    return {**stamp(), **await checking.waiting(Reader(request), user, dict(request.query_params))}
 
 
 @router.get("/checking/{module}/{entry_id}")
 async def checking_entry(module: str, entry_id: str, request: Request, user: dict = Depends(person)):
+    """Reads the entry again (no clock); the app OPENS an entry with POST .../open, which starts the clock and gives this same detail."""
     return {**stamp(), **await checking.detail(Reader(request), user, module, entry_id)}
 
 
 @router.post("/checking/{module}/{entry_id}/open")
 async def checking_open(module: str, entry_id: str, request: Request, body: dict = Body(default={}), user: dict = Depends(person)):
-    return {**stamp(), **await checking.start(Reader(request), module, entry_id, (body or {}).get("session_id"))}
+    reader = Reader(request)
+    clock = await checking.start(reader, module, entry_id, (body or {}).get("session_id"))
+    return {**stamp(), **clock, **await checking.detail(reader, user, module, entry_id, clock)}
 
 
 @router.post("/checking/{module}/{entry_id}")
@@ -208,12 +218,18 @@ async def checking_decide(module: str, entry_id: str, request: Request, body: di
     return {**stamp(), **await checking.decide(Reader(request), module, entry_id, body, request.headers.get("idempotency-key"))}
 
 
+@router.get("/entries/{module}/{entry_id}")
+async def entry_page(module: str, entry_id: str, request: Request, user: dict = Depends(person)) -> dict:
+    """A register row's own entry (its `_open.path`): the whole saved entry, like the website's entry page / checker window."""
+    return {**stamp(), **await checking.entry(Reader(request), user, module, entry_id)}
+
+
 @router.get("/checking/{module}/{entry_id}/photos")
 async def checking_photos(module: str, entry_id: str, request: Request, user: dict = Depends(person)):
-    return {**stamp(), **await photos.listing(Reader(request), module, entry_id, f"/checking/{module}/{entry_id}/photos")}
+    return {**stamp(), **await photos.listing(Reader(request), user, module, entry_id, f"/checking/{module}/{entry_id}/photos")}
 
 
 @router.get("/checking/{module}/{entry_id}/photos/{file_id}/{variant}")
 async def checking_photo_file(module: str, entry_id: str, file_id: str, variant: str, request: Request, user: dict = Depends(person)):
-    data, media, _ = await photos.content(Reader(request), module, entry_id, file_id, variant)
+    data, media, _ = await photos.content(Reader(request), user, module, entry_id, file_id, variant)
     return Response(data, media_type=media, headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})

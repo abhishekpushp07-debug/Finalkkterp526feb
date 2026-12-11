@@ -1,0 +1,37 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.1.0",
+ "options": [
+  {
+   "id": "subcontractor_bill",
+   "name": "Subcontractor Bill",
+   "party_type": "subcontractor"
+  },
+  {
+   "id": "labour_bill",
+   "name": "Labour Bill",
+   "party_type": "labour_contractor"
+  },
+  {
+   "id": "staff_claim",
+   "name": "Staff Claim",
+   "party_type": "staff"
+  },
+  {
+   "id": "office_expense",
+   "name": "Office Expense",
+   "party_type": "supplier"
+  },
+  {
+   "id": "test_p22_transporter_bill",
+   "name": "TEST p22 Transporter Bill",
+   "party_type": "test_p22_transporter"
+  },
+  {
+   "id": "test_p22_vendor_bill",
+   "name": "TEST p22 Vendor Bill",
+   "party_type": "test_p22_vendor"
+  },
+  "... 4 more"
+ ]
+}

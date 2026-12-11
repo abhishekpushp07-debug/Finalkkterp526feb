@@ -106,6 +106,8 @@ async def dues_type(ask):
 
 async def dues_party(ask):
     """One individual of the book: his line, then each of his sites. A site opens his ledger for that site and the book's dates."""
+    if not ask["party"]:   # left empty: a note, like Total Party Dues
+        return b.section("dues-advance-book.party", "Dues & Advance Book", "Select a party", [b.note("Pehle Individual chuniye")])
     book = await ask.reader.get(DUES, {"date_from": ask["date_from"], "date_to": ask["date_to"], "site_ids": ",".join(ask["sites"]), "party_ids": ask["party"]})
     text, ranged = dues_period(ask, book)
     party = next((p for t in book["types"] for p in t["parties"] if p["id"] == ask["party"]), None)

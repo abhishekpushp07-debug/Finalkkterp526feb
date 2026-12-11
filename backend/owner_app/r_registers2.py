@@ -72,6 +72,9 @@ TILES = {
 }
 
 
+ENTRY_OF = {"register.labour": "labour_register", "register.kiraya": "kiraya_register", "register.trip": "trip_register", "register.fee": "bills"}
+
+
 def book_params(ask, report_id):
     date_from, date_to = rk.period(ask, "month")
     out = {"date_from": date_from, "date_to": date_to, "site_ids": ",".join(ask["sites"]), "party_id": ask["party"]}
@@ -87,7 +90,8 @@ def book_line(report_id, r):
     fee = report_id == "register.fee"
     return {"date": r.get("bill_date") if fee else r.get("entry_date"), "no": r.get("bill_no") if fee else r.get("entry_no"), "site": r.get("site_name"),
             "party": r.get("party_name"), "amount": r.get("grand_total") if fee else r.get("total_amount"), "state": state(r), "by": r.get("created_by_name") or "—", **shape(r),
-            **({"_note": "Cancel / Rejected: total me nahi"} if not LIVE(r) else {})}
+            **({"_note": "Cancel / Rejected: total me nahi"} if not LIVE(r) else {}),
+            "_open": rk.entry_link(ENTRY_OF[report_id], r.get("id"), r.get("bill_no") if fee else r.get("entry_no"))}
 
 
 def book_reader(report_id):
@@ -115,16 +119,18 @@ def book_reader(report_id):
 def book_check(report_id):
     path = BOOK[report_id][0]
 
-    async def check(run, reader):
-        section = await run(report_id, {})
-        day = kit.today()
-        data = await reader.get(path, {"date_from": day.replace(day=1).isoformat(), "date_to": day.isoformat()})
+    async def check(run, reader: object, query: dict | None = None):
+        """With the filters on the person's screen (none = this month), every row shown compared box by box."""
+        section = await run(report_id, query or {})
+        data = await reader.get(path, book_params(run.asks[report_id], report_id))
         t, rows, ch = data["totals"], data["entries"], kit.checked
         live = [r for r in rows if LIVE(r)]
         add = lambda key, pick=lambda r: True: kit.paise_sum([r for r in live if pick(r)], key) if live else 0  # noqa: E731
         out = [ch(f"{label}: pipeline = website", rk.shown(section, label), t[key]) for key, label, *_ in TILES[report_id]]
         table = rk.table_of(section, "entries")
         out.append(ch("Lines on the pipeline = lines on the website", table["page"]["total"] if table else 0, len(rows)))
+        if table:
+            out.append(rk.rows_check("Entries", table, [book_line(report_id, r) for r in rows]))
         if report_id == "register.fee":
             fee_live = [r for r in rows if r.get("checked_status") != "rejected"]
             out += [ch("Kul = every bill added (Rejected chhod kar)", kit.paise_sum(fee_live, "grand_total") if fee_live else 0, t["grand_total"]),
@@ -167,11 +173,21 @@ def salary_params(ask):
             "date_from": ask["date_from"], "date_to": ask["date_to"]}
 
 
+async def payout_params(ask) -> dict:
+    """The payouts of the payslips' staff: a staff search / designation picks the staff (the website's staff list), never a payment-number search."""
+    params = {"month": ask["month"], "sites": ask["site"], "date_from": ask["date_from"], "date_to": ask["date_to"]}
+    if not (ask["search"] or ask["designation"]):
+        return params
+    staff = (await ask.reader.get(f"{rk.DR}/filter-options/staff")).get("staff") or []
+    word, role = (ask["search"] or "").strip().lower(), (ask["designation"] or "").strip().lower()
+    ids = [s["id"] for s in staff if word in (s.get("name") or "").lower() and (not role or role == (s.get("designation") or "").strip().lower())]
+    return {**params, "staff_ids": ",".join(ids) or "none"}
+
+
 async def payouts(ask):
     """The payout cards, when this person may open Detailed Reports (the website asks that right for them)."""
-    params = {"month": ask["month"], "sites": ask["site"], "date_from": ask["date_from"], "date_to": ask["date_to"], "keyword": ask["search"]}
     try:
-        return await rk.cards(ask, PAYOUTS, params, own=ask["table"] == "payouts")
+        return await rk.cards(ask, PAYOUTS, await payout_params(ask), own=ask["table"] == "payouts")
     except HTTPException as error:
         if error.status_code == 403:
             return None, None
@@ -190,28 +206,34 @@ async def salary(ask):
             s = got["summary"]
             if not ask["table"]:
                 blocks.append(b.tiles(rk.detailed_tiles(s, "salary-payments") + [b.tile("Payout total", s.get("total_amount") or 0, M, "teal")], "Salary payments"))
-            block = rk.card_table("Salary payments", got["cards"], page)
+            block = rk.card_table("Salary payments", got["cards"], page, "salary-payments")
             block["name"] = "payouts"
+            if ask["payment_status"]:
+                block["note"] = "Payment status sirf payslips par lagta hai; payments sab dikhte hain (inke staff ke)."
             blocks.append(block)
         elif not ask["table"]:
             blocks.append(b.note("Salary payments ki list Detailed Reports ke haq se khulti hai (website jaisa); woh haq aapke paas nahi."))
     return b.section("register.salary", "Salary Register", "Har payslip (kamaai, katauti, Salary TDS, net, paid, due) aur har salary payment.", blocks)
 
 
-async def check_salary(run, reader):
-    section = await run("register.salary", {})
-    data = await reader.get(SALARY, {})
+async def check_salary(run, reader: object, query: dict | None = None):
+    section = await run("register.salary", query or {})
+    ask = run.asks["register.salary"]
+    data = await reader.get(SALARY, salary_params(ask))
     out = rk.view_check(section, data, SALARY_VIEW)
     s = data["sections"]["summary"]
     out.append(kit.checked("Net payable − Paid = Due", round(s["net_payable"] - s["paid_through_cutoff"], 2), s["residual_due"]))
-    got = await reader.maybe(PAYOUTS, {"page": 1, "limit": 1})
+    params = await payout_params(ask)
+    got = await reader.maybe(PAYOUTS, {**params, "page": 1, "limit": 1})
     if got is not None:
-        _, rows = await rk.every_card(reader, PAYOUTS, {})
+        _, rows = await rk.every_card(reader, PAYOUTS, params)
         live = [r for r in rows if r.get("checked_status") != "rejected"]
         table = rk.table_of(section, "payouts")
-        out += [kit.checked("Payout total: pipeline = website", rk.shown(section, "Payout total"), got["summary"]["total_amount"]),
+        out += [*([kit.checked("Payout total: pipeline = website", rk.shown(section, "Payout total"), got["summary"]["total_amount"])] if not ask["table"] else []),
                 kit.checked("Payout total = every payout added (Rejected chhod kar)", kit.paise_sum(live, "amount") if live else 0, got["summary"]["total_amount"]),
                 kit.checked("Payouts on the pipeline = payouts on the website", table["page"]["total"] if table else 0, len(rows))]
+        if table:
+            out.append(rk.rows_check("Salary payments", table, [rk.card_line("salary-payments", r) for r in rows]))
     return out
 
 
@@ -219,6 +241,12 @@ async def check_salary(run, reader):
 
 LEDGER = "/api/inventory/stock-ledger-multi"
 TYPE_WORD = {ch["id"]: ch["name"] for ch in TXN_TYPES}
+
+
+def ledger_line(r: dict) -> dict:
+    return {"date": r.get("date"), "item": r.get("item_name"), "type": TYPE_WORD.get(r.get("txn_type"), r.get("txn_type")), "ref": r.get("txn_no") or "—",
+            "site": r.get("site_name"), "in": r.get("qty_in") or 0, "out": r.get("qty_out") or 0, "rate": r.get("rate"), "balance": r.get("running_balance"),
+            "amount": r.get("amount")}
 
 
 def ledger_params(ask):
@@ -253,9 +281,7 @@ async def stock_ledger(ask):
         block["name"], block["page"] = "items", page
         blocks.append(block)
     if ask.wants("ledger"):
-        lines = [{"date": r.get("date"), "item": r.get("item_name"), "type": TYPE_WORD.get(r.get("txn_type"), r.get("txn_type")), "ref": r.get("txn_no") or "—",
-                  "site": r.get("site_name"), "in": r.get("qty_in") or 0, "out": r.get("qty_out") or 0, "rate": r.get("rate"), "balance": r.get("running_balance"),
-                  "amount": r.get("amount")} for r in rows]
+        lines = [ledger_line(r) for r in rows]
         shown, page = ask.table_page("ledger", lines)
         total = {"date": "Total", "in": round(sum(x["in"] for x in lines), 4), "out": round(sum(x["out"] for x in lines), 4)} if lines else None
         block = b.table(f"Ledger ({len(lines)})", kit.cols(("date", "Date", "date"), ("item", "Item"), ("type", "Type"), ("ref", "Ref No"), ("site", "Site"), ("in", "In", "count"),
@@ -267,24 +293,28 @@ async def stock_ledger(ask):
     return b.section("stock-ledger", "Stock Ledger", "Har item ka aana, jaana aur bacha: date-wise, site-wise.", blocks)
 
 
-async def check_stock(run, reader):
-    section = await run("stock-ledger", {})
-    data = await reader.get(LEDGER, {})
+async def check_stock(run, reader: object, query: dict | None = None):
+    section = await run("stock-ledger", query or {})
+    data = await reader.get(LEDGER, ledger_params(run.asks["stock-ledger"]))
     rows, items, ch = data.get("ledger") or [], data.get("items_summary") or [], kit.checked
+    unit = lambda x: (x or "").strip().lower()   # noqa: E731  one balance per item and unit, like the website
     moved = {}
     for r in rows:
-        moved[r["item_id"]] = moved.get(r["item_id"], 0) + float(r.get("qty_in") or 0) - float(r.get("qty_out") or 0)
-    off = [i["item_name"] for i in items if abs((i.get("opening_quantity") or 0) + moved.get(i["item_id"], 0) - (i.get("closing_quantity") or 0)) > 0.0001]
-    ledger = rk.table_of(section, "ledger")
-    return [ch("Entries: pipeline = website", rk.shown(section, "Entries"), data.get("total_entries", len(rows))),
-            ch("Ledger lines on the pipeline = lines on the website", ledger["page"]["total"] if ledger else 0, len(rows)),
-            ch("Items: pipeline = website", rk.shown(section, "Items"), data.get("items_count", len(items))),
+        key = (r["item_id"], unit(r.get("item_unit")))
+        moved[key] = moved.get(key, 0) + float(r.get("qty_in") or 0) - float(r.get("qty_out") or 0)
+    off = [i["item_name"] for i in items
+           if abs((i.get("opening_quantity") or 0) + moved.get((i["item_id"], unit(i.get("unit"))), 0) - (i.get("closing_quantity") or 0)) > 0.0001]
+    ledger, whole = rk.table_of(section, "ledger"), not run.asks["stock-ledger"]["table"]
+    return [*([ch("Entries: pipeline = website", rk.shown(section, "Entries"), data.get("total_entries", len(rows))),
+               ch("Items: pipeline = website", rk.shown(section, "Items"), data.get("items_count", len(items)))] if whole else []),
+            *([ch("Ledger lines on the pipeline = lines on the website", ledger["page"]["total"] if ledger else 0, len(rows))] if ledger or whole else []),
+            *([rk.rows_check("Ledger", ledger, [ledger_line(r) for r in rows])] if ledger else []),
             ch("Every item: opening + in − out = closing", len(off), 0, ", ".join(off[:5]))]
 
 
 def spec(report_id, name, read, website, rights, filters, source, levels, meaning, understand, errors, group="registers"):
     return {"id": report_id, "group": group, "name": name, "website": website, "rights": rights, "read": read, "source": source, "filters": filters, "levels": levels,
-            "meaning": meaning, "intent": meaning, "understand": understand, "errors": errors}
+            "meaning": meaning, "intent": meaning, "understand": understand, "errors": errors, "files": ["excel", "pdf"]}
 
 
 BOOK_FILTERS = [rk.SITES, rk.FROM_MONTH, rk.TO, PARTY]

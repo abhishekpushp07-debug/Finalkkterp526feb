@@ -70,15 +70,35 @@ def facts(card):
             "in_total": card.get("in_register_total", True)}
 
 
-def card_table(title, rows, page, bank=False, extra=()):
+# A row's own entry type (register kind / the website row's source_type -> the entry type the door opens)
+MODULE_OF = {"bills": "bills", "payments": "payments", "challans": "challans", "salary-payments": "salary_payments", "receipt": "govt_receipts",
+             "other_income": "other_income", "transfer": "site_transfers_v2", "expense": "expenses"}
+
+
+def entry_link(module: str | None, entry_id: str | None, title: str = "") -> dict | None:
+    """Tapping the row opens its entry: GET /entries/{module}/{id} (the whole saved entry, like the website's own page / checker window)."""
+    return {"entry": {"module": module, "id": entry_id}, "path": f"/entries/{module}/{entry_id}", "title": title} if module and entry_id else None
+
+
+def source_link(row: dict) -> dict | None:
+    return entry_link(MODULE_OF.get(row.get("source_type")), row.get("source_id"), row.get("receipt_no") or row.get("entry_no") or row.get("transfer_no") or row.get("ref") or "")
+
+
+def card_line(kind: str, card: dict) -> dict:
+    """One card as the register shows it (the screen and the Report check build it the same way)."""
+    line = facts(card)
+    if not line.pop("in_total"):
+        line["_note"] = "Internal transfer: list me hai, total me nahi"
+    link = entry_link(MODULE_OF.get(kind), card.get("id"), line["ref"])
+    return line | ({"_open": link} if link else {})
+
+
+def card_table(title: str, rows: list, page: dict, kind: str) -> dict:
     """The website's card list, in its own order (newest first). Grey rows (in_total False) are listed, never added."""
-    columns = [("ref", "Number"), ("date", "Date", "date"), ("party", "Party"), ("site", "Site"), ("type", "Type"), *extra, ("amount", "Amount", M), ("checking", "Checking")]
-    if bank:
+    columns = [("ref", "Number"), ("date", "Date", "date"), ("party", "Party"), ("site", "Site"), ("type", "Type"), ("amount", "Amount", M), ("checking", "Checking")]
+    if kind == "payments":
         columns.insert(-1, ("bank", "Bank"))
-    lines = [facts(c) | {k: c.get(k) for k, *_ in extra} for c in rows]
-    for line in lines:
-        if not line.pop("in_total"):
-            line["_note"] = "Internal transfer: list me hai, total me nahi"
+    lines = [card_line(kind, c) for c in rows]
     block = b.table(f"{title} ({page['total']})", kit.cols(*columns), lines)
     block["name"], block["page"] = "entries", page
     return block
@@ -113,17 +133,39 @@ def table_of(section, name):
     return next((x for x in section["blocks"] if x.get("name") == name), None)
 
 
+def rows_check(name: str, table: dict | None, expected: list[dict]) -> dict:
+    """Report check, row by row: every row the pipeline shows = the website's own row in the same place, box by box."""
+    shown = (table or {}).get("rows") or []
+    start = ((table or {}).get("page") or {}).get("offset") or 0
+    want = expected[start:start + len(shown)]
+    keys = [c["key"] for c in (table or {}).get("columns") or []]
+    bad = [i for i, (got, exp) in enumerate(zip(shown, want, strict=False)) if any(got.get(k) != exp.get(k) for k in keys)]
+    same = len(shown) - len(bad) if len(want) == len(shown) else len(want)
+    return kit.checked(f"{name}: every row shown = the website's row, box by box", same, len(shown), f"first different row: {start + bad[0] + 1}" if bad else "")
+
+
+def view_lines(view: dict, name: str, rows: list[dict]) -> list[dict]:
+    """A config screen table's rows as the pipeline draws them (views.table), from the website's own rows."""
+    return [{col["key"]: (col["get"](row) if col["get"] else row.get(col["key"])) for col in view["columns"][name]} for row in rows]
+
+
 def view_check(section, data, view):
     """Report check of a website config screen: every tile = website; every table's lines = website; footer = summary where the website says so."""
     c, sections = kit.checked, data.get("sections") or {}
     summary = sections.get("summary") or {}
-    out = [c(f"{label}: pipeline = website", shown(section, label), summary[key]) for key, label, *rest in view["tiles"] if key in summary and (rest or ["money"])[0] != "text"]
+    whole = any(x.get("type") == "tiles" for x in section["blocks"])   # False = the person is paging one table: only that table is on screen
+    out = [c(f"{label}: pipeline = website", shown(section, label), summary[key]) for key, label, *rest in view["tiles"]
+           if whole and key in summary and (rest or ["money"])[0] != "text"]
     for name in view["tables"]:
         table, rows = table_of(section, name), sections.get(name) or []
+        if not table and not whole:
+            continue
         out.append(c(f"{view['titles'].get(name, name)}: lines on the pipeline = lines on the website", table["page"]["total"] if table and table.get("page") else 0, len(rows)))
         for col in view["columns"][name]:
             if col["total"] == "sum" and col["kind"] == M and table and rows and all(r.get(col["key"]) is not None for r in rows):
                 out.append(c(f"{view['titles'].get(name, name)} · {col['label']}: footer = every row added", table["total"][col["key"]], kit.paise_sum(rows, col["key"])))
+        if table:
+            out.append(rows_check(view["titles"].get(name, name), table, view_lines(view, name, rows)))
     return out
 
 

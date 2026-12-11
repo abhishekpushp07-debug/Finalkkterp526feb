@@ -18,6 +18,12 @@ TEST_LOGIN_PIN: `4643`
 - LIVE accounts (ZZ3639 ...) have no PIN until the PIN feature is released; after release each one creates a PIN at its first sign-in.
 - In-process tests that mint a token must add `"pv": user.get("pin_version", 0)` to the token data.
 
+## ST7301 create-only person (Pipeline 4.1, added 2026-12-11)
+
+| Name | Company code | Phone | Role intent |
+|---|---|---|---|
+| TEST v41 Create Only | ST7301 | 9111107341 | the 7 app Create rights only (no View): names-only lists, own photos, Jaanch + Save. Same TEST_LOGIN_PIN. User id 9ed56e3c-bd67-4e26-a74e-b29600c5c4b5 (probe.py `who`). Made by tests/owner_app_v4/make_create_only.py (normal sign-up + owner access save). |
+
 ## Full175 fictional company FU1750 (main audit company)
 
 | Name | Company code | Phone | Role intent |

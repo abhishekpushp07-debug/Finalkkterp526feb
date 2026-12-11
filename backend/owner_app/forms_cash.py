@@ -1,5 +1,7 @@
 """Pipeline v4 Pocket 8: Create Daily Kharch, the website form's own boxes, rules and words (/expenses/new, DailyKharchForm)."""
-from .create import doc, field, line, register
+from daily_kharch import form_options
+
+from .create import can, doc, field, line, register
 from .kit import rupees, today
 
 
@@ -9,12 +11,15 @@ def amount_ok(value):
 
 # ── Daily Kharch: Kiske wallet se → Naam → Site → Category → Rakam → Remarks (DailyKharchForm) ──
 
-async def kharch_options(reader, values, name):
-    data = await reader.get("/api/daily-kharch/options")
+async def kharch_options(reader, user: dict, values: dict, name: str) -> list[dict]:
+    """The website form's own lists; a create-only person (no Daily Kharch view) gets names only, never a balance."""
+    data = await form_options(user)
     if name == "wallets":
-        return [{"id": w["id"], "name": w["name"], "type": w.get("wallet_type"), "balance": w.get("balance"),
-                 "text": f"{w['name']} · {w.get('wallet_type', '').title()}" + (f" · {rupees(w['balance'])}" if w.get("balance") is not None else "")}
-                for w in data.get("wallets") or []]
+        sees = can(user, "finance.expense.view")
+        rows = [{**w, "balance": w.get("balance") if sees else None} for w in data.get("wallets") or []]
+        return [{"id": w["id"], "name": w["name"], "type": w.get("wallet_type"), "balance": w["balance"],
+                 "text": f"{w['name']} · {w.get('wallet_type', '').title()}" + (f" · {rupees(w['balance'])}" if w["balance"] is not None else "")}
+                for w in rows]
     return [{"id": c["id"], "name": c["name"]} for c in data.get("categories") or [] if c.get("status", "active") == "active"]
 
 
@@ -30,8 +35,8 @@ def kharch_check(v):
 
 
 async def kharch_body(reader, user, v):
-    categories = {c["id"]: c["name"] for c in await kharch_options(reader, v, "categories")}
-    wallet = next((w for w in await kharch_options(reader, v, "wallets") if w["id"] == v["wallet_id"]), {})
+    categories = {c["id"]: c["name"] for c in await kharch_options(reader, user, v, "categories")}
+    wallet = next((w for w in await kharch_options(reader, user, v, "wallets") if w["id"] == v["wallet_id"]), {})
     v["_sees_balance"] = wallet.get("balance") is not None   # the website shows this wallet's balance to this person
     paid_to = str(v["paid_to"]).strip()
     return {"expense_date": v.get("expense_date") or today().isoformat(), "site_id": v["site_id"], "wallet_id": v["wallet_id"], "paid_to": paid_to,

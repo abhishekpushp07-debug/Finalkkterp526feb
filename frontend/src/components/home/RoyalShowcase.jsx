@@ -14,10 +14,10 @@ const useFigures = (user, ready, refresh = 0) => {
   useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
     if (!ready || asked.current === refresh) return undefined;   // after Home's own data, once per visit and once per seen save
+    const mine = ++latest.current;   // at once: an older answer landing during the short wait below can no longer paint
     const wait = setTimeout(() => {
       asked.current = refresh;
       setData(null);
-      const mine = ++latest.current;
       showcaseApi.figures(refresh > 0).then(d => mounted.current && mine === latest.current && setData(d))
         .catch(() => mounted.current && mine === latest.current && setData({}));
     }, 300);

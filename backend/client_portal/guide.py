@@ -17,6 +17,7 @@ Do not build report screens. Do not copy SitePe data into your database. Your we
 
 Files: `01-STEPS.md` (exact steps), `02-ERRORS.md` (every answer and what to do), `03-TEST.md` (how to test), `04-REPORTS.md` + `reports.json`
 (every report id, for your admin's role-wise access), `05-PREVIEW-TO-LIVE.md` (test in Preview, then change only 2 things for Live),
+`06-JANUARY-HANDOVER.md` (the SitePe owner's step list for going Live in January),
 `server_fastapi.py`, `server_node.js`.
 Short version with pictures: folder `docs/sitepe-client-portal-guide/` in SitePe's GitHub copy.
 
@@ -215,10 +216,40 @@ Then put the new key into billpe's server secret.
 """
 
 
+HANDOVER = """# 06 — January handover (SitePe owner's step list)
+
+This guide was made on: **{base}**. Download this zip again from **Live** after publishing: that copy carries the Live address.
+
+## 1. Before publishing: re-check the Preview test client (5 minutes)
+1. SitePe **Preview** → sign in as the ST7301 owner → **Settings → Client Portal** → **TEST billpe Preview Client**.
+2. Press **Run check**. Every report row must be green and say **Numbers barabar (N milaan)**, "Bahar ki site nahi", "Andar ke naam chhupe".
+   - "Numbers: alag milaan nahi" = that report has no separate number check (it is not counted as matched).
+   - No report ticked = "Check nahi hua", never "sab theek".
+3. Press **View as client**: only **TEST P13 Photo Site** shows; open 2 reports and one Excel.
+
+## 2. Publish (only the SitePe owner)
+4. Publish SitePe. Live data stays as it is; nothing from Preview goes to Live.
+
+## 3. On Live (in this order)
+5. Create the KKT company and its sites, add **KKT Constructions Pvt Ltd** in Data Masters → Client Companies, set it on every KKT site.
+6. Settings → Client Portal: switch On → KKT card On → tick the reports → Website `https://billpe.com` → **Save** → **Run check**.
+7. **Create key** (shown once) → straight into billpe's server secret `SITEPE_CLIENT_KEY`.
+8. **Website guide (.zip)** from Live → give it to the billpe.com builder.
+
+## 4. billpe.com builder (2 changes only)
+9. `SITEPE_BASE_URL` = the address in the Live zip; `SITEPE_CLIENT_KEY` = the Live key. Code stays the same.
+10. Press **Site Reports** once: the top says **KKT Constructions**, only KKT sites show.
+
+## 5. From 1 January
+11. Real entries start on Live. The night Check runs by itself from 2 January; look at Settings → Client Portal once a day in the first week.
+12. A leaked key: **Revoke** (stops at once) or **Rotate** (old key works 24 hours), then put the new key into billpe's secret.
+"""
+
+
 def files(base):
     """name -> text of every guide file in the zip."""
     out = {name: text.format(base=base) for name, text in (("README.md", README), ("01-STEPS.md", STEPS), ("02-ERRORS.md", ERRORS), ("03-TEST.md", TEST),
-                                                           ("05-PREVIEW-TO-LIVE.md", PREVIEW_TO_LIVE))}
+                                                           ("05-PREVIEW-TO-LIVE.md", PREVIEW_TO_LIVE), ("06-JANUARY-HANDOVER.md", HANDOVER))}
     out["04-REPORTS.md"] = reports_md()
     out["reports.json"] = json.dumps({"reports": ready.catalog(), "role_examples": ready.ROLE_EXAMPLES}, indent=1, ensure_ascii=False)
     out["server_fastapi.py"], out["server_node.js"] = FASTAPI, NODE

@@ -10366,5 +10366,15 @@
   "kind": "self",
   "endpoint": "routers.owner_app.checking_photo_file",
   "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/entries/{module}/{entry_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.entry_page",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/reports/{report_id}/files/{fmt}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.report_file",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
  }
 }

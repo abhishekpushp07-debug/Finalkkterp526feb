@@ -28,7 +28,8 @@ async def client_types(cid):
 
 
 async def only_types(user, query, spec, reader):
-    """The type filters of a party report: empty = every client type the report offers; a type of ours only is refused."""
+    """The type filters of a party report: empty = every client type the report offers; a type of ours only is refused.
+    None = a level below the top with no type chosen (the page then only asks for one: never a company-wide read)."""
     keys, allowed = {f["key"] for f in spec["filters"]}, await client_types(user["company_id"])
     if spec["id"].startswith("dues-advance-book") and "party_types" in keys:   # the book offers only the types in use
         offered = {t["id"] for t in (await reader.get("/api/dues-advance-book/options"))["party_types"]}
@@ -40,7 +41,7 @@ async def only_types(user, query, spec, reader):
         elif not set(chosen) <= set(allowed):
             raise HTTPException(403, "Yeh type client ke liye nahi")
     if "type" in keys and not query.get("type"):   # every level below the top needs its type (never a company-wide read)
-        raise HTTPException(400, "Individual type chuniye")
+        return None
     if "type" in keys and query["type"] not in allowed:
         raise HTTPException(403, "Yeh type client ke liye nahi")
     return query

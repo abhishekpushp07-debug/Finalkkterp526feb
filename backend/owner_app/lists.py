@@ -46,6 +46,7 @@ LISTS = {
     "site-cost-sites": ("Sites (Site Cost)", "/api/source-reports/site-cost/options", "sites", "prefix", lambda r: {"id": r["id"], "name": r["name"]}, {}, {}),
     "pc-officers": ("Govt officers (PC)", "/api/pc/officers", "officers", None,
                     lambda r: {"id": r["id"], "name": r["name"], "inactive": r.get("status") not in (None, "", "active")}, {}, {"include_inactive": "true"}),
+    "income-sources": ("Other income sources", "/api/detailed-reports/filter-options/income-sources", "sources", None, lambda r: {"id": r, "name": r}, {}, {}),
     "modules": ("Modules (entry types)", "/api/checking/pending", "types", None, lambda r: {"id": r["key"], "name": r["label"]}, {}, {"light": "true"}),
 }
 
@@ -103,8 +104,8 @@ async def read(reader, key, query):
 
 def _found(rows, search):
     word = search.lower()
-    return [r for r in rows if not word or word in str(r.get("name") or r.get("label") or r.get("bank_name") or "").lower()
-            or word in str(r.get("account_name") or "").lower()]
+    return [r for r in rows if not word or word in (r.lower() if isinstance(r, str) else str(r.get("name") or r.get("label") or r.get("bank_name") or "").lower())
+            or (isinstance(r, dict) and word in str(r.get("account_name") or "").lower())]
 
 
 def _cut(rows, limit, after):

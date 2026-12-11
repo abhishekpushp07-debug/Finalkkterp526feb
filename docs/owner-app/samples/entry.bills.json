@@ -1,0 +1,120 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.1.0",
+ "module": "bills",
+ "id": "fe515f3d-fb44-42b4-9cbc-95f3994237e9",
+ "date": "2026-12-08",
+ "facts": [
+  {
+   "label": "Bill no",
+   "value": "BILL00502/2026-27",
+   "kind": "text"
+  },
+  {
+   "label": "Bill type",
+   "value": "test_p25_consultant_bill",
+   "kind": "text"
+  },
+  {
+   "label": "Bill date",
+   "value": "2026-12-08",
+   "kind": "date"
+  },
+  {
+   "label": "Site",
+   "value": "S1 Site",
+   "kind": "text"
+  },
+  {
+   "label": "Party",
+   "value": "TEST Architect p2595290",
+   "kind": "text"
+  },
+  {
+   "label": "Subtotal",
+   "value": 12000.0,
+   "kind": "money2"
+  },
+  "... 7 more"
+ ],
+ "lines": [
+  {
+   "item": "TEST UI t1i434 PMC retainer · Dec 2026",
+   "quantity": 1.0,
+   "unit": "mahina",
+   "rate": 12000.0,
+   "amount": 12000.0
+  }
+ ],
+ "edits": [],
+ "own": false,
+ "status": "unchecked",
+ "can_decide": true,
+ "review": null,
+ "website": {
+  "bill": {
+   "id": "fe515f3d-fb44-42b4-9cbc-95f3994237e9",
+   "bill_date": "2026-12-08",
+   "due_date": "2026-12-08",
+   "bill_type": "test_p25_consultant_bill",
+   "source_challan_id": null,
+   "document_type": "external_purchase",
+   "discount_type": "flat",
+   "discount_value": 0.0,
+   "discount_amount": 0.0,
+   "transport_charge": 0.0,
+   "labour_charge": 0.0,
+   "other_charge": 0.0,
+   "rounding_adjustment": 0.0,
+   "supplier_invoice_no": null,
+   "attachments": [],
+   "challan_refs": [],
+   "checked_status": "unchecked",
+   "physical_receipt_date": "2026-12-08",
+   "created_by": "system",
+   "created_by_name": "Apne aap (agreement)",
+   "created_at": "2026-12-08T02:12:43.691955+00:00",
+   "updated_at": "2026-12-08T02:12:43.691955+00:00",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "site_id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "project_id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "party_id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "party_type": "test_p25_consultant",
+   "source": "agreement",
+   "agreement_id": "9bc05ebd-915e-44a8-b555-cba33de7fc48",
+   "agreement_no": "FA00004/2026-27",
+   "agreement_month": "2026-12",
+   "agreement_model": "fees",
+   "remarks": "Fee agreement FA00004/2026-27: TEST UI t1i434 PMC retainer · Dec 2026",
+   "line_items": [
+    {
+     "item_id": null,
+     "item_name": "TEST UI t1i434 PMC retainer · Dec 2026",
+     "unit": "mahina",
+     "rate": 12000.0,
+     "quantity": 1.0,
+     "amount": 12000.0,
+     "description": "Fee agreement",
+     "tax_percent": 0.0,
+     "tax_amount": 0.0,
+     "total_amount": 12000.0,
+     "track_inventory": false
+    }
+   ],
+   "subtotal": 12000.0,
+   "total_amount": 12000.0,
+   "gst_percent": 18.0,
+   "gst_amount": 2160.0,
+   "tax_amount": 2160.0,
+   "grand_total": 14160.0,
+   "is_audit": true,
+   "bill_no": "BILL00502/2026-27",
+   "site_name": "S1 Site",
+   "party_name": "TEST Architect p2595290",
+   "company_challan_nos": "",
+   "system_challan_nos": "",
+   "vehicle_nos": ""
+  }
+ },
+ "photos": "/checking/bills/fe515f3d-fb44-42b4-9cbc-95f3994237e9/photos"
+}

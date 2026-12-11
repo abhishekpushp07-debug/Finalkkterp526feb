@@ -83,11 +83,11 @@ function start(){var params=new URLSearchParams(location.search),code=params.get
  .catch(function(e){say(e.message===ENDED?ENDED:e.message);});}
 function home(){stack=[];app.innerHTML="";if(!me.sites.length){say("Abhi aapki koi site nahi.");return;}
  app.appendChild(el("div",{"class":"note","data-testid":"cp-sites"},["Aapki sites: "+me.sites.map(function(s){return s.name+(s.inactive?" (Band)":"");}).join(", ")]));
- if(!me.groups.length){say("Abhi koi report nahi.","Owner ne abhi koi report nahi di.");return;}
+ if(!me.groups.length){books(function(){say("Abhi koi report nahi.","Owner ne abhi koi report nahi di.");});return;}
  me.groups.forEach(function(g){var box=el("div",{"class":"group"},[el("h2",{text:g.name})]);
   g.reports.filter(function(r){return !r.level_of;}).forEach(function(r){box.appendChild(el("div",{"class":"report","data-testid":"cp-report-"+slug(r.id),on:{click:function(){if(!r.paused)open(r.id,{},r.name);}}},
    [el("div",{},[el("b",{text:r.name}),el("p",{text:r.paused?"Yeh report abhi uplabdh nahi.":r.about})]),el("span",{"class":"muted",text:r.paused?"":"›"})]));});app.appendChild(box);});packs();books();}
-function books(){call("/books").then(function(r){if(!r.books||!r.books.length||stack.length)return;var box=el("div",{"class":"group","data-testid":"cp-books"},[el("h2",{text:"Universal Book"})]);
+function books(none){call("/books").then(function(r){if(!r.books||!r.books.length){if(none&&!stack.length)none();return;}if(stack.length)return;var box=el("div",{"class":"group","data-testid":"cp-books"},[el("h2",{text:"Universal Book"})]);
  r.books.forEach(function(k){box.appendChild(el("div",{"class":"report","data-testid":"cp-book-"+k.month},[el("div",{},[el("b",{text:k.month_words}),el("p",{text:(k.sites||[]).join(", ")+" · "+(k.pages||0)+" pages · PDF"})]),
   el("button",{"class":"primary","data-testid":"cp-book-download-"+k.month,on:{click:function(){download("/books/"+encodeURIComponent(k.id)+"/pdf",this);}}},["PDF"])]));});app.appendChild(box);}).catch(function(){});}
 function packs(){call("/packs").then(function(r){if(!r.packs||!r.packs.length||stack.length)return;var box=el("div",{"class":"group","data-testid":"cp-packs"},[el("h2",{text:"Monthly packs"})]);

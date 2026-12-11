@@ -65,5 +65,5 @@ def blocks(ask, data, view):
     for index, name in enumerate(view["tables"]):
         if ask.wants(name):
             out.append(table(ask, name, view.get("titles", {}).get(name) or name.replace("_", " "), view["columns"][name], sections.get(name) or [],
-                             summary if index == 0 else None))
+                             summary if index == 0 else None, link=view.get("links", {}).get(name)))
     return out

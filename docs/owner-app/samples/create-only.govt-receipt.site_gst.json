@@ -1,0 +1,12 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.1.0",
+ "options": [
+  {
+   "id": "inside",
+   "name": "Is site ki pichhli GST",
+   "mode": "inside",
+   "rate": 18.0
+  }
+ ]
+}

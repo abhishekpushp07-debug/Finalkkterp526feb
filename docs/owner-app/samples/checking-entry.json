@@ -1,0 +1,84 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.1.0",
+ "module": "payments",
+ "id": "b19ebc88-6086-43c3-94da-709047666681",
+ "date": "2026-12-06",
+ "facts": [
+  {
+   "label": "Payment no",
+   "value": "PAY00170/2026-27",
+   "kind": "text"
+  },
+  {
+   "label": "Payment date",
+   "value": "2026-12-06",
+   "kind": "date"
+  },
+  {
+   "label": "Site",
+   "value": "WK Site A",
+   "kind": "text"
+  },
+  {
+   "label": "Party",
+   "value": "TEST PB Supplier",
+   "kind": "text"
+  },
+  {
+   "label": "Payment kind",
+   "value": "Payment",
+   "kind": "text"
+  },
+  {
+   "label": "Amount (total credited to party)",
+   "value": 57.0,
+   "kind": "money2"
+  },
+  "... 5 more"
+ ],
+ "lines": [],
+ "edits": [],
+ "own": true,
+ "status": "unchecked",
+ "can_decide": true,
+ "review": null,
+ "website": {
+  "payment": {
+   "id": "b19ebc88-6086-43c3-94da-709047666681",
+   "company_id": "3a2dec9e-1de3-47d3-9896-1883bf449b78",
+   "payment_no": "PAY00170/2026-27",
+   "payment_date": "2026-12-06",
+   "payment_type": "supplier",
+   "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
+   "project_id": "075bbe76-0f8a-4cf7-a13b-3073c70b8b38",
+   "party_id": "c2371015-3a54-4b4d-bad5-6e783ea93654",
+   "party_type": "supplier",
+   "bank_account_id": "093ea29a-2af4-4c81-a631-f38c9c2f2ae9",
+   "is_cash": false,
+   "is_audit": true,
+   "amount": 57.0,
+   "reference_no": "EMD-SPD-ede67c",
+   "bill_references": [],
+   "remarks": "Speed after save test",
+   "attachments": [],
+   "checked_status": "unchecked",
+   "source_module": null,
+   "source_loan_id": null,
+   "source_salary_slip_id": null,
+   "created_by": "251b6abb-9550-4102-bbd5-9cf504ed682c",
+   "created_at": "2026-12-09T21:13:37.383044+00:00",
+   "updated_at": "2026-12-09T21:13:37.383044+00:00",
+   "allocations": [],
+   "party_bank": null,
+   "payment_purpose": null,
+   "deposit_kind": null,
+   "cost_basis": "liability_settlement",
+   "site_name": "WK Site A",
+   "party_name": "TEST PB Supplier",
+   "bank_name": "WK Bank",
+   "bank_account_last4": "6001"
+  }
+ },
+ "photos": "/checking/payments/b19ebc88-6086-43c3-94da-709047666681/photos"
+}

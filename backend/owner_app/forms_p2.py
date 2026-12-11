@@ -1,7 +1,9 @@
 """Pipeline v4 Pocket 10: Create P2 New Deal and P2 Receipt, the website's /p2/new form and the deal page's "Add receipt" box."""
 from decimal import ROUND_HALF_UP, Decimal
 
-from .create import doc, field, line, register
+from p2_collection_sources import cash_choices
+
+from .create import can, doc, field, line, register
 from .kit import rupees, today
 
 COMMISSION = [{"id": "PERCENT", "name": "Percent (%)"}, {"id": "FLAT", "name": "Flat amount"}]
@@ -17,7 +19,7 @@ def commission(v):
     return r2(gross * rate / 100) if (v.get("commission_type") or "PERCENT") == "PERCENT" else r2(rate)
 
 
-async def no_options(reader, values, name):
+async def no_options(reader, user: dict, values: dict, name: str) -> list[dict]:
     return []
 
 
@@ -56,12 +58,15 @@ register({
 })
 
 
-async def receipt_options(reader, values, name):
+async def receipt_options(reader, user: dict, values: dict, name: str) -> list[dict]:
+    """The website's own open deals and cash custody (deal page, Add receipt); a create-only person gets names only, never a deal's baaki."""
+    from routers.p2 import list_deals
     if name == "wallets":
-        return [{"id": w["id"], "name": f"{w['name']} · {str(w.get('wallet_type') or '').title()}"} for w in (await reader.get("/api/p2/collection-options")).get("wallets") or []]
-    rows = (await reader.get("/api/p2/deals", {"status": "OPEN", "limit": 200})).get("deals") or []
-    return [{"id": d["id"], "name": f"{d.get('deal_no')} · {d.get('counterparty_name') or ''} · baaki {rupees(d.get('pending_amount') or 0)}",
-             "pending": d.get("pending_amount")} for d in rows]
+        return [{"id": w["id"], "name": f"{w['name']} · {str(w.get('wallet_type') or '').title()}"} for w in (await cash_choices(user)).get("wallets") or []]
+    rows = (await list_deals(status="OPEN", party_id=None, date_from=None, date_to=None, checked_status=None, page=1, limit=200, user=user))["deals"]
+    sees = can(user, "finance.p2.view")
+    return [{"id": d["id"], "name": f"{d.get('deal_no')} · {d.get('counterparty_name') or ''}" + (f" · baaki {rupees(d.get('pending_amount') or 0)}" if sees else ""),
+             "pending": d.get("pending_amount") if sees else None} for d in rows]
 
 
 def receipt_check(v):
@@ -76,6 +81,7 @@ def receipt_check(v):
 
 
 async def receipt_body(reader, user, v):
+    v["_sees_dues"] = can(user, "finance.p2.view")   # Jaanch shows the deal's baaki only to whom the website shows it
     mode = v.get("mode") or "bank"
     return {"p2_deal_id": v["p2_deal_id"], "receipt_date": v.get("receipt_date") or today().isoformat(), "amount_received": r2(v["amount_received"]),
             "mode": mode, "bank_account_id": None if mode == "cash" else v["bank_account_id"], "cash_wallet_id": v["cash_wallet_id"] if mode == "cash" else None,
@@ -85,9 +91,9 @@ async def receipt_body(reader, user, v):
 def receipt_preview(saved, v):
     r = doc(saved, "p2_receipts") or {}
     deal = next((s["after"] for s in saved if s["collection"] == "p2_deals" and s["before"] and s["after"]), {})
+    dues = [line("Deal me ab baaki", deal.get("pending_amount")), *([line("Zyada mila", deal["over_received_amount"])] if deal.get("over_received_amount") else [])]
     return [line("Receipt number (save par yahi ya agla)", r.get("receipt_no"), "text"), line("Mila", r.get("amount_received")),
-            line("Deal", deal.get("deal_no"), "text"), line("Deal me ab baaki", deal.get("pending_amount")),
-            *([line("Zyada mila", deal["over_received_amount"])] if deal.get("over_received_amount") else []),
+            line("Deal", deal.get("deal_no"), "text"), *(dues if v.get("_sees_dues") else []),
             line("Deal ki halat", deal.get("status"), "text"), line("Checking", "Unchecked", "text")]
 
 

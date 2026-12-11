@@ -1,10 +1,11 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.0.0",
+ "guide_version": "4.1.0",
  "total": 660,
  "page": 1,
  "limit": 3,
  "next": 2,
+ "can_decide": true,
  "types": [
   {
    "key": "challans",
@@ -175,6 +176,7 @@
    "number": "PAY00170/2026-27",
    "date": "2026-12-06",
    "site": "WK Site A",
+   "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
    "party": "TEST PB Supplier",
    "amount": 57.0,
    "remarks": "Speed after save test",
@@ -192,6 +194,7 @@
    "number": "PAY00169/2026-27",
    "date": "2026-12-06",
    "site": "WK Site A",
+   "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
    "party": "TEST PB Supplier",
    "amount": 56.0,
    "remarks": "Speed after save test",
@@ -209,6 +212,7 @@
    "number": "PAY00168/2026-27",
    "date": "2026-12-06",
    "site": "WK Site A",
+   "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
    "party": "TEST PB Supplier",
    "amount": 55.0,
    "remarks": "Speed after save test",

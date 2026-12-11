@@ -685,120 +685,120 @@
  "register.bills": [
   [
    "Test company S (Owner)",
-   15,
-   15,
+   16,
+   16,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   15,
-   15,
+   16,
+   16,
    "11 Dec 2026"
   ]
  ],
  "register.payments": [
   [
    "Test company S (Owner)",
-   16,
-   16,
+   17,
+   17,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   16,
-   16,
+   17,
+   17,
    "11 Dec 2026"
   ]
  ],
  "register.challans": [
   [
    "Test company S (Owner)",
-   12,
-   12,
+   13,
+   13,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   12,
-   12,
+   13,
+   13,
    "11 Dec 2026"
   ]
  ],
  "register.govt-receipts": [
   [
    "Test company S (Owner)",
-   28,
-   28,
+   30,
+   30,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   28,
-   28,
+   30,
+   30,
    "11 Dec 2026"
   ]
  ],
  "register.other-income": [
   [
    "Test company S (Owner)",
-   23,
-   23,
+   28,
+   28,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   12,
-   12,
+   17,
+   17,
    "11 Dec 2026"
   ]
  ],
  "register.daily-kharch": [
   [
    "Test company S (Owner)",
-   8,
-   8,
+   10,
+   10,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   10,
-   10,
+   12,
+   12,
    "11 Dec 2026"
   ]
  ],
  "register.site-transfers": [
   [
    "Test company S (Owner)",
-   16,
-   16,
+   18,
+   18,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   11,
-   11,
+   13,
+   13,
    "11 Dec 2026"
   ]
  ],
  "register.salary": [
   [
    "Test company S (Owner)",
-   20,
-   20,
+   22,
+   22,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   20,
-   20,
+   22,
+   22,
    "11 Dec 2026"
   ]
  ],
  "register.labour": [
   [
    "Test company S (Owner)",
-   8,
-   8,
+   9,
+   9,
    "11 Dec 2026"
   ],
   [
@@ -811,8 +811,8 @@
  "register.fee": [
   [
    "Test company S (Owner)",
-   8,
-   8,
+   9,
+   9,
    "11 Dec 2026"
   ],
   [
@@ -825,8 +825,8 @@
  "register.kiraya": [
   [
    "Test company S (Owner)",
-   9,
-   9,
+   10,
+   10,
    "11 Dec 2026"
   ],
   [
@@ -839,8 +839,8 @@
  "register.trip": [
   [
    "Test company S (Owner)",
-   9,
-   9,
+   10,
+   10,
    "11 Dec 2026"
   ],
   [
@@ -853,14 +853,14 @@
  "stock-ledger": [
   [
    "Test company S (Owner)",
-   4,
-   4,
+   5,
+   5,
    "11 Dec 2026"
   ],
   [
    "Test company W, wallet (Owner)",
-   4,
-   4,
+   5,
+   5,
    "11 Dec 2026"
   ]
  ]

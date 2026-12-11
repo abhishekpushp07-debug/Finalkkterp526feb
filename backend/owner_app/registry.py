@@ -46,7 +46,7 @@ def allowed(user, spec):
 def public(spec, user):
     return {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of"), "about": spec["meaning"],
             "website": spec["website"], "levels": spec["levels"], "available": bool(spec.get("read")) and allowed(user, spec),
-            "built": bool(spec.get("read")), "door": spec.get("door") or "reports",
+            "built": bool(spec.get("read")), "door": spec.get("door") or "reports", "files": spec.get("files") or [],
             "filters": [{**{k: f[k] for k in ("key", "label", "kind", "list", "about", "choices", "default", "hidden")}, "required": bool(f.get("required"))}
                         for f in spec["filters"]]}
 

@@ -2,7 +2,7 @@
 
 Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्म"** banayega. Website (SitePe) asli jagah hai; app wahi reports, wahi filters, wahi number **padhta** hai, aur v4 se website ke apne save se **7 entry banata** hai (photo ke saath) aur **Checking** karta hai.
 
-- Pipeline: `owner-app/v1` · Guide version: **4.0.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
+- Pipeline: `owner-app/v1` · Guide version: **4.1.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
 - Website ke Settings → "Android app" par **Download guide (.zip)** se yahi folder ek zip me milta hai, upar `START-HERE.md` ke saath.
 - Is guide me koi PIN, code, phone number ya asli company ka data nahi hai. Namoone sirf test company ke hain.
 
@@ -33,6 +33,7 @@ App Agent ke liye teen baatein sabse pehle:
 | `05-APP-RULES.md` | App ke niyam: Darshan parda, photos, PIN, phone jodna / Unlink ke pate, Lock ke waqt kya dikhana, phone par kya rehta hai |
 | `06-FINDINGS.md` | Findings, "Nahi bani" list, khud liye gaye faisle |
 | `07-CREATE.md` | 7 Create form: har box, list, kab dikhe, website ka save address (apne-aap banti hai) |
+| `08-CHANGES-4.1.md` | Guide 4.1: 4.0 ke upar sirf kya badla, naye namoone ke naam |
 | `CHANGELOG.md` | Version aur badlaav |
 | `samples/` | Test company se asli namoone ke jawab (chhote kiye hue) |
 
@@ -114,7 +115,7 @@ Supplier Challan, Site Transfer, Salary, Labour, Fee, Kiraya, Trip, Stock Ledger
 Owner / website wala project:
 
 - [ ] Website Live par deploy ho chuki hai (pipeline aur phone ke pate Live par hain). `GET <Live address>/api/owner-app/v1/version` bina token ke `401` deta hai = pata zinda hai.
-- [ ] "Save to GitHub" ho chuka hai: `docs/owner-app/` GitHub par hai, guide version **4.0.0** (ya Settings → Android app se guide ki zip di gayi).
+- [ ] "Save to GitHub" ho chuka hai: `docs/owner-app/` GitHub par hai, guide version **4.1.0** (ya Settings → Android app se guide ki zip di gayi).
 - [ ] App Agent ko diya gaya: (1) GitHub ka yeh folder, (2) Live website ka address (app ka ek hi server pata; guide me jaan-boojh kar nahi likha), (3) agar owner apni photos dena chahe to woh photos.
 - [ ] App Agent ko **nahi** diya jaata: koi PIN, Link code, Lock / Open code, phone number, ya kisi user ka sign-in. App Agent test ke liye test company ka sign-in owner se alag se leta hai.
 

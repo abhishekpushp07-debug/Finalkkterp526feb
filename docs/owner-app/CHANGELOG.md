@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.1.0 — Create bina View, photos, Checking poora, registers poore
+
+- Create-only person: saaton form, lists me sirf naam (rakam `null`), Jaanch me entry ke apne number. Bill type `office_expense` juda.
+- Photos: us type ki kisi bhi entry par; View nahi to `count` + sirf apni photo; theek 10, do phone ek saath bhi.
+- Home line 35 = Checking ka kaam (`flow: "checking"`); purani report "Aur reports" me.
+- Checking: website jaise filters (type, sites, status, tareekh), entry ki apni tareekh, `POST .../open` = ghadi + poori entry, `can_decide`.
+- Registers: website jaise filters, row → entry (`_open.entry` + `GET /entries/{module}/{id}`), Excel / PDF (`files`, `GET /reports/{id}/files/{excel|pdf}`), Report check row-by-row aur screen ke filters ke saath.
+- Jaanch ka suraksha saboot (pata nahi badla). Poora: `08-CHANGES-4.1.md`.
+
 ## 4.0.0 — Create, photos, Checking, Home 35, 13 registers
 
 - `GET /catalog` me `home` (35 line, 4 group, owner ka kram) aur `more` ("Aur reports"). Purane `groups` waise hi.

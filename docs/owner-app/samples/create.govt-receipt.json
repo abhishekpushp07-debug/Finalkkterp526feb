@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.0.0",
+ "guide_version": "4.1.0",
  "key": "govt-receipt",
  "name": "Govt Receipt / RA bill",
  "about": "Department se aaya RA bill ka paisa aur uske cuts.",

@@ -1,0 +1,59 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.1.0",
+ "report": {
+  "id": "register.bills",
+  "name": "Bills Register",
+  "group": "registers"
+ },
+ "opens": true,
+ "ok": true,
+ "checks": [
+  {
+   "name": "Count: pipeline = website",
+   "ok": true,
+   "left": 539,
+   "right": 539,
+   "note": ""
+  },
+  {
+   "name": "Total Amount: pipeline = website",
+   "ok": true,
+   "left": 10954982.73,
+   "right": 10954982.73,
+   "note": ""
+  },
+  {
+   "name": "Total Amount = every entry added (internal transfers left out, website jaisa)",
+   "ok": true,
+   "left": 10954982.73,
+   "right": 10954982.73,
+   "note": ""
+  },
+  {
+   "name": "Entries on the pipeline = entries on the website",
+   "ok": true,
+   "left": 539,
+   "right": 539,
+   "note": ""
+  },
+  {
+   "name": "Invoice value: pipeline = website",
+   "ok": true,
+   "left": 10954982.73,
+   "right": 10954982.73,
+   "note": ""
+  },
+  {
+   "name": "Paid: pipeline = website",
+   "ok": true,
+   "left": 0,
+   "right": 0.0,
+   "note": ""
+  },
+  "... 10 more"
+ ],
+ "error": null,
+ "filters_checked": true,
+ "checked_at": "2026-12-11T13:47:18.687582+00:00"
+}

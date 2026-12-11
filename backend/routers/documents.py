@@ -26,6 +26,7 @@ class UploadStart(BaseModel):
     size: int = Field(gt=0)
     content_type: str
     sha256: Optional[str] = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    most: Optional[int] = Field(default=None, ge=1, le=PER_ENTRY)   # a smaller limit for this entry (the phone app: 10), held to the last file
 
 
 def now():
@@ -90,9 +91,10 @@ async def start_upload(module: str, entity_id: str, body: UploadStart, user: dic
         same = next((f for f in files if f.get("sha256") == body.sha256), None)
         if same:
             return {"duplicate": True, "file": same}
-    if len(files) >= PER_ENTRY:
-        raise HTTPException(409, f"An entry can hold at most {PER_ENTRY} files")
-    session = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "user_id": user["id"], "module": module,
+    most = body.most or PER_ENTRY
+    if len(files) >= most:
+        raise HTTPException(409, f"An entry can hold at most {most} files")
+    session = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "user_id": user["id"], "module": module, "most": most,
                "entity_id": entity_id, "file_name": body.file_name.strip()[:200], "size": body.size,
                "sha256": body.sha256, "chunk_size": CHUNK_BYTES, "total_chunks": -(-body.size // CHUNK_BYTES),
                "status": "open", "created_at": now().isoformat(), "expires_at": now() + timedelta(hours=24)}
@@ -201,11 +203,11 @@ async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)
             result = {"duplicate": True, "file": same}
         else:
             ref = await store(user, session, data, sha256, await tags_for(session["module"], entity, user["company_id"]))
-            collection = MODULES[session["module"]]["collection"]
+            collection, most = MODULES[session["module"]]["collection"], session.get("most") or PER_ENTRY
             # One atomic step: only attach if there is room and no file with the same fingerprint arrived meanwhile.
             pushed = await db[collection].update_one(
                 {"id": session["entity_id"], "company_id": user["company_id"],
-                 f"attachments.{PER_ENTRY - 1}": {"$exists": False}, "attachments.sha256": {"$ne": sha256}},
+                 f"attachments.{most - 1}": {"$exists": False}, "attachments.sha256": {"$ne": sha256}},
                 {"$push": {"attachments": ref}})
             if pushed.matched_count:
                 result = {"duplicate": False, "file": ref}
@@ -214,7 +216,7 @@ async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)
                 latest = await load_entity(session["module"], session["entity_id"], user, "add")
                 same = next((f for f in files_of(latest) if f.get("sha256") == sha256), None)
                 if not same:
-                    raise HTTPException(409, f"An entry can hold at most {PER_ENTRY} files")
+                    raise HTTPException(409, f"An entry can hold at most {most} files")
                 result = {"duplicate": True, "file": same}
     except Exception:
         await raw_db.upload_sessions.update_one({"id": upload_id, "status": "finishing"}, {"$set": {"status": "open"}})

@@ -1,0 +1,42 @@
+{
+ "ST7301": {
+  "money_changed": [
+   "/api/access-control/catalog? n 3->3 sum 2060.0->2062.0",
+   "/api/audit-logs?from_date=2026-04-01&to_date=2026-12-31 n 594->1618 sum 5099945.0->22238369.0",
+   "/api/challans?from_date=2026-04-01&to_date=2026-12-31 n 426->487 sum 1828394.6->1831852.6",
+   "/api/checking/pending? n 26517->26520 sum 106047175.46->106047184.46",
+   "/api/detailed-reports/challans?date_from=2026-04-01&date_to=2026-12-31 n 442->443 sum 23414030.59->23414031.59",
+   "/api/employee-tracking/score?month=2026-11 n 46->56 sum 585.3->585.3",
+   "/api/employee-tracking/summary?date_from=2026-04-01&date_to=2026-12-31 n 67->82 sum 5679.0->5722.0",
+   "/api/employee-tracking/weekly-report? n 54->64 sum 1821.0->1822.0",
+   "/api/govt-demand/entries?date_from=2026-04-01&date_to=2026-12-31 n 168->169 sum 37006.0->37007.0",
+   "/api/other-income/entries?date_from=2026-04-01&date_to=2026-12-31 n 163->164 sum 71603.96->71604.96",
+   "/api/owner-app/v1/catalog? n 36->37 sum 680.0->730.0",
+   "/api/owner-app/v1/check? n 752->794 sum 754572052.66->754574444.66",
+   "/api/reports/operations/audit-trail?from_date=2026-04-01&to_date=2026-12-31 n 1572->1559 sum 6488810.45->6020928.45",
+   "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31 n 67->74 sum 49654.0->49739.0",
+   "/api/site-inactive/overview? n 518->518 sum 66646990.0->66649067.0",
+   "/api/site-inactive/<site_id:19d839b6-160b-4059-a39b-fbf5d0488528>/precheck? n 106->106 sum 49084778.0->49086855.0",
+   "/api/site-photos/<site_id:19d839b6-160b-4059-a39b-fbf5d0488528>/photos? n 7->28 sum 10073903.0->10078242.0",
+   "/api/storage/foundation? n 10->10 sum 9526388.0->9528568.0",
+   "/api/storage/usage? n 135->139 sum 86261898.0->86281497.0"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ },
+ "WA2606": {
+  "money_changed": [
+   "/api/access-control/catalog? n 3->3 sum 2060.0->2062.0",
+   "/api/audit-logs?from_date=2026-04-01&to_date=2026-12-31 n 974->966 sum 258721.0->258317.0",
+   "/api/owner-app/v1/catalog? n 36->37 sum 680.0->730.0",
+   "/api/owner-app/v1/check? n 710->744 sum 5296108.44->5296882.44",
+   "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31 n 69->69 sum 6771.0->6775.0"
+  ],
+  "status_changed": [],
+  "leaks": [],
+  "slower": [],
+  "missing": []
+ }
+}

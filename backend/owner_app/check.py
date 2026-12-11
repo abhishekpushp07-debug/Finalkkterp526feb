@@ -1,5 +1,6 @@
 """Report check: does a report open, and do its figures tie back to the website address they come from?"""
 import asyncio
+import inspect
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
@@ -7,20 +8,25 @@ from fastapi import HTTPException
 from . import registry
 
 
-async def one(reader, user, report_id):
+async def one(reader, user, report_id, query: dict | None = None):
+    """query = the filters on the person's screen: a report whose check takes them is checked with exactly those (`filters_checked`)."""
     spec = registry.find(report_id)
+    test = registry.CHECKS.get(report_id)
+    takes = bool(test) and "query" in inspect.signature(test).parameters
     out = {"report": {"id": spec["id"], "name": spec["name"], "group": spec["group"]}, "opens": False, "ok": False, "checks": [], "error": None,
-           "checked_at": datetime.now(UTC).isoformat()}
+           "filters_checked": takes, "checked_at": datetime.now(UTC).isoformat()}
     if not registry.allowed(user, spec):
         raise HTTPException(403, "This report is not in your access.")
+    asks = {}
 
-    async def run(rid, query):
-        return (await registry.run(reader, user, rid, query))[0]
+    async def run(rid: str, q: dict):
+        section, asks[rid] = await registry.run(reader, user, rid, q)
+        return section
+    run.asks = asks
     try:
-        await run(report_id, {}) if not spec.get("child_of") else None
+        await run(report_id, (query or {}) if takes else {}) if not spec.get("child_of") else None
         out["opens"] = True
-        test = registry.CHECKS.get(report_id)
-        out["checks"] = [c for c in await test(run, reader) if c] if test else []
+        out["checks"] = [c for c in await (test(run, reader, query or {}) if takes else test(run, reader)) if c] if test else []
         out["ok"] = all(c["ok"] for c in out["checks"])
     except HTTPException as error:
         if error.status_code in (401, 423):

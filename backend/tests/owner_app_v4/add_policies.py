@@ -19,6 +19,7 @@ ROUTES = [
     ("POST", "/api/owner-app/v1/checking/{module}/{entry_id}", "checking_decide"),
     ("GET", "/api/owner-app/v1/checking/{module}/{entry_id}/photos", "checking_photos"),
     ("GET", "/api/owner-app/v1/checking/{module}/{entry_id}/photos/{file_id}/{variant}", "checking_photo_file"),
+    ("GET", "/api/owner-app/v1/entries/{module}/{entry_id}", "entry_page"), ("GET", "/api/owner-app/v1/reports/{report_id}/files/{fmt}", "report_file"),
 ]
 
 

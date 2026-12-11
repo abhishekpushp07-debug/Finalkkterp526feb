@@ -1,156 +1,136 @@
-# "धर्म" app pipeline v4: 35 badi reports, Create button, poora Checking
+# SitePe: the remaining phases of the three pipelines (धर्म app, billpe.com, platform)
 
-"धर्म" Android app ke liye SitePe ka pipeline aage badhega: Home par 35 badi reports, ek Create button jisse 7 tarah ki entry banti hai (photo ke saath), aur Checking dashboard website jaisa (Check / Flag / Reject).
-Har number, har haq aur har save ka niyam website wala hi rahega. App khud koi hisaab nahi lagata.
+This plan lists everything still to build. It covers three pipelines: the "धर्म" Android app pipeline, the billpe.com client portal pipeline, and SitePe's own platform pipeline, which is the release gate every change passes before Live.
+Every number, right and save rule stays the website's own. Each piece is built as a small, separate pocket that does not touch the others.
 
-## Kis ke liye
+## Who it's for
+- **Owner:** runs the company from the website and the phone, and opens Live on 1 January 2027 with real entries.
+- **Linked people (partner, staff, site people, checkers):** they get the same rights on the phone as on the website. Some have only the right to *create* an entry type, not to *view* it.
+- **KKT Constructions on billpe.com:** the first client. They see read-only SitePe reports for their own sites only.
+- **App Agent and the billpe.com builder:** they build the phone app and the website button from the guides this project gives them.
 
-- **Owner:** phone par roz company, site, dues, register aur stock dekhta hai, aur zaroori entry wahin se karta hai.
-- **Jude hue log (partner, staff, site wale):** jise website par jo haq hai, app me bhi bilkul wahi. Site wale ko sirf apni sites.
-- **Checker:** phone se hi entries kholta hai aur Check / Flag / Reject karta hai.
-- **App Agent:** "धर्म" app banane wala agent. Use is project se nayi guide aur naye pate milte hain.
+## Core features and experience
 
-## Core features aur experience
+### Pipeline A: "धर्म" app
+- **Create Without View:** a person with only the Create right can open the form, fill it, run Jaanch and save.
+  - Lists show **names only**: party, site, wallet, item, unit, category.
+  - **No money figures** appear: no wallet balance, no party dues, no bill balances.
+  - Jaanch still shows the entry's own figures (amount, GST, TDS, net) and the website's error messages.
+  - The site's GST % from the last saved receipt is still filled in. It is a rate, not money.
+- **Photos by the Create right:** a person can add photos to **any entry of that type**, the same rule the website uses.
+  - Without the View right, they see only the photo count and the photos they added themselves.
+  - The limit is exactly 10 per entry, even when two phones upload at the same moment.
+- **Checking From Home:** the Checking item on Home opens the new phone Checking flow directly: list → open → Check / Flag / Reject.
+  - Home shows the waiting count by type.
+  - The old read-only Checking report stays under "Aur reports".
+- **Checking made complete:** the detail page shows the full entry, as on the website, with its own entry date (the business date).
+  - Opening the detail starts the review.
+  - The filters match the website: type, site, status and date.
+- **Registers made complete:**
+  - The filters match the website.
+  - "Report check" compares row by row, not only totals.
+  - Tapping a row opens its entry.
+  - PDF / Excel are offered wherever the website offers them.
+  - Individual Bill gets the "office expense" bill type.
+- **Guide 4.1** for the App Agent: only what changed, with fresh sample files.
 
-### 1. Home: 35 badi reports
-Home par sirf yeh 35 reports, group me. Inke andar ke saare levels aur popup pehle jaise khulte hain. Baaki bani hui reports kahin nahi jaatin: Home ke neeche "Aur reports" me rehti hain.
+### Pipeline B: billpe.com client portal
+- **Honest "Run check":**
+  - A report says "Numbers barabar" only after a real number match.
+  - A check with no report ticked says that nothing was checked.
+- **Client report fixes:**
+  - A link that carries only the Universal Book works.
+  - Current Status Excel includes the tiles.
+  - The portal page works from the keyboard.
+  - The portal opens quickly for many clients.
+  - The total-party-dues report no longer fails when type or party is left empty.
+- **January handover pack:** a guide zip with the Live address, a step list for the owner, and a re-check of the Preview test client.
 
-**A. Company Report aur Current Insights (10)**
-1. Company Report (Current Status)
-2. Company Insights: saare cards ke 3 tab, aur 27 card popup
-3. Profit (Gross aur Net): seedha profit popup tak
-4. Total Party Dues
-5. Concurrent Supplier Report
-6. Concurrent Party (Except Suppliers)
-7. Concurrent Site Report
-8. Concurrent Party Report (Site-wise)
-9. Loan Aggregate Report
-10. Aggregate All Expense
-
-**B. Saare Register (15)**
-11. Bills Register *(naya)*
-12. Payments Register *(naya)*
-13. Govt Receipts (RA) Register *(naya)*
-14. Daily Kharch Register *(naya)*
-15. Other Income Register *(naya)*
-16. Supplier Challan Register *(naya)*
-17. Site Transfer Register *(naya)*
-18. Salary Register: slips aur payment *(naya)*
-19. Labour Register *(naya)*
-20. Kiraya Register *(naya)*
-21. Trip Register *(naya)*
-22. Fee Register *(naya)*
-23. TDS Register
-24. PC Register
-25. P2 Receipts Register
-
-**C. Stock aur kaam (4)**
-26. Real Stock Status
-27. Stock Ledger: item ka aana, jaana, bacha *(naya)*
-28. Site Cost
-29. Work Programme
-
-**D. Books aur hisaab (6)**
-30. Dues & Advance Book
-31. Bank Book
-32. Cash Day Book
-33. Individual Ledger
-34. Universal Report (paanchon books, PDF / Excel)
-35. Checking Dashboard
-
-- **13 register naye bante hain.** Har ek me website wale filter, wahi totals aur wahi kram. Har ek ka "Report check" website ke number se paisa-paisa milata hai.
-- **22 reports pehle se bani hain** aur bina badlaav ke Home par aati hain.
-
-### 2. Create button (Home par): 7 tarah ki entry
-1. **Supplier Challan:** supplier ka maal (suppliers ke liye bill nahi, challan banta hai).
-2. **Individual Bill:** supplier ke alawa individuals ka bill (subcontractor, labour, staff claim, office kharcha). Supplier ka bill app se nahi banta.
-3. **Payment:** party, staff, lender ya supplier advance ko.
-4. **Daily Kharch:** wallet se roz ka kharcha.
-5. **Govt Receipt (RA bill):** GST ke niyam website jaise. Site ki aakhri save hui receipt ka GST pehle se bhar jaata hai.
-6. **P2 New Deal**
-7. **P2 Receipt**
-
-Har form par yeh niyam:
-- **Ek hi form code:** pipeline har form ka dhaancha deta hai (khane, list, zaroori kya, niyam). App saaton form ek hi code se banata hai, jaise reports.
-- **Save se pehle "Jaanch":** website ka apna hisaab dikhata hai ki kya save hoga (GST, TDS, net, wallet ka bacha paisa) aur kaunsi galti hai. App khud kuch nahi jodta.
-- **Save website ke apne raaste se:** wahi niyam, wahi rok-tok, wahi galti ke shabd.
-- **Double-tap ya network toot jaaye to bhi entry ek hi baar banti hai.** Dobara bhejne par wahi entry milti hai.
-- **Checking:** har nayi entry website ki tarah Checking me "unchecked" jaati hai. History me "App se" likha aata hai.
-- **Photo:** camera ya gallery se, ek entry par 10 tak. Phone par hi chhoti karke bheji jaati hai. Website par usi entry ke saath dikhti hai.
-- **Haq:** jise jo type banane ka website par haq nahi, use woh type Create me dikhta hi nahi. Site wala sirf apni site chun sakta hai.
-
-### 3. Checking Dashboard: website jaisa
-- Ginti aur list type, site aur status ke hisaab se, website wale filter ke saath.
-- Entry kholne par poori detail aur photos.
-- Check, Flag (kaaran ke saath), Reject (kaaran ke saath) aur dobara check: website jaise niyam.
-- Kholna "review shuru" maana jaata hai. Ek baar Checking me dekhi gayi entry delete nahi hoti.
-- Jo niyam website par hai (jaise apni banayi entry khud check na karna, jahan laagu hai) wahi app me.
-- Checking ka haq nahi to yeh hissa sirf dekhne ke liye.
-
-### 4. Suraksha (pehle se bana sab waisa hi)
-- App sirf ek darwaze se baat karta hai.
-- Phone ka sign-in 8 ghante, sirf memory me.
-- Emergency Lock aur Unlink usi pal app band karte hain. Lock ke dauraan na entry banti hai na Checking hoti hai.
-- Naya: phone ka sign-in ab sirf in 7 types ki entry aur Checking ke kaam kar sakta hai. Website ki koi doosri cheez (Settings, edit, delete) nahi.
+### Pipeline C: SitePe platform (release gate)
+- **Jaanch safety proof:** the following must be proven:
+  - No one else ever sees a Jaanch's figures.
+  - A server stop in the middle of a Jaanch leaves nothing behind.
+  - Entry numbers, history, wallets and photos stay exactly as they were.
+  - If any of this cannot be proven, Jaanch switches to "checks only": the website's rules and messages, without its save.
+- **Money correctness before Live:**
+  - Govt Receipt picks the GST % of the last **saved** receipt.
+  - Dashboard drilldowns show no errors, and their exports match the totals.
+  - The Dashboard notices another person's save.
+- **Release gate:** one whole regression in Preview.
+  - The 73 phone reports, the 14 client reports and the website books must match to the paisa.
+  - Phone security is re-checked: Emergency Lock, Unlink, the 8-hour sign-in, and blocking of direct website writes.
+  - Then a publish checklist for the owner.
 
 ## User flow
-1. App khulta hai → Darshan parda → PIN → Home (pehle jaisa).
-2. Home par upar "Create" button aur Checking ki ginti, neeche 35 reports group me, sabse neeche "Aur reports".
-3. Report par tap → website jaise filter → levels me neeche jaana → PDF / Excel jahan website deti hai → "Report check" OK.
-4. **Create** → type chuno (sirf jinka haq hai) → form bharo → photo lagao → **Jaanch** → **Save** → "Entry ban gayi, Checking me gayi" aur entry number.
-5. **Checking** → list → entry kholo (detail + photo) → Check / Flag / Reject → agli entry.
-6. Kisi doosre ki save ke baad Home aur reports ke number naye aate hain, purane nahi.
+1. **Create-only person:** Home → Create → picks a type → names-only lists → photo → Jaanch (entry's own figures) → Save → "Entry ban gayi, Checking me gayi".
+2. **Checker:** Home → Checking (count by type) → list with website filters → opens an entry (full detail, date, photos) → Check / Flag / Reject → next entry.
+3. **Owner:** Home → a register → website filters → taps a row → the entry → PDF / Excel → "Report check" OK row by row.
+4. **KKT on billpe.com:** "Site Reports" button → SitePe's read-only page → only KKT's sites → an honest Run check.
+5. **Owner at go-live:** the release gate passes → the owner publishes → Live is read and checked without writing → real entries from 1 January.
 
 ## UI/UX feel
-- Saaf aur halka: bade tap-area, ek haath se chale, dhoop me padhne layak.
-- Har report aur form ek jaisa dikhta hai (ek hi drawing aur form code). Seekhna ek baar.
-- Galti ki line seedhi aur website wale shabdon me, "Try again" ke saath. Kabhi galat ya adhoora number nahi.
-- Save ke baad turant saaf hara sandesh aur entry number. Network gaya to bhara hua form bana rehta hai.
-- App ke dikhne ke rang aur dhang App Agent guide ke niyam se banata hai. Yahan sirf pipeline aur guide.
+- No new website screens. Every changed piece looks and behaves the way it does today.
+- On the phone, the App Agent keeps the same drawing and form code. Hidden figures simply don't appear; there is no blank box or "0".
+- Error lines use the website's own words, with "Try again". A wrong or half-finished number never shows.
+- Light and fast: no extra screens, no extra taps, nothing heavy added.
 
 ## Implementation phases
 
-### Phase 1: MVP (abhi). Chhoti, alag pockets
-Har pocket sirf apna hissa chhuti hai aur alag jaanchi jaati hai. Website ki koi screen, number, report ya purana niyam nahi badalta.
+### Phase 1 (MVP, now, before 1 January 2027): 13 small pockets
+| Pocket | Pipeline | Work |
+|---|---|---|
+| 1 | A | Create Without View: names-only lists for all 7 forms, money figures hidden |
+| 2 | A | Photos by the Create right: any entry of that type, own photos only without View, exactly 10 |
+| 3 | A | Checking From Home: Home item opens the new flow, count by type |
+| 4 | A | Checking made complete: full detail, entry date, opening starts review, website filters |
+| 5 | A | Registers made complete: website filters, row-by-row check, row opens entry, PDF / Excel, office expense bill type |
+| 6 | A | Guide 4.1 for the App Agent |
+| 7 | B | Honest Run check on the client portal |
+| 8 | B | Client report fixes (Universal-Book-only link, Excel tiles, keyboard, speed, total-party-dues empty filter) |
+| 9 | B | January handover pack for billpe.com |
+| 10 | C | Jaanch safety proof (or switch to "checks only") |
+| 11 | C | Govt Receipt GST % from the last saved receipt |
+| 12 | C | Dashboard drilldown errors, export totals, another person's save |
+| 13 | C | Release gate and the owner's publish checklist |
 
-| Pocket | Kaam |
-|---|---|
-| 1 | Home ki suchi: 35 badi reports group aur kram me, baaki "Aur reports" me (kuch hataya nahi) |
-| 2 | Paise ke register: Bills, Payments, Govt Receipts, Other Income |
-| 3 | Cash aur site ke register: Daily Kharch, Site Transfer, Supplier Challan |
-| 4 | Logon ke register: Salary, Labour, Fee |
-| 5 | Maal aur gaadi ke register: Kiraya, Trip, Stock Ledger |
-| 6 | Create ki neev: form ka dhaancha, Jaanch, website ke raaste save, ek-hi-baar save, haq, history me "App se" |
-| 7 | Photo: camera / gallery se, website ke photo store me, entry ke saath |
-| 8 | Create: Payment, Daily Kharch |
-| 9 | Create: Supplier Challan, Individual Bill |
-| 10 | Create: Govt Receipt (RA) |
-| 11 | Create: P2 New Deal, P2 Receipt |
-| 12 | Checking website jaisa: kholna, Check / Flag / Reject, dobara check |
-| 13 | Guide v4 (App Agent ke liye): Create, form, photo, Checking, naye register, namoone. Phir poori jaanch: purani 60 reports ke number wahi, website wahi |
+### Phase 2 (January 2027, after Live)
+- **A:** five more Create types, for 12 in total: Wallet transfer, Other Income, GRN, Consumption, Site Transfer (Labour and PC follow if they fit the same form code).
+  - Reply to a flagged entry from the app: the person fixes their own entry and it goes back to Checking.
+  - An in-app "Khabar" list for flagged, rejected and second-opinion entries.
+  - Offline entry: the form is kept on the phone and sent once when the network returns.
+- **B:**
+  - The new registers are offered to clients, ticked per client and limited to their own sites.
+  - The monthly pack link can be shared through the phone's share sheet.
+  - A client activity log (who opened what, and when) on the owner's website and app.
+  - A photos on/off switch per client.
+- **C:**
+  - Read-only checks on Live of the night jobs (after 2 January 2027), the first monthly book (1 February), the morning mail and the backups.
+  - Speed work: the first phone open on slow 4G within 2.5 s, and Home with 20 people at once.
+  - The shared store is turned on only if its startup check is within 30 ms, and only with the owner's yes on the cost.
 
-Har naye register aur form ki jaanch sirf test companies (ST7301 / WA2606) me, Preview me. Har number website se paisa-paisa milta hai.
+### Phase 3 (after Phase 2 settles)
+- **A:**
+  - Settings in the app: people, rights, and the Android app and Security pages.
+  - A short "aaj ka saar" on Home.
+  - Phone push notifications, free if the app is built on a supported phone framework.
+  - Voice entry, which needs the owner's yes on the cost.
+- **B:**
+  - More client companies, each with its own key and website.
+  - A per-client role page for report choices.
+  - A WhatsApp pack.
+- **C:**
+  - Preparation for 10 lakh staff: data split, India hosting, and a production load test (cost needs the owner's yes).
+  - The Budget rework and deep employee tracking from the saved list.
 
-### Phase 2: aapke saath baat ke baad
-- Baaki Create types, kul 12 tak (jaise Wallet transfer, Other Income, GRN, Consumption, Site Transfer, Labour, PC). List aapke saath final.
-- Bina internet: phone par entry rakhna aur network aane par bhejna, bina doosri baar bane.
-- App se apni unchecked entry sudhaarna (Flag hui entry ka jawab).
-- Checking ki sooch phone par (Flag / Reject hui entry ki khabar).
-
-### Phase 3: Settings aur aage
-- App me Settings: logon ko jodna aur haq, Android app aur Security ke panne.
-- Home par chhoti ginti aur aaj ka saar.
-- Aur reports Home par, aapki pasand se.
-
-## Assumptions (bina pooche liye faisle)
-- "धर्म" app khud App Agent banata hai. Yeh project pipeline, naye pate aur guide banata hai, jaise pehle.
-- 35 ki suchi upar wali hai. Jo reports bahar rahin (Loan & Interest, Audit CA, Lender Statements, P2 Summary / Pending, PC ki baaki, Subcontract, Tax Summary, Salary TDS baaki, Employee Tracking, Global History) "Aur reports" me chalti rahti hain.
-- Supplier ka maal sirf Challan se. Bill sirf non-supplier individuals ke liye. Supplier bill app ke Create me nahi.
-- App se sirf **nayi** entry banti hai. Edit, delete aur cancel website se (Phase 2 me Flag ka jawab app se).
-- Create aur Checking ka haq har insaan ka website wala hi. Koi naya haq nahi bana.
-- Photo: har entry par 10 tak, phone par chhoti karke. Website ka maujooda photo store hi.
-- Phase 1 me internet zaroori hai. Network jaye to form bhara rehta hai aur dobara bhejne par entry ek hi baar banti hai.
-- App se bani entry par website ke saare niyam: Checking, history, Tally / CA, wallet aur dues ke number. Inme kuch alag nahi.
-- Phone ka sign-in ab entry aur Checking kar sakta hai, sirf in 7 types aur Checking ke liye. Lock, Unlink aur 8 ghante ka niyam waisa hi.
-- Settings sab Phase 3 me. Koi nayi paid seva, SMS ya push Phase 1 me nahi.
-- Jaanch sirf Preview me, test companies me. Live par sirf jab aap Publish karein. Koi data delete nahi.
+## Assumptions (decisions taken without asking)
+- "buildpay.com" means the **billpe.com client portal** for KKT Constructions.
+- A create-only person sees **names only, no money figures**. The entry's own Jaanch figures and the site's GST rate are not counted as hidden figures.
+- Photos follow the website rule: **any entry of that type**. Without the View right, only the count and the person's own photos show.
+- The website's own screens, and its behaviour for create-only people, stay unchanged in Phase 1. Only the phone pipeline gets names-only lists.
+- The old read-only Checking report is not removed. It moves under "Aur reports".
+- Jaanch keeps using the website's own save and undo. It switches to "checks only" only if the safety proof fails.
+- Frozen modules keep their logic. New work goes into separate pipeline pieces.
+- Test writes happen only in ST7301 / WA2606 in Preview. Nothing is deleted, the scheduled jobs are never triggered, and test leftovers stay until the owner decides.
+- Nothing is published by the agent. The owner publishes, and Live is only read for checks.
+- No paid service in Phase 1. The shared store, the load test and voice entry each wait for the owner's yes on cost.
+- Real entries begin on 1 January 2027, and Phase 1 is planned to finish before that.

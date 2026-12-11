@@ -7,6 +7,11 @@ def line(report, name, query=None, also=None):
     return {"report": report, "name": name, "query": query or {}, "also": also or []}
 
 
+# Checking on Home opens the app's own Checking flow (list -> open -> Check / Flag / Reject); counts by type = GET /checking `types`.
+# Its rights are the website Checking list's, the same as the old read-only Checking report (now under "Aur reports").
+CHECKING = {"report": None, "flow": "checking", "open": "/checking", "counts": "/checking", "name": "Checking", "query": {}, "also": [], "rights_of": "checking"}
+
+
 HOME = [
     ("company", "Company Report aur Current Insights", [
         line("current-status", "Company Report (Current Status)"),
@@ -49,10 +54,10 @@ HOME = [
         line("cash-day-book", "Cash Day Book"),
         line("ledger", "Individual Ledger"),
         line("universal-report", "Universal Report"),
-        line("checking", "Checking Dashboard"),
+        CHECKING,
     ]),
 ]
-ON_HOME = {x["report"] for _, _, rows in HOME for x in rows}
+ON_HOME = {x["report"] for _, _, rows in HOME for x in rows if x["report"]}
 
 
 def state(user, report_id):
@@ -68,7 +73,7 @@ def home(user):
         lines = []
         for x in rows:
             n += 1
-            built, available = state(user, x["report"])
+            built, available = state(user, x["report"] or x["rights_of"])
             lines.append({"n": n, **x, "built": built, "available": available})
         out.append({"key": key, "name": name, "reports": lines})
     return out

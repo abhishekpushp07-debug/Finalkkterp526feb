@@ -1,0 +1,15 @@
+{
+ "home_35": {
+  "n": 35,
+  "report": null,
+  "flow": "checking",
+  "open": "/checking",
+  "counts": "/checking",
+  "name": "Checking",
+  "query": {},
+  "also": [],
+  "rights_of": "checking",
+  "built": true,
+  "available": true
+ }
+}

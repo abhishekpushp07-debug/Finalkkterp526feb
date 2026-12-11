@@ -10,7 +10,9 @@ BOXES = ["discount_value", "gst_percent", *[f"{c}_charge" for c in CHARGES], *[f
 GST_BOXES = ["gst_percent", *[f"{c}_gst_percent" for c in CHARGES]]
 DISCOUNT = [{"id": "flat", "name": "Flat ₹"}, {"id": "percent", "name": "Percent %"}]
 BILL_TYPES = {"subcontractor_bill": "subcontractor", "labour_bill": "labour_contractor", "staff_claim": "staff", "office_expense": "supplier"}
+BUILT_IN = {"subcontractor_bill": "Subcontractor Bill", "labour_bill": "Labour Bill", "staff_claim": "Staff Claim", "office_expense": "Office Expense"}
 NOT_HERE = {"supplier", "tax_office", "lender"}
+OFFICE = "office_expense"   # the website's Office Expense bill: a supplier's office kharcha (not his goods: goods come by Challan)
 
 
 def dec(x):
@@ -60,11 +62,12 @@ async def items(reader, values, kind=None):
     return out
 
 
-async def stages(reader, values):
+async def stages(user: dict, values: dict) -> list[dict]:
+    """The website form's stage list (names only), also for a person without the Work Programme right."""
+    from routers.work_programme import site_stages_dropdown
     if not values.get("site_id"):
         return []
-    data = await reader.maybe(f"/api/work-programme/site-stages-dropdown/{values['site_id']}")   # no Work Programme right: no stages, like the website
-    rows = (data or {}).get("stages") or []
+    rows = (await site_stages_dropdown(values["site_id"], user)).get("stages") or []
     return [{"id": s["id"], "name": s["stage_name"], "default": bool(s.get("is_default"))} for s in rows]
 
 
@@ -109,8 +112,8 @@ PRICING = [field("discount_type", "Discount", "choice", choices=DISCOUNT, defaul
 
 # ── Supplier Challan ──
 
-async def challan_options(reader, values, name):
-    return await (items(reader, values, "material") if name == "items" else stages(reader, values))
+async def challan_options(reader, user: dict, values: dict, name: str) -> list[dict]:
+    return await (items(reader, values, "material") if name == "items" else stages(user, values))
 
 
 def challan_check(v):
@@ -155,32 +158,30 @@ register({
 
 # ── Individual Bill (subcontractor / labour contractor / staff claim / other non-supplier types) ──
 
-async def bill_options(reader, values, name):
-    if name == "bill_types":
+async def bill_options(reader, user: dict, values: dict, name: str) -> list[dict]:
+    if name == "bill_types":   # the website form's list: its built-in types, then the company's own (never supplier / transfer / lender)
         rows = (await reader.get("/api/bill-types")).get("bill_types") or []
-        out = []
-        for bt in rows:
-            pt = bt.get("party_type") or bt.get("party_type_code") or BILL_TYPES.get(bt["code"]) or "supplier"
-            if bt.get("is_active", True) is not False and pt not in NOT_HERE and bt["code"] not in ("supplier_bill", "site_transfer_bill"):
-                out.append({"id": bt["code"], "name": bt.get("label") or bt.get("name") or bt["code"], "party_type": pt})
-        return out
-    return await (items(reader, values) if name == "items" else stages(reader, values))
+        own = [{"id": bt["code"], "name": bt.get("label") or bt.get("name") or bt["code"], "party_type": bt.get("party_type") or bt.get("party_type_code") or "supplier"}
+               for bt in rows if bt.get("is_active", True) is not False and bt["code"] not in (*BUILT_IN, "supplier_bill", "site_transfer_bill")]
+        return [{"id": k, "name": n, "party_type": BILL_TYPES[k]} for k, n in BUILT_IN.items()] + [t for t in own if t["party_type"] not in NOT_HERE]
+    return await (items(reader, values) if name == "items" else stages(user, values))
 
 
 def bill_check(v):
-    if v.get("party_type") in NOT_HERE:
+    if v.get("party_type") in NOT_HERE and not (v.get("bill_type") == OFFICE and v.get("party_type") == "supplier"):
         return ["Supplier ka maal Challan se aata hai: supplier Bill app se nahi banta"] if v.get("party_type") == "supplier" else ["Is party type ka Bill app se nahi banta"]
     return lines_check(v.get("line_items"))
 
 
 async def bill_body(reader, user, v):
-    types = {t["id"]: t for t in await bill_options(reader, v, "bill_types")}
+    types = {t["id"]: t for t in await bill_options(reader, user, v, "bill_types")}
     if v["bill_type"] not in types:
         raise Refuse("Yeh bill type app se nahi banta (supplier ka maal Challan se)")
     p = await party(reader, v["party_id"])
-    if p.get("party_type") in NOT_HERE or p.get("party_type") != v["party_type"]:
+    office = v["bill_type"] == OFFICE and p.get("party_type") == "supplier"
+    if (p.get("party_type") in NOT_HERE and not office) or p.get("party_type") != v["party_type"]:
         raise Refuse("Supplier ka maal Challan se aata hai: supplier Bill app se nahi banta" if p.get("party_type") == "supplier" else "Party is party type ki nahi")
-    default_stage = next((s["id"] for s in await stages(reader, v) if s["default"]), "")
+    default_stage = next((s["id"] for s in await stages(user, v) if s["default"]), "")
     lines = [{**ln, "wp_stage_id": ln["wp_stage_id"] or default_stage} for ln in await resolved_lines(reader, v, None, True)]
     figures = price(v, v["line_items"])
     return {"bill_date": v["bill_date"], "bill_type": v["bill_type"], "site_id": v["site_id"], "party_id": v["party_id"], "party_name": p.get("name", ""),
@@ -206,7 +207,7 @@ register({
     "website": "/bills/new", "path": "/api/bills", "right": "finance.bill.create", "module": "bills",
     "fields": [field("bill_type", "Bill type", "option", True, option="bill_types", about="Chunte hi party type usi ka (option ka party_type)."),
                field("bill_date", "Bill date", "date", True, default="today"), field("site_id", "Site", "list", True, lst="sites"),
-               field("party_type", "Party type", "list", True, lst="party-types", about="Supplier / Tax Office / Lender nahi"),
+               field("party_type", "Party type", "list", True, lst="party-types", about="Supplier / Tax Office / Lender nahi (Supplier sirf Office Expense me)"),
                field("party_id", "Party", "list", True, lst="parties", about="parties list, filter type = party_type"),
                field("due_date", "Due date", "date"), field("supplier_invoice_no", "Party ka bill / invoice no", "text"),
                field("line_items", "Bill ki lines", "lines", True, most=50, columns=[*LINE_COLUMNS[:4], field("tax_percent", "Line tax %", "number", default=0),
