@@ -56,3 +56,4 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 
 ## Status 2026-12-11
 - Phase 1 (13 pockets of /app/plan/plan.md) built and tested in Preview; guide 4.1.0; publish checklist /app/docs/RELEASE_CHECKLIST_JAN2027.md. Owner publishes. Open findings: ROADMAP.md 'Open after Phase 1 build'.
+- 2026-12-11: Client Monthly Summary (Mahine ka saar) on the client portal: one page per month from Current Status, PNG + WhatsApp text share.

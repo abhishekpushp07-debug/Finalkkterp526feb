@@ -84,6 +84,8 @@ function start(){var params=new URLSearchParams(location.search),code=params.get
 function home(){stack=[];app.innerHTML="";if(!me.sites.length){say("Abhi aapki koi site nahi.");return;}
  app.appendChild(el("div",{"class":"note","data-testid":"cp-sites"},["Aapki sites: "+me.sites.map(function(s){return s.name+(s.inactive?" (Band)":"");}).join(", ")]));
  if(!me.groups.length){books(function(){say("Abhi koi report nahi.","Owner ne abhi koi report nahi di.");});return;}
+ if(me.summary)app.appendChild(el("div",{"class":"group"},[el("h2",{text:"Mahine ka saar"}),el("div",{"class":"report","data-testid":"cp-summary-open",on:{click:function(){saar("");}}},
+  [el("div",{},[el("b",{text:"Mahine ka saar (ek page)"}),el("p",{text:"Ek mahine me har site ka kharcha, aaya aur Status: ek image, WhatsApp par bhejne layak."})]),el("span",{"class":"muted",text:"›"})])]));
  me.groups.forEach(function(g){var box=el("div",{"class":"group"},[el("h2",{text:g.name})]);
   g.reports.filter(function(r){return !r.level_of;}).forEach(function(r){box.appendChild(el("div",{"class":"report","data-testid":"cp-report-"+slug(r.id),on:{click:function(){if(!r.paused)open(r.id,{},r.name);}}},
    [el("div",{},[el("b",{text:r.name}),el("p",{text:r.paused?"Yeh report abhi uplabdh nahi.":r.about})]),el("span",{"class":"muted",text:r.paused?"":"›"})]));});app.appendChild(box);});packs();books();}
@@ -93,6 +95,24 @@ function books(none){call("/books").then(function(r){if(!r.books||!r.books.lengt
 function packs(){call("/packs").then(function(r){if(!r.packs||!r.packs.length||stack.length)return;var box=el("div",{"class":"group","data-testid":"cp-packs"},[el("h2",{text:"Monthly packs"})]);
  r.packs.forEach(function(p){box.appendChild(el("div",{"class":"report","data-testid":"cp-pack-"+p.month},[el("div",{},[el("b",{text:p.month_words}),el("p",{text:(p.sites||[]).join(", ")+" · "+(p.reports||[]).length+" reports · PDF"})]),
   el("button",{"class":"primary","data-testid":"cp-pack-download-"+p.month,on:{click:function(){download("/packs/"+encodeURIComponent(p.id)+"/pdf",this);}}},["PDF"])]));});app.appendChild(box);}).catch(function(){});}
+function saar(month){stack=[{id:"summary",q:{},title:"Mahine ka saar"}];app.innerHTML="";app.appendChild(el("div",{"class":"msg"},[el("b",{text:"Khul raha hai..."})]));
+ call("/summary"+query({month:month})).then(function(s){if(stack[0].id!=="summary")return;app.innerHTML="";var bar=nav(stack[0]),file=null,link="https://wa.me/?text="+encodeURIComponent(s.text);
+  var pick=el("select",{"data-testid":"cp-summary-month","aria-label":"Mahina",on:{change:function(){saar(this.value);}}},s.months.map(function(m){var o=el("option",{value:m.id,text:m.words});o.selected=m.id===s.month;return o;}));
+  bar.appendChild(el("div",{style:"min-width:170px"},[pick]));
+  bar.appendChild(el("button",{"class":"primary","data-testid":"cp-summary-share",on:{click:function(){
+   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:s.text,title:"Mahine ka saar"}).catch(function(e){if(!e||e.name!=="AbortError")window.open(link,"_blank","noopener");});return;}
+   window.open(link,"_blank","noopener");}}},["WhatsApp par bhejo"]));
+  bar.appendChild(el("button",{"data-testid":"cp-summary-image",on:{click:function(){download("/summary/image"+query({month:s.month}),this);}}},["Image"]));
+  bar.appendChild(el("button",{"data-testid":"cp-summary-copy",on:{click:function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(s.text):Promise.reject()).then(function(){b.textContent="Copy ho gaya";},function(){prompt("Copy kijiye:",s.text);});}}},["Text copy"]));
+  app.appendChild(el("div",{"class":"card"},[el("h3",{"data-testid":"cp-summary-title",text:"Mahine ka saar · "+s.month_words}),el("div",{"class":"note",text:day(s.from)+" se "+day(s.to)+" · sirf aapki sites · Current Status se, wahi number"})]));
+  app.appendChild(el("div",{"class":"tiles","data-testid":"cp-summary-tiles"},s.tiles.map(function(t){return el("div",{"class":"tile"},[el("div",{"class":"l",text:t.label}),el("div",{"class":"v",text:show(t.value,"money2")})]);})));
+  function cells(r){return s.columns.map(function(c){return el("td",{"class":"n",text:show(r[c.key],"money2")});});}
+  var rows=s.sites.map(function(r,i){return el("tr",{"data-testid":"cp-summary-row-"+i},[el("td",{text:r.name})].concat(cells(r)));});
+  if(s.total)rows.push(el("tr",{"class":"total","data-testid":"cp-summary-total"},[el("td",{text:"Kul · "+s.sites.length+" sites"})].concat(cells(s.total))));
+  var head=el("tr",{},[el("th",{text:"Site"})].concat(s.columns.map(function(c){return el("th",{style:"text-align:right",text:c.label});})));
+  app.appendChild(el("div",{"class":"scroll"},[el("table",{"data-testid":"cp-summary-table"},[el("thead",{},[head]),el("tbody",{},rows)])]));
+  call("/summary/image"+query({month:s.month}),{blob:true}).then(function(r){return r.blob();}).then(function(b){file=new File([b],"saar-"+s.month+".png",{type:"image/png"});}).catch(function(){});
+ }).catch(function(e){if(e.message===ENDED){say(ENDED);return;}app.innerHTML="";nav(stack[0]);app.appendChild(el("div",{"class":"card err","data-testid":"cp-error"},[e.message]));});}
 function band(id){return me.sites.some(function(s){return s.id===id&&s.inactive;});}
 function spec(id){for(var i=0;i<me.groups.length;i++)for(var j=0;j<me.groups[i].reports.length;j++)if(me.groups[i].reports[j].id===id)return me.groups[i].reports[j];return null;}
 function open(id, q, title){stack.push({id:id,q:Object.assign({},q),title:title});load();}

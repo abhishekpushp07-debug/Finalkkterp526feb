@@ -129,7 +129,10 @@ def reports_md():
              "with it. No `reports` = everything the SitePe owner turned On; an empty list = nothing.", "",
              "| # | id | Report | Group | What it shows | Pages inside |", "|---|---|---|---|---|---|"]
     lines += [f"| {i} | `{r['id']}` | {r['name']} | {r['group']} | {r['about']} | {', '.join(r['inside']) or '—'} |" for i, r in enumerate(rows, 1)]
-    lines += ["", "## Role examples (a starting point; your admin decides)", ""]
+    lines += ["", "**Mahine ka saar (one page a month):** comes with `current-status`. A person whose list has Current Status sees it at the top of the",
+              "portal: one month of the client's own sites (Kharcha, Aaya, Status per site and the total), as a phone-size image and a short text,",
+              "with a **WhatsApp par bhejo** button. Same numbers as Current Status for that month; nothing to build on billpe.com.",
+              "", "## Role examples (a starting point; your admin decides)", ""]
     names = {r["id"]: r["name"] for r in rows}
     for role, ids in ready.ROLE_EXAMPLES.items():
         lines.append(f"- **{role}**: " + ("every report (send no `reports`)" if ids == "all" else ", ".join(f"{names[i]} (`{i}`)" for i in ids)))

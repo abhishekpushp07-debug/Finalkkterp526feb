@@ -17,7 +17,7 @@ from fastapi import (
 )
 from fastapi.responses import HTMLResponse, Response
 
-from client_portal import admin, checker, files, masters, views
+from client_portal import admin, checker, files, masters, summary, views
 from client_portal import book as client_book
 from client_portal import logo as client_logo
 from client_portal import pack as client_pack
@@ -251,6 +251,20 @@ async def portal_download(report_id: str, fmt: str, request: Request, user: dict
     await views.note(user, "download", report=report_id, file=fmt.upper(), filters=dict(request.query_params))
     media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" if fmt == "xlsx" else "application/pdf"
     return Response(body, media_type=media, headers={"Content-Disposition": f'attachment; filename="{files.name_of(page, fmt)}"', "Cache-Control": "private, no-store"})
+
+
+@router.get("/v1/summary")
+async def portal_summary(request: Request, month: str = "", user: dict = Depends(client)) -> dict:
+    """Mahine ka saar: one month of the client's own sites from its Current Status (month = YYYY-MM, empty = last month)."""
+    return await summary.summary(request, user, month or None)
+
+
+@router.get("/v1/summary/image")
+async def portal_summary_image(request: Request, month: str = "", user: dict = Depends(client)) -> Response:
+    """The same month as one phone-size PNG, ready for WhatsApp."""
+    page = await summary.summary(request, user, month or None)
+    name = f"{summary.slug(page['portal_name'])}-saar-{page['month']}.png"
+    return Response(summary.image(page), media_type="image/png", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "private, no-store"})
 
 
 @router.get("/v1/packs")

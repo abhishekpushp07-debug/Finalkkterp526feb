@@ -47,6 +47,7 @@ async def me(user):
             groups.append({"key": key, "name": name, "reports": rows})
     return {"portal_name": (client or {}).get("portal_name") or (client or {}).get("name"), "prepared_by": (company or {}).get("name") or "",
             "logo": bool(((client or {}).get("portal") or {}).get("logo")), "read_only": True, "live": True, "downloads": c["downloads"], "staff_name": c["staff_name"], "role": c.get("role") or "", "preview": c["preview"], "guide_version": GUIDE_VERSION,
+            "summary": "current-status" in c["ticks"],   # Mahine ka saar (summary.py) comes from Current Status only
             "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites], "groups": groups}
 
 

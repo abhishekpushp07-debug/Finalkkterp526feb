@@ -9596,6 +9596,16 @@
   "endpoint": "routers.client_portal.portal_book_pdf",
   "note": "Owner rule 2026-12-03 (Client Universal Book): client session only: one of its own books as PDF."
  },
+ "GET /api/client-portal/v1/summary": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_summary",
+  "note": "Owner plan 2026-12-11 (Client Monthly Summary): client session only: one month of its own sites from its own Current Status (same reader, shape and guard), JSON or one PNG for WhatsApp; nothing stored."
+ },
+ "GET /api/client-portal/v1/summary/image": {
+  "kind": "self",
+  "endpoint": "routers.client_portal.portal_summary_image",
+  "note": "Owner plan 2026-12-11 (Client Monthly Summary): client session only: one month of its own sites from its own Current Status (same reader, shape and guard), JSON or one PNG for WhatsApp; nothing stored."
+ },
  "GET /api/client-portal/book/{token}": {
   "kind": "public",
   "endpoint": "routers.client_portal.portal_book_link",
