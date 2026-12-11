@@ -63,7 +63,8 @@ async def items(reader, values, kind=None):
 async def stages(reader, values):
     if not values.get("site_id"):
         return []
-    rows = (await reader.get(f"/api/work-programme/site-stages-dropdown/{values['site_id']}")).get("stages") or []
+    data = await reader.maybe(f"/api/work-programme/site-stages-dropdown/{values['site_id']}")   # no Work Programme right: no stages, like the website
+    rows = (data or {}).get("stages") or []
     return [{"id": s["id"], "name": s["stage_name"], "default": bool(s.get("is_default"))} for s in rows]
 
 
@@ -185,6 +186,7 @@ async def bill_body(reader, user, v):
     return {"bill_date": v["bill_date"], "bill_type": v["bill_type"], "site_id": v["site_id"], "party_id": v["party_id"], "party_name": p.get("name", ""),
             "party_type": v["party_type"], "due_date": v.get("due_date") or "", "supplier_invoice_no": str(v.get("supplier_invoice_no") or ""),
             "remarks": str(v.get("remarks") or ""), **priced(v, figures), "retention_amount": float(v.get("retention_amount") or 0),
+            **({"is_audit": True} if (v.get("withholding_amount") or 0) > 0 else {}),   # website: TDS withheld keeps the bill In Audit
             "withholding_amount": float(v.get("withholding_amount") or 0), "party_bank_account_id": None, "pay_from_bank_account_id": None,
             "challan_refs": [], "confirm_challan_warnings": bool(v.get("confirm_duplicate")), "line_items": lines,
             "subtotal": float(figures["subtotal"]), "tax_amount": float(figures["line_tax"] + figures["gst"]), "total_amount": float(figures["subtotal"])}

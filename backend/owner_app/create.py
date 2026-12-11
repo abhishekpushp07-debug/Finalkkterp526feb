@@ -139,11 +139,11 @@ async def prepare(reader, user, form, values):
     values = {k: v for k, v in values.items() if shows(boxes[k], values)}   # a hidden box is never sent
     errors = [e for e in (wrong_kind(boxes[k], v) for k, v in values.items()) if e] or required_missing(form, values) or form["check"](values)
     if errors:
-        return None, errors
+        return None, errors, values
     try:
-        return await form["build"](reader, user, values), []
+        return await form["build"](reader, user, values), [], values
     except Refuse as refused:
-        return None, [str(refused)]
+        return None, [str(refused)], values
 
 
 def wrapped(app, path):
@@ -154,7 +154,7 @@ def wrapped(app, path):
 async def jaanch(reader, user, key, values, raw=False):
     """The website's own figures and refusals for this entry, without saving it."""
     form = find(user, key)
-    body, errors = await prepare(reader, user, form, values)
+    body, errors, values = await prepare(reader, user, form, values)
     if errors:
         return {"ok": False, "errors": errors, "preview": []}
     if not wrapped(reader.app, form["path"]):
@@ -202,7 +202,7 @@ async def save(reader, user, key, values, save_key):
     form = find(user, key)
     if not save_key or not KEY.match(save_key):
         raise HTTPException(400, "Idempotency-Key header: one new key per filled form (8-100 letters / digits), sent again unchanged on a retry")
-    body, errors = await prepare(reader, user, form, values)
+    body, errors, values = await prepare(reader, user, form, values)
     if errors:
         return {"ok": False, "errors": errors}
     response = await reader.write("POST", form["path"], body, key=f"app:{key}:{save_key}")

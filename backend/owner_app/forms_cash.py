@@ -31,6 +31,8 @@ def kharch_check(v):
 
 async def kharch_body(reader, user, v):
     categories = {c["id"]: c["name"] for c in await kharch_options(reader, v, "categories")}
+    wallet = next((w for w in await kharch_options(reader, v, "wallets") if w["id"] == v["wallet_id"]), {})
+    v["_sees_balance"] = wallet.get("balance") is not None   # the website shows this wallet's balance to this person
     paid_to = str(v["paid_to"]).strip()
     return {"expense_date": v.get("expense_date") or today().isoformat(), "site_id": v["site_id"], "wallet_id": v["wallet_id"], "paid_to": paid_to,
             "kharch_category_id": v["kharch_category_id"], "category": categories.get(v["kharch_category_id"], ""), "description": paid_to,
@@ -42,7 +44,7 @@ def kharch_preview(saved, v):
     wallet = next((s["after"] for s in saved if s["collection"] == "roznamcha_wallets" and s["before"] and s["after"]), None)
     out = [line("Entry number (save par yahi ya agla)", e.get("expense_no"), "text"), line("Rakam", e.get("amount")), line("Category", e.get("category"), "text"),
            line("Kisko", e.get("paid_to"), "text"), line("Wallet", e.get("wallet_name"), "text"), line("Checking", "Unchecked", "text")]
-    if wallet and wallet.get("current_balance") is not None:
+    if wallet and wallet.get("current_balance") is not None and v.get("_sees_balance"):
         out.insert(2, line("Wallet me bachega", wallet["current_balance"]))
     return out
 

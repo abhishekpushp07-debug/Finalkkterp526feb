@@ -231,9 +231,10 @@ async def stock_ledger(ask):
         ask.period = kit.period_words(ask["date_from"] or "shuru", ask["date_to"] or kit.today().isoformat())
     data = await ask.reader.get(LEDGER, ledger_params(ask))
     rows, items = data.get("ledger") or [], data.get("items_summary") or []
+    unit = lambda x: (x or "").strip().lower()   # noqa: E731  the website keeps one balance per item and unit
     moved = {}
     for r in rows:
-        m = moved.setdefault(r["item_id"], [0.0, 0.0])
+        m = moved.setdefault((r["item_id"], unit(r.get("item_unit"))), [0.0, 0.0])
         m[0] += float(r.get("qty_in") or 0)
         m[1] += float(r.get("qty_out") or 0)
     blocks = [] if ask["table"] else [b.tiles([b.tile("Items", data.get("items_count", len(items)), "count"), b.tile("Entries", data.get("total_entries", len(rows)), "count"),
@@ -241,10 +242,10 @@ async def stock_ledger(ask):
                                                b.tile("Out", round(sum(v[1] for v in moved.values()), 4), "count", "red"),
                                                b.tile("Value", kit.paise_sum(rows, "amount") if rows else 0, M)])]
     if ask.wants("items"):
-        lines = [{"item": i.get("item_name"), "unit": i.get("unit"), "opening": i.get("opening_quantity"), "in": round(moved.get(i["item_id"], [0, 0])[0], 4),
-                  "out": round(moved.get(i["item_id"], [0, 0])[1], 4), "closing": i.get("closing_quantity"), "stock": i.get("total_stock"),
+        lines = [{"item": i.get("item_name"), "unit": i.get("unit"), "opening": i.get("opening_quantity"), "in": round(moved.get((i["item_id"], unit(i.get("unit"))), [0, 0])[0], 4),
+                  "out": round(moved.get((i["item_id"], unit(i.get("unit"))), [0, 0])[1], 4), "closing": i.get("closing_quantity"), "stock": i.get("total_stock"),
                   "_open": kit.open_link("stock-ledger", i.get("item_name"), **{k: v for k, v in ask.carry().items() if k not in ("items", "table")}, items=i["item_id"])}
-                 for i in items if moved.get(i["item_id"]) or i.get("opening_quantity") or i.get("closing_quantity")]
+                 for i in items if moved.get((i["item_id"], unit(i.get("unit")))) or i.get("opening_quantity") or i.get("closing_quantity")]
         shown, page = ask.table_page("items", lines)
         block = b.table(f"Item-wise: aaya, gaya, bacha ({len(lines)})", kit.cols(("item", "Item"), ("unit", "Unit"), ("opening", "Opening", "count"), ("in", "In", "count"),
                                                                                   ("out", "Out", "count"), ("closing", "Closing (bacha)", "count"), ("stock", "Aaj ka stock", "count")),

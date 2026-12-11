@@ -42,3 +42,13 @@ Nine-pocket programme implemented in Preview (see CHANGELOG 2026-12-10). Open fr
 
 ### Status 2026-12-10 (b)
 Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TDS per-site/per-Journal sent rules done. Open: see CHANGELOG 2026-12-10 (b).
+
+## Status 2026-12-11 — "धर्म" pipeline v4 Phase 1 (plan /app/plan/plan.md)
+- Built: Home 35 (catalog.home/more), 13 registers (73 reports), Create for 7 types (Jaanch = website save undone; Save with Idempotency-Key),
+  photos (website photo store, 10/entry), Checking (open/30s/confirm/reason/2nd opinion), phone write whitelist, "App se" history badge, Guide 4.0.0 (07-CREATE.md).
+- Details and test data: /app/memory/DHARMA_V4_WORKLOG.md. Tests: backend/tests/owner_app_v4/*.py.
+- Review iteration_16 (29 findings): fixed 303 (bill stages optional), 312 (bill TDS keeps audit), 290 (stock ledger per item+unit), 293 (wallet balance hidden in Jaanch without balance right).
+  Open: 289/294/298 photo rights + race on 10 cap, 301/304/305/306 create-only users blocked by view-protected option lists, 299 Home Checking line -> new /checking flow,
+  291/292 register checks row-level/filters, 295/300/307/308 checking detail depth/action flag/business date/open-on-detail, 296 office expense bill type, 309/310 register filters, 311 row links, 302 exports, 286 checking filters, 287/297 site GST default, 288 form persistence, 275/280 older dashboard.
+- User publishes; nothing deployed by agent.
+

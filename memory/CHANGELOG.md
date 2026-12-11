@@ -1476,3 +1476,8 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Other Income delete guard also reads first_opened_at / opened_by in old audit snapshots.
 - Review iteration_15: FAIL 16; fixed 275, 280, 281, 252. Open: 276/277 (GST default: latest-saved-without-GST and GST-corrected older receipt), 279/282/284 (drilldown modal error/race/export totals), 283 (updating banner after 6 tries), 285 (Dues Book lock across revisions), 278 (gross office interest), indexes 259/260/272, 267 (reversed cash instalment in Milaan).
 - Tests: check_p3_salary_tds.py (A-G), check_net_profit_company_income.py, check_salary_tds*.py pass.
+
+## 2026-12-11 — धर्म pipeline v4 Phase 1
+- Home 35 + 13 registers; Create (7 types) with Jaanch dry-run + idempotent save; photos (10/entry); Checking door; phone write whitelist; audit via=app + "App se" badge; Guide 4.0.0.
+- Review iteration_16: fixed R-BUG-303, 312, 290, 293.
+
