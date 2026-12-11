@@ -153,7 +153,8 @@ async def create_options(key: str, name: str, request: Request, user: dict = Dep
 
 @router.post("/create/{key}/jaanch")
 async def create_check(key: str, request: Request, body: dict = Body(...), user: dict = Depends(person)):
-    return {**stamp(), **await create.jaanch(Reader(request), user, key, body.get("values"), request.query_params.get("raw") == "1")}
+    raw = request.query_params.get("raw") == "1" and bool(user.get("is_owner") or user.get("is_super_admin"))   # R-BUG-313: the trial's documents only for the Owner's proof
+    return {**stamp(), **await create.jaanch(Reader(request), user, key, body.get("values"), raw)}
 
 
 @router.post("/create/{key}")

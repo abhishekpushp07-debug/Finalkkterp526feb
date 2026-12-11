@@ -1178,7 +1178,7 @@ PENDING_LIGHT_KEYS = frozenset((
     "created_at", "created_by", "updated_by", "operator_name", "site_name", "party_name", "challan_no", "bill_no", "payment_no", "expense_no",
     "receipt_no", "advance_no", "reference_no", "ra_bill_no", "cheque_no", "supplier_invoice_no", "company_challan_no", "vehicle_no",
     "company_challan_nos", "system_challan_nos", "vehicle_nos", "grand_total", "total_amount", "amount", "net_amount", "bill_date", "challan_date",
-    "payment_date", "payment_kind", "tds_amount", "source", "agreement_id", "agreement_model", "_date", "expense_date", "receipt_date", "advance_date"))
+    "payment_date", "payment_kind", "tds_amount", "source", "agreement_id", "agreement_model", "_date", "expense_date", "receipt_date", "advance_date", "salary_date"))
 
 
 def _light_entry(e):

@@ -8,7 +8,7 @@ from .create import KEY, can
 from .inner import fail, reason
 
 NUMBER = ("challan_no", "bill_no", "payment_no", "expense_no", "receipt_no", "advance_no", "deal_no", "entry_no", "slip_no", "_ref")
-DATE = ("challan_date", "bill_date", "payment_date", "expense_date", "receipt_date", "advance_date", "deal_date", "entry_date", "_date", "date")
+DATE = ("challan_date", "bill_date", "payment_date", "expense_date", "receipt_date", "advance_date", "deal_date", "entry_date", "salary_date", "_date", "date")
 AMOUNT = ("grand_total", "net_amount", "amount", "amount_received", "bill_amount", "total_amount", "_amount")
 PARTY = ("party_name", "counterparty_name", "paid_to", "staff_name")
 STATUSES = ("checked", "flagged", "rejected")
@@ -40,6 +40,12 @@ FACTS = {
                       ("Received in bank", "bank_label", "text"), ("Cheque amount (to bank)", "net_amount", "money2")),
     "expenses": (("Entry no", "expense_no", "text"), ("Date", "expense_date", "date"), ("Site", "site_name", "text"), ("Kisko / kis par", "paid_to", "text"),
                  ("Category", "category", "text"), ("Wallet", "wallet_name", "text"), ("Amount", "amount", "money2"), ("Description", "description", "text")),
+    "salary_slips": (("Staff", "staff_name", "text"), ("Designation", "designation", "text"), ("Month", "month", "text"), ("Salary date", "salary_date", "date"),
+                     ("Site", "site_name", "text"), ("Gross", "gross", "money2"), ("Deductions", "total_deductions", "money2"),
+                     ("Advance recovery", "advance_recovery_amount", "money2"), ("Net salary", "net_salary", "money2"), ("Paid", "paid_amount", "money2"),
+                     ("Balance", "balance", "money2"), ("Payment status", "payment_status", "text")),
+    "staff_advances": (("Advance no", "advance_no", "text"), ("Date", "advance_date", "date"), ("Staff", "staff_name", "text"), ("Site", "site_name", "text"),
+                       ("Amount", "amount", "money2"), ("Remaining", "remaining_amount", "money2"), ("Purpose", "purpose", "text"), ("Status", "status", "text")),
 }
 ALWAYS = ("amount", "grand_total", "gross_amount", "net_amount")   # shown even at 0, like the website; other zero boxes are left out
 COMMON = (("Remarks", "remarks", "text"), ("Banaya", "created_by_name", "text"), ("Banaya", "operator_name", "text"), ("Kab", "created_at", "datetime"),
@@ -127,12 +133,23 @@ async def entry(reader, user: dict, module: str, entry_id: str) -> dict:
     return await detail(reader, user, module, entry_id)
 
 
+OWN_PAGE = {"salary_slips": "/api/salary-v2/slips/{}", "staff_advances": "/api/staff-advances/{}"}
+
+
+async def read_entry(reader, module: str, entry_id: str, path: str | None) -> dict:
+    """The website's checker detail; a salary slip / staff advance (no such address) = its full row in the waiting list, else its own page."""
+    if path or module not in OWN_PAGE:
+        return await reader.get(path or f"/api/checking/{module}/{entry_id}/detail")
+    rows = (await reader.get("/api/checking/pending", {"module": module, "search": None})).get("entries") or []
+    return next(({"entry": r} for r in rows if r.get("id") == entry_id), None) or await reader.get(OWN_PAGE[module].format(entry_id))
+
+
 async def detail(reader, user: dict, module: str, entry_id: str, clock: dict | None = None, path: str | None = None) -> dict:
     """The whole saved entry the website's checker window shows; `review` = the clock when it was opened (POST .../open), else None."""
-    data = await reader.get(path or f"/api/checking/{module}/{entry_id}/detail")
+    data = await read_entry(reader, module, entry_id, path)
     entry = next((v for v in data.values() if isinstance(v, dict) and v.get("id") == entry_id), None) if isinstance(data, dict) else None
     entry = entry or (data if isinstance(data, dict) and data.get("id") == entry_id else {})
-    edits = (await reader.maybe(f"/api/checking/{module}/{entry_id}/changes") or {}).get("edits") or []
+    edits = [] if module in OWN_PAGE else (await reader.maybe(f"/api/checking/{module}/{entry_id}/changes") or {}).get("edits") or []   # no change list there
     return {"module": module, "id": entry_id, "date": first(entry, DATE), "facts": facts(module, entry, data.get("fields") or []),
             "lines": lines_of(module, entry, data.get("lines") or []), "edits": edits, "own": entry.get("created_by") == user["id"],
             "status": entry.get("checked_status"), "can_decide": can(user, "workflow.checking.approve"), "review": clock, "website": data,

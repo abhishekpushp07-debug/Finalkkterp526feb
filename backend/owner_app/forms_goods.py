@@ -3,7 +3,7 @@ website's /challans/new and /bills/new boxes, rules and words. The money is work
 (Decimal, every figure to the paisa, ROUND_HALF_UP) and the website save checks it again."""
 from decimal import ROUND_HALF_UP, Decimal
 
-from .create import Refuse, doc, field, line, register
+from .create import Refuse, can, doc, field, line, register
 
 CHARGES = ["transport", "labour", "other"]
 BOXES = ["discount_value", "gst_percent", *[f"{c}_charge" for c in CHARGES], *[f"{c}_gst_percent" for c in CHARGES]]
@@ -47,7 +47,7 @@ def priced(v, p):
             "is_audit": any((v.get(b) or 0) > 0 for b in GST_BOXES)}
 
 
-async def items(reader, values, kind=None):
+async def items(reader, values, kind=None, sees=True):
     party = values.get("party_id")
     if not party:
         return []
@@ -58,7 +58,7 @@ async def items(reader, values, kind=None):
         units = [u["symbol"] for u in it.get("valid_units") or []]
         unit = it.get("last_rate_unit") if it.get("last_rate_unit") in units else (units[0] if len(units) == 1 else "")
         out.append({"id": it["id"], "name": it["name"], "category": it.get("category_name") or it.get("category"), "units": units, "unit": unit,
-                    "last_rate": it.get("last_rate"), "service": it.get("category_kind") == "service"})
+                    "last_rate": it.get("last_rate") if sees else None, "service": it.get("category_kind") == "service"})
     return out
 
 
@@ -113,7 +113,7 @@ PRICING = [field("discount_type", "Discount", "choice", choices=DISCOUNT, defaul
 # ── Supplier Challan ──
 
 async def challan_options(reader, user: dict, values: dict, name: str) -> list[dict]:
-    return await (items(reader, values, "material") if name == "items" else stages(user, values))
+    return await (items(reader, values, "material", can(user, "operations.challan.view")) if name == "items" else stages(user, values))
 
 
 def challan_check(v):
@@ -164,7 +164,7 @@ async def bill_options(reader, user: dict, values: dict, name: str) -> list[dict
         own = [{"id": bt["code"], "name": bt.get("label") or bt.get("name") or bt["code"], "party_type": bt.get("party_type") or bt.get("party_type_code") or "supplier"}
                for bt in rows if bt.get("is_active", True) is not False and bt["code"] not in (*BUILT_IN, "supplier_bill", "site_transfer_bill")]
         return [{"id": k, "name": n, "party_type": BILL_TYPES[k]} for k, n in BUILT_IN.items()] + [t for t in own if t["party_type"] not in NOT_HERE]
-    return await (items(reader, values) if name == "items" else stages(user, values))
+    return await (items(reader, values, sees=can(user, "finance.bill.view")) if name == "items" else stages(user, values))
 
 
 def bill_check(v):

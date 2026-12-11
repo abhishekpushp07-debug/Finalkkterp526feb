@@ -6,7 +6,7 @@ Naye namoone: `samples/` me jin files ke naam neeche likhe hain (sab test compan
 ## 1. Create bina View haq ke (naam hi naam)
 
 - Jis ke paas sirf **Create** haq hai (View nahi), woh bhi form khol kar bhar sakta hai, Jaanch chala sakta hai aur Save kar sakta hai — saaton form me.
-- `GET /create/{type}/options/{name}` aise person ko sirf **naam** deta hai: party, site, wallet, item, unit, category, deal. Rakam ke box (`balance`, `payable_now`, deal ka baaki) **`null`** aate hain; `text` me bhi koi rakam nahi.
+- `GET /create/{type}/options/{name}` aise person ko sirf **naam** deta hai: party, site, wallet, item, unit, category, deal. Rakam ke box (`balance`, `payable_now`, deal ka baaki, item ka pichhla rate `last_rate`) **`null`** aate hain; `text` me bhi koi rakam nahi.
   View haq wale ko pehle jaisa hi (rakam ke saath). App `null` ko "—" ya khaali dikhaye, kabhi `0` nahi.
 - Jaanch ka jawab us entry ke **apne** number dikhata hai (rakam, GST, TDS, net) aur website ke error. Wallet ka bacha hua paisa ("Wallet me bachega") sirf use jo website par wallet ka balance dekh sakta hai.
 - Govt Receipt: `options/site_gst?site_id=...` site ki **pichhli SAVED** receipt (GST wali) ka tareeka + % deta hai — Create-only ko bhi (yeh % hai, rakam nahi).
@@ -36,6 +36,7 @@ Naye namoone: `samples/` me jin files ke naam neeche likhe hain (sab test compan
 - Entry kholna = **`POST /checking/{module}/{id}/open`** `{"session_id": "<is parde ka id>"}`: isi se website ki 30 second ki review ghadi shuru hoti hai aur usi jawab me poori entry aati hai
   (`remaining_seconds`, `min_review_seconds`, `opened_at` + `facts`, `lines`, `photos`, `edits`, `website`). `GET /checking/{module}/{id}` sirf dobara padhna hai (ghadi nahi chalti) — entry kholne ke liye ise mat use kijiye.
 - `facts` = website ke checker window jaisi poori entry (receipt ki har katauti, payment ka TDS / bank / kind, bill ke challan …), `date` = entry ki tareekh.
+- Salary slip aur Staff advance bhi isi tarah khulte hain (`facts`: staff, month / tareekh, gross, net, paid, balance ya advance, remaining).
 - Faisla pehle jaisa: `POST /checking/{module}/{id}` `{"status": "checked|flagged|rejected", "reason": "...", "confirmed": true}` + header `Idempotency-Key`.
 - Namoone: `checking-list.filtered.json`, `checking-entry.json`.
 

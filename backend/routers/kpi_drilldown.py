@@ -14,7 +14,7 @@ Response schema:
   "period": { "from", "to" }
 }
 """
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional
 from datetime import datetime, timezone, timedelta, date
 from collections import defaultdict
@@ -57,6 +57,9 @@ def _status(billed, paid):
 # UNIVERSAL DRILLDOWN ENDPOINT
 # ══════════════════════════════════════════════════════════════════
 
+COMPANY_WIDE = {"dues_by_type", "finance_fd", "finance_bg"}   # not split by site: never for a site-limited person
+
+
 @router.get("/kpi-drilldown")
 async def kpi_drilldown(
     user: dict = Depends(get_current_user),
@@ -74,9 +77,14 @@ async def kpi_drilldown(
     dt_dt = _parse_date(date_to)
     df = df_dt.strftime("%Y-%m-%d") if df_dt else "2000-01-01"
     dt = dt_dt.strftime("%Y-%m-%d") if dt_dt else "2099-12-31"
-    s_filter = [s.strip() for s in site_ids.split(",")] if site_ids else None
+    s_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
+    mine = None if user.get("is_owner") or user.get("is_admin") or user.get("is_super_admin") else set(user.get("assigned_site_ids") or []) or None
+    if mine is not None:   # R-BUG-319: a site-limited person reads only his own sites, like the Insights page
+        if (s_filter and not set(s_filter) <= mine) or type in COMPANY_WIDE:
+            raise HTTPException(403, "Yeh site aapke haq me nahi" if type not in COMPANY_WIDE else "Yeh poori company ka hisaab hai: site wale haq me nahi")
+        s_filter = s_filter or sorted(mine)
 
-    sites = await _active_sites(cid)
+    sites = [s for s in await _active_sites(cid) if mine is None or s["id"] in mine]
     site_map = {s["id"]: s["name"] for s in sites}
     site_list = [{"id": s["id"], "name": s["name"]} for s in sites]
 

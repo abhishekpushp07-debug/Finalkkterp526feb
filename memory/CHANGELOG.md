@@ -1481,3 +1481,9 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Home 35 + 13 registers; Create (7 types) with Jaanch dry-run + idempotent save; photos (10/entry); Checking door; phone write whitelist; audit via=app + "App se" badge; Guide 4.0.0.
 - Review iteration_16: fixed R-BUG-303, 312, 290, 293.
 
+
+## 2026-12-11 — Phase 1 plan (13 pockets) built in Preview
+- Pipeline A (धर्म): Create without View (names-only options incl. item last_rate null, Jaanch own figures), photos by Create right (own-only without View, exactly 10), Home line 35 = Checking flow, Checking filters/business date/open = clock + full detail (salary slips + staff advances now open), registers: website filters (income-sources list, salary payouts by staff), row → entry links (`GET /entries/{module}/{id}`), Excel/PDF (`/reports/{id}/files/{fmt}`), row-by-row Report check with screen filters, office_expense bill type. Guide 4.1.0 (`docs/owner-app/08-CHANGES-4.1.md`, fresh samples).
+- Pipeline B (billpe): party reports were 403 for clients (process-only inner mark differed in the heavy-report helper) → mark shared via process env (owner_app/phone.py); empty type/party levels give a note page; Universal-Book-only page shows books; Run check message counts untested reports; indexes; guide `06-JANUARY-HANDOVER.md`. Run check on TEST billpe Preview Client: sab theek, 14/14 tested.
+- Pipeline C: Jaanch safety proven (test_reports/safety_net/jaanch_proof_v41.json) — Jaanch kept. KPI drilldowns GST/TDS/Retention/Other now include reversal lines (= KPI); site-limited persons limited to own sites in kpi-drilldown (company-wide types refused). CORS exposes X-Company-Revision etc.; showcase newest-request guard. Raw Jaanch journal only for Owner/Super Admin. Publish checklist: docs/RELEASE_CHECKLIST_JAN2027.md.
+- Testing: iteration_17 (18 findings): fixed R-BUG-313, 315, 316, 319; others listed in ROADMAP.

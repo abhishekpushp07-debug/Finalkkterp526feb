@@ -52,3 +52,7 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   291/292 register checks row-level/filters, 295/300/307/308 checking detail depth/action flag/business date/open-on-detail, 296 office expense bill type, 309/310 register filters, 311 row links, 302 exports, 286 checking filters, 287/297 site GST default, 288 form persistence, 275/280 older dashboard.
 - User publishes; nothing deployed by agent.
 
+
+
+## Status 2026-12-11
+- Phase 1 (13 pockets of /app/plan/plan.md) built and tested in Preview; guide 4.1.0; publish checklist /app/docs/RELEASE_CHECKLIST_JAN2027.md. Owner publishes. Open findings: ROADMAP.md 'Open after Phase 1 build'.
