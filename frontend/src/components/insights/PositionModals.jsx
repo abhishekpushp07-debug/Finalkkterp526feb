@@ -78,7 +78,7 @@ const Sheet = ({ prefix, icon, title, subtitle, gradient, color, onClose, dates,
     <div className="dd-scroll">
       {report.loading && !report.data && <Spinner color={color} testId={`${prefix}-loading`} />}
       {!report.loading && !report.data && <BodyNote testId={`${prefix}-error`} color="#dc2626">{LOAD_ERROR}</BodyNote>}
-      {report.data && <div className="dd-body" style={{ minWidth: POS_MIN_WIDTH }}>{children()}</div>}
+      {report.data && <div className="dd-body" style={{ minWidth: POS_MIN_WIDTH, ...(report.updating ? { opacity: 0.6, pointerEvents: 'none' } : {}) }}>{children()}</div>}
     </div>
   </ModalShell>
 );

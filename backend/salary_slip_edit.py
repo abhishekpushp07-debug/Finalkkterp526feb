@@ -109,8 +109,12 @@ def _put(rows: list, code: str, row: dict | None, at: int | None = None, cut: bo
     return rows[:at] + [row] + rows[at:] if at is not None else rows + [row]
 
 
-def named_lines(lines: List[NamedLine]) -> tuple[list, list]:
-    seen, adds, cuts = set(), [], []
+def _fixed_named(row: dict, code: str) -> bool:
+    return kind(row) == code and row.get("type") != "pct_of_basic"
+
+
+def named_lines(lines: List[NamedLine], kept: set) -> tuple[list, list]:
+    seen, adds, cuts = set(kept), [], []
     for line in lines:
         name = " ".join(line.name.split())
         if name.lower() in RESERVED | {"bonus / incentive", "penalty / fine", "leave cut"} or name.lower() in seen:
@@ -139,10 +143,11 @@ def edited_lines(slip: dict, req: SlipEdit) -> tuple[list, list, dict | None]:
         deductions = _put(deductions, "penalty", _maybe(req.penalty, "Penalty / Fine", "penalty"), cut=True)
     if req.salary_tds is not None:
         deductions = _put(deductions, "salary_tds", _maybe(req.salary_tds, "Salary TDS", "salary_tds"), cut=True)
-    if req.lines is not None:
-        adds, cuts = named_lines(req.lines)
-        earnings = [r for r in earnings if kind(r) != "other_add"] + adds
-        deductions = [r for r in deductions if kind(r) != "other_cut"]
+    if req.lines is not None:   # percent-of-basic lines (e.g. a 10% allowance) are not named lines: they stay and follow Basic
+        kept = {str(r.get("name", "")).strip().lower() for r in earnings + deductions if r.get("type") == "pct_of_basic"}
+        adds, cuts = named_lines(req.lines, kept)
+        earnings = [r for r in earnings if not _fixed_named(r, "other_add")] + adds
+        deductions = [r for r in deductions if not _fixed_named(r, "other_cut")]
         for row in cuts:
             deductions = _before_recovery(deductions, row)
     if earnings == (slip.get("earnings") or []) and deductions == (slip.get("deductions") or []):

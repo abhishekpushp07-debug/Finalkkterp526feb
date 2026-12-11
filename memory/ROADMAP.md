@@ -209,3 +209,11 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - Index review (200 MB indexes for 245 MB data); split the biggest files when next touched (transactions.py, CompanyReportPage.js, SalaryModulePage.js).
 - Bank account form two-column squeeze on phone; legacy KPI detail popup as a full page.
 - Salary plan Phase 2 items: haazri salary, pay many staff with a bank file, slip PDF / WhatsApp.
+
+## Open after review iteration_18 (2026-12-11, salary phase)
+- R-BUG-327/328/342 night slip maker: runs outside the salary command lock/journal and revision (overlap with a manual Payroll Run at 2:30 AM could double a slip; dashboard revision not bumped).
+- R-BUG-343 CA Tally: a cancelled (rejected) slip whose TDS journal was already sent drops that journal + its reversal from export (tds_cuts filters rejected slips).
+- R-BUG-337 auto slips carry no advance recovery (Staff Master has no saved recovery option); R-BUG-336 missing-slip check uses created_at when joining date is empty.
+- R-BUG-333/335 party-bank picker API under Party View only (full numbers to party-view users; salary users without Party View see an empty picker); R-BUG-340 old salary payouts without staff_party_id show no fallback account.
+- R-BUG-345 employer PF/ESI stay 0 after editing a zero-basic slip back; R-BUG-344 Staff edit 'Naya' bank account saves before the form; R-BUG-332 no-slip 'Slip banaiye' does not return to the payment.
+- R-BUG-279/282 KPI drill failed/overlapping loads; R-BUG-319 Bill Efficiency site scope; R-BUG-339 index (company_id, month, staff_id); billpe summary R-BUG-325/330/331/338.

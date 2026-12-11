@@ -4,7 +4,9 @@ const NAMES = { basic: 'basic', hra: 'hra', bonus: 'bonus', penalty: 'penalty' }
 export const kindOf = row => row.code || NAMES[String(row.name || '').trim().toLowerCase()] || null;
 export const monthDays = month => { const [y, m] = month.split('-').map(Number); return new Date(y, m, 0).getDate(); };
 const amountOf = (slip, kind) => [...(slip.earnings || []), ...(slip.deductions || [])].find(r => kindOf(r) === kind)?.amount || '';
-const namedOf = slip => [...(slip.earnings || []), ...(slip.deductions || [])].filter(r => ['other_add', 'other_cut'].includes(kindOf(r)))
+// A percent-of-basic line (e.g. a 10% allowance) is not a named line: it stays and follows Basic.
+const named = (r, kind) => kindOf(r) === kind && r.type !== 'pct_of_basic';
+const namedOf = slip => [...(slip.earnings || []), ...(slip.deductions || [])].filter(r => named(r, 'other_add') || named(r, 'other_cut'))
   .map(r => ({ name: r.name, effect: kindOf(r) === 'other_cut' ? 'cut' : 'add', amount: r.amount }));
 
 export const startOf = slip => {
@@ -48,8 +50,8 @@ export const previewOf = (slip, was, form) => {
   });
   if (linesChanged(was, form)) {
     const lines = cleanLines(form.lines);
-    earnings = [...earnings.filter(r => kindOf(r) !== 'other_add'), ...lines.filter(l => l.effect === 'add')];
-    deductions = [...deductions.filter(r => kindOf(r) !== 'other_cut'), ...lines.filter(l => l.effect === 'cut')];
+    earnings = [...earnings.filter(r => !named(r, 'other_add')), ...lines.filter(l => l.effect === 'add')];
+    deductions = [...deductions.filter(r => !named(r, 'other_cut')), ...lines.filter(l => l.effect === 'cut')];
   }
   const gross = r2(earnings.reduce((t, r) => t + (r.amount || 0), 0)), cut = r2(deductions.reduce((t, r) => t + (r.amount || 0), 0));
   return { gross, cut, net: r2(gross - cut) };

@@ -730,7 +730,8 @@ async def list_payments(month: Optional[str] = None, staff_id: Optional[str] = N
                  {"$limit": limit}, {"$project": {"_id": 0}}]}}]
     result = (await db.salary_payments.aggregate(pipeline, maxTimeMS=10000).to_list(1))[0]
     total = result["count"][0]["total"] if result["count"] else 0
-    payments = result["rows"]
+    from party_banks import masked
+    payments = masked(result["rows"])
     return {"payments": payments, "total": total, "page": page}
 
 

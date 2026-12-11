@@ -120,7 +120,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
         {eb && <>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
             <p data-testid="expense-aggregate-count" style={{ fontSize: 14, fontWeight: 700, color: '#475569', margin: 0 }}>{heads.length} expense heads</p>
-            <ExportButtons testId="expense-aggregate-export" onExport={exportFile} />
+            <ExportButtons testId="expense-aggregate-export" disabled={fetched.loading} onExport={exportFile} />
           </div>
           <div className="dd-cards">{heads.map(head => <HeadCard key={head.key} head={head} pct={pct(head.value)} />)}</div>
           <div style={{ borderRadius: 16, background: '#0f172a', padding: '16px 18px', border: '2px solid #1e293b', marginTop: 12 }}>

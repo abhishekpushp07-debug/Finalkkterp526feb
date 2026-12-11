@@ -727,7 +727,7 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
         payment["party_name"] = party_map.get(payment.get("party_id"))
         if payment.get("bank_account_id"):
             payment["bank_name"] = bank_map.get(payment["bank_account_id"])
-    return {"payments": payments, **meta}
+    return {"payments": party_banks.masked(payments), **meta}
 
 @router.get("/payments/{payment_id}")
 async def get_payment(payment_id: str, user: dict = Depends(require_permission("payment_view"))):

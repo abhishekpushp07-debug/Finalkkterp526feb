@@ -22,7 +22,8 @@ async def create_linked_payment(request, user):
         from routers.salary_v2 import create_salary_payment, SalaryPaymentRequest
         result = await create_salary_payment(SalaryPaymentRequest(slip_id=slip["id"], amount=request.amount,
             payment_date=request.payment_date, payment_mode="cash" if request.is_cash else "bank",
-            bank_account_id=bank_id, remarks=request.remarks), user)
+            bank_account_id=bank_id, remarks=request.remarks,
+            party_bank_account_id=None if request.is_cash else request.party_bank_account_id), user)
         source_key = "source_salary_payment_id"
     else:
         check(user, "loan_manage")

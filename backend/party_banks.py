@@ -95,6 +95,15 @@ async def payee_of(db: Any, company_id: str, doc: dict, party_id: str | None) ->
     return {**{key: main.get(key) for key in COPIED}, "fallback": FALLBACK} if main else None
 
 
+def masked(rows: list) -> list:
+    """Lists keep only the last 4 digits of the payee account; the full number is only on the entry's own detail."""
+    for row in rows:
+        bank = row.get("party_bank")
+        if isinstance(bank, dict) and bank.get("account_no"):
+            row["party_bank"] = {**bank, "account_no": f"••{str(bank['account_no'])[-4:]}"}
+    return rows
+
+
 def payee_text(bank: dict) -> str:
     """Banking name · bank · full account · IFSC (only on the entry's own detail; lists keep the last 4 digits)."""
     return " · ".join(x for x in (bank.get("banking_name"), bank.get("bank_name"), bank.get("account_no") and f"A/c {bank['account_no']}",
