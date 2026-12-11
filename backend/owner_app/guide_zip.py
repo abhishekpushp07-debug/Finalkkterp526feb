@@ -14,7 +14,7 @@ START_HERE = f"""# START HERE — "धर्म" owner app ka guide
 
 Pipeline: `{PIPELINE}` · Guide version: **{GUIDE_VERSION}**
 
-Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App sirf padhta hai; website (SitePe) hi entry ki jagah hai.
+Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App reports padhta hai, aur v4 se website ke apne save se 7 entry (photo ke saath) aur Checking karta hai.
 
 ## Padhne ka kram
 
@@ -23,8 +23,9 @@ Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App
 3. `01-PIPELINE.md` — har pata, jawab ka dhaancha, number likhne ka dhang (`kind`), error.
 4. `02-REPORTS.md` aur `03-GLOBAL-LISTS.md` — har report aur har list.
 5. `04-MILAAN.md` — pipeline ka number = website ka number (Report check).
-6. `06-FINDINGS.md` aur `CHANGELOG.md` — faisle aur badlav.
-7. `samples/` — asli jawab ke namoone (sirf test company).
+6. `07-CREATE.md` — 7 Create form ke box (§11-13 `01-PIPELINE.md` ke saath).
+7. `06-FINDINGS.md` aur `CHANGELOG.md` — faisle aur badlav.
+8. `samples/` — asli jawab ke namoone (sirf test company).
 
 ## Guide update ka niyam
 
@@ -34,8 +35,9 @@ Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App
 
 ## Is version ki khaas baat
 
-- Har rakam paise tak (`money2`, jaise `₹8.49`, `₹1,23,456.75`). "Lakh" / "Cr" jaisa chhota roop kahin nahi.
-- Website par Unlink, Cancel aur Unlink all ek bade Yes / No box ke baad hi hote hain.
+- Home = 35 report (`/catalog` ka `home`), baaki "Aur reports"; 13 naye register.
+- Create (7 entry): pehle Jaanch, phir Save; save key dobara = wahi ek entry. Photo 10 tak, phone par chhoti karke. Checking: 30 second, confirm, reason.
+- App se edit / delete / cancel / Settings nahi; supplier ka maal sirf Challan se.
 
 Is guide me koi PIN, code, phone number ya asli company ka data nahi hai.
 """

@@ -1,6 +1,6 @@
 """Writes the generated parts of the App Agent guide (docs/owner-app) from the pipeline's own report list, so the guide can never drift from the code.
 
-    python tools/owner_app_guide.py                      # 02-REPORTS.md and 03-GLOBAL-LISTS.md from the registry
+    python tools/owner_app_guide.py                      # 02-REPORTS.md, 03-GLOBAL-LISTS.md and 07-CREATE.md from the registry / forms
     python tools/owner_app_guide.py --live BASE TOKENS   # also: Report check in the test companies (04-MILAAN.md) and real sample answers (samples/)
 
 TOKENS is a JSON file {"name of the test sign-in": "token"} kept outside the repo. Nothing secret is written to the guide."""
@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from owner_app import GUIDE_VERSION, PIPELINE, lists, registry
+from owner_app import GUIDE_VERSION, PIPELINE, create, forms, home, lists, registry  # noqa: F401 (forms registers the 7 Create forms)
 
 OUT = ROOT.parent / "docs" / "owner-app"
 DOOR = "/api/owner-app/v1"
@@ -73,7 +73,8 @@ def report_md(spec, results):
              f"7. **Kya samajhna hai:** {spec['understand']}",
              f"8. **Global lists aur levels:** levels: {' → '.join(spec['levels'])}." + (f" {spec['lists_note']}" if spec.get("lists_note") else ""), *[f"   {x}" for x in list_lines(spec)]]
     if proof:
-        lines.append("9. **Number ka milaan:** " + "; ".join(f"{name}: {ok}/{total} check OK" for name, ok, total in proof) + f" ({results.get('_day', '')}). Poora saboot: `04-MILAAN.md`.")
+        day = proof[0][3] if len(proof[0]) > 3 else results.get("_day", "")   # a v4 register keeps the day of its own check
+        lines.append("9. **Number ka milaan:** " + "; ".join(f"{x[0]}: {x[1]}/{x[2]} check OK" for x in proof) + f" ({day}). Poora saboot: `04-MILAAN.md`.")
     else:
         lines.append("9. **Number ka milaan:** " + ("is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`)." if built else "pipeline banne par."))
     lines += [f"10. **Error check:** {spec['errors']} Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur \"Try again\" dikhata hai, koi number nahi.", ""]
@@ -86,6 +87,7 @@ def reports_md(results):
              f"> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `{PIPELINE}` · guide {GUIDE_VERSION} · {today()}.", "",
              f"Kul {len(registry.REPORTS)} report / level: {len(built)} ki pipeline bani hai, {len(registry.REPORTS) - len(built)} abhi baaki.", "", "## Suchi", "",
              "| Group | Report | id | Phase | Pipeline |", "|---|---|---|---|---|"]
+    lines[-3:-3] = home_md()
     for key, name in registry.GROUPS:
         for spec in registry.REPORTS.values():
             if spec["group"] == key:
@@ -97,6 +99,55 @@ def reports_md(results):
             lines += [f"## {name}", ""]
             for spec in specs:
                 lines += report_md(spec, results)
+    return "\n".join(lines) + "\n"
+
+
+def home_md():
+    """Pipeline v4: the app's Home = these 35 lines in this order (GET /catalog → `home`); every other report under "Aur reports" (`more`)."""
+    out = ["## Home (app ka pehla report parda)", "", f"`GET {DOOR}/catalog` ka `home`: {len(home.ON_HOME)} report, 4 group, owner ke kram me. Baaki har bani report `more`"
+           " (\"Aur reports\") me. Line par `query` = report kholte waqt pehle se laga filter; `also` = usi report ka doosra button.", "",
+           "| # | Group | Line | Report id | Pehla filter |", "|---:|---|---|---|---|"]
+    n = 0
+    for _, group, rows in home.HOME:
+        for row in rows:
+            n += 1
+            start = ", ".join(f"`{k}={v}`" for k, v in row["query"].items()) or "—"
+            extra = "".join(f" · aur: {a['name']}" for a in row["also"])
+            out.append(f"| {n} | {group} | {row['name']}{extra} | `{row['report']}` | {start} |")
+    return [*out, ""]
+
+
+FIELD_KIND = {"text": "likha hua", "money": "rupees (2 decimal tak)", "number": "number", "date": "tareekh YYYY-MM-DD", "choice": "diye gaye me se ek",
+              "list": "global list se id", "option": "is form ki apni list se id", "lines": "lines (har line ek {box: value})", "flag": "haan / na (true / false)"}
+
+
+def box_rows(fields, prefix=""):
+    rows = []
+    for f in fields:
+        where = f"global list `{f['list']}`" if f.get("list") else f"`options/{f['option']}`" if f.get("option") else \
+            ", ".join(f"`{c['id']}` ({c['name']})" for c in f["choices"]) if f.get("choices") else "—"
+        when = f.get("when")
+        rules = when if isinstance(when, list) else [when] if when else []
+        shown = "; ".join(f"`{r['field']}` {'me' if 'in' in r else 'me nahi'}: {', '.join(r.get('in') or r.get('not_in'))}" for r in rules) or "hamesha"
+        many = f" (zyada se zyada {f['most']})" if f.get("most") else ""
+        start = "" if f.get("default") is None else f"`{json.dumps(f['default'])}`"
+        rows.append(f"| `{prefix}{f['key']}` | {f['label']} | {FIELD_KIND[f['kind']]}{many} | {'haan' if f['required'] else '—'} | {where} | {shown} | {start} | {f.get('about') or ''} |")
+        if f["kind"] == "lines":
+            rows += box_rows(f["columns"], f"{f['key']}[].")
+    return rows
+
+
+def create_md():
+    lines = ["# 07 — Create: 7 entry ke form (apne-aap banti hai)", "",
+             f"> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ke apne forms se. Haath se mat badlo. Pipeline `{PIPELINE}` · guide {GUIDE_VERSION} · {today()}.", "",
+             "Har form ka dhaancha `GET " + DOOR + "/create/{type}` se bhi milta hai (yahi boxes). Kaam ka tareeka, Jaanch, save key, photo aur Checking: `01-PIPELINE.md` §11-13"
+             " aur `05-APP-RULES.md` §8.", "", "| type | naam | website ka form | website ka save address | haq (website wala) | photo module |", "|---|---|---|---|---|---|"]
+    lines += [f"| `{k}` | {f['name']} | {f['website']} | `POST {f['path']}` | `{f['right']}` | `{f['module']}` |" for k, f in create.TYPES.items()]
+    for k, f in create.TYPES.items():
+        lines += ["", f"## {f['name']} (`{k}`)", "", f.get("about") or "", "", f"- Form: `GET {DOOR}/create/{k}` · lists: " +
+                  (", ".join(f"`GET {DOOR}/create/{k}/options/{n}`" for n in sorted(create.option_names(f))) or "—"),
+                  f"- Jaanch: `POST {DOOR}/create/{k}/jaanch` `{{\"values\": {{...}}}}` · Save: `POST {DOOR}/create/{k}` (header `Idempotency-Key`)", "",
+                  "| box | naam | kaisa | zaroori | kahan se | kab dikhe | pehle se | note |", "|---|---|---|---|---|---|---|---|", *box_rows(f["fields"])]
     return "\n".join(lines) + "\n"
 
 
@@ -253,6 +304,7 @@ def main():
     results = live(sys.argv[2], sys.argv[3]) if len(sys.argv) > 3 and sys.argv[1] == "--live" else json.loads(saved.read_text()) if saved.exists() else {}
     (OUT / "02-REPORTS.md").write_text(reports_md(results))
     (OUT / "03-GLOBAL-LISTS.md").write_text(lists_md())
+    (OUT / "07-CREATE.md").write_text(create_md())
     print("guide written:", OUT, "| reports:", len(registry.REPORTS), "| built:", sum(1 for s in registry.REPORTS.values() if s.get("read")))
 
 

@@ -48,7 +48,8 @@ export const AuditTimeline = ({ events, names = {}, single = false, canJump = tr
     return <article key={e.id} className="py-4 space-y-3" data-testid={`audit-event-${e.id}`}>
       <header className="space-y-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <p className="text-sm font-semibold break-words" data-testid={`audit-line-${e.id}`}>{e.user_name || 'System'} · {actionWord(e.action)} · {moduleName(e.module_name)}{name && ` · ${name}`}</p>
+          <p className="text-sm font-semibold break-words" data-testid={`audit-line-${e.id}`}>{e.user_name || 'System'} · {actionWord(e.action)} · {moduleName(e.module_name)}{name && ` · ${name}`}
+            {e.via === 'app' && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800" data-testid={`audit-via-app-${e.id}`}>App se</span>}</p>
           {jump && <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs text-teal-700" data-testid={`audit-show-in-list-${e.id}`} onClick={() => { jump(); onLeave?.(); }}><ListChecks size={13} className="mr-1" />Show in list</Button>}
         </div>
         <p className="text-xs text-slate-500" data-testid={`audit-when-${e.id}`}>{when(e.created_at)}</p>

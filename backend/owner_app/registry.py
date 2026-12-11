@@ -12,6 +12,8 @@ from . import (
     r_ledgers,
     r_p2,
     r_pc,
+    r_registers,
+    r_registers2,
     r_status,
     r_subcontract,
     r_tracking,
@@ -22,8 +24,8 @@ from .kit import Ask
 
 GROUPS = [("current-status", "Current Status"), ("total-party-dues", "Total Party Dues"), ("company-insights", "Company Insights"),
           ("universal-report", "Universal Report"), ("books", "Books"), ("ledgers", "Individual ledgers"), ("p2", "P2 reports"), ("pc", "PC reports"), ("subcontract", "Subcontract"), ("work-programme", "Work Programme"),
-          ("govt-money", "Government money"), ("employee-tracking", "Employee tracking"), ("global-history", "Global history"), ("checking", "Checking dashboard")]
-MODULES = (r_status, r_dues, r_insights, universal, r_books, r_ledgers, r_p2, r_pc, r_subcontract, r_wp, r_govt, r_tracking, r_history, r_checking)
+          ("govt-money", "Government money"), ("employee-tracking", "Employee tracking"), ("global-history", "Global history"), ("checking", "Checking dashboard"), ("registers", "Registers")]
+MODULES = (r_status, r_dues, r_insights, universal, r_books, r_ledgers, r_p2, r_pc, r_subcontract, r_wp, r_govt, r_tracking, r_history, r_checking, r_registers, r_registers2)
 REPORTS = {spec["id"]: spec for module in MODULES for spec in module.REPORTS}
 REPORTS.update({spec["id"]: spec for spec in planned.REPORTS if spec["id"] not in REPORTS})   # not built yet: in the guide, not in the app
 PHASE = {"current-status": 1, "total-party-dues": 1}   # every other group is Phase 2

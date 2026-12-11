@@ -1,0 +1,131 @@
+"""Pipeline v4: what the 13 new registers share. Every figure is the website address's own; the app only draws it."""
+from . import kit, views
+from .kit import F, b
+
+M = "money2"
+DR = "/api/detailed-reports"
+MOST = 200   # the website's own largest page
+CHECK_CHOICES = [{"id": "checked", "name": "Checked"}, {"id": "unchecked", "name": "Unchecked"}]
+
+SITES = F("sites", "Sites", "multi", "sites", "Koi site na chuno = aapki sab sites (website jaisa).")
+SITE = F("site", "Site", "one", "sites", "Khaali = aapki sab sites.")
+FROM_FY = F("date_from", "From", "date", about="Khaali = is financial year ki 1 April (website ka 'This FY').")
+FROM_MONTH = F("date_from", "From", "date", about="Khaali = is mahine ki 1 taarikh (website ka 'Is mahine').")
+TO = F("date_to", "To", "date", about="Khaali = aaj.")
+CHECKED = F("checked", "Checking", "choice", choices=CHECK_CHOICES, about="Khaali = sab (website ka 'all').")
+KEYWORD = F("keyword", "Search", "text", about="Website ka apna search box (number, party, remarks).")
+AMOUNTS = [F("amount_min", "Amount from", "number"), F("amount_max", "Amount up to", "number")]
+PARTIES = F("parties", "Individuals", "multi", "parties", "Khaali = sab.")
+PAGE = [F("offset", "Rows to skip", "number", hidden=True), F("limit", "Rows per page (100, sabse zyada 200)", "number", hidden=True)]
+
+
+def period(ask, start="fy"):
+    """The register's dates: the website's own default when left empty."""
+    day = kit.today()
+    first = kit.fy_start(day) if start == "fy" else day.replace(day=1)
+    out = ask["date_from"] or first.isoformat(), ask["date_to"] or day.isoformat()
+    ask.period = kit.period_words(*out)
+    return out
+
+
+def checking_word(value):
+    return {"checked": "Checked", "flagged": "2nd Opinion", "rejected": "Rejected"}.get(value, "Unchecked")
+
+
+async def cards(ask, path, params, own=True):
+    """One page of a card register (the website pages it itself: 1-200 a page). own=False: another table of the report is being paged, this one stays on page 1."""
+    limit = max(1, min(int(ask.chosen.get("limit") or kit.PAGE), MOST))
+    number = max(0, int(ask.chosen.get("offset") or 0)) // limit + 1 if own else 1
+    data = await ask.reader.get(path, {**params, "page": number, "limit": limit})
+    return data, {"offset": (number - 1) * limit, "limit": limit, "total": data["total"], "more": number < data["pages"], "search": ""}
+
+
+async def every_card(reader, path, params):
+    """Report check: every card of the register, page by page (the website's own pages)."""
+    rows, number = [], 1
+    while True:
+        data = await reader.get(path, {**params, "page": number, "limit": MOST})
+        rows += data["cards"]
+        if number >= data["pages"] or number >= 200:
+            return data, rows
+        number += 1
+
+
+def facts(card):
+    """The website's cardFacts: number, date, amount (minus = reversal / refund), party, site, type, bank."""
+    pick = lambda *keys: next((card[k] for k in keys if card.get(k)), "")  # noqa: E731
+    ref = (card.get("source_type") == "bill" and card.get("bill_no")) or pick("challan_no", "bill_no", "payment_no", "expense_no", "receipt_no", "transfer_no", "deal_no",
+                                                                          "txn_no", "pay_no", "entry_no") or (card.get("id") or "")[:8]
+    amount = card["register_amount"] if isinstance(card.get("register_amount"), (int, float)) and not isinstance(card.get("register_amount"), bool) else \
+        pick("grand_total", "total_amount", "amount", "amount_received", "net_amount", "bill_amount", "interest_due_final") or 0
+    minus = card.get("entry") in ("reversal", "refund")
+    site = card.get("site_name") or (f"{card['source_site_name']} → {card['destination_site_name']}" if card.get("source_site_name") and card.get("destination_site_name") else "") \
+        or card.get("site_split") or ""
+    kind = card.get("expense_module") or card.get("txn_type_display") or (" · ".join(x for x in (card.get("entry"), card.get("salary_month")) if x) if card.get("pay_no") else "") \
+        or ("reversal" if card.get("kind") == "reversal" else "") or (card.get("entry") if minus else "") or ""
+    return {"ref": ref, "date": pick("challan_date", "bill_date", "payment_date", "expense_date", "entry_date", "receipt_date", "transfer_date", "deal_date", "income_date",
+                                     "txn_date", "period_end_date") or None,
+            "amount": amount, "party": pick("party_name", "staff_name", "counterparty_name", "paid_to"), "site": site, "type": str(kind).replace("_", " "),
+            "bank": "Cash" if card.get("mode") == "cash" else card.get("bank_display") or "", "checking": checking_word(card.get("checked_status")),
+            "in_total": card.get("in_register_total", True)}
+
+
+def card_table(title, rows, page, bank=False, extra=()):
+    """The website's card list, in its own order (newest first). Grey rows (in_total False) are listed, never added."""
+    columns = [("ref", "Number"), ("date", "Date", "date"), ("party", "Party"), ("site", "Site"), ("type", "Type"), *extra, ("amount", "Amount", M), ("checking", "Checking")]
+    if bank:
+        columns.insert(-1, ("bank", "Bank"))
+    lines = [facts(c) | {k: c.get(k) for k, *_ in extra} for c in rows]
+    for line in lines:
+        if not line.pop("in_total"):
+            line["_note"] = "Internal transfer: list me hai, total me nahi"
+    block = b.table(f"{title} ({page['total']})", kit.cols(*columns), lines)
+    block["name"], block["page"] = "entries", page
+    return block
+
+
+def detailed_tiles(summary, report):
+    """The website's Detailed Reports header figures, with its own show-rules."""
+    s, rev = summary, (summary.get("reversed_amount") or 0) + (summary.get("refund_amount") or 0)
+    items = [b.tile("Count", s.get("count"), "count"),
+             (s.get("total_amount") or 0) > 0 and b.tile("Total Amount", s["total_amount"], M, "teal"),
+             (s.get("total_net") or 0) > 0 and b.tile("Net", s["total_net"], M),
+             (s.get("total_commission") or 0) > 0 and b.tile("Commission", s["total_commission"], M),
+             (s.get("total_pending") or 0) > 0 and b.tile("Pending", s["total_pending"], M),
+             (s.get("unchecked_count") or 0) > 0 and b.tile("Unchecked", s["unchecked_count"], "count", "gold"),
+             report == "payments" and rev != 0 and b.tile("Reversed / Refund", round(rev, 2), M),
+             report == "salary-payments" and (s.get("reversals") or 0) != 0 and b.tile("Payouts", s.get("gross_payouts") or 0, M),
+             report == "salary-payments" and (s.get("reversals") or 0) != 0 and b.tile("Reversals", s.get("reversals") or 0, M),
+             s.get("selected_site_share") is not None and b.tile("Site Share", s["selected_site_share"], M)]
+    return [x for x in items if x]
+
+
+def shown(section, label):
+    """Report check: one tile's value as the pipeline showed it."""
+    for block in section["blocks"]:
+        for item in block.get("items") or []:
+            if item.get("label") == label:
+                return item.get("value")
+    return None
+
+
+def table_of(section, name):
+    return next((x for x in section["blocks"] if x.get("name") == name), None)
+
+
+def view_check(section, data, view):
+    """Report check of a website config screen: every tile = website; every table's lines = website; footer = summary where the website says so."""
+    c, sections = kit.checked, data.get("sections") or {}
+    summary = sections.get("summary") or {}
+    out = [c(f"{label}: pipeline = website", shown(section, label), summary[key]) for key, label, *rest in view["tiles"] if key in summary and (rest or ["money"])[0] != "text"]
+    for name in view["tables"]:
+        table, rows = table_of(section, name), sections.get(name) or []
+        out.append(c(f"{view['titles'].get(name, name)}: lines on the pipeline = lines on the website", table["page"]["total"] if table and table.get("page") else 0, len(rows)))
+        for col in view["columns"][name]:
+            if col["total"] == "sum" and col["kind"] == M and table and rows and all(r.get(col["key"]) is not None for r in rows):
+                out.append(c(f"{view['titles'].get(name, name)} · {col['label']}: footer = every row added", table["total"][col["key"]], kit.paise_sum(rows, col["key"])))
+    return out
+
+
+def section_view(ask, data, view):
+    return views.blocks(ask, data, view)

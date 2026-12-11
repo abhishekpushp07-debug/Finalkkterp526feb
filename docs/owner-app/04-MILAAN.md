@@ -1445,3 +1445,479 @@ Har filter (book ke `state` ka har field) alag se: estimate website ke barabar, 
 | Test company B | include_idle | haan | haan | status, sites | 0 |
 | Test company B | everything together | haan | haan | status, summary, dues, register, checks | 0 |
 
+## v4 — naye 13 register
+
+Dono test companies (jahan test likhna mana nahi) me har naye register ka Report check, 11 Dec 2026.
+
+### Test company S (Owner)
+
+#### Bills Register (`register.bills`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Count: pipeline = website | 560 | 560 | OK |
+| Total Amount: pipeline = website | 11081582.73 | 11081582.73 | OK |
+| Total Amount = every entry added (internal transfers left out, website jaisa) | 11081582.73 | 11081582.73 | OK |
+| Entries on the pipeline = entries on the website | 560 | 560 | OK |
+| Invoice value: pipeline = website | 11081582.73 | 11081582.73 | OK |
+| Paid: pipeline = website | 0 | 0.0 | OK |
+| Outstanding: pipeline = website | 11078981.73 | 11078981.73 | OK |
+| Payable now: pipeline = website | 11072542.87 | 11072542.87 | OK |
+| Retention held: pipeline = website | 6438.86 | 6438.86 | OK |
+| Individual TDS: pipeline = website | 2601.0 | 2601.0 | OK |
+| GST: pipeline = website | 387799.02 | 387799.02 | OK |
+| Bills: pipeline = website | 560 | 560 | OK |
+| Unpaid: pipeline = website | 560 | 560 | OK |
+| Part paid: pipeline = website | 0 | 0 | OK |
+| From challans: pipeline = website | 191 | 191 | OK |
+
+#### Payments Register (`register.payments`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Count: pipeline = website | 1350 | 1350 | OK |
+| Total Amount: pipeline = website | 6764511.58 | 6764511.58 | OK |
+| Total Amount = every entry added (internal transfers left out, website jaisa) | 6764511.58 | 6764511.58 | OK |
+| Entries on the pipeline = entries on the website | 1350 | 1350 | OK |
+| Net paid: pipeline = website | 6764511.58 | 6764511.58 | OK |
+| Paid: pipeline = website | 12310957.58 | 12310957.58 | OK |
+| Reversed: pipeline = website | -5533567.5 | -5533567.5 | OK |
+| Refunds: pipeline = website | -12878.5 | -12878.5 | OK |
+| Cash: pipeline = website | 1227.0 | 1227.0 | OK |
+| Bank: pipeline = website | 6763284.58 | 6763284.58 | OK |
+| Payments: pipeline = website | 918 | 918 | OK |
+| Reversals: pipeline = website | 382 | 382 | OK |
+| Against bills: pipeline = website | 15100.0 | 15100.0 | OK |
+| Advance / on account: pipeline = website | 12295857.58 | 12295857.58 | OK |
+| Pending check: pipeline = website | 6752511.58 | 6752511.58 | OK |
+| Bank-wise Net added = Net paid | 6764511.58 | 6764511.58 | OK |
+
+#### Supplier Challan Register (`register.challans`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Count: pipeline = website | 368 | 368 | OK |
+| Total Amount: pipeline = website | 7782563.02 | 7782563.02 | OK |
+| Total Amount = every entry added (internal transfers left out, website jaisa) | 7782563.02 | 7782563.02 | OK |
+| Entries on the pipeline = entries on the website | 368 | 368 | OK |
+| Challan value: pipeline = website | 7782563.02 | 7782563.02 | OK |
+| Billed: pipeline = website | 7751882.07 | 7751882.07 | OK |
+| To bill: pipeline = website | 30680.95 | 30680.95 | OK |
+| Challans: pipeline = website | 301 | 301 | OK |
+| Fully billed: pipeline = website | 171 | 171 | OK |
+| Part billed: pipeline = website | 0 | 0 | OK |
+| Unbilled: pipeline = website | 130 | 130 | OK |
+| Internal transfer challans (total me nahi): pipeline = website | 67 | 67 | OK |
+
+#### Govt Receipts (RA) Register (`register.govt-receipts`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Cash received (period): pipeline = website | 239320.0 | 239320.0 | OK |
+| Gross certified (net of reversals): pipeline = website | 250850.0 | 250850.0 | OK |
+| Revenue recognised: pipeline = website | 247450.0 | 247450.0 | OK |
+| Deductions expensed: pipeline = website | 8130.0 | 8130.0 | OK |
+| Recoverable now (= Retention due): pipeline = website | 0.0 | 0.0 | OK |
+| Govt recoverable incl. opening b/f: pipeline = website | 100.0 | 100.0 | OK |
+| TDS to recover: pipeline = website | 100.0 | 100.0 | OK |
+| GST to recover: pipeline = website | 0.0 | 0.0 | OK |
+| Other to recover: pipeline = website | 0.0 | 0.0 | OK |
+| Retention due: pipeline = website | 0.0 | 0.0 | OK |
+| Retention deferred: pipeline = website | 3950.0 | 3950.0 | OK |
+| Receipts: pipeline = website | 42 | 42 | OK |
+| Reversed: pipeline = website | 12 | 12 | OK |
+| Receipt positions as of the end date: lines on the pipeline = lines on the website | 42 | 42 | OK |
+| Receipt positions as of the end date · Gross: footer = every row added | 870850.0 | 870850.0 | OK |
+| Receipt positions as of the end date · Deductions: footer = every row added | 64130.0 | 64130.0 | OK |
+| Receipt positions as of the end date · Net cheque: footer = every row added | 807170.0 | 807170.0 | OK |
+| Receipt positions as of the end date · Cash in period: footer = every row added | 239320.0 | 239320.0 | OK |
+| Receipt positions as of the end date · TDS to recover: footer = every row added | 100.0 | 100.0 | OK |
+| Receipt positions as of the end date · GST to recover: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date · Other to recover: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date · Retention due: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date · Retention deferred: footer = every row added | 3950.0 | 3950.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals): lines on the pipeline = lines on the website | 93 | 93 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Gross: footer = every row added | 250850.0 | 250850.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Cash: footer = every row added | 239320.0 | 239320.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Revenue: footer = every row added | 247450.0 | 247450.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Expensed: footer = every row added | 8130.0 | 8130.0 | OK |
+
+#### Other Income Register (`register.other-income`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Other income: pipeline = website | 42497.65 | 42497.65 | OK |
+| Cash: pipeline = website | 27756.45 | 27756.45 | OK |
+| Bank: pipeline = website | 14741.2 | 14741.2 | OK |
+| Entries: pipeline = website | 49 | 49 | OK |
+| Sources: pipeline = website | 7 | 7 | OK |
+| Largest entry: pipeline = website | 2500.0 | 2500.0 | OK |
+| FD interest (auto): pipeline = website | 7906.2 | 7906.2 | OK |
+| Other income entries: lines on the pipeline = lines on the website | 49 | 49 | OK |
+| Other income entries · Cash: footer = every row added | 27756.45 | 27756.45 | OK |
+| Other income entries · Bank amount: footer = every row added | 14741.2 | 14741.2 | OK |
+| Other income entries · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+| By income source: lines on the pipeline = lines on the website | 7 | 7 | OK |
+| By income source · Cash: footer = every row added | 27756.45 | 27756.45 | OK |
+| By income source · Bank: footer = every row added | 14741.2 | 14741.2 | OK |
+| By income source · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+| By site: lines on the pipeline = lines on the website | 4 | 4 | OK |
+| By site · Cash: footer = every row added | 27756.45 | 27756.45 | OK |
+| By site · Bank: footer = every row added | 14741.2 | 14741.2 | OK |
+| By site · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+| Cash / bank received: lines on the pipeline = lines on the website | 3 | 3 | OK |
+| Cash / bank received · Amount: footer = every row added | 42497.65 | 42497.65 | OK |
+| Monthly: lines on the pipeline = lines on the website | 2 | 2 | OK |
+| Monthly · Total: footer = every row added | 42497.65 | 42497.65 | OK |
+
+#### Daily Kharch Register (`register.daily-kharch`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Daily kharch: pipeline = website | 0.0 | 0.0 | OK |
+| Cost entries: pipeline = website | 0 | 0 | OK |
+| Minus rows (corrections): pipeline = website | 0.0 | 0.0 | OK |
+| Checked: pipeline = website | 0.0 | 0.0 | OK |
+| Not yet checked: pipeline = website | 0.0 | 0.0 | OK |
+| Needs review: pipeline = website | 0 | 0 | OK |
+| Every Daily Kharch entry (minus rows = reversals / corrections): lines on the pipeline = lines on the website | 0 | 0 | OK |
+| By site (original site): lines on the pipeline = lines on the website | 0 | 0 | OK |
+
+#### Site Transfer Register (`register.site-transfers`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Transfers: pipeline = website | 57 | 57 | OK |
+| Dispatched (period): pipeline = website | 24236.34 | 24236.34 | OK |
+| Received (period): pipeline = website | 17581.46 | 17581.46 | OK |
+| Returned (period): pipeline = website | 6654.88 | 6654.88 | OK |
+| In transit: pipeline = website | 0.0 | 0.0 | OK |
+| Known dispatched value: pipeline = website | 24236.34 | 24236.34 | OK |
+| Known in transit: pipeline = website | 0.0 | 0.0 | OK |
+| Company profit impact: pipeline = website | 0 | 0 | OK |
+| Needs review: pipeline = website | 0 | 0 | OK |
+| Every transfer: lines on the pipeline = lines on the website | 57 | 57 | OK |
+| Every transfer · Dispatched: footer = every row added | 24236.34 | 24236.34 | OK |
+| Every transfer · Received: footer = every row added | 17581.46 | 17581.46 | OK |
+| Every transfer · Returned: footer = every row added | 6654.88 | 6654.88 | OK |
+| Every transfer · In transit: footer = every row added | 0.0 | 0.0 | OK |
+| Items in the transfers: lines on the pipeline = lines on the website | 57 | 57 | OK |
+| Items in the transfers · Dispatched value: footer = every row added | 24236.34 | 24236.34 | OK |
+
+#### Salary Register (`register.salary`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Payslips: pipeline = website | 329 | 329 | OK |
+| Staff: pipeline = website | 321 | 321 | OK |
+| Gross: pipeline = website | 6267485.94 | 6267485.94 | OK |
+| Employee deductions: pipeline = website | 225762.7 | 225762.7 | OK |
+| Salary TDS cut: pipeline = website | 142500.2 | 142500.2 | OK |
+| Salary TDS deposited: pipeline = website | 26730.0 | 26730.0 | OK |
+| Salary TDS to deposit: pipeline = website | 115770.2 | 115770.2 | OK |
+| Advance recovered: pipeline = website | 0.0 | 0.0 | OK |
+| Net payable: pipeline = website | 6041723.24 | 6041723.24 | OK |
+| Paid: pipeline = website | 935092.08 | 935092.08 | OK |
+| Due: pipeline = website | 5106631.16 | 5106631.16 | OK |
+| CTC: pipeline = website | 6347440.07 | 6347440.07 | OK |
+| Paid slips: pipeline = website | 6 | 6 | OK |
+| Partial slips: pipeline = website | 101 | 101 | OK |
+| Unpaid slips: pipeline = website | 222 | 222 | OK |
+| Every payslip: lines on the pipeline = lines on the website | 329 | 329 | OK |
+| Net payable − Paid = Due | 5106631.16 | 5106631.16 | OK |
+| Payout total: pipeline = website | 935492.08 | 935492.08 | OK |
+| Payout total = every payout added (Rejected chhod kar) | 935492.08 | 935492.08 | OK |
+| Payouts on the pipeline = payouts on the website | 301 | 301 | OK |
+
+#### Labour Register (`register.labour`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Kul kaam ki rakam: pipeline = website | 90942.0 | 90942.0 | OK |
+| Bill baaki: pipeline = website | 16200.0 | 16200.0 | OK |
+| Bill bana: pipeline = website | 74742.0 | 74742.0 | OK |
+| Entries: pipeline = website | 145 | 145 | OK |
+| Lines on the pipeline = lines on the website | 580 | 580 | OK |
+| Rakam = every live entry added (cancel / Rejected chhod kar) | 90942.0 | 90942.0 | OK |
+| Bill bana + Bill baaki = Rakam | 90942.0 | 90942.0 | OK |
+| Entries = live entries | 145 | 145 | OK |
+
+#### Fee Register (`register.fee`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Entries: pipeline = website | 17 | 17 | OK |
+| Fees: pipeline = website | 318500.0 | 318500.0 | OK |
+| GST: pipeline = website | 45720.0 | 45720.0 | OK |
+| Kul (dena hai): pipeline = website | 364220.0 | 364220.0 | OK |
+| TDS katega: pipeline = website | 24840.0 | 24840.0 | OK |
+| Lines on the pipeline = lines on the website | 17 | 17 | OK |
+| Kul = every bill added (Rejected chhod kar) | 364220.0 | 364220.0 | OK |
+| Fees = every bill's fees added | 318500.0 | 318500.0 | OK |
+
+#### Kiraya Register (`register.kiraya`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Istemal: pipeline = website | 45 | 45 | OK |
+| Rakam: pipeline = website | 233200.0 | 233200.0 | OK |
+| Bill baaki: pipeline = website | 51000.0 | 51000.0 | OK |
+| Bill bana: pipeline = website | 182200.0 | 182200.0 | OK |
+| Katauti: pipeline = website | 33100.0 | 33100.0 | OK |
+| Lines on the pipeline = lines on the website | 60 | 60 | OK |
+| Rakam = every live entry added (cancel / Rejected chhod kar) | 233200.0 | 233200.0 | OK |
+| Bill bana + Bill baaki = Rakam | 233200.0 | 233200.0 | OK |
+| Entries = live entries | 45 | 45 | OK |
+
+#### Trip Register (`register.trip`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Trip: pipeline = website | 104 | 104 | OK |
+| Rakam: pipeline = website | 234500.0 | 234500.0 | OK |
+| Bill baaki: pipeline = website | 64000.0 | 64000.0 | OK |
+| Bill bana: pipeline = website | 170500.0 | 170500.0 | OK |
+| Katauti: pipeline = website | 32800.0 | 32800.0 | OK |
+| Lines on the pipeline = lines on the website | 124 | 124 | OK |
+| Rakam = every live entry added (cancel / Rejected chhod kar) | 234500.0 | 234500.0 | OK |
+| Bill bana + Bill baaki = Rakam | 234500.0 | 234500.0 | OK |
+| Entries = live entries | 104 | 104 | OK |
+
+#### Stock Ledger (`stock-ledger`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Entries: pipeline = website | 568 | 568 | OK |
+| Ledger lines on the pipeline = lines on the website | 568 | 568 | OK |
+| Items: pipeline = website | 245 | 245 | OK |
+| Every item: opening + in − out = closing | 0 | 0 | OK |
+
+### Test company W, wallet (Owner)
+
+#### Bills Register (`register.bills`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Count: pipeline = website | 104 | 104 | OK |
+| Total Amount: pipeline = website | 41708.0 | 41708.0 | OK |
+| Total Amount = every entry added (internal transfers left out, website jaisa) | 41708.0 | 41708.0 | OK |
+| Entries on the pipeline = entries on the website | 104 | 104 | OK |
+| Invoice value: pipeline = website | 41708.0 | 41708.0 | OK |
+| Paid: pipeline = website | 0 | 0.0 | OK |
+| Outstanding: pipeline = website | 41708.0 | 41708.0 | OK |
+| Payable now: pipeline = website | 41708.0 | 41708.0 | OK |
+| Retention held: pipeline = website | 0 | 0.0 | OK |
+| Individual TDS: pipeline = website | 0 | 0.0 | OK |
+| GST: pipeline = website | 3474.0 | 3474.0 | OK |
+| Bills: pipeline = website | 104 | 104 | OK |
+| Unpaid: pipeline = website | 104 | 104 | OK |
+| Part paid: pipeline = website | 0 | 0 | OK |
+| From challans: pipeline = website | 65 | 65 | OK |
+
+#### Payments Register (`register.payments`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Count: pipeline = website | 168 | 168 | OK |
+| Total Amount: pipeline = website | 14635.0 | 14635.0 | OK |
+| Total Amount = every entry added (internal transfers left out, website jaisa) | 14635.0 | 14635.0 | OK |
+| Entries on the pipeline = entries on the website | 168 | 168 | OK |
+| Net paid: pipeline = website | 14635.0 | 14635.0 | OK |
+| Paid: pipeline = website | 16754.0 | 16754.0 | OK |
+| Reversed: pipeline = website | -2119.0 | -2119.0 | OK |
+| Refunds: pipeline = website | 0 | 0.0 | OK |
+| Cash: pipeline = website | 8003.0 | 8003.0 | OK |
+| Bank: pipeline = website | 6632.0 | 6632.0 | OK |
+| Payments: pipeline = website | 148 | 148 | OK |
+| Reversals: pipeline = website | 20 | 20 | OK |
+| Against bills: pipeline = website | 0 | 0.0 | OK |
+| Advance / on account: pipeline = website | 16754.0 | 16754.0 | OK |
+| Pending check: pipeline = website | 5518.0 | 5518.0 | OK |
+| Bank-wise Net added = Net paid | 14635.0 | 14635.0 | OK |
+
+#### Supplier Challan Register (`register.challans`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Count: pipeline = website | 65 | 65 | OK |
+| Total Amount: pipeline = website | 13534.0 | 13534.0 | OK |
+| Total Amount = every entry added (internal transfers left out, website jaisa) | 13534.0 | 13534.0 | OK |
+| Entries on the pipeline = entries on the website | 65 | 65 | OK |
+| Challan value: pipeline = website | 13534.0 | 13534.0 | OK |
+| Billed: pipeline = website | 12608.0 | 12608.0 | OK |
+| To bill: pipeline = website | 926.0 | 926.0 | OK |
+| Challans: pipeline = website | 65 | 65 | OK |
+| Fully billed: pipeline = website | 42 | 42 | OK |
+| Part billed: pipeline = website | 0 | 0 | OK |
+| Unbilled: pipeline = website | 23 | 23 | OK |
+| Internal transfer challans (total me nahi): pipeline = website | 0 | 0 | OK |
+
+#### Govt Receipts (RA) Register (`register.govt-receipts`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Cash received (period): pipeline = website | 980.0 | 980.0 | OK |
+| Gross certified (net of reversals): pipeline = website | 1000.0 | 1000.0 | OK |
+| Revenue recognised: pipeline = website | 1000.0 | 1000.0 | OK |
+| Deductions expensed: pipeline = website | 20.0 | 20.0 | OK |
+| Recoverable now (= Retention due): pipeline = website | 0.0 | 0.0 | OK |
+| Govt recoverable incl. opening b/f: pipeline = website | 0.0 | 0.0 | OK |
+| TDS to recover: pipeline = website | 0.0 | 0.0 | OK |
+| GST to recover: pipeline = website | 0.0 | 0.0 | OK |
+| Other to recover: pipeline = website | 0.0 | 0.0 | OK |
+| Retention due: pipeline = website | 0.0 | 0.0 | OK |
+| Retention deferred: pipeline = website | 0.0 | 0.0 | OK |
+| Receipts: pipeline = website | 1 | 1 | OK |
+| Reversed: pipeline = website | 0 | 0 | OK |
+| Receipt positions as of the end date: lines on the pipeline = lines on the website | 1 | 1 | OK |
+| Receipt positions as of the end date · Gross: footer = every row added | 1000.0 | 1000.0 | OK |
+| Receipt positions as of the end date · Deductions: footer = every row added | 20.0 | 20.0 | OK |
+| Receipt positions as of the end date · Net cheque: footer = every row added | 980.0 | 980.0 | OK |
+| Receipt positions as of the end date · Cash in period: footer = every row added | 980.0 | 980.0 | OK |
+| Receipt positions as of the end date · TDS to recover: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date · GST to recover: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date · Other to recover: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date · Retention due: footer = every row added | 0.0 | 0.0 | OK |
+| Receipt positions as of the end date · Retention deferred: footer = every row added | 0.0 | 0.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals): lines on the pipeline = lines on the website | 1 | 1 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Gross: footer = every row added | 1000.0 | 1000.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Cash: footer = every row added | 980.0 | 980.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Revenue: footer = every row added | 1000.0 | 1000.0 | OK |
+| Receipts, settlements & reversals in the period (minus rows = reversals) · Expensed: footer = every row added | 20.0 | 20.0 | OK |
+
+#### Other Income Register (`register.other-income`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Other income: pipeline = website | 0.0 | 0.0 | OK |
+| Cash: pipeline = website | 0.0 | 0.0 | OK |
+| Bank: pipeline = website | 0.0 | 0.0 | OK |
+| Entries: pipeline = website | 0 | 0 | OK |
+| Sources: pipeline = website | 0 | 0 | OK |
+| Largest entry: pipeline = website | 0.0 | 0.0 | OK |
+| FD interest (auto): pipeline = website | 0.0 | 0.0 | OK |
+| Other income entries: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| By income source: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| By site: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Cash / bank received: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Monthly: lines on the pipeline = lines on the website | 0 | 0 | OK |
+
+#### Daily Kharch Register (`register.daily-kharch`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Daily kharch: pipeline = website | 331.0 | 331.0 | OK |
+| Cost entries: pipeline = website | 39 | 39 | OK |
+| Minus rows (corrections): pipeline = website | -85.0 | -85.0 | OK |
+| Checked: pipeline = website | 14.0 | 14.0 | OK |
+| Not yet checked: pipeline = website | 317.0 | 317.0 | OK |
+| Needs review: pipeline = website | 0 | 0 | OK |
+| Every Daily Kharch entry (minus rows = reversals / corrections): lines on the pipeline = lines on the website | 39 | 39 | OK |
+| Every Daily Kharch entry (minus rows = reversals / corrections) · Amount: footer = every row added | 331.0 | 331.0 | OK |
+| By site (original site): lines on the pipeline = lines on the website | 1 | 1 | OK |
+| By site (original site) · Daily kharch: footer = every row added | 331.0 | 331.0 | OK |
+
+#### Site Transfer Register (`register.site-transfers`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Transfers: pipeline = website | 0 | 0 | OK |
+| Dispatched (period): pipeline = website | 0.0 | 0.0 | OK |
+| Received (period): pipeline = website | 0.0 | 0.0 | OK |
+| Returned (period): pipeline = website | 0.0 | 0.0 | OK |
+| In transit: pipeline = website | 0.0 | 0.0 | OK |
+| Known dispatched value: pipeline = website | 0.0 | 0.0 | OK |
+| Known in transit: pipeline = website | 0.0 | 0.0 | OK |
+| Company profit impact: pipeline = website | 0 | 0 | OK |
+| Needs review: pipeline = website | 0 | 0 | OK |
+| Every transfer: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Items in the transfers: lines on the pipeline = lines on the website | 0 | 0 | OK |
+
+#### Salary Register (`register.salary`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Payslips: pipeline = website | 0 | 0 | OK |
+| Staff: pipeline = website | 0 | 0 | OK |
+| Gross: pipeline = website | 0.0 | 0.0 | OK |
+| Employee deductions: pipeline = website | 0.0 | 0.0 | OK |
+| Salary TDS cut: pipeline = website | 0.0 | 0.0 | OK |
+| Salary TDS deposited: pipeline = website | 0.0 | 0.0 | OK |
+| Salary TDS to deposit: pipeline = website | 0.0 | 0.0 | OK |
+| Advance recovered: pipeline = website | 0.0 | 0.0 | OK |
+| Net payable: pipeline = website | 0.0 | 0.0 | OK |
+| Paid: pipeline = website | 0.0 | 0.0 | OK |
+| Due: pipeline = website | 0.0 | 0.0 | OK |
+| CTC: pipeline = website | 0.0 | 0.0 | OK |
+| Paid slips: pipeline = website | 0 | 0 | OK |
+| Partial slips: pipeline = website | 0 | 0 | OK |
+| Unpaid slips: pipeline = website | 0 | 0 | OK |
+| Every payslip: lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Net payable − Paid = Due | 0.0 | 0.0 | OK |
+| Payout total: pipeline = website | 0 | 0 | OK |
+| Payout total = every payout added (Rejected chhod kar) | 0 | 0 | OK |
+| Payouts on the pipeline = payouts on the website | 0 | 0 | OK |
+
+#### Labour Register (`register.labour`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Kul kaam ki rakam: pipeline = website | 0 | 0.0 | OK |
+| Bill baaki: pipeline = website | 0 | 0.0 | OK |
+| Bill bana: pipeline = website | 0 | 0.0 | OK |
+| Entries: pipeline = website | 0 | 0 | OK |
+| Lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Rakam = every live entry added (cancel / Rejected chhod kar) | 0 | 0.0 | OK |
+| Bill bana + Bill baaki = Rakam | 0 | 0.0 | OK |
+| Entries = live entries | 0 | 0 | OK |
+
+#### Fee Register (`register.fee`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Entries: pipeline = website | 0 | 0 | OK |
+| Fees: pipeline = website | 0 | 0.0 | OK |
+| GST: pipeline = website | 0 | 0.0 | OK |
+| Kul (dena hai): pipeline = website | 0 | 0.0 | OK |
+| TDS katega: pipeline = website | 0 | 0.0 | OK |
+| Lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Kul = every bill added (Rejected chhod kar) | 0 | 0.0 | OK |
+| Fees = every bill's fees added | 0 | 0.0 | OK |
+
+#### Kiraya Register (`register.kiraya`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Istemal: pipeline = website | 0 | 0 | OK |
+| Rakam: pipeline = website | 0 | 0.0 | OK |
+| Bill baaki: pipeline = website | 0 | 0.0 | OK |
+| Bill bana: pipeline = website | 0 | 0.0 | OK |
+| Katauti: pipeline = website | 0 | 0.0 | OK |
+| Lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Rakam = every live entry added (cancel / Rejected chhod kar) | 0 | 0.0 | OK |
+| Bill bana + Bill baaki = Rakam | 0 | 0.0 | OK |
+| Entries = live entries | 0 | 0 | OK |
+
+#### Trip Register (`register.trip`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Trip: pipeline = website | 0 | 0 | OK |
+| Rakam: pipeline = website | 0 | 0.0 | OK |
+| Bill baaki: pipeline = website | 0 | 0.0 | OK |
+| Bill bana: pipeline = website | 0 | 0.0 | OK |
+| Katauti: pipeline = website | 0 | 0.0 | OK |
+| Lines on the pipeline = lines on the website | 0 | 0 | OK |
+| Rakam = every live entry added (cancel / Rejected chhod kar) | 0 | 0.0 | OK |
+| Bill bana + Bill baaki = Rakam | 0 | 0.0 | OK |
+| Entries = live entries | 0 | 0 | OK |
+
+#### Stock Ledger (`stock-ledger`) — khuli: haan
+
+| Jaanch | Pehla number | Doosra number | Nateeja |
+|---|---:|---:|---|
+| Entries: pipeline = website | 80 | 80 | OK |
+| Ledger lines on the pipeline = lines on the website | 80 | 80 | OK |
+| Items: pipeline = website | 1 | 1 | OK |
+| Every item: opening + in − out = closing | 0 | 0 | OK |
+

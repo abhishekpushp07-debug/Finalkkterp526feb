@@ -1,0 +1,44 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "ok": true,
+ "errors": [],
+ "warnings": [],
+ "preview": [
+  {
+   "label": "Entry number (save par yahi ya agla)",
+   "value": "EXP00043/2026-27",
+   "kind": "text"
+  },
+  {
+   "label": "Rakam",
+   "value": 120.5,
+   "kind": "money2"
+  },
+  {
+   "label": "Wallet me bachega",
+   "value": 4366.5,
+   "kind": "money2"
+  },
+  {
+   "label": "Category",
+   "value": "Diesel",
+   "kind": "text"
+  },
+  {
+   "label": "Kisko",
+   "value": "Sample",
+   "kind": "text"
+  },
+  {
+   "label": "Wallet",
+   "value": "WK Site Wallet",
+   "kind": "text"
+  },
+  {
+   "label": "Checking",
+   "value": "Unchecked",
+   "kind": "text"
+  }
+ ]
+}

@@ -14,7 +14,9 @@ Section 3, 4, 5 ke saare pate Phase 3 me ban chuke hain aur test company me jaan
 6. **Website jaisa:** har report me wahi filters jo pipeline batata hai; na kam, na zyada.
 7. **Halka:** har screen sirf wahi maangti hai jo use dikhana hai. Lambi list 50-50, lambi table 100-100.
 8. **Report na khule:** pipeline ki `detail` line + "Try again". Khaali ya andaze ka number kabhi nahi.
-9. **App se koi entry nahi:** na Pass / Flag, na approve, na badlaav. Sirf padhna.
+9. **App se sirf yeh likhna (v4):** 7 entry ka Create (Supplier Challan, Individual Bill — supplier nahi, Payment, Daily Kharch, Govt Receipt / RA bill, P2 New Deal, P2 Receipt),
+   unki photos (10 tak), aur Checking (Check / Flag / Reject). **Edit, delete, cancel, Settings app se nahi.** Supplier ka maal sirf Challan se.
+10. **Internet zaroori:** Create, photo aur Checking sirf internet ke saath. Bina internet ke button band aur saaf line: "Internet nahi hai". Form phone par save nahi hota.
 
 ## 2. Pehla parda: Darshan
 
@@ -151,7 +153,8 @@ App ki Settings me ek hi cheez: **Unlink** (ek baar "Unlink this phone?" poochh 
 
 ## 6. Home aur report screens
 
-- Home: company ka naam, aaj ki tareekh (`/version` ka `server_day`), Current Status ke card, neeche report groups ki saaf list (`/catalog` ke `groups`). Upar site chunne ki jagah.
+- Home: company ka naam, aaj ki tareekh (`/version` ka `server_day`), upar **Create** button (`/create` khaali na ho tab) aur **Checking ki ginti** (`/checking?limit=1` ka `total`),
+  phir `/catalog` ka `home`: 35 line, 4 group, usi kram me; sabse neeche "Aur reports" (`more`). Line ka `query` report kholte waqt lagao; `also` = doosra button.
 - Report: upar ek line me lage hue filters (`applied.filters`) aur tareekh (`applied.period.text`); number par tap se neeche ka level (`open`).
 - Filters neeche se khulne wale panel me; har global list me search aur "Show more".
 - Website jaisa rang-dhang aur wahi English labels, taaki dono ek hi cheez lagen. Tile ka `tone` (navy, teal, blue, green, purple, rose, gold, slate) rang ka ishaara hai.
@@ -171,3 +174,20 @@ Server phone ke andar kuch nahi mita sakta; yeh kaam app ka hai.
 | PDF / Excel | Cache folder, sirf share ke liye | Share ke turant baad; har Darshan par |
 | HTTP cache, database, log me data | Kahin nahi | — |
 | 20 photos | App ke andar (APK) | Kabhi nahi |
+| Create form ke box + save key | Sirf memory (form khula rahe tab tak) | Save `ok`, form band, ya Darshan |
+| Entry ki photo (chhoti ki hui) | Cache folder, sirf bhejne tak | Bhejne ke turant baad; har Darshan par |
+
+## 8. Create, photo aur Checking ke parde (v4)
+
+Pate aur niyam: `01-PIPELINE.md` §11-13; har form ke box: `07-CREATE.md`.
+
+- **Ek hi form code:** saare 7 form `GET /create/{type}` ke `fields` se bante hain (box ka `kind`, `when`, `required`, `about`). Naye form ke liye naya screen code nahi.
+- **Kram:** boxes bharo → **Jaanch** button → `preview` (website ke number) ya `errors` (website ke shabd) → **Save** → `message` + entry number → "Photo lagao" (10 tak).
+- Jaanch ke baad koi box badla to Save phir band, jab tak dobara Jaanch na ho. Save dabate hi button band (ek hi tap); jawab tak "Save ho raha hai...".
+- Jawab na aaye (internet gaya, timeout): form waisa hi rakho, wahi save key; "Dobara bhejo" — wahi ek entry banegi. Kabhi naya key bana kar dobara mat bhejo.
+- `warning` aaye (same challan number): website ki line + purani entries dikhao; "Phir bhi save" chunne par `confirm_duplicate: true` aur dobara Jaanch.
+- App koi rakam nahi jodta: total, GST, net, wallet me bachega — sab `preview` se. Box me sirf wahi jo aadmi likhe / chune.
+- **Photo:** camera ya gallery; bhejne se pehle chhoti (lambi taraf 1600 px, JPEG ~80); har photo ki progress; fail par "Dobara". 10 ke baad "Photo lagao" band.
+- **Checking:** list (`/checking`), tap par entry (`facts`, `lines`, `edits`, photos). Kholte hi `open`; Check button par 30 second ki ulti ginti.
+  Check se pehle confirm box. Flag / Reject par reason likhna zaroori. Apni entry (`own`) par koi button nahi. Faisle ke baad list taaza.
+- Har `403`: pipeline ki `detail` line, koi button nahi. Har `401` / `451`: Darshan.

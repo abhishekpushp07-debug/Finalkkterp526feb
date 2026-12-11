@@ -1,0 +1,338 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "key": "payment",
+ "name": "Payment",
+ "about": "Party, staff, lender ya supplier advance ko bank se payment.",
+ "website": "/payments/new",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "payments"
+ },
+ "fields": [
+  {
+   "key": "payment_type",
+   "label": "Payment type",
+   "kind": "option",
+   "required": true,
+   "about": "Chunte hi party type usi ka (option ka party_type) bhar dijiye.",
+   "default": null,
+   "option": "payment_types"
+  },
+  {
+   "key": "payment_date",
+   "label": "Payment date",
+   "kind": "date",
+   "required": false,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "party_type",
+   "label": "Party type",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "party-types"
+  },
+  {
+   "key": "party_id",
+   "label": "Party",
+   "kind": "list",
+   "required": true,
+   "about": "parties list me sirf is party type wali (filter type = party_type).",
+   "default": null,
+   "list": "parties"
+  },
+  {
+   "key": "tax_period",
+   "label": "Tax ka FY / mahina",
+   "kind": "text",
+   "required": true,
+   "about": "FY 2026-27 ya mahina 2026-12",
+   "default": null,
+   "when": {
+    "field": "party_type",
+    "in": [
+     "tax_office"
+    ]
+   }
+  },
+  {
+   "key": "source_loan_id",
+   "label": "Loan (lender ka)",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "loans",
+   "when": {
+    "field": "party_type",
+    "in": [
+     "lender"
+    ]
+   }
+  },
+  {
+   "key": "loan_allocation_principal",
+   "label": "Principal",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "party_type",
+    "in": [
+     "lender"
+    ]
+   }
+  },
+  {
+   "key": "loan_allocation_interest",
+   "label": "Interest",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": 0,
+   "when": {
+    "field": "party_type",
+    "in": [
+     "lender"
+    ]
+   }
+  },
+  {
+   "key": "source_salary_slip_id",
+   "label": "Salary slip (staff ki baaki)",
+   "kind": "option",
+   "required": false,
+   "about": "Slip chunne par website ki tarah type Staff Salary aur slip ki baaki rakam bhar dijiye.",
+   "default": null,
+   "option": "slips",
+   "when": {
+    "field": "party_type",
+    "in": [
+     "staff"
+    ]
+   }
+  },
+  {
+   "key": "payment_kind",
+   "label": "Payment kind",
+   "kind": "choice",
+   "required": true,
+   "about": "",
+   "default": null,
+   "choices": [
+    {
+     "id": "payment",
+     "name": "Payment"
+    },
+    {
+     "id": "payment_tds",
+     "name": "Payment + Individual TDS"
+    },
+    {
+     "id": "tds_only",
+     "name": "Only Individual TDS"
+    }
+   ]
+  },
+  {
+   "key": "amount",
+   "label": "Amount",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "payment_kind",
+    "in": [
+     "payment"
+    ]
+   }
+  },
+  {
+   "key": "party_part",
+   "label": "Paid to party",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "payment_kind",
+    "in": [
+     "payment_tds"
+    ]
+   }
+  },
+  {
+   "key": "tds_amount",
+   "label": "Individual TDS to Govt",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "payment_kind",
+    "in": [
+     "payment_tds",
+     "tds_only"
+    ]
+   }
+  },
+  {
+   "key": "tds_challan_no",
+   "label": "Individual TDS challan no.",
+   "kind": "text",
+   "required": true,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "payment_kind",
+    "in": [
+     "payment_tds",
+     "tds_only"
+    ]
+   }
+  },
+  {
+   "key": "payment_purpose",
+   "label": "Payment ka prakar",
+   "kind": "choice",
+   "required": false,
+   "about": "",
+   "default": "payment",
+   "when": {
+    "field": "party_type",
+    "not_in": [
+     "supplier",
+     "lender",
+     "staff",
+     "tax_office"
+    ]
+   },
+   "choices": [
+    {
+     "id": "payment",
+     "name": "Payment (kaam / bill ke liye)"
+    },
+    {
+     "id": "advance",
+     "name": "Advance (bill se pehle diya)"
+    },
+    {
+     "id": "deposit",
+     "name": "Jama (wapas milega)"
+    }
+   ]
+  },
+  {
+   "key": "deposit_kind",
+   "label": "Jama kis cheez ka",
+   "kind": "choice",
+   "required": false,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "payment_purpose",
+    "in": [
+     "deposit"
+    ]
+   },
+   "choices": [
+    {
+     "id": "security",
+     "name": "Security"
+    },
+    {
+     "id": "emd",
+     "name": "EMD"
+    },
+    {
+     "id": "rent_deposit",
+     "name": "Kiraye ka jama"
+    },
+    {
+     "id": "other",
+     "name": "Doosra jama"
+    }
+   ]
+  },
+  {
+   "key": "expected_return_date",
+   "label": "Wapsi ki ummeed ki tareekh",
+   "kind": "date",
+   "required": false,
+   "about": "EMD / Security par zaroori",
+   "default": null,
+   "when": {
+    "field": "payment_purpose",
+    "in": [
+     "deposit"
+    ]
+   }
+  },
+  {
+   "key": "bill_references",
+   "label": "Kin bills ki payment (optional)",
+   "kind": "option",
+   "required": false,
+   "about": "",
+   "default": null,
+   "option": "bills",
+   "when": [
+    {
+     "field": "party_type",
+     "not_in": [
+      "staff",
+      "lender"
+     ]
+    },
+    {
+     "field": "payment_kind",
+     "not_in": [
+      "tds_only"
+     ]
+    }
+   ],
+   "most": 100
+  },
+  {
+   "key": "bank_account_id",
+   "label": "Company ka bank account (paisa kahan se gaya)",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "bank-accounts"
+  },
+  {
+   "key": "reference_no",
+   "label": "Reference no / Challan-UTR",
+   "kind": "text",
+   "required": false,
+   "about": "Tax Office ko payment me Challan / UTR zaroori",
+   "default": null
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

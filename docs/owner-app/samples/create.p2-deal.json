@@ -1,0 +1,74 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "key": "p2-deal",
+ "name": "P2 New Deal",
+ "about": "Naya P2 deal: gross, commission aur net receivable.",
+ "website": "/p2/new",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "p2_deals"
+ },
+ "fields": [
+  {
+   "key": "deal_date",
+   "label": "Deal date",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "counterparty_party_id",
+   "label": "Counterparty (supplier)",
+   "kind": "list",
+   "required": true,
+   "about": "parties list, filter type = supplier",
+   "default": null,
+   "list": "parties"
+  },
+  {
+   "key": "bill_amount",
+   "label": "Gross deal amount",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "commission_type",
+   "label": "Commission type",
+   "kind": "choice",
+   "required": true,
+   "about": "",
+   "default": "PERCENT",
+   "choices": [
+    {
+     "id": "PERCENT",
+     "name": "Percent (%)"
+    },
+    {
+     "id": "FLAT",
+     "name": "Flat amount"
+    }
+   ]
+  },
+  {
+   "key": "commission_rate_or_amount",
+   "label": "Rate (%) / Amount",
+   "kind": "number",
+   "required": true,
+   "about": "",
+   "default": 3
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

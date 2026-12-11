@@ -1,0 +1,274 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "key": "bill",
+ "name": "Individual Bill",
+ "about": "Subcontractor, labour contractor, staff claim jaise bill. Supplier ka maal sirf Challan se.",
+ "website": "/bills/new",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "bills"
+ },
+ "fields": [
+  {
+   "key": "bill_type",
+   "label": "Bill type",
+   "kind": "option",
+   "required": true,
+   "about": "Chunte hi party type usi ka (option ka party_type).",
+   "default": null,
+   "option": "bill_types"
+  },
+  {
+   "key": "bill_date",
+   "label": "Bill date",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "party_type",
+   "label": "Party type",
+   "kind": "list",
+   "required": true,
+   "about": "Supplier / Tax Office / Lender nahi",
+   "default": null,
+   "list": "party-types"
+  },
+  {
+   "key": "party_id",
+   "label": "Party",
+   "kind": "list",
+   "required": true,
+   "about": "parties list, filter type = party_type",
+   "default": null,
+   "list": "parties"
+  },
+  {
+   "key": "due_date",
+   "label": "Due date",
+   "kind": "date",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "supplier_invoice_no",
+   "label": "Party ka bill / invoice no",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "line_items",
+   "label": "Bill ki lines",
+   "kind": "lines",
+   "required": true,
+   "about": "",
+   "default": null,
+   "columns": [
+    {
+     "key": "item_id",
+     "label": "Item",
+     "kind": "option",
+     "required": true,
+     "about": "options/items?party_id=&site_id= ; unit = item ka `unit` (ya `units` me se)",
+     "default": null,
+     "option": "items"
+    },
+    {
+     "key": "unit",
+     "label": "Unit",
+     "kind": "text",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity",
+     "kind": "number",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "rate",
+     "label": "Rate",
+     "kind": "money",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "tax_percent",
+     "label": "Line tax %",
+     "kind": "number",
+     "required": false,
+     "about": "",
+     "default": 0
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "kind": "text",
+     "required": false,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "wp_stage_id",
+     "label": "Kaam ka stage (optional)",
+     "kind": "option",
+     "required": false,
+     "about": "",
+     "default": null,
+     "option": "stages"
+    }
+   ],
+   "most": 50
+  },
+  {
+   "key": "discount_type",
+   "label": "Discount",
+   "kind": "choice",
+   "required": false,
+   "about": "",
+   "default": "flat",
+   "choices": [
+    {
+     "id": "flat",
+     "name": "Flat ₹"
+    },
+    {
+     "id": "percent",
+     "name": "Percent %"
+    }
+   ]
+  },
+  {
+   "key": "discount_value",
+   "label": "Discount value",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "transport_charge",
+   "label": "Transport",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "transport_gst_percent",
+   "label": "Transport GST %",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "labour_charge",
+   "label": "Labour Charge",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "labour_gst_percent",
+   "label": "Labour Charge GST %",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "other_charge",
+   "label": "Other Charge",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "other_gst_percent",
+   "label": "Other Charge GST %",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "gst_percent",
+   "label": "GST % (maal par, discount ke baad)",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "retention_amount",
+   "label": "Retention held",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": 0,
+   "when": {
+    "field": "party_type",
+    "in": [
+     "labour",
+     "labour_contractor",
+     "subcontractor"
+    ]
+   }
+  },
+  {
+   "key": "withholding_amount",
+   "label": "Individual TDS withheld",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": 0,
+   "when": {
+    "field": "party_type",
+    "in": [
+     "labour",
+     "labour_contractor",
+     "subcontractor"
+    ]
+   }
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "confirm_duplicate",
+   "label": "Phir bhi save (chetavni ke baad)",
+   "kind": "flag",
+   "required": false,
+   "about": "",
+   "default": false
+  }
+ ]
+}

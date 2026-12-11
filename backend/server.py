@@ -39,6 +39,11 @@ async def database_busy(request: Request, exc: ConnectionFailure):
     perf_logger.warning("DB_BUSY|%s|%s|%s", request.method, request.url.path, type(exc).__name__)
     return JSONResponse({"detail": "Server is busy for a moment. Please try again."}, status_code=503, headers={"Retry-After": "2"})
 
+from business_commands.dry_run import DryRunDone, dry_run_answer
+
+app.add_exception_handler(DryRunDone, dry_run_answer)   # pipeline v4 "Jaanch": the undone save's answer
+
+
 # ── TASK 4: ERP-Only Endpoint Enforcement ────────────────────────────────
 # Paths that MUST NEVER be served by app-api
 ERP_ONLY_PREFIXES = [

@@ -191,7 +191,7 @@ class BusinessRequestMetadata:
         client = scope.get("client")
         context = {"path": scope["path"], "method": scope["method"], "key": headers.get("idempotency-key"),
                    "request_id": str(uuid.uuid4()), "peer_ip": client[0] if client else None,
-                   "inner_read": headers.get("x-inner-read"), "app_inner": headers.get("x-owner-app-inner")}
+                   "inner_read": headers.get("x-inner-read"), "app_inner": headers.get("x-owner-app-inner"), "dry_run": headers.get("x-dry-run")}
         token = self.request_context.set(context)
         replaced, held, begun = False, False, time.perf_counter()
 

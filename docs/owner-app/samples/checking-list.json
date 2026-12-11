@@ -1,0 +1,223 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "total": 660,
+ "page": 1,
+ "limit": 3,
+ "next": 2,
+ "types": [
+  {
+   "key": "challans",
+   "name": "Challan",
+   "count": 23
+  },
+  {
+   "key": "bills",
+   "name": "Bill",
+   "count": 104
+  },
+  {
+   "key": "payments",
+   "name": "Payment",
+   "count": 151
+  },
+  {
+   "key": "expenses",
+   "name": "Daily Kharch",
+   "count": 37
+  },
+  {
+   "key": "govt_receipts",
+   "name": "Govt receipt",
+   "count": 0
+  },
+  {
+   "key": "staff_advances",
+   "name": "Staff advance",
+   "count": 21
+  },
+  {
+   "key": "salary_slips",
+   "name": "Salary slip",
+   "count": 0
+  },
+  {
+   "key": "p2_deals",
+   "name": "P2 deal",
+   "count": 0
+  },
+  {
+   "key": "p2_receipts",
+   "name": "P2 collection",
+   "count": 0
+  },
+  {
+   "key": "salary_payments",
+   "name": "Salary payment",
+   "count": 0
+  },
+  {
+   "key": "bill_withholding_remittances",
+   "name": "Individual TDS deposit",
+   "count": 0
+  },
+  {
+   "key": "salary_tds_deposits",
+   "name": "Salary TDS deposit",
+   "count": 0
+  },
+  {
+   "key": "loan_disbursements_v2",
+   "name": "Loan drawdown",
+   "count": 60
+  },
+  {
+   "key": "loan_payments_v2",
+   "name": "Loan repayment",
+   "count": 24
+  },
+  {
+   "key": "loan_rate_events",
+   "name": "Loan rate change",
+   "count": 0
+  },
+  {
+   "key": "fd_master",
+   "name": "FD",
+   "count": 0
+  },
+  {
+   "key": "fd_cash_movements",
+   "name": "FD close / release",
+   "count": 0
+  },
+  {
+   "key": "bg_master",
+   "name": "BG",
+   "count": 0
+  },
+  {
+   "key": "bg_charges",
+   "name": "BG charge",
+   "count": 0
+  },
+  {
+   "key": "fd_bg_deleted",
+   "name": "FD / BG delete",
+   "count": 0
+  },
+  {
+   "key": "other_income",
+   "name": "Other income",
+   "count": 0
+  },
+  {
+   "key": "site_transfers_v2",
+   "name": "Site transfer",
+   "count": 0
+  },
+  {
+   "key": "stock_transactions",
+   "name": "Stock entry",
+   "count": 0
+  },
+  {
+   "key": "stock_counts",
+   "name": "Stock count",
+   "count": 0
+  },
+  {
+   "key": "roznamcha_entries",
+   "name": "Wallet top-up / transfer",
+   "count": 14
+  },
+  {
+   "key": "roznamcha_expenses",
+   "name": "Wallet kharch",
+   "count": 26
+  },
+  {
+   "key": "pc_entries",
+   "name": "PC",
+   "count": 200
+  },
+  {
+   "key": "labour_register",
+   "name": "Labour Register",
+   "count": 0
+  },
+  {
+   "key": "trip_register",
+   "name": "Trip",
+   "count": 0
+  },
+  {
+   "key": "kiraya_register",
+   "name": "Kiraya",
+   "count": 0
+  },
+  {
+   "key": "opening_balances",
+   "name": "Opening balance",
+   "count": 0
+  },
+  {
+   "key": "uploaded_files",
+   "name": "Drive file",
+   "count": 0
+  }
+ ],
+ "entries": [
+  {
+   "module": "payments",
+   "id": "b19ebc88-6086-43c3-94da-709047666681",
+   "type": "Payment",
+   "number": "PAY00170/2026-27",
+   "date": "2026-12-06",
+   "site": "WK Site A",
+   "party": "TEST PB Supplier",
+   "amount": 57.0,
+   "remarks": "Speed after save test",
+   "by": "WK Owner",
+   "at": "2026-12-09T21:13:37.383044+00:00",
+   "status": "unchecked",
+   "flag_reason": null,
+   "flagged_by": null,
+   "own": true
+  },
+  {
+   "module": "payments",
+   "id": "e349d254-f229-41b5-bfcd-510784df6425",
+   "type": "Payment",
+   "number": "PAY00169/2026-27",
+   "date": "2026-12-06",
+   "site": "WK Site A",
+   "party": "TEST PB Supplier",
+   "amount": 56.0,
+   "remarks": "Speed after save test",
+   "by": "WK Owner",
+   "at": "2026-12-09T21:13:36.454397+00:00",
+   "status": "unchecked",
+   "flag_reason": null,
+   "flagged_by": null,
+   "own": true
+  },
+  {
+   "module": "payments",
+   "id": "4bd20309-5116-451b-9494-eabdad35b819",
+   "type": "Payment",
+   "number": "PAY00168/2026-27",
+   "date": "2026-12-06",
+   "site": "WK Site A",
+   "party": "TEST PB Supplier",
+   "amount": 55.0,
+   "remarks": "Speed after save test",
+   "by": "WK Owner",
+   "at": "2026-12-09T21:13:33.630219+00:00",
+   "status": "unchecked",
+   "flag_reason": null,
+   "flagged_by": null,
+   "own": true
+  }
+ ]
+}

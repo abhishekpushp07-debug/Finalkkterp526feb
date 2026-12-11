@@ -1,0 +1,255 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "key": "govt-receipt",
+ "name": "Govt Receipt / RA bill",
+ "about": "Department se aaya RA bill ka paisa aur uske cuts.",
+ "website": "/receipts/new",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "govt_receipts"
+ },
+ "fields": [
+  {
+   "key": "receipt_date",
+   "label": "Receipt date",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "ra_bill_no",
+   "label": "RA bill no",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "expected_amount",
+   "label": "Expected amount (khaali = gross)",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "ra_gst_mode",
+   "label": "GST kaise",
+   "kind": "choice",
+   "required": false,
+   "about": "Site chunte hi options/site_gst ka mode aur rate bhariye (pichhli SAVED receipt).",
+   "default": "inside",
+   "choices": [
+    {
+     "id": "inside",
+     "name": "GST gross ke andar hai"
+    },
+    {
+     "id": "added",
+     "name": "GST alag se jodo"
+    }
+   ]
+  },
+  {
+   "key": "ra_gst_rate",
+   "label": "GST %",
+   "kind": "number",
+   "required": false,
+   "about": "18 / 12 / 5 ya apna %; khaali = GST rakam khud likhiye",
+   "default": null
+  },
+  {
+   "key": "ra_base",
+   "label": "GST se pehle ki rakam",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "ra_gst_mode",
+    "in": [
+     "added"
+    ]
+   }
+  },
+  {
+   "key": "gross_amount",
+   "label": "Gross amount (GST ke saath)",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "ra_gst_mode",
+    "in": [
+     "inside"
+    ]
+   }
+  },
+  {
+   "key": "ra_bill_gst",
+   "label": "RA bill GST rakam (sirf jab % khaali)",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "ra_gst_mode",
+    "in": [
+     "inside"
+    ]
+   }
+  },
+  {
+   "key": "tds_deduction",
+   "label": "Income Tax (TDS)",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "gst_deduction",
+   "label": "GST (TDS on GST)",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "retention_deduction",
+   "label": "Security Deposit / Retention",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "retention_due_date",
+   "label": "Retention return date (khaali = site ki)",
+   "kind": "date",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "seigniorage_fee",
+   "label": "Royalty / Seigniorage",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "time_extension_charge",
+   "label": "Penalty / Time Extension",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "labour_cess",
+   "label": "Labour Cess",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "time_extension_basis",
+   "label": "Time Extension: kaisa kata",
+   "kind": "choice",
+   "required": false,
+   "about": "Sirf jab Time Extension > 0",
+   "default": "penalty",
+   "choices": [
+    {
+     "id": "penalty",
+     "name": "Penalty (wapas nahi aayega)"
+    },
+    {
+     "id": "held",
+     "name": "Rok liya (wapas aayega)"
+    }
+   ]
+  },
+  {
+   "key": "time_extension_due_date",
+   "label": "Time Extension wapsi ki tareekh",
+   "kind": "date",
+   "required": false,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "time_extension_basis",
+    "in": [
+     "held"
+    ]
+   }
+  },
+  {
+   "key": "other_deduction",
+   "label": "Any Other Deduction",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "payment_mode",
+   "label": "Payment mode",
+   "kind": "choice",
+   "required": false,
+   "about": "",
+   "default": "cheque",
+   "choices": [
+    {
+     "id": "cheque",
+     "name": "Cheque"
+    },
+    {
+     "id": "neft",
+     "name": "NEFT/RTGS"
+    }
+   ]
+  },
+  {
+   "key": "bank_account_id",
+   "label": "Bank account (paisa kahan aaya)",
+   "kind": "list",
+   "required": false,
+   "about": "Net > 0 ho to zaroori",
+   "default": null,
+   "list": "bank-accounts"
+  },
+  {
+   "key": "cheque_no",
+   "label": "Cheque / transfer reference no.",
+   "kind": "text",
+   "required": false,
+   "about": "Net > 0 ho to zaroori",
+   "default": null
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

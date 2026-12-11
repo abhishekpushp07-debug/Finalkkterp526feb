@@ -1,125 +1,156 @@
-# SitePe: Bache hue kaam poore karna (Phase 1 ke baad ka plan)
+# "धर्म" app pipeline v4: 35 badi reports, Create button, poora Checking
 
-SitePe ek construction ERP hai: kharcha, receipts, salary, jama, Checking, CA/Tally aur client reports ek jagah.
-Is plan mein Phase 1 ke baad bache sudhaar poore honge. Inka maksad hai: paisa sahi rahe, data surakshit rahe, aur screen par sach dikhe.
+"धर्म" Android app ke liye SitePe ka pipeline aage badhega: Home par 35 badi reports, ek Create button jisse 7 tarah ki entry banti hai (photo ke saath), aur Checking dashboard website jaisa (Check / Flag / Reject).
+Har number, har haq aur har save ka niyam website wala hi rahega. App khud koi hisaab nahi lagata.
 
-## Kiske liye
-- **Owner aur super admin:** company ka munafa, Dashboard aur Company Analysis dekhne wale.
-- **Accountant aur checker:** entry karne wale aur Checking karne wale.
-- **CA:** login se ya secret link se Audit aur Tally lene wale.
-- **Client** (jaise KKT, billpe.com ke button se): sirf apni sites ki reports padhne wale.
+## Kis ke liye
 
-## Mukhya kaam aur anubhav
+- **Owner:** phone par roz company, site, dues, register aur stock dekhta hai, aur zaroori entry wahin se karta hai.
+- **Jude hue log (partner, staff, site wale):** jise website par jo haq hai, app me bhi bilkul wahi. Site wale ko sirf apni sites.
+- **Checker:** phone se hi entries kholta hai aur Check / Flag / Reject karta hai.
+- **App Agent:** "धर्म" app banane wala agent. Use is project se nayi guide aur naye pate milte hain.
 
-Kaam chhote alag pockets mein hoga. Ek pocket ka badlaav doosre ko nahi chhuega. Har pocket ke baad 3–6 jaanch hongi, aur jo pehle se chal raha hai woh waisa hi rahega.
+## Core features aur experience
 
-### Pocket 1: Other Income delete se surakshit
-- Jo Other Income entry Checking mein ek baar bhi dekhi gayi (checked, flagged ya rejected), woh kabhi delete nahi hogi. Edit se sahi hogi aur dobara Checking mein jayegi.
-- Purani entries jo is niyam se pehle dekhi ja chuki thi, unki pehchaan unki history se hogi. Woh bhi surakshit rahengi.
-- Aisi entry par Delete button dikhega hi nahi. Agar kahin se phir bhi koshish ho, to saaf sandesh dikhega: "Checking mein dekhi ja chuki entry delete nahi hoti, Edit se sahi kijiye".
-- Bilkul nayi, kabhi na dekhi gayi entry pehle ki tarah delete ho sakegi, audit ke saath. Yeh pehle ka owner faisla hai.
+### 1. Home: 35 badi reports
+Home par sirf yeh 35 reports, group me. Inke andar ke saare levels aur popup pehle jaise khulte hain. Baaki bani hui reports kahin nahi jaatin: Home ke neeche "Aur reports" me rehti hain.
 
-### Pocket 2: Receipt ka GST % sahi jagah se
-- Nayi receipt mein GST ka tarika aur % us site ki **sabse aakhri save ki gayi** receipt se aayega. Receipt ki tareekh se nahi.
-- Purani tareekh ki receipt aaj save hui ho, to wahi aakhri maani jayegi.
-- Site badalne par agar us site ki pichhli GST jaankari na mile, ya laane mein galti ho, to pichhli site ka GST nahi chipkega. Chhota sandesh dikhega: "Is site ki pichhli GST nahi mili, khud chuniye".
-- Jaankari der se aaye aur tab tak gross likh diya gaya ho, to RA GST usi gross par sahi lagega. Agar user ne GST khud badal diya ho, to der se aayi jaankari use nahi badlegi.
+**A. Company Report aur Current Insights (10)**
+1. Company Report (Current Status)
+2. Company Insights: saare cards ke 3 tab, aur 27 card popup
+3. Profit (Gross aur Net): seedha profit popup tak
+4. Total Party Dues
+5. Concurrent Supplier Report
+6. Concurrent Party (Except Suppliers)
+7. Concurrent Site Report
+8. Concurrent Party Report (Site-wise)
+9. Loan Aggregate Report
+10. Aggregate All Expense
 
-### Pocket 3: Salary TDS ke bache cases (sirf CA/Tally)
-Business ki Salary aur Bank books mein koi badlaav nahi hoga.
-- **Ek hi period mein bank aur cash kist:** TDS ka Journal sirf bank (Audit) wale hisse par banega. Cash wala hissa Milaan mein kaaran ke saath dikhega. Kul jod payroll se paise tak milega.
-- **Galat kist ulti hone ke baad nayi kist:** nayi kist kis tareekh par dikhegi, yeh **usi mahine** ke batch se tay hoga (kya woh mahina CA ko bheja ja chuka hai). Poori company ke aakhri batch se nahi.
-- **CA ko bhejne ke baad TDS badla:** bheja hua Journal kabhi nahi badlega. Badlaav ki tareekh par purani rakam ka ulta Journal aur nayi rakam ka naya Journal banega.
-- **Kist ke paise:** har kist ka site-wise batwara staff ledger ke batware se paise tak milega, payroll wale niyam se.
+**B. Saare Register (15)**
+11. Bills Register *(naya)*
+12. Payments Register *(naya)*
+13. Govt Receipts (RA) Register *(naya)*
+14. Daily Kharch Register *(naya)*
+15. Other Income Register *(naya)*
+16. Supplier Challan Register *(naya)*
+17. Site Transfer Register *(naya)*
+18. Salary Register: slips aur payment *(naya)*
+19. Labour Register *(naya)*
+20. Kiraya Register *(naya)*
+21. Trip Register *(naya)*
+22. Fee Register *(naya)*
+23. TDS Register
+24. PC Register
+25. P2 Receipts Register
 
-### Pocket 4: Company Other Income har jagah dikhe
-- Company Analysis ki Other Income drilldown mein company-level ("kisi site ka nahi") entries alag line mein dikhengi.
-- Dashboard par "Company Other Income" ki alag line hogi. Kisi site ki income ya kharche mein yeh nahi judegi.
-- Milaan mein cash Other Income ka kaaran likha hoga: "Other Income (cash, Audit ke bahar)".
-- Other Income list se seedha Edit ho sakega. Edit ke baad entry dobara Checking mein jayegi.
-- Jis checker ke paas Checking ka right hai, use Checking mein Other Income dikhegi, sirf padhne ke liye. Use alag Other Income right nahi chahiye.
+**C. Stock aur kaam (4)**
+26. Real Stock Status
+27. Stock Ledger: item ka aana, jaana, bacha *(naya)*
+28. Site Cost
+29. Work Programme
 
-### Pocket 5: Dashboard apne aap naya ho
-Yeh owner ka chuna hua tareeka hai.
-- Dashboard khula ho aur koi doosra user save kare, to kuch seconds mein Dashboard ise pakad lega.
-- Thodi der "Figure update ho rahe hain…" dikhega, phir naye figures aayenge. Purane aur naye figures kabhi mile-jule nahi dikhenge.
-- Yeh sirf tab chalega jab Dashboard saamne khula ho. Har kuch second mein ek bahut chhota sawaal jayega, server par bojh nahi badhega.
+**D. Books aur hisaab (6)**
+30. Dues & Advance Book
+31. Bank Book
+32. Cash Day Book
+33. Individual Ledger
+34. Universal Report (paanchon books, PDF / Excel)
+35. Checking Dashboard
 
-### Pocket 6: Client Portal ka Run check aur saaf
-- Farak aaye to kis party ya site ka farak hai, uska naam aur dono rakam dikhengi.
-- Party-type aur aapas ki jaanch mein Bill aur Balance ke saath Paid aur Period Status bhi milaye jayenge.
-- Koi report tick na ho, to Run check "sab theek" nahi kahega. Woh kahega "Koi report tick nahi hai".
-- Owner ki Report check mein website ke figures alag se dobara padhe jayenge, taaki milaan pakka swatantra ho.
+- **13 register naye bante hain.** Har ek me website wale filter, wahi totals aur wahi kram. Har ek ka "Report check" website ke number se paisa-paisa milata hai.
+- **22 reports pehle se bani hain** aur bina badlaav ke Home par aati hain.
 
-### Pocket 7: CA link par overdue jama ka sahi hisaab
-- Wahi jama dikhegi jo share ki gayi period mein di gayi thi.
-- Wapsi ya zabti sirf period ke ant tak ginee jayegi. Baad ki koi activity CA ko nahi dikhegi.
-- "Overdue hai ya nahi" aur "kitne din se" aaj ki tareekh se ginee jayegi. Isse aaj overdue jama chhootegi nahi.
+### 2. Create button (Home par): 7 tarah ki entry
+1. **Supplier Challan:** supplier ka maal (suppliers ke liye bill nahi, challan banta hai).
+2. **Individual Bill:** supplier ke alawa individuals ka bill (subcontractor, labour, staff claim, office kharcha). Supplier ka bill app se nahi banta.
+3. **Payment:** party, staff, lender ya supplier advance ko.
+4. **Daily Kharch:** wallet se roz ka kharcha.
+5. **Govt Receipt (RA bill):** GST ke niyam website jaise. Site ki aakhri save hui receipt ka GST pehle se bhar jaata hai.
+6. **P2 New Deal**
+7. **P2 Receipt**
 
-### Pocket 8: Chhote sudhaar
-- Purani history mein jaanch tez ho, taaki delete jaanch dheemi na pade.
-- Server shuru hone ke turant baad ka pehla save bhi doosre servers ko dikhe.
-- Client Portal page keyboard se bhi chal sake.
-- Current Status ki Excel file mein upar ke tiles bhi aayen.
-- Sirf "Universal Book" wala client link bhi theek khule.
-- Client Portal ki reports ko tez rakhne ke liye zaroori indexes.
+Har form par yeh niyam:
+- **Ek hi form code:** pipeline har form ka dhaancha deta hai (khane, list, zaroori kya, niyam). App saaton form ek hi code se banata hai, jaise reports.
+- **Save se pehle "Jaanch":** website ka apna hisaab dikhata hai ki kya save hoga (GST, TDS, net, wallet ka bacha paisa) aur kaunsi galti hai. App khud kuch nahi jodta.
+- **Save website ke apne raaste se:** wahi niyam, wahi rok-tok, wahi galti ke shabd.
+- **Double-tap ya network toot jaaye to bhi entry ek hi baar banti hai.** Dobara bhejne par wahi entry milti hai.
+- **Checking:** har nayi entry website ki tarah Checking me "unchecked" jaati hai. History me "App se" likha aata hai.
+- **Photo:** camera ya gallery se, ek entry par 10 tak. Phone par hi chhoti karke bheji jaati hai. Website par usi entry ke saath dikhti hai.
+- **Haq:** jise jo type banane ka website par haq nahi, use woh type Create me dikhta hi nahi. Site wala sirf apni site chun sakta hai.
 
-### Pocket 9: Production ki jaanch (sirf padhna)
-- Aapke Publish ke baad production ke log padhe jayenge:
-  - Shared store (Upstash) ki naapi hui doori: kya woh 30 ms ke andar hai.
-  - Speed ki chupchaap jaanch ka haal: kitne milaan hue, koi farak to nahi.
-- Production mein kuch likha ya badla nahi jayega. Sirf report di jayegi.
+### 3. Checking Dashboard: website jaisa
+- Ginti aur list type, site aur status ke hisaab se, website wale filter ke saath.
+- Entry kholne par poori detail aur photos.
+- Check, Flag (kaaran ke saath), Reject (kaaran ke saath) aur dobara check: website jaise niyam.
+- Kholna "review shuru" maana jaata hai. Ek baar Checking me dekhi gayi entry delete nahi hoti.
+- Jo niyam website par hai (jaise apni banayi entry khud check na karna, jahan laagu hai) wahi app me.
+- Checking ka haq nahi to yeh hissa sirf dekhne ke liye.
 
-## Upyogkarta ka safar
-1. **Accountant:** Other Income daalta hai. Company-level entry sirf company ke munafe mein judti hai.
-2. **Checker:** entry Checking mein dekhta hai. Uske baad woh entry delete nahi ho sakti, sirf Edit se sudharti hai.
-3. **Accountant:** nayi receipt mein site chunta hai. GST % us site ki aakhri save ki gayi receipt se aata hai. Khud badla hua % kabhi nahi palatta.
-4. **Owner:** Dashboard khula rakhta hai. Kisi aur ke save karte hi figures apne aap naye ho jaate hain.
-5. **CA:** Tally leta hai. Salary TDS ke Journal kabhi peeche se nahi badalte. Har badlaav naye din ke ulte ya naye Journal se dikhta hai. Secret link par sirf share ki gayi period ki jama dikhti hai.
-6. **Owner:** client ke liye Run check chalata hai. Farak ho to party ka naam aur rakam dikhti hai. Sab barabar ho to "Numbers barabar (N milaan)".
+### 4. Suraksha (pehle se bana sab waisa hi)
+- App sirf ek darwaze se baat karta hai.
+- Phone ka sign-in 8 ghante, sirf memory me.
+- Emergency Lock aur Unlink usi pal app band karte hain. Lock ke dauraan na entry banti hai na Checking hoti hai.
+- Naya: phone ka sign-in ab sirf in 7 types ki entry aur Checking ke kaam kar sakta hai. Website ki koi doosri cheez (Settings, edit, delete) nahi.
 
-## UI/UX ka ehsaas
-- Jaisa abhi hai, waisa hi rahega. Koi naya design ya nayi screen nahi.
-- Sandesh chhote, saaf, Hinglish mein, bina technical shabdon ke.
-- Jo cheez kisi ke right mein nahi, woh button dikhega hi nahi. Dabakar mana karne ka anubhav nahi hoga.
-- "Figure update ho rahe hain…" jaisi halki sthiti dikhegi. Purane figures kabhi naye jaise nahi dikhenge.
+## User flow
+1. App khulta hai → Darshan parda → PIN → Home (pehle jaisa).
+2. Home par upar "Create" button aur Checking ki ginti, neeche 35 reports group me, sabse neeche "Aur reports".
+3. Report par tap → website jaise filter → levels me neeche jaana → PDF / Excel jahan website deti hai → "Report check" OK.
+4. **Create** → type chuno (sirf jinka haq hai) → form bharo → photo lagao → **Jaanch** → **Save** → "Entry ban gayi, Checking me gayi" aur entry number.
+5. **Checking** → list → entry kholo (detail + photo) → Check / Flag / Reject → agli entry.
+6. Kisi doosre ki save ke baad Home aur reports ke number naye aate hain, purane nahi.
 
-## Kaam ke phase
+## UI/UX feel
+- Saaf aur halka: bade tap-area, ek haath se chale, dhoop me padhne layak.
+- Har report aur form ek jaisa dikhta hai (ek hi drawing aur form code). Seekhna ek baar.
+- Galti ki line seedhi aur website wale shabdon me, "Try again" ke saath. Kabhi galat ya adhoora number nahi.
+- Save ke baad turant saaf hara sandesh aur entry number. Network gaya to bhara hua form bana rehta hai.
+- App ke dikhne ke rang aur dhang App Agent guide ke niyam se banata hai. Yahan sirf pipeline aur guide.
 
-### Phase 1 (abhi banega)
-Pocket 1 se 9, isi kram mein. Pehle paisa aur data (1–3), phir dikhne wale (4–7), phir chhote sudhaar (8), aur aakhir mein production ki padhai (9).
-- Har pocket alag rahega aur uski 3–6 jaanch hongi.
-- Kaam sirf Preview mein hoga.
-- Test entries sirf ST7301 / WA2606 mein hongi. Baaki sab companies sirf padhi jayengi.
-- Koi data delete nahi hoga, aur raat ke jobs (cron) nahi chalaye jayenge.
-- Phase 1 tab poora maana jayega jab:
-  - Sabhi 9 companies mein screens aapas mein paise tak milein.
-  - Save ke baad ki speed pehle jaisi ya behtar ho.
-  - Client Portal ki jaanch poori paas ho.
+## Implementation phases
 
-### Phase 2 (baad mein)
-- Save ke baad sirf us party ka dobara hisaab, poori company ka nahi.
-- Bade load ka test.
-- Slow 4G par pehli baar khulna 2.5 second mein.
-- Shared store production mein tabhi, jab production ki apni naap 30 ms ke andar aaye.
-- Raat ke jobs ki jaanch 2 January 2027 ke baad.
-- 20 companies wale helper ka asli test, jab utni companies hon.
+### Phase 1: MVP (abhi). Chhoti, alag pockets
+Har pocket sirf apna hissa chhuti hai aur alag jaanchi jaati hai. Website ki koi screen, number, report ya purana niyam nahi badalta.
 
-### Phase 3 (aage)
-- Database ka bantwara.
-- India mein hosting.
-- 10 lakh staff ke liye taiyaari.
+| Pocket | Kaam |
+|---|---|
+| 1 | Home ki suchi: 35 badi reports group aur kram me, baaki "Aur reports" me (kuch hataya nahi) |
+| 2 | Paise ke register: Bills, Payments, Govt Receipts, Other Income |
+| 3 | Cash aur site ke register: Daily Kharch, Site Transfer, Supplier Challan |
+| 4 | Logon ke register: Salary, Labour, Fee |
+| 5 | Maal aur gaadi ke register: Kiraya, Trip, Stock Ledger |
+| 6 | Create ki neev: form ka dhaancha, Jaanch, website ke raaste save, ek-hi-baar save, haq, history me "App se" |
+| 7 | Photo: camera / gallery se, website ke photo store me, entry ke saath |
+| 8 | Create: Payment, Daily Kharch |
+| 9 | Create: Supplier Challan, Individual Bill |
+| 10 | Create: Govt Receipt (RA) |
+| 11 | Create: P2 New Deal, P2 Receipt |
+| 12 | Checking website jaisa: kholna, Check / Flag / Reject, dobara check |
+| 13 | Guide v4 (App Agent ke liye): Create, form, photo, Checking, naye register, namoone. Phir poori jaanch: purani 60 reports ke number wahi, website wahi |
 
-## Maanyataayein (bina pooche liye gaye faisle)
-- **Dashboard:** dusre ke save par figures apne aap naye honge. Bas yahi owner ne chuna; baaki sab faisle niche ke hain.
-- **Other Income delete:** sirf woh entry delete ho sakti hai jo kabhi Checking mein nahi dekhi gayi. Dekhi gayi entry hamesha Edit se sudhregi.
-- **"Aakhri save ki gayi receipt":** save hone ke samay se tay hogi, receipt ki tareekh se nahi.
-- **Pichhli GST na mile to:** form khaali rahega aur sandesh dikhega. Kisi aur site ka GST nahi bhara jayega.
-- **Salary TDS:** sab niyam sirf CA/Tally ke liye hain. Bheja hua Journal kabhi nahi badlega. Har sudhaar naye din par ulte ya naye Journal se hoga.
-- **CA link ki jama:** "di kab gayi" aur "wapas kab aayi" share ki gayi period tak, "overdue" aaj ki tareekh tak.
-- **Checker ko Other Income:** Checking ke right se, sirf padhne ke liye.
-- **Speed switch:** pehle jaisa sirf CEO (platform owner) ke paas rahega, kyunki woh sab companies par lagta hai. Company super admin ko nahi milega.
-- **Speed:** ek hi milaa-jula switch rahega, har tareeke ka alag switch nahi.
-- **Client Portal mein leak mile to report rokna:** pehle ki tarah hi rahega (pehle ka owner faisla).
-- **Production:** sirf padha jayega, kuch likha nahi jayega. Publish aap hi karenge.
-- **Paid cheezein:** koi paisa lagne wali cheez (naya server, store, hosting) is phase mein nahi li jayegi.
+Har naye register aur form ki jaanch sirf test companies (ST7301 / WA2606) me, Preview me. Har number website se paisa-paisa milta hai.
+
+### Phase 2: aapke saath baat ke baad
+- Baaki Create types, kul 12 tak (jaise Wallet transfer, Other Income, GRN, Consumption, Site Transfer, Labour, PC). List aapke saath final.
+- Bina internet: phone par entry rakhna aur network aane par bhejna, bina doosri baar bane.
+- App se apni unchecked entry sudhaarna (Flag hui entry ka jawab).
+- Checking ki sooch phone par (Flag / Reject hui entry ki khabar).
+
+### Phase 3: Settings aur aage
+- App me Settings: logon ko jodna aur haq, Android app aur Security ke panne.
+- Home par chhoti ginti aur aaj ka saar.
+- Aur reports Home par, aapki pasand se.
+
+## Assumptions (bina pooche liye faisle)
+- "धर्म" app khud App Agent banata hai. Yeh project pipeline, naye pate aur guide banata hai, jaise pehle.
+- 35 ki suchi upar wali hai. Jo reports bahar rahin (Loan & Interest, Audit CA, Lender Statements, P2 Summary / Pending, PC ki baaki, Subcontract, Tax Summary, Salary TDS baaki, Employee Tracking, Global History) "Aur reports" me chalti rahti hain.
+- Supplier ka maal sirf Challan se. Bill sirf non-supplier individuals ke liye. Supplier bill app ke Create me nahi.
+- App se sirf **nayi** entry banti hai. Edit, delete aur cancel website se (Phase 2 me Flag ka jawab app se).
+- Create aur Checking ka haq har insaan ka website wala hi. Koi naya haq nahi bana.
+- Photo: har entry par 10 tak, phone par chhoti karke. Website ka maujooda photo store hi.
+- Phase 1 me internet zaroori hai. Network jaye to form bhara rehta hai aur dobara bhejne par entry ek hi baar banti hai.
+- App se bani entry par website ke saare niyam: Checking, history, Tally / CA, wallet aur dues ke number. Inme kuch alag nahi.
+- Phone ka sign-in ab entry aur Checking kar sakta hai, sirf in 7 types aur Checking ke liye. Lock, Unlink aur 8 ghante ka niyam waisa hi.
+- Settings sab Phase 3 me. Koi nayi paid seva, SMS ya push Phase 1 me nahi.
+- Jaanch sirf Preview me, test companies me. Live par sirf jab aap Publish karein. Koi data delete nahi.

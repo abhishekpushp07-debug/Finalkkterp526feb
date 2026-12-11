@@ -2,14 +2,14 @@
 
 Saare pate `/api/owner-app/v1` ke neeche hain. Har maang me `Authorization: Bearer <token>` jaata hai. Token `POST /phone/open` se milta hai (phone ki `device_key` + user ka PIN):
 poora tareeka `05-APP-RULES.md` ke section 3, 4, 5 me hai.
-Pipeline sirf padhta hai. Har number website ke apne address se, usi sign-in ke haq se, usi pal padha jaata hai — koi cache nahi.
+Har number website ke apne address se, usi sign-in ke haq se, usi pal padha jaata hai — koi cache nahi. v4 se pipeline 7 entry bana sakta hai, unki photos laga sakta hai aur Checking kar sakta hai — sirf website ke apne save address se (§10-13).
 
 ## 1. Pate
 
 | Pata | Kya deta hai |
 |---|---|
 | `GET /version` | Pipeline ka naam, guide ka version, server ka aaj ka din (IST), user ka naam |
-| `GET /catalog` | Is user ko jo reports dikhti hain: group, naam, matlab, filters, levels; aur global lists ki suchi |
+| `GET /catalog` | Is user ko jo reports dikhti hain: group, naam, matlab, filters, levels; global lists ki suchi; `home` (Home ki 35 line, 4 group) aur `more` ("Aur reports") |
 | `GET /lists` | Global lists ki suchi |
 | `GET /lists/{key}?search=&limit=50&after=` | Ek global list, 50-50 karke, search ke saath |
 | `GET /reports/{id}?<filters>` | Ek report (ya uska neeche ka level) |
@@ -29,6 +29,9 @@ Pipeline sirf padhta hai. Har number website ke apne address se, usi sign-in ke 
 | `POST /phone/open` | (bina token) `device_key` + 4-digit PIN → `token` (8 ghante tak) |
 | `POST /phone/unlink` | (bina token) `device_key` → phone Unlink |
 | `GET /alive` | Yeh sign-in abhi chal raha hai? Har minute ek baar. |
+| `GET /create` ... `POST /create/{type}` | Create: 7 entry ke form, Jaanch, Save (§11) |
+| `/photos/...` | Entry ki photos (§12) |
+| `/checking/...` | Checking: list, entry, 30 second ghadi, Check / Flag / Reject (§13) |
 
 Namoone: `samples/version.json`, `samples/catalog.json`, `samples/list-sites.json`, `samples/check-total-party-dues.json`, har group ki ek report (`samples/<report-id>.json`),
 aur Universal Report ke `samples/universal-options.json`, `universal-estimate.json`, `universal-book.json`, `universal-outline.json`, `universal-chapter-summary.json`.
@@ -209,10 +212,78 @@ Universal Report website ka apna book-maker hai. Book pehle banti hai, phir chap
 
 `GET /reports/universal-report` Universal Report ka pehla panna hai (books, chapters, saved views, monthly books ki suchi) — group ke card ke liye.
 
-## 10. Sirf padhna
+## 10. Padhna aur likhna (v4)
 
-Pipeline me koi likhne wala pata nahi hai. `POST` sirf Universal Report ki book / file banane ke liye hai (website par bhi wahi button hai; koi entry nahi banti).
-Checking dashboard se koi entry kholi, pass ya flag nahi hoti; Salary TDS jama nahi hota; Global history sirf dikhti hai.
+Pipeline ke likhne wale pate sirf yeh hain: **Create** (7 entry, §11), unki **photos** (§12), **Checking** (§13) aur Universal Report ki book / file (§9).
+Har save website ke apne save address se, usi aadmi ke haq aur usi ki sites ke saath hota hai; pipeline na koi hisaab lagata hai, na apna record rakhta hai.
+App se **edit, delete, cancel aur Settings nahi**: aisa koi pata hai hi nahi.
 
-Phone ka `token` sirf is darwaze (`/api/owner-app/v1/...`) par chalta hai. Website ke kisi bhi doosre pate par wahi token `403` "The app can only read reports" paata hai,
-chahe us user ko website par woh kaam karne ka haq ho. Yaani app se koi entry ban hi nahi sakti.
+Phone ka `token` sirf is darwaze (`/api/owner-app/v1/...`) par chalta hai. Website ke kisi bhi doosre pate par wahi token `403` paata hai
+("The app can only read reports"), chahe us user ko website par woh kaam karne ka haq ho. Darwaza bhi andar se sirf upar wale save address bula sakta hai;
+koi aur website save phone ke sign-in se ho hi nahi sakta ("The app cannot make this change; use the website").
+
+## 11. Create: 7 entry, website ke apne save se
+
+Kram (owner ka): Supplier Challan · Individual Bill (supplier nahi) · Payment · Daily Kharch · Govt Receipt / RA bill · P2 New Deal · P2 Receipt.
+Har form ke box, list aur niyam: `07-CREATE.md` (apne-aap banti hai).
+
+| Pata | Kaam |
+|---|---|
+| `GET /create` | Create button ki suchi: sirf woh types jinka is aadmi ko website par haq hai (`types[]`: `key`, `name`, `about`). Khaali suchi = Create button mat dikhao. |
+| `GET /create/{type}` | Form: `fields[]` (`key`, `label`, `kind`, `required`, `list` / `option` / `choices`, `when`, `default`, `about`, `columns`, `most`) aur `photos.most` = 10. |
+| `GET /create/{type}/options/{name}?box=value` | Form ki apni list (wallet, payment type, party ke bill, items, P2 deal ...). Jis box par list tiki hai (`party_id`, `site_id`) woh query me bhejo. Har item: `id`, `name` (+ kuch extra jaise `party_type`, `units`, `balance`). |
+| `POST /create/{type}/jaanch` `{"values": {...}}` | **Jaanch**: website ka apna save chalta hai aur usi pal poora wapas ho jaata hai (kuch save nahi hota, koi number nahi khata). Jawab `ok`, `errors[]`, `preview[]`, `warning`. |
+| `POST /create/{type}` `{"values": {...}}` + header `Idempotency-Key` | **Save**: `ok: true` + `entry` (`type`, `id`, `number`, `module`, `checking: "unchecked"`) + `message`; ya `ok: false` + `errors[]` / `warning`. |
+
+Box (`values`) ke niyam:
+
+1. Sirf form ke `key`. Anjaan box = `400`. Jo box `when` ki wajah se chhupa hai use mat bhejo (bheja to pipeline khud hata deta hai).
+2. `kind`: `money` = number, 2 decimal tak · `number` = number · `date` = `"YYYY-MM-DD"` · `list` = global list (`/lists/{list}`) ki `id` · `option` = `options/{option}` ki `id`
+   (`most` > 1 ho to id ki list) · `choice` = `choices[].id` · `lines` = list, har line `{column key: value}` (`columns` me) · `flag` = `true` / `false` · `text` = 500 akshar tak.
+3. `default: "today"` = aaj (server ki tareekh); khaali chhodo to server aaj lagata hai. Doosre `default` khaali box ki jagah lagte hain.
+4. `when: {"field": k, "in": [...]}` = box tabhi dikhao jab `k` in me se ho; `not_in` = jab na ho; list = sab sach hon.
+
+Jaanch aur Save:
+
+1. Pehle **Jaanch**, phir **Save**. Save button tabhi jab Jaanch `ok: true`. Jaanch ke baad koi box badla → dobara Jaanch.
+2. `errors[]` website ke apne shabd hain (form wale aur save wale). Jaisa aaya waisa dikhao, upar se neeche.
+3. `preview[]` = website ke apne number (`label`, `value`, `kind`, §2 ka dhang). App kuch nahi jodta. "Entry number (save par yahi ya agla)": beech me kisi ne entry banayi to save par agla number.
+4. `warning` (jaise "Company Challan No ... is already on another challan"): `warning.message` aur `warning.matches[]` dikhao. Aadmi "phir bhi save" chune to
+   `warning.confirm_box` (`confirm_duplicate`) = `true` karke dobara Jaanch, phir Save.
+5. **Save key:** form khulte hi ek naya key (UUID; 8-100 akshar `A-Z a-z 0-9 . _ : -`), header `Idempotency-Key`. Jawab nahi aaya / internet gaya / timeout →
+   **wahi values aur wahi key** se dobara Save: wahi ek entry milti hai, doosri kabhi nahi. Do baar tap = ek entry. Wahi key + badli values = `ok: false`
+   "This save key was already used for different values". Save ho gaya to naya form = naya key.
+6. `423` ("Company data is being saved right now" / "This save is still pending") = 2 second ruk kar wahi key se dobara. `403` = website par bhi haq nahi. `401` / `451` = Darshan.
+7. Nayi entry website ki Checking me **Unchecked** jaati hai; uski history me "App se" likha aata hai.
+
+## 12. Photos (entry ki, website ki apni photo jagah me)
+
+| Pata | Kaam |
+|---|---|
+| `GET /photos/{type}/{entry_id}` | `count`, `most` (10), `can_add`, `note`, `photos[]` (`id`, `name`, `size`, `type`, `added_at`, `by`, `thumb`, `original`) |
+| `POST /photos/{type}/{entry_id}` `{"file_name", "size", "content_type", "sha256"}` | Shuru: `upload_id`, `chunk_size`, `total_chunks`; ya `duplicate: true` (yahi photo pehle se hai) |
+| `PUT /photos/uploads/{upload_id}/{index}` (body = photo ke bytes, `Content-Type: application/octet-stream`) | Ek hissa: `index` 0 se; har hissa `chunk_size` tak (aakhri chhota) |
+| `POST /photos/uploads/{upload_id}/complete` | `photo` (`id`, `name`, `size`), `duplicate` |
+| `GET /photos/{type}/{entry_id}/{photo_id}/thumb` · `/original` | Photo (chhoti / poori); `thumb` / `original` jawab me pehle se bane pate hain |
+
+1. Photo **Save ke baad** (entry ki `id` chahiye). Ek entry par app se **10 tak**; 11vi par `409` "Ek entry par app se 10 photo tak".
+2. Phone par pehle chhoti karo: lambi taraf 1600 px tak, JPEG quality ~80 (ek photo ~1 MB se kam). Sirf JPG / PNG / WebP.
+3. `sha256` = chhoti ki hui file ka (hex). Hissa fail ho to wahi hissa dobara; `complete` fail ho to `complete` dobara.
+4. Website par wahi photos usi entry me dikhti hain (wahi jagah, wahi haq).
+
+## 13. Checking (website ki apni Checking)
+
+| Pata | Kaam |
+|---|---|
+| `GET /checking?type=&search=&page=1&limit=25` | Website ki waiting list, nayi pehle: `total`, `types[]` (`key`, `name`, `count`), `entries[]` (`module`, `id`, `type`, `number`, `date`, `site`, `party`, `amount`, `remarks`, `by`, `at`, `status`, `flag_reason`, `flagged_by`, `own`), `next` |
+| `GET /checking/{module}/{id}` | `facts[]` (label, value, kind), `lines[]`, `edits[]` (save ke baad ke badlav), `own`, `status`, `photos` (pata) |
+| `POST /checking/{module}/{id}/open` `{"session_id": "..."}` | Review ki 30 second ghadi: `remaining_seconds`, `min_review_seconds` |
+| `POST /checking/{module}/{id}` `{"status": "checked" / "flagged" / "rejected", "reason": "...", "confirmed": true}` + `Idempotency-Key` | `ok`, `status`, `message`; ya `ok: false` + `errors[]` (website ke shabd), `wait: true` = ghadi baaki |
+| `GET /checking/{module}/{id}/photos` · `.../photos/{photo_id}/thumb` | Entry ki photos |
+
+1. Entry kholte hi `open` (har khule parde ka ek `session_id`). Check button par `remaining_seconds` ki ulti ginti; 0 par hi chalu.
+2. **Check** se pehle confirm box (`confirmed: true`). **Flag / Reject** me `reason` zaroori ("Please add a reason").
+3. `own: true` = is aadmi ki apni entry: Check / Flag / Reject button mat dikhao (website bhi mana karti hai, `403`).
+4. Flag hui entry list me rehti hai (2nd Opinion): faisla doosra checker karta hai; website ke shabd jaise aaye waise dikhao.
+5. Home par Checking ki ginti = `GET /checking?limit=1` ka `total`.
+6. Faisla bhi save hai: naya `Idempotency-Key` har faisle ka; jawab na aaye to wahi key se dobara.

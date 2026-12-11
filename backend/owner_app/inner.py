@@ -19,6 +19,8 @@ def reason(response):
         detail = response.json().get("detail")
     except Exception:   # noqa: BLE001  an answer that is not JSON has no reason to read
         detail = None
+    if isinstance(detail, dict):   # a website warning with its own words (e.g. the same challan number again)
+        detail = detail.get("message") or detail.get("detail")
     if isinstance(detail, list):   # a wrong filter value, in the website's own words
         detail = "; ".join(str(d.get("msg", d)) if isinstance(d, dict) else str(d) for d in detail)
     return detail if isinstance(detail, str) and detail else f"the server answered {response.status_code}"
@@ -42,21 +44,22 @@ class Reader:
         self.app, self.auth, self.sources = request.app, request.headers.get("authorization", ""), []
         self._memo = {} if memo else None   # Report check: one website answer per address in this request, read once
 
-    async def _call(self, method, path, params, body):
+    async def _call(self, method, path, params, body, extra=None):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://owner-app", timeout=180,
-                                     headers={"Authorization": self.auth, "X-Client": "owner-app", "X-Owner-App-Inner": INNER}) as client:
+                                     headers={"Authorization": self.auth, "X-Client": "owner-app", "X-Owner-App-Inner": INNER, **(extra or {})}) as client:
             for wait in (*WAITS, None):
-                response = await client.request(method, path, params=params, json=body)
+                data = {"content": bytes(body), "headers": {"Content-Type": "application/octet-stream"}} if isinstance(body, (bytes, bytearray)) else {"json": body}
+                response = await client.request(method, path, params=params, **data)
                 if response.status_code != 423 or wait is None:
                     return response
                 await asyncio.sleep(wait)
 
-    async def raw(self, path, params=None, method="GET", body=None):
+    async def raw(self, path, params=None, method="GET", body=None, extra=None):
         params = {k: v for k, v in (params or {}).items() if v not in (None, "", [])}
         self.sources.append({"method": method, "path": path, "params": params})
         if self._memo is None or method != "GET":
             # Its own task: the inner request keeps its own request context and cannot disturb this one.
-            return await asyncio.ensure_future(self._call(method, path, params, body))
+            return await asyncio.ensure_future(self._call(method, path, params, body, extra))
         key = (path, json.dumps(params, sort_keys=True, default=str))
         if key not in self._memo:
             self._memo[key] = asyncio.ensure_future(self._call(method, path, params, body))
@@ -90,3 +93,11 @@ class Reader:
         if response.status_code == 403:
             return None
         fail(response)
+
+    async def write(self, method, path, body, key=None, dry=None):
+        """A save through the website's own address as this person (pipeline v4 Create / Checking): its own rules and refusals.
+        key = the app's save key (sent again = the same one entry); dry = a one-time Jaanch token (the save runs and is undone)."""
+        extra = {"Idempotency-Key": key} if key else {}
+        if dry:
+            extra["X-Dry-Run"] = dry
+        return await self.raw(path, None, method, body, extra)

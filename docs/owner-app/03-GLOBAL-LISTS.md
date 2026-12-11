@@ -1,6 +1,6 @@
 # 03 — Global lists aur "Global list check"
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.3.0 · 04 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.0.0 · 11 Dec 2026.
 
 ## Global lists
 
@@ -99,6 +99,31 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Global history | Employee | `users` | haan | haan |
 | Checking dashboard (sirf dekhna) | Module | `modules` | haan — har entry type, ginti ke saath | haan |
 | Checking dashboard (sirf dekhna) | Sites | report ki apni list | aapki sites + jin sites ki entry waiting hai | website jaisa (wahi naam) |
+| Bills Register | Sites | `sites` | haan | haan |
+| Bills Register | Individuals | `parties` | haan | haan |
+| Payments Register | Sites | `sites` | haan | haan |
+| Payments Register | Individuals | `parties` | haan | haan |
+| Payments Register | Individual types | `party-types` | haan | haan |
+| Payments Register | Banks | `bank-accounts` | haan | haan |
+| Supplier Challan Register | Sites | `sites` | haan | haan |
+| Supplier Challan Register | Individuals | `parties` | haan | haan |
+| Govt Receipts (RA) Register | Sites | `sites` | haan | haan |
+| Other Income Register | Sites | `sites` | haan | haan |
+| Daily Kharch Register | Sites | `sites` | haan | haan |
+| Site Transfer Register | Any site (from ya to) | `sites` | haan | haan |
+| Site Transfer Register | From sites | `sites` | haan | haan |
+| Site Transfer Register | To sites | `sites` | haan | haan |
+| Salary Register | Site | `sites` | haan | haan |
+| Labour Register | Sites | `sites` | haan | haan |
+| Labour Register | Individual | `parties` | haan | haan |
+| Fee Register | Sites | `sites` | haan | haan |
+| Fee Register | Individual | `parties` | haan | haan |
+| Kiraya Register | Sites | `sites` | haan | haan |
+| Kiraya Register | Individual | `parties` | haan | haan |
+| Trip Register | Sites | `sites` | haan | haan |
+| Trip Register | Individual | `parties` | haan | haan |
+| Stock Ledger | Items | `items` | haan | haan |
+| Stock Ledger | Sites | `sites` | haan | haan |
 
 Jahan website ki report me koi zaroori global list filter me nahi hai, woh `06-FINDINGS.md` me likha hai. Pipeline use chupchaap nahi jodta.
 
@@ -143,4 +168,17 @@ Jahan website ki report me koi zaroori global list filter me nahi hai, woh `06-F
 | Employee Tracking · Mahine ka score | nahi | nahi | nahi | nahi | nahi |
 | Global history | nahi | nahi | nahi | nahi | nahi |
 | Checking dashboard (sirf dekhna) | apni list | nahi | nahi | nahi | nahi |
+| Bills Register | haan | nahi | haan | nahi | nahi |
+| Payments Register | haan | haan | haan | nahi | nahi |
+| Supplier Challan Register | haan | nahi | haan | nahi | nahi |
+| Govt Receipts (RA) Register | haan | nahi | nahi | nahi | nahi |
+| Other Income Register | haan | nahi | nahi | nahi | nahi |
+| Daily Kharch Register | haan | nahi | nahi | nahi | nahi |
+| Site Transfer Register | haan | nahi | nahi | nahi | nahi |
+| Salary Register | haan | nahi | nahi | nahi | nahi |
+| Labour Register | haan | nahi | haan | nahi | nahi |
+| Fee Register | haan | nahi | haan | nahi | nahi |
+| Kiraya Register | haan | nahi | haan | nahi | nahi |
+| Trip Register | haan | nahi | haan | nahi | nahi |
+| Stock Ledger | haan | nahi | nahi | haan | nahi |
 

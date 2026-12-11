@@ -17,6 +17,8 @@ import emergency_lock
 from auth import create_access_token, verify_password
 from deps import create_audit_log, raw_db
 
+from . import writes
+
 MAX_PHONES, CODE_MINUTES, SESSION_HOURS = 5, 10, 8
 TRIES, FIRST_WAIT_MINUTES, LONGEST_WAIT_MINUTES, TRIES_A_DAY = 5, 15, 24 * 60, 20
 INNER = secrets.token_urlsafe(32)   # known only inside this server: marks the pipeline's own reads of the website
@@ -52,10 +54,12 @@ def owner_only(user):
 
 
 async def session_ok(payload, context):
-    """A phone's session reads only the pipeline, and only while its link stands."""
+    """A phone's session reads only through the pipeline, and saves only the pipeline's own Create / photo / Checking paths, while its link stands."""
     context = context or {}
     if not (context.get("path") or "").startswith(DOOR) and context.get("app_inner") != INNER:
         raise HTTPException(403, "The app can only read reports")
+    if context.get("app_inner") == INNER and not writes.allowed(context.get("method") or "GET", context.get("path")):
+        raise HTTPException(403, "The app cannot make this change; use the website")
     cid, uid = payload.get("company_id"), payload.get("user_id")
     link, person = await asyncio.gather(
         links.find_one({"id": payload["oal"], "company_id": cid, "user_id": uid, "status": "linked"}, {"_id": 1}),

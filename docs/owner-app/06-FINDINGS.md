@@ -39,8 +39,10 @@ Pipeline ne inme se koi filter apni taraf se nahi joda (website aur app ka numbe
 | # | Kya | Kyun |
 |---|---|---|
 | N1 | Reports Hub ki catalog reports (Quick Reports 26, Full Reports 59, Expense Reports 9, Inventory Reports 10) pipeline me nahi hain. | Owner ki report list (plan ka section 5) me nahi hain. Inka zyaadatar data Universal Report ki books me hai. Chahiye to owner bataye kaun si. |
-| N2 | Checking me ek entry ko khol kar uski poori detail app me dekhna. | Plan me Checking "ginti aur list" tak hai. Website par entry kholna "review shuru" bhi karta hai (likhne wala kaam), isliye app me nahi. |
-| N3 | Salary TDS jama karna / cancel karna, Universal Report ka view save karna, chapters ka usual order badalna. | Likhne wale kaam hain; pipeline sirf padhta hai. |
+| N2 | ~~Checking me ek entry ko khol kar uski poori detail app me dekhna.~~ v4 me ban gaya (`01-PIPELINE.md` §13). | Plan me Checking "ginti aur list" tak hai. Website par entry kholna "review shuru" bhi karta hai (likhne wala kaam), isliye app me nahi. |
+| N3 | Salary TDS jama karna / cancel karna, Universal Report ka view save karna, chapters ka usual order badalna. | Likhne wale kaam hain; v4 me sirf 7 Create, photo aur Checking khule. |
+| N10 | App se edit, delete, cancel, Settings; supplier ka Bill. | v4 Phase 1 plan: app se sirf 7 nayi entry + Checking. Supplier ka maal sirf Challan se. |
+| N11 | Bina internet ke form bhar kar baad me bhejna; push / SMS. | Plan: internet zaroori; koi nayi paid seva nahi. |
 | N4 | Android app "धर्म" khud (Darshan parda, 20 photos, keypad, Home, report screens). | Plan: App Agent banata hai, is guide se. Yahan sirf website ki taraf ka kaam aur guide. |
 | N5 | Live par owner ke asli Lock code aur Open code. | Sirf owner khud, Live par, Settings → Security me type karta hai. Tab tak Live par Emergency Lock band hai. Preview me sirf test company ke test code hain. |
 | N6 | Unlink ya Lock hote hi phone ko usi pal khabar (push). | Koi push seva nahi jodi gayi (plan: koi nayi seva nahi). Khula app agli maang par ya 1 minute ke andar (`/alive`) Darshan par aata hai. |
@@ -74,3 +76,8 @@ Pipeline ne inme se koi filter apni taraf se nahi joda (website aur app ka numbe
 | D20 | Unlink / purane Link code ki line mitayi nahi jaati; "unlinked" / "expired" likh kar rakhi jaati hai (chhaap hata kar). | Kuch delete nahi; history bani rahe. |
 | D21 | Test company (wallet wali) me test Lock / Open code set hain aur website wale project ki test file unhe padhti hai; doosri kisi company me code set nahi. | Plan: mechanism test company me test code se jaancha jaata hai. Asli code owner Live par dalta hai. |
 | D22 | User website par band ho to uska khula app `401` paata hai (Darshan), aur dobara chaalu hone par wahi phone bina naye code ke khulta hai. | Plan: "usi pal band". Unlink alag cheez hai; band hona Unlink nahi. |
+| D23 | Jaanch = website ka apna save chalta hai aur usi pal `journal` se poora wapas hota hai (number series, wallet, stock, history sab pehle jaise). Sirf ek "rolled_back" command line rehti hai (jaise website ki kisi rok di gayi save ki). | Website ke saare niyam aur number bina dobara likhe; app me koi hisaab nahi. |
+| D24 | App ka save key website ke save me `app:{type}:{key}` banta hai; wahi key + wahi values = wahi ek entry. | Network toote ya do tap ho to bhi ek hi entry. |
+| D25 | App se photo 10 tak (website par entry 30 tak le sakti hai); sirf JPG / PNG / WebP. | Plan: "ek entry par 10 tak", phone par chhoti karke. |
+| D26 | Individual Bill me supplier, Tax Office aur Lender party nahi; party ka asli type website se padha jaata hai (sirf app ka bheja type nahi). Website par "Seedha New Bill" band ho to Jaanch website ki wahi line deta hai. | Plan: supplier ka maal sirf Challan se; website ka switch hi sach. |
+| D27 | Checking ka faisla website ke `verify` se: 30 second ghadi, confirm box, Flag / Reject ka reason, apni entry nahi, 2nd Opinion — sab website ka. | Ek hi Checking, do jagah se. |

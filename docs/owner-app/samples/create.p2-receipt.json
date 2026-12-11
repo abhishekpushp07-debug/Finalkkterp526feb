@@ -1,0 +1,109 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "key": "p2-receipt",
+ "name": "P2 Receipt",
+ "about": "Chalu P2 deal par aaya paisa.",
+ "website": "/p2/{deal} → Add receipt",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "p2_receipts"
+ },
+ "fields": [
+  {
+   "key": "p2_deal_id",
+   "label": "P2 deal",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "deals"
+  },
+  {
+   "key": "receipt_date",
+   "label": "Receipt date",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "amount_received",
+   "label": "Amount received",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "mode",
+   "label": "Mode",
+   "kind": "choice",
+   "required": true,
+   "about": "",
+   "default": "bank",
+   "choices": [
+    {
+     "id": "bank",
+     "name": "Bank"
+    },
+    {
+     "id": "upi",
+     "name": "UPI"
+    },
+    {
+     "id": "cash",
+     "name": "Cash"
+    }
+   ]
+  },
+  {
+   "key": "bank_account_id",
+   "label": "Receiving bank account",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "bank-accounts",
+   "when": {
+    "field": "mode",
+    "in": [
+     "bank",
+     "upi"
+    ]
+   }
+  },
+  {
+   "key": "cash_wallet_id",
+   "label": "Cash kiske paas aaya",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "wallets",
+   "when": {
+    "field": "mode",
+    "in": [
+     "cash"
+    ]
+   }
+  },
+  {
+   "key": "reference_no",
+   "label": "Reference no",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

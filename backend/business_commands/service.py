@@ -12,7 +12,8 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.routing import APIRoute
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
-from .context import active_journal, inner_reads, is_command_path, request_context
+from .context import active_journal, dry_runs, inner_reads, is_command_path, request_context
+from .dry_run import DryRun, undo_dry_run, would_save
 from .journal import Journal
 from .recovery import INSTANCE, INTERRUPTED, LOCK_FIELDS, keep_alive, lapsed, new_lease, recover
 
@@ -183,6 +184,8 @@ def command_handler(fn, raw_db):
             await bump
             result = await fn(**kwargs)
             journal.assert_owner()
+            if context.get("dry_run") and context["dry_run"] in dry_runs:
+                raise DryRun(result, await would_save(journal))
             from global_audit.service import emit_journal_changes
             await emit_journal_changes(journal, context)
             encoded = jsonable_encoder(result, custom_encoder={ObjectId: str})
@@ -194,6 +197,8 @@ def command_handler(fn, raw_db):
             if done.matched_count != 1:
                 raise HTTPException(409, INTERRUPTED)
             context["command_state"] = "succeeded"
+        except DryRun as dry:
+            return await undo_dry_run(raw_db, journal, cid, command_id, context, lease, dry)
         except Exception as exc:
             context.pop("after_commit", None)
             if isinstance(exc, DuplicateKeyError):

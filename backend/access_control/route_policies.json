@@ -10286,5 +10286,85 @@
   "kind": "self",
   "endpoint": "routers.home_showcase.home_revision",
   "note": "Plan Pocket 5: only the caller's own company save counter (a number, no figures); an open Dashboard polls it and reloads its figures when it moves. No new right."
+ },
+ "GET /api/owner-app/v1/create": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.create_menu",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/create/{key}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.create_form",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/create/{key}/options/{name}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.create_options",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/create/{key}/jaanch": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.create_check",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/create/{key}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.create_save",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/photos/uploads/{upload_id}/complete": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.photo_finish",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/checking": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.checking_list",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/checking/{module}/{entry_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.checking_entry",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/checking/{module}/{entry_id}/open": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.checking_open",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/photos/{kind}/{entry_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.photo_list",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/photos/{kind}/{entry_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.photo_start",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "PUT /api/owner-app/v1/photos/uploads/{upload_id}/{index}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.photo_part",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/photos/{kind}/{entry_id}/{file_id}/{variant}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.photo_file",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/checking/{module}/{entry_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.checking_decide",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/checking/{module}/{entry_id}/photos": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.checking_photos",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/checking/{module}/{entry_id}/photos/{file_id}/{variant}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.checking_photo_file",
+  "note": "Owner plan 2026-12-11 (owner app 'धर्म' pipeline v4: Create, photos, Checking). The handler calls the website's own address inside the server with the person's own sign-in (Create = the website's own save path with the app's save key; Jaanch = the same save, undone), so that address's own right decides. No new right."
  }
 }

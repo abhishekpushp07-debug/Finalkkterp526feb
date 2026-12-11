@@ -1,0 +1,41 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "types": [
+  {
+   "key": "challan",
+   "name": "Supplier Challan",
+   "about": "Supplier se aaya maal (stock me aata hai)."
+  },
+  {
+   "key": "bill",
+   "name": "Individual Bill",
+   "about": "Subcontractor, labour contractor, staff claim jaise bill. Supplier ka maal sirf Challan se."
+  },
+  {
+   "key": "payment",
+   "name": "Payment",
+   "about": "Party, staff, lender ya supplier advance ko bank se payment."
+  },
+  {
+   "key": "daily-kharch",
+   "name": "Daily Kharch",
+   "about": "Wallet se roz ka kharcha."
+  },
+  {
+   "key": "govt-receipt",
+   "name": "Govt Receipt / RA bill",
+   "about": "Department se aaya RA bill ka paisa aur uske cuts."
+  },
+  {
+   "key": "p2-deal",
+   "name": "P2 New Deal",
+   "about": "Naya P2 deal: gross, commission aur net receivable."
+  },
+  {
+   "key": "p2-receipt",
+   "name": "P2 Receipt",
+   "about": "Chalu P2 deal par aaya paisa."
+  }
+ ]
+}

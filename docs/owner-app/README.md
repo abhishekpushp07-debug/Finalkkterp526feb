@@ -1,8 +1,8 @@
 # "धर्म" owner app — App Agent ka guide
 
-Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्म"** banayega. Website (SitePe) entry ki jagah hai; app sirf **padhne** ke liye hai: wahi reports, wahi filters, wahi number.
+Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्म"** banayega. Website (SitePe) asli jagah hai; app wahi reports, wahi filters, wahi number **padhta** hai, aur v4 se website ke apne save se **7 entry banata** hai (photo ke saath) aur **Checking** karta hai.
 
-- Pipeline: `owner-app/v1` · Guide version: **3.2.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
+- Pipeline: `owner-app/v1` · Guide version: **4.0.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
 - Website ke Settings → "Android app" par **Download guide (.zip)** se yahi folder ek zip me milta hai, upar `START-HERE.md` ke saath.
 - Is guide me koi PIN, code, phone number ya asli company ka data nahi hai. Namoone sirf test company ke hain.
 
@@ -18,7 +18,7 @@ Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्�
 App Agent ke liye teen baatein sabse pehle:
 
 1. **App koi hisaab nahi lagata.** Na jod, na ghatav, na percentage. Jo number pipeline deta hai wahi dikhata hai, usi `kind` ke dhang me.
-2. **App sirf ek darwaze se baat karta hai:** `/api/owner-app/v1/...`. Website ka koi doosra address app se nahi bulaya jaata.
+2. **App sirf ek darwaze se baat karta hai:** `/api/owner-app/v1/...`. Website ka koi doosra address app se nahi bulaya jaata. Entry bhi isi darwaze se (website ka apna save andar se chalta hai).
 3. **App ek hi drawing code se saari reports banata hai.** Har report ka jawab ek hi dhaanche me aata hai (blocks: headline, tiles, table, facts, note ...). Nayi report ke liye naya screen code nahi likhna.
 
 ## Is folder me kya hai
@@ -32,13 +32,14 @@ App Agent ke liye teen baatein sabse pehle:
 | `04-MILAAN.md` | Website ka number = pipeline ka number, test companies me saboot (apne-aap banti hai) |
 | `05-APP-RULES.md` | App ke niyam: Darshan parda, photos, PIN, phone jodna / Unlink ke pate, Lock ke waqt kya dikhana, phone par kya rehta hai |
 | `06-FINDINGS.md` | Findings, "Nahi bani" list, khud liye gaye faisle |
+| `07-CREATE.md` | 7 Create form: har box, list, kab dikhe, website ka save address (apne-aap banti hai) |
 | `CHANGELOG.md` | Version aur badlaav |
 | `samples/` | Test company se asli namoone ke jawab (chhote kiye hue) |
 
-`02`, `03`, `04` aur `samples/` haath se nahi likhe jaate. Website wale project me yeh command unhe pipeline ki apni report list se banati hai:
+`02`, `03`, `04`, `07` aur `samples/` haath se nahi likhe jaate. Website wale project me yeh command unhe pipeline ki apni report list se banati hai:
 
 ```
-cd backend && python tools/owner_app_guide.py                      # 02 aur 03
+cd backend && python tools/owner_app_guide.py                      # 02, 03 aur 07
 cd backend && python tools/owner_app_guide.py --live BASE TOKENS   # 04 aur samples bhi (test company ke sign-in se)
 ```
 
@@ -96,12 +97,24 @@ app ke chaar pate (`/phone/link`, `/phone/open`, `/phone/unlink`, `/alive`); gal
 - Bani hui cheezon ka dhyaan: lock kuch delete ya badalta nahi (lock se pehle aur baad ke number paisa-paisa wahi); raat ka backup chalta rehta hai; code kahin padhne layak roop me nahi rakhe jaate.
 - App Agent ke liye: `401` aur `451` par seedha Darshan, bina kisi shabd ke. Phone par sirf `device_key` rehti hai. Server phone ke andar kuch nahi mita sakta — mitana app ka kaam hai (`05-APP-RULES.md` section 7).
 
+### v4 Phase 1 ke baad — Golden rules dobara
+
+v4 me bana: Home ki **35 report** (4 group, owner ka kram; baaki "Aur reports"), **13 naye register** (Bills, Payments, Govt Receipts, Daily Kharch, Other Income,
+Supplier Challan, Site Transfer, Salary, Labour, Fee, Kiraya, Trip, Stock Ledger), **Create** (7 entry), entry ki **photos** (10 tak) aur **Checking** (Check / Flag / Reject).
+
+- Chhoti, poori pockets: Home → register (5 pocket) → Create ki neev (Jaanch, save key) → photos → Challan + Bill → Payment + Daily Kharch → P2 → Govt Receipt → Checking → Guide v4.
+  Naya kaam apni files me (`backend/owner_app/create.py`, `forms_*.py`, `photos.py`, `checking.py`, `writes.py`, `r_registers*.py`, `home.py`, `business_commands/dry_run.py`).
+- Kisi doosri pocket ko nahi chheda: har save **website ka apna save address** hai (wahi niyam, wahi haq, wahi number, wahi Checking); pipeline koi hisaab nahi lagata.
+  Purani 60 report waisi hi. Jaanch website ka save chala kar poora wapas karta hai (number, wallet, stock — sab pehle jaisa; jaancha gaya).
+- Jaldi nahi: har register ka Report check dono test companies me OK; har form ka Jaanch aur Save test company me; ek save key = ek entry; photo 10 par ruki; Checking ke niyam website jaise.
+- Bani hui cheezon ka dhyaan: phone ka sign-in ab bhi website ke kisi doosre pate par `403`; edit / delete / cancel / Settings app se nahi; Unlink aur Lock pehle jaise turant.
+
 ## App Agent ko dene se pehle (checklist)
 
 Owner / website wala project:
 
 - [ ] Website Live par deploy ho chuki hai (pipeline aur phone ke pate Live par hain). `GET <Live address>/api/owner-app/v1/version` bina token ke `401` deta hai = pata zinda hai.
-- [ ] "Save to GitHub" ho chuka hai: `docs/owner-app/` GitHub par hai, guide version **3.2.0** (ya Settings → Android app se guide ki zip di gayi).
+- [ ] "Save to GitHub" ho chuka hai: `docs/owner-app/` GitHub par hai, guide version **4.0.0** (ya Settings → Android app se guide ki zip di gayi).
 - [ ] App Agent ko diya gaya: (1) GitHub ka yeh folder, (2) Live website ka address (app ka ek hi server pata; guide me jaan-boojh kar nahi likha), (3) agar owner apni photos dena chahe to woh photos.
 - [ ] App Agent ko **nahi** diya jaata: koi PIN, Link code, Lock / Open code, phone number, ya kisi user ka sign-in. App Agent test ke liye test company ka sign-in owner se alag se leta hai.
 
@@ -115,5 +128,7 @@ App Agent (banate waqt, isi kram me):
 - [ ] Universal Report ka `/universal/...` darwaza (book banana, chapters, PDF / Excel share).
 - [ ] Har `401` → Darshan; `403 Unlinked` → `device_key` mitao; `451` → Darshan, memory saaf; har minute `/alive`.
 - [ ] Phone par kuch nahi bachta (section 7 ki table); "recent apps" me sirf Darshan.
-- [ ] App me koi hisaab, koi apna label, koi likhne wala button nahi.
+- [ ] App me koi hisaab, koi apna label nahi. Likhne wale button sirf Create (7), photo aur Checking; koi edit / delete / cancel / Settings nahi.
+- [ ] Create: ek form code (`fields`), Jaanch → Save, save key dobara bhejne par wahi entry; photos chhoti karke, 10 tak.
+- [ ] Checking: `open` → 30 second → Check (confirm) / Flag / Reject (reason); apni entry par button nahi.
 - [ ] Har report ke neeche "Report check" (`/check/{id}`); test company me har report "OK".

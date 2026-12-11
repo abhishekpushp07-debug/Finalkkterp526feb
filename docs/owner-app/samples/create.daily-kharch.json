@@ -1,0 +1,74 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.0.0",
+ "key": "daily-kharch",
+ "name": "Daily Kharch",
+ "about": "Wallet se roz ka kharcha.",
+ "website": "/expenses/new",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "expenses"
+ },
+ "fields": [
+  {
+   "key": "wallet_id",
+   "label": "Kiske wallet se",
+   "kind": "option",
+   "required": true,
+   "about": "Sirf staff / site wallet; bank ya Factory Cash se nahi.",
+   "default": null,
+   "option": "wallets"
+  },
+  {
+   "key": "paid_to",
+   "label": "Naam (kisko diya / kis cheez par)",
+   "kind": "text",
+   "required": true,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "kharch_category_id",
+   "label": "Kharch category",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "categories"
+  },
+  {
+   "key": "amount",
+   "label": "Rakam",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "expense_date",
+   "label": "Tareekh",
+   "kind": "date",
+   "required": false,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks (kya aur kyun)",
+   "kind": "text",
+   "required": true,
+   "about": "",
+   "default": null
+  }
+ ]
+}

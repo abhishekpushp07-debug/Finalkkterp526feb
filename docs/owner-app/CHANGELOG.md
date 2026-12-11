@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.0 — Create, photos, Checking, Home 35, 13 registers
+
+- `GET /catalog` me `home` (35 line, 4 group, owner ka kram) aur `more` ("Aur reports"). Purane `groups` waise hi.
+- 13 naye register report (`register.*`, `stock-ledger`), har ek ka Report check.
+- Naye pate: `/create` (7 entry: suchi, form, options, Jaanch, Save), `/photos/...` (10 tak, website ki photo jagah), `/checking/...` (list, entry, open, faisla).
+- Save `Idempotency-Key` ke saath: wahi key dobara = wahi ek entry. Nayi entry Checking me Unchecked; history me "App se".
+- Phone ka sign-in ab pipeline ke andar se sirf in save address tak pahunchta hai; baaki website abhi bhi `403`.
+- Naye panne: `07-CREATE.md`; `01-PIPELINE.md` §10-13; `05-APP-RULES.md` §8.
+
 ## 3.3.0 — Work Programme (Real Stock Status, Work Programme)
 
 - Naya group **Work Programme** (`work-programme`), sirf padhna: `real-stock-status` (site par abhi kitna maal, keemat, kharida, aaya-gaya; ek site chunne par site transfer) aur
