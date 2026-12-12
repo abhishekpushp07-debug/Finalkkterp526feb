@@ -88,6 +88,26 @@ names = [x["name"] for x in s2["earnings"]]
 ok(r.status_code == 200 and names.count("Conveyance") == 1 and lines(s2).get("Bonus / Incentive") == 250 and s2["net_salary"] == 9650,
    "cancelled -> Make again: the option line is made fresh once, the bonus comes along (9000 + 400 + 250)", r.status_code, names, s2["net_salary"])
 
+r = post(f"/api/salary-v2/slips/{s2['id']}/edit", {"lines": [{"name": "Conveyance", "effect": "add", "amount": 1500}], "reason": "TEST conveyance this month"})
+post(f"/api/salary-v2/slips/{s2['id']}/cancel", {"reason": "TEST cancel again"})
+post(f"/api/salary-v2/slips/{s2['id']}/make-again", {"reason": "TEST make again 2"})
+s3 = live_slip(m["id"])
+ok([x["name"] for x in s3["earnings"]].count("Conveyance") == 1 and lines(s3).get("Conveyance") == 1500 and s3.get("auto_from_month") is None,
+   "an option line edited on the slip keeps the slip's amount on Make again (1500, not the master's 400)", lines(s3))
+editor = db.salary_slips.find_one({"id": edited["id"]}, {"_id": 0, "updated_by": 1})
+owner = db.users.find_one({"company_id": cid, "is_owner": True}, {"_id": 0, "id": 1})["id"]
+ok(editor.get("updated_by") == owner, "the editor is kept as the slip's maker (he cannot check his own edit)", editor)
+det = probe.get("ST7301", f"/api/checking/salary_slips/{again['id']}/detail", who=checker)
+ok(det.status_code == 200 and det.json()["slip"]["net_salary"] == again["net_salary"] and det.json()["slip"]["earnings"],
+   "Checking window detail: the slip's own lines and net", det.status_code)
+auto_slip = db.salary_slips.find_one({"company_id": cid, "auto_month": {"$type": "string"}, "cancelled": {"$ne": True}, "paid_amount": 0, "is_locked": {"$ne": True},
+                                      "staff_name": {"$regex": "^TEST"}}, {"_id": 0, "id": 1, "month": 1, "staff_id": 1})
+post(f"/api/salary-v2/slips/{auto_slip['id']}/cancel", {"reason": "TEST auto remake"})
+r = post(f"/api/salary-v2/slips/{auto_slip['id']}/make-again", {"reason": "TEST auto remake"})
+remade = (r.json() or {}).get("slip") or {}
+listed = {x["id"] for x in probe.get("ST7301", f"/api/salary-v2/slips?month={auto_slip['month']}&auto=true&staff_id={auto_slip['staff_id']}").json()["slips"]}
+ok(r.status_code == 200 and remade.get("auto_from_month") == auto_slip["month"] and remade["id"] in listed, "a remade auto slip stays in 'Apne aap bani'", r.status_code, r.text[:120])
+
 pdf = probe.get("ST7301", f"/api/salary-v2/slips/{again['id']}/pdf")
 text = " ".join(page.extract_text() for page in pypdf.PdfReader(io.BytesIO(pdf.content)).pages)
 ok(pdf.status_code == 200 and "ATTENDANCE (HAAZRI)" in text and "PRESENT (P)" in text and "NOT MARKED" in text and "PAID DAYS" in text,
@@ -98,6 +118,6 @@ ok("ATTENDANCE" not in " ".join(pg.extract_text() for pg in pypdf.PdfReader(io.B
 
 auto = probe.get("ST7301", "/api/salary-v2/slips?month=2026-11&auto=true&limit=200").json()
 every = probe.get("ST7301", "/api/salary-v2/slips?month=2026-11&limit=200").json()
-ok(auto["total"] and all(s.get("auto_month") for s in auto["slips"]) and every["total"] >= auto["total"],
+ok(auto["total"] and all(s.get("auto_month") or s.get("auto_from_month") for s in auto["slips"]) and every["total"] >= auto["total"],
    "Salary Slips 'Apne aap bani': only the system-made slips", auto["total"], every["total"])
 print("BAD", len(BAD), BAD)

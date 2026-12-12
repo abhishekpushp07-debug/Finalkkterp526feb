@@ -68,3 +68,6 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Daily staff Haazri grid (/salary/haazri) -> Daily slips from attendance; Axis/SBI bank salary files (/salary/bank-file); free WhatsApp
   salary slips with private 30-day links (/salary/send); roadmap sweep; speed (brotli, instant pick lists). Review iteration_21: 4 money
   findings fixed, rest listed in PHASE2_DEC12_PROGRESS.md. Bank-portal acceptance and real WhatsApp delivery to be checked on Live.
+- 2026-12-12 (later): Make again keeps slip adjustments; Haazri / Send month safety; haazri summary on slip PDF; Edit buttons on Payroll Run
+  result, Salary home auto-slips card, Salary Register / Payment Status, Salary Slips auto filter; Checking window shows salary slip lines;
+  maker-checker on slip edits. Open owner decisions: block paying unchecked slips (398), haazri marks in Checking (404).

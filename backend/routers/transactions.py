@@ -1179,7 +1179,8 @@ PENDING_LIGHT_KEYS = frozenset((
     "created_at", "created_by", "updated_by", "operator_name", "site_name", "party_name", "challan_no", "bill_no", "payment_no", "expense_no",
     "receipt_no", "advance_no", "reference_no", "ra_bill_no", "cheque_no", "supplier_invoice_no", "company_challan_no", "vehicle_no",
     "company_challan_nos", "system_challan_nos", "vehicle_nos", "grand_total", "total_amount", "amount", "net_amount", "bill_date", "challan_date",
-    "payment_date", "payment_kind", "tds_amount", "source", "agreement_id", "agreement_model", "_date", "expense_date", "receipt_date", "advance_date", "salary_date"))
+    "payment_date", "payment_kind", "tds_amount", "source", "agreement_id", "agreement_model", "_date", "expense_date", "receipt_date", "advance_date", "salary_date",
+    "staff_name", "month", "net_salary"))
 
 
 def _light_entry(e):
@@ -1306,6 +1307,9 @@ async def checking_entry_detail(module: str, entry_id: str, user: dict = Depends
     classic = {"challans": get_challan, "bills": get_bill, "payments": get_payment, "expenses": get_expense, "govt_receipts": get_govt_receipt}
     if module in classic:
         return await classic[module](entry_id, user)
+    if module == "salary_slips":   # the slip's lines, net and haazri, under the slip's own site rule
+        from routers.salary_v2 import get_slip
+        return await get_slip(entry_id, user)
     if module not in checking_types.TYPES:
         raise HTTPException(status_code=400, detail="Invalid module")
     return await checking_types.detail(user, module, entry_id)

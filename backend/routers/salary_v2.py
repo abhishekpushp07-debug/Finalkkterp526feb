@@ -264,7 +264,8 @@ async def delete_staff(staff_id: str, user: dict = Depends(get_current_user)):
 def slip_lines(s: dict, month: str, overrides: dict, haazri: dict | None = None, carry: dict | None = None) -> tuple[list, list]:
     """Earnings and deductions of one payroll slip: Basic, the ticked options, PF / ESI and the Payroll Run extras.
     A Daily staff member's Basic = (P + 0.5 x Aadha) x daily rate from that month's haazri (plan 12 Dec B1).
-    carry = the old slip's own adjustments on Make again (salary_slip_edit.carried_lines); a fresh line of the same name wins."""
+    carry = the old slip's own adjustments on Make again (salary_slip_edit.carried_lines); it replaces a fresh line of the same name
+    (an Others option edited on the slip keeps the slip's amount)."""
     rate = s.get("base_salary", 0)
     if s.get("salary_type") == "daily":
         basic = daily_basic(rate, haazri["days"] if haazri else month_days(month))
@@ -288,9 +289,10 @@ def slip_lines(s: dict, month: str, overrides: dict, haazri: dict | None = None,
     if overrides.get("penalty"):
         deductions.append({"name": "Penalty", "type": "fixed", "value": overrides["penalty"], "amount": overrides["penalty"]})
     if carry:
-        taken = {str(r.get("name", "")).strip().lower() for r in earnings + deductions}
-        earnings += [r for r in carry["earnings"] if str(r.get("name", "")).strip().lower() not in taken]
-        deductions += [r for r in carry["deductions"] if str(r.get("name", "")).strip().lower() not in taken]
+        name = lambda r: str(r.get("name", "")).strip().lower()  # noqa: E731
+        kept = {name(r) for r in carry["earnings"] + carry["deductions"]}
+        earnings = [r for r in earnings if r is earnings[0] or name(r) not in kept] + carry["earnings"]
+        deductions = [r for r in deductions if name(r) not in kept] + carry["deductions"]
     if overrides.get("advance_recovery"):
         deductions.append({"name": "Advance Recovery", "code": "advance_recovery", "type": "fixed", "value": overrides["advance_recovery"], "amount": overrides["advance_recovery"]})
     return earnings, deductions
@@ -431,8 +433,8 @@ async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None
     q = {"company_id": user["company_id"], **salary_scope(user, site_id)}
     if month:
         q["month"] = month
-    if auto:   # slips the system made by itself (the 1st-night run or "Abhi banaiye")
-        q["auto_month"] = {"$exists": True}
+    if auto:   # slips the system made by itself (the 1st-night run or "Abhi banaiye"), and their Make again
+        q.setdefault("$and", []).append({"$or": [{"auto_month": {"$exists": True}}, {"auto_from_month": {"$exists": True}}]})
     if staff_id:
         q["staff_id"] = staff_id
     if payment_status:
@@ -529,8 +531,8 @@ async def save_slip(slip_id: str, req: SlipUpdate, user: dict, extra: dict | Non
             update["site_costs"] = [{**row, "cost": value} for row, value in allocate_salary_cost(gross, slip["site_costs"])]
     if req.remarks is not None:
         update["remarks"] = req.remarks
-    update.update({"updated_at": _now(), "revision": slip.get("revision", 1) + 1,
-        "checked_status": "unchecked", "correction_reason": reason, **(extra or {})})
+    update.update({"updated_at": _now(), "revision": slip.get("revision", 1) + 1, "updated_by": user["id"], "updated_by_name": user.get("name", ""),
+        "checked_status": "unchecked", "correction_reason": reason, **(extra or {})})   # maker-checker: the editor never checks his own edit
     tds_was, tds_now = slip_option_amounts(slip)["salary_tds"], slip_option_amounts({**slip, **update})["salary_tds"]
     change = {"$push": {"tds_changes": {"at": update["updated_at"], "day": today_ist(), "old": tds_was, "new": tds_now}}} if tds_was != tds_now else {}
     await db.salary_slips.update_one({"id": slip_id, "company_id": cid}, {"$set": update,   # Pocket 3: CA/Tally books a TDS change on its own day
@@ -612,7 +614,8 @@ async def make_slip_again(slip_id: str, req: SlipReason, user: dict = Depends(ge
     from salary_slip_edit import carried_lines, carried_words
     carry = carried_lines(slip)
     made = await make_slip(user, staff, slip["month"], await auto_recovery(cid, staff, slip["month"], carry),
-                           {"made_again_from": slip_id, "remarks": req.reason.strip()}, carry)
+                           {"made_again_from": slip_id, "remarks": req.reason.strip(),
+                            **({"auto_from_month": slip.get("auto_month") or slip["auto_from_month"]} if slip.get("auto_month") or slip.get("auto_from_month") else {})}, carry)
     kept = [r for r in carry["earnings"] + carry["deductions"] if r in made["earnings"] + made["deductions"]]
     said = f" Purani slip se saath aaye: {carried_words(kept)}." if kept else ""
     return {"message": f"Slip dobara ban gayi.{said} Yeh Checking me jayegi.", "slip": made, "carried": kept}

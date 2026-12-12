@@ -138,5 +138,14 @@ Rules: small pockets, each tested alone + phone/laptop; ST7301/WA2606 writes onl
      'Apne aap bani' filter + Auto chip. Every edit -> unchecked (Checking again), every write in global history (journal audit v2);
      historyPlaces names salary_haazri / salary_bank_files / salary_slip_links.
 
+- Review iteration_22 (/app/.emergent/testing/reports/iteration_22/run-report.json, 19 findings). FIXED (check_p2_slip_carry.py BAD 0,
+  salary_p2 / p4 / haazri_slips BAD 0): 390 carried line replaces a fresh same-name option line (slip's edited amount kept); 406 save_slip
+  records updated_by (editor cannot check own edit); 405 Checking window loads salary slip detail (checking detail route -> get_slip;
+  popup SlipLines + haazri; light list keeps staff_name / month / net_salary); 395 remade auto slip keeps auto_from_month (card/filter).
+- OPEN from iteration_22: 398 unchecked slips can be paid by hand (owner decision: block or keep); 404 haazri marks are not Checking entries
+  (owner decision); 403 site-restricted checker sees mixed-site slips by primary site; 348 / 402 past-month advance recovery dating;
+  401 remake blocked when carried cuts exceed new pay; 391 / 399 / 400 / 407 auto filter UX; 392 PDF haazri snapshot after edits;
+  393 overlapping day saves totals; 394 auto index; 396 history 'show in list' for haazri / links; 397 home KPIs refresh.
+
 ## Next
 - Remaining iteration_21 OPEN items (373, 382, 387, 375, 348, 370/372, 388, 389, 291/318, 377, 380, 381/384/385), then date-gated Live checks.

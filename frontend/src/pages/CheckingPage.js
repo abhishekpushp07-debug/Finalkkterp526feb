@@ -29,6 +29,7 @@ import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker } from '../services/m
 import { FirstOpinion } from '../components/checking/FirstOpinion';
 import { billSourceUrl } from '../components/trips/BillSourceCard';
 import { taxPeriodLabel } from '../components/tax/taxPeriod';
+import { SlipLines } from '../components/salary/SlipLines';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -158,7 +159,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const cfg    = { ...getModuleCfg(entry._module), ...(entry._label ? { label: entry._label } : {}) };
   const Icon   = cfg.icon;
   const entryNo = entry._ref||entry.challan_no||entry.bill_no||entry.payment_no||entry.expense_no||entry.receipt_no||'-';
-  const amount  = entry._generic ? entry._amount : entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
+  const amount  = entry._generic ? entry._amount : entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||entry.net_salary||detail?.net_salary||0;
 
   // Edit routes
   const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, pc_entries:`/pc/${entry.id}/edit`, labour_register:`/labour-register?open=${entry.id}`, trip_register:`/trip-register?open=${entry.id}`, kiraya_register:`/kiraya-register?open=${entry.id}` };
@@ -175,8 +176,8 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
       .finally(() => { if (mounted) loadDetail(); });
 
     // (2) detail fetch
-    const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts' };
-    const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt' };
+    const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts', salary_slips:'salary_slips' };
+    const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt', salary_slips:'slip' };
     const mod = modMap[entry._module];
     const loadDetail = () => {
     if (entry._generic) {
@@ -318,7 +319,8 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module === 'uploaded_files' && <DriveFilePeek file={entry} />}
               {entry._generic && detail && <EntryFields detail={detail} />}
               {entry._module==='govt_receipts' && detail?.id && <ReceiptCheckDetail detail={detail} />}
-              {!entry._generic && !['bills','challans','payments','govt_receipts'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
+              {entry._module==='salary_slips' && detail?.id && <div data-testid="popup-salary-slip"><p className="mb-2 text-xs font-semibold text-slate-700">{detail.staff_name} · {detail.month}{detail.haazri ? ` · Haazri ${detail.haazri.p} P + ${detail.haazri.h} Aadha = ${detail.haazri.days} din` : ''}</p><SlipLines slip={detail} prefix="popup-" /></div>}
+              {!entry._generic && !['bills','challans','payments','govt_receipts','salary_slips'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
               {entry._module !== 'uploaded_files' && <EntryChanges module={entry._module} entryId={entry.id} />}
               {PHOTO_MODULES.includes(entry._module) && <div data-testid="popup-entry-photos"><EntryDocuments module={entry._module} entityId={entry.id} compact title="Photos" /></div>}
               {(entry.remarks||detail?.remarks) && (
