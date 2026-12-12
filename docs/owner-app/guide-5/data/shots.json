@@ -1,0 +1,382 @@
+[
+ {
+  "slug": "current-status",
+  "url": "/company-report"
+ },
+ {
+  "slug": "company-insights",
+  "url": "/dashboard?insights=1"
+ },
+ {
+  "slug": "company-insights.drill.profit_net",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "total-party-dues",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "company-insights.suppliers",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "company-insights.parties",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "company-insights.site-suppliers",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "company-insights.site-parties",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "company-insights.loans",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "company-insights.expenses",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "register.bills",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "register.payments",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "register.govt-receipts",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "register.daily-kharch",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "register.other-income",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "register.challans",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "register.site-transfers",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "register.salary",
+  "url": "/salary/reports"
+ },
+ {
+  "slug": "register.labour",
+  "url": "/labour-register"
+ },
+ {
+  "slug": "register.kiraya",
+  "url": "/kiraya-register"
+ },
+ {
+  "slug": "register.trip",
+  "url": "/trip-register"
+ },
+ {
+  "slug": "register.fee",
+  "url": "/fee-register"
+ },
+ {
+  "slug": "tds-register",
+  "url": "/reports/tds-register"
+ },
+ {
+  "slug": "pc.register",
+  "url": "/pc/reports"
+ },
+ {
+  "slug": "p2.receipts",
+  "url": "/reports/p2"
+ },
+ {
+  "slug": "real-stock-status",
+  "url": "/work-programme/reports/real-stock-status"
+ },
+ {
+  "slug": "stock-ledger",
+  "url": "/inventory/ledger"
+ },
+ {
+  "slug": "site-cost",
+  "url": "/reports/site-cost"
+ },
+ {
+  "slug": "work-programme",
+  "url": "/work-programme"
+ },
+ {
+  "slug": "dues-advance-book",
+  "url": "/dues-advance-book"
+ },
+ {
+  "slug": "bank-book",
+  "url": "/reports/bank-book"
+ },
+ {
+  "slug": "cash-day-book",
+  "url": "/reports/cash-day-book"
+ },
+ {
+  "slug": "ledger",
+  "url": "/ledgers"
+ },
+ {
+  "slug": "universal-report",
+  "url": "/universal-report"
+ },
+ {
+  "slug": "checking-flow",
+  "url": "/checking"
+ },
+ {
+  "slug": "loan-interest",
+  "url": "/reports/loan-interest"
+ },
+ {
+  "slug": "audit-book",
+  "url": "/audit-book"
+ },
+ {
+  "slug": "lender-statements",
+  "url": "/loans/statements"
+ },
+ {
+  "slug": "p2.deal-summary",
+  "url": "/reports/p2"
+ },
+ {
+  "slug": "p2.pending",
+  "url": "/reports/p2"
+ },
+ {
+  "slug": "p2.commission-cost",
+  "url": "/reports/p2"
+ },
+ {
+  "slug": "p2.party-statement",
+  "url": "/reports/p2"
+ },
+ {
+  "slug": "pc.site-wise",
+  "url": "/pc/reports"
+ },
+ {
+  "slug": "pc.officer-wise",
+  "url": "/pc/reports"
+ },
+ {
+  "slug": "pc.summary",
+  "url": "/pc/reports"
+ },
+ {
+  "slug": "subcontract.report",
+  "url": "/labour-register/subcontract-report"
+ },
+ {
+  "slug": "subcontract.cards",
+  "url": "/labour-register"
+ },
+ {
+  "slug": "salary-tds-pending",
+  "url": "/reports/tds-register"
+ },
+ {
+  "slug": "tax-summary",
+  "url": "/reports/advanced"
+ },
+ {
+  "slug": "employee-tracking",
+  "url": "/employee-tracking"
+ },
+ {
+  "slug": "employee-tracking.team",
+  "url": "/employee-tracking"
+ },
+ {
+  "slug": "employee-tracking.weekly",
+  "url": "/employee-tracking"
+ },
+ {
+  "slug": "employee-tracking.me",
+  "url": "/employee-tracking"
+ },
+ {
+  "slug": "employee-tracking.score",
+  "url": "/employee-tracking"
+ },
+ {
+  "slug": "global-history",
+  "url": "/admin/audit-logs"
+ },
+ {
+  "slug": "pending-outstanding-payables",
+  "url": "/outstanding/payables"
+ },
+ {
+  "slug": "pending-outstanding-receivables",
+  "url": "/outstanding/receivables"
+ },
+ {
+  "slug": "pending-expense-reports",
+  "url": "/reports/expenses"
+ },
+ {
+  "slug": "pending-inventory-reports",
+  "url": "/reports/inventory"
+ },
+ {
+  "slug": "pending-site-transfer-reports",
+  "url": "/reports/site-transfers"
+ },
+ {
+  "slug": "pending-category-kharch",
+  "url": "/category-kharch-report"
+ },
+ {
+  "slug": "pending-material-rates",
+  "url": "/insights/material-rates"
+ },
+ {
+  "slug": "pending-low-stock",
+  "url": "/insights/low-stock"
+ },
+ {
+  "slug": "pending-stock-table",
+  "url": "/insights/stock-table"
+ },
+ {
+  "slug": "pending-fd-bg-reports",
+  "url": "/reports/fd-bg"
+ },
+ {
+  "slug": "pending-salary-reports",
+  "url": "/salary/reports"
+ },
+ {
+  "slug": "pending-wallet-ledger",
+  "url": "/roznamcha/wallets"
+ },
+ {
+  "slug": "pending-staff-ledger",
+  "url": "/salary/ledger"
+ },
+ {
+  "slug": "pending-owner-alerts",
+  "url": "/owner-alerts"
+ },
+ {
+  "slug": "pending-roznamcha-reports",
+  "url": "/reports/roznamcha"
+ },
+ {
+  "slug": "pending-full-reports",
+  "url": "/reports/advanced"
+ },
+ {
+  "slug": "pending-audit-trail",
+  "url": "/audit-trail"
+ },
+ {
+  "slug": "pending-detailed-reports",
+  "url": "/reports/detailed"
+ },
+ {
+  "slug": "pending-audit-book",
+  "url": "/audit-book"
+ },
+ {
+  "slug": "master-unit",
+  "url": "/settings/masters?tab=units"
+ },
+ {
+  "slug": "master-item-category",
+  "url": "/settings/masters?tab=item-categories"
+ },
+ {
+  "slug": "master-service",
+  "url": "/settings/masters?tab=services"
+ },
+ {
+  "slug": "master-kharch-category",
+  "url": "/settings/masters?tab=expense-categories"
+ },
+ {
+  "slug": "master-vehicle",
+  "url": "/settings/masters?tab=vehicles"
+ },
+ {
+  "slug": "master-labour-category",
+  "url": "/settings/masters?tab=labour"
+ },
+ {
+  "slug": "master-equipment",
+  "url": "/settings/masters?tab=equipment"
+ },
+ {
+  "slug": "master-hsn-code",
+  "url": "/settings/masters?tab=hsn"
+ },
+ {
+  "slug": "master-bg-purpose",
+  "url": "/settings/masters?tab=bg-purposes"
+ },
+ {
+  "slug": "master-site-work",
+  "url": "/settings/masters?tab=site-works"
+ },
+ {
+  "slug": "master-client-company",
+  "url": "/settings/masters?tab=client-companies"
+ },
+ {
+  "slug": "master-item",
+  "url": "/settings/items"
+ },
+ {
+  "slug": "master-party",
+  "url": "/settings/parties"
+ },
+ {
+  "slug": "master-project",
+  "url": "/settings/projects"
+ },
+ {
+  "slug": "master-site",
+  "url": "/settings/sites"
+ },
+ {
+  "slug": "master-bank-account",
+  "url": "/settings/banks"
+ },
+ {
+  "slug": "master-site-party",
+  "url": "/settings/parties"
+ },
+ {
+  "slug": "front-home",
+  "url": "/dashboard"
+ },
+ {
+  "slug": "front-android",
+  "url": "/settings/android-app"
+ },
+ {
+  "slug": "front-history",
+  "url": "/admin/audit-logs"
+ },
+ {
+  "slug": "front-checking",
+  "url": "/checking"
+ }
+]

@@ -52,7 +52,7 @@ async def ledger(ask):
     limit = max(1, min(int(ask["limit"] or kit.PAGE), kit.MOST))
     offset = max(0, int(ask["offset"] or 0)) // limit * limit
     data = await ask.reader.get(f"{LEDGER}/{ask['party']}", {"include_links": "true", "from_date": start, "to_date": end, "site_ids": ",".join(ask["sites"]),
-                                                             "page": offset // limit + 1, "page_size": limit})
+                                                             "page": offset // limit + 1, "page_size": limit, "newest_first": "true" if ask["newest"] else None})
     party, s, r = data["party"], data["summary"], kit.rupees
     ask.words.insert(0, {"key": "party", "label": "Party", "value": ask["party"], "text": party["name"]})
     closing = s.get("closing_balance") or 0
@@ -193,7 +193,9 @@ REPORTS = [
      "filters": [kit.need(F("party", "Party", "one", "parties", "Zaroori. Kisi bhi type ka Individual: Supplier, Contractor, Labour, Lender, Staff ya koi bhi. List ko `type` se chhota kar sakte ho "
                                                                "(website par 'Party type').")), SITES,
                  F("date_from", "From", "date", about="Khaali = is financial year ki 1 April ('This FY')."), F("date_to", "To", "date", about="Khaali = aaj."),
-                 F("all_time", "All Time", "flag", about="1 = shuru se; `date_from` nahi lagta.", default=False), *[f for f in kit.PAGING if f["key"] != "q"]],
+                 F("all_time", "All Time", "flag", about="1 = shuru se; `date_from` nahi lagta.", default=False),
+                 F("newest", "Newest first", "flag", about="Guide 5.0 parity: website ka 'Newest first' — 1 = sabse nayi entry upar.", default=False),
+                 *[f for f in kit.PAGING if f["key"] != "q"]],
      "levels": ["Individual", "Entry (100 per page)"],
      "meaning": "Ek Individual (Supplier, Subcontractor, Labour, Lender, Staff ya koi bhi type) ka poora khaata: opening, har Debit / Credit entry, chalta balance, closing.",
      "intent": "Kisi ek party ka poora len-den aur aaj ka baaki dekhna.",

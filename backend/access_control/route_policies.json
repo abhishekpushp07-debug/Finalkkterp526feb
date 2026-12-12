@@ -10668,5 +10668,45 @@
   "kind": "public",
   "endpoint": "routers.salary_slip_send.salary_slip_link",
   "note": "Plan 12 Dec B3 (WhatsApp slips, one tap, free): the staff member's private slip link: a long random link, one slip, 30 days / 60 opens, stops when replaced, the slip is cancelled or the company is under Emergency Lock."
+ },
+ "GET /api/owner-app/v1/masters": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_catalog",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/masters/party/{party_id}/bank-accounts": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_party_banks",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/masters/party/{party_id}/bank-accounts": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_party_bank_add",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "GET /api/owner-app/v1/masters/{key}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_rows",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/masters/{key}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_add",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "PUT /api/owner-app/v1/masters/{key}/{row_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_change",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "DELETE /api/owner-app/v1/masters/{key}/{row_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_delete",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "POST /api/owner-app/v1/masters/{key}/{row_id}/status": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.master_status",
+  "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
  }
 }

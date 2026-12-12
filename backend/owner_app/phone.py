@@ -65,10 +65,11 @@ async def session_ok(payload, context):
         raise HTTPException(403, "The app cannot make this change; use the website")
     cid, uid = payload.get("company_id"), payload.get("user_id")
     link, person = await asyncio.gather(
-        links.find_one({"id": payload["oal"], "company_id": cid, "user_id": uid, "status": "linked"}, {"_id": 1}),
+        links.find_one({"id": payload["oal"], "company_id": cid, "user_id": uid, "status": "linked"}, {"_id": 1, "device_name": 1}),
         raw_db.users.find_one({"company_id": cid, "id": uid, "status": "approved"}, {"_id": 1}))
     if not link:
         raise HTTPException(401, "Unlinked")
+    context["app_phone"] = link.get("device_name") or "Phone"   # 5.0: its saves say "App se · <phone>" in Global History
     if not person:   # the person was stopped on the website: the app closes at once (back to the first picture)
         raise closed()
 
@@ -165,7 +166,7 @@ async def _pace(request, name, most):
     await hit_limit(f"{name}:{client_ip(request)}", most, 60, 300)
 
 
-async def link(code, request):
+async def link(code, request, device_name=None):
     await _pace(request, "app-link", 10)
     refused, key = HTTPException(401, "Not linked"), emergency_lock.guard_key(request)
     if not re.fullmatch(r"\d{8}", code or "") or not await emergency_lock.guard_open(key):
@@ -179,7 +180,7 @@ async def link(code, request):
     device_key = secrets.token_urlsafe(32)
     done = await links.update_one({"id": row["id"], "status": "waiting", "code_print": mark}, {"$set": {
         "status": "linked", "device_print": device_print(device_key), "linked_at": now().isoformat(), "code_print": None, "code_expires_at": None,
-        "pin_failures": 0, "pin_locked_until": None}})
+        "pin_failures": 0, "pin_locked_until": None, "device_name": " ".join((device_name or "").split())[:40] or None}})
     if not done.modified_count:
         raise refused
     await create_audit_log(row["company_id"], "owner_app_link", row["id"], "link", row["user_id"], "", after_data={"event": "Phone linked to the Android app"})

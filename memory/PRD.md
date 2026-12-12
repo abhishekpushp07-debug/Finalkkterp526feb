@@ -71,3 +71,13 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - 2026-12-12 (later): Make again keeps slip adjustments; Haazri / Send month safety; haazri summary on slip PDF; Edit buttons on Payroll Run
   result, Salary home auto-slips card, Salary Register / Payment Status, Salary Slips auto filter; Checking window shows salary slip lines;
   maker-checker on slip edits. Open owner decisions: block paying unchecked slips (398), haazri marks in Checking (404).
+
+## 2026-12-12 Guide Book 5.0 + App Phase 1 Masters pipeline (Preview) — website frozen for features
+- Book: `docs/owner-app/guide-5/` (DHARM-GUIDE-5.0.pdf illustrated, GUIDE-5.0.md, pages/*.md, data/*.json, shots/ laptop+phone ST7301).
+  Build: `cd backend/tools && python -m guide5.collect && python -m guide5.shots && python -m guide5.render` (reads only; shots use the preview URL).
+- Every page 8 parts (Kahan hai, Mission, Intention, Screenshots, Definitions, Example ₹, Rules, Checklist) + filter parity table + levels.
+- 55 pipeline report pages (35 Home lines in order) + 19 "pipeline pending" website reports (pocket 0b) + 17 masters + Phase 2–8 mission pages.
+- 20-parameter scorecard (`data/scorecard.json`), honest today-values; below 95: report coverage (0b), speed (phone not built), store (last phase).
+- Masters pipeline: `/api/owner-app/v1/masters*` (owner_app/masters.py), phone name in history (`phone/link device_name` → audit `via_phone`).
+- Zip: guide_zip.missing5() refuses (503) if any page / part / screenshot is missing. GUIDE_VERSION 5.0.0.
+- Tests: tests/owner_app_v4/check_g5_masters.py, check_g5_masters_phone.py, check_g5_guide.py. Old check_p2_guide_421.py / check_dec12_e.py pin 4.2.1 (superseded).

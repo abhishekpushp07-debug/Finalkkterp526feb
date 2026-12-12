@@ -1,4 +1,5 @@
 """Owner app "धर्म", Phase 3: the Owner's two Settings pages (Android app, Security) and the app's own link / open / unlink calls."""
+import asyncio
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
@@ -29,6 +30,7 @@ class ChecksOnly(BaseModel):
 
 class LinkCode(BaseModel):
     code: str = Field(max_length=8)
+    device_name: str | None = Field(None, max_length=40)   # 5.0: the phone's own name, shown in Global History next to "App se"
 
 
 class OpenPhone(BaseModel):
@@ -60,7 +62,7 @@ async def approve_phone(body: Approve, user: dict = Depends(get_current_user)):
 async def app_guide(user: dict = Depends(get_current_user)):
     """The App Agent guide as one .zip (START-HERE.md on top), for the Owner to hand over."""
     phone.owner_only(user)
-    return Response(guide_zip.guide_zip(), media_type="application/zip",
+    return Response(await asyncio.to_thread(guide_zip.guide_zip), media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{guide_zip.FOLDER}.zip"'})
 
 
@@ -98,7 +100,7 @@ async def website_alive(request: Request):
 
 @router.post("/owner-app/v1/phone/link")
 async def app_link(body: LinkCode, request: Request):
-    return {**stamp(), **await phone.link(body.code.strip(), request)}
+    return {**stamp(), **await phone.link(body.code.strip(), request, body.device_name)}
 
 
 @router.post("/owner-app/v1/phone/open")

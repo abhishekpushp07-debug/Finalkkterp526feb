@@ -1,0 +1,1648 @@
+{
+ "owner": {
+  "order": [
+   "unit",
+   "item-category",
+   "service",
+   "item",
+   "party"
+  ],
+  "masters": [
+   {
+    "key": "unit",
+    "name": "Units",
+    "step": 1,
+    "need": [],
+    "website_place": "Settings → Data Masters → Units",
+    "website": "/settings/masters (tab Units)",
+    "paging": "all",
+    "search": true,
+    "filters": [
+     "unit_type",
+     "category_id",
+     "include_inactive"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.unit.view",
+     "add": "masters.unit.create",
+     "change": "masters.unit.edit",
+     "delete": "masters.unit.delete"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "symbol",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Symbol"
+     },
+     {
+      "key": "unit_type",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Unit Type"
+     },
+     {
+      "key": "conversion_factor",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Conversion Factor"
+     },
+     {
+      "key": "base_unit_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Base Unit Id"
+     },
+     {
+      "key": "item_category_ids",
+      "type": "array",
+      "required": false,
+      "choices": null,
+      "about": "Item Category Ids"
+     },
+     {
+      "key": "status",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Status"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "item-category",
+    "name": "Item Categories",
+    "step": 2,
+    "need": [
+     "unit"
+    ],
+    "website_place": "Settings → Data Masters → Item Categories",
+    "website": "/settings/masters (tab Item Categories)",
+    "paging": "all",
+    "search": true,
+    "filters": [
+     "parent_id",
+     "include_inactive"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.item_category.view",
+     "add": "masters.item_category.create",
+     "change": "masters.item_category.edit",
+     "delete": "masters.item_category.delete",
+     "status": "masters.item_category.edit"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "parent_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Parent Id"
+     },
+     {
+      "key": "description",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Description"
+     },
+     {
+      "key": "unit_ids",
+      "type": "array",
+      "required": false,
+      "choices": null,
+      "about": "Unit Ids"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "service",
+    "name": "Services",
+    "step": 2,
+    "need": [
+     "unit"
+    ],
+    "website_place": "Settings → Data Masters → Services",
+    "website": "/settings/masters (tab Services)",
+    "paging": "all",
+    "search": true,
+    "filters": [],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true,
+     "status": true
+    },
+    "fixed": {
+     "kind": "service"
+    },
+    "right": {
+     "see": "masters.item_category.view",
+     "add": "masters.item_category.create",
+     "change": "masters.item_category.edit",
+     "delete": "masters.item_category.delete",
+     "status": "masters.item_category.edit"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "parent_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Parent Id"
+     },
+     {
+      "key": "description",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Description"
+     },
+     {
+      "key": "unit_ids",
+      "type": "array",
+      "required": false,
+      "choices": null,
+      "about": "Unit Ids"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "item",
+    "name": "Items",
+    "step": 3,
+    "need": [
+     "item-category"
+    ],
+    "website_place": "Settings → Items",
+    "website": "/settings/items",
+    "paging": "cursor",
+    "search": true,
+    "filters": [
+     "category_id",
+     "sort_by",
+     "sort_dir"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.item.view",
+     "add": "masters.item.create",
+     "change": "masters.item.edit",
+     "status": "masters.item.edit"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "unit",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Unit"
+     },
+     {
+      "key": "hsn_code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Hsn Code"
+     },
+     {
+      "key": "category",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Category"
+     },
+     {
+      "key": "category_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Category Id"
+     },
+     {
+      "key": "description",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Description"
+     }
+    ],
+    "delete_means": "band"
+   },
+   {
+    "key": "party",
+    "name": "Parties",
+    "step": 4,
+    "need": [
+     "item"
+    ],
+    "website_place": "Settings → Parties",
+    "website": "/settings/parties",
+    "paging": "cursor",
+    "search": true,
+    "filters": [
+     "party_type",
+     "status",
+     "sort_by",
+     "sort_dir"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.party.view",
+     "add": "masters.party.create",
+     "change": "masters.party.edit",
+     "status": "masters.party.edit"
+    },
+    "fields": [
+     {
+      "key": "party_type",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Party Type"
+     },
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "phone",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Phone"
+     },
+     {
+      "key": "email",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Email"
+     },
+     {
+      "key": "address",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Address"
+     },
+     {
+      "key": "gstin",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Gstin"
+     },
+     {
+      "key": "pan",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Pan"
+     },
+     {
+      "key": "bank_name",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Bank Name"
+     },
+     {
+      "key": "bank_account_no",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Bank Account No"
+     },
+     {
+      "key": "bank_ifsc",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Bank Ifsc"
+     },
+     {
+      "key": "opening_balance",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Opening Balance"
+     },
+     {
+      "key": "opening_balance_type",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Opening Balance Type"
+     },
+     {
+      "key": "assigned_site_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Assigned Site Id"
+     },
+     {
+      "key": "security_deposit_amount",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Security Deposit Amount"
+     },
+     {
+      "key": "item_category_ids",
+      "type": "array",
+      "required": false,
+      "choices": null,
+      "about": "Item Category Ids"
+     },
+     {
+      "key": "bank_accounts",
+      "type": "array",
+      "required": false,
+      "choices": null,
+      "about": "Bank Accounts"
+     }
+    ],
+    "delete_means": "band"
+   },
+   {
+    "key": "kharch-category",
+    "name": "Kharch Categories",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Data Masters → Expense Categories",
+    "website": "/settings/masters (tab Expense Categories)",
+    "paging": "all",
+    "search": true,
+    "filters": [
+     "include_inactive"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.expense_category.view",
+     "add": "masters.expense_category.create",
+     "change": "masters.expense_category.edit",
+     "delete": "masters.expense_category.delete",
+     "status": "masters.expense_category.edit"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "parent_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Parent Id"
+     },
+     {
+      "key": "is_reimbursable",
+      "type": "boolean",
+      "required": false,
+      "choices": null,
+      "about": "Is Reimbursable"
+     },
+     {
+      "key": "requires_approval",
+      "type": "boolean",
+      "required": false,
+      "choices": null,
+      "about": "Requires Approval"
+     },
+     {
+      "key": "gl_code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Gl Code"
+     },
+     {
+      "key": "show_in_wallet",
+      "type": "boolean",
+      "required": false,
+      "choices": null,
+      "about": "Show In Wallet"
+     },
+     {
+      "key": "show_in_daily_kharch",
+      "type": "boolean",
+      "required": false,
+      "choices": null,
+      "about": "Show In Daily Kharch"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "vehicle",
+    "name": "Vehicles",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Data Masters → Vehicles",
+    "website": "/settings/masters (tab Vehicles)",
+    "paging": "all",
+    "search": true,
+    "filters": [
+     "vehicle_type",
+     "owner_type"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.vehicle.view",
+     "add": "masters.vehicle.create",
+     "change": "masters.vehicle.edit",
+     "delete": "masters.vehicle.delete",
+     "status": "masters.vehicle.edit"
+    },
+    "fields": [
+     {
+      "key": "vehicle_no",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Vehicle No"
+     },
+     {
+      "key": "vehicle_type",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Vehicle Type"
+     },
+     {
+      "key": "owner_type",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Owner Type"
+     },
+     {
+      "key": "owner_party_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Owner Party Id"
+     },
+     {
+      "key": "capacity",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Capacity"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "labour-category",
+    "name": "Labour Categories",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Data Masters → Labour",
+    "website": "/settings/masters (tab Labour)",
+    "paging": "all",
+    "search": true,
+    "filters": [],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.labour_category.view",
+     "add": "masters.labour_category.create",
+     "change": "masters.labour_category.edit",
+     "delete": "masters.labour_category.delete",
+     "status": "masters.labour_category.edit"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "daily_rate",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Daily Rate"
+     },
+     {
+      "key": "overtime_rate",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Overtime Rate"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "equipment",
+    "name": "Equipment",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Data Masters → Equipment",
+    "website": "/settings/masters (tab Equipment)",
+    "paging": "all",
+    "search": true,
+    "filters": [
+     "equipment_type",
+     "site_id"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.equipment.view",
+     "add": "masters.equipment.create",
+     "change": "masters.equipment.edit",
+     "delete": "masters.equipment.delete",
+     "status": "masters.equipment.edit"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "equipment_type",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Equipment Type"
+     },
+     {
+      "key": "owner_type",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Owner Type"
+     },
+     {
+      "key": "owner_party_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Owner Party Id"
+     },
+     {
+      "key": "hourly_rate",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Hourly Rate"
+     },
+     {
+      "key": "daily_rate",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Daily Rate"
+     },
+     {
+      "key": "current_site_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Current Site Id"
+     },
+     {
+      "key": "assignment_date",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Assignment Date"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "hsn-code",
+    "name": "HSN Codes",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Data Masters → HSN Codes",
+    "website": "/settings/masters (tab HSN Codes)",
+    "paging": "all",
+    "search": true,
+    "filters": [],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.hsn_code.view",
+     "add": "masters.hsn_code.create",
+     "change": "masters.hsn_code.edit",
+     "delete": "masters.hsn_code.delete"
+    },
+    "fields": [
+     {
+      "key": "code",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "description",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Description"
+     },
+     {
+      "key": "gst_rate",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Gst Rate"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "bg-purpose",
+    "name": "BG Purposes",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Data Masters → BG Purposes",
+    "website": "/settings/masters (tab BG Purposes)",
+    "paging": "all",
+    "search": true,
+    "filters": [],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.bg_purpose.view",
+     "add": "masters.bg_purpose.create",
+     "change": "masters.bg_purpose.edit",
+     "delete": "masters.bg_purpose.delete"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "site-work",
+    "name": "Site Works",
+    "step": 0,
+    "need": [
+     "site",
+     "unit"
+    ],
+    "website_place": "Settings → Data Masters → Site Works",
+    "website": "/settings/masters (tab Site Works)",
+    "paging": "all",
+    "search": true,
+    "filters": [
+     "site_id"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "delete": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.site_work.view",
+     "add": "masters.site_work.create",
+     "change": "masters.site_work.edit",
+     "delete": "masters.site_work.delete"
+    },
+    "fields": [
+     {
+      "key": "site_id",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Site Id"
+     },
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "planned_qty",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Planned Qty"
+     },
+     {
+      "key": "unit_id",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Unit Id"
+     },
+     {
+      "key": "note",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Note"
+     },
+     {
+      "key": "over_plan",
+      "type": "string",
+      "required": false,
+      "choices": [
+       "warn",
+       "block",
+       "none"
+      ],
+      "about": "Over Plan"
+     }
+    ],
+    "delete_means": "delete"
+   },
+   {
+    "key": "client-company",
+    "name": "Client Companies",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Data Masters → Client Companies (Owner)",
+    "website": "/settings/masters (tab Client Companies)",
+    "paging": "all",
+    "search": true,
+    "filters": [],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true
+    },
+    "fixed": {},
+    "right": {
+     "see": null,
+     "add": null,
+     "change": null
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "portal_name",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Portal Name"
+     },
+     {
+      "key": "contact_name",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Contact Name"
+     },
+     {
+      "key": "contact_phone",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Contact Phone"
+     },
+     {
+      "key": "status",
+      "type": "string",
+      "required": false,
+      "choices": [
+       "active",
+       "inactive"
+      ],
+      "about": "Status"
+     }
+    ],
+    "delete_means": null
+   },
+   {
+    "key": "project",
+    "name": "Projects",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Projects",
+    "website": "/settings/projects",
+    "paging": "page",
+    "search": true,
+    "filters": [],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.project.view",
+     "add": "masters.project.create",
+     "change": "masters.project.edit",
+     "status": "masters.project.edit"
+    },
+    "fields": [
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "description",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Description"
+     },
+     {
+      "key": "client_name",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Client Name"
+     },
+     {
+      "key": "work_order_no",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Work Order No"
+     },
+     {
+      "key": "work_order_value",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Work Order Value"
+     },
+     {
+      "key": "start_date",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Start Date"
+     },
+     {
+      "key": "expected_end_date",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Expected End Date"
+     }
+    ],
+    "delete_means": "band"
+   },
+   {
+    "key": "site",
+    "name": "Sites",
+    "step": 0,
+    "need": [
+     "project"
+    ],
+    "website_place": "Settings → Sites",
+    "website": "/settings/sites",
+    "paging": "page",
+    "search": true,
+    "filters": [
+     "project_id",
+     "status",
+     "include_inactive"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.site.view",
+     "add": "masters.site.create",
+     "change": "masters.site.edit",
+     "status": "masters.site.edit"
+    },
+    "fields": [
+     {
+      "key": "project_id",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Project Id"
+     },
+     {
+      "key": "name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Name"
+     },
+     {
+      "key": "code",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Code"
+     },
+     {
+      "key": "address",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Address"
+     },
+     {
+      "key": "is_office",
+      "type": "boolean",
+      "required": false,
+      "choices": null,
+      "about": "Is Office"
+     },
+     {
+      "key": "retention_due_date",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Retention Due Date"
+     }
+    ],
+    "delete_means": "band"
+   },
+   {
+    "key": "bank-account",
+    "name": "Bank Master (company accounts)",
+    "step": 0,
+    "need": [],
+    "website_place": "Settings → Bank Accounts",
+    "website": "/settings/banks",
+    "paging": "page",
+    "search": false,
+    "filters": [],
+    "can": {
+     "see": true,
+     "add": true,
+     "change": true,
+     "status": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.bank.view",
+     "add": "masters.bank.create",
+     "change": "masters.bank.edit",
+     "status": "masters.bank.edit"
+    },
+    "fields": [
+     {
+      "key": "bank_name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Bank Name"
+     },
+     {
+      "key": "account_name",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Account Name"
+     },
+     {
+      "key": "account_no",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Account No"
+     },
+     {
+      "key": "ifsc_code",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Ifsc Code"
+     },
+     {
+      "key": "branch",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Branch"
+     },
+     {
+      "key": "opening_balance",
+      "type": "number",
+      "required": false,
+      "choices": null,
+      "about": "Opening Balance"
+     },
+     {
+      "key": "opening_balance_date",
+      "type": "string",
+      "required": false,
+      "choices": null,
+      "about": "Opening Balance Date"
+     }
+    ],
+    "delete_means": "band"
+   },
+   {
+    "key": "site-party",
+    "name": "Site ↔ Party links",
+    "step": 0,
+    "need": [
+     "site",
+     "party"
+    ],
+    "website_place": "Settings → Parties → Sites",
+    "website": "/settings/parties (party → sites)",
+    "paging": "all",
+    "search": true,
+    "filters": [
+     "site_id",
+     "party_id"
+    ],
+    "can": {
+     "see": true,
+     "add": true,
+     "delete": true
+    },
+    "fixed": {},
+    "right": {
+     "see": "masters.site_party_mapping.view",
+     "add": "masters.site_party_mapping.create",
+     "delete": "masters.site_party_mapping.delete"
+    },
+    "fields": [
+     {
+      "key": "site_id",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Site Id"
+     },
+     {
+      "key": "party_id",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Party Id"
+     },
+     {
+      "key": "relationship",
+      "type": "string",
+      "required": true,
+      "choices": null,
+      "about": "Relationship"
+     }
+    ],
+    "delete_means": "delete"
+   }
+  ],
+  "rules": {
+   "conflict": "Kisi ne badal diya — dobara kholiye",
+   "offline": false,
+   "history": "App se",
+   "lock": "Emergency Lock / Unlink: every master call is refused at once"
+  }
+ },
+ "limited": {
+  "who": "Step Checker",
+  "can": {
+   "unit": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false
+   },
+   "item-category": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false,
+    "status": false
+   },
+   "service": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false,
+    "status": false
+   },
+   "item": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "status": false
+   },
+   "party": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "status": false
+   },
+   "kharch-category": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false,
+    "status": false
+   },
+   "vehicle": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false,
+    "status": false
+   },
+   "labour-category": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false,
+    "status": false
+   },
+   "equipment": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false,
+    "status": false
+   },
+   "hsn-code": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false
+   },
+   "bg-purpose": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false
+   },
+   "site-work": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "delete": false
+   },
+   "client-company": {
+    "see": false,
+    "add": false,
+    "change": false
+   },
+   "project": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "status": false
+   },
+   "site": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "status": false
+   },
+   "bank-account": {
+    "see": false,
+    "add": false,
+    "change": false,
+    "status": false
+   },
+   "site-party": {
+    "see": false,
+    "add": false,
+    "delete": false
+   }
+  }
+ },
+ "sample": {
+  "unit": {
+   "status": 200,
+   "total": 7,
+   "rows": [
+    {
+     "id": "d76f931d-07f5-4f2c-a296-99af823bf9c3",
+     "name": "Bag",
+     "symbol": "bag",
+     "unit_type": "count",
+     "status": "active",
+     "stamp": "2110b8688de252d6709ad58b"
+    },
+    {
+     "id": "73bd629d-0fc3-4e52-bd86-61841c6c0d0f",
+     "name": "Bag 230741",
+     "symbol": "bag230741",
+     "unit_type": "count",
+     "status": "active",
+     "stamp": "f00630d6b172914349822469"
+    }
+   ]
+  },
+  "item-category": {
+   "status": 200,
+   "total": 30,
+   "rows": [
+    {
+     "id": "c8aab9ab-c768-4380-a6f5-721980cf7958",
+     "name": "Bricks ui53641",
+     "code": null,
+     "kind": "material",
+     "status": "active",
+     "stamp": "c24a7d902cb3fca13e7f46c8"
+    },
+    {
+     "id": "a667af59-64d0-4d20-aa0e-9829274463dc",
+     "name": "Cement p2s10306",
+     "code": null,
+     "kind": "material",
+     "status": "active",
+     "stamp": "1cad41ccaa1c2f49c1cbf140"
+    }
+   ]
+  },
+  "service": {
+   "status": 200,
+   "total": 119,
+   "rows": [
+    {
+     "id": "b864ad67-3b33-491c-bf8c-830beb78a1fb",
+     "name": "Bhaada p2389479",
+     "code": null,
+     "kind": "service",
+     "status": "active",
+     "stamp": "2fd2fbebaf603831319cea2d"
+    },
+    {
+     "id": "216a8586-83f1-425b-82b6-5980a80f5a97",
+     "name": "Bhaada p2389741",
+     "code": null,
+     "kind": "service",
+     "status": "active",
+     "stamp": "775b35c107588976f32954aa"
+    }
+   ]
+  },
+  "item": {
+   "status": 200,
+   "total": 245,
+   "rows": [
+    {
+     "id": "06d749ab-3b53-4c3f-b86b-f899a78a09d1",
+     "name": "Beldar rb20224",
+     "code": null,
+     "status": "active",
+     "stamp": "3ca58e482de2506bd76c2511"
+    },
+    {
+     "id": "f5919486-b316-439d-98a2-0974caca734d",
+     "name": "Beldar rb20249",
+     "code": null,
+     "status": "active",
+     "stamp": "3e45a83869479c1925106fa7"
+    }
+   ]
+  },
+  "party": {
+   "status": 200,
+   "total": 897,
+   "rows": [
+    {
+     "id": "39a40383-46c5-53c6-94ce-cf231ce1865b",
+     "party_type": "tax_office",
+     "name": "GST",
+     "code": "",
+     "status": "active",
+     "stamp": "3062ffed82e02bad7f8fdf25"
+    },
+    {
+     "id": "028c99d0-8ede-5428-8692-584620e627c9",
+     "party_type": "tax_office",
+     "name": "Income Tax (TDS)",
+     "code": "",
+     "status": "active",
+     "bank_name": null,
+     "stamp": "79872c5f55aea7d9ff6137ed"
+    }
+   ]
+  },
+  "kharch-category": {
+   "status": 200,
+   "total": 7,
+   "rows": [
+    {
+     "id": "8f429d53-696c-53b9-9074-96f50e020b37",
+     "code": null,
+     "name": "Diesel",
+     "status": "active",
+     "stamp": "cd1744ae3d6078fdcb9b0b99"
+    },
+    {
+     "id": "78a2d44f-dfdc-54b8-98e0-7ed9a651c6c2",
+     "code": null,
+     "name": "Food",
+     "status": "active",
+     "stamp": "995f3c4e617c6d576c67d0dd"
+    }
+   ]
+  },
+  "vehicle": {
+   "status": 200,
+   "total": 0,
+   "rows": []
+  },
+  "labour-category": {
+   "status": 200,
+   "total": 0,
+   "rows": []
+  },
+  "equipment": {
+   "status": 200,
+   "total": 0,
+   "rows": []
+  },
+  "hsn-code": {
+   "status": 200,
+   "total": 0,
+   "rows": []
+  },
+  "bg-purpose": {
+   "status": 200,
+   "total": 6,
+   "rows": [
+    {
+     "id": "13089868-6f0f-4909-92b9-0631b4d6c94b",
+     "name": "Tender",
+     "status": "active",
+     "stamp": "f9bb2e860c0bc091fba39fe6"
+    },
+    {
+     "id": "1e508911-d908-4eef-85f0-11a79159c86f",
+     "name": "Performance Guarantee",
+     "status": "active",
+     "stamp": "a2f848eee6441d8c393137dc"
+    }
+   ]
+  },
+  "site-work": {
+   "status": 200,
+   "total": 0,
+   "rows": []
+  },
+  "client-company": {
+   "status": 200,
+   "total": 1,
+   "rows": [
+    {
+     "id": "6c7848ac-9b85-460e-b17f-ee944e9ae5d7",
+     "name": "TEST billpe Preview Client",
+     "status": "active",
+     "stamp": "92d1e31b48ad96b1372e55de"
+    }
+   ]
+  },
+  "project": {
+   "status": 200,
+   "total": 3,
+   "rows": [
+    {
+     "id": "134fb24c-7c91-4c18-a2e8-8e3b2dc91fd4",
+     "name": "Head Office",
+     "code": "HO",
+     "status": "active",
+     "stamp": "3346aaceacaaf7a7537ef934"
+    },
+    {
+     "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+     "name": "S1 Project",
+     "code": "S1P",
+     "status": "active",
+     "stamp": "9fefb76522512c5328ca8a18"
+    }
+   ]
+  },
+  "site": {
+   "status": 200,
+   "total": 7,
+   "rows": [
+    {
+     "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+     "name": "Lock Test Site",
+     "code": "LOCKT",
+     "status": "active",
+     "stamp": "ebac04cafdb684b6c47ea81e"
+    },
+    {
+     "id": "e8ec7440-5346-496d-a6f7-c0041f8aebd3",
+     "name": "OFFICE",
+     "code": "OFFICE",
+     "status": "active",
+     "stamp": "0f278b42e24bd10df4fb5752"
+    }
+   ]
+  },
+  "bank-account": {
+   "status": 200,
+   "total": 33,
+   "rows": [
+    {
+     "id": "655a7ef4-1c96-4f8e-9ea6-37d462d5d757",
+     "bank_name": "S4T19358 Bank",
+     "account_no": "••••9368",
+     "status": "active",
+     "stamp": "59dde558d5f49a0a4350ba9d"
+    },
+    {
+     "id": "71c1ed52-6ae1-4b81-873a-bec5d958fc8c",
+     "bank_name": "TEST Axis Salary Bank",
+     "account_no": "••••1069",
+     "status": "active",
+     "stamp": "78f92d60b0dd709a79b07144"
+    }
+   ]
+  },
+  "site-party": {
+   "status": 200,
+   "total": 0,
+   "rows": []
+  }
+ }
+}

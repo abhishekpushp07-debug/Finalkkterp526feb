@@ -1,5 +1,6 @@
 """The App Agent guide (docs/owner-app) as one .zip for the Owner, with a START-HERE note on top."""
 import io
+import re
 import zipfile
 from pathlib import Path
 
@@ -16,7 +17,15 @@ Pipeline: `{PIPELINE}` · Guide version: **{GUIDE_VERSION}**
 
 Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App reports padhta hai, aur website ke apne save se 13 entry (photo ke saath) aur Checking karta hai.
 
-## Padhne ka kram
+## 5.0: pehle yeh
+
+0. `guide-5/DHARM-GUIDE-5.0.pdf` — poori tasveer wali book: Start here, 20 parameters, Inventory (har website screen), Shabdkosh, Rights,
+   Universal Filters, Phase 0 (har report / book, har filter, har level), Phase 1 (har master), Phase 2–8 ke mission. Har page ke 8 hisse:
+   Kahan hai · Mission · Intention · Screenshots · Definitions · Example · Rules · Checklist.
+0a. `guide-5/GUIDE-5.0.md` + `guide-5/pages/*.md` — wahi book text me (App Agent ke liye); `guide-5/data/*.json` — wahi facts machine ke liye.
+0b. Phase gate: sirf Phase 0 aur Phase 1 abhi banao. Agla phase tab, jab Owner pichhla Accept kare aur nayi guide aaye.
+
+## Purane pages (4.2.1 tak, ab bhi sahi)
 
 1. `README.md` — kaam kaise hoga, Golden rules, phase ka haal.
 2. `05-APP-RULES.md` — Darshan parda, PIN, phone jodna / Unlink, Lock.
@@ -37,6 +46,8 @@ Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App
 
 ## Is version ki khaas baat
 
+- 5.0: tasveer wali book (`guide-5/`), App Phase 1 Masters ka pipeline (`12-CHANGES-5.0.md`), 2 filter parity. Purana kuch nahi badla.
+
 - Create 13 entry (naye: Site Transfer, Labour, Trip, Kiraya, Fee, Other Income): pehle Jaanch, phir Save; save key dobara = wahi ek entry. Photo 10 tak.
 - Draft: 20 tak, 7 din, Keystore se band; kholne par Jaanch dobara, wahi save key. Jaanch ka `mode` (Owner ka "sirf checks" switch).
 - Light / Dark roop (frosted glass), Settings me switch Unlink ke bagal me. Checking card par `can_decide`; entry me `read_only`.
@@ -49,8 +60,11 @@ Is guide me koi PIN, code, phone number ya asli company ka data nahi hai.
 
 
 FORMS = ["challan", "bill", "payment", "daily-kharch", "govt-receipt", "p2-deal", "p2-receipt", "site-transfer", "labour", "trip", "kiraya", "fee", "other-income"]
+GUIDE5 = ["guide-5/DHARM-GUIDE-5.0.pdf", "guide-5/GUIDE-5.0.md", "guide-5/data/reports.json", "guide-5/data/masters.json",
+          "guide-5/data/inventory.json", "guide-5/data/scorecard.json"]
+PARTS = ["## 1. Kahan hai", "## 2. Mission", "## 3. Intention", "## 4. Screenshots", "## 5. Definitions", "## 6. Example", "## 7. Rules", "## 8. Checklist"]
 DOCS = ["README.md", "01-PIPELINE.md", "02-REPORTS.md", "03-GLOBAL-LISTS.md", "04-MILAAN.md", "05-APP-RULES.md", "06-FINDINGS.md", "07-CREATE.md",
-        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "CHANGELOG.md", "look/design-4.2.json"]
+        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "12-CHANGES-5.0.md", "CHANGELOG.md", "look/design-4.2.json"]
 LOOKS = 10
 
 
@@ -59,7 +73,26 @@ def missing() -> list[str]:
     need = [*DOCS, *(f"samples/create.{k}.json" for k in FORMS), *(f"samples/create.{k}.jaanch.json" for k in FORMS)]
     gone = [name for name in need if not (GUIDE / name).is_file()]
     looks = len(list((GUIDE / "look").glob("*.jpg"))) if (GUIDE / "look").is_dir() else 0
-    return gone + ([f"look/*.jpg ({looks} of {LOOKS})"] if looks < LOOKS else [])
+    return gone + ([f"look/*.jpg ({looks} of {LOOKS})"] if looks < LOOKS else []) + missing5()
+
+
+def missing5() -> list[str]:
+    """5.0: the book, its facts, every page listed in GUIDE-5.0.md with all 8 parts, and each page's phone + laptop screenshot."""
+    gone = [name for name in GUIDE5 if not (GUIDE / name).is_file()]
+    index = GUIDE / "guide-5" / "GUIDE-5.0.md"
+    pages = re.findall(r"\]\((pages/[^)]+\.md)\)", index.read_text()) if index.is_file() else []
+    for rel in pages:
+        page = GUIDE / "guide-5" / rel
+        if not page.is_file():
+            gone.append(f"guide-5/{rel}")
+            continue
+        text = page.read_text()
+        gone += [f"guide-5/{rel} ({part[3:]})" for part in PARTS if part not in text]
+        shots = re.findall(r"\]\(\.\./(shots/[^)]+)\)", text)
+        if not ({"laptop", "phone"} <= {s.rsplit("-", 1)[-1].split(".")[0] for s in shots}):
+            gone.append(f"guide-5/{rel} (phone + laptop screenshots)")
+        gone += [f"guide-5/{s}" for s in shots if not (GUIDE / "guide-5" / s).is_file()]
+    return gone + ([] if pages or not index.is_file() else ["guide-5/GUIDE-5.0.md (no pages)"])
 
 
 def guide_zip():
@@ -73,6 +106,7 @@ def guide_zip():
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(f"{FOLDER}/START-HERE.md", START_HERE)
         for path in sorted(GUIDE.rglob("*")):
-            if path.is_file():
-                archive.write(path, f"{FOLDER}/{path.relative_to(GUIDE).as_posix()}")
+            if path.is_file() and path.name != "guide.html":
+                packed = path.suffix in (".jpg", ".pdf", ".woff2")   # already squeezed: stored as is, so the zip is made fast
+                archive.write(path, f"{FOLDER}/{path.relative_to(GUIDE).as_posix()}", zipfile.ZIP_STORED if packed else zipfile.ZIP_DEFLATED)
     return buffer.getvalue()

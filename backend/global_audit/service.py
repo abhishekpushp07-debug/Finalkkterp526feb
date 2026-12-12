@@ -68,7 +68,7 @@ def make_event(collection, before, after, context, command_id=None):
         (after.get("is_deleted") is True and before.get("is_deleted") is not True)))
     return {"id": str(uuid.uuid4()), "company_id": actor["company_id"], "audit_version": 2,
         "user_id": actor["id"], "user_name": actor.get("name", ""), "action": "created" if before is None else "deleted" if after is None or soft_deleted else "updated",
-        "actor_type": actor_type, **({"via": "app"} if from_app(context) else {}),
+        "actor_type": actor_type, **({"via": "app", **({"via_phone": context["app_phone"]} if context.get("app_phone") else {})} if from_app(context) else {}),
         "deletion_mode": "soft" if soft_deleted else "physical" if after is None else None,
         "module_name": collection, "collection": collection, "record_id": str(doc.get("id") or doc.get("user_id") or doc.get("role_id") or ""),
         "site_id": doc.get("site_id"), "old_values": before, "new_values": after, "changed_fields": diff,

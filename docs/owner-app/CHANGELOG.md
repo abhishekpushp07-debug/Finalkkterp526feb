@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.0 — Guide Book 5.0 (tasveer wali) + App Phase 1 Masters
+
+- Nayi book `guide-5/`: har report / book / master ka page, 8 hisse, laptop + phone screenshot (ST7301), ₹ wala example, checklist.
+- Masters pipeline: `GET /masters`, list, naya, badlo (stamp), delete / band-chalu sirf jahan website deti hai, party ke bank. Global History "App se".
+- Filter parity: Real Stock Status `items`, Individual Ledger `newest`. Poora: `12-CHANGES-5.0.md`. Koi purana jawab nahi badla.
+
 ## 4.2.1 — sirf juda: 13 ke 13 Jaanch namoone, `nothing_to_compare`, Owner ko Dohra bhaada ka ₹, Checking photo 30 minute
 
 - Jaanch ke namoone ab saaton purane form ke bhi (`create.<form>.jaanch.json`), aur Bill switch band ka jawab.

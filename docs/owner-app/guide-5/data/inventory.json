@@ -1,0 +1,1186 @@
+[
+ {
+  "path": "/admin/audit-logs",
+  "screen": "GlobalAuditPage",
+  "menu": "Settings → Global History",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/audit-book",
+  "screen": "AuditBookPage",
+  "menu": "Audit → Audit (CA)",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/audit-trail",
+  "screen": "AuditTrailPage",
+  "menu": "Menu → Audit Trail",
+  "right": "audit_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/category-kharch-report",
+  "screen": "CategoryKharchReportPage",
+  "menu": "Menu → Category Kharch Report",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/checking",
+  "screen": "CheckingPage",
+  "menu": "Menu → Checking",
+  "right": "checking_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/company-report",
+  "screen": "CompanyReportPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/dashboard",
+  "screen": "DashboardPage",
+  "menu": "Menu → Dashboard",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/dues-advance-book",
+  "screen": "DuesBookPage",
+  "menu": "Dues Book → Dues & Advance Book",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/employee-tracking",
+  "screen": "EmployeeTrackingPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/insights/low-stock",
+  "screen": "LowStockPage",
+  "menu": "Insight → Low Stock Alert",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/insights/material-rates",
+  "screen": "MaterialRatesPage",
+  "menu": "Insight → Material Rates",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/insights/stock-table",
+  "screen": "StockTablePage",
+  "menu": "Insight → Stock Table",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/inventory/ledger",
+  "screen": "StockLedgerPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/inventory/ledger/:itemId",
+  "screen": "StockLedgerPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/inventory/reports",
+  "screen": "InventoryReportsPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/labour-register/subcontract-report",
+  "screen": "SubcontractReportPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/ledgers",
+  "screen": "LedgersPage",
+  "menu": "Menu → Ledgers",
+  "right": "ledger_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/loans/statements",
+  "screen": "MonthlyLenderStatementsPage",
+  "menu": "Menu → Lender Statements",
+  "right": "loan_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/outstanding/payables",
+  "screen": "OutstandingPayablesPage",
+  "menu": "Menu → Payables",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/outstanding/receivables",
+  "screen": "OutstandingReceivablesPage",
+  "menu": "Menu → Receivables",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/owner-alerts",
+  "screen": "OwnerAlertsPage",
+  "menu": "Menu → Owner Alerts",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/pc/reports",
+  "screen": "PcReportsPage",
+  "menu": "PC → PC Reports",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports",
+  "screen": "CeoReportMigrationPage",
+  "menu": "Menu → Quick Reports",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/advanced",
+  "screen": "ReportsCenterPage",
+  "menu": "Menu → Full Reports (60)",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/bank-book",
+  "screen": "SourceReportsPage",
+  "menu": "",
+  "right": "reports.bank_book.view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/cash-day-book",
+  "screen": "CashDayBookPage",
+  "menu": "Roznamcha → Cash Day Book",
+  "right": "reports.cash_day_book.view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/detailed",
+  "screen": "DetailedReportsPage",
+  "menu": "Menu → Detailed Reports",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/expenses",
+  "screen": "ExpenseReportsPage",
+  "menu": "Menu → Expense Reports",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/fd-bg",
+  "screen": "FDBGReportsPage",
+  "menu": "FD & BG → FD & BG Reports",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/hub",
+  "screen": "ReportsHubPage",
+  "menu": "Menu → Reports Hub",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/inventory",
+  "screen": "InventoryReportsNewPage",
+  "menu": "Menu → Inventory Reports",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/loan-interest",
+  "screen": "SourceReportsPage",
+  "menu": "",
+  "right": "reports.loan_interest.view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/old",
+  "screen": "ReportsPage",
+  "menu": "",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/p2",
+  "screen": "P2ReportsPage",
+  "menu": "P2 → P2 Reports",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/roznamcha",
+  "screen": "RoznamchaReportsPage",
+  "menu": "Menu → Roznamcha Reports",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/site-cost",
+  "screen": "SourceReportsPage",
+  "menu": "",
+  "right": "reports.site_cost.view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/site-transfers",
+  "screen": "SiteTransferReportsPage",
+  "menu": "Menu → Site Transfer Reports",
+  "right": "report_view",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/reports/tds-register",
+  "screen": "TdsRegisterPage",
+  "menu": "Audit → TDS Register",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/roznamcha/ledger/:walletId",
+  "screen": "RoznamchaLedgerPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/salary/ledger",
+  "screen": "StaffLedgerPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/salary/reports",
+  "screen": "SalaryReportsPage",
+  "menu": "",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/universal-report",
+  "screen": "UniversalReportPage",
+  "menu": "Menu → Universal Report",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/work-programme/reports",
+  "screen": "WP_ReportsPage",
+  "menu": "Work Programme → WP Reports",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/work-programme/reports/real-stock-status",
+  "screen": "RealStockStatusPage",
+  "menu": "Menu → Real Stock Status",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
+  "path": "/settings/banks",
+  "screen": "BanksPage",
+  "menu": "Settings → Bank Accounts",
+  "right": "master_bank",
+  "phase": 1,
+  "phase_name": "App Phase 1 · Masters"
+ },
+ {
+  "path": "/settings/inactive-sites",
+  "screen": "InactiveSitesPage",
+  "menu": "Settings → Inactive Sites",
+  "right": "",
+  "phase": 1,
+  "phase_name": "App Phase 1 · Masters"
+ },
+ {
+  "path": "/settings/items",
+  "screen": "ItemsPage",
+  "menu": "Settings → Items",
+  "right": "master_item",
+  "phase": 1,
+  "phase_name": "App Phase 1 · Masters"
+ },
+ {
+  "path": "/settings/masters",
+  "screen": "MastersPage",
+  "menu": "Settings → Data Masters",
+  "right": "master_item",
+  "phase": 1,
+  "phase_name": "App Phase 1 · Masters"
+ },
+ {
+  "path": "/settings/parties",
+  "screen": "PartiesPage",
+  "menu": "Settings → Parties",
+  "right": "master_party",
+  "phase": 1,
+  "phase_name": "App Phase 1 · Masters"
+ },
+ {
+  "path": "/settings/projects",
+  "screen": "ProjectsSitesPage",
+  "menu": "Settings → Projects",
+  "right": "master_project",
+  "phase": 1,
+  "phase_name": "App Phase 1 · Masters"
+ },
+ {
+  "path": "/settings/sites",
+  "screen": "ProjectsSitesPage",
+  "menu": "Settings → Sites",
+  "right": "master_site",
+  "phase": 1,
+  "phase_name": "App Phase 1 · Masters"
+ },
+ {
+  "path": "/bills",
+  "screen": "BillsPage",
+  "menu": "Menu → Bills",
+  "right": "bill_view",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/bills/:id",
+  "screen": "BillDetailPage",
+  "menu": "",
+  "right": "bill_view",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/bills/:id/edit",
+  "screen": "BillFormPage",
+  "menu": "",
+  "right": "bill_edit",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/bills/new",
+  "screen": "DirectBillGate",
+  "menu": "",
+  "right": "bill_create",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/challans",
+  "screen": "ChallansPage",
+  "menu": "Menu → Challans",
+  "right": "challan_view",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/challans/:id",
+  "screen": "ChallanDetailPage",
+  "menu": "",
+  "right": "challan_view",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/challans/:id/edit",
+  "screen": "ChallanFormPage",
+  "menu": "",
+  "right": "challan_edit",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/challans/new",
+  "screen": "ChallanFormPage",
+  "menu": "",
+  "right": "challan_create",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/fee-register",
+  "screen": "FeeRegisterPage",
+  "menu": "Menu → Fee Register",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory",
+  "screen": "InventoryDashboardPage",
+  "menu": "Menu → Inventory",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/adjustment/new",
+  "screen": "AdjustmentFormPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/consumption/new",
+  "screen": "ConsumptionFormPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/consumptions/:id/return",
+  "screen": "ConsumptionDetailPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/entries/:id/edit",
+  "screen": "StockEntryEditPage",
+  "menu": "",
+  "right": "challan_edit",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/grn/new",
+  "screen": "GRNFormPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/stock",
+  "screen": "InventoryStockPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/stock-count",
+  "screen": "StockCountPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/transfer/new",
+  "screen": "TransferFormPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/inventory/vehicle-fuel",
+  "screen": "VehicleFuelPage",
+  "menu": "",
+  "right": "challan_view",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/kiraya-register",
+  "screen": "KirayaRegisterPage",
+  "menu": "Menu → Kiraya Register",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/market-rates",
+  "screen": "MarketRatesPage",
+  "menu": "P2 → Rate Intelligence",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/site-transfers",
+  "screen": "SiteTransfersPage",
+  "menu": "Menu → Site Transfers",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/site-transfers/:id",
+  "screen": "SiteTransferDetailPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/site-transfers/kpi",
+  "screen": "SiteTransferKPIPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/site-transfers/new",
+  "screen": "SiteTransferFormPage",
+  "menu": "",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/trip-register",
+  "screen": "TripRegisterPage",
+  "menu": "Menu → Trip Register",
+  "right": "",
+  "phase": 2,
+  "phase_name": "App Phase 2 · Challan & Bill"
+ },
+ {
+  "path": "/loans",
+  "screen": "LoansPage",
+  "menu": "Menu → Loans",
+  "right": "loan_view",
+  "phase": 3,
+  "phase_name": "App Phase 3 · Payment"
+ },
+ {
+  "path": "/other-income",
+  "screen": "OtherIncomePage",
+  "menu": "Menu → Income from Other Source",
+  "right": "",
+  "phase": 3,
+  "phase_name": "App Phase 3 · Payment"
+ },
+ {
+  "path": "/payments",
+  "screen": "PaymentsPage",
+  "menu": "Menu → Payments",
+  "right": "payment_view",
+  "phase": 3,
+  "phase_name": "App Phase 3 · Payment"
+ },
+ {
+  "path": "/payments/:id",
+  "screen": "PaymentDetailPage",
+  "menu": "",
+  "right": "payment_view",
+  "phase": 3,
+  "phase_name": "App Phase 3 · Payment"
+ },
+ {
+  "path": "/payments/:id/edit",
+  "screen": "PaymentFormPage",
+  "menu": "",
+  "right": "payment_edit",
+  "phase": 3,
+  "phase_name": "App Phase 3 · Payment"
+ },
+ {
+  "path": "/payments/new",
+  "screen": "PaymentFormPage",
+  "menu": "",
+  "right": "payment_create",
+  "phase": 3,
+  "phase_name": "App Phase 3 · Payment"
+ },
+ {
+  "path": "/settings/opening-balances",
+  "screen": "OpeningBalancesPage",
+  "menu": "Settings → Opening Balances",
+  "right": "masters.opening_balance.view",
+  "phase": 3,
+  "phase_name": "App Phase 3 · Payment"
+ },
+ {
+  "path": "/expenses",
+  "screen": "ExpensesPage",
+  "menu": "Menu → Daily Kharch",
+  "right": "expense_view",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/expenses/:id",
+  "screen": "ExpenseDetailPage",
+  "menu": "",
+  "right": "expense_view",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/expenses/:id/edit",
+  "screen": "ExpenseFormPage",
+  "menu": "",
+  "right": "expense_create",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/expenses/new",
+  "screen": "ExpenseFormPage",
+  "menu": "",
+  "right": "expense_create",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/other-expenses",
+  "screen": "OtherExpensesPage",
+  "menu": "Menu → Other Expenses",
+  "right": "",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/roznamcha/expenses",
+  "screen": "RoznamchaExpenseReviewPage",
+  "menu": "Roznamcha → Expense Review",
+  "right": "",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/roznamcha/transfer",
+  "screen": "RoznamchaTransferPage",
+  "menu": "Roznamcha → Cash Transfer",
+  "right": "",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/roznamcha/wallets",
+  "screen": "WalletSetupPage",
+  "menu": "Roznamcha → Wallets",
+  "right": "",
+  "phase": 4,
+  "phase_name": "App Phase 4 · Wallet"
+ },
+ {
+  "path": "/p2",
+  "screen": "P2DashboardPage",
+  "menu": "P2 → P2 Dashboard",
+  "right": "",
+  "phase": 5,
+  "phase_name": "App Phase 5 · P2"
+ },
+ {
+  "path": "/p2/:dealId",
+  "screen": "P2DealDetailPage",
+  "menu": "",
+  "right": "",
+  "phase": 5,
+  "phase_name": "App Phase 5 · P2"
+ },
+ {
+  "path": "/p2/new",
+  "screen": "P2DealFormPage",
+  "menu": "",
+  "right": "",
+  "phase": 5,
+  "phase_name": "App Phase 5 · P2"
+ },
+ {
+  "path": "/bg",
+  "screen": "BGPage",
+  "menu": "FD & BG → Bank Guarantees",
+  "right": "",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/fd",
+  "screen": "FDPage",
+  "menu": "FD & BG → Fixed Deposits",
+  "right": "",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/govt-demand",
+  "screen": "GovtDemandPage",
+  "menu": "Menu → Govt Demand",
+  "right": "",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/pc",
+  "screen": "PcPage",
+  "menu": "PC → PC Entries",
+  "right": "",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/pc/:id/edit",
+  "screen": "PcFormPage",
+  "menu": "",
+  "right": "",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/pc/new",
+  "screen": "PcFormPage",
+  "menu": "PC → New PC",
+  "right": "",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/pc/officers",
+  "screen": "PcOfficersPage",
+  "menu": "PC → Govt Officers",
+  "right": "",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/receipts",
+  "screen": "ReceiptsPage",
+  "menu": "Menu → Govt Receipts",
+  "right": "receipt_view",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/receipts/:id",
+  "screen": "ReceiptDetailPage",
+  "menu": "",
+  "right": "receipt_view",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/receipts/:id/edit",
+  "screen": "ReceiptFormPage",
+  "menu": "",
+  "right": "receipt_edit",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/receipts/new",
+  "screen": "ReceiptFormPage",
+  "menu": "",
+  "right": "receipt_create",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/tax-office",
+  "screen": "TaxOfficePage",
+  "menu": "Menu → Tax Office",
+  "right": "receipt_view",
+  "phase": 6,
+  "phase_name": "App Phase 6 · Government"
+ },
+ {
+  "path": "/labour-register",
+  "screen": "LabourRegisterPage",
+  "menu": "Menu → Labour Register",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/work-programme",
+  "screen": "WP_OverviewPage",
+  "menu": "Work Programme → Overview",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/work-programme/approvals",
+  "screen": "WP_ApprovalsPage",
+  "menu": "Work Programme → WP Approvals",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/work-programme/boq/:siteId",
+  "screen": "WP_BOQPage",
+  "menu": "",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/work-programme/materials/:siteId",
+  "screen": "WP_MaterialPlanningPage",
+  "menu": "",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/work-programme/matrix/:siteId",
+  "screen": "WP_MatrixPage",
+  "menu": "",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/work-programme/stage/:stageId",
+  "screen": "WP_StageDetailPage",
+  "menu": "",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/work-programme/templates",
+  "screen": "WP_TemplatePage",
+  "menu": "Work Programme → Templates",
+  "right": "",
+  "phase": 7,
+  "phase_name": "App Phase 7 · Contract"
+ },
+ {
+  "path": "/advances",
+  "screen": "StaffAdvancesPage",
+  "menu": "Menu → Staff Advances",
+  "right": "advance_view",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary",
+  "screen": "SalaryHomePage",
+  "menu": "Menu → Salary Entry",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary/bank-file",
+  "screen": "SalaryBankFilePage",
+  "menu": "",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary/haazri",
+  "screen": "SalaryHaazriPage",
+  "menu": "",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary/payments",
+  "screen": "SalaryPaymentsPage",
+  "menu": "",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary/payroll",
+  "screen": "PayrollRunPage",
+  "menu": "",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary/send",
+  "screen": "SalarySlipSendPage",
+  "menu": "",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary/slips",
+  "screen": "SalarySlipsPage",
+  "menu": "",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/salary/staff",
+  "screen": "StaffMasterPage",
+  "menu": "",
+  "right": "",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/settings/designations",
+  "screen": "DesignationsPage",
+  "menu": "Settings → Designations",
+  "right": "designation_manage",
+  "phase": 8,
+  "phase_name": "App Phase 8 · Salary"
+ },
+ {
+  "path": "/login",
+  "screen": "PublicRoute",
+  "menu": "",
+  "right": "",
+  "phase": "S",
+  "phase_name": "Play Store pack (last build phase)"
+ },
+ {
+  "path": "/signup/company",
+  "screen": "PublicRoute",
+  "menu": "",
+  "right": "",
+  "phase": "S",
+  "phase_name": "Play Store pack (last build phase)"
+ },
+ {
+  "path": "/signup/employee",
+  "screen": "PublicRoute",
+  "menu": "",
+  "right": "",
+  "phase": "S",
+  "phase_name": "Play Store pack (last build phase)"
+ },
+ {
+  "path": "/admin/access-control",
+  "screen": "AccessControlPage",
+  "menu": "Settings → Access Control",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/admin/company-reset",
+  "screen": "CompanyResetPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/alerts",
+  "screen": "CeoAlertsPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/broadcasts",
+  "screen": "CeoBroadcastPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/budget",
+  "screen": "BudgetPage",
+  "menu": "Menu → Budget",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/ca/:token",
+  "screen": "CaPortalPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/companies",
+  "screen": "CeoCompaniesPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/company/:companyId",
+  "screen": "CeoCompanyPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/drive",
+  "screen": "DrivePage",
+  "menu": "Menu → Company Drive",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/morning-mail/confirm",
+  "screen": "MorningMailLinkPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/morning-mail/stop",
+  "screen": "MorningMailLinkPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/android-app",
+  "screen": "AndroidAppPage",
+  "menu": "Settings → Android app",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/backups",
+  "screen": "BackupPage",
+  "menu": "Settings → Backup & Restore",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/ci-pipeline",
+  "screen": "CIDashboardPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/client-portal",
+  "screen": "ClientPortalPage",
+  "menu": "Settings → Client Portal",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/security",
+  "screen": "SecurityPage",
+  "menu": "Settings → Security",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/seed-center",
+  "screen": "SeedCenterPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/storage",
+  "screen": "StorageUsagePage",
+  "menu": "Settings → Photo Storage Hisaab",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/settings/users",
+  "screen": "UsersPage",
+  "menu": "Settings → Users",
+  "right": "user_manage",
+  "phase": "W",
+  "phase_name": "Website only"
+ },
+ {
+  "path": "/support",
+  "screen": "CeoSupportPage",
+  "menu": "",
+  "right": "",
+  "phase": "W",
+  "phase_name": "Website only"
+ }
+]

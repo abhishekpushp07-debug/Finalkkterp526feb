@@ -39,7 +39,7 @@ async def one_site(ask):
 async def real_stock(ask):
     await ask.say("sites", "All Sites")
     sites = my_sites(ask)
-    query = {"site_ids": ",".join(sites), "date_from": ask["date_from"], "date_to": ask["date_to"]}
+    query = {"site_ids": ",".join(sites), "date_from": ask["date_from"], "date_to": ask["date_to"], "item_ids": ",".join(ask["items"])}
     data = await ask.reader.get(STOCK, {k: v for k, v in query.items() if v})
     ask.period = kit.period_words(ask["date_from"], ask["date_to"]) if ask["date_from"] and ask["date_to"] else None
     cards, moves = data["item_cards"], data["kpi_movement"]
@@ -131,7 +131,8 @@ async def check_stock(run, reader):
 REPORTS = [
     {**GROUP, "id": "real-stock-status", "name": "Real Stock Status", "website": "/work-programme/reports/real-stock-status", "rights": ["reports.wp_reports.view"],
      "read": real_stock, "source": [STOCK],
-     "filters": [SITES, F("date_from", "Movement from", "date", about="Aaya-gaya maal is din se (stock aaj tak ka)."), F("date_to", "Movement to", "date"), *TABLE],
+     "filters": [SITES, F("date_from", "Movement from", "date", about="Aaya-gaya maal is din se (stock aaj tak ka)."), F("date_to", "Movement to", "date"),
+                 F("items", "Items", "multi", "items", "Guide 5.0 parity: website ki Items chhanni (khaali = saare items)."), *TABLE],
      "levels": ["Sites"],
      "meaning": "Site par abhi kitna maal hai (quantity aur keemat), kitna kharida, kitna aaya-gaya, aur ek site chunne par site transfer.",
      "intent": "Site ke stock par nazar.",

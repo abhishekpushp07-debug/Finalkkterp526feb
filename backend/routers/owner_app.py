@@ -7,7 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 
 from deps import get_current_user
-from owner_app import GUIDE_VERSION, PIPELINE, check, create, files, forms, home, lists, photos, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
+from owner_app import GUIDE_VERSION, PIPELINE, check, create, files, forms, home, lists, masters, photos, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
 from owner_app.inner import Reader
 
 router = APIRouter(prefix="/api/owner-app/v1", tags=["Owner app"])
@@ -235,3 +235,66 @@ async def checking_photos(module: str, entry_id: str, request: Request, user: di
 async def checking_photo_file(module: str, entry_id: str, file_id: str, variant: str, request: Request, user: dict = Depends(person)):
     data, media, _ = await photos.content(Reader(request), user, module, entry_id, file_id, variant, f"/checking/{module}/{entry_id}/photos")
     return Response(data, media_type=media, headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})
+
+
+# ═══ Guide 5.0 App Phase 1: Masters (the website's own addresses, rights and words; history "App se") ═══
+
+_FIELDS = {}
+
+
+def master_fields(app):
+    """Each master's add form = the website's own request model (OpenAPI): field, type, required, choices, about."""
+    if not _FIELDS:
+        api = app.openapi()
+        schemas = api["components"]["schemas"]
+        for kind in masters.KINDS.values():
+            method, path = masters.paths(kind)["add"]
+            ref = ((api["paths"].get(path, {}).get(method.lower(), {}).get("requestBody") or {}).get("content", {})
+                   .get("application/json", {}).get("schema", {}).get("$ref", ""))
+            model = schemas.get(ref.split("/")[-1], {})
+            need = set(model.get("required") or [])
+            _FIELDS[f"{method} {path}"] = [{"key": k, "type": v.get("type") or next((x.get("type") for x in v.get("anyOf", []) if x.get("type") != "null"), "text"),
+                                             "required": k in need, "choices": v.get("enum"), "about": v.get("description") or v.get("title") or ""}
+                                            for k, v in (model.get("properties") or {}).items() if k not in kind["fixed"]]
+    return _FIELDS
+
+
+@router.get("/masters")
+async def master_catalog(request: Request, user: dict = Depends(person)):
+    """Every Phase 1 master: its place on the website, order step, rights (can), add-form fields and filters."""
+    return masters.catalog(user, master_fields(request.app))
+
+
+@router.get("/masters/party/{party_id}/bank-accounts")
+async def master_party_banks(party_id: str, request: Request, user: dict = Depends(person)):
+    return await masters.party_banks(Reader(request), user, party_id)
+
+
+@router.post("/masters/party/{party_id}/bank-accounts")
+async def master_party_bank_add(party_id: str, request: Request, body: dict = Body(...), user: dict = Depends(person)):
+    return await masters.add_party_bank(Reader(request), user, party_id, body.get("values"), request.headers.get("idempotency-key"))
+
+
+@router.get("/masters/{key}")
+async def master_rows(key: str, request: Request, user: dict = Depends(person)):
+    return await masters.rows(Reader(request), user, key, dict(request.query_params))
+
+
+@router.post("/masters/{key}")
+async def master_add(key: str, request: Request, body: dict = Body(...), user: dict = Depends(person)):
+    return await masters.add(Reader(request), user, key, body.get("values"), request.headers.get("idempotency-key"))
+
+
+@router.put("/masters/{key}/{row_id}")
+async def master_change(key: str, row_id: str, request: Request, body: dict = Body(...), user: dict = Depends(person)):
+    return await masters.change(Reader(request), user, key, row_id, body.get("values"), body.get("stamp"), request.headers.get("idempotency-key"))
+
+
+@router.delete("/masters/{key}/{row_id}")
+async def master_delete(key: str, row_id: str, request: Request, stamp: str = "", user: dict = Depends(person)):
+    return await masters.delete(Reader(request), user, key, row_id, stamp, request.headers.get("idempotency-key"))
+
+
+@router.post("/masters/{key}/{row_id}/status")
+async def master_status(key: str, row_id: str, request: Request, body: dict = Body(...), user: dict = Depends(person)):
+    return await masters.toggle(Reader(request), user, key, row_id, body.get("stamp"), request.headers.get("idempotency-key"))
