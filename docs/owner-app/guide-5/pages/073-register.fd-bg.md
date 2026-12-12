@@ -38,7 +38,6 @@ Website ki Detailed Reports → FD / BG: wahi entries, wahi jod.
 - **Filter: Sites** — Koi site na chuno = aapki sab sites (website jaisa).
 - **Filter: From** — Khaali = is financial year ki 1 April (website ka 'This FY').
 - **Filter: To** — Khaali = aaj.
-- **Filter: Checking** — Khaali = sab (website ka 'all').
 - **Filter: Type** — Khaali = FD + BG (All).
 - **Filter: Status** — Khaali = sab.
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
@@ -66,7 +65,6 @@ Website ki Detailed Reports → FD / BG: wahi entries, wahi jod.
 | Sites | `sites` | multi | sites | — | — | — | Koi site na chuno = aapki sab sites (website jaisa). |
 | From | `date_from` | date | — | — | — | — | Khaali = is financial year ki 1 April (website ka 'This FY'). |
 | To | `date_to` | date | — | — | — | — | Khaali = aaj. |
-| Checking | `checked` | choice | — | Checked, Unchecked | — | — | Khaali = sab (website ka 'all'). |
 | Type | `instrument` | choice | — | FD + BG (All), Fixed Deposits only, Bank Guarantees only | — | — | Khaali = FD + BG (All). |
 | Status | `statuses` | multi | — | Active, Matured, Closed, Expired, Encashed | — | — | Khaali = sab. |
 | Search | `keyword` | text | — | — | — | — | Website ka apna search box (number, party, remarks). |
@@ -97,7 +95,6 @@ Report check: **OK**
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
-- [ ] Filter 'Checking' (`checked`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Type' (`instrument`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Status' (`statuses`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Search' (`keyword`) website jaisa: same choices, same default, same result.

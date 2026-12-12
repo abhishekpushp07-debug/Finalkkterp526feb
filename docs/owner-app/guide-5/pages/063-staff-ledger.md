@@ -26,7 +26,7 @@ Ek staff ka salary haq, payment, advance aur baaki.
 - **Closing balance** — Screen ka figure · ST7301: ₹74,999.00
 - **Status** — Screen ka figure · ST7301: DUE
 - **Table: Entries (6)** — Columns: Date, Ref, Kya, Site, Debit (haq), Credit (paid), Balance
-- **Filter: Staff** — Zaroori. List `parties` ko `type=staff` ke saath maango (website ki salary staff list).
+- **Filter: Staff** — Zaroori. Website ki salary staff list (Staff Ledger ka picker).
 - **Filter: From** — Khaali = website ka apna shuru.
 - **Filter: To** — Khaali = aaj.
 
@@ -50,7 +50,7 @@ Ek staff ka salary haq, payment, advance aur baaki.
 ### Filter parity (website ↔ app)
 | Website filter | App key | Kind | List | Choices | Default | Zaroori | Matlab |
 |---|---|---|---|---|---|---|---|
-| Staff | `staff` | one | parties | — | — | Haan | Zaroori. List `parties` ko `type=staff` ke saath maango (website ki salary staff list). |
+| Staff | `staff` | one | salary-staff | — | — | Haan | Zaroori. Website ki salary staff list (Staff Ledger ka picker). |
 | From | `date_from` | date | — | — | — | — | Khaali = website ka apna shuru. |
 | To | `date_to` | date | — | — | — | — | Khaali = aaj. |
 

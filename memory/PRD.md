@@ -101,3 +101,4 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   Build: collect → shots → look → render. GUIDE_VERSION 5.0.1, docs/owner-app/13-CHANGES-5.0.1.md.
 - Tests: check_g5_phase0.py, check_g5_exact_item.py, check_g5_guide.py (BAD 0). Scorecard: Report coverage 100; below 95 still Speed 80
   (phone app not built) and Store readiness 20 (last build phase).
+- 2026-12 iteration 24 review: fixed R-BUG-440/441/444/456; open highs R-BUG-460, 447, 390, 450, 442 (see CHANGELOG).

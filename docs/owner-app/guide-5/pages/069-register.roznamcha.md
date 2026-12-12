@@ -25,7 +25,6 @@ Website ki Detailed Reports → Roznamcha: wahi entries, wahi jod.
 - **Filter: Sites** — Koi site na chuno = aapki sab sites (website jaisa).
 - **Filter: From** — Khaali = is financial year ki 1 April (website ka 'This FY').
 - **Filter: To** — Khaali = aaj.
-- **Filter: Checking** — Khaali = sab (website ka 'all').
 - **Filter: Categories** — Khaali = sab.
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
@@ -52,7 +51,6 @@ Website ki Detailed Reports → Roznamcha: wahi entries, wahi jod.
 | Sites | `sites` | multi | sites | — | — | — | Koi site na chuno = aapki sab sites (website jaisa). |
 | From | `date_from` | date | — | — | — | — | Khaali = is financial year ki 1 April (website ka 'This FY'). |
 | To | `date_to` | date | — | — | — | — | Khaali = aaj. |
-| Checking | `checked` | choice | — | Checked, Unchecked | — | — | Khaali = sab (website ka 'all'). |
 | Categories | `categories` | multi | roznamcha-categories | — | — | — | Khaali = sab. |
 | Search | `keyword` | text | — | — | — | — | Website ka apna search box (number, party, remarks). |
 | Amount from | `amount_min` | number | — | — | — | — |  |
@@ -82,7 +80,6 @@ Report check: **OK**
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
-- [ ] Filter 'Checking' (`checked`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Categories' (`categories`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Search' (`keyword`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Amount from' (`amount_min`) website jaisa: same choices, same default, same result.

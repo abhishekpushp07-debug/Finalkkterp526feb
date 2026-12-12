@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from . import kit, webshape
+from . import kit, regkit as rk, webshape
 from .kit import F, b
 
 CATALOGS = json.loads(Path(__file__).with_name("website_catalogs.json").read_text())
@@ -242,12 +242,18 @@ def checker(rid, family, report):
         section = await run(rid, query)
         live = await reader.get(f"/api/{family}/catalog")
         listed = [r["endpoint"] for r in live["reports"]] if "sections" not in live else [r["endpoint"] for s in live["sections"] for r in s["reports"]]
-        out = [c("Report is in the website's catalog", 1 if report["endpoint"] in listed else 0, 1),
-               c("Website catalog = pipeline list (reports)", len(listed), len(CATALOGS[family]))]
+        out = [{**c("Report is in the website's catalog", 1 if report["endpoint"] in listed else 0, 1), "opens_only": True},   # not a figure: never makes an OK alone
+               {**c("Website catalog = pipeline list (reports)", len(listed), len(CATALOGS[family])), "opens_only": True}]
         ask = run.asks[rid]
         endpoint = report["endpoint"].replace("{party_id}", ask.chosen.get("party") or "")
         data = await fetch(reader, ask, family, report, endpoint)
         sections = data.get("sections") if isinstance(data, dict) else None
+        view = webshape.view_of(data, report.get("code") if family == "salary-v2/reports" else None) if sections else None
+        summary = (sections or {}).get("summary") or {}
+        if view and not ask.chosen.get("table"):
+            for key, name, *rest in view["tiles"]:
+                if (rest or ["money"])[0] in ("money", "count", None) and isinstance(summary.get(key), (int, float)):
+                    out.append(c(f"{name}: tile = website", rk.shown(section, name), summary[key]))
         for block in section["blocks"]:
             name = block.get("name")
             if block["type"] != "table" or not name or not isinstance((sections or {}).get(name), list):

@@ -290,9 +290,12 @@ DETAILED = {   # id: (endpoint, title, website tab, own filters, own params)
 }
 
 
+CHECKED_TABS = {"total-expense"}   # of these seven tabs only Other Expenses' website address reads the Checking filter
+
+
 def detailed_params(ask, rid):
     date_from, date_to = rk.period(ask)
-    return {"date_from": date_from, "date_to": date_to, "sites": ids(ask["sites"]), "keyword": ask.chosen.get("keyword"), "checked": ask.chosen.get("checked"),
+    return {"date_from": date_from, "date_to": date_to, "sites": ids(ask["sites"]), "keyword": ask.chosen.get("keyword"), "checked": ask.chosen.get("checked") if DETAILED[rid][0] in CHECKED_TABS else None,
             "amount_min": ask.chosen.get("amount_min"), "amount_max": ask.chosen.get("amount_max"), **DETAILED[rid][4](ask)}
 
 
@@ -378,14 +381,14 @@ REPORTS = [
           F("newest", "Nayi pehle", "choice", choices=[{"id": "yes", "name": "Haan"}]), *PAGE],
          "Ek wallet ka har aaya-gaya aur running balance.", "Balance website ka hi (running_balance). Website par balance chhupa ho to phone par bhi nahi.", ("Entry",)),
     spec("staff-ledger", "outstanding", "Staff ledger", "/salary → Staff Ledger", "/api/salary-v2/ledger/{staff_id}", staff_ledger,
-         [kit.need(F("staff", "Staff", "one", "parties", "Zaroori. List `parties` ko `type=staff` ke saath maango (website ki salary staff list).")), *DATES, *kit.TABLE],
+         [kit.need(F("staff", "Staff", "one", "salary-staff", "Zaroori. Website ki salary staff list (Staff Ledger ka picker).")), *DATES, *kit.TABLE],
          "Ek staff ka salary haq, payment, advance aur baaki.", "Closing balance = haq − paid (website ka). Status website ka (DUE / SETTLED / ADVANCE).", ("Entry",)),
     *[{**BASE[base], "id": rid, "group": "outstanding", "name": name, "website": page, "read": insight_reader(rid), "meaning": f"{name}: {words}"}
       for rid, (base, page, name, words) in INSIGHT.items()],
     spec("reports-hub", "outstanding", "Reports Hub", "/reports/hub", "/api/reports/catalog", hub, [*kit.TABLE],
          "Website ki saari report families; line dabao = wahi report.", "Ginti pipeline ki apni list se (website catalogs ka snapshot).", ("Family", "Report")),
     *[spec(rid, "registers", title, f"/reports/detailed → {tab}", f"{rk.DR}/{path}", detailed_reader(rid),
-           [rk.SITES, rk.FROM_FY, rk.TO, rk.CHECKED, *own, rk.KEYWORD, *rk.AMOUNTS, *kit.TABLE], f"Website ki Detailed Reports → {tab}: wahi entries, wahi jod.",
+           [rk.SITES, rk.FROM_FY, rk.TO, *([rk.CHECKED] if path in CHECKED_TABS else []), *own, rk.KEYWORD, *rk.AMOUNTS, *kit.TABLE], f"Website ki Detailed Reports → {tab}: wahi entries, wahi jod.",
            "Card wale tab: har entry ek line (nayi upar). Report-screen wale tab (Loans, FD / BG, Other Expenses): website ke tiles aur tables.",
            ("Company (tiles)", "Entry"), files=["excel", "pdf"])
       for rid, (path, title, tab, own, _) in DETAILED.items()],

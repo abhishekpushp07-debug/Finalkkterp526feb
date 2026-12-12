@@ -106,6 +106,12 @@ async def main():
     every = await real_stock_status.real_stock_status(site_ids="s1", item_ids=None, date_from=None, date_to=None, movement_types=None,
                                                        only_positive=True, user=owner)
     expect("stock: no item picked = all stock (17 bags Cement + Sand)", every["total_stock_value"] == 11450)
+    both = await real_stock_status.real_stock_status(site_ids="s1", item_ids="cem-a,cem-b", date_from=None, date_to=None, movement_types=None,
+                                                      only_positive=True, user=owner)
+    pair = sorted((c["item_id"], c["total_qty"]) for c in both["item_cards"])
+    expect("stock: two same-named Cements picked = two cards, each its own id and stock (10 / 7)", pair == [("cem-a", 10), ("cem-b", 7)])
+    expect("stock: the two cards carry different names on screen", len({c["item"] for c in both["item_cards"]}) == 2)
+
 
     buys = await party_purchases.party_purchases(site_ids="s1", item_ids="cem-a", date_from=None, date_to=None, user=owner)
     lines = [i for p in buys["parties"] for i in p["items"]]

@@ -20,7 +20,7 @@
 | 13 | Checking flow | 95 | 13 forms → Unchecked; maker cannot check |
 | 14 | Emergency Lock / Unlink | 95 | 451 (blank) on every call while locked; 401 after Unlink |
 | 15 | Session & PIN | 95 | 8 h, PIN, Darshan |
-| 16 | Speed | 80 | report answers on the server: median 0.05 s, slowest 0.41 s; slow-4G phone first open not measured yet (app not built) |
+| 16 | Speed | 80 | report answers on the server: median 0.05 s, slowest 0.51 s; slow-4G phone first open not measured yet (app not built) |
 | 17 | Privacy | 95 | no PIN / code / real data; account ••••last4 |
 | 18 | Clarity | 100 | 100 / 100 pages with website phone + laptop screenshots and an app-look picture |
 | 19 | Testability | 95 | a checklist on every page |

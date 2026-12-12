@@ -36,7 +36,7 @@ async def real_stock_status(
     single_site = len(s_ids) == 1
 
     # Get all items
-    all_items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "unit": 1}).to_list(None)
+    all_items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "unit": 1, "code": 1}).to_list(None)
     item_map = {i["id"]: i for i in all_items}
     name_count = defaultdict(int)
     for i in all_items:
@@ -59,8 +59,12 @@ async def real_stock_status(
         _units_seen[s.get("item_name", "") or s.get("item_id", "")].add((s.get("unit") or "").strip().lower())
     _multi_unit = {name for name, seen in _units_seen.items() if len(seen) > 1}
 
-    def unit_label(name, unit):
-        return f"{name} ({unit})" if name in _multi_unit and unit else name
+    def unit_label(name, unit, item_id=None):
+        """One line per item (and unit): two items that share a name stay two lines, each marked with its own code."""
+        label = f"{name} ({unit})" if name in _multi_unit and unit else name
+        if item_id and name_count[(name or "").strip().lower()] > 1:
+            label += f" · #{item_map.get(item_id, {}).get('code') or item_id[:6]}"
+        return label
 
     # Aggregate stock by item
     item_stock = defaultdict(lambda: {"total_qty": 0, "total_value": 0, "unit": "nos", "sites": {}})
@@ -73,7 +77,7 @@ async def real_stock_status(
         val = s.get("value", 0)
         if only_positive and qty <= 0:
             continue
-        key = unit_label(iname or iid, s.get("unit"))
+        key = unit_label(iname or iid, s.get("unit"), s.get("item_id"))
         item_stock[key]["total_qty"] += qty
         item_stock[key]["total_value"] += val
         item_stock[key]["unit"] = s.get("unit", "nos")
@@ -107,7 +111,7 @@ async def real_stock_status(
             iid_check = li.get("item_id", "")
             if not picked(iid_check, iname):
                 continue
-            key = unit_label(iname or iid_check, li.get("unit"))
+            key = unit_label(iname or iid_check, li.get("unit"), iid_check)
             qty = abs(li.get("quantity", 0))
             rate = li.get("rate", 0)
             val = qty * rate
@@ -143,7 +147,7 @@ async def real_stock_status(
                 iname = li.get("item_name", "")
                 if not picked(li.get("item_id", ""), iname):
                     continue
-                iname = unit_label(iname, li.get("unit"))
+                iname = unit_label(iname, li.get("unit"), li.get("item_id"))
                 transfer_sent[iname]["qty"] += li.get("quantity", 0)
                 transfer_sent[iname]["value"] += li.get("amount", 0)
                 transfer_sent[iname]["to_sites"][dest_name]["qty"] += li.get("quantity", 0)
@@ -158,7 +162,7 @@ async def real_stock_status(
                 iname = li.get("item_name", "")
                 if not picked(li.get("item_id", ""), iname):
                     continue
-                iname = unit_label(iname, li.get("unit"))
+                iname = unit_label(iname, li.get("unit"), li.get("item_id"))
                 transfer_received[iname]["qty"] += li.get("quantity", 0)
                 transfer_received[iname]["value"] += li.get("amount", 0)
                 transfer_received[iname]["from_sites"][src_name]["qty"] += li.get("quantity", 0)

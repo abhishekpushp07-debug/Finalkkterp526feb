@@ -37,6 +37,8 @@ LISTS = {
                      lambda r: {"id": r["id"], "name": r["name"], "site_id": r.get("site_id"), "type": r.get("category_type")}, {}, {}),
     "bank-accounts": ("Bank accounts", "/api/bank-accounts", "accounts", "page", _bank, {}, {}),
     "cash-wallets": ("Cash wallets", "/api/roznamcha/wallets", "wallets", None, _wallet, {}, {}),
+    "salary-staff": ("Salary staff", "/api/salary-v2/dropdown/staff", "staff", None,
+                     lambda r: {"id": r["id"], "name": r["name"], "designation": r.get("designation") or ""}, {"site": "site_id"}, {}),
     "users": ("Staff / users", "/api/access-control/users", "users", "cursor",
               lambda r: {"id": r["id"], "name": r["name"], "owner": bool(r.get("is_owner")), "inactive": r.get("status") != "approved"}, {}, {}),
     # The pick-lists of the three source books: the website's own box (25 names, searched by the first letters of the name).

@@ -1529,3 +1529,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Website bug fix R-BUG-417: Real Stock Status / Party purchases Items filter = exact item id (same-name items never mixed). check_g5_exact_item.py.
 - Guide 5.0.1: looks/ (100 app-look pictures), family pages, PENDING empty, download refuses a missing look. check_g5_phase0.py, check_g5_guide.py BAD 0.
 - requirements: quickjs==1.19.4.
+
+## 2026-12 — Review iteration 24: four fixes (Guide 5.0.1 re-rendered)
+- R-BUG-440: Real Stock Status keeps two same-named items apart (one card per item id; same name shown with its code). Test check_g5_exact_item.py BAD 0.
+- R-BUG-444: Staff Ledger picker now uses new list `salary-staff` (website /api/salary-v2/dropdown/staff ids); ledger opens 200 from it.
+- R-BUG-441: catalog-membership lines are opens_only (never make an OK alone); family checks now compare tiles to the website summary. ST7301: 121 ok, 21 nothing-to-compare, 0 failing, 6 need a party/site pick (400 by design).
+- R-BUG-456: Checking filter only on register.other-expenses (only website address that reads it); others refuse `checked` with 400.
+- Open from iteration_24 (not fixed): R-BUG-460 picker shows only name+unit for same-named items; R-BUG-447 Material Rates default period; R-BUG-390/450 salary Make-again carry-over; R-BUG-442 one page per family not per report; plus mediums (renderer links/empty states, indexes, audit fields, old samples in zip).

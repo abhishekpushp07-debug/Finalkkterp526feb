@@ -109,7 +109,7 @@
   "about": "Pehla khulna ≤ 2.5 s (slow 4G), report ≤ 1.5 s",
   "target": 95,
   "today": 80,
-  "evidence": "report answers on the server: median 0.05 s, slowest 0.41 s; slow-4G phone first open not measured yet (app not built)"
+  "evidence": "report answers on the server: median 0.05 s, slowest 0.51 s; slow-4G phone first open not measured yet (app not built)"
  },
  {
   "parameter": "Privacy",

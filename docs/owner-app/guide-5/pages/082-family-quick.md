@@ -48,7 +48,7 @@ Website ki Supplier Due Summary phone par: wahi tiles, wahi tables, wahi jod.
 
 ## 6. Example
 > Test company ST7301 · period All recorded history → 2026-12-13
-> 26 reports · Report check OK 25 · bina zaroori filter mana 1 (website bhi pehle maangti hai)
+> 26 reports · Report check OK 19 · test data nahi 6 · bina zaroori filter mana 1 (website bhi pehle maangti hai)
 > Owner Home → 'Quick Reports (26)' kholta hai (pipeline `GET /api/owner-app/v1/reports/quick.suppliers.due-summary`).
 > Screen par: population = External invoices and source-linked settlements; inactive parties retained · opening basis = Recorded company opening, attributed only to its assigned site; no inferred invoice allocation · date basis = Balances at cutoff; period movements include older invoices. Allocations use recorded effective dates. · invoice filter = All eligible invoices · legacy retained invoice count = ₹0.00 · missing payable due date count = ₹3.00
 > Table 'TABLE (247)' ki pehli line: supplier TEST Kiraya p2492212, site S1 Site, type test_p24_kiraya, opening supplier liability ₹0.00, opening held retention ₹0.00
@@ -68,7 +68,7 @@ Website ki Supplier Due Summary phone par: wahi tiles, wahi tables, wahi jod.
 
 | App report id | Report | Section | Apne filters | ST7301 |
 |---|---|---|---|---|
-| quick.suppliers.due-summary | Supplier Due Summary | Suppliers | date_from, date_to, sites, suppliers, items, checked | OK |
+| quick.suppliers.due-summary | Supplier Due Summary | Suppliers | date_from, date_to, sites, suppliers, items, checked | data nahi |
 | quick.suppliers.transactions | Supplier Transactions | Suppliers | date_from, date_to, sites, suppliers | OK |
 | quick.suppliers.item-spend | Supplier Item Spend | Suppliers | date_from, date_to, sites, suppliers, items, checked | OK |
 | quick.suppliers.rate-compare | Supplier Rate Compare | Suppliers | date_from, date_to, sites, suppliers, items, checked | OK |
@@ -76,12 +76,12 @@ Website ki Supplier Due Summary phone par: wahi tiles, wahi tables, wahi jod.
 | quick.sites.money-snapshot | Site Money Snapshot | Sites / Projects | date_from, date_to, sites | OK |
 | quick.sites.cost-split | Site Cost Split | Sites / Projects | date_from, date_to, sites, items, checked | OK |
 | quick.sites.material-summary | Site Material Summary | Sites / Projects | date_from, date_to, sites, items | OK |
-| quick.sites.due-snapshot | Site Due Snapshot | Sites / Projects | date_from, date_to, sites, items, checked | OK |
-| quick.sites.unchecked-control | Site Unchecked Control | Sites / Projects | date_from, date_to, sites, items, checked | OK |
+| quick.sites.due-snapshot | Site Due Snapshot | Sites / Projects | date_from, date_to, sites, items, checked | data nahi |
+| quick.sites.unchecked-control | Site Unchecked Control | Sites / Projects | date_from, date_to, sites, items, checked | data nahi |
 | quick.people.party-summary | Party Summary | People / Individuals | date_from, date_to, sites, party_types, parties | OK |
 | quick.people.transactions | Party Transactions | People / Individuals | date_from, date_to, sites, party_types, parties | 400 |
-| quick.people.staff-advance | Staff Salary & Advance | People / Individuals | date_from, date_to, sites, parties | OK |
-| quick.people.labour-subcontract | Labour / Subcontract Summary | People / Individuals | date_from, date_to, sites, party_types, parties, checked | OK |
+| quick.people.staff-advance | Staff Salary & Advance | People / Individuals | date_from, date_to, sites, parties | data nahi |
+| quick.people.labour-subcontract | Labour / Subcontract Summary | People / Individuals | date_from, date_to, sites, party_types, parties, checked | data nahi |
 | quick.people.lender-interest | Lender & Interest | People / Individuals | date_from, date_to, sites, party_types, parties, checked | OK |
 | quick.company.money-summary | Company Money Summary | Company Profit & Summary | date_from, date_to, sites | OK |
 | quick.company.gross-profit | Simple Gross Profit | Company Profit & Summary | date_from, date_to, sites | OK |
@@ -92,7 +92,7 @@ Website ki Supplier Due Summary phone par: wahi tiles, wahi tables, wahi jod.
 | quick.payments.summary | Payment Summary | Payments | date_from, date_to, sites, payment_types, party_types, parties, banks, checked | OK |
 | quick.payments.by-bank | Payments by Bank | Payments | date_from, date_to, sites, payment_types, party_types, parties, banks, checked | OK |
 | quick.payments.by-party-type | Payments by Party Type | Payments | date_from, date_to, sites, payment_types, party_types, parties, banks, checked | OK |
-| quick.payments.due-vs-paid | Due vs Paid | Payments | date_from, date_to, sites, payment_types, party_types, parties, banks, checked | OK |
+| quick.payments.due-vs-paid | Due vs Paid | Payments | date_from, date_to, sites, payment_types, party_types, parties, banks, checked | data nahi |
 | quick.payments.recent | Recent Payments | Payments | date_from, date_to, sites, payment_types, party_types, parties, banks, show, checked | OK |
 
 ### Filter parity (website ↔ app)

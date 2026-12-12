@@ -43,7 +43,7 @@ Website ki Financial Summary Dashboard phone par: wahi tiles, wahi tables, wahi 
 
 ## 6. Example
 > Test company ST7301 · period 2026-04-01 → 2026-12-13 · Period: Financial Year
-> 59 reports · Report check OK 59
+> 59 reports · Report check OK 54 · test data nahi 5
 > Owner Home → 'Full Reports (59)' kholta hai (pipeline `GET /api/owner-app/v1/reports/full.financial.summary`).
 > Screen par: Net profit = −₹95,63,679.25 · Recognised revenue = ₹2,47,990.00 · Other income + FD interest = ₹35,106.95 · Total cost = ₹98,46,776.20 · Net margin = -3378.23% · Money in = ₹3,54,930.50
 > Table 'Profit — revenue to net profit (11)' ki pehli line: Line Recognised govt revenue, Amount ₹2,47,990.00, Kind Income
@@ -79,7 +79,7 @@ Website ki Financial Summary Dashboard phone par: wahi tiles, wahi tables, wahi 
 | full.inventory.grn-register | GRN Register | Inventory Reports | period, site, date_from, date_to | OK |
 | full.inventory.consumption-analysis | Consumption Analysis | Inventory Reports | period, site, date_from, date_to | OK |
 | full.inventory.transfer-register | Transfer Register | Inventory Reports | period, site, date_from, date_to | OK |
-| full.inventory.reorder-analysis | Reorder Analysis | Inventory Reports | period, site, date_from, date_to | OK |
+| full.inventory.reorder-analysis | Reorder Analysis | Inventory Reports | period, site, date_from, date_to | data nahi |
 | full.inventory.abc-analysis | ABC Analysis | Inventory Reports | period, site, date_from, date_to | OK |
 | full.inventory.dead-stock | Dead Stock | Inventory Reports | period, site, date_from, date_to | OK |
 | full.inventory.rate-variance | Rate Variance | Inventory Reports | period, site, date_from, date_to | OK |
@@ -89,13 +89,13 @@ Website ki Financial Summary Dashboard phone par: wahi tiles, wahi tables, wahi 
 | full.projects.overview | Project Overview | Project & Site Reports | period, site, date_from, date_to | OK |
 | full.projects.site-performance | Site Performance | Project & Site Reports | period, site, date_from, date_to | OK |
 | full.projects.cost-analysis | Cost Analysis | Project & Site Reports | period, site, date_from, date_to | OK |
-| full.projects.progress-tracking | Progress Tracking | Project & Site Reports | period, site, date_from, date_to | OK |
+| full.projects.progress-tracking | Progress Tracking | Project & Site Reports | period, site, date_from, date_to | data nahi |
 | full.projects.resource-utilization | Resource Utilization | Project & Site Reports | period, site, date_from, date_to | OK |
-| full.projects.material-consumption-vs-budget | Material vs Budget | Project & Site Reports | period, site, date_from, date_to | OK |
+| full.projects.material-consumption-vs-budget | Material vs Budget | Project & Site Reports | period, site, date_from, date_to | data nahi |
 | full.projects.labour-analysis | Labour Analysis | Project & Site Reports | period, site, date_from, date_to | OK |
 | full.projects.equipment-utilization | Equipment Utilization | Project & Site Reports | period, site, date_from, date_to | OK |
 | full.projects.subcontractor-performance | Subcontractor Performance | Project & Site Reports | period, site, date_from, date_to | OK |
-| full.projects.daily-progress | Daily Progress | Project & Site Reports | period, site, date_from, date_to | OK |
+| full.projects.daily-progress | Daily Progress | Project & Site Reports | period, site, date_from, date_to | data nahi |
 | full.projects.weekly-summary | Weekly Summary | Project & Site Reports | period, site, date_from, date_to | OK |
 | full.projects.monthly-review | Monthly Review | Project & Site Reports | period, site, date_from, date_to | OK |
 | full.parties.supplier-analysis | Supplier Analysis | Party & Vendor Reports | period, site, date_from, date_to | OK |
@@ -109,7 +109,7 @@ Website ki Financial Summary Dashboard phone par: wahi tiles, wahi tables, wahi 
 | full.parties.inactive-parties | Inactive Parties | Party & Vendor Reports | period, site, date_from, date_to | OK |
 | full.parties.rate-comparison | Rate Comparison | Party & Vendor Reports | period, site, date_from, date_to | OK |
 | full.parties.compliance-status | Compliance Status | Party & Vendor Reports | period, site, date_from, date_to | OK |
-| full.parties.transaction-summary | Transaction Summary | Party & Vendor Reports | period, site, date_from, date_to, party | OK |
+| full.parties.transaction-summary | Transaction Summary | Party & Vendor Reports | period, site, date_from, date_to, party | data nahi |
 | full.operations.challan-register | Challan Register | Operations & Compliance | period, site, date_from, date_to | OK |
 | full.operations.checking-status | Checking Status | Operations & Compliance | period, site, date_from, date_to | OK |
 | full.operations.approval-workflow | Approval Workflow | Operations & Compliance | period, site, date_from, date_to | OK |

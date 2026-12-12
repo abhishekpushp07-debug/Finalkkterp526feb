@@ -34,7 +34,7 @@ Website ki Wallet Balances phone par: wahi tiles, wahi tables, wahi jod.
 
 ## 6. Example
 > Test company ST7301 · period All recorded history → 2026-12-13
-> 5 reports · Report check OK 5
+> 5 reports · Report check OK 4 · test data nahi 1
 > Owner Home → 'Roznamcha Reports (5)' kholta hai (pipeline `GET /api/owner-app/v1/reports/roznamcha.wallet-balances`).
 > Screen par: total wallets = 48 · total balance = ₹13,883.00 · known recorded balance = ₹13,883.00 · missing history count = 0
 > Table 'Breakdown (48)' ki pehli line: source type Wallet, wallet name TEST P9 Office Cash, wallet type OFFICE, active Yes, opening balance ₹0.00
@@ -57,7 +57,7 @@ Website ki Wallet Balances phone par: wahi tiles, wahi tables, wahi jod.
 | roznamcha.wallet-balances | Wallet Balances | — | date_from, date_to, sites, amount_min, amount_max, keyword | OK |
 | roznamcha.transfers-summary | Transfers Summary | — | date_from, date_to, sites, amount_min, amount_max, keyword | OK |
 | roznamcha.site-expenses | Site Cash Spent | — | date_from, date_to, sites, amount_min, amount_max, keyword | OK |
-| roznamcha.staff-expenses | Staff Cash Spent | — | date_from, date_to, sites, staff, amount_min, amount_max, keyword | OK |
+| roznamcha.staff-expenses | Staff Cash Spent | — | date_from, date_to, sites, staff, amount_min, amount_max, keyword | data nahi |
 | roznamcha.pending-expenses | Pending Unchecked | — | date_from, date_to, sites, amount_min, amount_max, keyword | OK |
 
 ### Filter parity (website ↔ app)

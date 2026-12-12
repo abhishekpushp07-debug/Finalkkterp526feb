@@ -27,7 +27,6 @@ Website ki Detailed Reports → P2 Deals: wahi entries, wahi jod.
 - **Filter: Sites** — Koi site na chuno = aapki sab sites (website jaisa).
 - **Filter: From** — Khaali = is financial year ki 1 April (website ka 'This FY').
 - **Filter: To** — Khaali = aaj.
-- **Filter: Checking** — Khaali = sab (website ka 'all').
 - **Filter: Show** — Khaali = Deals.
 - **Filter: Individuals** — Khaali = sab.
 - **Filter: Status** — Khaali = sab.
@@ -56,7 +55,6 @@ Website ki Detailed Reports → P2 Deals: wahi entries, wahi jod.
 | Sites | `sites` | multi | sites | — | — | — | Koi site na chuno = aapki sab sites (website jaisa). |
 | From | `date_from` | date | — | — | — | — | Khaali = is financial year ki 1 April (website ka 'This FY'). |
 | To | `date_to` | date | — | — | — | — | Khaali = aaj. |
-| Checking | `checked` | choice | — | Checked, Unchecked | — | — | Khaali = sab (website ka 'all'). |
 | Show | `view` | choice | — | Deals, Receipts (Money In), Expenses (Money Out) | — | — | Khaali = Deals. |
 | Individuals | `parties` | multi | parties | — | — | — | Khaali = sab. |
 | Status | `statuses` | multi | — | Open, Closed, Cancelled | — | — | Khaali = sab. |
@@ -88,7 +86,6 @@ Report check: **OK**
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
-- [ ] Filter 'Checking' (`checked`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Show' (`view`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Individuals' (`parties`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Status' (`statuses`) website jaisa: same choices, same default, same result.

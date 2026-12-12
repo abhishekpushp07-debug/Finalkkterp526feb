@@ -178,7 +178,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.24,
+   "seconds": 0.14,
    "answer": {
     "title": "Current Status",
     "tagline": "2026-04-01 → 2026-12-13",
@@ -1379,7 +1379,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.39,
+   "seconds": 0.04,
    "answer": {
     "title": "Company Insights",
     "tagline": "67 KPIs · 4 Tabs · Live Data · 2026-04-01 to 2026-12-13",
@@ -2156,7 +2156,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.38,
+   "seconds": 0.32,
    "answer": {
     "title": "Total Party Dues — All Types",
     "tagline": "661 parties across 12 types · as of 2026-12-13, from the beginning",
@@ -7644,7 +7644,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.3,
+   "seconds": 0.42,
    "answer": {
     "title": "Concurrent Party",
     "tagline": "Site-wise · 2026-04-01 → 2026-12-13 · 661 parties",
@@ -8650,7 +8650,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.1,
+   "seconds": 0.07,
    "answer": {
     "title": "Bills Register",
     "tagline": "Har bill (supplier, subcontractor, labour, staff claim, office) poori detail ke saath.",
@@ -11421,7 +11421,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.06,
+   "seconds": 0.05,
    "answer": {
     "title": "Supplier Challan Register",
     "tagline": "Har challan: kitna bill bana, kitna baaki. Internal transfer challan list me hai, total me nahi.",
@@ -13178,7 +13178,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.07,
+   "seconds": 0.06,
    "answer": {
     "title": "Labour Register",
     "tagline": "Thekedar ki haazri aur kaam: har entry, bill bana ya baaki.",
@@ -14763,7 +14763,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.11,
+   "seconds": 0.1,
    "answer": {
     "title": "TDS Register",
     "tagline": "Kiska kitna TDS kata, kitna jama hua.",
@@ -16171,7 +16171,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.1,
+   "seconds": 0.05,
    "answer": {
     "title": "Stock Ledger",
     "tagline": "Har item ka aana, jaana aur bacha: date-wise, site-wise.",
@@ -17534,7 +17534,7 @@
     "bank": "655a7ef4-1c96-4f8e-9ea6-37d462d5d757"
    },
    "status": 200,
-   "seconds": 0.14,
+   "seconds": 0.23,
    "answer": {
     "title": "Company bank book",
     "tagline": "S4T19358 Bank · Company bank cash, not site allocated",
@@ -18365,7 +18365,7 @@
     "party": "39a40383-46c5-53c6-94ce-cf231ce1865b"
    },
    "status": 200,
-   "seconds": 0.03,
+   "seconds": 0.04,
    "answer": {
     "title": "GST",
     "tagline": "Tax office · 1 transactions",
@@ -18840,7 +18840,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.07,
+   "seconds": 0.05,
    "answer": {
     "title": "Universal Report",
     "tagline": "Ek hi book me poori company. Pehle book banti hai, phir chapter-chapter padhi jaati hai.",
@@ -19246,7 +19246,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.16,
+   "seconds": 0.15,
    "answer": {
     "title": "Checking",
     "types": [
@@ -19948,7 +19948,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.15,
+   "seconds": 0.16,
    "answer": {
     "title": "Audit (CA)",
     "tagline": "Only what is shown to the government. This page only reads; it never changes an entry.",
@@ -20337,7 +20337,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.05,
+   "seconds": 0.04,
    "answer": {
     "title": "Monthly Lender Statements",
     "tagline": "November 2026 · every loan’s money in, money out and day-wise interest",
@@ -23492,7 +23492,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.1,
+   "seconds": 0.11,
    "answer": {
     "title": "Tax Summary (GST + TDS)",
     "tagline": "Purchase documentary tax, supplier withholding liability and government recoverable assets/permanent deductions are separate; not statutory eligibility or filing certification.",
@@ -24122,7 +24122,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.16,
+   "seconds": 0.03,
    "answer": {
     "title": "Roz ki report",
     "tagline": "Raat ko bani report · 12 Dec 2026",
@@ -24627,7 +24627,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.21,
+   "seconds": 0.16,
    "answer": {
     "title": "Sab employees",
     "tagline": "07 Dec 2026 to 13 Dec 2026",
@@ -24913,7 +24913,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.17,
+   "seconds": 0.16,
    "answer": {
     "title": "Monday report",
     "tagline": "30 Nov 2026 – 06 Dec 2026",
@@ -25391,7 +25391,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.36,
+   "seconds": 0.37,
    "answer": {
     "title": "Mahine ka score",
     "tagline": "Sabko sabka score dikhta hai. Score sirf tracker aur Checking ke record se banta hai.",
@@ -25726,7 +25726,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.08,
+   "seconds": 0.05,
    "answer": {
     "title": "Global audit history",
     "tagline": "Kisne, kab, kya badla.",
@@ -26132,7 +26132,7 @@
        {
         "party_name": "TEST Kiraya p2491876",
         "party_type": "Test P24 Kiraya",
-        "sites": "S1 Site, TEST P13 Photo Site",
+        "sites": "TEST P13 Photo Site, S1 Site",
         "total_billed": 717440.0,
         "total_paid": 0,
         "pending": 717440.0,
@@ -26148,7 +26148,7 @@
        {
         "party_name": "TEST Architect p2595290",
         "party_type": "Test P25 Consultant",
-        "sites": "S1 Site, TEST P13 Photo Site, S1 Site 230741",
+        "sites": "S1 Site 230741, S1 Site, TEST P13 Photo Site",
         "total_billed": 560820.0,
         "total_paid": 0,
         "pending": 560820.0,
@@ -28579,8 +28579,8 @@
      "key": "staff",
      "label": "Staff",
      "kind": "one",
-     "list": "parties",
-     "about": "Zaroori. List `parties` ko `type=staff` ke saath maango (website ki salary staff list).",
+     "list": "salary-staff",
+     "about": "Zaroori. Website ki salary staff list (Staff Ledger ka picker).",
      "choices": null,
      "default": null,
      "hidden": false,
@@ -29573,7 +29573,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.09,
+   "seconds": 0.1,
    "answer": {
     "title": "Material Rates",
     "tagline": "Compare rates across suppliers",
@@ -31618,7 +31618,7 @@
     "status": 200,
     "ok": true,
     "nothing_to_compare": false,
-    "checked": 54,
+    "checked": 90,
     "detail": ""
    }
   }
@@ -31845,7 +31845,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.3,
+   "seconds": 0.32,
    "answer": {
     "title": "Other Expenses (Total Expense)",
     "tagline": "Website ki Detailed Reports → Other Expenses.",
@@ -32362,27 +32362,6 @@
      "required": null
     },
     {
-     "key": "checked",
-     "label": "Checking",
-     "kind": "choice",
-     "list": null,
-     "about": "Khaali = sab (website ka 'all').",
-     "choices": [
-      {
-       "id": "checked",
-       "name": "Checked"
-      },
-      {
-       "id": "unchecked",
-       "name": "Unchecked"
-      }
-     ],
-     "default": null,
-     "hidden": false,
-     "website": "Checking",
-     "required": null
-    },
-    {
      "key": "categories",
      "label": "Categories",
      "kind": "multi",
@@ -32684,27 +32663,6 @@
      "required": null
     },
     {
-     "key": "checked",
-     "label": "Checking",
-     "kind": "choice",
-     "list": null,
-     "about": "Khaali = sab (website ka 'all').",
-     "choices": [
-      {
-       "id": "checked",
-       "name": "Checked"
-      },
-      {
-       "id": "unchecked",
-       "name": "Unchecked"
-      }
-     ],
-     "default": null,
-     "hidden": false,
-     "website": "Checking",
-     "required": null
-    },
-    {
      "key": "staff",
      "label": "Staff",
      "kind": "multi",
@@ -32843,7 +32801,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.06,
+   "seconds": 0.05,
    "answer": {
     "title": "Salary Payments Register",
     "tagline": "Website ki Detailed Reports → Salary Payments: har entry ka card.",
@@ -33712,27 +33670,6 @@
      "required": null
     },
     {
-     "key": "checked",
-     "label": "Checking",
-     "kind": "choice",
-     "list": null,
-     "about": "Khaali = sab (website ka 'all').",
-     "choices": [
-      {
-       "id": "checked",
-       "name": "Checked"
-      },
-      {
-       "id": "unchecked",
-       "name": "Unchecked"
-      }
-     ],
-     "default": null,
-     "hidden": false,
-     "website": "Checking",
-     "required": null
-    },
-    {
      "key": "view",
      "label": "Show",
      "kind": "choice",
@@ -34095,27 +34032,6 @@
      "default": null,
      "hidden": false,
      "website": "To",
-     "required": null
-    },
-    {
-     "key": "checked",
-     "label": "Checking",
-     "kind": "choice",
-     "list": null,
-     "about": "Khaali = sab (website ka 'all').",
-     "choices": [
-      {
-       "id": "checked",
-       "name": "Checked"
-      },
-      {
-       "id": "unchecked",
-       "name": "Unchecked"
-      }
-     ],
-     "default": null,
-     "hidden": false,
-     "website": "Checking",
      "required": null
     },
     {
@@ -34916,27 +34832,6 @@
      "required": null
     },
     {
-     "key": "checked",
-     "label": "Checking",
-     "kind": "choice",
-     "list": null,
-     "about": "Khaali = sab (website ka 'all').",
-     "choices": [
-      {
-       "id": "checked",
-       "name": "Checked"
-      },
-      {
-       "id": "unchecked",
-       "name": "Unchecked"
-      }
-     ],
-     "default": null,
-     "hidden": false,
-     "website": "Checking",
-     "required": null
-    },
-    {
      "key": "instrument",
      "label": "Type",
      "kind": "choice",
@@ -35072,7 +34967,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.09,
+   "seconds": 0.08,
    "answer": {
     "title": "FD & BG Register",
     "tagline": "Website ki Detailed Reports → FD / BG.",
@@ -35754,27 +35649,6 @@
      "required": null
     },
     {
-     "key": "checked",
-     "label": "Checking",
-     "kind": "choice",
-     "list": null,
-     "about": "Khaali = sab (website ka 'all').",
-     "choices": [
-      {
-       "id": "checked",
-       "name": "Checked"
-      },
-      {
-       "id": "unchecked",
-       "name": "Unchecked"
-      }
-     ],
-     "default": null,
-     "hidden": false,
-     "website": "Checking",
-     "required": null
-    },
-    {
      "key": "items",
      "label": "Items",
      "kind": "multi",
@@ -36236,7 +36110,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.2,
+   "seconds": 0.22,
    "answer": {
     "title": "Total Expense Summary",
     "tagline": "Dated source cost · cash movements separate",
@@ -38312,7 +38186,7 @@
     "status": 200,
     "ok": true,
     "nothing_to_compare": false,
-    "checked": 21,
+    "checked": 33,
     "detail": ""
    }
   },
@@ -38334,7 +38208,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.19,
+    "seconds": 0.21,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38356,7 +38230,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.27,
+    "seconds": 0.31,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38378,7 +38252,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.2,
+    "seconds": 0.31,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38400,7 +38274,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.2,
+    "seconds": 0.37,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38422,7 +38296,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.39,
+    "seconds": 0.48,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38444,7 +38318,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.19,
+    "seconds": 0.33,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38466,7 +38340,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.29,
+    "seconds": 0.27,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38488,7 +38362,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.2,
+    "seconds": 0.21,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38510,7 +38384,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.2,
+    "seconds": 0.37,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -38699,7 +38573,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.11,
+   "seconds": 0.14,
    "answer": {
     "title": "Stock Valuation",
     "tagline": "Quantity and carrying value of every site/item position as of the end date",
@@ -39177,7 +39051,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.11,
+    "seconds": 0.19,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -39198,7 +39072,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.12,
+    "seconds": 0.2,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -39240,7 +39114,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.11,
+    "seconds": 0.12,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -39261,7 +39135,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.1,
+    "seconds": 0.18,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -39324,7 +39198,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.07,
+    "seconds": 0.09,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -40303,7 +40177,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.07,
+    "seconds": 0.14,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -40393,7 +40267,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.06,
+    "seconds": 0.07,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -40429,7 +40303,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.06,
+    "seconds": 0.07,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -41037,7 +40911,7 @@
     "status": 200,
     "ok": true,
     "nothing_to_compare": false,
-    "checked": 18,
+    "checked": 29,
     "detail": ""
    }
   },
@@ -41056,7 +40930,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
+    "seconds": 0.1,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -41094,7 +40968,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
+    "seconds": 0.05,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -41134,7 +41008,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.05,
+    "seconds": 0.04,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -41154,7 +41028,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
+    "seconds": 0.09,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -41745,7 +41619,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.05,
+    "seconds": 0.11,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -41785,8 +41659,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.03,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -42018,7 +41892,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.41,
+   "seconds": 0.51,
    "answer": {
     "title": "Financial Summary Dashboard",
     "tagline": "Complete financial overview with P&L, cash flow, and key ratios",
@@ -42447,7 +42321,7 @@
     "status": 200,
     "ok": true,
     "nothing_to_compare": false,
-    "checked": 16,
+    "checked": 29,
     "detail": ""
    }
   },
@@ -42464,7 +42338,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.41,
+    "seconds": 0.51,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42481,7 +42355,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.09,
+    "seconds": 0.11,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42498,7 +42372,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.13,
+    "seconds": 0.14,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42515,7 +42389,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
+    "seconds": 0.05,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42532,7 +42406,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.14,
+    "seconds": 0.16,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42549,7 +42423,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.2,
+    "seconds": 0.22,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42583,7 +42457,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.11,
+    "seconds": 0.12,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42600,7 +42474,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
+    "seconds": 0.03,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42617,7 +42491,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.15,
+    "seconds": 0.18,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42634,7 +42508,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.13,
+    "seconds": 0.14,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42651,7 +42525,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.06,
+    "seconds": 0.14,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42737,8 +42611,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.05,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -42753,7 +42627,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.06,
+    "seconds": 0.05,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42787,7 +42661,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.16,
+    "seconds": 0.07,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42838,7 +42712,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.05,
+    "seconds": 0.06,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42855,7 +42729,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 4.56,
+    "seconds": 0.22,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42872,7 +42746,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.16,
+    "seconds": 0.03,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42889,7 +42763,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.09,
+    "seconds": 0.1,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42907,8 +42781,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -42923,7 +42797,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.13,
+    "seconds": 0.21,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -42941,8 +42815,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -42957,7 +42831,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.05,
+    "seconds": 0.06,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43009,8 +42883,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -43042,7 +42916,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.2,
+    "seconds": 0.12,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43059,7 +42933,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.1,
+    "seconds": 0.11,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43079,7 +42953,7 @@
      "party"
     ],
     "status": 200,
-    "seconds": 0.07,
+    "seconds": 0.08,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43130,7 +43004,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.14,
+    "seconds": 0.15,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43165,7 +43039,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 4.65,
+    "seconds": 0.15,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43233,7 +43107,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.07,
+    "seconds": 0.06,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43254,8 +43128,8 @@
     ],
     "status": 200,
     "seconds": 0.07,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -43270,7 +43144,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.06,
+    "seconds": 0.05,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43287,7 +43161,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.19,
+    "seconds": 0.18,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43321,7 +43195,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.58,
+    "seconds": 0.6,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43338,7 +43212,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.53,
+    "seconds": 0.55,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43389,7 +43263,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.26,
+    "seconds": 0.27,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43406,7 +43280,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.27,
+    "seconds": 0.19,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43423,7 +43297,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.24,
+    "seconds": 0.31,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43457,7 +43331,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.39,
+    "seconds": 0.44,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -43659,7 +43533,7 @@
   "live": {
    "query": {},
    "status": 200,
-   "seconds": 0.12,
+   "seconds": 0.11,
    "answer": {
     "title": "Salary Register",
     "tagline": "Every payslip: earned, deductions, recovery, net payable, cash paid and due",
@@ -44596,7 +44470,7 @@
     "status": 200,
     "ok": true,
     "nothing_to_compare": false,
-    "checked": 14,
+    "checked": 29,
     "detail": ""
    }
   },
@@ -44617,7 +44491,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 4.14,
+    "seconds": 0.11,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -44654,7 +44528,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.16,
+    "seconds": 0.17,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -44726,7 +44600,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.16,
+    "seconds": 0.17,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45737,8 +45611,8 @@
    },
    "check": {
     "status": 200,
-    "ok": true,
-    "nothing_to_compare": false,
+    "ok": false,
+    "nothing_to_compare": true,
     "checked": 2,
     "detail": ""
    }
@@ -45759,8 +45633,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.09,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -45794,7 +45668,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.23,
+    "seconds": 0.15,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45813,7 +45687,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.14,
+    "seconds": 0.15,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45830,7 +45704,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.12,
+    "seconds": 0.13,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45846,7 +45720,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.36,
+    "seconds": 0.45,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45864,7 +45738,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.17,
+    "seconds": 0.18,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45881,7 +45755,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.09,
+    "seconds": 0.1,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45900,8 +45774,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.09,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -45918,8 +45792,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -45935,7 +45809,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.23,
+    "seconds": 0.15,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -45970,9 +45844,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.1,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.09,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -45990,8 +45864,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.06,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46024,7 +45898,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.33,
+    "seconds": 0.39,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -46056,7 +45930,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.16,
+    "seconds": 0.1,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -46088,7 +45962,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.19,
+    "seconds": 0.2,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -46104,7 +45978,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.45,
+    "seconds": 0.18,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -46146,7 +46020,7 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.12,
+    "seconds": 0.13,
     "check": true,
     "nothing": false,
     "detail": ""
@@ -46189,8 +46063,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.09,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46461,9 +46335,9 @@
    },
    "check": {
     "status": 200,
-    "ok": true,
-    "nothing_to_compare": false,
-    "checked": 3,
+    "ok": false,
+    "nothing_to_compare": true,
+    "checked": 6,
     "detail": ""
    }
   },
@@ -46478,9 +46352,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.03,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.04,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46493,9 +46367,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46508,9 +46382,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46525,8 +46399,8 @@
     "required": [],
     "status": 200,
     "seconds": 0.03,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46539,9 +46413,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46554,9 +46428,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46569,9 +46443,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46584,9 +46458,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46599,9 +46473,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46615,9 +46489,9 @@
     ],
     "required": [],
     "status": 200,
-    "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "seconds": 0.03,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46632,8 +46506,8 @@
     ],
     "status": 200,
     "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46648,8 +46522,8 @@
     ],
     "status": 200,
     "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    },
    {
@@ -46664,8 +46538,8 @@
     ],
     "status": 200,
     "seconds": 0.04,
-    "check": true,
-    "nothing": false,
+    "check": false,
+    "nothing": true,
     "detail": ""
    }
   ]

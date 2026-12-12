@@ -29,7 +29,7 @@ Website ki Stock vs Planned Requirement phone par: wahi tiles, wahi tables, wahi
 
 ## 6. Example
 > Test company ST7301 · period All recorded history → 2026-12-13
-> 13 reports · Report check OK 13
+> 13 reports · Report check OK 0 · test data nahi 13
 > Owner Home → 'WP Reports (13)' kholta hai (pipeline `GET /api/owner-app/v1/reports/wp.S1-stock-vs-planned`).
 > Screen par: Items = 0 · Short now = 0 · Rows where WP ≠ stock = 0
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
@@ -38,19 +38,19 @@ Website ki Stock vs Planned Requirement phone par: wahi tiles, wahi tables, wahi
 
 | App report id | Report | Section | Apne filters | ST7301 |
 |---|---|---|---|---|
-| wp.S1-stock-vs-planned | Stock vs Planned Requirement | Stock vs Work Programme | sites, as_of | OK |
-| wp.S2-upcoming-need | Next 30/60/90 Day Need vs Stock | Stock vs Work Programme | sites, start | OK |
-| wp.S3-availability-risk | Stage-wise Material Availability Risk | Stock vs Work Programme | sites, as_of | OK |
-| wp.S4-movement-variance | Stock Movement vs Plan Variance (Monthly) | Stock vs Work Programme | sites, date_from, date_to | OK |
-| wp.S5-excess-stock | Excess / Dead Stock vs Plan | Stock vs Work Programme | sites, as_of | OK |
-| wp.T1-planned-vs-achieved | Planned% vs Achieved% (Stage-Month) | Timely Execution | sites, as_of | OK |
-| wp.T2-slippage | Slippage & Critical Stages | Timely Execution | sites, as_of | OK |
-| wp.M1-target-vs-executed | Stage-wise Target vs Executed | Material Consumption | sites, as_of | OK |
-| wp.M2-material-by-stage | Material-wise Consumption by Stage (Pivot) | Material Consumption | sites, as_of | OK |
-| wp.M3-monthly-trend | Monthly Consumption Trend vs Target | Material Consumption | sites, date_from, date_to | OK |
-| wp.R1-stage-stock-summary | Stage-wise Stock Summary | Stage-wise Inventory | sites | OK |
-| wp.R2-stage-material-inflow | Stage-wise Material Inflow | Stage-wise Inventory | sites | OK |
-| wp.R3-stage-consumption-vs-target | Stage-wise Consumption vs WP Target | Stage-wise Inventory | sites | OK |
+| wp.S1-stock-vs-planned | Stock vs Planned Requirement | Stock vs Work Programme | sites, as_of | data nahi |
+| wp.S2-upcoming-need | Next 30/60/90 Day Need vs Stock | Stock vs Work Programme | sites, start | data nahi |
+| wp.S3-availability-risk | Stage-wise Material Availability Risk | Stock vs Work Programme | sites, as_of | data nahi |
+| wp.S4-movement-variance | Stock Movement vs Plan Variance (Monthly) | Stock vs Work Programme | sites, date_from, date_to | data nahi |
+| wp.S5-excess-stock | Excess / Dead Stock vs Plan | Stock vs Work Programme | sites, as_of | data nahi |
+| wp.T1-planned-vs-achieved | Planned% vs Achieved% (Stage-Month) | Timely Execution | sites, as_of | data nahi |
+| wp.T2-slippage | Slippage & Critical Stages | Timely Execution | sites, as_of | data nahi |
+| wp.M1-target-vs-executed | Stage-wise Target vs Executed | Material Consumption | sites, as_of | data nahi |
+| wp.M2-material-by-stage | Material-wise Consumption by Stage (Pivot) | Material Consumption | sites, as_of | data nahi |
+| wp.M3-monthly-trend | Monthly Consumption Trend vs Target | Material Consumption | sites, date_from, date_to | data nahi |
+| wp.R1-stage-stock-summary | Stage-wise Stock Summary | Stage-wise Inventory | sites | data nahi |
+| wp.R2-stage-material-inflow | Stage-wise Material Inflow | Stage-wise Inventory | sites | data nahi |
+| wp.R3-stage-consumption-vs-target | Stage-wise Consumption vs WP Target | Stage-wise Inventory | sites | data nahi |
 
 ### Filter parity (website ↔ app)
 | Website filter | App key | Kind | List | Choices | Default | Zaroori | Matlab |
