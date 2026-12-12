@@ -19,7 +19,7 @@
   "preview": [
    {
     "label": "Entry number (save par yahi ya agla)",
-    "value": "OI00070/2026-27",
+    "value": "OI00071/2026-27",
     "kind": "text"
    },
    {
@@ -47,7 +47,11 @@
     "value": "S1 Site 230741",
     "kind": "text"
    },
-   "... 1 more"
+   {
+    "label": "Checking",
+    "value": "Unchecked",
+    "kind": "text"
+   }
   ],
   "mode": "trial"
  }

@@ -61,3 +61,5 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 ## Status 2026-12-12 — Phase 1 (plan 12 Dec) built in Preview
 - A salary safety/recovery/joining date/picker rights; B phone review fixes + Owner "Jaanch: sirf checks" switch; C 13 phone Creates; D drafts contract; E Guide 4.2.0 (Light/Dark look, 10 mock-ups, zip, Jan checklist).
 - Phase-end review iteration_19: 4 fixed (352, 350, 326, 311); open list in ROADMAP "Open after review iteration_19". Owner publishes; Phase 2/3 next. No cron run; night checks only after 2 Jan 2027.
+- 2026-12-12 Phase 2 batch (Preview only, memory/PHASE2_DEC12_PROGRESS.md): CA Bank Book check with P2 bank/UPI; CEO shows a locked company's name only (figures, lists, audit log hidden); Security Deposit tick on Govt receipts -> own Tally ledger; review-19 fixes 354/347/356/360/291/318/320/349/357/358; staff delete history line; bank form + old KPI detail as full page on phones; index review (2 slow reads fixed); safety net 0 status changes / 0 leaks. Review iteration_20: fixed 365/364/368/366, rest listed in ROADMAP.
+

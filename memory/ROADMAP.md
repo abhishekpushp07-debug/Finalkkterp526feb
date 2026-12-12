@@ -223,3 +223,8 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - Phone: 354 (same-key retry after supplier/item rename can 409), 360 (Trip/Kiraya/Labour read-only facts thin), 356 (salary slip Checking lacks allowance/deduction lines), 351 (checks-only Jaanch passes before wallet funds check — by design, note shown), 347 (Checking photo before review open).
 - Report check depth: 291 (independent check covers amount only), 318 (deeper level opens one child; zero-row gate).
 - Smaller: 349 staff bank second request, 310 designation on payment day, 357 joining-date banner shows 3 names, 358 salary slip indexes, 320 erase retry, 359 guide samples still 4.1 (regenerate with --live).
+
+## Open after review iteration_20 (2026-12-12, Phase 2 batch)
+- Fixed: 365, 364, 368, 366. Open: 291/318 (register check depth), 354 (retry fingerprint after commit), 347 (Checking photo access has no
+  expiry), 361/362/369 (guide examples / zip completeness / error text), 320 (erase retry only on next upload), 363 (owner transport charge in
+  Trip warning), 367 (erase_pending index).

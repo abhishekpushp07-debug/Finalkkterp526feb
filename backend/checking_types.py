@@ -249,7 +249,10 @@ def register_lines(doc):
     return ([{"item_name": f"Haazri: {li.get('item_name')} ({li.get('day_label')}){mark('attendance', li)}", "quantity": li.get("count"),
               "unit": "din", "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("attendance") or []]
             + [{"item_name": f"Kaam: {li.get('item_name')}{mark('work', li)}", "quantity": li.get("quantity"), "unit": li.get("unit"),
-                "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("work") or []])
+                "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("work") or []]
+            # R-BUG-365: Trip / Kiraya service lines (their saved rate and matra), so the checker sees what makes the charge
+            + [{"item_name": li.get("item_name"), "quantity": li.get("quantity"), "unit": li.get("unit"), "rate": li.get("rate"), "amount": li.get("amount")}
+               for li in doc.get("lines") or [] if isinstance(li, dict)])
 
 
 def salary_tds_lines(doc):

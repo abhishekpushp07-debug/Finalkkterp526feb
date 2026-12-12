@@ -59,5 +59,14 @@ Rules: small pockets, each tested alone + phone/laptop; ST7301/WA2606 writes onl
 - Deep read-only API audit: safety_net capture p2_1212 (ST7301 1493 + WA2606 633 GETs) vs salary_p7: status changed 0, leaks 0 (money
   changes = test rows since); isolation p2_1212 both ways leaks 0.
 
+## Review iteration_20 (12 Dec, 14 findings)
+- Fixed: 365 (Trip / Kiraya service lines now in the checker window, website + phone: checking_types.register_lines), 364 (CEO audit-log
+  routes give nothing for a locked company), 368 (CEO total expense drops only locked companies; disabled / archived stay like bills),
+  366 (Create Jaanch samples written whole: guide_v42.whole; other-income preview 7 objects).
+- Open: 291/318 (register check: type / Checking / bank / slip fields; zero = zero and first-row sampling), 354 (fingerprint written after
+  commit — interruption window), 347 (opened_by marker has no expiry), 361/362/369 (guide: Jaanch examples for the 7 older forms, zip
+  completeness check, blob error text), 320 (erase retried only on next upload), 363 (owner sees no earlier transport charge in Trip warning),
+  367 (index for erase_pending lookup).
+
 ## Next
-- Independent review of the Phase 2 batch; then Salary Phase 2 features (haazri pay, bank upload file, WhatsApp slips) and Speed items.
+- Review iteration_20 open items (money / access first: 291/318, 347, 354); then Salary Phase 2 features (haazri pay, bank upload file, WhatsApp slips) and Speed items.

@@ -1,6 +1,7 @@
 """Guide 4.2 samples (ST7301 / WA2606, Jaanch only — nothing is saved): refreshes the v4 and 4.1 samples (Create menu = 13, every form's shape,
 Checking cards with can_decide, photos with pdfs), then writes the 4.2 ones: /version with drafts, a Jaanch answer for each of the 6 new forms,
 Trip's double-fare warning, a checks-only Jaanch (the Owner's switch on for one call, then off again) and two create-only lists (names only)."""
+import json
 import sys
 
 sys.path.insert(0, "/app/backend")
@@ -17,6 +18,11 @@ DAY = "2026-12-12"
 db = probe.db
 cid = db.companies.find_one({"code": "ST7301"})["id"]
 write = v41.write
+
+
+def whole(name: str, body: dict) -> None:   # R-BUG-366: a Jaanch answer is short; its preview list is kept whole (no "... N more")
+    (v41.OUT / "samples" / f"{name}.json").write_text(v41.guide.clean(json.dumps(body, indent=1, ensure_ascii=False)) + "\n")
+    print(name, sorted(body))
 
 
 def opts(key, name, query="", who=None):
@@ -63,15 +69,15 @@ def samples() -> None:
     write("version", probe.get("ST7301", f"{DOOR}/version").json())
     values = new_forms()
     for key, v in values.items():
-        write(f"create.{key}.jaanch", {"values": v, "answer": jaanch(key, v)})
+        whole(f"create.{key}.jaanch", {"values": v, "answer": jaanch(key, v)})
     challan = db.challans.find_one({"company_id": cid, "party_type": "supplier", "transport_charge": {"$gt": 0}, "checked_status": {"$ne": "rejected"}},
                                    {"_id": 0, "challan_no": 1})["challan_no"]
     trip = {**values["trip"], "supplier_challan_no": challan}
-    write("create.trip.jaanch-warning", {"values": trip, "answer": jaanch("trip", trip)})
+    whole("create.trip.jaanch-warning", {"values": trip, "answer": jaanch("trip", trip)})
     switch = "/api/owner-app-links/jaanch"
     assert probe.post("ST7301", switch, {"checks_only": True}).status_code == 200
     try:
-        write("create.other-income.jaanch-checks-only", {"values": values["other-income"], "answer": jaanch("other-income", values["other-income"])})
+        whole("create.other-income.jaanch-checks-only", {"values": values["other-income"], "answer": jaanch("other-income", values["other-income"])})
     finally:
         assert probe.post("ST7301", switch, {"checks_only": False}).status_code == 200
     assert jaanch("other-income", values["other-income"]).get("mode") == "trial"

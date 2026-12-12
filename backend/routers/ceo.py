@@ -126,6 +126,12 @@ async def ceo_overview(
 
     closed = await emergency_lock.locked_ids()
 
+    def open_match(date_field: str):   # R-BUG-368: only the locked companies leave the total (disabled / archived ones stay, like bills)
+        q = _seg_match(date_field)
+        if closed:
+            q["company_id"] = {**q.get("company_id", {}), "$nin": list(closed)}
+        return q
+
     # Parallel KPI aggregation (date + segment scoped)
     (
         companies,
@@ -164,7 +170,7 @@ async def ceo_overview(
             {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
         ]).to_list(200),
         db.expenses.aggregate(counted([
-            {"$match": {**_seg_match("expense_date"), **({"company_id": {"$in": list(filtered_ids - closed)}} if closed else {})}},
+            {"$match": open_match("expense_date")},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
         ])).to_list(1),
         db.govt_receipts.aggregate(counted([
@@ -854,6 +860,8 @@ async def ceo_company_audit_log(
     ceo: dict = Depends(require_ceo),
 ):
     """CEO audit trail for a specific company."""
+    if await hidden(company_id):   # R-BUG-364: a locked company shows its name only, no lists
+        return {"logs": [], "total": 0, "company_id": company_id, **HIDDEN}
     logs = await db.ceo_audit_logs.find(
         {"company_id": company_id}, {"_id":0}
     ).sort("ts",-1).limit(limit).to_list(limit)
@@ -1054,8 +1062,10 @@ async def ceo_audit_log(
     ceo: dict = Depends(require_ceo),
 ):
     """CEO audit trail: every admin action with before/after."""
-    q = {}
-    if company_id: q["company_id"] = company_id
+    closed = await emergency_lock.locked_ids()   # R-BUG-364: never a locked company's rows
+    if company_id and company_id in closed:
+        return {"logs": [], "total": 0, **HIDDEN}
+    q = {"company_id": company_id} if company_id else ({"company_id": {"$nin": list(closed)}} if closed else {})
     logs = await db.ceo_audit_logs.find(q, {"_id":0}).sort("ts",-1).limit(limit).to_list(limit)
     return {"logs": logs, "total": len(logs)}
 
