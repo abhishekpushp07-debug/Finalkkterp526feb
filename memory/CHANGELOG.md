@@ -1515,3 +1515,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - A5: employer PF/ESI remembered (`pf_on`/`esi_on`) after a zero-Basic edit; Staff edit "Naya" bank account waits for staff Save (`holdNew`); "Slip banaiye" -> Payroll Run for that staff -> back to the payment; old payouts find the staff party via slip / staff record.
 - A6: `GET /api/parties/{id}/pay-accounts` (kind self; Party View or Payment/Bill/Salary create-edit right; last 4 digits only) used by every account picker.
 - Checks: tests/owner_app_v4/check_dec12_a1.py, check_dec12_a3.py, check_dec12_a5.py all BAD 0.
+
+## 2026-12-12 (b) — Phase 1 pockets B-E + Phase-end review (iteration_19)
+- B: Checking `can_decide` on cards + detail (website maker-checker / 2nd opinion / final Rejected); `/entries/{module}/{id}` read-only without Checking right; Checking-only photos while unchecked/flagged; `pdfs`; refused uploads erased; row-by-row + deeper Report check; labour search count; Salary Register payout filters; Owner "Jaanch: sirf checks" switch (Settings -> Android app). Check `check_dec12_b.py` BAD 0.
+- C: 6 new phone Creates (site-transfer, labour, trip, kiraya, fee, other-income) -> 13, owner's order; Fee needs Bill create; Trip `double_fare` warning. `check_dec12_c.py` BAD 0 (also `--phone`, through a real linked phone session).
+- D: `/version` `drafts` {20, 7 days, save key 30 days+, Jaanch again}. `check_dec12_d.py` BAD 0.
+- E: Guide 4.2.0: `09-CHANGES-4.2.md`, `10-LOOK.md`, `look/` 10 jpg mock-ups (`tools/owner_app_mockups.py`, live ST7301 answers) + `design-4.2.json`; 07 regenerated (13); zip + START-HERE + release checklist. `check_dec12_e.py` BAD 0.
+- Review iteration_19 fixed: R-BUG-352 (phone inner save allowlist now = every Create form's own path; the 6 new forms were refused on a real phone), R-BUG-350 (Trip double-fare warning without the other challan's rupee charge), R-BUG-326 (Detailed Salary Payments cards masked to last 4), R-BUG-311 (Other Income register row opens read-only via its own website page). Checks `check_review19.py`, `check_review19_311.py` PASS.

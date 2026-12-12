@@ -17,4 +17,4 @@
 - E done 12 Dec: GUIDE_VERSION 4.2.0; `docs/owner-app/09-CHANGES-4.2.md`, `10-LOOK.md`, `look/` (10 jpg from `tools/owner_app_mockups.py BASE TOKEN_FILE`, live ST7301 answers via Playwright + /usr/bin/chromium; `design-4.2.json` from design agent);
   01/05/README/CHANGELOG/START-HERE/release checklist updated; 07 regenerated (13). Check `check_dec12_e.py` (BAD 0).
   NOTE: design_agent overwrote /app/design_guidelines.json (website's) — restored from git. NOTE: `ruff --fix` re-sorts owner_app/forms.py imports = breaks menu order; file now has `# ruff: noqa: I001`.
-- Next: ONE independent review (testing agent), fix findings, PRD/CHANGELOG update, finish.
+- Review iteration_19 done: fixed 352 (writes.allowed derives Create paths from create.TYPES), 350, 326, 311. Open: ROADMAP 'Open after review iteration_19'. Phase 1 complete; next Phase 2 of plan.md.

@@ -115,6 +115,8 @@ def shaped(module: str, entry: dict) -> dict:
 
 
 def facts(module: str, entry: dict, website_fields: list) -> list[dict]:
+    if module in PAGE_FACTS and not website_fields:   # read from its own website page (no checker rows there)
+        return [{"label": label, "value": entry[key], "kind": kind} for label, key, kind in (*PAGE_FACTS[module], *COMMON) if entry.get(key) not in (None, "")]
     if module not in FACTS:   # a Step-4 entry type: the website's own rows (label, value)
         rows = [{"label": f["label"], "value": f["value"], "kind": "text"} for f in website_fields]
         return rows + [{"label": label, "value": entry[key], "kind": kind} for label, key, kind in COMMON if entry.get(key) not in (None, "")]
@@ -141,7 +143,13 @@ OWN_PAGE = {"salary_slips": "/api/salary-v2/slips/{}", "staff_advances": "/api/s
 # Each entry type's own website page (its View right), for a person without the Checking right.
 PAGES = {"bills": "/api/bills/{}", "challans": "/api/challans/{}", "payments": "/api/payments/{}", "expenses": "/api/expenses/{}",
          "govt_receipts": "/api/govt-receipts/{}", "site_transfers_v2": "/api/site-transfers/{}", "labour_register": "/api/labour-register/entries/{}",
-         "trip_register": "/api/trip-register/entries/{}", "kiraya_register": "/api/kiraya-register/entries/{}", **OWN_PAGE}
+         "trip_register": "/api/trip-register/entries/{}", "kiraya_register": "/api/kiraya-register/entries/{}",
+         "other_income": "/api/other-income/entries/{}", **OWN_PAGE}
+# An own page without the checker window's rows: the website Other Income page's own boxes.
+PAGE_FACTS = {"other_income": (("Entry no", "entry_no", "text"), ("Date", "income_date", "date"), ("Site", "site_name", "text"),
+                               ("Source", "income_source", "text"), ("Kisse mila", "received_from", "text"), ("Mode", "payment_mode", "text"),
+                               ("Cash", "cash_amount", "money2"), ("Bank", "bank_amount", "money2"), ("Bank account", "bank_account_name", "text"),
+                               ("Refund FY", "refund_fy", "text"), ("Kul income", "total_amount", "money2"))}
 
 
 async def entry(reader, user: dict, module: str, entry_id: str) -> dict:

@@ -17,7 +17,18 @@ D = "/api/owner-app/v1"
 SIX = "2ea338ed-6ee7-4632-9119-507b97486aa9"   # TEST v42 Create Only Six (make_create_six.py)
 cid = db.companies.find_one({"code": "ST7301"})["id"]
 MONEY = ("rate", "available", "balance", "pending", "outstanding", "last_rate")
-ONLY = sys.argv[1:]
+PHONE = "--phone" in sys.argv   # run every call through a real linked phone's session (the phone's inner save allowlist)
+ONLY = [a for a in sys.argv[1:] if a != "--phone"]
+link = None
+if PHONE:
+    sys.path.insert(0, "/app/backend/tests")
+    import httpx
+    from auth_session_helper import preview_pin
+    link = probe.post("ST7301", "/api/owner-app-links", {"user_id": SIX}).json()
+    device = httpx.post(probe.BASE + "/api/owner-app/v1/phone/link", json={"code": link["code"]}, timeout=60).json()["device_key"]
+    phone_token = httpx.post(probe.BASE + "/api/owner-app/v1/phone/open", json={"device_key": device, "pin": preview_pin()}, timeout=60).json()["token"]
+    website_headers = probe.headers
+    probe.headers = lambda code, who=None: {"Authorization": "Bearer " + phone_token} if who == SIX else website_headers(code, who)
 
 
 def expect(label, ok, *info):
@@ -144,4 +155,8 @@ if not ONLY or "other-income" in ONLY:
     r = probe.post("ST7301", f"{D}/create/other-income/jaanch", {"values": {"site_id": other, "income_source": "GST Refund", "income_date": today,
                                                                            "payment_mode": "cash", "cash_amount": 5}}, SIX).json()
     expect("other income: a refund needs its FY", not r.get("ok") and "FY" in " ".join(r.get("errors") or []), r.get("errors"))
+if PHONE:
+    direct = httpx.post(probe.BASE + "/api/trip-register/entries", json={}, headers=probe.headers("ST7301", SIX), timeout=60).status_code
+    expect("phone: the website's own save address straight from the phone stays closed", direct == 403, direct)
+    probe.post("ST7301", f"/api/owner-app-links/{link['link_id']}/unlink")
 print("BAD", len(bad), bad)

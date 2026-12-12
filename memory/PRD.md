@@ -57,3 +57,7 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 ## Status 2026-12-11
 - Phase 1 (13 pockets of /app/plan/plan.md) built and tested in Preview; guide 4.1.0; publish checklist /app/docs/RELEASE_CHECKLIST_JAN2027.md. Owner publishes. Open findings: ROADMAP.md 'Open after Phase 1 build'.
 - 2026-12-11: Client Monthly Summary (Mahine ka saar) on the client portal: one page per month from Current Status, PNG + WhatsApp text share.
+
+## Status 2026-12-12 — Phase 1 (plan 12 Dec) built in Preview
+- A salary safety/recovery/joining date/picker rights; B phone review fixes + Owner "Jaanch: sirf checks" switch; C 13 phone Creates; D drafts contract; E Guide 4.2.0 (Light/Dark look, 10 mock-ups, zip, Jan checklist).
+- Phase-end review iteration_19: 4 fixed (352, 350, 326, 311); open list in ROADMAP "Open after review iteration_19". Owner publishes; Phase 2/3 next. No cron run; night checks only after 2 Jan 2027.

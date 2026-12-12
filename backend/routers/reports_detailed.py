@@ -269,6 +269,8 @@ async def detailed_salary_payments(
                       else "Payout (later reversed)" if d.get("status") == "reversed" else "Payout")
         d["site_split"] = ", ".join(f"{c.get('site_name') or c.get('site_id')} {float(c.get('allocation_pct') or 0):g}%" for c in d.get("site_costs") or [])
         d["advance_recovered_on_slip"] = round(recovered.get(d.get("slip_id"), 0), 2)
+    from party_banks import masked
+    masked(docs)   # lists keep the payee account's last 4 digits only (plan 12 Dec A5)
     shares = None
     if requested:
         rows = await db.salary_payments.aggregate(visible + [{"$project": {"_id": 0, "id": 1, "slip_id": 1}}]).to_list(20000)

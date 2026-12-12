@@ -4,8 +4,6 @@ import re
 
 ALLOWED = [(method, re.compile(pattern)) for method, pattern in (
     ("POST", r"/api/universal-report/estimate"), ("POST", r"/api/universal-report/jobs"), ("POST", r"/api/universal-report/jobs/[^/]+/files/[a-z]+"),
-    ("POST", r"/api/challans"), ("POST", r"/api/bills"), ("POST", r"/api/payments"), ("POST", r"/api/expenses"), ("POST", r"/api/govt-receipts"),
-    ("POST", r"/api/p2/deals"), ("POST", r"/api/p2/receipts"),
     ("POST", r"/api/documents/entries/[a-z0-9_]+/[^/]+/uploads"), ("PUT", r"/api/documents/uploads/[^/]+/chunks/\d+"),
     ("POST", r"/api/documents/uploads/[^/]+/complete"),
     ("POST", r"/api/checking/[a-z0-9_-]+/[^/]+/open"), ("POST", r"/api/checking/[a-z0-9_-]+/[^/]+/verify"),
@@ -13,4 +11,6 @@ ALLOWED = [(method, re.compile(pattern)) for method, pattern in (
 
 
 def allowed(method, path):
-    return method in ("GET", "HEAD") or any(method == m and rx.fullmatch(path or "") for m, rx in ALLOWED)
+    from .create import TYPES   # every Create form's own website save path (all 13), so a new form can never be left out
+    return (method in ("GET", "HEAD") or any(method == m and rx.fullmatch(path or "") for m, rx in ALLOWED)
+            or (method == "POST" and any(path == form["path"] for form in TYPES.values())))

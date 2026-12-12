@@ -217,3 +217,9 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - R-BUG-333/335 party-bank picker API under Party View only (full numbers to party-view users; salary users without Party View see an empty picker); R-BUG-340 old salary payouts without staff_party_id show no fallback account.
 - R-BUG-345 employer PF/ESI stay 0 after editing a zero-basic slip back; R-BUG-344 Staff edit 'Naya' bank account saves before the form; R-BUG-332 no-slip 'Slip banaiye' does not return to the payment.
 - R-BUG-279/282 KPI drill failed/overlapping loads; R-BUG-319 Bill Efficiency site scope; R-BUG-339 index (company_id, month, staff_id); billpe summary R-BUG-325/330/331/338.
+
+## Open after review iteration_19 (2026-12-12, end of Phase 1)
+- Salary money timing: 348 (late past-month slip caps recovery by today's pending, not month-end), 355 (cancel + make again: old recovery reversed today, new one backdated -> January shows two until reversal), 353 (unsent cancelled slip still yields payout + reversal TDS journals in CA export).
+- Phone: 354 (same-key retry after supplier/item rename can 409), 360 (Trip/Kiraya/Labour read-only facts thin), 356 (salary slip Checking lacks allowance/deduction lines), 351 (checks-only Jaanch passes before wallet funds check — by design, note shown), 347 (Checking photo before review open).
+- Report check depth: 291 (independent check covers amount only), 318 (deeper level opens one child; zero-row gate).
+- Smaller: 349 staff bank second request, 310 designation on payment day, 357 joining-date banner shows 3 names, 358 salary slip indexes, 320 erase retry, 359 guide samples still 4.1 (regenerate with --live).
