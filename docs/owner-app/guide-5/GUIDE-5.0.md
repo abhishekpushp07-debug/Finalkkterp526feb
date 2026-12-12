@@ -18,7 +18,7 @@
 | 11 | Conflict safety | 95 | stamp tested (409) |
 | 12 | History 'App se' | 95 | via app tested |
 | 13 | Checking flow | 95 | 13 forms → Unchecked; maker cannot check |
-| 14 | Emergency Lock / Unlink | 95 | 401 on every call |
+| 14 | Emergency Lock / Unlink | 95 | 451 (blank) on every call while locked; 401 after Unlink |
 | 15 | Session & PIN | 95 | 8 h, PIN, Darshan |
 | 16 | Speed | 80 | report answers on the server: median 0.06 s, slowest 4.33 s; slow-4G phone first open not measured yet (app not built) |
 | 17 | Privacy | 95 | no PIN / code / real data; account ••••last4 |

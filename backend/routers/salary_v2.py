@@ -612,7 +612,7 @@ async def make_slip_again(slip_id: str, req: SlipReason, user: dict = Depends(ge
     await validate_staff_allocations(user, staff.get("site_allocations", []))
     from salary_auto import auto_recovery
     from salary_slip_edit import carried_lines, carried_words
-    carry = carried_lines(slip)
+    carry = carried_lines(slip, staff)
     made = await make_slip(user, staff, slip["month"], await auto_recovery(cid, staff, slip["month"], carry),
                            {"made_again_from": slip_id, "remarks": req.reason.strip(),
                             **({"auto_from_month": slip.get("auto_month") or slip["auto_from_month"]} if slip.get("auto_month") or slip.get("auto_from_month") else {})}, carry)

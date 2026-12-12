@@ -124,7 +124,8 @@ def report_page(p, inventory):
     rules = [f"Kaun dekh sakta hai: Owner / Super Admin, ya right {rights}. Right nahi = Home par line `available: false` (app line nahi dikhata).",
              "Mana: `403 This report is not in your access.` (website ki apni line saath). Site-limited user ko company-wide report nahi.",
              "Sirf padhna: koi save nahi, Checking me kuch nahi jaata, Global History me entry nahi.",
-             "Emergency Lock: har call `401 Please sign in again.`; Unlink: `401 Unlinked` — app pehli tasveer par.",
+             "Emergency Lock: company band ho to har call `451` (body `{\"detail\": \"\"}`, koi shabd nahi) → app turant sirf Darshan dikhaye, koi data nahi; "
+             "Open ke baad purana session `401 Please sign in again.`; Unlink: `401 Unlinked` — app pehli tasveer par.",
              *([spec["errors"]] if spec.get("errors") else [])]
     levels = spec.get("levels") or []
     children = spec.get("children") or []
@@ -133,7 +134,7 @@ def report_page(p, inventory):
                  *[f"Filter '{x['website']}' (`{x['app']}`) website jaisa: same choices, same default, same result." for x in parity],
                  *[f"Level '{lv}' tap se khulta hai." for lv in levels],
                  f"Report check: {verdict}.", "Bina right wala user: line nahi dikhti; seedha call = 403.",
-                 "Lock / Unlink par turant band.", *(["PDF / Excel website jaisi file deta hai."] if spec.get("files") else [])]
+                 "Emergency Lock par har call 451 → sirf Darshan, koi figure nahi; Unlink par 401.", *(["PDF / Excel website jaisi file deta hai."] if spec.get("files") else [])]
     return {"slug": p["slug"], "phase": 0, "n": p["n"], "title": p["name"], "group": p["group"], "where": where, "mission": spec.get("meaning") or "",
             "intention": spec.get("intent") or "", "shots": shots(p["slug"]), "defs": defs, "example": example, "parity": parity, "hidden": hidden,
             "levels": levels, "children": children, "check": verdict, "seconds": live.get("seconds"), "rules": rules, "checklist": checklist,
@@ -165,10 +166,10 @@ def master_page(m, sample, limited):
     example = {"lines": [f"Test company ST7301 me {m['name']}: {total if total is not None else '—'} rows. Pehli row: {shown}.",
                          f"Naya jodna: `POST /api/owner-app/v1/masters/{m['key']}` + header `Idempotency-Key` (naya key har form) + body `{{\"values\": {{…}}}}` → "
                          f"\"{m['name']}: naya jud gaya\". Wahi key dobara = wahi ek master (dohra nahi).",
-                         f"Badalna: `PUT …/masters/{m['key']}/<id>` body `{{\"values\": {{poora form}}, \"stamp\": \"<list ka stamp>\"}}`. Beech me kisi ne badla → "
+                         f"Badalna: `PUT …/masters/{m['key']}/<id>` + header `Idempotency-Key` + body `{{\"values\": {{poora form}}, \"stamp\": \"<list ka stamp>\"}}`. Beech me kisi ne badla → "
                          f"409 \"{'Kisi ne badal diya — dobara kholiye'}\".",
-                         "Delete: " + ({"delete": f"`DELETE …/masters/{m['key']}/<id>?stamp=…` — kahin laga ho to website ki apni line (jaise Item Category: \"Category is still in use — Items / Services: …\").",
-                                        "band": f"website par delete nahi; `POST …/masters/{m['key']}/<id>/status` (band / chalu).", None: "website par nahi."}[m["delete_means"]])]}
+                         "Delete: " + ({"delete": f"`DELETE …/masters/{m['key']}/<id>?stamp=…` + header `Idempotency-Key` — kahin laga ho to website ki apni line (jaise Item Category: \"Category is still in use — Items / Services: …\").",
+                                        "band": f"website par delete nahi; `POST …/masters/{m['key']}/<id>/status` + header `Idempotency-Key`, body `{{\"stamp\": \"…\"}}` (band / chalu).", None: "website par nahi."}[m["delete_means"]])]}
     can_owner = ", ".join(a for a, v in m["can"].items() if v)
     can_limited = ", ".join(a for a, v in (limited.get(m["key"]) or {}).items() if v) or "kuch nahi (sirf jahan right)"
     rules = [f"Rights (website ke): " + ", ".join(f"{a} = `{r or 'sign-in'}`" for a, r in m["right"].items()) + ".",
@@ -177,22 +178,23 @@ def master_page(m, sample, limited):
              "Beech me badla: `409 Kisi ne badal diya — dobara kholiye`; master hat gaya: `404 Yeh master ab list me nahi hai — list dobara kholiye`.",
              "Website par na hone wala kaam: `405` saaf line ke saath (jaise 'Units me band / chalu website par bhi nahi hota').",
              "History: har save Global History me 'App se' (via app) phone ke naam ke saath. Masters Checking me nahi jaate (website jaisa).",
-             "Offline save nahi. Emergency Lock / Unlink par turant `401`.",
+             "Offline save nahi. Emergency Lock: har call `451` (khaali jawab) → sirf Darshan; Unlink: `401 Unlinked`.",
+             "Har badlav (POST / PUT / DELETE / status) ke saath header `Idempotency-Key` zaroori: har naye badlav ka naya key, retry par wahi key; bina key = `400`.",
              f"Pehle chahiye: {', '.join(needs) or '—'}. Isko chunte hain: {', '.join(used_by)}."]
     checklist = [f"{m['name']} ki list website jitni rows ke saath khulti hai; search naam / code se.", "Add: website ke same fields, same zaroori; website ki refusal line dikhti hai.",
                  "Wahi save key dobara = ek hi master.", "Change: purane stamp par 409 'Kisi ne badal diya — dobara kholiye'.",
                  "Delete / band sirf jahan website deti hai; 'In use' par website ki line.", "Bina right: button nahi; seedha call 403.",
-                 "Global History me 'App se'.", "Lock / Unlink par turant band."]
+                 "Global History me 'App se'.", "Emergency Lock par har call 451 (sirf Darshan); Unlink par 401."]
     return {"slug": f"master-{m['key']}", "phase": 1, "title": m["name"], "group": f"Masters · step {m['step'] or '—'}",
             "where": f"{m['website_place']} · `{m['website'].split(' ')[0]}`", "mission": need, "intention": intent, "shots": shots(f"master-{m['key']}"),
             "defs": defs, "example": example, "parity": [{"website": f, "app": f, "kind": "filter", "list": "—", "default": None, "choices": "—",
                                                            "required": False, "about": "website list ka apna filter"} for f in m["filters"]] +
             ([{"website": "Search", "app": "q", "kind": "text", "list": "—", "default": None, "choices": "—", "required": False, "about": "naam / code"}] if m["search"] else []),
             "hidden": [], "levels": [], "children": [], "check": "Tested (check_g5_masters.py)", "rules": rules, "checklist": checklist,
-            "api": [f"GET /api/owner-app/v1/masters/{m['key']}?q=&cursor=&limit=", f"POST /api/owner-app/v1/masters/{m['key']}",
-                    *([f"PUT /api/owner-app/v1/masters/{m['key']}/<id>"] if "change" in m["can"] else []),
-                    *([f"DELETE /api/owner-app/v1/masters/{m['key']}/<id>?stamp="] if "delete" in m["can"] else []),
-                    *([f"POST /api/owner-app/v1/masters/{m['key']}/<id>/status"] if "status" in m["can"] else []),
+            "api": [f"GET /api/owner-app/v1/masters/{m['key']}?q=&cursor=&limit=", f"POST /api/owner-app/v1/masters/{m['key']}  (header Idempotency-Key)",
+                    *([f"PUT /api/owner-app/v1/masters/{m['key']}/<id>  (header Idempotency-Key)"] if "change" in m["can"] else []),
+                    *([f"DELETE /api/owner-app/v1/masters/{m['key']}/<id>?stamp=  (header Idempotency-Key)"] if "delete" in m["can"] else []),
+                    *([f"POST /api/owner-app/v1/masters/{m['key']}/<id>/status  (header Idempotency-Key)"] if "status" in m["can"] else []),
                     *(["GET/POST /api/owner-app/v1/masters/party/<id>/bank-accounts"] if m["key"] == "party" else [])]}
 
 
@@ -224,7 +226,7 @@ def score(reports, masters_n, inventory):
                 "masters": (95, f"{masters_n} masters, tested end-to-end"), "rights": (95, "`can` from the website's route rights; server refuses too"),
                 "refusals": (95, "website's own lines passed through"), "isolation": (95, "inner call as the person; earlier sweeps 0 leaks"),
                 "retry": (95, "save key tested (masters + 13 forms)"), "conflict": (95, "stamp tested (409)"), "history": (95, "via app tested"),
-                "checking": (95, "13 forms → Unchecked; maker cannot check"), "lock": (95, "401 on every call"), "session": (95, "8 h, PIN, Darshan"),
+                "checking": (95, "13 forms → Unchecked; maker cannot check"), "lock": (95, "451 (blank) on every call while locked; 401 after Unlink"), "session": (95, "8 h, PIN, Darshan"),
                 "speed": (80, f"report answers on the server: median {speed[0]} s, slowest {speed[1]} s; slow-4G phone first open not measured yet (app not built)"), "privacy": (95, "no PIN / code / real data; account ••••last4"),
                 "clarity": (round(100 * full / max(len(reports), 1)), f"{full} / {len(reports)} pages with phone + laptop screenshots"),
                 "testability": (95, "a checklist on every page"), "store": (20, "Play Store pack comes in the last build phase")}

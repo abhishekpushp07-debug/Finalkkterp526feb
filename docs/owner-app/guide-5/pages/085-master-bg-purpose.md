@@ -23,8 +23,8 @@ BG ka maqsad saaf.
 ## 6. Example
 > Test company ST7301 me BG Purposes: 6 rows. Pehli row: name Tender, status active.
 > Naya jodna: `POST /api/owner-app/v1/masters/bg-purpose` + header `Idempotency-Key` (naya key har form) + body `{"values": {…}}` → "BG Purposes: naya jud gaya". Wahi key dobara = wahi ek master (dohra nahi).
-> Badalna: `PUT …/masters/bg-purpose/<id>` body `{"values": {poora form}, "stamp": "<list ka stamp>"}`. Beech me kisi ne badla → 409 "Kisi ne badal diya — dobara kholiye".
-> Delete: `DELETE …/masters/bg-purpose/<id>?stamp=…` — kahin laga ho to website ki apni line (jaise Item Category: "Category is still in use — Items / Services: …").
+> Badalna: `PUT …/masters/bg-purpose/<id>` + header `Idempotency-Key` + body `{"values": {poora form}, "stamp": "<list ka stamp>"}`. Beech me kisi ne badla → 409 "Kisi ne badal diya — dobara kholiye".
+> Delete: `DELETE …/masters/bg-purpose/<id>?stamp=…` + header `Idempotency-Key` — kahin laga ho to website ki apni line (jaise Item Category: "Category is still in use — Items / Services: …").
 
 ### Filter parity (website ↔ app)
 | Website filter | App key | Kind | List | Choices | Default | Zaroori | Matlab |
@@ -40,14 +40,15 @@ Report check: **Tested (check_g5_masters.py)**
 - Beech me badla: `409 Kisi ne badal diya — dobara kholiye`; master hat gaya: `404 Yeh master ab list me nahi hai — list dobara kholiye`.
 - Website par na hone wala kaam: `405` saaf line ke saath (jaise 'Units me band / chalu website par bhi nahi hota').
 - History: har save Global History me 'App se' (via app) phone ke naam ke saath. Masters Checking me nahi jaate (website jaisa).
-- Offline save nahi. Emergency Lock / Unlink par turant `401`.
+- Offline save nahi. Emergency Lock: har call `451` (khaali jawab) → sirf Darshan; Unlink: `401 Unlinked`.
+- Har badlav (POST / PUT / DELETE / status) ke saath header `Idempotency-Key` zaroori: har naye badlav ka naya key, retry par wahi key; bina key = `400`.
 - Pehle chahiye: —. Isko chunte hain: BG.
 
 ### Pipeline
 - `GET /api/owner-app/v1/masters/bg-purpose?q=&cursor=&limit=`
-- `POST /api/owner-app/v1/masters/bg-purpose`
-- `PUT /api/owner-app/v1/masters/bg-purpose/<id>`
-- `DELETE /api/owner-app/v1/masters/bg-purpose/<id>?stamp=`
+- `POST /api/owner-app/v1/masters/bg-purpose  (header Idempotency-Key)`
+- `PUT /api/owner-app/v1/masters/bg-purpose/<id>  (header Idempotency-Key)`
+- `DELETE /api/owner-app/v1/masters/bg-purpose/<id>?stamp=  (header Idempotency-Key)`
 
 ## 8. Checklist
 - [ ] BG Purposes ki list website jitni rows ke saath khulti hai; search naam / code se.
@@ -57,4 +58,4 @@ Report check: **Tested (check_g5_masters.py)**
 - [ ] Delete / band sirf jahan website deti hai; 'In use' par website ki line.
 - [ ] Bina right: button nahi; seedha call 403.
 - [ ] Global History me 'App se'.
-- [ ] Lock / Unlink par turant band.
+- [ ] Emergency Lock par har call 451 (sirf Darshan); Unlink par 401.

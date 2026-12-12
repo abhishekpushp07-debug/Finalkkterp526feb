@@ -45,7 +45,7 @@ SHABDKOSH = [
     ("App se", "Global History me phone se hui har save par yeh nishaan, phone ke naam ke saath."),
     ("In use", "Master kisi entry / master me laga hai: delete website ki line ke saath mana hota hai."),
     ("Band / Chalu (status)", "Master ko band karna (inactive): purani entries waisi hi, naye form me nahi dikhta."),
-    ("Lock / Open (Emergency Lock)", "Owner ek tap me saare phone band karta hai; har call turant mana. Open se wapas."),
+    ("Lock / Open (Emergency Lock)", "Owner ek tap me saare phone band karta hai: har call ka jawab `451` (khaali), app sirf Darshan dikhata hai. Open ke baad dobara PIN (purana session `401`)."),
     ("Unlink", "Ek phone ko company se hatana. Uska session turant khatm."),
     ("Link code", "Owner website par code banata hai; phone usse judta hai (PIN ke saath)."),
     ("PIN", "4 ank. Session 8 ghante; phir PIN dobara."),

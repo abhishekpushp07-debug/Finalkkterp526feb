@@ -65,7 +65,7 @@ Report check: **OK**
 - Kaun dekh sakta hai: Owner / Super Admin, ya right `reports.dues_advance_book.view`. Right nahi = Home par line `available: false` (app line nahi dikhata).
 - Mana: `403 This report is not in your access.` (website ki apni line saath). Site-limited user ko company-wide report nahi.
 - Sirf padhna: koi save nahi, Checking me kuch nahi jaata, Global History me entry nahi.
-- Emergency Lock: har call `401 Please sign in again.`; Unlink: `401 Unlinked` — app pehli tasveer par.
+- Emergency Lock: company band ho to har call `451` (body `{"detail": ""}`, koi shabd nahi) → app turant sirf Darshan dikhaye, koi data nahi; Open ke baad purana session `401 Please sign in again.`; Unlink: `401 Unlinked` — app pehli tasveer par.
 - Jis individual ki ledger na padhi ja sake uska naam upar ki line me aata hai aur woh book me nahi hota. Report check: Saar = types ka jod = individuals ka jod = website.
 
 ### Pipeline
@@ -89,4 +89,4 @@ Report check: **OK**
 - [ ] Level 'Site' tap se khulta hai.
 - [ ] Report check: OK.
 - [ ] Bina right wala user: line nahi dikhti; seedha call = 403.
-- [ ] Lock / Unlink par turant band.
+- [ ] Emergency Lock par har call 451 → sirf Darshan, koi figure nahi; Unlink par 401.

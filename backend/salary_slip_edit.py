@@ -122,7 +122,7 @@ def named_lines(lines: List[NamedLine], kept: set) -> tuple[list, list]:
         if name.lower() in RESERVED | {"bonus / incentive", "penalty / fine", "leave cut"} or name.lower() in seen:
             raise HTTPException(400, f"'{name}' naam ki line pehle se hai, doosra naam chuniye")
         seen.add(name.lower())
-        (cuts if line.effect == "cut" else adds).append(fixed(name, "other_cut" if line.effect == "cut" else "other_add", line.amount))
+        (cuts if line.effect == "cut" else adds).append({**fixed(name, "other_cut" if line.effect == "cut" else "other_add", line.amount), "by_hand": True})
     return adds, cuts
 
 
@@ -160,12 +160,16 @@ def edited_lines(slip: dict, req: SlipEdit) -> tuple[list, list, dict | None]:
 CARRIED = {"bonus", "penalty", "other_add", "other_cut"}
 
 
-def carried_lines(slip: dict) -> dict:
+def carried_lines(slip: dict, staff: dict | None = None) -> dict:
     """Make again keeps the old slip's own adjustments: Bonus, Penalty, Overtime and the named add / cut lines. Basic, HRA / Salary TDS /
-    Others options, PF / ESI and advance recovery are made fresh (a fresh line of the same name wins)."""
+    Others options, PF / ESI and advance recovery are made fresh (a fresh line of the same name wins). The Staff Master's own 'Others'
+    line is an option, not an adjustment: unless the Owner typed it on the slip (`by_hand`), today's Staff Master amount is used."""
+    option = str(staff.get("other_name") or "Others").strip().lower() if staff else None   # switched off since: still not carried
+
     def keep(row):
         named = kind(row) in CARRIED or str(row.get("name", "")).strip().lower() == "overtime"
-        return named and row.get("type") != "pct_of_basic" and money(row.get("amount") or 0) > 0
+        from_option = kind(row) in ("other_add", "other_cut") and not row.get("by_hand") and str(row.get("name", "")).strip().lower() == option
+        return named and not from_option and row.get("type") != "pct_of_basic" and money(row.get("amount") or 0) > 0
     return {"earnings": [dict(r) for r in slip.get("earnings") or [] if keep(r)],
             "deductions": [dict(r) for r in slip.get("deductions") or [] if keep(r)]}
 

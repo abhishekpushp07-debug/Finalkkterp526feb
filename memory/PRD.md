@@ -81,3 +81,8 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Masters pipeline: `/api/owner-app/v1/masters*` (owner_app/masters.py), phone name in history (`phone/link device_name` → audit `via_phone`).
 - Zip: guide_zip.missing5() refuses (503) if any page / part / screenshot is missing. GUIDE_VERSION 5.0.0.
 - Tests: tests/owner_app_v4/check_g5_masters.py, check_g5_masters_phone.py, check_g5_guide.py. Old check_p2_guide_421.py / check_dec12_e.py pin 4.2.1 (superseded).
+- Review iteration_23 (FAIL, 28+ findings): fixed R-BUG-408 (guide: Idempotency-Key on every master change), R-BUG-432 (guide: lock = 451 blank,
+  not 401), R-BUG-435 (site ↔ party links scoped to a site-limited person's own sites in masters.py), R-BUG-431 (Make again no longer carries
+  the Staff Master 'Others' option line; owner-typed named lines carry `by_hand`). Open: 417 (Real Stock item filter matches same-name items
+  in the website route), 414 (client-company also open to non-owner Super Admin), 409/416/410 (stamp race / category-unit links / retry after
+  lost response), 411/412/413/415/420-428 (master catalog details), 380/418/429/430 (guide samples/front shots/examples).

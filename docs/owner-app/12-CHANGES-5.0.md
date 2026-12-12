@@ -13,14 +13,18 @@ Pipeline ka koi purana pata, field ya jawab nahi badla. 4.2.1 wala app bina badl
 | Saare masters, kram, fields, rights | `GET /api/owner-app/v1/masters` | — (`order`, `masters[].can`, `fields`, `website_place`) |
 | List | `GET /api/owner-app/v1/masters/{key}` | `q`, `cursor` / `offset`, `limit`, master ke apne filters; har row me `stamp` |
 | Naya | `POST /api/owner-app/v1/masters/{key}` | header `Idempotency-Key`; `{"values": {...}}` |
-| Badlo | `PUT /api/owner-app/v1/masters/{key}/{id}` | `{"values": {...poora form}, "stamp": "..."}` |
-| Delete (jahan website deti hai) | `DELETE /api/owner-app/v1/masters/{key}/{id}?stamp=...` | — |
-| Band / chalu (jahan website deti hai) | `POST /api/owner-app/v1/masters/{key}/{id}/status` | `{"stamp": "..."}` |
-| Party ke bank | `GET/POST /api/owner-app/v1/masters/party/{id}/bank-accounts` | `{"values": {...}}` |
+| Badlo | `PUT /api/owner-app/v1/masters/{key}/{id}` | header `Idempotency-Key`; `{"values": {...poora form}, "stamp": "..."}` |
+| Delete (jahan website deti hai) | `DELETE /api/owner-app/v1/masters/{key}/{id}?stamp=...` | header `Idempotency-Key` |
+| Band / chalu (jahan website deti hai) | `POST /api/owner-app/v1/masters/{key}/{id}/status` | header `Idempotency-Key`; `{"stamp": "..."}` |
+| Party ke bank | `GET/POST /api/owner-app/v1/masters/party/{id}/bank-accounts` | POST: header `Idempotency-Key`; `{"values": {...}}` |
 
    - Kram: Unit → Item Category → (Service) → Item → Party (`order`).
    - Purana stamp: `409 Kisi ne badal diya — dobara kholiye`. Master hat gaya: `404 Yeh master ab list me nahi hai — list dobara kholiye`.
    - Website par na hone wala kaam: `405` saaf line ke saath. Right nahi: `403` (website ki line); `can` false = button nahi.
+   - **Har badlav** (POST / PUT / DELETE / status) ke saath `Idempotency-Key` zaroori (8-100 akshar / ank): naye badlav ka naya key,
+     retry par wahi key. Bina key = `400`.
+   - Emergency Lock: company band ho to har call `451` (khaali jawab) → app sirf Darshan; Unlink: `401 Unlinked`.
+   - Site ↔ Party links: site-limited person ko sirf apni sites ke link dikhte / badalte hain (doosri site = `403`).
    - Client Companies sirf Owner. Har save Global History me "App se". Offline save nahi.
 3. **Phone ka naam**: `POST /api/owner-app/v1/phone/link` ab `{"code": "...", "device_name": "Redmi Note 12"}` bhi le sakta hai (40 akshar tak,
    na bhejo to "Phone"). Phone se hua har save Global History me "App se · <phone ka naam>" (`via: "app"`, `via_phone`).

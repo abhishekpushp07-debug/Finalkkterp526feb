@@ -147,6 +147,20 @@ async def stamps(kind, user, ids):
     return {d["id"]: stamp(d) for d in docs}
 
 
+def _own_sites(user, key):
+    """Site <-> Party links of a site-limited person: only his own sites (None = every site)."""
+    if key != "site-party":
+        return None
+    from transaction_queries import site_scope
+    return (site_scope(user).get("site_id") or {}).get("$in")
+
+
+def _site_ok(user, key, site_id):
+    sites = _own_sites(user, key)
+    if sites is not None and site_id not in sites:
+        raise HTTPException(403, "You don't have access to this site")
+
+
 def _match(row, words, q):
     q = q.lower()
     return any(q in str(row.get(w) or "").lower() for w in words)
@@ -160,6 +174,8 @@ async def rows(reader, user, key, query):
     limit = max(1, min(int(query.get("limit") or 50), 200))
     q = (query.get("q") or "").strip()
     params = {f: query.get(f) for f in kind["filters"] if query.get(f) not in (None, "")}
+    if params.get("site_id"):
+        _site_ok(user, key, params["site_id"])
     if kind["search"] and q:
         params[kind["search"]] = q
     cursor = query.get("cursor") or ""
@@ -175,6 +191,8 @@ async def rows(reader, user, key, query):
     else:
         data = await reader.get(kind["base"], params)
         everything = [r for r in (data.get(kind["rows"]) or []) if not kind["keep"] or kind["keep"](r)]
+        if (sites := _own_sites(user, key)) is not None:   # a site-limited person sees only his own sites' links
+            everything = [r for r in everything if r.get("site_id") in sites]
         if q and not kind["search"]:
             everything = [r for r in everything if _match(r, kind["words"], q)]
         start = int(cursor or 0)
@@ -182,6 +200,7 @@ async def rows(reader, user, key, query):
         nxt = str(start + limit) if start + limit < total else None
     if kind["keep"] and kind["paging"] != "all":
         found = [r for r in found if kind["keep"](r)]
+
     marks = await stamps(kind, user, [r["id"] for r in found if r.get("id")])
     return {"master": key, "rows": [{**r, "stamp": marks.get(r.get("id"))} for r in found], "next": nxt, "total": total,
             "can": can(user, kind)}
@@ -214,6 +233,8 @@ async def add(reader, user, key, values, save_key):
     method, path = paths(kind)["add"]
     if kind["owner_only"] and not (user.get("is_owner") or user.get("is_super_admin")):
         raise HTTPException(403, "Yeh master sirf Owner ke liye hai")
+    if key == "site-party":
+        _site_ok(user, key, (values or {}).get("site_id"))
     response = await reader.write(method, path, {**(values or {}), **kind["fixed"]}, key=f"app:master:{key}:{_key(save_key)}")
     return _answer(response, f"{kind['name']}: naya jud gaya")
 
@@ -226,6 +247,8 @@ async def _guarded(reader, user, key, row_id, action, seen, save_key, body=None)
     if kind["owner_only"] and not (user.get("is_owner") or user.get("is_super_admin")):
         raise HTTPException(403, "Yeh master sirf Owner ke liye hai")
     doc = await _current(kind, user, row_id)
+    if key == "site-party":
+        _site_ok(user, key, doc.get("site_id"))
     if not seen or stamp(doc) != seen:
         raise HTTPException(409, CHANGED)
     method, path = paths(kind)[action]

@@ -69,7 +69,7 @@ Report check: **OK**
 - Kaun dekh sakta hai: Owner / Super Admin, ya right `operations.labour_register.view`. Right nahi = Home par line `available: false` (app line nahi dikhata).
 - Mana: `403 This report is not in your access.` (website ki apni line saath). Site-limited user ko company-wide report nahi.
 - Sirf padhna: koi save nahi, Checking me kuch nahi jaata, Global History me entry nahi.
-- Emergency Lock: har call `401 Please sign in again.`; Unlink: `401 Unlinked` — app pehli tasveer par.
+- Emergency Lock: company band ho to har call `451` (body `{"detail": ""}`, koi shabd nahi) → app turant sirf Darshan dikhaye, koi data nahi; Open ke baad purana session `401 Please sign in again.`; Unlink: `401 Unlinked` — app pehli tasveer par.
 - Subcontract na ho to 'In filters me koi subcontract nahi mila.' Report check: tiles = website; har subcontract ka Bill (net) jod = total; har subcontractor ka balance jod = total.
 
 ### Pipeline
@@ -91,4 +91,4 @@ Report check: **OK**
 - [ ] Level 'Subcontract' tap se khulta hai.
 - [ ] Report check: OK.
 - [ ] Bina right wala user: line nahi dikhti; seedha call = 403.
-- [ ] Lock / Unlink par turant band.
+- [ ] Emergency Lock par har call 451 → sirf Darshan, koi figure nahi; Unlink par 401.
