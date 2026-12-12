@@ -1,6 +1,7 @@
 """Plan 12 Dec, pocket A1/A2 checklist (ST7301 only; the cron door and run_night are never called). A1: the night's company-save door,
 two Payroll Run clicks and the same door replayed, all at once for one TEST staff member = one slip, a bumped revision, a journalled command.
-A2: a TDS slip paid by bank, reversed, then cancelled keeps both Salary TDS Journals in the CA / Tally list."""
+A2: a TDS slip paid by bank, reversed, then cancelled keeps both Salary TDS Journals in the CA / Tally list only when they went to the CA
+(Phase 2, R-BUG-353: never sent = both gone, they net to nothing)."""
 import asyncio
 import hashlib
 import sys
@@ -83,7 +84,12 @@ async def a2():
     c = post(f"/api/salary-v2/slips/{slip['id']}/cancel", {"reason": "TEST A2 cancel"})
     after = cuts(await maker_peek.maker(), slip["id"])
     expect("before cancel: Journal + its reversal", len(before) == 2 and {d for d, _ in before} == {"2026-11-05", "2026-11-06"}, before)
-    expect("after cancel: both still in the CA list", c.status_code == 200 and after == before, c.status_code, after)
+    expect("after cancel, never sent to the CA: no Journal for it (R-BUG-353)", c.status_code == 200 and after == [], c.status_code, after)
+    from ca_book.tally import sent_pairs
+    out = [("2026-11-05", 1, 0, 700.0), ("2026-11-06", -1, 1, 700.0), ("2026-11-07", 1, 2, 700.0)]
+    kept = sent_pairs(out, slip["id"], "", {f"tdscut-{slip['id']}": "2026-11-05T10:00"})
+    expect("after cancel, sent to the CA: the sent Journal and its opposite stay, an unsent later one goes", kept == out[:2], kept)
+    expect("nothing sent: nothing kept", sent_pairs(out, slip["id"], "", {}) == [])
 
 
 async def main():

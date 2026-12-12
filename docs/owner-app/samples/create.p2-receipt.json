@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.1.0",
+ "guide_version": "4.2.0",
  "key": "p2-receipt",
  "name": "P2 Receipt",
  "about": "Chalu P2 deal par aaya paisa.",

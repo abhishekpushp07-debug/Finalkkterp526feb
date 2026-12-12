@@ -34,6 +34,20 @@ stale = [n for n, t in text.items() if re.search(r"\b7 (entry|Create)\b|saare 7"
 expect("no page still says 7 Creates", not stale, stale)
 leak = [n for n, t in text.items() if re.search(r"(?<!\d)[6-9]\d{9}(?!\d)|eyJ[A-Za-z0-9_-]{20,}|LO2600", t)]
 expect("no phone number, token or other company", not leak, leak)
+import json  # noqa: E402
+sample = lambda n: json.loads(text[root + f"samples/{n}.json"])  # noqa: E731
+menu = [t["key"] for t in sample("create")["types"]]
+expect("samples: Create menu 13 in the owner's order", menu == ["challan", "bill", "payment", "daily-kharch", "govt-receipt", "p2-deal", "p2-receipt",
+                                                              "site-transfer", "labour", "trip", "kiraya", "fee", "other-income"], menu)
+expect("samples: every form's shape", all(sample(f"create.{k}")["fields"] for k in menu))
+new6 = ("site-transfer", "labour", "trip", "kiraya", "fee", "other-income")
+expect("samples: Jaanch of the 6 new forms with website figures", all(sample(f"create.{k}.jaanch")["answer"]["mode"] == "trial"
+                                                                       and sample(f"create.{k}.jaanch")["answer"]["preview"] for k in new6))
+expect("samples: trip warning + checks-only + version 4.2.0", sample("create.trip.jaanch-warning")["answer"]["warning"]["code"] == "double_fare"
+       and sample("create.other-income.jaanch-checks-only")["answer"]["mode"] == "checks_only" and sample("version")["guide_version"] == "4.2.0"
+       and sample("version")["drafts"]["most"] == 20)
+expect("samples: create-only lists carry no rate", all(o.get("rate") is None for n in ("create-only.labour.contractors", "create-only.trip.services")
+                                                       for o in sample(n)["options"] if isinstance(o, dict)))
 v = probe.get("ST7301", "/api/owner-app/v1/version").json()
 expect("/version says 4.2.0 with drafts", v.get("guide_version") == "4.2.0" and v.get("drafts", {}).get("most") == 20, v)
 print("BAD", len(BAD), BAD)

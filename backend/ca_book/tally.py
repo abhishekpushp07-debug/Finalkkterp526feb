@@ -38,6 +38,7 @@ FIXED = {
     "bg_gst": ("Input GST on Bank Charges", "Duties & Taxes"), "fd": ("Fixed Deposits", "Deposits (Asset)"), "fd_interest": ("Interest on Fixed Deposit", "Indirect Incomes"),
     "tds_receivable": ("TDS Receivable", "Current Assets"), "gst_tds_receivable": ("GST TDS Receivable", "Current Assets"),
     "retention_receivable": ("Security Deposit / Retention with Department", "Current Assets"), "other_deduction": ("Deductions by Department", "Indirect Expenses"),
+    "security_receivable": ("Security Deposit with Department", "Current Assets"),   # R-BUG-150: a receipt's retention marked Security Deposit
     "other_income": ("Other Income", "Indirect Incomes"),
     "gst_cash": ("GST Electronic Cash Ledger", "Current Assets"), "labour_cess": ("Labour Cess", "Direct Expenses"),
     "royalty": ("Royalty / Seigniorage", "Direct Expenses"), "penalty": ("Penalty / Time Extension", "Indirect Expenses"),
@@ -150,7 +151,7 @@ async def tds_events(cid, start, end):
     the change day (the sent Journal never changes); before it went, the Journal simply carries the new amount.
     Returns ({slip: [(day, +1 / -1, n, amount)]}, {slip: day of its first cash payout when no Journal falls in the period},
              {slip: cash paid in the period when a bank Journal also falls in it})."""
-    from rejected_rule import counting
+    from rejected_rule import counting, counts
     base = counting({"company_id": cid, "slip_id": {"$nin": [None, ""]}})
     slips = set(await db.salary_payments.distinct("slip_id", {**base, "payment_date": {"$gte": start, "$lte": end}}))
     slips |= set(await db.salary_slips.distinct("id", {"company_id": cid, "tds_changes.day": {"$gte": start, "$lte": end}}))
@@ -179,6 +180,8 @@ async def tds_events(cid, start, end):
         cash, lanes = {}, {}
         for rid, sites in lanes_of(s):   # R-BUG-257: each site share decides its own 'sent' (a file of site A never moves site B's Journal)
             out = walk_lane(rows, s, rid, sites, audit, batches, journals, slip, cash)
+            if not counts(s):   # R-BUG-353: a cancelled / rejected slip keeps only what already went to the CA (a sent Journal and its opposite)
+                out = sent_pairs(out, slip, rid, journals)
             if out:
                 lanes[rid] = out
         if lanes:
@@ -190,6 +193,20 @@ async def tds_events(cid, start, end):
         elif cash:   # Pocket 3: bank and cash in the same period: the Journal is on the bank payout, the cash part is explained in Milaan
             part[slip] = money(sum(a for _, a in cash))
     return events, outside, part
+
+
+def sent_pairs(out, slip, rid, journals):
+    """A slip that no longer counts: each booked Journal stays only if it was in a file given to the CA, and then its opposite stays too."""
+    keep, sent = [], False
+    for e in out:
+        if e[1] > 0:
+            sent = f"tdscut-{slip}{f'-{e[2]}' if e[2] else ''}{rid}" in journals
+            if sent:
+                keep.append(e)
+        elif sent:
+            keep.append(e)
+            sent = False
+    return keep
 
 
 def walk_lane(rows, s, rid, sites, audit, batches, journals, slip, cash):
@@ -360,6 +377,12 @@ class Maker:
                     else self.refunds.get(row.get("source")) if head == "received" and row["kind"] == "Other income" else None)
         return {**row, "tax_head": tax_head} if tax_head else row
 
+    def held_part(self, row):
+        """R-BUG-150: the money the department holds on a receipt (and its later return / reversal) goes to 'Security Deposit with Department'
+        when the receipt says Security Deposit; else the old 'Security Deposit / Retention with Department'."""
+        kind = (self.receipts.get(row["id"]) or {}).get("retention_kind") or (self.receipts.get(row.get("source_id")) or {}).get("retention_kind")
+        return "security_receivable" if kind == "security" else "retention_receivable"
+
     def refund_part(self, source, chosen=None):
         """R-BUG-164: money back on 'other' goes to the part the maker chose (plan 10 Dec), or the one named part it can only be (cess / royalty /
         penalty), else 'Deductions by Department'."""
@@ -417,13 +440,15 @@ class Maker:
             part = COMPONENT.get(doc.get("component"))
             if not part:
                 raise Skip("Later collection without a deduction type")
-            if part == "other_deduction":
+            if part == "retention_receivable":
+                part = self.held_part(row)
+            elif part == "other_deduction":
                 part = self.refund_part(self.receipts.get(row.get("source_id")) or {}, doc.get("other_part"))
             elif part == "te_held" and not held_rule():
                 part = "penalty_refund"   # switch off: a Time Extension back is penalty money back
             return [(bank, row["amount"]), (self.ledger(part), -row["amount"])]
         named = self.named(row)
-        cut = [(self.ledger(COMPONENT[k]), row.get(k) or 0) for k in ("tds", "gst", "retention")]
+        cut = [(self.ledger(self.held_part(row) if k == "retention" else COMPONENT[k]), row.get(k) or 0) for k in ("tds", "gst", "retention")]
         cut += [(self.ledger(key), p / 100) for key, p in named] + [(self.ledger("other_deduction"), (paise(row.get("other")) - sum(p for _, p in named)) / 100)]
         if paise(row["amount"]) + sum(paise(v) for _, v in cut) != paise(row.get("gross") or 0):
             raise Skip("Receipt figures do not add up (gross less deductions is not the net received)")
@@ -458,7 +483,7 @@ class Maker:
         self.bills = {x["id"]: x for x in await db.bills.find({"company_id": cid, "id": {"$in": ids("id", rows["bills"])}}, BILL_FIELDS).to_list(None)}
         self.receipts = {x["id"]: x for x in await find("govt_receipts", ids("id", rows["govt"]) + ids("source_id", rows["govt"]),
                                                          {"labour_cess": 1, "seigniorage_fee": 1, "time_extension_charge": 1, "time_extension_basis": 1, "other_deduction": 1,
-                                                          "source_event_id": 1})}
+                                                          "source_event_id": 1, "retention_kind": 1})}
         # a later collection / write-off mirror carries its deduction type and amount on its event
         events = {e["id"]: e for e in await find("govt_receipt_events", [d["source_event_id"] for d in self.receipts.values() if d.get("source_event_id")],
                                                  {"component": 1, "amount": 1, "kind": 1, "other_part": 1, "reverses_event_id": 1})}

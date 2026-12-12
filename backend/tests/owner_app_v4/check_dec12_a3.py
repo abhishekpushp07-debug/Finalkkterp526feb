@@ -77,6 +77,13 @@ async def main():
     r = post(f"/api/salary-v2/slips/{slip['id']}/make-again", {"reason": "TEST A3 make again"})
     again = (r.json() or {}).get("slip") or {}
     expect("Make again recovers it again", r.status_code == 200 and rec(again) == 1500, r.status_code, rec(again))
+    rows = list(db.staff_advance_settlements.find({"company_id": cid, "advance_id": a1["id"]}, {"_id": 0, "settlement_type": 1, "settlement_date": 1,
+                                                                                               "amount": 1, "salary_slip_id": 1}))
+    gave_back = max(x["settlement_date"] for x in rows if x["settlement_type"] == "salary_recovery_reversal")
+    new_day = next((x["settlement_date"] for x in rows if x.get("salary_slip_id") == again.get("id") and x["settlement_type"] == "salary_recovery"), None)
+    month_end = sum(x["amount"] for x in rows if x["settlement_type"] == "salary_recovery" and x["settlement_date"] <= "2026-09-30")
+    expect("R-BUG-355: the new recovery is dated when the old one was given back, so September shows one recovery",
+           new_day == gave_back and gave_back > "2026-09-30" and month_end == 1500, new_day, gave_back, month_end, rows)
     plain = new_staff("plain", joining_date="2026-08-01")
     advance(plain, "2026-09-12", 4000)
     await make(plain["id"])

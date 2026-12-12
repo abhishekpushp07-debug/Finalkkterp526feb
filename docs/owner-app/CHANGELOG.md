@@ -7,6 +7,7 @@
 - Jaanch ka `mode`: `trial` / `checks_only` (Owner ka website switch). Checking card par `can_decide`; entry me `read_only`; photo me `pdfs`.
 - Report check row-row aur ek level neeche; khaali milaan kabhi OK nahi. Salary Register payouts: pad aur staff search filter.
 - Naye panne: `09-CHANGES-4.2.md`, `10-LOOK.md`, `look/` (10 tasveer + `design-4.2.json`). Error table me `409`, `503`.
+- Naye namoone: 13 form ke dhaanche, naye 6 ki Jaanch, Trip warning, checks-only Jaanch, create-only lists, `version` (`09-CHANGES-4.2.md` §9).
 
 ## 4.1.0 — Create bina View, photos, Checking poora, registers poore
 

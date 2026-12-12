@@ -1,0 +1,168 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.2.0",
+ "key": "trip",
+ "name": "Trip",
+ "about": "Transporter ki gaadi ka bhaada: har trip, rate list se, katauti ke saath.",
+ "website": "/trip-register",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "trip_register"
+ },
+ "fields": [
+  {
+   "key": "entry_date",
+   "label": "Tareekh",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "party_id",
+   "label": "Transporter",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "parties"
+  },
+  {
+   "key": "vehicle_no",
+   "label": "Gaadi no",
+   "kind": "text",
+   "required": true,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "from_place",
+   "label": "Kahan se",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "to_place",
+   "label": "Kahan tak",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "material",
+   "label": "Kya maal",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "supplier_challan_no",
+   "label": "Supplier challan no (agar supplier ka maal hai)",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "confirm_duplicate",
+   "label": "Phir bhi save (Dohra bhaada ki chetavni ke baad)",
+   "kind": "flag",
+   "required": false,
+   "about": "Sirf jab Jaanch ne Dohra bhaada ki chetavni di aur aadmi ne 'phir bhi' chuna",
+   "default": false
+  },
+  {
+   "key": "lines",
+   "label": "Lines (rate list ki service × matra)",
+   "kind": "lines",
+   "required": true,
+   "about": "",
+   "default": null,
+   "columns": [
+    {
+     "key": "item_id",
+     "label": "Service (rate list se)",
+     "kind": "option",
+     "required": true,
+     "about": "",
+     "default": null,
+     "option": "services"
+    },
+    {
+     "key": "unit",
+     "label": "Unit (khaali = rate list ki unit)",
+     "kind": "text",
+     "required": false,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "quantity",
+     "label": "Matra",
+     "kind": "number",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "rate",
+     "label": "Rate (khaali = rate list ka)",
+     "kind": "money",
+     "required": false,
+     "about": "",
+     "default": null
+    }
+   ],
+   "most": 50
+  },
+  {
+   "key": "cuts",
+   "label": "Katauti (diesel / maal humne diya, nuksaan)",
+   "kind": "lines",
+   "required": false,
+   "about": "",
+   "default": null,
+   "columns": [
+    {
+     "key": "label",
+     "label": "Katauti kis cheez ki",
+     "kind": "text",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "amount",
+     "label": "Rakam",
+     "kind": "money",
+     "required": true,
+     "about": "",
+     "default": null
+    }
+   ],
+   "most": 20
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

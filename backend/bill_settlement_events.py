@@ -80,9 +80,17 @@ async def record_release(user, bill_id, request, reversal_id=None):
     return {"message": "Retention updated; invoice requires rechecking", "event": row}
 
 
+def not_ahead(day):
+    """Owner rule (plan 12 Dec, Phase 2): an Individual TDS deposit is money already paid to the Govt, so never dated after today (IST)."""
+    from control_sources import today_ist
+    if day > today_ist():
+        raise HTTPException(400, "Individual TDS deposit ki tareekh aaj ke baad ki nahi ho sakti")
+
+
 async def record_remittance(user, bill_id, request):
     bill = await get_invoice(user, bill_id)
     validate_period(None, request.effective_date)
+    not_ahead(request.effective_date)
     if request.effective_date < bill["bill_date"]:
         raise HTTPException(400, "Individual TDS deposit date cannot be before the bill date")
     bank_id = await payment_bank(user, False, request.bank_account_id)
@@ -100,7 +108,7 @@ async def record_remittance(user, bill_id, request):
         "reference": request.reference.strip(), "reason": request.reason, "checked_status": "unchecked",
         "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()}
     await db.bill_withholding_remittances.insert_one(dict(row))
-    # Owner rule 2026-12: the deposit is its own Checking entry (any date, future too); the checked bill stays checked.
+    # Owner rule 2026-12: the deposit is its own Checking entry (never dated after today); the checked bill stays checked.
     await create_audit_log(user["company_id"], "bill_withholding_remittances", row["id"], "create", user["id"], user["name"], after_data=row)
     await create_audit_log(user["company_id"], "bill", bill_id, "withholding_remittance", user["id"], user["name"],
         after_data={"source_event_id": row["id"], "effective_date": row["remittance_date"], "amount": row["amount"]})
@@ -118,6 +126,10 @@ async def update_remittance(user, bill_id, remittance_id, request):
     before = await db.bill_withholding_remittances.find_one({"company_id": user["company_id"], "bill_id": bill_id, "id": remittance_id}, {"_id": 0})
     if not before:
         raise HTTPException(404, "Individual TDS deposit not found")
+    if before.get("status") == "cancelled":
+        raise HTTPException(409, "Cancel hua Individual TDS deposit badla nahi jaata")
+    validate_period(None, request.effective_date)
+    not_ahead(request.effective_date)
     if request.effective_date < bill["bill_date"]:
         raise HTTPException(400, "Individual TDS deposit date cannot be before the bill date")
     bank_id = await payment_bank(user, False, request.bank_account_id)
@@ -136,3 +148,27 @@ async def update_remittance(user, bill_id, remittance_id, request):
     await create_audit_log(user["company_id"], "bill_withholding_remittances", remittance_id, "update", user["id"], user["name"],
         before_data=before, after_data={**before, **change})
     return {"message": "Individual TDS deposit changed; it goes to Checking again", "remittance": {**before, **change}}
+
+
+async def cancel_remittance(user, bill_id, remittance_id, reason):
+    """Owner rule (plan 12 Dec, Phase 2): a deposit is cancelled with a reason, never deleted; it then counts nowhere (Rejected rule) and leaves
+    Checking. One already given to the CA in a Tally file shows on the CA's Sudhaar (correction) list by itself, as a cancelled voucher."""
+    from rejected_rule import REJECTED
+    await get_invoice(user, bill_id)
+    cid = user["company_id"]
+    before = await db.bill_withholding_remittances.find_one({"company_id": cid, "bill_id": bill_id, "id": remittance_id}, {"_id": 0})
+    if not before:
+        raise HTTPException(404, "Individual TDS deposit not found")
+    if before.get("status") == "cancelled":
+        raise HTTPException(409, "Yeh Individual TDS deposit pehle hi cancel hai")
+    now = datetime.now(timezone.utc).isoformat()
+    change = {"status": "cancelled", "checked_status": REJECTED, "cancel_reason": reason, "cancelled_at": now, "cancelled_by": user["id"],
+              "cancelled_by_name": user.get("name", ""), "updated_by": user["id"], "updated_at": now, "revision": before.get("revision", 1) + 1}
+    done = await db.bill_withholding_remittances.update_one({"company_id": cid, "id": remittance_id, "status": {"$ne": "cancelled"}},
+                                                            {"$set": change, "$unset": {"first_opened_at": "", "opened_by": "", "open_count": ""}})
+    if not done.modified_count:
+        raise HTTPException(409, "Yeh Individual TDS deposit pehle hi cancel hai")
+    await create_audit_log(cid, "bill_withholding_remittances", remittance_id, "cancel", user["id"], user["name"], before_data=before, after_data={**before, **change})
+    sent = await db.ca_tally_register.find_one({"company_id": cid, "entry_id": remittance_id, "state": {"$in": ["in_tally", "in_file"]}}, {"_id": 1})
+    return {"message": "Individual TDS deposit cancel ho gaya; ab kisi total me nahi." + (" CA ko ja chuka tha: CA ki Sudhaar list me dikhega." if sent else ""),
+            "remittance": {**before, **change}, "sent_to_ca": bool(sent)}

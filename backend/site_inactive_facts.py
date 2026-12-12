@@ -48,6 +48,7 @@ NOT_ENTRIES = {
     "business_commands", "business_locks", "business_read_versions", "upload_sessions", "upload_chunks", "uploaded_files", "storage_jobs",
     "site_photo_plans", "photo_purge_register", "photo_delete_switch", "owner_alerts", "photo_archive_register", "photo_archive_runs",
     "daily_summary", "report_jobs_v1", "report_snapshots_daily_v1", "report_snapshots_monthly_v1", "report_versions", "export_jobs", "ci_runs",
+    "universal_book_parts", "dues_book_file_parts",   # index review 12 Dec: made report files (no site id), each read cost ~1 s
 }
 NOT_ENTRY_PREFIXES = ("system.", "ceo_", "it1", "perf_guard")
 _gate = asyncio.Semaphore(12)

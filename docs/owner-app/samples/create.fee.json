@@ -1,0 +1,89 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.2.0",
+ "key": "fee",
+ "name": "Fee entry",
+ "about": "Consultant / architect ki fees: yahi entry uska bill hai.",
+ "website": "/fee-register",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "bills"
+ },
+ "fields": [
+  {
+   "key": "entry_date",
+   "label": "Tareekh",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "party_id",
+   "label": "Consultant",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "consultants"
+  },
+  {
+   "key": "work",
+   "label": "Kaam / stage / visit",
+   "kind": "text",
+   "required": true,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "amount",
+   "label": "Fees ki rakam",
+   "kind": "money",
+   "required": true,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "gst_percent",
+   "label": "GST %",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "tds_percent",
+   "label": "TDS % (payment par katega)",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": 0
+  },
+  {
+   "key": "party_bill_no",
+   "label": "Consultant ka bill no",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

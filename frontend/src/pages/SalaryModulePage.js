@@ -131,9 +131,13 @@ const SalaryHomePage = () => {
 
 const partyOf = (staff, id) => (staff.find(s => s.id === id) || {}).masters_party_id;
 // Plan 12 Dec A5: the bank account typed in Staff edit is added to his Individual only after the staff itself is saved.
+// R-BUG-349: false when it did not get added, so the form stays open with the account still typed (Save again adds it).
 const addStaffBank = async (partyId, bank) => {
-  try { toast.success((await api.post(`/api/parties/${partyId}/bank-accounts`, bank)).data.message); }
-  catch (e) { toast.error(`Staff save hua, par bank account nahi juda: ${typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'dobara jodiye'}`); }
+  try { toast.success((await api.post(`/api/parties/${partyId}/bank-accounts`, bank)).data.message); return true; }
+  catch (e) {
+    toast.error(`Staff save hua, par bank account nahi juda: ${typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Save dobara dabaiye'}`);
+    return false;
+  }
 };
 // Cash goes from a wallet to no account; bank / UPI from a company bank to the staff's own account.
 const slipPayBody = (slip, f, cash) => ({ slip_id: slip.id, ...f, bank_account_id: cash ? null : f.bank_account_id,
@@ -175,7 +179,7 @@ const StaffMasterPage = () => {
       if (editId) {
         await api.put(`/api/salary-v2/staff/${editId}`, payload);
         toast.success('Staff updated');
-        if (newBank) await addStaffBank(partyOf(staff, editId), newBank);
+        if (newBank && !(await addStaffBank(partyOf(staff, editId), newBank))) { loadStaff(); return; }   // form stays open
       } else {
         await api.post('/api/salary-v2/staff', payload);
         toast.success('Staff created');
@@ -245,7 +249,7 @@ const StaffMasterPage = () => {
 
       {/* Staff Form Dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogContent data-testid="staff-form-dialog" className={`sm:max-w-lg ${FIT_DIALOG} [&>*]:min-w-0`} style={{ width: 'min(32rem, calc(100vw - 2rem))' }}>
           <DialogHeader><DialogTitle>{editId ? 'Edit Staff' : 'Add New Staff'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">

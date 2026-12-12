@@ -1,0 +1,23 @@
+{
+ "values": {
+  "site_id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+  "income_source": "Scrap Sale",
+  "received_from": "Sample kabadi",
+  "income_date": "2026-12-12",
+  "payment_mode": "both",
+  "cash_amount": 100,
+  "bank_amount": 50.5,
+  "bank_account_id": "655a7ef4-1c96-4f8e-9ea6-37d462d5d757",
+  "remarks": "Sample Jaanch"
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.0",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "preview": [],
+  "mode": "checks_only",
+  "note": "Sirf form ki jaanch hui. Website ke figure aur warning Save par aayenge."
+ }
+}

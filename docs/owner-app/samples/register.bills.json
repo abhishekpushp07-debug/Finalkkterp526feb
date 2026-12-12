@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.1.0",
+ "guide_version": "4.2.0",
  "report": {
   "id": "register.bills",
   "name": "Bills Register",
@@ -37,8 +37,8 @@
   "period": {
    "kind": "range",
    "from": "2026-04-01",
-   "to": "2026-12-11",
-   "text": "01 Apr 2026 to 11 Dec 2026"
+   "to": "2026-12-12",
+   "text": "01 Apr 2026 to 12 Dec 2026"
   },
   "choices": {}
  },
@@ -57,7 +57,7 @@
    "items": [
     {
      "label": "Count",
-     "value": 560,
+     "value": 562,
      "kind": "count",
      "tone": "navy",
      "sub": "",
@@ -65,7 +65,7 @@
     },
     {
      "label": "Total Amount",
-     "value": 11081582.73,
+     "value": 11083942.73,
      "kind": "money2",
      "tone": "teal",
      "sub": "",
@@ -73,7 +73,7 @@
     },
     {
      "label": "Unchecked",
-     "value": 539,
+     "value": 541,
      "kind": "count",
      "tone": "gold",
      "sub": "",
@@ -87,7 +87,7 @@
    "items": [
     {
      "label": "Invoice value",
-     "value": 11081582.73,
+     "value": 11083942.73,
      "kind": "money2",
      "tone": "navy",
      "sub": "",
@@ -103,7 +103,7 @@
     },
     {
      "label": "Outstanding",
-     "value": 11078981.73,
+     "value": 11081341.73,
      "kind": "money2",
      "tone": "blue",
      "sub": "",
@@ -111,7 +111,7 @@
     },
     {
      "label": "Payable now",
-     "value": 11072542.87,
+     "value": 11074902.87,
      "kind": "money2",
      "tone": "green",
      "sub": "",
@@ -138,7 +138,7 @@
   },
   {
    "type": "table",
-   "title": "Bills Register (560)",
+   "title": "Bills Register (562)",
    "columns": [
     {
      "key": "ref",
@@ -174,6 +174,42 @@
    ],
    "rows": [
     {
+     "ref": "BILL00579/2026-27",
+     "date": "2026-12-12",
+     "amount": 1180.0,
+     "party": "TEST Architect p2595290",
+     "site": "S1 Site 230741",
+     "type": "",
+     "bank": "",
+     "checking": "Unchecked",
+     "_open": {
+      "entry": {
+       "module": "bills",
+       "id": "d62cf03b-2c9d-4766-a598-a1b9778b66f7"
+      },
+      "path": "/entries/bills/d62cf03b-2c9d-4766-a598-a1b9778b66f7",
+      "title": "BILL00579/2026-27"
+     }
+    },
+    {
+     "ref": "BILL00580/2026-27",
+     "date": "2026-12-12",
+     "amount": 1180.0,
+     "party": "TEST Architect p2595290",
+     "site": "S1 Site 230741",
+     "type": "",
+     "bank": "",
+     "checking": "Unchecked",
+     "_open": {
+      "entry": {
+       "module": "bills",
+       "id": "0b85a080-ddd1-412a-bc5f-439cb9c73b2c"
+      },
+      "path": "/entries/bills/0b85a080-ddd1-412a-bc5f-439cb9c73b2c",
+      "title": "BILL00580/2026-27"
+     }
+    },
+    {
      "ref": "BILL00502/2026-27",
      "date": "2026-12-08",
      "amount": 14160.0,
@@ -190,42 +226,6 @@
       "path": "/entries/bills/fe515f3d-fb44-42b4-9cbc-95f3994237e9",
       "title": "BILL00502/2026-27"
      }
-    },
-    {
-     "ref": "BILL00400/2026-27",
-     "date": "2026-12-08",
-     "amount": 600.0,
-     "party": "Thekedar rb91262",
-     "site": "Lock Test Site",
-     "type": "",
-     "bank": "",
-     "checking": "Unchecked",
-     "_open": {
-      "entry": {
-       "module": "bills",
-       "id": "fcf8c2f6-d811-44f9-a6c2-6ba1b30dcdf6"
-      },
-      "path": "/entries/bills/fcf8c2f6-d811-44f9-a6c2-6ba1b30dcdf6",
-      "title": "BILL00400/2026-27"
-     }
-    },
-    {
-     "ref": "CH00346/2026-27",
-     "date": "2026-12-08",
-     "amount": 40.0,
-     "party": "TEST P2 Challan Supplier",
-     "site": "TEST P14 Archive Site",
-     "type": "",
-     "bank": "",
-     "checking": "Unchecked",
-     "_open": {
-      "entry": {
-       "module": "bills",
-       "id": "fa6e532f-c621-4c6c-9992-1dfb12468c19"
-      },
-      "path": "/entries/bills/fa6e532f-c621-4c6c-9992-1dfb12468c19",
-      "title": "CH00346/2026-27"
-     }
     }
    ],
    "total": null,
@@ -235,7 +235,7 @@
    "page": {
     "offset": 0,
     "limit": 3,
-    "total": 560,
+    "total": 562,
     "more": true,
     "search": ""
    }

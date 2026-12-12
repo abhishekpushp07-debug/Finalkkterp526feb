@@ -50,6 +50,21 @@ Light aur Dark, frosted glass, tone rang, Noto Sans, motion aur tez ke niyam, er
 
 Sirf do: **Draft** (band store, 20 tak, 7 din) aur **Theme** (Light / Dark). Baaki sab pehle jaisa sirf memory me (`05-APP-RULES.md` §7).
 
+## 9. Naye namoone (`samples/`, test company ke asli jawab)
+
+| File | Kya dikhata hai |
+|---|---|
+| `create.json` | Create suchi: 13 type, owner ke kram me |
+| `create.{type}.json` (13) | Har form ka dhaancha (`fields`, `photos`) — naye: `site-transfer`, `labour`, `trip`, `kiraya`, `fee`, `other-income` |
+| `create.{type}.jaanch.json` (naye 6) | `values` jo bheje gaye + Jaanch ka poora jawab (`mode: "trial"`, `preview` me website ke figure) |
+| `create.trip.jaanch-warning.json` | Dohra bhaada: `warning.code = "double_fare"`, `confirm_box` |
+| `create.other-income.jaanch-checks-only.json` | Owner ka switch chalu: `mode: "checks_only"`, `preview` khaali, `note` |
+| `create-only.labour.contractors.json`, `create-only.trip.services.json` | Create-only aadmi ki lists: sirf naam (`rate: null`) |
+| `version.json` | `guide_version: "4.2.0"` + `drafts` |
+| `checking-list*.json`, `checking-entry.json`, `entry.bills.json`, `photos.*.json` | `can_decide` card par, `read_only`, `pdfs` |
+
+Namoone website wale project me `backend/tests/owner_app_v4/guide_v42.py` se bante hain (sirf Jaanch, kuch save nahi hota).
+
 ## App Agent ka 4.2 kaam (4.1 bana chuke ho to)
 
 1. Create suchi me 13 tak type (koi naya screen code nahi — wahi `fields` wala form).
@@ -58,3 +73,8 @@ Sirf do: **Draft** (band store, 20 tak, 7 din) aur **Theme** (Light / Dark). Baa
 4. Checking card par `can_decide`; entry me `read_only`.
 5. Light / Dark roop, Settings ka switch, `10-LOOK.md` ke niyam.
 6. Error table: `409`, `423`, `503` (`05-APP-RULES.md` §4).
+
+## 4.2 ke baad ke chhote sudhaar (pipeline wahi `owner-app/v1`, app me koi naya kaam nahi)
+
+- **Save key dobara** (Create): wahi key + wahi `values` = wahi entry, chahe beech me supplier / item / site ka naam badla ho. Wahi key + alag `values` = `ok: false` ("This save key was already used for different values"), pehle jaisa.
+- **Checking photos**: sirf Checking haq wale aadmi ko photos tabhi milti hain jab usne pehle `POST /checking/{module}/{id}/open` se entry kholi ho. App pehle se kholne ke baad hi photos maangta hai, isliye app me badlav nahi.

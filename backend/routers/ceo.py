@@ -16,6 +16,14 @@ import asyncio
 
 from deps import db, require_ceo
 from rejected_rule import counted
+import emergency_lock
+
+# Owner rule (plan 12 Dec, Phase 2): a company under Emergency Lock shows only its name in the CEO panel: no figures, no lists.
+HIDDEN = {"figures_hidden": True}
+
+
+async def hidden(company_id: str) -> bool:
+    return await emergency_lock.is_locked(company_id)
 
 router = APIRouter(prefix="/api/ceo", tags=["CEO Control Center"])
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -116,6 +124,8 @@ async def ceo_overview(
             q["company_id"] = {"$in": list(filtered_ids)}
         return q
 
+    closed = await emergency_lock.locked_ids()
+
     # Parallel KPI aggregation (date + segment scoped)
     (
         companies,
@@ -154,7 +164,7 @@ async def ceo_overview(
             {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
         ]).to_list(200),
         db.expenses.aggregate(counted([
-            {"$match": _seg_match("expense_date")},
+            {"$match": {**_seg_match("expense_date"), **({"company_id": {"$in": list(filtered_ids - closed)}} if closed else {})}},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
         ])).to_list(1),
         db.govt_receipts.aggregate(counted([
@@ -167,6 +177,9 @@ async def ceo_overview(
             {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
         ]).to_list(200),
     )
+
+    bills_agg, payments_agg, challans_agg, govt_receipts_agg, salary_agg, ledger_agg = (
+        [r for r in rows if r["_id"] not in closed] for rows in (bills_agg, payments_agg, challans_agg, govt_receipts_agg, salary_agg, ledger_agg))
 
     # Build fast lookup maps
     bills_map    = {r["_id"]: r for r in bills_agg}
@@ -184,7 +197,7 @@ async def ceo_overview(
     seven_days_ago = (now_ist - timedelta(days=7)).strftime("%Y-%m-%d")
     active_7d = {r["_id"] for r in bills_agg if r.get("last_bill","") >= seven_days_ago}
     active_7d |= {r["_id"] for r in payments_agg}
-    churn_risk = len([c for c in real_companies if c["id"] not in active_7d])
+    churn_risk = len([c for c in real_companies if c["id"] not in active_7d and c["id"] not in closed])
 
     # Module adoption — companies using each module
     bill_cos       = {r["_id"] for r in bills_agg}
@@ -301,6 +314,7 @@ async def ceo_companies(
     now_ist = datetime.now(IST)
     today   = now_ist.date()
     cards   = []
+    closed  = await emergency_lock.locked_ids()
 
     for co in companies:
         cid  = co.get("id", "")
@@ -311,6 +325,11 @@ async def ceo_companies(
         if code in (None, "TEST", "SALTEST") and name == "None":
             continue
         if search and search.lower() not in name.lower() and search not in code:
+            continue
+        if cid in closed:
+            cards.append({"company_id": cid, "company_name": name, "company_code": code, "owner_name": "", "owner_phone": "", "created_at": "",
+                          "health_score": 0, "health_label": "", "last_active": None, "inactive_days": 0, "total_bills": 0, "bills_value": 0,
+                          "total_payments": 0, "payments_value": 0, "outstanding": 0, **HIDDEN})
             continue
 
         bm  = bills_map.get(cid, {})
@@ -461,6 +480,11 @@ async def ceo_company_kpis(
     now_ist = datetime.now(IST)
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
+    if await hidden(company_id):
+        co = await db.companies.find_one({"id": company_id}, {"_id": 0, "name": 1, "company_name": 1, "code": 1, "ceo_status": 1}) or {}
+        return {"company_id": company_id, "company_name": co.get("name") or co.get("company_name") or "", "company_code": co.get("code") or "",
+                "company_status": co.get("ceo_status") or "active", "period": {"from": _from, "to": _to}, "financials": {}, "masters": {},
+                "top_parties": [], **HIDDEN}
 
     bq = {"company_id": company_id, "bill_date": {"$gte": _from, "$lte": _to}}
     pq = {"company_id": company_id, "payment_date": {"$gte": _from, "$lte": _to}}
@@ -542,6 +566,8 @@ async def ceo_company_activity(
     ceo: dict   = Depends(require_ceo),
 ):
     """Recent activity timeline for a company."""
+    if await hidden(company_id):
+        return {"activities": [], **HIDDEN}
     activities = []
     for coll, date_field, label, amount_field in [
         ("bills",    "bill_date",    "Bill",    "grand_total"),
@@ -613,10 +639,11 @@ async def ceo_alerts(
         if not await db.cron_runs.find_one({"job": job, "status": "succeeded", "day": {"$gte": yesterday}}, {"_id": 1}):
             alerts.append({"company_id": None, "company_name": "Platform", "type": "night_job_missing", "severity": "high",
                            "message": f"{job} has not finished successfully since {yesterday}", "created_at": today})
+    closed = await emergency_lock.locked_ids()   # a locked company gives no activity alert (its figures are not shown)
     for co in companies:
         cid  = co.get("id","")
         name = co.get("name") or co.get("company_name") or "Unnamed"
-        if not name or name == "None": continue
+        if not name or name == "None" or cid in closed: continue
 
         bm = bills_map.get(cid, {})
         last_bill = bm.get("last","")
@@ -710,6 +737,8 @@ async def ceo_company_bills(
     ceo: dict = Depends(require_ceo),
 ):
     """CEO read-only bills drilldown for a company. Cursor paginated."""
+    if await hidden(company_id):
+        return {"bills": [], "next_cursor": {}, "total": 0, **HIDDEN}
     now_ist = datetime.now(IST)
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
@@ -742,6 +771,8 @@ async def ceo_company_payments(
     limit: int = 50, ceo: dict = Depends(require_ceo),
 ):
     """CEO read-only payments drilldown."""
+    if await hidden(company_id):
+        return {"payments": [], "total": 0, **HIDDEN}
     now_ist = datetime.now(IST)
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
@@ -761,6 +792,8 @@ async def ceo_company_challans(
     limit: int = 50, ceo: dict = Depends(require_ceo),
 ):
     """CEO read-only challans drilldown."""
+    if await hidden(company_id):
+        return {"challans": [], "total": 0, **HIDDEN}
     now_ist = datetime.now(IST)
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
@@ -780,6 +813,8 @@ async def ceo_company_expenses(
     limit: int = 50, ceo: dict = Depends(require_ceo),
 ):
     """CEO read-only expenses drilldown."""
+    if await hidden(company_id):
+        return {"expenses": [], "total": 0, **HIDDEN}
     now_ist = datetime.now(IST)
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
@@ -798,6 +833,8 @@ async def ceo_company_govt_receipts(
     limit: int = 50, ceo: dict = Depends(require_ceo),
 ):
     """CEO read-only govt receipts drilldown."""
+    if await hidden(company_id):
+        return {"receipts": [], "total": 0, **HIDDEN}
     now_ist = datetime.now(IST)
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
@@ -830,6 +867,8 @@ async def ceo_export_bills(
     ceo: dict = Depends(require_ceo),
 ):
     """CEO CSV export of all bills for a company (read-only)."""
+    if await hidden(company_id):
+        raise HTTPException(403, "Is company ke figures abhi nahi dikhte")
     now_ist = datetime.now(IST)
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")

@@ -39,7 +39,7 @@ FACTS = {
     "govt_receipts": (("Entry type", "_kind", "text"), ("Receipt no", "receipt_no", "text"), ("Receipt date", "receipt_date", "date"), ("Site", "site_name", "text"),
                       ("RA bill no", "ra_bill_no", "text"), ("Expected gross", "expected_amount", "money2"), ("Gross (govt bill)", "gross_amount", "money2"),
                       ("RA bill GST", "ra_bill_gst", "money2"), ("TDS cut", "tds_deduction", "money2"), ("GST TDS cut", "gst_deduction", "money2"),
-                      ("Retention (held by govt)", "retention_deduction", "money2"), ("Other deduction", "other_deduction", "money2"),
+                      ("Retention (held by govt)", "retention_deduction", "money2"), ("Roka hua paisa", "_held_kind", "text"), ("Other deduction", "other_deduction", "money2"),
                       ("Royalty / Seigniorage (in Other)", "seigniorage_fee", "money2"), ("Penalty / Time Extension (in Other)", "time_extension_charge", "money2"),
                       ("Labour Cess (in Other)", "labour_cess", "money2"), ("Mode", "_mode", "text"), ("Cheque / ref no", "cheque_no", "text"),
                       ("Received in bank", "bank_label", "text"), ("Cheque amount (to bank)", "net_amount", "money2")),
@@ -109,6 +109,7 @@ def shaped(module: str, entry: dict) -> dict:
     extra = {"payments": {"_kind": PAY_KIND.get(entry.get("payment_kind") or "payment"), "_payee": payee_text(payee) if payee else None, "_payee_note": payee.get("fallback"),
                           "_paid_from": " — ".join(x for x in ("Cash", entry.get("cash_wallet_name") or entry.get("wallet_name")) if x) if entry.get("is_cash") else bank},
              "govt_receipts": {"_kind": RECEIPT_KIND.get(entry.get("record_type") or "original", "Govt receipt"),
+                               "_held_kind": "Security Deposit" if entry.get("retention_kind") == "security" else None,
                                "_mode": "NEFT / RTGS" if entry.get("payment_mode") == "neft" else "Cheque"},
              "bills": {"_challans": ", ".join(str(r.get("company_challan_no") or r.get("challan_no") or "") for r in entry.get("challan_refs") or []) or None}}
     return {**entry, **extra.get(module, {})}
@@ -131,10 +132,21 @@ def facts(module: str, entry: dict, website_fields: list) -> list[dict]:
     return out
 
 
+def row(item, amount, quantity=None, unit=None, rate=None) -> dict:
+    return {"item": item, "quantity": quantity, "unit": unit, "rate": rate, "amount": amount}
+
+
 def lines_of(module: str, entry: dict, website_lines: list) -> list[dict]:
     if module == "payments":   # the website's "Against Bills"
-        return [{"item": b.get("bill_no") or b.get("bill_id"), "quantity": None, "unit": None, "rate": None, "amount": b.get("amount")}
-                for b in entry.get("bill_references") or []]
+        return [row(b.get("bill_no") or b.get("bill_id"), b.get("amount")) for b in entry.get("bill_references") or []]
+    if module == "salary_slips":   # R-BUG-356: each named earning, then each deduction (minus), as on the website's slip
+        return [*(row(e.get("name"), e.get("amount")) for e in entry.get("earnings") or []),
+                *(row(f"{d.get('name')} (kata)", -(d.get("amount") or 0)) for d in entry.get("deductions") or [])]
+    if module in REGISTER_LINES and not website_lines:   # R-BUG-360: the register's own saved lines and cuts (its own website page)
+        rows = [*(entry.get("lines") or []), *(entry.get("attendance") or []), *(entry.get("work") or [])]
+        return [*(row(" · ".join(x for x in (ln.get("item_name"), ln.get("day_label")) if x), ln.get("amount"), ln.get("quantity", ln.get("count")),
+                      ln.get("unit"), ln.get("rate")) for ln in rows),
+                *(row(f"{c.get('label')} (kata)", -(c.get("amount") or 0)) for c in entry.get("cuts") or [])]
     return [{"item": ln.get("item_name") or ln.get("description"), "quantity": ln.get("quantity"), "unit": ln.get("unit"), "rate": ln.get("rate"),
              "amount": ln.get("total_amount") or ln.get("amount")} for ln in entry.get("line_items") or website_lines or []]
 
@@ -145,11 +157,24 @@ PAGES = {"bills": "/api/bills/{}", "challans": "/api/challans/{}", "payments": "
          "govt_receipts": "/api/govt-receipts/{}", "site_transfers_v2": "/api/site-transfers/{}", "labour_register": "/api/labour-register/entries/{}",
          "trip_register": "/api/trip-register/entries/{}", "kiraya_register": "/api/kiraya-register/entries/{}",
          "other_income": "/api/other-income/entries/{}", **OWN_PAGE}
-# An own page without the checker window's rows: the website Other Income page's own boxes.
+# An own page without the checker window's rows: that website page's own boxes (R-BUG-360: Trip, Kiraya, Labour, Site transfer too).
+REG = (("Entry no", "entry_no", "text"), ("Date", "entry_date", "date"), ("Site", "site_name", "text"))
 PAGE_FACTS = {"other_income": (("Entry no", "entry_no", "text"), ("Date", "income_date", "date"), ("Site", "site_name", "text"),
                                ("Source", "income_source", "text"), ("Kisse mila", "received_from", "text"), ("Mode", "payment_mode", "text"),
                                ("Cash", "cash_amount", "money2"), ("Bank", "bank_amount", "money2"), ("Bank account", "bank_account_name", "text"),
-                               ("Refund FY", "refund_fy", "text"), ("Kul income", "total_amount", "money2"))}
+                               ("Refund FY", "refund_fy", "text"), ("Kul income", "total_amount", "money2")),
+              "trip_register": (*REG, ("Transporter", "party_name", "text"), ("Vehicle no", "vehicle_no", "text"), ("Kahan se", "from_place", "text"),
+                                ("Kahan tak", "to_place", "text"), ("Maal", "material", "text"), ("Supplier challan no", "supplier_challan_no", "text"),
+                                ("Gross", "gross_amount", "money2"), ("Kata", "cut_amount", "money2"), ("Total", "total_amount", "money2")),
+              "kiraya_register": (*REG, ("Party", "party_name", "text"), ("Machine / gaadi", "thing_no", "text"), ("Meter shuru", "meter_start", "number"),
+                                  ("Meter band", "meter_end", "number"), ("Meter chala", "meter_used", "number"), ("Gross", "gross_amount", "money2"),
+                                  ("Kata", "cut_amount", "money2"), ("Total", "total_amount", "money2")),
+              "labour_register": (*REG, ("Contractor", "party_name", "text"), ("Hisaab", "charge_on", "text"), ("Deal part", "deal_part_name", "text"),
+                                  ("Total", "total_amount", "money2")),
+              "site_transfers_v2": (("Transfer no", "transfer_no", "text"), ("Date", "transfer_date", "date"), ("Kis site se", "source_site_name", "text"),
+                                    ("Kis site ko", "destination_site_name", "text"), ("Vehicle no", "vehicle_no", "text"), ("Status", "status", "text"),
+                                    ("Total", "total_amount", "money2"))}
+REGISTER_LINES = ("trip_register", "kiraya_register", "labour_register")
 
 
 async def entry(reader, user: dict, module: str, entry_id: str) -> dict:

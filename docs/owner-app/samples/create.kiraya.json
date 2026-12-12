@@ -1,0 +1,152 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.2.0",
+ "key": "kiraya",
+ "name": "Kiraya (istemal)",
+ "about": "Machine, gaadi, shuttering ka kiraya: istemal ke hisaab se, meter ke saath.",
+ "website": "/kiraya-register",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "kiraya_register"
+ },
+ "fields": [
+  {
+   "key": "entry_date",
+   "label": "Tareekh",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "party_id",
+   "label": "Kiraya party",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "parties"
+  },
+  {
+   "key": "thing_no",
+   "label": "Machine / gaadi no",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "meter_start",
+   "label": "Meter shuru (optional)",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "meter_end",
+   "label": "Meter band",
+   "kind": "number",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "meter_in_line",
+   "label": "Meter ki ginti pehli line ki matra me (website ka 'Matra me bharo')",
+   "kind": "flag",
+   "required": false,
+   "about": "",
+   "default": false
+  },
+  {
+   "key": "lines",
+   "label": "Lines (rate list ki service × matra)",
+   "kind": "lines",
+   "required": true,
+   "about": "",
+   "default": null,
+   "columns": [
+    {
+     "key": "item_id",
+     "label": "Service (rate list se)",
+     "kind": "option",
+     "required": true,
+     "about": "",
+     "default": null,
+     "option": "services"
+    },
+    {
+     "key": "unit",
+     "label": "Unit (khaali = rate list ki unit)",
+     "kind": "text",
+     "required": false,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "quantity",
+     "label": "Matra",
+     "kind": "number",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "rate",
+     "label": "Rate (khaali = rate list ka)",
+     "kind": "money",
+     "required": false,
+     "about": "",
+     "default": null
+    }
+   ],
+   "most": 50
+  },
+  {
+   "key": "cuts",
+   "label": "Katauti (diesel / maal humne diya, nuksaan)",
+   "kind": "lines",
+   "required": false,
+   "about": "",
+   "default": null,
+   "columns": [
+    {
+     "key": "label",
+     "label": "Katauti kis cheez ki",
+     "kind": "text",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "amount",
+     "label": "Rakam",
+     "kind": "money",
+     "required": true,
+     "about": "",
+     "default": null
+    }
+   ],
+   "most": 20
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

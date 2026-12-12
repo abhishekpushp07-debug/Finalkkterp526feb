@@ -107,8 +107,12 @@ class Desk:
         self.own_state = (tax.state_of(self.own["gstin"]) or (None, None))[0]
         self.register = [self.invoice(r) for r in self.rows["bills"]]
         banked = lambda keys: money(sum(r["amount"] for key in keys for r in self.rows[key] if r["mode"] == BANK))  # noqa: E731
-        # True only when every bank entry of the period is in this book and the totals are the Bank Book's own.
-        self.bank_tie = bool(self.check["matches"]) and abs(banked(PAID) - self.check["paid"]) < 0.01 and abs(banked(("govt", "received")) - self.check["received"]) < 0.01
+        # Owner rule (plan 12 Dec, Phase 2): P2 money received in a bank account (bank / UPI) is not in Audit, but it is in the Bank Book:
+        # the check counts it apart and says so, instead of losing the Bank Book check line.
+        self.p2_bank = money(sum(r["amount"] for r in data.get("p2") or [] if r.get("kind") == "P2 money received" and r.get("bank_id")))
+        # True only when every bank entry of the period is in this book (or is that P2 money) and the totals are the Bank Book's own.
+        self.bank_tie = bool(self.check["matches"]) and abs(banked(PAID) - self.check["paid"]) < 0.01 \
+            and abs(banked(("govt", "received")) + self.p2_bank - self.check["received"]) < 0.01
         return self
 
     async def load_parties(self, ids):
@@ -267,10 +271,22 @@ def summary(d):
         b.columns("Month by month", [b.fmt(m, "month") for m in months], [("Bills with GST", [x["bills"] for x in table]), ("Party payments", [x["parties"] for x in table]),
                                                                          ("Govt net received", [x["net"] for x in table])]),
         b.table("Month-wise summary", cols, table, total={"month": "", **sums(table, [c["key"] for c in cols[1:]])}),
-        b.facts([*([("Bank Book check", "Every bank entry of the period is in this book; the totals match the Bank Book")] if d.bank_tie else []),
+        b.facts([*bank_facts(d),
                  ("Company GSTIN", " · ".join(x for x in (d.own["gstin"], d.own["state"]) if x) or "Not saved")], "Checks"),
         fix and b.heading("To put right"), fix and b.bullets(fix),
     ])
+
+
+def bank_facts(d):
+    """The Bank Book check line(s): shown only when the bank totals tie; P2 bank / UPI money (not in Audit) is named apart."""
+    if not d.bank_tie:
+        return []
+    line = "Every bank entry of the period is in this book; the totals match the Bank Book"
+    if not d.p2_bank:
+        return [("Bank Book check", line)]
+    return [("Bank Book check", f"{line} (with the P2 money received in bank below)"),
+            ("P2 money received in bank", (f"{b.fmt(d.p2_bank, 'money', 'exact')} came into bank as P2 collections (bank / UPI). P2 money is not in Audit, "
+                                           "so it is not in this book's heads; the Bank Book has it."))]
 
 
 def gst_register(d):
@@ -572,7 +588,7 @@ def bank(d):
                 total={"section": "Total", **sums(out, ["entries", "amount"])}),
         b.table("Received in bank, by head", [b.col("section", "Head"), b.col("entries", "Entries", "count"), b.col("amount", "Amount", R)], come,
                 total={"section": "Total", **sums(come, ["entries", "amount"])}),
-        d.bank_tie and b.facts([("Bank Book check", "Every bank entry of the period is in this book; the totals match the Bank Book")]),
+        d.bank_tie and b.facts(bank_facts(d)),
     ])
 
 

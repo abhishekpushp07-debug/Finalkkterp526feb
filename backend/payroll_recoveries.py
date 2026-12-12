@@ -65,9 +65,25 @@ async def prepare_recoveries(user, staff, amount, effective_date):
     return planned
 
 
+async def recovery_day(cid, slip):
+    """Phase 2 (R-BUG-355): a slip made again after a cancel books its recovery on the day the cancelled slip's recovery was given back, when
+    that is after the month end, so no month ever shows the old and the new recovery together (each month-end balance stays true)."""
+    day = slip["salary_date"]
+    if not slip.get("made_again_from"):
+        return day
+    from rejected_rule import counting
+    rows = db.staff_advance_settlements
+    old = [r["id"] for r in await rows.find({"company_id": cid, "salary_slip_id": slip["made_again_from"], "settlement_type": "salary_recovery"},
+                                            {"_id": 0, "id": 1}).to_list(200)]
+    back = await rows.find_one(counting({"company_id": cid, "reverses_settlement_id": {"$in": old}}), {"_id": 0, "settlement_date": 1},
+                               sort=[("settlement_date", -1)]) if old else None
+    return max(day, back["settlement_date"]) if back else day
+
+
 async def apply_recoveries(user, slip, planned):
+    day = await recovery_day(user["company_id"], slip) if planned else slip["salary_date"]
     for advance, amount in planned:
-        await record_settlement(user, advance, amount, slip["salary_date"], "salary_recovery",
+        await record_settlement(user, advance, amount, day, "salary_recovery",
             slip_id=slip["id"], remarks=f"Payroll recovery {slip['month']}")
 
 

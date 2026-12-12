@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.1.0",
+ "guide_version": "4.2.0",
  "types": [
   {
    "key": "challan",
@@ -36,6 +36,36 @@
    "key": "p2-receipt",
    "name": "P2 Receipt",
    "about": "Chalu P2 deal par aaya paisa."
+  },
+  {
+   "key": "site-transfer",
+   "name": "Site Transfer",
+   "about": "Ek site se doosri site maal bhejne ki request (stock dispatch par hilta hai)."
+  },
+  {
+   "key": "labour",
+   "name": "Labour entry (haazri)",
+   "about": "Thekedar ki haazri aur kaam: rate list ya deal ke hisaab se."
+  },
+  {
+   "key": "trip",
+   "name": "Trip",
+   "about": "Transporter ki gaadi ka bhaada: har trip, rate list se, katauti ke saath."
+  },
+  {
+   "key": "kiraya",
+   "name": "Kiraya (istemal)",
+   "about": "Machine, gaadi, shuttering ka kiraya: istemal ke hisaab se, meter ke saath."
+  },
+  {
+   "key": "fee",
+   "name": "Fee entry",
+   "about": "Consultant / architect ki fees: yahi entry uska bill hai."
+  },
+  {
+   "key": "other-income",
+   "name": "Other Income",
+   "about": "Doosre source se aaya paisa: kiraya, byaaj, scrap, refund."
   }
  ]
 }

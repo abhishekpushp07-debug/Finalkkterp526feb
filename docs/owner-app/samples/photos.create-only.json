@@ -1,9 +1,10 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.1.0",
+ "guide_version": "4.2.0",
  "module": "challans",
  "entry_id": "56639853-c842-4d0a-b4e3-72786627459f",
  "count": 10,
+ "pdfs": 1,
  "most": 10,
  "all": false,
  "can_add": false,

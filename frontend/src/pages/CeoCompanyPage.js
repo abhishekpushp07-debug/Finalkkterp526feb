@@ -304,12 +304,12 @@ const CeoCompanyPage = () => {
 
         {/* Action buttons */}
         <div style={{ display:'flex',gap:7,flexWrap:'wrap' }}>
-          <button onClick={exportBills}
+          {!kpis?.figures_hidden && <button onClick={exportBills} data-testid="ceo-export-bills-btn"
             style={{ display:'flex',alignItems:'center',gap:5,padding:'6px 12px',borderRadius:7,
               border:`1px solid ${C.border}`,background:'transparent',fontSize:11,fontWeight:600,
               color:C.blue,cursor:'pointer' }}>
             <Download style={{ width:12,height:12 }}/>Export Bills
-          </button>
+          </button>}
           <button onClick={() => setModal('revoke-sessions')}
             style={{ display:'flex',alignItems:'center',gap:5,padding:'6px 12px',borderRadius:7,
               border:`1px solid rgba(10,132,255,0.3)`,background:'rgba(10,132,255,0.06)',
@@ -378,6 +378,12 @@ const CeoCompanyPage = () => {
             </div>
           </div>
 
+          {/* Owner rule (Phase 2): a company whose figures are hidden shows its name only */}
+          {kpis?.figures_hidden ? (
+            <p data-testid="ceo-company-figures-hidden" style={{ fontSize:12,color:C.textMuted,background:C.bgCard,borderRadius:10,padding:'16px',border:`1px solid ${C.border}` }}>
+              Figures abhi nahi dikhte
+            </p>
+          ) : (<>
           {/* Tabs */}
           <div style={{ display:'flex',gap:0,marginBottom:20,background:C.bgCard,
             borderRadius:10,border:`1px solid ${C.border}`,overflowX:'auto' }}>
@@ -515,6 +521,7 @@ const CeoCompanyPage = () => {
               })}
             </div>
           )}
+          </>)}
           <div style={{ paddingBottom:40 }}/>
         </>
       )}

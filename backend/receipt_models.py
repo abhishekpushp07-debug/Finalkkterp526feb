@@ -50,6 +50,7 @@ class GovtReceiptRequest(ReceiptInput):
     other_treatment: Literal["expense"] = "expense"
     retention_basis: Literal["deferred"] = "deferred"
     retention_due_date: Optional[str] = Field(None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")  # blank = the site's date
+    retention_kind: Optional[Literal["security"]] = None   # R-BUG-150: the held money is a Security Deposit (own Tally ledger); blank = retention
     payment_mode: Literal["cheque", "neft"] = "cheque"
     cheque_no: Optional[str] = Field(None, max_length=150)
     bank_account_id: Optional[str] = None

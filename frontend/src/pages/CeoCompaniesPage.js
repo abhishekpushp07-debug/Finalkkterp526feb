@@ -22,8 +22,18 @@ const HealthDot = ({ label, score }) => {
   );
 };
 
+// Owner rule (Phase 2): a company whose figures are hidden shows its name and code only.
+const NameOnlyCard = ({ company }) => (
+  <div data-testid={`company-card-${company.company_id}`} style={{ borderRadius:10,padding:'16px',background:C.bgCard,border:`1px solid ${C.border}` }}>
+    <p style={{ fontSize:14,fontWeight:800,color:C.text,margin:'0 0 5px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{company.company_name}</p>
+    <p style={{ fontSize:10,color:C.textMuted,margin:0,fontFamily:'monospace' }}>{company.company_code ? `#${company.company_code}` : '—'}</p>
+    <p data-testid={`company-card-hidden-${company.company_id}`} style={{ fontSize:10,color:C.textMuted,margin:'12px 0 0' }}>Figures abhi nahi dikhte</p>
+  </div>
+);
+
 const CompanyCard = ({ company, onClick }) => {
   const outstanding = company.outstanding || 0;
+  if (company.figures_hidden) return <NameOnlyCard company={company} />;
   return (
     <div onClick={() => onClick(company.company_id)}
       data-testid={`company-card-${company.company_id}`}

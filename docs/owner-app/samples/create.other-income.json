@@ -1,0 +1,208 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.2.0",
+ "key": "other-income",
+ "name": "Other Income",
+ "about": "Doosre source se aaya paisa: kiraya, byaaj, scrap, refund.",
+ "website": "/other-income",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "other_income"
+ },
+ "fields": [
+  {
+   "key": "company_level",
+   "label": "Company ki income (kisi site ki nahi)",
+   "kind": "flag",
+   "required": false,
+   "about": "Sirf poori company dekhne wale; tab site nahi chunte",
+   "default": false
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": false,
+   "about": "Site chuniye, ya upar Company",
+   "default": null,
+   "list": "sites",
+   "when": {
+    "field": "company_level",
+    "not_in": [
+     true
+    ]
+   }
+  },
+  {
+   "key": "income_source",
+   "label": "Source",
+   "kind": "choice",
+   "required": true,
+   "about": "",
+   "default": "Service Income",
+   "choices": [
+    {
+     "id": "Service Income",
+     "name": "Service Income"
+    },
+    {
+     "id": "Rental Income",
+     "name": "Rental Income"
+    },
+    {
+     "id": "Interest Income",
+     "name": "Interest Income"
+    },
+    {
+     "id": "Consultation",
+     "name": "Consultation"
+    },
+    {
+     "id": "Commission Received",
+     "name": "Commission Received"
+    },
+    {
+     "id": "Dividend",
+     "name": "Dividend"
+    },
+    {
+     "id": "Scrap Sale",
+     "name": "Scrap Sale"
+    },
+    {
+     "id": "Staff ne salary lautayi",
+     "name": "Staff ne salary lautayi"
+    },
+    {
+     "id": "Income Tax Refund",
+     "name": "Income Tax Refund"
+    },
+    {
+     "id": "GST Refund",
+     "name": "GST Refund"
+    },
+    {
+     "id": "Other",
+     "name": "Other"
+    }
+   ]
+  },
+  {
+   "key": "refund_fy",
+   "label": "Refund kis FY ka",
+   "kind": "option",
+   "required": false,
+   "about": "",
+   "default": null,
+   "option": "refund_years",
+   "when": {
+    "field": "income_source",
+    "in": [
+     "Income Tax Refund",
+     "GST Refund"
+    ]
+   }
+  },
+  {
+   "key": "received_from",
+   "label": "Received from (kisse mila)",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "income_date",
+   "label": "Date",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "payment_mode",
+   "label": "Payment mode",
+   "kind": "choice",
+   "required": true,
+   "about": "",
+   "default": "cash",
+   "choices": [
+    {
+     "id": "cash",
+     "name": "Cash"
+    },
+    {
+     "id": "bank",
+     "name": "Bank"
+    },
+    {
+     "id": "both",
+     "name": "Cash + Bank"
+    }
+   ]
+  },
+  {
+   "key": "cash_amount",
+   "label": "Cash amount",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "payment_mode",
+    "in": [
+     "cash",
+     "both"
+    ]
+   }
+  },
+  {
+   "key": "bank_amount",
+   "label": "Bank amount",
+   "kind": "money",
+   "required": false,
+   "about": "",
+   "default": null,
+   "when": {
+    "field": "payment_mode",
+    "in": [
+     "bank",
+     "both"
+    ]
+   }
+  },
+  {
+   "key": "bank_account_id",
+   "label": "Kis company bank me aaya",
+   "kind": "option",
+   "required": false,
+   "about": "",
+   "default": null,
+   "option": "banks",
+   "when": {
+    "field": "payment_mode",
+    "in": [
+     "bank",
+     "both"
+    ]
+   }
+  },
+  {
+   "key": "reference_no",
+   "label": "Reference no",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

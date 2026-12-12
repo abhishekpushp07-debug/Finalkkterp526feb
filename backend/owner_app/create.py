@@ -2,6 +2,8 @@
 required, the rules), checks it with the website form's own words, shows the website's own figures before saving ("Jaanch": the save runs
 through the website's own path and is undone), and saves through the website's own path with the app's save key (sent again = the same one
 entry). New entries go to Checking as Unchecked, like on the website; their history says "App se"."""
+import hashlib
+import json
 import re
 import secrets
 
@@ -229,6 +231,12 @@ async def save(reader, user, key, values, save_key):
     form = find(user, key)
     if not save_key or not KEY.match(save_key):
         raise HTTPException(400, "Idempotency-Key header: one new key per filled form (8-100 letters / digits), sent again unchanged on a retry")
+    command, sent = command_of(user, form, f"app:{key}:{save_key}"), digest(values)
+    done = await replay(user, command, sent)
+    if done == DIFFERENT:
+        return {"ok": False, "errors": [DIFFERENT]}   # the same answer the website's own check gives
+    if done:
+        return answer(form, key, done)
     try:
         body, errors, values = await prepare(reader, user, form, values)
     except Warn as warned:
@@ -240,9 +248,45 @@ async def save(reader, user, key, values, save_key):
         out = refusal(response)
         out.pop("preview", None)
         return out
-    entry_id, number = form["entry"](response.json())
+    await raw_db().business_commands.update_one({"_id": command, "company_id": user["company_id"], "state": "succeeded"},
+                                                {"$set": {"app_values": sent}})
+    return answer(form, key, response.json())
+
+
+def answer(form, key, result):
+    entry_id, number = form["entry"](result)
     return {"ok": True, "entry": {"type": key, "id": entry_id, "number": number, "module": form["module"], "checking": "unchecked"},
             "message": f"Entry ban gayi, Checking me gayi: {number}"}
+
+
+DIFFERENT = "This save key was already used for different values"
+
+
+def raw_db():
+    from deps import raw_db as db
+    return db
+
+
+def command_of(user, form, app_key):
+    """The website's own command id for this save (business_commands.service: company, person, method, path, key)."""
+    return hashlib.sha256(f"{user['company_id']}:{user['id']}:POST:{form['path']}:{app_key}".encode()).hexdigest()
+
+
+def digest(values):
+    return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()
+
+
+async def replay(user, command, sent):
+    """R-BUG-354: a save key the website already answered for these same app values gives that same entry before the body is built again,
+    so a supplier, item or site renamed since never turns the retry into "different values". Other values with that key: 409, as before.
+    A save still running: 423 (send the same key again)."""
+    prior = await raw_db().business_commands.find_one({"_id": command, "company_id": user["company_id"]},
+                                                      {"_id": 0, "state": 1, "result": 1, "app_values": 1})
+    if not prior or prior.get("state") == "rolled_back" or (prior.get("state") == "succeeded" and not prior.get("app_values")):
+        return None   # a new key, an undone save, or a save made before this rule (the website's own check decides)
+    if prior.get("state") != "succeeded":
+        raise HTTPException(423, "This save is still pending or requires recovery; do not create a duplicate", headers={"Retry-After": "2"})
+    return DIFFERENT if prior["app_values"] != sent else prior["result"]
 
 
 def doc(saved, collection, new=True):

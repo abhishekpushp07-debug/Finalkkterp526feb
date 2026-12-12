@@ -1,13 +1,13 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.1.0",
+ "guide_version": "4.2.0",
  "module": "bills",
- "id": "fe515f3d-fb44-42b4-9cbc-95f3994237e9",
- "date": "2026-12-08",
+ "id": "d62cf03b-2c9d-4766-a598-a1b9778b66f7",
+ "date": "2026-12-12",
  "facts": [
   {
    "label": "Bill no",
-   "value": "BILL00502/2026-27",
+   "value": "BILL00579/2026-27",
    "kind": "text"
   },
   {
@@ -17,12 +17,12 @@
   },
   {
    "label": "Bill date",
-   "value": "2026-12-08",
+   "value": "2026-12-12",
    "kind": "date"
   },
   {
    "label": "Site",
-   "value": "S1 Site",
+   "value": "S1 Site 230741",
    "kind": "text"
   },
   {
@@ -32,18 +32,18 @@
   },
   {
    "label": "Subtotal",
-   "value": 12000.0,
+   "value": 1000.0,
    "kind": "money2"
   },
   "... 7 more"
  ],
  "lines": [
   {
-   "item": "TEST UI t1i434 PMC retainer · Dec 2026",
+   "item": "TEST dec12c visit",
    "quantity": 1.0,
-   "unit": "mahina",
-   "rate": 12000.0,
-   "amount": 12000.0
+   "unit": "fees",
+   "rate": 1000.0,
+   "amount": 1000.0
   }
  ],
  "edits": [],
@@ -53,9 +53,9 @@
  "review": null,
  "website": {
   "bill": {
-   "id": "fe515f3d-fb44-42b4-9cbc-95f3994237e9",
-   "bill_date": "2026-12-08",
-   "due_date": "2026-12-08",
+   "id": "d62cf03b-2c9d-4766-a598-a1b9778b66f7",
+   "bill_date": "2026-12-12",
+   "due_date": "2026-12-12",
    "bill_type": "test_p25_consultant_bill",
    "source_challan_id": null,
    "document_type": "external_purchase",
@@ -67,54 +67,71 @@
    "other_charge": 0.0,
    "rounding_adjustment": 0.0,
    "supplier_invoice_no": null,
-   "attachments": [],
+   "attachments": [
+    {
+     "id": "999b24d9-3add-40db-9672-53c23a43d679",
+     "filename": "999b24d9-3add-40db-9672-53c23a43d679.png",
+     "original_name": "test-dec12c-fee.png",
+     "kind": "photo",
+     "content_type": "image/png",
+     "size": 95,
+     "sha256": "5c309a7564b1054bbde366e761f3abf837948fa494c9437e44e362174e441d6f",
+     "has_thumb": true,
+     "width": 32,
+     "height": 24,
+     "path": "/uploads/c3e85d16-fede-4ce2-ab36-468fde877400/999b24d9-3add-40db-9672-53c23a43d679.png",
+     "uploaded_by": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+     "uploaded_by_name": "TEST v42 Create Only Six",
+     "uploaded_at": "2026-12-12T05:07:49.684815+00:00"
+    }
+   ],
    "challan_refs": [],
    "checked_status": "unchecked",
-   "physical_receipt_date": "2026-12-08",
-   "created_by": "system",
-   "created_by_name": "Apne aap (agreement)",
-   "created_at": "2026-12-08T02:12:43.691955+00:00",
-   "updated_at": "2026-12-08T02:12:43.691955+00:00",
+   "physical_receipt_date": "2026-12-12",
+   "created_by": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "created_by_name": "TEST v42 Create Only Six",
+   "created_at": "2026-12-12T05:07:49.464765+00:00",
+   "updated_at": "2026-12-12T05:07:49.464765+00:00",
    "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
-   "site_id": "19d839b6-160b-4059-a39b-fbf5d0488528",
-   "project_id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "source": "fee_entry",
+   "site_id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+   "project_id": "f5a81cbf-1c34-4f0d-a64b-e3c1d70434b5",
    "party_id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
    "party_type": "test_p25_consultant",
-   "source": "agreement",
-   "agreement_id": "9bc05ebd-915e-44a8-b555-cba33de7fc48",
-   "agreement_no": "FA00004/2026-27",
-   "agreement_month": "2026-12",
-   "agreement_model": "fees",
-   "remarks": "Fee agreement FA00004/2026-27: TEST UI t1i434 PMC retainer · Dec 2026",
+   "fee_work": "TEST dec12c visit",
+   "fee_tds_percent": 10.0,
+   "fee_tds_expected": 100.0,
+   "remarks": "TEST dec12c fee",
    "line_items": [
     {
      "item_id": null,
-     "item_name": "TEST UI t1i434 PMC retainer · Dec 2026",
-     "unit": "mahina",
-     "rate": 12000.0,
+     "item_name": "TEST dec12c visit",
+     "unit": "fees",
+     "rate": 1000.0,
      "quantity": 1.0,
-     "amount": 12000.0,
-     "description": "Fee agreement",
+     "amount": 1000.0,
+     "description": "Fee entry",
      "tax_percent": 0.0,
      "tax_amount": 0.0,
-     "total_amount": 12000.0,
+     "total_amount": 1000.0,
      "track_inventory": false
     }
    ],
-   "subtotal": 12000.0,
-   "total_amount": 12000.0,
+   "subtotal": 1000.0,
+   "total_amount": 1000.0,
    "gst_percent": 18.0,
-   "gst_amount": 2160.0,
-   "tax_amount": 2160.0,
-   "grand_total": 14160.0,
+   "gst_amount": 180.0,
+   "tax_amount": 180.0,
+   "grand_total": 1180.0,
    "is_audit": true,
-   "bill_no": "BILL00502/2026-27",
-   "site_name": "S1 Site",
+   "bill_no": "BILL00579/2026-27",
+   "site_name": "S1 Site 230741",
    "party_name": "TEST Architect p2595290",
    "company_challan_nos": "",
    "system_challan_nos": "",
    "vehicle_nos": ""
   }
  },
- "photos": "/checking/bills/fe515f3d-fb44-42b4-9cbc-95f3994237e9/photos"
+ "read_only": false,
+ "photos": "/checking/bills/d62cf03b-2c9d-4766-a598-a1b9778b66f7/photos"
 }

@@ -21356,5 +21356,54 @@
     "owner": "StaffMasterPage",
     "line": 257,
     "code": "onChange={e => setForm(f => ({ ...f, advance_recovery_monthly: e.target.value }))}"
+  },
+  "components/RemittanceCancel.jsx:RemittanceCancel:Button:70c215adafb1": {
+    "permission": "operations.supplier_settlements.edit",
+    "file": "components/RemittanceCancel.jsx",
+    "owner": "RemittanceCancel",
+    "line": 30,
+    "code": "onClick={openCancel}"
+  },
+  "components/RemittanceCancel.jsx:RemittanceCancel:form:1bcb5b48a359": {
+    "permission": "operations.supplier_settlements.edit",
+    "file": "components/RemittanceCancel.jsx",
+    "owner": "RemittanceCancel",
+    "line": 33,
+    "code": "onSubmit={cancelDeposit}"
+  },
+  "components/RemittanceCancel.jsx:RemittanceCancel:Input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/RemittanceCancel.jsx",
+    "owner": "RemittanceCancel",
+    "line": 35,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/RemittanceCancel.jsx:RemittanceCancel:Button:cfeec55afc3b": {
+    "action": "local",
+    "file": "components/RemittanceCancel.jsx",
+    "owner": "RemittanceCancel",
+    "line": 37,
+    "code": "onClick={() => setOpen(false)}"
+  },
+  "components/RemittanceCancel.jsx:RemittanceCancel:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/RemittanceCancel.jsx",
+    "owner": "RemittanceCancel",
+    "line": 37,
+    "code": "SUBMIT"
+  },
+  "components/salary/MissingSlipsBanner.jsx:NoJoiningLine:button:c8513492e6c9": {
+    "action": "local",
+    "file": "components/salary/MissingSlipsBanner.jsx",
+    "owner": "NoJoiningLine",
+    "line": 15,
+    "code": "onClick={() => setAll(v => !v)}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:input:22ee8d4bc552": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 247,
+    "code": "onChange={e => setFormData(f => ({ ...f, retention_kind: e.target.checked ? 'security' : '' }))}"
   }
 }

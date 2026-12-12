@@ -99,7 +99,7 @@ def card_check(report_id):
                ch("Entries on the pipeline = entries on the website", table["page"]["total"] if table else 0, len(rows)),
                *[ch(f"{label}: pipeline = website", rk.shown(section, label), s[key]) for key, label, *_ in tiles if key in s]]
         if table:
-            out += [rk.rows_check("Entries", table, [rk.card_line(kind, r) for r in rows]), rk.core_check("Entries", table, rows, [("amount", rk.card_money(kind))])]
+            out += [rk.rows_check("Entries", table, [rk.card_line(kind, r) for r in rows]), rk.core_check("Entries", table, rows, rk.core_pairs(kind))]
         if kind == "payments" and s.get("by_bank"):
             out.append(ch("Bank-wise Net added = Net paid", kit.paise_sum(s["by_bank"], "amount"), s["net_paid_amount"]))
         return out

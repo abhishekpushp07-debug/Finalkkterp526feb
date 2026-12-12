@@ -4,11 +4,21 @@ import { toast } from 'sonner';
 import { Button } from '../ui/button';
 
 // Plan 12 Dec A4: staff without a joining date count from the month they were added; the owner is told so he can fill the date.
-const NoJoiningLine = ({ info }) => (
-  <p className="mt-1 text-xs text-amber-800" data-testid="salary-no-joining">
-    {info.no_joining} staff ki joining date nahi hai ({info.no_joining_names.join(', ')}{info.no_joining > info.no_joining_names.length ? ' …' : ''}): unki slip us mahine se banti hai jab unhe joda gaya. Staff Master me date bhariye.
-  </p>
-);
+// R-BUG-357: the first 3 names, and every name on a tap.
+const NoJoiningLine = ({ info }) => {
+  const [all, setAll] = useState(false);
+  const names = info.no_joining_names || [];
+  return (
+    <p className="mt-1 text-xs text-amber-800" data-testid="salary-no-joining">
+      {info.no_joining} staff ki joining date nahi hai ({(all ? names : names.slice(0, 3)).join(', ')}
+      {names.length > 3 && (
+        <button type="button" onClick={() => setAll(v => !v)} className="ml-1 font-semibold underline underline-offset-2" data-testid="salary-no-joining-toggle">
+          {all ? 'kam dikhaiye' : `+${names.length - 3} aur`}
+        </button>
+      )}): unki slip us mahine se banti hai jab unhe joda gaya. Staff Master me date bhariye.
+    </p>
+  );
+};
 
 const NoJoining = ({ info }) => (
   <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-2" role="status" data-testid="salary-no-joining-banner"><NoJoiningLine info={info} /></div>

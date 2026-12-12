@@ -47,7 +47,7 @@ const ReceiptFormPage = () => {
     site_id: '', ra_bill_no: '', gross_amount: '',
     tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '', seigniorage_fee: '', time_extension_charge: '', labour_cess: '',
     time_extension_basis: 'penalty', time_extension_due_date: '',
-    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: '', expected_amount: '', ra_bill_gst: ''
+    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '', retention_due_date: '', expected_amount: '', ra_bill_gst: '', retention_kind: ''
   });
 
   useEffect(() => {
@@ -59,7 +59,8 @@ const ReceiptFormPage = () => {
         other_deduction: r2((r.other_deduction || 0) - parts) || '', ...Object.fromEntries(OTHER_PARTS.map(([k]) => [k, r[k] || ''])),
         time_extension_basis: r.time_extension_basis || 'penalty', time_extension_due_date: r.time_extension_due_date || '',
         net_amount: r.net_amount, payment_mode: r.payment_mode || 'cheque', cheque_no: r.cheque_no || '', bank_account_id: r.bank_account_id || '',
-        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', ra_bill_gst: r.ra_bill_gst ?? '', correction_reason: '', _checked: r.checked_status === 'checked' });
+        remarks: r.remarks || '', retention_due_date: r.retention_due_date || '', expected_amount: r.expected_amount ?? '', ra_bill_gst: r.ra_bill_gst ?? '', correction_reason: '', _checked: r.checked_status === 'checked',
+        retention_kind: r.retention_kind || '' });
       const mode = r.ra_gst_mode || 'inside';   // R-BUG-131: reopens the way it was entered, with its own (even custom) %
       setGstMode(mode);
       if (mode === 'added') setAdded({ base: r.gross_amount ? String(r2(r.gross_amount - (r.ra_bill_gst || 0))) : '', rate: r.ra_gst_rate ?? null });
@@ -146,7 +147,9 @@ const ReceiptFormPage = () => {
     setFormData(prev => ({ ...prev, net_amount: r2(v.gross_amount - v.tds_deduction - v.gst_deduction - v.retention_deduction - v.other_deduction) }));
   }, [formData.gross_amount, formData.tds_deduction, formData.gst_deduction, formData.retention_deduction, formData.other_deduction, formData.seigniorage_fee, formData.time_extension_charge, formData.labour_cess]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const gstEntry = { ra_gst_mode: gstMode, ra_gst_rate: (gstMode === 'added' ? added.rate : insideRate) || null };
+  // R-BUG-150: the held money marked Security Deposit goes to its own Tally ledger (blank = retention)
+  const gstEntry = { ra_gst_mode: gstMode, ra_gst_rate: (gstMode === 'added' ? added.rate : insideRate) || null,
+    retention_kind: Number(formData.retention_deduction) > 0 && formData.retention_kind === 'security' ? 'security' : null };
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.site_id) { toast.error('Please select a site'); return; }
@@ -239,6 +242,13 @@ const ReceiptFormPage = () => {
                 <Label>{l}</Label>
                 <Input type={type || 'number'} {...(type ? {} : { step: '0.01', min: '0' })} value={formData[k]} onChange={(e) => setFormData({ ...formData, [k]: e.target.value })} className="input-glossy" data-testid={tid} />
                 {k === 'gst_deduction' && <GstCutHint cut={formData.gst_deduction} gross={formData.gross_amount} raGst={formData.ra_bill_gst} />}
+                {k === 'retention_deduction' && Number(formData.retention_deduction) > 0 && (
+                  <label className="flex items-center gap-2 text-xs text-slate-600" data-testid="receipt-retention-kind">
+                    <input type="checkbox" checked={formData.retention_kind === 'security'} data-testid="receipt-retention-kind-security"
+                      onChange={e => setFormData(f => ({ ...f, retention_kind: e.target.checked ? 'security' : '' }))} />
+                    Yeh Security Deposit hai (CA ki Tally me alag ledger: Security Deposit with Department)
+                  </label>
+                )}
               </div>
             ))}</div>
           </section>)}

@@ -36,14 +36,15 @@ def photos_of(files: list) -> list:
 
 async def sees_all(user: dict, module: str, entry_id: str, base: str) -> bool:
     """R-BUG-314: the entry type's own View right = every photo. The Checking right alone = every photo only while this entry waits in
-    Checking and is opened through the Checking door; otherwise only the count and one's own photos."""
+    Checking and is opened through the Checking door, after this person opened its review (R-BUG-347: his own review clock on it);
+    otherwise only the count and one's own photos."""
     cfg = MODULES[module]
     if user.get("is_owner") or has(user, f"{cfg['perm']}.view") or (cfg["private"] and has(user, f"{cfg['perm']}.approve")):
         return True
     if cfg["private"] or not base.startswith("/checking/") or not has(user, "workflow.checking.view"):
         return False
-    row = await db[cfg["collection"]].find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0, "checked_status": 1})
-    return bool(row) and (row.get("checked_status") or "unchecked") in ("unchecked", "flagged")
+    row = await db[cfg["collection"]].find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0, "checked_status": 1, "opened_by": 1})
+    return bool(row) and (row.get("checked_status") or "unchecked") in ("unchecked", "flagged") and row.get("opened_by") == user["id"]
 
 
 def shown(files: list, base: str) -> list[dict]:

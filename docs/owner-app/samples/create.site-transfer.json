@@ -1,0 +1,132 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.2.0",
+ "key": "site-transfer",
+ "name": "Site Transfer",
+ "about": "Ek site se doosri site maal bhejne ki request (stock dispatch par hilta hai).",
+ "website": "/site-transfers/new",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "site_transfers_v2"
+ },
+ "fields": [
+  {
+   "key": "transfer_date",
+   "label": "Transfer date",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today"
+  },
+  {
+   "key": "source_site_id",
+   "label": "Source site (kahan se)",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "destination_site_id",
+   "label": "Destination site (kahan)",
+   "kind": "option",
+   "required": true,
+   "about": "",
+   "default": null,
+   "option": "destinations"
+  },
+  {
+   "key": "line_items",
+   "label": "Maal ki lines (source site ke stock se)",
+   "kind": "lines",
+   "required": true,
+   "about": "",
+   "default": null,
+   "columns": [
+    {
+     "key": "stock_id",
+     "label": "Maal (stock se)",
+     "kind": "option",
+     "required": true,
+     "about": "",
+     "default": null,
+     "option": "stock"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity",
+     "kind": "number",
+     "required": true,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "rate",
+     "label": "Final rate (khaali = latest purchase bill rate, adjust ke baad)",
+     "kind": "money",
+     "required": false,
+     "about": "",
+     "default": null
+    },
+    {
+     "key": "adjustment_type",
+     "label": "Rate adjust",
+     "kind": "choice",
+     "required": false,
+     "about": "",
+     "default": "none",
+     "choices": [
+      {
+       "id": "none",
+       "name": "Koi nahi"
+      },
+      {
+       "id": "depreciation",
+       "name": "Depreciation (kam)"
+      },
+      {
+       "id": "appreciation",
+       "name": "Appreciation (zyada)"
+      }
+     ]
+    },
+    {
+     "key": "adjustment_pct",
+     "label": "Adjust %",
+     "kind": "number",
+     "required": false,
+     "about": "",
+     "default": 0
+    },
+    {
+     "key": "wp_stage_id",
+     "label": "Destination ka stage (khaali = Unstaged)",
+     "kind": "option",
+     "required": false,
+     "about": "",
+     "default": null,
+     "option": "stages"
+    }
+   ],
+   "most": 100
+  },
+  {
+   "key": "vehicle_no",
+   "label": "Vehicle no",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  },
+  {
+   "key": "remarks",
+   "label": "Remarks",
+   "kind": "text",
+   "required": false,
+   "about": "",
+   "default": null
+  }
+ ]
+}

@@ -18,6 +18,8 @@ import { getDrilldownModal } from '../components/DrilldownRegistry';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { ExportButtons, QuickRange, exportSummaryDetail } from '../components/reports/rangeExportKit';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
+import { useDrillPage } from '../hooks/useDrillPage';
+import { DrillBack, DrillStyleSwitch, drillPageProps } from '../components/DrillPageParts';
 import { useAuth } from '../context/AuthContext';
 import { PrintSheet } from '../components/print/PrintSheet';
 import { exportScreenExcel, money } from '../utils/screenExcel';
@@ -228,6 +230,7 @@ const ModalSection = ({ icon, title, accent, shadow, children }) => (
 );
 
 const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
+  const page = useDrillPage('insights', onClose, isOpen && !!kpi);   // audit item: the old KPI detail opens as a full page with ‹ Back too
   if (!kpi) return null;
   const t = GROUP_THEMES[kpi.group] || DEFAULT_THEME;
   const d = kpi.details || {};
@@ -245,7 +248,7 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
           position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)',
           backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
         }} />
-        <DialogPrimitive.Content data-testid="kpi-detail-modal" data-fs-panel="" aria-describedby={undefined} style={{
+        <DialogPrimitive.Content data-testid="kpi-detail-modal" data-fs-panel="" {...drillPageProps(page)} aria-describedby={undefined} style={{
           position: 'fixed', left: '50%', bottom: 0, zIndex: 10000,
           transform: 'translateX(-50%)',
           width: 'min(980px, 100vw)', maxHeight: '94vh',
@@ -261,8 +264,9 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
             padding: '20px 20px 16px', background: t.bg,
             borderBottom: `2px solid rgba(${t.shadow},0.12)`, flexShrink: 0,
           }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-              <div style={{ flex: 1, paddingRight: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 10 }}>
+              {page && <div style={{ marginRight: 10 }}><DrillBack page onClose={onClose} tone="dark" testId="kpi-modal-back" /></div>}
+              <div style={{ flex: '1 1 160px', minWidth: 0, paddingRight: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                   <span style={{ fontSize: 13, fontWeight: 800, color: t.accent, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{t.cat}</span>
                   <span style={{ fontSize: 13, color: '#94a3b8', background: '#f1f5f9', padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>#{kpi.no}</span>
@@ -271,15 +275,16 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
                 <p data-testid="kpi-modal-value" style={{ fontSize: 22, fontWeight: 900, color: valColor, margin: 0, letterSpacing: '-0.02em' }}>{displayVal}</p>
               </div>
               <div style={{ marginRight: 8 }}><ExportButtons testId="kpi-modal-export" onExport={format => exportSummaryDetail(format, kpiExport(kpi, period))} /></div>
+              <div style={{ marginRight: 8 }}><DrillStyleSwitch area="insights" page={page} tone="dark" testId="kpi-modal-style-switch" /></div>
               <FullscreenToggle testId="kpi-modal-fullscreen" style={{ marginRight: 8 }} />
               <DialogPrimitive.Close asChild>
-                <button data-testid="kpi-modal-close-x" style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
+                <button data-testid="kpi-modal-close-x" className="drill-x" style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round"/></svg>
                 </button>
               </DialogPrimitive.Close>
             </div>
             {/* Drag handle */}
-            <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.12)', margin: '12px auto 0' }} />
+            {!page && <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.12)', margin: '12px auto 0' }} />}
           </div>
 
           {/* ── SCROLLABLE BODY ── */}

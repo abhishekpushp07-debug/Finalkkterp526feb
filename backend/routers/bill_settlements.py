@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, ConfigDict, Field
 
 from deps import db, require_permission
 from bill_settlement_core import get_invoice, positions
-from bill_settlement_events import SettlementEvent, RemittanceEvent, record_release, record_remittance, update_remittance
+from bill_settlement_events import SettlementEvent, RemittanceEvent, cancel_remittance, record_release, record_remittance, update_remittance
 from ledger_periods import validate_period
 
 router = APIRouter(prefix="/bills", tags=["Retained bill settlement"])
@@ -48,3 +49,14 @@ async def remit_withholding(bill_id: str, request: RemittanceEvent,
 async def edit_withholding_remittance(bill_id: str, remittance_id: str, request: RemittanceEvent,
                                       user: dict = Depends(require_permission("payment_edit"))):
     return await update_remittance(user, bill_id, remittance_id, request)
+
+
+class CancelReason(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str = Field(min_length=5, max_length=500)
+
+
+@router.post("/{bill_id}/withholding-remittances/{remittance_id}/cancel")
+async def cancel_withholding_remittance(bill_id: str, remittance_id: str, request: CancelReason,
+                                        user: dict = Depends(require_permission("payment_edit"))):
+    return await cancel_remittance(user, bill_id, remittance_id, request.reason.strip())

@@ -1,10 +1,16 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.1.0",
- "server_day": "2026-12-01",
+ "guide_version": "4.2.0",
+ "server_day": "2026-12-12",
  "person": {
-  "name": "Full175 Owner",
+  "name": "Step1 Owner",
   "owner": true,
   "super_admin": true
+ },
+ "drafts": {
+  "most": 20,
+  "days": 7,
+  "save_key_days": 30,
+  "jaanch_again": true
  }
 }

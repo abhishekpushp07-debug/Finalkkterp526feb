@@ -153,6 +153,22 @@ def card_money(kind: str):
     return lambda r: r["register_amount"] if isinstance(r.get("register_amount"), (int, float)) and not isinstance(r.get("register_amount"), bool) else r.get(field)
 
 
+SKIP = object()
+# R-BUG-291: each register's identity boxes read straight from the website card's own fields (written apart from facts()).
+IDENTITY = {
+    "bills": (("ref", lambda r: r.get("challan_no") or r.get("bill_no")), ("date", lambda r: r.get("challan_date") or r.get("bill_date")),
+              ("party", lambda r: r.get("party_name"))),
+    "payments": (("ref", lambda r: r.get("payment_no")), ("date", lambda r: r.get("payment_date")), ("party", lambda r: r.get("party_name"))),
+    "challans": (("ref", lambda r: r.get("challan_no")), ("date", lambda r: r.get("challan_date")), ("party", lambda r: r.get("party_name"))),
+    "salary-payments": (("ref", lambda r: r.get("pay_no")), ("date", lambda r: r.get("payment_date")), ("party", lambda r: r.get("staff_name"))),
+}
+
+
+def core_pairs(kind: str) -> list:
+    """Number, date, party, site (when the website card names one) and money of every row, from the website's own fields."""
+    return [*IDENTITY[kind], ("site", lambda r: r.get("site_name") or SKIP), ("amount", card_money(kind))]
+
+
 def same(left, right) -> bool:
     if isinstance(left, (int, float)) or isinstance(right, (int, float)):
         return kit.near(left or 0, right or 0)
@@ -167,7 +183,7 @@ def core_check(name: str, table: dict | None, raw: list[dict], pairs: list) -> d
     bad = []
     for i, row in enumerate(shown):
         src = by_id.get(((row.get("_open") or {}).get("entry") or {}).get("id"))
-        if not src or any(not same(row.get(key), get(src)) for key, get in pairs):
+        if not src or any(not same(row.get(key), want) for key, get in pairs if (want := get(src)) is not SKIP):
             bad.append(i)
     return kit.checked(f"{name}: every row shown = its own website entry (read apart)", len(shown) - len(bad), len(shown), f"first different row: {bad[0] + 1}" if bad else "")
 

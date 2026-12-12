@@ -1,0 +1,38 @@
+{
+ "values": {
+  "entry_date": "2026-12-12",
+  "site_id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+  "party_id": "4d3ac27a-da46-4591-94e0-4061c977d239",
+  "lines": [
+   {
+    "item_id": "c7290a21-26e8-4bea-9d92-c4f4c2991abb",
+    "quantity": 1
+   }
+  ],
+  "cuts": [
+   {
+    "label": "Sample diesel diya",
+    "amount": 0.5
+   }
+  ],
+  "remarks": "Sample Jaanch",
+  "vehicle_no": "SAMPLE 01",
+  "from_place": "Yard",
+  "to_place": "Site",
+  "material": "Gitti",
+  "supplier_challan_no": "CH00013/2026-27"
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.0",
+  "ok": false,
+  "errors": [],
+  "preview": [],
+  "warning": {
+   "code": "double_fare",
+   "message": "Dohra bhaada? Challan CH00013/2026-27 (2026-11-23) me pehle se transport charge hai. Supplier ko bhaada diya ho to yahan dobara na gine.",
+   "matches": [],
+   "confirm_box": "confirm_duplicate"
+  }
+ }
+}

@@ -234,7 +234,7 @@ async def check_salary(run, reader: object, query: dict | None = None):
                 kit.checked("Payouts on the pipeline = payouts on the website", table["page"]["total"] if table else 0, len(rows))]
         if table:
             out += [rk.rows_check("Salary payments", table, [rk.card_line("salary-payments", r) for r in rows]),
-                    rk.core_check("Salary payments", table, rows, [("amount", rk.card_money("salary-payments"))])]
+                    rk.core_check("Salary payments", table, rows, rk.core_pairs("salary-payments"))]
     return out
 
 

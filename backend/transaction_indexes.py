@@ -80,6 +80,9 @@ def transaction_index_specs():
         # Pocket 3 (11 Dec): the night job and the "Abhi banaiye" button never make the same staff member's month twice
         IndexModel([("company_id", 1), ("staff_id", 1), ("auto_month", 1)], name="salary_auto_month_once", unique=True,
                    partialFilterExpression={"auto_month": {"$type": "string"}}),
+        # R-BUG-358: the Salary Register's designation / staff-name filters read only these keys (no slip is opened)
+        IndexModel([("company_id", 1), ("designation", 1), ("id", 1)], name="salary_slip_designation"),
+        IndexModel([("company_id", 1), ("staff_name", 1), ("id", 1)], name="salary_slip_staff_name"),
     ]
     specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance"),
         IndexModel([("company_id", 1), ("reverses_salary_payment_id", 1)], unique=True, name="salary_one_payout_reversal",
@@ -125,6 +128,8 @@ def transaction_index_specs():
         IndexModel([("company_id", 1), ("site_id", 1), ("items.item_id", 1), ("txn_date", -1)], name="fuel_stock_dated_source"),
     ])
     specs.setdefault("inventory_stock", []).append(IndexModel([("company_id", 1), ("site_id", 1), ("unit", 1), ("item_name", 1), ("id", 1)], name="fuel_stock_picker_scope"))
+    # Index review (12 Dec): a site person's party list asks per party "any opening on my sites?" (was: every opening of the company, per party)
+    specs["opening_balances"] = [IndexModel([("company_id", 1), ("entity_id", 1), ("site_id", 1)], name="opening_entity_site")]
     return specs
 
 

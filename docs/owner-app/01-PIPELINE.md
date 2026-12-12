@@ -288,7 +288,7 @@ Jaanch aur Save:
 3. `sha256` = chhoti ki hui file ka (hex). Hissa fail ho to wahi hissa dobara; `complete` fail ho to `complete` dobara.
 4. Website par wahi photos usi entry me dikhti hain (wahi jagah, wahi haq).
 5. Jo file server ne mana ki (galat type, 10 poori, sha256 alag), uska koi tukda nahi bachta; app use dobara chhota karke ya chhod kar aage badhe.
-6. Checking ka haq (bina View ke): entry jab tak Unchecked / Flagged hai, uski saari photos sirf Checking ke pate se (§13). Faisle ke baad woh photos `403`.
+6. Checking ka haq (bina View ke): entry jab tak Unchecked / Flagged hai, uski saari photos sirf Checking ke pate se (§13), aur tabhi jab usi aadmi ne pehle `POST /checking/{module}/{id}/open` se entry kholi ho (uski apni review ghadi). Khole bina ya faisle ke baad woh photos `403`.
 
 ## 13. Checking (website ki apni Checking)
 

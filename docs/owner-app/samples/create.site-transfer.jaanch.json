@@ -1,0 +1,55 @@
+{
+ "values": {
+  "transfer_date": "2026-12-12",
+  "source_site_id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+  "destination_site_id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+  "remarks": "Sample Jaanch",
+  "line_items": [
+   {
+    "stock_id": "7074abfa-c30a-4578-8f60-e5d974ccc638",
+    "quantity": 1,
+    "rate": 10
+   }
+  ]
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.0",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "preview": [
+   {
+    "label": "Transfer number (save par yahi ya agla)",
+    "value": "ST00067/2026-27",
+    "kind": "text"
+   },
+   {
+    "label": "Kahan se → kahan",
+    "value": "S1 Site → S1 Site 230741",
+    "kind": "text"
+   },
+   {
+    "label": "TEST P10 Cement: 1 bag × 10",
+    "value": 10.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Kul value",
+    "value": 10.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Halat",
+    "value": "Requested (abhi stock nahi hila)",
+    "kind": "text"
+   },
+   {
+    "label": "Checking",
+    "value": "Unchecked",
+    "kind": "text"
+   }
+  ],
+  "mode": "trial"
+ }
+}

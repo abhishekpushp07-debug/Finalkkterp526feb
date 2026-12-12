@@ -1,0 +1,4 @@
+[
+  {"match": ["components/RemittanceCancel.jsx", "onClick={openCancel}"], "decision": {"permission": "operations.supplier_settlements.edit"}},
+  {"match": ["components/RemittanceCancel.jsx", "onSubmit={cancelDeposit}"], "decision": {"permission": "operations.supplier_settlements.edit"}}
+]

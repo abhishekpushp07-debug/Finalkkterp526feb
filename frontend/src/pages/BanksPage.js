@@ -104,20 +104,20 @@ const BanksPage = () => {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto [&>*]:min-w-0" style={{ width: 'min(32rem, calc(100vw - 2rem))' }} data-testid="bank-form-dialog">
           <DialogHeader><DialogTitle>{editBank ? 'Edit Bank Account' : 'New Bank Account'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 space-y-2"><Label>Bank Name *</Label><Input value={form.bank_name} onChange={(e) => setForm({ ...form, bank_name: e.target.value })} placeholder="e.g., State Bank of India" data-testid="bank-name" /></div>
-              <div className="col-span-2 space-y-2"><Label>Account Name</Label><Input value={form.account_name} onChange={(e) => setForm({ ...form, account_name: e.target.value })} placeholder="Account holder name" data-testid="bank-acc-name" /></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 [&>*]:min-w-0">
+              <div className="sm:col-span-2 space-y-2"><Label>Bank Name *</Label><Input value={form.bank_name} onChange={(e) => setForm({ ...form, bank_name: e.target.value })} placeholder="e.g., State Bank of India" data-testid="bank-name" /></div>
+              <div className="sm:col-span-2 space-y-2"><Label>Account Name</Label><Input value={form.account_name} onChange={(e) => setForm({ ...form, account_name: e.target.value })} placeholder="Account holder name" data-testid="bank-acc-name" /></div>
               <div className="space-y-2"><Label>Account No *</Label><Input value={form.account_no} onChange={(e) => setForm({ ...form, account_no: e.target.value })} placeholder="Account number" data-testid="bank-acc-no" /></div>
               <div className="space-y-2"><Label>IFSC Code *</Label><Input value={form.ifsc_code} onChange={(e) => setForm({ ...form, ifsc_code: e.target.value })} placeholder="e.g., SBIN0001234" data-testid="bank-ifsc" /></div>
-              <div className="space-y-2"><Label>Branch</Label><Input value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })} placeholder="Branch name" /></div>
+              <div className="space-y-2"><Label>Branch</Label><Input value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })} placeholder="Branch name" data-testid="bank-branch" /></div>
               <div className="space-y-2"><Label>Opening Balance</Label><Input type="number" step="0.01" value={form.opening_balance} onChange={(e) => setForm({ ...form, opening_balance: parseFloat(e.target.value) || 0 })} data-testid="bank-balance" /></div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)} data-testid="bank-cancel-btn">Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-bank-btn">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editBank ? 'Update' : 'Create'}</>}
             </Button>

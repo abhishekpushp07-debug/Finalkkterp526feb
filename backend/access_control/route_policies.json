@@ -10496,5 +10496,16 @@
   "action": "view",
   "endpoint": "routers.subcontracts.deal_ledgers",
   "note": "Audit 2026-12-11 (salary plan pocket 7): route was unreviewed, so staff with the Labour Register right got 403; same right as its sibling routes, the handler keeps its own Owner / bill-maker check."
+ },
+ "POST /api/supplier-settlements/bills/{bill_id}/withholding-remittances/{remittance_id}/cancel": {
+  "kind": "business",
+  "permission": "operations.supplier_settlements.edit",
+  "legacy_permissions": [
+   "payment_edit"
+  ],
+  "module": "operations",
+  "feature": "supplier_settlements",
+  "action": "edit",
+  "endpoint": "routers.bill_settlements.cancel_withholding_remittance"
  }
 }

@@ -50,17 +50,37 @@ def room_filter(most: int, phone: bool) -> dict:
     return {f"attachments.{PER_ENTRY - 1}": {"$exists": False}, "$expr": {"$lt": [{"$size": photos}, most]}}
 
 
+async def erase_paths(file_id, name, paths) -> list:
+    """The paths that could not be erased now (each one is tried; a failure never stops the next)."""
+    left = []
+    for path in paths:
+        try:
+            await driver(name).erase(path)
+        except HTTPException:
+            import logging
+            logging.getLogger(__name__).warning("REFUSED_FILE_NOT_ERASED file=%s", file_id)
+            left.append(path)
+    return left
+
+
 async def drop_refused(user, file_id):
-    """R-BUG-320: a file that lost the last free place is erased from storage too, never left behind."""
+    """R-BUG-320: a file that lost the last free place is erased from storage too, never left behind: a path the store could not erase
+    now is written down (erase_pending) and tried again at this company's next finished upload."""
     meta = await db.uploaded_files.find_one_and_update({"id": file_id, "company_id": user["company_id"]}, {"$set": {"is_deleted": True, "erased_refused": True}},
                                                        projection={"_id": 0, "driver": 1, "storage_path": 1, "thumb_path": 1})
-    for path in (meta or {}).get("storage_path"), (meta or {}).get("thumb_path"):
-        if path:
-            try:
-                await driver(meta["driver"]).erase(path)
-            except HTTPException:
-                import logging
-                logging.getLogger(__name__).warning("REFUSED_FILE_NOT_ERASED file=%s", file_id)
+    left = await erase_paths(file_id, (meta or {}).get("driver"), [p for p in ((meta or {}).get("storage_path"), (meta or {}).get("thumb_path")) if p])
+    if left:
+        await db.uploaded_files.update_one({"id": file_id, "company_id": user["company_id"]}, {"$set": {"erase_pending": left}})
+
+
+async def erase_left(user, most=5):
+    """R-BUG-320: a few refused files whose erase failed earlier are tried again (never stops the upload that called it)."""
+    rows = await db.uploaded_files.find({"company_id": user["company_id"], "erased_refused": True, "erase_pending.0": {"$exists": True}},
+                                        {"_id": 0, "id": 1, "driver": 1, "erase_pending": 1}).limit(most).to_list(most)
+    for row in rows:
+        left = await erase_paths(row["id"], row.get("driver"), row["erase_pending"])
+        await db.uploaded_files.update_one({"id": row["id"], "company_id": user["company_id"]},
+                                           {"$set": {"erase_pending": left}} if left else {"$unset": {"erase_pending": ""}})
 
 
 @router.on_event("startup")
@@ -254,6 +274,7 @@ async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)
         raise
     await raw_db.upload_sessions.update_one({"id": upload_id}, {"$set": {"status": "done", "result": result}})
     await raw_db.upload_chunks.delete_many({"upload_id": upload_id})
+    await erase_left(user)
     return result
 
 

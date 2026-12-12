@@ -18,7 +18,7 @@ export const RetentionTracker = ({ receipt, position, canAct, onAction }) => {
   return (
     <section className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 space-y-4" data-testid="retention-tracker">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-base md:text-lg font-bold text-slate-900">Retention</h2>
+        <h2 className="text-base md:text-lg font-bold text-slate-900">{receipt.retention_kind === 'security' ? 'Security Deposit' : 'Retention'}</h2>
         <span className={`text-xs font-bold rounded-full px-2.5 py-1 ${pending > 0 ? 'bg-amber-200 text-amber-900' : 'bg-emerald-100 text-emerald-800'}`} data-testid="retention-status">
           {pending > 0 ? `${rupee(pending)} still with govt` : 'Fully settled'}
         </span>

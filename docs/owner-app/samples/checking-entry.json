@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.1.0",
+ "guide_version": "4.2.0",
  "module": "payments",
  "id": "b19ebc88-6086-43c3-94da-709047666681",
  "date": "2026-12-06",
@@ -35,13 +35,13 @@
    "value": 57.0,
    "kind": "money2"
   },
-  "... 5 more"
+  "... 7 more"
  ],
  "lines": [],
  "edits": [],
  "own": true,
  "status": "unchecked",
- "can_decide": true,
+ "can_decide": false,
  "review": null,
  "website": {
   "payment": {
@@ -77,8 +77,17 @@
    "site_name": "WK Site A",
    "party_name": "TEST PB Supplier",
    "bank_name": "WK Bank",
-   "bank_account_last4": "6001"
+   "bank_account_last4": "6001",
+   "payee_bank": {
+    "id": "57dc5fca-23df-46ed-9649-5f37f29cae54",
+    "banking_name": "Ramesh Traders CC",
+    "bank_name": "PNB",
+    "account_no": "7780583084699",
+    "ifsc": "PUNB0123400",
+    "fallback": "Party Master ka main account (payment me chuna nahi gaya tha)"
+   }
   }
  },
+ "read_only": false,
  "photos": "/checking/payments/b19ebc88-6086-43c3-94da-709047666681/photos"
 }

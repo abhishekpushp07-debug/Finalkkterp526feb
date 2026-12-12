@@ -1,0 +1,15 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.2.0",
+ "options": [
+  {
+   "id": "c7290a21-26e8-4bea-9d92-c4f4c2991abb",
+   "name": "Dumper trip p2389479",
+   "units": [
+    "bag"
+   ],
+   "unit": "bag",
+   "rate": null
+  }
+ ]
+}

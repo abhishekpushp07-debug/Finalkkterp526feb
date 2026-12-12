@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "4.1.0",
+ "guide_version": "4.2.0",
  "total": 654,
  "page": 1,
  "limit": 3,
@@ -56,7 +56,8 @@
    "status": "unchecked",
    "flag_reason": null,
    "flagged_by": null,
-   "own": true
+   "own": true,
+   "can_decide": false
   },
   {
    "module": "payments",
@@ -74,7 +75,8 @@
    "status": "unchecked",
    "flag_reason": null,
    "flagged_by": null,
-   "own": true
+   "own": true,
+   "can_decide": false
   },
   {
    "module": "payments",
@@ -92,7 +94,8 @@
    "status": "unchecked",
    "flag_reason": null,
    "flagged_by": null,
-   "own": true
+   "own": true,
+   "can_decide": false
   }
  ]
 }

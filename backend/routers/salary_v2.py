@@ -249,6 +249,9 @@ async def delete_staff(staff_id: str, user: dict = Depends(get_current_user)):
     if await db.salary_slips.find_one({"company_id": cid, "staff_id": staff_id}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "Staff has payroll history; mark inactive instead of deleting")
     await db.salary_staff.delete_one({"id": staff_id, "company_id": cid})
+    # Audit item (Phase 2): an unused staff member's delete leaves its own history line
+    await create_audit_log(cid, "salary_staff", staff_id, "delete", user["id"], user["name"],
+                           before_data={k: current.get(k) for k in ("name", "phone", "designation", "joining_date", "salary_type", "base_salary", "status", "masters_party_id")})
     return {"message": "Staff deleted"}
 
 
@@ -340,7 +343,7 @@ async def missing_slips(month: Optional[str] = None, user: dict = Depends(get_cu
     no_date = await db.salary_staff.find({"company_id": user["company_id"], "record_type": "staff_master", "status": "active",
                                           "joining_date": {"$in": [None, ""]}, **scope}, {"_id": 0, "name": 1}).sort("name", 1).to_list(1000)
     return {"month": month, "label": label(month), "missing": len(rows), "names": [s["name"] for s in rows[:5]],
-            "no_joining": len(no_date), "no_joining_names": [s["name"] for s in no_date[:3]]}
+            "no_joining": len(no_date), "no_joining_names": [s["name"] for s in no_date]}   # R-BUG-357: every name (the banner shows 3, then all on a tap)
 
 
 @router.post("/auto/make")

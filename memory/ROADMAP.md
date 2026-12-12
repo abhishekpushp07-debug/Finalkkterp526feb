@@ -170,17 +170,17 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
 - P2 GST drilldown site name for bills/payments; refund FY older than 4 years; editor for refund FY/bank.
 
 ## Open after Scale Phase 1 (2026-12-09, review iteration_7)
-- CA Tally: security / EMD deposit refunds and a separate 'Security Deposit with Department' ledger (needs a field on receipts) — R-BUG-149/150.
-- CA Tally corrections: reclassified Other → Royalty/Cess/Penalty and changed ledger names not offered as correction (R-BUG-157/124); owner-batch reversals vs CA period (R-BUG-114/123/155); reversal rows without number/party in Entries (R-BUG-146); batch list only last 10 (R-BUG-127); entries load error shows 0 (R-BUG-144).
-- Refund double save after lost answer + page reload (key only in the open form) — R-BUG-071. Post-commit projection repair (R-BUG-156).
+- ~~CA Tally: security / EMD deposit refunds and a separate 'Security Deposit with Department' ledger — R-BUG-149/150.~~ CLOSED 12 Dec: 149 already fixed (jama wapsi = minus deposit payment, same deposit ledger); 150 built (receipt tick 'Yeh Security Deposit hai' → own ledger; check_p2_security_ledger.py BAD 0).
+- ~~CA Tally corrections 157/124, 114/123/155, 146, 127, 144~~ CLOSED 12 Dec (sweep): same() compares Tally ledger names; queued_docs/inside() keep period+share; reversal vouchers carry numbers (peek: 0 without number); history pages; entries error shown.
+- ~~R-BUG-071 / 156~~ CLOSED 12 Dec: shared save intent (sessionStorage) + check_p2_refund_key.py BAD 0; 156 lock kept while saver writes (business_commands/service.py).
 - Report lane helper does not run startup checks (Redis RTT) — R-BUG-158; keep REPORT_LANE_V1 at canary until fixed. Redis-off switch (R-BUG-159).
 - Malformed whole-XML validation for Tally list / Day Book uploads (iteration_6).
 - Phase 2/3 of the scale plan: cache, per-screen one-trip reads, sharding/hosting decision, production-like load test (owner's permission).
 
 ## Open after the 13-pocket plan (review iteration_8, 2026-12-09)
-- P1 R-BUG-156: Dashboard pending-projection lock can be cleared by a concurrent read; a failed repair then has no lock to retry.
-- P1 R-BUG-147 / 161: old batch history state ('Tally me hai') refreshes only when that period is previewed; a resent edited entry overwrites the cancelled batch's shown details.
-- P1 R-BUG-162: Salary TDS month-end Journal is made for unpaid slips too (accounting choice: keep, or post with the payment).
+- ~~P1 R-BUG-156~~ CLOSED (see above).
+- ~~P1 R-BUG-147 / 161~~ CLOSED (sweep 12 Dec): moved vouchers = changed not cancelled; per-batch send_of snapshot.
+- ~~P1 R-BUG-162~~ CLOSED: Journal now on the day the slip is first paid (unpaid slip has none) — tally.py notes.
 - P2 R-BUG-169 / 168 / 170: Milaan 'Tally file' = all In Audit sections on (label it), site-restricted CA login gets 403, show business profit.
 - P2 R-BUG-164 (other refund on a penalty receipt -> penalty refund ledger), 166 (salary slip month index), 173 (deposit return date / overdue), 174 (helper restart EOF), 175 (staged switches for held TE / salary TDS).
 - 2 Jan 2027: scheduled jobs check. Owner decision: which test companies / rows to remove (JAN1_READINESS.md).
