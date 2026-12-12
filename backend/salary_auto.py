@@ -54,7 +54,7 @@ async def missing_staff(cid: str, month: str, scope: dict | None = None) -> list
     return [s for s in rows if s["id"] not in have and _joined_by(s, end)]
 
 
-async def auto_recovery(cid: str, s: dict, month: str) -> dict:
+async def auto_recovery(cid: str, s: dict, month: str, carry: dict | None = None) -> dict:
     """Plan 12 Dec A3: the staff's saved monthly advance recovery, never more than the advance still pending from advances given on or before
     the month end, nor the slip's own net. Without a saved amount nothing is recovered."""
     want = money(s.get("advance_recovery_monthly") or 0)
@@ -69,7 +69,7 @@ async def auto_recovery(cid: str, s: dict, month: str) -> dict:
     if s.get("salary_type") == "daily":
         from salary_haazri import for_slip
         haazri = await for_slip(cid, s["id"], month)
-    earnings, deductions = slip_lines(s, month, {}, haazri)
+    earnings, deductions = slip_lines(s, month, {}, haazri, carry)
     net = sum(r["amount"] for r in earnings) - sum(r["amount"] for r in deductions)
     take = money(min(want, sum(r["remaining_amount"] for r in rows), max(net, 0)))
     return {"advance_recovery": take} if take > 0 else {}

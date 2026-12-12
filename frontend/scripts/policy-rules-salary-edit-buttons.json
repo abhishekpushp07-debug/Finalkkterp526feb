@@ -1,0 +1,6 @@
+[
+  {"match": ["components/salary/SlipEditButton.jsx", "SlipEditButton", "Button", "onClick={open}"], "decision": {"action": "explicit"}},
+  {"match": ["components/salary/SlipEditButton.jsx", "SlipEditButton", "span", "stopPropagation"], "decision": {"action": "local"}},
+  {"match": ["pages/SalaryModulePage.js", "PayrollRunPage", "/salary/slips?month="], "decision": {"action": "navigate", "destination": "/salary/slips"}},
+  {"match": ["pages/SalaryModulePage.js", "SalarySlipsPage", "setAutoOnly"], "decision": {"action": "local"}}
+]

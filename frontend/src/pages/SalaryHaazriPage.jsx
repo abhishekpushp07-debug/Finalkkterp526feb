@@ -1,5 +1,5 @@
 // Salary Phase 2 (B1): Haazri of Daily staff — one month, one row per staff member, one box per day. Slip pay = (P + ½ × Aadha) × daily rate.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck } from 'lucide-react';
 import { toast } from 'sonner';
@@ -39,7 +39,7 @@ const Body = ({ grid, busy, onTap, onHistory }) => (
         <NameCell row={row} onHistory={onHistory} />
         {Array.from({ length: grid.days }, (_, i) => i + 1).map(d => (
           <HaazriCell key={d} staff={row} day={d} mark={row.marks[String(d)]} today={grid.today === d}
-            open={!row.locked && d <= grid.last_day} busy={busy.has(`${row.id}:${d}`)} onTap={onTap} />
+            open={!row.locked && d <= grid.last_day} busy={busy.has(`${grid.month}:${row.id}:${d}`)} onTap={onTap} />
         ))}
         <RowTotals row={row} />
       </tr>
@@ -58,23 +58,28 @@ export default function SalaryHaazriPage() {
   const [busy, setBusy] = useState(new Set());
   const [history, setHistory] = useState(null);
 
+  // Month safety: the old month's grid goes away at once, an older answer never replaces the newer month, and every tap saves into the
+  // month its own grid shows (grid.month), never into a month picked later.
+  const asking = useRef(0);
   const load = useCallback(() => {
-    setFailed('');
+    const mine = ++asking.current;
+    setFailed(''); setGrid(null); setBusy(new Set());
     api.get('/api/salary-v2/haazri', { params: { month, ...(siteId !== 'all' ? { site_id: siteId } : {}) } })
-      .then(r => setGrid(r.data)).catch(e => { setGrid(null); setFailed(words(e, 'Haazri nahi khuli. Dobara kholiye.')); });
+      .then(r => { if (mine === asking.current) setGrid(r.data); })
+      .catch(e => { if (mine === asking.current) setFailed(words(e, 'Haazri nahi khuli. Dobara kholiye.')); });
   }, [month, siteId]);
   useEffect(() => { load(); }, [load]);
 
-  const put = (id, patch) => setGrid(g => ({ ...g, staff: g.staff.map(s => (s.id === id ? { ...s, ...patch(s) } : s)) }));
+  const put = (of, id, patch) => setGrid(g => (g && g.month === of ? { ...g, staff: g.staff.map(s => (s.id === id ? { ...s, ...patch(s) } : s)) } : g));
   const tap = async (row, day) => {
-    const key = `${row.id}:${day}`, was = row.marks[String(day)] || '', next = NEXT[was];
+    const of = grid.month, key = `${of}:${row.id}:${day}`, was = row.marks[String(day)] || '', next = NEXT[was];
     setBusy(b => new Set(b).add(key));
-    put(row.id, s => ({ marks: { ...s.marks, [day]: next || undefined } }));
+    put(of, row.id, s => ({ marks: { ...s.marks, [day]: next || undefined } }));
     try {
-      const r = await api.put(`/api/salary-v2/haazri/${row.id}/${month}/${day}`, { mark: next });
-      if (r.data.changed) put(row.id, () => ({ p: r.data.p, a: r.data.a, h: r.data.h, days: r.data.days, pay: r.data.pay }));
+      const r = await api.put(`/api/salary-v2/haazri/${row.id}/${of}/${day}`, { mark: next });
+      if (r.data.changed) put(of, row.id, () => ({ p: r.data.p, a: r.data.a, h: r.data.h, days: r.data.days, pay: r.data.pay }));
     } catch (e) {
-      put(row.id, s => ({ marks: { ...s.marks, [day]: was || undefined } }));
+      put(of, row.id, s => ({ marks: { ...s.marks, [day]: was || undefined } }));
       toast.error(words(e, 'Haazri nahi lagi. Dobara tap kariye.'));
     } finally { setBusy(b => { const n = new Set(b); n.delete(key); return n; }); }
   };
@@ -104,8 +109,9 @@ export default function SalaryHaazriPage() {
         <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500" data-testid="haazri-empty">
           Koi Daily staff nahi. Staff Master me Salary Type &quot;Daily&quot; aur daily rate rakhiye.</p>
       )}
+      {!grid && !failed && <p className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500" data-testid="haazri-loading">{month} ki haazri khul rahi hai…</p>}
       {grid && grid.staff.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-xl border border-slate-200 bg-white" data-testid={`haazri-month-${grid.month}`}>
           <div className="overflow-x-auto rounded-t-xl" data-testid="haazri-grid">
             <table className="!table w-max min-w-full border-collapse !overflow-visible"><Head grid={grid} /><Body grid={grid} busy={busy} onTap={tap} onHistory={setHistory} /></table>
           </div>
@@ -115,7 +121,7 @@ export default function SalaryHaazriPage() {
           </div>
         </div>
       )}
-      <HistoryDialog api={api} row={history} month={month} onClose={() => setHistory(null)} />
+      <HistoryDialog api={api} row={history} month={grid?.month || month} onClose={() => setHistory(null)} />
     </div>
   );
 }

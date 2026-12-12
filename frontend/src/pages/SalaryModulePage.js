@@ -19,6 +19,8 @@ import { StaffLedgerView } from '../components/salary/StaffLedgerView';
 import { SlipLines } from '../components/salary/SlipLines';
 import { EditSlipDialog } from '../components/salary/EditSlipDialog';
 import { MissingSlipsBanner } from '../components/salary/MissingSlipsBanner';
+import { AutoSlipsCard } from '../components/salary/AutoSlipsCard';
+import { SlipEditButton } from '../components/salary/SlipEditButton';
 import { SlipActions, slipStateWord } from '../components/salary/SlipActions';
 import { DepositSalaryTdsButton } from '../components/tds/DepositSalaryTdsButton';
 import { SlipPdfButtons } from '../components/salary/SlipPdfButtons';
@@ -56,6 +58,7 @@ const SalaryHomePage = () => {
   const [siteIds, setSiteIds] = useState([]);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [made, setMade] = useState(0);
 
   const loadKpis = useCallback(() => {
     const params = {};
@@ -92,7 +95,8 @@ const SalaryHomePage = () => {
         <div><h1 className="text-2xl font-bold text-slate-900">Salary Module</h1><p className="text-sm text-slate-500">Staff master, payroll, payments, ledgers & reports</p></div>
         <DriveShortcut root="salary" label="Salary ka Drive folder" />
       </div>
-      <MissingSlipsBanner api={api} />
+      <MissingSlipsBanner api={api} onMade={() => setMade(n => n + 1)} />
+      <AutoSlipsCard api={api} version={made} />
 
       {/* KPI Filters */}
       <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-end gap-3">
@@ -313,6 +317,10 @@ const useStaffName = id => {
   return name;
 };
 
+// Edit on a slip just made by Payroll Run; the row then shows the slip as saved (it is in Checking again).
+const PayrollEdit = ({ slip, setResult, prefix = '' }) => <SlipEditButton slipId={slip.id} testId={`payroll-edit-${prefix}${slip.id}`}
+  onDone={fresh => fresh && setResult(r => ({ ...r, slips: r.slips.map(x => (x.id === fresh.id ? fresh : x)) }))} />;
+
 const PayrollRunPage = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -356,19 +364,22 @@ const PayrollRunPage = () => {
               <div className="p-3 bg-amber-50 rounded-lg"><p className="text-xs text-slate-500">Skipped</p><p className="text-lg font-bold text-amber-700">{result.skipped}</p></div>
             </div>
             {result.slips?.length > 0 && (
-              <table className="w-full text-sm">
-                <thead className="bg-slate-100"><tr><th className="p-2 text-left text-xs">Staff</th><th className="p-2 text-right text-xs">Gross</th><th className="p-2 text-right text-xs">Deductions</th><th className="p-2 text-right text-xs font-bold">Net</th></tr></thead>
+              <div className="overflow-x-auto"><table className="w-full text-sm">
+                <thead className="bg-slate-100"><tr><th className="p-2 text-left text-xs">Staff</th><th className="p-2 text-right text-xs">Gross</th><th className="p-2 text-right text-xs">Deductions</th><th className="p-2 text-right text-xs font-bold">Net</th><th className="hidden p-2 text-xs sm:table-cell" /></tr></thead>
                 <tbody>{result.slips.map(s => (
-                  <tr key={s.id} className="border-b border-slate-50">
-                    <td className="p-2 font-medium">{s.staff_name}</td>
+                  <tr key={s.id} className="border-b border-slate-50" data-testid={`payroll-slip-${s.id}`}>
+                    <td className="p-2 font-medium">{s.staff_name}{s.correction_reason && <span className="block text-[10px] font-normal text-amber-700" data-testid={`payroll-slip-edited-${s.id}`}>Edit hui · Checking me dobara</span>}
+                      <span className="block sm:hidden"><PayrollEdit slip={s} setResult={setResult} prefix="m-" /></span></td>
                     <td className="p-2 text-right">{formatCurrency(s.gross)}</td>
                     <td className="p-2 text-right text-red-600">{formatCurrency(s.total_deductions)}</td>
-                    <td className="p-2 text-right font-bold">{formatCurrency(s.net_salary)}</td>
+                    <td className="p-2 text-right font-bold" data-testid={`payroll-slip-net-${s.id}`}>{formatCurrency(s.net_salary)}</td>
+                    <td className="hidden p-2 text-right whitespace-nowrap sm:table-cell"><PayrollEdit slip={s} setResult={setResult} /></td>
                   </tr>
                 ))}</tbody>
-              </table>
+              </table></div>
             )}
-            <Button variant="outline" onClick={() => navigate('/salary/slips')} className="mt-2">View All Slips</Button>
+            <p className="text-[11px] text-slate-500">Nayi slips Checking me jaati hain. Edit karne par slip Checking me dobara jaati hai; har badlaav history me rehta hai.</p>
+            <Button variant="outline" onClick={() => navigate(`/salary/slips?month=${month}`)} className="mt-2" data-testid="payroll-view-slips">View All Slips</Button>
           </div>
         )}
       </div>
@@ -377,13 +388,16 @@ const PayrollRunPage = () => {
 };
 
 // ═══ SALARY SLIPS ═══
+const AutoChip = ({ id, prefix = '' }) => <span className="ml-1.5 inline-flex rounded-full bg-violet-100 px-1.5 py-0.5 align-middle text-[9px] font-semibold text-violet-800" title="System ne apne aap banayi (Checking me jaati hai)" data-testid={`${prefix}salary-slip-auto-${id}`}>Auto</span>;
+
 const SalarySlipsPage = () => {
   const navigate = useNavigate();
   const [sourceParams] = useSearchParams();
   const sourceId = sourceParams.get('source');
   const [slips, setSlips] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [month, setMonth] = useState('');
+  const [month, setMonth] = useState(/^\d{4}-\d{2}$/.test(sourceParams.get('month') || '') ? sourceParams.get('month') : '');
+  const [autoOnly, setAutoOnly] = useState(sourceParams.get('auto') === '1');
   const [paging, setPaging] = useState({ page: 1, pages: 1, total: 0 });
   const [payDialog, setPayDialog] = useState({ open: false, slip: null });
   const [payForm, setPayForm] = useState({ amount: 0, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', remarks: '' });
@@ -398,14 +412,15 @@ const SalarySlipsPage = () => {
     setLoading(true);
     const params = { page: paging.page, limit: 50, ...(newest ? {} : { oldest_first: true }) };
     if (month) params.month = month;
+    if (autoOnly) params.auto = true;
     const request = sourceId ? api.get(`/api/salary-v2/slips/${encodeURIComponent(sourceId)}`) : api.get('/api/salary-v2/slips', { params });
     request.then(r => {
       setSlips(sourceId ? [r.data.slip] : r.data?.slips || []);
       if (!sourceId) setPaging(p => ({ ...p, pages: r.data?.pages || 1, total: r.data?.total || 0 }));
     }).catch(() => { setSlips([]); toast.error('Salary source could not be loaded'); }).finally(() => setLoading(false));
-  }, [month, sourceId, paging.page, newest]);
+  }, [month, sourceId, paging.page, newest, autoOnly]);
   useEffect(() => { loadSlips(); }, [loadSlips]);
-  useEffect(() => { setPaging(p => ({ ...p, page: 1 })); }, [month]);
+  useEffect(() => { setPaging(p => ({ ...p, page: 1 })); }, [month, autoOnly]);
 
   const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', pay_from_wallet_id: '', party_bank_account_id: '', remarks: '' }); };
 
@@ -436,6 +451,7 @@ const SalarySlipsPage = () => {
         </div>
         <div className="flex flex-wrap gap-2 items-end">
           <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" disabled={!!sourceId} value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
+          {!sourceId && <Button variant={autoOnly ? 'default' : 'outline'} className={`h-9 text-xs ${autoOnly ? 'bg-violet-700 hover:bg-violet-800' : ''}`} onClick={() => setAutoOnly(v => !v)} aria-pressed={autoOnly} data-testid="salary-slips-auto-only">Apne aap bani</Button>}
           {!sourceId && <DepositSalaryTdsButton month={month} onDone={loadSlips} className="h-9" />}
           {!sourceId && <CompanyLogoButton className="h-9" />}
           {!sourceId && <RecentFirstButton on={newest} onToggle={() => { setPaging(p => ({ ...p, page: 1 })); toggleNewest(); }} testId="salary-slips-recent-first" />}
@@ -446,7 +462,7 @@ const SalarySlipsPage = () => {
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
           <div className="md:hidden divide-y" data-testid="mobile-salary-slips">
             {slips.map(s => <article className="p-4 space-y-3 min-w-0" key={s.id} data-testid={`mobile-salary-slip-${s.id}`}>
-              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs text-right" data-testid={`mobile-salary-status-${s.id}`}>{s.checked_status !== 'rejected' && s.payment_status}<span className="block"><CheckStatusText status={s.checked_status} testId={`mobile-salary-slip-check-${s.id}`} /></span></span></div>
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}{s.auto_month && <AutoChip id={s.id} prefix="mobile-" />}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs text-right" data-testid={`mobile-salary-status-${s.id}`}>{s.checked_status !== 'rejected' && s.payment_status}<span className="block"><CheckStatusText status={s.checked_status} testId={`mobile-salary-slip-check-${s.id}`} /></span></span></div>
               <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ...(s.salary_entitlement != null && s.salary_entitlement !== s.net_salary ? [['Entitlement', s.salary_entitlement]] : []), ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
               <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button>
               {linesOf === s.id && <SlipLines slip={s} prefix="mobile-" />}
@@ -464,7 +480,7 @@ const SalarySlipsPage = () => {
               {slips.map(s => (
                 <React.Fragment key={s.id}>
                 <tr className="border-b border-slate-100 hover:bg-slate-50">
-                  <td className="p-3 font-medium">{s.staff_name}<br/><span className="text-[10px] text-slate-400">{s.designation}</span>
+                  <td className="p-3 font-medium">{s.staff_name}{s.auto_month && <AutoChip id={s.id} />}<br/><span className="text-[10px] text-slate-400">{s.designation}</span>
                     <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="block text-[11px] font-semibold text-amber-700 underline underline-offset-2" data-testid={`slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button>
                     <span className="mt-1.5 block"><SlipPdfButtons slip={s} /></span></td>
                   <td className="p-3 text-center font-mono text-xs">{s.month}</td>
@@ -712,7 +728,7 @@ const SalaryReportsPage = () => {
           </div>
         </div>
         )}
-        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData?.sections && SALARY_REPORT_VIEWS[activeReport.code] ? <SalaryReportView key={JSON.stringify(reportData.period) + activeReport.id} code={activeReport.code} data={reportData} /> : reportData?.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} showExport /> : reportData && (
+        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData?.sections && SALARY_REPORT_VIEWS[activeReport.code] ? <SalaryReportView key={JSON.stringify(reportData.period) + activeReport.id} code={activeReport.code} data={reportData} onRefresh={() => loadReport(activeReport)} /> : reportData?.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} showExport /> : reportData && (
           <div className="space-y-4">
             {reportData.tiles && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

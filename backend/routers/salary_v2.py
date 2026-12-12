@@ -261,9 +261,10 @@ async def delete_staff(staff_id: str, user: dict = Depends(get_current_user)):
 # 3) PAYROLL RUN (Generate Slips)
 # ═══════════════════════════════════════════
 
-def slip_lines(s: dict, month: str, overrides: dict, haazri: dict | None = None) -> tuple[list, list]:
+def slip_lines(s: dict, month: str, overrides: dict, haazri: dict | None = None, carry: dict | None = None) -> tuple[list, list]:
     """Earnings and deductions of one payroll slip: Basic, the ticked options, PF / ESI and the Payroll Run extras.
-    A Daily staff member's Basic = (P + 0.5 x Aadha) x daily rate from that month's haazri (plan 12 Dec B1)."""
+    A Daily staff member's Basic = (P + 0.5 x Aadha) x daily rate from that month's haazri (plan 12 Dec B1).
+    carry = the old slip's own adjustments on Make again (salary_slip_edit.carried_lines); a fresh line of the same name wins."""
     rate = s.get("base_salary", 0)
     if s.get("salary_type") == "daily":
         basic = daily_basic(rate, haazri["days"] if haazri else month_days(month))
@@ -286,12 +287,16 @@ def slip_lines(s: dict, month: str, overrides: dict, haazri: dict | None = None)
     deductions += option_deductions
     if overrides.get("penalty"):
         deductions.append({"name": "Penalty", "type": "fixed", "value": overrides["penalty"], "amount": overrides["penalty"]})
+    if carry:
+        taken = {str(r.get("name", "")).strip().lower() for r in earnings + deductions}
+        earnings += [r for r in carry["earnings"] if str(r.get("name", "")).strip().lower() not in taken]
+        deductions += [r for r in carry["deductions"] if str(r.get("name", "")).strip().lower() not in taken]
     if overrides.get("advance_recovery"):
         deductions.append({"name": "Advance Recovery", "code": "advance_recovery", "type": "fixed", "value": overrides["advance_recovery"], "amount": overrides["advance_recovery"]})
     return earnings, deductions
 
 
-async def make_slip(user: dict, s: dict, month: str, overrides: dict, extra: dict | None = None) -> dict:
+async def make_slip(user: dict, s: dict, month: str, overrides: dict, extra: dict | None = None, carry: dict | None = None) -> dict:
     """One staff member's slip of one month, saved unchecked (Payroll Run, Make again and the monthly night run share it).
     A Daily staff member's slip is made from that month's haazri; with no box marked there is no slip ("haazri missing")."""
     cid, salary_date = user["company_id"], period_end(month)
@@ -301,12 +306,15 @@ async def make_slip(user: dict, s: dict, month: str, overrides: dict, extra: dic
         haazri = await for_slip(cid, s["id"], month)
         if not haazri:
             raise HTTPException(409, f"{s['name']}: {month} ki haazri nahi bhari (haazri missing). Pehle Salary → Haazri bhariye.")
-    earnings, deductions = slip_lines(s, month, overrides, haazri)
+    earnings, deductions = slip_lines(s, month, overrides, haazri, carry)
     base = earnings[0]["amount"]
     gross = component_total(earnings)
     total_ded = component_total(deductions)
     net = round(gross - total_ded, 2)
     if net < 0:   # net salary cannot be negative
+        if carry:
+            raise HTTPException(400, f"{s['name']}: nayi slip me kataui ({total_ded:g}) kamai ({gross:g}) se zyada ho jaati. Pehle purani slip ki Penalty / cut line "
+                                     "Edit slip se kam kijiye, phir Make again.")
         raise HTTPException(400, f"Net salary for {s['name']} is negative ({net}). Deductions ({total_ded}) exceed gross ({gross}). Reduce deductions or increase base salary.")
     site_costs = await payroll_sites(user, s, gross)
     from salary_report_ctc import employer_snapshot
@@ -418,10 +426,13 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
 @router.get("/slips")
 async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None, site_id: Optional[str] = None,
                      payment_status: Optional[str] = None, designation: Optional[str] = None,
-                     page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=200), oldest_first: bool = False, user: dict = Depends(get_current_user)):
+                     page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=200), oldest_first: bool = False, auto: bool = False,
+                     user: dict = Depends(get_current_user)):
     q = {"company_id": user["company_id"], **salary_scope(user, site_id)}
     if month:
         q["month"] = month
+    if auto:   # slips the system made by itself (the 1st-night run or "Abhi banaiye")
+        q["auto_month"] = {"$exists": True}
     if staff_id:
         q["staff_id"] = staff_id
     if payment_status:
@@ -598,9 +609,13 @@ async def make_slip_again(slip_id: str, req: SlipReason, user: dict = Depends(ge
         raise HTTPException(409, "Yeh staff ab active nahi hai, isliye slip dobara nahi banti")
     await validate_staff_allocations(user, staff.get("site_allocations", []))
     from salary_auto import auto_recovery
-    made = await make_slip(user, staff, slip["month"], await auto_recovery(cid, staff, slip["month"]),
-                           {"made_again_from": slip_id, "remarks": req.reason.strip()})
-    return {"message": "Slip dobara ban gayi. Yeh Checking me jayegi.", "slip": made}
+    from salary_slip_edit import carried_lines, carried_words
+    carry = carried_lines(slip)
+    made = await make_slip(user, staff, slip["month"], await auto_recovery(cid, staff, slip["month"], carry),
+                           {"made_again_from": slip_id, "remarks": req.reason.strip()}, carry)
+    kept = [r for r in carry["earnings"] + carry["deductions"] if r in made["earnings"] + made["deductions"]]
+    said = f" Purani slip se saath aaye: {carried_words(kept)}." if kept else ""
+    return {"message": f"Slip dobara ban gayi.{said} Yeh Checking me jayegi.", "slip": made, "carried": kept}
 
 
 @router.post("/slips/{slip_id}/haazri-again")
@@ -613,8 +628,12 @@ async def haazri_again(slip_id: str, user: dict = Depends(get_current_user)) -> 
         raise HTTPException(409, "Is slip ki haazri nahi badli, isliye dobara banane ki zarurat nahi")
     reason = SlipReason(reason="Haazri badli")
     await cancel_slip(slip_id, reason, user)
-    made = (await make_slip_again(slip_id, reason, user))["slip"]
-    return {"message": f"Nayi haazri se slip dobara ban gayi ({made['earnings'][0].get('days', 0):g} din). Yeh Checking me jayegi.", "slip": made}
+    again = await make_slip_again(slip_id, reason, user)
+    made = again["slip"]
+    from salary_slip_edit import carried_words
+    said = f" Purani slip se saath aaye: {carried_words(again['carried'])}." if again["carried"] else ""
+    return {"message": f"Nayi haazri se slip dobara ban gayi ({made['earnings'][0].get('days', 0):g} din).{said} Yeh Checking me jayegi.", "slip": made,
+            "carried": again["carried"]}
 
 
 @router.post("/slips/{slip_id}/lock")

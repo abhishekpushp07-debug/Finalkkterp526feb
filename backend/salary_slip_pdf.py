@@ -75,6 +75,28 @@ def head_band(company, logo, slip):
     return band
 
 
+def haazri_block(slip):
+    """A Daily slip made from haazri: the month's Present / Half day / Absent / Not marked days and the paid days (the slip's own count)."""
+    h = slip.get("haazri")
+    if not h:
+        return []
+    try:
+        total = calendar.monthrange(int(slip["month"][:4]), int(slip["month"][5:7]))[1]
+    except (KeyError, TypeError, ValueError):
+        return []
+    blank = max(total - h.get("p", 0) - h.get("h", 0) - h.get("a", 0), 0)
+    cells = (("PRESENT (P)", h.get("p", 0)), ("HALF DAY (AADHA)", h.get("h", 0)), ("ABSENT (A)", h.get("a", 0)), ("NOT MARKED", blank),
+             ("PAID DAYS", h.get("days", 0)))
+    table = Table([[p(name, 7, True, MUTED) for name, _ in cells], [p(f"{value:g}", 12, True) for _, value in cells]], colWidths=[WIDTH / 5] * 5)
+    table.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.6, LINE), ("LINEAFTER", (0, 0), (-2, -1), 0.4, LINE), ("BACKGROUND", (-1, 0), (-1, -1), SOFT),
+                               ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+    basic = next((r for r in slip.get("earnings") or [] if r.get("code") == "basic" or r.get("name") == "Basic"), {})
+    note = f"Haazri {month_words(slip.get('month'))}: {total} din · Paid days = P + ½ × Aadha"
+    if basic.get("value"):
+        note += f" · Daily rate {inr(basic['value'])} × {h.get('days', 0):g} = {inr(basic.get('amount') or 0)}"
+    return [Spacer(1, 10), p("ATTENDANCE (HAAZRI)", 8, True, MUTED), Spacer(1, 3), table, Spacer(1, 3), p(escape(note), 8, False, MUTED)]
+
+
 def lines_table(slip):
     cut = lambda v: p(inr(v), 9.5, right=True)  # noqa: E731
     rows = [[p("EARNINGS", 7.5, True, colors.white), p("AMOUNT", 7.5, True, colors.white, True), p("DEDUCTIONS", 7.5, True, colors.white), p("AMOUNT", 7.5, True, colors.white, True)]]
@@ -128,7 +150,7 @@ def slip_pdf(company, logo, slip, payments=None):
     story = [head_band(company, logo, slip), Spacer(1, 10), who]
     if slip.get("checked_status") != "checked":
         story += [Spacer(1, 3), p("Not checked yet", 8.5, True, AMBER)]
-    story += [Spacer(1, 12), lines_table(slip), Spacer(1, 12), *net_box(slip)]
+    story += [*haazri_block(slip), Spacer(1, 12), lines_table(slip), Spacer(1, 12), *net_box(slip)]
     if payments is not None:
         story += payments_block(slip, payments)
     story += [Spacer(1, 14), p(f"Made on {datetime.now(IST).strftime('%d %b %Y')}", 7.5, False, MUTED)]

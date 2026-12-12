@@ -21604,5 +21604,34 @@
     "owner": "SalarySlipSendPage",
     "line": 75,
     "code": "onChange={e => e.target.value && setMonth(e.target.value)}"
+  },
+  "components/salary/SlipEditButton.jsx:SlipEditButton:span:34b943d8f3fa": {
+    "action": "local",
+    "file": "components/salary/SlipEditButton.jsx",
+    "owner": "SlipEditButton",
+    "line": 33,
+    "code": "onClick={e => e.stopPropagation()}|onKeyDown={e => e.stopPropagation()}"
+  },
+  "components/salary/SlipEditButton.jsx:SlipEditButton:Button:57bf3cf61183": {
+    "action": "explicit",
+    "file": "components/salary/SlipEditButton.jsx",
+    "owner": "SlipEditButton",
+    "line": 34,
+    "code": "onClick={open}"
+  },
+  "pages/SalaryModulePage.js:PayrollRunPage:Button:ac6848511ba9": {
+    "action": "navigate",
+    "destination": "/salary/slips",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "PayrollRunPage",
+    "line": 377,
+    "code": "onClick={() => navigate(`/salary/slips?month=${month}`)}"
+  },
+  "pages/SalaryModulePage.js:SalarySlipsPage:Button:05162abcc58b": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalarySlipsPage",
+    "line": 449,
+    "code": "onClick={() => setAutoOnly(v => !v)}"
   }
 }

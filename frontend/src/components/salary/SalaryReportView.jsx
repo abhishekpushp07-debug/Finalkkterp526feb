@@ -2,6 +2,7 @@ import React from 'react';
 import { SectionReportView } from '../reports/SectionReportView';
 import { formatLedgerMoney } from '../ledger/ledgerFormat';
 import { SALARY_REPORT_VIEWS } from './salaryReportConfig';
+import { SlipEditButton } from './SlipEditButton';
 
 const Bridge = ({ summary }) => {
   const line = (key, name, sign = '') => <div className="flex justify-between gap-4 py-1.5 border-b border-slate-100 last:border-0">
@@ -13,8 +14,14 @@ const Bridge = ({ summary }) => {
   </section>;
 };
 
-export const SalaryReportView = ({ code, data }) => {
-  const view = SALARY_REPORT_VIEWS[code];
-  return <SectionReportView view={view} data={data} prefix="salary"
+// Salary Register (S01) and Payment Status (S04): each slip row has Edit; the save sends the slip to Checking again and the report reloads.
+const editSlip = (row, data, testId, onRefresh) => (row.source_type === 'salary_slip' && row.source_id
+  ? <SlipEditButton slipId={row.source_id} testId={testId} onDone={onRefresh} /> : null);
+const WITH_EDIT = { actions: { salary_slips: editSlip }, actionLabels: { salary_slips: 'Edit' } };
+
+export const SalaryReportView = ({ code, data, onRefresh }) => {
+  const base = SALARY_REPORT_VIEWS[code];
+  const view = ['S01', 'S04'].includes(code) ? { ...base, ...WITH_EDIT } : base;
+  return <SectionReportView view={view} data={data} prefix="salary" onRefresh={onRefresh}
     bridge={view.bridge ? <Bridge summary={data.sections?.summary || {}} /> : null} />;
 };

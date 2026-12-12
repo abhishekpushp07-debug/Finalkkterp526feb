@@ -37,7 +37,7 @@ const NoJoining = ({ info }) => (
 );
 
 // Salary home: last month's slips that are still not made (a missed night, or a month before the automatic run). "Abhi banaiye" makes only those.
-export const MissingSlipsBanner = ({ api }) => {
+export const MissingSlipsBanner = ({ api, onMade }) => {
   const [info, setInfo] = useState(null);
   const [making, setMaking] = useState(false);
   const load = useCallback(() => { api.get('/api/salary-v2/auto/missing').then(r => setInfo(r.data)).catch(() => setInfo(null)); }, [api]);
@@ -50,6 +50,7 @@ export const MissingSlipsBanner = ({ api }) => {
       toast.success(r.data.message);
       (r.data.failed || []).slice(0, 3).forEach(f => toast.error(`${f.staff}: ${f.reason}`));
       load();
+      onMade?.();
     } catch (e) { toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Slips nahi ban saki'); }
     finally { setMaking(false); }
   };

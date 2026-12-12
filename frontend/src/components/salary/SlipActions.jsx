@@ -10,7 +10,7 @@ const STEPS = {
   cancel: { path: 'cancel', title: 'Slip cancel kariye', ok: 'Cancel slip', tone: 'bg-red-600 hover:bg-red-700',
     text: 'Slip delete nahi hoti: history me rahegi, kisi total me nahi ginegi, aur raat ka kaam ise dobara nahi banayega. Zarurat ho to baad me "Make again".' },
   again: { path: 'make-again', title: 'Slip dobara banaiye', ok: 'Make again', tone: 'bg-emerald-600 hover:bg-emerald-700',
-    text: 'Staff Master ki abhi ki salary se is mahine ki nayi slip banegi (unchecked). Cancel hui slip history me rahegi.' },
+    text: 'Staff Master ki abhi ki salary se is mahine ki nayi slip banegi (unchecked, Checking me jayegi). Purani slip ke Bonus, Penalty, Overtime aur naam wali lines saath aayengi. Cancel hui slip history me rahegi.' },
 };
 
 export const editableSlip = s => !s.cancelled && !(s.payment_status === 'paid' && s.paid_amount > 0) && !s.is_locked && !s.bank_file_wait;

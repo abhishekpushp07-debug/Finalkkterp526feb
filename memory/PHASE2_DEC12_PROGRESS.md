@@ -128,5 +128,15 @@ Rules: small pockets, each tested alone + phone/laptop; ST7301/WA2606 writes onl
   30-min window edge cases; 388 interrupted phone save same-key retry 409; 389 site-restricted Trip warning; 291/318 report-check coverage;
   377 FD/BG drill failed line; 380 guide samples still say 4.2.0; 381/384/385 indexes for bank files / slip-send / haazri grid.
 
+- Pockets 12-15 (owner ask 12 Dec, all ST7301 TEST, check_p2_slip_carry.py BAD 0 + full salary regression BAD 0):
+  12 Make again keeps Bonus / Penalty / Overtime / named add-cut lines (salary_slip_edit.carried_lines; Staff Master option lines made fresh
+     once; message lists what came along) - closes 386.
+  13 Month safety: Haazri + Send pages clear the old month at once, drop older answers, a tap saves into grid.month - closes 378/379.
+  14 Slip PDF: ATTENDANCE (HAAZRI) block (Present / Half / Absent / Not marked / Paid days + rate x days) from the slip's own snapshot.
+  15 Edit button everywhere slips are made or summed: Payroll Run result (PayrollEdit), Salary home 'Apne aap bani slips' card
+     (AutoSlipsCard; list_slips auto=true), Salary Register S01 + Payment Status S04 rows (SalaryReportView actions), Salary Slips
+     'Apne aap bani' filter + Auto chip. Every edit -> unchecked (Checking again), every write in global history (journal audit v2);
+     historyPlaces names salary_haazri / salary_bank_files / salary_slip_links.
+
 ## Next
-- Fix the OPEN iteration_21 findings above in small pockets (386, 378/379, 373, 382 first), then date-gated Live checks.
+- Remaining iteration_21 OPEN items (373, 382, 387, 375, 348, 370/372, 388, 389, 291/318, 377, 380, 381/384/385), then date-gated Live checks.

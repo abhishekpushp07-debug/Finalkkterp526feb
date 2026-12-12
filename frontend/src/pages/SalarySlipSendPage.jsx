@@ -39,15 +39,21 @@ export default function SalarySlipSendPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const listRef = useRef(null);
+  const asking = useRef(0);
+  // Month safety: the old month's list goes away at once and an older answer never replaces the month now picked.
   const load = useCallback(() => {
-    setError('');
-    api.get('/api/salary-v2/slip-send', { params: { month } }).then(r => setData(r.data)).catch(e => { setData(null); setError(words(e, 'List nahi khuli')); });
+    const mine = ++asking.current;
+    setError(''); setData(null);
+    api.get('/api/salary-v2/slip-send', { params: { month } })
+      .then(r => { if (mine === asking.current) setData(r.data); })
+      .catch(e => { if (mine === asking.current) setError(words(e, 'List nahi khuli')); });
   }, [month]);
   useEffect(() => { load(); }, [load]);
   const nextId = useMemo(() => (data?.rows || []).find(r => !r.sent_at)?.slip_id, [data]);
   useEffect(() => { if (nextId) document.getElementById(`send-${nextId}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [nextId]);
 
   const tap = async row => {
+    const shown = data.month;
     const win = window.open('', '_blank');
     setBusy(row.slip_id);
     try {
@@ -55,7 +61,7 @@ export default function SalarySlipSendPage() {
       const text = `${r.data.text}\n${BACKEND_URL}${r.data.path}${r.data.sign ? `\n— ${r.data.sign}` : ''}`;
       const wa = `https://wa.me/${row.phone}?text=${encodeURIComponent(text)}`;
       if (win) win.location.href = wa; else window.location.href = wa;
-      setData(d => ({ ...d, rows: d.rows.map(x => (x.slip_id === row.slip_id ? { ...x, sent_at: r.data.sent_at, link_live: true } : x)) }));
+      setData(d => (d && d.month === shown ? { ...d, rows: d.rows.map(x => (x.slip_id === row.slip_id ? { ...x, sent_at: r.data.sent_at, link_live: true } : x)) } : d));
     } catch (e) { if (win) win.close(); toast.error(words(e, 'Link nahi bani')); } finally { setBusy(''); }
   };
 
@@ -74,11 +80,12 @@ export default function SalarySlipSendPage() {
       <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3">
         <div><label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Mahina</label>
           <Input type="month" value={month} onChange={e => e.target.value && setMonth(e.target.value)} className="h-9 w-40" data-testid="send-month" /></div>
+        {!data && !error && <p className="text-sm text-slate-500" data-testid="send-loading">{month} ki list khul rahi hai…</p>}
         {data && <p className="text-sm text-slate-700" data-testid="send-count"><span className="font-bold text-emerald-700">{sent}</span> / {rows.length} bheje</p>}
       </div>
       {error && <p role="alert" className="text-sm text-rose-700" data-testid="send-error">{error}</p>}
       {data && (
-        <ul ref={listRef} className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="send-list">
+        <ul ref={listRef} className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="send-list" data-month={data.month}>
           {rows.map(r => <SendRow key={r.slip_id} row={r} next={r.slip_id === nextId} busy={busy === r.slip_id} onTap={tap} />)}
           {!rows.length && <li className="px-4 py-8 text-center text-sm text-slate-500" data-testid="send-empty">Is mahine ki koi slip phone number ke saath nahi.</li>}
         </ul>

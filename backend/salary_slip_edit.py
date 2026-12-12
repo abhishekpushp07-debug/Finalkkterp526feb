@@ -157,6 +157,23 @@ def edited_lines(slip: dict, req: SlipEdit) -> tuple[list, list, dict | None]:
     return earnings, deductions, basic
 
 
+CARRIED = {"bonus", "penalty", "other_add", "other_cut"}
+
+
+def carried_lines(slip: dict) -> dict:
+    """Make again keeps the old slip's own adjustments: Bonus, Penalty, Overtime and the named add / cut lines. Basic, HRA / Salary TDS /
+    Others options, PF / ESI and advance recovery are made fresh (a fresh line of the same name wins)."""
+    def keep(row):
+        named = kind(row) in CARRIED or str(row.get("name", "")).strip().lower() == "overtime"
+        return named and row.get("type") != "pct_of_basic" and money(row.get("amount") or 0) > 0
+    return {"earnings": [dict(r) for r in slip.get("earnings") or [] if keep(r)],
+            "deductions": [dict(r) for r in slip.get("deductions") or [] if keep(r)]}
+
+
+def carried_words(rows: list) -> str:
+    return ", ".join(f"{r['name']} {inr(r['amount'])}" for r in rows)
+
+
 def editable(slip: dict) -> None:
     if slip.get("cancelled"):
         raise HTTPException(409, CANCELLED)
