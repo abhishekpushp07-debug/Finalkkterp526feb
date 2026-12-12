@@ -1,0 +1,43 @@
+{
+ "values": {
+  "receipt_date": "2026-12-12",
+  "site_id": "3015d68c-bc67-494b-92a5-a0541a1fcf35",
+  "ra_gst_mode": "inside",
+  "gross_amount": 1000,
+  "ra_base": 1000,
+  "payment_mode": "neft",
+  "bank_account_id": "655a7ef4-1c96-4f8e-9ea6-37d462d5d757",
+  "cheque_no": "SAMPLE01",
+  "remarks": "Sample Jaanch"
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.1",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "preview": [
+   {
+    "label": "Receipt number (save par yahi ya agla)",
+    "value": "REC00097/2026-27",
+    "kind": "text"
+   },
+   {
+    "label": "Gross (RA bill)",
+    "value": 1000.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Net (bank me aaya)",
+    "value": 1000.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Checking",
+    "value": "Unchecked",
+    "kind": "text"
+   }
+  ],
+  "mode": "trial"
+ }
+}

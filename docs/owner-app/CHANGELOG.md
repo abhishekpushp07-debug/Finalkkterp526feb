@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.2.1 — sirf juda: 13 ke 13 Jaanch namoone, `nothing_to_compare`, Owner ko Dohra bhaada ka ₹, Checking photo 30 minute
+
+- Jaanch ke namoone ab saaton purane form ke bhi (`create.<form>.jaanch.json`), aur Bill switch band ka jawab.
+- Report check: `nothing_to_compare` (khaali milaan = grey, galti nahi); row me type / Checking / bank / slip ka mahina; aakhri panna; neeche ke level shuru-beech-aakhir se.
+- Trip Dohra bhaada: Owner ko pichhle challan ka ₹ bhi. Checking photo: `open` ke 30 minute baad `403`.
+- Guide zip download se pehle apne aap poori hone ki jaanch; adhoori ho to `503` saaf line ke saath. Poora: `11-CHANGES-4.2.1.md`.
+
 ## 4.2.0 — 13 Create, Draft, Jaanch `mode`, Light / Dark roop
 
 - 6 naye Create: Site Transfer, Labour entry, Trip, Kiraya, Fee entry, Other Income (ab 13; Fee = Fee + Bill ka haq). Trip ka `double_fare` warning.

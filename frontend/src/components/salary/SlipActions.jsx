@@ -13,8 +13,8 @@ const STEPS = {
     text: 'Staff Master ki abhi ki salary se is mahine ki nayi slip banegi (unchecked). Cancel hui slip history me rahegi.' },
 };
 
-export const editableSlip = s => !s.cancelled && !(s.payment_status === 'paid' && s.paid_amount > 0) && !s.is_locked;
-const cancellable = s => !s.cancelled && !s.is_locked && !(s.paid_amount > 0);
+export const editableSlip = s => !s.cancelled && !(s.payment_status === 'paid' && s.paid_amount > 0) && !s.is_locked && !s.bank_file_wait;
+const cancellable = s => !s.cancelled && !s.is_locked && !(s.paid_amount > 0) && !s.bank_file_wait;
 export const slipStateWord = s => (s.cancelled ? 'Cancelled' : 'Rejected');
 
 const ReasonDialog = ({ api, slip, step, onClose, onDone }) => {
@@ -49,6 +49,28 @@ const ReasonDialog = ({ api, slip, step, onClose, onDone }) => {
   );
 };
 
+// Plan 12 Dec B1: haazri changed after the slip was made. The slip never changes by itself; one tap makes it again from today's haazri.
+const HaazriChanged = ({ api, slip, onDone, prefix }) => {
+  const [saving, setSaving] = useState(false);
+  const now = slip.haazri_changed;
+  const again = async () => {
+    setSaving(true);
+    try { const r = await api.post(`/api/salary-v2/slips/${slip.id}/haazri-again`, {}); toast.success(r.data.message); onDone(); }
+    catch (e) { toast.error(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Nahi ho saka'); }
+    finally { setSaving(false); }
+  };
+  return (
+    <span className="flex w-full flex-wrap items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-900" data-testid={`${prefix}haazri-changed-${slip.id}`}>
+      Haazri badli: slip {slip.haazri.days} din, ab {now.days} din
+      {!(slip.paid_amount > 0) && !slip.is_locked && !slip.bank_file_wait && (
+        <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px] font-semibold text-emerald-700" onClick={again} disabled={saving} data-access-permission="finance.salary.edit" data-testid={`${prefix}haazri-again-${slip.id}`}>
+          {saving ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <RotateCcw className="mr-1 h-3 w-3" />}Make again
+        </Button>
+      )}
+    </span>
+  );
+};
+
 // Edit slip / Cancel slip / Make again on one slip row (phone and laptop lists).
 export const SlipActions = ({ api, slip, onEdit, onDone, prefix = '' }) => {
   const [step, setStep] = useState(null);
@@ -58,6 +80,8 @@ export const SlipActions = ({ api, slip, onEdit, onDone, prefix = '' }) => {
       {editableSlip(slip) && <Button size="sm" variant="ghost" className={`${btn} text-amber-700`} onClick={() => onEdit(slip)} data-access-permission="finance.salary.edit" data-testid={`${prefix}edit-slip-${slip.id}`}><Edit2 className="mr-1 h-3 w-3" />Edit slip</Button>}
       {cancellable(slip) && <Button size="sm" variant="ghost" className={`${btn} text-red-600`} onClick={() => setStep('cancel')} data-access-permission="finance.salary.edit" data-testid={`${prefix}cancel-slip-${slip.id}`}><Ban className="mr-1 h-3 w-3" />Cancel slip</Button>}
       {slip.cancelled && <Button size="sm" variant="ghost" className={`${btn} text-emerald-700`} onClick={() => setStep('again')} data-access-permission="finance.salary.edit" data-testid={`${prefix}make-again-${slip.id}`}><RotateCcw className="mr-1 h-3 w-3" />Make again</Button>}
+      {slip.bank_file_wait && <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800" data-testid={`${prefix}slip-bank-wait-${slip.id}`}>Bank file {slip.bank_file_wait} me — wait</span>}
+      {slip.haazri_changed && <HaazriChanged api={api} slip={slip} onDone={onDone} prefix={prefix} />}
       {step && <ReasonDialog api={api} slip={slip} step={step} onClose={() => setStep(null)} onDone={() => { setStep(null); onDone(); }} />}
     </span>
   );

@@ -103,7 +103,11 @@ async def lender_statements(request: Request, authorization: str | None = Header
         try:
             await run_night(run)
         finally:
-            await archive_night(run)   # 120-day archive: after the delete work, never beside it
+            try:
+                await archive_night(run)   # 120-day archive: after the delete work, never beside it
+            finally:
+                from routers.documents import erase_refused_night
+                await erase_refused_night()   # Phase 2 A4: refused upload files whose erase failed are tried again
     await start(photo_night, f"{run_id}:photos" if run_id else "photo-night", "photo-night")
     # Client Portal's nightly Check (owner plan 2026-12-03): no cron slot is free (max 5), so it starts here too.
     from client_portal.checker import run_night as client_night

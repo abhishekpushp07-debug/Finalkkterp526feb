@@ -260,11 +260,17 @@ async def delete_staff(staff_id: str, user: dict = Depends(get_current_user)):
 # 3) PAYROLL RUN (Generate Slips)
 # ═══════════════════════════════════════════
 
-def slip_lines(s: dict, month: str, overrides: dict) -> tuple[list, list]:
-    """Earnings and deductions of one payroll slip: Basic, the ticked options, PF / ESI and the Payroll Run extras."""
+def slip_lines(s: dict, month: str, overrides: dict, haazri: dict | None = None) -> tuple[list, list]:
+    """Earnings and deductions of one payroll slip: Basic, the ticked options, PF / ESI and the Payroll Run extras.
+    A Daily staff member's Basic = (P + 0.5 x Aadha) x daily rate from that month's haazri (plan 12 Dec B1)."""
     rate = s.get("base_salary", 0)
-    earnings = [daily_basic(rate, month_days(month)) if s.get("salary_type") == "daily" else
-                {"name": "Basic", "type": "fixed", "value": rate, "amount": rate}]
+    if s.get("salary_type") == "daily":
+        basic = daily_basic(rate, haazri["days"] if haazri else month_days(month))
+        if haazri:
+            basic["working"] = f"Haazri {haazri['p']} P + {haazri['h']} Aadha = {basic['working']}"
+        earnings = [basic]
+    else:
+        earnings = [{"name": "Basic", "type": "fixed", "value": rate, "amount": rate}]
     base = earnings[0]["amount"]
     option_earnings, option_deductions = option_rows(s, base)
     earnings += option_earnings
@@ -286,9 +292,15 @@ def slip_lines(s: dict, month: str, overrides: dict) -> tuple[list, list]:
 
 async def make_slip(user: dict, s: dict, month: str, overrides: dict, extra: dict | None = None) -> dict:
     """One staff member's slip of one month, saved unchecked (Payroll Run, Make again and the monthly night run share it).
-    A daily-rate slip starts at the month's calendar days (rate x days); changing the days on Edit slip changes the amount."""
+    A Daily staff member's slip is made from that month's haazri; with no box marked there is no slip ("haazri missing")."""
     cid, salary_date = user["company_id"], period_end(month)
-    earnings, deductions = slip_lines(s, month, overrides)
+    haazri = None
+    if s.get("salary_type") == "daily":
+        from salary_haazri import for_slip
+        haazri = await for_slip(cid, s["id"], month)
+        if not haazri:
+            raise HTTPException(409, f"{s['name']}: {month} ki haazri nahi bhari (haazri missing). Pehle Salary → Haazri bhariye.")
+    earnings, deductions = slip_lines(s, month, overrides, haazri)
     base = earnings[0]["amount"]
     gross = component_total(earnings)
     total_ded = component_total(deductions)
@@ -319,6 +331,7 @@ async def make_slip(user: dict, s: dict, month: str, overrides: dict, extra: dic
         "is_locked": False,
         "remarks": "",
         "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
+        **({"haazri": haazri} if haazri else {}),
         **(extra or {}),
     }
     await db.salary_slips.insert_one(slip)
@@ -339,11 +352,13 @@ async def missing_slips(month: Optional[str] = None, user: dict = Depends(get_cu
     from salary_auto import checked_month, missing_staff, label
     month = checked_month(month)
     scope = salary_scope(user, field="site_allocations")
-    rows = await missing_staff(user["company_id"], month, scope)
+    from salary_haazri import split_missing
+    rows, no_haazri = await split_missing(user["company_id"], month, await missing_staff(user["company_id"], month, scope))
     no_date = await db.salary_staff.find({"company_id": user["company_id"], "record_type": "staff_master", "status": "active",
                                           "joining_date": {"$in": [None, ""]}, **scope}, {"_id": 0, "name": 1}).sort("name", 1).to_list(1000)
     return {"month": month, "label": label(month), "missing": len(rows), "names": [s["name"] for s in rows[:5]],
-            "no_joining": len(no_date), "no_joining_names": [s["name"] for s in no_date]}   # R-BUG-357: every name (the banner shows 3, then all on a tap)
+            "no_joining": len(no_date), "no_joining_names": [s["name"] for s in no_date],   # R-BUG-357: every name (the banner shows 3, then all on a tap)
+            "no_haazri": len(no_haazri), "no_haazri_names": [s["name"] for s in no_haazri]}   # plan 12 Dec B1: Daily staff with no haazri get no slip
 
 
 @router.post("/auto/make")
@@ -353,6 +368,7 @@ async def make_missing_slips(req: AutoMonth, user: dict = Depends(get_current_us
     result = await make_missing(user, checked_month(req.month), salary_scope(user, field="site_allocations"))
     more = f" {result['left']} aur baaki hain: dobara dabaiye." if result["left"] else ""
     failed = f" {len(result['failed'])} nahi ban saki." if result["failed"] else ""
+    failed += f" {len(result['no_haazri'])} Daily staff ki haazri missing: unki slip haazri bharne ke baad banegi." if result["no_haazri"] else ""
     done = f"{result['label']} ki {result['made']} slips bani." if result["made"] or failed else f"{result['label']} ki sab slips pehle se bani hain."
     return {**result, "message": f"{done}{more}{failed}"}
 
@@ -375,17 +391,23 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
     for staff in staff_list:
         await validate_staff_allocations(user, staff.get("site_allocations", []))
 
+    from salary_haazri import split_missing
+    no_haazri = {s["id"]: s["name"] for s in (await split_missing(cid, req.month, staff_list))[1]}
     created = 0
     skipped = 0
     slips = []
     for s in staff_list:
+        if s["id"] in no_haazri:
+            continue    # a Daily staff member with no haazri marked gets no slip
         if await db.salary_slips.find_one({"company_id": cid, "staff_id": s["id"], "month": req.month}, {"_id": 0, "id": 1}):
             skipped += 1   # a slip of this month already exists (a cancelled one too: it is made again only by "Make again")
             continue
         slips.append(await make_slip(user, s, req.month, (req.override_components or {}).get(s["id"], {})))
         created += 1
 
-    return {"message": f"Payroll run complete: {created} slips generated, {skipped} skipped (already exist)", "created": created, "skipped": skipped, "slips": slips}
+    missing = f"; {len(no_haazri)} Daily staff ki haazri missing ({', '.join(list(no_haazri.values())[:5])}), unki slip nahi bani" if no_haazri else ""
+    return {"message": f"Payroll run complete: {created} slips generated, {skipped} skipped (already exist){missing}", "created": created, "skipped": skipped,
+            "slips": slips, "haazri_missing": list(no_haazri.values())}
 
 
 # ═══════════════════════════════════════════
@@ -408,6 +430,10 @@ async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None
     total = await db.salary_slips.count_documents(q)
     slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", 1 if oldest_first else -1), ("staff_name", 1)]).skip((page - 1) * limit).limit(limit).to_list(limit)
     await salary_tds.mark_slips(user["company_id"], slips)
+    from salary_haazri import mark_changed
+    await mark_changed(user["company_id"], slips)
+    from salary_bank_files import mark_waiting
+    await mark_waiting(user["company_id"], slips)
     return {"slips": slips, "total": total, "page": page, "pages": (total + limit - 1) // limit}
 
 
@@ -420,6 +446,10 @@ async def get_slip(slip_id: str, user: dict = Depends(get_current_user)):
     # Get payments
     payments = await db.salary_payments.find({"company_id": user["company_id"], "slip_id": slip_id}, {"_id": 0}).sort("payment_date", -1).to_list(100)
     await salary_tds.mark_slips(user["company_id"], [s])
+    from salary_haazri import mark_changed
+    await mark_changed(user["company_id"], [s])
+    from salary_bank_files import mark_waiting
+    await mark_waiting(user["company_id"], [s])
     return {"slip": s, "payments": payments}
 
 
@@ -446,6 +476,8 @@ async def save_slip(slip_id: str, req: SlipUpdate, user: dict, extra: dict | Non
         raise HTTPException(409, CANCELLED)
     if slip.get("is_locked"):
         raise HTTPException(400, "Slip is locked. Unlock before editing.")
+    from salary_bank_files import assert_free
+    await assert_free(cid, slip_id)
     reason = correction_reason(slip, req)
     update = {}
     if req.earnings is not None:
@@ -538,6 +570,8 @@ async def cancel_slip(slip_id: str, req: SlipReason, user: dict = Depends(get_cu
     """Cancel (never delete) a slip with nothing paid: it stays in history, counts nowhere and is not made again by itself."""
     slip = await own_slip(user, slip_id)
     cancel_fields(slip, user, req.reason.strip(), _now())   # a paid, locked or cancelled slip is refused before anything changes
+    from salary_bank_files import assert_free
+    await assert_free(user["company_id"], slip_id)
     from payroll_recoveries import give_back
     slip = await give_back(user, slip, req.reason.strip())   # plan 12 Dec A3: its advance recovery goes back to the pending advance
     fields = cancel_fields(slip, user, req.reason.strip(), _now())
@@ -566,6 +600,20 @@ async def make_slip_again(slip_id: str, req: SlipReason, user: dict = Depends(ge
     made = await make_slip(user, staff, slip["month"], await auto_recovery(cid, staff, slip["month"]),
                            {"made_again_from": slip_id, "remarks": req.reason.strip()})
     return {"message": "Slip dobara ban gayi. Yeh Checking me jayegi.", "slip": made}
+
+
+@router.post("/slips/{slip_id}/haazri-again")
+async def haazri_again(slip_id: str, user: dict = Depends(get_current_user)) -> dict:
+    """Plan 12 Dec B1 "haazri badli — Make again": an unpaid slip whose haazri changed is cancelled (kept in history) and made again from
+    today's haazri, in one save."""
+    slip = await own_slip(user, slip_id)
+    from salary_haazri import mark_changed
+    if not slip.get("haazri") or slip.get("cancelled") or not (await mark_changed(user["company_id"], [slip]))[0].get("haazri_changed"):
+        raise HTTPException(409, "Is slip ki haazri nahi badli, isliye dobara banane ki zarurat nahi")
+    reason = SlipReason(reason="Haazri badli")
+    await cancel_slip(slip_id, reason, user)
+    made = (await make_slip_again(slip_id, reason, user))["slip"]
+    return {"message": f"Nayi haazri se slip dobara ban gayi ({made['earnings'][0].get('days', 0):g} din). Yeh Checking me jayegi.", "slip": made}
 
 
 @router.post("/slips/{slip_id}/lock")
@@ -606,6 +654,8 @@ async def payee_bank(cid: str, staff: dict, req: SalaryPaymentRequest) -> dict |
 async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
     slip, staff, payment_site = await salary_source(user, req.slip_id)
+    from salary_bank_files import assert_free
+    await assert_free(cid, req.slip_id)   # plan 12 Dec B2: a slip in an open bank file is paid only through that file
     validate_period(None, req.payment_date)
     if slip.get("financial_contract_version") == 2 and req.payment_date < slip["salary_date"]:
         raise HTTPException(400, "Salary payout cannot predate its payroll period; use a linked staff advance instead")

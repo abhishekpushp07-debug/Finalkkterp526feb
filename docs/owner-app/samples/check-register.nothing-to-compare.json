@@ -1,0 +1,73 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "4.2.1",
+ "report": {
+  "id": "register.labour",
+  "name": "Labour Register",
+  "group": "registers"
+ },
+ "opens": true,
+ "ok": false,
+ "nothing_to_compare": true,
+ "checks": [
+  {
+   "name": "Kul kaam ki rakam: pipeline = website",
+   "ok": true,
+   "left": 0,
+   "right": 0.0,
+   "note": ""
+  },
+  {
+   "name": "Bill baaki: pipeline = website",
+   "ok": true,
+   "left": 0,
+   "right": 0.0,
+   "note": ""
+  },
+  {
+   "name": "Bill bana: pipeline = website",
+   "ok": true,
+   "left": 0,
+   "right": 0.0,
+   "note": ""
+  },
+  {
+   "name": "Entries: pipeline = website",
+   "ok": true,
+   "left": 0,
+   "right": 0,
+   "note": ""
+  },
+  {
+   "name": "Lines on the pipeline = lines on the website",
+   "ok": true,
+   "left": 0,
+   "right": 0,
+   "note": ""
+  },
+  {
+   "name": "Rakam = every live entry added (cancel / Rejected chhod kar)",
+   "ok": true,
+   "left": 0,
+   "right": 0.0,
+   "note": ""
+  },
+  {
+   "name": "Bill bana + Bill baaki = Rakam",
+   "ok": true,
+   "left": 0,
+   "right": 0.0,
+   "note": ""
+  },
+  {
+   "name": "Entries = live entries",
+   "ok": true,
+   "left": 0,
+   "right": 0,
+   "note": ""
+  }
+ ],
+ "error": null,
+ "filters_checked": true,
+ "checked_at": "2026-12-12T10:35:16.863642+00:00"
+}

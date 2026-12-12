@@ -12,7 +12,7 @@
  },
  "answer": {
   "pipeline": "owner-app/v1",
-  "guide_version": "4.2.0",
+  "guide_version": "4.2.1",
   "ok": true,
   "errors": [],
   "warnings": [],

@@ -94,10 +94,13 @@ class Reader:
             return None
         fail(response)
 
-    async def write(self, method, path, body, key=None, dry=None):
+    async def write(self, method, path, body, key=None, dry=None, app_values=None):
         """A save through the website's own address as this person (pipeline v4 Create / Checking): its own rules and refusals.
-        key = the app's save key (sent again = the same one entry); dry = a one-time Jaanch token (the save runs and is undone)."""
+        key = the app's save key (sent again = the same one entry); dry = a one-time Jaanch token (the save runs and is undone);
+        app_values = the app values' fingerprint, kept with the save's command in the same step (Phase 2 A3)."""
         extra = {"Idempotency-Key": key} if key else {}
         if dry:
             extra["X-Dry-Run"] = dry
+        if app_values:
+            extra["X-App-Values"] = app_values
         return await self.raw(path, None, method, body, extra)

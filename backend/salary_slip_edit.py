@@ -86,6 +86,8 @@ def basic_row(slip: dict, req: SlipEdit) -> dict:
     total = month_days(slip["month"])
     amount = req.month_amount if req.month_amount is not None else old.get("month_amount", old.get("amount", slip.get("base_salary", 0)))
     if slip.get("salary_type") == "daily":
+        if slip.get("haazri") and req.days is not None and req.days != old.get("days"):
+            raise HTTPException(409, "Is slip ke din Haazri se aate hain. Haazri me badliye, phir slip par 'Haazri se dobara' dabaiye.")
         days = req.days if req.days is not None else old.get("days", total)
         if days > total:
             raise HTTPException(400, f"Din {total} se zyada nahi ho sakte")

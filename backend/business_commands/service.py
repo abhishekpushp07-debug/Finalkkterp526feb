@@ -122,6 +122,16 @@ async def read_was_disturbed(raw_db, context):
     return busy or revision != context.get("read_revision", 0)
 
 
+def app_values(context) -> dict:
+    """Phase 2 A3: a phone save's own app-values fingerprint, written with the command itself (same step), so a retry after any stop finds it.
+    Only from the owner app's own in-server call."""
+    value = context.get("app_values")
+    if not value or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+        return {}
+    from global_audit.service import from_app
+    return {"app_values": value} if from_app(context) else {}
+
+
 def command_handler(fn, raw_db):
     @wraps(fn)
     async def execute(**kwargs):
@@ -173,7 +183,7 @@ def command_handler(fn, raw_db):
         try:
             await journal.commands.insert_one({"_id": command_id, "company_id": cid,
                 "creator_id": user["id"], "operation": context["path"], "method": context["method"],
-                "payload_hash": digest, "state": "running", "created_at": now(), "preimages": []})
+                "payload_hash": digest, "state": "running", "created_at": now(), "preimages": [], **app_values(context)})
         except Exception:
             await asyncio.gather(bump, return_exceptions=True)
             await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})

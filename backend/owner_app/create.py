@@ -243,12 +243,13 @@ async def save(reader, user, key, values, save_key):
         return {k: v for k, v in warned.answer.items() if k != "preview"}
     if errors:
         return {"ok": False, "errors": errors}
-    response = await reader.write("POST", form["path"], body, key=f"app:{key}:{save_key}")
+    response = await reader.write("POST", form["path"], body, key=f"app:{key}:{save_key}", app_values=sent)
     if response.status_code != 200:
         out = refusal(response)
         out.pop("preview", None)
         return out
-    await raw_db().business_commands.update_one({"_id": command, "company_id": user["company_id"], "state": "succeeded"},
+    # the fingerprint is already kept with the command (same step); this only fills a save whose command was made without it
+    await raw_db().business_commands.update_one({"_id": command, "company_id": user["company_id"], "state": "succeeded", "app_values": {"$exists": False}},
                                                 {"$set": {"app_values": sent}})
     return answer(form, key, response.json())
 

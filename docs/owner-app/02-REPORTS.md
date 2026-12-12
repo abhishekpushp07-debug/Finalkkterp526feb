@@ -1,6 +1,6 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.2.0 · 12 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.2.1 · 12 Dec 2026.
 
 Kul 73 report / level: 73 ki pipeline bani hai, 0 abhi baaki.
 

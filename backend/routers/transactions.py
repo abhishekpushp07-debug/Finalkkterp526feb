@@ -1362,16 +1362,17 @@ async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRe
 
     if not first_opened_at or session_changed:
         # First open OR page refresh — stamp new timestamp + session
-        update = {"first_opened_at": now.isoformat(), "opened_by": user["id"], "open_count": 1}
+        # last_opened_at (Phase 2 A2): a checker's photo access runs 30 minutes from his latest open, never longer
+        update = {"first_opened_at": now.isoformat(), "opened_by": user["id"], "open_count": 1, "last_opened_at": now.isoformat()}
         if page_session_id:
             update["page_session_id"] = page_session_id
         await collection.update_one({"id": entry_id}, {"$set": update})
         first_opened_at = now.isoformat()
     else:
         # Same session, popup close/reopen — increment open count, preserve timer
-        update = {"$inc": {"open_count": 1}}
+        update = {"$inc": {"open_count": 1}, "$set": {"last_opened_at": now.isoformat()}}
         if page_session_id and not stored_session:
-            update["$set"] = {"page_session_id": page_session_id}
+            update["$set"]["page_session_id"] = page_session_id
         await collection.update_one({"id": entry_id}, update)
 
     # Calculate remaining seconds

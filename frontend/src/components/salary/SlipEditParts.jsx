@@ -29,7 +29,7 @@ export const BasicSection = ({ slip, form, set }) => {
       <div className="grid grid-cols-2 gap-2">
         <MoneyField label={daily ? 'Rate per din' : 'Is mahine ka amount'} note="Sirf is slip ke liye" value={form.month_amount} onChange={v => set({ month_amount: v })} testId="edit-slip-month-amount" />
         {daily
-          ? <MoneyField label="Din" note={`0 se ${total}`} step="0.5" value={form.days} onChange={v => set({ days: v })} testId="edit-slip-days" />
+          ? <MoneyField label="Din" note={slip.haazri ? 'Haazri se' : `0 se ${total}`} step="0.5" value={form.days} disabled={!!slip.haazri} onChange={v => set({ days: v })} testId="edit-slip-days" />
           : <MoneyField label="Chhutti ke din" note={`0 se ${total}`} step="0.5" value={form.absent_days} onChange={v => set({ absent_days: v })} testId="edit-slip-absent-days" />}
       </div>
       <p className="break-words text-[11px] text-amber-900" data-testid="edit-slip-working">{working}</p>

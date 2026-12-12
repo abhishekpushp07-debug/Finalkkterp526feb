@@ -1,0 +1,50 @@
+{
+ "values": {
+  "deal_date": "2026-12-12",
+  "counterparty_party_id": "45d180be-cffc-4467-8714-e66b93af9f9e",
+  "bill_amount": 1000,
+  "commission_type": "PERCENT",
+  "commission_rate_or_amount": 2,
+  "notes": "Sample Jaanch"
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.1",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "preview": [
+   {
+    "label": "Deal number (save par yahi ya agla)",
+    "value": "P200081/2026-27",
+    "kind": "text"
+   },
+   {
+    "label": "Gross deal amount",
+    "value": 1000.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Commission",
+    "value": 20.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Net receivable",
+    "value": 980.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Party",
+    "value": "Ramesh Supplier p2s10306",
+    "kind": "text"
+   },
+   {
+    "label": "Checking",
+    "value": "Unchecked",
+    "kind": "text"
+   }
+  ],
+  "mode": "trial"
+ }
+}

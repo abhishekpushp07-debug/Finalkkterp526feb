@@ -25,6 +25,8 @@ for name, joined in (("TEST P3 joined Nov", "2026-11-10"), ("TEST P3 new Dec", N
             "site_allocations": [{"site_id": site, "allocation_pct": 100, "effective_from": "2026-01-01"}], **({"joining_date": joined} if joined else {})}
     probe.post("ST7301", "/api/salary-v2/staff", body, key=key())
 
+from datetime import datetime, timezone
+started = datetime.now(timezone.utc).isoformat()   # older auto slips may since be checked or cancelled ("Haazri badli"): judge only this run's
 before = probe.get("ST7301", "/api/salary-v2/auto/missing?month=2026-11").json()
 names = " ".join(before["names"])
 print("missing Nov", before["missing"])
@@ -39,7 +41,7 @@ expect("pressing twice makes no second slip", again.get("made") == 0, again.get(
 dupes = list(db.salary_slips.aggregate([{"$match": {"company_id": cid, "month": "2026-11", "cancelled": {"$ne": True}}},
                                         {"$group": {"_id": "$staff_id", "n": {"$sum": 1}}}, {"$match": {"n": {"$gt": 1}}}]))
 expect("no staff has two live Nov slips", not dupes, dupes[:3])
-auto = list(db.salary_slips.find({"company_id": cid, "auto_month": "2026-11"}, {"_id": 0, "checked_status": 1, "staff_name": 1}))
+auto = list(db.salary_slips.find({"company_id": cid, "auto_month": "2026-11", "created_at": {"$gte": started}}, {"_id": 0, "checked_status": 1, "staff_name": 1}))
 expect("new slips unchecked and marked", len(auto) >= made["made"] and all(s["checked_status"] == "unchecked" for s in auto), len(auto))
 joined_nov = db.salary_slips.count_documents({"company_id": cid, "month": "2026-11", "staff_name": {"$regex": "^TEST P3 joined Nov"}})
 new_dec = db.salary_slips.count_documents({"company_id": cid, "month": "2026-11", "staff_name": {"$regex": "^TEST P3 new Dec"}})

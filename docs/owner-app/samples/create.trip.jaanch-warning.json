@@ -24,13 +24,13 @@
  },
  "answer": {
   "pipeline": "owner-app/v1",
-  "guide_version": "4.2.0",
+  "guide_version": "4.2.1",
   "ok": false,
   "errors": [],
   "preview": [],
   "warning": {
    "code": "double_fare",
-   "message": "Dohra bhaada? Challan CH00013/2026-27 (2026-11-23) me pehle se transport charge hai. Supplier ko bhaada diya ho to yahan dobara na gine.",
+   "message": "Dohra bhaada? Challan CH00013/2026-27 (2026-11-23) me pehle se transport charge Rs 50.00 hai. Supplier ko bhaada diya ho to yahan dobara na gine.",
    "matches": [],
    "confirm_box": "confirm_duplicate"
   }

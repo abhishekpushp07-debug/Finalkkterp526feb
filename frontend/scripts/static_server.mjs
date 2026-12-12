@@ -69,11 +69,33 @@ function acceptsGzip(req) {
   return ae.includes("gzip");
 }
 
+// Hashed files never change: each is packed once (brotli when the browser takes it, else gzip) and kept in memory.
+const packed = new Map();
+function packedBody(filePath, enc) {
+  const key = enc + ":" + filePath;
+  if (!packed.has(key)) {
+    if (packed.size > 1500) packed.clear();
+    const raw = fs.readFileSync(filePath);
+    packed.set(key, new Promise((resolve, reject) => {
+      const done = (err, out) => (err ? reject(err) : resolve(out));
+      if (enc === "br") {
+        zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, done);
+      } else {
+        zlib.gzip(raw, { level: 9 }, done);
+      }
+    }).catch((err) => { packed.delete(key); throw err; }));
+  }
+  return packed.get(key);
+}
+
 function serveFile(req, res, filePath, urlPath) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME[ext] || "application/octet-stream";
   const stat = fs.statSync(filePath);
   const shouldCompress = COMPRESSIBLE.has(ext) && stat.size > 1024 && acceptsGzip(req);
+  const ae = req.headers["accept-encoding"] || "";
+  const packOnce = COMPRESSIBLE.has(ext) && stat.size > 1024 && isHashedAsset(urlPath) && ext !== ".html";
+  const enc = /\bbr\b/.test(ae) ? "br" : (acceptsGzip(req) ? "gzip" : "");
 
   const headers = {
     "Content-Type": contentType,
@@ -90,6 +112,14 @@ function serveFile(req, res, filePath, urlPath) {
     headers["Cache-Control"] = "public, max-age=31536000, immutable";
   } else {
     headers["Cache-Control"] = "public, max-age=300";
+  }
+
+  if (packOnce && enc) {
+    return packedBody(filePath, enc).then((body) => {
+      headers["Content-Encoding"] = enc;
+      headers["Content-Length"] = String(body.length);
+      send(res, 200, headers, body);
+    }, () => send(res, 500, { "Cache-Control": "no-store" }, "Internal error"));
   }
 
   const stream = fs.createReadStream(filePath);
@@ -137,4 +167,9 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`[static_server] Serving ${ROOT} on :${PORT} (gzip enabled)`);
+  // The files every first open needs are packed at start, so the first visitor does not wait for it.
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "asset-manifest.json"), "utf8"));
+    for (const f of manifest.entrypoints || []) packedBody(path.join(ROOT, f), "br").catch(() => {});
+  } catch (e) {}
 });

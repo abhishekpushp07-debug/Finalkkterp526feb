@@ -21405,5 +21405,204 @@
     "owner": "ReceiptFormPage",
     "line": 247,
     "code": "onChange={e => setFormData(f => ({ ...f, retention_kind: e.target.checked ? 'security' : '' }))}"
+  },
+  "pages/SalaryHaazriPage.jsx:SalaryHaazriPage:Button:85f2046d6645": {
+    "action": "navigate",
+    "destination": "/salary",
+    "file": "pages/SalaryHaazriPage.jsx",
+    "owner": "SalaryHaazriPage",
+    "line": 82,
+    "code": "onClick={() => navigate('/salary')}"
+  },
+  "pages/SalaryHaazriPage.jsx:SalaryHaazriPage:Input:38a90f255a87": {
+    "action": "local",
+    "file": "pages/SalaryHaazriPage.jsx",
+    "owner": "SalaryHaazriPage",
+    "line": 91,
+    "code": "onChange={e => e.target.value && setMonth(e.target.value)}"
+  },
+  "pages/SalaryHaazriPage.jsx:SalaryHaazriPage:Select:2c0ffaf20582": {
+    "action": "local",
+    "file": "pages/SalaryHaazriPage.jsx",
+    "owner": "SalaryHaazriPage",
+    "line": 93,
+    "code": "onValueChange={setSiteId}"
+  },
+  "components/salary/HaazriParts.jsx:HaazriCell:button:ec6ddb734db0": {
+    "action": "explicit",
+    "file": "components/salary/HaazriParts.jsx",
+    "owner": "HaazriCell",
+    "line": 30,
+    "code": "onClick={() => onTap(staff, day)}"
+  },
+  "components/salary/HaazriParts.jsx:NameCell:button:0f0c78f5ebbc": {
+    "action": "local",
+    "file": "components/salary/HaazriParts.jsx",
+    "owner": "NameCell",
+    "line": 56,
+    "code": "onClick={() => onHistory(row)}"
+  },
+  "components/salary/SlipActions.jsx:HaazriChanged:Button:d69f62f45795": {
+    "action": "explicit",
+    "file": "components/salary/SlipActions.jsx",
+    "owner": "HaazriChanged",
+    "line": 66,
+    "code": "onClick={again}"
+  },
+  "components/salary/BankFileParts.jsx:ReadyRow:input:44575c487d1d": {
+    "action": "local",
+    "file": "components/salary/BankFileParts.jsx",
+    "owner": "ReadyRow",
+    "line": 27,
+    "code": "onChange={() => onToggle(row.slip_id)}"
+  },
+  "components/salary/BankFileMake.jsx:BankChoice:button:9f078760f48f": {
+    "action": "local",
+    "file": "components/salary/BankFileMake.jsx",
+    "owner": "BankChoice",
+    "line": 19,
+    "code": "onClick={() => setBank(b.key)}"
+  },
+  "components/salary/BankFileMake.jsx:BankFileMake:Input:38a90f255a87": {
+    "action": "local",
+    "file": "components/salary/BankFileMake.jsx",
+    "owner": "BankFileMake",
+    "line": 67,
+    "code": "onChange={e => e.target.value && setMonth(e.target.value)}"
+  },
+  "components/salary/BankFileMake.jsx:BankFileMake:select:db8b85176583": {
+    "action": "local",
+    "file": "components/salary/BankFileMake.jsx",
+    "owner": "BankFileMake",
+    "line": 70,
+    "code": "onChange={e => setBankId(e.target.value)}"
+  },
+  "components/salary/BankFileMake.jsx:BankFileMake:Input:918ed2a4ffab": {
+    "action": "local",
+    "file": "components/salary/BankFileMake.jsx",
+    "owner": "BankFileMake",
+    "line": 75,
+    "code": "onChange={e => setValueDate(e.target.value)}"
+  },
+  "components/salary/BankFileMake.jsx:BankFileMake:input:069ed496984f": {
+    "action": "local",
+    "file": "components/salary/BankFileMake.jsx",
+    "owner": "BankFileMake",
+    "line": 82,
+    "code": "onChange={() => setPicked(picked.size === ready.length ? new Set() : new Set(ready.map(r => r.slip_id)))}"
+  },
+  "components/salary/BankFileMake.jsx:BankFileMake:Button:adb1d418ba90": {
+    "action": "explicit",
+    "file": "components/salary/BankFileMake.jsx",
+    "owner": "BankFileMake",
+    "line": 95,
+    "code": "onClick={make}"
+  },
+  "components/salary/BankFileList.jsx:SettleDialog:Input:75edc80b4b85": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "SettleDialog",
+    "line": 42,
+    "code": "onChange={e => setForm(f => ({ ...f, date: e.target.value }))}"
+  },
+  "components/salary/BankFileList.jsx:SettleDialog:Input:b675ad4b7136": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "SettleDialog",
+    "line": 43,
+    "code": "onChange={e => setForm(f => ({ ...f, ref: e.target.value }))}"
+  },
+  "components/salary/BankFileList.jsx:SettleDialog:Input:137118eb2c96": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "SettleDialog",
+    "line": 46,
+    "code": "onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}"
+  },
+  "components/salary/BankFileList.jsx:SettleDialog:input:ede8e33cb3d7": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "SettleDialog",
+    "line": 51,
+    "code": "onChange={() => toggle(r.slip_id)}"
+  },
+  "components/salary/BankFileList.jsx:SettleDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "SettleDialog",
+    "line": 58,
+    "code": "onClick={onClose}"
+  },
+  "components/salary/BankFileList.jsx:SettleDialog:Button:39559139bbda": {
+    "action": "explicit",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "SettleDialog",
+    "line": 59,
+    "code": "onClick={go}"
+  },
+  "components/salary/BankFileList.jsx:FileCard:button:ad95122f67ec": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "FileCard",
+    "line": 88,
+    "code": "onClick={() => setOpen(v => !v)}"
+  },
+  "components/salary/BankFileList.jsx:FileCard:Button:b1c2b175cc2e": {
+    "action": "explicit",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "FileCard",
+    "line": 100,
+    "code": "onClick={() => get(part)}"
+  },
+  "components/salary/BankFileList.jsx:FileCard:Button:8b50b7637e1c": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "FileCard",
+    "line": 105,
+    "code": "onClick={() => onStep(file, 'paid')}"
+  },
+  "components/salary/BankFileList.jsx:FileCard:Button:ec20af1e0a70": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "FileCard",
+    "line": 106,
+    "code": "onClick={() => onStep(file, 'failed')}"
+  },
+  "components/salary/BankFileList.jsx:FileCard:Button:1d759e1050a6": {
+    "action": "local",
+    "file": "components/salary/BankFileList.jsx",
+    "owner": "FileCard",
+    "line": 107,
+    "code": "onClick={() => onStep(file, 'cancel')}"
+  },
+  "pages/SalaryBankFilePage.jsx:SalaryBankFilePage:Button:85f2046d6645": {
+    "action": "navigate",
+    "destination": "/salary",
+    "file": "pages/SalaryBankFilePage.jsx",
+    "owner": "SalaryBankFilePage",
+    "line": 25,
+    "code": "onClick={() => navigate('/salary')}"
+  },
+  "pages/SalarySlipSendPage.jsx:SendRow:Button:7d016953087b": {
+    "action": "explicit",
+    "file": "pages/SalarySlipSendPage.jsx",
+    "owner": "SendRow",
+    "line": 28,
+    "code": "onClick={() => onTap(row)}"
+  },
+  "pages/SalarySlipSendPage.jsx:SalarySlipSendPage:Button:85f2046d6645": {
+    "action": "navigate",
+    "destination": "/salary",
+    "file": "pages/SalarySlipSendPage.jsx",
+    "owner": "SalarySlipSendPage",
+    "line": 66,
+    "code": "onClick={() => navigate('/salary')}"
+  },
+  "pages/SalarySlipSendPage.jsx:SalarySlipSendPage:Input:38a90f255a87": {
+    "action": "local",
+    "file": "pages/SalarySlipSendPage.jsx",
+    "owner": "SalarySlipSendPage",
+    "line": 75,
+    "code": "onChange={e => e.target.value && setMonth(e.target.value)}"
   }
 }

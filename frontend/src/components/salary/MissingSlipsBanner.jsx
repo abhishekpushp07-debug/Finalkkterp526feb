@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CalendarClock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
@@ -20,8 +21,19 @@ const NoJoiningLine = ({ info }) => {
   );
 };
 
+// Plan 12 Dec B1: a Daily staff member with no haazri marked gets no slip; the banner names them and opens the Haazri grid.
+const NoHaazriLine = ({ info }) => (
+  <p className="mt-1 text-xs text-amber-800" data-testid="salary-no-haazri">
+    {info.no_haazri} Daily staff ki haazri missing ({(info.no_haazri_names || []).slice(0, 3).join(', ')}{info.no_haazri > 3 ? ' …' : ''}): unki slip nahi banegi.{' '}
+    <Link to={`/salary/haazri?month=${info.month}`} className="font-semibold underline underline-offset-2" data-testid="salary-no-haazri-open">Haazri bhariye</Link>
+  </p>
+);
+
 const NoJoining = ({ info }) => (
-  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-2" role="status" data-testid="salary-no-joining-banner"><NoJoiningLine info={info} /></div>
+  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-2" role="status" data-testid="salary-no-joining-banner">
+    {info.no_joining > 0 && <NoJoiningLine info={info} />}
+    {info.no_haazri > 0 && <NoHaazriLine info={info} />}
+  </div>
 );
 
 // Salary home: last month's slips that are still not made (a missed night, or a month before the automatic run). "Abhi banaiye" makes only those.
@@ -42,7 +54,7 @@ export const MissingSlipsBanner = ({ api }) => {
     finally { setMaking(false); }
   };
 
-  if (!info?.missing && !info?.no_joining) return null;
+  if (!info?.missing && !info?.no_joining && !info?.no_haazri) return null;
   if (!info.missing) return <NoJoining info={info} />;
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900" role="status" data-testid="salary-missing-banner">
@@ -51,6 +63,7 @@ export const MissingSlipsBanner = ({ api }) => {
         <p className="text-sm font-semibold" data-testid="salary-missing-text">{info.label} ki {info.missing} slips abhi nahi bani</p>
         <p className="truncate text-xs text-amber-800">{info.names.join(', ')}{info.missing > info.names.length ? ' …' : ''}</p>
         {info.no_joining > 0 && <NoJoiningLine info={info} />}
+        {info.no_haazri > 0 && <NoHaazriLine info={info} />}
       </div>
       <Button onClick={make} disabled={making} className="bg-amber-600 hover:bg-amber-700" data-access-permission="finance.salary.create" data-testid="salary-missing-make">
         {making && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Abhi banaiye

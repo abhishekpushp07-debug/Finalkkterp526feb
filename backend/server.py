@@ -429,6 +429,13 @@ from routers.p2_reports import router as p2_reports_router
 app.include_router(p2_reports_router)
 
 
+from routers.salary_haazri import router as salary_haazri_router   # before salary_v2: its own /haazri paths
+app.include_router(salary_haazri_router)
+from routers.salary_bank_files import router as salary_bank_files_router   # before salary_v2: its own /bank-files paths
+app.include_router(salary_bank_files_router)
+from routers.salary_slip_send import router as salary_slip_send_router, public as salary_slip_link_router   # before salary_v2
+app.include_router(salary_slip_send_router)
+app.include_router(salary_slip_link_router)
 from routers.salary_v2 import router as salary_v2_router
 app.include_router(salary_v2_router)
 

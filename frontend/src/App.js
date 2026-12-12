@@ -125,6 +125,9 @@ const FDBGReportsPage        = lazyRetry(() => import('./pages/FDBGReportsPage')
 const P2ReportsPage          = lazyRetry(() => import('./pages/P2ReportsPage'));
 const SalaryHomePage         = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.SalaryHomePage })));
 const StaffMasterPage        = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.StaffMasterPage })));
+const SalaryHaazriPage       = lazyRetry(() => import('./pages/SalaryHaazriPage'));
+const SalaryBankFilePage     = lazyRetry(() => import('./pages/SalaryBankFilePage'));
+const SalarySlipSendPage     = lazyRetry(() => import('./pages/SalarySlipSendPage'));
 const PayrollRunPage         = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.PayrollRunPage })));
 const SalarySlipsPage        = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.SalarySlipsPage })));
 const StaffLedgerPage        = lazyRetry(() => import('./pages/SalaryModulePage').then(m => ({ default: m.StaffLedgerPage })));
@@ -426,6 +429,9 @@ function AppRoutes() {
         {/* Salary */}
         <Route path="salary" element={<SalaryHomePage />} />
         <Route path="salary/staff" element={<StaffMasterPage />} />
+        <Route path="salary/haazri" element={<SalaryHaazriPage />} />
+        <Route path="salary/bank-file" element={<SalaryBankFilePage />} />
+        <Route path="salary/send" element={<SalarySlipSendPage />} />
         <Route path="salary/payroll" element={<PayrollRunPage />} />
         <Route path="salary/slips" element={<SalarySlipsPage />} />
         <Route path="salary/payments" element={<SalaryPaymentsPage />} />

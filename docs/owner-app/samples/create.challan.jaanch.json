@@ -1,0 +1,56 @@
+{
+ "values": {
+  "challan_date": "2026-12-12",
+  "site_id": "3015d68c-bc67-494b-92a5-a0541a1fcf35",
+  "party_id": "effa4e18-685c-44e6-97c0-aaf7b0ea38a3",
+  "company_challan_no": "SAMPLE-01",
+  "line_items": [
+   {
+    "item_id": "78252ccd-d321-421a-8701-8d05a8c12ca8",
+    "unit": "bag",
+    "quantity": 1,
+    "rate": 10
+   }
+  ]
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.1",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "preview": [
+   {
+    "label": "Challan number (save par yahi ya agla)",
+    "value": "CH00379/2026-27",
+    "kind": "text"
+   },
+   {
+    "label": "Maal (subtotal)",
+    "value": 10.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Kul (grand total)",
+    "value": 10.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Stock me aayega",
+    "value": "1 line",
+    "kind": "text"
+   },
+   {
+    "label": "Audit",
+    "value": "Nahi",
+    "kind": "text"
+   },
+   {
+    "label": "Checking",
+    "value": "Unchecked",
+    "kind": "text"
+   }
+  ],
+  "mode": "trial"
+ }
+}

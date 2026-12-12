@@ -2,7 +2,7 @@
  * DrilldownShared.js — Shared components and utilities for all KPI drilldown modals.
  * Every dedicated modal imports from here to maintain DRY.
  */
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, Loader2, ChevronDown, ChevronUp, Search, Download } from 'lucide-react';
 import { QuickRange, exportSummaryDetail, todayText } from './reports/rangeExportKit';
 import { DRILL_CSS, ddGrid, ddMinWidth } from './reports/drillStyles';
@@ -71,23 +71,30 @@ export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) 
   const [dateTo, setDateTo] = useState(period?.to || '');
   const [selSites, setSelSites] = useState([]);
   const [drill, setDrill] = useState(null);
+  const [failed, setFailed] = useState('');
+  const asked = useRef(0);
 
+  // R-BUG-279/282: only the latest ask may fill the popup (a slower older answer is dropped); a refused ask keeps the figures and says so.
   const fetchData = useCallback(async () => {
     if (!drilldownType || !token) return;
     const url = kpiUrl(drilldownType, dateFrom, dateTo, extraParams, selSites);
     const key = visitKey(url);
     const hit = remembered(key);
+    const mine = ++asked.current;
     if (hit) setData(hit);
     setLoading(true);
+    setFailed('');
     try {
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       const d = await res.json();
-      if (res.ok) remember(key, d);
+      if (mine !== asked.current) return;
+      if (!res.ok) { setFailed(typeof d?.detail === 'string' ? d.detail : 'Figures nahi khule. Dobara kholiye.'); setLoading(false); return; }
+      remember(key, d);
       setData(d);
       const exp = openSmall(d);
       if (exp) setExpanded(exp);
-    } catch (e) { console.error(e); }
-    setLoading(false);
+    } catch (e) { if (mine === asked.current) setFailed('Figures nahi khule. Dobara kholiye.'); }
+    if (mine === asked.current) setLoading(false);
   }, [drilldownType, dateFrom, dateTo, selSites, token, extraParams.party_type, extraParams.source_key]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -105,7 +112,7 @@ export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) 
   }).map(g => (newest && dateKey && g.rows?.length > 1 ? { ...g, rows: recentOrder(g.rows, true, dateKey), _rows: g.rows } : g));
 
   return {
-    data, loading: loading && !data, updating: loading && !!data, search, setSearch, expanded, toggle, dateFrom, setDateFrom, dateTo, setDateTo,
+    data, loading: loading && !data, updating: loading && !!data, failed, search, setSearch, expanded, toggle, dateFrom, setDateFrom, dateTo, setDateTo,
     selSites, setSelSites, toggleSite, drill, setDrill, filteredGroups,
     config: data?.config || {}, grandTotals: data?.grand_totals || [], columns: data?.columns || [],
     sites: data?.filters?.sites || [], periodStr: data?.period ? `${data.period.from} → ${data.period.to}` : '',
@@ -187,7 +194,7 @@ export const GrandTotalCards = ({ totals }) => {
 const DATE_LABEL = { fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.08em' };
 const DATE_INPUT = { fontSize: 13, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.14)', color: '#fff', outline: 'none', colorScheme: 'dark' };
 
-export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'drilldown', updating }) => (
+export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'drilldown', updating, failed }) => (
   <>
   <div data-testid={`${testId}-date-row`} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
     <QuickRange from={dateFrom} to={dateTo} onRange={(from, to) => { setDateFrom(from); setDateTo(to); }} testId={`${testId}-quick-range`} />
@@ -197,6 +204,7 @@ export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'dr
     <input data-testid={`${testId}-date-to`} type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={DATE_INPUT} />
   </div>
   <UpdatingLine show={updating} testId={`${testId}-updating`} />
+  {failed && <p role="alert" data-testid={`${testId}-failed`} style={{ fontSize: 12, fontWeight: 700, color: '#fecaca', margin: '0 0 8px' }}>{failed}</p>}
   </>
 );
 

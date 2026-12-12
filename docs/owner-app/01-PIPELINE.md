@@ -155,6 +155,12 @@ Kuch reports me tiles hi tab hain (TDS Register ke "Tabs", Checking ke "All Pend
 `left` aur `right` do number hain jo barabar hone chahiye (pipeline = website; ya ek level ka jod = upar wala number). App me owner kisi bhi report ka check maang sakta hai:
 "OK" ya har line ka naam aur dono number dikhao.
 
+4.2.1 (juda): jawab me `"nothing_to_compare": true|false`. `true` = is period / filter me milane ko kuch tha hi nahi (sab 0 = 0, koi line nahi):
+tab `ok` hamesha `false` hai, par yeh galti nahi. App "OK" na likhe, "Milane ko kuch nahi" (grey) likhe. `GET /check` (sab reports) ke
+jawab me bhi `nothing_to_compare: [report id...]`; uska `ok` = baaki sab reports OK (in khaali reports ko chhod kar).
+Lambi list (ek panne se zyada) ka aakhri panna bhi milaya jaata hai (`"Entries, last page: ..."` line); neeche ke level list ke shuru, beech
+aur aakhir ki line se khule jaate hain (3 alag report tak, kul 6). Row ki milaan me ab type, Checking, bank (payments) aur salary slip ka mahina bhi.
+
 ## 7. Error
 
 | Status | Matlab | App kya kare |
@@ -288,7 +294,7 @@ Jaanch aur Save:
 3. `sha256` = chhoti ki hui file ka (hex). Hissa fail ho to wahi hissa dobara; `complete` fail ho to `complete` dobara.
 4. Website par wahi photos usi entry me dikhti hain (wahi jagah, wahi haq).
 5. Jo file server ne mana ki (galat type, 10 poori, sha256 alag), uska koi tukda nahi bachta; app use dobara chhota karke ya chhod kar aage badhe.
-6. Checking ka haq (bina View ke): entry jab tak Unchecked / Flagged hai, uski saari photos sirf Checking ke pate se (§13), aur tabhi jab usi aadmi ne pehle `POST /checking/{module}/{id}/open` se entry kholi ho (uski apni review ghadi). Khole bina ya faisle ke baad woh photos `403`.
+6. Checking ka haq (bina View ke): entry jab tak Unchecked / Flagged hai, uski saari photos sirf Checking ke pate se (§13), aur tabhi jab usi aadmi ne pehle `POST /checking/{module}/{id}/open` se entry kholi ho (uski apni review ghadi). Khole bina ya faisle ke baad woh photos `403`. 4.2.1: aur kholne ke **30 minute** baad bhi `403` (dobara `open` karne par phir 30 minute); Owner ko hamesha.
 
 ## 13. Checking (website ki apni Checking)
 

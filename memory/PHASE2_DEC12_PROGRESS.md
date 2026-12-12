@@ -68,5 +68,54 @@ Rules: small pockets, each tested alone + phone/laptop; ST7301/WA2606 writes onl
   completeness check, blob error text), 320 (erase retried only on next upload), 363 (owner sees no earlier transport charge in Trip warning),
   367 (index for erase_pending lookup).
 
+## Plan 12 Dec (plan.md rewritten): Phase 1 pockets
+- Pocket 1 A1-A3 DONE: Report check type / Checking / bank / slip month + apart_state (book registers); `nothing_to_compare` (report + whole);
+  last page compared (far_page); deeper rows first/middle/last (SPREAD 6). check_p2_report_deep.py BAD 0, check_review19_291 updated BAD 0,
+  check_registers.py OK (WA2606 empties now nothing_to_compare). A2: last_opened_at stamped by the review open (transactions.py), photos.sees_all
+  30-min window (check_p2_photo_window.py BAD 0). A3: X-App-Values header -> business_commands insert carries app_values (trusted only with the
+  inner mark; check_p2_retry_same_step.py BAD 0; 354 + check_save regress OK).
+- Pocket 2 A4-A7 DONE: erase_refused_night() in the 2:30 photo night (cron_jobs photo_night, after archive; locked companies wait; never run by
+  hand) + index docs_erase_pending (partial); check_p2_refused_night.py BAD 0 (in-process, ST7301 only). A5 Trip warning Rs for owner /
+  challan viewers (check_p2_trip_owner_fare.py BAD 0). A6 guide 4.2.1: 7 Jaanch samples (guide_v421.py; bill with the direct-bill switch on for
+  one call, then off; switch-off refusal sample), nothing-to-compare sample, 11-CHANGES-4.2.1.md, 01-PIPELINE §6/§13 notes, CHANGELOG/README,
+  zip completeness check (503 + names), AndroidAppPage reads the blob error + Try again box (phone/laptop browser OK). check_p2_guide_421.py and
+  check_dec12_e.py BAD 0.
+
+- Pocket 3 DONE: Haazri grid. salary_haazri.py (grid/mark/history/for_slip/split_missing/mark_changed), routers/salary_haazri.py
+  (GET /api/salary-v2/haazri?month, PUT /{staff}/{month}/{day} {mark P/A/H/""}, GET .../history; view = finance.salary.view, mark =
+  finance.salary.create; router included BEFORE salary_v2 in server.py). Collection salary_haazri (unique company+staff+month, marks{day:mark});
+  each change = audit_logs entity salary_haazri. No future day, Daily staff only, closed when the month's live slip has paid_amount > 0.
+  Page /salary/haazri (SalaryHaazriPage.jsx + components/salary/HaazriParts.jsx): sticky name + Pay columns (mobile.css makes every table
+  display:block on phone -> the grid table uses !table !overflow-visible), tap cycles P->A->H->clear. check_p2_haazri.py BAD 0.
+- Pocket 4 DONE: Daily slips from haazri. make_slip: Daily = for_slip() (None -> 409 "haazri missing"), slip.haazri {p,a,h,days}, Basic working
+  "Haazri 3 P + 1 Aadha = 3.5 din x Rs". Payroll Run skips no-haazri Daily (haazri_missing list), Missing slips (auto/missing no_haazri,
+  auto/make no_haazri) the same; night run uses make_missing so the same. Read-time haazri_changed (list/get slip) + POST
+  /api/salary-v2/slips/{id}/haazri-again (cancel "Haazri badli" + make again, finance.salary.edit). Edit slip refuses typed days on a haazri
+  slip (rate still editable). Banner line + link /salary/haazri?month=. check_p2_haazri_slips.py BAD 0; check_salary_p2.py daily part updated to
+  the haazri rule BAD 0; check_dec12_a3 BAD 0. Browser phone/laptop OK.
+- Tools: /root/policy_keys.js (exact control-policy keys of a file), /root/policy_apply.py (adds manifest entries by owner~code rules).
+
+- Pockets 5-7 DONE: Bank salary file. salary_bank_files.py (candidates / make_file / held / assert_free / mark_waiting / bank_paid /
+  bank_failed / cancel_file / visible for site-limited users), salary_bank_layouts.py (Axis .xls via xlwt: Payment Mode I/N/R, Debit acct,
+  Beneficiary acct, Name, IFSC, Amount(number 0.00), Value Date, Narration, Employee Reference + Summary sheet; SBI pipe .txt: part "sbi"
+  acct|amount|name|narration|ref, part "neft" NEFT/RTGS|ifsc|debit|acct|INR|amount|narration|name|ref). STANDARD presets: match the bank's
+  own sample in the Live step. routers/salary_bank_files.py /api/salary-v2/bank-files (slips, POST, list, {id}/download?part, paid,
+  failed, cancel). Collection salary_bank_files (rows[] with full payee copy; screens mask ••last4). Waiting slip: no 2nd file, no hand
+  payment (create_salary_payment assert_free), no Edit/Cancel (save_slip, cancel_slip). bank_paid frees rows then calls
+  create_salary_payment per row inside the same command (refusal => whole save undone, tested). Page /salary/bank-file
+  (SalaryBankFilePage + BankFileMake/BankFileList/BankFileParts). Slip list shows "Bank file X me — wait" (bank_file_wait).
+  xlwt==1.3.0 added to requirements (xlrd only for tests, not in requirements). check_p2_bank_files.py BAD 0.
+- Pocket 8 DONE: WhatsApp slips. salary_slip_send.py + routers/salary_slip_send.py: GET /api/salary-v2/slip-send?month, POST
+  /{slip}/link (create right), PUBLIC GET /api/salary-slip-link/{token} (sha256 hash stored, 30 days, 60 opens, revoked by a new link,
+  stops on cancel/rejected/Emergency Lock; opens counter on raw_db like client pack). Page /salary/send (wa.me with the text + link;
+  window.open before the call). check_p2_slip_send.py BAD 0.
+
+- Regression after pockets 6-8 (all ST7301 only, no cron): haazri, haazri_slips, bank_files, slip_send, salary_p1..p4, dec12_*
+  BAD 0 (check_salary_p3 'auto slips unchecked' now looks only at slips made in that run; older run slips get checked/cancelled).
+- Pocket 9 DONE: roadmap sweep, see ROADMAP.md top section (closed with code proof; 279/282 KPI drill stale/failed answer fixed).
+- Pocket 10 DONE: speed. static_server.mjs brotli + pack-once (main 146->122 KB), entry files packed at start; SmartSelectors
+  usePickList (instant reopen 279 -> 31 ms, older answers dropped, cache keyed by sign-in, cleared on Quick Add). Slow-4G preview:
+  login 2.05-2.11 s cold; Home 2.6 s repeat / 3.2 s cold (preview no-store; re-check on Live with immutable cache).
+
 ## Next
-- Review iteration_20 open items (money / access first: 291/318, 347, 354); then Salary Phase 2 features (haazri pay, bank upload file, WhatsApp slips) and Speed items.
+- 11 independent review (testing agent) of pockets 6-10, then fix confirmed findings.

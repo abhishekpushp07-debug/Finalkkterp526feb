@@ -29,6 +29,21 @@ def state(r):
     return " · ".join(x for x in (first, rk.checking_word(r.get("checked_status"))) if x)
 
 
+def apart_state(r):
+    """R-BUG-291: the register's chips read apart from state(): Cancel / Bill X / Bill baaki, then the Checking word."""
+    if r.get("status") == "cancelled":
+        first = "Cancel"
+    elif r.get("bill_id"):
+        first = f"Bill {r.get('bill_no') or 'bana'}"
+    elif r.get("fixed_deal"):
+        first = "Fixed deal"
+    elif r.get("sc_record"):
+        first = "Record (subcontract)"
+    else:
+        first = "" if r.get("checked_status") == "rejected" else "Bill baaki"
+    return " · ".join(x for x in (first, rk.apart_checking(r)) if x)
+
+
 def lines_text(lines, key="quantity"):
     return ", ".join(f"{x.get('item_name')} {qty(x.get(key))}{' ' + x['unit'] if key == 'quantity' and x.get('unit') else ''}" for x in lines or [] if x.get(key)) or "—"
 
@@ -131,9 +146,12 @@ def book_check(report_id):
         lines = run.asks[report_id].searched([book_line(report_id, r) for r in rows])   # R-BUG-317: the rows the search box keeps
         out.append(ch("Lines on the pipeline = lines on the website", table["page"]["total"] if table else 0, len(lines)))
         if table:
-            out += [rk.rows_check("Entries", table, lines),
-                    rk.core_check("Entries", table, rows, [("no", lambda r: r.get("bill_no" if fee else "entry_no")), ("date", lambda r: r.get("bill_date" if fee else "entry_date")),
-                                                           ("amount", lambda r: r.get("grand_total" if fee else "total_amount"))])]
+            pairs = [("no", lambda r: r.get("bill_no" if fee else "entry_no")), ("date", lambda r: r.get("bill_date" if fee else "entry_date")),
+                     ("party", lambda r: r.get("party_name")), ("site", lambda r: r.get("site_name")), ("state", rk.apart_checking if fee else apart_state),
+                     ("amount", lambda r: r.get("grand_total" if fee else "total_amount"))]
+            out += [rk.rows_check("Entries", table, lines), rk.core_check("Entries", table, rows, pairs)]
+            if far := await rk.far_page(run, report_id, query, table):
+                out += [rk.rows_check("Entries, last page", far, lines), rk.core_check("Entries, last page", far, rows, pairs)]
         if report_id == "register.fee":
             fee_live = [r for r in rows if r.get("checked_status") != "rejected"]
             out += [ch("Kul = every bill added (Rejected chhod kar)", kit.paise_sum(fee_live, "grand_total") if fee_live else 0, t["grand_total"]),

@@ -133,6 +133,17 @@ def table_of(section, name):
     return next((x for x in section["blocks"] if x.get("name") == name), None)
 
 
+async def far_page(run, report_id: str, query: dict | None, table: dict | None) -> dict | None:
+    """R-BUG-318: rows from across the report, not only the first ones: when the list runs past the screen's page, its last page is opened too
+    (same filters) and compared the same way. None = everything is already on the screen."""
+    page = (table or {}).get("page") or {}
+    limit, start, total = page.get("limit") or 0, page.get("offset") or 0, page.get("total") or 0
+    if not table or not limit or total <= start + len(table.get("rows") or []):
+        return None
+    section = await run(report_id, {**(query or {}), "offset": (total - 1) // limit * limit, "limit": limit})
+    return table_of(section, table.get("name") or "entries")
+
+
 def rows_check(name: str, table: dict | None, expected: list[dict]) -> dict:
     """Report check, row by row: every row the pipeline shows = the website's own row in the same place, box by box."""
     shown = (table or {}).get("rows") or []
@@ -164,9 +175,25 @@ IDENTITY = {
 }
 
 
+WORDS = {"checked": "Checked", "flagged": "2nd Opinion", "rejected": "Rejected"}   # R-BUG-291: the Checking word, read apart from checking_word
+
+
+def apart_checking(r: dict) -> str:
+    return WORDS.get(r.get("checked_status"), "Unchecked")
+
+
+def apart_type(kind: str):
+    """R-BUG-291: the row's type straight from the website card (a salary payout: its entry and its slip's month)."""
+    if kind == "salary-payments":
+        return lambda r: " · ".join(x for x in (r.get("entry"), r.get("salary_month")) if x)
+    return lambda r: str(r.get("expense_module") or r.get("txn_type_display") or ("reversal" if r.get("kind") == "reversal" else "")
+                         or (r.get("entry") if r.get("entry") in ("reversal", "refund") else "")).replace("_", " ")
+
+
 def core_pairs(kind: str) -> list:
-    """Number, date, party, site (when the website card names one) and money of every row, from the website's own fields."""
-    return [*IDENTITY[kind], ("site", lambda r: r.get("site_name") or SKIP), ("amount", card_money(kind))]
+    """Number, date, party, site (when the website card names one), type, Checking, bank (payments) and money of every row, from the website's own fields."""
+    bank = [("bank", lambda r: "Cash" if r.get("mode") == "cash" else r.get("bank_display") or "")] if kind == "payments" else []
+    return [*IDENTITY[kind], ("site", lambda r: r.get("site_name") or SKIP), ("type", apart_type(kind)), ("checking", apart_checking), *bank, ("amount", card_money(kind))]
 
 
 def same(left, right) -> bool:

@@ -73,14 +73,31 @@ async def drop_refused(user, file_id):
         await db.uploaded_files.update_one({"id": file_id, "company_id": user["company_id"]}, {"$set": {"erase_pending": left}})
 
 
+PENDING = {"erased_refused": True, "erase_pending": {"$exists": True}}   # erase_pending is never kept empty (an empty list is removed)
+
+
 async def erase_left(user, most=5):
     """R-BUG-320: a few refused files whose erase failed earlier are tried again (never stops the upload that called it)."""
-    rows = await db.uploaded_files.find({"company_id": user["company_id"], "erased_refused": True, "erase_pending.0": {"$exists": True}},
-                                        {"_id": 0, "id": 1, "driver": 1, "erase_pending": 1}).limit(most).to_list(most)
+    await erase_company_left(db, user["company_id"], most)
+
+
+async def erase_company_left(store, company_id, most):
+    rows = await store.uploaded_files.find({"company_id": company_id, **PENDING},
+                                           {"_id": 0, "id": 1, "driver": 1, "erase_pending": 1}).limit(most).to_list(most)
     for row in rows:
         left = await erase_paths(row["id"], row.get("driver"), row["erase_pending"])
-        await db.uploaded_files.update_one({"id": row["id"], "company_id": user["company_id"]},
-                                           {"$set": {"erase_pending": left}} if left else {"$unset": {"erase_pending": ""}})
+        await store.uploaded_files.update_one({"id": row["id"], "company_id": company_id},
+                                              {"$set": {"erase_pending": left}} if left else {"$unset": {"erase_pending": ""}})
+
+
+async def erase_refused_night(most=500):
+    """Phase 2 A4: the night photo run tries again every refused file whose erase failed earlier (a company under Emergency Lock waits).
+    Started only by the 2:30 AM job, never by hand."""
+    import emergency_lock
+    closed = await emergency_lock.locked_ids()
+    for company_id in await raw_db.uploaded_files.distinct("company_id", PENDING):
+        if company_id not in closed:
+            await erase_company_left(raw_db, company_id, most)
 
 
 @router.on_event("startup")
@@ -91,6 +108,9 @@ async def document_indexes():
     await raw_db.uploaded_files.create_index([("company_id", 1), ("uploaded_at", -1)], name="docs_recent")
     await raw_db.uploaded_files.create_index([("company_id", 1), ("tags.site_id", 1), ("is_deleted", 1)], name="docs_site_tag")
     await raw_db.uploaded_files.create_index([("company_id", 1), ("tags.party_id", 1)], name="docs_party_tag")
+    # Phase 2 A7: the refused files still to erase (a handful at most) are found without reading the company's other files
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("erased_refused", 1)], name="docs_erase_pending",
+                                             partialFilterExpression={"erase_pending": {"$exists": True}})
     await raw_db.upload_sessions.create_index([("id", 1)], unique=True, name="upload_session_id")
     await raw_db.upload_sessions.create_index([("expires_at", 1)], expireAfterSeconds=0, name="upload_session_ttl")
     await raw_db.upload_chunks.create_index([("upload_id", 1), ("index", 1)], name="upload_chunk_order")

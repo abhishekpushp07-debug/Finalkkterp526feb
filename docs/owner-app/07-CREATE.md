@@ -1,6 +1,6 @@
 # 07 — Create: 13 entry ke form (apne-aap banti hai)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ke apne forms se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.2.0 · 12 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ke apne forms se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 4.2.1 · 12 Dec 2026.
 
 Har form ka dhaancha `GET /api/owner-app/v1/create/{type}` se bhi milta hai (yahi boxes). Kaam ka tareeka, Jaanch, save key, photo aur Checking: `01-PIPELINE.md` §11-13 aur `05-APP-RULES.md` §8.
 

@@ -17,8 +17,8 @@ r = probe.get("ST7301", "/api/owner-app-links/guide")
 expect("Owner downloads the guide zip", r.status_code == 200, r.status_code, r.text[:200])
 z = zipfile.ZipFile(io.BytesIO(r.content))
 names = z.namelist()
-root = "dharm-app-guide-4.2.0/"
-expect("folder is 4.2.0", all(n.startswith(root) for n in names), names[:3])
+root = "dharm-app-guide-4.2.1/"   # 12 Dec: 4.2.1 (only grows)
+expect("folder is 4.2.1", all(n.startswith(root) for n in names), names[:3])
 need = ["START-HERE.md", "README.md", "07-CREATE.md", "09-CHANGES-4.2.md", "10-LOOK.md", "look/design-4.2.json"]
 expect("new pages present", all(root + n in names for n in need), [n for n in need if root + n not in names])
 pics = [n for n in names if n.startswith(root + "look/") and n.endswith(".jpg")]
@@ -29,7 +29,7 @@ text = {n: z.read(n).decode() for n in names if n.endswith((".md", ".json"))}
 create = text[root + "07-CREATE.md"]
 expect("07-CREATE lists 13 forms", create.startswith("# 07 — Create: 13 entry") and all(f"| `{k}` |" in create for k in (
     "site-transfer", "labour", "trip", "kiraya", "fee", "other-income")))
-expect("START-HERE says 4.2.0 and 13", "**4.2.0**" in text[root + "START-HERE.md"] and "13 entry" in text[root + "START-HERE.md"])
+expect("START-HERE says 4.2.0 and 13", "**4.2.1**" in text[root + "START-HERE.md"] and "13 entry" in text[root + "START-HERE.md"])
 stale = [n for n, t in text.items() if re.search(r"\b7 (entry|Create)\b|saare 7", t) and not n.endswith(("CHANGELOG.md", "08-CHANGES-4.1.md", "README.md"))]
 expect("no page still says 7 Creates", not stale, stale)
 leak = [n for n, t in text.items() if re.search(r"(?<!\d)[6-9]\d{9}(?!\d)|eyJ[A-Za-z0-9_-]{20,}|LO2600", t)]
@@ -44,10 +44,10 @@ new6 = ("site-transfer", "labour", "trip", "kiraya", "fee", "other-income")
 expect("samples: Jaanch of the 6 new forms with website figures", all(sample(f"create.{k}.jaanch")["answer"]["mode"] == "trial"
                                                                        and sample(f"create.{k}.jaanch")["answer"]["preview"] for k in new6))
 expect("samples: trip warning + checks-only + version 4.2.0", sample("create.trip.jaanch-warning")["answer"]["warning"]["code"] == "double_fare"
-       and sample("create.other-income.jaanch-checks-only")["answer"]["mode"] == "checks_only" and sample("version")["guide_version"] == "4.2.0"
+       and sample("create.other-income.jaanch-checks-only")["answer"]["mode"] == "checks_only" and sample("version")["guide_version"] == "4.2.1"
        and sample("version")["drafts"]["most"] == 20)
 expect("samples: create-only lists carry no rate", all(o.get("rate") is None for n in ("create-only.labour.contractors", "create-only.trip.services")
                                                        for o in sample(n)["options"] if isinstance(o, dict)))
 v = probe.get("ST7301", "/api/owner-app/v1/version").json()
-expect("/version says 4.2.0 with drafts", v.get("guide_version") == "4.2.0" and v.get("drafts", {}).get("most") == 20, v)
+expect("/version says 4.2.0 with drafts", v.get("guide_version") == "4.2.1" and v.get("drafts", {}).get("most") == 20, v)
 print("BAD", len(BAD), BAD)

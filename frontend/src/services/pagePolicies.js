@@ -30,7 +30,7 @@ const specs = [
   ['roznamcha/transfer', 'finance.roznamcha', 'create'],
   ['p2|p2/:dealId', 'finance.p2'], ['p2/new', 'finance.p2', 'create'],
   ['fd|bg', 'finance.fd_bg'],
-  ['salary|salary/staff|salary/slips|salary/payments|salary/ledger|salary/reports', 'finance.salary'],
+  ['salary|salary/staff|salary/haazri|salary/bank-file|salary/send|salary/slips|salary/payments|salary/ledger|salary/reports', 'finance.salary'],
   ['salary/payroll', 'finance.salary', 'create'],
   ['other-income', 'operations.other_income'], ['other-expenses', 'operations.other_expenses'], ['tax-office', 'finance.receipt'],
   ['company-report', 'reports.dashboard'], ['budget', 'operations.budget'], ['market-rates', 'operations.market'],

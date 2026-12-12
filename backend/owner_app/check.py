@@ -13,7 +13,7 @@ async def one(reader, user, report_id, query: dict | None = None):
     spec = registry.find(report_id)
     test = registry.CHECKS.get(report_id)
     takes = bool(test) and "query" in inspect.signature(test).parameters
-    out = {"report": {"id": spec["id"], "name": spec["name"], "group": spec["group"]}, "opens": False, "ok": False, "checks": [], "error": None,
+    out = {"report": {"id": spec["id"], "name": spec["name"], "group": spec["group"]}, "opens": False, "ok": False, "nothing_to_compare": False, "checks": [], "error": None,
            "filters_checked": takes, "checked_at": datetime.now(UTC).isoformat()}
     if not registry.allowed(user, spec):
         raise HTTPException(403, "This report is not in your access.")
@@ -28,8 +28,10 @@ async def one(reader, user, report_id, query: dict | None = None):
         out["opens"] = True
         out["checks"] = [c for c in await (test(run, reader, query or {}) if takes else test(run, reader)) if c] if test else []
         out["checks"] += await deeper(run, reader, section)
-        # R-BUG-318: nothing compared is never "OK" (a deeper level that only opened is not a comparison)
-        out["ok"] = any(not c.get("opens_only") for c in out["checks"]) and all(c["ok"] for c in out["checks"])
+        # R-BUG-318: nothing compared is never "OK" (a deeper level that only opened is not a comparison; 0 = 0 everywhere = nothing to compare)
+        compared = [c for c in out["checks"] if not c.get("opens_only")]
+        out["nothing_to_compare"] = not any(something(c.get("left")) or something(c.get("right")) for c in compared)
+        out["ok"] = not out["nothing_to_compare"] and all(c["ok"] for c in out["checks"])
     except HTTPException as error:
         if error.status_code in (401, 423):
             raise
@@ -39,18 +41,28 @@ async def one(reader, user, report_id, query: dict | None = None):
     return out
 
 
-DEEPER = 3   # different deeper reports checked per report (the first row of each), so a check stays quick
+def something(value) -> bool:
+    """A figure that is really there: not empty, not 0."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return abs(value) >= 0.005
+    return value not in (None, "", [], {})
+
+
+DEEPER, SPREAD = 3, 6   # up to 3 different deeper reports, up to 6 rows in all, so a check stays quick
 
 
 def first_levels(section: dict | None) -> list[dict]:
-    """The first row's link of each different deeper report on the screen (R-BUG-318: not only the first one)."""
+    """R-BUG-318: each different deeper report on the screen (up to 3), its rows taken from across the list (first, middle, last), up to 6 in all."""
     seen = {}
     for block in (section or {}).get("blocks") or []:
         for row in (block.get("rows") or []) + (block.get("items") or []):
             link = row.get("_open") if isinstance(row, dict) else None
-            if isinstance(link, dict) and link.get("report") in registry.REPORTS and link["report"] not in seen:
-                seen[link["report"]] = link
-    return list(seen.values())[:DEEPER]
+            if isinstance(link, dict) and link.get("report") in registry.REPORTS:
+                seen.setdefault(link["report"], []).append(link)
+    spread = [[links[i] for i in dict.fromkeys((0, len(links) // 2, len(links) - 1))] for links in list(seen.values())[:DEEPER]]
+    return [rows[i] for i in range(3) for rows in spread if i < len(rows)][:SPREAD]
 
 
 async def deeper(run, reader, section: dict | None) -> list:
@@ -92,4 +104,7 @@ async def every(reader, user):
         for task in tasks:
             task.cancel()
         raise
-    return {"ok": all(r["ok"] for r in rows), "reports": list(rows)}
+    # R-BUG-318: a report with nothing to compare is listed apart; it neither fails the whole check nor counts as an OK
+    done = [r for r in rows if not r.get("nothing_to_compare") or r.get("error")]
+    return {"ok": bool(done) and all(r["ok"] for r in done), "reports": list(rows),
+            "nothing_to_compare": [r["report"]["id"] for r in rows if r.get("nothing_to_compare") and not r.get("error")]}

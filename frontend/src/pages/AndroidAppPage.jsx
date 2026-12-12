@@ -26,6 +26,7 @@ export default function AndroidAppPage() {
   const owner = Boolean(user?.is_owner);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [guideError, setGuideError] = useState('');
   const [busy, setBusy] = useState('');
   const [personId, setPersonId] = useState('');
   const [shown, setShown] = useState(null);
@@ -71,8 +72,17 @@ export default function AndroidAppPage() {
       const link = document.createElement('a');
       link.href = url; link.download = name; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setGuideError('');
       toast.success('Guide downloaded');
-    } catch (e) { toast.error(apiWords(e, 'The guide could not be downloaded.')); } finally { setBusy(''); }
+    } catch (e) {
+      // the answer came as a file (blob): read the server's own line from it (4.2.1: what failed + try again)
+      const raw = e?.response?.data;
+      let words = '';
+      if (raw instanceof Blob) { try { words = JSON.parse(await raw.text())?.detail || ''; } catch { words = ''; } }
+      const text = (typeof words === 'string' && words) || apiWords(e, 'The guide could not be downloaded. Check the internet and try again.');
+      setGuideError(text);
+      toast.error(text);
+    } finally { setBusy(''); }
   };
 
   if (!owner) return <OwnerOnlyCard words="Only the company owner can approve or unlink a phone." testId="android-app-owner-only" />;
@@ -96,6 +106,12 @@ export default function AndroidAppPage() {
       </header>
 
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" data-testid="android-app-error">{error}</p>}
+      {guideError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="android-app-guide-error">
+          <span className="min-w-0 flex-1">{guideError}</span>
+          <Button size="sm" variant="outline" onClick={downloadGuide} disabled={!!busy} data-testid="android-app-guide-retry">Try again</Button>
+        </div>
+      )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5" data-testid="android-app-approve">
         <h2 className="text-sm font-extrabold text-slate-900">Approve a phone</h2>

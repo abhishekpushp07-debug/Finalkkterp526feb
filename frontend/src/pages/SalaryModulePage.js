@@ -3,7 +3,7 @@ import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { Users, Plus, Loader2, Edit2, Trash2, ArrowLeft, DollarSign, Play, CreditCard, FileText, BarChart3, ChevronRight, X, UserPlus, Briefcase, Save } from 'lucide-react';
+import { Users, Plus, Loader2, Edit2, Trash2, ArrowLeft, DollarSign, Play, CreditCard, FileText, BarChart3, ChevronRight, X, UserPlus, Briefcase, Save, CalendarCheck, Landmark, Send } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -74,9 +74,12 @@ const SalaryHomePage = () => {
 
   const modules = [
     { path: '/salary/staff', icon: Users, label: 'Staff Master', desc: 'Create & manage staff with site allocation', color: 'bg-blue-600' },
+    { path: '/salary/haazri', icon: CalendarCheck, label: 'Haazri', desc: 'Daily staff ki roz ki haazri (P / A / Aadha din)', color: 'bg-green-600' },
     { path: '/salary/payroll', icon: Play, label: 'Payroll Run', desc: 'Generate salary slips for a month', color: 'bg-emerald-600' },
     { path: '/salary/slips', icon: FileText, label: 'Salary Slips', desc: 'View, edit & manage salary slips', color: 'bg-amber-600' },
     { path: '/salary/payments', icon: CreditCard, label: 'Payments', desc: 'Record salary payments (partial allowed)', color: 'bg-purple-600' },
+    { path: '/salary/send', icon: Send, label: 'Slips bhejiye', desc: 'WhatsApp par ek tap me har staff ko slip (free)', color: 'bg-green-700' },
+    { path: '/salary/bank-file', icon: Landmark, label: 'Bank file', desc: 'Axis / SBI bulk salary file, phir "Bank ne pay kiya"', color: 'bg-orange-600' },
     { path: '/salary/ledger', icon: DollarSign, label: 'Staff Ledger', desc: 'Staff-wise salary dues & payments', color: 'bg-teal-600' },
     { path: '/salary/reports', icon: BarChart3, label: 'Reports', desc: '10 reports incl. CTC', color: 'bg-red-600' },
   ];
@@ -261,7 +264,7 @@ const StaffMasterPage = () => {
                   <SelectTrigger data-testid="salary-type"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="daily">Daily</SelectItem><SelectItem value="contract">Contract</SelectItem></SelectContent>
                 </Select></div>
-              <div><label className="text-xs text-slate-500">Base Salary *</label><Input type="number" value={form.base_salary || ''} onChange={e => setForm(f => ({ ...f, base_salary: parseFloat(e.target.value) || 0 }))} data-testid="base-salary" /></div>
+              <div><label className="text-xs text-slate-500">{form.salary_type === 'daily' ? 'Daily rate (₹ / din) *' : 'Base Salary *'}</label><Input type="number" value={form.base_salary || ''} onChange={e => setForm(f => ({ ...f, base_salary: parseFloat(e.target.value) || 0 }))} data-testid="base-salary" /></div>
               <div><label className="text-xs text-slate-500">PAN</label><Input value={form.pan} onChange={e => setForm(f => ({ ...f, pan: cleanPan(e.target.value) }))} placeholder="Optional · ABCDE1234F" maxLength={12} autoCapitalize="characters" data-testid="staff-pan" /></div>
               <div><label className="text-xs text-slate-500">Joining date</label><Input type="date" value={form.joining_date || ''} onChange={e => setForm(f => ({ ...f, joining_date: e.target.value }))} data-testid="staff-joining-date" /></div>
               <div><label className="text-xs text-slate-500">Monthly advance recovery (₹)</label><Input type="number" min="0" step="0.01" value={form.advance_recovery_monthly ?? ''} onChange={e => setForm(f => ({ ...f, advance_recovery_monthly: e.target.value }))} placeholder="Optional" data-testid="staff-advance-recovery" />
@@ -448,7 +451,7 @@ const SalarySlipsPage = () => {
               <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button>
               {linesOf === s.id && <SlipLines slip={s} prefix="mobile-" />}
               {!sourceId && <SlipActions api={api} slip={s} onEdit={setCorrecting} onDone={loadSlips} prefix="mobile-" />}
-              <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{s.checked_status === 'rejected' ? `${slipStateWord(s)}: counts nowhere` : `${formatCurrency(s.balance)} due`}</strong>{s.balance > 0 && s.checked_status !== 'rejected' && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
+              <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{s.checked_status === 'rejected' ? `${slipStateWord(s)}: counts nowhere` : `${formatCurrency(s.balance)} due`}</strong>{s.balance > 0 && s.checked_status !== 'rejected' && !s.bank_file_wait && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
               <SlipPdfButtons slip={s} prefix="mobile-" />
               <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`mobile-salary-history-${s.id}`} />
             </article>)}
@@ -474,7 +477,7 @@ const SalarySlipsPage = () => {
                   <td className="p-3">
                     <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`salary-history-${s.id}`} />
                     {s.checked_status === 'rejected' && <span className="block text-[11px] text-red-600" data-testid={`salary-slip-rejected-${s.id}`}>{slipStateWord(s)}: counts nowhere.</span>}
-                    {s.balance > 0 && s.checked_status !== 'rejected' && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openPay(s)} data-testid={`pay-btn-${s.id}`}><CreditCard className="w-3 h-3 mr-1" />Pay</Button>}
+                    {s.balance > 0 && s.checked_status !== 'rejected' && !s.bank_file_wait && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openPay(s)} data-testid={`pay-btn-${s.id}`}><CreditCard className="w-3 h-3 mr-1" />Pay</Button>}
                     {!sourceId && <SlipActions api={api} slip={s} onEdit={setCorrecting} onDone={loadSlips} />}
                   </td>
                 </tr>

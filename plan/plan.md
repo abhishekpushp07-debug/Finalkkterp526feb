@@ -1,239 +1,200 @@
-# SitePe: close everything still open before the "धर्म" app is built — salary safety, the full phone pipeline, guide 4.2 (look, light and dark)
+# SitePe Phase 2: what is still left (salary by haazri, bank salary files, WhatsApp slips, review points, speed)
 
-This plan closes every open salary and phone-pipeline point and puts every remaining website entry on the phone. It also finishes the app guide with a look-and-feel page in light and dark, so the App Agent can build the whole app once, from one complete guide.
-After you publish, Phase 2 and Phase 3 carry everything else still pending on the roadmap, each item listed below with its decision already taken.
+This plan lists every Phase 2 item that is not yet finished and says how each one will work.
+Everything is built and proved in Preview, in the test companies only. Live changes only when you publish.
 
 ## Who it's for
 
-- **The owner:** approves what is built and the app's look, and publishes.
-- **Site and office staff:** make entries on the website or the phone, and do the Checking.
-- **The App Agent:** the separate builder who makes the Android app "धर्म" from the guide. This project does not build the app. It builds everything the app talks to (the pipeline), proves it in the test companies, and keeps the guide complete.
+- **The owner:** approves this plan, checks Preview, publishes, and does the Live steps.
+- **Salary / office staff:** fill the daily haazri, make the bank salary files, send the slips.
+- **Site and office staff:** keep making entries and doing Checking as today. The fixes below make this safer and faster.
+- **Staff members:** get their own salary slip on WhatsApp.
+- **The App Agent:** keeps building "धर्म" from guide 4.2. Everything the app already uses stays as it is (`owner-app/v1`).
 
-## Core features and experience (Phase 1)
+## Already done in Phase 2 (for reference, not repeated)
+- Owner-rule items:
+  - Rejected instalment bill counts nowhere.
+  - Bill TDS deposit: no future date; cancel with a reason.
+  - A rejected P2 cancel can be corrected and sent again.
+  - BG / FD minimum % is a warning only.
+  - A tax payment counts while pending.
+  - Munshi rates unchanged.
+- CA Master Book Bank Book check now includes P2 bank / UPI money.
+- The CEO panel shows a locked company's name only: no figures, lists or history.
+- Govt Receipt "Yeh Security Deposit hai" tick, with its own Tally ledger.
+- Refund-saved-twice fix.
+- Review 19 points:
+  - Phone retry.
+  - Checking photos.
+  - Full slip / Trip / Kiraya / Labour / Site Transfer details.
+  - Report row check.
+  - Refused-photo erase.
+  - Staff form on phone.
+  - Joining-date banner.
+  - Salary indexes.
+- Four review 20 points:
+  - Trip / Kiraya lines in Checking.
+  - CEO history for locked companies.
+  - CEO expense total.
+  - Other Income guide example.
+- Audit items:
+  - Staff delete history line.
+  - Index review.
+  - Bank form on phones.
+  - Old KPI detail as a full page.
+  - Read-only deep check of every page: 0 changes, 0 data leaks between companies.
+- Older roadmap lines checked against today's code. About 20 that were already fixed are now closed, including the CA / Tally correction list and batch history, dashboard refresh and receipt GST memory.
 
-### A. Salary: every open point from the last review
-1. **One slip per staff per month, always.**
-   - These three wait for each other inside one company and month:
-     - the 1st-of-month night run (2:30 AM IST);
-     - the "Missing slips" button;
-     - a manual Payroll Run.
-   - A double slip cannot happen, even with two clicks at the same second.
-   - After any of them, the Dashboard and reports know the figures changed.
-2. **CA / Tally history stays.** A Salary TDS entry already sent to the CA stays in the export, with its reversal, even after that slip is cancelled or rejected.
-3. **Advance recovery on automatic slips.**
-   - Staff Master gets an optional "Monthly advance recovery" amount.
-   - The automatic slip deducts it as a visible line, never more than the advance still pending at month end. Advances given after month end are not touched.
-   - Cancelling the slip gives the recovery back to the pending advance.
-   - Without an amount, automatic slips recover nothing, as today.
-4. **Staff without a joining date** are counted from the month they were added. The Salary banner shows "joining date missing" for them.
-5. **Small salary fixes:**
-   - Employer PF / ESI come back when an edited slip gets its Basic again.
-   - A new bank account typed in Staff edit is saved only when the staff form is saved.
-   - "Slip banaiye" returns to the payment after the slip is made.
-   - Old salary payments with no chosen account show the staff member's main account with the existing label.
-6. **Account picker on payment forms:**
-   - Follows the payment right, not the Party View right.
-   - Shows bank, IFSC and the last 4 digits. The full number appears only in the entry's own detail, for people with View or Checking.
+## Core features and experience (what is left)
 
-### B. Phone pipeline: every open review point, closed before the app is built
-- **Report check you can trust:**
-  - Rows are rebuilt the website's way, independently, instead of reusing the report's own mapping.
-  - Deeper levels are checked too.
-  - An empty comparison is never "OK".
-  - The salary check works without the Detailed Reports right.
-  - People-register counts match the search.
-- **Checking:**
-  - The Check / Flag / Reject buttons appear only for someone the website's maker-checker rule allows.
-  - Opening an entry without Checking rights shows it read-only, exactly as the website does.
-- **Photos:**
-  - A person with only Checking rights sees an entry's photos only while checking it.
-  - PDFs are counted apart from the 10-photo limit.
-  - A refused 11th photo leaves no file behind.
-- **Registers:**
-  - The Salary Register payout filter uses the staff member's designation at the time of payment.
-  - Salary slip rows open their entry.
-  - The staff picker is fast.
-- **Govt Receipt:** the GST shown first is the last saved receipt that had GST.
-- **Jaanch:** a "checks only" switch, so the owner can turn the trial-save step off for a company and fall back to plain checks.
+### A. Open review points, money and access first
+1. **Report check, deeper:**
+   - Each row is compared on its type, Checking status, bank and slip fields, not only on number, date, party, site and amount.
+   - A report with nothing to compare is never "OK". Zero is compared as zero.
+   - Rows are picked from across the report, not only the first rows.
+2. **Checking photo access ends:** a checker without View can open an entry's photos only while its Checking review is open, and for at most 30 minutes after. The owner always can.
+3. **Phone retry, fully safe:** the save key is remembered in the same step as the entry itself, so even a server stop mid-save can never make two entries.
+4. **Refused photo files:** a file that could not be erased is tried again by the existing night photo run too, not only on the next upload. It is still never triggered by hand; checked after 2 January.
+5. **Trip "double fare" warning for the owner:** the owner also sees the earlier transport charge it matched, with its date and number.
+6. **Guide 4.2.1 (only grows, nothing changes):**
+   - Jaanch example answers for the 7 older forms too, so all 13 have one.
+   - The guide zip checks itself for missing files before download.
+   - A clear message when the guide cannot be downloaded: what failed and "Try again".
+7. **Small speed index** for the refused-file lookup.
 
-### C. Every remaining website entry on the phone (7 → 13 types)
-- **New:**
-  - Site Transfer
-  - Labour entry (haazri)
-  - Trip
-  - Kiraya (usage)
-  - Fee
-  - Other Income
-- **The rule behind the choice:** every register the app shows can now also be filled from the phone. Salary slips and the stock ledger stay as they are, because they come from Payroll and from challans / transfers.
-- **Each works exactly like the first 7:**
-  - The same boxes, warnings and rules as the website form. For example, Trip's "double fare" warning is shown with "Save anyway", like the duplicate-challan warning.
-  - The app never works anything out. Kiraya's meter hours and every amount come back from Jaanch, never from the app.
-  - Jaanch runs the website's own save and fully undoes it.
-  - Save with a save key: one tap = one entry.
-  - Photos up to 10; the entry lands in Checking as Unchecked; history says "App se".
-- **Rights:**
-  - The same Create rights as the website.
-  - A Create-only person sees names only in every list (no rates, balances or dues). Jaanch shows only that entry's own figures.
-- Edit, delete, cancel and Settings stay off the phone.
+### B. Salary Phase 2
+**1. Daily staff paid from haazri**
+- Staff Master gets a salary type **"Daily"** with a **daily rate**. Monthly staff stay exactly as today.
+- **Haazri grid:** one month on screen, one row per daily staff member, one box per day: **P / A / Aadha din**.
+  - Boxes stay editable: tap to change. Every change keeps a history line (who, when, from what to what).
+  - Days and the month's pay show live at the end of each row.
+- **The slip:** (P + ½ × Aadha) × daily rate, plus the usual allowances, deductions, advance recovery, PF / ESI and TDS, exactly like a monthly slip.
+- Only days marked P or Aadha are paid. A paid Sunday or holiday is simply marked P.
+- **When the slip is made:**
+  - The 1st-of-month night run and "Missing slips" make daily-staff slips from the grid.
+  - A staff member with no haazri marked gets no slip. The Salary banner says "haazri missing".
+  - If haazri changes after a slip is made, the slip shows "haazri badli — Make again". The slip never changes by itself.
+  - Once the slip is paid, that month's haazri is locked. A change then needs the slip cancelled first, as today.
+- **Rights:** the existing Salary rights. Whoever can make a slip can fill haazri; whoever can view salary can view the grid.
 
-### D. Saved drafts on the phone
-- A form started while online can be kept as a draft when the network drops or the person is interrupted, and sent later.
-- **Kept:** only the typed values and the names of what was picked. No lists, balances or photos; photos are added after Save, as now.
-- **Locked** with the phone's secure key store; at most 20.
-- **Deleted:**
-  - after 7 days;
-  - at once on Save;
-  - on Unlink;
-  - on Emergency Lock;
-  - never shown on Darshan or without the PIN.
-- **No double entries:**
-  - A draft keeps its save key, and Jaanch must run again before Save.
-  - The server remembers each save key for at least 30 days, so a draft re-sent days later after a lost answer still gives the same one entry.
+**2. Bank salary file (Axis and SBI)**
+- **Make the file:**
+  1. Pick the month and the company bank: Axis or SBI.
+  2. Unpaid slips are listed, with their net pay and the staff member's main account.
+  3. Tick the slips you want and download one file in that bank's bulk-upload format.
+  - **Axis:** the salary-upload Excel, with text fields, amount to 2 decimals and the total matching.
+  - **SBI:** the Corporate Internet Banking bulk upload. SBI-to-SBI and other banks (NEFT) go as separate files, as SBI needs.
+- **Never pays twice:**
+  - Slips in an open file show "Bank file me — wait".
+  - They cannot go into another file or be paid by hand until that file is marked done or cancelled.
+- **Left out, with the reason shown:**
+  - Staff without an account or IFSC.
+  - A slip that is not checked.
+  - A net pay of 0.
+- **After the bank pays:** "Bank ne pay kiya" with date and bank reference, for the whole file or row by row.
+  - Each slip gets its normal salary payment, with the same accounting, Checking, history and CA / Tally export as a hand-made payment.
+  - Rows the bank failed stay unpaid and can go in a new file.
+- **Kept:** every file is kept in a file list (who, when, slips, total, status) and can be downloaded again.
+- **Only the last 4 digits:** account numbers show only their last 4 digits on screen. The full number appears only inside the downloaded file.
 
-### E. Guide 4.2: look and feel, light and dark
-- **Two finished themes, the same layout.**
-  - The app's Settings hold a **Light / Dark switch** next to Unlink.
-  - On the first open the app follows the phone until the owner uses the switch.
-  - Theme choice and drafts are the only new things stored on the phone.
-- **Material:** soft frosted glass on a calm background.
-  - Light: a pale sky / lilac / mint mist.
-  - Dark: a deep navy-black with a faint grain.
-  - Cards have a thin light edge. The two can mix: light glass chips in dark, a dark headline card in light.
-- **Colour:** only the pipeline's tile `tone` sets colour, with one matched shade per theme. Text stays easy to read in both themes, even in sunlight.
-- **Type and numbers:**
-  - One bundled font family that covers English, Hindi and ₹, with equal-width digits.
-  - Indian style: ₹1,63,415.00.
-  - It follows the phone's text size, up to a safe limit.
-  - A number always appears at its real value and never counts up from 0.
-- **Motion (calm, quick):**
-  - 150–250 ms fades and slides; buttons shrink a little when pressed; filter panels slide up from the bottom.
-  - Old figures stay while new ones load, with a thin "updating" line.
-  - The phone's "reduce motion" setting is respected.
-  - A gentle arc when swiping the Darshan photos is the only richer motion.
-- **Fast, no lag, no crashes (firm rules for the App Agent):**
-  - Android 9 and newer.
-  - Home within about 1 second after the PIN; smooth scrolling.
-  - Glass blur only on Android 12+, and only on the top bar, the bottom bar and sliding panels. List cards use a ready-made see-through fill; older or weak phones get a plain tint by themselves.
-  - Long tables load 100 rows at a time and draw only what is on screen.
-  - App size stays under 40 MB, Darshan photos included.
-  - Every documented answer (401, 403, 409, 423, 429, 451, 503) has its own calm reaction. Every failure shows the pipeline's own line and "Try again", never a crash or a blank screen.
-- **Taken from your videos and pictures:**
-  - The 4 Home groups as glass folders with their first reports peeking out.
-  - Filter chips with a tick, and a frosted filter panel.
-  - Rounded buttons; glass Share / Excel / PDF buttons.
-  - A Create step line: Fill → Jaanch → Save → Photo.
-  - A calm "Saved" card with the entry number.
-  - A gentle ring for Checking's 30-second clock.
-- **Left out on purpose:**
-  - Sticker peel, page curl, 3D globe / orbit, scattering cards and moving colour backgrounds: heavy, they cause lag.
-  - Count-up numbers: a screenshot mid-animation would show a number that isn't real.
-- **Pictures:** 10 in all, each screen in light and dark, using test-company sample numbers and real labels:
-  - Home
-  - Report screen, with filters, Excel / PDF and Report check
-  - Create: form + Jaanch result, one with a draft
-  - Checking: list + an open entry
-  - Settings
-- **Darshan unchanged:** only the photo, full screen, no glass, no theme, no button.
-- **The rest of the guide:**
-  - The 6 new forms, the draft rules and the theme rule are added.
-  - The "what stays on the phone" table and the hand-over checklist are updated.
-  - Version 4.2.0, also in the guide zip on Settings → Android app and in the January publish checklist.
+**3. WhatsApp slips, one tap each (free)**
+- A **"Slips bhejiye"** list for the month shows each staff member with a slip and a phone number.
+- One tap opens WhatsApp to that staff member with a ready message:
+  - name, month and net pay;
+  - a private link to their own slip PDF.
+- You press Send. The row turns "Bheja" and the next one comes up.
+- **The private slip link:**
+  - shows only that one slip;
+  - needs no login;
+  - works for 30 days;
+  - a new link replaces the old one if the slip is made again or cancelled.
+- Staff without a phone number are listed apart.
+- No WhatsApp account or paid service is used.
+
+### C. Rest of the roadmap sweep
+- Insights checks, Client Portal (billpe.com) checks and every older open line still on the roadmap are checked against today's code.
+- Lines already fixed are closed. The rest are fixed one pocket each, money first.
+
+### D. Speed
+- First open on a slow 4G phone within 2.5 seconds.
+- Faster dropdowns (parties, staff, sites) on large companies.
+- After a save, only the changed party's figures are worked out again, not the whole company.
+- The right number of server workers for Live.
 
 ### Promises that hold through every pocket
-- **Numbers do not move:** no figure changes in any read-only company. Only the fixes named above change behaviour.
-- **History is kept:** no accounting, history, reversal, Checking, CA / Tally export, or company and site separation rule changes. Nothing is deleted.
-- **What the app already uses stays:** the phone pipeline only ever grows (same `owner-app/v1`). Nothing the app already uses changes shape, so an app built on 4.2 keeps working through Phase 2 and Phase 3.
+- **Numbers do not move:** no figure changes in any read-only company. Only the features above add new behaviour.
+- **History is kept:** no change to accounting, history, reversals, Checking, CA / Tally export, or company and site separation. Nothing is deleted.
+- **The phone pipeline only grows:** what the app already uses stays.
 
 ## User flow
-1. **Website (staff):** everything looks and works as today; only the fixes above are visible. Salary shows the advance-recovery box and the joining-date line.
-2. **Phone (after the App Agent builds it):**
-   - Darshan → PIN → Home (glass folders, the Checking count, the Create button).
-   - Report: filters, tap a number to go one level deeper.
-   - Create (13 types, only those the person may make): fill → Jaanch → Save → photo, or keep as a draft and send later.
-   - Checking: list → entry → 30 seconds → Check / Flag / Reject.
-   - Settings: Light / Dark and Unlink.
-3. **Owner:**
-   - Approves this plan, then checks Preview and publishes, before real entries start on 1 January 2027.
-   - Downloads guide 4.2 from Live (Settings → Android app), or uses Save to GitHub, and gives it to the App Agent. A test-company sign-in is given separately; no PINs or codes go into the guide.
+1. **Salary staff, daily:** Salary → Haazri → tap each daily staff member's box for today (P / A / Aadha). They can correct any day later in the month.
+2. **1st of the month:** the night run makes every slip: monthly staff as today, daily staff from haazri. The banner lists anyone with haazri missing.
+3. **Paying:**
+   1. Salary → Bank file → choose Axis or SBI → tick slips → download.
+   2. Upload the file on the bank's website.
+   3. After the bank pays, come back and press "Bank ne pay kiya".
+4. **Slips to staff:** Salary → Slips bhejiye → tap → WhatsApp opens → Send → next.
+5. **Owner:** checks Preview, publishes, then does the Live checks and steps in Phase 2 below.
 
 ## UI/UX feel
-- **Website:** unchanged in look.
-- **App:** calm, premium and quiet. Frosted glass, lots of air, one clear number per tile, quick gentle motion, and the same English labels as the website. Light and dark are equally finished. Speed comes before effects, always.
+- **Website:** same look as today. The three new screens (Haazri grid, Bank file, Slips bhejiye) follow the existing Salary pages and work on phone and laptop.
+- **Haazri grid:**
+  - Quick to tap, with clear colours: P green, A red, Aadha amber.
+  - Today's column is highlighted and the staff names stay fixed while you scroll.
+- **Bank file and WhatsApp lists:** calm checklists with a running total and clear "done / waiting / failed" labels.
 
 ## Implementation phases
-- **Phase 1 (now; in this order; each pocket touches only its own part):**
-  1. One-slip-per-month safety and the CA TDS history.
-  2. Advance recovery on automatic slips and the joining-date rule.
-  3. The small salary fixes and the account-picker rights.
-  4. The phone pipeline review points.
-  5. The 6 new Creates, one pocket each: Site Transfer, Labour entry, Trip, Kiraya, Fee, Other Income.
-  6. Save keys kept for 30 days, and the draft rules.
-  7. Guide 4.2 with the look page and 10 pictures, then the publish checklist updated.
-- **Phase 2 (after you publish; January–February 2027):**
+- **Phase 1 (now, in Preview, in this order, one small pocket each, each checked on phone and laptop):**
+  1. Open review points A1–A3 (report check, photo access, phone retry).
+  2. A4–A7 (refused files, Trip warning, guide 4.2.1, index).
+  3. Daily staff: salary type and haazri grid.
+  4. Daily-staff slips from haazri: night run, Missing slips, "haazri badli" and the lock after payment.
+  5. Bank salary file: Axis.
+  6. Bank salary file: SBI.
+  7. "Bank ne pay kiya" and the file list.
+  8. WhatsApp slips with the private slip link.
+  9. Roadmap sweep, one pocket per line, money first.
+  10. Speed items.
+  11. One independent review of the whole phase. Its open points are fixed before you are asked to publish.
+- **Phase 2 (Live, after you publish; January–February 2027):**
   - **Live checks:**
     - After 2 January: the night jobs (backup, mails, photo night run, client-portal check, monthly book, monthly agreement dues).
-    - 1 February: the first automatic salary run (January slips).
-  - **Your Live steps:** set the real Lock / Open codes, link phones, create billpe.com keys, make the CA link, save the GSTIN.
-  - **Salary Phase 2:**
-    - Daily staff paid from attendance.
-    - Pay many staff at once with a bank upload file.
-    - Send every staff member their slip on WhatsApp in one go.
-  - **Roadmap sweep:** every older open line is re-checked against today's code. What is already fixed is closed; the rest is fixed one pocket each, money first. This covers:
-    - CA / Tally: Salary TDS edge cases, refunds and the security-deposit ledger, correction list, batch history.
-    - Dashboard refresh races.
-    - Insights and client-portal check points.
-    - Receipt GST memory.
-    - P2 fully in Checking.
-    - A refund saved twice after a page reload.
-  - **Owner-rule items**, applied as decided under Assumptions.
-  - **Audit items:**
-    - A history line when an unused staff member is deleted.
-    - An index review.
-    - The bank form layout on phones.
-    - The old KPI detail popup as a full page.
-    - A read-only deep API audit.
-  - **Speed:** first open on slow 4G within 2.5 seconds; faster dropdowns; only the changed party recalculated after a save; the right number of server workers.
-- **Phase 3 (growth; anything that costs money only after your cost "haan"):**
-  - **Capacity:** a shared fast store for many servers, a production-like load test, India hosting, data splitting for 10 lakh staff.
-  - **Voice entry** after the app is live (ElevenLabs, your own account).
-  - **Budget rework:** date range, "Provide Budget" per head, Special Expense at company level, with a before/after proof of every total.
-  - **CA extras:** GSTR-2B match, 26Q sheet, Form 16, PF / ESI deposit, a GST summary for the CA.
-  - **Client portal:** monthly pack on WhatsApp, a photos on/off switch, client logs for the owner.
-  - **Photos:**
-    - A 2-minute private photo link.
-    - A cheaper archive store.
-    - "Try again" for a set-aside photo.
-    - Photos on the remaining small entries.
-  - **Reports extras:**
-    - A saved site-card choice for the Universal Report.
-    - Party-wise purchases export.
-    - A material vs charges GST split.
-    - Quarter-on-quarter tracking.
-  - **App polish after real use:** your own Darshan photos, look adjustments from your feedback.
+    - 1 February: the first automatic salary run (January slips, daily staff from January haazri).
+  - **Your Live steps:**
+    - Set the real Lock / Open codes.
+    - Link phones.
+    - Create billpe.com keys.
+    - Make the CA link.
+    - Save the GSTIN.
+    - Make the first Axis / SBI file and upload it once with a small amount.
+- **Phase 3 (growth; anything that costs money only after your cost "haan"):** unchanged.
+  - Capacity: shared fast store, load test, India hosting, data splitting.
+  - Voice entry (ElevenLabs, your own account).
+  - Budget rework.
+  - CA extras: GSTR-2B, 26Q, Form 16, PF / ESI deposit, GST summary.
+  - Client portal extras.
+  - Photo extras.
+  - Report extras.
+  - App polish after real use.
+  - Automatic WhatsApp sending to all staff without tapping, only if you want it later. It costs per message.
 
 ## Assumptions
-- **Who builds:** the App Agent builds the Android app; this project builds the pipeline and the guide. Every existing app rule stays:
-  - One door, no calculation in the app.
-  - 8-hour sign-in kept only in memory; Emergency Lock and Unlink.
-  - 10 photos per entry; no edit, delete or cancel from the phone.
-- **The 6 new Creates** are exactly the website entries that already have a register in the app.
-- **Drafts** are the one deliberate change to "nothing stays on the phone", fenced as described above.
-- **Screens:** "My test" and "mission" are read as the **Create** and **Report** screens plus **Checking**, as you chose. Home and Settings are pictured because the theme switch lives there. Darshan and the PIN keypad are not pictured, because they stay plain by rule.
-- **Theme:** a Light / Dark switch in the app's Settings; the first open follows the phone.
-- **Motion:** calm, with the firm speed and no-crash rules.
-- **Pictures:** drawn from screen mock-ups with test-company sample numbers, not AI-painted. Each is kept small. No paid service.
-- **Owner-rule decisions** (the safest reading of your existing rules; applied in Phase 2):
-  - A rejected instalment bill no longer counts in "bill bana" (final Rejected counts nowhere).
-  - A bill TDS deposit cannot be dated in the future. It can be cancelled with a reason while not yet sent to the CA; after sending, it goes to the CA correction list.
-  - A rejected P2 cancel entry can be corrected and sent again.
-  - The CA Master Book gets a Bank Book check line for P2 bank / UPI money.
-  - The BG / FD minimum FD % is a warning, never a block.
-  - A tax payment counts while pending, like every other entry.
-  - A munshi keeps seeing the haazri / kaam rate as today.
-  - No one loses an existing right.
-  - The CEO panel shows a locked company's name only, no figures or lists.
-  - The old test rows in the read-only company stay untouched.
-- **Safety:** writes during the work happen only in the test companies ST7301 / WA2606; every other company is only read. Night jobs are never triggered by hand. Nothing is published by the agent; Live changes only when you publish.
-- **Checks:** each pocket is checked on phone and laptop sizes before the next starts, and one independent review runs at the end of Phase 1.
-- **Language:** guide text stays in the guide's Hinglish; app labels stay English as the pipeline gives them.
-- The finished salary plan (Phase 1 done and published) is replaced in this file; its later items are in Phase 2 above.
+- **Haazri:**
+  - Only for staff set to "Daily". It is filled on the website, phone or laptop. It is not added to the phone app's Create list now, so the app guide does not change for it.
+  - No half-day rate of its own: Aadha = half the daily rate.
+  - There is no paid weekly off unless it is marked P.
+- **Bank files:**
+  - They use each bank's standard bulk-upload layout.
+  - If your bank account was given a custom layout, the first Live upload (Phase 2) shows it. We then match that bank's sample file in one small pocket.
+  - The file never moves money by itself. Payment is recorded only when you press "Bank ne pay kiya".
+- **WhatsApp:** each message is sent by you from your phone or WhatsApp Web, one tap per staff member. The slip link expires after 30 days.
+- **Checking photo access** after a review ends: 30 minutes.
+- **Order:** money and access points first, then salary features, then the sweep and speed.
+- **Safety:**
+  - Writes during the work happen only in the test companies ST7301 / WA2606. Every other company is only read.
+  - Night jobs and `/api/cron/*` are never triggered by hand. Night checks happen only after 2 January 2027.
+  - Nothing is published by the agent. No paid service without your cost approval.
+  - Backup, command and audit rows are kept.
+- **Pockets:** each pocket touches only its own part and is checked on phone and laptop before the next one starts.
+- **Language:** screens keep today's Hinglish / English labels. The guide stays in its Hinglish.
+- **This file:** it replaces the earlier plan text. The finished Phase 1 and the done Phase 2 items are summarised above.

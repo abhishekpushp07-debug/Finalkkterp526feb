@@ -96,12 +96,20 @@ r = post(f"/api/salary-v2/slips/{sid}/make-again", {"reason": "TEST twice"})
 expect("make again twice refused", r.status_code == 409, r.status_code)
 expect("old slip still in history", slip_of(sid)["cancelled"] is True)
 
+# Plan 12 Dec B1: a Daily slip comes from that month's haazri (no haazri = no slip); its days are changed in the haazri, not typed.
 staff_id, daily = new_staff("daily", 800)
+expect("daily: no haazri, no slip", not daily.get("id"), daily)
+for day in range(1, 31):
+    probe.put("ST7301", f"/api/salary-v2/haazri/{staff_id}/2026-11/{day}", {"mark": "P" if day <= 29 else "H"})
+run = post("/api/salary-v2/payroll/run", {"month": "2026-11", "staff_ids": [staff_id]}).json()
+daily = (run.get("slips") or [{}])[0]
 b = (daily.get("earnings") or [{}])[0]
-expect("daily slip = rate x days", b.get("days") == 30 and b.get("amount") == 24000, r.status_code, b)
+expect("daily slip = rate x haazri days", b.get("days") == 29.5 and b.get("amount") == 23600, run.get("message"), b)
 r = post(f"/api/salary-v2/slips/{daily.get('id')}/edit", {"days": 25, "reason": "TEST daily days"})
+expect("daily haazri slip: days not typed", r.status_code == 409, r.status_code, r.text[:120])
+r = post(f"/api/salary-v2/slips/{daily.get('id')}/edit", {"month_amount": 1000, "reason": "TEST daily rate"})
 b2 = next(x for x in slip_of(daily["id"])["earnings"] if x.get("code") == "basic")
-expect("daily days edit changes amount", r.status_code == 200 and b2["amount"] == 20000 and slip_of(daily["id"])["net_salary"] == 20000, r.status_code, b2)
+expect("daily rate edit: haazri days x new rate", r.status_code == 200 and b2["amount"] == 29500 and slip_of(daily["id"])["net_salary"] == 29500, r.status_code, b2)
 for done in (staff_id, monthly_staff):
     probe.put("ST7301", f"/api/salary-v2/staff/{done}", {"status": "inactive"})
 print("BAD", len(bad), bad)

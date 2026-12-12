@@ -65,7 +65,11 @@ async def auto_recovery(cid: str, s: dict, month: str) -> dict:
     rows = await db.staff_advances.find(counting({"company_id": cid, "staff_party_id": s["masters_party_id"], "financial_contract_version": 2,
                                                   "advance_date": {"$lte": period_end(month)}, "remaining_amount": {"$gt": 0}}),
                                         {"_id": 0, "remaining_amount": 1}).to_list(200)
-    earnings, deductions = slip_lines(s, month, {})
+    haazri = None
+    if s.get("salary_type") == "daily":
+        from salary_haazri import for_slip
+        haazri = await for_slip(cid, s["id"], month)
+    earnings, deductions = slip_lines(s, month, {}, haazri)
     net = sum(r["amount"] for r in earnings) - sum(r["amount"] for r in deductions)
     take = money(min(want, sum(r["remaining_amount"] for r in rows), max(net, 0)))
     return {"advance_recovery": take} if take > 0 else {}
@@ -75,7 +79,9 @@ async def make_missing(user: dict, month: str, scope: dict | None = None, limit:
     """Makes the missing slips (unchecked); one staff member's problem never stops the rest (`skip`: those that already failed tonight)."""
     from access_control.salary_scope import validate_staff_allocations
     from routers.salary_v2 import make_slip
-    staff = [s for s in await missing_staff(user["company_id"], month, scope) if s["id"] not in skip]
+    from salary_haazri import split_missing
+    ready, no_haazri = await split_missing(user["company_id"], month, await missing_staff(user["company_id"], month, scope))
+    staff = [s for s in ready if s["id"] not in skip]   # plan 12 Dec B1: a Daily staff member with no haazri gets no slip
     made, failed = 0, []
     for s in staff[:limit]:
         try:
@@ -86,7 +92,8 @@ async def make_missing(user: dict, month: str, scope: dict | None = None, limit:
             continue    # the other door made it a moment ago
         except HTTPException as error:
             failed.append({"staff": s["name"], "staff_id": s["id"], "reason": str(error.detail)[:200]})
-    return {"month": month, "label": label(month), "made": made, "failed": failed, "left": max(0, len(staff) - limit)}
+    return {"month": month, "label": label(month), "made": made, "failed": failed, "left": max(0, len(staff) - limit),
+            "no_haazri": [s["name"] for s in no_haazri]}
 
 
 async def _batch(user: dict, month: str, skip: list) -> dict:

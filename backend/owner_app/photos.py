@@ -3,6 +3,8 @@ duplicate check and storage the website shows). Adding follows the website rule:
 it on the person's sites. Without the type's View right a person sees only the photo count and the photos he added himself.
 The phone compresses each photo first; it sends it in parts (chunk_size from the start answer).
 App rule: one entry holds at most 10 photos (held to the last photo by the website store, even when two phones upload together)."""
+from datetime import UTC, datetime, timedelta
+
 from fastapi import HTTPException
 
 from deps import db, raw_db
@@ -43,8 +45,21 @@ async def sees_all(user: dict, module: str, entry_id: str, base: str) -> bool:
         return True
     if cfg["private"] or not base.startswith("/checking/") or not has(user, "workflow.checking.view"):
         return False
-    row = await db[cfg["collection"]].find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0, "checked_status": 1, "opened_by": 1})
-    return bool(row) and (row.get("checked_status") or "unchecked") in ("unchecked", "flagged") and row.get("opened_by") == user["id"]
+    row = await db[cfg["collection"]].find_one({"id": entry_id, "company_id": user["company_id"]},
+                                               {"_id": 0, "checked_status": 1, "opened_by": 1, "last_opened_at": 1, "first_opened_at": 1})
+    return bool(row) and (row.get("checked_status") or "unchecked") in ("unchecked", "flagged") and row.get("opened_by") == user["id"] \
+        and recent(row.get("last_opened_at") or row.get("first_opened_at"))
+
+
+REVIEW_WINDOW = timedelta(minutes=30)   # Phase 2 A2: a checker sees the photos for at most 30 minutes after he last opened the review
+
+
+def recent(stamp) -> bool:
+    try:
+        at = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return datetime.now(UTC) - (at if at.tzinfo else at.replace(tzinfo=UTC)) <= REVIEW_WINDOW
 
 
 def shown(files: list, base: str) -> list[dict]:

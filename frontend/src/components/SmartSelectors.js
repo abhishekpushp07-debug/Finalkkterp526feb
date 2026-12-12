@@ -16,6 +16,29 @@ const CategoryFilterNote = ({ categories, testId }) => (categories.length ? (
     <span>Sirf {categories.map(c => c.name).join(', ')} wale</span>
   </p>
 ) : null);
+// A list opened again shows its last answer at once (same sign-in, same filters); the fresh answer follows,
+// and an older answer arriving after a newer search is dropped.
+const pickCache = new Map();
+const forgetPickLists = () => pickCache.clear();
+const usePickList = () => {
+  const seq = useRef(0);
+  return useCallback(async (url, params, show) => {
+    const key = `${localStorage.getItem('token') || ''}|${url}|${JSON.stringify(params)}`;
+    const mine = ++seq.current;
+    const cached = pickCache.get(key);
+    if (cached) show(cached);
+    try {
+      const res = await axios.get(url, { params });
+      if (mine !== seq.current) return;
+      if (pickCache.size > 200) pickCache.clear();
+      pickCache.set(key, res.data);
+      show(res.data);
+    } catch (err) {
+      if (mine !== seq.current || cached) return;
+      throw err;
+    }
+  }, []);
+};
 const filteredEmpty = (categories, what) => `${categories.map(c => c.name).join(', ')} category ka koi ${what} nahi mila`;
 const loadError = (err, what) => (err.response?.status === 403
   ? `${what} list dekhne ki permission aapke paas nahi hai. Owner ya admin se kahiye.`
@@ -65,6 +88,7 @@ export const SmartItemSelector = ({
     || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   // Search items
+  const pickList = usePickList();
   const searchItems = useCallback(async (query) => {
     if (requireParty && !supplierId) {
       setItems([]);
@@ -72,27 +96,27 @@ export const SmartItemSelector = ({
       return;
     }
     setLoading(true);
+    const params = { limit: 50 };
+    if (query) params.search = query;
+    if (categoryId) params.category_id = categoryId;
+    if (supplierId) params.supplier_id = supplierId;
+    if (siteId) params.site_id = siteId;
+    if (kind) params.kind = kind;
     try {
-      const params = { limit: 50 };
-      if (query) params.search = query;
-      if (categoryId) params.category_id = categoryId;
-      if (supplierId) params.supplier_id = supplierId;
-      if (siteId) params.site_id = siteId;
-      if (kind) params.kind = kind;
-
-      const res = await axios.get(`${API}/smart/items`, { params });
-      const rows = res.data.items || [];
-      setItems(rows);
-      setError(null);
-      setPartyCats(res.data.party_categories || null);
-      setReason(res.data.reason || (supplierId && !query && !rows.length ? 'no_items_in_categories' : null));
+      await pickList(`${API}/smart/items`, params, (data) => {
+        const rows = data.items || [];
+        setItems(rows);
+        setError(null);
+        setPartyCats(data.party_categories || null);
+        setReason(data.reason || (supplierId && !query && !rows.length ? 'no_items_in_categories' : null));
+        setLoading(false);
+      });
     } catch (err) {
       setItems([]);
       setError(loadError(err, 'Item'));
-    } finally {
       setLoading(false);
     }
-  }, [categoryId, supplierId, siteId, kind, requireParty]);
+  }, [categoryId, supplierId, siteId, kind, requireParty, pickList]);
 
   // The list opens at once; typing narrows it (debounced ≥300ms per WEB6P)
   useEffect(() => {
@@ -138,6 +162,7 @@ export const SmartItemSelector = ({
   const openAdd = () => { setAdding(search.trim()); setOpen(false); };
   // The new item comes back with its category units and last rate, exactly like a picked one.
   const handleCreated = async (created) => {
+    forgetPickLists();
     const params = { search: created.name, limit: 20 };
     if (supplierId) params.supplier_id = supplierId;
     if (siteId) params.site_id = siteId;
@@ -291,25 +316,22 @@ export const SmartSupplierSelector = ({
 
   const filterIds = filterCategories.map(c => c.id).join(',');
   // Search suppliers
+  const pickList = usePickList();
   const searchSuppliers = useCallback(async (query) => {
     setLoading(true);
+    const params = { limit: 50 };
+    if (query) params.search = query;
+    if (itemId) params.item_id = itemId;
+    if (siteId) params.site_id = siteId;
+    if (filterIds) params.category_ids = filterIds;
     try {
-      const params = { limit: 50 };
-      if (query) params.search = query;
-      if (itemId) params.item_id = itemId;
-      if (siteId) params.site_id = siteId;
-      if (filterIds) params.category_ids = filterIds;
-      
-      const res = await axios.get(`${API}/smart/suppliers`, { params });
-      setSuppliers(res.data.suppliers || []);
-      setError(null);
+      await pickList(`${API}/smart/suppliers`, params, (data) => { setSuppliers(data.suppliers || []); setError(null); setLoading(false); });
     } catch (err) {
       setSuppliers([]);
       setError(loadError(err, 'Supplier'));
-    } finally {
       setLoading(false);
     }
-  }, [itemId, siteId, filterIds]);
+  }, [itemId, siteId, filterIds, pickList]);
 
   // The universal supplier list opens at once; typing narrows it.
   useEffect(() => {
@@ -431,7 +453,7 @@ export const SmartSupplierSelector = ({
       )}
       {adding !== null && (
         <QuickAddPartyDialog initialName={adding} partyType="supplier" lockType needCategories={flagNoCategories} initialCategoryIds={filterCategories.map(c => c.id)}
-          onClose={() => setAdding(null)} onCreated={handleSelect} testId={`${tid}-quick-add`} />
+          onClose={() => setAdding(null)} onCreated={(row) => { forgetPickLists(); handleSelect(row); }} testId={`${tid}-quick-add`} />
       )}
     </div>
   );
@@ -471,25 +493,22 @@ export const SmartPartySelector = ({
     || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   const filterIds = filterCategories.map(c => c.id).join(',');
+  const pickList = usePickList();
   const searchParties = useCallback(async (query) => {
     setLoading(true);
+    const params = { limit: 50 };
+    if (query) params.search = query;
+    if (partyType) params.party_type = partyType;
+    if (siteId) params.site_id = siteId;
+    if (filterIds) params.category_ids = filterIds;
     try {
-      const params = { limit: 50 };
-      if (query) params.search = query;
-      if (partyType) params.party_type = partyType;
-      if (siteId) params.site_id = siteId;
-      if (filterIds) params.category_ids = filterIds;
-      
-      const res = await axios.get(`${API}/smart/parties`, { params });
-      setParties(res.data.parties || []);
-      setError(null);
+      await pickList(`${API}/smart/parties`, params, (data) => { setParties(data.parties || []); setError(null); setLoading(false); });
     } catch (err) {
       setParties([]);
       setError(loadError(err, 'Party'));
-    } finally {
       setLoading(false);
     }
-  }, [partyType, siteId, filterIds]);
+  }, [partyType, siteId, filterIds, pickList]);
 
   // The universal party list opens at once; typing narrows it.
   useEffect(() => {
@@ -608,7 +627,7 @@ export const SmartPartySelector = ({
       )}
       {adding !== null && (
         <QuickAddPartyDialog initialName={adding} partyType={partyType} lockType={Boolean(partyType)} needCategories={flagNoCategories} initialCategoryIds={filterCategories.map(c => c.id)}
-          onClose={() => setAdding(null)} onCreated={handleSelect} testId={`${tid}-quick-add`} />
+          onClose={() => setAdding(null)} onCreated={(row) => { forgetPickLists(); handleSelect(row); }} testId={`${tid}-quick-add`} />
       )}
     </div>
   );

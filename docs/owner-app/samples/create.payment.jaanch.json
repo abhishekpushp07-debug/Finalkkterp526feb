@@ -1,0 +1,37 @@
+{
+ "values": {
+  "payment_type": "supplier",
+  "site_id": "3015d68c-bc67-494b-92a5-a0541a1fcf35",
+  "party_type": "supplier",
+  "party_id": "45d180be-cffc-4467-8714-e66b93af9f9e",
+  "payment_kind": "payment",
+  "amount": 1,
+  "bank_account_id": "655a7ef4-1c96-4f8e-9ea6-37d462d5d757",
+  "remarks": "Sample Jaanch"
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.1",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "preview": [
+   {
+    "label": "Entry number (save par yahi ya agla)",
+    "value": "PAY01465/2026-27",
+    "kind": "text"
+   },
+   {
+    "label": "Kul rakam (bank se)",
+    "value": 1.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Checking",
+    "value": "Unchecked",
+    "kind": "text"
+   }
+  ],
+  "mode": "trial"
+ }
+}

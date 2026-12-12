@@ -10507,5 +10507,166 @@
   "feature": "supplier_settlements",
   "action": "edit",
   "endpoint": "routers.bill_settlements.cancel_withholding_remittance"
+ },
+ "GET /api/salary-v2/haazri": {
+  "kind": "business",
+  "permission": "finance.salary.view",
+  "legacy_permissions": [
+   "salary_view"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "view",
+  "endpoint": "routers.salary_haazri.haazri_grid",
+  "note": "Owner plan 2026-12-12 (Salary Phase 2 B1): Haazri grid of Daily staff. Same right as seeing Salary. No new right."
+ },
+ "PUT /api/salary-v2/haazri/{staff_id}/{month}/{day}": {
+  "kind": "business",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "create",
+  "endpoint": "routers.salary_haazri.haazri_mark",
+  "note": "Owner plan 2026-12-12 (Salary Phase 2 B1): Haazri grid of Daily staff. Whoever can make a slip can fill haazri. No new right."
+ },
+ "GET /api/salary-v2/haazri/{staff_id}/{month}/history": {
+  "kind": "business",
+  "permission": "finance.salary.view",
+  "legacy_permissions": [
+   "salary_view"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "view",
+  "endpoint": "routers.salary_haazri.haazri_history",
+  "note": "Owner plan 2026-12-12 (Salary Phase 2 B1): Haazri grid of Daily staff. Same right as seeing Salary. No new right."
+ },
+ "POST /api/salary-v2/slips/{slip_id}/haazri-again": {
+  "kind": "business",
+  "permission": "finance.salary.edit",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "edit",
+  "endpoint": "routers.salary_v2.haazri_again",
+  "note": "Plan 12 Dec B1: an unpaid slip whose haazri changed is cancelled and made again from today's haazri (same right as Cancel / Make again)."
+ },
+ "GET /api/salary-v2/bank-files/slips": {
+  "kind": "business",
+  "module": "finance",
+  "feature": "salary",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "action": "create",
+  "endpoint": "routers.salary_bank_files.bank_file_slips",
+  "note": "Plan 12 Dec B2 (bank salary file, Axis / SBI): the month's slips that can go in a file (last 4 digits only). Same right as paying a slip."
+ },
+ "POST /api/salary-v2/bank-files": {
+  "kind": "business",
+  "module": "finance",
+  "feature": "salary",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "action": "create",
+  "endpoint": "routers.salary_bank_files.make_bank_file",
+  "note": "Plan 12 Dec B2 (bank salary file, Axis / SBI): make a file; its slips wait. Same right as paying a slip."
+ },
+ "GET /api/salary-v2/bank-files": {
+  "kind": "business",
+  "module": "finance",
+  "feature": "salary",
+  "permission": "finance.salary.view",
+  "legacy_permissions": [
+   "salary_view"
+  ],
+  "action": "view",
+  "endpoint": "routers.salary_bank_files.list_bank_files",
+  "note": "Plan 12 Dec B2 (bank salary file, Axis / SBI): the file list (last 4 digits only). Same right as seeing salary."
+ },
+ "GET /api/salary-v2/bank-files/{file_id}/download": {
+  "kind": "business",
+  "module": "finance",
+  "feature": "salary",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "action": "create",
+  "endpoint": "routers.salary_bank_files.download_bank_file",
+  "note": "Plan 12 Dec B2 (bank salary file, Axis / SBI): download again (the only place the full account number appears). Same right as paying a slip."
+ },
+ "POST /api/salary-v2/bank-files/{file_id}/paid": {
+  "kind": "business",
+  "module": "finance",
+  "feature": "salary",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "action": "create",
+  "endpoint": "routers.salary_bank_files.bank_file_paid",
+  "note": "Plan 12 Dec B2 (bank salary file, Axis / SBI): 'Bank ne pay kiya': each row becomes the normal salary payment. Same right as paying a slip."
+ },
+ "POST /api/salary-v2/bank-files/{file_id}/failed": {
+  "kind": "business",
+  "module": "finance",
+  "feature": "salary",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "action": "create",
+  "endpoint": "routers.salary_bank_files.bank_file_failed",
+  "note": "Plan 12 Dec B2 (bank salary file, Axis / SBI): rows the bank did not pay stay unpaid. Same right as paying a slip."
+ },
+ "POST /api/salary-v2/bank-files/{file_id}/cancel": {
+  "kind": "business",
+  "module": "finance",
+  "feature": "salary",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "action": "create",
+  "endpoint": "routers.salary_bank_files.cancel_bank_file",
+  "note": "Plan 12 Dec B2 (bank salary file, Axis / SBI): cancel a file; its waiting slips are free again. Same right as paying a slip."
+ },
+ "GET /api/salary-v2/slip-send": {
+  "kind": "business",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "create",
+  "endpoint": "routers.salary_slip_send.slip_send_list",
+  "note": "Plan 12 Dec B3 (WhatsApp slips, one tap, free): the month's slips with the staff phone and whether sent. Same right as making a slip."
+ },
+ "POST /api/salary-v2/slip-send/{slip_id}/link": {
+  "kind": "business",
+  "permission": "finance.salary.create",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "create",
+  "endpoint": "routers.salary_slip_send.slip_send_link",
+  "note": "Plan 12 Dec B3 (WhatsApp slips, one tap, free): a fresh private 30-day link to one slip PDF (the old one stops). Same right as making a slip."
+ },
+ "GET /api/salary-slip-link/{token}": {
+  "kind": "public",
+  "endpoint": "routers.salary_slip_send.salary_slip_link",
+  "note": "Plan 12 Dec B3 (WhatsApp slips, one tap, free): the staff member's private slip link: a long random link, one slip, 30 days / 60 opens, stops when replaced, the slip is cancelled or the company is under Emergency Lock."
  }
 }

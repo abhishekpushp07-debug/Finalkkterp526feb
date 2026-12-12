@@ -1,0 +1,50 @@
+{
+ "values": {
+  "p2_deal_id": "44378505-3641-4b2d-9026-f0cfcb496c98",
+  "receipt_date": "2026-12-12",
+  "amount_received": 1,
+  "mode": "bank",
+  "bank_account_id": "655a7ef4-1c96-4f8e-9ea6-37d462d5d757",
+  "remarks": "Sample Jaanch"
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "4.2.1",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "preview": [
+   {
+    "label": "Receipt number (save par yahi ya agla)",
+    "value": "P2R00160/2026-27",
+    "kind": "text"
+   },
+   {
+    "label": "Mila",
+    "value": 1.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Deal",
+    "value": "P200042/2026-27",
+    "kind": "text"
+   },
+   {
+    "label": "Deal me ab baaki",
+    "value": 969.0,
+    "kind": "money2"
+   },
+   {
+    "label": "Deal ki halat",
+    "value": "OPEN",
+    "kind": "text"
+   },
+   {
+    "label": "Checking",
+    "value": "Unchecked",
+    "kind": "text"
+   }
+  ],
+  "mode": "trial"
+ }
+}

@@ -26,7 +26,7 @@ for kind in ("bills", "payments", "challans", "salary-payments"):
 
 reports = list(check.registry.REPORTS)[:4]
 section = {"blocks": [{"rows": [{"_open": {"report": r, "params": {}}} for r in reports for _ in range(2)]}]}
-ok([x["report"] for x in check.first_levels(section)] == reports[:check.DEEPER], "each different deeper report once, up to 3")
+ok([x["report"] for x in check.first_levels(section)] == reports[:check.DEEPER] * 2, "each different deeper report (up to 3), its rows from across the list (12 Dec: first + last here)")
 
 
 async def fake_run(report, params):

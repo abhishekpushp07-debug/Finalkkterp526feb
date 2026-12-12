@@ -34,7 +34,7 @@ const MASTER_TABS = { units: 'units', item_categories: 'item-categories', expens
 const TAB_MODULE = { ...Object.fromEntries(Object.entries(MASTER_TABS).map(([module, tab]) => [tab, module])), services: 'item_categories' };
 const LISTS = {
   challans: '/challans', bills: '/bills', payments: '/payments', expenses: '/expenses', govt_receipts: '/receipts', site_transfers_v2: '/site-transfers',
-  p2_deals: '/p2', fd_master: '/fd', bg_master: '/bg', salary_slips: '/salary/slips', salary_staff: '/salary/staff', salary_payments: '/salary/payments',
+  p2_deals: '/p2', fd_master: '/fd', bg_master: '/bg', salary_slips: '/salary/slips', salary_staff: '/salary/staff', salary_haazri: '/salary/haazri', salary_bank_file: '/salary/bank-file', salary_payments: '/salary/payments',
   loans_v2: '/loans', staff_advances: '/advances', other_income: '/other-income', roznamcha_wallets: '/roznamcha/wallets',
   roznamcha_expenses: '/roznamcha/expenses', pc_entries: '/pc', pc_officers: '/pc/officers', labour_register: '/labour-register', trip_register: '/trip-register', kiraya_register: '/kiraya-register',
   monthly_budgets: '/budget', special_expenses: '/budget', parties: '/settings/parties', items: '/settings/items', sites: '/settings/sites',

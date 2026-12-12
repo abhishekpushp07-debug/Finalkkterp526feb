@@ -79,8 +79,9 @@ async def trip_body(reader, user, v):
     challan = str(v.get("supplier_challan_no") or "").strip()
     if challan and not v.get("confirm_duplicate"):
         said = await tr.double_fare(user["company_id"], challan)
-        if said:   # the challan's number and date only: its rupee charge belongs to that challan (a create-only person has no View right on it)
-            raise Warn("double_fare", re.sub(r" Rs [\d,]+\.\d{2}", "", " ".join(said)))
+        if said:   # its rupee charge belongs to that challan: shown to the owner and to whoever may view challans (Phase 2 A5), else number + date only
+            sees = user.get("is_owner") or user.get("is_super_admin") or "operations.challan.view" in user.get("permission_keys", [])
+            raise Warn("double_fare", " ".join(said) if sees else re.sub(r" Rs [\d,]+\.\d{2}", "", " ".join(said)))
     return {**head(v), "vehicle_no": str(v["vehicle_no"]).strip(), "from_place": str(v.get("from_place") or ""), "to_place": str(v.get("to_place") or ""),
             "material": str(v.get("material") or ""), "supplier_challan_no": challan, "lines": await lines_of(tr.TRIP, user, v)}
 
