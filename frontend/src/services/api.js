@@ -141,6 +141,7 @@ export const partyAPI = {
   createParty: (data) => api.post(`${API}/parties`, data),
   updateParty: (id, data) => api.put(`${API}/parties/${id}`, data),
   getBankAccounts: (id) => api.get(`${API}/parties/${id}/bank-accounts`),
+  getPayAccounts: (id) => api.get(`${API}/parties/${id}/pay-accounts`),
   addBankAccount: (id, data) => api.post(`${API}/parties/${id}/bank-accounts`, data),
 };
 

@@ -1,0 +1,810 @@
+{
+  "project_title": "Android App Compact Visual Blueprint (Guide 4.2)",
+  "version": "4.2.0",
+  "archetype": "ORGANIC & SOFT FROSTED GLASS ON CALM MIST (E1 Archetype 1 & 3 Fusion)",
+  "intent": "Compact visual blueprint (design tokens + 5 screen layouts) for rendering 10 small static HTML/CSS mock-up pictures (390x844 phone frames, light + dark of each screen) for the hand-over guide to the separate Android App Agent.",
+  "hard_constraints": [
+    "No paid service, no AI-painted images, no external images.",
+    "Frame size: exactly 390x844 px phone frame per mockup.",
+    "10 pictures total: 5 screens x 2 themes (Light and Dark).",
+    "Light background: pale sky / lilac / mint mist.",
+    "Dark background: deep navy-black with faint grain.",
+    "Cards have a thin light edge (1px solid/translucent highlight).",
+    "Only pipeline tile tone sets accent colour, with one matched shade per theme.",
+    "One font family covering English + Hindi/Devanagari + ₹ with tabular/equal-width digits: Noto Sans.",
+    "No count-up numbers. All numbers show real value directly.",
+    "Android 9+ compatibility. Glass blur only on Android 12+ for top bar, bottom bar, sliding panels. List cards use ready-made see-through fill."
+  ],
+  "typography": {
+    "chosen_family": "Noto Sans",
+    "devanagari_companion": "Noto Sans Devanagari",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap",
+    "selection_rationale": "Noto Sans + Noto Sans Devanagari is Google's flagship native Android font stack. It covers English, Hindi/Devanagari, and the Indian Rupee symbol (₹) flawlessly with matching x-heights, identical baseline metrics, and native tabular/equal-width numbers (via CSS 'font-variant-numeric: tabular-nums' or OpenType 'tnum'). Unlike Mukta or Hind which lack extensive weights or have loose baseline alignment between Latin and Devanagari numerals, Noto Sans renders razor-sharp on both high-DPI OLED and budget IPS Android screens without glyph clipping.",
+    "numeric_feature": "font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1;",
+    "scale": {
+      "display_headline": {
+        "size": "24px",
+        "weight": "700",
+        "line_height": "1.2",
+        "tracking": "-0.02em"
+      },
+      "screen_title": {
+        "size": "20px",
+        "weight": "700",
+        "line_height": "1.25",
+        "tracking": "-0.015em"
+      },
+      "card_header": {
+        "size": "15px",
+        "weight": "600",
+        "line_height": "1.3",
+        "tracking": "-0.01em"
+      },
+      "body_primary": {
+        "size": "13px",
+        "weight": "400",
+        "line_height": "1.4",
+        "tracking": "0"
+      },
+      "body_secondary": {
+        "size": "12px",
+        "weight": "400",
+        "line_height": "1.35",
+        "tracking": "0"
+      },
+      "caption_meta": {
+        "size": "11px",
+        "weight": "500",
+        "line_height": "1.3",
+        "tracking": "0.01em"
+      },
+      "micro_label": {
+        "size": "10px",
+        "weight": "700",
+        "line_height": "1.2",
+        "tracking": "0.06em",
+        "case": "uppercase"
+      },
+      "number_metric_large": {
+        "size": "22px",
+        "weight": "700",
+        "line_height": "1.15",
+        "tabular": true
+      },
+      "number_metric_medium": {
+        "size": "15px",
+        "weight": "600",
+        "line_height": "1.2",
+        "tabular": true
+      },
+      "number_metric_small": {
+        "size": "12px",
+        "weight": "600",
+        "line_height": "1.2",
+        "tabular": true
+      }
+    },
+    "currency_format_rule": "Indian numbering style: ₹1,63,415.00 or ₹1,63,415. Always real value, never count up from 0."
+  },
+  "themes": {
+    "light": {
+      "theme_name": "Light Mist",
+      "css_variables": {
+        "--bg-canvas": "radial-gradient(at 0% 0%, #eef5fc 0%, transparent 55%), radial-gradient(at 100% 0%, #f4effa 0%, transparent 50%), radial-gradient(at 50% 100%, #edf7f2 0%, #f5f8fb 100%)",
+        "--bg-canvas-solid": "#f5f8fb",
+        "--surface-glass-appbar": "rgba(255, 255, 255, 0.78)",
+        "--surface-glass-bottombar": "rgba(255, 255, 255, 0.82)",
+        "--surface-glass-panel": "rgba(255, 255, 255, 0.86)",
+        "--surface-glass-card": "rgba(255, 255, 255, 0.62)",
+        "--surface-glass-card-elevated": "rgba(255, 255, 255, 0.78)",
+        "--surface-glass-chip": "rgba(255, 255, 255, 0.72)",
+        "--surface-dark-headline-card": "#0c1322",
+        "--surface-dark-headline-text": "#f8fafc",
+        "--surface-dark-headline-sub": "#94a3b8",
+        "--border-thin-edge": "1px solid rgba(255, 255, 255, 0.85)",
+        "--border-divider": "1px solid rgba(15, 23, 42, 0.07)",
+        "--border-subtle": "1px solid rgba(15, 23, 42, 0.08)",
+        "--text-primary": "#0f172a",
+        "--text-secondary": "#475569",
+        "--text-muted": "#64748b",
+        "--text-disabled": "#94a3b8",
+        "--text-on-accent": "#ffffff",
+        "--action-primary-bg": "#0f172a",
+        "--action-primary-text": "#ffffff",
+        "--action-secondary-bg": "rgba(15, 23, 42, 0.06)",
+        "--action-secondary-text": "#0f172a",
+        "--action-glass-tool-bg": "rgba(255, 255, 255, 0.65)",
+        "--action-glass-tool-border": "1px solid rgba(255, 255, 255, 0.9)",
+        "--action-glass-tool-text": "#1e293b",
+        "--shadow-card": "0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03)",
+        "--shadow-sheet": "0 -6px 24px rgba(15, 23, 42, 0.08)",
+        "--blur-surface": "blur(18px) saturate(150%)",
+        "--grain-overlay": "none"
+      }
+    },
+    "dark": {
+      "theme_name": "Deep Navy-Black",
+      "css_variables": {
+        "--bg-canvas": "radial-gradient(at 10% 10%, #0d1728 0%, transparent 60%), radial-gradient(at 90% 90%, #08111e 0%, transparent 60%), #060b13",
+        "--bg-canvas-solid": "#060b13",
+        "--surface-glass-appbar": "rgba(10, 18, 30, 0.78)",
+        "--surface-glass-bottombar": "rgba(10, 18, 30, 0.84)",
+        "--surface-glass-panel": "rgba(12, 22, 38, 0.88)",
+        "--surface-glass-card": "rgba(16, 27, 45, 0.58)",
+        "--surface-glass-card-elevated": "rgba(22, 36, 60, 0.72)",
+        "--surface-glass-chip": "rgba(25, 42, 69, 0.65)",
+        "--surface-light-chip-mix": "rgba(255, 255, 255, 0.14)",
+        "--surface-light-chip-mix-text": "#ffffff",
+        "--border-thin-edge": "1px solid rgba(255, 255, 255, 0.13)",
+        "--border-divider": "1px solid rgba(255, 255, 255, 0.07)",
+        "--border-subtle": "1px solid rgba(255, 255, 255, 0.09)",
+        "--text-primary": "#f8fafc",
+        "--text-secondary": "#94a3b8",
+        "--text-muted": "#64748b",
+        "--text-disabled": "#475569",
+        "--text-on-accent": "#ffffff",
+        "--action-primary-bg": "#f8fafc",
+        "--action-primary-text": "#070c14",
+        "--action-secondary-bg": "rgba(255, 255, 255, 0.08)",
+        "--action-secondary-text": "#f8fafc",
+        "--action-glass-tool-bg": "rgba(255, 255, 255, 0.09)",
+        "--action-glass-tool-border": "1px solid rgba(255, 255, 255, 0.16)",
+        "--action-glass-tool-text": "#e2e8f0",
+        "--shadow-card": "0 3px 12px rgba(0, 0, 0, 0.35)",
+        "--shadow-sheet": "0 -8px 30px rgba(0, 0, 0, 0.65)",
+        "--blur-surface": "blur(18px) saturate(140%)",
+        "--grain-overlay": "radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px) 0 0 / 4px 4px"
+      }
+    }
+  },
+  "tone_colour_map": {
+    "rule": "Only the pipeline tile tone sets colour, with one matched shade per theme. High contrast and sunlight readable.",
+    "tones": {
+      "neutral": {
+        "description": "Standard structural metrics, counts, inactive indicators",
+        "light": {
+          "accent": "#475569",
+          "tint_bg": "rgba(71, 85, 105, 0.08)",
+          "border": "rgba(71, 85, 105, 0.22)",
+          "text": "#1e293b",
+          "contrast_on_card": "11.2:1"
+        },
+        "dark": {
+          "accent": "#94a3b8",
+          "tint_bg": "rgba(148, 163, 184, 0.12)",
+          "border": "rgba(148, 163, 184, 0.24)",
+          "text": "#e2e8f0",
+          "contrast_on_card": "12.1:1"
+        }
+      },
+      "good": {
+        "description": "Green: Receipts, surplus, verified status, checked entries, match OK",
+        "light": {
+          "accent": "#0d8050",
+          "tint_bg": "rgba(13, 128, 80, 0.09)",
+          "border": "rgba(13, 128, 80, 0.28)",
+          "text": "#0a613d",
+          "contrast_on_card": "5.6:1"
+        },
+        "dark": {
+          "accent": "#2fd88e",
+          "tint_bg": "rgba(47, 216, 142, 0.14)",
+          "border": "rgba(47, 216, 142, 0.32)",
+          "text": "#6ee7b7",
+          "contrast_on_card": "7.8:1"
+        }
+      },
+      "bad": {
+        "description": "Red: Deficit, due bills, rejection, critical alerts, unlink action",
+        "light": {
+          "accent": "#cb2a2a",
+          "tint_bg": "rgba(203, 42, 42, 0.09)",
+          "border": "rgba(203, 42, 42, 0.28)",
+          "text": "#9f1a1a",
+          "contrast_on_card": "5.8:1"
+        },
+        "dark": {
+          "accent": "#ff6161",
+          "tint_bg": "rgba(255, 97, 97, 0.15)",
+          "border": "rgba(255, 97, 97, 0.34)",
+          "text": "#fca5a5",
+          "contrast_on_card": "6.9:1"
+        }
+      },
+      "warn": {
+        "description": "Amber: Draft pending, 30s clock running out, flag attention, partial sync",
+        "light": {
+          "accent": "#b45309",
+          "tint_bg": "rgba(180, 83, 9, 0.09)",
+          "border": "rgba(180, 83, 9, 0.3)",
+          "text": "#853e06",
+          "contrast_on_card": "5.5:1"
+        },
+        "dark": {
+          "accent": "#fbbf24",
+          "tint_bg": "rgba(251, 191, 36, 0.14)",
+          "border": "rgba(251, 191, 36, 0.32)",
+          "text": "#fde68a",
+          "contrast_on_card": "9.4:1"
+        }
+      },
+      "info": {
+        "description": "Blue: Active filter chips, report check badges, step wizard active step",
+        "light": {
+          "accent": "#1d68bd",
+          "tint_bg": "rgba(29, 104, 189, 0.09)",
+          "border": "rgba(29, 104, 189, 0.28)",
+          "text": "#154d8d",
+          "contrast_on_card": "5.4:1"
+        },
+        "dark": {
+          "accent": "#4da2ff",
+          "tint_bg": "rgba(77, 162, 255, 0.14)",
+          "border": "rgba(77, 162, 255, 0.32)",
+          "text": "#93c5fd",
+          "contrast_on_card": "7.9:1"
+        }
+      },
+      "money": {
+        "description": "Teal: Kharcha / Paisa group, cash balance, liquidity, net figures",
+        "light": {
+          "accent": "#0f766e",
+          "tint_bg": "rgba(15, 118, 110, 0.09)",
+          "border": "rgba(15, 118, 110, 0.28)",
+          "text": "#115e59",
+          "contrast_on_card": "5.7:1"
+        },
+        "dark": {
+          "accent": "#2dd4bf",
+          "tint_bg": "rgba(45, 212, 191, 0.14)",
+          "border": "rgba(45, 212, 191, 0.32)",
+          "text": "#99f6e4",
+          "contrast_on_card": "8.5:1"
+        }
+      }
+    }
+  },
+  "glass_recipe": {
+    "blur_spec": {
+      "android_12_plus": "backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%);",
+      "android_9_to_11_fallback": "backdrop-filter: none; background: var(--bg-solid-fallback);",
+      "applicable_components_only": [
+        "Top App Bar (height: 54px)",
+        "Bottom Navigation Bar (height: 64px)",
+        "Sliding Filter Panel / Bottom Sheet"
+      ],
+      "list_cards_rule": "List cards use ready-made see-through fill (rgba fills), NEVER runtime blur, ensuring 60fps scrolling on budget chips."
+    },
+    "tint_fills": {
+      "light_card": "background: rgba(255, 255, 255, 0.64);",
+      "light_card_hover": "background: rgba(255, 255, 255, 0.82);",
+      "dark_card": "background: rgba(16, 27, 45, 0.58);",
+      "dark_card_hover": "background: rgba(22, 36, 60, 0.72);",
+      "mixed_dark_in_light": "background: #0d1626; color: #f8fafc;",
+      "mixed_light_in_dark": "background: rgba(255, 255, 255, 0.15); color: #ffffff;"
+    },
+    "thin_light_edge": {
+      "light_card_edge": "border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.04);",
+      "dark_card_edge": "border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 3px 12px rgba(0, 0, 0, 0.35);"
+    }
+  },
+  "spacing_and_radius_scale": {
+    "spacing": {
+      "space_2": "2px",
+      "space_4": "4px",
+      "space_6": "6px",
+      "space_8": "8px",
+      "space_10": "10px",
+      "space_12": "12px",
+      "space_14": "14px",
+      "space_16": "16px",
+      "space_20": "20px",
+      "space_24": "24px"
+    },
+    "radius": {
+      "tag_chip": "6px",
+      "button_pill": "9999px",
+      "button_rounded": "10px",
+      "card_inner": "10px",
+      "card_standard": "14px",
+      "folder_card": "18px",
+      "modal_sheet_top": "22px"
+    },
+    "layout_frame": {
+      "width": "390px",
+      "height": "844px",
+      "status_bar_height": "36px",
+      "top_bar_height": "54px",
+      "bottom_bar_height": "64px",
+      "safe_content_height": "690px",
+      "horizontal_padding": "16px"
+    }
+  },
+  "motion_rules": {
+    "timing": "150ms to 250ms ease-out",
+    "button_press": "transform: scale(0.97); transition: transform 120ms ease;",
+    "bottom_sheet_slide": "transform: translateY(0); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);",
+    "updating_indicator": "height: 2px, running linear shimmer line across top bar without shifting cards",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }",
+    "darshan_exception": "Gentle arc swipe is the ONLY richer motion in the app. Darshan photo is full screen with no glass, no theme, no buttons."
+  },
+  "screens_blueprint": {
+    "screen_1_home": {
+      "id": "home",
+      "title": "Home (4 Glass Folders + Gateways)",
+      "mockup_pictures": [
+        "Mockup 1A: Light Home",
+        "Mockup 1B: Dark Home"
+      ],
+      "top_app_bar": {
+        "left": "Company avatar + 'Mkt (5524)'",
+        "right": "Checking Count Badge [pill: '14 Waiting' (amber/warn tone)]",
+        "profile_tap": "Navigates to Settings"
+      },
+      "hero_action_block": {
+        "headline_card": {
+          "note": "Can mix: Dark headline card in Light theme, or deep tone with thin light edge in Dark theme.",
+          "badge": "QUICK CREATE",
+          "title": "New Site Entry",
+          "cta_button": "+ Create Entry (primary pill button, data-testid='home-create-btn')",
+          "subtext": "Bills, Kharch, Hajiri, Transfers & Receipts"
+        }
+      },
+      "four_glass_folders": {
+        "description": "4 report groups presented as glass folders with asymmetric tab tops and first reports peeking out. 35 total report lines accessible.",
+        "folders": [
+          {
+            "id": "folder_paisa",
+            "name": "Paisa / Kharcha",
+            "tone": "money",
+            "icon_concept": "banknote-stack",
+            "reports_count": "11 Reports",
+            "peeking_first_reports": [
+              "Cash Day Book (Site In/Out)",
+              "Daily Kharch Summary",
+              "Govt Receipts Register"
+            ]
+          },
+          {
+            "id": "folder_registers",
+            "name": "Registers",
+            "tone": "info",
+            "icon_concept": "book-open",
+            "reports_count": "9 Reports",
+            "peeking_first_reports": [
+              "Supplier Bill Register",
+              "Party Payment Book",
+              "Material Rate History"
+            ]
+          },
+          {
+            "id": "folder_checking",
+            "name": "Checking & Kaam",
+            "tone": "warn",
+            "icon_concept": "clipboard-check",
+            "reports_count": "7 Reports",
+            "peeking_first_reports": [
+              "Pending Site Entries (14)",
+              "Labour Hajiri Book",
+              "Draft Logs (2 din pehle)"
+            ]
+          },
+          {
+            "id": "folder_aur",
+            "name": "Aur Reports",
+            "tone": "neutral",
+            "icon_concept": "folder-plus",
+            "reports_count": "8 Reports",
+            "peeking_first_reports": [
+              "FD & BG Master Book",
+              "Active Loan Schedules",
+              "Company 40-Pt Analysis"
+            ]
+          }
+        ]
+      },
+      "bottom_nav": {
+        "items": [
+          {
+            "label": "Home",
+            "active": true
+          },
+          {
+            "label": "Reports",
+            "active": false
+          },
+          {
+            "label": "Create",
+            "active": false
+          },
+          {
+            "label": "Checking",
+            "badge": "14",
+            "active": false
+          },
+          {
+            "label": "Settings",
+            "active": false
+          }
+        ]
+      }
+    },
+    "screen_2_report": {
+      "id": "report_screen",
+      "title": "Report Screen (40-Point Analysis / Detailed)",
+      "mockup_pictures": [
+        "Mockup 2A: Light Report",
+        "Mockup 2B: Dark Report"
+      ],
+      "top_app_bar": {
+        "left": "Back arrow + 'Company Report'",
+        "center_badge": "'Report check OK' badge (good/green tone pill with tick icon)",
+        "right": "Date period chip 'FY 2024-25'"
+      },
+      "applied_filter_chips_strip": {
+        "chips": [
+          {
+            "label": "All Sites",
+            "checked": true
+          },
+          {
+            "label": "Supplier + Labour",
+            "checked": true
+          },
+          {
+            "label": "Office: Included",
+            "checked": true
+          },
+          {
+            "label": "+ Filter",
+            "is_trigger": true,
+            "opens": "Frosted Filter Panel"
+          }
+        ]
+      },
+      "action_toolbar": {
+        "description": "Glass action buttons in a row with thin light edge",
+        "buttons": [
+          {
+            "label": "Share",
+            "icon": "share-2"
+          },
+          {
+            "label": "Excel",
+            "icon": "file-spreadsheet"
+          },
+          {
+            "label": "PDF",
+            "icon": "file-text"
+          }
+        ]
+      },
+      "kpi_tiles_sample": [
+        {
+          "no": 1,
+          "label": "Gross Govt Receipt",
+          "value": "₹50,00,000",
+          "tone": "good",
+          "note": "SUM gross_amount"
+        },
+        {
+          "no": 3,
+          "label": "Net Govt Receipt",
+          "value": "₹44,50,000",
+          "tone": "good",
+          "note": "Cheque received"
+        },
+        {
+          "no": 8,
+          "label": "Total Supplier Bills",
+          "value": "₹28,40,000",
+          "tone": "bad",
+          "note": "Excl. transfers"
+        },
+        {
+          "no": 20,
+          "label": "Net Profit",
+          "value": "₹6,15,400",
+          "tone": "money",
+          "note": "Gross - Costs"
+        },
+        {
+          "no": 22,
+          "label": "Dues — Supplier",
+          "value": "₹4,80,000",
+          "tone": "bad",
+          "note": "Billed - Paid"
+        },
+        {
+          "no": 27,
+          "label": "Active FDs",
+          "value": "3 · ₹25,00,000",
+          "tone": "neutral",
+          "note": "Active deposits"
+        }
+      ],
+      "site_summary_table_card": {
+        "header": "Part B: Site Summary (5 Sites)",
+        "columns": [
+          "Site Name",
+          "Bill Value",
+          "Expense",
+          "Status Net"
+        ],
+        "rows_sample": [
+          {
+            "name": "Site Alpha",
+            "bill": "₹12,40,000",
+            "expense": "₹14,10,000",
+            "status": "+₹2,30,000",
+            "status_tone": "good"
+          },
+          {
+            "name": "Site Beta",
+            "bill": "₹8,90,000",
+            "expense": "₹9,80,000",
+            "status": "-₹90,000",
+            "status_tone": "bad"
+          },
+          {
+            "name": "Head Office",
+            "bill": "₹1,20,000",
+            "expense": "₹3,50,000",
+            "status": "-₹2,30,000",
+            "status_tone": "bad"
+          }
+        ],
+        "footer_pagination": "Showing 100 rows chunked · virtual window"
+      }
+    },
+    "screen_3_create": {
+      "id": "create_screen",
+      "title": "Create Step Wizard (13 Entry Types + Jaanch)",
+      "mockup_pictures": [
+        "Mockup 3A: Light Create",
+        "Mockup 3B: Dark Create"
+      ],
+      "top_app_bar": {
+        "left": "Close 'X' + 'New Entry'",
+        "right": "Entry Type selector: 'Supplier Bill' (1 of 13 types)"
+      },
+      "step_line": {
+        "flow": "Fill → Jaanch → Save → Photo",
+        "current_step": "Jaanch",
+        "steps_visual": [
+          {
+            "name": "Fill",
+            "status": "completed",
+            "tone": "good"
+          },
+          {
+            "name": "Jaanch",
+            "status": "active",
+            "tone": "info"
+          },
+          {
+            "name": "Save",
+            "status": "pending",
+            "tone": "neutral"
+          },
+          {
+            "name": "Photo",
+            "status": "pending",
+            "tone": "neutral"
+          }
+        ]
+      },
+      "form_boxes": [
+        {
+          "label": "Site",
+          "value": "Site Alpha (Bridge Pier #4)",
+          "type": "dropdown"
+        },
+        {
+          "label": "Party",
+          "value": "ABC Steel & Cement Traders",
+          "type": "dropdown"
+        },
+        {
+          "label": "Bill Amount",
+          "value": "₹1,63,415.00",
+          "type": "currency_input"
+        },
+        {
+          "label": "Date",
+          "value": "15 Dec 2024",
+          "type": "date_input"
+        }
+      ],
+      "saved_draft_row": {
+        "label": "Draft · 2 din pehle",
+        "detail": "Site Beta · Sharma Transport · ₹42,000",
+        "tone": "warn",
+        "action": "Restore Draft"
+      },
+      "jaanch_result_card": {
+        "title": "Jaanch (Automated Check)",
+        "tone": "good",
+        "website_figures": [
+          {
+            "metric": "Party Ledger Balance",
+            "figure": "₹3,40,000 Due",
+            "status": "Checked"
+          },
+          {
+            "metric": "PO Remaining Ceiling",
+            "figure": "₹8,20,000 Available",
+            "status": "Within Limit"
+          },
+          {
+            "metric": "GSTIN Status",
+            "figure": "27AAACB1234F1Z5 (Active)",
+            "status": "Valid"
+          }
+        ],
+        "summary_badge": "Jaanch Pass: No duplicate invoice found"
+      },
+      "footer_action": {
+        "primary_button": "Save & Proceed to Photo →",
+        "saved_toast_preview": "Calm 'Saved' card · Entry #ENT-8924"
+      }
+    },
+    "screen_4_checking": {
+      "id": "checking_screen",
+      "title": "Checking (List + Open Entry + 30s Ring)",
+      "mockup_pictures": [
+        "Mockup 4A: Light Checking",
+        "Mockup 4B: Dark Checking"
+      ],
+      "top_app_bar": {
+        "left": "Back + 'Checking (14)'",
+        "right": "Filter by Type pill"
+      },
+      "waiting_summary_chips": [
+        {
+          "label": "Supplier: 6",
+          "tone": "bad"
+        },
+        {
+          "label": "Kharch: 4",
+          "tone": "money"
+        },
+        {
+          "label": "Hajiri: 3",
+          "tone": "info"
+        },
+        {
+          "label": "Transfer: 1",
+          "tone": "warn"
+        }
+      ],
+      "open_entry_inspect_card": {
+        "title": "Entry #SB-4409 · Supplier Bill",
+        "site": "Site Alpha",
+        "party": "UltraTech Depot Patna",
+        "date": "14 Dec 2024",
+        "amount": "₹2,84,500.00",
+        "facts_box": [
+          {
+            "k": "Material",
+            "v": "53 Grade Cement (600 Bags)"
+          },
+          {
+            "k": "Challan No.",
+            "v": "CH-98124 (Photo attached)"
+          },
+          {
+            "k": "Entered By",
+            "v": "Ramesh Munshi (Site Alpha)"
+          }
+        ],
+        "thirty_second_clock": {
+          "description": "Gentle ring for Checking's 30-second clock. Circular SVG progress indicator with countdown text.",
+          "seconds_remaining": "22s",
+          "tone": "warn",
+          "note": "Prevents accidental batch approvals and forces verification of invoice photo"
+        },
+        "action_buttons": [
+          {
+            "label": "Reject",
+            "action": "reject",
+            "tone": "bad",
+            "style": "subtle_glass"
+          },
+          {
+            "label": "Flag",
+            "action": "flag",
+            "tone": "warn",
+            "style": "subtle_glass"
+          },
+          {
+            "label": "Check ✓",
+            "action": "check",
+            "tone": "good",
+            "style": "filled_primary"
+          }
+        ]
+      },
+      "waiting_list_peeking": {
+        "title": "Next in Queue (13 more)",
+        "items_sample": [
+          {
+            "id": "#DK-210",
+            "type": "Daily Kharch",
+            "site": "Site Beta",
+            "amount": "₹3,450",
+            "time": "1 hr ago"
+          },
+          {
+            "id": "#HJ-104",
+            "type": "Labour Hajiri",
+            "site": "Site Alpha",
+            "amount": "₹18,200",
+            "time": "2 hrs ago"
+          }
+        ]
+      }
+    },
+    "screen_5_settings": {
+      "id": "settings_screen",
+      "title": "Settings (Light/Dark Switch, Unlink, Lock)",
+      "mockup_pictures": [
+        "Mockup 5A: Light Settings",
+        "Mockup 5B: Dark Settings"
+      ],
+      "top_app_bar": {
+        "left": "Back + 'Settings'",
+        "right": "Version 'v4.2.0'"
+      },
+      "person_card": {
+        "avatar_initials": "MK",
+        "name": "Manoj Kumar",
+        "role": "Director / Admin",
+        "phone": "+91 70041 86276",
+        "company": "Mkt Infrastructure Pvt Ltd (Code: 5524)"
+      },
+      "theme_and_unlink_card": {
+        "title": "Display & Device Linking",
+        "light_dark_switch": {
+          "label": "Theme",
+          "states": [
+            "Light",
+            "Dark"
+          ],
+          "note": "Follows phone by default until toggled here. Theme choice and drafts stored locally on phone."
+        },
+        "unlink_button": {
+          "label": "Unlink Device",
+          "tone": "bad",
+          "style": "red-bordered glass button",
+          "placement": "Placed directly next to Theme Switch as specified."
+        }
+      },
+      "device_status_section": {
+        "items": [
+          {
+            "label": "Android Version Support",
+            "value": "Android 9+ (Glass blur active on 12+)"
+          },
+          {
+            "label": "Local Storage Usage",
+            "value": "Drafts: 1 saved · Theme: Dark · < 40 MB total"
+          },
+          {
+            "label": "Data Pipeline Sync",
+            "value": "Live (Pipeline line 150ms check)"
+          }
+        ]
+      },
+      "emergency_lock_note": {
+        "title": "Emergency Lock",
+        "text": "If phone is misplaced or compromised, calling +91 70041 86276 or triggering web master lock instantly revokes this device session without deleting on-site drafts.",
+        "tone": "warn",
+        "border": "1px solid rgba(251, 191, 36, 0.3)"
+      },
+      "guide_version_footer": {
+        "text": "Hinglish Guide v4.2.0 · Ready for App Agent handover"
+      }
+    }
+  }
+}

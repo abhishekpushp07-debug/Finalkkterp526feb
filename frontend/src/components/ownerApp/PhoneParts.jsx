@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Unlink } from 'lucide-react';
 import { Button } from '../ui/button';
+import { Switch } from '../ui/switch';
 
 export const apiWords = (error, fallback) => {
   const detail = error?.response?.data?.detail;
@@ -61,6 +62,19 @@ export const PhoneRow = ({ phone, busy, onUnlink }) => {
 // A code box: digits only, never shown, and never offered to the browser's password keeper.
 // A browser that cannot hide plain text this way gets a password box instead, so the digits are hidden everywhere.
 const HIDES_TEXT = typeof CSS !== 'undefined' && Boolean(CSS.supports?.('-webkit-text-security', 'disc'));
+// The Owner's company switch: Jaanch = only the form's own checks (no trial save through the website).
+export const JaanchSwitch = ({ on, busy, onChange }) => (
+  <section className="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5" data-testid="android-app-jaanch">
+    <div className="min-w-0">
+      <h2 className="text-sm font-extrabold text-slate-900">Jaanch: checks only</h2>
+      <p className="mt-1 text-xs text-slate-500" data-testid="android-app-jaanch-words">{on
+        ? 'On: the app only checks the form itself. The website\'s own figures and warnings come at Save.'
+        : 'Off: Jaanch runs the website\'s own save as a trial and undoes it fully, so the app shows the website\'s figures before Save.'}</p>
+    </div>
+    <Switch checked={!!on} disabled={busy} onCheckedChange={onChange} aria-label="Jaanch: checks only" data-testid="android-app-jaanch-switch" />
+  </section>
+);
+
 export const CodeBox = ({ label, value, onChange, size, testId }) => (
   <label className="block">
     <span className="mb-1 block text-xs font-bold text-slate-700">{label}</span>

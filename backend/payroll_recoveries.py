@@ -71,6 +71,27 @@ async def apply_recoveries(user, slip, planned):
             slip_id=slip["id"], remarks=f"Payroll recovery {slip['month']}")
 
 
+async def give_back(user, slip, reason):
+    """Plan 12 Dec A3: before a slip is cancelled, each live advance recovery on it is reversed (dated, nothing deleted), so the
+    advance is pending again; returns the slip as it is after that."""
+    if not money(slip.get("advance_recovery_amount") or 0):
+        return slip
+    from types import SimpleNamespace
+    from advance_reversals import reverse_settlement
+    from control_sources import today_ist
+    from rejected_rule import counting
+    cid, rows = user["company_id"], db.staff_advance_settlements
+    for row in await rows.find(counting({"company_id": cid, "salary_slip_id": slip["id"], "settlement_type": "salary_recovery",
+                                         "reverses_settlement_id": {"$in": [None, ""]}}), {"_id": 0}).to_list(200):
+        if await rows.find_one(counting({"company_id": cid, "reverses_settlement_id": row["id"]}), {"_id": 1}):
+            continue
+        advance = await db.staff_advances.find_one({"company_id": cid, "id": row["advance_id"]}, {"_id": 0})
+        latest = await rows.find_one({"company_id": cid, "advance_id": advance["id"]}, {"_id": 0, "settlement_date": 1}, sort=[("settlement_date", -1)])
+        when = max(today_ist(), latest["settlement_date"])
+        await reverse_settlement(advance, SimpleNamespace(target_id=row["id"], reason=reason, date=date.fromisoformat(when)), user)
+    return await db.salary_slips.find_one({"company_id": cid, "id": slip["id"]}, {"_id": 0})
+
+
 async def add_recovery_to_slip(user, advance, request):
     slip = await db.salary_slips.find_one({"id": request.salary_slip_id, "company_id": user["company_id"]}, {"_id": 0})
     if not slip:

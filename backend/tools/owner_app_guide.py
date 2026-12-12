@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from owner_app import GUIDE_VERSION, PIPELINE, create, forms, home, lists, registry  # noqa: F401 (forms registers the 7 Create forms)
+from owner_app import GUIDE_VERSION, PIPELINE, create, forms, home, lists, registry  # noqa: F401 (forms registers the 13 Create forms)
 
 OUT = ROOT.parent / "docs" / "owner-app"
 DOOR = "/api/owner-app/v1"
@@ -129,7 +129,7 @@ def box_rows(fields, prefix=""):
             ", ".join(f"`{c['id']}` ({c['name']})" for c in f["choices"]) if f.get("choices") else "—"
         when = f.get("when")
         rules = when if isinstance(when, list) else [when] if when else []
-        shown = "; ".join(f"`{r['field']}` {'me' if 'in' in r else 'me nahi'}: {', '.join(r.get('in') or r.get('not_in'))}" for r in rules) or "hamesha"
+        shown = "; ".join(f"`{r['field']}` {'me' if 'in' in r else 'me nahi'}: {', '.join(json.dumps(x) if not isinstance(x, str) else x for x in (r.get('in') or r.get('not_in')))}" for r in rules) or "hamesha"
         many = f" (zyada se zyada {f['most']})" if f.get("most") else ""
         start = "" if f.get("default") is None else f"`{json.dumps(f['default'])}`"
         rows.append(f"| `{prefix}{f['key']}` | {f['label']} | {FIELD_KIND[f['kind']]}{many} | {'haan' if f['required'] else '—'} | {where} | {shown} | {start} | {f.get('about') or ''} |")
@@ -139,11 +139,12 @@ def box_rows(fields, prefix=""):
 
 
 def create_md():
-    lines = ["# 07 — Create: 7 entry ke form (apne-aap banti hai)", "",
+    lines = [f"# 07 — Create: {len(create.TYPES)} entry ke form (apne-aap banti hai)", "",
              f"> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ke apne forms se. Haath se mat badlo. Pipeline `{PIPELINE}` · guide {GUIDE_VERSION} · {today()}.", "",
              "Har form ka dhaancha `GET " + DOOR + "/create/{type}` se bhi milta hai (yahi boxes). Kaam ka tareeka, Jaanch, save key, photo aur Checking: `01-PIPELINE.md` §11-13"
              " aur `05-APP-RULES.md` §8.", "", "| type | naam | website ka form | website ka save address | haq (website wala) | photo module |", "|---|---|---|---|---|---|"]
-    lines += [f"| `{k}` | {f['name']} | {f['website']} | `POST {f['path']}` | `{f['right']}` | `{f['module']}` |" for k, f in create.TYPES.items()]
+    rights = lambda f: " + ".join(f"`{r}`" for r in (f["right"] if isinstance(f["right"], list) else [f["right"]]))
+    lines += [f"| `{k}` | {f['name']} | {f['website']} | `POST {f['path']}` | {rights(f)} | `{f['module']}` |" for k, f in create.TYPES.items()]
     for k, f in create.TYPES.items():
         lines += ["", f"## {f['name']} (`{k}`)", "", f.get("about") or "", "", f"- Form: `GET {DOOR}/create/{k}` · lists: " +
                   (", ".join(f"`GET {DOOR}/create/{k}/options/{n}`" for n in sorted(create.option_names(f))) or "—"),

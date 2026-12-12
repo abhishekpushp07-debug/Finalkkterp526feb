@@ -56,7 +56,8 @@ class StaffCreate(SalaryOptions):
     name: str
     phone: Optional[str] = ""
     designation: str = ""
-    joining_date: Optional[str] = None
+    joining_date: Optional[str] = Field(None, pattern=r"^$|^\d{4}-\d{2}-\d{2}$")
+    advance_recovery_monthly: Optional[float] = Field(None, ge=0, le=10_000_000, allow_inf_nan=False)   # plan 12 Dec A3: cut on each automatic slip while an advance is pending
     salary_type: str = "monthly"  # monthly | daily | contract
     base_salary: float = 0
     site_allocations: List[dict] = []  # [{site_id, allocation_pct, effective_from}]
@@ -71,6 +72,8 @@ class StaffUpdate(SalaryOptions):
     name: Optional[str] = None
     phone: Optional[str] = None
     designation: Optional[str] = None
+    joining_date: Optional[str] = Field(None, pattern=r"^$|^\d{4}-\d{2}-\d{2}$")
+    advance_recovery_monthly: Optional[float] = Field(None, ge=0, le=10_000_000, allow_inf_nan=False)   # plan 12 Dec A3: cut on each automatic slip while an advance is pending
     salary_type: Optional[str] = None
     base_salary: Optional[float] = None
     site_allocations: Optional[List[dict]] = None
@@ -181,8 +184,8 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
         "id": str(uuid.uuid4()), "company_id": cid, "record_type": "staff_master",
         "masters_party_id": masters_party_id,
         "name": req.name, "phone": req.phone, "designation": req.designation,
-        "joining_date": req.joining_date, "salary_type": req.salary_type,
-        "base_salary": req.base_salary,
+        "joining_date": req.joining_date or None, "salary_type": req.salary_type,
+        "base_salary": req.base_salary, "advance_recovery_monthly": money(req.advance_recovery_monthly or 0),
         "site_allocations": allocs,
         "bank_details": req.bank_details.model_dump() if req.bank_details else None,
         "pf_enabled": req.pf_enabled, "esi_enabled": req.esi_enabled, **options,
@@ -223,6 +226,10 @@ async def update_staff(staff_id: str, req: StaffUpdate, user: dict = Depends(get
             raise HTTPException(400, f"Allocations must total 100%. Got {total_pct}%")
     if any(key in update for key in OPTION_FIELDS):
         update.update(checked_options({**current, **update}))
+    if "advance_recovery_monthly" in update:
+        update["advance_recovery_monthly"] = money(update["advance_recovery_monthly"])
+    if update.get("joining_date") == "":
+        update.pop("joining_date")
     update["updated_at"] = _now()
     r = await db.salary_staff.update_one({"id": staff_id, "company_id": cid}, {"$set": update})
     if r.matched_count == 0:
@@ -328,8 +335,12 @@ async def missing_slips(month: Optional[str] = None, user: dict = Depends(get_cu
     """Salary home banner: active staff (in your sites) with no slip yet for last month, or the asked past month."""
     from salary_auto import checked_month, missing_staff, label
     month = checked_month(month)
-    rows = await missing_staff(user["company_id"], month, salary_scope(user, field="site_allocations"))
-    return {"month": month, "label": label(month), "missing": len(rows), "names": [s["name"] for s in rows[:5]]}
+    scope = salary_scope(user, field="site_allocations")
+    rows = await missing_staff(user["company_id"], month, scope)
+    no_date = await db.salary_staff.find({"company_id": user["company_id"], "record_type": "staff_master", "status": "active",
+                                          "joining_date": {"$in": [None, ""]}, **scope}, {"_id": 0, "name": 1}).sort("name", 1).to_list(1000)
+    return {"month": month, "label": label(month), "missing": len(rows), "names": [s["name"] for s in rows[:5]],
+            "no_joining": len(no_date), "no_joining_names": [s["name"] for s in no_date[:3]]}
 
 
 @router.post("/auto/make")
@@ -523,6 +534,9 @@ async def edit_slip(slip_id: str, req: SlipEdit, user: dict = Depends(get_curren
 async def cancel_slip(slip_id: str, req: SlipReason, user: dict = Depends(get_current_user)) -> dict:
     """Cancel (never delete) a slip with nothing paid: it stays in history, counts nowhere and is not made again by itself."""
     slip = await own_slip(user, slip_id)
+    cancel_fields(slip, user, req.reason.strip(), _now())   # a paid, locked or cancelled slip is refused before anything changes
+    from payroll_recoveries import give_back
+    slip = await give_back(user, slip, req.reason.strip())   # plan 12 Dec A3: its advance recovery goes back to the pending advance
     fields = cancel_fields(slip, user, req.reason.strip(), _now())
     from slip_rejects import guard
     await guard(user, slip, "rejected")   # a live payout, advance recovery or Govt TDS deposit keeps the slip
@@ -545,7 +559,9 @@ async def make_slip_again(slip_id: str, req: SlipReason, user: dict = Depends(ge
     if not staff or staff.get("status") != "active":
         raise HTTPException(409, "Yeh staff ab active nahi hai, isliye slip dobara nahi banti")
     await validate_staff_allocations(user, staff.get("site_allocations", []))
-    made = await make_slip(user, staff, slip["month"], {}, {"made_again_from": slip_id, "remarks": req.reason.strip()})
+    from salary_auto import auto_recovery
+    made = await make_slip(user, staff, slip["month"], await auto_recovery(cid, staff, slip["month"]),
+                           {"made_again_from": slip_id, "remarks": req.reason.strip()})
     return {"message": "Slip dobara ban gayi. Yeh Checking me jayegi.", "slip": made}
 
 

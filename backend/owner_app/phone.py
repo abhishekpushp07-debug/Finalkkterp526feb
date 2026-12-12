@@ -90,8 +90,23 @@ async def overview(user):
     phones = [{"id": r["id"], "user_id": r["user_id"], "name": names.get(r["user_id"], {}).get("name", ""), "phone": names.get(r["user_id"], {}).get("phone", ""),
                "person_active": names.get(r["user_id"], {}).get("status") == "approved", "status": r["status"], "approved_at": r.get("approved_at"),
                "code_expires_at": iso(r.get("code_expires_at")), "linked_at": r.get("linked_at"), "last_opened_at": r.get("last_opened_at")} for r in rows]
-    return {"max": MAX_PHONES, "phones": phones,
+    return {"max": MAX_PHONES, "phones": phones, "checks_only": await checks_only(cid),
             "people": [{"id": p["id"], "name": p.get("name", ""), "phone": p.get("phone", ""), "owner": bool(p.get("is_owner"))} for p in people if p.get("status") == "approved"]}
+
+
+async def checks_only(company_id) -> bool:
+    """The Owner's company switch (plan 12 Dec B): Jaanch = only the form's own checks, no trial save through the website at all."""
+    row = await raw_db.companies.find_one({"id": company_id}, {"_id": 0, "owner_app_jaanch": 1})
+    return bool(((row or {}).get("owner_app_jaanch") or {}).get("checks_only"))
+
+
+async def set_checks_only(user, on: bool):
+    cid = owner_only(user)["company_id"]
+    before = await checks_only(cid)
+    await raw_db.companies.update_one({"id": cid}, {"$set": {"owner_app_jaanch": {"checks_only": on, "by": user["id"], "at": now().isoformat()}}})
+    if before != on:
+        await create_audit_log(cid, "company", cid, "owner_app_jaanch", user["id"], user.get("name", ""), {"checks_only": before}, {"checks_only": on})
+    return {"checks_only": on, "message": "Jaanch ab sirf form ki jaanch karega (trial save nahi)." if on else "Jaanch ab website ki poori trial save se hoga (phir undo)."}
 
 
 async def approve(user, user_id):

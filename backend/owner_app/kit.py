@@ -154,11 +154,15 @@ class Ask:
         self.chosen["q"], page["search"] = saved, (saved or "").strip().lower()
         return out, page
 
+    def searched(self, rows):
+        """The rows the website's search box keeps."""
+        word = (self.chosen.get("q") or "").lower()
+        return [r for r in rows if any(word in str(v).lower() for k, v in r.items() if not k.startswith("_"))] if word else rows
+
     def page(self, rows):
         """The website's search box over the rows, then one page of them. The report's totals are never cut by this."""
         word = (self.chosen.get("q") or "").lower()
-        if word:
-            rows = [r for r in rows if any(word in str(v).lower() for k, v in r.items() if not k.startswith("_"))]
+        rows = self.searched(rows)
         offset, limit = int(self.chosen.get("offset") or 0), int(self.chosen.get("limit") or PAGE)
         offset, limit = max(0, offset), max(1, min(limit, MOST))
         return rows[offset:offset + limit], {"offset": offset, "limit": limit, "total": len(rows), "more": offset + limit < len(rows), "search": word}

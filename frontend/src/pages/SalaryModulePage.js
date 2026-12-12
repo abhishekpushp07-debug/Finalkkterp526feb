@@ -130,6 +130,11 @@ const SalaryHomePage = () => {
 };
 
 const partyOf = (staff, id) => (staff.find(s => s.id === id) || {}).masters_party_id;
+// Plan 12 Dec A5: the bank account typed in Staff edit is added to his Individual only after the staff itself is saved.
+const addStaffBank = async (partyId, bank) => {
+  try { toast.success((await api.post(`/api/parties/${partyId}/bank-accounts`, bank)).data.message); }
+  catch (e) { toast.error(`Staff save hua, par bank account nahi juda: ${typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'dobara jodiye'}`); }
+};
 // Cash goes from a wallet to no account; bank / UPI from a company bank to the staff's own account.
 const slipPayBody = (slip, f, cash) => ({ slip_id: slip.id, ...f, bank_account_id: cash ? null : f.bank_account_id,
   pay_from_wallet_id: cash ? (f.pay_from_wallet_id || null) : null, party_bank_account_id: cash ? null : (f.party_bank_account_id || null) });
@@ -153,8 +158,8 @@ const StaffMasterPage = () => {
   }, []);
   useEffect(() => { loadStaff(); }, [loadStaff]);
 
-  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, pan: '', upi: '', site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: todayIST() }], ...BLANK_OPTIONS }); setShowForm(true); };
-  const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, pan: s.pan || '', upi: s.bank_details?.upi || '', site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], ...optionsOf(s) }); setShowForm(true); };
+  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, pan: '', upi: '', new_bank: null, joining_date: '', advance_recovery_monthly: '', site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: todayIST() }], ...BLANK_OPTIONS }); setShowForm(true); };
+  const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, pan: s.pan || '', upi: s.bank_details?.upi || '', new_bank: null, joining_date: s.joining_date || '', advance_recovery_monthly: s.advance_recovery_monthly || '', site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], ...optionsOf(s) }); setShowForm(true); };
 
   const handleSave = async () => {
     if (!form.name) { toast.error('Name required'); return; }
@@ -164,11 +169,13 @@ const StaffMasterPage = () => {
     if (optionProblem) { toast.error(optionProblem); return; }
     setSaving(true);
     try {
-      const { upi, ...rest } = form;
-      const payload = { ...rest, ...optionsPayload(form), site_allocations: validAllocs, bank_details: { upi: upi.trim() } };
+      const { upi, new_bank: newBank, ...rest } = form;
+      const payload = { ...rest, ...optionsPayload(form), joining_date: form.joining_date || null, advance_recovery_monthly: parseFloat(form.advance_recovery_monthly) || 0,
+        site_allocations: validAllocs, bank_details: { upi: upi.trim() } };
       if (editId) {
         await api.put(`/api/salary-v2/staff/${editId}`, payload);
         toast.success('Staff updated');
+        if (newBank) await addStaffBank(partyOf(staff, editId), newBank);
       } else {
         await api.post('/api/salary-v2/staff', payload);
         toast.success('Staff created');
@@ -252,9 +259,13 @@ const StaffMasterPage = () => {
                 </Select></div>
               <div><label className="text-xs text-slate-500">Base Salary *</label><Input type="number" value={form.base_salary || ''} onChange={e => setForm(f => ({ ...f, base_salary: parseFloat(e.target.value) || 0 }))} data-testid="base-salary" /></div>
               <div><label className="text-xs text-slate-500">PAN</label><Input value={form.pan} onChange={e => setForm(f => ({ ...f, pan: cleanPan(e.target.value) }))} placeholder="Optional · ABCDE1234F" maxLength={12} autoCapitalize="characters" data-testid="staff-pan" /></div>
+              <div><label className="text-xs text-slate-500">Joining date</label><Input type="date" value={form.joining_date || ''} onChange={e => setForm(f => ({ ...f, joining_date: e.target.value }))} data-testid="staff-joining-date" /></div>
+              <div><label className="text-xs text-slate-500">Monthly advance recovery (₹)</label><Input type="number" min="0" step="0.01" value={form.advance_recovery_monthly ?? ''} onChange={e => setForm(f => ({ ...f, advance_recovery_monthly: e.target.value }))} placeholder="Optional" data-testid="staff-advance-recovery" />
+                <p className="mt-0.5 text-[10px] text-slate-400">Har mahine ki apne-aap bani slip se katega, jab tak advance baaki hai</p></div>
             </div>
             <SalaryOptionsFields form={form} setForm={setForm} />
-            <StaffBankMaster partyId={partyOf(staff, editId)} name={form.name} upi={form.upi} onUpi={v => setForm(f => ({ ...f, upi: v }))} />
+            <StaffBankMaster partyId={partyOf(staff, editId)} name={form.name} upi={form.upi} onUpi={v => setForm(f => ({ ...f, upi: v }))}
+              newBank={form.new_bank} onNewBank={v => setForm(f => ({ ...f, new_bank: v }))} />
             <div className="border-t pt-3">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-semibold text-violet-700">Site Allocation {allocTotal !== 100 && <span className="text-red-500 ml-1">({allocTotal}% - must be 100%)</span>}</p>
@@ -288,8 +299,18 @@ const StaffMasterPage = () => {
 };
 
 // ═══ PAYROLL RUN ═══
+// Plan 12 Dec A5: "Slip banaiye" from a salary payment opens this page for that one staff member and comes back to the payment.
+const useStaffName = id => {
+  const [name, setName] = useState('');
+  useEffect(() => { if (id) api.get(`/api/salary-v2/staff/${id}`).then(r => setName(r.data?.staff?.name || '')).catch(() => {}); }, [id]);
+  return name;
+};
+
 const PayrollRunPage = () => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const onlyStaff = params.get('staff');
+  const staffName = useStaffName(onlyStaff);
   const [month, setMonth] = useState(todayIST().slice(0, 7));
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState(null);
@@ -298,9 +319,10 @@ const PayrollRunPage = () => {
     if (!month) { toast.error('Select month'); return; }
     setRunning(true);
     try {
-      const r = await api.post('/api/salary-v2/payroll/run', { month });
+      const r = await api.post('/api/salary-v2/payroll/run', { month, ...(onlyStaff ? { staff_ids: [onlyStaff] } : {}) });
       setResult(r.data);
       toast.success(r.data.message);
+      if (onlyStaff && params.get('back') === 'pay' && r.data.created) navigate(`/salary/payments?pay=${onlyStaff}`);
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
     finally { setRunning(false); }
   };
@@ -310,7 +332,7 @@ const PayrollRunPage = () => {
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
         <div className="p-2 rounded-lg bg-emerald-600"><Play className="w-5 h-5 text-white" /></div>
-        <div><h1 className="text-xl font-bold text-slate-900">Run Payroll</h1><p className="text-xs text-slate-500">Generate salary slips for all active staff</p></div>
+        <div><h1 className="text-xl font-bold text-slate-900">Run Payroll</h1><p className="text-xs text-slate-500" data-testid="payroll-run-scope">{onlyStaff ? `Sirf ${staffName || 'chune hue staff'} ki slip banegi, phir aap payment par wapas jayenge` : 'Generate salary slips for all active staff'}</p></div>
       </div>
       <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
         <div className="flex flex-wrap items-end gap-4">
@@ -787,6 +809,14 @@ const SalaryPaymentsPage = () => {
   const [saving, setSaving] = useState(false);
   const [reversing, setReversing] = useState(null);
   const [editingPay, setEditingPay] = useState(null);
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {   // back from "Slip banaiye": the payment opens again for the same staff member
+    const pay = params.get('pay');
+    if (!pay) return;
+    setFormData(p => ({ ...p, staff_id: pay, slip_id: '', party_bank_account_id: '' }));
+    setShowForm(true);
+    setParams({}, { replace: true });
+  }, [params, setParams]);
 
   const loadPayments = useCallback(() => {
     api.get('/api/salary-v2/payments', { params: { page: payPaging.page, limit: 100 } }).then(r => {

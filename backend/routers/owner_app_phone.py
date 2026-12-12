@@ -23,6 +23,10 @@ class Codes(BaseModel):
     current_open_code: str | None = Field(default=None, max_length=10)
 
 
+class ChecksOnly(BaseModel):
+    checks_only: bool
+
+
 class LinkCode(BaseModel):
     code: str = Field(max_length=8)
 
@@ -58,6 +62,11 @@ async def app_guide(user: dict = Depends(get_current_user)):
     phone.owner_only(user)
     return Response(guide_zip.guide_zip(), media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{guide_zip.FOLDER}.zip"'})
+
+
+@router.post("/owner-app-links/jaanch")
+async def jaanch_mode(body: ChecksOnly, user: dict = Depends(get_current_user)):
+    return await phone.set_checks_only(user, body.checks_only)
 
 
 @router.post("/owner-app-links/unlink-all")

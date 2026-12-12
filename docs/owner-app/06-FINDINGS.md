@@ -40,7 +40,7 @@ Pipeline ne inme se koi filter apni taraf se nahi joda (website aur app ka numbe
 |---|---|---|
 | N1 | Reports Hub ki catalog reports (Quick Reports 26, Full Reports 59, Expense Reports 9, Inventory Reports 10) pipeline me nahi hain. | Owner ki report list (plan ka section 5) me nahi hain. Inka zyaadatar data Universal Report ki books me hai. Chahiye to owner bataye kaun si. |
 | N2 | ~~Checking me ek entry ko khol kar uski poori detail app me dekhna.~~ v4 me ban gaya (`01-PIPELINE.md` §13). | Plan me Checking "ginti aur list" tak hai. Website par entry kholna "review shuru" bhi karta hai (likhne wala kaam), isliye app me nahi. |
-| N3 | Salary TDS jama karna / cancel karna, Universal Report ka view save karna, chapters ka usual order badalna. | Likhne wale kaam hain; v4 me sirf 7 Create, photo aur Checking khule. |
+| N3 | Salary TDS jama karna / cancel karna, Universal Report ka view save karna, chapters ka usual order badalna. | Likhne wale kaam hain; v4 me sirf Create (4.2 se 13), photo aur Checking khule. |
 | N10 | App se edit, delete, cancel, Settings; supplier ka Bill. | v4 Phase 1 plan: app se sirf 7 nayi entry + Checking. Supplier ka maal sirf Challan se. |
 | N11 | Bina internet ke form bhar kar baad me bhejna; push / SMS. | Plan: internet zaroori; koi nayi paid seva nahi. |
 | N4 | Android app "धर्म" khud (Darshan parda, 20 photos, keypad, Home, report screens). | Plan: App Agent banata hai, is guide se. Yahan sirf website ki taraf ka kaam aur guide. |

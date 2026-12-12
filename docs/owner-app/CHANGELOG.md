@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.2.0 — 13 Create, Draft, Jaanch `mode`, Light / Dark roop
+
+- 6 naye Create: Site Transfer, Labour entry, Trip, Kiraya, Fee entry, Other Income (ab 13; Fee = Fee + Bill ka haq). Trip ka `double_fare` warning.
+- `/version` me `drafts` (20, 7 din, save key 30 din+, Jaanch dobara). Draft aur Theme hi naye phone par rehne wali cheezein.
+- Jaanch ka `mode`: `trial` / `checks_only` (Owner ka website switch). Checking card par `can_decide`; entry me `read_only`; photo me `pdfs`.
+- Report check row-row aur ek level neeche; khaali milaan kabhi OK nahi. Salary Register payouts: pad aur staff search filter.
+- Naye panne: `09-CHANGES-4.2.md`, `10-LOOK.md`, `look/` (10 tasveer + `design-4.2.json`). Error table me `409`, `503`.
+
 ## 4.1.0 — Create bina View, photos, Checking poora, registers poore
 
 - Create-only person: saaton form, lists me sirf naam (rakam `null`), Jaanch me entry ke apne number. Bill type `office_expense` juda.

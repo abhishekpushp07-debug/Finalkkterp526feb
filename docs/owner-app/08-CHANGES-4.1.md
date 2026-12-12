@@ -61,5 +61,5 @@ Naye namoone: `samples/` me jin files ke naam neeche likhe hain (sab test compan
 
 ## 7. Jo nahi badla
 
-- Filled form aur save key ab bhi sirf memory me (phone par likhe nahi jaate) — offline / saved drafts Phase 2 me.
+- Filled form aur save key ab bhi sirf memory me (phone par likhe nahi jaate) — offline / saved drafts Phase 2 me. *(4.2 se badla: Draft, `09-CHANGES-4.2.md` §3.)*
 - Koi naya sign-in, koi naya haq, koi edit / delete / cancel, koi Settings nahi.

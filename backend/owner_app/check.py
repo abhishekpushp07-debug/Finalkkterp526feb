@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 from fastapi import HTTPException
 
-from . import registry
+from . import kit, registry
 
 
 async def one(reader, user, report_id, query: dict | None = None):
@@ -24,10 +24,11 @@ async def one(reader, user, report_id, query: dict | None = None):
         return section
     run.asks = asks
     try:
-        await run(report_id, (query or {}) if takes else {}) if not spec.get("child_of") else None
+        section = await run(report_id, (query or {}) if takes else {}) if not spec.get("child_of") else None
         out["opens"] = True
         out["checks"] = [c for c in await (test(run, reader, query or {}) if takes else test(run, reader)) if c] if test else []
-        out["ok"] = all(c["ok"] for c in out["checks"])
+        out["checks"] += await deeper(run, reader, section)
+        out["ok"] = bool(out["checks"]) and all(c["ok"] for c in out["checks"])   # R-BUG-318: nothing compared is never "OK"
     except HTTPException as error:
         if error.status_code in (401, 423):
             raise
@@ -35,6 +36,36 @@ async def one(reader, user, report_id, query: dict | None = None):
     except Exception as error:   # noqa: BLE001  a check must never bring the app down: say what failed
         out["error"] = f"This report could not be read: {type(error).__name__}"
     return out
+
+
+def first_level(section: dict | None) -> dict | None:
+    for block in (section or {}).get("blocks") or []:
+        for row in (block.get("rows") or []) + (block.get("items") or []):
+            link = row.get("_open") if isinstance(row, dict) else None
+            if isinstance(link, dict) and link.get("report") in registry.REPORTS:
+                return link
+    return None
+
+
+async def deeper(run, reader, section: dict | None) -> list:
+    """R-BUG-318: the next level is checked too: the first row that opens a deeper report opens it with that row's filters, and the deeper
+    report's own check runs when it has one (a level this person may not open is left out, like the app hides it)."""
+    link = first_level(section)
+    if not link:
+        return []
+    child = registry.REPORTS[link["report"]]
+    test = registry.CHECKS.get(link["report"])
+    try:
+        if test and "query" in inspect.signature(test).parameters:
+            return [{**c, "name": f"{child['name']} → {c['name']}"} for c in await test(run, reader, link["params"]) if c]
+        sub = await run(link["report"], link["params"])
+        return [kit.checked(f"Next level opens: {child['name']}", len(sub.get("blocks") or []) > 0, True)]
+    except HTTPException as error:
+        if error.status_code in (401, 423):
+            raise
+        if error.status_code == 403:
+            return []
+        return [{"name": f"Next level opens: {child['name']}", "ok": False, "left": str(error.detail)[:200], "right": "opens", "note": ""}]
 
 
 async def every(reader, user):

@@ -279,6 +279,22 @@ def command_handler(fn, raw_db):
     return execute
 
 
+async def system_save(raw_db, user, path, key, fn, tries=30, wait=2, **kwargs):
+    """Plan 12 Dec A1: a night job's write as one company save, exactly like a button press (company lock, journal, revision bump,
+    undone as a whole if the server stops). It waits up to a minute for another save of the company; the same key never saves twice."""
+    for attempt in range(tries):
+        token = request_context.set({"path": path, "method": "POST", "key": key, "request_id": key,
+                                     "company_id": user["company_id"], "resolved_user": user})
+        try:
+            return await command_handler(fn, raw_db)(user=user, **kwargs)
+        except HTTPException as error:
+            if error.status_code != 423 or attempt == tries - 1:
+                raise
+        finally:
+            request_context.reset(token)
+        await asyncio.sleep(wait)
+
+
 def install_command_routes(app, raw_db):
     from access_control.catalog import POLICIES
     for route in app.routes:

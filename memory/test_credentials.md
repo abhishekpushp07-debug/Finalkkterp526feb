@@ -23,6 +23,7 @@ TEST_LOGIN_PIN: `4643`
 | Name | Company code | Phone | Role intent |
 |---|---|---|---|
 | TEST v41 Create Only | ST7301 | 9111107341 | the 7 app Create rights only (no View): names-only lists, own photos, Jaanch + Save. Same TEST_LOGIN_PIN. User id 9ed56e3c-bd67-4e26-a74e-b29600c5c4b5 (probe.py `who`). Made by tests/owner_app_v4/make_create_only.py (normal sign-up + owner access save). |
+| TEST v42 Create Only Six | ST7301 | 9111107342 | (Guide 4.2, added 2026-12-12) only the 6 new app Create rights (site transfer, labour, trip, kiraya, fee, other income) + finance.bill.create (Fee needs it): names-only lists, Jaanch + Save. Same TEST_LOGIN_PIN. User id 2ea338ed-6ee7-4632-9119-507b97486aa9. Made by tests/owner_app_v4/make_create_six.py. |
 
 ## Full175 fictional company FU1750 (main audit company)
 

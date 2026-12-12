@@ -7,7 +7,7 @@ from fastapi import HTTPException
 
 from deps import db, raw_db
 from documents.drivers import driver
-from documents.service import MODULES, can as photo_right, files_of, load_entity, storage_status
+from documents.service import MODULES, files_of, has, load_entity, storage_status
 
 from .create import TYPES
 from .inner import fail
@@ -20,13 +20,30 @@ TYPES_OK = ("image/jpeg", "image/png", "image/webp")
 def module_of(kind: str) -> str:
     form = TYPES.get(kind)
     if not form:
-        raise HTTPException(404, "Photos go only on the 7 Create entry types")
+        raise HTTPException(404, "Photos go only on the app's Create entry types")
     return form["module"]
 
 
 def known(module: str) -> None:
     if module not in MODULES:
         raise HTTPException(400, "Photos cannot be attached to this kind of entry")
+
+
+def photos_of(files: list) -> list:
+    """R-BUG-321: the 10 is a photo limit; an entry's PDFs are listed apart and never use a photo place."""
+    return [f for f in files if f.get("kind") != "pdf"]
+
+
+async def sees_all(user: dict, module: str, entry_id: str, base: str) -> bool:
+    """R-BUG-314: the entry type's own View right = every photo. The Checking right alone = every photo only while this entry waits in
+    Checking and is opened through the Checking door; otherwise only the count and one's own photos."""
+    cfg = MODULES[module]
+    if user.get("is_owner") or has(user, f"{cfg['perm']}.view") or (cfg["private"] and has(user, f"{cfg['perm']}.approve")):
+        return True
+    if cfg["private"] or not base.startswith("/checking/") or not has(user, "workflow.checking.view"):
+        return False
+    row = await db[cfg["collection"]].find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0, "checked_status": 1})
+    return bool(row) and (row.get("checked_status") or "unchecked") in ("unchecked", "flagged")
 
 
 def shown(files: list, base: str) -> list[dict]:
@@ -49,18 +66,19 @@ async def own(user: dict, module: str, entry_id: str) -> tuple[list, str | None]
 async def listing(reader, user: dict, module: str, entry_id: str, base: str) -> dict:
     """The entry's photos; `thumb` / `original` = door addresses of each photo's small / full picture. `all` = False: only the count + own photos."""
     known(module)
-    if not photo_right(user, module, "view"):
+    if not await sees_all(user, module, entry_id, base):
         files, note = await own(user, module, entry_id)
-        ready = (await storage_status())["ready"]
-        return {"module": module, "entry_id": entry_id, "count": len(files), "most": MOST, "all": False,
-                "can_add": ready and not note and len(files) < MOST, "storage_ready": ready,
-                "note": note or (None if len(files) < MOST else f"Is entry par {MOST} photo ho chuki hain"),
+        ready, pics = (await storage_status())["ready"], photos_of(files)
+        return {"module": module, "entry_id": entry_id, "count": len(pics), "pdfs": len(files) - len(pics), "most": MOST, "all": False,
+                "can_add": ready and not note and len(pics) < MOST, "storage_ready": ready,
+                "note": note or (None if len(pics) < MOST else f"Is entry par {MOST} photo ho chuki hain"),
                 "photos": shown([f for f in files if f.get("uploaded_by") == user["id"]], base)}
     data = await reader.get(f"/api/documents/entries/{module}/{entry_id}")
     files = [f for f in data.get("files") or [] if f.get("id") and not f.get("gone")]
-    return {"module": module, "entry_id": entry_id, "count": len(files), "most": MOST, "all": True,
-            "can_add": bool(data.get("can_add")) and len(files) < MOST, "storage_ready": bool((data.get("storage") or {}).get("ready")),
-            "note": data.get("site_note") or (None if len(files) < MOST else f"Is entry par {MOST} photo ho chuki hain"), "photos": shown(files, base)}
+    pics = photos_of(files)
+    return {"module": module, "entry_id": entry_id, "count": len(pics), "pdfs": len(files) - len(pics), "most": MOST, "all": True,
+            "can_add": bool(data.get("can_add")) and len(pics) < MOST, "storage_ready": bool((data.get("storage") or {}).get("ready")),
+            "note": data.get("site_note") or (None if len(pics) < MOST else f"Is entry par {MOST} photo ho chuki hain"), "photos": shown(files, base)}
 
 
 async def start(reader, kind: str, entry_id: str, body: dict) -> dict:
@@ -106,10 +124,10 @@ async def own_file(user: dict, module: str, entry_id: str, file_id: str, variant
     return data, "image/webp" if thumb else meta["content_type"], ""
 
 
-async def content(reader, user: dict, module: str, entry_id: str, file_id: str, variant: str) -> tuple[bytes, str, str]:
+async def content(reader, user: dict, module: str, entry_id: str, file_id: str, variant: str, base: str) -> tuple[bytes, str, str]:
     if variant not in ("thumb", "original"):
         raise HTTPException(400, "thumb ya original")
     known(module)
-    if not photo_right(user, module, "view"):
+    if not await sees_all(user, module, entry_id, base):
         return await own_file(user, module, entry_id, file_id, variant)
     return await reader.file(f"/api/documents/files/{file_id}/{variant}", {"module": module, "entity_id": entry_id}, (403, 404, 410))

@@ -171,13 +171,15 @@ def net_floor(slip: dict, earnings: list, deductions: list) -> None:
 
 
 def employer_after(slip: dict, basic: dict | None) -> dict | None:
-    """The employer PF / ESI snapshot follows the new Basic (same configured rates as payroll)."""
+    """The employer PF / ESI snapshot follows the new Basic (same configured rates as payroll). Plan 12 Dec A5: whether PF / ESI apply is
+    remembered on the snapshot (or read from the slip's own PF / ESI lines), so a Basic of 0 for a while never switches them off."""
     snap = slip.get("employer_contributions")
     if not basic or not snap:
         return None
-    pay = basic["amount"]
-    return {"employer_contributions": {**snap, "pf": money(pay * .12) if snap.get("pf") else 0,
-                                       "esi": money(pay * .0325) if snap.get("esi") else 0, "base": pay}}
+    pay, lines = basic["amount"], {str(r.get("name", "")).strip().lower() for r in slip.get("deductions") or []}
+    pf, esi = (snap.get(f"{k}_on", bool(snap.get(k)) or k in lines) for k in ("pf", "esi"))
+    return {"employer_contributions": {**snap, "pf": money(pay * .12) if pf else 0, "esi": money(pay * .0325) if esi else 0,
+                                       "base": pay, "pf_on": pf, "esi_on": esi}}
 
 
 def cancel_fields(slip: dict, user: dict, reason: str, now: str) -> dict:

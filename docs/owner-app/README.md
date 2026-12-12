@@ -1,8 +1,8 @@
 # "धर्म" owner app — App Agent ka guide
 
-Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्म"** banayega. Website (SitePe) asli jagah hai; app wahi reports, wahi filters, wahi number **padhta** hai, aur v4 se website ke apne save se **7 entry banata** hai (photo ke saath) aur **Checking** karta hai.
+Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्म"** banayega. Website (SitePe) asli jagah hai; app wahi reports, wahi filters, wahi number **padhta** hai, aur v4 se website ke apne save se **13 entry banata** hai (photo ke saath) aur **Checking** karta hai.
 
-- Pipeline: `owner-app/v1` · Guide version: **4.1.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
+- Pipeline: `owner-app/v1` · Guide version: **4.2.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
 - Website ke Settings → "Android app" par **Download guide (.zip)** se yahi folder ek zip me milta hai, upar `START-HERE.md` ke saath.
 - Is guide me koi PIN, code, phone number ya asli company ka data nahi hai. Namoone sirf test company ke hain.
 
@@ -32,8 +32,11 @@ App Agent ke liye teen baatein sabse pehle:
 | `04-MILAAN.md` | Website ka number = pipeline ka number, test companies me saboot (apne-aap banti hai) |
 | `05-APP-RULES.md` | App ke niyam: Darshan parda, photos, PIN, phone jodna / Unlink ke pate, Lock ke waqt kya dikhana, phone par kya rehta hai |
 | `06-FINDINGS.md` | Findings, "Nahi bani" list, khud liye gaye faisle |
-| `07-CREATE.md` | 7 Create form: har box, list, kab dikhe, website ka save address (apne-aap banti hai) |
+| `07-CREATE.md` | 13 Create form: har box, list, kab dikhe, website ka save address (apne-aap banti hai) |
 | `08-CHANGES-4.1.md` | Guide 4.1: 4.0 ke upar sirf kya badla, naye namoone ke naam |
+| `09-CHANGES-4.2.md` | Guide 4.2: 4.1 ke upar sirf kya badla (6 naye Create, Draft, Jaanch `mode`, Checking `can_decide`) |
+| `10-LOOK.md` | App ka roop: Light / Dark, frosted glass, rang, font, motion, tez, error par kya dikhe |
+| `look/` | 10 namoone ki tasveerein (5 parde × Light / Dark) aur `design-4.2.json` (rang aur naap) |
 | `CHANGELOG.md` | Version aur badlaav |
 | `samples/` | Test company se asli namoone ke jawab (chhote kiye hue) |
 
@@ -110,12 +113,22 @@ Supplier Challan, Site Transfer, Salary, Labour, Fee, Kiraya, Trip, Stock Ledger
 - Jaldi nahi: har register ka Report check dono test companies me OK; har form ka Jaanch aur Save test company me; ek save key = ek entry; photo 10 par ruki; Checking ke niyam website jaise.
 - Bani hui cheezon ka dhyaan: phone ka sign-in ab bhi website ke kisi doosre pate par `403`; edit / delete / cancel / Settings app se nahi; Unlink aur Lock pehle jaise turant.
 
+### 4.2 ke baad (12 Dec 2026) — Golden rules dobara
+
+4.2 me bana: **6 naye Create** (Site Transfer, Labour, Trip, Kiraya, Fee, Other Income — ab 13), **Draft** ka niyam (20, 7 din, save key 30 din+),
+Owner ka **"Jaanch: sirf checks"** switch, Checking card par `can_decide`, entry me `read_only`, photo me `pdfs`, row-row Report check, aur app ka **Light / Dark roop** (10 tasveer).
+
+- Chhoti, poori pockets: B (review ke points) → C (6 Create, har ek apni file `forms_transfer.py`, `forms_labour.py`, `forms_usage.py`, `forms_income.py`) → D (Draft) → E (yeh guide).
+- Kisi doosri pocket ko nahi chheda: har naya save website ka apna save address; pipeline `owner-app/v1` hi, sirf naye field jode — 4.1 ka koi jawab nahi badla.
+- Jaldi nahi: har naya form test company me Jaanch, Save, ek key = ek entry, Unchecked, "App se", photo — sab jaancha; Create-only aadmi ko sirf naam.
+- Bani hui cheezon ka dhyaan: Fee par website ka Bill wala haq bhi maana gaya (bypass nahi); website ke niyam, shabd aur number hi akela sach.
+
 ## App Agent ko dene se pehle (checklist)
 
 Owner / website wala project:
 
 - [ ] Website Live par deploy ho chuki hai (pipeline aur phone ke pate Live par hain). `GET <Live address>/api/owner-app/v1/version` bina token ke `401` deta hai = pata zinda hai.
-- [ ] "Save to GitHub" ho chuka hai: `docs/owner-app/` GitHub par hai, guide version **4.1.0** (ya Settings → Android app se guide ki zip di gayi).
+- [ ] "Save to GitHub" ho chuka hai: `docs/owner-app/` GitHub par hai, guide version **4.2.0** (ya Settings → Android app se guide ki zip di gayi).
 - [ ] App Agent ko diya gaya: (1) GitHub ka yeh folder, (2) Live website ka address (app ka ek hi server pata; guide me jaan-boojh kar nahi likha), (3) agar owner apni photos dena chahe to woh photos.
 - [ ] App Agent ko **nahi** diya jaata: koi PIN, Link code, Lock / Open code, phone number, ya kisi user ka sign-in. App Agent test ke liye test company ka sign-in owner se alag se leta hai.
 
@@ -129,7 +142,9 @@ App Agent (banate waqt, isi kram me):
 - [ ] Universal Report ka `/universal/...` darwaza (book banana, chapters, PDF / Excel share).
 - [ ] Har `401` → Darshan; `403 Unlinked` → `device_key` mitao; `451` → Darshan, memory saaf; har minute `/alive`.
 - [ ] Phone par kuch nahi bachta (section 7 ki table); "recent apps" me sirf Darshan.
-- [ ] App me koi hisaab, koi apna label nahi. Likhne wale button sirf Create (7), photo aur Checking; koi edit / delete / cancel / Settings nahi.
+- [ ] App me koi hisaab, koi apna label nahi. Likhne wale button sirf Create (13), photo aur Checking; koi edit / delete / cancel / Settings nahi.
 - [ ] Create: ek form code (`fields`), Jaanch → Save, save key dobara bhejne par wahi entry; photos chhoti karke, 10 tak.
-- [ ] Checking: `open` → 30 second → Check (confirm) / Flag / Reject (reason); apni entry par button nahi.
+- [ ] Checking: `open` → 30 second → Check (confirm) / Flag / Reject (reason); button sirf `can_decide: true` par; `read_only` entry me koi button nahi.
+- [ ] Draft: band store, 20 tak, 7 din; Save / Unlink / Lock par mitao; Darshan aur bina PIN ke nahi dikhta; kholne par Jaanch dobara, wahi save key.
+- [ ] Roop: `10-LOOK.md` (Light / Dark, Settings switch, blur sirf Android 12+ ki teen jagah, ~1 second Home, 100 line ka panna, APK 40 MB se chhota).
 - [ ] Har report ke neeche "Report check" (`/check/{id}`); test company me har report "OK".

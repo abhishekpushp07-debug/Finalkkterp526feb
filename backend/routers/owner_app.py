@@ -26,7 +26,8 @@ def stamp():
 @router.get("/version")
 async def version(user: dict = Depends(person)):
     return {**stamp(), "server_day": datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat(),
-            "person": {"name": user.get("name") or "", "owner": bool(user.get("is_owner")), "super_admin": bool(user.get("is_super_admin"))}}
+            "person": {"name": user.get("name") or "", "owner": bool(user.get("is_owner")), "super_admin": bool(user.get("is_super_admin"))},
+            "drafts": create.DRAFTS}
 
 
 @router.get("/catalog")
@@ -131,7 +132,7 @@ async def universal_file(job_id: str, fmt: str, request: Request, user: dict = D
     return Response(content, media_type=media, headers={"Content-Disposition": name, "Cache-Control": "private, no-store"})
 
 
-# ── pipeline v4: Create (7 entry types), through the website's own save paths ──
+# ── pipeline v4: Create (13 entry types), through the website's own save paths ──
 
 @router.get("/create")
 async def create_menu(user: dict = Depends(person)):
@@ -189,7 +190,7 @@ async def photo_finish(upload_id: str, request: Request, user: dict = Depends(pe
 
 @router.get("/photos/{kind}/{entry_id}/{file_id}/{variant}")
 async def photo_file(kind: str, entry_id: str, file_id: str, variant: str, request: Request, user: dict = Depends(person)):
-    data, media, _ = await photos.content(Reader(request), user, photos.module_of(kind), entry_id, file_id, variant)
+    data, media, _ = await photos.content(Reader(request), user, photos.module_of(kind), entry_id, file_id, variant, f"/photos/{kind}/{entry_id}")
     return Response(data, media_type=media, headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})
 
 
@@ -232,5 +233,5 @@ async def checking_photos(module: str, entry_id: str, request: Request, user: di
 
 @router.get("/checking/{module}/{entry_id}/photos/{file_id}/{variant}")
 async def checking_photo_file(module: str, entry_id: str, file_id: str, variant: str, request: Request, user: dict = Depends(person)):
-    data, media, _ = await photos.content(Reader(request), user, module, entry_id, file_id, variant)
+    data, media, _ = await photos.content(Reader(request), user, module, entry_id, file_id, variant, f"/checking/{module}/{entry_id}/photos")
     return Response(data, media_type=media, headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})

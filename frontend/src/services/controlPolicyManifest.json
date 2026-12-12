@@ -17347,6 +17347,20 @@
     "line": 728,
     "code": "onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); }}"
   },
+  "pages/AndroidAppPage.jsx:AndroidAppPage:JaanchSwitch:0447b86adf65": {
+    "action": "explicit",
+    "file": "pages/AndroidAppPage.jsx",
+    "owner": "AndroidAppPage",
+    "line": 129,
+    "code": "onChange={checksOnly}"
+  },
+  "components/ownerApp/PhoneParts.jsx:JaanchSwitch:Switch:3544dd38604d": {
+    "action": "explicit",
+    "file": "components/ownerApp/PhoneParts.jsx",
+    "owner": "JaanchSwitch",
+    "line": 74,
+    "code": "onCheckedChange={onChange}"
+  },
   "pages/AndroidAppPage.jsx:AndroidAppPage:Button:9e7acce8d27a": {
     "action": "local",
     "file": "pages/AndroidAppPage.jsx",
@@ -21328,5 +21342,19 @@
     "owner": "OpenDrillPanel",
     "line": 347,
     "code": "onClick={onClose}"
+  },
+  "pages/SalaryModulePage.js:StaffMasterPage:Input:43ea89836668": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "StaffMasterPage",
+    "line": 256,
+    "code": "onChange={e => setForm(f => ({ ...f, joining_date: e.target.value }))}"
+  },
+  "pages/SalaryModulePage.js:StaffMasterPage:Input:b4d2e8542f65": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "StaffMasterPage",
+    "line": 257,
+    "code": "onChange={e => setForm(f => ({ ...f, advance_recovery_monthly: e.target.value }))}"
   }
 }

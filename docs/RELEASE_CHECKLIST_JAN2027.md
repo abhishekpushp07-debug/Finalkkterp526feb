@@ -9,12 +9,14 @@ Made 11 Dec 2026 after the Phase 1 release gate in Preview. Only the owner publi
 - [x] Dashboard: every Current Status drilldown and every Company Insights drilldown opens; its total = the card (Govt Receipt GST / TDS / Retention / Other now count reversals too).
 - [x] Jaanch safety proof (`test_reports/safety_net/jaanch_proof_v41.json`): whole database unchanged after Jaanch, never visible to others, server stop mid-Jaanch fully undone.
 - [x] Phone security: Emergency Lock / Open, Unlink, person stopped / PIN changed, direct website writes blocked (403), 8-hour sign-in.
+- [x] 12 Dec additions (Preview, ST7301 only): 6 new phone Creates (`check_dec12_c.py`), drafts contract (`check_dec12_d.py`), phone review fixes (`check_dec12_b.py`), salary safety (`check_dec12_a1/a3/a5.py`) — all BAD 0.
+- [ ] Settings → Android app → "Jaanch: sirf checks": leave it as you want it on Live (OFF = Jaanch shows the website's figures, ON = only form checks).
 
 ## B. Publish day
 1. In Preview, run the gate again: Settings → Client Portal → TEST billpe Preview Client → **Run check** (must be "sab theek").
 2. Press **Publish**. Preview data does not go to Live.
 3. On Live, sign in as Owner and open Dashboard, Bills, Payments, Checking once (pages open, numbers show).
-4. Settings → Android app → **Download guide (.zip)** from Live → give it to the App Agent (guide **4.1.0**).
+4. Settings → Android app → **Download guide (.zip)** from Live → give it to the App Agent (guide **4.2.0**: 13 Creates, drafts, Light / Dark look with 10 pictures).
 5. billpe.com: follow `06-JANUARY-HANDOVER.md` inside the Client Portal guide zip downloaded from **Live**.
 
 ## C. First week of January

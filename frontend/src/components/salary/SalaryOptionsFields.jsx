@@ -32,6 +32,7 @@ export const optionTags = staff => [
   staff.hra_enabled && `HRA ${amountText(staff, 'hra')}`,
   staff.salary_tds_enabled && `Salary TDS ${amountText(staff, 'salary_tds')}`,
   staff.other_enabled && `${staff.other_name} ${staff.other_effect === 'cut' ? '−' : '+'}${amountText(staff, 'other')}`,
+  staff.advance_recovery_monthly > 0 && `Advance −₹${staff.advance_recovery_monthly}/month`,
 ].filter(Boolean);
 
 const Chip = ({ on, onClick, testId, children }) => (

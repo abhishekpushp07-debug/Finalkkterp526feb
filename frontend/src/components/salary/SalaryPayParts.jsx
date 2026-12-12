@@ -33,18 +33,20 @@ export const saveOff = (saving, staffId, slips) => saving || (Boolean(staffId) &
 export const SlipsState = ({ staffId, slips, navigate }) => {
   if (!staffId) return null;
   if (slips === null) return <p className="text-xs text-slate-500" data-testid="native-salary-slips-loading">Baaki slips dekh rahe hain…</p>;
-  return slips.length ? null : <NoSlipHelp onSlip={() => navigate('/salary/payroll')} onAdvance={() => navigate('/advances')} />;
+  return slips.length ? null : <NoSlipHelp onSlip={() => navigate(`/salary/payroll?staff=${staffId}&back=pay`)} onAdvance={() => navigate('/advances')} />;
 };
 
-// Staff Master: the staff member's own accounts live on his Individual (Parties Master); "Naya" adds one there.
-export const StaffBankMaster = ({ partyId, name, upi, onUpi }) => {
+// Staff Master: the staff member's own accounts live on his Individual (Parties Master); "Naya" adds one there when the staff is saved.
+export const StaffBankMaster = ({ partyId, name, upi, onUpi, newBank, onNewBank }) => {
   const [shown, setShown] = useState('');
   return (
     <div className="space-y-3 border-t pt-3">
       {partyId
-        ? <PartyBankSelect partyId={partyId} partyName={name} value={shown} onChange={setShown} autoMain
+        ? <PartyBankSelect partyId={partyId} partyName={name} value={shown} onChange={setShown} autoMain holdNew={onNewBank}
             label="Bank account (Main wala salary payment me apne aap aata hai)" testId="staff-bank" />
         : <p className="text-xs text-slate-500" data-testid="staff-bank-later">Bank account: staff save hone ke baad Edit me jodiye.</p>}
+      {newBank && <p className="text-xs font-medium text-amber-700" data-testid="staff-bank-pending">
+        Naya account {newBank.bank_name} ····{String(newBank.account_no).slice(-4)}: staff Save dabane par judega.</p>}
       <div><label className="text-xs text-slate-500">UPI ID (optional)</label>
         <Input value={upi} onChange={e => onUpi(e.target.value)} placeholder="jaise naam@okhdfc" maxLength={100} data-testid="staff-upi" /></div>
     </div>

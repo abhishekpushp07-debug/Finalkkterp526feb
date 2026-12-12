@@ -80,8 +80,12 @@ export const PartyBankEditor = ({ value, onChange, partyName, testId = 'party-ba
   );
 };
 
+// Plan 12 Dec A6: a picker shows only the last 4 digits; the full number is on the saved entry's own detail.
+const lastFour = rows => rows.map(a => ({ ...a, account_no: `••${String(a.account_no || '').slice(-4)}` }));
+
 // Optional dropdown on Payment / Bill: the party's accounts from Parties Master, with "Naya" to add one more on the spot.
-export const PartyBankSelect = ({ partyId, partyName, value, onChange, kept, autoMain = false, label = 'Party ka bank account', testId = 'party-bank' }) => {
+// `holdNew`: the new account is handed to the form (saved with it) instead of being saved at once.
+export const PartyBankSelect = ({ partyId, partyName, value, onChange, kept, autoMain = false, holdNew, label = 'Party ka bank account', testId = 'party-bank' }) => {
   const [accounts, setAccounts] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -92,9 +96,9 @@ export const PartyBankSelect = ({ partyId, partyName, value, onChange, kept, aut
     setAccounts(null);
     if (!partyId) return undefined;
     let alive = true;
-    partyAPI.getBankAccounts(partyId).then(res => {
+    partyAPI.getPayAccounts(partyId).then(res => {
       if (!alive) return;
-      const rows = res.data.accounts || [];
+      const rows = lastFour(res.data.accounts || []);
       setAccounts(rows);
       const main = rows.find(a => a.is_main);
       if (autoMain && main && !latest.current.value) latest.current.onChange(main.id);
@@ -103,10 +107,11 @@ export const PartyBankSelect = ({ partyId, partyName, value, onChange, kept, aut
   }, [partyId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
+    if (holdNew) { holdNew(clean(draft)); setDraft(null); return; }
     setSaving(true);
     try {
       const res = await partyAPI.addBankAccount(partyId, clean(draft));
-      setAccounts(res.data.accounts || []);
+      setAccounts(lastFour(res.data.accounts || []));
       onChange(res.data.account.id);
       toast.success(res.data.message);
       setDraft(null);

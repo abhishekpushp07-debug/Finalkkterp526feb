@@ -4,6 +4,8 @@ Check / Flag / Reject rules (a reason for Flag and Reject, the confirm box for C
 website asks for one). The detail shows the whole saved entry the website's checker window shows. Every result goes to the website's history."""
 from fastapi import HTTPException
 
+import maker_checker
+import second_opinion
 from party_banks import payee_text
 
 from .create import KEY, can
@@ -64,7 +66,15 @@ def card(row: dict, user: dict) -> dict:
             "date": first(row, DATE) or (row.get("created_at") or "")[:10], "site": row.get("site_name"), "site_id": row.get("_site_id") or row.get("site_id"),
             "party": first(row, PARTY), "amount": first(row, AMOUNT), "remarks": row.get("remarks"), "by": row.get("operator_name"), "at": row.get("created_at"),
             "status": row.get("checked_status"), "flag_reason": row.get("flag_reason"), "flagged_by": row.get("flagged_by_name"),
-            "own": row.get("created_by") == user["id"]}
+            "own": user["id"] in maker_checker.makers(row), "can_decide": may_decide(user, row)}
+
+
+def may_decide(user: dict, entry: dict) -> bool:
+    """R-BUG-300: the website's own rule: the Checking approve right, never an entry one made or last changed, never the 2nd Opinion of
+    one's own first Flag / Reject, never a final Rejected entry."""
+    status = entry.get("checked_status") or "unchecked"
+    return (can(user, "workflow.checking.approve") and user["id"] not in maker_checker.makers(entry) and status != "rejected"
+            and not (status == second_opinion.WAITING and second_opinion.first_mine(entry, user)))
 
 
 def kept(c: dict, sites: set, status: str | None, date_from: str | None, date_to: str | None) -> bool:
@@ -127,17 +137,21 @@ def lines_of(module: str, entry: dict, website_lines: list) -> list[dict]:
              "amount": ln.get("total_amount") or ln.get("amount")} for ln in entry.get("line_items") or website_lines or []]
 
 
-ENTRY = {"bills": "/api/bills/{}", "challans": "/api/challans/{}", "payments": "/api/payments/{}", "expenses": "/api/expenses/{}", "govt_receipts": "/api/govt-receipts/{}"}
+OWN_PAGE = {"salary_slips": "/api/salary-v2/slips/{}", "staff_advances": "/api/staff-advances/{}"}
+# Each entry type's own website page (its View right), for a person without the Checking right.
+PAGES = {"bills": "/api/bills/{}", "challans": "/api/challans/{}", "payments": "/api/payments/{}", "expenses": "/api/expenses/{}",
+         "govt_receipts": "/api/govt-receipts/{}", "site_transfers_v2": "/api/site-transfers/{}", "labour_register": "/api/labour-register/entries/{}",
+         "trip_register": "/api/trip-register/entries/{}", "kiraya_register": "/api/kiraya-register/entries/{}", **OWN_PAGE}
 
 
 async def entry(reader, user: dict, module: str, entry_id: str) -> dict:
-    """A register row's entry: the checker window's whole detail (Checking right), else the entry type's own website page (its view right)."""
-    if module in ENTRY and not can(user, "workflow.checking.view"):
-        return await detail(reader, user, module, entry_id, path=ENTRY[module].format(entry_id))
-    return await detail(reader, user, module, entry_id)
-
-
-OWN_PAGE = {"salary_slips": "/api/salary-v2/slips/{}", "staff_advances": "/api/staff-advances/{}"}
+    """A register row's entry: the checker window's whole detail (Checking right), else the entry type's own website page (its View right),
+    read-only, like the website (R-BUG-311)."""
+    if can(user, "workflow.checking.view"):
+        return await detail(reader, user, module, entry_id)
+    if module not in PAGES:
+        raise HTTPException(403, "Is entry ka apna page nahi hai; yeh Checking ke haq se khulti hai.")
+    return await detail(reader, user, module, entry_id, path=PAGES[module].format(entry_id))
 
 
 async def read_entry(reader, module: str, entry_id: str, path: str | None) -> dict:
@@ -154,10 +168,11 @@ async def detail(reader, user: dict, module: str, entry_id: str, clock: dict | N
     entry = next((v for v in data.values() if isinstance(v, dict) and v.get("id") == entry_id), None) if isinstance(data, dict) else None
     entry = entry or (data if isinstance(data, dict) and data.get("id") == entry_id else {})
     edits = [] if module in OWN_PAGE else (await reader.maybe(f"/api/checking/{module}/{entry_id}/changes") or {}).get("edits") or []   # no change list there
+    # Read-only on an own page; Check / Flag / Reject only when the website itself would take this person's decision on this entry.
     return {"module": module, "id": entry_id, "date": first(entry, DATE), "facts": facts(module, entry, data.get("fields") or []),
-            "lines": lines_of(module, entry, data.get("lines") or []), "edits": edits, "own": entry.get("created_by") == user["id"],
-            "status": entry.get("checked_status"), "can_decide": can(user, "workflow.checking.approve"), "review": clock, "website": data,
-            "photos": f"/checking/{module}/{entry_id}/photos"}
+            "lines": lines_of(module, entry, data.get("lines") or []), "edits": edits, "own": user["id"] in maker_checker.makers(entry),
+            "status": entry.get("checked_status"), "can_decide": not path and may_decide(user, entry), "review": clock, "website": data,
+            "read_only": bool(path), "photos": f"/checking/{module}/{entry_id}/photos"}
 
 
 async def start(reader, module: str, entry_id: str, session_id) -> dict:

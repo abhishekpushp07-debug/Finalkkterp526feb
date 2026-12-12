@@ -3,6 +3,17 @@ import { CalendarClock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
 
+// Plan 12 Dec A4: staff without a joining date count from the month they were added; the owner is told so he can fill the date.
+const NoJoiningLine = ({ info }) => (
+  <p className="mt-1 text-xs text-amber-800" data-testid="salary-no-joining">
+    {info.no_joining} staff ki joining date nahi hai ({info.no_joining_names.join(', ')}{info.no_joining > info.no_joining_names.length ? ' …' : ''}): unki slip us mahine se banti hai jab unhe joda gaya. Staff Master me date bhariye.
+  </p>
+);
+
+const NoJoining = ({ info }) => (
+  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-2" role="status" data-testid="salary-no-joining-banner"><NoJoiningLine info={info} /></div>
+);
+
 // Salary home: last month's slips that are still not made (a missed night, or a month before the automatic run). "Abhi banaiye" makes only those.
 export const MissingSlipsBanner = ({ api }) => {
   const [info, setInfo] = useState(null);
@@ -21,13 +32,15 @@ export const MissingSlipsBanner = ({ api }) => {
     finally { setMaking(false); }
   };
 
-  if (!info?.missing) return null;
+  if (!info?.missing && !info?.no_joining) return null;
+  if (!info.missing) return <NoJoining info={info} />;
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900" role="status" data-testid="salary-missing-banner">
       <CalendarClock className="h-5 w-5 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold" data-testid="salary-missing-text">{info.label} ki {info.missing} slips abhi nahi bani</p>
         <p className="truncate text-xs text-amber-800">{info.names.join(', ')}{info.missing > info.names.length ? ' …' : ''}</p>
+        {info.no_joining > 0 && <NoJoiningLine info={info} />}
       </div>
       <Button onClick={make} disabled={making} className="bg-amber-600 hover:bg-amber-700" data-access-permission="finance.salary.create" data-testid="salary-missing-make">
         {making && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Abhi banaiye

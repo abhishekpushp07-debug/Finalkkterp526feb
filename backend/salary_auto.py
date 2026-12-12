@@ -1,6 +1,7 @@
 """Salary plan 11 Dec, Pocket 3: last month's slip for every active staff member who has none yet. Made on the 1st night inside the 2:30 AM
 night job (no new schedule, no cost) or by the Salary home "Abhi banaiye" button. A month is made once per staff member: an existing slip
-of that month (a cancelled one too) is never made again by itself, and a unique key stops two doors making the same slip."""
+of that month (a cancelled one too) is never made again by itself. Plan 12 Dec A1: the night run saves like the button, as company saves of
+100 slips each, so the night, the button and Payroll Run wait for each other and never make two slips of one month."""
 from datetime import date, datetime, timedelta
 
 from fastapi import HTTPException
@@ -9,10 +10,12 @@ from pymongo.errors import DuplicateKeyError
 from backup_service import IST
 from deps import db, raw_db
 from payroll_recoveries import period_end
+from supplier_settlement import money
 
 FIRST_NIGHT_MONTH = "2027-01"   # Live: the first automatic run is 1 Feb 2027 (January); earlier months only by the button
 BUTTON_LIMIT = 100              # same batch size as Payroll Run; the button says how many are left
 SYSTEM = {"id": "system", "name": "Apne aap (monthly salary)", "is_owner": True, "assigned_site_ids": []}
+NIGHTS = 3                      # a night that could not finish (a long save held the company, the server stopped) is tried on the next 2 nights
 
 
 def previous_month(day: date) -> str:
@@ -51,42 +54,78 @@ async def missing_staff(cid: str, month: str, scope: dict | None = None) -> list
     return [s for s in rows if s["id"] not in have and _joined_by(s, end)]
 
 
-async def make_missing(user: dict, month: str, scope: dict | None = None, limit: int = BUTTON_LIMIT) -> dict:
-    """Makes the missing slips (unchecked); one staff member's problem never stops the rest."""
+async def auto_recovery(cid: str, s: dict, month: str) -> dict:
+    """Plan 12 Dec A3: the staff's saved monthly advance recovery, never more than the advance still pending from advances given on or before
+    the month end, nor the slip's own net. Without a saved amount nothing is recovered."""
+    want = money(s.get("advance_recovery_monthly") or 0)
+    if not want or not s.get("masters_party_id"):
+        return {}
+    from rejected_rule import counting
+    from routers.salary_v2 import slip_lines
+    rows = await db.staff_advances.find(counting({"company_id": cid, "staff_party_id": s["masters_party_id"], "financial_contract_version": 2,
+                                                  "advance_date": {"$lte": period_end(month)}, "remaining_amount": {"$gt": 0}}),
+                                        {"_id": 0, "remaining_amount": 1}).to_list(200)
+    earnings, deductions = slip_lines(s, month, {})
+    net = sum(r["amount"] for r in earnings) - sum(r["amount"] for r in deductions)
+    take = money(min(want, sum(r["remaining_amount"] for r in rows), max(net, 0)))
+    return {"advance_recovery": take} if take > 0 else {}
+
+
+async def make_missing(user: dict, month: str, scope: dict | None = None, limit: int = BUTTON_LIMIT, skip: tuple = ()) -> dict:
+    """Makes the missing slips (unchecked); one staff member's problem never stops the rest (`skip`: those that already failed tonight)."""
     from access_control.salary_scope import validate_staff_allocations
     from routers.salary_v2 import make_slip
-    staff = await missing_staff(user["company_id"], month, scope)
+    staff = [s for s in await missing_staff(user["company_id"], month, scope) if s["id"] not in skip]
     made, failed = 0, []
     for s in staff[:limit]:
         try:
             await validate_staff_allocations(user, s.get("site_allocations", []))
-            await make_slip(user, s, month, {}, {"auto_month": month})
+            await make_slip(user, s, month, await auto_recovery(user["company_id"], s, month), {"auto_month": month})
             made += 1
         except DuplicateKeyError:
             continue    # the other door made it a moment ago
         except HTTPException as error:
-            failed.append({"staff": s["name"], "reason": str(error.detail)[:200]})
+            failed.append({"staff": s["name"], "staff_id": s["id"], "reason": str(error.detail)[:200]})
     return {"month": month, "label": label(month), "made": made, "failed": failed, "left": max(0, len(staff) - limit)}
 
 
+async def _batch(user: dict, month: str, skip: list) -> dict:
+    return await make_missing(user, month, skip=tuple(skip))
+
+
+async def night_company(cid: str, month: str, day: str) -> dict:
+    """One company's missing slips, 100 per company save (the button's own size, well inside one save's limit)."""
+    from business_commands.service import system_save
+    made, failed, user = 0, [], {**SYSTEM, "company_id": cid}
+    try:
+        for n in range(60):
+            result = await system_save(raw_db, user, "/api/salary-v2/auto/make", f"salary-auto:{cid}:{month}:{day}:{n}", _batch,
+                                       month=month, skip=sorted(f["staff_id"] for f in failed))
+            made, failed = made + result["made"], failed + result["failed"]
+            if not result["left"] or not (result["made"] or result["failed"]):
+                return {"made": made, "failed": failed, "done": True}
+    except Exception as error:  # one company's failure never stops the others; the next night tries again
+        failed.append({"staff": "-", "reason": f"{type(error).__name__}: {str(getattr(error, 'detail', error))[:200]}"})
+    return {"made": made, "failed": failed, "done": False}
+
+
 async def run_night(run_id: str | None = None, day: date | None = None) -> int:
-    """On the 1st night only: every company's last-month slips, once (the run row keeps the count for the morning mail)."""
+    """Nights 1-3 of a month: every company's last-month slips, once (the run row keeps the count for the morning mail)."""
     day = day or ist_today()
     month = previous_month(day)
-    if day.day != 1 or month < FIRST_NIGHT_MONTH:
+    if day.day > NIGHTS or month < FIRST_NIGHT_MONTH:
         return 0
     total = 0
     async for company in raw_db.companies.find({}, {"_id": 0, "id": 1}):
         key = f"{company['id']}:{month}"
-        if await raw_db.salary_auto_runs.find_one({"_id": key}, {"_id": 1}):
+        before = await raw_db.salary_auto_runs.find_one({"_id": key}, {"_id": 0, "done": 1, "made": 1})
+        if before and before.get("done") is not False:
             continue
-        try:
-            result = await make_missing({**SYSTEM, "company_id": company["id"]}, month, limit=5000)
-        except Exception as error:  # one company's failure never stops the others
-            result = {"made": 0, "failed": [{"staff": "-", "reason": f"{type(error).__name__}: {str(error)[:200]}"}]}
+        result = await night_company(company["id"], month, day.isoformat())
         total += result["made"]
         await raw_db.salary_auto_runs.update_one({"_id": key}, {"$set": {"company_id": company["id"], "month": month, "day": day.isoformat(),
-                                                                         "run_id": run_id, "made": result["made"], "failed": result["failed"],
+                                                                         "run_id": run_id, "made": (before or {}).get("made", 0) + result["made"],
+                                                                         "failed": result["failed"], "done": result["done"],
                                                                          "at": datetime.now(IST).isoformat()}}, upsert=True)
     return total
 

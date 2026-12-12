@@ -196,6 +196,8 @@ async def detailed_salary_payments(
     keyword:      Optional[str] = None,
     site_ids:     Optional[str] = None,
     sites:        Optional[str] = None,
+    designation:  Optional[str] = None,    # plan 12 Dec B: the designation / name on the payslip (payroll time), never today's staff master
+    staff_search: Optional[str] = None,
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
@@ -203,6 +205,14 @@ async def detailed_salary_payments(
     q = {"company_id": cid}
     requested = pm(site_ids or sites)
     if pm(staff_ids):     q["staff_id"]     = {"$in": pm(staff_ids)}
+    picked = None
+    if (designation or "").strip() or (staff_search or "").strip():
+        sq = {"company_id": cid}
+        if (designation or "").strip():
+            sq["designation"] = {"$regex": f"^{re.escape(designation.strip())}$", "$options": "i"}
+        if (staff_search or "").strip():
+            sq["staff_name"] = {"$regex": re.escape(staff_search.strip()), "$options": "i"}
+        picked = set(await db.salary_slips.distinct("id", sq))
     if pm(payment_modes): q["payment_mode"] = {"$in": pm(payment_modes)}
     if month:
         # The earning month lives on the payslip (or the arrears opening), never on the payout row.
@@ -211,6 +221,8 @@ async def detailed_salary_payments(
         slip_ids = await db.salary_slips.distinct("id", {"company_id": cid, "month": month})
         opening_ids = await db.opening_balances.distinct("id", {"company_id": cid, "kind": "salary_arrears", "effective_date": {"$regex": f"^{month}"}})
         q["slip_id"] = {"$in": slip_ids + opening_ids}
+    if picked is not None:
+        q["slip_id"] = {"$in": [i for i in q["slip_id"]["$in"] if i in picked] if "slip_id" in q else list(picked)}
     date_q(q, "payment_date", date_from, date_to)
     if keyword: q["$or"] = [{"payment_no": {"$regex": re.escape(keyword), "$options": "i"}}]
 

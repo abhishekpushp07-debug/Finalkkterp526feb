@@ -2309,6 +2309,11 @@
   "action": "view",
   "endpoint": "routers.party_banks.party_bank_accounts"
  },
+ "GET /api/parties/{party_id}/pay-accounts": {
+  "kind": "self",
+  "endpoint": "routers.party_banks.party_pay_accounts",
+  "note": "Plan 12 Dec A6: handler requires Party View or a Payment / Bill / Salary create-or-edit right; account numbers leave as the last 4 digits only."
+ },
  "GET /api/parties/{party_id}": {
   "kind": "business",
   "permission": "masters.party.view",
@@ -8826,6 +8831,11 @@
   "kind": "self",
   "endpoint": "routers.owner_app_phone.approve_phone",
   "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): Settings page for the Owner only. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
+ },
+ "POST /api/owner-app-links/jaanch": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.jaanch_mode",
+  "note": "Owner plan 2026-12-12 (Phase 1 B, checks-only Jaanch): the Owner's company switch on the Android app page. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
  },
  "POST /api/owner-app-links/unlink-all": {
   "kind": "self",

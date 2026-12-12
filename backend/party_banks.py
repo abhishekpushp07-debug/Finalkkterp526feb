@@ -110,9 +110,19 @@ def payee_text(bank: dict) -> str:
                                   bank.get("ifsc") and f"IFSC {bank['ifsc']}") if x)
 
 
+async def staff_party(db: Any, company_id: str, doc: dict) -> str | None:
+    """Plan 12 Dec A5: an older salary payout kept no staff_party_id; its slip (else the staff record) knows the staff member's Individual."""
+    slip = await db.salary_slips.find_one({"company_id": company_id, "id": doc["slip_id"]}, {"_id": 0, "party_id": 1}) if doc.get("slip_id") else None
+    if (slip or {}).get("party_id"):
+        return slip["party_id"]
+    staff = await db.salary_staff.find_one({"company_id": company_id, "id": doc["staff_id"]}, {"_id": 0, "masters_party_id": 1}) if doc.get("staff_id") else None
+    return (staff or {}).get("masters_party_id")
+
+
 async def payout_rows(db: Any, company_id: str, doc: dict, party_id: str | None) -> list[dict]:
     """A salary payment's Checking rows: the company bank it went from and the staff account it went to."""
     rows = []
+    party_id = party_id or (None if doc.get("party_bank") else await staff_party(db, company_id, doc))
     if doc.get("bank_account_id") and doc.get("payment_mode") != "cash":
         bank = await db.bank_accounts.find_one({"id": doc["bank_account_id"], "company_id": company_id}, {"_id": 0, "bank_name": 1, "name": 1, "account_no": 1}) or {}
         last4 = str(bank.get("account_no") or "")[-4:]

@@ -144,6 +144,34 @@ def rows_check(name: str, table: dict | None, expected: list[dict]) -> dict:
     return kit.checked(f"{name}: every row shown = the website's row, box by box", same, len(shown), f"first different row: {start + bad[0] + 1}" if bad else "")
 
 
+CORE = {"bills": "grand_total", "payments": "amount", "challans": "grand_total", "salary-payments": "amount"}
+
+
+def card_money(kind: str):
+    """R-BUG-291: a card's amount straight from the website's own entry (its register figure when the website gives one)."""
+    field = CORE[kind]
+    return lambda r: r["register_amount"] if isinstance(r.get("register_amount"), (int, float)) and not isinstance(r.get("register_amount"), bool) else r.get(field)
+
+
+def same(left, right) -> bool:
+    if isinstance(left, (int, float)) or isinstance(right, (int, float)):
+        return kit.near(left or 0, right or 0)
+    return (left or "") == (right or "")
+
+
+def core_check(name: str, table: dict | None, raw: list[dict], pairs: list) -> dict:
+    """R-BUG-291: every row shown, found by its own entry id, against the website's own entry: the identity and money boxes are read here
+    straight from the website's fields, never through the screen's own mapping."""
+    shown = (table or {}).get("rows") or []
+    by_id = {r.get("id"): r for r in raw}
+    bad = []
+    for i, row in enumerate(shown):
+        src = by_id.get(((row.get("_open") or {}).get("entry") or {}).get("id"))
+        if not src or any(not same(row.get(key), get(src)) for key, get in pairs):
+            bad.append(i)
+    return kit.checked(f"{name}: every row shown = its own website entry (read apart)", len(shown) - len(bad), len(shown), f"first different row: {bad[0] + 1}" if bad else "")
+
+
 def view_lines(view: dict, name: str, rows: list[dict]) -> list[dict]:
     """A config screen table's rows as the pipeline draws them (views.table), from the website's own rows."""
     return [{col["key"]: (col["get"](row) if col["get"] else row.get(col["key"])) for col in view["columns"][name]} for row in rows]

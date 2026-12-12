@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/managedAxios';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { LinkCodeCard, PhoneRow, apiWords } from '../components/ownerApp/PhoneParts';
+import { JaanchSwitch, LinkCodeCard, PhoneRow, apiWords } from '../components/ownerApp/PhoneParts';
 import { ConfirmYesNo } from '../components/ConfirmYesNo';
 
 export const OwnerOnlyCard = ({ words, testId }) => (
@@ -54,6 +54,12 @@ export default function AndroidAppPage() {
         run: () => act(phone.id, () => api.post(`/api/owner-app-links/${phone.id}/unlink`), () => { setShown(null); toast.success('Code cancelled. It no longer works.'); }) });
   const unlinkAll = () => setAsking({ title: 'Unlink all phones?', message: 'The app closes on every phone at once. Each phone must be approved again to use it.', yes: 'Yes, unlink all',
     run: () => act('all', () => api.post('/api/owner-app-links/unlink-all'), d => { setShown(null); toast.success(d.message); }) });
+  const checksOnly = async on => {
+    if (busy) return;
+    setBusy('jaanch');
+    try { const res = await api.post('/api/owner-app-links/jaanch', { checks_only: on }); setData(d => ({ ...d, checks_only: res.data.checks_only })); toast.success(res.data.message); }
+    catch (e) { toast.error(apiWords(e, 'This could not be done. Try again.')); } finally { setBusy(''); }
+  };
   const answerYes = async () => { const job = asking; setAsking(null); await job.run(); };
   const downloadGuide = async () => {
     if (busy) return;
@@ -120,6 +126,7 @@ export default function AndroidAppPage() {
         {data && !phones.length && <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500" data-testid="android-app-empty">No phone is linked yet.</p>}
         <ul className="space-y-3">{phones.map(phone => <PhoneRow key={phone.id} phone={phone} busy={busy === phone.id} onUnlink={unlink} />)}</ul>
       </section>
+      {data && <JaanchSwitch on={data.checks_only} busy={!!busy} onChange={checksOnly} />}
       <ConfirmYesNo open={!!asking} title={asking?.title} message={asking?.message} yesLabel={asking?.yes} noLabel="No"
         onYes={answerYes} onNo={() => setAsking(null)} testId="android-app-confirm" />
     </div>

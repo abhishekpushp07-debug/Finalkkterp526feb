@@ -7,16 +7,17 @@ Section 3, 4, 5 ke saare pate Phase 3 me ban chuke hain aur test company me jaan
 
 1. **Koi hisaab nahi.** App koi jod, ghatav, percentage, rounding ka faisla ya "total" khud nahi nikalta. Pipeline ka `value` + `kind` hi sab kuch hai (`01-PIPELINE.md`).
 2. **Phone par kuch bacha kar nahi rakhna.** Koi report, list, number ya file phone par save nahi hoti (na database, na cache, na file). Bina internet ke sirf Darshan chalta hai.
-   Phone par sirf ek cheez rehti hai: jodne par mili `device_key` (section 4).
+   Phone par sirf yeh rehta hai: jodne par mili `device_key` (section 4); 4.2 se **Draft** (band store, 20 tak, 7 din) aur **Theme** (Light / Dark) — section 7.
 3. **Labels English** (website jaise, pipeline jo deta hai wahi). App apne shabd nahi gadhta.
 4. **Number Indian dhang me:** `₹1,63,415.00`.
 5. **Ek darwaza:** sirf `/api/owner-app/v1/...`. App ka sign-in website ke kisi doosre pate par chalta hi nahi (server `403` deta hai).
 6. **Website jaisa:** har report me wahi filters jo pipeline batata hai; na kam, na zyada.
 7. **Halka:** har screen sirf wahi maangti hai jo use dikhana hai. Lambi list 50-50, lambi table 100-100.
 8. **Report na khule:** pipeline ki `detail` line + "Try again". Khaali ya andaze ka number kabhi nahi.
-9. **App se sirf yeh likhna (v4):** 7 entry ka Create (Supplier Challan, Individual Bill — supplier nahi, Payment, Daily Kharch, Govt Receipt / RA bill, P2 New Deal, P2 Receipt),
+9. **App se sirf yeh likhna (v4):** 13 entry ka Create (Supplier Challan, Individual Bill — supplier nahi, Payment, Daily Kharch, Govt Receipt / RA bill, P2 New Deal, P2 Receipt,
+   Site Transfer, Labour entry, Trip, Kiraya, Fee entry, Other Income),
    unki photos (10 tak), aur Checking (Check / Flag / Reject). **Edit, delete, cancel, Settings app se nahi.** Supplier ka maal sirf Challan se.
-10. **Internet zaroori:** Create, photo aur Checking sirf internet ke saath. Bina internet ke button band aur saaf line: "Internet nahi hai". Form phone par save nahi hota.
+10. **Internet zaroori:** Create, photo aur Checking sirf internet ke saath. Bina internet ke button band aur saaf line: "Internet nahi hai". Form ko sirf **Draft** bana kar rakh sakte hain (section 8); Save internet aane par, Jaanch dobara ke baad.
 
 ## 2. Pehla parda: Darshan
 
@@ -140,6 +141,9 @@ App ki Settings me ek hi cheez: **Unlink** (ek baar "Unlink this phone?" poochh 
 | `403` (aur koi) | Report ke parde par `detail` dikhao (is user ko yeh report nahi dikhti). |
 | `451` | Section 5. |
 | `429` | Kuch mat dikhao; `Retry-After` second tak us pate ko dobara mat maango. |
+| `409` | Pipeline ki `detail` line (jaise "Ek entry par app se 10 photo tak", export bahut bada); form / draft waisa hi rakho. |
+| `423` / `503` | "Thodi der me dobara" + "Try again"; form, draft aur save key waise hi; 2 second baad wahi maang. |
+| Koi bhi aur failure | Pipeline ki apni line + "Try again". Kabhi crash ya khaali parda nahi. |
 
 ## 5. Emergency Lock ke waqt
 
@@ -175,19 +179,24 @@ Server phone ke andar kuch nahi mita sakta; yeh kaam app ka hai.
 | HTTP cache, database, log me data | Kahin nahi | — |
 | 20 photos | App ke andar (APK) | Kabhi nahi |
 | Create form ke box + save key | Sirf memory (form khula rahe tab tak) | Save `ok`, form band, ya Darshan |
+| **Draft** (4.2): bhare hue box + chune hue naam + save key | Keystore se band store, 20 tak | 7 din baad; Save `ok` par turant; Unlink par; Emergency Lock (`451`) par. Darshan par aur PIN ke bina kabhi nahi dikhta |
+| **Theme** (4.2): Light / Dark | App ki settings | Kabhi nahi (sirf switch se badalta hai) |
 | Entry ki photo (chhoti ki hui) | Cache folder, sirf bhejne tak | Bhejne ke turant baad; har Darshan par |
 
 ## 8. Create, photo aur Checking ke parde (v4)
 
 Pate aur niyam: `01-PIPELINE.md` §11-13; har form ke box: `07-CREATE.md`.
 
-- **Ek hi form code:** saare 7 form `GET /create/{type}` ke `fields` se bante hain (box ka `kind`, `when`, `required`, `about`). Naye form ke liye naya screen code nahi.
+- **Ek hi form code:** saare 13 form `GET /create/{type}` ke `fields` se bante hain (box ka `kind`, `when`, `required`, `about`). Naye form ke liye naya screen code nahi.
 - **Kram:** boxes bharo → **Jaanch** button → `preview` (website ke number) ya `errors` (website ke shabd) → **Save** → `message` + entry number → "Photo lagao" (10 tak).
 - Jaanch ke baad koi box badla to Save phir band, jab tak dobara Jaanch na ho. Save dabate hi button band (ek hi tap); jawab tak "Save ho raha hai...".
 - Jawab na aaye (internet gaya, timeout): form waisa hi rakho, wahi save key; "Dobara bhejo" — wahi ek entry banegi. Kabhi naya key bana kar dobara mat bhejo.
-- `warning` aaye (same challan number): website ki line + purani entries dikhao; "Phir bhi save" chunne par `confirm_duplicate: true` aur dobara Jaanch.
+- `warning` aaye (same challan number, ya Trip ka Dohra bhaada `double_fare`): website ki line + purani entries dikhao; "Phir bhi save" chunne par `confirm_duplicate: true` aur dobara Jaanch.
+- **Draft (4.2):** network jaaye ya aadmi ruk jaaye to "Draft rakho": sirf bhare box, chune naam aur save key (`/version` → `drafts`). Draft kholne par Jaanch **dobara** zaroori, phir Save — wahi save key, to pehle ka khoya jawab bhi wahi ek entry deta hai.
+- Jaanch ka `mode`: `trial` = website ka save chala kar undo (figure ke saath); `checks_only` = Owner ne switch se sirf form ki jaanch rakhi — `preview` khaali, `note` dikhao, figure Save ke jawab me.
 - App koi rakam nahi jodta: total, GST, net, wallet me bachega — sab `preview` se. Box me sirf wahi jo aadmi likhe / chune.
 - **Photo:** camera ya gallery; bhejne se pehle chhoti (lambi taraf 1600 px, JPEG ~80); har photo ki progress; fail par "Dobara". 10 ke baad "Photo lagao" band.
 - **Checking:** list (`/checking`), tap par entry (`facts`, `lines`, `edits`, photos). Kholte hi `open`; Check button par 30 second ki ulti ginti.
-  Check se pehle confirm box. Flag / Reject par reason likhna zaroori. Apni entry (`own`) par koi button nahi. Faisle ke baad list taaza.
+  Check se pehle confirm box. Flag / Reject par reason likhna zaroori. Button sirf jab `can_decide: true` (list ke har card par bhi, 4.2) — apni entry, apni pehli Flag / Reject ki 2nd Opinion, final Rejected par nahi. Faisle ke baad list taaza.
+- Register ki row se khuli entry (`/entries/...`) me `read_only: true` = sirf dekhna (Checking ka haq nahi): koi button nahi.
 - Har `403`: pipeline ki `detail` line, koi button nahi. Har `401` / `451`: Darshan.

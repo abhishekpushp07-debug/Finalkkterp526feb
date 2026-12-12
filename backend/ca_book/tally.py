@@ -496,15 +496,17 @@ class Maker:
         """Pocket 7 / plan 10 Dec (Section 192): each slip's Salary TDS on the day its In Audit salary is first paid, an opposite Journal on the
         day that payment is reversed, and again on the next live In Audit payment (tds_events). An unpaid or cash-only slip has none."""
         import salary_tds
-        from rejected_rule import counting
+        from rejected_rule import counts
         if flag_state("SALARY_TDS_TALLY_V1") != "ENABLED":
             return []
         events, outside, part = await tds_events(self.cid, self.start, self.end)
         if not events and not outside and not part:
             return []
         sites = self.book.sites
-        query = counting({"company_id": self.cid, "is_deleted": {"$ne": True}, "id": {"$in": list(events) + list(outside) + list(part)},   # R-BUG-255: also a slip whose TDS was later removed
-                          **({"$or": [{"site_id": {"$in": sites}}, {"site_costs.site_id": {"$in": sites}}]} if sites else {})})
+        # Plan 12 Dec A2: a cancelled / rejected slip keeps the Journals already made from its payouts (a sent one and its reversal stay in
+        # the CA's history); only its 'not booked' explanations below need a slip that still counts.
+        query = {"company_id": self.cid, "is_deleted": {"$ne": True}, "id": {"$in": list(events) + list(outside) + list(part)},   # R-BUG-255: also a slip whose TDS was later removed
+                 **({"$or": [{"site_id": {"$in": sites}}, {"site_costs.site_id": {"$in": sites}}]} if sites else {})}
         out = []
         for s in await db.salary_slips.find(query, {**salary_tds.SLIP_FIELDS, "site_costs": 1}).to_list(None):
             number = f"STDS-{s['month']}-{s['id'].replace('-', '')[:12]}"   # one number per slip (two staff in a month never clash)
@@ -513,10 +515,10 @@ class Maker:
                 split = site_shares(paise(amount), s.get("site_costs"))
                 rows = [(sid, p / 100, f"-{sid}", f"-{i + 1}") for i, (sid, p) in enumerate(split)] if split else [(s.get("site_id"), amount, "", "")]
                 return [x for x in rows if not sites or x[0] in sites]
-            if s["id"] in outside and salary_tds.slip_tds(s) > 0:
+            if s["id"] in outside and counts(s) and salary_tds.slip_tds(s) > 0:
                 for _, amount, _, _ in shares(salary_tds.slip_tds(s)):
                     self.tds_outside[0], self.tds_outside[1] = self.tds_outside[0] + 1, self.tds_outside[1] + amount
-            if s["id"] in part:   # Pocket 3: bank + cash in one period: the cash part is only explained (moves no figure)
+            if s["id"] in part and counts(s):   # Pocket 3: bank + cash in one period: the cash part is only explained (moves no figure)
                 for _, amount, _, _ in shares(part[s["id"]]):
                     self.tds_cash_part[0], self.tds_cash_part[1] = self.tds_cash_part[0] + 1, money(self.tds_cash_part[1] + amount)
             for lane, cuts in (events.get(s["id"]) or {}).items():

@@ -21,6 +21,24 @@ async def party_bank_accounts(party_id: str, user: dict = Depends(get_current_us
     return {"party_id": party_id, "party_name": party.get("name", ""), "accounts": shown(accounts_of(party))}
 
 
+PICK_RIGHTS = ("masters.party.view", "finance.payment.create", "finance.payment.edit", "finance.bill.create", "finance.bill.edit",
+               "finance.salary.create", "finance.salary.edit")
+
+
+@router.get("/{party_id}/pay-accounts")
+async def party_pay_accounts(party_id: str, user: dict = Depends(get_current_user)):
+    """Plan 12 Dec A6: the account picker of the Payment / Bill / Salary forms follows that form's own right (not Party View) and shows
+    bank, IFSC and the last 4 digits only; the full number is on the saved entry's own detail."""
+    from checking_types import can
+    if not any(can(user, key) for key in PICK_RIGHTS):
+        raise HTTPException(403, "Payment, Bill ya Salary ka right chahiye")
+    party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, PARTY_FIELDS)
+    if not party:
+        raise HTTPException(404, "Party not found")
+    return {"party_id": party_id, "party_name": party.get("name", ""),
+            "accounts": [{**a, "account_no": f"••{str(a.get('account_no') or '')[-4:]}"} for a in shown(accounts_of(party))]}
+
+
 @router.post("/{party_id}/bank-accounts")
 async def add_party_bank_account(party_id: str, body: PartyBank, user: dict = Depends(require_permission("master_party"))):
     cid = user["company_id"]

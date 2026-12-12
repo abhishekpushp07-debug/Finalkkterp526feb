@@ -2,7 +2,7 @@
 
 Saare pate `/api/owner-app/v1` ke neeche hain. Har maang me `Authorization: Bearer <token>` jaata hai. Token `POST /phone/open` se milta hai (phone ki `device_key` + user ka PIN):
 poora tareeka `05-APP-RULES.md` ke section 3, 4, 5 me hai.
-Har number website ke apne address se, usi sign-in ke haq se, usi pal padha jaata hai — koi cache nahi. v4 se pipeline 7 entry bana sakta hai, unki photos laga sakta hai aur Checking kar sakta hai — sirf website ke apne save address se (§10-13).
+Har number website ke apne address se, usi sign-in ke haq se, usi pal padha jaata hai — koi cache nahi. v4 se pipeline 13 entry (4.2) bana sakta hai, unki photos laga sakta hai aur Checking kar sakta hai — sirf website ke apne save address se (§10-13).
 
 ## 1. Pate
 
@@ -29,7 +29,7 @@ Har number website ke apne address se, usi sign-in ke haq se, usi pal padha jaat
 | `POST /phone/open` | (bina token) `device_key` + 4-digit PIN → `token` (8 ghante tak) |
 | `POST /phone/unlink` | (bina token) `device_key` → phone Unlink |
 | `GET /alive` | Yeh sign-in abhi chal raha hai? Har minute ek baar. |
-| `GET /create` ... `POST /create/{type}` | Create: 7 entry ke form, Jaanch, Save (§11) |
+| `GET /create` ... `POST /create/{type}` | Create: 13 entry ke form, Jaanch, Save, Draft (§11) |
 | `/photos/...` | Entry ki photos (§12) |
 | `/checking/...` | Checking: list, entry, 30 second ghadi, Check / Flag / Reject (§13) |
 
@@ -164,9 +164,11 @@ Kuch reports me tiles hi tab hain (TDS Register ke "Tabs", Checking ke "All Pend
 | `403` | Is user ko yeh report / list nahi dikhti | `detail` dikhao; report ko suchi se hata do |
 | `403` + `detail` = `Unlinked` | Phone ab juda nahi | `device_key` mita do, Darshan (`05-APP-RULES.md` section 4) |
 | `404` | Aisi report / list nahi | `detail` dikhao |
+| `409` | Kaam ab nahi ho sakta (10 photo poori, export bahut bada, phone ki ginti poori) | `detail` dikhao; form / draft waisa hi rakho |
 | `423` | Company ka data abhi save ho raha hai | 2 second baad apne-aap dobara (3 baar tak), phir "Try again" |
 | `429` | Bahut jaldi-jaldi maang | `Retry-After` second ruk kar dobara; kuch mat dikhao |
 | `451` | Company lock hai (Emergency Lock). Body `{"detail": ""}` | Sirf Darshan; memory saaf; kuch mat dikhao (`05-APP-RULES.md` section 5) |
+| `503` | Abhi yeh kaam band hai (jaise Link code nahi bana) | `detail` + "Try again"; form / draft waisa hi |
 | `502` / `5xx` | Website ka address jawab nahi de paaya | "This report could not be read" + "Try again" |
 
 Har error me `{"detail": "..."}` hota hai. App wahi line dikhata hai aur "Try again" ka button; **aadha ya andaze ka number kabhi nahi**.
@@ -214,7 +216,7 @@ Universal Report website ka apna book-maker hai. Book pehle banti hai, phir chap
 
 ## 10. Padhna aur likhna (v4)
 
-Pipeline ke likhne wale pate sirf yeh hain: **Create** (7 entry, §11), unki **photos** (§12), **Checking** (§13) aur Universal Report ki book / file (§9).
+Pipeline ke likhne wale pate sirf yeh hain: **Create** (13 entry, §11), unki **photos** (§12), **Checking** (§13) aur Universal Report ki book / file (§9).
 Har save website ke apne save address se, usi aadmi ke haq aur usi ki sites ke saath hota hai; pipeline na koi hisaab lagata hai, na apna record rakhta hai.
 App se **edit, delete, cancel aur Settings nahi**: aisa koi pata hai hi nahi.
 
@@ -222,9 +224,11 @@ Phone ka `token` sirf is darwaze (`/api/owner-app/v1/...`) par chalta hai. Websi
 ("The app can only read reports"), chahe us user ko website par woh kaam karne ka haq ho. Darwaza bhi andar se sirf upar wale save address bula sakta hai;
 koi aur website save phone ke sign-in se ho hi nahi sakta ("The app cannot make this change; use the website").
 
-## 11. Create: 7 entry, website ke apne save se
+## 11. Create: 13 entry, website ke apne save se
 
-Kram (owner ka): Supplier Challan · Individual Bill (supplier nahi) · Payment · Daily Kharch · Govt Receipt / RA bill · P2 New Deal · P2 Receipt.
+Kram (owner ka): Supplier Challan · Individual Bill (supplier nahi) · Payment · Daily Kharch · Govt Receipt / RA bill · P2 New Deal · P2 Receipt ·
+Site Transfer · Labour entry (haazri) · Trip · Kiraya (istemal) · Fee entry · Other Income (aakhri chhe 4.2 me).
+Suchi me sirf woh jinke saare haq website par hain (Fee = Fee entry + Bill banana, website ka niyam).
 Har form ke box, list aur niyam: `07-CREATE.md` (apne-aap banti hai).
 
 | Pata | Kaam |
@@ -232,7 +236,7 @@ Har form ke box, list aur niyam: `07-CREATE.md` (apne-aap banti hai).
 | `GET /create` | Create button ki suchi: sirf woh types jinka is aadmi ko website par haq hai (`types[]`: `key`, `name`, `about`). Khaali suchi = Create button mat dikhao. |
 | `GET /create/{type}` | Form: `fields[]` (`key`, `label`, `kind`, `required`, `list` / `option` / `choices`, `when`, `default`, `about`, `columns`, `most`) aur `photos.most` = 10. |
 | `GET /create/{type}/options/{name}?box=value` | Form ki apni list (wallet, payment type, party ke bill, items, P2 deal ...). Jis box par list tiki hai (`party_id`, `site_id`) woh query me bhejo. Har item: `id`, `name` (+ kuch extra jaise `party_type`, `units`, `balance`). |
-| `POST /create/{type}/jaanch` `{"values": {...}}` | **Jaanch**: website ka apna save chalta hai aur usi pal poora wapas ho jaata hai (kuch save nahi hota, koi number nahi khata). Jawab `ok`, `errors[]`, `preview[]`, `warning`. |
+| `POST /create/{type}/jaanch` `{"values": {...}}` | **Jaanch**: website ka apna save chalta hai aur usi pal poora wapas ho jaata hai (kuch save nahi hota, koi number nahi khata). Jawab `ok`, `errors[]`, `preview[]`, `warning`, `mode`. |
 | `POST /create/{type}` `{"values": {...}}` + header `Idempotency-Key` | **Save**: `ok: true` + `entry` (`type`, `id`, `number`, `module`, `checking: "unchecked"`) + `message`; ya `ok: false` + `errors[]` / `warning`. |
 
 Box (`values`) ke niyam:
@@ -255,12 +259,25 @@ Jaanch aur Save:
    "This save key was already used for different values". Save ho gaya to naya form = naya key.
 6. `423` ("Company data is being saved right now" / "This save is still pending") = 2 second ruk kar wahi key se dobara. `403` = website par bhi haq nahi. `401` / `451` = Darshan.
 7. Nayi entry website ki Checking me **Unchecked** jaati hai; uski history me "App se" likha aata hai.
+8. Jaanch ka `mode` (4.2): `"trial"` = upar jaisa (website ka save chala kar wapas, `preview` me figure). `"checks_only"` = Owner ne website par
+   Settings → Android app → "Jaanch: sirf checks" chalu kiya hai: sirf form ki jaanch, `preview` khaali, `note` line dikhao; figure aur warning Save ke jawab me aate hain.
+9. Trip me isi gaadi ka isi din ka doosra bhaada: `warning` (`code: "double_fare"`), wahi `confirm_box` (`confirm_duplicate`), jaise challan number.
+
+### Draft (4.2) — form beech me chhodna
+
+`GET /version` ka `drafts`: `{ "most": 20, "days": 7, "save_key_days": 30, "jaanch_again": true }`.
+
+1. Draft = sirf bhare hue box (`values`), chune hue naamon ke `name` (dikhane ke liye) aur us form ki save key. Koi list, rakam, balance ya photo nahi.
+2. Phone ke band store (Keystore se band) me, zyada se zyada `most` (20). `days` (7) din se purana draft apne-aap mitao.
+3. Save `ok` par wahi draft turant mitao. Unlink (`403 Unlinked`), Emergency Lock (`451`) par saare draft mitao. Darshan par aur PIN ke bina draft kabhi na dikhe.
+4. Draft kholne par **Jaanch dobara** (`jaanch_again`), phir Save — **wahi save key**. Server key `save_key_days` (30) din se kam nahi rakhta, to pehle ka bheja hua
+   (jiska jawab nahi aaya tha) Save bhi wahi ek entry deta hai, doosri kabhi nahi.
 
 ## 12. Photos (entry ki, website ki apni photo jagah me)
 
 | Pata | Kaam |
 |---|---|
-| `GET /photos/{type}/{entry_id}` | `count`, `most` (10), `can_add`, `note`, `photos[]` (`id`, `name`, `size`, `type`, `added_at`, `by`, `thumb`, `original`) |
+| `GET /photos/{type}/{entry_id}` | `count`, `pdfs` (website par lage PDF, 10 me nahi gine jaate), `most` (10), `can_add`, `note`, `photos[]` (`id`, `name`, `size`, `type`, `added_at`, `by`, `thumb`, `original`) |
 | `POST /photos/{type}/{entry_id}` `{"file_name", "size", "content_type", "sha256"}` | Shuru: `upload_id`, `chunk_size`, `total_chunks`; ya `duplicate: true` (yahi photo pehle se hai) |
 | `PUT /photos/uploads/{upload_id}/{index}` (body = photo ke bytes, `Content-Type: application/octet-stream`) | Ek hissa: `index` 0 se; har hissa `chunk_size` tak (aakhri chhota) |
 | `POST /photos/uploads/{upload_id}/complete` | `photo` (`id`, `name`, `size`), `duplicate` |
@@ -270,20 +287,23 @@ Jaanch aur Save:
 2. Phone par pehle chhoti karo: lambi taraf 1600 px tak, JPEG quality ~80 (ek photo ~1 MB se kam). Sirf JPG / PNG / WebP.
 3. `sha256` = chhoti ki hui file ka (hex). Hissa fail ho to wahi hissa dobara; `complete` fail ho to `complete` dobara.
 4. Website par wahi photos usi entry me dikhti hain (wahi jagah, wahi haq).
+5. Jo file server ne mana ki (galat type, 10 poori, sha256 alag), uska koi tukda nahi bachta; app use dobara chhota karke ya chhod kar aage badhe.
+6. Checking ka haq (bina View ke): entry jab tak Unchecked / Flagged hai, uski saari photos sirf Checking ke pate se (§13). Faisle ke baad woh photos `403`.
 
 ## 13. Checking (website ki apni Checking)
 
 | Pata | Kaam |
 |---|---|
-| `GET /checking?type=&search=&page=1&limit=25` | Website ki waiting list, nayi pehle: `total`, `types[]` (`key`, `name`, `count`), `entries[]` (`module`, `id`, `type`, `number`, `date`, `site`, `party`, `amount`, `remarks`, `by`, `at`, `status`, `flag_reason`, `flagged_by`, `own`), `next` |
-| `GET /checking/{module}/{id}` | `facts[]` (label, value, kind), `lines[]`, `edits[]` (save ke baad ke badlav), `own`, `status`, `photos` (pata) |
+| `GET /checking?type=&search=&page=1&limit=25` | Website ki waiting list, nayi pehle: `total`, `types[]` (`key`, `name`, `count`), `entries[]` (`module`, `id`, `type`, `number`, `date`, `site`, `party`, `amount`, `remarks`, `by`, `at`, `status`, `flag_reason`, `flagged_by`, `own`, `can_decide`), `next` |
+| `GET /checking/{module}/{id}` | `facts[]` (label, value, kind), `lines[]`, `edits[]` (save ke baad ke badlav), `own`, `status`, `can_decide`, `read_only`, `photos` (pata) |
 | `POST /checking/{module}/{id}/open` `{"session_id": "..."}` | Review ki 30 second ghadi: `remaining_seconds`, `min_review_seconds` |
 | `POST /checking/{module}/{id}` `{"status": "checked" / "flagged" / "rejected", "reason": "...", "confirmed": true}` + `Idempotency-Key` | `ok`, `status`, `message`; ya `ok: false` + `errors[]` (website ke shabd), `wait: true` = ghadi baaki |
 | `GET /checking/{module}/{id}/photos` · `.../photos/{photo_id}/thumb` | Entry ki photos |
 
 1. Entry kholte hi `open` (har khule parde ka ek `session_id`). Check button par `remaining_seconds` ki ulti ginti; 0 par hi chalu.
 2. **Check** se pehle confirm box (`confirmed: true`). **Flag / Reject** me `reason` zaroori ("Please add a reason").
-3. `own: true` = is aadmi ki apni entry: Check / Flag / Reject button mat dikhao (website bhi mana karti hai, `403`).
+3. Button sirf jab `can_decide: true` (4.2: list ke har card par bhi). Website ka niyam: apni entry (`own`), apni hi pehli Flag / Reject ki 2nd Opinion, ya final Rejected = `false`.
+   Register ki row se khuli entry (`GET /entries/{module}/{id}`) me `read_only: true` = is aadmi ko Checking ka haq nahi: sirf dekhna, koi button nahi.
 4. Flag hui entry list me rehti hai (2nd Opinion): faisla doosra checker karta hai; website ke shabd jaise aaye waise dikhao.
 5. Home par Checking ki ginti = `GET /checking?limit=1` ka `total`.
 6. Faisla bhi save hai: naya `Idempotency-Key` har faisle ka; jawab na aaye to wahi key se dobara.

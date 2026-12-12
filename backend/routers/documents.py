@@ -33,6 +33,36 @@ def now():
     return datetime.now(timezone.utc)
 
 
+def held(files: list, phone: bool) -> list:
+    """R-BUG-321: the phone's own limit (`most`) counts photos only; PDFs are counted apart (the website's limit counts every file)."""
+    return [f for f in files if f.get("kind") != "pdf"] if phone else files
+
+
+def room(files: list, most: int, phone: bool) -> bool:
+    return len(held(files, phone)) < most and len(files) < PER_ENTRY
+
+
+def room_filter(most: int, phone: bool) -> dict:
+    """The same rule as one atomic database test (two phones uploading together never pass the limit)."""
+    if not phone:
+        return {f"attachments.{most - 1}": {"$exists": False}}
+    photos = {"$filter": {"input": {"$ifNull": ["$attachments", []]}, "cond": {"$ne": ["$$this.kind", "pdf"]}}}
+    return {f"attachments.{PER_ENTRY - 1}": {"$exists": False}, "$expr": {"$lt": [{"$size": photos}, most]}}
+
+
+async def drop_refused(user, file_id):
+    """R-BUG-320: a file that lost the last free place is erased from storage too, never left behind."""
+    meta = await db.uploaded_files.find_one_and_update({"id": file_id, "company_id": user["company_id"]}, {"$set": {"is_deleted": True, "erased_refused": True}},
+                                                       projection={"_id": 0, "driver": 1, "storage_path": 1, "thumb_path": 1})
+    for path in (meta or {}).get("storage_path"), (meta or {}).get("thumb_path"):
+        if path:
+            try:
+                await driver(meta["driver"]).erase(path)
+            except HTTPException:
+                import logging
+                logging.getLogger(__name__).warning("REFUSED_FILE_NOT_ERASED file=%s", file_id)
+
+
 @router.on_event("startup")
 async def document_indexes():
     await raw_db.uploaded_files.create_index([("company_id", 1), ("id", 1)], name="docs_identity")
@@ -92,9 +122,9 @@ async def start_upload(module: str, entity_id: str, body: UploadStart, user: dic
         if same:
             return {"duplicate": True, "file": same}
     most = body.most or PER_ENTRY
-    if len(files) >= most:
-        raise HTTPException(409, f"An entry can hold at most {most} files")
-    session = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "user_id": user["id"], "module": module, "most": most,
+    if not room(files, most, bool(body.most)):
+        raise HTTPException(409, f"An entry can hold at most {most} {'photos' if body.most else 'files'}")
+    session = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "user_id": user["id"], "module": module, "most": most, "phone": bool(body.most),
                "entity_id": entity_id, "file_name": body.file_name.strip()[:200], "size": body.size,
                "sha256": body.sha256, "chunk_size": CHUNK_BYTES, "total_chunks": -(-body.size // CHUNK_BYTES),
                "status": "open", "created_at": now().isoformat(), "expires_at": now() + timedelta(hours=24)}
@@ -199,24 +229,25 @@ async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)
         if session.get("sha256") and session["sha256"] != sha256:
             raise HTTPException(400, "File changed during upload — please retry")
         same = next((f for f in files_of(entity) if f.get("sha256") == sha256), None)
+        collection, most, phone = MODULES[session["module"]]["collection"], session.get("most") or PER_ENTRY, bool(session.get("phone"))
         if same:
             result = {"duplicate": True, "file": same}
+        elif not room(files_of(entity), most, phone):   # full already: nothing is stored
+            raise HTTPException(409, f"An entry can hold at most {most} {'photos' if phone else 'files'}")
         else:
             ref = await store(user, session, data, sha256, await tags_for(session["module"], entity, user["company_id"]))
-            collection, most = MODULES[session["module"]]["collection"], session.get("most") or PER_ENTRY
             # One atomic step: only attach if there is room and no file with the same fingerprint arrived meanwhile.
             pushed = await db[collection].update_one(
-                {"id": session["entity_id"], "company_id": user["company_id"],
-                 f"attachments.{most - 1}": {"$exists": False}, "attachments.sha256": {"$ne": sha256}},
+                {"id": session["entity_id"], "company_id": user["company_id"], **room_filter(most, phone), "attachments.sha256": {"$ne": sha256}},
                 {"$push": {"attachments": ref}})
             if pushed.matched_count:
                 result = {"duplicate": False, "file": ref}
             else:
-                await db.uploaded_files.update_one({"id": ref["id"], "company_id": user["company_id"]}, {"$set": {"is_deleted": True}})
+                await drop_refused(user, ref["id"])
                 latest = await load_entity(session["module"], session["entity_id"], user, "add")
                 same = next((f for f in files_of(latest) if f.get("sha256") == sha256), None)
                 if not same:
-                    raise HTTPException(409, f"An entry can hold at most {most} files")
+                    raise HTTPException(409, f"An entry can hold at most {most} {'photos' if phone else 'files'}")
                 result = {"duplicate": True, "file": same}
     except Exception:
         await raw_db.upload_sessions.update_one({"id": upload_id, "status": "finishing"}, {"$set": {"status": "open"}})

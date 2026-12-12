@@ -1,4 +1,4 @@
-"""Pipeline v4 Pocket 6: Create. The app shows one form code for 7 entry types; the pipeline gives each form's shape (fields, lists, what is
+"""Pipeline v4 Pocket 6: Create. The app shows one form code for 13 entry types; the pipeline gives each form's shape (fields, lists, what is
 required, the rules), checks it with the website form's own words, shows the website's own figures before saving ("Jaanch": the save runs
 through the website's own path and is undone), and saves through the website's own path with the app's save key (sent again = the same one
 entry). New entries go to Checking as Unchecked, like on the website; their history says "App se"."""
@@ -12,12 +12,26 @@ from business_commands.context import dry_runs
 
 from .inner import fail, reason
 from .kit import today
+from .phone import checks_only
+
 
 class Refuse(Exception):
     """A website form rule that needs the person's own lists (the party's type, the party's items): its words go back like any other."""
 
 
+class Warn(Exception):
+    """A website warning the person must see before saving (Trip's double fare): like the duplicate-challan warning, Save needs the tick."""
+
+    def __init__(self, code, message, matches=None):
+        super().__init__(message)
+        self.answer = {"ok": False, "errors": [], "preview": [], "warning": {"code": code, "message": message, "matches": matches or [],
+                                                                            "confirm_box": "confirm_duplicate"}}
+
+
 KEY = re.compile(r"^[A-Za-z0-9._:-]{8,100}$")
+# Plan 12 Dec D: a draft on the phone (typed values + picked names only, in the phone's key store) keeps its save key; the server keeps
+# every save key and its answer for good (never fewer than SAVE_KEY_DAYS), so a draft sent again days later = the same one entry.
+DRAFTS = {"most": 20, "days": 7, "save_key_days": 30, "jaanch_again": True}
 TYPES = {}
 
 
@@ -41,17 +55,23 @@ def can(user, right):
     return bool(user.get("is_owner") or user.get("is_super_admin") or right in user.get("permission_keys", []))
 
 
+def may(user, form):
+    """The website's own Create rights of this form (a Fee entry is itself a bill: Fee Register create + Bill create)."""
+    rights = form["right"] if isinstance(form["right"], (list, tuple)) else [form["right"]]
+    return all(can(user, right) for right in rights)
+
+
 def find(user, key):
     form = TYPES.get(key)
     if not form:
         raise HTTPException(404, "No such entry type")
-    if not can(user, form["right"]):
+    if not may(user, form):
         raise HTTPException(403, "Is tarah ki entry banane ka haq aapke paas website par nahi hai.")
     return form
 
 
 def public(form, user):
-    return {"key": form["key"], "name": form["name"], "about": form["about"], "website": form["website"], "available": can(user, form["right"]),
+    return {"key": form["key"], "name": form["name"], "about": form["about"], "website": form["website"], "available": may(user, form),
             "photos": {"most": 10, "module": form["module"]}, "fields": form["fields"]}
 
 
@@ -65,7 +85,7 @@ def option_names(form):
 
 def menu(user):
     """The Create button: only the types this person may make on the website (the app shows only `available`)."""
-    return [{"key": f["key"], "name": f["name"], "about": f["about"]} for f in TYPES.values() if can(user, f["right"])]
+    return [{"key": f["key"], "name": f["name"], "about": f["about"]} for f in TYPES.values() if may(user, f)]
 
 
 def shows(f, values):
@@ -154,9 +174,15 @@ def wrapped(app, path):
 async def jaanch(reader, user, key, values, raw=False):
     """The website's own figures and refusals for this entry, without saving it."""
     form = find(user, key)
-    body, errors, values = await prepare(reader, user, form, values)
+    try:
+        body, errors, values = await prepare(reader, user, form, values)
+    except Warn as warned:
+        return warned.answer
     if errors:
         return {"ok": False, "errors": errors, "preview": []}
+    if await checks_only(user["company_id"]):   # the Owner's switch: no trial save at all; the website's own checks run at Save
+        return {"ok": True, "errors": [], "warnings": [], "preview": [], "mode": "checks_only",
+                "note": "Sirf form ki jaanch hui. Website ke figure aur warning Save par aayenge."}
     if not wrapped(reader.app, form["path"]):
         raise HTTPException(503, "Jaanch is not available for this entry type")
     token = secrets.token_urlsafe(24)
@@ -171,8 +197,9 @@ async def jaanch(reader, user, key, values, raw=False):
     if not answer.get("dry_run"):   # never happens (wrapped() above); if it ever did, the entry was saved: say so, never hide it
         raise HTTPException(500, "Jaanch saved the entry instead of only checking it. Open the website and look at the newest entry.")
     saved = answer["saved"]
-    out = {"ok": True, "errors": [], "warnings": answer["result"].get("warnings") or [] if isinstance(answer["result"], dict) else [],
-           "preview": form["preview"](saved, values)}
+    result = answer["result"] if isinstance(answer["result"], dict) else {}
+    out = {"ok": True, "errors": [], "warnings": (form.get("warnings") or (lambda r: r.get("warnings")))(result) or [],
+           "preview": form["preview"](saved, values), "mode": "trial"}
     if raw:   # for the milaan proof only: what the website's save would write
         out["saved"] = saved
     return out
@@ -202,7 +229,10 @@ async def save(reader, user, key, values, save_key):
     form = find(user, key)
     if not save_key or not KEY.match(save_key):
         raise HTTPException(400, "Idempotency-Key header: one new key per filled form (8-100 letters / digits), sent again unchanged on a retry")
-    body, errors, values = await prepare(reader, user, form, values)
+    try:
+        body, errors, values = await prepare(reader, user, form, values)
+    except Warn as warned:
+        return {k: v for k, v in warned.answer.items() if k != "preview"}
     if errors:
         return {"ok": False, "errors": errors}
     response = await reader.write("POST", form["path"], body, key=f"app:{key}:{save_key}")

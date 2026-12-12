@@ -107,7 +107,7 @@ def book_reader(report_id):
         if rows:
             lines = [book_line(report_id, r) for r in rows]
             shown, page = ask.page(lines)
-            table = b.table(f"{title} ({len(rows)})", kit.cols(*columns), shown)
+            table = b.table(f"{title} ({page['total']})", kit.cols(*columns), shown)   # R-BUG-317: the count after the search box
             table["name"], table["page"] = "entries", page
             blocks.append(table)
         else:
@@ -127,10 +127,13 @@ def book_check(report_id):
         live = [r for r in rows if LIVE(r)]
         add = lambda key, pick=lambda r: True: kit.paise_sum([r for r in live if pick(r)], key) if live else 0  # noqa: E731
         out = [ch(f"{label}: pipeline = website", rk.shown(section, label), t[key]) for key, label, *_ in TILES[report_id]]
-        table = rk.table_of(section, "entries")
-        out.append(ch("Lines on the pipeline = lines on the website", table["page"]["total"] if table else 0, len(rows)))
+        table, fee = rk.table_of(section, "entries"), report_id == "register.fee"
+        lines = run.asks[report_id].searched([book_line(report_id, r) for r in rows])   # R-BUG-317: the rows the search box keeps
+        out.append(ch("Lines on the pipeline = lines on the website", table["page"]["total"] if table else 0, len(lines)))
         if table:
-            out.append(rk.rows_check("Entries", table, [book_line(report_id, r) for r in rows]))
+            out += [rk.rows_check("Entries", table, lines),
+                    rk.core_check("Entries", table, rows, [("no", lambda r: r.get("bill_no" if fee else "entry_no")), ("date", lambda r: r.get("bill_date" if fee else "entry_date")),
+                                                           ("amount", lambda r: r.get("grand_total" if fee else "total_amount"))])]
         if report_id == "register.fee":
             fee_live = [r for r in rows if r.get("checked_status") != "rejected"]
             out += [ch("Kul = every bill added (Rejected chhod kar)", kit.paise_sum(fee_live, "grand_total") if fee_live else 0, t["grand_total"]),
@@ -156,6 +159,7 @@ SALARY_VIEW = {
               ("advance_recovered", "Advance recovered"), ("net_payable", "Net payable"), ("paid_through_cutoff", "Paid"), ("residual_due", "Due"), ("ctc", "CTC"),
               ("paid_count", "Paid slips", "count"), ("partial_count", "Partial slips", "count"), ("unpaid_count", "Unpaid slips", "count")],
     "tables": ["salary_slips"], "titles": {"salary_slips": "Every payslip"},
+    "links": {"salary_slips": lambda r: rk.entry_link("salary_slips", r.get("source_id"), f"{r.get('staff_name') or ''} {r.get('month') or ''}".strip())},   # R-BUG-311
     "columns": {"salary_slips": [
         c("month", "Month"), c("staff_name", "Staff"), c("designation", "Designation"), c("sites", "Sites"), c("earnings", "Earnings", get=lambda r: parts(r.get("earnings"))),
         c("employee_deduction_components", "Deductions", get=lambda r: parts(r.get("employee_deduction_components"))), *SLIP_MONEY,
@@ -173,21 +177,17 @@ def salary_params(ask):
             "date_from": ask["date_from"], "date_to": ask["date_to"]}
 
 
-async def payout_params(ask) -> dict:
-    """The payouts of the payslips' staff: a staff search / designation picks the staff (the website's staff list), never a payment-number search."""
-    params = {"month": ask["month"], "sites": ask["site"], "date_from": ask["date_from"], "date_to": ask["date_to"]}
-    if not (ask["search"] or ask["designation"]):
-        return params
-    staff = (await ask.reader.get(f"{rk.DR}/filter-options/staff")).get("staff") or []
-    word, role = (ask["search"] or "").strip().lower(), (ask["designation"] or "").strip().lower()
-    ids = [s["id"] for s in staff if word in (s.get("name") or "").lower() and (not role or role == (s.get("designation") or "").strip().lower())]
-    return {**params, "staff_ids": ",".join(ids) or "none"}
+def payout_params(ask) -> dict:
+    """The payouts of the payslips' staff: a staff search / designation is matched on each payslip (name and designation at payroll time,
+    inactive staff too), by the website's own Salary Payments list; never a payment-number search (R-BUG-310 / 322 / 323)."""
+    return {"month": ask["month"], "sites": ask["site"], "date_from": ask["date_from"], "date_to": ask["date_to"],
+            "designation": ask["designation"], "staff_search": ask["search"]}
 
 
 async def payouts(ask):
     """The payout cards, when this person may open Detailed Reports (the website asks that right for them)."""
     try:
-        return await rk.cards(ask, PAYOUTS, await payout_params(ask), own=ask["table"] == "payouts")
+        return await rk.cards(ask, PAYOUTS, payout_params(ask), own=ask["table"] == "payouts")
     except HTTPException as error:
         if error.status_code == 403:
             return None, None
@@ -223,7 +223,7 @@ async def check_salary(run, reader: object, query: dict | None = None):
     out = rk.view_check(section, data, SALARY_VIEW)
     s = data["sections"]["summary"]
     out.append(kit.checked("Net payable − Paid = Due", round(s["net_payable"] - s["paid_through_cutoff"], 2), s["residual_due"]))
-    params = await payout_params(ask)
+    params = payout_params(ask)
     got = await reader.maybe(PAYOUTS, {**params, "page": 1, "limit": 1})
     if got is not None:
         _, rows = await rk.every_card(reader, PAYOUTS, params)
@@ -233,7 +233,8 @@ async def check_salary(run, reader: object, query: dict | None = None):
                 kit.checked("Payout total = every payout added (Rejected chhod kar)", kit.paise_sum(live, "amount") if live else 0, got["summary"]["total_amount"]),
                 kit.checked("Payouts on the pipeline = payouts on the website", table["page"]["total"] if table else 0, len(rows))]
         if table:
-            out.append(rk.rows_check("Salary payments", table, [rk.card_line("salary-payments", r) for r in rows]))
+            out += [rk.rows_check("Salary payments", table, [rk.card_line("salary-payments", r) for r in rows]),
+                    rk.core_check("Salary payments", table, rows, [("amount", rk.card_money("salary-payments"))])]
     return out
 
 
