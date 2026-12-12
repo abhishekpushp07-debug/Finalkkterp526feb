@@ -12,8 +12,10 @@ Har chalu loan ki aaj ki sthiti: principal, outstanding, interest bana / dena ba
 Dekhna ki kul kitna loan baaki hai aur kis loan ka interest dena hai.
 
 ## 4. Screenshots
-![laptop](../shots/company-insights.loans-laptop.jpg)
-![phone](../shots/company-insights.loans-phone.jpg)
+![website laptop](../shots/company-insights.loans-laptop.jpg)
+![website phone](../shots/company-insights.loans-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/company-insights.loans.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Yeh aaj ki sthiti hai, period ki nahi. Upar ke 3 tile popup ke apne jod hain. List wahi hai jo tap kiye gaye card ke saath aati hai.

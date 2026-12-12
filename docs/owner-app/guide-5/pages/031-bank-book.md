@@ -12,8 +12,10 @@ Ek bank account ki kitaab: opening, har aana (Money in), har jaana (Money out), 
 Bank ka balance aur us tak pahunchne wali har entry dekhna.
 
 ## 4. Screenshots
-![laptop](../shots/bank-book-laptop.jpg)
-![phone](../shots/bank-book-phone.jpg)
+![website laptop](../shots/bank-book-laptop.jpg)
+![website phone](../shots/bank-book-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/bank-book.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Opening + Money in − Money out = Closing. Minus wali line = reversal / refund. Cash ki entries is book me nahi hain. Site-limited user ko sirf apni sites ki entries dikhti hain; tab 'Closing balance' ki jagah 'Net (your sites)' likha aata hai (bank ka balance nahi).
@@ -33,7 +35,7 @@ Bank ka balance aur us tak pahunchne wali har entry dekhna.
 - **Filter: To** — Khaali = aaj.
 
 ## 6. Example
-> Test company ST7301 · period 01 Jan 2026 to 12 Dec 2026 · Bank account: S4T19358 Bank
+> Test company ST7301 · period 01 Jan 2026 to 13 Dec 2026 · Bank account: S4T19358 Bank
 > Owner Home → 'Bank Book' kholta hai (pipeline `GET /api/owner-app/v1/reports/bank-book`?bank=655a7ef4-1c96-4f8e-9ea6-37d462d5d757).
 > Screen par: Closing balance = −₹78,51,606.68 · Opening balance = ₹0.00 · Opening added in period = ₹0.00 · Money in = ₹65,67,847.50 · Money out = ₹1,44,19,454.18 · Entries = 2,185
 > Table 'Bank book — every entry with running balance (minus rows = reversals / refunds) (2185)' ki pehli line: Date 2026-09-10, Bank S4T19358 Bank, Entry Payment, Ref / doc no. PAY01441/2026-27, Party TEST A3 rec fe7dd
@@ -76,7 +78,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Bank Book' sahi jagah (#31) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Jan 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Jan 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Bank account' (`bank`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

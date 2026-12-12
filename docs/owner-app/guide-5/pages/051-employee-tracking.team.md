@@ -12,15 +12,17 @@ Chune hue period me har employee: kul samay, average / din, aaj, laal din (kam +
 Poore hafte / mahine me team ka haal; kaun baar-baar kam raha.
 
 ## 4. Screenshots
-![laptop](../shots/employee-tracking.team-laptop.jpg)
-![phone](../shots/employee-tracking.team-phone.jpg)
+![website laptop](../shots/employee-tracking.team-laptop.jpg)
+![website phone](../shots/employee-tracking.team-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/employee-tracking.team.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Laal din = 7 ghante se kam din + absent din (Sunday aur chalta hua din nahi ginte). Tiles server ka jod hain (search se nahi badalte).
 - **Employees** — Screen ka figure · ST7301: 5
-- **Laal din** — 3 din 7 ghante se kam · 13 din absent · ST7301: 16
-- **Alert wale employees** — Screen ka figure · ST7301: 4
-- **Checking decisions** — Screen ka figure · ST7301: 567
+- **Laal din** — 3 din 7 ghante se kam · 18 din absent · ST7301: 21
+- **Alert wale employees** — Screen ka figure · ST7301: 5
+- **Checking decisions** — Screen ka figure · ST7301: 564
 - **Edits · Photos** — Kitni entries banayi/badli · kitni photo lagayi/hatayi · ST7301: 104 · 40
 - **Table: 5 employees** — Columns: Employee, Designation · phone, Kul samay, Avg / din, Aaj, Laal din, Kam · absent, Checks, Edits, Photos
 - **Filter: Period** — Website ke period button. Tareekh likhne par yeh nahi lagta. Khaali = Pichhle 7 din.
@@ -28,21 +30,21 @@ Poore hafte / mahine me team ka haal; kaun baar-baar kam raha.
 - **Filter: Employee dhoondhiye** — Naam, designation ya phone se.
 
 ## 6. Example
-> Test company ST7301 · period 06 Dec 2026 to 12 Dec 2026
+> Test company ST7301 · period 07 Dec 2026 to 13 Dec 2026
 > Owner Home → 'Employee Tracking · Sab employees' kholta hai (pipeline `GET /api/owner-app/v1/reports/employee-tracking.team`).
-> Screen par: Employees = 5 · Laal din = 16 · Alert wale employees = 4 · Checking decisions = 567 · Edits · Photos = 104 · 40
-> Table '5 employees' ki pehli line: Employee S1 Site Supervisor, Designation · phone Site Supervisor · ••••7302, Kul samay 2m, Avg / din 0m, Aaj 0m
+> Screen par: Employees = 5 · Laal din = 21 · Alert wale employees = 5 · Checking decisions = 564 · Edits · Photos = 104 · 40
+> Table '5 employees' ki pehli line: Employee S1 Site Supervisor, Designation · phone Site Supervisor · ••••7302, Kul samay 1m, Avg / din 0m, Aaj 0m
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
 
 **5 employees** (ST7301, pehli 5 of 5 rows)
 
 | Employee | Designation · phone | Kul samay | Avg / din | Aaj | Laal din |
 |---|---|---|---|---|---|
-| S1 Site Supervisor | Site Supervisor · ••••7302 | 2m | 0m | 0m | 5 |
-| Step Checker | Employee · ••••7303 | 0m | 0m | 0m | 5 |
-| Step Checker Two | Employee · ••••7304 | 0m | 0m | 0m | 5 |
-| TEST v41 Create Only | Employee · ••••7341 | 0m | 0m | 0m | 1 |
-| TEST v42 Create Only Six | Employee · ••••7342 | 0m | 0m | 0m | 0 |
+| S1 Site Supervisor | Site Supervisor · ••••7302 | 1m | 0m | 0m | 6 |
+| Step Checker | Employee · ••••7303 | 0m | 0m | 0m | 6 |
+| Step Checker Two | Employee · ••••7304 | 0m | 0m | 0m | 6 |
+| TEST v41 Create Only | Employee · ••••7341 | 0m | 0m | 0m | 2 |
+| TEST v42 Create Only Six | Employee · ••••7342 | 0m | 0m | 0m | 1 |
 
 ### Filter parity (website ↔ app)
 | Website filter | App key | Kind | List | Choices | Default | Zaroori | Matlab |
@@ -75,7 +77,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Employee Tracking · Sab employees' sahi jagah (#51) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '06 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '07 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Period' (`preset`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

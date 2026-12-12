@@ -144,6 +144,14 @@
   "phase_name": "App Phase 0 · Gold (reports & books)"
  },
  {
+  "path": "/market-rates",
+  "screen": "MarketRatesPage",
+  "menu": "P2 → Rate Intelligence",
+  "right": "",
+  "phase": 0,
+  "phase_name": "App Phase 0 · Gold (reports & books)"
+ },
+ {
   "path": "/outstanding/payables",
   "screen": "OutstandingPayablesPage",
   "menu": "Menu → Payables",
@@ -563,14 +571,6 @@
   "path": "/kiraya-register",
   "screen": "KirayaRegisterPage",
   "menu": "Menu → Kiraya Register",
-  "right": "",
-  "phase": 2,
-  "phase_name": "App Phase 2 · Challan & Bill"
- },
- {
-  "path": "/market-rates",
-  "screen": "MarketRatesPage",
-  "menu": "P2 → Rate Intelligence",
   "right": "",
   "phase": 2,
   "phase_name": "App Phase 2 · Challan & Bill"

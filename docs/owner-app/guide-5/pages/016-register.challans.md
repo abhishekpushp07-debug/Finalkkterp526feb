@@ -12,8 +12,10 @@ Supplier ka har challan: kitne ka bill bana, kitna bill banna baaki.
 Supplier ka har challan: kitne ka bill bana, kitna bill banna baaki.
 
 ## 4. Screenshots
-![laptop](../shots/register.challans-laptop.jpg)
-![phone](../shots/register.challans-phone.jpg)
+![website laptop](../shots/register.challans-laptop.jpg)
+![website phone](../shots/register.challans-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.challans.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Total Amount = Challan value. Internal transfer challan list me hai, total me nahi.
@@ -38,7 +40,7 @@ Supplier ka har challan: kitne ka bill bana, kitna bill banna baaki.
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: Sab; Checking: Sab; Individuals: Sab; Challan status: Sab
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: Sab; Checking: Sab; Individuals: Sab; Challan status: Sab
 > Owner Home → 'Supplier Challan Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.challans`).
 > Screen par: Count = 368 · Total Amount = ₹77,82,563.02 · Unchecked = 262 · Challan value = ₹77,82,563.02 · Billed = ₹77,51,882.07 · To bill = ₹30,680.95
 > Table 'Supplier Challan Register (368)' ki pehli line: Number CH00377/2026-27, Date 2026-12-08, Party Internal transfer, Site S1 Site 230741, Type —
@@ -87,7 +89,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Supplier Challan Register' sahi jagah (#16) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

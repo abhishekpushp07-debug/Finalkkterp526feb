@@ -10,19 +10,11 @@ from . import content as C
 from .inventory import PHASE_NAMES
 
 ROOT = Path("/app/docs/owner-app/guide-5")
-DATA, SHOTS, PAGES = ROOT / "data", ROOT / "shots", ROOT / "pages"
+DATA, SHOTS, PAGES, LOOKS = ROOT / "data", ROOT / "shots", ROOT / "pages", ROOT / "looks"
+LOOK_WORDS = "App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi)"
 FRONT_SRC = Path("/app/frontend/src")
 PDF = ROOT / "DHARM-GUIDE-5.0.pdf"
-PENDING = [  # website reports not yet in the phone pipeline: Phase 0 is accepted only after these are added (pocket 0b)
-    ("outstanding-payables", "Outstanding Payables", "/outstanding/payables"), ("outstanding-receivables", "Outstanding Receivables", "/outstanding/receivables"),
-    ("expense-reports", "Expense Reports", "/reports/expenses"), ("inventory-reports", "Inventory Reports", "/reports/inventory"),
-    ("site-transfer-reports", "Site Transfer Reports", "/reports/site-transfers"), ("category-kharch", "Category Kharch Report", "/category-kharch-report"),
-    ("material-rates", "Material Rates", "/insights/material-rates"), ("low-stock", "Low Stock Alert", "/insights/low-stock"),
-    ("stock-table", "Stock Table", "/insights/stock-table"), ("fd-bg-reports", "FD & BG Reports", "/reports/fd-bg"),
-    ("salary-reports", "Salary Reports S02–CTC03", "/salary/reports"), ("wallet-ledger", "Wallet ledger", "/roznamcha/ledger/:walletId"),
-    ("staff-ledger", "Staff ledger", "/salary/ledger"), ("owner-alerts", "Owner Alerts", "/owner-alerts"), ("roznamcha-reports", "Roznamcha Reports", "/reports/roznamcha"),
-    ("full-reports", "Full Reports (60)", "/reports/advanced"), ("audit-trail", "Audit Trail", "/audit-trail"),
-    ("detailed-reports", "Detailed Reports", "/reports/detailed"), ("audit-book", "Audit (CA)", "/audit-book")]
+PENDING = []   # 5.0.1: all 19 website reports that were missing are in the pipeline now (pocket 0b done)
 
 
 def esc(x):
@@ -61,6 +53,25 @@ def show(value, kind):
 
 def shots(slug):
     return [(tag, f"shots/{slug}-{tag}.jpg") for tag in ("laptop", "phone") if (SHOTS / f"{slug}-{tag}.jpg").exists()]
+
+
+def look(slug):
+    return f"looks/{slug}.jpg" if (LOOKS / f"{slug}.jpg").exists() else None
+
+
+def family_part(p):
+    """A report family page: every report of the family, its own filters, and what it gave in the test company."""
+    rows = p.get("member_rows") or []
+    ok = len([r for r in rows if r["check"]])
+    none = len([r for r in rows if r["nothing"]])
+    refused = [r for r in rows if r["status"] == 400]
+    table = {"title": f"Is family ki {len(rows)} reports", "head": ["App report id", "Report", "Section", "Apne filters", "ST7301"],
+             "rows": [[r["id"], r["name"], r["section"] or "—", ", ".join(r["filters"]) or "—",
+                       "OK" if r["check"] else ("filter zaroori: " + ", ".join(r["required"])) if r["status"] == 400 and r["required"] else
+                       "data nahi" if r["nothing"] else f"{r['status']}"] for r in rows], "count": len(rows)}
+    words = (f"{len(rows)} reports · Report check OK {ok}" + (f" · test data nahi {none}" if none else "") +
+             (f" · bina zaroori filter mana {len(refused)} (website bhi pehle maangti hai)" if refused else ""))
+    return table, words, [r for r in rows if r["status"] not in (200, 400)]
 
 
 def menu_of(path, inventory):
@@ -120,6 +131,14 @@ def report_page(p, inventory):
     hidden = [f["key"] for f in spec.get("filters") or [] if f.get("hidden")]
     check = live.get("check") or {}
     verdict = "OK" if check.get("ok") else ("Test company me data nahi (nothing_to_compare)" if check.get("nothing_to_compare") else "—")
+    family = family_part(p) if p.get("members") else None
+    if family:
+        fam_table, fam_words, broken = family
+        verdict = "OK" if not broken else f"{len(broken)} report nahi khuli"
+        example["lines"].insert(1, fam_words)
+        example["family"] = fam_table
+        defs.insert(0, ("Ek screen, kai reports", "App ek hi report screen banata hai; upar report chuno (id `" + p["members"][0].split(".")[0] +
+                        ".*`), phir wahi tiles / tables / footers draw karo jo pipeline bhejta hai. Har report ke apne filters neeche table me."))
     rights = ", ".join(f"`{r}`" for r in spec.get("rights") or []) or "website ka apna niyam"
     rules = [f"Kaun dekh sakta hai: Owner / Super Admin, ya right {rights}. Right nahi = Home par line `available: false` (app line nahi dikhata).",
              "Mana: `403 This report is not in your access.` (website ki apni line saath). Site-limited user ko company-wide report nahi.",
@@ -135,16 +154,20 @@ def report_page(p, inventory):
                  *[f"Level '{lv}' tap se khulta hai." for lv in levels],
                  f"Report check: {verdict}.", "Bina right wala user: line nahi dikhti; seedha call = 403.",
                  "Emergency Lock par har call 451 → sirf Darshan, koi figure nahi; Unlink par 401.", *(["PDF / Excel website jaisi file deta hai."] if spec.get("files") else [])]
-    return {"slug": p["slug"], "phase": 0, "n": p["n"], "title": p["name"], "group": p["group"], "where": where, "mission": spec.get("meaning") or "",
-            "intention": spec.get("intent") or "", "shots": shots(p["slug"]), "defs": defs, "example": example, "parity": parity, "hidden": hidden,
+    if family:
+        checklist.insert(1, f"Report chunne ki list me {len(p['members'])} reports, website ke kram me; har ek website jaise figures ke saath khulti hai.")
+    return {"slug": p["slug"], "phase": 0, "n": p["n"], "title": p["name"], "group": p["group"], "where": where,
+            "mission": (spec.get("meaning") or "") if not family else f"Website ki '{p['name']}' screen ki har report phone par, wahi figures ke saath.",
+            "intention": spec.get("intent") or "", "shots": shots(p["slug"]), "look": look(p["slug"]), "defs": defs, "example": example, "parity": parity, "hidden": hidden,
             "levels": levels, "children": children, "check": verdict, "seconds": live.get("seconds"), "rules": rules, "checklist": checklist,
-            "api": [f"GET /api/owner-app/v1/reports/{p['report']}", f"GET /api/owner-app/v1/check/{p['report']}"]}
+            "api": [f"GET /api/owner-app/v1/reports/{p['report'] if not family else p['members'][0].split('.')[0] + '.<report>'}",
+                    f"GET /api/owner-app/v1/check/{p['report'] if not family else p['members'][0].split('.')[0] + '.<report>'}"]}
 
 
 def pending_page(slug, name, path, inventory):
     return {"slug": f"pending-{slug}", "phase": 0, "title": name, "group": "Aur reports (pipeline banega — pocket 0b)",
             "where": f"{menu_of(path, inventory) or 'Reports'} · `{path}`", "mission": "Website ki yeh report Phase 0 me app me aayegi.",
-            "intention": "Website jaisa hi: wahi filters, wahi figures, wahi levels.", "shots": shots(f"pending-{slug}"), "defs": [],
+            "intention": "Website jaisa hi: wahi filters, wahi figures, wahi levels.", "shots": shots(f"pending-{slug}"), "look": None, "defs": [],
             "example": {"lines": ["Pipeline me abhi nahi: App Agent isko tab banaye jab yeh page 'Ready' ho (guide 5.x)."]},
             "parity": [], "hidden": [], "levels": [], "children": [], "check": "Pipeline pending",
             "rules": ["App Agent abhi na banaye. Pipeline aane par is page me poora parity table, example aur checklist judega."],
@@ -187,6 +210,7 @@ def master_page(m, sample, limited):
                  "Global History me 'App se'.", "Emergency Lock par har call 451 (sirf Darshan); Unlink par 401."]
     return {"slug": f"master-{m['key']}", "phase": 1, "title": m["name"], "group": f"Masters · step {m['step'] or '—'}",
             "where": f"{m['website_place']} · `{m['website'].split(' ')[0]}`", "mission": need, "intention": intent, "shots": shots(f"master-{m['key']}"),
+            "look": look(f"master-{m['key']}"),
             "defs": defs, "example": example, "parity": [{"website": f, "app": f, "kind": "filter", "list": "—", "default": None, "choices": "—",
                                                            "required": False, "about": "website list ka apna filter"} for f in m["filters"]] +
             ([{"website": "Search", "app": "q", "kind": "text", "list": "—", "default": None, "choices": "—", "required": False, "about": "naam / code"}] if m["search"] else []),
@@ -216,19 +240,20 @@ def score(reports, masters_n, inventory):
     built = len([r for r in reports if r["phase"] == 0 and r["check"] != "Pipeline pending"])
     ok = len([r for r in reports if r["check"] == "OK"])
     none = len([r for r in reports if "nothing_to_compare" in r["check"]])
-    full = len([r for r in reports if r["shots"] and len(r["shots"]) == 2])
+    full = len([r for r in reports if r["shots"] and len(r["shots"]) == 2 and r.get("look")])
     times = sorted(r["seconds"] for r in reports if r.get("seconds") is not None) or [0]
     speed = (round(times[len(times) // 2], 2), round(times[-1], 2))
     measured = {"inventory": (100, f"{len(inventory)} / {len(inventory)} screens placed"),
-                "reports": (round(100 * built / (built + len(PENDING))), f"{built} pages built, {len(PENDING)} website reports pending (pocket 0b)"),
-                "parity": (95, "every pipeline filter mapped 1:1 to its website label; website-API cross-check run; 2 gaps closed (Real Stock Items, Ledger Newest first)"),
+                "reports": (round(100 * built / (built + len(PENDING))), f"{built} pages built, {len(PENDING)} website reports pending; "
+                                                                        f"{C.REPORT_COUNT} pipeline reports behind them, each with its Report check"),
+                "parity": (95, "every pipeline filter mapped 1:1 to its website label; website-API cross-check run; 3 gaps closed (Real Stock Items, Ledger Newest first, Real Stock exact item: never a same-name item)"),
                 "checks": (100, f"{ok} OK, 0 failed; {none} had no test data"), "levels": (95, "every level opens via `open` links"),
                 "masters": (95, f"{masters_n} masters, tested end-to-end"), "rights": (95, "`can` from the website's route rights; server refuses too"),
                 "refusals": (95, "website's own lines passed through"), "isolation": (95, "inner call as the person; earlier sweeps 0 leaks"),
                 "retry": (95, "save key tested (masters + 13 forms)"), "conflict": (95, "stamp tested (409)"), "history": (95, "via app tested"),
                 "checking": (95, "13 forms → Unchecked; maker cannot check"), "lock": (95, "451 (blank) on every call while locked; 401 after Unlink"), "session": (95, "8 h, PIN, Darshan"),
                 "speed": (80, f"report answers on the server: median {speed[0]} s, slowest {speed[1]} s; slow-4G phone first open not measured yet (app not built)"), "privacy": (95, "no PIN / code / real data; account ••••last4"),
-                "clarity": (round(100 * full / max(len(reports), 1)), f"{full} / {len(reports)} pages with phone + laptop screenshots"),
+                "clarity": (round(100 * full / max(len(reports), 1)), f"{full} / {len(reports)} pages with website phone + laptop screenshots and an app-look picture"),
                 "testability": (95, "a checklist on every page"), "store": (20, "Play Store pack comes in the last build phase")}
     return [(name, about, *measured[key]) for name, about, key in C.SCORE]
 
@@ -249,8 +274,10 @@ def html_table(tb):
 
 def md_page(pg):
     out = [f"# {pg['title']}", "", f"_{PHASE_NAMES[pg['phase']]} · {pg['group']}_", "", "## 1. Kahan hai", pg["where"], "", "## 2. Mission", pg["mission"], "",
-           "## 3. Intention", pg["intention"], "", "## 4. Screenshots", *[f"![{t}](../{s})" for t, s in pg["shots"]], "", "## 5. Definitions",
-           *[f"- **{a}** — {b}" for a, b in pg["defs"]], "", "## 6. Example", *[f"> {x}" for x in pg["example"]["lines"]], "", *md_table(pg["example"].get("table"))]
+           "## 3. Intention", pg["intention"], "", "## 4. Screenshots", *[f"![website {t}](../{s})" for t, s in pg["shots"]],
+           *([f"**{LOOK_WORDS}:**", f"![app look](../{pg['look']})"] if pg.get("look") else []), "", "## 5. Definitions",
+           *[f"- **{a}** — {b}" for a, b in pg["defs"]], "", "## 6. Example", *[f"> {x}" for x in pg["example"]["lines"]], "", *md_table(pg["example"].get("table")),
+           *md_table(pg["example"].get("family"))]
     if pg["parity"]:
         out += ["### Filter parity (website ↔ app)", "| Website filter | App key | Kind | List | Choices | Default | Zaroori | Matlab |", "|---|---|---|---|---|---|---|---|",
                 *[f"| {x['website']} | `{x['app']}` | {x['kind']} | {x['list']} | {x['choices']} | {x['default'] if x['default'] is not None else '—'} | {'Haan' if x['required'] else '—'} | {x['about']} |"
@@ -278,8 +305,11 @@ h3 { font-size: 10.5pt; margin: 12px 0 4px; text-transform: uppercase; letter-sp
 .where { background: #f5f5f4; border-left: 4px solid var(--phase); padding: 6px 10px; border-radius: 6px; font-size: 9.5pt; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .shots { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0; }
-.shots .laptop { width: 74%; border: 1px solid #d6d3d1; border-radius: 8px; }
-.shots .phone { width: 24%; border: 6px solid #1c1917; border-radius: 16px; }
+.shots figure { margin: 0; } .shots figcaption { font-size: 7.5pt; color: #57534e; text-align: center; margin-top: 2px; font-weight: 600; }
+.shots img { width: 100%; display: block; }
+.shots .laptop { width: 56%; } .shots .laptop img { border: 1px solid #d6d3d1; border-radius: 8px; }
+.shots .phone, .shots .look { width: 20%; } .shots .phone img { border: 5px solid #1c1917; border-radius: 14px; }
+.shots .look img { border: 5px solid var(--phase); border-radius: 14px; }
 dl { display: grid; grid-template-columns: 30% 70%; gap: 2px 10px; margin: 0; font-size: 9pt; } dt { font-weight: 600; } dd { margin: 0; color: #44403c; }
 .example { background: color-mix(in srgb, var(--phase) 9%, white); border: 1.5px solid var(--phase); border-radius: 12px; padding: 8px 12px; font-size: 9.5pt; }
 .example p { margin: 2px 0; } .example .tag { font-weight: 800; color: var(--phase); text-transform: uppercase; font-size: 8pt; letter-spacing: .1em; }
@@ -299,7 +329,10 @@ ul.check { list-style: none; margin-left: 0; } ul.check li::before { content: '�
 
 
 def html_page(pg, color):
-    shots_html = "".join(f'<img class="{t}" src="{esc(s)}">' for t, s in pg["shots"]) or "<p><i>Screenshot is build me nahi bana.</i></p>"
+    caption = {"laptop": "Website · laptop", "phone": "Website · phone"}
+    shots_html = "".join(f'<figure class="{t}"><img src="{esc(s)}"><figcaption>{caption[t]}</figcaption></figure>' for t, s in pg["shots"]) or "<p><i>Screenshot is build me nahi bana.</i></p>"
+    if pg.get("look"):
+        shots_html += f'<figure class="look"><img src="{esc(pg["look"])}"><figcaption>App look · aisa banana hai</figcaption></figure>'
     defs = "".join(f"<dt>{esc(a)}</dt><dd>{rich(b)}</dd>" for a, b in pg["defs"]) or "<dt>—</dt><dd>Pipeline aane par.</dd>"
     parity = ""
     if pg["parity"]:
@@ -313,9 +346,9 @@ def html_page(pg, color):
 <h1>{esc(pg['title'])}</h1>
 <h3>1 · Kahan hai</h3><div class="where">{rich(pg['where'])}</div>
 <div class="two"><div><h3>2 · Mission</h3><p>{esc(pg['mission'])}</p></div><div><h3>3 · Intention</h3><p>{esc(pg['intention'])}</p></div></div>
-<h3>4 · Screenshots (ST7301 · laptop + phone)</h3><div class="shots">{shots_html}</div>
+<h3>4 · Screenshots (ST7301 · website laptop + phone · app look)</h3><div class="shots">{shots_html}</div>
 <h3>5 · Definitions</h3><dl>{defs}</dl>
-<h3>6 · Example</h3><div class="example"><div class="tag">Example · test company</div>{''.join(f'<p>{rich(x)}</p>' for x in pg['example']['lines'])}{html_table(pg['example'].get('table'))}</div>
+<h3>6 · Example</h3><div class="example"><div class="tag">Example · test company</div>{''.join(f'<p>{rich(x)}</p>' for x in pg['example']['lines'])}{html_table(pg['example'].get('table'))}{html_table(pg['example'].get('family'))}</div>
 {parity}{levels}<p><span class="chip">Report check: {esc(pg['check'])}</span></p>
 <h3>7 · Rules</h3><ul>{''.join(f'<li>{rich(r)}</li>' for r in pg['rules'])}</ul>
 <h3>Pipeline</h3><ul>{''.join(f'<li><code>{esc(a)}</code></li>' for a in pg['api'])}</ul>
@@ -398,6 +431,7 @@ def main():
     masters = json.loads((DATA / "masters.json").read_text())
     inventory = json.loads((DATA / "inventory.json").read_text())
     C.LIVE_LIMITED = masters["limited"]["who"]
+    C.REPORT_COUNT = sum(len(p.get("members") or [p["report"]]) for p in reports)
     pages = [report_page(p, inventory) for p in reports] + [pending_page(s, n, u, inventory) for s, n, u in PENDING]
     pages += [master_page(m, masters["sample"], masters["limited"]["can"]) for m in masters["owner"]["masters"]]
     PAGES.mkdir(parents=True, exist_ok=True)

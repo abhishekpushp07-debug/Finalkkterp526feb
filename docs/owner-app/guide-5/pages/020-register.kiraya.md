@@ -12,8 +12,10 @@ Har kiraya istemal: machine / gaadi, meter, katauti, rakam, bill bana ya baaki.
 Har kiraya istemal: machine / gaadi, meter, katauti, rakam, bill bana ya baaki.
 
 ## 4. Screenshots
-![laptop](../shots/register.kiraya-laptop.jpg)
-![phone](../shots/register.kiraya-phone.jpg)
+![website laptop](../shots/register.kiraya-laptop.jpg)
+![website phone](../shots/register.kiraya-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.kiraya.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Rakam = istemal − katauti.
@@ -31,7 +33,7 @@ Har kiraya istemal: machine / gaadi, meter, katauti, rakam, bill bana ya baaki.
 - **Filter: Search in rows** — The website's own search box for this table.
 
 ## 6. Example
-> Test company ST7301 · period 01 Dec 2026 to 12 Dec 2026 · Sites: Sab; Individual: Sab; Bill: Sab
+> Test company ST7301 · period 01 Dec 2026 to 13 Dec 2026 · Sites: Sab; Individual: Sab; Bill: Sab
 > Owner Home → 'Kiraya Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.kiraya`).
 > Screen par: Istemal = 48 · Rakam = ₹2,42,648.50 · Bill baaki = ₹60,448.50 · Bill bana = ₹1,82,200.00 · Katauti = ₹33,101.50
 > Table 'Kiraya Register (63)' ki pehli line: Date 2026-12-12, KR No KR00063/2026-27, Site S1 Site 230741, Kiraya party TEST Kiraya p2491876, Machine / gaadi TEST JCB
@@ -77,7 +79,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Kiraya Register' sahi jagah (#20) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

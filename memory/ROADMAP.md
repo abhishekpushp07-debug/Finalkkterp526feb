@@ -238,8 +238,7 @@ Voice entry (owner, 2026-12-07, "memory mein yaad rakho"). Not planned or design
   Trip warning), 367 (erase_pending index).
 
 ## Guide 5.0 next (2026-12-12)
-- P0 pocket 0b: add the 19 website reports not yet in the phone pipeline (Outstanding Payables/Receivables, Expense/Inventory/Site-transfer/
-  Roznamcha/FD-BG/Salary S02–CTC03/Full Reports, Category Kharch, Material Rates, Low Stock, Stock Table, Wallet/Staff ledger, Owner Alerts,
-  Audit Trail, Detailed Reports other tabs) — then their pages get parity tables; Phase 0 acceptance waits for this.
+- DONE 2026-12-13 (5.0.1) pocket 0b: the 19 website reports are in the pipeline + App look pictures + Real Stock exact item (R-BUG-417).
+- P0 Owner reviews Guide 5.0.1 and accepts App Phase 0 / 1 (phase gate).
 - P1 Owner accepts Phase 0/1 → write full Phase 2 pages (Challan/Bill + Individual subtypes + stock + transfers + Market Rates).
 - P2 last build phase: website-equivalent sign-up in app, Play Store pack (listing, privacy, data safety, review login, account delete).

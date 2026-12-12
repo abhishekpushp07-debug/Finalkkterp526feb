@@ -12,8 +12,10 @@ Har payment, cancel hua payment aur uski minus (reversal) line ke saath; bank-wi
 Har payment, cancel hua payment aur uski minus (reversal) line ke saath; bank-wise jod.
 
 ## 4. Screenshots
-![laptop](../shots/register.payments-laptop.jpg)
-![phone](../shots/register.payments-phone.jpg)
+![website laptop](../shots/register.payments-laptop.jpg)
+![website phone](../shots/register.payments-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.payments.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Total Amount = Net paid = Paid − Reversed − Refund. Minus line = reversal / refund.
@@ -45,7 +47,7 @@ Har payment, cancel hua payment aur uski minus (reversal) line ke saath; bank-wi
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: Sab; Checking: Sab; Individuals: Sab; Individual types: Sab; Payment mode: Sab; Banks: Sab
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: Sab; Checking: Sab; Individuals: Sab; Individual types: Sab; Payment mode: Sab; Banks: Sab
 > Owner Home → 'Payments Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.payments`).
 > Screen par: Count = 1,407 · Total Amount = ₹70,34,245.58 · Unchecked = 1,404 · Reversed / Refund = −₹55,50,046.00 · Net paid = ₹70,34,245.58 · Paid = ₹1,25,84,291.58
 > Table 'Payments Register (1407)' ki pehli line: Number PAY01482/2026-27, Date 2026-12-12, Party TEST BF A 8b720, Site S1 Site, Type —
@@ -96,7 +98,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Payments Register' sahi jagah (#12) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

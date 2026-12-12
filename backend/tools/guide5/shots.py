@@ -19,7 +19,8 @@ BROKEN = ("Something went wrong", "Performing security verification", "An unexpe
 URL_OF = {"company-insights": "/dashboard?insights=1", "checking": "/checking", "checking-flow": "/checking", "register.salary": "/salary/reports",
           "register.labour": "/labour-register", "register.fee": "/fee-register", "register.kiraya": "/kiraya-register", "register.trip": "/trip-register",
           "stock-ledger": "/inventory/ledger", "tax-summary": "/reports/advanced", "salary-tds-pending": "/reports/tds-register", "p2.receipts": "/reports/p2",
-          "pc.register": "/pc/reports", "total-party-dues": "/dashboard", "lender-statements": "/loans/statements"}
+          "pc.register": "/pc/reports", "total-party-dues": "/dashboard", "lender-statements": "/loans/statements",
+          "wallet-ledger": "/roznamcha/wallets", "staff-ledger": "/salary/ledger", "family-salary": "/salary/reports"}
 MASTER_URL = {"unit": "/settings/masters?tab=units", "item-category": "/settings/masters?tab=item-categories", "service": "/settings/masters?tab=services",
               "kharch-category": "/settings/masters?tab=expense-categories", "vehicle": "/settings/masters?tab=vehicles", "labour-category": "/settings/masters?tab=labour",
               "equipment": "/settings/masters?tab=equipment", "hsn-code": "/settings/masters?tab=hsn", "bg-purpose": "/settings/masters?tab=bg-purposes",
@@ -32,7 +33,9 @@ CARDS = {"company-insights": None, "company-insights.drill.profit_net": ("profit
          "company-insights.site-parties": ("revenue_cost", "Concurrent Party Report (Site-wise)"),
          "company-insights.loans": ("finance_reports", "Loan Aggregate Report"), "company-insights.expenses": ("revenue_cost", "Aggregate All Expense Report")}
 CLICK = {"register.bills": "Bills", "register.payments": "Payments", "register.govt-receipts": "Govt Receipts", "register.daily-kharch": "Other Expenses",
-         "register.other-income": "Other Income", "register.challans": "Challans", "register.site-transfers": "Site Transfers"}   # the card the Owner taps on the hub
+         "register.other-income": "Other Income", "register.challans": "Challans", "register.site-transfers": "Site Transfers",
+         "register.other-expenses": "Other Expenses", "register.roznamcha": "Roznamcha / Wallet", "register.salary-payments": "Salary Payments",
+         "register.p2-deals": "P2 Deals", "register.loans": "Loans", "register.fd-bg": "FD / BG", "register.inventory-transactions": "Inventory Transactions"}   # the card the Owner taps on the hub
 FRONT = {"front-home": "/dashboard", "front-android": "/settings/android-app", "front-history": "/admin/audit-logs", "front-checking": "/checking"}
 
 MASK = r"""() => {   // phone / account numbers on screen keep only their last 4 before the picture is taken
@@ -43,8 +46,9 @@ MASK = r"""() => {   // phone / account numbers on screen keep only their last 4
 
 
 def url_for(page):
-    if page["report"] in URL_OF:
-        return URL_OF[page["report"]]
+    for key in (page.get("slug"), page["report"]):
+        if key in URL_OF:
+            return URL_OF[key]
     found = re.search(r"(/[a-z0-9][a-z0-9\-/]*)", (page.get("spec") or {}).get("website") or "")
     return found.group(1).rstrip("/") if found else "/dashboard"
 

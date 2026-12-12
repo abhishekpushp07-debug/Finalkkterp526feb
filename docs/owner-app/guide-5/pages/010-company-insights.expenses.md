@@ -12,8 +12,10 @@ Period ka har kharche ka head (Bills, payments, P2, interest, Daily Kharch, wall
 Dekhna ki paisa kis head me kitna gaya, aur total ka milaan.
 
 ## 4. Screenshots
-![laptop](../shots/company-insights.expenses-laptop.jpg)
-![phone](../shots/company-insights.expenses-phone.jpg)
+![website laptop](../shots/company-insights.expenses-laptop.jpg)
+![website phone](../shots/company-insights.expenses-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/company-insights.expenses.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — 1 = 2 se 9 ka jod. 'Reconciliation Check' me MATCHES TOTAL aana chahiye. Special Expense alag hai, total me nahi. Supplier Payments sirf jaankari.
@@ -26,7 +28,7 @@ Dekhna ki paisa kis head me kitna gaya, aur total ka milaan.
 - **Filter: To** — From ke saath hi bharein: dono ya koi nahi.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026
 > Owner Home → 'Aggregate All Expense' kholta hai (pipeline `GET /api/owner-app/v1/reports/company-insights.expenses`).
 > Screen par: 1. Total Expense (Sum of 2 to 9) = ₹98,46,776.20 · Total Expense + Special Expense = ₹98,46,776.20 · Supplier Payments (Info Only) = ₹50,26,881.00
 > Table '10 expense heads' ki pehli line: No 2, Expense head Bills (Excl. Transfer), What is counted Site-to-site transfer bills excluded · all active sites, Amount ₹77,84,163.02, % of total 79.1%
@@ -68,7 +70,7 @@ Report check: **Test company me data nahi (nothing_to_compare)**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Aggregate All Expense' sahi jagah (#10) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Level 'Company (heads)' tap se khulta hai.

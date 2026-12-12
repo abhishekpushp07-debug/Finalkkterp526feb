@@ -12,8 +12,10 @@ Har site par kaam kar rahe suppliers ka hisaab: site ka total aur us ke andar ha
 Site ke hisaab se dekhna ki kis supplier par kitna baaki hai.
 
 ## 4. Screenshots
-![laptop](../shots/company-insights.site-suppliers-laptop.jpg)
-![phone](../shots/company-insights.site-suppliers-phone.jpg)
+![website laptop](../shots/company-insights.site-suppliers-laptop.jpg)
+![website phone](../shots/company-insights.site-suppliers-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/company-insights.site-suppliers.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Site ka total us site ke suppliers ka jod; Grand Total sites ka jod (website ki screen khud jodti hai). Transfer bill isme nahi.
@@ -29,7 +31,7 @@ Site ke hisaab se dekhna ki kis supplier par kitna baaki hai.
 - **Filter: Search** — Popup ka apna search box.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Suppliers: All Suppliers; Sites: All Sites
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Suppliers: All Suppliers; Sites: All Sites
 > Owner Home → 'Concurrent Site Report' kholta hai (pipeline `GET /api/owner-app/v1/reports/company-insights.site-suppliers`).
 > Screen par: Bill Value = ₹77,88,078.02 · Paid = ₹50,33,636.00 · Period Status = −₹27,54,442.02 · Balance till end = −₹27,54,442.02
 > Table '5 sites' ki pehli line: # 1, Site S1 Site, Type —, Bill Value ₹77,59,556.02, Paid ₹50,33,456.00
@@ -74,7 +76,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Concurrent Site Report' sahi jagah (#7) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Suppliers' (`suppliers`) website jaisa: same choices, same default, same result.

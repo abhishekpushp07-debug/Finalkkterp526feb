@@ -38,6 +38,16 @@ async def real_stock_status(
     # Get all items
     all_items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "unit": 1}).to_list(None)
     item_map = {i["id"]: i for i in all_items}
+    name_count = defaultdict(int)
+    for i in all_items:
+        name_count[(i.get("name") or "").strip().lower()] += 1
+    # An old line without an item id counts for a picked item only when no other item has that name; a shared name never pulls in the other items.
+    chosen_names = {(item_map[x].get("name") or "").strip().lower() for x in i_ids if x in item_map} - {""}
+    chosen_names = {n for n in chosen_names if name_count[n] == 1}
+
+    def picked(row_item_id, row_name):
+        """The Items filter: a line with an item id must be that very item; an old line without an id only by a name no other item has."""
+        return not i_ids or (row_item_id in i_ids if row_item_id else (row_name or "").strip().lower() in chosen_names)
 
     # ═══ STOCK DATA ═══
     stock_q = {"company_id": cid, "site_id": {"$in": filter_site_ids}}
@@ -57,7 +67,7 @@ async def real_stock_status(
     for s in stocks:
         iid = s.get("item_id") or s.get("item_name", "")
         iname = s.get("item_name", "")
-        if i_ids and iid not in i_ids and iname not in [item_map.get(x, {}).get("name", "") for x in i_ids]:
+        if not picked(s.get("item_id"), iname):
             continue
         qty = s.get("quantity", 0)
         val = s.get("value", 0)
@@ -95,7 +105,7 @@ async def real_stock_status(
         for li in t.get("items", []):
             iname = li.get("item_name", "")
             iid_check = li.get("item_id", "")
-            if i_ids and iid_check not in i_ids and iname not in [item_map.get(x, {}).get("name", "") for x in i_ids]:
+            if not picked(iid_check, iname):
                 continue
             key = unit_label(iname or iid_check, li.get("unit"))
             qty = abs(li.get("quantity", 0))
@@ -131,10 +141,8 @@ async def real_stock_status(
             dest_name = t.get("destination_site_name", site_map.get(t.get("destination_site_id", ""), "?"))
             for li in t.get("line_items", []):
                 iname = li.get("item_name", "")
-                if i_ids:
-                    iid_check = li.get("item_id", "")
-                    if iid_check not in i_ids and iname not in [item_map.get(x, {}).get("name", "") for x in i_ids]:
-                        continue
+                if not picked(li.get("item_id", ""), iname):
+                    continue
                 iname = unit_label(iname, li.get("unit"))
                 transfer_sent[iname]["qty"] += li.get("quantity", 0)
                 transfer_sent[iname]["value"] += li.get("amount", 0)
@@ -148,10 +156,8 @@ async def real_stock_status(
             src_name = t.get("source_site_name", site_map.get(t.get("source_site_id", ""), "?"))
             for li in t.get("line_items", []):
                 iname = li.get("item_name", "")
-                if i_ids:
-                    iid_check = li.get("item_id", "")
-                    if iid_check not in i_ids and iname not in [item_map.get(x, {}).get("name", "") for x in i_ids]:
-                        continue
+                if not picked(li.get("item_id", ""), iname):
+                    continue
                 iname = unit_label(iname, li.get("unit"))
                 transfer_received[iname]["qty"] += li.get("quantity", 0)
                 transfer_received[iname]["value"] += li.get("amount", 0)

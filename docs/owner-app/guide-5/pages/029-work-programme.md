@@ -12,8 +12,10 @@ Ek site ke har kaam (stage) ki plan ki tarikhen, ab tak ka plan aur kaam, gap au
 Kaam samay par chal raha hai ya nahi.
 
 ## 4. Screenshots
-![laptop](../shots/work-programme-laptop.jpg)
-![phone](../shots/work-programme-phone.jpg)
+![website laptop](../shots/work-programme-laptop.jpg)
+![website phone](../shots/work-programme-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/work-programme.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Plan start / end = plan ke pehle aur aakhri mahine (WP start date se). Plan till now / Achieved = is mahine tak. Gap = Achieved − Plan.

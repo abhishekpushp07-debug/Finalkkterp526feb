@@ -12,8 +12,10 @@ Kharid par GST (bill-wise), party ke bill par kata / jama / baaki Individual TDS
 GST aur TDS ka poora haal ek panne par.
 
 ## 4. Screenshots
-![laptop](../shots/tax-summary-laptop.jpg)
-![phone](../shots/tax-summary-phone.jpg)
+![website laptop](../shots/tax-summary-laptop.jpg)
+![website phone](../shots/tax-summary-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/tax-summary.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Teen cheezein alag hain aur kabhi netted nahi: (1) kharid ka GST — document ka tax, (2) Individual / Salary TDS — hamari Govt ko dendaari, (3) Govt receipt ki katauti — hamara lena. 'Needs review' = jin sources ki history adhoori hai; unka jod andaze se nahi lagta. Yeh GST return ya filing ka certificate nahi hai (website ki apni line).
@@ -37,7 +39,7 @@ GST aur TDS ka poora haal ek panne par.
 - **Filter: To** — Khaali + From bhara = aaj tak.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Period: Financial Year
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Period: Financial Year
 > Owner Home → 'Tax Summary (GST + TDS)' kholta hai (pipeline `GET /api/owner-app/v1/reports/tax-summary`).
 > Screen par: GST on purchases = ₹3,88,339.02 · Taxable purchases = ₹1,07,52,007.67 · Purchase bills = 563 · Individual TDS withheld on bills = ₹3,521.00 · Individual TDS deposited = ₹2,320.00 · Individual TDS still to deposit = ₹1,201.00
 > Table 'GST on purchase bills (563)' ki pehli line: Bill no. BILL00581/2026-27, Date 2026-12-12, Party TEST Architect p2595290, Site S1 Site 230741, Taxable ₹1,000.00
@@ -80,7 +82,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Tax Summary (GST + TDS)' sahi jagah (#49) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Period' (`period`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

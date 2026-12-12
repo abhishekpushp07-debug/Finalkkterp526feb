@@ -12,29 +12,31 @@ Har party (har type) ka period ka hisaab, aur us ke andar site-wise.
 Ek hi list me saari parties: kis par kitna baaki, kis ke paas advance.
 
 ## 4. Screenshots
-![laptop](../shots/company-insights.site-parties-laptop.jpg)
-![phone](../shots/company-insights.site-parties-phone.jpg)
+![website laptop](../shots/company-insights.site-parties-laptop.jpg)
+![website phone](../shots/company-insights.site-parties-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/company-insights.site-parties.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Grand Total server ka apna number hai; search karne par dikhayi gayi parties ka jod (website jaisa).
-- **Bill Value** — Screen ka figure · ST7301: ₹2,42,01,643.59
+- **Bill Value** — Screen ka figure · ST7301: ₹2,42,16,043.59
 - **Paid** — Screen ka figure · ST7301: ₹70,42,406.58
-- **Period Status** — Screen ka figure · ST7301: −₹1,71,59,237.01
-- **Balance till end** — Screen ka figure · ST7301: −₹1,71,59,237.01
-- **Table: 659 names** — Columns: #, Name, Type, Bill Value, Paid, Period Status, Balance till end, incl. earlier, Remark, Sites
+- **Period Status** — Screen ka figure · ST7301: −₹1,71,73,637.01
+- **Balance till end** — Screen ka figure · ST7301: −₹1,71,73,637.01
+- **Table: 661 names** — Columns: #, Name, Type, Bill Value, Paid, Period Status, Balance till end, incl. earlier, Remark, Sites
 - **Filter: From** — Khaali = page ka apna period (server tay karta hai: is financial year ka 1 April se aaj).
 - **Filter: To** — From ke saath hi bharein: dono ya koi nahi.
 - **Filter: Sites** — Site filter server lagata hai.
 - **Filter: Search** — Popup ka apna search box.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: All Sites
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: All Sites
 > Owner Home → 'Concurrent Party Report (Site-wise)' kholta hai (pipeline `GET /api/owner-app/v1/reports/company-insights.site-parties`).
-> Screen par: Bill Value = ₹2,42,01,643.59 · Paid = ₹70,42,406.58 · Period Status = −₹1,71,59,237.01 · Balance till end = −₹1,71,59,237.01
-> Table '659 names' ki pehli line: # 1, Name TEST Kiraya p2492212, Type test p24 kiraya, Bill Value ₹9,86,716.00, Paid ₹119.00
+> Screen par: Bill Value = ₹2,42,16,043.59 · Paid = ₹70,42,406.58 · Period Status = −₹1,71,73,637.01 · Balance till end = −₹1,71,73,637.01
+> Table '661 names' ki pehli line: # 1, Name TEST Kiraya p2492212, Type test p24 kiraya, Bill Value ₹9,86,716.00, Paid ₹119.00
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
 
-**659 names** (ST7301, pehli 5 of 100 rows)
+**661 names** (ST7301, pehli 5 of 100 rows)
 
 | # | Name | Type | Bill Value | Paid | Period Status |
 |---|---|---|---|---|---|
@@ -72,7 +74,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Concurrent Party Report (Site-wise)' sahi jagah (#8) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.

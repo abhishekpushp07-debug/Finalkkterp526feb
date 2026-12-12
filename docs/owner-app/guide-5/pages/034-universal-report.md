@@ -12,8 +12,10 @@ Ek hi book me poori company: 14 chapters, 5 tarah ki book (Whole-company, Financ
 Mahine ya kisi bhi period ki poori report ek jagah padhna aur PDF / Excel bhejna.
 
 ## 4. Screenshots
-![laptop](../shots/universal-report-laptop.jpg)
-![phone](../shots/universal-report-phone.jpg)
+![website laptop](../shots/universal-report-laptop.jpg)
+![website phone](../shots/universal-report-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/universal-report.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Yeh report `/reports/...` se nahi, `/universal/...` darwaze se chalti hai (`door: universal`): pehle book banti hai (POST), phir `status: done` hone par outline, chapter aur page padhe jaate hain. Filters query me nahi, book ke `state` (JSON body) me jaate hain; `empty_state` se shuru karo. Har chapter / page pehle se pipeline ke block shabdon me hai. Website par bane saved views `views[].state` ke saath aate hain: wahi state bhej kar book banao. App se view save / delete nahi hota. Ek user ki 3 books rakhi jaati hain; chauthi banane par sabse purani hat jaati hai (website par bani book bhi). Ek company me ek samay par 2 books ban sakti hain.

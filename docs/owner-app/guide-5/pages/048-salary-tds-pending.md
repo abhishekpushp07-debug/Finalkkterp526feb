@@ -12,8 +12,10 @@ Har salary slip jiska Salary TDS aaj tak Govt ko jama nahi hua: staff, mahina, s
 Salary TDS jama karne se pehle dekhna ki kitna aur kis-kis ka baaki hai.
 
 ## 4. Screenshots
-![laptop](../shots/salary-tds-pending-laptop.jpg)
-![phone](../shots/salary-tds-pending-phone.jpg)
+![website laptop](../shots/salary-tds-pending-laptop.jpg)
+![website phone](../shots/salary-tds-pending-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/salary-tds-pending.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Total = lines ka jod. Yeh aaj tak ka haal hai (koi period nahi). Jama karna (challan, bank) website se hota hai; app se nahi.
@@ -25,7 +27,7 @@ Salary TDS jama karne se pehle dekhna ki kitna aur kis-kis ka baaki hai.
 - **Filter: Search in rows** — The website's own search box for this table.
 
 ## 6. Example
-> Test company ST7301 · period Aaj tak (12 Dec 2026) · Salary month: Sab mahine
+> Test company ST7301 · period Aaj tak (13 Dec 2026) · Salary month: Sab mahine
 > Owner Home → 'Salary TDS — Govt ko dena baaki' kholta hai (pipeline `GET /api/owner-app/v1/reports/salary-tds-pending`).
 > Screen par: Salary TDS to deposit = ₹1,16,420.20 · Slips = 148 · Mahine = 3
 > Table '148 slips' ki pehli line: Staff TEST T1 A fixed 05003953, Salary month Sep 2026, Site S1 Site, Designation Supervisor, Cut on 2026-09-30
@@ -67,7 +69,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Salary TDS — Govt ko dena baaki' sahi jagah (#48) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line 'Aaj tak (12 Dec 2026)' dikhti hai.
+- [ ] Default filters se khulta hai; period line 'Aaj tak (13 Dec 2026)' dikhti hai.
 - [ ] Filter 'Salary month' (`month`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Search in rows' (`q`) website jaisa: same choices, same default, same result.
 - [ ] Level 'Company' tap se khulta hai.

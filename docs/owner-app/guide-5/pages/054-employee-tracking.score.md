@@ -12,22 +12,24 @@ Har employee ka ek number, 100 me se: Samay 40 + Haziri 20 + Sahi kaam 30 + Galt
 Mahine bhar ka kaam ek number me.
 
 ## 4. Screenshots
-![laptop](../shots/employee-tracking.score-laptop.jpg)
-![phone](../shots/employee-tracking.score-phone.jpg)
+![website laptop](../shots/employee-tracking.score-laptop.jpg)
+![website phone](../shots/employee-tracking.score-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/employee-tracking.score.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Sabko sabka score dikhta hai (owner ka niyam). Har employee ke hisse us ke panne (`entities`) me hain; table ki line ka `entity` us panne ki key hai.
-- **Team ka average** — 100 me se · ST7301: 25
+- **Team ka average** — 100 me se · ST7301: 27
 - **Employees** — Screen ka figure · ST7301: 5
-- **Kamzor (50 se kam)** — Screen ka figure · ST7301: 3
+- **Kamzor (50 se kam)** — Screen ka figure · ST7301: 5
 - **Table: Score kaise banta hai (100 number)** — Columns: Hissa, Number, Kaise
 - **Table: 5 employees** — Columns: #, Employee, Designation, Haziri, Avg, Grade, Score / 100
 - **Filter: Mahina** — YYYY-MM. Khaali = chalta mahina.
 
 ## 6. Example
-> Test company ST7301 · period 01 Dec 2026 to 12 Dec 2026 · Mahina: December 2026
+> Test company ST7301 · period 01 Dec 2026 to 13 Dec 2026 · Mahina: December 2026
 > Owner Home → 'Employee Tracking · Mahine ka score' kholta hai (pipeline `GET /api/owner-app/v1/reports/employee-tracking.score`).
-> Screen par: Team ka average = 25 · Employees = 5 · Kamzor (50 se kam) = 3
+> Screen par: Team ka average = 27 · Employees = 5 · Kamzor (50 se kam) = 5
 > Table 'Score kaise banta hai (100 number)' ki pehli line: Hissa Samay, Number 40, Kaise Kaam ke din ka average samay ÷ 7 ghante (7 ghante ya zyada = poore 40)
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
 
@@ -64,7 +66,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Employee Tracking · Mahine ka score' sahi jagah (#54) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Mahina' (`month`) website jaisa: same choices, same default, same result.
 - [ ] Level 'Team' tap se khulta hai.
 - [ ] Level 'Employee (score ke hisse)' tap se khulta hai.

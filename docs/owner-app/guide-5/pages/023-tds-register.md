@@ -12,8 +12,10 @@ Quarter-wise, individual-wise TDS: Individual TDS (jo hum party ke paise se kaat
 26Q / 24Q bharne se pehle aur roz dekhna ki kiska kitna TDS kata aur Govt ko kitna dena baaki hai.
 
 ## 4. Screenshots
-![laptop](../shots/tds-register-laptop.jpg)
-![phone](../shots/tds-register-phone.jpg)
+![website laptop](../shots/tds-register-laptop.jpg)
+![website phone](../shots/tds-register-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/tds-register.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — To deposit = Before this period + cut − deposited. Individual TDS cut = From bills + From payments + From salary. Upar ke tiles 'All individuals' ki lines ka jod hain. Payment par kata Individual TDS usi din jama hota hai, isliye woh kabhi baaki nahi rehta. Govt TDS hamara lena hai (26AS), dena nahi. Site chunne par sirf us site ki lines.

@@ -12,8 +12,10 @@ Har trip: gaadi, kahan se kahan, bhaada, katauti, rakam, bill bana ya baaki.
 Har trip: gaadi, kahan se kahan, bhaada, katauti, rakam, bill bana ya baaki.
 
 ## 4. Screenshots
-![laptop](../shots/register.trip-laptop.jpg)
-![phone](../shots/register.trip-phone.jpg)
+![website laptop](../shots/register.trip-laptop.jpg)
+![website phone](../shots/register.trip-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.trip.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Rakam = bhaada − katauti.
@@ -31,7 +33,7 @@ Har trip: gaadi, kahan se kahan, bhaada, katauti, rakam, bill bana ya baaki.
 - **Filter: Search in rows** — The website's own search box for this table.
 
 ## 6. Example
-> Test company ST7301 · period 01 Dec 2026 to 12 Dec 2026 · Sites: Sab; Individual: Sab; Bill: Sab
+> Test company ST7301 · period 01 Dec 2026 to 13 Dec 2026 · Sites: Sab; Individual: Sab; Bill: Sab
 > Owner Home → 'Trip Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.trip`).
 > Screen par: Trip = 108 · Rakam = ₹2,39,298.00 · Bill baaki = ₹68,798.00 · Bill bana = ₹1,70,500.00 · Katauti = ₹32,802.00
 > Table 'Trip Register (128)' ki pehli line: Date 2026-12-12, TR No TR00128/2026-27, Site S1 Site 230741, Transporter TEST Transporter p2389479, Gaadi TEST DEC12C
@@ -77,7 +79,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Trip Register' sahi jagah (#21) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

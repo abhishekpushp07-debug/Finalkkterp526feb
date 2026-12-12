@@ -12,7 +12,7 @@ RULES = [
     ("/settings/inactive-sites", 1), ("/settings/banks", 1), ("/settings/opening-balances", 3), ("/settings/designations", 8),
     ("/settings", "W"), ("/admin/audit-logs", 0), ("/admin", "W"), ("/budget", "W"), ("/drive", "W"), ("/audit-trail", 0),
     ("/dashboard", 0), ("/company-report", 0), ("/universal-report", 0), ("/dues-advance-book", 0), ("/ledgers", 0), ("/audit-book", 0),
-    ("/outstanding", 0), ("/category-kharch-report", 0), ("/insights", 0), ("/owner-alerts", 0), ("/employee-tracking", 0), ("/checking", 0),
+    ("/outstanding", 0), ("/category-kharch-report", 0), ("/market-rates", 0), ("/insights", 0), ("/owner-alerts", 0), ("/employee-tracking", 0), ("/checking", 0),
     ("/reports/p2", 0), ("/reports/fd-bg", 0), ("/reports", 0), ("/loans/statements", 0), ("/pc/reports", 0), ("/salary/reports", 0),
     ("/labour-register/subcontract-report", 0), ("/work-programme/reports", 0), ("/inventory/ledger", 0), ("/inventory/stock-ledger", 0),
     ("/inventory/reports", 0), ("/roznamcha/ledger", 0), ("/salary/ledger", 0),

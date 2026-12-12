@@ -12,8 +12,10 @@ Company ke saare KPI card ek jagah, 3 tab me: Financials, Status, Ad-Hoc. Har ca
 Poori company ka revenue, kharcha, profit, dues, finance ek nazar me; aur kisi bhi number ke peeche jaana.
 
 ## 4. Screenshots
-![laptop](../shots/company-insights-laptop.jpg)
-![phone](../shots/company-insights-phone.jpg)
+![website laptop](../shots/company-insights-laptop.jpg)
+![website phone](../shots/company-insights-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/company-insights.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Har card ka number us period ka hai jo upar likha hai (khaali = is financial year ka 1 April se aaj). 'Dues' aur 'Total Dues' wale card hamesha shuru se aaj tak hain. Card ka formula us ke popup me likha hai. Bills + Suppliers + Parties + Expense wale card website par 'Current Reports' me saath dikhte hain.
@@ -26,7 +28,7 @@ Poori company ka revenue, kharcha, profit, dues, finance ek nazar me; aur kisi b
 - **Retention / Refund Received (Income)** — Screen ka figure · ST7301: ₹850.00
 - **Concurrent Supplier Report (133 suppliers)** — Screen ka figure · ST7301: 133
 - **Concurrent Site Report (Site-wise)** — Screen ka figure · ST7301: 0
-- **Concurrent Party (Except Suppliers) (760 parties)** — Screen ka figure · ST7301: 760
+- **Concurrent Party (Except Suppliers) (762 parties)** — Screen ka figure · ST7301: 762
 - **Concurrent Party Report (Site-wise)** — Screen ka figure · ST7301: 0
 - **Aggregate All Expense Report** — Screen ka figure · ST7301: ₹98,46,776.20
 - **Special Expense (Budget, alag se)** — Screen ka figure · ST7301: ₹0.00
@@ -37,7 +39,7 @@ Poori company ka revenue, kharcha, profit, dues, finance ek nazar me; aur kisi b
 - **Filter: To** — From ke saath hi bharein: dono ya koi nahi.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026
 > Owner Home → 'Company Insights' kholta hai (pipeline `GET /api/owner-app/v1/reports/company-insights`).
 > Screen par: Gross Govt Receipt = ₹2,51,450.00 · Retention Held (not income yet) = ₹3,810.00 · Net Govt Receipt = ₹2,39,860.00 · GST Deduction = ₹180.00 · TDS Deduction = ₹1,690.00 · Other Deductions = ₹6,760.00
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
@@ -74,7 +76,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Company Insights' sahi jagah (#2) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Level 'Company (cards)' tap se khulta hai.

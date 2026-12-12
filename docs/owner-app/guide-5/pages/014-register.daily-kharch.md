@@ -12,8 +12,10 @@ Wallet se har Daily Kharch: tareekh, category, party, site, rakam, checking; sit
 Wallet se har Daily Kharch: tareekh, category, party, site, rakam, checking; site-wise jod.
 
 ## 4. Screenshots
-![laptop](../shots/register.daily-kharch-laptop.jpg)
-![phone](../shots/register.daily-kharch-phone.jpg)
+![website laptop](../shots/register.daily-kharch-laptop.jpg)
+![website phone](../shots/register.daily-kharch-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.daily-kharch.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Reject hui entry jod me nahi (website jaisa). Minus line = reverse hui entry.
@@ -32,7 +34,7 @@ Wallet se har Daily Kharch: tareekh, category, party, site, rakam, checking; sit
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: Sab; Checking: Sab
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: Sab; Checking: Sab
 > Owner Home → 'Daily Kharch Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.daily-kharch`).
 > Screen par: Daily kharch = ₹0.00 · Cost entries = 0 · Minus rows (corrections) = ₹0.00 · Checked = ₹0.00 · Not yet checked = ₹0.00 · Needs review = 0
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
@@ -68,7 +70,7 @@ Report check: **Test company me data nahi (nothing_to_compare)**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Daily Kharch Register' sahi jagah (#14) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

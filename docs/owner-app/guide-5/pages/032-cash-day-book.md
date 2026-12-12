@@ -12,37 +12,41 @@ Din bhar ka saara cash: kis wallet se, kisko, kis kaam ke liye — site-wise. Wa
 Roz ke cash par nazar.
 
 ## 4. Screenshots
-![laptop](../shots/cash-day-book-laptop.jpg)
-![phone](../shots/cash-day-book-phone.jpg)
+![website laptop](../shots/cash-day-book-laptop.jpg)
+![website phone](../shots/cash-day-book-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/cash-day-book.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Net cash = Cash aaya − Cash gaya. Transfers kisi total me kharch nahi. Opening / Closing (wallets) me disabled wallets nahi judte. Site filter sirf entries par lagta hai; wallet ka balance poore wallet ka hota hai.
-- **Cash aaya** — Screen ka figure · ST7301: ₹300.00
+- **Cash aaya** — Screen ka figure · ST7301: ₹0.00
 - **Cash gaya** — Screen ka figure · ST7301: ₹0.00
-- **Net cash** — Screen ka figure · ST7301: ₹300.00
-- **Cheque / bank aaya** — Screen ka figure · ST7301: ₹540.00
+- **Net cash** — Screen ka figure · ST7301: ₹0.00
+- **Cheque / bank aaya** — Screen ka figure · ST7301: ₹0.00
 - **Transfers** — 0 transfer · kharch nahi · ST7301: ₹0.00
 - **Opening (wallets)** — Screen ka figure · ST7301: ₹13,883.00
 - **Closing (wallets)** — Screen ka figure · ST7301: ₹13,883.00
-- **Table: Site-wise** — Columns: Site, Cash aaya, Cash gaya, Net cash, Cheque / bank aaya, Entries
 - **Table: Wallet-wise hisaab** — Columns: Wallet, Type, Opening, Cash aaya, Cash gaya, Transfer aaya, Transfer gaya, Closing
 - **Filter: From** — Khaali = aaj. 'All Time' ke liye 0001-01-01 bhejo (website jaisa).
 - **Filter: To** — Khaali = aaj.
 - **Filter: Sites** — Koi site na chuno = sab sites.
 
 ## 6. Example
-> Test company ST7301 · period 12 Dec 2026 to 12 Dec 2026 · Sites: All Sites
+> Test company ST7301 · period 13 Dec 2026 to 13 Dec 2026 · Sites: All Sites
 > Owner Home → 'Cash Day Book' kholta hai (pipeline `GET /api/owner-app/v1/reports/cash-day-book`).
-> Screen par: Cash aaya = ₹300.00 · Cash gaya = ₹0.00 · Net cash = ₹300.00 · Cheque / bank aaya = ₹540.00 · Transfers = ₹0.00 · Opening (wallets) = ₹13,883.00
-> Table 'Site-wise' ki pehli line: Site S1 Site, Cash aaya ₹0.00, Cash gaya ₹0.00, Net cash ₹0.00, Cheque / bank aaya ₹540.00
+> Screen par: Cash aaya = ₹0.00 · Cash gaya = ₹0.00 · Net cash = ₹0.00 · Cheque / bank aaya = ₹0.00 · Transfers = ₹0.00 · Opening (wallets) = ₹13,883.00
+> Table 'Wallet-wise hisaab' ki pehli line: Wallet TEST P9 Office Cash, Type OFFICE, Opening ₹63.00, Cash aaya ₹0.00, Cash gaya ₹0.00
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
 
-**Site-wise** (ST7301, pehli 2 of 2 rows)
+**Wallet-wise hisaab** (ST7301, pehli 5 of 48 rows)
 
-| Site | Cash aaya | Cash gaya | Net cash | Cheque / bank aaya | Entries |
+| Wallet | Type | Opening | Cash aaya | Cash gaya | Transfer aaya |
 |---|---|---|---|---|---|
-| S1 Site | ₹0.00 | ₹0.00 | ₹0.00 | ₹540.00 | 6 |
-| S1 Site 230741 | ₹300.00 | ₹0.00 | ₹300.00 | ₹0.00 | 3 |
+| TEST P9 Office Cash | OFFICE | ₹63.00 | ₹0.00 | ₹0.00 | ₹0.00 |
+| TEST P9 Spare Cash | SITE | ₹0.00 | ₹0.00 | ₹0.00 | ₹0.00 |
+| TEST T396175D4 W1 | STAFF | ₹0.00 | ₹0.00 | ₹0.00 | ₹0.00 |
+| TEST T396175D4 W2 | STAFF | ₹0.00 | ₹0.00 | ₹0.00 | ₹0.00 |
+| TEST T3964B78B W1 | STAFF | ₹500.00 | ₹0.00 | ₹0.00 | ₹0.00 |
 
 ### Filter parity (website ↔ app)
 | Website filter | App key | Kind | List | Choices | Default | Zaroori | Matlab |
@@ -70,7 +74,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Cash Day Book' sahi jagah (#32) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '12 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '13 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.

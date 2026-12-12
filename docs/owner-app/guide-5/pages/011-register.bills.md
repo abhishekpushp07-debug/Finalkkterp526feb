@@ -12,8 +12,10 @@ Har bill: party, site, type, rakam, checking. Upar Detailed Reports ke figures a
 Har bill: party, site, type, rakam, checking. Upar Detailed Reports ke figures aur Bill Register ke tiles.
 
 ## 4. Screenshots
-![laptop](../shots/register.bills-laptop.jpg)
-![phone](../shots/register.bills-phone.jpg)
+![website laptop](../shots/register.bills-laptop.jpg)
+![website phone](../shots/register.bills-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.bills.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Total Amount = Invoice value. Site Transfer Bill list me grey hai, total me nahi (website jaisa). Kram: nayi tareekh upar.
@@ -41,7 +43,7 @@ Har bill: party, site, type, rakam, checking. Upar Detailed Reports ke figures a
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: Sab; Checking: Sab; Bill types: Sab; Individuals: Sab
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: Sab; Checking: Sab; Bill types: Sab; Individuals: Sab
 > Owner Home → 'Bills Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.bills`).
 > Screen par: Count = 563 · Total Amount = ₹1,10,85,122.73 · Unchecked = 542 · Invoice value = ₹1,10,85,122.73 · Paid = ₹0.00 · Outstanding = ₹1,10,82,521.73
 > Table 'Bills Register (563)' ki pehli line: Number BILL00581/2026-27, Date 2026-12-12, Party TEST Architect p2595290, Site S1 Site 230741, Type —
@@ -90,7 +92,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Bills Register' sahi jagah (#11) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

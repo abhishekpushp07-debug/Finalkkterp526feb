@@ -12,8 +12,10 @@ Har mahine ka lender statement: har loan ka opening owed, mila paisa, lautaya pr
 Lender ko dene wala mahine ka hisaab; aur yeh ki har loan paise-paise mil raha hai.
 
 ## 4. Screenshots
-![laptop](../shots/lender-statements-laptop.jpg)
-![phone](../shots/lender-statements-phone.jpg)
+![website laptop](../shots/lender-statements-laptop.jpg)
+![website phone](../shots/lender-statements-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/lender-statements.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Owed = principal + unpaid interest − prepaid interest credit. Minus = chukaya gaya. 'Ties' = us loan ka hisaab paise tak milta hai. Chalta mahina 'still running' dikhata hai.

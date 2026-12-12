@@ -12,8 +12,10 @@ Wahi report jo har Monday mail me jaati hai: har employee ki haziri, kul samay, 
 Hafte bhar ka team ka kaam ek table me.
 
 ## 4. Screenshots
-![laptop](../shots/employee-tracking.weekly-laptop.jpg)
-![phone](../shots/employee-tracking.weekly-phone.jpg)
+![website laptop](../shots/employee-tracking.weekly-laptop.jpg)
+![website phone](../shots/employee-tracking.weekly-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/employee-tracking.weekly.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Jinhe dhyan chahiye (kam score) woh sabse upar. Upar ki line batati hai ki us hafte ki mail gayi ya nahi.

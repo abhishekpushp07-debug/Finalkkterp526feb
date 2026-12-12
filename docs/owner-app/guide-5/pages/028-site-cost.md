@@ -12,8 +12,10 @@ Ek site ki kharid ka kharcha (bahar ke bills), closing stock ki keemat, fuel all
 Site par maal ka kharcha aur bacha stock.
 
 ## 4. Screenshots
-![laptop](../shots/site-cost-laptop.jpg)
-![phone](../shots/site-cost-phone.jpg)
+![website laptop](../shots/site-cost-laptop.jpg)
+![website phone](../shots/site-cost-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/site-cost.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Fuel allocation pehle se purchase cost me shaamil hai; dobara nahi judta.
@@ -26,7 +28,7 @@ Site par maal ka kharcha aur bacha stock.
 - **Filter: To** — Khaali = aaj.
 
 ## 6. Example
-> Test company ST7301 · period 01 Jan 2026 to 12 Dec 2026 · Site: Lock Test Site
+> Test company ST7301 · period 01 Jan 2026 to 13 Dec 2026 · Site: Lock Test Site
 > Owner Home → 'Site Cost' kholta hai (pipeline `GET /api/owner-app/v1/reports/site-cost`?site=d4ba400d-26f2-4eac-9137-0e13b9629c50).
 > Screen par: External bill purchase cost = ₹2,84,540.00 · Closing stock value = ₹115.42 · Fuel allocation · already included = ₹0.00 · Net fuel litres = 0
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
@@ -56,7 +58,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Site Cost' sahi jagah (#28) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Jan 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Jan 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Site' (`site`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

@@ -12,8 +12,10 @@ Consultant / architect ka har fee bill: fees, GST, kul, TDS katega.
 Consultant / architect ka har fee bill: fees, GST, kul, TDS katega.
 
 ## 4. Screenshots
-![laptop](../shots/register.fee-laptop.jpg)
-![phone](../shots/register.fee-phone.jpg)
+![website laptop](../shots/register.fee-laptop.jpg)
+![website phone](../shots/register.fee-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.fee.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Rejected bill jod me nahi (website jaisa).
@@ -30,7 +32,7 @@ Consultant / architect ka har fee bill: fees, GST, kul, TDS katega.
 - **Filter: Search in rows** — The website's own search box for this table.
 
 ## 6. Example
-> Test company ST7301 · period 01 Dec 2026 to 12 Dec 2026 · Sites: Sab; Individual: Sab
+> Test company ST7301 · period 01 Dec 2026 to 13 Dec 2026 · Sites: Sab; Individual: Sab
 > Owner Home → 'Fee Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.fee`).
 > Screen par: Entries = 20 · Fees = ₹3,21,500.00 · GST = ₹46,260.00 · Kul (dena hai) = ₹3,67,760.00 · TDS katega = ₹25,140.00
 > Table 'Fee Register (20)' ki pehli line: Date 2026-12-12, Bill BILL00581/2026-27, Site S1 Site 230741, Consultant TEST Architect p2595290, Kaam / stage / visit TEST dec12c visit
@@ -75,7 +77,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Fee Register' sahi jagah (#22) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

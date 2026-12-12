@@ -12,8 +12,10 @@ Kitni entries check hona baaki hain: kul ginti, 'All Pending' (unchecked) aur '2
 Checking ka bojh dekhna: kya atka hai, kab se, kis site aur kis type ka.
 
 ## 4. Screenshots
-![laptop](../shots/checking-flow-laptop.jpg)
-![phone](../shots/checking-flow-phone.jpg)
+![website laptop](../shots/checking-flow-laptop.jpg)
+![website phone](../shots/checking-flow-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/checking-flow.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — 'All Pending' me sirf unchecked; pehla Reject ya Flag hui entries sirf '2nd Opinion' me (doosra checker faisla karta hai). Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.

@@ -59,17 +59,28 @@ def lines(row):
             yield line.get("item_id") or "", line.get("item_name") or line.get("item_id") or "", line.get("unit") or "nos", quantity, quantity * (line.get("rate") or 0)
 
 
+async def only_names(company_id, ids):
+    """Names that identify a picked item by themselves (no other item has that name): only an old line without an item id is matched by name."""
+    if not ids:
+        return set()
+    seen = {}
+    async for d in db.items.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}):
+        name = (d.get("name") or "").strip().lower()
+        seen.setdefault(name, set()).add(d["id"])
+    return {name for name, owners in seen.items() if name and len(owners) == 1 and owners & ids}
+
+
 @router.get("/party-purchases")
 async def party_purchases(site_ids: Optional[str] = None, item_ids: Optional[str] = None, date_from: Optional[str] = None,
                           date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
     rows = await receipts(user, site_ids, date_from, date_to)
     wanted_ids = set(split(item_ids))
-    wanted_names = set((await names("items", cid, wanted_ids)).values())
+    wanted_names = await only_names(cid, wanted_ids)
     parties, all_docs, grand = {}, set(), 0.0
     for row in rows:
         for item_id, name, unit, quantity, value in lines(row):
-            if wanted_ids and item_id not in wanted_ids and name not in wanted_names:
+            if wanted_ids and not (item_id in wanted_ids if item_id else name.strip().lower() in wanted_names):
                 continue
             party = parties.setdefault(row.get("party_id") or "", {"items": {}, "docs": set(), "value": 0.0})
             item = party["items"].setdefault((name, unit), {"qty": 0.0, "value": 0.0, "docs": set(), "sites": {}})
@@ -96,15 +107,22 @@ async def party_purchases(site_ids: Optional[str] = None, item_ids: Optional[str
 
 
 @router.get("/party-purchases/documents")
-async def party_purchase_documents(item: str, unit: str = "nos", party_id: str = "", site_ids: Optional[str] = None,
+async def party_purchase_documents(item: str, unit: str = "nos", party_id: str = "", site_ids: Optional[str] = None, item_ids: Optional[str] = None,
                                    date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """Every challan / bill behind one party + material line of the summary."""
+    """Every challan / bill behind one party + material line of the summary (with an Items filter: only the very items picked)."""
     rows = [r for r in await receipts(user, site_ids, date_from, date_to) if (r.get("party_id") or "") == party_id]
+    wanted_ids = set(split(item_ids))
+    wanted_names = await only_names(user["company_id"], wanted_ids)
+
+    def picked_lines(row):
+        for line in lines(row):
+            if not wanted_ids or (line[0] in wanted_ids if line[0] else line[1].strip().lower() in wanted_names):
+                yield line
     site_names = await names("sites", user["company_id"], {r.get("site_id") for r in rows})
     documents, total_qty, total_value = [], 0.0, 0.0
     for row in rows:
-        quantity = sum(q for _, name, u, q, _ in lines(row) if name == item and u == unit)
-        value = sum(v for _, name, u, _, v in lines(row) if name == item and u == unit)
+        quantity = sum(q for _, name, u, q, _ in picked_lines(row) if name == item and u == unit)
+        value = sum(v for _, name, u, _, v in picked_lines(row) if name == item and u == unit)
         if not quantity:
             continue
         source = RECEIPTS[row["txn_type"]]

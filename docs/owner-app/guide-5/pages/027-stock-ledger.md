@@ -12,8 +12,10 @@ Har item ka aana (GRN, transfer in), jaana (consumed, transfer out) aur bacha: i
 Har item ka aana (GRN, transfer in), jaana (consumed, transfer out) aur bacha: item-wise aur line-wise.
 
 ## 4. Screenshots
-![laptop](../shots/stock-ledger-laptop.jpg)
-![phone](../shots/stock-ledger-phone.jpg)
+![website laptop](../shots/stock-ledger-laptop.jpg)
+![website phone](../shots/stock-ledger-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/stock-ledger.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Opening + In − Out = Closing (har item). Balance = us item ka chalta bacha (website jaisa).

@@ -12,8 +12,10 @@ Ek Individual (Supplier, Subcontractor, Labour, Lender, Staff ya koi bhi type) k
 Kisi ek party ka poora len-den aur aaj ka baaki dekhna.
 
 ## 4. Screenshots
-![laptop](../shots/ledger-laptop.jpg)
-![phone](../shots/ledger-phone.jpg)
+![website laptop](../shots/ledger-laptop.jpg)
+![website phone](../shots/ledger-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/ledger.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Opening Balance + Debits − Credits = Closing Balance (proof ki line me likha aata hai). Plus (Dr) = hum par dena; minus (Cr) = unke paas hamara advance. Staff ke liye Salary payable / Advance outstanding ke card; Lender ke liye Principal outstanding / Interest unpaid / Prepaid interest ke card aur har loan ka milaan. Supplier ke liye Net cash paid / Held retention / Tax payable (Individual TDS; yeh Govt ko jaata hai).
@@ -34,7 +36,7 @@ Kisi ek party ka poora len-den aur aaj ka baaki dekhna.
 - **Filter: Newest first** — Guide 5.0 parity: website ka 'Newest first' — 1 = sabse nayi entry upar.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Party: GST; Sites: All Sites
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Party: GST; Sites: All Sites
 > Owner Home → 'Individual Ledger' kholta hai (pipeline `GET /api/owner-app/v1/reports/ledger`?party=39a40383-46c5-53c6-94ce-cf231ce1865b).
 > Screen par: Advance Paid = ₹300.00 · Opening Balance = ₹0.00 · Debits (Dr) = ₹0.00 · Credits (Cr) = ₹300.00 · Net cash paid = ₹300.00 · Held retention = ₹0.00
 > Table 'Transactions (1)' ki pehli line: Date 2026-12-09, Reference PAY01230/2026-27, Type Payment, Site S1 Site 230741, Source / event Party bank payment
@@ -76,7 +78,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Individual Ledger' sahi jagah (#33) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Party' (`party`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.

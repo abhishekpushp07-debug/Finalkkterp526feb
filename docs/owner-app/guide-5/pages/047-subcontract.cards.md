@@ -12,8 +12,10 @@ Ek site ke Works aur har subcontract ka card: subcontractor, rates (aaj ka rate,
 Kis Work par kaun kis rate par kaam kar raha hai.
 
 ## 4. Screenshots
-![laptop](../shots/subcontract.cards-laptop.jpg)
-![phone](../shots/subcontract.cards-phone.jpg)
+![website laptop](../shots/subcontract.cards-laptop.jpg)
+![website phone](../shots/subcontract.cards-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/subcontract.cards.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Rakam ka haq website jaisa: Owner, Super Admin, bill banane wale.

@@ -12,8 +12,10 @@ Sign-in kiye hue vyakti ka apna samay, din-wise. Kisi aur ka nahi.
 Employee khud dekhe ki usne kitna kaam kiya.
 
 ## 4. Screenshots
-![laptop](../shots/employee-tracking.me-laptop.jpg)
-![phone](../shots/employee-tracking.me-phone.jpg)
+![website laptop](../shots/employee-tracking.me-laptop.jpg)
+![website phone](../shots/employee-tracking.me-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/employee-tracking.me.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Owner ka samay track nahi hota; owner ko yahan wahi line dikhti hai.
@@ -21,7 +23,7 @@ Employee khud dekhe ki usne kitna kaam kiya.
 - **Filter: Din-wise / Hafta-wise / Mahina-wise** — Khaali = Din-wise (quarter / chhamahi / saal ke button par Mahina-wise).
 
 ## 6. Example
-> Test company ST7301 · period 06 Dec 2026 to 12 Dec 2026
+> Test company ST7301 · period 07 Dec 2026 to 13 Dec 2026
 > Owner Home → 'Employee Tracking · Mera samay' kholta hai (pipeline `GET /api/owner-app/v1/reports/employee-tracking.me`).
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
 
@@ -53,7 +55,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Employee Tracking · Mera samay' sahi jagah (#53) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '06 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '07 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Period' (`preset`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

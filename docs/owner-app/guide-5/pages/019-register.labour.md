@@ -12,8 +12,10 @@ Thekedar ki har entry: haazri, kaam, rakam, bill bana ya baaki, checking.
 Thekedar ki har entry: haazri, kaam, rakam, bill bana ya baaki, checking.
 
 ## 4. Screenshots
-![laptop](../shots/register.labour-laptop.jpg)
-![phone](../shots/register.labour-phone.jpg)
+![website laptop](../shots/register.labour-laptop.jpg)
+![website phone](../shots/register.labour-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.labour.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Kharcha payment par hota hai, entry par nahi (website jaisa).
@@ -30,7 +32,7 @@ Thekedar ki har entry: haazri, kaam, rakam, bill bana ya baaki, checking.
 - **Filter: Search in rows** — The website's own search box for this table.
 
 ## 6. Example
-> Test company ST7301 · period 01 Dec 2026 to 12 Dec 2026 · Sites: Sab; Individual: Sab; Bill: Sab; Checking: Sab
+> Test company ST7301 · period 01 Dec 2026 to 13 Dec 2026 · Sites: Sab; Individual: Sab; Bill: Sab; Checking: Sab
 > Owner Home → 'Labour Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.labour`).
 > Screen par: Kul kaam ki rakam = ₹96,342.00 · Bill baaki = ₹21,600.00 · Bill bana = ₹74,742.00 · Entries = 148
 > Table 'Labour Register (583)' ki pehli line: Date 2026-12-12, LR No LR00834/2026-27, Site S1 Site 230741, Contractor TEST Kiraya p2491876, Haazri JCB p2491876 2
@@ -77,7 +79,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Labour Register' sahi jagah (#19) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Dec 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

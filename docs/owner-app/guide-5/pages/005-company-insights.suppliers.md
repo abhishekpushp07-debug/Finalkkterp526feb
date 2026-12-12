@@ -12,8 +12,10 @@ Har supplier ka period ka hisaab: Bill Value, Paid, Period Status, aur ant tak k
 Dekhna ki kis supplier ka kitna maal aaya, kitna diya, aur ant me kis par kitna baaki / advance hai.
 
 ## 4. Screenshots
-![laptop](../shots/company-insights.suppliers-laptop.jpg)
-![phone](../shots/company-insights.suppliers-phone.jpg)
+![website laptop](../shots/company-insights.suppliers-laptop.jpg)
+![website phone](../shots/company-insights.suppliers-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/company-insights.suppliers.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Period Status = Paid − Bill (sirf is period ka). Balance till end = pehle ka balance + Period Status = party ledger ka closing. Grand Total dikhaye gaye suppliers ka jod hai (website ki screen khud jodti hai; pipeline wahi jod deta hai).
@@ -29,7 +31,7 @@ Dekhna ki kis supplier ka kitna maal aaya, kitna diya, aur ant me kis par kitna 
 - **Filter: Search** — Popup ka apna search box.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Suppliers: All Suppliers; Sites: All Sites
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Suppliers: All Suppliers; Sites: All Sites
 > Owner Home → 'Concurrent Supplier Report' kholta hai (pipeline `GET /api/owner-app/v1/reports/company-insights.suppliers`).
 > Screen par: Bill Value = ₹77,88,078.02 · Paid = ₹50,33,636.00 · Period Status = −₹27,54,442.02 · Balance till end = −₹27,54,442.02
 > Table '87 suppliers' ki pehli line: # 1, Supplier Ramesh Supplier p2s10306, Type supplier, Bill Value ₹0.00, Paid ₹190.00
@@ -74,7 +76,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Concurrent Supplier Report' sahi jagah (#5) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Suppliers' (`suppliers`) website jaisa: same choices, same default, same result.

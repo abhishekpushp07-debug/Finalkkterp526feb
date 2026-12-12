@@ -12,19 +12,21 @@ Har subcontractor: ledger (bills, paid, retention roka, payable now, advance, ba
 Kis subcontractor ka kitna bana, kitna diya, kitna baaki.
 
 ## 4. Screenshots
-![laptop](../shots/subcontract.report-laptop.jpg)
-![phone](../shots/subcontract.report-phone.jpg)
+![website laptop](../shots/subcontract.report-laptop.jpg)
+![website phone](../shots/subcontract.report-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/subcontract.report.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Bill / katauti / GST / kaam / haazri: chuni tareekhon ke beech. Retention roka, baaki, bina-bill entries aur ledger: 'To' tareekh par. Paid sirf subcontractor ka (payment subcontractor ko hota hai, subcontract ko nahi). Kimat = Fixed + plan matra × aaj ka rate.
 - **Subcontract ki kimat** — 82 subcontracts · 1 subcontractor · ST7301: ₹1,27,11,630.00
-- **Bill (net)** — Kaam + Fixed ₹99,154.75 · From the beginning to 12 Dec 2026 · ST7301: ₹1,02,354.66
-- **Retention roka** — 12 Dec 2026 tak · abhi dena nahi · ST7301: ₹6,438.86
+- **Bill (net)** — Kaam + Fixed ₹99,154.75 · From the beginning to 13 Dec 2026 · ST7301: ₹1,02,354.66
+- **Retention roka** — 13 Dec 2026 tak · abhi dena nahi · ST7301: ₹6,438.86
 - **Baaki (kimat − ab tak bill)** — Bina-bill entries ₹0.00 (0) · ST7301: ₹1,26,13,417.25
 - **Katauti** — GST ₹11,613.87 · ST7301: ₹8,413.96
-- **Subcontractor paid** — From the beginning to 12 Dec 2026 · ledger se · ST7301: ₹0.00
+- **Subcontractor paid** — From the beginning to 13 Dec 2026 · ledger se · ST7301: ₹0.00
 - **Payable now** — Advance ₹0.00 · ST7301: ₹1,03,285.80
-- **Subcontractor balance** — Sab bills ₹1,09,724.66 · 12 Dec 2026 tak · ST7301: ₹1,09,724.66
+- **Subcontractor balance** — Sab bills ₹1,09,724.66 · 13 Dec 2026 tak · ST7301: ₹1,09,724.66
 - **Table: 1 subcontractor** — Columns: Subcontractor, Type, Subcontracts, Sites, Bills (ledger), Paid, Retention roka, Payable now, Advance, Balance, Subcontract ki kimat, Subcontract bills (net), Baaki
 - **Filter: From** — Khaali = shuru se.
 - **Filter: To** — Khaali = aaj.
@@ -34,7 +36,7 @@ Kis subcontractor ka kitna bana, kitna diya, kitna baaki.
 - **Filter: Search in rows** — The website's own search box for this table.
 
 ## 6. Example
-> Test company ST7301 · period From the beginning to 12 Dec 2026 · Sites: Sab sites; Subcontractors: Sab subcontractors; Works: Sab works; Status: Sab
+> Test company ST7301 · period From the beginning to 13 Dec 2026 · Sites: Sab sites; Subcontractors: Sab subcontractors; Works: Sab works; Status: Sab
 > Owner Home → 'Subcontract Report' kholta hai (pipeline `GET /api/owner-app/v1/reports/subcontract.report`).
 > Screen par: Subcontract ki kimat = ₹1,27,11,630.00 · Bill (net) = ₹1,02,354.66 · Retention roka = ₹6,438.86 · Baaki (kimat − ab tak bill) = ₹1,26,13,417.25 · Katauti = ₹8,413.96 · Subcontractor paid = ₹0.00
 > Table '1 subcontractor' ki pehli line: Subcontractor Ramesh hz24270, Type Labour Contractor, Subcontracts 82, Sites 1, Bills (ledger) ₹1,09,724.66
@@ -78,7 +80,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Subcontract Report' sahi jagah (#46) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line 'From the beginning to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line 'From the beginning to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.

@@ -1,0 +1,1152 @@
+{
+ "expense-reports": [
+  {
+   "id": 1,
+   "name": "Total Expense Summary",
+   "endpoint": "/summary",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 2,
+   "name": "Site-wise Comparison",
+   "endpoint": "/by-site",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 3,
+   "name": "Category Breakdown",
+   "endpoint": "/by-category",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 4,
+   "name": "Monthly Trend",
+   "endpoint": "/monthly-trend",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 5,
+   "name": "Cash vs Accrual Split",
+   "endpoint": "/cash-vs-accrual",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 6,
+   "name": "Top Expenses",
+   "endpoint": "/top-expenses",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 7,
+   "name": "Party-wise Expense",
+   "endpoint": "/by-party",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 8,
+   "name": "Verification Status",
+   "endpoint": "/checking-status",
+   "description": "Dated source cost · cash movements separate"
+  },
+  {
+   "id": 9,
+   "name": "Daily Report",
+   "endpoint": "/daily",
+   "description": "Dated source cost · cash movements separate"
+  }
+ ],
+ "inventory-reports": [
+  {
+   "id": 1,
+   "code": "N01",
+   "name": "Stock Valuation",
+   "endpoint": "/valuation",
+   "description": "Quantity and carrying value of every site/item position as of the end date"
+  },
+  {
+   "id": 2,
+   "code": "N02",
+   "name": "Stock Movement",
+   "endpoint": "/movement",
+   "description": "Every dated stock document in the period: receipts, issues, transfers, adjustments"
+  },
+  {
+   "id": 3,
+   "code": "N03",
+   "name": "Low Stock Alert",
+   "endpoint": "/low-stock",
+   "description": "Positions at zero, below reorder level, or negative"
+  },
+  {
+   "id": 4,
+   "code": "N04",
+   "name": "Item-wise Summary",
+   "endpoint": "/by-item",
+   "description": "Each item across sites, with stock in transit"
+  },
+  {
+   "id": 5,
+   "code": "N05",
+   "name": "Site-wise Distribution",
+   "endpoint": "/by-site",
+   "description": "Stock value held at each site, with transit in/out"
+  },
+  {
+   "id": 6,
+   "code": "N06",
+   "name": "Rate History",
+   "endpoint": "/rate-history",
+   "description": "Supplier receipt rates per item: lowest, highest, weighted and latest"
+  },
+  {
+   "id": 7,
+   "code": "N07",
+   "name": "Supplier Purchase",
+   "endpoint": "/supplier-purchase",
+   "description": "Stock value received from each supplier"
+  },
+  {
+   "id": 8,
+   "code": "N08",
+   "name": "Consumption Analysis",
+   "endpoint": "/consumption",
+   "description": "Material issued, returned unused and net used per site/item"
+  },
+  {
+   "id": 9,
+   "code": "N09",
+   "name": "Dead Stock",
+   "endpoint": "/dead-stock",
+   "description": "Stock in hand with no movement for the chosen days"
+  },
+  {
+   "id": 10,
+   "code": "N10",
+   "name": "Transfer Summary",
+   "endpoint": "/transfers",
+   "description": "Site-to-site material transfers with transit"
+  }
+ ],
+ "site-transfer-reports": [
+  {
+   "id": 1,
+   "name": "Transfer Summary",
+   "endpoint": "/summary",
+   "description": "Sent, received, returned and still on the road"
+  },
+  {
+   "id": 2,
+   "name": "In Transit",
+   "endpoint": "/in-transit",
+   "description": "Goods dispatched but not yet received"
+  },
+  {
+   "id": 3,
+   "name": "By Source Site",
+   "endpoint": "/by-source",
+   "description": "What each site sent out"
+  },
+  {
+   "id": 4,
+   "name": "By Destination Site",
+   "endpoint": "/by-destination",
+   "description": "What each site received"
+  },
+  {
+   "id": 5,
+   "name": "Item-wise Transfers",
+   "endpoint": "/by-item",
+   "description": "Quantity and value per item and unit"
+  },
+  {
+   "id": 6,
+   "name": "Transfer Register",
+   "endpoint": "/register",
+   "description": "Every transfer with its dated movements"
+  },
+  {
+   "id": 7,
+   "name": "Value Impact",
+   "endpoint": "/value-impact",
+   "description": "Stock value each site gained or lost; company total stays zero"
+  },
+  {
+   "id": 8,
+   "name": "Warehouse Movement",
+   "endpoint": "/warehouse-movement",
+   "description": "Totals per From → To route"
+  },
+  {
+   "id": 9,
+   "name": "Delayed Receipts",
+   "endpoint": "/delayed-receipts",
+   "description": "On the road for 3 days or more"
+  },
+  {
+   "id": 10,
+   "name": "Exceptions",
+   "endpoint": "/exceptions",
+   "description": "Over-receipts and transfers with missing history"
+  }
+ ],
+ "fd-bg-reports": [
+  {
+   "id": 1,
+   "name": "FD Summary",
+   "endpoint": "/fd-summary",
+   "description": "Funded principal and dated collateral"
+  },
+  {
+   "id": 2,
+   "name": "FD Maturity Calendar",
+   "endpoint": "/fd-maturity",
+   "description": "Maturity at selected cutoff"
+  },
+  {
+   "id": 3,
+   "name": "FD Ledger (In/Out)",
+   "endpoint": "/fd-ledger",
+   "description": "Principal, actual cash, interest and loss"
+  },
+  {
+   "id": 4,
+   "name": "BG Summary",
+   "endpoint": "/bg-summary",
+   "description": "Dated guarantee exposure"
+  },
+  {
+   "id": 5,
+   "name": "BG Charges Register",
+   "endpoint": "/bg-charges",
+   "description": "Commission, GST and other charges once"
+  },
+  {
+   "id": 6,
+   "name": "FD Linked to BG",
+   "endpoint": "/fd-bg-linked",
+   "description": "Unique funded collateral and source coverage"
+  }
+ ],
+ "roznamcha-reports": [
+  {
+   "id": 1,
+   "code": "Z01",
+   "name": "Wallet Balances",
+   "endpoint": "/wallet-balances",
+   "description": "Dated opening, cash in, cash out and closing of every wallet"
+  },
+  {
+   "id": 2,
+   "code": "Z02",
+   "name": "Transfers Summary",
+   "endpoint": "/transfers-summary",
+   "description": "Cash moved between wallets — custody only, never an expense"
+  },
+  {
+   "id": 3,
+   "code": "Z03",
+   "name": "Site Cash Spent",
+   "endpoint": "/site-expenses",
+   "description": "Wallet cash spent on each site, with reversals and checking status"
+  },
+  {
+   "id": 4,
+   "code": "Z04",
+   "name": "Staff Cash Spent",
+   "endpoint": "/staff-expenses",
+   "description": "Cash each staff member spent from their own wallet"
+  },
+  {
+   "id": 5,
+   "code": "Z05",
+   "name": "Pending Unchecked",
+   "endpoint": "/pending-expenses",
+   "description": "Wallet expenses still waiting to be checked"
+  }
+ ],
+ "reports": [
+  {
+   "id": 1,
+   "name": "Financial Summary Dashboard",
+   "endpoint": "/financial/summary",
+   "description": "Complete financial overview with P&L, cash flow, and key ratios",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 2,
+   "name": "Bills Analysis",
+   "endpoint": "/financial/bills-analysis",
+   "description": "Detailed analysis of all bills by type, party, and payment status",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 3,
+   "name": "Payments Analysis",
+   "endpoint": "/financial/payments-analysis",
+   "description": "Payment trends, modes, and party-wise breakdown",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 4,
+   "name": "Govt Receipts Analysis",
+   "endpoint": "/financial/receipts-analysis",
+   "description": "Receipt tracking with TDS, GST TDS, and retention analysis",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 5,
+   "name": "Expenses Analysis",
+   "endpoint": "/financial/expenses-analysis",
+   "description": "Category-wise expense breakdown and trends",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 6,
+   "name": "Cash Flow Statement",
+   "endpoint": "/financial/cash-flow",
+   "description": "Inflows, outflows, and net cash position",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 7,
+   "name": "Profitability Analysis",
+   "endpoint": "/financial/profitability",
+   "description": "Profit margins by site, project, and period",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 9,
+   "name": "Tax Summary",
+   "endpoint": "/financial/tax-summary",
+   "description": "GST and TDS summary",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 10,
+   "name": "Bank Reconciliation",
+   "endpoint": "/financial/bank-reconciliation",
+   "description": "Bank-wise transaction reconciliation",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 11,
+   "name": "Outstanding Payables",
+   "endpoint": "/financial/outstanding-payables",
+   "description": "Pending payments with aging analysis",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 12,
+   "name": "Outstanding Receivables",
+   "endpoint": "/financial/outstanding-receivables",
+   "description": "Pending receipts and retention money",
+   "section": "Financial Reports"
+  },
+  {
+   "id": 13,
+   "name": "Stock Summary",
+   "endpoint": "/inventory/stock-summary",
+   "description": "Current stock levels and values",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 14,
+   "name": "Stock Movement",
+   "endpoint": "/inventory/movement-summary",
+   "description": "Inward and outward movement analysis",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 15,
+   "name": "GRN Register",
+   "endpoint": "/inventory/grn-register",
+   "description": "Goods received notes register",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 16,
+   "name": "Consumption Analysis",
+   "endpoint": "/inventory/consumption-analysis",
+   "description": "Material consumption patterns",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 17,
+   "name": "Transfer Register",
+   "endpoint": "/inventory/transfer-register",
+   "description": "Inter-site transfer tracking",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 18,
+   "name": "Reorder Analysis",
+   "endpoint": "/inventory/reorder-analysis",
+   "description": "Items requiring reorder",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 19,
+   "name": "ABC Analysis",
+   "endpoint": "/inventory/abc-analysis",
+   "description": "Inventory categorization by value",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 20,
+   "name": "Dead Stock",
+   "endpoint": "/inventory/dead-stock",
+   "description": "Non-moving inventory identification",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 21,
+   "name": "Rate Variance",
+   "endpoint": "/inventory/rate-variance",
+   "description": "Purchase rate fluctuations",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 22,
+   "name": "Supplier-wise Purchase",
+   "endpoint": "/inventory/supplier-wise-purchase",
+   "description": "Purchase breakdown by supplier",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 23,
+   "name": "Site-wise Stock",
+   "endpoint": "/inventory/site-wise-stock",
+   "description": "Stock distribution across sites",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 24,
+   "name": "Expiry Tracking",
+   "endpoint": "/inventory/expiry-tracking",
+   "description": "Expiring material alerts",
+   "section": "Inventory Reports"
+  },
+  {
+   "id": 25,
+   "name": "Project Overview",
+   "endpoint": "/projects/overview",
+   "description": "All projects with budgets and status",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 26,
+   "name": "Site Performance",
+   "endpoint": "/projects/site-performance",
+   "description": "Site-wise KPIs and metrics",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 27,
+   "name": "Cost Analysis",
+   "endpoint": "/projects/cost-analysis",
+   "description": "Cost breakdown by project",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 28,
+   "name": "Progress Tracking",
+   "endpoint": "/projects/progress-tracking",
+   "description": "Work done (WP) beside govt billing %",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 29,
+   "name": "Resource Utilization",
+   "endpoint": "/projects/resource-utilization",
+   "description": "Kharcha, paid and due by resource type",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 30,
+   "name": "Material vs Budget",
+   "endpoint": "/projects/material-consumption-vs-budget",
+   "description": "WP target vs WP executed vs stock used",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 31,
+   "name": "Labour Analysis",
+   "endpoint": "/projects/labour-analysis",
+   "description": "Labour contractors: billed, paid, due",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 32,
+   "name": "Equipment Utilization",
+   "endpoint": "/projects/equipment-utilization",
+   "description": "Equipment charges and assignment history",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 33,
+   "name": "Subcontractor Performance",
+   "endpoint": "/projects/subcontractor-performance",
+   "description": "Subcontractors: billed, paid, retention, due",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 34,
+   "name": "Daily Progress",
+   "endpoint": "/projects/daily-progress",
+   "description": "One day (end date): kharcha, income, cash, material",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 35,
+   "name": "Weekly Summary",
+   "endpoint": "/projects/weekly-summary",
+   "description": "Seven days ending on the end date",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 36,
+   "name": "Monthly Review",
+   "endpoint": "/projects/monthly-review",
+   "description": "Month of the end date vs previous month",
+   "section": "Project & Site Reports"
+  },
+  {
+   "id": 37,
+   "name": "Supplier Analysis",
+   "endpoint": "/parties/supplier-analysis",
+   "description": "Supplier performance and purchase analysis",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 38,
+   "name": "Party Ledger",
+   "endpoint": "/parties/ledger/{party_id}",
+   "description": "Party-wise transaction history",
+   "requires_party": true,
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 39,
+   "name": "Subcontractor Analysis",
+   "endpoint": "/parties/subcontractor-analysis",
+   "description": "Subcontractor work and payments",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 40,
+   "name": "Labour Contractor Analysis",
+   "endpoint": "/parties/labour-contractor-analysis",
+   "description": "Labour contractor performance",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 41,
+   "name": "Outstanding Summary",
+   "endpoint": "/parties/outstanding-summary",
+   "description": "All outstanding balances",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 42,
+   "name": "Payment History",
+   "endpoint": "/parties/payment-history",
+   "description": "Every payment by month, bank, party and site — pick a party or see all",
+   "party_optional": true,
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 43,
+   "name": "Credit Analysis",
+   "endpoint": "/parties/credit-analysis",
+   "description": "What we owe each party and what they owe us, with idle-party risk (on the To date)",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 44,
+   "name": "New Parties",
+   "endpoint": "/parties/new-parties",
+   "description": "Parties added in the period: in use yet, GSTIN / PAN, billed and paid",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 45,
+   "name": "Inactive Parties",
+   "endpoint": "/parties/inactive-parties",
+   "description": "No entry for 1800+ days or never used, with money still open",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 46,
+   "name": "Rate Comparison",
+   "endpoint": "/parties/rate-comparison",
+   "description": "Compare rates across suppliers",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 47,
+   "name": "Compliance Status",
+   "endpoint": "/parties/compliance-status",
+   "description": "GSTIN / PAN format and match, phone, bank, GST charged without GSTIN",
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 48,
+   "name": "Transaction Summary",
+   "endpoint": "/parties/transaction-summary",
+   "description": "Party transaction overview",
+   "requires_party": true,
+   "section": "Party & Vendor Reports"
+  },
+  {
+   "id": 49,
+   "name": "Challan Register",
+   "endpoint": "/operations/challan-register",
+   "description": "Complete challan register",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 50,
+   "name": "Checking Status",
+   "endpoint": "/operations/checking-status",
+   "description": "Checked, unchecked, 2nd opinion and rejected by module, site, checker and month",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 51,
+   "name": "Approval Workflow",
+   "endpoint": "/operations/approval-workflow",
+   "description": "Everything waiting for a decision, oldest first (on the To date)",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 52,
+   "name": "Audit Trail",
+   "endpoint": "/operations/audit-trail",
+   "description": "Who changed what and when: every saved change",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 53,
+   "name": "User Activity",
+   "endpoint": "/operations/user-activity",
+   "description": "Logins, entries and checking decisions per user",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 54,
+   "name": "Data Quality",
+   "endpoint": "/operations/data-quality",
+   "description": "Missing or wrong details in parties, items and entries",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 55,
+   "name": "Document Aging",
+   "endpoint": "/operations/document-aging",
+   "description": "Entries waiting for checking, by days waiting (on the To date)",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 56,
+   "name": "Exception Report",
+   "endpoint": "/operations/exception-report",
+   "description": "Late, duplicate, biggest 5%, rejected, reversed and deleted entries",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 57,
+   "name": "Compliance Checklist",
+   "endpoint": "/operations/compliance-checklist",
+   "description": "GST / TDS duties and internal controls needing action",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 58,
+   "name": "KPI Dashboard",
+   "endpoint": "/operations/kpi-dashboard",
+   "description": "Profit, cash and checking KPIs by month and site",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 59,
+   "name": "Challan-Bill Mismatch",
+   "endpoint": "/operations/mismatch-report",
+   "description": "Discrepancy identification",
+   "section": "Operations & Compliance"
+  },
+  {
+   "id": 60,
+   "name": "Operations Summary",
+   "endpoint": "/operations/summary-dashboard",
+   "description": "Module-wise entries, approvals, exceptions and alerts",
+   "section": "Operations & Compliance"
+  }
+ ],
+ "salary-v2/reports": [
+  {
+   "id": 1,
+   "code": "S01",
+   "name": "Salary Register",
+   "endpoint": "/salary-register",
+   "description": "Every payslip: earned, deductions, recovery, net payable, cash paid and due",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id",
+    "designation",
+    "payment_status",
+    "search"
+   ]
+  },
+  {
+   "id": 2,
+   "code": "S02",
+   "name": "Site-wise Salary Cost",
+   "endpoint": "/site-cost-summary",
+   "description": "Salary cost, CTC, paid and due per site from each slip's own split",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id"
+   ]
+  },
+  {
+   "id": 3,
+   "code": "S03",
+   "name": "Staff Salary Ledger",
+   "endpoint": "/staff-ledger-summary",
+   "description": "Opening, earned, paid and closing due with advance per staff",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id",
+    "designation"
+   ]
+  },
+  {
+   "id": 4,
+   "code": "S04",
+   "name": "Payment Status",
+   "endpoint": "/payment-status",
+   "description": "Paid/partial/unpaid as at the end of the month",
+   "filters": [
+    "month",
+    "date_to",
+    "site_id",
+    "staff_id",
+    "payment_status"
+   ]
+  },
+  {
+   "id": 5,
+   "code": "S05",
+   "name": "Components Breakdown",
+   "endpoint": "/components-breakdown",
+   "description": "Earnings, employee deductions, recovery and employer contributions",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id",
+    "designation"
+   ]
+  },
+  {
+   "id": 6,
+   "code": "S06",
+   "name": "Designation Summary",
+   "endpoint": "/designation-summary",
+   "description": "Salary grouped by the designation on each slip",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id"
+   ]
+  },
+  {
+   "id": 7,
+   "code": "S07",
+   "name": "Total Report",
+   "endpoint": "/total-report",
+   "description": "Staff-wise salary due, payments, advance, combined balance and CTC"
+  },
+  {
+   "id": 8,
+   "code": "CTC01",
+   "name": "Site-wise CTC",
+   "endpoint": "/ctc-site-wise",
+   "description": "Gross + employer PF/ESI per site from each slip's own split",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id",
+    "designation"
+   ],
+   "api_path": "/api/salary-v2/ctc-reports/site-wise"
+  },
+  {
+   "id": 9,
+   "code": "CTC02",
+   "name": "Month-wise CTC",
+   "endpoint": "/ctc-month-wise",
+   "description": "Employer cost by earning month (not payout month)",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id",
+    "designation"
+   ],
+   "api_path": "/api/salary-v2/ctc-reports/month-wise"
+  },
+  {
+   "id": 10,
+   "code": "CTC03",
+   "name": "Period-wise CTC",
+   "endpoint": "/ctc-period-wise",
+   "description": "Employer cost per staff for the chosen period",
+   "filters": [
+    "month",
+    "date_from",
+    "date_to",
+    "site_id",
+    "staff_id",
+    "designation"
+   ],
+   "api_path": "/api/salary-v2/ctc-reports/period-wise"
+  }
+ ],
+ "simple-reports": [
+  {
+   "id": "due-summary",
+   "name": "Supplier Due Summary",
+   "endpoint": "/suppliers/due-summary",
+   "section": "Suppliers",
+   "section_id": "suppliers"
+  },
+  {
+   "id": "transactions",
+   "name": "Supplier Transactions",
+   "endpoint": "/suppliers/transactions",
+   "hidden_filters": [
+    "items",
+    "checked"
+   ],
+   "section": "Suppliers",
+   "section_id": "suppliers"
+  },
+  {
+   "id": "item-spend",
+   "name": "Supplier Item Spend",
+   "endpoint": "/suppliers/item-spend",
+   "section": "Suppliers",
+   "section_id": "suppliers"
+  },
+  {
+   "id": "rate-compare",
+   "name": "Supplier Rate Compare",
+   "endpoint": "/suppliers/rate-compare",
+   "section": "Suppliers",
+   "section_id": "suppliers"
+  },
+  {
+   "id": "unchecked",
+   "name": "Supplier Unchecked List",
+   "endpoint": "/suppliers/unchecked",
+   "description": "Challans, bills and payments the checker has not passed yet",
+   "hidden_filters": [
+    "checked",
+    "items"
+   ],
+   "section": "Suppliers",
+   "section_id": "suppliers"
+  },
+  {
+   "id": "money-snapshot",
+   "name": "Site Money Snapshot",
+   "endpoint": "/sites/money-snapshot",
+   "hidden_filters": [
+    "items",
+    "checked"
+   ],
+   "section": "Sites / Projects",
+   "section_id": "sites"
+  },
+  {
+   "id": "cost-split",
+   "name": "Site Cost Split",
+   "endpoint": "/sites/cost-split",
+   "section": "Sites / Projects",
+   "section_id": "sites"
+  },
+  {
+   "id": "material-summary",
+   "name": "Site Material Summary",
+   "endpoint": "/sites/material-summary",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "Sites / Projects",
+   "section_id": "sites"
+  },
+  {
+   "id": "due-snapshot",
+   "name": "Site Due Snapshot",
+   "endpoint": "/sites/due-snapshot",
+   "section": "Sites / Projects",
+   "section_id": "sites"
+  },
+  {
+   "id": "unchecked-control",
+   "name": "Site Unchecked Control",
+   "endpoint": "/sites/unchecked-control",
+   "section": "Sites / Projects",
+   "section_id": "sites"
+  },
+  {
+   "id": "party-summary",
+   "name": "Party Summary",
+   "endpoint": "/people/party-summary",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "People / Individuals",
+   "section_id": "people"
+  },
+  {
+   "id": "transactions",
+   "name": "Party Transactions",
+   "endpoint": "/people/transactions",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "People / Individuals",
+   "section_id": "people"
+  },
+  {
+   "id": "staff-advance",
+   "name": "Staff Salary & Advance",
+   "endpoint": "/people/staff-advance",
+   "hidden_filters": [
+    "checked",
+    "party_type"
+   ],
+   "section": "People / Individuals",
+   "section_id": "people"
+  },
+  {
+   "id": "labour-subcontract",
+   "name": "Labour / Subcontract Summary",
+   "endpoint": "/people/labour-subcontract",
+   "section": "People / Individuals",
+   "section_id": "people"
+  },
+  {
+   "id": "lender-interest",
+   "name": "Lender & Interest",
+   "endpoint": "/people/lender-interest",
+   "section": "People / Individuals",
+   "section_id": "people"
+  },
+  {
+   "id": "money-summary",
+   "name": "Company Money Summary",
+   "endpoint": "/company/money-summary",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "Company Profit & Summary",
+   "section_id": "company"
+  },
+  {
+   "id": "gross-profit",
+   "name": "Simple Gross Profit",
+   "endpoint": "/company/gross-profit",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "Company Profit & Summary",
+   "section_id": "company"
+  },
+  {
+   "id": "net-profit",
+   "name": "Simple Net Profit",
+   "endpoint": "/company/net-profit",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "Company Profit & Summary",
+   "section_id": "company"
+  },
+  {
+   "id": "where-money-went",
+   "name": "Where Money Went",
+   "endpoint": "/company/where-money-went",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "Company Profit & Summary",
+   "section_id": "company"
+  },
+  {
+   "id": "cashflow",
+   "name": "Cashflow Simple",
+   "endpoint": "/company/cashflow",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "Company Profit & Summary",
+   "section_id": "company"
+  },
+  {
+   "id": "detailed-analysis",
+   "name": "Detailed Company Analysis",
+   "endpoint": "/company/detailed-analysis?view=report",
+   "hidden_filters": [
+    "checked"
+   ],
+   "section": "Company Profit & Summary",
+   "section_id": "company"
+  },
+  {
+   "id": "summary",
+   "name": "Payment Summary",
+   "endpoint": "/payments/summary",
+   "section": "Payments",
+   "section_id": "payments"
+  },
+  {
+   "id": "by-bank",
+   "name": "Payments by Bank",
+   "endpoint": "/payments/by-bank",
+   "section": "Payments",
+   "section_id": "payments"
+  },
+  {
+   "id": "by-party-type",
+   "name": "Payments by Party Type",
+   "endpoint": "/payments/by-party-type",
+   "section": "Payments",
+   "section_id": "payments"
+  },
+  {
+   "id": "due-vs-paid",
+   "name": "Due vs Paid",
+   "endpoint": "/payments/due-vs-paid",
+   "section": "Payments",
+   "section_id": "payments"
+  },
+  {
+   "id": "recent",
+   "name": "Recent Payments",
+   "endpoint": "/payments/recent",
+   "section": "Payments",
+   "section_id": "payments"
+  }
+ ],
+ "wp-reports": [
+  {
+   "id": "S1",
+   "name": "Stock vs Planned Requirement",
+   "endpoint": "/S1-stock-vs-planned",
+   "section": "Stock vs Work Programme",
+   "section_id": "stock"
+  },
+  {
+   "id": "S2",
+   "name": "Next 30/60/90 Day Need vs Stock",
+   "endpoint": "/S2-upcoming-need",
+   "section": "Stock vs Work Programme",
+   "section_id": "stock"
+  },
+  {
+   "id": "S3",
+   "name": "Stage-wise Material Availability Risk",
+   "endpoint": "/S3-availability-risk",
+   "section": "Stock vs Work Programme",
+   "section_id": "stock"
+  },
+  {
+   "id": "S4",
+   "name": "Stock Movement vs Plan Variance (Monthly)",
+   "endpoint": "/S4-movement-variance",
+   "section": "Stock vs Work Programme",
+   "section_id": "stock"
+  },
+  {
+   "id": "S5",
+   "name": "Excess / Dead Stock vs Plan",
+   "endpoint": "/S5-excess-stock",
+   "section": "Stock vs Work Programme",
+   "section_id": "stock"
+  },
+  {
+   "id": "T1",
+   "name": "Planned% vs Achieved% (Stage-Month)",
+   "endpoint": "/T1-planned-vs-achieved",
+   "section": "Timely Execution",
+   "section_id": "timely"
+  },
+  {
+   "id": "T2",
+   "name": "Slippage & Critical Stages",
+   "endpoint": "/T2-slippage",
+   "section": "Timely Execution",
+   "section_id": "timely"
+  },
+  {
+   "id": "M1",
+   "name": "Stage-wise Target vs Executed",
+   "endpoint": "/M1-target-vs-executed",
+   "section": "Material Consumption",
+   "section_id": "consumption"
+  },
+  {
+   "id": "M2",
+   "name": "Material-wise Consumption by Stage (Pivot)",
+   "endpoint": "/M2-material-by-stage",
+   "section": "Material Consumption",
+   "section_id": "consumption"
+  },
+  {
+   "id": "M3",
+   "name": "Monthly Consumption Trend vs Target",
+   "endpoint": "/M3-monthly-trend",
+   "section": "Material Consumption",
+   "section_id": "consumption"
+  },
+  {
+   "id": "R1",
+   "name": "Stage-wise Stock Summary",
+   "endpoint": "/R1-stage-stock-summary",
+   "section": "Stage-wise Inventory",
+   "section_id": "stage_inventory"
+  },
+  {
+   "id": "R2",
+   "name": "Stage-wise Material Inflow",
+   "endpoint": "/R2-stage-material-inflow",
+   "section": "Stage-wise Inventory",
+   "section_id": "stage_inventory"
+  },
+  {
+   "id": "R3",
+   "name": "Stage-wise Consumption vs WP Target",
+   "endpoint": "/R3-stage-consumption-vs-target",
+   "section": "Stage-wise Inventory",
+   "section_id": "stage_inventory"
+  }
+ ]
+}

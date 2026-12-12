@@ -10,7 +10,7 @@ sys.path.insert(0, "/app/backend/tests/owner_app_v4")
 sys.path.insert(0, "/app/backend")
 import probe  # noqa: E402
 
-from owner_app import home, registry  # noqa: E402
+from owner_app import home, r_family, registry  # noqa: E402
 
 from . import inventory  # noqa: E402
 
@@ -45,9 +45,14 @@ def pages():
             out.append({"slug": (line["report"] or "checking-flow") + ("." + "-".join(f"{v}" for v in line["query"].values()) if line["query"] else ""),
                         "report": line["report"] or "checking", "name": line["name"], "query": line["query"], "group": name, "home": True,
                         "also": line.get("also") or []})
+    members = {s["id"]: s["family"] for s in r_family.REPORTS}
     for spec in registry.REPORTS.values():
-        if spec["id"] not in home.ON_HOME and not spec.get("child_of") and spec["id"] != "checking":
+        if spec["id"] not in home.ON_HOME and not spec.get("child_of") and spec["id"] != "checking" and spec["id"] not in members:
             out.append({"slug": spec["id"], "report": spec["id"], "name": spec["name"], "query": {}, "group": "Aur reports", "home": False, "also": []})
+    for family, conf in r_family.FAMILIES.items():   # a website report family = one screen = one page; its reports listed on it
+        ids = [s["id"] for s in r_family.REPORTS if s["family"] == family]
+        out.append({"slug": f"family-{conf['short']}", "report": ids[0], "name": f"{conf['title']} ({len(ids)})", "query": {}, "group": "Aur reports",
+                    "home": False, "also": [], "members": ids, "family": family})
     for i, p in enumerate(out, 1):
         p["n"] = i
     return out
@@ -67,7 +72,7 @@ def shape(answer):
             continue
         kind = block.get("type")
         if kind == "tiles":
-            tiles += [{"label": t.get("label"), "value": t.get("value"), "kind": t.get("kind"), "sub": t.get("sub")} for t in block.get("items") or []][:12]
+            tiles += [{"label": t.get("label"), "value": t.get("value"), "kind": t.get("kind"), "sub": t.get("sub"), "tone": t.get("tone")} for t in block.get("items") or []][:12]
         elif kind == "headline":
             heads.append({"label": block.get("label"), "value": block.get("value"), "kind": block.get("kind"), "sub": block.get("sub")})
         elif kind == "table":
@@ -82,7 +87,7 @@ def run_page(p):
     query = dict(p["query"])
     for f in (spec or {}).get("filters", []):
         if f.get("required") and f["key"] not in query and f.get("list"):
-            pick = first_of(f["list"])
+            pick = first_of(f["list"]) if f["key"] != "staff" else probe.get("ST7301", "/api/salary-v2/dropdown/staff").json()["staff"][0]["id"]
             if pick:
                 query[f["key"]] = pick
     path = f"{DOOR}/checking" if p["report"] == "checking" and p["slug"] == "checking-flow" else f"{DOOR}/reports/{p['report']}"
@@ -119,7 +124,17 @@ def main():
     rows = []
     for p in pages():
         print("report", p["n"], p["slug"], flush=True)
-        rows.append({**p, "spec": spec_info(p["report"]), "live": run_page(p)})
+        row = {**p, "spec": spec_info(p["report"]), "live": run_page(p)}
+        if p.get("members"):
+            row["member_rows"] = []
+            for rid in p["members"]:
+                s = registry.REPORTS[rid]
+                got = run_page({"report": rid, "slug": rid, "query": {}})
+                row["member_rows"].append({"id": rid, "name": s["name"], "section": s["website"].split(" → ")[1] if s["website"].count(" → ") > 1 else "",
+                                           "filters": [f["key"] for f in s["filters"] if not f.get("hidden")], "required": [f["key"] for f in s["filters"] if f.get("required")],
+                                           "status": got["status"], "seconds": got["seconds"], "check": (got.get("check") or {}).get("ok"),
+                                           "nothing": (got.get("check") or {}).get("nothing_to_compare"), "detail": got.get("error", "")[:160]})
+        rows.append(row)
     (OUT / "reports.json").write_text(masked(json.dumps(rows, ensure_ascii=False, indent=1, default=str)))
     cid = probe.db.companies.find_one({"code": "ST7301"})["id"]
     limited = probe.db.users.find_one({"company_id": cid, "name": LIMITED}, {"_id": 0, "id": 1})["id"]

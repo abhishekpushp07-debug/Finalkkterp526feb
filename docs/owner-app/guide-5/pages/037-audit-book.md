@@ -12,8 +12,10 @@ Sirf wahi jo sarkar ko dikhaya jaata hai: GST wale bills, bank se diya paisa, aa
 CA ko dene se pehle khud dekhna ki Audit me kya hai aur kya chhoota (Left out — sirf Owner / Super Admin).
 
 ## 4. Screenshots
-![laptop](../shots/audit-book-laptop.jpg)
-![phone](../shots/audit-book-phone.jpg)
+![website laptop](../shots/audit-book-laptop.jpg)
+![website phone](../shots/audit-book-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/audit-book.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — 'Bank Book check' batata hai ki Audit ka bank ka jod Bank Book se milta hai ya nahi. 'Left out' ki list sirf Owner aur Super Admin ko dikhti hai. Tally export aur 'Share with CA' kaam ke button hain, report nahi — app me nahi hain.
@@ -30,7 +32,7 @@ CA ko dene se pehle khud dekhna ki Audit me kya hai aur kya chhoota (Left out �
 - **Filter: Sites** — Koi site na chuno = sab sites.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: All sites
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: All sites
 > Owner Home → 'Audit (CA)' kholta hai (pipeline `GET /api/owner-app/v1/reports/audit-book`).
 > Screen par: Money paid (in Audit) = ₹86,88,614.18 · Money received (in Audit) = ₹2,53,500.50 · Bills with GST = ₹28,91,889.01 · Interest paid from account = ₹913.00 · Bank Book check = Matches the Bank Book · CA Master Book = 10 chapters
 > Table 'In Audit' ki pehli line: Group Bills, Section Bills with GST, Rule A bill is in Audit when it has GST, or when its Audit switch is ON., Entries 217, Total ₹28,91,889.01
@@ -73,7 +75,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Audit (CA)' sahi jagah (#37) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.

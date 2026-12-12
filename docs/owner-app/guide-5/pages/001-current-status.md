@@ -12,8 +12,10 @@ Company aur har site ka poora haal ek card me: kitna bill, kitna kharcha, kitna 
 Roz subah ek nazar me dekhna ki company aur har site fayde me hai ya ghaate me, aur paisa kis tab me ja raha hai.
 
 ## 4. Screenshots
-![laptop](../shots/current-status-laptop.jpg)
-![phone](../shots/current-status-phone.jpg)
+![website laptop](../shots/current-status-laptop.jpg)
+![website phone](../shots/current-status-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/current-status.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense. Total Expense = Bill Value + Total expense excl suppl + Site transfer kharcha. 'Supplier payment', 'Advance to Supplier' aur 'FD / BG' sirf jaankari hain, kisi jod me nahi. Har site card ka jod Company card se milta hai, sirf site transfer ko chhod kar (dikhayi gayi sites ke beech ka transfer company card par cancel hota hai). 'Recognised Income' = Recognised Govt Revenue + Income from Source (yeh jod website ki screen khud lagati hai; pipeline wahi jod deta hai).
@@ -40,7 +42,7 @@ Roz subah ek nazar me dekhna ki company aur har site fayde me hai ya ghaate me, 
 - **Filter: To** — Khaali = aaj.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Site Filter: All Sites
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Site Filter: All Sites
 > Owner Home → 'Company Report (Current Status)' kholta hai (pipeline `GET /api/owner-app/v1/reports/current-status`).
 > Screen par: Net Status = −₹95,64,686.70 · Recognised Income = ₹2,82,089.50 · Total Expense = ₹98,46,776.20 · Current Status = −₹95,64,686.70 · Active Sites = 7 · Bill Value = ₹77,84,163.02
 > Table 'All cards side by side' ki pehli line: # —, Card Grand Total · 7 sites, Status −₹95,64,686.70, Bill Value ₹77,84,163.02, Advance to Supplier (sirf jaankari) ₹1,90,451.00
@@ -83,7 +85,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Company Report (Current Status)' sahi jagah (#1) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Site Filter' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

@@ -12,8 +12,10 @@ Card ke peeche ka popup: upar total, phir groups (site / party / staff / item ke
 Card ke number ko site, party aur entry tak todna.
 
 ## 4. Screenshots
-![laptop](../shots/company-insights.drill.profit_net-laptop.jpg)
-![phone](../shots/company-insights.drill.profit_net-phone.jpg)
+![website laptop](../shots/company-insights.drill.profit_net-laptop.jpg)
+![website phone](../shots/company-insights.drill.profit_net-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/company-insights.drill.profit_net.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Upar ke tiles popup ke apne total hain (search se nahi badalte). Har group ka subtotal us ki line me hai. 27 tarah ke card isi ek pate se khulte hain: Revenue (6), Cost (6), Profit (4), Payments (2), Dues by type, Salary, Finance (FD, BG, Interest), Analysis, Income (2), Material rates.
@@ -26,7 +28,7 @@ Card ke number ko site, party aur entry tak todna.
 - **Filter: Search** — Popup ka apna search box.
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: All Sites
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: All Sites
 > Owner Home → 'Profit (Gross aur Net)' kholta hai (pipeline `GET /api/owner-app/v1/reports/company-insights.drill`?type=profit_net).
 > Screen par: Net Profit = −₹95,63,679.25 · Margin = -3378.2%
 > Table '8 lines' ki pehli line: # 1, Name OFFICE, Profit ₹1,32,427.00, Margin / line 89.7%, Status PROFIT
@@ -70,7 +72,7 @@ Report check: **Test company me data nahi (nothing_to_compare)**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Profit (Gross aur Net)' sahi jagah (#3) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.

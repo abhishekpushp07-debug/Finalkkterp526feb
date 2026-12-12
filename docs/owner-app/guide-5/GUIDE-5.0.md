@@ -6,9 +6,9 @@
 | # | Parameter | Aaj | Saboot |
 |---|---|---|---|
 | 1 | Screen coverage | 100 | 148 / 148 screens placed |
-| 2 | Report coverage | 74 | 55 pages built, 19 website reports pending (pocket 0b) |
-| 3 | Filter parity | 95 | every pipeline filter mapped 1:1 to its website label; website-API cross-check run; 2 gaps closed (Real Stock Items, Ledger Newest first) |
-| 4 | Number parity | 100 | 44 OK, 0 failed; 10 had no test data |
+| 2 | Report coverage | 100 | 83 pages built, 0 website reports pending; 222 pipeline reports behind them, each with its Report check |
+| 3 | Filter parity | 95 | every pipeline filter mapped 1:1 to its website label; website-API cross-check run; 3 gaps closed (Real Stock Items, Ledger Newest first, Real Stock exact item: never a same-name item) |
+| 4 | Number parity | 100 | 72 OK, 0 failed; 10 had no test data |
 | 5 | Drill depth | 95 | every level opens via `open` links |
 | 6 | Masters coverage | 95 | 17 masters, tested end-to-end |
 | 7 | Rights parity | 95 | `can` from the website's route rights; server refuses too |
@@ -20,9 +20,9 @@
 | 13 | Checking flow | 95 | 13 forms → Unchecked; maker cannot check |
 | 14 | Emergency Lock / Unlink | 95 | 451 (blank) on every call while locked; 401 after Unlink |
 | 15 | Session & PIN | 95 | 8 h, PIN, Darshan |
-| 16 | Speed | 80 | report answers on the server: median 0.06 s, slowest 4.33 s; slow-4G phone first open not measured yet (app not built) |
+| 16 | Speed | 80 | report answers on the server: median 0.05 s, slowest 0.41 s; slow-4G phone first open not measured yet (app not built) |
 | 17 | Privacy | 95 | no PIN / code / real data; account ••••last4 |
-| 18 | Clarity | 100 | 91 / 91 pages with phone + laptop screenshots |
+| 18 | Clarity | 100 | 100 / 100 pages with website phone + laptop screenshots and an app-look picture |
 | 19 | Testability | 95 | a checklist on every page |
 | 20 | Store readiness | 20 | Play Store pack comes in the last build phase |
 
@@ -82,42 +82,51 @@
 - [Employee Tracking · Mera samay](pages/053-employee-tracking.me.md) — App Phase 0 · Gold (reports & books) · OK
 - [Employee Tracking · Mahine ka score](pages/054-employee-tracking.score.md) — App Phase 0 · Gold (reports & books) · OK
 - [Global history](pages/055-global-history.md) — App Phase 0 · Gold (reports & books) · OK
-- [Outstanding Payables](pages/056-pending-outstanding-payables.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Outstanding Receivables](pages/057-pending-outstanding-receivables.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Expense Reports](pages/058-pending-expense-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Inventory Reports](pages/059-pending-inventory-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Site Transfer Reports](pages/060-pending-site-transfer-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Category Kharch Report](pages/061-pending-category-kharch.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Material Rates](pages/062-pending-material-rates.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Low Stock Alert](pages/063-pending-low-stock.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Stock Table](pages/064-pending-stock-table.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [FD & BG Reports](pages/065-pending-fd-bg-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Salary Reports S02–CTC03](pages/066-pending-salary-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Wallet ledger](pages/067-pending-wallet-ledger.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Staff ledger](pages/068-pending-staff-ledger.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Owner Alerts](pages/069-pending-owner-alerts.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Roznamcha Reports](pages/070-pending-roznamcha-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Full Reports (60)](pages/071-pending-full-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Audit Trail](pages/072-pending-audit-trail.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Detailed Reports](pages/073-pending-detailed-reports.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Audit (CA)](pages/074-pending-audit-book.md) — App Phase 0 · Gold (reports & books) · Pipeline pending
-- [Units](pages/075-master-unit.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Item Categories](pages/076-master-item-category.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Services](pages/077-master-service.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Items](pages/078-master-item.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Parties](pages/079-master-party.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Kharch Categories](pages/080-master-kharch-category.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Vehicles](pages/081-master-vehicle.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Labour Categories](pages/082-master-labour-category.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Equipment](pages/083-master-equipment.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [HSN Codes](pages/084-master-hsn-code.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [BG Purposes](pages/085-master-bg-purpose.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Site Works](pages/086-master-site-work.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Client Companies](pages/087-master-client-company.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Projects](pages/088-master-project.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Sites](pages/089-master-site.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Bank Master (company accounts)](pages/090-master-bank-account.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
-- [Site ↔ Party links](pages/091-master-site-party.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Outstanding Payables](pages/056-outstanding.payables.md) — App Phase 0 · Gold (reports & books) · OK
+- [Outstanding Receivables](pages/057-outstanding.receivables.md) — App Phase 0 · Gold (reports & books) · OK
+- [Category Kharch Report](pages/058-category-kharch.md) — App Phase 0 · Gold (reports & books) · OK
+- [Owner Alerts](pages/059-owner-alerts.md) — App Phase 0 · Gold (reports & books) · OK
+- [Audit Trail](pages/060-audit-trail.md) — App Phase 0 · Gold (reports & books) · OK
+- [Rate Intelligence](pages/061-market-rates.md) — App Phase 0 · Gold (reports & books) · OK
+- [Wallet ledger](pages/062-wallet-ledger.md) — App Phase 0 · Gold (reports & books) · OK
+- [Staff ledger](pages/063-staff-ledger.md) — App Phase 0 · Gold (reports & books) · OK
+- [Material Rates](pages/064-insights.material-rates.md) — App Phase 0 · Gold (reports & books) · OK
+- [Low Stock Alert](pages/065-insights.low-stock.md) — App Phase 0 · Gold (reports & books) · OK
+- [Stock Table](pages/066-insights.stock-table.md) — App Phase 0 · Gold (reports & books) · OK
+- [Reports Hub](pages/067-reports-hub.md) — App Phase 0 · Gold (reports & books) · OK
+- [Other Expenses (Total Expense)](pages/068-register.other-expenses.md) — App Phase 0 · Gold (reports & books) · OK
+- [Roznamcha Register](pages/069-register.roznamcha.md) — App Phase 0 · Gold (reports & books) · OK
+- [Salary Payments Register](pages/070-register.salary-payments.md) — App Phase 0 · Gold (reports & books) · OK
+- [P2 Deals Register](pages/071-register.p2-deals.md) — App Phase 0 · Gold (reports & books) · OK
+- [Loans Register](pages/072-register.loans.md) — App Phase 0 · Gold (reports & books) · OK
+- [FD & BG Register](pages/073-register.fd-bg.md) — App Phase 0 · Gold (reports & books) · OK
+- [Inventory Transactions Register](pages/074-register.inventory-transactions.md) — App Phase 0 · Gold (reports & books) · OK
+- [Expense Reports (9)](pages/075-family-expense.md) — App Phase 0 · Gold (reports & books) · OK
+- [Inventory Reports (10)](pages/076-family-inventory.md) — App Phase 0 · Gold (reports & books) · OK
+- [Site to Site Reports (10)](pages/077-family-transfer.md) — App Phase 0 · Gold (reports & books) · OK
+- [FD & BG Reports (6)](pages/078-family-fdbg.md) — App Phase 0 · Gold (reports & books) · OK
+- [Roznamcha Reports (5)](pages/079-family-roznamcha.md) — App Phase 0 · Gold (reports & books) · OK
+- [Full Reports (59)](pages/080-family-full.md) — App Phase 0 · Gold (reports & books) · OK
+- [Salary Reports (10)](pages/081-family-salary.md) — App Phase 0 · Gold (reports & books) · OK
+- [Quick Reports (26)](pages/082-family-quick.md) — App Phase 0 · Gold (reports & books) · OK
+- [WP Reports (13)](pages/083-family-wp.md) — App Phase 0 · Gold (reports & books) · OK
+- [Units](pages/084-master-unit.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Item Categories](pages/085-master-item-category.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Services](pages/086-master-service.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Items](pages/087-master-item.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Parties](pages/088-master-party.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Kharch Categories](pages/089-master-kharch-category.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Vehicles](pages/090-master-vehicle.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Labour Categories](pages/091-master-labour-category.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Equipment](pages/092-master-equipment.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [HSN Codes](pages/093-master-hsn-code.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [BG Purposes](pages/094-master-bg-purpose.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Site Works](pages/095-master-site-work.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Client Companies](pages/096-master-client-company.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Projects](pages/097-master-project.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Sites](pages/098-master-site.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Bank Master (company accounts)](pages/099-master-bank-account.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
+- [Site ↔ Party links](pages/100-master-site-party.md) — App Phase 1 · Masters · Tested (check_g5_masters.py)
 
 ## Phase missions
 ### Phase 0 — Gold — har report aur har book

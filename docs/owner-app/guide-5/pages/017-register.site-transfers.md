@@ -12,8 +12,10 @@ Ek site se doosri site gaya maal: bheja, mila, wapas aaya, abhi raaste me.
 Ek site se doosri site gaya maal: bheja, mila, wapas aaya, abhi raaste me.
 
 ## 4. Screenshots
-![laptop](../shots/register.site-transfers-laptop.jpg)
-![phone](../shots/register.site-transfers-phone.jpg)
+![website laptop](../shots/register.site-transfers-laptop.jpg)
+![website phone](../shots/register.site-transfers-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.site-transfers.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Company profit par asar 0: maal company ke andar hi ghooma (website jaisa).
@@ -37,7 +39,7 @@ Ek site se doosri site gaya maal: bheja, mila, wapas aaya, abhi raaste me.
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Any site (from ya to): Sab; From sites: Sab; To sites: Sab; Status: Sab
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Any site (from ya to): Sab; From sites: Sab; To sites: Sab; Status: Sab
 > Owner Home → 'Site Transfer Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.site-transfers`).
 > Screen par: Transfers = 60 · Dispatched (period) = ₹24,236.34 · Received (period) = ₹17,581.46 · Returned (period) = ₹6,654.88 · In transit = ₹0.00 · Known dispatched value = ₹24,236.34
 > Table 'Every transfer (60)' ki pehli line: Transfer no. ST00067/2026-27, Date 2026-12-12, From S1 Site, To S1 Site 230741, Status requested
@@ -86,7 +88,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Site Transfer Register' sahi jagah (#17) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Any site (from ya to)' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From sites' (`from_sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To sites' (`to_sites`) website jaisa: same choices, same default, same result.

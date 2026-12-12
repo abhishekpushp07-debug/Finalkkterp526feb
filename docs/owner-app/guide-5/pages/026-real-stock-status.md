@@ -12,8 +12,10 @@ Site par abhi kitna maal hai (quantity aur keemat), kitna kharida, kitna aaya-ga
 Site ke stock par nazar.
 
 ## 4. Screenshots
-![laptop](../shots/real-stock-status-laptop.jpg)
-![phone](../shots/real-stock-status-phone.jpg)
+![website laptop](../shots/real-stock-status-laptop.jpg)
+![website phone](../shots/real-stock-status-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/real-stock-status.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Stock value = abhi pada maal × uska rate. Aaya / Gaya = chune samay ki movement. Site transfer sirf ek site chunne par.

@@ -12,8 +12,10 @@ Company me hua har badlaav, naya sabse upar: kisne, kab, kya kiya (created / upd
 Kisne kya badla, yeh pakadna; kisi ek record ki poori kahani dekhna.
 
 ## 4. Screenshots
-![laptop](../shots/global-history-laptop.jpg)
-![phone](../shots/global-history-phone.jpg)
+![website laptop](../shots/global-history-laptop.jpg)
+![website phone](../shots/global-history-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/global-history.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Sirf Owner aur Super Admin ke liye (website jaisa). 25-25 karke aata hai: agle panne ke liye table ke `page.after` ke dono maan (`before_time`, `before_id`) wapas bhejo. Har line ka `entity` us badlaav ke panne (`entities`) ki key hai, jisme badle hue fields hain. Password / PIN / token jaise fields ka maan kabhi nahi aata ('[hidden]' ya '[REDACTED]').
@@ -25,18 +27,18 @@ Kisne kya badla, yeh pakadna; kisi ek record ki poori kahani dekhna.
 ## 6. Example
 > Test company ST7301 · period report ka apna period · Employee: Sab employees; Module: Sab; Record ID: Sab
 > Owner Home → 'Global history' kholta hai (pipeline `GET /api/owner-app/v1/reports/global-history`).
-> Table 'Changes, newest first' ki pehli line: When 12 Dec 2026, 09:54:19 pm, Who Step1 Owner, Action deleted, Module units, Record ID 427fb9f8-7db6-4a16-b6ac-c7d5d0e4aa00
+> Table 'Changes, newest first' ki pehli line: When 12 Dec 2026, 10:56:51 pm, Who Step1 Owner, Action deleted, Module units, Record ID 5d383620-ee1f-4338-8c05-5af02b7045a5
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
 
 **Changes, newest first** (ST7301, pehli 5 of 25 rows)
 
 | When | Who | Action | Module | Record ID | IP |
 |---|---|---|---|---|---|
-| 12 Dec 2026, 09:54:19 pm | Step1 Owner | deleted | units | 427fb9f8-7db6-4a16-b6ac-c7d5d0e4aa00 | 127.0.0.1 |
-| 12 Dec 2026, 09:54:19 pm | Step1 Owner | updated | units | 427fb9f8-7db6-4a16-b6ac-c7d5d0e4aa00 | 127.0.0.1 |
-| 12 Dec 2026, 09:54:18 pm | Step1 Owner | created | units | 427fb9f8-7db6-4a16-b6ac-c7d5d0e4aa00 | 127.0.0.1 |
-| 12 Dec 2026, 09:28:59 pm | Step1 Owner | deleted | units | 169475f4-4cc4-4d98-8c84-6762a4cafc60 | 127.0.0.1 |
-| 12 Dec 2026, 09:28:57 pm | Step1 Owner | updated | units | 169475f4-4cc4-4d98-8c84-6762a4cafc60 | 127.0.0.1 |
+| 12 Dec 2026, 10:56:51 pm | Step1 Owner | deleted | units | 5d383620-ee1f-4338-8c05-5af02b7045a5 | 127.0.0.1 |
+| 12 Dec 2026, 10:56:51 pm | Step1 Owner | updated | units | 5d383620-ee1f-4338-8c05-5af02b7045a5 | 127.0.0.1 |
+| 12 Dec 2026, 10:56:51 pm | Step1 Owner | created | units | 5d383620-ee1f-4338-8c05-5af02b7045a5 | 127.0.0.1 |
+| 12 Dec 2026, 10:55:25 pm | Step1 Owner | created | salary_slips | 9f660390-0a8b-45c6-ab5f-0b7f0528c521 | 127.0.0.1 |
+| 12 Dec 2026, 10:55:25 pm | Step1 Owner | updated | salary_slips | 11761f52-8089-455e-97eb-e2f21ff984d0 | 127.0.0.1 |
 
 ### Filter parity (website ↔ app)
 | Website filter | App key | Kind | List | Choices | Default | Zaroori | Matlab |

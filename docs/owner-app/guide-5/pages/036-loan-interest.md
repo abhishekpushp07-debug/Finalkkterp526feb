@@ -12,8 +12,10 @@ Har loan ka opening aur closing principal, is period me bana byaaj (cost), diya 
 Loan ka byaaj kitna bana aur kitna diya gaya.
 
 ## 4. Screenshots
-![laptop](../shots/loan-interest-laptop.jpg)
-![phone](../shots/loan-interest-phone.jpg)
+![website laptop](../shots/loan-interest-laptop.jpg)
+![website phone](../shots/loan-interest-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/loan-interest.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Upar ke tiles sirf is panne (25 loans) ka jod hain — website par bhi aisa hi ('totals on this page only'). Agla panna: table ke `page.after` ko `after` me bhejo. 'Legacy loans not included' = purane loans jo is report me nahi ginte.
@@ -29,7 +31,7 @@ Loan ka byaaj kitna bana aur kitna diya gaya.
 - **Filter: To** — Khaali = aaj.
 
 ## 6. Example
-> Test company ST7301 · period 01 Jan 2026 to 12 Dec 2026 · Loan: All loans
+> Test company ST7301 · period 01 Jan 2026 to 13 Dec 2026 · Loan: All loans
 > Owner Home → 'Loan & Interest' kholta hai (pipeline `GET /api/owner-app/v1/reports/loan-interest`).
 > Screen par: Interest earned (cost) = ₹0.00 · Interest cash paid = ₹878.00 · Closing principal = ₹8,000.00 · Prepaid = ₹918.00 · Accrued unpaid = ₹850.00 · Legacy loans not included = 0
 > Table 'Loans on this page (25)' ki pehli line: Loan TEST T3968A69C Rate Loan, Status active, Opening principal ₹0.00, Closing principal ₹0.00, Interest earned (cost) ₹0.00
@@ -72,7 +74,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Loan & Interest' sahi jagah (#36) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Jan 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Jan 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Loan' (`loan`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

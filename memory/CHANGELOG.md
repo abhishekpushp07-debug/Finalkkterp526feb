@@ -1522,3 +1522,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - D: `/version` `drafts` {20, 7 days, save key 30 days+, Jaanch again}. `check_dec12_d.py` BAD 0.
 - E: Guide 4.2.0: `09-CHANGES-4.2.md`, `10-LOOK.md`, `look/` 10 jpg mock-ups (`tools/owner_app_mockups.py`, live ST7301 answers) + `design-4.2.json`; 07 regenerated (13); zip + START-HERE + release checklist. `check_dec12_e.py` BAD 0.
 - Review iteration_19 fixed: R-BUG-352 (phone inner save allowlist now = every Create form's own path; the 6 new forms were refused on a real phone), R-BUG-350 (Trip double-fare warning without the other challan's rupee charge), R-BUG-326 (Detailed Salary Payments cards masked to last 4), R-BUG-311 (Other Income register row opens read-only via its own website page). Checks `check_review19.py`, `check_review19_311.py` PASS.
+
+## 2026-12-13 — Guide 5.0.1: App Phase 0 complete, exact item filter, App look pages
+- Pipeline (sirf juda): owner_app/r_family.py + r_more.py + webshape.py (QuickJS, website report configs) — 167 new reports for the 19 missing
+  website screens (+ Quick Reports, WP Reports, Rate Intelligence, Reports Hub), each with a Report check; rights = website route rights.
+- Website bug fix R-BUG-417: Real Stock Status / Party purchases Items filter = exact item id (same-name items never mixed). check_g5_exact_item.py.
+- Guide 5.0.1: looks/ (100 app-look pictures), family pages, PENDING empty, download refuses a missing look. check_g5_phase0.py, check_g5_guide.py BAD 0.
+- requirements: quickjs==1.19.4.

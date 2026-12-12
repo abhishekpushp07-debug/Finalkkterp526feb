@@ -12,8 +12,10 @@ Company ki apni aamdani: har entry, source-wise, site-wise, cash / bank, mahine-
 Company ki apni aamdani: har entry, source-wise, site-wise, cash / bank, mahine-wise.
 
 ## 4. Screenshots
-![laptop](../shots/register.other-income-laptop.jpg)
-![phone](../shots/register.other-income-phone.jpg)
+![website laptop](../shots/register.other-income-laptop.jpg)
+![website phone](../shots/register.other-income-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.other-income.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Other income = Cash + Bank. Site wale ko sirf apni site ki entries (website jaisa).
@@ -36,7 +38,7 @@ Company ki apni aamdani: har entry, source-wise, site-wise, cash / bank, mahine-
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: Sab; Income source: Sab
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: Sab; Income source: Sab
 > Owner Home → 'Other Income Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.other-income`).
 > Screen par: Other income = ₹42,951.15 · Cash = ₹28,056.45 · Bank = ₹14,894.70 · Entries = 54 · Sources = 7 · Top source = Service Income
 > Table 'Other income entries (54)' ki pehli line: Entry no. OI00072/2026-27, Date 2026-12-12, Site Company (kisi site ka nahi), Source Income Tax Refund, Received from TEST ITD
@@ -83,7 +85,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Other Income Register' sahi jagah (#15) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

@@ -86,3 +86,18 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   the Staff Master 'Others' option line; owner-typed named lines carry `by_hand`). Open: 417 (Real Stock item filter matches same-name items
   in the website route), 414 (client-company also open to non-owner Super Admin), 409/416/410 (stamp race / category-unit links / retry after
   lost response), 411/412/413/415/420-428 (master catalog details), 380/418/429/430 (guide samples/front shots/examples).
+
+## 2026-12-13 Guide 5.0.1 — App Phase 0 complete (Preview)
+- The 19 missing website report screens are in the pipeline: owner_app/r_family.py (catalog families read from the website's own catalogs,
+  snapshot owner_app/website_catalogs.json via tools/export_report_catalogs.py: Expense 9, Inventory 10, Site Transfer 10, FD&BG 6, Roznamcha 5,
+  Full 59, Salary 10, + Quick 26, WP 13) and owner_app/r_more.py (Payables, Receivables, Category Kharch, Owner Alerts, Audit Trail, Rate
+  Intelligence, Material Rates / Low Stock / Stock Table, Wallet ledger, Staff ledger, Reports Hub, 7 Detailed tabs). 167 new reports, each
+  with a Report check. Presentation = the website's own report config, run in Python through QuickJS (owner_app/webshape.py +
+  website_views.js made by frontend/scripts/export-report-views.cjs; rerun it when a website report config changes).
+- Real Stock Status + Party purchases (+ its documents): an Items filter shows only the exact picked item id; an old id-less line matches by
+  name only when no other item has that name (routers/real_stock_status.py, routers/party_purchases.py, PartyPurchases.jsx passes item_ids).
+- Guide 5.0.1: every page has an "App look" picture (guide-5/looks/<slug>.jpg, tools/guide5/look.py, design 4.2) besides the website
+  laptop + phone shots; the download refuses (503) if any is missing. 100 pages (83 report/family pages + 17 masters), PDF 277 pages.
+  Build: collect → shots → look → render. GUIDE_VERSION 5.0.1, docs/owner-app/13-CHANGES-5.0.1.md.
+- Tests: check_g5_phase0.py, check_g5_exact_item.py, check_g5_guide.py (BAD 0). Scorecard: Report coverage 100; below 95 still Speed 80
+  (phone app not built) and Store readiness 20 (last build phase).

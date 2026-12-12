@@ -12,8 +12,10 @@ Har Govt receipt (RA bill): gross, katauti, net cheque, aur Govt se wapas lena (
 Har Govt receipt (RA bill): gross, katauti, net cheque, aur Govt se wapas lena (TDS / GST / other / retention).
 
 ## 4. Screenshots
-![laptop](../shots/register.govt-receipts-laptop.jpg)
-![phone](../shots/register.govt-receipts-phone.jpg)
+![website laptop](../shots/register.govt-receipts-laptop.jpg)
+![website phone](../shots/register.govt-receipts-phone.jpg)
+**App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi):**
+![app look](../looks/register.govt-receipts.jpg)
 
 ## 5. Definitions
 - **Kaise padhein** — Positions = end date tak ka haal; movements = period ki har ghatna (minus = reversal).
@@ -38,7 +40,7 @@ Har Govt receipt (RA bill): gross, katauti, net cheque, aur Govt se wapas lena (
 - **Filter: Search** — Website ka apna search box (number, party, remarks).
 
 ## 6. Example
-> Test company ST7301 · period 01 Apr 2026 to 12 Dec 2026 · Sites: Sab; Checking: Sab
+> Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Sites: Sab; Checking: Sab
 > Owner Home → 'Govt Receipts (RA) Register' kholta hai (pipeline `GET /api/owner-app/v1/reports/register.govt-receipts`).
 > Screen par: Cash received (period) = ₹2,39,860.00 · Gross certified (net of reversals) = ₹2,51,450.00 · Revenue recognised = ₹2,47,990.00 · Deductions expensed = ₹8,130.00 · Recoverable now (= Retention due) = ₹0.00 · Govt recoverable incl. opening b/f = ₹100.00
 > Table 'Receipt positions as of the end date (48)' ki pehli line: Receipt no. REC00040/2026-27, RA bill —, Date 2026-12-09, Site OFFICE, Gross ₹1,00,000.00
@@ -85,7 +87,7 @@ Report check: **OK**
 
 ## 8. Checklist
 - [ ] Home / Aur reports par 'Govt Receipts (RA) Register' sahi jagah (#13) aur sahi naam se.
-- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 12 Dec 2026' dikhti hai.
+- [ ] Default filters se khulta hai; period line '01 Apr 2026 to 13 Dec 2026' dikhti hai.
 - [ ] Filter 'Sites' (`sites`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'From' (`date_from`) website jaisa: same choices, same default, same result.
 - [ ] Filter 'To' (`date_to`) website jaisa: same choices, same default, same result.

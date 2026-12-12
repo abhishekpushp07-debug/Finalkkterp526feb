@@ -111,13 +111,13 @@ const PartyRow = ({ party, query }) => {
 // Party-wise purchased material: totals first; tap a party for its materials and sites; tap a material for every challan / bill.
 export const PartyPurchases = ({ siteIds = [], itemIds = [], dateFrom = '', dateTo = '' }) => {
   const sitesKey = siteIds.join(','), itemsKey = itemIds.join(',');
-  const query = useMemo(() => ({ ...(sitesKey && { site_ids: sitesKey }), ...(dateFrom && { date_from: dateFrom }), ...(dateTo && { date_to: dateTo }) }), [sitesKey, dateFrom, dateTo]);
+  const query = useMemo(() => ({ ...(sitesKey && { site_ids: sitesKey }), ...(itemsKey && { item_ids: itemsKey }), ...(dateFrom && { date_from: dateFrom }), ...(dateTo && { date_to: dateTo }) }), [sitesKey, itemsKey, dateFrom, dateTo]);
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let live = true;
     setData(null); setError(false);
-    api.get('/api/wp-reports/party-purchases', { params: { ...query, ...(itemsKey && { item_ids: itemsKey }) } })
+    api.get('/api/wp-reports/party-purchases', { params: query })
       .then(r => live && setData(r.data)).catch(() => live && setError(true));
     return () => { live = false; };
   }, [query, itemsKey]);

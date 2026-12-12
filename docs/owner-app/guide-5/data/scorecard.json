@@ -10,22 +10,22 @@
   "parameter": "Report coverage",
   "about": "Home ki 35 lines + 'Aur reports' ke saare report pipeline me",
   "target": 95,
-  "today": 74,
-  "evidence": "55 pages built, 19 website reports pending (pocket 0b)"
+  "today": 100,
+  "evidence": "83 pages built, 0 website reports pending; 222 pipeline reports behind them, each with its Report check"
  },
  {
   "parameter": "Filter parity",
   "about": "Har report ka har website filter app me same naam / default",
   "target": 95,
   "today": 95,
-  "evidence": "every pipeline filter mapped 1:1 to its website label; website-API cross-check run; 2 gaps closed (Real Stock Items, Ledger Newest first)"
+  "evidence": "every pipeline filter mapped 1:1 to its website label; website-API cross-check run; 3 gaps closed (Real Stock Items, Ledger Newest first, Real Stock exact item: never a same-name item)"
  },
  {
   "parameter": "Number parity",
   "about": "Report check OK (pipeline = website)",
   "target": 95,
   "today": 100,
-  "evidence": "44 OK, 0 failed; 10 had no test data"
+  "evidence": "72 OK, 0 failed; 10 had no test data"
  },
  {
   "parameter": "Drill depth",
@@ -109,7 +109,7 @@
   "about": "Pehla khulna ≤ 2.5 s (slow 4G), report ≤ 1.5 s",
   "target": 95,
   "today": 80,
-  "evidence": "report answers on the server: median 0.06 s, slowest 4.33 s; slow-4G phone first open not measured yet (app not built)"
+  "evidence": "report answers on the server: median 0.05 s, slowest 0.41 s; slow-4G phone first open not measured yet (app not built)"
  },
  {
   "parameter": "Privacy",
@@ -123,7 +123,7 @@
   "about": "Har page ke 8 hisse, screenshot, example, definitions",
   "target": 95,
   "today": 100,
-  "evidence": "91 / 91 pages with phone + laptop screenshots"
+  "evidence": "100 / 100 pages with website phone + laptop screenshots and an app-look picture"
  },
  {
   "parameter": "Testability",

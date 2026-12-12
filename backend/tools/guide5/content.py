@@ -1,7 +1,7 @@
 """Guide 5.0 words that are not in the code: the front pages, the phase missions, the masters' own pages, the Master Map and the scorecard.
 Short Hinglish lines, the website's exact words. Every figure in the book comes from the test company ST7301 at build time, never from here."""
 
-VERSION = "5.0.0"
+VERSION = "5.0.1"
 TITLE = "धर्म — App Guide Book"
 
 START = {
@@ -9,7 +9,7 @@ START = {
                 "website par karte hain — har report, har book, har master, aur phase-dar-phase har entry. Phone kabhi paisa khud nahi ginta: har "
                 "number aur har save website ka apna hai."),
     "how": ["Har page ke 8 hisse hain, hamesha isi kram me: 1 Kahan hai · 2 Mission · 3 Intention · 4 Screenshots · 5 Definitions · "
-            "6 Example (rupee ke saath) · 7 Rules · 8 Checklist.",
+            "6 Example (rupee ke saath) · 7 Rules · 8 Checklist. Hissa 4 me teen tasveer: website laptop, website phone, aur App look (app me aisa dikhe).",
             "Phase ka page padho → wahi banao → us page ki Checklist se testing team pass / fail karti hai.",
             "Jo is book me nahi hai, woh app me nahi banta. Book aur website alag dikhein to website sahi hai; book theek hoti hai.",
             "Screenshots aur example sirf test company ST7301 / WA2606 ke hain. Koi PIN, code, phone number ya asli data is book me nahi hai."],
@@ -22,6 +22,8 @@ AGENT = [
     "App Agent ek alag Emergent mobile app project hai. Use sirf yeh book aur Live address milta hai — kabhi PIN, code ya asli login nahi.",
     "Har call `/api/owner-app/v1` par jaati hai. Pipeline sirf badhta hai: koi purana jawab nahi badalta (backward compatible).",
     "Har screen ka data, figure aur refusal ki line server se aati hai. App apni taraf se koi jod / ghata / percentage nahi lagata.",
+    "Har page ke hisse 4 me 'App look' tasveer = app me woh page aisa dikhe (design 4.2: rang, kaanch, akshar `10-LOOK.md`). Website ke screenshot sirf "
+    "batate hain ki website par kya hai; app ka roop App look se. App look test company ke asli pipeline jawab se bana namoona hai.",
 ]
 
 SHABDKOSH = [
