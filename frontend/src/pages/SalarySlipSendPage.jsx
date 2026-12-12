@@ -8,8 +8,9 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
 import { todayIST } from '../utils/istDate';
+import { BACKEND_URL } from '../services/backendUrl';
 
-const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+const api = axios.create({ baseURL: BACKEND_URL });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 const words = (e, fallback) => (typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : fallback);
 const lastMonth = () => { const d = new Date(`${todayIST().slice(0, 7)}-01T00:00:00`); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
@@ -51,7 +52,7 @@ export default function SalarySlipSendPage() {
     setBusy(row.slip_id);
     try {
       const r = await api.post(`/api/salary-v2/slip-send/${row.slip_id}/link`);
-      const text = `${r.data.text}\n${process.env.REACT_APP_BACKEND_URL}${r.data.path}${r.data.sign ? `\n— ${r.data.sign}` : ''}`;
+      const text = `${r.data.text}\n${BACKEND_URL}${r.data.path}${r.data.sign ? `\n— ${r.data.sign}` : ''}`;
       const wa = `https://wa.me/${row.phone}?text=${encodeURIComponent(text)}`;
       if (win) win.location.href = wa; else window.location.href = wa;
       setData(d => ({ ...d, rows: d.rows.map(x => (x.slip_id === row.slip_id ? { ...x, sent_at: r.data.sent_at, link_live: true } : x)) }));

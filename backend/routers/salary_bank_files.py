@@ -61,6 +61,10 @@ async def list_bank_files(month: Optional[str] = Query(None, pattern=MONTH), use
 @router.get("/{file_id}/download")
 async def download_bank_file(file_id: str = ID, part: Literal["xls", "sbi", "neft"] = Query(...), user: dict = Depends(get_current_user)):
     doc = await files.one(user, file_id)
+    waiting = [r for r in doc["rows"] if r["status"] == files.WAITING]
+    if doc["status"] != "open" or not waiting:
+        raise HTTPException(409, f"File {doc['file_no']} me ab koi row 'wait' par nahi — bank me dobara upload mat kijiye")
+    doc = {**doc, "rows": waiting, "total": files.money(sum(r["amount"] for r in waiting))}
     if part not in files.shown(doc)["parts"]:
         raise HTTPException(404, "Is file ka yeh hissa nahi hai")
     content, name, media = download(doc, part)

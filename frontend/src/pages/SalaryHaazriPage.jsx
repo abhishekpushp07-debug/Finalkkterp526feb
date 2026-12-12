@@ -11,8 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { HaazriCell, HistoryDialog, Legend, NEXT, NameCell, RowTotals, weekday } from '../components/salary/HaazriParts';
 import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
 import { todayIST } from '../utils/istDate';
+import { BACKEND_URL } from '../services/backendUrl';
 
-const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+const api = axios.create({ baseURL: BACKEND_URL });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 const words = (e, fallback) => (typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : fallback);
 

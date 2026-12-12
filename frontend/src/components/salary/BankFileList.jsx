@@ -96,7 +96,7 @@ const FileCard = ({ api, file, onStep }) => {
         <StatusChip status={file.status} testId={`bank-file-status-${file.id}`} />
       </div>
       <div className="flex flex-wrap gap-1.5 px-4 pb-3">
-        {file.parts.map(part => (
+        {file.status === 'open' && file.waiting > 0 && file.parts.map(part => (
           <Button key={part} size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => get(part)} disabled={!!busy} data-access-permission="finance.salary.create" data-testid={`bank-file-download-${part}-${file.id}`}>
             {busy === part ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Download className="mr-1 h-3 w-3" />}{PART_LABEL[part]}
           </Button>

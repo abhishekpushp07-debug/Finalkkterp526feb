@@ -7,8 +7,9 @@ import { Button } from '../components/ui/button';
 import { BankFileMake } from '../components/salary/BankFileMake';
 import { BankFileList } from '../components/salary/BankFileList';
 import { words } from '../components/salary/BankFileParts';
+import { BACKEND_URL } from '../services/backendUrl';
 
-const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+const api = axios.create({ baseURL: BACKEND_URL });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 export default function SalaryBankFilePage() {

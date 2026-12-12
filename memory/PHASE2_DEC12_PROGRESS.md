@@ -117,5 +117,16 @@ Rules: small pockets, each tested alone + phone/laptop; ST7301/WA2606 writes onl
   usePickList (instant reopen 279 -> 31 ms, older answers dropped, cache keyed by sign-in, cleared on Quick Add). Slow-4G preview:
   login 2.05-2.11 s cold; Home 2.6 s repeat / 3.2 s cold (preview no-store; re-check on Live with immutable cache).
 
+- Pocket 11: independent review /app/.emergent/testing/reports/iteration_21/run-report.json (23 findings). FIXED (4, check_p2_review21.py BAD 0,
+  bank_files / haazri / haazri_slips / salary_p2 BAD 0): 371 changed-haazri slip cannot be paid by hand or bank file (salary_haazri.assert_same,
+  bank _reason) and haazri waits while its slip is in an open bank file; 374 bank-file settlement records the file's payee copy (FILE_PAYEE
+  contextvar -> snapshot kept); 383 download = only waiting rows, settled/cancelled file -> 409, buttons hidden; 376 new salary pages + WhatsApp
+  link use services/backendUrl BACKEND_URL (runtime host).
+- OPEN from iteration_21 (next pockets, money first): 386 Make again drops bonus/adjustments; 378/379 month-switch races on Haazri / Send pages;
+  373 partly paid slips offered to bank file; 382 'Bheja' marked before WhatsApp actually sent; 387 change detector counts only P/H;
+  375 Bank Master View needed for company account picker; 348 past-month advance recovery uses today's balance; 370/372 Checking-photo
+  30-min window edge cases; 388 interrupted phone save same-key retry 409; 389 site-restricted Trip warning; 291/318 report-check coverage;
+  377 FD/BG drill failed line; 380 guide samples still say 4.2.0; 381/384/385 indexes for bank files / slip-send / haazri grid.
+
 ## Next
-- 11 independent review (testing agent) of pockets 6-10, then fix confirmed findings.
+- Fix the OPEN iteration_21 findings above in small pockets (386, 378/379, 373, 382 first), then date-gated Live checks.

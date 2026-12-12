@@ -82,6 +82,15 @@ async def mark_changed(cid: str, slips: list) -> list:
     return slips
 
 
+CHANGED = "Haazri badli hai — pehle slip 'Make again' kijiye, phir pay hogi"
+
+
+async def assert_same(cid: str, slip: dict) -> None:
+    """A Daily slip is paid only for the haazri it was made from."""
+    if slip.get("haazri") and (await mark_changed(cid, [dict(slip)]))[0].get("haazri_changed"):
+        raise HTTPException(409, CHANGED)
+
+
 async def grid(user: dict, month: str, site_id: str | None = None) -> dict:
     """The month on screen: one row per active Daily staff member (in this person's salary sites), one box per day."""
     year, number, days = month_of(month)
@@ -124,8 +133,12 @@ async def mark(user: dict, staff_id: str, month: str, day: int, value: str) -> d
         raise HTTPException(404, "Staff nahi mila (ya aapki site ka nahi)")
     if staff.get("salary_type") != "daily":
         raise HTTPException(400, "Haazri sirf Daily staff ki lagti hai")
-    if closed(await live_slip(cid, staff_id, month)):
+    slip = await live_slip(cid, staff_id, month)
+    if closed(slip):
         raise HTTPException(409, CLOSED)
+    from salary_bank_files import held
+    if slip and (await held(cid, [slip["id"]])):
+        raise HTTPException(409, "Is mahine ki slip bank file me hai — wait. File par 'Bank ne pay kiya', 'Fail' ya 'Cancel file' ke baad haazri badlegi.")
     key = str(day)
     now = datetime.now(timezone.utc).isoformat()
     before = (await marks_of(cid, staff_id, month)).get(key)

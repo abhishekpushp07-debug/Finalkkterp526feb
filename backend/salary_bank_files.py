@@ -69,6 +69,8 @@ def main_account(party: dict | None) -> dict | None:
 def _reason(slip: dict, account: dict | None, wait: str | None) -> str | None:
     if wait:
         return f"Bank file {wait} me — wait"
+    if slip.get("haazri_changed"):
+        return "Haazri badli — slip 'Make again' kijiye"
     if money(slip.get("net_salary") or 0) == 0:
         return "Net pay 0"
     if slip.get("checked_status") != "checked":
@@ -83,8 +85,10 @@ def _reason(slip: dict, account: dict | None, wait: str | None) -> str | None:
 async def _slips(user: dict, month: str) -> list:
     q = {"company_id": user["company_id"], "month": month, "cancelled": {"$ne": True}, "checked_status": {"$ne": "rejected"},
          "$or": [{"balance": {"$gt": 0}}, {"net_salary": 0}], **salary_scope(user)}
-    return await db.salary_slips.find(q, {"_id": 0, "id": 1, "staff_id": 1, "staff_name": 1, "net_salary": 1, "balance": 1, "checked_status": 1,
-                                          "site_id": 1, "site_costs": 1}).sort("staff_name", 1).to_list(2000)
+    from salary_haazri import mark_changed
+    return await mark_changed(user["company_id"], await db.salary_slips.find(
+        q, {"_id": 0, "id": 1, "staff_id": 1, "staff_name": 1, "month": 1, "net_salary": 1, "balance": 1, "checked_status": 1,
+            "site_id": 1, "site_costs": 1, "haazri": 1, "cancelled": 1}).sort("staff_name", 1).to_list(2000))
 
 
 async def _accounts(cid: str, slips: list) -> dict:
@@ -214,7 +218,7 @@ async def _save(user: dict, doc: dict, before: dict, action: str) -> dict:
 async def bank_paid(user: dict, file_id: str, payment_date: str, bank_ref: str, slip_ids: list | None) -> dict:
     """"Bank ne pay kiya": each picked row becomes the normal salary payment (same accounting, Checking, history, CA / Tally) from the
     file's company bank to the staff's account in the file. One save: if one row cannot be paid, none is."""
-    from routers.salary_v2 import SalaryPaymentRequest, create_salary_payment
+    from routers.salary_v2 import FILE_PAYEE, SalaryPaymentRequest, create_salary_payment
     doc = await one(user, file_id)
     before = {**doc, "rows": [dict(r) for r in doc["rows"]]}
     rows = _picked(doc, slip_ids)
@@ -225,10 +229,13 @@ async def bank_paid(user: dict, file_id: str, payment_date: str, bank_ref: str, 
         req = SalaryPaymentRequest(slip_id=r["slip_id"], amount=r["amount"], payment_date=payment_date, payment_mode="bank",
                                    bank_account_id=doc["company_bank"]["id"], party_bank_account_id=r["payee"]["id"],
                                    remarks=f"Bank file {doc['file_no']} · ref {bank_ref}")
+        held_payee = FILE_PAYEE.set(r["payee"])
         try:
             r["payment_id"] = (await create_salary_payment(req, user))["payment"]["id"]
         except HTTPException as error:
             raise HTTPException(error.status_code, f"{r['staff_name']}: {str(error.detail).rstrip('.')}. Kuch bhi pay nahi hua; is row ko 'Fail' kijiye ya theek karke dobara.") from None
+        finally:
+            FILE_PAYEE.reset(held_payee)
     return await _save(user, doc, before, "bank_paid")
 
 

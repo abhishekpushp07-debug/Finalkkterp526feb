@@ -63,3 +63,8 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Phase-end review iteration_19: 4 fixed (352, 350, 326, 311); open list in ROADMAP "Open after review iteration_19". Owner publishes; Phase 2/3 next. No cron run; night checks only after 2 Jan 2027.
 - 2026-12-12 Phase 2 batch (Preview only, memory/PHASE2_DEC12_PROGRESS.md): CA Bank Book check with P2 bank/UPI; CEO shows a locked company's name only (figures, lists, audit log hidden); Security Deposit tick on Govt receipts -> own Tally ledger; review-19 fixes 354/347/356/360/291/318/320/349/357/358; staff delete history line; bank form + old KPI detail as full page on phones; index review (2 slow reads fixed); safety net 0 status changes / 0 leaks. Review iteration_20: fixed 365/364/368/366, rest listed in ROADMAP.
 
+
+## 2026-12-12 Phase 2 salary pockets (Preview)
+- Daily staff Haazri grid (/salary/haazri) -> Daily slips from attendance; Axis/SBI bank salary files (/salary/bank-file); free WhatsApp
+  salary slips with private 30-day links (/salary/send); roadmap sweep; speed (brotli, instant pick lists). Review iteration_21: 4 money
+  findings fixed, rest listed in PHASE2_DEC12_PROGRESS.md. Bank-portal acceptance and real WhatsApp delivery to be checked on Live.

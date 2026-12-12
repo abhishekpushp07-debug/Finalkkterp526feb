@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List, Literal
 from datetime import datetime, timezone
+from contextvars import ContextVar
 import uuid
 import re
 
@@ -642,12 +643,15 @@ async def unlock_slip(slip_id: str, user: dict = Depends(get_current_user)):
 # 5) SALARY PAYMENTS (Partial allowed)
 # ═══════════════════════════════════════════
 
+FILE_PAYEE: ContextVar[dict | None] = ContextVar("salary_file_payee", default=None)   # a bank file pays the account copied in the file
+
+
 async def payee_bank(cid: str, staff: dict, req: SalaryPaymentRequest) -> dict | None:
     """A copy of the staff's chosen own account (Parties Master), like a party payment keeps; cash goes to no account."""
     if not req.party_bank_account_id or req.payment_mode == "cash":
         return None
     party = await db.parties.find_one({"id": staff.get("masters_party_id"), "company_id": cid}, PARTY_FIELDS)
-    return snapshot(party or {}, req.party_bank_account_id)
+    return snapshot(party or {}, req.party_bank_account_id, kept=FILE_PAYEE.get())
 
 
 @router.post("/payments")
@@ -656,6 +660,8 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     slip, staff, payment_site = await salary_source(user, req.slip_id)
     from salary_bank_files import assert_free
     await assert_free(cid, req.slip_id)   # plan 12 Dec B2: a slip in an open bank file is paid only through that file
+    from salary_haazri import assert_same
+    await assert_same(cid, slip)
     validate_period(None, req.payment_date)
     if slip.get("financial_contract_version") == 2 and req.payment_date < slip["salary_date"]:
         raise HTTPException(400, "Salary payout cannot predate its payroll period; use a linked staff advance instead")
