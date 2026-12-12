@@ -1,0 +1,138 @@
+import { useCallback, useEffect, useState } from "react";
+
+import { call } from "@/src/door";
+import type {
+  Page,
+  Params,
+  ReportAnswer,
+  TableBlock,
+} from "@/src/report/types";
+
+export type ReportState =
+  | { kind: "loading" }
+  | {
+      kind: "ok";
+      answer: ReportAnswer;
+      busy: boolean;
+      paging: { at: number; line: string | null } | null;
+    }
+  | { kind: "line"; line: string; again: boolean };
+
+type Held = { ask: string; state: ReportState };
+
+export const query = (params: Params) =>
+  Object.entries(params)
+    .map(
+      ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`,
+    )
+    .join("&");
+
+const isTable = (b: { type: string }): b is TableBlock => b.type === "table";
+
+function nextPage(page: Page): Params {
+  if (page.after && typeof page.after === "object")
+    return {
+      before_time: page.after.before_time,
+      before_id: page.after.before_id,
+    };
+  if (typeof page.after === "string") return { after: page.after };
+  if (page.table)
+    return { table: page.table, offset: (page.offset ?? 0) + page.limit };
+  return { offset: (page.offset ?? 0) + page.limit };
+}
+
+function grow(
+  old: ReportAnswer,
+  fresh: ReportAnswer,
+  at: number,
+): ReportAnswer {
+  const table = old.blocks[at] as TableBlock;
+  const tables = fresh.blocks.filter(isTable);
+  const nth = old.blocks.slice(0, at).filter(isTable).length;
+  const next = table.page?.table
+    ? tables.find((t) => t.page?.table === table.page?.table)
+    : tables[nth];
+  if (!next) return old;
+  return {
+    ...old,
+    blocks: old.blocks.map((b, i) =>
+      i === at
+        ? { ...table, rows: [...table.rows, ...next.rows], page: next.page }
+        : b,
+    ),
+  };
+}
+
+export function useReport(id: string, params: Params) {
+  const [held, setHeld] = useState<Held>({
+    ask: "",
+    state: { kind: "loading" },
+  });
+  const [q, setQ] = useState("");
+  const [round, setRound] = useState(0);
+  const base = query(params);
+  const want = `${[base, q ? query({ q }) : ""].filter(Boolean).join("&")}#${round}`;
+  const fresh = held.ask === want;
+  const state: ReportState = fresh
+    ? held.state
+    : held.state.kind === "ok"
+      ? { ...held.state, busy: true }
+      : { kind: "loading" };
+  const setState = useCallback(
+    (fn: (s: ReportState) => ReportState) =>
+      setHeld((h) => ({ ask: h.ask, state: fn(h.state) })),
+    [],
+  );
+
+  useEffect(() => {
+    let live = true;
+    const ask = want.split("#")[0];
+    void call<ReportAnswer>(`/reports/${id}${ask ? `?${ask}` : ""}`).then(
+      (a) => {
+        if (!live || a.kind === "gone") return;
+        if (a.kind === "quiet")
+          return setHeld((h) => ({
+            ask: want,
+            state:
+              h.state.kind === "ok" ? { ...h.state, busy: false } : h.state,
+          }));
+        setHeld({
+          ask: want,
+          state:
+            a.kind === "ok"
+              ? { kind: "ok", answer: a.data, busy: false, paging: null }
+              : { kind: "line", line: a.line, again: a.again },
+        });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, want]);
+
+  const more = (at: number) => {
+    if (state.kind !== "ok" || state.paging?.line === null) return;
+    const page = (state.answer.blocks[at] as TableBlock).page;
+    if (!page?.more) return;
+    setState((s) =>
+      s.kind === "ok" ? { ...s, paging: { at, line: null } } : s,
+    );
+    const ask = query({ ...params, ...(q ? { q } : {}), ...nextPage(page) });
+    void call<ReportAnswer>(`/reports/${id}?${ask}`).then((a) => {
+      setState((s) => {
+        if (s.kind !== "ok") return s;
+        if (a.kind === "ok")
+          return { ...s, answer: grow(s.answer, a.data, at), paging: null };
+        return {
+          ...s,
+          paging: a.kind === "line" ? { at, line: a.line } : null,
+        };
+      });
+    });
+  };
+
+  const again = useCallback(() => setRound((n) => n + 1), []);
+  return { state, more, again, q, search: setQ };
+}
+
+export type Report = ReturnType<typeof useReport>;

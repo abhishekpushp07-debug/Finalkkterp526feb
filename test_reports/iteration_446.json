@@ -1,0 +1,37 @@
+{
+  "summary": "Mobile-only test of the धर्म Expo web app at 390x844 (plus 360x800 spot check), against the PREVIEW pipeline only. 29 of 29 functional checks passed: JRN-1/2 (Darshan has no text or buttons; 19 swipes reach photo-20, it stops there, a right swipe goes back, only the current photo ±1 is mounted), JRN-4 (a tap does nothing; a 2 s hold opens the keypad with no digit display), JRN-5..8 (8-digit link, 4-digit open, back and 10 s idle reset the digits, keypad stays open after a send; checked with intercepted /phone calls, so no real wrong PINs were used), JRN-9..19 (header, checking strip and badge = API total 4,324, stories order, P2 page, grid layout, report frames, All reports groups, Books tabs and chapters, Other books, Bill and Payment tabs, 17 masters in the + sheet that closes by scrim tap and by handle drag, profile, settings, Light/Dark switch kept after reload), JRN-20 (/alive at 58 s and 118 s, only the preview pipeline host is called), JRN-21 (website unlink -> /alive 401 -> Darshan and key wiped), JRN-22 (unlink No/Yes), JRN-23..26 (451, 401, 401 Unlinked, 429 Retry-After 30 with no repeat call within 30 s, 503 line, offline line, 423 retried at 0/2/4/6 s then 'Thodi der me dobara'), JRN-27 (cover when hidden; after more than 2 min away -> Darshan), JRN-29 (localStorage holds only theme, sessionStorage only device_key, no PIN, code or token in the console). Only minor design issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BottomBar checking badge", "issue": "At 360x800 the badge '4,324' (x 322..361) runs past the right edge of the screen and is clipped. At 390 it ends at 387 px, only 3 px from the edge.", "testID": "tab-checking-badge", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Profile/Settings (Light)", "issues": ["White 'Unlink' label on rose #F0647A has a contrast ratio of about 3.1:1, below the 4.5:1 needed for small text. Use a darker rose or a dark label."]},
+      {"screen": "Home / Bill / Payment", "issues": ["Liquid tab chips (books-tab-*, other-book-*, bill-tab-*, payment-tab-*) are 36 px high, below the 44 px touch-target minimum. Add hitSlop or make them 44 px high.", "settings-theme-switch is 56x32 and back-button is 40x40 in the DOM. Check that hitSlop brings them to 44.", "In Light theme the checking strip shows no visible chevron, while Dark shows one."]}
+    ],
+    "react_native_issues": [
+      {"component": "app/(shell)/_layout.tsx", "issue": "Console warning: `unstable_settings.initialRouteName` is deprecated. Use `anchor` instead."}
+    ]
+  },
+  "test_report_links": ["/app/test_reports/iteration_446.json"],
+  "action_items": [
+    "Raise the contrast of the Light-theme Unlink button text.",
+    "Keep tab-checking-badge inside the screen at 360 px width (move it left or let it grow toward the icon).",
+    "Optional: give chip tabs 44 px touch targets (hitSlop).",
+    "Optional: rename unstable_settings.initialRouteName to anchor; remove the stray `export { View }` from app/_layout.tsx."
+  ],
+  "critical_code_review_comments": [
+    "door.ts: 423 retry runs 1 + 3 tries, 2 s apart (seen at 0/2/4/6 s). This matches the spec.",
+    "door.ts: 429 falls back to 60 s if the Retry-After header is not exposed. This is safe.",
+    "Keypad on web sends device_name 'Phone' (expo-device has no name on web). This is fine.",
+    "Report, Masters, Bill and Payment bodies are empty frames, as planned for Phase 1 (REQ-64; Masters opens in Phase 7). Tapping a master in the + sheet does nothing (Phase 1 shows names only)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped as requested)", "frontend": "100% functional (29/29 journey checks), minor design issues only"},
+  "seed_data_creation": "None. Two phones were linked with fresh codes (53da6c81..., a0564ced...). Both were unlinked: the first in the app (JRN-22), the second through links.py (JRN-21). Only 45a9377f-12c3-4d8e-81ee-554259ed27fd is still linked. No real wrong PIN was sent; wrong-PIN, 429 and 451 cases were answered by page.route.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Fast path: put the device_key in sessionStorage, hold for 2 s, type 4643. To test the keypad without using up PIN attempts, intercept **/owner-app/v1/phone/** with page.route and answer OPTIONS with 204 and CORS headers. To make a signed-in call fail on demand: fail /catalog with 503 first, then change the route and tap home-error-try-again. Visibility is simulated by redefining document.visibilityState and dispatching visibilitychange. Use Date.now +180000 for the over-2-minute case.",
+  "rca_of_issue": ""
+}

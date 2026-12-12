@@ -1,0 +1,21 @@
+# धर्म — catalog mapping (Phase 1)
+
+Checked against the preview test website's `/catalog` (ST7301 Owner, guide 5.0.1, 2026-12-13).
+
+## Stories
+Every report id and group key in the Phase 1 requirement table exists in `/catalog` under the same name. **No id was renamed, so nothing was remapped.**
+A story shows when at least one of its ids, or one top-level report of its groups, is in `/catalog`. Its page lists those reports with no duplicates, using the names `/catalog` gives.
+
+Code: `src/content.ts` → `STORIES`, `storyReports()`.
+
+## Other decided tables
+- Grid: `current-status`, `company-insights`, `audit-book`, `real-stock-status`, `register.payments`, `loan-interest`. All are present. A missing id drops out of the grid and the remaining tiles close up in order.
+- Other books: `dues-advance-book`, `bank-book`, `cash-day-book`, `ledger`, `loan-interest`, `audit-book`. Chip names come from `/catalog`.
+- Bill tabs: `register.bills`, `register.challans`, `register.kiraya`, `register.trip`, `register.fee`, `outstanding.payables`.
+- Payment tabs: `register.payments`, `bank-book`, `register.govt-receipts`, `register.other-income`, `outstanding.receivables`.
+
+## Where each label comes from
+- Company name: `/universal/options` → `company`, which only answers for an Owner or Super Admin. `/version` has no company name. If options is refused, Home shows only the person's name.
+- Checking strip: `/checking?limit=1` → `total`, plus the first 3 `types` with `count > 0`, in pipeline order.
+- "+" sheet: `/masters` → `masters[]` with `can.add === true`, in the order the pipeline lists them.
+- Books tabs: `/universal/options` → `books[].title`. Chapter rows map `sections` to `chapters[].title`.

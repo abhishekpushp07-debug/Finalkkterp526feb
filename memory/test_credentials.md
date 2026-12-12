@@ -194,3 +194,22 @@ TEST_OPEN_CODE_WA2606: `8203914657`
 | TEST P12 Site A Person | PR1212 | 9313112121 | employee limited to "P12 Site A ...", holds every grantable right (tests/tools/p12_site_write_probe.py fixture) |
 - PIN = TEST_LOGIN_PIN above. Ids of its sites / entries: /app/test_reports/p12_probe_company.json. Its masters were edited to "probe"
   by the probes on purpose (junk company: never use it for business checks).
+
+## धर्म app — Preview test website (owner-given 2026-12-13; app testing ONLY here)
+
+App server during development and testing (TEST data, random figures — judge filters / features / logic, never the numbers):
+`https://kkt-construction-erp--0j3lwram.preview.emergentagent.com` → pipeline `/api/owner-app/v1` (guide 5.0.1 confirmed 2026-12-13, CORS `*`).
+Release build (Play Store) server = Live `https://sitepe.app` (same deployment as ceo-auth-refactor.emergent.host). These test logins do NOT exist on Live; never use any real company.
+
+Website sign-in = `POST /api/auth/login {"company_code","phone","pin"}` → `token`. Same PIN for all: `4643`. Never guess a PIN (5 wrong = 15 min lock). 10 sign-ins / minute / machine, then 5 min lockout.
+
+| Who | Company code | Phone | PIN | user_id |
+|---|---|---|---|---|
+| Owner "Step1 Owner" (everything) | ST7301 "Step One Test Co" | 9111107301 | 4643 | 45fbf981-8219-4500-9e50-68038372c987 |
+| Site Supervisor "S1 Site Supervisor" (one site only) | ST7301 | 9111107302 | 4643 | db7d6974-9a0d-41b8-aa99-6fad071fb972 |
+| Checker "Step Checker" | ST7301 | 9111107303 | 4643 | 1bffb689-df9d-447e-a2f1-3b4a88bfcec1 |
+| Owner (second company, cross-company check) | WA2606 | 9111102606 | 4643 | — |
+
+Phone link for the app (Owner only): website token → `POST /api/owner-app-links {"user_id": "<who>"}` → `code` (8 digits, 10 min, single use; max 5 phones per company) → app keypad (8 digits) or `POST /api/owner-app/v1/phone/link {"code","device_name"}` → `device_key` → `POST /api/owner-app/v1/phone/open {"device_key","pin":"4643"}` → token (8 h).
+List / unlink: `GET /api/owner-app-links` (`phones[]`), `POST /api/owner-app-links/{link_id}/unlink`, `POST /api/owner-app-links/unlink-all`. Always unlink test phones at the end (0 phones linked on 2026-12-13).
+Writes (masters, Checking decisions) ONLY in ST7301 or WA2606. Never Emergency-Lock ST7301; lock tests only by intercepting responses (451) in the browser.

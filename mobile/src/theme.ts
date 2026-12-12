@@ -1,0 +1,202 @@
+import { useMemo, useSyncExternalStore } from "react";
+import { type ImageStyle, Platform, StyleSheet, type TextStyle, useColorScheme, type ViewStyle } from "react-native";
+
+import { storage } from "@/src/utils/storage";
+
+export type ColorScheme = "light" | "dark";
+export type Tone = "navy" | "teal" | "blue" | "green" | "purple" | "rose" | "gold" | "slate";
+
+const light = {
+  surface: "#F8FCFF",
+  onSurface: "#0F2733",
+  surfaceSecondary: "rgba(255,255,255,0.62)",
+  onSurfaceSecondary: "#2B4654",
+  surfaceTertiary: "rgba(255,255,255,0.74)",
+  onSurfaceTertiary: "#4A6372",
+  surfaceInverse: "#0F2733",
+  onSurfaceInverse: "#F8FCFF",
+  muted: "#5F7887",
+
+  brand: "#3BB8AC",
+  onBrand: "#FFFFFF",
+  brandPrimary: "#0F2733",
+  onBrandPrimary: "#FFFFFF",
+  brandSecondary: "#5AB4F0",
+  onBrandSecondary: "#FFFFFF",
+  brandTertiary: "#E6FAF6",
+  onBrandTertiary: "#0F2733",
+
+  success: "#15803D",
+  onSuccess: "#FFFFFF",
+  warning: "#B45309",
+  onWarning: "#FFFFFF",
+  error: "#C2410C",
+  onError: "#FFFFFF",
+  info: "#1D6FB8",
+  onInfo: "#FFFFFF",
+
+  border: "rgba(15,39,51,0.08)",
+  borderStrong: "rgba(15,39,51,0.16)",
+  divider: "rgba(15,39,51,0.07)",
+
+  meshTeal: "#D3F3EC",
+  meshSky: "#D6EBFC",
+  meshBlush: "#FCEEF1",
+  rim: "rgba(255,255,255,0.92)",
+  rimSoft: "rgba(255,255,255,0.55)",
+  bar: "rgba(250,253,255,0.74)",
+  sheet: "rgba(250,253,255,0.9)",
+  scrim: "rgba(15,39,51,0.18)",
+  shadow: "#0F2733",
+  bubble: "rgba(255,255,255,0.88)",
+  bubbleSheenA: "rgba(59,184,172,0.16)",
+  bubbleSheenB: "rgba(90,180,240,0.16)",
+  bubbleRim: "rgba(240,100,122,0.16)",
+  bubbleGlow: "rgba(240,100,122,0.14)",
+  teal: "#3BB8AC",
+  sky: "#5AB4F0",
+  rose: "#F0647A",
+  ringA: "#7FDCCF",
+  ringB: "#8CCBF5",
+  ringC: "rgba(240,100,122,0.35)",
+  keyFill: "rgba(255,255,255,0.22)",
+  keyRim: "rgba(255,255,255,0.55)",
+  keyText: "#FFFFFF",
+  headlineEnd: "#173A4A",
+  headlineSub: "rgba(248,252,255,0.7)",
+  knob: "#FFFFFF",
+  roseGlass: "rgba(240,100,122,0.12)",
+  roseRim: "rgba(240,100,122,0.32)",
+  tileTeal: "rgba(59,184,172,0.07)",
+  tileSky: "rgba(90,180,240,0.07)",
+};
+
+export type ThemeColors = typeof light;
+
+const dark: ThemeColors = {
+  surface: "#071423",
+  onSurface: "#EAF4F8",
+  surfaceSecondary: "rgba(22,40,62,0.58)",
+  onSurfaceSecondary: "#C9DAE3",
+  surfaceTertiary: "rgba(30,52,78,0.66)",
+  onSurfaceTertiary: "#A9BFCB",
+  surfaceInverse: "#EAF4F8",
+  onSurfaceInverse: "#071423",
+  muted: "#8AA3B2",
+
+  brand: "#5FD3C6",
+  onBrand: "#071423",
+  brandPrimary: "#EAF4F8",
+  onBrandPrimary: "#071423",
+  brandSecondary: "#7CC4F5",
+  onBrandSecondary: "#071423",
+  brandTertiary: "rgba(95,211,198,0.14)",
+  onBrandTertiary: "#EAF4F8",
+
+  success: "#4ADE80",
+  onSuccess: "#071423",
+  warning: "#FBBF24",
+  onWarning: "#071423",
+  error: "#FB923C",
+  onError: "#071423",
+  info: "#7CC4F5",
+  onInfo: "#071423",
+
+  border: "rgba(255,255,255,0.09)",
+  borderStrong: "rgba(255,255,255,0.18)",
+  divider: "rgba(255,255,255,0.07)",
+
+  meshTeal: "#0C2C33",
+  meshSky: "#0D2342",
+  meshBlush: "#241427",
+  rim: "rgba(255,255,255,0.14)",
+  rimSoft: "rgba(255,255,255,0.07)",
+  bar: "rgba(8,20,36,0.74)",
+  sheet: "rgba(10,24,42,0.92)",
+  scrim: "rgba(0,0,0,0.45)",
+  shadow: "#000000",
+  bubble: "rgba(255,255,255,0.13)",
+  bubbleSheenA: "rgba(95,211,198,0.18)",
+  bubbleSheenB: "rgba(124,196,245,0.18)",
+  bubbleRim: "rgba(255,138,156,0.22)",
+  bubbleGlow: "rgba(255,138,156,0.16)",
+  teal: "#5FD3C6",
+  sky: "#7CC4F5",
+  rose: "#FF8A9C",
+  ringA: "#5FD3C6",
+  ringB: "#7CC4F5",
+  ringC: "rgba(255,138,156,0.4)",
+  keyFill: "rgba(255,255,255,0.22)",
+  keyRim: "rgba(255,255,255,0.55)",
+  keyText: "#FFFFFF",
+  headlineEnd: "rgba(22,40,62,0.58)",
+  headlineSub: "#A9BFCB",
+  knob: "#EAF4F8",
+  roseGlass: "rgba(255,138,156,0.12)",
+  roseRim: "rgba(255,138,156,0.3)",
+  tileTeal: "rgba(95,211,198,0.08)",
+  tileSky: "rgba(124,196,245,0.08)",
+};
+
+export const tones: Record<ColorScheme, Record<Tone, string>> = {
+  light: { navy: "#1E3A5F", teal: "#13857A", blue: "#1D6FB8", green: "#1B7F4B", purple: "#6D4BB3", rose: "#C2415B", gold: "#9A6A12", slate: "#4A5D6B" },
+  dark: { navy: "#9DB8DE", teal: "#5FD3C6", blue: "#7CC4F5", green: "#6EDB9C", purple: "#B9A2F0", rose: "#FF8A9C", gold: "#F2C46B", slate: "#A9BFCB" },
+};
+
+export const themes: Record<ColorScheme, ThemeColors> = { light, dark };
+
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+export const radius = { sm: 12, md: 18, lg: 24, pill: 999 } as const;
+export const motion = { fast: 150, base: 200, slow: 250, press: 0.97 } as const;
+
+type Weight = "Regular" | "Medium" | "SemiBold" | "Bold";
+export const fontFiles = {
+  "NotoSans-Regular": require("@/assets/fonts/NotoSans-Regular.ttf"),
+  "NotoSans-Medium": require("@/assets/fonts/NotoSans-Medium.ttf"),
+  "NotoSans-SemiBold": require("@/assets/fonts/NotoSans-SemiBold.ttf"),
+  "NotoSans-Bold": require("@/assets/fonts/NotoSans-Bold.ttf"),
+  "NotoSansDevanagari-Regular": require("@/assets/fonts/NotoSansDevanagari-Regular.ttf"),
+  "NotoSansDevanagari-Medium": require("@/assets/fonts/NotoSansDevanagari-Medium.ttf"),
+  "NotoSansDevanagari-SemiBold": require("@/assets/fonts/NotoSansDevanagari-SemiBold.ttf"),
+  "NotoSansDevanagari-Bold": require("@/assets/fonts/NotoSansDevanagari-Bold.ttf"),
+};
+export const font = (w: Weight) => (Platform.OS === "web" ? `NotoSans-${w}, NotoSansDevanagari-${w}` : `NotoSans-${w}`);
+export const hindi = (w: Weight) => `NotoSansDevanagari-${w}`;
+
+let chosen: ColorScheme | null = null;
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+export function setColorScheme(scheme: ColorScheme | null) {
+  chosen = scheme;
+  listeners.forEach((fn) => fn());
+}
+
+export async function loadTheme() {
+  const kept = await storage.getItem("theme", null);
+  if (kept === "light" || kept === "dark") setColorScheme(kept);
+}
+
+export function chooseTheme(scheme: ColorScheme) {
+  setColorScheme(scheme);
+  void storage.setItem("theme", scheme);
+}
+
+export function useTheme(): { scheme: ColorScheme; colors: ThemeColors; tone: Record<Tone, string> } {
+  const system = useColorScheme();
+  const pick = useSyncExternalStore(subscribe, () => chosen, () => chosen);
+  const scheme: ColorScheme = pick ?? (system === "dark" ? "dark" : "light");
+  return { scheme, colors: themes[scheme], tone: tones[scheme] };
+}
+
+type Styles = Record<string, ViewStyle | TextStyle | ImageStyle>;
+
+export function makeStyles<T extends Styles>(factory: (colors: ThemeColors) => T): () => T {
+  return function useStyles(): T {
+    const { colors } = useTheme();
+    return useMemo(() => StyleSheet.create(factory(colors)), [colors]);
+  };
+}

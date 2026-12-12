@@ -1,0 +1,87 @@
+import { useFonts } from "expo-font";
+import { Image } from "expo-image";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useRef, useState } from "react";
+import { AppState, LogBox, StyleSheet } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { ErrorBoundary } from "@/src/components/error-boundary";
+import { DARSHAN } from "@/src/darshan";
+import { closeSession, useSession } from "@/src/door";
+import { clearExports } from "@/src/report/files";
+import { fontFiles, loadTheme, useTheme } from "@/src/theme";
+import { hideOverlay, OverlayHost } from "@/src/ui/Overlay";
+
+LogBox.ignoreAllLogs(true);
+void SplashScreen.preventAutoHideAsync();
+
+const AWAY_MS = 2 * 60 * 1000;
+
+function useCover() {
+  const [covered, setCovered] = useState(false);
+  const left = useRef(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") {
+        if (!left.current) left.current = Date.now();
+        setCovered(true);
+        return;
+      }
+      if (left.current && Date.now() - left.current > AWAY_MS) closeSession();
+      left.current = 0;
+      setCovered(false);
+    });
+    return () => sub.remove();
+  }, []);
+  return covered;
+}
+
+export default function RootLayout() {
+  const [fontsReady] = useFonts(fontFiles);
+  const [themeReady, setThemeReady] = useState(false);
+  const session = useSession();
+  const covered = useCover();
+  const { scheme } = useTheme();
+
+  useEffect(() => {
+    void loadTheme().finally(() => setThemeReady(true));
+  }, []);
+  useEffect(() => {
+    if (session) return;
+    hideOverlay();
+    clearExports();
+  }, [session]);
+  const ready = fontsReady && themeReady;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+  if (!ready) return null;
+
+  return (
+    <GestureHandlerRootView style={s.root}>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+        <ErrorBoundary>
+          <StatusBar style={session ? (scheme === "dark" ? "light" : "dark") : "light"} hidden={!session} />
+          <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
+            <Stack.Protected guard={!session}>
+              <Stack.Screen name="index" />
+            </Stack.Protected>
+            <Stack.Protected guard={!!session}>
+              <Stack.Screen name="(shell)" />
+            </Stack.Protected>
+          </Stack>
+          {session ? <OverlayHost /> : null}
+          {covered ? <Image testID="darshan-cover" source={DARSHAN[0]} contentFit="cover" style={StyleSheet.absoluteFill} /> : null}
+        </ErrorBoundary>
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+const s = StyleSheet.create({ root: { flex: 1, backgroundColor: "#000000" } });

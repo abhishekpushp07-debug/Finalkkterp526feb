@@ -1,0 +1,98 @@
+import { LinearGradient } from "expo-linear-gradient";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+
+import { radius, space, useTheme } from "@/src/theme";
+import { Txt } from "@/src/ui/Txt";
+
+export type Frame = { x: number; w: number };
+
+const SPRING = { duration: 240, dampingRatio: 0.74 };
+
+export function SlidingBubble({ frame, top, height }: { frame: Frame | undefined; top: number; height: number }) {
+  const { colors, scheme } = useTheme();
+  const still = useReducedMotion();
+  const x = useSharedValue(0);
+  const w = useSharedValue(0);
+  const stretch = useSharedValue(1);
+  const placed = useRef(false);
+  const fx = frame?.x;
+  const fw = frame?.w;
+  useEffect(() => {
+    if (fx === undefined || fw === undefined) return;
+    if (!placed.current || still) {
+      placed.current = true;
+      x.set(fx);
+      w.set(fw);
+      return;
+    }
+    x.set(withSpring(fx, SPRING));
+    w.set(withSpring(fw, SPRING));
+    stretch.set(withSequence(withTiming(1.12, { duration: 90 }), withSpring(1, { duration: 200, dampingRatio: 0.55 })));
+  }, [fx, fw, still, x, w, stretch]);
+  const look = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: x.value }, { scaleX: stretch.value }] }));
+  const shape = { top, height, borderRadius: height / 2 };
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        s.bubble,
+        shape,
+        {
+          opacity: frame ? 1 : 0,
+          backgroundColor: colors.bubble,
+          borderColor: colors.bubbleRim,
+          boxShadow: `0 0 16px ${colors.bubbleGlow}, 0 3px 10px ${scheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(15,39,51,0.08)"}`,
+        },
+        look,
+      ]}
+    >
+      <LinearGradient colors={[colors.bubbleSheenA, "transparent", colors.bubbleSheenB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: height / 2 }]} />
+      <View style={[s.gloss, { borderRadius: height / 2, backgroundColor: colors.rimSoft }]} />
+    </Animated.View>
+  );
+}
+
+type Item = { key: string; label: string };
+type TabsProps = { items: Item[]; value: string; onChange: (key: string) => void; testPrefix: string };
+
+export function LiquidTabs({ items, value, onChange, testPrefix }: TabsProps) {
+  const { colors } = useTheme();
+  const [frames, setFrames] = useState<Record<string, Frame>>({});
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.row} contentContainerStyle={s.rowInner}>
+      <SlidingBubble frame={frames[value]} top={10} height={36} />
+      {items.map((it, i) => {
+        const on = it.key === value;
+        return (
+          <Pressable
+            key={`${it.key}-${i}`}
+            testID={`${testPrefix}-${it.key}`}
+            accessibilityRole="tab"
+            hitSlop={4}
+            accessibilityState={{ selected: on }}
+            onLayout={(e) => {
+              const { x, width } = e.nativeEvent.layout;
+              setFrames((f) => ({ ...f, [it.key]: { x, w: width } }));
+            }}
+            onPress={() => onChange(it.key)}
+            style={[s.chip, { backgroundColor: on ? "transparent" : colors.surfaceTertiary, borderColor: on ? "transparent" : colors.rim }]}
+          >
+            <Txt v="label" color={on ? colors.onSurface : colors.muted}>
+              {it.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  bubble: { position: "absolute", left: 0, borderWidth: 1, overflow: "hidden" },
+  gloss: { position: "absolute", top: 2, left: 8, right: 8, height: "42%" },
+  row: { height: 56, flexGrow: 0 },
+  rowInner: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
+  chip: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },
+});
