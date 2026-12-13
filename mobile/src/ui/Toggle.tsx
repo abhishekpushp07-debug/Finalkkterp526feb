@@ -28,7 +28,7 @@ export function Toggle({ on, onChange, testID, label }: { on: boolean; onChange:
       accessibilityLabel={label}
       accessibilityState={{ checked: on }}
       onPress={() => onChange(!on)}
-      style={[s.track, { borderColor: on ? colors.rim : colors.borderStrong, backgroundColor: on ? colors.brandTertiary : colors.border }]}
+      style={[s.track, { borderColor: on ? colors.rim : colors.borderStrong, backgroundColor: on ? colors.teal : colors.border }]}
     >
       {on ? <LinearGradient colors={[colors.bubbleSheenA, colors.bubbleSheenB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, s.round]} /> : null}
       <Animated.View style={[s.knob, { backgroundColor: colors.knob, borderColor: colors.bubbleRim, boxShadow: `0 0 12px ${colors.bubbleGlow}, 0 2px 6px rgba(15,39,51,0.18)` }, knob]} />

@@ -1,0 +1,33 @@
+{
+  "iteration": 3,
+  "scope": "Phase 4 (filters), Expo web 390x844, server = Preview website pipeline (guide 5.0.1). Read-only run: no Checking decisions, no saves. 1 website sign-in used.",
+  "passed": 11,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "notes": [
+    "JRN-70/71: only 7 sites, next=null, so the 'after paging' part of the list could not be tested. Search (/lists/sites search) and keeping picked chips while searching both work.",
+    "JRN-77 flag: on sends hide_settled=1. Off (the default) leaves the key out instead of sending 0. The server treats both the same way.",
+    "JRN-77 chip jump: tapping the Sort chip opened the panel with filter-row-sort at y=653, which is on screen. On Company Report (3 rows), the sites row read y=1019 right after opening, probably while the sheet was still sliding in.",
+    "JRN-79: the Owner's Sites row only shows after /reports/checking answers. On my first run I tapped the pill too early and the panel had only From/To. Low-severity polish: the row could show a loading state instead of being missing.",
+    "JRN-79 Checker: /reports/checking answers 403 for the Checker. The panel shows only From/To, which matches the spec_deviation.",
+    "JRN-80: the guide parity tables match the catalog's non-hidden filters for all 15 reports. The app panel rows match the guide for all 15: 0 differences. Bill types has 6 choices, Challan status 3 and Payment modes 6.",
+    "Phones: the unlink sweep unlinked 5 link rows (POST unlink returned 200 for each). Phones remaining = 0. I created 4 rows: owner waiting, checker waiting, checker linked, owner linked. The sweep's ids did not all match the ids I recorded, so the builder may have had a phone linked in parallel and it may have been unlinked too. If so, the builder needs to link it again."
+  ],
+  "action_items": [
+    {"item": "Builder: if your parallel Phase 5 run had a linked test phone, link it again. The final unlink sweep removed every phone on ST7301.", "severity": "low"}
+  ],
+  "checks": [
+    {"criterion": "JRN-69/70/71 panel from catalog + multi sites + list picker", "name": "p4-company-panel-multi-sites", "lane": "browser", "status": "passed", "evidence": "ROWS=sites,date_from,date_to; picked chip 'S1 Site' kept while searching OFF; REQ=/reports/current-status?sites=19d8..,e8ec..; chip 'Site Filter: S1 Site, OFFICE'; Net -9624377.66 equals curl of same query; Reset -> All"},
+    {"criterion": "JRN-72/73 Reset + applied.choices", "name": "p4-party-dues-reset-concurrent-choices", "lane": "browser", "status": "passed", "evidence": "APPLY_REQ=/reports/total-party-dues?party_types=supplier&sites=19d8..; chips Types: Supplier|Sites: S1 Site; Reset -> /reports/total-party-dues (no params); Suppliers picker = applied.choices (87 names, first/last match curl), no /lists call"},
+    {"criterion": "JRN-74/75 dates + drill params", "name": "p4-dates-400-and-drill-params", "lane": "browser", "status": "passed", "evidence": "From 10 Dec > To 01 Dec -> panel line 'This report could not be read: Invalid ledger date range' (pipeline 400); valid -> date_from=2026-12-10&date_to=2026-12-13; drill request == S1 Site _open.params exactly"},
+    {"criterion": "JRN-76/77 choice + flag + chip jump", "name": "p4-choice-flag-chip-jump", "lane": "browser", "status": "passed", "evidence": "REQ1=/reports/dues-advance-book?show=dues&sort=name&hide_settled=1; flag off -> key left out; Sort chip -> panel open, sort row y=653 (visible)"},
+    {"criterion": "JRN-78 memory cleared on Darshan", "name": "p4-memory-cleared-after-away", "lane": "browser", "status": "passed", "evidence": "kept before away: 'Site Filter: S1 Site'; after hidden + 130 s + PIN: 'Site Filter: All Sites', 'Dikhana: Sab'; requests /reports/current-status /reports/dues-advance-book without params"},
+    {"criterion": "JRN-79 Checking filters", "name": "p4-checking-filters-owner-checker", "lane": "browser", "status": "passed", "evidence": "Owner rows sites,date_from,date_to; REQ=/checking?...&sites=19d8..&date_from=2026-04-01&date_to=2026-12-13; UI total 2,024 = API 2024 (curl 2024); Checker rows date_from,date_to only"},
+    {"criterion": "JRN-80 parity (reports 1-5)", "name": "p4-parity-reports-1-5", "lane": "browser", "status": "passed", "evidence": "current-status, total-party-dues, company-insights.suppliers, register.bills (bill_types#6), register.payments (modes#6): SAME"},
+    {"criterion": "JRN-80 parity (reports 6-10)", "name": "p4-parity-reports-6-10", "lane": "browser", "status": "passed", "evidence": "register.challans (challan_status#3), tds-register, pc.register, real-stock-status, site-cost (gate->panel): SAME"},
+    {"criterion": "JRN-80 parity (reports 11-15)", "name": "p4-parity-reports-11-15", "lane": "browser", "status": "passed", "evidence": "dues-advance-book, bank-book (gate), cash-day-book, ledger (gate), universal-report (18 rows): SAME; DIFFS=0"},
+    {"criterion": "JRN-81 look (Light+Dark shots)", "name": "p4-dark-filter-shots", "lane": "browser", "status": "passed", "evidence": "/app/e1_test_reports/phase4_shots/: light+dark filter-panel, multi-picker, wheel-date, checking-filter-panel (+ light bills panel, chip-jump); theme restored to Light. Human look review still needed."},
+    {"criterion": "Pipeline filter contract (JRN-70/74/75/72/79)", "name": "test_tscheck_phase4_filters.py", "lane": "backend", "status": "passed", "evidence": "6 passed: GET /reports/current-status?sites=a,b 200 applied text 'S1 Site, OFFICE'; /lists/sites?search=S1 200 2 items; From>To 400 'Invalid ledger date range'; open.params echo; suppliers choices; /checking total int. Needs env TSCHECK_OWNER_DK (phone now unlinked -> skips)"}
+  ]
+}

@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { reportIndex } from "@/src/content";
+import { keepFilters, recallFilters } from "@/src/filters/model";
 import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
 import { useShell } from "@/src/shell";
@@ -15,6 +16,7 @@ import { Problem } from "@/src/ui/Problem";
 type Props = { title: string; testID: string; tabs: { key: string; label: string }[] };
 
 const kept = new Map<string, string>();
+const memory = (tab: string, report: string) => `hub|${tab}|${report}`;
 
 export function Hub({ title, testID, tabs }: Props) {
   const insets = useSafeAreaInsets();
@@ -29,7 +31,10 @@ export function Hub({ title, testID, tabs }: Props) {
     kept.set(testID, key);
     setPick(key);
   };
-  const onParams = (next: Params) => setParams((all) => ({ ...all, [value]: next }));
+  const onParams = (next: Params) => {
+    keepFilters(memory(testID, value), next);
+    setParams((all) => ({ ...all, [value]: next }));
+  };
   return (
     <Frame testID={testID} title={title} fixed below={<LiquidTabs testPrefix={`${testID}-tab`} items={shown} value={value} onChange={choose} />}>
       {catalog.kind === "line" || catalog.kind === "refused" ? (
@@ -37,11 +42,16 @@ export function Hub({ title, testID, tabs }: Props) {
           <Problem testID={`${testID}-error`} line={catalog.line} onAgain={reload} />
         </View>
       ) : null}
+      {catalog.kind === "ok" && !value ? (
+        <View style={[s.pad, { paddingTop: head + space.md }]}>
+          <Problem testID={`${testID}-none`} line="This report is not in your access." />
+        </View>
+      ) : null}
       {value ? (
         <ReportScreen
           key={value}
           id={value}
-          params={params[value] ?? EMPTY}
+          params={params[value] ?? recallFilters(memory(testID, value)) ?? EMPTY}
           depth={0}
           onParams={onParams}
           embedded

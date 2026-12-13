@@ -17,6 +17,7 @@ export default function ShellLayout() {
     <ShellProvider>
       <Stack screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="story/[key]" options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }} />
       </Stack>
     </ShellProvider>
   );

@@ -8,7 +8,7 @@ export type Person = { name: string; owner: boolean };
 export type Session = { token: string; person: Person };
 export type Answer<T> =
   | { kind: "ok"; data: T }
-  | { kind: "line"; line: string; again: boolean }
+  | { kind: "line"; line: string; again: boolean; dropped?: boolean }
   | { kind: "gone" }
   | { kind: "quiet" };
 
@@ -57,16 +57,22 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const json = (res: Response) => res.json();
 
-export async function call<T>(path: string, body?: object, read: (res: Response) => Promise<unknown> = json, tries = 3): Promise<Answer<T>> {
+type Extra = { headers?: Record<string, string>; timeout?: number };
+
+export async function call<T>(path: string, body?: object, read: (res: Response) => Promise<unknown> = json, tries = 3, extra: Extra = {}): Promise<Answer<T>> {
   const address = path.split("?")[0];
   if ((waitUntil.get(address) ?? 0) > Date.now()) return { kind: "quiet" };
-  const headers: Record<string, string> = body ? { "Content-Type": "application/json" } : {};
+  const headers: Record<string, string> = { ...(body ? { "Content-Type": "application/json" } : {}), ...extra.headers };
   if (session) headers.Authorization = `Bearer ${session.token}`;
+  const stop = new AbortController();
+  const timer = extra.timeout ? setTimeout(() => stop.abort(), extra.timeout) : undefined;
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body), cache: "no-store" });
+    res = await fetch(`${BASE}${path}`, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body), cache: "no-store", signal: stop.signal });
   } catch {
-    return { kind: "line", line: "Internet nahi hai", again: true };
+    return { kind: "line", line: "Internet nahi hai", again: true, dropped: true };
+  } finally {
+    clearTimeout(timer);
   }
   if (res.ok) return { kind: "ok", data: (await read(res)) as T };
   const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? "");
@@ -74,5 +80,5 @@ export async function call<T>(path: string, body?: object, read: (res: Response)
   if (out !== "retry") return out;
   if (tries === 0) return { kind: "line", line: "Thodi der me dobara", again: true };
   await pause(2000);
-  return call<T>(path, body, read, tries - 1);
+  return call<T>(path, body, read, tries - 1, extra);
 }

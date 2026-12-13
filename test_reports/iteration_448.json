@@ -1,0 +1,33 @@
+{
+  "summary": "RETEST of the Phase 4 fixes and polish on the Expo web preview at 390x844. Used the PREVIEW pipeline only, signed in with device keys (owner and checker) and PIN 4643, and made no writes. Everything requested PASSED. FIX 1: the Bills Register 'Bill types' picker lists 6 choices, and picking 2 then Apply sent bill_types=supplier_bill,subcontractor_bill (count went from 563 to 196). Supplier Challans 'Challan status' lists 3 choices and the Payments 'modes' picker lists 6. FIX 2: as the checker, the Checking panel shows only From and To, with no Sites row and no access line. 01-30 Nov 2026 sent date_from/date_to, and the app total of 687 equals a direct GET with the same token. As the owner, the Sites row lists the 7 sites from /reports/checking applied.choices.sites (no /lists call), and picking Lock Test Site sent sites=d4ba400d... (total 164, same as the direct GET). LOW fix: tapping Checked twice and then Apply sends no 'checked' param, while a single tap on Unchecked sends checked=unchecked. POLISH 1: Company Report shows no raw ISO line, only '01 Apr 2026 to 13 Dec 2026', and the Bills Register tagline still shows. POLISH 2: after Back at both levels (Company Report > site S1 Site > Grand Total card again), the tapped row returns to exactly the same y (delta 0 px). POLISH 3: the bubble is one absolute layer with radius = height/2, overflow hidden and 2 gradients inside, with a faint rose rim and no separate strip (Light and Dark checked). POLISH 4: the entry sheet line 'TEST Kiraya p2491876 · S1 Site 230741' wraps to 2 lines (line-clamp 2), and longer forced text ends with an ellipsis on line 2. Light look: pick and input borders are visible and the toggle ON state is teal rgb(59,184,172). Regression passed: JRN-69 order is sites/date_from/date_to, JRN-74 shows 'Invalid ledger date range' inside the panel, JRN-77 the sites chip opens the panel with that row focused, and quick.people.transactions shows its 400 line with the panel focused on Party Type.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Checking type chips with filters", "issue": "After a date or site filter the list total updates (687, 164) but the type chip counts stay unfiltered (Challan 166, Bill 542, Payment 1,404). The /checking 'types' from the pipeline ignores date_from/date_to/sites, so this is pipeline-side and should go to the pipeline owner.", "affected_testIDs": ["checking-type-bills-count", "checking-list-total"]}
+    ],
+    "design_issues": [
+      {"screen": "Report drilled by site", "issues": ["The Filters badge shows 3 after a site drill even though only the site changed (the drill also passes date_from/date_to equal to the defaults). LOW."]},
+      {"screen": "Entry sheet body", "issues": ["Created at / Updated at / Last opened at show raw ISO timestamps (2026-12-12T13:01:17.656281+00:00). LOW, could be formatted."]},
+      {"screen": "Filter panel focus", "issues": ["The focused row border rgba(240,100,122,0.16) is very faint in Light mode. LOW."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/t1_cat.py", "/tmp/t1_direct.py", "/tmp/t1_flag.py", "/tmp/real.py", "/tmp/nav.py", "/tmp/datehelp.py"],
+  "action_items": [
+    "LOW: Ask the pipeline owner whether /checking 'types' counts should follow date_from/date_to/sites. Right now the chips disagree with the filtered total.",
+    "LOW: Don't count date_from/date_to in the Filters badge when they equal the report default period after a drill.",
+    "LOW: FilterPanel choicesOf uses `applied?.choices[f.key] ?? f.choices`. An empty array from applied.choices would not fall back to the catalog choices; consider `(applied?.choices?.[f.key]?.length ? ... : f.choices)`. This also guards against applied.choices being undefined."
+  ],
+  "critical_code_review_comments": [
+    "FilterPanel.tsx line 43: `applied?.choices[f.key]` throws if applied exists without choices. Use `applied?.choices?.[f.key]`.",
+    "checking.tsx: /reports/checking is called for every user, so the checker gets a 403 on every Checking mount (harmless, but a wasted call)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested checks"},
+  "seed_data_creation": "None. No writes were made.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Helpers: exec /tmp/real.py (enter(page,'owner'|'checker')), /tmp/nav.py and /tmp/datehelp.py. Capture the app token from the request Authorization header into /tmp/{who}_token.txt, then run python3 /tmp/t1_direct.py {who} <paths> for direct GETs. Hidden stacked screens keep their DOM: use mouse clicks at coordinates or :visible, and use the Payment hub pill page.get_by_test_id('payment').get_by_test_id('report-filters'). Flag filter example: home-30 Dues & Advance Book (hide_settled). The All-reports keys are all-reports-line-home-N / more-...",
+  "rca_of_issue": ""
+}

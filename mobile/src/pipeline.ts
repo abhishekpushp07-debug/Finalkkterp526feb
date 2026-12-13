@@ -7,7 +7,7 @@ export type Version = {
   person: { name: string; owner: boolean; super_admin: boolean };
 };
 
-export type Report = { id: string; name: string; group: string; level_of: string | null; available: boolean; filters: Filter[]; files: string[] };
+export type Report = { id: string; name: string; group: string; level_of: string | null; about: string; available: boolean; filters: Filter[]; files: string[] };
 export type Group = { key: string; name: string; reports: Report[] };
 export type HomeLine = { n: number; report: string | null; name: string; available: boolean; query: Params; also: { name: string; query: Params }[] };
 export type Catalog = { groups: Group[]; home: { key: string; name: string; reports: HomeLine[] }[]; more: Group[] };

@@ -8,13 +8,14 @@ import { Txt } from "@/src/ui/Txt";
 
 const SIZE = 70;
 
-type Props = { name: string; icon: LucideIcon; onPress: () => void; testID: string };
+type Props = { name: string; icon: LucideIcon; viewed?: boolean; onPress: () => void; testID: string };
 
-export function StoryRing({ name, icon: Icon, onPress, testID }: Props) {
+/** Unviewed: gradient ring teal → sky with a faint rose; viewed: a soft grey ring (REQ-152). */
+export function StoryRing({ name, icon: Icon, viewed, onPress, testID }: Props) {
   const { colors } = useTheme();
   return (
     <Press testID={testID} label={name} onPress={onPress} style={s.item}>
-      <View style={s.ring}>
+      <View style={s.ring} testID={`${testID}-${viewed ? "viewed" : "new"}`}>
         <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id="story" x1="0" y1="0" x2="1" y2="1">
@@ -23,10 +24,10 @@ export function StoryRing({ name, icon: Icon, onPress, testID }: Props) {
               <Stop offset="1" stopColor={colors.ringC} />
             </LinearGradient>
           </Defs>
-          <Circle cx={SIZE / 2} cy={SIZE / 2} r={SIZE / 2 - 1.75} stroke="url(#story)" strokeWidth={2.5} fill="none" />
+          <Circle cx={SIZE / 2} cy={SIZE / 2} r={SIZE / 2 - 1.75} stroke={viewed ? colors.borderStrong : "url(#story)"} strokeWidth={viewed ? 1.5 : 2.5} fill="none" />
         </Svg>
         <View style={[s.face, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
-          <Icon size={26} color={colors.onSurface} strokeWidth={1.8} />
+          <Icon size={26} color={viewed ? colors.muted : colors.onSurface} strokeWidth={1.8} />
         </View>
       </View>
       <Txt v="caption" lines={2} style={s.name}>

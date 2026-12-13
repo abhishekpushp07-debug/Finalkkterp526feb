@@ -69,6 +69,12 @@ const light = {
   roseRim: "rgba(240,100,122,0.32)",
   tileTeal: "rgba(59,184,172,0.07)",
   tileSky: "rgba(90,180,240,0.07)",
+  roseInk: "#B23A52",
+  amber: "#D9962A",
+  amberInk: "#8A5A0B",
+  amberGlass: "rgba(232,170,60,0.13)",
+  amberRim: "rgba(232,170,60,0.4)",
+  ringTrack: "rgba(15,39,51,0.08)",
 };
 
 export type ThemeColors = typeof light;
@@ -136,6 +142,12 @@ const dark: ThemeColors = {
   roseRim: "rgba(255,138,156,0.3)",
   tileTeal: "rgba(95,211,198,0.08)",
   tileSky: "rgba(124,196,245,0.08)",
+  roseInk: "#FF9DAD",
+  amber: "#F2C46B",
+  amberInk: "#F2C46B",
+  amberGlass: "rgba(242,196,107,0.12)",
+  amberRim: "rgba(242,196,107,0.34)",
+  ringTrack: "rgba(255,255,255,0.12)",
 };
 
 export const tones: Record<ColorScheme, Record<Tone, string>> = {

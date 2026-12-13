@@ -1,0 +1,48 @@
+{
+  "summary": "Phase 4 filters (JRN-69..79 + party-transactions 400 + regressions + Light/Dark look) tested on the Expo web preview at 390x844 against the PREVIEW pipeline only. I signed in with device keys (owner/checker) and the PIN, used no website logins and made no writes. Passed: JRN-69, 70, 71, 72, 73, 74, 75, 76, 77, 78, the party-transactions 400 check, the q-search regression and the no-'Unknown filter' regression. JRN-79 passed for dates (app total 1,143 equals a direct GET with the same app token) but FAILS for sites when signed in as the checker: /lists/sites answers 403 because the checker lacks masters.site.view, so the picker is empty. Found a NEW bug: multi filters whose choices come inline in the catalog (e.g. Bills Register 'Bill types') open an EMPTY picker. 11 filters in the catalog have this shape; only Bill types was opened and confirmed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/owner-app/v1/checking?date_from=2026-11-20&date_to=2026-11-05", "issue": "Pipeline answers 200 with 0 entries for From later than To (reports such as register.bills answer 400 'Invalid ledger date range'). Pipeline-side, not app; noted only."},
+      {"endpoint": "GET /api/owner-app/v1/reports/checking and /lists/sites (checker Step Checker 9111107303)", "issue": "Both answer 403 for the checker (masters.site.view missing). The Checking tab therefore has no source of site names for this person."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "src/filters/FilterPanel.tsx choicesOf()", "issue": "For a multi/one filter without a list, the code uses only applied.choices[f.key] and ignores the catalog's inline f.choices. register.bills answers applied.choices = {}, so the 'Bill types' picker opens with no chips at all, only Select all / Clear / 'All'. This was confirmed in Dark (d_chips). The same filter shape (inline choices, no list) exists on 11 catalog filters: universal-report.positions, register.bills.bill_types, register.payments.modes, register.challans.challan_status, register.site-transfers.statuses, register.other-expenses.expense_types, register.salary-payments.modes, register.p2-deals.statuses, register.loans.statuses, register.fd-bg.statuses, register.inventory-transactions.txn_types. Only bill_types was opened; the others may show the same empty picker if their answers also leave applied.choices empty. Fix: applied?.choices[f.key] ?? f.choices ?? []", "testID": "filter-bill_types / multi-picker", "priority": "HIGH"},
+      {"component": "app/(shell)/(tabs)/checking.tsx line 45", "issue": "The Checking panel forces list:'sites' on the 'sites' filter, but the catalog gives no list (the report's own choices). The checker gets 403 from /lists/sites, and the picker shows the line 'This report is not in your access: Permission denied: masters.site.view' with no chips, so the checker cannot filter by site (JRN-79 fails for sites). The owner flow works: sites=<id>&date_from&date_to were sent, total 2,024. The 'This report…' wording is also misleading inside a list picker.", "testID": "checking-filters / filter-sites / multi-picker", "priority": "HIGH"},
+      {"component": "FilterPanel choice (Segmented) with no catalog default", "issue": "Bills Register 'Checking' offers only Checked / Unchecked with no 'All' choice. Once one is picked, it can only be cleared with Reset, which clears every filter.", "testID": "filter-checked-checked", "priority": "LOW"},
+      {"component": "FilterPanel said()", "issue": "After Reset, rows read 'All' while the server text was 'All Party Types' / 'Sab' / 'All Sites' (the applied-chip line keeps the server text). The wording is inconsistent.", "testID": "filter-party_types-value", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "JRN-79 Checker Checking tab → Sites", "issue": "Cannot pick a site (403 on /lists/sites). Dates work: the request carried date_from / date_to and the app total matched the direct GET (1,143).", "affected_testIDs": ["checking-filters", "filter-sites", "multi-picker"]},
+      {"flow": "Checking tab panel 400 handling", "issue": "onApply in checking.tsx always closes the panel and returns null, so a /checking refusal could never show inside the panel (the report screens do show it). It did not trigger here because the pipeline answers 200 for an inverted range.", "affected_testIDs": ["filter-panel-error-line"]}
+    ],
+    "design_issues": [
+      {"screen": "Filter panel / pickers", "issues": ["Touch targets under 44px: filter-<key>-clear X 36x36, picker chips 36px high, Toggle 56x32, Segmented items 34px high", "Light mode: the Toggle ON state (pale mint) is hard to tell apart from OFF", "Light mode: the white pick fields sit on white row cards with very low contrast (readable, but the field edge is barely visible)", "No overlap seen in Light or Dark: panel, wheel date (lens row aligned), segmented lens, chips and toggle all read clearly; Dark looks good"]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/real.py", "/tmp/nav.py", "/tmp/datehelp.py", "/tmp/catq.py"],
+  "action_items": [
+    "HIGH: FilterPanel choicesOf() should fall back to the catalog f.choices when the answer's applied.choices has no entry for that key (register.bills bill_types picker is empty). Then re-check the other 10 inline-choice filters.",
+    "HIGH: Checking tab sites filter. Do not force list:'sites' for a person without masters.site.view. Use the report-own choices if the pipeline gives them, or hide the Sites row (or show a clear 'no access to site list' line) when /lists/sites answers 403. Ask the pipeline owner if the checker should get site choices from /checking.",
+    "LOW: Choice filters with no default need a way to go back to 'All' (an 'All' segment or a clear X).",
+    "LOW: After Reset, show the catalog/server default text instead of plain 'All'.",
+    "LOW: Make the filter controls at least 44px tall (clear X, chips, toggle, segmented) and give the Light-mode toggle ON state more contrast.",
+    "LOW: checking.tsx onApply could check /checking first and return the refusal line, the same way the report screens do."
+  ],
+  "critical_code_review_comments": [
+    "FilterPanel.tsx:43: choicesOf ignores f.choices (root cause of the empty Bill types picker).",
+    "checking.tsx:45: forced list:'sites' differs from the catalog (sites has no list) and breaks the checker.",
+    "checking.tsx: onApply never returns a pipeline line, unlike ReportScreen.tryFilters (REQ-140 parity).",
+    "model.ts put(): a flag turned OFF is dropped, not sent as 0, because 0 equals the default. Acceptable, but note that JRN-76 expects '1 / 0'."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped (mobile only)", "frontend": "92% (12 of 13 journeys/checks pass; JRN-79 sites fails for the checker; plus 1 new bug, the empty inline-choice picker)"},
+  "seed_data_creation": "None. Read-only: no website logins, no link codes, no Checking decisions, no unlinks.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /tmp/real.py enter(page,who) via exec(open(...).read(), globals()), plus the /tmp/nav.py helpers (open_all(page,key) where key is like 'home-4' / 'more-quick-reports-quick.people.transactions'; open_panel; pick_multi) and /tmp/datehelp.py set_date(page,key,'DD','Mon','YYYY'). The Bill hub and a pushed report can both mount a 'report-filters' pill: use the ':visible' selector. Site ids: Lock Test Site d4ba400d..., OFFICE e8ec7440..., S1 Site 19d839b6-160b-4059-a39b-fbf5d0488528.",
+  "rca_of_issue": "Empty Bill types picker: register.bills answers applied.choices = {} and the catalog filter bill_types carries choices inline with no list. FilterPanel.choicesOf returns applied.choices[key] ?? [], so the picker is empty. Checker sites: checking.tsx rewrites the sites filter to list:'sites'; /lists/sites needs masters.site.view, which Step Checker does not have, so it answers 403 and the picker stays empty."
+}

@@ -11,24 +11,23 @@ import { Txt } from "@/src/ui/Txt";
 
 export type Choice = { id: string; name: string };
 
-type Props = { title: string; list?: string | null; choices?: Choice[]; onPick: (choice: Choice) => void; onClose: () => void; testID: string };
+type Props = { title: string; list?: string | null; choices?: Choice[]; extra?: string; onPick: (choice: Choice) => void; onClose: () => void; testID: string };
 
 type Shown = { items: Choice[]; next: string | null; line: string | null; busy: boolean; for: string };
 
-const ask = (list: string, word: string, after: string | null) =>
-  call<ListPage>(`/lists/${list}?search=${encodeURIComponent(word)}&limit=50${after ? `&after=${encodeURIComponent(after)}` : ""}`);
+const ask = (list: string, word: string, after: string | null, extra: string) =>
+  call<ListPage>(`/lists/${list}?search=${encodeURIComponent(word)}&limit=50${after ? `&after=${encodeURIComponent(after)}` : ""}${extra ? `&${extra}` : ""}`);
 
 function apply(was: Shown, a: Answer<ListPage>, append: boolean): Shown {
   if (a.kind === "ok") return { ...was, items: append ? [...was.items, ...a.data.items] : a.data.items, next: a.data.next, line: null, busy: false };
   return { ...was, busy: false, line: a.kind === "line" ? a.line : null };
 }
 
-export function Picker({ title, list, choices, onPick, onClose, testID }: Props) {
-  const { colors } = useTheme();
-  const [search, setSearch] = useState("");
+/** One global list (`/lists/{list}`, 50 at a time, search after 350 ms, "Show more" = after) or a report's own choices, searched on the phone. */
+export function useList(list: string | null | undefined, choices: Choice[] | undefined, search: string, extra = "") {
   const [word, setWord] = useState("");
   const [held, setShown] = useState<Shown>({ items: [], next: null, line: null, busy: false, for: "" });
-  const key = `${list}|${word}`;
+  const key = `${list}|${word}|${extra}`;
   const shown: Shown = held.for === key ? held : { ...held, items: [], next: null, busy: !!list };
 
   useEffect(() => {
@@ -39,19 +38,27 @@ export function Picker({ title, list, choices, onPick, onClose, testID }: Props)
   useEffect(() => {
     if (!list) return;
     let live = true;
-    void ask(list, word, null).then((a) => live && setShown((x) => ({ ...apply(x, a, false), for: `${list}|${word}` })));
+    void ask(list, word, null, extra).then((a) => live && setShown((x) => ({ ...apply(x, a, false), for: `${list}|${word}|${extra}` })));
     return () => {
       live = false;
     };
-  }, [list, word]);
+  }, [list, word, extra]);
 
   const more = () => {
     if (!list || !shown.next) return;
     setShown((x) => ({ ...x, busy: true, line: null }));
-    void ask(list, word, shown.next).then((a) => setShown((x) => apply(x, a, true)));
+    void ask(list, word, shown.next, extra).then((a) => setShown((x) => apply(x, a, true)));
   };
 
   const items = list ? shown.items : (choices ?? []).filter((c) => c.name.toLowerCase().includes(word.toLowerCase()));
+  return { items, more, next: list ? shown.next : null, busy: shown.busy, line: shown.line };
+}
+
+export function Picker({ title, list, choices, extra, onPick, onClose, testID }: Props) {
+  const { colors } = useTheme();
+  const [search, setSearch] = useState("");
+  const shown = useList(list, choices, search, extra);
+  const { items, more } = shown;
 
   return (
     <Sheet title={title} onClose={onClose} testID={testID} tall>

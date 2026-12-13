@@ -1,33 +1,57 @@
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { ChevronRight, Search, X } from "lucide-react-native";
+import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { needsOf, reportIndex } from "@/src/content";
 import type { Catalog } from "@/src/pipeline";
 import type { Params } from "@/src/report/types";
 import { useShell } from "@/src/shell";
-import { space, useTheme } from "@/src/theme";
+import { font, radius, space, useTheme } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
 import { Press } from "@/src/ui/Press";
+import { useKeptPlace } from "@/src/ui/keptPlace";
 import { Txt } from "@/src/ui/Txt";
 
-type Row = { kind: "head"; key: string; name: string } | { kind: "line"; key: string; id: string | null; name: string; query?: Params };
+type Group = { key: string; name: string };
+type Line = { kind: "line"; key: string; id: string | null; name: string; group: Group; query: Params; needs: string[]; find: string };
+type Row = { kind: "head"; key: string; group: Group } | Line;
 
-function rows(catalog: Catalog): Row[] {
-  const home = catalog.home.flatMap((g): Row[] => [
-    { kind: "head", key: `home-${g.key}`, name: g.name },
-    ...g.reports
+const BELOW = 52 + 56;
+
+/** Every report the person may open, in the owner's order: the 4 `home` groups, then the `more` groups (REQ-154). */
+function lines(catalog: Catalog): Line[] {
+  const index = reportIndex(catalog);
+  const line = (key: string, id: string | null, name: string, group: Group, query: Params = {}): Line => ({
+    kind: "line",
+    key,
+    id,
+    name,
+    group,
+    query,
+    needs: id ? needsOf(index.get(id), query) : [],
+    find: `${name} ${group.name}`.toLowerCase(),
+  });
+  const home = catalog.home.flatMap((g) => {
+    const group = { key: `home-${g.key}`, name: g.name };
+    return g.reports
       .filter((r) => r.available)
-      .flatMap((r): Row[] => [
-        { kind: "line", key: `home-${r.n}`, id: r.report, name: `${r.n}. ${r.name}`, query: r.query },
-        ...r.also.map((a, i): Row => ({ kind: "line", key: `home-${r.n}-also-${i}`, id: r.report, name: a.name, query: a.query })),
-      ]),
-  ]);
-  const more = catalog.more.flatMap((g): Row[] => [
-    { kind: "head", key: `more-${g.key}`, name: g.name },
-    ...g.reports.map((r): Row => ({ kind: "line", key: `more-${g.key}-${r.id}`, id: r.id, name: r.name })),
-  ]);
+      .flatMap((r) => [line(`${group.key}-${r.n}`, r.report, `${r.n}. ${r.name}`, group, r.query), ...r.also.map((a, i) => line(`${group.key}-${r.n}-also-${i}`, r.report, a.name, group, a.query))]);
+  });
+  const more = catalog.more.flatMap((g) => {
+    const group = { key: `more-${g.key}`, name: g.name };
+    return g.reports.filter((r) => r.available).map((r) => line(`${group.key}-${r.id}`, r.id, r.name, group));
+  });
   return [...home, ...more];
+}
+
+/** Local search over the loaded catalog (REQ-155): report and group names, no server call. */
+function rows(all: Line[], word: string): Row[] {
+  const w = word.trim().toLowerCase();
+  const kept = w ? all.filter((l) => l.find.includes(w)) : all;
+  return kept.flatMap((l, i): Row[] => (i === 0 || kept[i - 1].group.key !== l.group.key ? [{ kind: "head", key: `head-${l.group.key}`, group: l.group }, l] : [l]));
 }
 
 export default function AllReports() {
@@ -36,28 +60,107 @@ export default function AllReports() {
   const head = useHeadHeight();
   const { colors } = useTheme();
   const { catalog } = useShell();
-  const data = catalog.kind === "ok" ? rows(catalog.data) : [];
+  const [text, setText] = useState("");
+  const word = useDeferredValue(text);
+  const list = useRef<FlashListRef<Row>>(null);
+  const scrolled = useKeptPlace(list);
+  const chipRow = useRef<ComponentRef<typeof ScrollView>>(null);
+  const all = useMemo(() => (catalog.kind === "ok" ? lines(catalog.data) : []), [catalog]);
+  const data = useMemo(() => rows(all, word), [all, word]);
+  const groups = useMemo(() => data.flatMap((r) => (r.kind === "head" ? [r.group] : [])), [data]);
+
+  useEffect(() => {
+    chipRow.current?.scrollTo({ x: 0, animated: false });
+  }, [word]);
+  // The group head lands just under the glass header (search + chips), not behind it.
+  const jump = (key: string) => {
+    const index = data.findIndex((r) => r.kind === "head" && r.group.key === key);
+    if (index >= 0) void list.current?.scrollToIndex({ index, animated: true, viewOffset: -(head + BELOW) });
+  };
+  const open = (l: Line) => (l.id ? router.push({ pathname: "/report/[id]", params: { id: l.id, p: JSON.stringify(l.query) } }) : router.navigate("/checking"));
+
+  const below = (
+    <View style={s.below}>
+      <View style={[s.search, { backgroundColor: colors.surfaceTertiary, borderColor: colors.borderStrong }]}>
+        <Search size={16} color={colors.muted} />
+        <TextInput
+          testID="all-reports-search"
+          value={text}
+          onChangeText={setText}
+          placeholder="Search reports"
+          placeholderTextColor={colors.muted}
+          autoCorrect={false}
+          returnKeyType="search"
+          style={[s.input, { color: colors.onSurface, fontFamily: font("Regular") }]}
+        />
+        {text ? (
+          <Press testID="all-reports-search-clear" label="Clear" slop={8} onPress={() => setText("")}>
+            <X size={16} color={colors.muted} />
+          </Press>
+        ) : null}
+      </View>
+      <ScrollView ref={chipRow} horizontal showsHorizontalScrollIndicator={false} style={s.chipRow} contentContainerStyle={s.chips} keyboardShouldPersistTaps="handled">
+        {groups.map((g) => (
+          <Press key={g.key} testID={`all-reports-chip-${g.key}`} onPress={() => jump(g.key)} style={[s.chip, { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 10px ${colors.bubbleGlow}` }]}>
+            <Txt v="label" lines={1}>
+              {g.name}
+            </Txt>
+          </Press>
+        ))}
+      </ScrollView>
+    </View>
+  );
+
   return (
-    <Frame testID="all-reports" title="All reports" back fixed>
+    <Frame testID="all-reports" title="All reports" back fixed below={below} belowHeight={BELOW}>
       <FlashList
+        // A new word = a fresh list from the top (FlashList can trip over in-flight layouts when rows shrink under it).
+        key={word.trim().toLowerCase()}
+        ref={list}
+        testID="all-reports-list"
+        onScroll={(e) => scrolled(e.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={32}
         data={data}
         keyExtractor={(r) => r.key}
         getItemType={(r) => r.kind}
-        contentContainerStyle={{ paddingTop: head + space.sm, paddingBottom: insets.bottom + space.xl, paddingHorizontal: space.lg }}
+        // On web a programmatic scroll counts as a drag and would take focus from the search field.
+        keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: insets.bottom + space.xl, paddingHorizontal: space.lg }}
+        ListEmptyComponent={
+          catalog.kind === "ok" ? (
+            <Txt v="label" muted style={s.empty} testID="all-reports-empty">
+              Koi report nahi mili
+            </Txt>
+          ) : null
+        }
         renderItem={({ item }) =>
           item.kind === "head" ? (
-            <Txt v="micro" muted style={s.head} testID={`all-reports-${item.key}`}>
-              {item.name}
+            <Txt v="micro" muted style={s.head} testID={`all-reports-${item.group.key}`}>
+              {item.group.name}
             </Txt>
           ) : (
-            <Press
-              testID={`all-reports-line-${item.key}`}
-              onPress={() =>
-                item.id ? router.push({ pathname: "/report/[id]", params: { id: item.id, p: JSON.stringify(item.query ?? {}) } }) : router.navigate("/checking")
-              }
-              style={[s.line, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}
-            >
-              <Txt v="label">{item.name}</Txt>
+            <Press testID={`all-reports-line-${item.key}`} onPress={() => open(item)} style={[s.line, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}>
+              <View style={s.grow}>
+                <Txt v="label" lines={2}>
+                  {item.name}
+                </Txt>
+                <View style={s.tags}>
+                  <View style={[s.tag, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+                    <Txt v="caption" muted lines={1}>
+                      {item.group.name}
+                    </Txt>
+                  </View>
+                  {item.needs.length ? (
+                    <View style={[s.tag, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+                      <Txt v="caption" color={colors.roseInk} lines={1} testID={`all-reports-needs-${item.key}`}>
+                        {`needs ${item.needs.join(", ")}`}
+                      </Txt>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+              <ChevronRight size={16} color={colors.muted} />
             </Press>
           )
         }
@@ -68,7 +171,17 @@ export default function AllReports() {
 }
 
 const s = StyleSheet.create({
+  below: { height: BELOW },
+  search: { height: 44, marginHorizontal: space.lg, marginTop: space.xs, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
+  input: { flex: 1, height: 44, fontSize: 15, outlineWidth: 0, outlineStyle: "none" as never },
+  chipRow: { height: 56, flexGrow: 0 },
+  chips: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
+  chip: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },
   head: { paddingTop: space.lg, paddingBottom: space.xs },
-  line: { minHeight: 48, paddingHorizontal: space.lg, justifyContent: "center", borderRadius: 14, borderWidth: 1 },
+  line: { minHeight: 56, paddingHorizontal: space.lg, paddingVertical: space.sm, flexDirection: "row", alignItems: "center", gap: space.sm, borderRadius: 14, borderWidth: 1 },
+  grow: { flex: 1, gap: 4 },
+  tags: { flexDirection: "row", gap: space.xs, flexWrap: "wrap" },
+  tag: { height: 22, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", maxWidth: 220 },
+  empty: { paddingTop: space.xxl, textAlign: "center" },
   sep: { height: space.sm },
 });

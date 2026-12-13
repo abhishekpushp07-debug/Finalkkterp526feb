@@ -1,4 +1,4 @@
-export type Kind = "money2" | "money" | "count" | "qty" | "pct" | "date" | "month" | "text";
+export type Kind = "money2" | "money" | "count" | "qty" | "number" | "pct" | "date" | "datetime" | "month" | "text";
 export type Tone = "navy" | "teal" | "blue" | "green" | "purple" | "rose" | "gold" | "slate";
 export type Value = string | number | boolean | null;
 export type Params = Record<string, string | number | boolean>;
@@ -49,7 +49,17 @@ export type TableBlock = Extract<Block, { type: "table" }>;
 
 export type Entity = { key: string; title: string; subtitle?: string; tag?: string; blocks: Block[] };
 
-export type Filter = { key: string; label: string; kind: string; list: string | null; required: boolean; hidden: boolean; about?: string };
+export type Filter = {
+  key: string;
+  label: string;
+  kind: string;
+  list: string | null;
+  required: boolean;
+  hidden: boolean;
+  about?: string;
+  choices?: { id: string; name: string }[] | null;
+  default?: string | number | boolean | null;
+};
 
 export type ReportAnswer = {
   report: { id: string; name: string; group: string; level_of: string | null };

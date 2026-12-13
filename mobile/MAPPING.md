@@ -19,3 +19,7 @@ Code: `src/content.ts` → `STORIES`, `storyReports()`.
 - Checking strip: `/checking?limit=1` → `total`, plus the first 3 `types` with `count > 0`, in pipeline order.
 - "+" sheet: `/masters` → `masters[]` with `can.add === true`, in the order the pipeline lists them.
 - Books tabs: `/universal/options` → `books[].title`. Chapter rows map `sections` to `chapters[].title`.
+
+## Phase 5: story viewer and All reports
+- Story viewer (`app/(shell)/story/[key].tsx`): the modules are `shownStories()` in the Phase 1 order, the same stories the row shows. Each card shows the report `name`, its catalog `about` (the catalog has no `tagline` field, so `about` is the catalog's own line), and "needs <label>" for each shown `required` filter.
+- All reports (`app/(shell)/all-reports.tsx`): first the `/catalog` `home` groups (available lines with their `also` lines), then the `more` groups (only `available` reports). Search runs over the loaded catalog and matches report name + group name, with no server call. A home line with `report: null` (Checking) opens the Checking tab.

@@ -60,9 +60,61 @@ Bill / Payment / Checking tabs show their frames only: title, the liquid tab nam
 | 21 | Excel / PDF: native cache → share box → file deleted after share and on Darshan; web download; "Ban raha hai..."; `detail` on error | src/report/files.ts, files.web.ts, Footer.tsx | done |
 | 22 | Grid, Other books, stories and All reports open the real report (home `query` / `also` sent as given) | all-reports.tsx, report/[id].tsx | done |
 | 23–24 | Bill and Payment tabs render their registers with the same renderer; the tab is remembered while the app is open; a sub-tab the person can't open is left out | src/Hub.tsx | done |
-| 25 | Live journeys JRN-32..52, the full /catalog walk and the 20-report number check on Expo web against ST7301 | — | **PENDING-SERVER**: the owner's preview test website is asleep (404) |
+| 25 | Live journeys JRN-32..52, the full /catalog walk and the 20-report number check on Expo web against ST7301 | testing agent iteration on the live preview | DONE on the live preview. Results went to root. Fixed: the table search box was sending a `q` filter that 5 registers don't take, which gave a 400. |
 
 ## Open items
-- **PENDING-SERVER:** every Phase 2 live journey, the catalog walk (opened / failed count) and the testing agent run. Do them as soon as `https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/api/owner-app/v1/version` answers 401 again.
-- **Unlink when that server is back:** the test phone "agent-python" (ST7301 Owner) is still linked there. Use `/api/owner-app-links` → unlink.
+- **Phase 2, done on 2026-12-13 (04:20 UTC), the short time the owner's preview was awake:** (1) the test phone "agent-python" was unlinked (0 phones). (2) Catalog walk over the API as ST7301 Owner: 240 report ids; **214 opened, 0 server errors**; 25 are drill levels (`level_of`, opened only from their parent); **1 refused**: `quick.people.transactions` answers 400 "Select a party type or up to 200 parties for one register" (its filter is not marked `required` in `/catalog`, so the app shows that line + Try again). Every block type in the answers is in the `BLOCKS` map.
+- DONE on the live preview: JRN-32..52, the 20-report number check and the testing agent run. The table search box now appears only on reports whose catalog lists a `q` filter.
+- **Unlink when that server is back:** the walk linked a new "agent-python" phone (ST7301 Owner) again; it could not be unlinked before the server slept. Use `/api/owner-app-links` → unlink.
 - A local pod test server was tried and then fully undone at the owner's request: backend stopped, local Mongo back to `status_checks` only, its credentials section removed. No result from it counts as evidence.
+
+---
+
+# Phase 3: Checking dashboard
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| 1 | Checking tab frame: title, liquid glass "Checking me baaki" total (= `/checking?limit=1`, same as the badge), list line "All Pending · n", updating line, error / Try again | app/(shell)/(tabs)/checking.tsx | done |
+| 2 | Liquid segmented switch All Pending / 2nd Opinion → `status=unchecked` / `status=flagged` (the two values `checking.waiting` takes) | src/ui/Bubble.tsx (`Segmented`), checking.tsx | done |
+| 3 | Type chips from `types[]` (name + count as given), "All" first, one choice, sliding glowing bubble with the rose hint; one horizontal row in the sticky header | src/ui/Bubble.tsx (`LiquidTabs` + count) | done |
+| 4 | Search → `search=` 400 ms after the last key | checking.tsx | done |
+| 5 | Entry card: type, number, party, site · date, by · at, amount (money2), status badge, flag reason + who flagged, "Can decide" mark only on `can_decide` | src/checking/EntryCard.tsx, src/checking/look.ts | done |
+| 6 | Paging `page` / `limit=25` / `next`, no duplicates (module + id), FlashList, pull-to-refresh | src/checking/useWaiting.ts | done |
+| 7 | Empty lines "No unchecked entries pending verification." / "No entries need 2nd opinion right now." | checking.tsx | done |
+| 8 | Entry sheet: facts (kind formatter), lines as the renderer's table cards, edits (who, when, old → new), status | src/checking/EntrySheet.tsx, src/checking/EntryBody.tsx (reuses `Facts`, `RowCard`, `show`) | done |
+| 9 | Review clock: `POST …/open {session_id}` (one new id per opened sheet); liquid SVG ring on Check from `remaining_seconds`; Check enabled only at 0 | src/checking/Ring.tsx | done |
+| 10 | Check → "Check this entry?" No / Yes → `{status:"checked", confirmed:true}` + new `Idempotency-Key` | src/checking/DecisionBar.tsx, src/checking/useDecision.ts, src/checking/decide.ts | done |
+| 11–12 | Flag (calm amber) / Reject (soft rose) reason sheet; empty → "Please add a reason", nothing sent | src/checking/DecisionBar.tsx (`ReasonSheet`) | done |
+| 13 | Buttons only when `can_decide` and not `read_only` | EntrySheet.tsx | done |
+| 14 | `ok` → website `message` as a toast, sheet closes, list + Home strip + badge refresh; `ok:false` → every `errors[]` line; `wait:true` → ring restarts from `remaining_seconds` (or a fresh `open` when not given) | useDecision.ts, src/ui/Toast.tsx, src/shell.tsx (`recount`) | done |
+| 15 | No answer (network drop / 20 s timeout) → up to 3 sends with the SAME key, then "Dobara bhejo" with that same key | decide.ts, src/door.ts (`dropped`, headers, timeout) | done |
+| 16 | Photos: list after `open`, thumbs in a glass strip, full-screen swipe viewer; bytes only in memory (data address in state); a refused photo → `open` again + list read once | src/checking/Photos.tsx | done |
+| 17 | Internet off → buttons disabled + "Internet nahi hai" (NetInfo; browser online state on web) | src/checking/online.ts, online.web.ts | done |
+| 18 | 403 on `/checking` → its `detail` line, no switch / chips / list; Home strip and badge hidden | checking.tsx | done |
+| 19 | Register row → `/entries/…` view: same facts / lines / edits body, never decision buttons | app/(shell)/entry.tsx | done |
+| 20 | Liquid look Light + Dark: type-tinted icon bubbles, rose / amber glass, glowing ring | theme.ts (`amber*`, `roseInk`, `ringTrack`) | done |
+| 21 | Live journeys JRN-53..68 as Owner / Checker / Site Supervisor in ST7301 + testing agent | testing agent on the live preview | DONE: all pass. Fixes: the list goes back to the top when the view or type changes, and the Supervisor's empty Bill/Payment tabs now show the access line. |
+
+Before the live run, everything was checked in the browser with the guide's own sample answers routed in Playwright (nothing of it is in the app): the clock disables Check until 0, No sends nothing, empty reason sends nothing, a dropped first send is resent with the same key, ok:false lines show, wait restarts the ring (12 s), the ok message toasts and the sheet closes, paging loads page 2, type + search reach the address, offline disables the buttons, 403 shows only the line, photos open full screen and close back to the sheet. Light and Dark screenshots taken.
+
+Decisions noted: the big total is `/checking?limit=1` (badge and Home strip); the list itself always sends `status` because the guide's All Pending is "sirf unchecked" (3,307 of 4,324 on 2026-12-13; the other entries are flagged).
+
+# Phase 4: Filters like the website
+
+| # | Pocket | Where | Status |
+|---|---|---|---|
+| 1-20 | Filter pill, frosted panel (catalog order, hidden filters skipped), multi chips (search, Select all / Clear, Show more, picked chips stay picked), one picker, wheel date, liquid segmented choice, flag toggle, text/number, Reset/Cancel/Apply, 400 line inside the panel with the old report kept, party-type/parties focus for the quick.people 400, applied chip opens the panel at that filter, filters kept in memory and cleared at Darshan, Checking dashboard panel | `src/filters/*`, `src/report/ReportScreen.tsx`, `app/(shell)/(tabs)/checking.tsx` | DONE (typecheck and lint clean, look checked in Light and Dark) |
+| 21 | Parity script: catalog filters compared with the guide's "Filter parity" tables for 15 reports | `scripts/filter_parity.py` (test-side, not shipped) | DONE: 0 differences against the catalog read on the preview |
+| 22 | Live journeys JRN-69..81 as Owner / Checker + testing agent | testing agent iteration_447, retest iteration_448 | DONE: JRN-69..79 pass. JRN-80 has 0 parity differences. JRN-81 (look) checked in Light and Dark; the final look is a human check. Fixes: catalog choices are used when the answer gives none (Bill types and others); a person whose Checking report is refused gets no Sites row; tapping the selected segment of a no-default choice clears it; the badge counts changes from the drill's own params. |
+| 23 | Polish from root: no raw ISO period line under the title; Back returns each level to its exact scroll place; one glossy segmented capsule (sheen inside, faint rose rim); entry sheet party · site line on up to 2 lines | `ReportBody.tsx`, `Bubble.tsx`, `EntrySheet.tsx` | DONE (retest: Back is 0 px off) |
+
+# Phase 5: Story viewer + All reports browser
+
+| # | Pocket | Where | Status |
+|---|---|---|---|
+| 1-11 | Full-screen viewer (transparent modal over the tabs, status bar follows the light / dark look), glossy progress segments, big icon bubble + name + count, large glass cards (`about` + "needs ..." hint, faint rose rim when pressed, gesture-aware press so a swipe never opens a card), swipe and 22 px edge taps for next / previous with a spring slide plus a slight scale and rounding, swipe down from the top that follows the finger with a scale-down, close button and Back, no auto-advance, viewed rings grey until Darshan, mesh tinted per module, cross-fade with reduce-motion | `app/(shell)/story/[key].tsx`, `src/stories/*`, `src/ui/StoryRing.tsx`, `src/ui/Mesh.tsx` | DONE (checked on web with Light, Dark and reduce-motion) |
+| 12-16 | All reports: sticky search + group chips (jump under the header), owner's order, local search (`useDeferredValue`, no network), row = name + group chip + needs hint, "Koi report nahi mili", rows open the Phase 2 report and Back returns | `app/(shell)/all-reports.tsx` | DONE |
+| 17 | Story ring row: gradient teal → sky with a faint rose; viewed = soft grey ring and muted icon | `src/ui/StoryRing.tsx` | DONE |
+| — | Home keeps its scroll spot after viewer → report → Back → close (the spot is kept once scrolling settles, so the web focus jump at the tap is not kept) | `src/ui/Frame.tsx` | DONE |
+| 18 | Live self-check JRN-82..91 (Owner + Site Supervisor) | testing agent iterations 449 and 450 + own check | DONE: JRN-82..90 pass; JRN-91 Light and Dark screenshots taken (the beauty verdict is the owner's). Fixes: search keeps focus after a chip jump (no programmatic-scroll dismissal on web, a fresh list per search word, no FlashList layout error); the viewer address follows the module; a cold open lands on the asked module; reduce-motion really cross-fades (`ReduceMotion.Never` on the 200 ms fade); All reports keeps its scroll place after Back (`src/ui/keptPlace.ts`, shared with the report screen) |
+| — | Root's note: Checking Sites row shows a soft skeleton until /reports/checking answers | `app/(shell)/(tabs)/checking.tsx`, `FilterPanel.tsx` | DONE |

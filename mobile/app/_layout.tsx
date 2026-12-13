@@ -11,10 +11,13 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/src/components/error-boundary";
 import { DARSHAN } from "@/src/darshan";
+import { forgetFilters } from "@/src/filters/model";
+import { forgetViewed } from "@/src/stories/viewed";
 import { closeSession, useSession } from "@/src/door";
 import { clearExports } from "@/src/report/files";
 import { fontFiles, loadTheme, useTheme } from "@/src/theme";
 import { hideOverlay, OverlayHost } from "@/src/ui/Overlay";
+import { ToastHost } from "@/src/ui/Toast";
 
 LogBox.ignoreAllLogs(true);
 void SplashScreen.preventAutoHideAsync();
@@ -54,6 +57,8 @@ export default function RootLayout() {
     if (session) return;
     hideOverlay();
     clearExports();
+    forgetFilters();
+    forgetViewed();
   }, [session]);
   const ready = fontsReady && themeReady;
   useEffect(() => {
@@ -76,6 +81,7 @@ export default function RootLayout() {
             </Stack.Protected>
           </Stack>
           {session ? <OverlayHost /> : null}
+          {session ? <ToastHost /> : null}
           {covered ? <Image testID="darshan-cover" source={DARSHAN[0]} contentFit="cover" style={StyleSheet.absoluteFill} /> : null}
         </ErrorBoundary>
         </KeyboardProvider>

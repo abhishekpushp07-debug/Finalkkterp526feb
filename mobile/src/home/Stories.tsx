@@ -2,19 +2,19 @@ import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { type Catalog } from "@/src/pipeline";
-import { reportIndex, STORIES, storyReports } from "@/src/content";
+import { shownStories } from "@/src/content";
+import { useViewed } from "@/src/stories/viewed";
 import { space } from "@/src/theme";
 import { StoryRing } from "@/src/ui/StoryRing";
 
 export function Stories({ catalog }: { catalog: Catalog }) {
   const router = useRouter();
-  const index = reportIndex(catalog);
-  const shown = STORIES.filter((st) => storyReports(st, catalog, index).length > 0);
+  const viewed = useViewed();
   return (
     <View style={s.bleed}>
       <ScrollView testID="stories-row" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
-        {shown.map((st) => (
-          <StoryRing key={st.key} testID={`story-${st.key}`} name={st.name} icon={st.icon} onPress={() => router.push(`/story/${st.key}`)} />
+        {shownStories(catalog).map(({ story }) => (
+          <StoryRing key={story.key} testID={`story-${story.key}`} name={story.name} icon={story.icon} viewed={viewed.has(story.key)} onPress={() => router.push(`/story/${story.key}`)} />
         ))}
       </ScrollView>
     </View>

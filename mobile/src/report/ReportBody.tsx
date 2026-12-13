@@ -1,7 +1,8 @@
-import { FlashList } from "@shopify/flash-list";
-import { type ReactElement, type ReactNode, useMemo, useState } from "react";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { type ReactElement, type ReactNode, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { FilterPill } from "@/src/filters/FilterPill";
 import { Bars, Columns, Donut } from "@/src/report/Charts";
 import { FileButton, Footer, Levels } from "@/src/report/Footer";
 import { RowCard, TableFoot, TableHead } from "@/src/report/Rows";
@@ -11,7 +12,9 @@ import type { Block, Entity, Params, ReportAnswer, Row, TableBlock } from "@/src
 import { query, type Report, type ReportState } from "@/src/report/useReport";
 import { radius, space, useTheme } from "@/src/theme";
 import { LiquidTabs } from "@/src/ui/Bubble";
+import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
+import { useKeptPlace } from "@/src/ui/keptPlace";
 import { Txt } from "@/src/ui/Txt";
 
 type Drawn = Exclude<Block["type"], "table">;
@@ -68,9 +71,13 @@ type Props = {
   embedded?: boolean;
   top: number;
   bottom: number;
+  filters: Filters;
 };
 
-export function ReportBody({ id, params, depth, files, report, header, embedded, top, bottom }: Props) {
+/** The report's Filters pill: badge count, opener (focus = the row to scroll to) and the row a refusal points at. */
+export type Filters = { count: number; shown: boolean; searchable: boolean; open: (focus?: string) => void; refusedAt?: string };
+
+export function ReportBody({ id, params, depth, files, report, header, embedded, top, bottom, filters }: Props) {
   const { state, more, again, q, search } = report;
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [entity, setEntity] = useState<string | null>(null);
@@ -95,11 +102,13 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
       return next;
     });
 
+  const listRef = useRef<FlashListRef<Item>>(null);
+  const scrolled = useKeptPlace(listRef);
   const paging = state.kind === "ok" ? state.paging : null;
   const render = ({ item }: { item: Item }) => {
     switch (item.t) {
       case "top":
-        return <Top answer={answer} state={state} header={header} embedded={embedded} again={again} />;
+        return <Top answer={answer} state={state} header={header} embedded={embedded} again={again} filters={filters} />;
       case "block": {
         const Draw = BLOCKS[item.block.type] as Draw<Drawn>;
         return <Draw block={item.block as never} testID={`block-${item.id}`} />;
@@ -112,7 +121,7 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
             reversed={flipped.has(item.id)}
             onFlip={() => flip(item.id)}
             q={q}
-            onSearch={item.at !== null && item.table.page?.search !== undefined ? search : undefined}
+            onSearch={item.at !== null && item.table.page?.search !== undefined && filters.searchable ? search : undefined}
           />
         );
       case "row":
@@ -137,7 +146,10 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
 
   return (
     <FlashList
+      ref={listRef}
       testID="report-list"
+      onScroll={(e) => scrolled(e.nativeEvent.contentOffset.y)}
+      scrollEventThrottle={32}
       data={items}
       keyExtractor={(it) => it.id}
       getItemType={(it) => it.t}
@@ -152,36 +164,43 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
 }
 
 const Gap = () => <View style={s.gap} />;
+/** A tagline that is only the raw ISO range ("2026-04-01 → 2026-12-13") repeats applied.period.text, so it is not shown. */
+const RAW_PERIOD = /^\s*\d{4}-\d{2}-\d{2}\s*→\s*\d{4}-\d{2}-\d{2}\s*$/;
 
-function Top({ answer, state, header, embedded, again }: { answer: ReportAnswer | null; state: ReportState; header?: ReactNode; embedded?: boolean; again: () => void }) {
+function Top({ answer, state, header, embedded, again, filters }: { answer: ReportAnswer | null; state: ReportState; header?: ReactNode; embedded?: boolean; again: () => void; filters: Filters }) {
   const { colors } = useTheme();
   return (
     <View style={s.top}>
       {header}
-      {embedded && answer ? (
-        <View>
-          <Txt v="title" testID="report-name">
-            {answer.title || answer.report.name}
-          </Txt>
-          {answer.applied.period ? (
-            <Txt v="small" muted testID="report-period">
-              {answer.applied.period.text}
+      <View style={s.topRow}>
+        <View style={s.grow}>
+          {embedded && answer ? (
+            <>
+              <Txt v="title" testID="report-name">
+                {answer.title || answer.report.name}
+              </Txt>
+              {answer.applied.period ? (
+                <Txt v="small" muted testID="report-period">
+                  {answer.applied.period.text}
+                </Txt>
+              ) : null}
+            </>
+          ) : null}
+          {answer?.tagline && !RAW_PERIOD.test(answer.tagline) ? (
+            <Txt v="small" muted testID="report-tagline">
+              {answer.tagline}
             </Txt>
           ) : null}
         </View>
-      ) : null}
-      {answer?.tagline ? (
-        <Txt v="small" muted testID="report-tagline">
-          {answer.tagline}
-        </Txt>
-      ) : null}
+        {filters.shown ? <FilterPill testID="report-filters" count={filters.count} onPress={() => filters.open(state.kind === "line" ? filters.refusedAt : undefined)} /> : null}
+      </View>
       {answer && answer.applied.filters.length > 0 ? (
         <View style={s.bleed}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
             {answer.applied.filters.map((f) => (
-              <View key={f.key} testID={`report-filter-${f.key}`} style={[s.chip, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+              <Press key={f.key} testID={`report-filter-${f.key}`} onPress={() => filters.open(f.key)} style={[s.chip, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
                 <Txt v="caption">{`${f.label}: ${f.text}`}</Txt>
-              </View>
+              </Press>
             ))}
           </ScrollView>
         </View>
@@ -230,6 +249,8 @@ function Skeleton() {
 const s = StyleSheet.create({
   gap: { height: space.sm },
   top: { gap: space.sm },
+  topRow: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
+  grow: { flex: 1 },
   bleed: { marginHorizontal: -space.lg },
   chips: { height: 44, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   chip: { height: 32, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },

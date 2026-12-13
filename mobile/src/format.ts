@@ -28,17 +28,26 @@ function qty(value: number): string {
   return kept ? `${whole}.${kept}` : whole;
 }
 
-const NUMBER: Record<Exclude<Kind, "date" | "month" | "text">, (v: number) => string> = {
+const NUMBER: Record<Exclude<Kind, "date" | "datetime" | "month" | "text">, (v: number) => string> = {
   money2: (v) => rupee(v, 2),
   money: (v) => rupee(Math.sign(v) * Math.round(Math.abs(v)), 0),
   count: (v) => indian(v),
   qty,
+  number: qty,
   pct: (v) => `${v.toFixed(1)} %`,
 };
+
+export function moment(iso: string): string {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return iso;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(at.getDate())} ${MONTHS[at.getMonth()]} ${at.getFullYear()}, ${pad(at.getHours())}:${pad(at.getMinutes())}`;
+}
 
 export function show(value: Value | undefined, kind: Kind | undefined): string {
   if (value === null || value === undefined) return "—";
   if (kind === "date") return day(String(value));
+  if (kind === "datetime") return moment(String(value));
   if (kind === "month") return month(String(value));
   if (kind && kind !== "text" && typeof value === "number" && kind in NUMBER) return NUMBER[kind](value);
   return String(value);

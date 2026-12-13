@@ -1,57 +1,234 @@
-import { ScrollView, StyleSheet, View } from "react-native";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { LinearGradient } from "expo-linear-gradient";
+import { Search, X } from "lucide-react-native";
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, RefreshControl, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { EntryCard } from "@/src/checking/EntryCard";
+import { reportIndex } from "@/src/content";
+import { FilterPanel } from "@/src/filters/FilterPanel";
+import { FilterPill } from "@/src/filters/FilterPill";
+import { changedCount } from "@/src/filters/model";
+import { call } from "@/src/door";
+import type { Params, ReportAnswer } from "@/src/report/types";
+import { query } from "@/src/report/useReport";
+import { EntrySheet } from "@/src/checking/EntrySheet";
+import type { Card, View as Which } from "@/src/checking/types";
+import { useWaiting } from "@/src/checking/useWaiting";
 import { indian } from "@/src/format";
 import { useShell } from "@/src/shell";
-import { radius, space, useTheme } from "@/src/theme";
+import { font, radius, space, useTheme } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
-import { Frame } from "@/src/ui/Frame";
+import { LiquidTabs, Segmented } from "@/src/ui/Bubble";
+import { Frame, useHeadHeight } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
+import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
+import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { Txt } from "@/src/ui/Txt";
 
+const VIEWS: { key: Which; label: string; empty: string }[] = [
+  { key: "unchecked", label: "All Pending", empty: "No unchecked entries pending verification." },
+  { key: "flagged", label: "2nd Opinion", empty: "No entries need 2nd opinion right now." },
+];
+const BELOW = 52 + 56;
+// Page 035 parity rows that checking.waiting reads. `sites` choices come from the Checking report's applied.choices.sites (catalog note);
+// a person whose Checking report is refused gets no Sites row.
+const PANEL = ["sites", "date_from", "date_to"];
+
 export default function Checking() {
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
-  const { checking, reload } = useShell();
+  const head = useHeadHeight();
+  const { colors, scheme } = useTheme();
+  const { checking: count, recount, catalog, version } = useShell();
+  const [extra, setExtra] = useState<Params>({});
+  const spec = catalog.kind === "ok" ? reportIndex(catalog.data).get("checking") : undefined;
+  // Asked once per catalog; the panel shows a soft skeleton Sites row until it answers, so it never changes shape under the finger.
+  const sitesAsk = useMemo(() => (spec ? call<ReportAnswer>("/reports/checking").then((a) => (a.kind === "ok" ? a.data.applied : null)) : null), [spec]);
+  const panelFilters = (spec?.filters ?? []).filter((f) => PANEL.includes(f.key));
+  const [view, setView] = useState<Which>("unchecked");
+  const [type, setType] = useState("");
+  const [text, setText] = useState("");
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(text.trim()), 400);
+    return () => clearTimeout(t);
+  }, [text]);
+  const list = useWaiting(view, type, search, query(extra));
+  const listRef = useRef<FlashListRef<Card>>(null);
+  useEffect(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [view, type]);
+  const got = list.got;
+  const refused = got?.kind === "line" && !got.again;
+  const types = got?.kind === "ok" ? got.data.types : count.kind === "ok" ? count.data.types : [];
+  const chips = [{ key: "all", label: "All" }, ...types.map((t) => ({ key: t.key, label: t.name, count: indian(t.count) }))];
+  const shown = VIEWS.find((v) => v.key === view) ?? VIEWS[0];
+
+  const refresh = () => {
+    list.refresh();
+    recount();
+  };
+  const filter = () =>
+    showOverlay(
+      <CheckingPanel
+        ask={sitesAsk}
+        filters={panelFilters}
+        params={extra}
+        today={version.kind === "ok" ? version.data.server_day : undefined}
+        onClose={hideOverlay}
+        onApply={async (next) => {
+          setExtra(next);
+          hideOverlay();
+          return null;
+        }}
+      />,
+    );
+  const open = (card: Card) => showOverlay(<EntrySheet card={card} onClose={hideOverlay} onDecided={refresh} />);
+
+  const header = (
+    <View style={s.header}>
+      <View testID="checking-hero" style={[s.hero, { borderColor: colors.rim, boxShadow: `0 10px 26px ${colors.bubbleGlow}` }]}>
+        <LinearGradient
+          colors={scheme === "light" ? [colors.meshTeal, colors.meshSky] : [colors.surfaceTertiary, colors.surfaceSecondary]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFill, s.round]}
+        />
+        <LinearGradient colors={["transparent", colors.bubbleSheenA, colors.bubbleSheenB]} start={{ x: 0.2, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, s.round]} />
+        <View style={[s.gloss, { backgroundColor: colors.rimSoft }]} />
+        <Txt v="small" muted>
+          Checking me baaki
+        </Txt>
+        <Txt v="number" testID="checking-list-total">
+          {got?.kind === "ok" ? indian(got.data.total) : " "}
+        </Txt>
+        <Txt v="label" color={colors.onSurfaceSecondary} testID="checking-view-label">
+          {shown.label}
+        </Txt>
+      </View>
+      <View style={s.searchRow}>
+      <View style={[s.search, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+        <Search size={16} color={colors.muted} />
+        <TextInput
+          testID="checking-search"
+          value={text}
+          onChangeText={setText}
+          placeholder="Search"
+          placeholderTextColor={colors.muted}
+          returnKeyType="search"
+          style={[s.input, { color: colors.onSurface, fontFamily: font("Regular") }]}
+        />
+        {text ? (
+          <Press testID="checking-search-clear" label="Clear" slop={10} onPress={() => setText("")}>
+            <X size={16} color={colors.muted} />
+          </Press>
+        ) : null}
+      </View>
+      {panelFilters.length > 0 ? <FilterPill testID="checking-filters" count={changedCount(panelFilters, extra)} onPress={filter} /> : null}
+      </View>
+    </View>
+  );
+
+  const rows = got?.kind === "ok" ? got.rows : [];
   return (
-    <Frame testID="checking" title="Checking" bottom={BAR_HEIGHT + insets.bottom} onRefresh={reload} busy={checking.kind === "ok" && checking.busy}>
-      {checking.kind === "line" || checking.kind === "refused" ? (
-        <Problem testID="checking-error" line={checking.line} onAgain={checking.kind === "line" ? reload : undefined} />
-      ) : null}
-      {checking.kind === "ok" ? (
-        <>
-          <GlassCard style={s.card}>
-            <Txt v="small" muted>
-              Checking me baaki
-            </Txt>
-            <Txt v="number" testID="checking-tab-total">
-              {indian(checking.data.total)}
-            </Txt>
-          </GlassCard>
-          <View style={s.bleed}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-              {checking.data.types
-                .filter((t) => t.count > 0)
-                .map((t) => (
-                  <View key={t.key} testID={`checking-type-${t.key}`} style={[s.chip, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
-                    <Txt v="label">{t.name}</Txt>
-                    <Txt v="label" color={colors.teal}>
-                      {indian(t.count)}
-                    </Txt>
-                  </View>
-                ))}
-            </ScrollView>
+    <Frame
+      testID="checking"
+      title="Checking"
+      fixed
+      busy={list.busy && got !== null}
+      belowHeight={refused ? 0 : BELOW}
+      below={
+        refused ? undefined : (
+          <View>
+            <Segmented testPrefix="checking-view" items={VIEWS} value={view} onChange={(k) => setView(k as Which)} />
+            <LiquidTabs testPrefix="checking-type" items={chips} value={type || "all"} onChange={(k) => setType(k === "all" ? "" : k)} />
           </View>
-        </>
-      ) : null}
+        )
+      }
+    >
+      {refused ? (
+        <View style={[s.pad, { paddingTop: head + space.md }]}>
+          <Problem testID="checking-error" line={got.line} />
+        </View>
+      ) : (
+        <FlashList
+          ref={listRef}
+          testID="checking-list"
+          data={rows}
+          keyExtractor={(c) => `${c.module}:${c.id}`}
+          renderItem={({ item, index }) => <EntryCard card={item} testID={`checking-card-${index}`} onOpen={() => open(item)} />}
+          ListHeaderComponent={header}
+          ItemSeparatorComponent={Gap}
+          ListEmptyComponent={
+            got === null ? (
+              <View style={s.bones}>
+                {[0, 1, 2].map((i) => (
+                  <GlassCard key={i} style={s.bone} />
+                ))}
+              </View>
+            ) : got.kind === "line" ? (
+              <Problem testID="checking-error" line={got.line} onAgain={refresh} />
+            ) : (
+              <GlassCard testID="checking-empty" style={s.empty}>
+                <Txt v="label" muted>
+                  {shown.empty}
+                </Txt>
+              </GlassCard>
+            )
+          }
+          ListFooterComponent={
+            list.loadingMore ? (
+              <ActivityIndicator testID="checking-more-loading" color={colors.teal} style={s.more} />
+            ) : list.moreLine ? (
+              <View style={s.more}>
+                <Problem testID="checking-more-error" line={list.moreLine} onAgain={list.more} />
+              </View>
+            ) : null
+          }
+          onEndReached={list.more}
+          onEndReachedThreshold={0.5}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} progressViewOffset={head + BELOW} tintColor={colors.teal} colors={[colors.teal]} />}
+          contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: BAR_HEIGHT + insets.bottom + space.xl, paddingHorizontal: space.lg }}
+        />
+      )}
     </Frame>
   );
 }
 
+const Gap = () => <View style={s.gap} />;
+
+type Applied = ReportAnswer["applied"];
+
+/** The Checking filter panel: the Sites row waits (skeleton) for the Checking report's site choices; a refusal drops the row. */
+function CheckingPanel({ ask, filters, ...rest }: { ask: Promise<Applied | null> | null } & Omit<ComponentProps<typeof FilterPanel>, "applied" | "waiting">) {
+  const [applied, setApplied] = useState<Applied | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void (ask ?? Promise.resolve(null)).then((a) => live && setApplied(a));
+    return () => {
+      live = false;
+    };
+  }, [ask]);
+  const shown = filters.filter((f) => f.key !== "sites" || applied === undefined || (applied?.choices.sites?.length ?? 0) > 0);
+  return <FilterPanel {...rest} filters={shown} applied={applied ?? undefined} waiting={applied === undefined ? ["sites"] : []} />;
+}
+
 const s = StyleSheet.create({
-  card: { padding: space.lg, gap: 2 },
-  bleed: { marginHorizontal: -space.lg },
-  chips: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
-  chip: { height: 36, flexDirection: "row", gap: space.sm, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", flexShrink: 0 },
+  pad: { paddingHorizontal: space.lg },
+  header: { gap: space.md, paddingBottom: space.md },
+  hero: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: 2, overflow: "hidden", minHeight: 112 },
+  round: { borderRadius: radius.lg },
+  gloss: { position: "absolute", top: 3, left: 14, right: 14, height: 30, borderRadius: 15, opacity: 0.55 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  search: { flex: 1, height: 46, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
+  input: { flex: 1, height: 46, fontSize: 14, outlineWidth: 0 },
+  gap: { height: space.md },
+  bones: { gap: space.md },
+  bone: { height: 128 },
+  empty: { padding: space.xl, alignItems: "center" },
+  more: { marginTop: space.md },
 });

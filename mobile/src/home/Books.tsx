@@ -38,6 +38,7 @@ export function Books({ catalog, options, onAgain }: { catalog: Catalog; options
   const { colors } = useTheme();
   const index = reportIndex(catalog);
   const others = OTHER_BOOKS.flatMap((id) => index.get(id) ?? []);
+  if (options.kind === "refused" && others.length === 0) return null;
   return (
     <View style={s.gap} testID="books-section">
       <Txt v="title">Books</Txt>

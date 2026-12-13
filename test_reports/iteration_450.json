@@ -1,0 +1,46 @@
+{
+  "summary": "Phase 5 retest #2 on mobile web (390x844, owner and supervisor preview phones; new keys work, no 403 Unlinked; no writes). PASSED: the All reports search focus fix, the URL following the module in the viewer, cold open of /story/<key> after sign-in, JRN-87 supervisor, JRN-88 (13 rows opened from 13 groups, no error line, Back works), the Checking Sites skeleton, JRN-91 Light and Dark, and the regression JRN-82..86. FAILED (2): (1) reloading /story/labour and signing in again lands on /home, not Labour Contractor; (2) with reduce-motion on, the module change is an instant one-frame jump, not a cross-fade. Pages do not slide sideways.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "app/_layout.tsx Stack.Protected + sign-in", "issue": "Reload of /story/labour: while locked, the guard sends the user to '/?key=labour'. After the PIN the app goes to /home, so the asked module is lost. The requirement is 'Reload that URL and sign in again -> opens on Labour Contractor'. Client-side navigation to /story/<key> right after sign-in works (stock -> segment 7, salary -> segment 3).", "testID": "story-viewer", "priority": "HIGH"},
+      {"component": "story/[key].tsx settle() reduce-motion", "issue": "With prefers-reduced-motion: reduce, the per-frame opacity log shows p2/labour going from 1/0 to 0/1 in a single frame, for both a swipe and an edge tap. There is no cross-fade. Cause: Reanimated 4 withTiming defaults to ReduceMotion.System, which skips the animation when the OS asks for reduced motion. translateX stays 0 (correct).", "testID": "story-page-*", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "All reports", "issues": ["Back from a report resets the list to the top: the scrollTop of all-reports-list goes from 2231 to 0. The chip row stays scrolled, so the chips and the list no longer line up.", "On web the focused search TextInput shows a dark rectangular focus outline inside the rounded pill. outlineWidth:0 does not remove it; outlineStyle:'none' is probably needed.", "Two chips have near-identical names, 'Books aur hisaab' (home-books) and 'Books' (more-books), which can confuse users."]},
+      {"screen": "Checking filter panel (Light)", "issues": ["The filter-sites-waiting skeleton is almost invisible on the light sheet (very low contrast). It works, but users can barely see it."]},
+      {"screen": "Report p2.deal-summary", "issues": ["The header title shows the party name 'TEST P9 P2 Supplier' instead of the report name 'P2 Deal Summary'. This screen is not part of Phase 5; please check whether it is intended."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/p5r_ledger.png", "/tmp/p5r_rm_mid.png", "/tmp/p5r_chk_wait.png", "/tmp/p5r_chk_real.png", "/tmp/p5r_sup_home.png", "/tmp/p5r_sup_viewer.png", "/tmp/p5r_dark_wallet.png", "/tmp/p5r_dark_wp.png", "/tmp/p5r_dark_browser.png", "/tmp/p5r_home_after.png"],
+  "action_items": [
+    "Restore the deep link after sign-in: save the first pathname and search (before Stack.Protected redirects to '/?key=...') and router.replace() to it once the session opens. Fall back to /home.",
+    "Reduce-motion cross-fade: in story/[key].tsx settle(), use withTiming(next, { duration: 200, reduceMotion: ReduceMotion.Never }) so the opacity actually fades. Also check the swipe-down close timing.",
+    "Optional: keep the All reports scroll position after Back, remove the web focus outline on all-reports-search, and give the skeleton more contrast in Light."
+  ],
+  "critical_code_review_comments": [
+    "all-reports: key={word} makes a new FlashList for each search word. This fixes the index-out-of-bounds error (none seen after fast typing and clearing) but remounts on every keystroke. That is acceptable for about 150 rows.",
+    "storyReports and shownStories: the supervisor gets only Employees, which matches /tmp/p5_expected.json."
+  ],
+  "verified": {
+    "search_fix": "PASS: after the home-stock chip jump, typing 'ledger' (60 ms delay) gives value 'ledger', focus stays on all-reports-search, 8 rows. Fast sequences zzzz/''/stock/sal/zzzz and l/le/led/'' give no overlay and no 'out of bounds'. zzzz shows all-reports-empty 'Koi report nahi mili'. No /api request while typing.",
+    "url_sync": "PASS: edge-right on p2 goes to /story/labour, again to /story/salary, edge-left back to /story/labour.",
+    "reload_signin": "FAIL: see ui_bugs[0].",
+    "cold_open": "PASS: /story/stock pushed right after sign-in opens segment 7 (Stock).",
+    "JRN-87": "PASS: the supervisor home shows only the Employees ring. The viewer shows 1 segment, '2 reports', and the cards employee-tracking.me and employee-tracking.score. No checking-filters pill (Checking answers 403 for the supervisor, so there is no Sites row).",
+    "JRN-88": "PASS 13/13: Company Insights, Payments Register, Stock Ledger, Bank Book, Lender Statements, P2 Pending, Tax Summary, Bills Analysis (Full), Site-wise Salary Cost, Supplier Transactions (Quick), 30/60/90 Need (WP), Outstanding Receivables, FD Maturity. No report-error on any of them, and Back returns to /all-reports each time.",
+    "JRN-90": "PARTIAL: no sideways slide (translateX 0, x=0), but no cross-fade either (instant).",
+    "JRN-91": "PASS: Light and Dark screenshots of the viewer (Wallet, WP, Labour, Salary) and the browser are readable and nothing is clipped.",
+    "checking_skeleton": "PASS: with /reports/checking delayed 4 s, filter-sites-waiting shows first, then filter-sites ('All Sites'). The Sites row box (y 182, h 93) and the Apply button position do not change.",
+    "JRN-82..86": "PASS: still P2 after 11 s. Swipes left, left, right give segments 2, 3, 2, and an upward drag does not change the module. Card subcontract.report -> Back returns to Labour. Swipe down closes to /home at the same scrollTop (30), and the p2, labour and salary rings show as viewed. Reload + sign-in: no rings viewed."
+  },
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "~88% (15/17 checks)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Keys in /tmp/keys.json worked at about 07:00 UTC. Use exec(open('/tmp/real.py').read(), globals()) in browser_automation. page.goto or reload locks the session, so navigate inside the app (grid-all-reports, story-<key>) or use history.pushState + popstate. The report screen has no visible report-name; wait for the /report/ URL, then for report-list or report-error. Use page.route with a delay on **/reports/checking* to see the skeleton.",
+  "rca_of_issue": "Deep link: Stack.Protected guard={!session} rewrites /story/labour to '/?key=labour'. When the session opens, expo-router picks the first route of the (shell) group (/home) and never uses the saved path. Reduce-motion: Reanimated withTiming uses ReduceMotion.System by default, so when the OS asks for reduced motion it jumps straight to the end value."
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { call } from "@/src/door";
 import type {
@@ -70,8 +70,8 @@ export function useReport(id: string, params: Params) {
   });
   const [q, setQ] = useState("");
   const [round, setRound] = useState(0);
-  const base = query(params);
-  const want = `${[base, q ? query({ q }) : ""].filter(Boolean).join("&")}#${round}`;
+  const wantOf = (p: Params) => `${query({ ...p, ...(q ? { q } : {}) })}#${round}`;
+  const want = wantOf(params);
   const fresh = held.ask === want;
   const state: ReportState = fresh
     ? held.state
@@ -84,7 +84,12 @@ export function useReport(id: string, params: Params) {
     [],
   );
 
+  const primed = useRef<string | null>(null);
   useEffect(() => {
+    if (primed.current === want) {
+      primed.current = null;
+      return;
+    }
     let live = true;
     const ask = want.split("#")[0];
     void call<ReportAnswer>(`/reports/${id}${ask ? `?${ask}` : ""}`).then(
@@ -132,7 +137,12 @@ export function useReport(id: string, params: Params) {
   };
 
   const again = useCallback(() => setRound((n) => n + 1), []);
-  return { state, more, again, q, search: setQ };
+  /** A filter answer already read by the panel: shown as is when the new params arrive (no second read). */
+  const prime = (next: Params, answer: ReportAnswer) => {
+    primed.current = wantOf(next) === want ? null : wantOf(next);
+    setHeld({ ask: wantOf(next), state: { kind: "ok", answer, busy: false, paging: null } });
+  };
+  return { state, more, again, q, search: setQ, prime };
 }
 
 export type Report = ReturnType<typeof useReport>;

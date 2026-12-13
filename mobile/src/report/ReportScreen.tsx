@@ -1,14 +1,16 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { type ReactNode, useEffect } from "react";
+import { StyleSheet, View } from "react-native";
 
-import { Picker } from "@/src/Picker";
 import { reportIndex } from "@/src/content";
+import { call } from "@/src/door";
+import { FilterPanel } from "@/src/filters/FilterPanel";
+import { changedCount, shownFilters } from "@/src/filters/model";
 import { DrillProvider, useMakeDrill } from "@/src/report/drill";
 import { ReportBody } from "@/src/report/ReportBody";
-import type { Filter, Params } from "@/src/report/types";
-import { useReport } from "@/src/report/useReport";
+import type { Filter, Params, ReportAnswer } from "@/src/report/types";
+import { query, useReport } from "@/src/report/useReport";
 import { useShell } from "@/src/shell";
-import { font, radius, space, useTheme } from "@/src/theme";
+import { space, useTheme } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Press } from "@/src/ui/Press";
@@ -17,6 +19,8 @@ import { Txt } from "@/src/ui/Txt";
 type Props = {
   id: string;
   params: Params;
+  /** The params this level was opened with (a drill's open.params); the badge counts changes from these. */
+  opened?: Params;
   depth: number;
   onParams: (p: Params) => void;
   onTitle?: (title: string, period: string) => void;
@@ -26,45 +30,76 @@ type Props = {
   bottom: number;
 };
 
+/** The row a refusal like "Select a party type or up to 200 parties…" points at: the report's own party rows, nothing invented. */
+const partyRow = (filters: Filter[]) => shownFilters(filters).find((f) => f.list === "party-types" || f.list === "parties")?.key;
+
 export function ReportScreen(props: Props) {
   const { catalog } = useShell();
   const spec = catalog.kind === "ok" ? reportIndex(catalog.data).get(props.id) : undefined;
-  const missing = (spec?.filters ?? []).filter((f) => f.required && (props.params[f.key] === undefined || props.params[f.key] === ""));
+  const filters = spec?.filters ?? [];
+  const missing = filters.filter((f) => f.required && (props.params[f.key] === undefined || props.params[f.key] === ""));
   const drill = useMakeDrill(props.depth);
   return (
     <DrillProvider value={drill}>
-      {missing.length > 0 ? <Gate {...props} need={missing[0]} /> : <Loaded key={props.id} {...props} files={spec?.files ?? []} />}
+      {missing.length > 0 ? <Gate {...props} filters={filters} need={missing[0]} /> : <Loaded key={props.id} {...props} filters={filters} files={spec?.files ?? []} />}
     </DrillProvider>
   );
 }
 
-function Loaded({ id, params, depth, header, embedded, top, bottom, files, onTitle }: Props & { files: string[] }) {
+function usePanel(filters: Filter[], params: Params) {
+  const { version } = useShell();
+  const today = version.kind === "ok" ? version.data.server_day : undefined;
+  return (focus: string | undefined, applied: ReportAnswer["applied"] | undefined, onApply: (next: Params) => Promise<string | null>) =>
+    showOverlay(<FilterPanel filters={filters} params={params} applied={applied} focus={focus} today={today} onApply={onApply} onClose={hideOverlay} />);
+}
+
+function Loaded({ id, params, opened, depth, header, embedded, top, bottom, files, filters, onTitle, onParams }: Props & { files: string[]; filters: Filter[] }) {
   const report = useReport(id, params);
   const answer = report.state.kind === "ok" ? report.state.answer : null;
+  const panel = usePanel(filters, params);
   useEffect(() => {
     if (answer && onTitle) onTitle(answer.title || answer.report.name, answer.applied.period?.text ?? "");
   }, [answer, onTitle]);
-  return <ReportBody key={id} id={id} params={params} depth={depth} files={files} report={report} header={header} embedded={embedded} top={top} bottom={bottom} />;
+  /** Reads the report with the new filters first; only a good answer replaces the shown one (REQ-140). */
+  const tryFilters = async (next: Params): Promise<string | null> => {
+    const ask = query({ ...next, ...(report.q ? { q: report.q } : {}) });
+    const a = await call<ReportAnswer>(`/reports/${id}${ask ? `?${ask}` : ""}`);
+    if (a.kind === "line") return a.line;
+    if (a.kind === "quiet") return "Thodi der me dobara";
+    if (a.kind === "ok") {
+      report.prime(next, a.data);
+      onParams(next);
+    }
+    hideOverlay();
+    return null;
+  };
+  const shown = shownFilters(filters).length > 0;
+  return (
+    <ReportBody
+      key={id}
+      id={id}
+      params={params}
+      depth={depth}
+      files={files}
+      report={report}
+      header={header}
+      embedded={embedded}
+      top={top}
+      bottom={bottom}
+      filters={{ shown, searchable: filters.some((f) => f.key === "q"), count: changedCount(filters, params, opened), refusedAt: partyRow(filters), open: (focus) => panel(focus, answer?.applied, tryFilters) }}
+    />
+  );
 }
 
-function Gate({ params, onParams, header, need, top }: Props & { need: Filter }) {
-  const { colors, tone } = useTheme();
-  const { version } = useShell();
-  const [typed, setTyped] = useState(version.kind === "ok" ? version.data.server_day : "");
+function Gate({ params, onParams, header, need, top, filters }: Props & { need: Filter; filters: Filter[] }) {
+  const { colors } = useTheme();
+  const panel = usePanel(filters, params);
   const pick = () =>
-    showOverlay(
-      <Picker
-        testID="filter-picker"
-        title={`Select ${need.label}`}
-        list={need.list}
-        onClose={hideOverlay}
-        onPick={(c) => {
-          hideOverlay();
-          onParams({ ...params, [need.key]: c.id });
-        }}
-      />,
-    );
-  const box = useMemo(() => [s.date, { color: colors.onSurface, backgroundColor: colors.surfaceTertiary, borderColor: colors.rim, fontFamily: font("Regular") }], [colors]);
+    panel(need.key, undefined, async (next) => {
+      hideOverlay();
+      onParams(next);
+      return null;
+    });
   return (
     <View style={[s.wrap, { paddingTop: top }]}>
       {header}
@@ -74,20 +109,9 @@ function Gate({ params, onParams, header, need, top }: Props & { need: Filter })
             {need.about}
           </Txt>
         ) : null}
-        {need.kind === "date" ? (
-          <View style={s.row}>
-            <TextInput testID="required-gate-date" value={typed} onChangeText={setTyped} placeholder="YYYY-MM-DD" placeholderTextColor={colors.muted} style={box} />
-            <Press testID="required-gate-open" onPress={() => onParams({ ...params, [need.key]: typed.trim() })} style={[s.button, { backgroundColor: tone.teal }]}>
-              <Txt v="label" color={colors.onBrand}>
-                Open
-              </Txt>
-            </Press>
-          </View>
-        ) : (
-          <Press testID="required-gate-pick" onPress={pick} style={[s.button, s.pick, { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 14px ${colors.bubbleGlow}` }]}>
-            <Txt v="label">{`Select ${need.label}`}</Txt>
-          </Press>
-        )}
+        <Press testID="required-gate-pick" onPress={pick} style={[s.button, { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 14px ${colors.bubbleGlow}` }]}>
+          <Txt v="label">{`Select ${need.label}`}</Txt>
+        </Press>
       </GlassCard>
     </View>
   );
@@ -96,8 +120,5 @@ function Gate({ params, onParams, header, need, top }: Props & { need: Filter })
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: space.lg, gap: space.md },
   card: { padding: space.lg, gap: space.md },
-  row: { flexDirection: "row", gap: space.sm },
-  date: { flex: 1, height: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.lg, fontSize: 15 },
-  button: { height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, justifyContent: "center", alignItems: "center" },
-  pick: { borderWidth: 1, alignSelf: "flex-start" },
+  button: { height: 44, paddingHorizontal: space.xl, borderRadius: 22, justifyContent: "center", alignItems: "center", borderWidth: 1, alignSelf: "flex-start" },
 });

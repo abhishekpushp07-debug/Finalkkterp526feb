@@ -1,0 +1,44 @@
+{
+  "summary": "Phase 5 first test (mobile web 390x844, owner preview phone). PASSED: JRN-82, 83, 84, 85, 86, the chip-jump part of JRN-88, and JRN-89 (filter result, no network call, empty state). FOUND 1 BUG: in the All reports search, typing gets cut off after the first letter once the list has been scrolled. BLOCKED at about 06:40 UTC: both device keys in /tmp/keys.json (owner and supervisor) now get 403 {detail:'Unlinked'} from /phone/open, probably because another tester unlinked them (I made no writes and did no unlinks). Because of that, JRN-87, opening ~10 rows (JRN-88), JRN-90 and JRN-91 dark were NOT run.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "app/(shell)/all-reports.tsx search", "issue": "Once the list is scrolled (after a chip tap or a manual scroll), the first letter typed changes `word`. The effect then calls list.scrollToOffset(0), which fires a scroll event on all-reports-list. Because the FlashList has keyboardDismissMode='on-drag', RN-web blurs the TextInput, so every key after the first is lost. Repro: tap all-reports-chip-home-stock, tap search, type 'ledger' -> the field shows 'l' and activeElement is BODY. The blur event log confirms it. From a fresh, unscrolled list, typing works.", "testID": "all-reports-search", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "story/[key].tsx", "issue": "The URL stays /story/<opened key> while the user swipes to other modules (it stayed /story/p2 while showing Salary). Back from a report still returns to the right module, but a reload or shared deep link opens the first module, not the current one."},
+      {"component": "story/[key].tsx", "issue": "`at` is set once with useState(() => findIndex(...)). If the catalog is not loaded yet on a cold open of /story/<key> (stories=[]), `at` becomes 0 and is never corrected, so the viewer opens on the wrong module (Wallet)."}
+    ]
+  },
+  "test_report_links": ["/tmp/p5_expected.json", "/tmp/p5_picks.json", "/tmp/p5_viewer_p2.png", "/tmp/p5_all_stock.png", "/tmp/p5_bug.png"],
+  "action_items": [
+    "Fix the search blur in all-reports: drop keyboardDismissMode='on-drag' on web (Platform.OS==='web' ? 'none' : 'on-drag'), or skip scrollToOffset when the list is already at 0. Otherwise programmatic scrolls will keep blurring the input.",
+    "Keep the viewer URL in step with the current module (router.setParams({key})), and re-sync `at` when `stories` arrives after mount.",
+    "Re-link the owner and supervisor test phones and update /tmp/keys.json, then retest JRN-87, JRN-88 (open 10 rows), JRN-90 and JRN-91 dark. Both keys now return 403 Unlinked.",
+    "UX: when /phone/open returns 403 Unlinked, the keypad just sits there with no message. Consider showing a clear 'phone unlinked' state (out of Phase 5 scope)."
+  ],
+  "critical_code_review_comments": [
+    "Reduce-motion (code review only, not run): StoryPage gives opacity 1-|d| with no translateX, the side pan onUpdate returns early, and settle uses withTiming(200), so it should be a cross-fade.",
+    "storyReports and shownStories match the spec rule. The expected owner story order wallet,p2,labour,salary,wp,pc,govt,stock,expenses,ledgers,employees,history,quick matched the rendered rings. For the supervisor the rule from /tmp/cat_supervisor.json gives only 'employees' (2 reports); not checked in the UI.",
+    "All-reports chip order matched the catalog: home-company, registers, stock, books, then the 20 more groups in order."
+  ],
+  "verified": {
+    "JRN-82": "PASS: the viewer opened at /story/p2 with story-segment-1-on out of 13. Name is P2, count is '6 reports', and the 6 cards exactly equal the expected P2 ids. Still P2 after 30 s.",
+    "JRN-83": "PASS: 3 left swipes gave segments 2,3,4 (Labour, Salary, WP), a right swipe gave 3 (Salary). Edge-right went to 4, edge-left back to 3. No swipe opened a card.",
+    "JRN-84": "PASS: story-card-register.salary opened /report/register.salary with no error; browser Back returned to the viewer on Salary (segment 3).",
+    "JRN-85": "PASS: dragging down from y=200 by 200px closed to /home. The ring y was -26 before and after (same scroll spot). p2, labour, salary and wp became -viewed; the others stayed -new.",
+    "JRN-86": "PASS: after reload and enter(), all 13 rings were -new.",
+    "JRN-88": "PARTIAL: tapping the chip put the head all-reports-home-stock at y=172, just under the chip row (bottom 158). Opening ~10 rows is BLOCKED by the unlink.",
+    "JRN-89": "PASS (filter logic): 'ledger' gave 8 rows: Stock Ledger, Individual Ledger, Lender Statements, FD Ledger, Party Ledger, Staff Salary Ledger, Wallet ledger, Staff ledger. No /api request was made during typing. 'zzzz' showed 'Koi report nahi mili'. Typing fails after a scroll (see bug).",
+    "JRN-91": "Light only: viewer and browser are readable with nothing clipped (P2 card 'about' lines are cut to 2 lines with an ellipsis on purpose). Dark NOT done."
+  },
+  "updated_files": [],
+  "success_rate": {"backend": "skipped", "frontend": "Of the journeys run, 6 of 7 pass; JRN-87, 90, 91 dark and part of 88 are blocked"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The browser_automation runner caches python modules: use importlib.reload(real) after /tmp/keys.json changes. Use page.fill on all-reports-search. Expected story and report sets are in /tmp/p5_expected.json; picks for the row-open test are in /tmp/p5_picks.json.",
+  "rca_of_issue": "Search: useEffect([word]) -> FlashList scrollToOffset -> RN-web ScrollView onScroll calls dismissKeyboard when keyboardDismissMode is 'on-drag' -> the input blurs."
+}
