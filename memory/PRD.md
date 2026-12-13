@@ -13,6 +13,8 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - Golden rules: `/app/memory/GOLDEN_RULES.md`. Test logins: `/app/memory/test_credentials.md` (ST7301 writable, WA2606 for wallet).
 - Rules that must never break: Pending + 2nd Opinion count, final Rejected counts nowhere; dues and advance never netted; Jama, Baaki and Cumulative are "sirf jaankari, jod mein nahi"; supplier expense = challan/bill, supplier payment is not expense; lender expense = byaaj diya only.
 
+- 2026-12-13 (b): T5 triage + 5 fixes (Approval Workflow check buttons/popup, site reactivate proof). Open: R-BUG-471, 466, 441, 465, 440 (CHANGELOG).
+
 ## Files
 - History of every checkpoint (2026-11-19 → 2026-12-08): `/app/memory/PRD_CHECKPOINTS_2026-11_12.md`
 - What was built, by date: `/app/memory/CHANGELOG.md`

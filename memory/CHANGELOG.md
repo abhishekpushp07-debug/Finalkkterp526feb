@@ -1543,3 +1543,15 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Live regression found by an existing test nobody ran: overall phone Check (/api/owner-app/v1/check) ok:false since 5.0.1, because 8 needs-a-pick reports count as errors. Not fixed yet (Owner asked to approve fixes first).
 - Test-trust score 38/100 average over 20 levels; phase plan F1, T1-T7 in TEST_SUITE_AUDIT.md section 9, awaiting Owner permission.
 - Safety: pod is 8 GB / 2 CPU; 4 parallel throwaway envs restarted the pod twice; a scratch copy inside the preview mongod hit its 1,024 open-files limit and restarted it. No data lost. Rules in memory/test_audit/LEARNINGS.md.
+
+## 2026-12-13 (b) — T5 legacy-test triage + 5 website fixes (review iteration_25)
+- Approval Workflow: Check button only where Checking can open the entry (was 404 'Entry not found'); on a past To date only for entries
+  still waiting today (R-BUG-468: a Flag from an old report could send a checked entry back to 2nd Opinion); new-type entries (loan, FD,
+  wallet kharch...) now show their saved details in the popup (R-BUG-463). Rows, totals, summary unchanged (proved on ST7301 + WA2606).
+- Site Inactive / Reactivate: the before/after proof's heavy reads (e.g. Money Summary) went to the report helper process, which does not
+  know the proof token -> 423 -> reactivation refused, site stuck inactive. Proof reads now stay in the main process, only with a live
+  token (R-BUG-464: a forged header changes nothing). test_phase2_lock_recheck_iter247 10 passed.
+- ~35 legacy test files updated to the Owner's current rules (salary TDS, CA 12 reports, Tally batch-only, EMD return date, no future
+  Individual TDS date, interest = byaaj diya, list max 200...); list in memory/t5/TRIAGE.md. Gate scripts/gate.py 11/0/0.
+- Open from iteration_25: R-BUG-471 (staff advance popup has no detail), R-BUG-466 (check-all sampler: picker 500 counts as nothing-to-pick),
+  R-BUG-441/465/440 (family row contents; Real Stock Status after item rename), 467, 469, 470, 472.
