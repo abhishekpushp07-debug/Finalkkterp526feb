@@ -7,7 +7,7 @@ import Svg, { Circle, Defs, Stop, LinearGradient as SvgGradient } from "react-na
 
 import { motion, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
-import { Sheen } from "@/src/ui/Sheen";
+import { Lens } from "@/src/ui/glass/Lens";
 
 const SIZE = 64;
 // Brand-free prism hues, kept the same in Light and Dark (only their opacity changes).
@@ -53,7 +53,7 @@ export function PlusBubble({ onPress, open }: { onPress: () => void; open: boole
           <Circle cx={SIZE / 2} cy={SIZE / 2} r={SIZE / 2 - 1.25} stroke={`url(#${gid})`} strokeWidth={1.8} fill="none" />
         </Svg>
       </Animated.View>
-      <Sheen size={SIZE} />
+      <Lens width={SIZE} height={SIZE} />
       <View style={s.center}>
         <Animated.View style={mark}>
           <Plus size={27} color={colors.onSurface} strokeWidth={2.2} />

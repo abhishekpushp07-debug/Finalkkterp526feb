@@ -222,3 +222,38 @@ fps on web (headless Chromium, rAF count, routed samples): Home scroll 60.1, tab
 | 19 | WORDS.md audit of app-made lines | `WORDS.md` | DONE |
 | 20 | Release size | — | release JS 5,541,353 → 5,544,106 bytes (+2.7 KB), assets unchanged; Live base present, preview host absent |
 | 21 | Phase 1–9 re-run with real data | `src/checking/useDecision.ts` | DONE after the preview woke (14:34 UTC): Owner / Checker / Site Supervisor, 0 app failures. Script-only misses re-checked by hand: Bank Book needs its account first (gate passes), owner card 0 can_decide=false, RESP dict keeps first-key order (Reset+Apply re-read is sent), estimate POST blocked by the test write-guard, masters list counts `masters-title`/`masters-sub` (17 masters, 17 icons, order = server), Checker's Bill tab shows its allowed Outstanding Payables. `/tmp/p10/d.py` 3/3 (level 2 → back → level 1 → Home), `/tmp/p10/e.py` 5/5 (Check double-tap → 1 intercepted POST). Fix: an answer without `errors` no longer breaks the entry sheet. Every phone unlinked (phones: []) |
+
+## Phase 11 — Report-by-report verification, part 1 (24 reports)
+
+Harness (test-side, never shipped): `scripts/verify/harness.py` + `core.py` + `fmt.py` + `selftest.py`. Results: `REPORTS-CHECK.md` (Phase 11 rows, method at the top), screenshots `reports-check/<id>.png`, hand checks `reports-check/notes.json`.
+
+| # | Pocket | State |
+|---|---|---|
+| 1–24 | current-status … dues-advance-book.party | DONE: every row PASS or N/A with reason; 45,175 on-screen values (4,513 rows, auto-paged rows included) compared with the pipeline answer by kind: 0 differ (Q-43). R-1…R-10 100 % run (Q-44). Self-test: a changed value of every block kind is caught |
+| F-1 | Tiles block's own `open` / `role` / `note` (Current Status FD / BG block) were not drawn → `current-status.fdbg` unreachable | FIXED `src/report/Tiles.tsx`, `src/report/types.ts`, `src/report/ReportBody.tsx`; re-run current-status + .fdbg PASS |
+| F-2 | Back after a tap made within 250 ms of scrolling lost the scroll spot | FIXED `src/ui/keptPlace.ts` (place kept on leave); re-run R-5 of all reports PASS |
+| F-3 | Long tile `sub` cut at 3 lines ("… rakam jod me …") | FIXED `src/report/Tiles.tsx` (sub wraps fully) |
+| 25 | Wrap-up | DONE: website findings W-23 (Checker has fdbg level without its parent), W-24 (guide gap: tiles block open/role/note, `heat`, `was`), W-25 (read-409 "Company data changed during this read" + figure drift while others write); T-3 closed. Every phone unlinked (phones: []) |
+
+## Phase 27 — Liquid Glass 2.0 (look + motion only)
+
+Material built once in `src/ui/glass/` — `Silk.tsx` (M-5 per-tab silk + veil, `tintOf`), `Lens.tsx` (M-2: fill, silk refraction copy ×1.15 offset — skipped on Android 9–11, highlight blob, rim-hugging crescent specular, chromatic edge, rose hint when selected), `Material.tsx` (M-1 `Track`, M-4 `Pane`, M-3 `useLiquid`: stretch 1.3 × 0.9 then spring damping 18 / stiffness 220; reduce-motion = no stretch / morph). Theme tokens added in `src/theme.ts` (silkVeil, glass*, lens*, pane*, tint*).
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| 1 | 7 silks → WebP 540 px | `assets/silk/` | DONE: 49.9 KB total (≤ 1.3 MB) |
+| 2 | Silk ground per route, theme-aware, veil | `src/ui/glass/Silk.tsx`, `src/ui/Frame.tsx` (Mesh → Silk) | DONE: Home teal, Bill sky, Payment mint, Checking lavender, others pearl; Dark navy (Home/Bill/Payment) / champagne (Checking, reports, settings) |
+| 3–6 | Track, Lens, liquid travel, Pane | `src/ui/glass/*` | DONE |
+| 7 | Settings theme toggle: track + lens, sun ↔ moon morph | `src/ui/Toggle.tsx` (`morph`), `app/(shell)/profile.tsx` | DONE |
+| 8 | Bottom bar selected tab = travelling lens, tint per tab | `src/ui/BottomBar.tsx`, `src/ui/Bubble.tsx` | DONE |
+| 9 | "+" = big lens with rainbow rim + refraction copy | `src/ui/PlusBubble.tsx` | DONE |
+| 10 | Segmented controls: track + travelling lens | `src/ui/Bubble.tsx` (Segmented, LiquidTabs) | DONE |
+| 11 | Toggles (filters, masters flags): small track + lens | `src/ui/Toggle.tsx` | DONE |
+| 12 | Chips: selected = travelling lens (rose hint) | `src/ui/Bubble.tsx` | DONE |
+| 13 | Pills: glossy lens pills | `src/ui/Liquid.tsx` | DONE |
+| 14, 15, 18 | Story rings, tile icon bubbles, keypad keys = clear lenses | `src/ui/Sheen.tsx` (now the lens) | DONE |
+| 16, 17 | Cards / sheets: translucent pane over silk (existing glass fills) | — | DONE (calm, readable) |
+| 19, 20 | Per-tab identity, dark warm specular | tokens + Silk | DONE |
+| 21 | Perf / size / low-end | — | Home scroll 60.2 fps, tab switch 107.9, "+" 162.3, story swipe 52.2 (web perf); release JS 5,544,106 → 5,552,600 (+8.5 KB incl. Phase 11 fixes), assets +49.9 KB → +58 KB total (≤ 1.5 MB); Android 9–11 lens without refraction copy |
+| 22 | Before / after 12 screens + Settings toggle, Light + Dark | `look/v2/` (index.md) | DONE |
+| 23 | Regression Phase 1–10 + Phase 11 fixes | — | see testing report |

@@ -1,26 +1,21 @@
-import { Lock } from "lucide-react-native";
+import { ChevronRight, Lock } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 
 import { show } from "@/src/format";
 import { useDrill } from "@/src/report/drill";
-import type { Tile } from "@/src/report/types";
+import type { Open, Tile } from "@/src/report/types";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
-function TileCard({ tile, tabs, testID }: { tile: Tile; tabs: boolean; testID: string }) {
+function TileCard({ tile, tabs, testID, plain }: { tile: Tile; tabs: boolean; testID: string; plain?: boolean }) {
   const { colors, tone } = useTheme();
   const drill = useDrill();
   const info = tile.role === "info";
   const edge = tile.tone ? tone[tile.tone] : colors.borderStrong;
   const ink = info ? colors.muted : tile.tone ? tone[tile.tone] : colors.onSurface;
   const open = !tile.lock && tile.open ? tile.open : null;
-  return (
-    <Press
-      testID={testID}
-      glow={open ? radius.md : undefined}
-      onPress={open ? () => drill(open, tabs) : undefined}
-      style={[
+  const look = [
         s.tile,
         {
           backgroundColor: tile.on ? colors.bubble : info ? colors.border : colors.surfaceSecondary,
@@ -28,8 +23,9 @@ function TileCard({ tile, tabs, testID }: { tile: Tile; tabs: boolean; testID: s
           boxShadow: tile.on ? `0 0 16px ${colors.bubbleGlow}` : undefined,
         },
         tile.role === "sum" && { borderWidth: 1.5, borderColor: edge },
-      ]}
-    >
+      ];
+  const inside = (
+    <>
       <View style={[s.stripe, { backgroundColor: info ? colors.borderStrong : edge }]} />
       <View style={s.top}>
         <Txt v="small" muted style={[s.grow, s.label]} lines={3}>
@@ -41,32 +37,74 @@ function TileCard({ tile, tabs, testID }: { tile: Tile; tabs: boolean; testID: s
         {show(tile.value, tile.kind)}
       </Txt>
       {tile.sub ? (
-        <Txt v="caption" muted lines={3}>
+        <Txt v="caption" muted>
           {tile.sub}
         </Txt>
       ) : null}
+    </>
+  );
+  // Inside a block that opens as a whole, the cards are plain so the block's own tap gets through.
+  if (plain)
+    return (
+      <View testID={testID} style={look}>
+        {inside}
+      </View>
+    );
+  return (
+    <Press testID={testID} glow={open ? radius.md : undefined} onPress={open ? () => drill(open, tabs) : undefined} style={look}>
+      {inside}
     </Press>
   );
 }
 
-export function Tiles({ items, title, testID }: { items: Tile[]; title?: string; testID: string }) {
+type TilesProps = { items: Tile[]; title?: string; testID: string; open?: Open | null; role?: Tile["role"]; note?: string };
+
+/** A tiles block; the block itself may carry `open` (e.g. Current Status FD / BG → its level), `role` for every card and a `note`. */
+export function Tiles({ items, title, testID, open, role, note }: TilesProps) {
+  const { colors } = useTheme();
+  const drill = useDrill();
   const tabs = items.some((t) => t.on !== undefined);
-  return (
-    <View style={s.wrap} testID={testID}>
-      {title ? <Txt v="label">{title}</Txt> : null}
+  const whole = open ?? null;
+  const body = (
+    <>
+      {title || whole ? (
+        <View style={s.head}>
+          <Txt v="label" style={s.grow}>
+            {title ?? ""}
+          </Txt>
+          {whole ? <ChevronRight size={16} color={colors.muted} /> : null}
+        </View>
+      ) : null}
       <View style={s.grid}>
         {items.map((t, i) => (
           <View key={`${t.key ?? t.label}-${i}`} style={items.length % 2 === 1 && i === items.length - 1 ? s.full : s.half}>
-            <TileCard tile={t} tabs={tabs} testID={`${testID}-tile-${i}`} />
+            <TileCard tile={role && !t.role ? { ...t, role } : t} tabs={tabs} testID={`${testID}-tile-${i}`} plain={!!whole} />
           </View>
         ))}
       </View>
+      {note ? (
+        <Txt v="caption" muted testID={`${testID}-note`}>
+          {note}
+        </Txt>
+      ) : null}
+    </>
+  );
+  return (
+    <View style={s.wrap} testID={testID}>
+      {whole ? (
+        <Press testID={`${testID}-open`} glow={radius.md} onPress={() => drill(whole)} style={s.wrap}>
+          {body}
+        </Press>
+      ) : (
+        body
+      )}
     </View>
   );
 }
 
 const s = StyleSheet.create({
   wrap: { gap: space.sm },
+  head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm },
   half: { width: "48.6%" },
   full: { width: "100%" },

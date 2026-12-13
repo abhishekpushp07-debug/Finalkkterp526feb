@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hindi, space, useTheme } from "@/src/theme";
 import { GlassBar } from "@/src/ui/Glass";
-import { Mesh } from "@/src/ui/Mesh";
+import { Silk } from "@/src/ui/glass/Silk";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
@@ -88,7 +88,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
   );
   return (
     <View style={s.root} testID={testID}>
-      <Mesh />
+      <Silk />
       <BlurTargetView ref={target} style={s.root}>
         {fixed ? (
           <View style={s.root}>{children}</View>

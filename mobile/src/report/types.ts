@@ -35,7 +35,7 @@ export type Page = {
 export type Block =
   | { type: "heading"; text: string }
   | { type: "headline"; label: string; value: Value; kind: Kind; sub?: string }
-  | { type: "tiles"; title?: string; items: Tile[] }
+  | { type: "tiles"; title?: string; items: Tile[]; open?: Open | null; role?: Tile["role"]; note?: string }
   | { type: "table"; title?: string; name?: string; columns: Column[]; rows: Row[]; total?: Row | null; note?: string; page?: Page }
   | { type: "facts"; title?: string; items: [string, string][] }
   | { type: "bullets"; items: string[] }

@@ -1,55 +1,42 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
-import { motion, radius, space, useTheme } from "@/src/theme";
+import { radius, space, useTheme } from "@/src/theme";
+import { Lens } from "@/src/ui/glass/Lens";
+import { LIQUID, Track, useLiquid } from "@/src/ui/glass/Material";
 import { Txt } from "@/src/ui/Txt";
 
 export type Frame = { x: number; w: number };
 
-export function SlidingBubble({ frame, top, height }: { frame: Frame | undefined; top: number; height: number }) {
-  const { colors, scheme } = useTheme();
-  const still = useReducedMotion();
+export function SlidingBubble({ frame, top, height, tint }: { frame: Frame | undefined; top: number; height: number; tint?: string }) {
+  const { colors } = useTheme();
+  const liquid = useLiquid();
   const x = useSharedValue(0);
   const w = useSharedValue(0);
-  const stretch = useSharedValue(1);
+  const sx = useSharedValue(1);
+  const sy = useSharedValue(1);
   const placed = useRef(false);
   const fx = frame?.x;
   const fw = frame?.w;
   useEffect(() => {
     if (fx === undefined || fw === undefined) return;
-    if (!placed.current || still) {
+    if (!placed.current || liquid.still) {
       placed.current = true;
       x.set(fx);
       w.set(fw);
       return;
     }
-    x.set(withSpring(fx, motion.spring));
-    w.set(withSpring(fw, motion.spring));
-    stretch.set(withSequence(withTiming(1.1, { duration: motion.fast }), withSpring(1, motion.spring)));
-  }, [fx, fw, still, x, w, stretch]);
-  const look = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: x.value }, { scaleX: stretch.value }] }));
+    liquid.go(x, fx, sx, sy);
+    w.set(withSpring(fw, LIQUID));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fx, fw, liquid.still, x, w, sx, sy]);
+  const look = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: x.value }, { scaleX: sx.value }, { scaleY: sy.value }] }));
   const shape = { top, height, borderRadius: height / 2 };
+  // M-2 lens travelling with M-3 liquid stretch (REQ-281, REQ-282).
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        s.bubble,
-        shape,
-        {
-          opacity: frame ? 1 : 0,
-          backgroundColor: colors.bubble,
-          borderColor: colors.bubbleRim,
-          boxShadow: `0 0 16px ${colors.bubbleGlow}, 0 3px 10px ${scheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(15,39,51,0.08)"}`,
-        },
-        look,
-      ]}
-    >
-      <LinearGradient colors={[colors.bubbleSheenA, "transparent", colors.bubbleSheenB]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
-      {/* The lens: a bright curved top half and a faint light line along the bottom, like a glossy capsule. */}
-      <LinearGradient colors={[colors.gloss, "transparent"]} locations={[0, 0.55]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={[s.lens, { borderRadius: height / 2 }]} />
-      <View style={[s.under, { backgroundColor: colors.gloss, borderRadius: height / 2 }]} />
+    <Animated.View pointerEvents="none" style={[s.bubble, shape, { opacity: frame ? 1 : 0, boxShadow: colors.lensShadow }, look]}>
+      <Lens width={fw ?? height} height={height} selected tint={tint} />
     </Animated.View>
   );
 }
@@ -99,7 +86,8 @@ export function Segmented({ items, value, onChange, testPrefix }: TabsProps) {
   const [frames, setFrames] = useState<Record<string, Frame>>({});
   return (
     <View style={s.segWrap}>
-      <View style={[s.seg, { backgroundColor: colors.track, borderColor: colors.trackRim, boxShadow: colors.trackShade }]}>
+      <View style={s.seg}>
+        <Track radius={21} />
         <SlidingBubble frame={frames[value]} top={3} height={34} />
         {items.map((it) => {
           const on = it.key === value;
@@ -128,14 +116,12 @@ export function Segmented({ items, value, onChange, testPrefix }: TabsProps) {
 }
 
 const s = StyleSheet.create({
-  bubble: { position: "absolute", left: 0, borderWidth: 1, overflow: "hidden" },
-  lens: { position: "absolute", top: 1, left: "6%", right: "6%", height: "62%", opacity: 0.9 },
-  under: { position: "absolute", bottom: 2, left: "22%", right: "22%", height: 1.5, opacity: 0.35 },
+  bubble: { position: "absolute", left: 0 },
   row: { height: 56, flexGrow: 0 },
   rowInner: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   chip: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6 },
   count: { fontVariant: ["tabular-nums"] },
   segWrap: { height: 52, paddingHorizontal: space.lg, justifyContent: "center" },
-  seg: { height: 42, borderRadius: 21, borderWidth: 1, flexDirection: "row", padding: 3 },
+  seg: { height: 42, borderRadius: 21, flexDirection: "row", padding: 3 },
   segItem: { flex: 1, alignItems: "center", justifyContent: "center", height: 34 },
 });

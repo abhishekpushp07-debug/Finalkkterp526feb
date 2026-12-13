@@ -60,7 +60,7 @@ export default function Profile() {
             <Txt v="label" style={s.grow}>
               {scheme === "dark" ? "Dark" : "Light"}
             </Txt>
-            <Toggle testID="settings-theme-switch" label="Light / Dark" on={scheme === "dark"} onChange={(on) => chooseTheme(on ? "dark" : "light")} />
+            <Toggle morph testID="settings-theme-switch" label="Light / Dark" on={scheme === "dark"} onChange={(on) => chooseTheme(on ? "dark" : "light")} />
           </View>
           <View style={[s.group, { borderTopColor: colors.divider }]}>
             <Press testID="settings-unlink" glow={radius.pill} onPress={() => setAsking(true)} style={[s.unlink, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>

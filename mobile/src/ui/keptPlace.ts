@@ -12,6 +12,14 @@ export function useKeptPlace<T>(listRef: RefObject<FlashListRef<T> | null>) {
   const place = useRef<{ index: number; into: number } | null>(null);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const focused = useRef(false);
+  const keep = useCallback(() => {
+    settle.current = null;
+    const list = listRef.current;
+    if (!list) return;
+    const index = list.getFirstVisibleIndex();
+    const top = list.getLayout(index)?.y;
+    if (index >= 0 && top !== undefined) place.current = { index, into: offset.current - top };
+  }, [listRef]);
 
   useFocusEffect(
     useCallback(() => {
@@ -25,23 +33,19 @@ export function useKeptPlace<T>(listRef: RefObject<FlashListRef<T> | null>) {
       const timers = at ? [60, 200, 450].map((ms) => setTimeout(put, ms)) : [];
       const ready = setTimeout(() => (focused.current = true), at ? 500 : 0);
       return () => {
+        // A tap right after scrolling (before the 250 ms settle) still keeps the place.
+        if (settle.current && focused.current) keep();
         focused.current = false;
         [...timers, ready].forEach(clearTimeout);
         if (settle.current) clearTimeout(settle.current);
       };
-    }, [listRef]),
+    }, [listRef, keep]),
   );
 
   return (y: number) => {
     if (!focused.current) return;
     offset.current = y;
     if (settle.current) clearTimeout(settle.current);
-    settle.current = setTimeout(() => {
-      const list = listRef.current;
-      if (!list) return;
-      const index = list.getFirstVisibleIndex();
-      const top = list.getLayout(index)?.y;
-      if (index >= 0 && top !== undefined) place.current = { index, into: offset.current - top };
-    }, 250);
+    settle.current = setTimeout(keep, 250);
   };
 }

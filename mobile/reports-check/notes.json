@@ -1,0 +1,26 @@
+{
+ "current-status": {
+  "R-3": {
+   "result": "PASS",
+   "note": "Hand check (screenshots current-status.png, current-status-fdbg-block.png): tones, role info (grey), role sum (border), FD / BG block drawn with its note, info cards and › opener. Found + fixed F-1: the tiles block's own open / role / note were not drawn, so current-status.fdbg had no way in."
+  }
+ },
+ "current-status.fdbg": {
+  "R-1": {
+   "result": "PASS",
+   "note": "Opens from Current Status's FD / BG block (block-b-4-open) after fix F-1; before the fix it could not be opened (R-1 FAIL)."
+  }
+ },
+ "universal-report": {
+  "R-4": {
+   "result": "N/A",
+   "note": "By the website's rule the report itself takes no filters: every filter sent to GET /reports/universal-report answers 400 'Universal Report filters go with the book: send them to POST /universal/books, not here.' — the app shows that line as is (19 tries). The filters belong to the book maker (Phase 6, unchanged)."
+  }
+ },
+ "cash-day-book": {
+  "R-5": {
+   "result": "PASS",
+   "note": "Final run (server day 14 Dec): the default day has no cash entries ('Is samay mein koi cash entry nahi hai.'), so no row opens. Run 3 (server day 13 Dec): site rows opened cash-day-book.site with their params and Back returned to the same spot — PASS."
+  }
+ }
+}

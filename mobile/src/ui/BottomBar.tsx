@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { indian } from "@/src/format";
 import { font, space, useTheme } from "@/src/theme";
 import { type Frame, SlidingBubble } from "@/src/ui/Bubble";
+import { tintOf } from "@/src/ui/glass/Silk";
 import { GlassBar, type Target } from "@/src/ui/Glass";
 import { PlusBubble } from "@/src/ui/PlusBubble";
 import { Txt } from "@/src/ui/Txt";
@@ -79,7 +80,7 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
         <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} style={s.shine} />
         <View pointerEvents="none" style={[s.hairline, { backgroundColor: colors.gloss }]} />
         <View style={s.row}>
-          <SlidingBubble frame={raw && { x: raw.x + (RIGHT.some((t) => t.key === current) ? half.right : half.left), w: raw.w }} top={6} height={BAR_HEIGHT - 12} />
+          <SlidingBubble frame={raw && { x: raw.x + (RIGHT.some((t) => t.key === current) ? half.right : half.left), w: raw.w }} top={6} height={BAR_HEIGHT - 12} tint={tintOf(colors, current)} />
           <View style={s.side} onLayout={(e) => setHalf((h) => ({ ...h, left: e.nativeEvent.layout.x }))}>
             {LEFT.map(tab)}
           </View>

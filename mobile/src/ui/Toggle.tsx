@@ -1,26 +1,36 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { Moon, Sun } from "lucide-react-native";
 import { useEffect } from "react";
 import { Pressable, StyleSheet } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { motion, useTheme } from "@/src/theme";
-import { Sheen } from "@/src/ui/Sheen";
+import { useTheme } from "@/src/theme";
+import { Lens } from "@/src/ui/glass/Lens";
+import { Track, useLiquid } from "@/src/ui/glass/Material";
 
-const W = 56;
-const H = 32;
-const KNOB = 26;
+type Props = { on: boolean; onChange: (on: boolean) => void; testID: string; label: string; morph?: boolean };
 
-export function Toggle({ on, onChange, testID, label }: { on: boolean; onChange: (on: boolean) => void; testID: string; label: string }) {
+/** M-1 track + M-2 lens knob with M-3 liquid travel; `morph` = the Settings theme switch (sun ↔ moon inside the lens). */
+export function Toggle({ on, onChange, testID, label, morph }: Props) {
   const { colors } = useTheme();
-  const still = useReducedMotion();
-  const x = useSharedValue(on ? W - KNOB - 3 : 3);
-  const stretch = useSharedValue(1);
+  const liquid = useLiquid();
+  const W = morph ? 84 : 56;
+  const H = morph ? 44 : 32;
+  const KNOB = morph ? 36 : 26;
+  const end = W - KNOB - 4;
+  const x = useSharedValue(on ? end : 4);
+  const sx = useSharedValue(1);
+  const sy = useSharedValue(1);
+  const t = useSharedValue(on ? 1 : 0);
   useEffect(() => {
-    const to = on ? W - KNOB - 3 : 3;
-    x.set(still ? to : withSpring(to, motion.spring));
-    if (!still) stretch.set(withSequence(withTiming(1.22, { duration: motion.fast }), withSpring(1, motion.spring)));
-  }, [on, still, x, stretch]);
-  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scaleX: stretch.value }] }));
+    liquid.go(x, on ? end : 4, sx, sy);
+    t.set(liquid.still ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: 180 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, end, liquid.still, x, sx, sy, t]);
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scaleX: sx.value }, { scaleY: sy.value }] }));
+  const sun = useAnimatedStyle(() => ({ opacity: 1 - t.value, transform: [{ scale: interpolate(t.value, [0, 1], [1, 0.4]) }, { rotate: `${t.value * 90}deg` }] }));
+  const moon = useAnimatedStyle(() => ({ opacity: t.value, transform: [{ scale: interpolate(t.value, [0, 1], [0.4, 1]) }] }));
+  const fill = useAnimatedStyle(() => ({ opacity: morph ? 0 : t.value }));
   return (
     <Pressable
       testID={testID}
@@ -29,19 +39,31 @@ export function Toggle({ on, onChange, testID, label }: { on: boolean; onChange:
       accessibilityLabel={label}
       accessibilityState={{ checked: on }}
       onPress={() => onChange(!on)}
-      style={[s.track, { borderColor: on ? colors.rim : colors.borderStrong, backgroundColor: on ? colors.teal : colors.track, boxShadow: colors.trackShade }]}
+      style={[s.track, { width: W, height: H, borderRadius: H / 2 }]}
     >
-      {on ? <LinearGradient colors={[colors.teal, colors.sky]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, s.round]} /> : null}
-      <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.7 }} style={[StyleSheet.absoluteFill, s.round]} />
-      <Animated.View style={[s.knob, { backgroundColor: colors.knob, borderColor: colors.bubbleRim, boxShadow: `0 0 12px ${colors.bubbleGlow}, 0 2px 6px rgba(15,39,51,0.18)` }, knob]}>
-        <Sheen size={KNOB - 2} />
+      <Track radius={H / 2} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, fill]}>
+        <LinearGradient colors={[colors.tintHome, colors.tintBill]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: H / 2 }]} />
+      </Animated.View>
+      <Animated.View style={[s.knob, { width: KNOB, height: KNOB, borderRadius: KNOB / 2, top: (H - KNOB) / 2, boxShadow: colors.lensShadow }, knob]}>
+        <Lens width={KNOB} height={KNOB} selected={on} />
+        {morph ? (
+          <>
+            <Animated.View style={[s.icon, sun]}>
+              <Sun size={KNOB * 0.45} color={colors.amberInk} />
+            </Animated.View>
+            <Animated.View style={[s.icon, moon]}>
+              <Moon size={KNOB * 0.42} color={colors.lensSpec} />
+            </Animated.View>
+          </>
+        ) : null}
       </Animated.View>
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  track: { width: W, height: H, borderRadius: H / 2, borderWidth: 1, justifyContent: "center" },
-  round: { borderRadius: H / 2 },
-  knob: { position: "absolute", width: KNOB, height: KNOB, borderRadius: KNOB / 2, borderWidth: 1, overflow: "hidden" },
+  track: { justifyContent: "center" },
+  knob: { position: "absolute", left: 0 },
+  icon: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
 });

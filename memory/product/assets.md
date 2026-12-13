@@ -31,3 +31,17 @@ Download each into `/app/mobile/assets/` and convert to WebP (~80 quality, keep 
 
 ## Owner's inspiration (studied; do not ship)
 Apple "Liquid Glass" style: pastel mesh background (lavender / teal / pink blobs, here re-tuned to very light teal + very light sky blue with a faint blush), frosted translucent cards with a thin bright rim, liquid toggles and a segmented control whose selection is a glossy lens-bubble that slides and slightly stretches with a spring, glowing multi-select chips, a wheel date picker, rounded pill buttons, digit boxes with a soft glow.
+
+## Phase 27 — Liquid Glass 2.0 references and silk backgrounds
+Owner's reference (2026-12-13, "this lucidity, this liquidity, in my whole app"): `/app/memory/product/look-ref/toggle-*.webp` — Matteo's "magical dark mode toggle": thick glass capsule track with a bright hairline rim and inner shadow; a convex glass LENS knob that refracts the silk behind it, a bright crescent specular on its lower rim, a soft highlight blob, a drop shadow; the knob stretches like liquid while it travels and the icon morphs (sun → ring → moon); brushed-silk background with soft light streaks. Same feel in Light (pearl) and Dark (black-champagne).
+
+Silk backgrounds (download → WebP ~80, ≤ ~180 KB each, name exactly):
+| File | Use | URL |
+|---|---|---|
+| silk_home_teal | Home (Light) | https://static.prod-images.emergentagent.com/jobs/f974e8ea-14cf-4cea-917b-ae346566a3c8/images/094809818fe60106fa54aaa1fd7266773251b178f353a3087c24ba247a8a4351.jpeg |
+| silk_bill_sky | Bill tab (Light) | https://static.prod-images.emergentagent.com/jobs/f974e8ea-14cf-4cea-917b-ae346566a3c8/images/ef8421f24d5b0808aaace51447dcbc2c418b07902eec87038338f5f7c3bc125e.jpeg |
+| silk_payment_mint | Payment tab (Light) | https://static.prod-images.emergentagent.com/jobs/f974e8ea-14cf-4cea-917b-ae346566a3c8/images/bedd22af35ae0d496a43072014fa431cb6eddb7098bca9cba847c1c13c5eb271.jpeg |
+| silk_checking_lavender | Checking tab (Light) | https://static.prod-images.emergentagent.com/jobs/f974e8ea-14cf-4cea-917b-ae346566a3c8/images/33d9d46ebb110cbee5e194763875dd742f64729cb0998db5fc0d811ceede08cd.jpeg |
+| silk_pearl_neutral | Reports, books, masters, settings (Light) | https://static.prod-images.emergentagent.com/jobs/f974e8ea-14cf-4cea-917b-ae346566a3c8/images/fc6b8d1101d82b79c8f188caa2f9596fbc7ffa720645641f74b8e4be40c58608.jpeg |
+| silk_dark_navy | Dark: Home, Bill, Payment | https://static.prod-images.emergentagent.com/jobs/f974e8ea-14cf-4cea-917b-ae346566a3c8/images/27d7d5157a9e196aead7257c5733e3aa08d9981209bcc28496fe921fbcaf1c72.jpeg |
+| silk_dark_champagne | Dark: Checking, reports, settings | https://static.prod-images.emergentagent.com/jobs/f974e8ea-14cf-4cea-917b-ae346566a3c8/images/c6ae318327331cdc548ba431e16a2867e982a5c7de6a759b371ad24831bb9263.jpeg |

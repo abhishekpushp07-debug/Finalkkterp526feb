@@ -24,7 +24,7 @@ type Draw<K extends Drawn> = (p: { block: Extract<Block, { type: K }>; testID: s
 const BLOCKS: { [K in Drawn]: Draw<K> } = {
   heading: Heading,
   headline: Headline,
-  tiles: ({ block, testID }) => <Tiles items={block.items} title={block.title} testID={testID} />,
+  tiles: ({ block, testID }) => <Tiles items={block.items} title={block.title} testID={testID} open={block.open} role={block.role} note={block.note} />,
   facts: Facts,
   bullets: Bullets,
   note: Note,

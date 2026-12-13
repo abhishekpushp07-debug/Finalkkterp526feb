@@ -85,6 +85,24 @@ const light = {
   gapRing: "#FFFFFF",
   gloss: "rgba(255,255,255,0.85)",
   toneBase: "rgba(255,255,255,0.88)",
+  // Phase 27 Liquid Glass 2.0: silk ground veil, glass track / lens / pane, per-tab lens tint.
+  silkVeil: "rgba(255,255,255,0.30)",
+  glassTrack: "rgba(255,255,255,0.32)",
+  glassRimHi: "rgba(255,255,255,0.95)",
+  glassRimLo: "rgba(15,39,51,0.10)",
+  glassInset: "inset 0 2px 5px rgba(15,39,51,0.12), inset 0 -1px 2px rgba(255,255,255,0.7)",
+  lensFillA: "rgba(255,255,255,0.78)",
+  lensFillB: "rgba(255,255,255,0.18)",
+  lensSpec: "rgba(255,255,255,1)",
+  lensEdgeA: "rgba(240,120,150,0.35)",
+  lensEdgeB: "rgba(80,190,230,0.35)",
+  lensShadow: "0 6px 14px rgba(15,39,51,0.16), 0 1px 3px rgba(15,39,51,0.10)",
+  paneFill: "rgba(255,255,255,0.55)",
+  paneGlow: "rgba(255,255,255,0.9)",
+  tintHome: "rgba(59,184,172,0.20)",
+  tintBill: "rgba(90,170,240,0.22)",
+  tintPayment: "rgba(70,200,150,0.20)",
+  tintChecking: "rgba(170,140,230,0.22)",
 };
 
 export type ThemeColors = typeof light;
@@ -168,6 +186,23 @@ const dark: ThemeColors = {
   gapRing: "#071423",
   gloss: "rgba(255,255,255,0.2)",
   toneBase: "rgba(255,255,255,0.03)",
+  silkVeil: "rgba(4,8,14,0.40)",
+  glassTrack: "rgba(255,255,255,0.05)",
+  glassRimHi: "rgba(255,236,205,0.55)",
+  glassRimLo: "rgba(255,236,205,0.10)",
+  glassInset: "inset 0 2px 6px rgba(0,0,0,0.55), inset 0 -1px 1px rgba(255,236,205,0.14)",
+  lensFillA: "rgba(255,240,220,0.16)",
+  lensFillB: "rgba(0,0,0,0.25)",
+  lensSpec: "rgba(255,226,180,0.95)",
+  lensEdgeA: "rgba(240,130,160,0.30)",
+  lensEdgeB: "rgba(120,200,240,0.25)",
+  lensShadow: "0 8px 18px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4)",
+  paneFill: "rgba(14,20,30,0.52)",
+  paneGlow: "rgba(255,236,205,0.16)",
+  tintHome: "rgba(59,184,172,0.22)",
+  tintBill: "rgba(90,170,240,0.22)",
+  tintPayment: "rgba(70,200,150,0.20)",
+  tintChecking: "rgba(200,170,120,0.22)",
 };
 
 export const tones: Record<ColorScheme, Record<Tone, string>> = {
