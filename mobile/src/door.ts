@@ -11,7 +11,7 @@ export type Person = { name: string; owner: boolean };
 export type Session = { token: string; person: Person };
 export type Answer<T> =
   | { kind: "ok"; data: T }
-  | { kind: "line"; line: string; again: boolean; dropped?: boolean }
+  | { kind: "line"; line: string; again: boolean; dropped?: boolean; status?: number; detail?: string }
   | { kind: "gone" }
   | { kind: "quiet" };
 
@@ -56,7 +56,8 @@ const RULES: Record<number, Rule> = {
 };
 
 const fallback = (status: number, detail: string): Shut =>
-  status >= 500 ? { kind: "line", line: "This report could not be read", again: true } : { kind: "line", line: detail, again: true };
+  // A refusal with no detail (e.g. a bare 404 / 405) still gets a line, never an empty card.
+  status >= 500 || !detail ? { kind: "line", line: "This report could not be read", again: true } : { kind: "line", line: detail, again: true };
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -82,7 +83,8 @@ export async function call<T>(path: string, body?: object, read: (res: Response)
   if (res.ok) return { kind: "ok", data: (await read(res)) as T };
   const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? "");
   const out = await (RULES[res.status] ?? ((d: string) => fallback(res.status, d)))(detail, res, address);
-  if (out !== "retry") return out;
+  // A refusal also carries its HTTP status and the raw detail, for screens with their own words (masters: any 409, an empty detail).
+  if (out !== "retry") return out.kind === "line" ? { ...out, status: res.status, detail } : out;
   if (tries === 0) return { kind: "line", line: "Thodi der me dobara", again: true };
   await pause(2000);
   return call<T>(path, body, read, tries - 1, extra);

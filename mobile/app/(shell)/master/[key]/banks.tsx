@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useOnline } from "@/src/checking/online";
 import type { Field, Saved } from "@/src/masters/data";
+import { lineOf } from "@/src/masters/held";
 import { MasterField } from "@/src/masters/MasterField";
 import { freshKey, sendChange } from "@/src/save";
 import { useLoad } from "@/src/shell";
@@ -52,7 +53,7 @@ export default function PartyBanks() {
     setBusy(false);
     if (a.kind === "gone") return;
     if (a.kind === "quiet") return setLines(["Thodi der me dobara"]);
-    if (a.kind === "line") return setLines([a.line]);
+    if (a.kind === "line") return setLines([lineOf(a)]);
     if (!a.data.ok) return setLines(a.data.errors ?? []);
     toast(a.data.message ?? "");
     key.current = freshKey();

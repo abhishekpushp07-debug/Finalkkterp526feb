@@ -1,0 +1,165 @@
+{
+ "iteration": 6,
+ "phase": "8",
+ "mode": "retest",
+ "passed": 14,
+ "failed": 0,
+ "retest_needed": true,
+ "summary_note": "Covered all 8 criteria. Used 2 website sign-ins: one curl to link the test phone and make codes, one inside settings-unlink-no-yes. Linked 2 phones (one by API for the shared device key, one through the keypad) and unlinked both. Website now lists 0 phones. The Unit add was refused with ok:false, so no Unit was saved and none needed deleting. No Checking decisions were made; the only Checking POST was /open, which is the view marker. Item 'TEST E2E 0802' was not changed: its 409 and the band POST were both intercepted in the browser. The only Live call was /version without a token.",
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "test_error",
+   "severity": "low",
+   "detail": "home-header-stories-grid has a stale assertion: it reads innerText of the 'home' testid, and that text no longer includes the header. 'Step One Test Co' is shown, and p23-home-company-report confirms the header, stories, Checking strip, grid and Books order. The check script needs updating; the app is fine."
+  },
+  {
+   "type": "test_error",
+   "severity": "low",
+   "detail": "backend test_tscheck_phase7_masters.py::test_checker_no_master_rights failed with KeyError because the /tmp/ct checker token is stale. No checker phone was linked this round, to stay within the sign-in and link limits. The other 5 tests passed."
+  },
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "A 409 marks the masters list stale only when the server's detail exactly equals 'Kisi ne badal diya — dobara kholiye'. If the 409 has an empty detail, the form shows the generic line 'This report could not be read', which is report wording on a masters form, and the list is not re-read. With the real server line, the fix works."
+  },
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "Storage after link and PIN holds only sessionStorage.device_key. There is no theme key because the theme was never changed in this session."
+  },
+  {
+   "type": "human_verification",
+   "severity": "low",
+   "detail": "The 1.3x font-scale check on web is only an emulation (font-size x1.3 injected by script). Home tiles show no money, so 'tile money on one line' could not be checked on web. The masters website-place line was not measured. Please verify on a phone with system font scale 1.3; also cold start, blur, recents cover and Keystore."
+  },
+  {
+   "type": "improvement",
+   "severity": "low",
+   "detail": "At 1.3x, the two-line 'Company Report' / 'Real Stock Status' tile titles sit right on the tile's bottom edge (screenshot p8-keypad-link-privacy-fontscale-home-1_3x.png). Nothing is cut, but there is no bottom padding."
+  }
+ ],
+ "checks": [
+  {
+   "criterion": "Masters regression (backend)",
+   "name": "backend/e1_tests/test_tscheck_phase7_masters.py",
+   "lane": "backend",
+   "status": "test_error",
+   "evidence": "5 passed (GET /masters 17 in order, items cursor paging no dups, POST /masters/unit/x/status 405 ...); 1 KeyError: stale checker token"
+  },
+  {
+   "criterion": "Masters fix 1: empty required fields highlighted after ok:false",
+   "name": "p8-unit-only-name-rose-rims",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "POST /masters/unit body {values:{name:'TEST E2E 0902'}} -> 200 {ok:false,errors:['Field required; Field required']}; line shown as given; symbol and unit_type rim rgb(178,58,82) + rose glow, name normal; nothing saved"
+  },
+  {
+   "criterion": "Masters fix 2: fresh stamp after 409 / Back",
+   "name": "p8-409-back-fresh-stamp",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "PUT intercepted 409 with server line; after Back 1 re-read GET /masters/item?q=TEST E2E 0802; the re-read stamp was rewritten to 'tscheck-fresh-<old>' and the status POST sent exactly that stamp (POST aborted, no write). Badge flip not checked because writes were not allowed on items"
+  },
+  {
+   "criterion": "JRN-122/123 release switch",
+   "name": "release_check.sh + live /version curl + hosts in p8-keypad-link-privacy-fontscale",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "release_check: 'OK Live base present', 'OK preview host absent'; GET https://sitepe.app/api/owner-app/v1/version no token -> 401; web hosts = preview kkt-construction-erp only (+cloudflare beacon)"
+  },
+  {
+   "criterion": "Smoke: Darshan -> link -> PIN -> Home",
+   "name": "p8-keypad-link-privacy-fontscale",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "fresh code via 2s-hold keypad -> /phone/link 200; PIN 4643 -> Home with Step One Test Co, stories-row, checking-strip, grid, books-section"
+  },
+  {
+   "criterion": "Smoke: reports (Company Report)",
+   "name": "p23-home-company-report",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "order stories 94 < checking 212 < grid 672 < books 762; Net Status -₹95,64,686.70; Report check OK"
+  },
+  {
+   "criterion": "Smoke: reports (Bills Register paging)",
+   "name": "p23-bill-tab-paging-recent-files",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "register.bills offset 100..500, 563 count; excel/pdf 200 attachment"
+  },
+  {
+   "criterion": "Smoke: reports (Bank Book pick bank)",
+   "name": "p23-payment-bankbook-gate-paging",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "bank-book-banks search S4 -> pick -> /reports/bank-book?bank=... paging to offset 900"
+  },
+  {
+   "criterion": "Smoke: reports (story report)",
+   "name": "p5-story-viewer",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "13 stories, segments, edges, story-card-p2.deal-summary opens report, Back returns"
+  },
+  {
+   "criterion": "Smoke: reports (error lines)",
+   "name": "p23-report-check-errors-unknown-block",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "403/400/502 intercepts -> 'This report could not be read' + Try again"
+  },
+  {
+   "criterion": "Smoke: Checking + filters + 404 empty detail",
+   "name": "p8-smoke-checking-filter-404",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "non-own salary slip card-83 entry sheet with decision-ring, no decision (only POST /open); Company Report Sites filter -> /reports/current-status?sites=d4ba...; intercepted 404 {detail:''} -> 'This report could not be read'"
+  },
+  {
+   "criterion": "Smoke: Checking list",
+   "name": "p23-checking-list-switch-chips-paging",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "list total 3,303 = API 3303; chips; paging pages 1-3, 75 ids no dups"
+  },
+  {
+   "criterion": "Smoke: Masters Items list search",
+   "name": "p7-masters-home-items-list",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "17 master cards in order; items 28 rows unique, cursor requests 2"
+  },
+  {
+   "criterion": "JRN-128/129 privacy + font scale",
+   "name": "p8-keypad-link-privacy-fontscale",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "storage {session:[device_key], local:[], cookie:''}; no code/PIN/token in storage or console. 1.3x emulated: only checking-types (horizontal chip scroller) overflows; no money on tiles; masters place line not measured. Needs a phone check"
+  },
+  {
+   "criterion": "Unlink + 451",
+   "name": "door-alive-451-hosts",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "intercepted /alive 451 after 60s -> Darshan shown, key kept"
+  },
+  {
+   "criterion": "Unlink + 451",
+   "name": "settings-unlink-no-yes",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "No keeps, Yes -> /phone/unlink 200 -> Darshan; the remaining keypad-linked phone b8c1f83a was unlinked by API (200); GET /api/owner-app-links phones = 0"
+  },
+  {
+   "criterion": "Smoke: Home header (legacy check)",
+   "name": "home-header-stories-grid",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "stale assertion 'missing Step One Test Co' on the 'home' innerText; header confirmed by p23-home-company-report and p8-keypad-link"
+  }
+ ],
+ "remaining_phones_linked": 0,
+ "website_sign_ins_used": 2
+}

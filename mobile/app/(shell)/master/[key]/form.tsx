@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOnline } from "@/src/checking/online";
 import { type Field, type MasterDef, type MastersAnswer, type Row, type Saved, ordered } from "@/src/masters/data";
 import { MasterField } from "@/src/masters/MasterField";
-import { held, CHANGED, GONE } from "@/src/masters/held";
+import { held, GONE, lineOf, staleOf } from "@/src/masters/held";
 import { askPlus } from "@/src/PlusSheet";
 import { freshKey, sendChange } from "@/src/save";
 import { useLoad } from "@/src/shell";
@@ -78,6 +78,7 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
   const [lines, setLines] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [unsent, setUnsent] = useState(false);
+  const [refused, setRefused] = useState(false);
 
   const set = (f: Field, v: unknown, picked?: { id: string; name: string }[]) => {
     setValues((was) => ({ ...was, [f.key]: v, ...(f.key === "category_id" && def.fields.some((x) => x.key === "category") ? { category: picked?.[0]?.name ?? null } : {}) }));
@@ -98,12 +99,13 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
     if (!(a.kind === "line" && a.dropped)) key.current = freshKey();
     if (a.kind === "line") {
       setUnsent(!!a.dropped);
-      setLines([a.line]);
+      setLines([lineOf(a)]);
       // 409: the row changed elsewhere → back to the list, which reads it again with its fresh stamp; 404: the list is read again.
-      if (a.line === CHANGED || a.line === GONE) held.stale = true;
+      if (staleOf(a)) held.stale = true;
       return;
     }
     setUnsent(false);
+    setRefused(!a.data.ok);
     if (!a.data.ok) return setLines(a.data.errors ?? []);
     held.stale = true;
     toast(a.data.message ?? "");
@@ -122,7 +124,7 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
         ) : null}
         <GlassCard testID="master-form-card" style={s.card}>
           {fields.map((f) => (
-            <MasterField key={f.key} master={def.key} field={f} value={values[f.key]} names={names} errors={errorsOf(f)} onChange={(v, picked) => set(f, v, picked)} />
+            <MasterField key={f.key} master={def.key} field={f} value={values[f.key]} names={names} errors={errorsOf(f)} missing={refused} onChange={(v, picked) => set(f, v, picked)} />
           ))}
         </GlassCard>
         {loose.length ? (

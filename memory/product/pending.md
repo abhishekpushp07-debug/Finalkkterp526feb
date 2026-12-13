@@ -35,3 +35,7 @@
 - T-1 Test rows left on ST7301 (website gives no delete): Items "TEST APP 0747", "TEST APP 0747b" (Band), "TEST APP 0744" (Chalu); bank account "TEST APP 0752" on party "TEST A1 2391ce".
 - D-10 Package name com.dharm.darshan (permanent on Play Store).
 - T-2 Tester rows on ST7301: Item "TEST E2E 0802" (and one bank account) — website gives no delete for them.
+- W-20 Category Kharch entry row opens `/roznamcha/ledger/<id>` → 404.
+- W-21 Wallet ledger and Staff ledger answer 400 on their own defaults (`/check` ok=false); the Checker gets 400 instead of 403 there.
+- S-1 Store screenshots in /app/mobile/store show "Step One Test Co" — retake on a demo company before any public listing.
+- S-2 Play policy: a listing must describe the app truthfully (hidden features can be refused). Recommended: release on Internal / Closed testing (invite-only) for the owner's people.

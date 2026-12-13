@@ -50,7 +50,7 @@ export function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: () => 
           <Txt v="caption" color={tint} lines={1}>
             {card.type}
           </Txt>
-          <Txt v="card" lines={1} testID={`${testID}-number`}>
+          <Txt v="card" lines={2} testID={`${testID}-number`}>
             {card.number ?? card.party ?? card.type}
           </Txt>
         </View>

@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 
 import { useOnline } from "@/src/checking/online";
 import { type MasterDef, type Row, type Saved, isOn, rowName } from "@/src/masters/data";
-import { CHANGED, GONE } from "@/src/masters/held";
+import { lineOf, staleOf } from "@/src/masters/held";
 import { freshKey, sendChange } from "@/src/save";
 import { radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
@@ -38,9 +38,9 @@ export function MasterDetail({ def, row, onChange, onBanks, onDone, onStale, onC
     if (a.kind === "gone") return;
     if (a.kind === "quiet") return setLine("Thodi der me dobara");
     if (a.kind === "line") {
-      if (a.line === CHANGED || a.line === GONE) return onStale(a.line);
+      if (staleOf(a)) return onStale(lineOf(a));
       setKey(a.dropped ? k : null);
-      return setLine(a.line);
+      return setLine(lineOf(a));
     }
     setKey(null);
     if (!a.data.ok) return setLine((a.data.errors ?? []).join(" · "));

@@ -36,7 +36,7 @@ function TileCard({ tile, tabs, testID }: { tile: Tile; tabs: boolean; testID: s
         </Txt>
         {tile.lock ? <Lock testID={`${testID}-lock`} size={13} color={colors.muted} /> : null}
       </View>
-      <Txt v="card" color={ink} style={s.value} testID={`${testID}-value`}>
+      <Txt v="card" color={ink} style={s.value} fit testID={`${testID}-value`}>
         {show(tile.value, tile.kind)}
       </Txt>
       {tile.sub ? (

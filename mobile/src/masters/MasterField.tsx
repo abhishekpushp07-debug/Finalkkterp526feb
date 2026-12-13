@@ -14,13 +14,13 @@ import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Toggle } from "@/src/ui/Toggle";
 import { Txt } from "@/src/ui/Txt";
 
-type Props = { master: string; field: Field; value: unknown; names: Record<string, string>; errors: string[]; onChange: (v: unknown, picked?: Choice[]) => void };
+type Props = { master: string; field: Field; value: unknown; names: Record<string, string>; errors: string[]; missing?: boolean; onChange: (v: unknown, picked?: Choice[]) => void };
 
 const isDate = (f: Field) => /(_date|_at)$/.test(f.key);
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 /** One master form field, its input chosen by the field's kind; list-backed fields open the Picker (REQ-179, REQ-180). */
-export function MasterField({ master, field, value, names, errors, onChange }: Props) {
+export function MasterField({ master, field, value, names, errors, missing, onChange }: Props) {
   const { colors } = useTheme();
   const [focus, setFocus] = useState(false);
   const src = sourceOf(master, field.key);
@@ -36,7 +36,10 @@ export function MasterField({ master, field, value, names, errors, onChange }: P
       ) : null}
     </View>
   );
-  const glow = focus ? { borderColor: colors.teal, boxShadow: `0 0 0 3px ${colors.bubbleGlow}` } : { borderColor: colors.borderStrong };
+  // After a refusal, an empty required box gets a soft rose rim so the owner sees which one is missing (no rule of our own).
+  const empty = value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
+  const rose = missing && field.required && empty ? { borderColor: colors.roseInk, boxShadow: `0 0 0 3px ${colors.roseGlass}` } : null;
+  const glow = focus ? { borderColor: colors.teal, boxShadow: `0 0 0 3px ${colors.bubbleGlow}` } : (rose ?? { borderColor: colors.borderStrong });
   const under = errors.length ? (
     <Txt v="caption" color={colors.roseInk} testID={`${test}-error`}>
       {errors.join(" · ")}
@@ -93,7 +96,7 @@ export function MasterField({ master, field, value, names, errors, onChange }: P
     return (
       <View style={s.row}>
         {head}
-        <View style={[s.box, s.pick, { backgroundColor: colors.surfaceTertiary }, value ? { borderColor: colors.bubbleRim } : { borderColor: colors.borderStrong }]}>
+        <View style={[s.box, s.pick, { backgroundColor: colors.surfaceTertiary }, value ? { borderColor: colors.bubbleRim } : (rose ?? { borderColor: colors.borderStrong })]}>
           <Press testID={test} onPress={open} style={s.tap}>
             <Txt v="label" lines={1} style={s.grow} muted={!shown}>
               {shown || "Chuniye"}

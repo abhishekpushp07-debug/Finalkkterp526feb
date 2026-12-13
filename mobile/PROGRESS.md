@@ -146,3 +146,21 @@ Decisions noted: the big total is `/checking?limit=1` (badge and Home strip); th
 | 18-20 | "Pehle chahiye: …" from `need`; 451 → Darshan, form + key forgotten; liquid-glass look, teal focus glow, glossy pill Save, rose glass confirm | — | DONE |
 | 21 | Live self-check (Owner / Checker / Site Supervisor, ST7301, TEST APP rows) | testing agent iteration_452 + own check | DONE: 16/17 pass; JRN-116 partly, because the Supervisor has no link right. The fix (a new key after any answer) was rechecked live. |
 | — | Root's pocket: a book not made in this session answering 404 → its line + Prepare again opens the book maker (default sections) | `app/(shell)/book/[id]/index.tsx` | DONE |
+
+# Phase 8: Speed, size, identity, self-check, Play Store hand-over
+
+| # | Pocket | Where | Status |
+|---|---|---|---|
+| 1 | D-11 release switch: `__DEV__` → `EXPO_PUBLIC_API_BASE` (preview), release → `https://sitepe.app/api/owner-app/v1` only | `src/door.ts`, `scripts/release_check.sh` | DONE: the release bundle (`expo export --platform android`) has the Live base and not the preview host; the web preview still reads the preview. Live `/version` answers 401 (reachable); no sign-in on Live |
+| 2 | Identity: package `com.dharm.darshan`, versionCode 1, name धर्म, icon / adaptive / new themed monochrome icon, splash | `app.json`, `assets/images/monochrome-icon.png` | DONE |
+| 3-4 | Size: removed unused packages (react-query, date-fns, dayjs, webview, web-browser, symbols, haptics, dotenv) and the unused `query-client.ts`. Release JS 5.5 MB (before bytecode), assets 5.3 MB | `package.json` | DONE: estimated AAB download about 20 MB per phone (universal APK about 30 MB) |
+| 5-9 | Speed: PIN → Home median 809 ms on web (5 trials; skeleton first at about 0.5 s); lists are FlashList; real blur only on Android 12+; one request at a time for polling | — | DONE (the cold-start figure needs a real phone; it is in HANDOVER.md) |
+| 10 | Permissions: Internet only; camera / mic / location / contacts / storage / overlay / vibrate blocked | `app.json` | DONE |
+| 11 | Accessibility: no icon-only button without a label (runtime audit: 0 on 7 screens). At 1.3× text, checking numbers and master places wrap to 2 lines and tile money shrinks to fit | `EntryCard.tsx`, `masters.tsx`, `Tiles.tsx`, `Txt.tsx` | DONE |
+| 12 | Privacy: storage = device_key + theme only; no figures / PIN / code / token in logs (error boundary and storage warnings only in `__DEV__`); no analytics or crash SDK | `error-boundary.tsx`, `storage-base.ts` | DONE |
+| 13-14 | Offline lines + Try again; Darshan opens offline; error paths 400 / 403 / 404 / 405 / 409 / 423 / 429 / 451 / 503 each give a line. A refusal with no detail now says "This report could not be read" | `src/door.ts` | DONE |
+| 15 | Per-page self-check of all 100 guide pages | `SELF-CHECK.md`, `self-check/` | DONE: 819 PASS · 123 FAIL (all explained or website items) · 254 N/A |
+| 16-18 | Store listing, privacy statement, Data safety answers, 20 store screenshots (Light + Dark, 1080×1920) | `STORE.md`, `store/` | DONE |
+| 19 | Owner hand-over note | `HANDOVER.md` | DONE |
+| — | Root's pockets: (1) masters form marks empty required boxes with a rose rim after an `ok:false`; (2) after a change, a 409 or Back, the masters list drops its old rows so no action can use a stale stamp | `MasterField.tsx`, `master/[key]/form.tsx`, `master/[key]/index.tsx` | DONE |
+| — | Root's last pocket: on masters, ANY 409 (any detail, even none) marks the list stale and re-reads the row; a masters refusal with no detail says "This change could not be saved". Refusals carry their status + raw detail from the door (additive) | `src/masters/held.ts`, `MasterDetail.tsx`, `master/[key]/form.tsx`, `master/[key]/banks.tsx`, `src/door.ts` | DONE: checked on Expo web with intercepted empty 409 / 400 (no real write) |

@@ -85,6 +85,9 @@ function List({ def }: { def: MasterDef }) {
     useCallback(() => {
       if (!held.stale) return;
       held.stale = false;
+      // The old rows (old stamps) go away at once, so no action can start from a stale stamp while the list is read again.
+      setOpen(null);
+      setGot((g) => ({ ...g, rows: [], next: null, busy: true }));
       setRound((n) => n + 1);
     }, []),
   );
@@ -188,11 +191,14 @@ function List({ def }: { def: MasterDef }) {
             toast(line);
             reopen.current = open.id;
             setOpen(null);
+            setGot((g) => ({ ...g, rows: [], next: null, busy: true }));
             setRound((n) => n + 1);
           }}
           onDone={(message) => {
             setOpen(null);
             toast(message);
+            // The change gave the row a new stamp: the old rows go until the list is read again.
+            setGot((g) => ({ ...g, rows: [], next: null, busy: true }));
             setRound((n) => n + 1);
           }}
         />

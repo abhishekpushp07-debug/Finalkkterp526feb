@@ -32,7 +32,7 @@ export default function Masters() {
             </View>
             <View style={s.grow}>
               <Txt v="card">{m.name}</Txt>
-              <Txt v="caption" muted lines={1}>
+              <Txt v="caption" muted lines={2}>
                 {m.website_place}
               </Txt>
             </View>

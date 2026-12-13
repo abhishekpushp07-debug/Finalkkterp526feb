@@ -20,17 +20,21 @@ type Props = {
   color?: string;
   muted?: boolean;
   lines?: number;
+  /** One line that shrinks to fit (money in tiles at large font sizes never breaks mid-number). */
+  fit?: boolean;
   style?: StyleProp<TextStyle>;
   testID?: string;
   children: ReactNode;
 };
 
-export function Txt({ v = "body", color, muted, lines, style, testID, children }: Props) {
+export function Txt({ v = "body", color, muted, lines, fit, style, testID, children }: Props) {
   const { colors } = useTheme();
   return (
     <Text
       testID={testID}
-      numberOfLines={lines}
+      numberOfLines={fit ? 1 : lines}
+      adjustsFontSizeToFit={fit}
+      minimumFontScale={fit ? 0.6 : undefined}
       style={[VARIANTS[v], { color: color ?? (muted ? colors.muted : colors.onSurface), fontVariant: ["tabular-nums"] }, style]}
     >
       {children}
