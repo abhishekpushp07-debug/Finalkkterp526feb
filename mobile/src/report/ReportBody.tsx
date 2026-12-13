@@ -15,6 +15,7 @@ import { LiquidTabs } from "@/src/ui/Bubble";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { useKeptPlace } from "@/src/ui/keptPlace";
+import { Bone } from "@/src/ui/Shimmer";
 import { Txt } from "@/src/ui/Txt";
 
 type Drawn = Exclude<Block["type"], "table">;
@@ -39,7 +40,7 @@ type Item =
   | { t: "top"; id: string }
   | { t: "block"; id: string; block: Extract<Block, { type: Drawn }> }
   | { t: "thead"; id: string; table: TableBlock; at: number | null }
-  | { t: "row"; id: string; table: TableBlock; row: Row }
+  | { t: "row"; id: string; table: TableBlock; row: Row; alt: boolean }
   | { t: "total"; id: string; table: TableBlock; row: Row }
   | { t: "tfoot"; id: string; table: TableBlock; at: number | null }
   | { t: "entities"; id: string }
@@ -52,7 +53,7 @@ function flatten(blocks: Block[], prefix: string, pageable: boolean, flipped: Se
       const rows = flipped.has(id) ? [...b.rows].reverse() : b.rows;
       return [
         { t: "thead", id, table: b, at: pageable ? i : null },
-        ...rows.map((row, r): Item => ({ t: "row", id: `${id}-r${r}`, table: b, row })),
+        ...rows.map((row, r): Item => ({ t: "row", id: `${id}-r${r}`, table: b, row, alt: r % 2 === 1 })),
         ...(b.total ? [{ t: "total", id: `${id}-total`, table: b, row: b.total } as Item] : []),
         { t: "tfoot", id: `${id}-foot`, table: b, at: pageable ? i : null },
       ];
@@ -127,7 +128,7 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
           />
         );
       case "row":
-        return <RowCard table={item.table} row={item.row} testID={`row-${item.id}`} />;
+        return <RowCard table={item.table} row={item.row} alt={item.alt} testID={`row-${item.id}`} />;
       case "total":
         return <RowCard table={item.table} row={item.row} testID={`total-${item.id}`} total />;
       case "tfoot":
@@ -182,19 +183,23 @@ function Top({ answer, state, header, embedded, again, filters }: { answer: Repo
                 {answer.title || answer.report.name}
               </Txt>
               {answer.applied.period ? (
-                <Txt v="small" muted testID="report-period">
+                <Txt v="small" muted testID="report-period" style={s.period}>
                   {answer.applied.period.text}
                 </Txt>
               ) : null}
             </>
           ) : null}
           {answer?.tagline && !RAW_PERIOD.test(answer.tagline) ? (
-            <Txt v="small" muted testID="report-tagline">
+            <Txt v="small" muted testID="report-tagline" style={embedded && answer ? s.tagline : undefined}>
               {answer.tagline}
             </Txt>
           ) : null}
         </View>
-        {filters.shown ? <FilterPill testID="report-filters" count={filters.count} onPress={() => filters.open(state.kind === "line" ? filters.refusedAt : undefined)} /> : null}
+        {filters.shown ? (
+          <View style={embedded && answer ? s.pillOnTitle : undefined}>
+            <FilterPill testID="report-filters" count={filters.count} onPress={() => filters.open(state.kind === "line" ? filters.refusedAt : undefined)} />
+          </View>
+        ) : null}
       </View>
       {answer && answer.applied.filters.length > 0 ? (
         <View style={s.bleed}>
@@ -234,16 +239,15 @@ function Entities({ label, entities, value, onChange, picked }: { label: string;
 }
 
 function Skeleton() {
-  const { colors } = useTheme();
   return (
     <View style={s.top} testID="report-skeleton">
-      <View style={[s.bone, s.big, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]} />
+      <Bone style={[s.bone, s.big]} />
       <View style={s.pair}>
-        <View style={[s.bone, s.flex, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]} />
-        <View style={[s.bone, s.flex, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]} />
+        <Bone style={[s.bone, s.flex]} />
+        <Bone style={[s.bone, s.flex]} />
       </View>
-      <View style={[s.bone, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]} />
-      <View style={[s.bone, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]} />
+      <Bone style={s.bone} />
+      <Bone style={s.bone} />
     </View>
   );
 }
@@ -251,13 +255,17 @@ function Skeleton() {
 const s = StyleSheet.create({
   gap: { height: space.sm },
   top: { gap: space.sm },
-  topRow: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
+  // Header rhythm 8 / 4 / 12: 8 above the title, 4 to the period and tagline, 12 below; the pill sits on the title's line.
+  topRow: { flexDirection: "row", alignItems: "flex-start", gap: space.sm, paddingTop: space.sm, paddingBottom: space.xs },
+  period: { marginTop: space.xs },
+  tagline: { marginTop: space.xs },
+  pillOnTitle: { marginTop: -5 },
   grow: { flex: 1 },
   bleed: { marginHorizontal: -space.lg },
   chips: { height: 44, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   chip: { height: 32, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },
   foot: { gap: space.md, marginTop: space.md },
-  bone: { height: 64, borderRadius: radius.md, borderWidth: 1 },
+  bone: { height: 64 },
   big: { height: 104 },
   pair: { flexDirection: "row", gap: space.sm },
   flex: { flex: 1 },

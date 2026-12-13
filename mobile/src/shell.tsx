@@ -14,13 +14,15 @@ export function useLoad<T>(path: string): [Load<T>, () => void] {
   const [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
-    void call<T>(path).then((a) => {
+    const stop = new AbortController();
+    void call<T>(path, undefined, undefined, undefined, { signal: stop.signal }).then((a) => {
       if (!live || a.kind === "gone") return;
       if (a.kind === "quiet") return setState((s) => (s.kind === "ok" ? { ...s, busy: false } : s));
       setState(a.kind === "ok" ? { kind: "ok", data: a.data, busy: false } : a.again ? { kind: "line", line: a.line } : { kind: "refused", line: a.line });
     });
     return () => {
       live = false;
+      stop.abort();
     };
   }, [path, round]);
   const again = useCallback(() => {

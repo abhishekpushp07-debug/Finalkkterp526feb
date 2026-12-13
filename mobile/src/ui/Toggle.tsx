@@ -3,7 +3,8 @@ import { useEffect } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 
-import { useTheme } from "@/src/theme";
+import { motion, useTheme } from "@/src/theme";
+import { Sheen } from "@/src/ui/Sheen";
 
 const W = 56;
 const H = 32;
@@ -16,8 +17,8 @@ export function Toggle({ on, onChange, testID, label }: { on: boolean; onChange:
   const stretch = useSharedValue(1);
   useEffect(() => {
     const to = on ? W - KNOB - 3 : 3;
-    x.set(still ? to : withSpring(to, { duration: 240, dampingRatio: 0.7 }));
-    if (!still) stretch.set(withSequence(withTiming(1.25, { duration: 90 }), withSpring(1, { duration: 200, dampingRatio: 0.55 })));
+    x.set(still ? to : withSpring(to, motion.spring));
+    if (!still) stretch.set(withSequence(withTiming(1.22, { duration: motion.fast }), withSpring(1, motion.spring)));
   }, [on, still, x, stretch]);
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scaleX: stretch.value }] }));
   return (
@@ -28,10 +29,13 @@ export function Toggle({ on, onChange, testID, label }: { on: boolean; onChange:
       accessibilityLabel={label}
       accessibilityState={{ checked: on }}
       onPress={() => onChange(!on)}
-      style={[s.track, { borderColor: on ? colors.rim : colors.borderStrong, backgroundColor: on ? colors.teal : colors.border }]}
+      style={[s.track, { borderColor: on ? colors.rim : colors.borderStrong, backgroundColor: on ? colors.teal : colors.track, boxShadow: colors.trackShade }]}
     >
-      {on ? <LinearGradient colors={[colors.bubbleSheenA, colors.bubbleSheenB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, s.round]} /> : null}
-      <Animated.View style={[s.knob, { backgroundColor: colors.knob, borderColor: colors.bubbleRim, boxShadow: `0 0 12px ${colors.bubbleGlow}, 0 2px 6px rgba(15,39,51,0.18)` }, knob]} />
+      {on ? <LinearGradient colors={[colors.teal, colors.sky]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, s.round]} /> : null}
+      <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.7 }} style={[StyleSheet.absoluteFill, s.round]} />
+      <Animated.View style={[s.knob, { backgroundColor: colors.knob, borderColor: colors.bubbleRim, boxShadow: `0 0 12px ${colors.bubbleGlow}, 0 2px 6px rgba(15,39,51,0.18)` }, knob]}>
+        <Sheen size={KNOB - 2} />
+      </Animated.View>
     </Pressable>
   );
 }
@@ -39,5 +43,5 @@ export function Toggle({ on, onChange, testID, label }: { on: boolean; onChange:
 const s = StyleSheet.create({
   track: { width: W, height: H, borderRadius: H / 2, borderWidth: 1, justifyContent: "center" },
   round: { borderRadius: H / 2 },
-  knob: { position: "absolute", width: KNOB, height: KNOB, borderRadius: KNOB / 2, borderWidth: 1 },
+  knob: { position: "absolute", width: KNOB, height: KNOB, borderRadius: KNOB / 2, borderWidth: 1, overflow: "hidden" },
 });

@@ -44,7 +44,14 @@ export default function PartyBanks() {
   const [lines, setLines] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
-  const save = async () => {
+  // Double-tap guard (REQ-217): a second tap while the first is still sending does nothing.
+  const sending = useRef(false);
+  const save = () => {
+    if (sending.current) return;
+    sending.current = true;
+    void saveOnce().finally(() => (sending.current = false));
+  };
+  const saveOnce = async () => {
     if (busy || !online) return;
     setBusy(true);
     setLines([]);

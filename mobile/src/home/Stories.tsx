@@ -14,7 +14,7 @@ export function Stories({ catalog }: { catalog: Catalog }) {
     <View style={s.bleed}>
       <ScrollView testID="stories-row" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
         {shownStories(catalog).map(({ story }) => (
-          <StoryRing key={story.key} testID={`story-${story.key}`} name={story.name} icon={story.icon} viewed={viewed.has(story.key)} onPress={() => router.push(`/story/${story.key}`)} />
+          <StoryRing key={story.key} testID={`story-${story.key}`} name={story.name} icon={story.icon} tone={story.tone} viewed={viewed.has(story.key)} onPress={() => router.push(`/story/${story.key}`)} />
         ))}
       </ScrollView>
     </View>
@@ -23,5 +23,5 @@ export function Stories({ catalog }: { catalog: Catalog }) {
 
 const s = StyleSheet.create({
   bleed: { marginHorizontal: -space.lg },
-  row: { paddingHorizontal: space.lg, gap: space.xs },
+  row: { paddingHorizontal: space.lg, gap: space.xs, paddingVertical: space.xs },
 });

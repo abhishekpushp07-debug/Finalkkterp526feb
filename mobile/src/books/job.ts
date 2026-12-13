@@ -28,7 +28,7 @@ export function useJob(id: string) {
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const ask = async () => {
-      const a = await call<BookJob>(`/universal/books/${id}`);
+      const a = await call<BookJob>(`/universal/books/${id}`, undefined, undefined, undefined, { timeout: 10_000 });
       if (!live) return;
       if (a.kind === "ok") {
         const job = a.data;

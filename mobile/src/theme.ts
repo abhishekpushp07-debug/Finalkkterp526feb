@@ -75,6 +75,16 @@ const light = {
   amberGlass: "rgba(232,170,60,0.13)",
   amberRim: "rgba(232,170,60,0.4)",
   ringTrack: "rgba(15,39,51,0.08)",
+  track: "rgba(15,39,51,0.055)",
+  trackRim: "rgba(15,39,51,0.09)",
+  trackShade: "inset 0 1px 3px rgba(15,39,51,0.10)",
+  shimmer: "rgba(59,184,172,0.16)",
+  ink: "#0F2733",
+  wordA: "#0E4A52",
+  wordB: "#1F6EA3",
+  gapRing: "#FFFFFF",
+  gloss: "rgba(255,255,255,0.85)",
+  toneBase: "rgba(255,255,255,0.88)",
 };
 
 export type ThemeColors = typeof light;
@@ -112,11 +122,11 @@ const dark: ThemeColors = {
   borderStrong: "rgba(255,255,255,0.18)",
   divider: "rgba(255,255,255,0.07)",
 
-  meshTeal: "#0C2C33",
-  meshSky: "#0D2342",
+  meshTeal: "#0B3036",
+  meshSky: "#0C2747",
   meshBlush: "#241427",
-  rim: "rgba(255,255,255,0.14)",
-  rimSoft: "rgba(255,255,255,0.07)",
+  rim: "rgba(255,255,255,0.08)",
+  rimSoft: "rgba(255,255,255,0.06)",
   bar: "rgba(8,20,36,0.74)",
   sheet: "rgba(10,24,42,0.92)",
   scrim: "rgba(0,0,0,0.45)",
@@ -148,6 +158,16 @@ const dark: ThemeColors = {
   amberGlass: "rgba(242,196,107,0.12)",
   amberRim: "rgba(242,196,107,0.34)",
   ringTrack: "rgba(255,255,255,0.12)",
+  track: "rgba(255,255,255,0.05)",
+  trackRim: "rgba(255,255,255,0.08)",
+  trackShade: "inset 0 1px 3px rgba(0,0,0,0.35)",
+  shimmer: "rgba(95,211,198,0.12)",
+  ink: "#071423",
+  wordA: "#A8EDE4",
+  wordB: "#B5DCFA",
+  gapRing: "#071423",
+  gloss: "rgba(255,255,255,0.2)",
+  toneBase: "rgba(255,255,255,0.03)",
 };
 
 export const tones: Record<ColorScheme, Record<Tone, string>> = {
@@ -159,7 +179,8 @@ export const themes: Record<ColorScheme, ThemeColors> = { light, dark };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 18, lg: 24, pill: 999 } as const;
-export const motion = { fast: 150, base: 200, slow: 250, press: 0.97 } as const;
+/** One spring everywhere (damping 18, stiffness 220); timings stay within 150–250 ms. */
+export const motion = { fast: 150, base: 200, slow: 250, press: 0.97, spring: { damping: 18, stiffness: 220 } } as const;
 
 type Weight = "Regular" | "Medium" | "SemiBold" | "Bold";
 export const fontFiles = {

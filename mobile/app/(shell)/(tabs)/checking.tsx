@@ -14,18 +14,19 @@ import { call } from "@/src/door";
 import type { Params, ReportAnswer } from "@/src/report/types";
 import { query } from "@/src/report/useReport";
 import { EntrySheet } from "@/src/checking/EntrySheet";
-import type { Card, View as Which } from "@/src/checking/types";
+import type { Card, View as Which, Waiting } from "@/src/checking/types";
 import { useWaiting } from "@/src/checking/useWaiting";
 import { indian } from "@/src/format";
-import { useShell } from "@/src/shell";
+import { useLoad, useShell } from "@/src/shell";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { LiquidTabs, Segmented } from "@/src/ui/Bubble";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
-import { GlassCard } from "@/src/ui/Glass";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Press } from "@/src/ui/Press";
+import { Empty } from "@/src/ui/Empty";
 import { Problem } from "@/src/ui/Problem";
+import { Bone } from "@/src/ui/Shimmer";
 import { Txt } from "@/src/ui/Txt";
 
 const VIEWS: { key: Which; label: string; empty: string }[] = [
@@ -56,6 +57,12 @@ export default function Checking() {
     return () => clearTimeout(t);
   }, [text]);
   const list = useWaiting(view, type, search, query(extra));
+  // D-14: each view's own count, read from its own answer (same panel filters); the Home strip keeps its own count.
+  const panelAsk = query(extra);
+  const [pendingCount, recountPending] = useLoad<Waiting>(`/checking?page=1&limit=1&status=unchecked${panelAsk ? `&${panelAsk}` : ""}`);
+  const [secondCount, recountSecond] = useLoad<Waiting>(`/checking?page=1&limit=1&status=flagged${panelAsk ? `&${panelAsk}` : ""}`);
+  const counts =
+    pendingCount.kind === "ok" && secondCount.kind === "ok" ? `${VIEWS[0].label} ${indian(pendingCount.data.total)} · ${VIEWS[1].label} ${indian(secondCount.data.total)}` : null;
   const listRef = useRef<FlashListRef<Card>>(null);
   useEffect(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
@@ -69,6 +76,8 @@ export default function Checking() {
   const refresh = () => {
     list.refresh();
     recount();
+    recountPending();
+    recountSecond();
   };
   const filter = () =>
     showOverlay(
@@ -97,7 +106,7 @@ export default function Checking() {
           style={[StyleSheet.absoluteFill, s.round]}
         />
         <LinearGradient colors={["transparent", colors.bubbleSheenA, colors.bubbleSheenB]} start={{ x: 0.2, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, s.round]} />
-        <View style={[s.gloss, { backgroundColor: colors.rimSoft }]} />
+        <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.6 }} style={[StyleSheet.absoluteFill, s.round]} />
         <Txt v="small" muted>
           Checking me baaki
         </Txt>
@@ -107,6 +116,11 @@ export default function Checking() {
         <Txt v="label" color={colors.onSurfaceSecondary} testID="checking-view-label">
           {shown.label}
         </Txt>
+        {counts ? (
+          <Txt v="caption" color={colors.onSurfaceSecondary} testID="checking-counts">
+            {counts}
+          </Txt>
+        ) : null}
       </View>
       <View style={s.searchRow}>
       <View style={[s.search, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
@@ -165,17 +179,13 @@ export default function Checking() {
             got === null ? (
               <View style={s.bones}>
                 {[0, 1, 2].map((i) => (
-                  <GlassCard key={i} style={s.bone} />
+                  <Bone key={i} style={s.bone} />
                 ))}
               </View>
             ) : got.kind === "line" ? (
               <Problem testID="checking-error" line={got.line} onAgain={refresh} />
             ) : (
-              <GlassCard testID="checking-empty" style={s.empty}>
-                <Txt v="label" muted>
-                  {shown.empty}
-                </Txt>
-              </GlassCard>
+              <Empty testID="checking-empty" line={shown.empty} />
             )
           }
           ListFooterComponent={
@@ -222,13 +232,11 @@ const s = StyleSheet.create({
   header: { gap: space.md, paddingBottom: space.md },
   hero: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: 2, overflow: "hidden", minHeight: 112 },
   round: { borderRadius: radius.lg },
-  gloss: { position: "absolute", top: 3, left: 14, right: 14, height: 30, borderRadius: 15, opacity: 0.55 },
   searchRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   search: { flex: 1, height: 46, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   input: { flex: 1, height: 46, fontSize: 14, outlineWidth: 0 },
   gap: { height: space.md },
   bones: { gap: space.md },
   bone: { height: 128 },
-  empty: { padding: space.xl, alignItems: "center" },
   more: { marginTop: space.md },
 });

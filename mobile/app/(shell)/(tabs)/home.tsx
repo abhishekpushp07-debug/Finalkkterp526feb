@@ -12,8 +12,8 @@ import { useShell } from "@/src/shell";
 import { radius, space } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { Frame } from "@/src/ui/Frame";
-import { GlassCard } from "@/src/ui/Glass";
 import { Problem } from "@/src/ui/Problem";
+import { Bone } from "@/src/ui/Shimmer";
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -45,16 +45,16 @@ function Skeleton() {
     <View testID="home-skeleton" style={s.gap}>
       <View style={s.row}>
         {[0, 1, 2, 3, 4].map((i) => (
-          <GlassCard key={i} style={s.story} />
+          <Bone key={i} style={s.story} />
         ))}
       </View>
       <View style={s.row}>
-        <GlassCard style={s.tile} />
-        <GlassCard style={s.tile} />
+        <Bone style={s.tile} />
+        <Bone style={s.tile} />
       </View>
       <View style={s.row}>
-        <GlassCard style={s.tile} />
-        <GlassCard style={s.tile} />
+        <Bone style={s.tile} />
+        <Bone style={s.tile} />
       </View>
     </View>
   );
@@ -63,6 +63,6 @@ function Skeleton() {
 const s = StyleSheet.create({
   gap: { gap: space.md },
   row: { flexDirection: "row", gap: space.md },
-  story: { width: 60, height: 60, borderRadius: radius.pill },
-  tile: { flex: 1, height: 112 },
+  story: { width: 64, height: 64, borderRadius: radius.pill },
+  tile: { flex: 1, height: 100 },
 });

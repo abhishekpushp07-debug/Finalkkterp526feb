@@ -16,7 +16,7 @@ export type Answer<T> =
   | { kind: "quiet" };
 
 type Shut = { kind: "gone" } | { kind: "quiet" } | { kind: "line"; line: string; again: boolean };
-type Rule = (detail: string, res: Response, address: string) => Shut | "retry" | Promise<Shut>;
+type Rule = (detail: string, res: Response, address: string) => Shut | "retry" | "wait" | Promise<Shut>;
 
 let session: Session | null = null;
 const listeners = new Set<() => void>();
@@ -48,12 +48,22 @@ const RULES: Record<number, Rule> = {
   429: (detail, res, address) => {
     // Prepare a Universal book: 429 = two books are already being made (pipeline §9.4): its line, and the owner may try again.
     if (address === "/universal/books") return { kind: "line", line: detail || "Two books are being made. Try again in a moment.", again: true };
-    waitUntil.set(address, Date.now() + Number(res.headers.get("Retry-After") ?? 60) * 1000);
+    const wait = Number(res.headers.get("Retry-After") ?? 60);
+    // A short wait is waited silently and the call continues; a long one keeps this address quiet until then.
+    if (wait <= SILENT_WAIT_S) return "wait";
+    waitUntil.set(address, Date.now() + wait * 1000);
     return { kind: "quiet" };
   },
   451: () => (closeSession(), GONE),
-  503: (detail) => ({ kind: "line", line: detail || "Thodi der me dobara", again: true }),
+  // Maintenance: retried after 2 s, 4 s and 8 s, then one calm line with Try again (REQ-219).
+  503: () => "retry",
 };
+
+const SILENT_WAIT_S = 30;
+const QUIET: Answer<never> = { kind: "quiet" };
+// REQ-213: report / list reads 20 s, saves 25 s; a job poll passes its own 10 s.
+const READ_MS = 20_000;
+const SAVE_MS = 25_000;
 
 const fallback = (status: number, detail: string): Shut =>
   // A refusal with no detail (e.g. a bare 404 / 405) still gets a line, never an empty card.
@@ -63,29 +73,71 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const json = (res: Response) => res.json();
 
-type Extra = { headers?: Record<string, string>; timeout?: number; method?: "PUT" | "DELETE" };
+/** `signal`: the caller's own stop (a newer request for the same screen aborts the older one, REQ-214). */
+type Extra = { headers?: Record<string, string>; timeout?: number; method?: "PUT" | "DELETE"; signal?: AbortSignal };
 
-export async function call<T>(path: string, body?: object, read: (res: Response) => Promise<unknown> = json, tries = 3, extra: Extra = {}): Promise<Answer<T>> {
+type Flying = { answer: Promise<Answer<unknown>>; users: number; stop: AbortController };
+const flying = new Map<string, Flying>();
+
+/** Identical plain GETs started at the same time share one request (REQ-215); the shared one is aborted only when every caller has let go. */
+export function call<T>(path: string, body?: object, read: (res: Response) => Promise<unknown> = json, tries = 3, extra: Extra = {}): Promise<Answer<T>> {
+  if (body || extra.method || extra.headers || read !== json) return send<T>(path, body, read, tries, extra);
+  const key = `${session?.token ?? ""} ${tries} ${extra.timeout ?? ""} ${path}`;
+  let shared = flying.get(key);
+  if (!shared) {
+    const stop = new AbortController();
+    const made: Flying = { answer: send<unknown>(path, undefined, json, tries, { timeout: extra.timeout, signal: stop.signal }), users: 0, stop };
+    void made.answer.finally(() => flying.get(key) === made && flying.delete(key));
+    flying.set(key, made);
+    shared = made;
+  }
+  const one = shared;
+  one.users += 1;
+  const mine = extra.signal;
+  if (!mine) return one.answer as Promise<Answer<T>>;
+  return new Promise((done) => {
+    const leave = () => {
+      one.users -= 1;
+      if (one.users <= 0) one.stop.abort();
+      done(QUIET);
+    };
+    if (mine.aborted) return leave();
+    mine.addEventListener("abort", leave, { once: true });
+    void one.answer.then((a) => {
+      mine.removeEventListener("abort", leave);
+      done(a as Answer<T>);
+    });
+  });
+}
+
+async function send<T>(path: string, body: object | undefined, read: (res: Response) => Promise<unknown>, tries: number, extra: Extra): Promise<Answer<T>> {
   const address = path.split("?")[0];
-  if ((waitUntil.get(address) ?? 0) > Date.now()) return { kind: "quiet" };
+  if ((waitUntil.get(address) ?? 0) > Date.now()) return QUIET;
+  if (extra.signal?.aborted) return QUIET;
   const headers: Record<string, string> = { ...(body ? { "Content-Type": "application/json" } : {}), ...extra.headers };
   if (session) headers.Authorization = `Bearer ${session.token}`;
   const stop = new AbortController();
-  const timer = extra.timeout ? setTimeout(() => stop.abort(), extra.timeout) : undefined;
+  const drop = () => stop.abort();
+  extra.signal?.addEventListener("abort", drop, { once: true });
+  const timer = setTimeout(drop, extra.timeout ?? (body || extra.method ? SAVE_MS : READ_MS));
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, { method: extra.method ?? (body ? "POST" : "GET"), headers, body: body && JSON.stringify(body), cache: "no-store", signal: stop.signal });
+    if (res.ok) return { kind: "ok", data: (await read(res)) as T };
   } catch {
+    // Aborted by the caller: nothing to draw. No answer or too slow: the offline line (a save resends with the same key).
+    if (extra.signal?.aborted) return QUIET;
     return { kind: "line", line: "Internet nahi hai", again: true, dropped: true };
   } finally {
     clearTimeout(timer);
+    extra.signal?.removeEventListener("abort", drop);
   }
-  if (res.ok) return { kind: "ok", data: (await read(res)) as T };
   const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? "");
   const out = await (RULES[res.status] ?? ((d: string) => fallback(res.status, d)))(detail, res, address);
   // A refusal also carries its HTTP status and the raw detail, for screens with their own words (masters: any 409, an empty detail).
-  if (out !== "retry") return out.kind === "line" ? { ...out, status: res.status, detail } : out;
-  if (tries === 0) return { kind: "line", line: "Thodi der me dobara", again: true };
-  await pause(2000);
-  return call<T>(path, body, read, tries - 1, extra);
+  if (out !== "retry" && out !== "wait") return out.kind === "line" ? { ...out, status: res.status, detail } : out;
+  if (tries === 0) return out === "wait" ? QUIET : { kind: "line", line: (res.status === 503 && detail) || "Thodi der me dobara", again: true, status: res.status, detail };
+  await pause(out === "wait" ? Number(res.headers.get("Retry-After") ?? 1) * 1000 : res.status === 503 ? 2000 * 2 ** (3 - tries) : 2000);
+  if (extra.signal?.aborted) return QUIET;
+  return send<T>(path, body, read, tries - 1, extra);
 }

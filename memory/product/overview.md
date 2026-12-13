@@ -67,8 +67,11 @@ Current release = Guide Phase 0 (all reports & books) + Guide Phase 1 (masters).
 7. Phase 7 — Masters (Guide Phase 1) + "+" quick-add + Profile → Masters → F-11, F-12, F-25
 8. Phase 8 — Speed, size, icon, per-page self-check, Play Store build hand-over → F-28, F-29, F-30, F-31
 
-Roadmap after the owner Accepts (each phase ≤ 25 pockets, written when it starts):
-9–10 Create foundation (13 entry forms, Jaanch → Save, save key, photos, Drafts) · 11–16 Guide Phase 2 Challan & Bill + stock · 17–21 Guide Phase 3 Payment · 22–26 Guide Phase 4 Wallet · 27–31 Guide Phase 5 P2 · 32–37 Guide Phase 6 Government · 38–43 Guide Phase 7 Contract (Labour contractor) + Work Programme · 44–48 Guide Phase 8 Salary · 49 Company / staff sign-up · 50 Play Store pack + launch hardening.
+9. Phase 9 — Beauty & feel pass (every screen vs the owner's inspiration; motion, skeletons, Instagram-like header, liquid + sheet, Android back) → F-5, F-28
+10. Phase 10 — Hardening for real phones (slow 4G, stale-request cancel, token expiry mid-session, long sessions, hardware back, big lists) → F-3, F-26, F-28
+
+Roadmap after the owner Accepts Guide Phase 0 + 1 (each phase ≤ 25 pockets, written when it starts):
+11–12 Create foundation (13 entry forms, Jaanch → Save, save key, photos, Drafts) · 13–17 Guide Phase 2 Challan & Bill + stock · 18–22 Guide Phase 3 Payment · 23–27 Guide Phase 4 Wallet · 28–32 Guide Phase 5 P2 · 33–37 Guide Phase 6 Government · 38–43 Guide Phase 7 Contract (Labour contractor) + Work Programme · 44–48 Guide Phase 8 Salary · 49 Company / staff sign-up · 50 Play Store pack + launch hardening.
 
 ## UI/UX Rules
 - Beauty first, website numbers always. Owner inspiration: Apple "Liquid Glass" kit (pastel mesh, frosted cards, liquid toggles / segmented control where the selection is a glossy lens-bubble that slides with a spring, glowing multi-select chips, wheel date picker, rounded pill buttons).

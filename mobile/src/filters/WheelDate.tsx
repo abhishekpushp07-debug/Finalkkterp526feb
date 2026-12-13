@@ -5,6 +5,7 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { day } from "@/src/format";
 import { font, space, useTheme } from "@/src/theme";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
 import { Txt } from "@/src/ui/Txt";
@@ -78,8 +79,9 @@ export function WheelDate({ title, value, onDone, onClose, testID }: { title: st
           <LinearGradient pointerEvents="none" colors={[colors.sheet, "transparent"]} style={[s.fade, s.top]} />
           <LinearGradient pointerEvents="none" colors={["transparent", colors.sheet]} style={[s.fade, s.bottom]} />
         </View>
-        <Press testID={`${testID}-done`} onPress={() => onDone(iso)} style={[s.done, { backgroundColor: colors.brandPrimary }]}>
-          <Txt v="card" color={colors.onBrandPrimary}>
+        <Press testID={`${testID}-done`} onPress={() => onDone(iso)} style={[s.done, { borderColor: colors.rim }]}>
+          <LiquidFill round={25} />
+          <Txt v="card" color={colors.ink}>
             Done
           </Txt>
         </Press>
@@ -101,5 +103,5 @@ const s = StyleSheet.create({
   fade: { position: "absolute", left: 0, right: 0, height: ROW * 1.5 },
   top: { top: 0 },
   bottom: { bottom: 0 },
-  done: { height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center" },
+  done: { height: 50, borderRadius: 25, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
 });

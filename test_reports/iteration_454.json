@@ -1,0 +1,44 @@
+{
+  "summary": "Phase 9 Q-39 REAL-DATA Phase 1-8 regression on Expo web (390x844) against the PREVIEW owner API only (ST7301; Live not touched). One link per role (Owner, Checker, Site Supervisor); device_key reused across script runs by restoring sessionStorage. ~100 checks run. 0 behaviour failures. The first-pass FAILs were all test-script mistakes, and each was checked again: decision bar hidden because owner card 0 has can_decide=false (correct; Check -> confirm -> No was not run because no decidable card was in view); Bills chips always show 'Sites: Sab' (Reset+Apply re-reads /reports/register.bills with no sites and the badge clears); Bank Book required gate -> pick account -> renders; masters 'title/sub/none-line' testIDs. No decisions or master writes were made. Every phone was unlinked at the end (phones: []).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /checking/salary_slips/{id}/photos (website)", "issue": "Entry detail gives a photos path for salary slips, but calling it returns 400 'Photos cannot be attached to this kind of entry'. The app correctly hides the photo strip. It shows as a browser console 'Failed to load resource 400'. This is on the website side, not the app."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Current Status report", "issues": ["Tile label 'Total expense excl suppl…' is cut off in its tile (look only)"]},
+      {"screen": "+ sheet", "issues": ["'Bank Master (company …' label is cut off at 2 lines (look only)"]}
+    ],
+    "react_native_issues": []
+  },
+  "verified": {
+    "P1": "darshan photo + swipe, long-press keypad, keypad-back closes it, code + PIN 4643 -> Home; stories row, 7 grid tiles, books shelf; Checking strip 4,322 == /checking?limit=1 total; theme Light->Dark->Light (pixel check); unlink sheet opens, unlink-no keeps the user signed in",
+    "P2": "current-status: 31 tiles == server answer, and a direct GET with the same token gives the same values; footer row (Report check; files == server files []); tile drill -> current-status.entries renders, back works; All reports search 'bank'/'stock' opens reports; Bank Book required gate -> pick account -> renders",
+    "P3": "All Pending 3303 == GET /checking?status=unchecked; 33 type chips with counts; challans chip 166 == list total == API; entry sheet opens; decision bar shows only when can_decide && !read_only; 2nd Opinion 76 == API; search=TEST re-read, total matches",
+    "P4": "Bills filters: Sites picker -> Apply -> chip 'Sites: Lock Test Site' + badge 1 + re-read with sites=; Reset+Apply -> 'Sites: Sab', no badge, re-read without sites; Cancel closes; Checking filter panel rows + Cancel",
+    "P5": "story-wallet viewer; swipe -> p2; edge-left -> wallet; swipe-down closes; wallet and p2 rings show viewed; All reports group chip jump",
+    "P6": "Open book -> book maker 14 of 14 chapters, estimate 1,196 pages; monthly book outline 18 chapters",
+    "P7": "17 masters == GET /masters order (unit, item-category, service, item, party …) with 17/17 tone icons; Units list, search q=TEST, row detail with 9 fields; + sheet (tab-plus label 'Close' / ×) -> Units add form -> back, no POST",
+    "P8": "reports request aborted -> 'Internet nahi hai' + Try again; online again -> renders",
+    "Checker": "home shows the allowed stories only; Bills hub = Outstanding Payables only; Sites picker gives the refusal line (masters.site.view 403); checking totals == API; decision bar shown (can_decide true); masters none line; + sheet none line",
+    "Supervisor": "9 see-only masters == can.see, no add button; Bills 'not in your access'; Checking refusal line (403); 2 employee-tracking reports render; story viewer opens and closes"
+  },
+  "test_report_links": ["/tmp/p9r/common.py", "/tmp/p9r/o1.py", "/tmp/p9r/o2.py", "/tmp/p9r/o3.py", "/tmp/p9r/o4.py", "/tmp/p9r/r.py", "/tmp/p9r/s2.py", "/app/e1_test_reports/phase9_regression_shots/"],
+  "action_items": [
+    "None blocking. Optional: ask the website to stop giving a photos path for salary slips (the 400 is the website's)",
+    "Optional look fixes: cut-off tile label on Current Status; cut-off 'Bank Master (company …' label in the + sheet"
+  ],
+  "critical_code_review_comments": [
+    "Home Checking strip (/checking?limit=1 = 4,322) and the Checking tab 'All Pending' (status=unchecked = 3,303) show different numbers. Each matches its own server call, and this did not change in Phase 9, but an owner may find it confusing."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (remote website, not tested)", "frontend": "100% behaviour (0 regressions); 2 minor look notes"},
+  "seed_data_creation": "None. No writes: no decisions, no master saves, no book prepared. Only link codes and phone links were created, and all phones were unlinked (GET /api/owner-app-links phones: []).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /tmp/p9r/common.py: open_ctx(pw, role) restores the device_key from /tmp/p9r/ss_<role>.json, so the script only types the PIN; enter(page, role) makes a new link code only when no device_key exists (the ss_ files were deleted after the unlink). Use the ':visible' testID locators because the expo-router stack keeps earlier screens in the DOM. Report header has no report-name testID on full screens; use report-list. Bills chips always show (e.g. 'Sites: Sab'), so check the badge text. Owner card 0 (a salary slip) has can_decide=false. Browser console 403/400 'Failed to load resource' lines are the expected refusals."
+}

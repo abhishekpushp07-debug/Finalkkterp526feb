@@ -13,7 +13,7 @@ export async function sendChange<T>(path: string, body: object | undefined, key:
   let answer: Answer<T> = { kind: "line", line: "Internet nahi hai", again: true, dropped: true };
   for (let n = 0; n < NO_ANSWER_TRIES; n++) {
     if (n > 0) await pause(1500 * n);
-    answer = await call<T>(path, body, undefined, 3, { headers: { "Idempotency-Key": key }, timeout: 20_000, method });
+    answer = await call<T>(path, body, undefined, 3, { headers: { "Idempotency-Key": key }, timeout: 25_000, method });
     if (!(answer.kind === "line" && answer.dropped)) return answer;
   }
   return answer;

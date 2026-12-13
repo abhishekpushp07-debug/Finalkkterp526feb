@@ -164,3 +164,61 @@ Decisions noted: the big total is `/checking?limit=1` (badge and Home strip); th
 | 19 | Owner hand-over note | `HANDOVER.md` | DONE |
 | — | Root's pockets: (1) masters form marks empty required boxes with a rose rim after an `ok:false`; (2) after a change, a 409 or Back, the masters list drops its old rows so no action can use a stale stamp | `MasterField.tsx`, `master/[key]/form.tsx`, `master/[key]/index.tsx` | DONE |
 | — | Root's last pocket: on masters, ANY 409 (any detail, even none) marks the list stale and re-reads the row; a masters refusal with no detail says "This change could not be saved". Refusals carry their status + raw detail from the door (additive) | `src/masters/held.ts`, `MasterDetail.tsx`, `master/[key]/form.tsx`, `master/[key]/banks.tsx`, `src/door.ts` | DONE: checked on Expo web with intercepted empty 409 / 400 (no real write) |
+
+# Phase 9: Beauty & feel pass (look and motion only)
+
+No request, number, label or rule changed. One spring everywhere (`motion.spring` = damping 18, stiffness 220), timings 150–250 ms, and reduce-motion turns off the shimmer, the rainbow turn and the springs. BEFORE / AFTER screenshots are in `look/` (see `look/before/index.md` and `look/after/index.md`).
+
+| # | Pocket | Where | Status |
+|---|---|---|---|
+| 1 | Story rings like Instagram: teal → sky → faint rose ring, thin white / navy gap, pastel bubble with the tone icon; viewed = grey ring | `src/ui/StoryRing.tsx`, `src/ui/ToneBubble.tsx`, `src/home/Stories.tsx` | DONE |
+| 2 | "धर्म" wordmark teal → sky (MaskedView on the phone, CSS text clip on web); Home header folds on scroll (wordmark 1 → 0.8, name / date fade) into the frosted bar | `src/ui/Frame.tsx` | DONE |
+| 3 | Pull to refresh: teal / sky spinner on a surface disc, kept while the same Home calls are out | `src/ui/Frame.tsx` | DONE (Android-only gesture; web has none) |
+| 4 | Shimmer skeletons (teal band, 1.2 s, still with reduce-motion) on Home, reports, Checking, masters, "+" sheet, filter waiting row | `src/ui/Shimmer.tsx` + users | DONE |
+| 5 | Grid tiles: curved glossy sheen (crescent + bottom light line) instead of the white blob; each tile a faint tint of its own tone; press = squish 0.97 + rose-rim glow | `src/ui/Sheen.tsx`, `src/home/Grid.tsx`, `src/ui/Press.tsx`, `src/content.ts` (tones only) | DONE |
+| 6 | Bottom bar hairline highlight; selected tab = the same glossy capsule as the segmented control; "+" 64 dp, frosted body, fading rainbow rim turning every 8 s, soft drop shadow | `src/ui/BottomBar.tsx`, `src/ui/PlusBubble.tsx`, `src/ui/Bubble.tsx` | DONE |
+| 7 | "+" sheet grows and rises from the bubble (spring), the bar stays visible and the plus turns into ×; tapping × or a tab closes it with the reverse motion | `src/ui/Sheet.tsx` (`rise`, `lift`, `shut`), `src/PlusSheet.tsx`, `(tabs)/_layout.tsx` | DONE |
+| 8 | Filter panel: Apply = glossy teal → sky pill with ink text; Reset / Cancel clear glass; segmented control in a visible glass track (inset shade) | `src/filters/FilterPanel.tsx`, `src/ui/Liquid.tsx`, `src/ui/Bubble.tsx` | DONE. The same pill replaced the other dark navy slabs (Open book, Prepare book, Prepare again, Done, Try again, Save, Badlo, Check, Yes) |
+| 9 | Masters: a tone icon per master (Units ruler, Item Categories tag, Services wrench, Items box, Parties people, Kharch wallet, Vehicles truck …), pipeline order kept; same icons in the "+" sheet | `src/masters/look.ts`, `app/(shell)/masters.tsx`, `src/PlusSheet.tsx` | DONE |
+| 10 | Report header rhythm 8 / 4 / 12; Filters pill on the title line | `src/report/ReportBody.tsx` | DONE |
+| 11 | Report tiles: stripe 3 dp, 60 %, inset; number 700 tabular, label 500 | `src/report/Tiles.tsx` | DONE |
+| 12 | Table line cards: every other card faintly tinted; money right-aligned tabular; tap = rose-rim glow | `src/report/Rows.tsx`, `ReportBody.tsx` | DONE |
+| 13 | Checking cards: type bubble in its tone, status as a liquid capsule, amount right-aligned; hero card blob → soft top light | `src/checking/EntryCard.tsx`, `(tabs)/checking.tsx` | DONE |
+| 14 | Story viewer: module tint strongest at the top fading down; cards with a 1 dp bright rim; the current segment glows | `src/stories/*` | DONE |
+| 15 | Bill / Payment: compact Instagram-like title row (52 dp), no empty space above the sub-tabs | `src/ui/Frame.tsx` (`compact`), `src/Hub.tsx` | DONE |
+| 16 | Profile: large avatar with the gradient ring, name + company; grouped glass sections; liquid toggle (teal → sky, glossy knob); Unlink soft rose glass | `app/(shell)/profile.tsx`, `src/home/ProfileBubble.tsx`, `src/ui/Toggle.tsx` | DONE |
+| 17 | Keypad: lucid glass keys with sheen over a soft bottom fade (deity clear); press = soft ripple; `android_disableSound`, no vibration | `src/Keypad.tsx` | DONE |
+| 18 | Empty states: small line-art icon + the existing words, centred (Checking, masters, master rows, "+" sheet, All reports search) | `src/ui/Empty.tsx` + users | DONE |
+| 19 | Dark: deeper navy mesh with faint teal / sky glow, glass rims 8 % white, toned bubbles without grey wash | `src/theme.ts` | DONE |
+| 20 | Motion: one spring preset everywhere (tabs bubble, toggle, press, "+" sheet, plus → ×, story swipe) | `src/theme.ts` + users | DONE |
+| 21 | Self-check: before / after 12 screens Light + Dark; fps on web | `look/` | DONE: AFTER with real ST7301 data and with the same routed samples as BEFORE; Phase 1–8 re-run with real data (Owner / Checker / Site Supervisor): 0 failures (testing agent iteration_454; look journeys iteration_453). Every phone unlinked |
+
+Size: release JS 5,524,201 → 5,541,353 bytes (+17 KB = 0.02 MB), assets unchanged (`release_check.sh` before / after; Live base present, preview host absent). New native module: `@react-native-masked-view/masked-view` (Expo SDK 58 version, in Expo Go).
+Fixes from the checks: "+" sheet labels may take 3 lines (Bank Master (company accounts)), tile labels 3 lines, sheet more opaque, keypad digits with a soft shadow, toggle off-rim stronger, `aria-selected` on the bottom tabs. "Total expense excl suppl" is the server's own label (W-16).
+fps on web (headless Chromium, rAF count, routed samples): Home scroll 60.1, tab switch ≥ 60, "+" open/close ≥ 60, story swipe 53.8 (Must 50, Plan 60; the mid-Android check is the owner's).
+
+## Phase 10 — Ready for real phones (hardening)
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| 1 | Timeouts: reads 20 s, saves 25 s (same key resent), book poll 10 s → "Internet nahi hai" + Try again | `src/door.ts`, `src/save.ts`, `src/book/job.ts` | DONE (hang → line at 20.3 s) |
+| 2 | Stale report / list reads aborted on fast tab / filter switches | `src/door.ts`, `src/report/useReport.ts`, `src/checking/useWaiting.ts`, `src/shell.tsx` | DONE (Bills, Challans aborted; only Kiraya drawn) |
+| 3 | Identical GETs in flight share one request (aborted only when every caller left) | `src/door.ts` | DONE (0 duplicates over an 18-screen walk) |
+| 4 | Slow network: skeletons first, stable order | — (existing) | DONE (400 ms / 50 kB/s: 0 wrong of 18 screens) |
+| 5 | 401 mid-session → Darshan, every sheet gone, fresh after PIN | — (existing `closeSession` + `hideOverlay`) | DONE |
+| 6 | Long-session memory | — (answers live only in mounted screens) | DONE: 50 reports opened / closed, heap +7.9 MB (Must 60) |
+| 7 | Back closes the top-most layer first | `src/ui/Overlay.tsx` (layers close when their screen is left), `src/checking/DecisionBar.tsx` (confirm box first) | DONE; Android hardware Back is human-checked on the phone. On Home, Back is Android's own (app to background, Darshan cover on return) |
+| 8 | Keypad Back closes and forgets | — (existing) | DONE |
+| 9 | Double-tap guards (ref, not only state) | `app/(shell)/master/[key]/form.tsx`, `banks.tsx`, `src/masters/MasterDetail.tsx`, `app/(shell)/book/make.tsx` | DONE (3 taps → 1 POST; Check: 2 taps → 1 POST, routed) |
+| 10 | Dates from the server day, not the phone clock | `src/masters/MasterField.tsx`, `app/(shell)/master/[key]/index.tsx` | DONE |
+| 11 | Unknown kind → text, unknown block skipped | — (existing `format.ts`) | DONE |
+| 12 | Portrait, 360×640 | — | DONE (all buttons inside; keypad keys shrink to 50 dp) |
+| 13 | Keyboard never hides a field | — (existing keyboard-controller) | DONE |
+| 14 | 503: 2 / 4 / 8 s, then one calm line + Try again | `src/door.ts` | DONE (2.0 / 4.0 / 8.0 s) |
+| 15 | 429: short Retry-After waited silently, then continues | `src/door.ts` | DONE (2.05 s, no line) |
+| 16 | Checking header "All Pending <n> · 2nd Opinion <m>" from their own answers | `app/(shell)/(tabs)/checking.tsx` | DONE (3,303 · 76 = server); Home strip unchanged |
+| 17 | Darshan keypad: 60 dp keys in the lower 40 % on a soft frosted panel | `src/Keypad.tsx` | DONE on 3 photos; no echo, no vibration |
+| 18 | Big lists | — (FlashList) | DONE (routed): 2,000-row register, 4,200 checking (9 pages), 1,000 masters; ~48 cards mounted |
+| 19 | WORDS.md audit of app-made lines | `WORDS.md` | DONE |
+| 20 | Release size | — | release JS 5,541,353 → 5,544,106 bytes (+2.7 KB), assets unchanged; Live base present, preview host absent |
+| 21 | Phase 1–9 re-run with real data | `src/checking/useDecision.ts` | DONE after the preview woke (14:34 UTC): Owner / Checker / Site Supervisor, 0 app failures. Script-only misses re-checked by hand: Bank Book needs its account first (gate passes), owner card 0 can_decide=false, RESP dict keeps first-key order (Reset+Apply re-read is sent), estimate POST blocked by the test write-guard, masters list counts `masters-title`/`masters-sub` (17 masters, 17 icons, order = server), Checker's Bill tab shows its allowed Outstanding Payables. `/tmp/p10/d.py` 3/3 (level 2 → back → level 1 → Home), `/tmp/p10/e.py` 5/5 (Check double-tap → 1 intercepted POST). Fix: an answer without `errors` no longer breaks the entry sheet. Every phone unlinked (phones: []) |

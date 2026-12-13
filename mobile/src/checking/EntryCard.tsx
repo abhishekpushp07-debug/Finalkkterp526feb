@@ -7,6 +7,7 @@ import type { Card } from "@/src/checking/types";
 import { moment, show } from "@/src/format";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
+import { ToneBubble } from "@/src/ui/ToneBubble";
 import { Txt } from "@/src/ui/Txt";
 
 export function StatusBadge({ status, testID }: { status: string | null | undefined; testID: string }) {
@@ -19,6 +20,7 @@ export function StatusBadge({ status, testID }: { status: string | null | undefi
   const rim = rejected ? colors.roseRim : flagged ? colors.amberRim : colors.rim;
   return (
     <View testID={testID} style={[s.badge, { backgroundColor: fill, borderColor: rim }]}>
+      <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.7 }} style={[StyleSheet.absoluteFill, s.pill]} />
       <Txt v="micro" color={ink}>
         {status}
       </Txt>
@@ -35,6 +37,7 @@ export function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: () => 
   return (
     <Press
       testID={testID}
+      glow={radius.md}
       onPress={onOpen}
       style={[
         s.card,
@@ -43,9 +46,7 @@ export function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: () => 
     >
       <LinearGradient pointerEvents="none" colors={[`${tint}14`, "transparent"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={[StyleSheet.absoluteFill, s.round]} />
       <View style={s.top}>
-        <View style={[s.icon, { backgroundColor: `${tint}1F`, borderColor: `${tint}40` }]}>
-          <Icon size={19} color={tint} strokeWidth={2} />
-        </View>
+        <ToneBubble icon={Icon} tone={key} size={40} />
         <View style={s.grow}>
           <Txt v="caption" color={tint} lines={1}>
             {card.type}
@@ -109,13 +110,13 @@ const s = StyleSheet.create({
   card: { borderRadius: radius.md, borderWidth: 1, padding: space.lg, gap: space.sm, overflow: "hidden" },
   round: { borderRadius: radius.md },
   top: { flexDirection: "row", alignItems: "center", gap: space.md },
-  icon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   grow: { flex: 1 },
   right: { alignItems: "flex-end", gap: 4 },
-  amount: { fontFamily: font("Bold") },
+  amount: { fontFamily: font("Bold"), textAlign: "right", fontVariant: ["tabular-nums"] },
   meta: { gap: 2, paddingLeft: 52 },
   foot: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: 2 },
   mark: { flexDirection: "row", alignItems: "center", gap: 4, height: 22, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1 },
-  badge: { height: 20, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },
+  badge: { height: 22, paddingHorizontal: space.sm + 2, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", overflow: "hidden" },
+  pill: { borderRadius: radius.pill },
   flag: { flexDirection: "row", gap: space.sm, borderRadius: radius.sm, borderWidth: 1, padding: space.md, marginLeft: 52 },
 });

@@ -56,13 +56,13 @@ export const STORIES: Story[] = [
 ];
 
 export const GRID = [
-  { id: "current-status", name: "Company Report", icon: Building2 },
-  { id: "company-insights", name: "Current Insights", icon: Sparkles },
-  { id: "audit-book", name: "Audit Reports", icon: ShieldCheck },
-  { id: "real-stock-status", name: "Real Stock Status", icon: Package },
-  { id: "register.payments", name: "All Payments", icon: IndianRupee },
-  { id: "loan-interest", name: "All Loans", icon: HandCoins },
-];
+  { id: "current-status", name: "Company Report", icon: Building2, tone: "teal" },
+  { id: "company-insights", name: "Current Insights", icon: Sparkles, tone: "purple" },
+  { id: "audit-book", name: "Audit Reports", icon: ShieldCheck, tone: "green" },
+  { id: "real-stock-status", name: "Real Stock Status", icon: Package, tone: "gold" },
+  { id: "register.payments", name: "All Payments", icon: IndianRupee, tone: "blue" },
+  { id: "loan-interest", name: "All Loans", icon: HandCoins, tone: "rose" },
+] satisfies { id: string; name: string; icon: LucideIcon; tone: Tone }[];
 
 export const OTHER_BOOKS = ["dues-advance-book", "bank-book", "cash-day-book", "ledger", "loan-interest", "audit-book"];
 

@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from "reac
 
 import { type Choice, useList } from "@/src/Picker";
 import { font, radius, space, useTheme } from "@/src/theme";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
 import { Txt } from "@/src/ui/Txt";
@@ -102,8 +103,9 @@ export function MultiPicker({ title, list, choices, extra, picked, onDone, onClo
             ) : null}
           </View>
         </ScrollView>
-        <Press testID={`${testID}-done`} onPress={() => onDone(sel)} style={[s.done, { backgroundColor: colors.brandPrimary }]}>
-          <Txt v="card" color={colors.onBrandPrimary}>
+        <Press testID={`${testID}-done`} onPress={() => onDone(sel)} style={[s.done, { borderColor: colors.rim }]}>
+          <LiquidFill round={25} />
+          <Txt v="card" color={colors.ink}>
             Done
           </Txt>
         </Press>
@@ -124,5 +126,5 @@ const s = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingVertical: space.sm },
   chip: { height: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, maxWidth: 300 },
   foot: { width: "100%", alignItems: "flex-start", paddingVertical: space.sm },
-  done: { height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center" },
+  done: { height: 50, borderRadius: 25, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
 });

@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ChevronRight, Library } from "lucide-react-native";
 import { useCallback, useState } from "react";
@@ -6,6 +7,7 @@ import { StyleSheet, View } from "react-native";
 import { call, closeSession, useSession } from "@/src/door";
 import { forgetKey, readKey } from "@/src/keystore";
 import { GUIDE, PIPELINE } from "@/src/pipeline";
+import { Avatar } from "@/src/home/ProfileBubble";
 import { useShell } from "@/src/shell";
 import { chooseTheme, radius, space, useTheme } from "@/src/theme";
 import { Frame } from "@/src/ui/Frame";
@@ -13,6 +15,7 @@ import { GlassCard } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
 import { Toggle } from "@/src/ui/Toggle";
+import { ToneBubble } from "@/src/ui/ToneBubble";
 import { Txt } from "@/src/ui/Txt";
 
 async function unlink() {
@@ -37,13 +40,16 @@ export default function Profile() {
   return (
     <View style={s.root}>
       <Frame testID="profile" title="Profile" back>
-        <GlassCard testID="profile-person" style={s.card}>
-          <Txt v="title" testID="profile-name">
-            {session?.person.name}
-          </Txt>
-          <Txt v="small" muted testID="profile-company">
-            {[company, role].filter(Boolean).join(" · ")}
-          </Txt>
+        <GlassCard testID="profile-person" style={[s.card, s.person]}>
+          <Avatar name={session?.person.name ?? ""} size={76} testID="profile-avatar" />
+          <View style={s.grow}>
+            <Txt v="title" testID="profile-name">
+              {session?.person.name}
+            </Txt>
+            <Txt v="small" muted testID="profile-company">
+              {[company, role].filter(Boolean).join(" · ")}
+            </Txt>
+          </View>
         </GlassCard>
 
         <Txt v="micro" muted style={s.section}>
@@ -55,7 +61,10 @@ export default function Profile() {
               {scheme === "dark" ? "Dark" : "Light"}
             </Txt>
             <Toggle testID="settings-theme-switch" label="Light / Dark" on={scheme === "dark"} onChange={(on) => chooseTheme(on ? "dark" : "light")} />
-            <Press testID="settings-unlink" onPress={() => setAsking(true)} style={[s.unlink, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+          </View>
+          <View style={[s.group, { borderTopColor: colors.divider }]}>
+            <Press testID="settings-unlink" glow={radius.pill} onPress={() => setAsking(true)} style={[s.unlink, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+              <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.8 }} style={[StyleSheet.absoluteFill, s.pill]} />
               <Txt v="label" color={tone.rose}>
                 Unlink
               </Txt>
@@ -71,9 +80,9 @@ export default function Profile() {
           </View>
         </GlassCard>
 
-        <Press testID="profile-masters" onPress={() => router.push("/masters")}>
+        <Press testID="profile-masters" glow={radius.md} onPress={() => router.push("/masters")}>
           <GlassCard style={[s.card, s.controls]}>
-            <Library size={20} color={colors.teal} />
+            <ToneBubble icon={Library} tone="teal" size={36} shadow={false} />
             <Txt v="card" style={s.grow}>
               Masters
             </Txt>
@@ -102,10 +111,13 @@ export default function Profile() {
 const s = StyleSheet.create({
   root: { flex: 1 },
   card: { padding: space.lg, gap: space.xs },
+  person: { flexDirection: "row", alignItems: "center", gap: space.lg },
+  group: { marginTop: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
+  pill: { borderRadius: radius.pill },
   section: { marginTop: space.sm },
-  controls: { flexDirection: "row", alignItems: "center", gap: space.md },
+  controls: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 36 },
   grow: { flex: 1 },
-  unlink: { height: 40, paddingHorizontal: space.xl, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },
+  unlink: { height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", alignItems: "center", overflow: "hidden" },
   versions: { flexDirection: "row", alignItems: "center", gap: space.md, marginTop: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
   answers: { flexDirection: "row", gap: space.md, paddingHorizontal: space.xl },
   answer: { flex: 1, height: 52, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", justifyContent: "center" },

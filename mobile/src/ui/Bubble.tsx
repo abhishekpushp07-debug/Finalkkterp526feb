@@ -3,12 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 
-import { radius, space, useTheme } from "@/src/theme";
+import { motion, radius, space, useTheme } from "@/src/theme";
 import { Txt } from "@/src/ui/Txt";
 
 export type Frame = { x: number; w: number };
-
-const SPRING = { duration: 240, dampingRatio: 0.74 };
 
 export function SlidingBubble({ frame, top, height }: { frame: Frame | undefined; top: number; height: number }) {
   const { colors, scheme } = useTheme();
@@ -27,9 +25,9 @@ export function SlidingBubble({ frame, top, height }: { frame: Frame | undefined
       w.set(fw);
       return;
     }
-    x.set(withSpring(fx, SPRING));
-    w.set(withSpring(fw, SPRING));
-    stretch.set(withSequence(withTiming(1.12, { duration: 90 }), withSpring(1, { duration: 200, dampingRatio: 0.55 })));
+    x.set(withSpring(fx, motion.spring));
+    w.set(withSpring(fw, motion.spring));
+    stretch.set(withSequence(withTiming(1.1, { duration: motion.fast }), withSpring(1, motion.spring)));
   }, [fx, fw, still, x, w, stretch]);
   const look = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: x.value }, { scaleX: stretch.value }] }));
   const shape = { top, height, borderRadius: height / 2 };
@@ -49,7 +47,9 @@ export function SlidingBubble({ frame, top, height }: { frame: Frame | undefined
       ]}
     >
       <LinearGradient colors={[colors.bubbleSheenA, "transparent", colors.bubbleSheenB]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={[colors.rimSoft, "transparent"]} locations={[0, 0.6]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
+      {/* The lens: a bright curved top half and a faint light line along the bottom, like a glossy capsule. */}
+      <LinearGradient colors={[colors.gloss, "transparent"]} locations={[0, 0.55]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={[s.lens, { borderRadius: height / 2 }]} />
+      <View style={[s.under, { backgroundColor: colors.gloss, borderRadius: height / 2 }]} />
     </Animated.View>
   );
 }
@@ -99,7 +99,7 @@ export function Segmented({ items, value, onChange, testPrefix }: TabsProps) {
   const [frames, setFrames] = useState<Record<string, Frame>>({});
   return (
     <View style={s.segWrap}>
-      <View style={[s.seg, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+      <View style={[s.seg, { backgroundColor: colors.track, borderColor: colors.trackRim, boxShadow: colors.trackShade }]}>
         <SlidingBubble frame={frames[value]} top={3} height={34} />
         {items.map((it) => {
           const on = it.key === value;
@@ -129,6 +129,8 @@ export function Segmented({ items, value, onChange, testPrefix }: TabsProps) {
 
 const s = StyleSheet.create({
   bubble: { position: "absolute", left: 0, borderWidth: 1, overflow: "hidden" },
+  lens: { position: "absolute", top: 1, left: "6%", right: "6%", height: "62%", opacity: 0.9 },
+  under: { position: "absolute", bottom: 2, left: "22%", right: "22%", height: 1.5, opacity: 0.35 },
   row: { height: 56, flexGrow: 0 },
   rowInner: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   chip: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6 },

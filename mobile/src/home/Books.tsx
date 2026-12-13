@@ -10,6 +10,7 @@ import type { Load } from "@/src/shell";
 import { radius, space, useTheme } from "@/src/theme";
 import { LiquidTabs } from "@/src/ui/Bubble";
 import { GlassCard } from "@/src/ui/Glass";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { Txt } from "@/src/ui/Txt";
@@ -44,9 +45,10 @@ function Universal({ options }: { options: UniversalOptions }) {
           </View>
         ))}
       </View>
-      <Press testID="books-open" onPress={() => router.push({ pathname: "/book/make", params: { book } })} style={[s.open, { backgroundColor: colors.brandPrimary }]}>
-        <BookOpen size={17} color={colors.onBrandPrimary} />
-        <Txt v="card" color={colors.onBrandPrimary}>
+      <Press testID="books-open" onPress={() => router.push({ pathname: "/book/make", params: { book } })} glow={25} style={[s.open, { borderColor: colors.rim, boxShadow: `0 6px 18px ${colors.bubbleSheenB}, 0 0 14px ${colors.bubbleGlow}` }]}>
+        <LiquidFill round={25} />
+        <BookOpen size={17} color={colors.ink} />
+        <Txt v="card" color={colors.ink}>
           Open book
         </Txt>
       </Press>
@@ -118,7 +120,7 @@ const s = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   small: { height: 28, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },
   skeleton: { height: 160 },
-  open: { height: 50, borderRadius: 25, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
+  open: { height: 50, borderRadius: 25, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, overflow: "hidden" },
   chips: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   chip: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },
 });

@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import { scheduleOnRN } from "react-native-worklets";
@@ -10,32 +10,53 @@ import { motion, radius, space, useTheme } from "@/src/theme";
 import { GlassBar, type Target } from "@/src/ui/Glass";
 import { Txt } from "@/src/ui/Txt";
 
-type Props = { title: string; onClose: () => void; target?: Target; testID: string; tall?: boolean; children: ReactNode };
+type Props = {
+  title: string;
+  onClose: () => void;
+  target?: Target;
+  testID: string;
+  tall?: boolean;
+  /** The "+" sheet: it rises and grows from the bubble below it (spring), and shrinks back into it on close. */
+  rise?: boolean;
+  /** Space kept free under the sheet (the bottom bar stays visible under a rising sheet). */
+  lift?: number;
+  /** Set from outside (the × bubble) to close with the same motion. */
+  shut?: boolean;
+  children: ReactNode;
+};
 
-export function Sheet({ title, onClose, target, testID, tall, children }: Props) {
+export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, children }: Props) {
   const keyboard = useReanimatedKeyboardAnimation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const still = useReducedMotion();
-  const y = useSharedValue(still ? 0 : height);
+  const y = useSharedValue(still || rise ? 0 : height);
+  const grow = useSharedValue(still || !rise ? 1 : 0);
   const time = still ? 0 : motion.slow;
 
   useEffect(() => {
-    y.set(withTiming(0, { duration: time }));
-  }, [y, time]);
-
-  const close = () => {
-    y.set(withTiming(height, { duration: time }, () => scheduleOnRN(onClose)));
-  };
+    if (rise) grow.set(still ? 1 : withSpring(1, motion.spring));
+    else y.set(withTiming(0, { duration: time }));
+  }, [y, grow, rise, still, time]);
 
   useEffect(() => {
+    const away = () => {
+      if (rise && !still) grow.set(withTiming(0, { duration: motion.base }, () => scheduleOnRN(onClose)));
+      else y.set(withTiming(height, { duration: time }, () => scheduleOnRN(onClose)));
+    };
+    if (shut) away();
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      y.set(withTiming(height, { duration: time }, () => scheduleOnRN(onClose)));
+      away();
       return true;
     });
     return () => sub.remove();
-  }, [y, height, time, onClose]);
+  }, [y, grow, rise, still, shut, height, time, onClose]);
+
+  const close = () => {
+    if (rise && !still) grow.set(withTiming(0, { duration: motion.base }, () => scheduleOnRN(onClose)));
+    else y.set(withTiming(height, { duration: time }, () => scheduleOnRN(onClose)));
+  };
 
   const pan = usePanGesture({
     onUpdate: (e) => {
@@ -47,24 +68,27 @@ export function Sheet({ title, onClose, target, testID, tall, children }: Props)
     },
   });
 
-  const slide = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  const lift = useAnimatedStyle(() => ({ paddingBottom: Math.abs(keyboard.height.value) }));
-  const dim = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, y.value / 400) }));
+  const slide = useAnimatedStyle(() => ({
+    opacity: Math.min(1, grow.value * 1.4),
+    transform: [{ translateY: y.value + (1 - grow.value) * 70 }, { scale: 0.2 + 0.8 * grow.value }],
+  }));
+  const raise = useAnimatedStyle(() => ({ paddingBottom: Math.abs(keyboard.height.value) }));
+  const dim = useAnimatedStyle(() => ({ opacity: Math.min(1, grow.value) * (1 - Math.min(1, y.value / 400)) }));
 
   return (
     <View style={StyleSheet.absoluteFill} testID={testID}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, dim]}>
         <Pressable testID={`${testID}-scrim`} style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" />
       </Animated.View>
-      <Animated.View style={[s.wrap, tall && s.tall, slide]}>
-        <GlassBar kind="sheet" target={target} style={[s.panel, tall && s.fill, { borderColor: colors.rim, paddingBottom: insets.bottom + space.lg }]}>
+      <Animated.View style={[s.wrap, tall && s.tall, lift !== undefined && { bottom: lift }, slide]}>
+        <GlassBar kind="sheet" target={target} style={[s.panel, tall && s.fill, lift !== undefined && [s.floating, { backgroundColor: colors.sheet }], { borderColor: colors.rim, paddingBottom: lift !== undefined ? space.lg : insets.bottom + space.lg }]}>
           <GestureDetector gesture={pan}>
             <View style={s.grab} testID={`${testID}-handle`}>
               <View style={[s.handle, { backgroundColor: colors.borderStrong }]} />
               <Txt v="title">{title}</Txt>
             </View>
           </GestureDetector>
-          <Animated.View style={[s.body, tall && s.fill, lift]}>{children}</Animated.View>
+          <Animated.View style={[s.body, tall && s.fill, raise]}>{children}</Animated.View>
         </GlassBar>
       </Animated.View>
     </View>
@@ -72,7 +96,8 @@ export function Sheet({ title, onClose, target, testID, tall, children }: Props)
 }
 
 const s = StyleSheet.create({
-  wrap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%" },
+  wrap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", transformOrigin: "50% 100%" },
+  floating: { marginHorizontal: space.sm, borderRadius: radius.lg + 4, borderBottomWidth: 1 },
   panel: { borderTopLeftRadius: radius.lg + 4, borderTopRightRadius: radius.lg + 4, borderWidth: 1, borderBottomWidth: 0 },
   grab: { paddingTop: space.sm, paddingBottom: space.md, paddingHorizontal: space.xl, gap: space.md },
   tall: { top: "14%", maxHeight: "86%" },

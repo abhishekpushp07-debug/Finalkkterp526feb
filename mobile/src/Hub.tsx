@@ -20,7 +20,7 @@ const memory = (tab: string, report: string) => `hub|${tab}|${report}`;
 
 export function Hub({ title, testID, tabs }: Props) {
   const insets = useSafeAreaInsets();
-  const head = useHeadHeight();
+  const head = useHeadHeight(true);
   const { catalog, reload } = useShell();
   const index = catalog.kind === "ok" ? reportIndex(catalog.data) : null;
   const shown = tabs.filter((t) => index?.has(t.key));
@@ -36,7 +36,7 @@ export function Hub({ title, testID, tabs }: Props) {
     setParams((all) => ({ ...all, [value]: next }));
   };
   return (
-    <Frame testID={testID} title={title} fixed below={<LiquidTabs testPrefix={`${testID}-tab`} items={shown} value={value} onChange={choose} />}>
+    <Frame testID={testID} title={title} fixed compact below={<LiquidTabs testPrefix={`${testID}-tab`} items={shown} value={value} onChange={choose} />}>
       {catalog.kind === "line" || catalog.kind === "refused" ? (
         <View style={[s.pad, { paddingTop: head + space.md }]}>
           <Problem testID={`${testID}-error`} line={catalog.line} onAgain={reload} />

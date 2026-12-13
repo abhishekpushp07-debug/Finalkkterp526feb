@@ -28,7 +28,8 @@ export function useDecision(module: string, id: string, onDone: (message: string
     }
     setPending(null);
     if (a.data.ok) return onDone(a.data.message);
-    setErrors(a.data.errors);
+    // An answer without its errors list never breaks the sheet (REQ-216, pocket 11).
+    setErrors(a.data.errors ?? []);
     if (a.data.wait) onWait(a.data.remaining_seconds);
   };
 

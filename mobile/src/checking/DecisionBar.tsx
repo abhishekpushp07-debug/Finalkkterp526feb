@@ -1,10 +1,11 @@
 import { Check, Flag, RotateCw, WifiOff, X } from "lucide-react-native";
-import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { BackHandler, Pressable, StyleSheet, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { Ring } from "@/src/checking/Ring";
 import { font, radius, space, useTheme } from "@/src/theme";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
 import { Txt } from "@/src/ui/Txt";
@@ -61,11 +62,12 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
           style={[
             s.check,
             ready
-              ? { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary, boxShadow: `0 0 18px ${colors.bubbleGlow}, 0 6px 16px rgba(15,39,51,0.18)` }
+              ? { backgroundColor: colors.ringA, borderColor: colors.rim, boxShadow: `0 0 18px ${colors.bubbleGlow}, 0 6px 16px ${colors.bubbleSheenB}` }
               : { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 14px ${colors.bubbleGlow}` },
             shut && s.dim,
           ]}
         >
+          {ready ? <LiquidFill round={26} /> : null}
           {left > 0 ? (
             <View style={s.ringBox}>
               <Ring left={left} total={total} testID="decision-ring" />
@@ -78,7 +80,7 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
               <Check size={16} color={colors.onBrand} strokeWidth={3} />
             </View>
           )}
-          <Txt v="card" color={ready ? colors.onBrandPrimary : colors.muted}>
+          <Txt v="card" color={ready ? colors.ink : colors.muted}>
             Check
           </Txt>
         </Pressable>
@@ -101,6 +103,14 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
 
 export function ConfirmBox({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
   const { colors, scheme } = useTheme();
+  // Android Back closes this box first, before the entry sheet under it (REQ-216).
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      onNo();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onNo]);
   return (
     <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(120)} style={[StyleSheet.absoluteFill, s.center, { backgroundColor: colors.scrim }]} testID="confirm-box">
       <Pressable style={StyleSheet.absoluteFill} onPress={onNo} testID="confirm-scrim" accessibilityLabel="Close" />
@@ -114,8 +124,9 @@ export function ConfirmBox({ onYes, onNo }: { onYes: () => void; onNo: () => voi
           <Press testID="confirm-no" onPress={onNo} style={[s.answer, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
             <Txt v="card">No</Txt>
           </Press>
-          <Press testID="confirm-yes" onPress={onYes} style={[s.answer, { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary }]}>
-            <Txt v="card" color={colors.onBrandPrimary}>
+          <Press testID="confirm-yes" onPress={onYes} style={[s.answer, { borderColor: colors.rim }]}>
+            <LiquidFill round={24} />
+            <Txt v="card" color={colors.ink}>
               Yes
             </Txt>
           </Press>
@@ -174,7 +185,7 @@ const s = StyleSheet.create({
   errors: { borderRadius: radius.sm, borderWidth: 1, padding: space.md, gap: 4 },
   retry: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, marginTop: 4 },
   offline: { flexDirection: "row", alignItems: "center", gap: 6, justifyContent: "center" },
-  check: { flex: 1.5, height: 52, borderRadius: 26, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
+  check: { flex: 1.5, height: 52, borderRadius: 26, borderWidth: 1, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
   side: { flex: 1, height: 52, borderRadius: 26, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   dim: { opacity: 0.5 },
   ringBox: { width: 30, height: 30, alignItems: "center", justifyContent: "center" },
@@ -182,7 +193,7 @@ const s = StyleSheet.create({
   tick: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   center: { alignItems: "center", justifyContent: "center", padding: space.xl },
   box: { width: "100%", maxWidth: 360, borderRadius: radius.lg, borderWidth: 1, padding: space.xl, gap: space.xl },
-  answer: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  answer: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   reason: { paddingHorizontal: space.xl, gap: space.md },
   input: { minHeight: 96, borderRadius: radius.sm, borderWidth: 1, padding: space.md, fontSize: 14, textAlignVertical: "top", outlineWidth: 0 },
   send: { height: 50, borderRadius: 25, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },

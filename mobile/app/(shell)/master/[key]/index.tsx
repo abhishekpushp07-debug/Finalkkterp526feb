@@ -14,12 +14,14 @@ import { MasterDetail } from "@/src/masters/MasterDetail";
 import { call } from "@/src/door";
 import { query } from "@/src/report/useReport";
 import type { Params } from "@/src/report/types";
-import { useLoad } from "@/src/shell";
+import { useLoad, useShell } from "@/src/shell";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Press } from "@/src/ui/Press";
+import { Empty } from "@/src/ui/Empty";
 import { Problem } from "@/src/ui/Problem";
+import { Bone } from "@/src/ui/Shimmer";
 import { toast } from "@/src/ui/Toast";
 import { Txt } from "@/src/ui/Txt";
 
@@ -33,14 +35,25 @@ export default function MasterList() {
   if (!def)
     return (
       <Frame testID="master-list" title="Master" back>
-        {masters.kind === "line" || masters.kind === "refused" ? <Problem testID="master-list-error" line={masters.line} onAgain={again} /> : <ActivityIndicator />}
+        {masters.kind === "line" || masters.kind === "refused" ? <Problem testID="master-list-error" line={masters.line} onAgain={again} /> : <Bones />}
       </Frame>
     );
   return <List def={def} />;
 }
 
+function Bones() {
+  return (
+    <View style={s.bones}>
+      {[0, 1, 2, 3].map((i) => (
+        <Bone key={i} style={s.bone} />
+      ))}
+    </View>
+  );
+}
+
 /** One master's rows: search `q`, the master's own filters, next pages by `cursor` (REQ-177). */
 function List({ def }: { def: MasterDef }) {
+  const { version } = useShell();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const head = useHeadHeight();
@@ -106,7 +119,7 @@ function List({ def }: { def: MasterDef }) {
       <FilterPanel
         filters={filters}
         params={params}
-        today={new Date().toISOString().slice(0, 10)}
+        today={version.kind === "ok" ? version.data.server_day : undefined}
         onClose={hideOverlay}
         onApply={async (next) => {
           setParams(next);
@@ -143,7 +156,7 @@ function List({ def }: { def: MasterDef }) {
         contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: insets.bottom + 96, paddingHorizontal: space.lg }}
         ItemSeparatorComponent={() => <View style={s.sep} />}
         ListHeaderComponent={got.line ? <Problem testID="master-rows-error" line={got.line} onAgain={() => setRound((n) => n + 1)} /> : null}
-        ListEmptyComponent={got.busy ? <ActivityIndicator color={colors.teal} /> : !got.line ? <Txt v="label" muted style={s.empty}>Koi row nahi</Txt> : null}
+        ListEmptyComponent={got.busy ? <Bones /> : !got.line ? <Empty testID="master-rows-empty" line="Koi row nahi" /> : null}
         ListFooterComponent={got.next ? <ActivityIndicator color={colors.teal} style={s.foot} /> : null}
         renderItem={({ item }) => (
           <Press testID={`master-row-${item.id}`} onPress={() => setOpen(item)} style={[s.row, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}>
@@ -215,7 +228,8 @@ const s = StyleSheet.create({
   grow: { flex: 1, gap: 2 },
   badge: { height: 24, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },
   sep: { height: space.sm },
-  empty: { textAlign: "center", paddingTop: space.xxl },
+  bones: { gap: space.sm },
+  bone: { height: 64 },
   foot: { paddingVertical: space.lg },
   fab: { position: "absolute", right: space.lg, height: 52, paddingHorizontal: space.xl, borderRadius: 26, flexDirection: "row", alignItems: "center", gap: space.sm },
 });

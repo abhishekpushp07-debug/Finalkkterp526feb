@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { show } from "@/src/format";
 import { useDrill } from "@/src/report/drill";
 import type { Tile } from "@/src/report/types";
-import { radius, space, useTheme } from "@/src/theme";
+import { font, radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
@@ -18,6 +18,7 @@ function TileCard({ tile, tabs, testID }: { tile: Tile; tabs: boolean; testID: s
   return (
     <Press
       testID={testID}
+      glow={open ? radius.md : undefined}
       onPress={open ? () => drill(open, tabs) : undefined}
       style={[
         s.tile,
@@ -31,7 +32,7 @@ function TileCard({ tile, tabs, testID }: { tile: Tile; tabs: boolean; testID: s
     >
       <View style={[s.stripe, { backgroundColor: info ? colors.borderStrong : edge }]} />
       <View style={s.top}>
-        <Txt v="small" muted style={s.grow} lines={2}>
+        <Txt v="small" muted style={[s.grow, s.label]} lines={3}>
           {tile.label}
         </Txt>
         {tile.lock ? <Lock testID={`${testID}-lock`} size={13} color={colors.muted} /> : null}
@@ -69,9 +70,11 @@ const s = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm },
   half: { width: "48.6%" },
   full: { width: "100%" },
-  tile: { minHeight: 84, padding: space.md, paddingLeft: space.md + 4, borderRadius: radius.md, borderWidth: 1, gap: 4, overflow: "hidden" },
-  stripe: { position: "absolute", left: 0, top: 14, bottom: 14, width: 3, borderTopRightRadius: 2, borderBottomRightRadius: 2 },
+  tile: { minHeight: 84, padding: space.md, paddingLeft: space.md + 8, borderRadius: radius.md, borderWidth: 1, gap: 4, overflow: "hidden" },
+  // Softer tone stripe: 3 dp, 60 % opacity, inset from the edge.
+  stripe: { position: "absolute", left: 7, top: 16, bottom: 16, width: 3, borderRadius: 2, opacity: 0.6 },
+  label: { fontFamily: font("Medium") },
   top: { flexDirection: "row", alignItems: "flex-start", gap: space.xs },
   grow: { flex: 1 },
-  value: { fontSize: 17, lineHeight: 23 },
+  value: { fontSize: 17, lineHeight: 23, fontFamily: font("Bold"), fontVariant: ["tabular-nums"] },
 });

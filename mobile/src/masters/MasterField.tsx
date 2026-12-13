@@ -7,6 +7,7 @@ import { WheelDate } from "@/src/filters/WheelDate";
 import { day } from "@/src/format";
 import { type Choice, Picker } from "@/src/Picker";
 import { type Field, sourceOf, useMasterChoices } from "@/src/masters/data";
+import { useShell } from "@/src/shell";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Segmented } from "@/src/ui/Bubble";
 import { Press } from "@/src/ui/Press";
@@ -21,6 +22,9 @@ const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 /** One master form field, its input chosen by the field's kind; list-backed fields open the Picker (REQ-179, REQ-180). */
 export function MasterField({ master, field, value, names, errors, missing, onChange }: Props) {
+  // Business dates come from the server (server_day), never the phone clock (REQ-218).
+  const { version } = useShell();
+  const today = version.kind === "ok" ? version.data.server_day : "";
   const { colors } = useTheme();
   const [focus, setFocus] = useState(false);
   const src = sourceOf(master, field.key);
@@ -73,7 +77,7 @@ export function MasterField({ master, field, value, names, errors, missing, onCh
           <WheelDate
             testID={`${test}-wheel`}
             title={field.about}
-            value={text(value) || new Date().toISOString().slice(0, 10)}
+            value={text(value) || today}
             onClose={hideOverlay}
             onDone={(iso) => {
               hideOverlay();

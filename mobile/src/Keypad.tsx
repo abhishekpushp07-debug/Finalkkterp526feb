@@ -1,19 +1,54 @@
 import * as Device from "expo-device";
+import { LinearGradient } from "expo-linear-gradient";
 import { ChevronDown } from "lucide-react-native";
 import { useEffect, useRef } from "react";
-import { BackHandler, Pressable, StyleSheet, View } from "react-native";
+import { BackHandler, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { call, openSession } from "@/src/door";
 import { keepKey, readKey } from "@/src/keystore";
 import type { Linked, Open } from "@/src/pipeline";
-import { font, themes } from "@/src/theme";
+import { BlurView } from "expo-blur";
+
+import { font, motion, space, themes } from "@/src/theme";
+import { Sheen } from "@/src/ui/Sheen";
 import { Txt } from "@/src/ui/Txt";
 
 const IDLE_MS = 10_000;
 const ROWS = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["close", "0", "none"]];
 const glass = themes.light;
 const deviceName = (Device.deviceName ?? Device.modelName ?? "Phone").slice(0, 40);
+const KEY = 60;
+const GAP = 10;
+const PANEL = 0.4;
+
+/** One lucid glass key: a soft ripple on press; silent (no system click sound) and without vibration (REQ-212). */
+function Key({ digit, size, onPress }: { digit: string; size: number; onPress: () => void }) {
+  const still = useReducedMotion();
+  const wave = useSharedValue(0);
+  const ripple = useAnimatedStyle(() => ({ opacity: 0.45 * (1 - wave.value), transform: [{ scale: 0.4 + 0.75 * wave.value }] }));
+  return (
+    <Pressable
+      testID={`keypad-key-${digit}`}
+      android_disableSound
+      onPressIn={() => {
+        if (still) return;
+        wave.set(0);
+        wave.set(withTiming(1, { duration: motion.slow }));
+      }}
+      onPress={onPress}
+      style={({ pressed }) => [s.key, { width: size, height: size, borderRadius: size / 2 }, s.glass, pressed && s.pressed]}
+    >
+      <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.3)", "rgba(255,255,255,0.06)"]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]} />
+      <Sheen size={size - 2} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }, s.ripple, ripple]} />
+      <Txt color={glass.keyText} style={s.digit}>
+        {digit}
+      </Txt>
+    </Pressable>
+  );
+}
 
 async function send(digits: string, key: string | null) {
   if (!key) {
@@ -27,6 +62,10 @@ async function send(digits: string, key: string | null) {
 
 export function Keypad({ onClose }: { onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const panel = Math.round(height * PANEL);
+  // 60 dp keys; a short screen shrinks them so all four rows stay inside the panel.
+  const size = Math.min(KEY, Math.floor((panel - insets.bottom - space.md * 2 - GAP * 3) / 4));
   const digits = useRef("");
   const key = useRef<string | null>(null);
   const busy = useRef(true);
@@ -67,46 +106,61 @@ export function Keypad({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <View testID="keypad" style={[StyleSheet.absoluteFill, s.wrap, { paddingBottom: insets.bottom + 28 }]}>
-      <View style={s.dim} pointerEvents="none" />
+    <View testID="keypad" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      {/* REQ-221: the keys sit in the lower 40 % on a soft frosted panel, so the deity's face and body above stay clear. */}
+      <View testID="keypad-panel" style={[s.panel, { height: panel, paddingBottom: insets.bottom + space.md }]}>
+        {Platform.OS === "android" ? null : <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />}
+        <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.14)", "rgba(10,22,38,0.30)"]} style={StyleSheet.absoluteFill} />
       {ROWS.map((row) => (
-        <View key={row.join()} style={s.row}>
+        <View key={row.join()} style={[s.row, { gap: size * 0.5 }]}>
           {row.map((k) =>
             k === "none" ? (
-              <View key={k} style={s.key} />
+              <View key={k} style={[s.key, { width: size, height: size }]} />
             ) : k === "close" ? (
               <Pressable
                 key={k}
                 testID="keypad-back"
+                android_disableSound
                 accessibilityLabel="Back"
                 onPress={() => {
                   digits.current = "";
                   onClose();
                 }}
-                style={s.key}
+                style={[s.key, { width: size, height: size }]}
               >
-                <ChevronDown size={30} color={glass.keyText} strokeWidth={1.6} />
+                <ChevronDown size={26} color={glass.keyText} strokeWidth={1.6} />
               </Pressable>
             ) : (
-              <Pressable key={k} testID={`keypad-key-${k}`} onPress={() => press(k)} style={({ pressed }) => [s.key, s.glass, pressed && s.pressed]}>
-                <Txt color={glass.keyText} style={s.digit}>
-                  {k}
-                </Txt>
-              </Pressable>
+              <Key key={k} digit={k} size={size} onPress={() => press(k)} />
             ),
           )}
         </View>
       ))}
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { justifyContent: "flex-end", alignItems: "center", gap: 18 },
-  dim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(4,10,20,0.38)" },
-  row: { flexDirection: "row", gap: 28 },
-  key: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center" },
-  glass: { backgroundColor: glass.keyFill, borderWidth: 1, borderColor: glass.keyRim, boxShadow: "0 6px 18px rgba(0,0,0,0.18)" },
-  pressed: { backgroundColor: "rgba(255,255,255,0.38)", transform: [{ scale: 0.97 }] },
-  digit: { fontSize: 32, lineHeight: 40, fontFamily: font("Regular") },
+  panel: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: GAP,
+    paddingTop: space.md,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    borderTopWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
+    overflow: "hidden",
+  },
+  row: { flexDirection: "row" },
+  key: { alignItems: "center", justifyContent: "center" },
+  glass: { backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: glass.keyRim, boxShadow: "0 6px 18px rgba(0,0,0,0.2)", overflow: "hidden" },
+  pressed: { backgroundColor: "rgba(255,255,255,0.24)", transform: [{ scale: 0.97 }] },
+  ripple: { backgroundColor: "rgba(255,255,255,0.7)" },
+  digit: { fontSize: 26, lineHeight: 32, fontFamily: font("Regular"), textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
 });

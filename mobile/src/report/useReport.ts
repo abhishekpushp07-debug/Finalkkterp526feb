@@ -102,7 +102,9 @@ export function useReport(id: string, params: Params, path = `/reports/${id}`) {
     }
     let live = true;
     const ask = want.split("#")[0];
-    void call<ReportAnswer>(`${path}${ask ? `?${ask}` : ""}`).then(
+    // A newer filter / tab / level for this screen aborts this read (REQ-214).
+    const stop = new AbortController();
+    void call<ReportAnswer>(`${path}${ask ? `?${ask}` : ""}`, undefined, undefined, undefined, { signal: stop.signal }).then(
       (a) => {
         if (!live || a.kind === "gone") return;
         if (a.kind === "quiet")
@@ -122,6 +124,7 @@ export function useReport(id: string, params: Params, path = `/reports/${id}`) {
     );
     return () => {
       live = false;
+      stop.abort();
     };
   }, [id, want, path]);
 

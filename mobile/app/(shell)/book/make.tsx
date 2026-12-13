@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowDown, ArrowUp, BookOpen, Check, RotateCcw } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -19,6 +19,7 @@ import { radius, space, useTheme } from "@/src/theme";
 import { Frame } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { Txt } from "@/src/ui/Txt";
@@ -109,7 +110,14 @@ function Maker({ book, options, filters }: { book: string; options: UniversalOpt
         }}
       />,
     );
-  const go = async () => {
+  // Double-tap guard (REQ-217): a second tap while the first is still sending does nothing.
+  const sending = useRef(false);
+  const go = () => {
+    if (sending.current) return;
+    sending.current = true;
+    void goOnce().finally(() => (sending.current = false));
+  };
+  const goOnce = async () => {
     if (custom || sections.length === 0) return;
     setBusy(true);
     setLine(null);
@@ -211,9 +219,10 @@ function Maker({ book, options, filters }: { book: string; options: UniversalOpt
       </View>
 
       {line ? <Problem testID="book-prepare-error" line={line} onAgain={go} /> : null}
-      <Press testID="book-prepare" onPress={busy || custom || sections.length === 0 ? undefined : () => void go()} style={[s.prepare, { backgroundColor: custom || sections.length === 0 ? colors.border : colors.brandPrimary }]}>
-        {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <BookOpen size={18} color={colors.onBrandPrimary} />}
-        <Txt v="card" color={colors.onBrandPrimary}>
+      <Press testID="book-prepare" onPress={busy || custom || sections.length === 0 ? undefined : () => void go()} style={[s.prepare, { backgroundColor: colors.border, borderColor: colors.rim }]}>
+        {custom || sections.length === 0 ? null : <LiquidFill round={27} />}
+        {busy ? <ActivityIndicator color={colors.ink} /> : <BookOpen size={18} color={colors.ink} />}
+        <Txt v="card" color={colors.ink}>
           Prepare book
         </Txt>
       </Press>
@@ -250,5 +259,5 @@ const s = StyleSheet.create({
   arrow: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   estimate: { borderRadius: radius.lg, borderWidth: 1, padding: space.xl, gap: space.xs, overflow: "hidden", minHeight: 96, justifyContent: "center" },
   round: { borderRadius: radius.lg },
-  prepare: { height: 54, borderRadius: 27, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
+  prepare: { height: 54, borderRadius: 27, borderWidth: 1, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
 });

@@ -29,6 +29,8 @@ export function StoryCard({ name, about, needs, onPress, testID }: Props) {
       ]}
     >
       <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.6 }} style={[StyleSheet.absoluteFill, s.round]} />
+      {/* 1 dp bright rim along the top edge. */}
+      <View pointerEvents="none" style={[s.edge, { backgroundColor: colors.gloss }]} />
       <View style={s.text}>
         <Txt v="card" lines={2}>
           {name}
@@ -54,6 +56,7 @@ export function StoryCard({ name, about, needs, onPress, testID }: Props) {
 const s = StyleSheet.create({
   card: { minHeight: 88, borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.lg, flexDirection: "row", alignItems: "center", gap: space.md },
   round: { borderRadius: radius.lg },
+  edge: { position: "absolute", top: 0, left: radius.lg, right: radius.lg, height: 1, opacity: 0.9 },
   text: { flex: 1, gap: space.xs },
   needs: { alignSelf: "flex-start", height: 24, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", marginTop: 2 },
 });

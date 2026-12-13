@@ -22,12 +22,14 @@ export function useWaiting(view: View, type: string, search: string, extra: stri
 
   useEffect(() => {
     let live = true;
-    void call<Waiting>(key).then((a) => {
+    const stop = new AbortController();
+    void call<Waiting>(key, undefined, undefined, undefined, { signal: stop.signal }).then((a) => {
       if (!live || a.kind === "gone" || a.kind === "quiet") return;
       setKept({ key, round, got: a.kind === "ok" ? { kind: "ok", data: a.data, rows: a.data.entries } : { kind: "line", line: a.line, again: a.again } });
     });
     return () => {
       live = false;
+      stop.abort();
     };
   }, [key, round]);
 

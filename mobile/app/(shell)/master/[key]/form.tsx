@@ -15,6 +15,7 @@ import { useLoad } from "@/src/shell";
 import { radius, space, useTheme } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { toast } from "@/src/ui/Toast";
@@ -85,7 +86,14 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
     if (picked?.length) setNames((was) => ({ ...was, ...Object.fromEntries(picked.map((c) => [c.id, c.name])) }));
   };
 
-  const save = async () => {
+  // Double-tap guard (REQ-217): a second tap while the first is still sending does nothing.
+  const sending = useRef(false);
+  const save = () => {
+    if (sending.current) return;
+    sending.current = true;
+    void saveOnce().finally(() => (sending.current = false));
+  };
+  const saveOnce = async () => {
     if (busy || !online) return;
     setBusy(true);
     setLines([]);
@@ -144,10 +152,11 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
         <Press
           testID="master-form-save"
           onPress={!online || busy ? undefined : () => void save()}
-          style={[s.save, { backgroundColor: online ? colors.brandPrimary : colors.border, boxShadow: online ? `0 8px 22px ${colors.bubbleGlow}` : undefined }]}
+          style={[s.save, { backgroundColor: colors.border, borderColor: colors.rim, boxShadow: online ? `0 8px 22px ${colors.bubbleGlow}` : undefined }]}
         >
-          {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Save size={18} color={colors.onBrandPrimary} />}
-          <Txt v="card" color={colors.onBrandPrimary}>
+          {online ? <LiquidFill round={27} /> : null}
+          {busy ? <ActivityIndicator color={colors.ink} /> : <Save size={18} color={colors.ink} />}
+          <Txt v="card" color={colors.ink}>
             {unsent ? "Dobara bhejo" : "Save"}
           </Txt>
         </Press>
@@ -159,5 +168,5 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
 const s = StyleSheet.create({
   card: { padding: space.lg, gap: space.lg },
   lines: { borderRadius: radius.md, borderWidth: 1, padding: space.md, gap: 4 },
-  save: { height: 54, borderRadius: 27, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, overflow: "hidden" },
+  save: { height: 54, borderRadius: 27, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, overflow: "hidden" },
 });

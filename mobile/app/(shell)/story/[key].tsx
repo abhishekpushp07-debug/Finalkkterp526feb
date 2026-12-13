@@ -13,10 +13,9 @@ import { useShell } from "@/src/shell";
 import { Segments } from "@/src/stories/Segments";
 import { StoryPage } from "@/src/stories/StoryPage";
 import { markViewed } from "@/src/stories/viewed";
-import { space, useTheme } from "@/src/theme";
+import { motion, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 
-const SPRING = { duration: 240, dampingRatio: 0.86 };
 const EDGE = 22;
 
 /** Full-screen module stories: swipe or edge-tap left / right, swipe down or Back to close; never advances by itself (REQ-144..153). */
@@ -62,7 +61,7 @@ export default function StoryViewer() {
   const close = () => (router.canGoBack() ? router.back() : router.replace("/home"));
   const settle = (next: number) => {
     // With reduce-motion the modules cross-fade (REQ-153): a short fade, never skipped by Reanimated's own reduce-motion rule.
-    pos.set(still ? withTiming(next, { duration: 200, reduceMotion: ReduceMotion.Never }) : withSpring(next, SPRING));
+    pos.set(still ? withTiming(next, { duration: 200, reduceMotion: ReduceMotion.Never }) : withSpring(next, motion.spring));
   };
   const go = (step: number) => {
     const next = Math.min(last, Math.max(0, atRef.current + step));
@@ -102,7 +101,7 @@ export default function StoryViewer() {
     },
     onDeactivate: (e) => {
       if (e.translationY > 120 || e.velocityY > 900) drop.set(withTiming(height, { duration: still ? 0 : 220 }, () => scheduleOnRN(close)));
-      else drop.set(withSpring(0, SPRING));
+      else drop.set(withSpring(0, motion.spring));
     },
   });
   const gesture = useCompetingGestures(side, down);

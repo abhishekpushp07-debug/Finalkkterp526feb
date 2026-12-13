@@ -1,6 +1,6 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import { ChevronRight, Search, X } from "lucide-react-native";
+import { ChevronRight, Search, SearchX, X } from "lucide-react-native";
 import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import type { Params } from "@/src/report/types";
 import { useShell } from "@/src/shell";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
+import { Empty } from "@/src/ui/Empty";
 import { Press } from "@/src/ui/Press";
 import { useKeptPlace } from "@/src/ui/keptPlace";
 import { Txt } from "@/src/ui/Txt";
@@ -129,9 +130,7 @@ export default function AllReports() {
         contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: insets.bottom + space.xl, paddingHorizontal: space.lg }}
         ListEmptyComponent={
           catalog.kind === "ok" ? (
-            <Txt v="label" muted style={s.empty} testID="all-reports-empty">
-              Koi report nahi mili
-            </Txt>
+            <Empty testID="all-reports-empty" icon={SearchX} line="Koi report nahi mili" style={s.empty} />
           ) : null
         }
         renderItem={({ item }) =>
@@ -182,6 +181,6 @@ const s = StyleSheet.create({
   grow: { flex: 1, gap: 4 },
   tags: { flexDirection: "row", gap: space.xs, flexWrap: "wrap" },
   tag: { height: 22, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", maxWidth: 220 },
-  empty: { paddingTop: space.xxl, textAlign: "center" },
+  empty: { marginTop: space.xl },
   sep: { height: space.sm },
 });

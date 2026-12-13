@@ -69,7 +69,7 @@ export function TableHead({ table, testID, reversed, onFlip, q, onSearch }: Head
   );
 }
 
-export function RowCard({ table, row, testID, total }: { table: TableBlock; row: Row; testID: string; total?: boolean }) {
+export function RowCard({ table, row, testID, total, alt }: { table: TableBlock; row: Row; testID: string; total?: boolean; alt?: boolean }) {
   const { colors } = useTheme();
   const drill = useDrill();
   const { main, amount, rest } = split(table.columns);
@@ -78,15 +78,17 @@ export function RowCard({ table, row, testID, total }: { table: TableBlock; row:
   return (
     <Press
       testID={testID}
+      glow={open ? 16 : undefined}
       onPress={open ? () => drill(open) : undefined}
       style={[s.row, { backgroundColor: total ? colors.brandTertiary : colors.surfaceSecondary, borderColor: total ? colors.borderStrong : colors.rim }]}
     >
+      {alt && !total ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.round, { backgroundColor: colors.tileSky }]} /> : null}
       <View style={s.headRow}>
         <Txt v="label" style={[s.grow, s.bold]} lines={2}>
           {cell(row, main)}
         </Txt>
         {amount ? (
-          <Txt v="label" style={s.bold} testID={`${testID}-amount`}>
+          <Txt v="label" style={[s.bold, s.money]} testID={`${testID}-amount`}>
             {cell(row, amount)}
           </Txt>
         ) : null}
@@ -139,6 +141,8 @@ const s = StyleSheet.create({
   pill: { height: 30, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 6 },
   search: { height: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.lg, fontSize: 14 },
   row: { borderRadius: 16, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md, gap: 4 },
+  round: { borderRadius: 16 },
+  money: { textAlign: "right", fontVariant: ["tabular-nums"] },
   rest: { flexDirection: "row", flexWrap: "wrap", columnGap: space.md, rowGap: 2 },
   foot: { gap: space.sm, alignItems: "flex-start" },
   more: { height: 40, paddingHorizontal: space.xl, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },

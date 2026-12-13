@@ -8,6 +8,7 @@ import { needsOf, type ShownStory } from "@/src/content";
 import { StoryCard } from "@/src/stories/StoryCard";
 import { radius, space, tones, useTheme } from "@/src/theme";
 import { Mesh } from "@/src/ui/Mesh";
+import { ToneBubble } from "@/src/ui/ToneBubble";
 import { Txt } from "@/src/ui/Txt";
 
 type Props = { shown: ShownStory; index: number; pos: SharedValue<number>; top: number; current: boolean; onTop: (top: boolean) => void };
@@ -16,12 +17,11 @@ type Props = { shown: ShownStory; index: number; pos: SharedValue<number>; top: 
 export function StoryPage({ shown, index, pos, top, current, onTop }: Props) {
   const router = useRouter();
   const { colors, scheme } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
   const { story, reports } = shown;
   const tint = tones[scheme][story.tone];
-  const Icon = story.icon;
 
   const look = useAnimatedStyle(() => {
     const d = index - pos.value;
@@ -33,6 +33,8 @@ export function StoryPage({ shown, index, pos, top, current, onTop }: Props) {
   return (
     <Animated.View testID={`story-page-${story.key}`} pointerEvents={current ? "auto" : "none"} style={[StyleSheet.absoluteFill, s.page, look]}>
       <Mesh tint={tint} />
+      {/* The module's tint is strongest at the top and fades down. */}
+      <LinearGradient pointerEvents="none" colors={[`${tint}${scheme === "light" ? "3D" : "33"}`, `${tint}12`, "transparent"]} locations={[0, 0.35, 1]} style={[s.wash, { height: height * 0.6 }]} />
       <ScrollView
         testID={`story-page-${story.key}-scroll`}
         scrollEventThrottle={32}
@@ -40,12 +42,8 @@ export function StoryPage({ shown, index, pos, top, current, onTop }: Props) {
         contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + space.xxl, paddingHorizontal: space.xl, gap: space.md }}
       >
         <View style={s.head} testID={`story-head-${story.key}`}>
-          <View style={[s.bubble, { borderColor: colors.bubbleRim, boxShadow: `0 0 28px ${colors.bubbleGlow}, 0 10px 24px ${scheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(15,39,51,0.1)"}` }]}>
-            <LinearGradient colors={[colors.meshTeal, colors.surfaceSecondary, colors.meshSky]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, s.round]} />
-            <LinearGradient colors={[colors.rimSoft, "transparent"]} locations={[0, 0.55]} style={[StyleSheet.absoluteFill, s.round]} />
-            <View style={s.over}>
-              <Icon size={38} color={tint} strokeWidth={1.8} />
-            </View>
+          <View style={[s.bubble, { boxShadow: `0 0 28px ${colors.bubbleGlow}, 0 10px 24px ${scheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(15,39,51,0.1)"}` }]}>
+            <ToneBubble icon={story.icon} tone={story.tone} size={BUBBLE} shadow={false} />
           </View>
           <Txt v="title" style={s.name} testID={`story-name-${story.key}`}>
             {story.name}
@@ -69,9 +67,8 @@ const BUBBLE = 84;
 const s = StyleSheet.create({
   page: { overflow: "hidden" },
   head: { alignItems: "center", gap: space.xs, paddingTop: space.md, paddingBottom: space.lg },
-  bubble: { width: BUBBLE, height: BUBBLE, borderRadius: BUBBLE / 2, borderWidth: 1, alignItems: "center", justifyContent: "center", marginBottom: space.sm },
-  round: { borderRadius: BUBBLE / 2 },
-  over: { position: "relative" },
+  bubble: { width: BUBBLE, height: BUBBLE, borderRadius: BUBBLE / 2, marginBottom: space.sm },
+  wash: { position: "absolute", top: 0, left: 0, right: 0 },
   name: { fontSize: 26, lineHeight: 32, textAlign: "center" },
   card: { borderRadius: radius.lg },
 });

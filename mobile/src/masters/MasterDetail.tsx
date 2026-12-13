@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 
 import { useOnline } from "@/src/checking/online";
@@ -6,6 +6,7 @@ import { type MasterDef, type Row, type Saved, isOn, rowName } from "@/src/maste
 import { lineOf, staleOf } from "@/src/masters/held";
 import { freshKey, sendChange } from "@/src/save";
 import { radius, space, useTheme } from "@/src/theme";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
 import { Txt } from "@/src/ui/Txt";
@@ -27,13 +28,17 @@ export function MasterDetail({ def, row, onChange, onBanks, onDone, onStale, onC
   const on = isOn(row);
   const can = def.can;
 
+  const sending = useRef(false);
   const run = async (action: "status" | "delete", k: string) => {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setLine(null);
     const a =
       action === "status"
         ? await sendChange<Saved>(`/masters/${def.key}/${row.id}/status`, { stamp: row.stamp }, k)
         : await sendChange<Saved>(`/masters/${def.key}/${row.id}?stamp=${encodeURIComponent(row.stamp ?? "")}`, undefined, k, "DELETE");
+    sending.current = false;
     setBusy(false);
     if (a.kind === "gone") return;
     if (a.kind === "quiet") return setLine("Thodi der me dobara");
@@ -102,8 +107,9 @@ export function MasterDetail({ def, row, onChange, onBanks, onDone, onStale, onC
         ) : (
           <View style={s.actions}>
             {can.change ? (
-              <Press testID="master-change" onPress={online ? onChange : undefined} style={[s.btn, { backgroundColor: online ? colors.brandPrimary : colors.border }]}>
-                <Txt v="label" color={colors.onBrandPrimary}>
+              <Press testID="master-change" onPress={online ? onChange : undefined} style={[s.btn, s.clip, { backgroundColor: colors.border, borderColor: colors.rim }]}>
+                {online ? <LiquidFill round={23} /> : null}
+                <Txt v="label" color={colors.ink}>
                   Badlo
                 </Txt>
               </Press>
@@ -141,5 +147,6 @@ const s = StyleSheet.create({
   line: { borderRadius: radius.md, borderWidth: 1, padding: space.md },
   confirm: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.md },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingTop: space.sm },
+  clip: { overflow: "hidden" },
   btn: { minHeight: 46, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, borderColor: "transparent", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs, flexGrow: 1 },
 });

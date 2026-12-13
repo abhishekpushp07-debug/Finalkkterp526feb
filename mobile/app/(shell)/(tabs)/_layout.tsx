@@ -2,18 +2,25 @@ import { BlurTargetView } from "expo-blur";
 import { Tabs } from "expo-router";
 import { type ComponentRef, useCallback, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useShell } from "@/src/shell";
-import { BottomBar } from "@/src/ui/BottomBar";
+import { BAR_HEIGHT, BottomBar } from "@/src/ui/BottomBar";
 import { PlusSheet, usePlusAsk } from "@/src/PlusSheet";
 
 export const unstable_settings = { anchor: "home" };
 
 export default function TabsLayout() {
   const target = useRef<ComponentRef<typeof View>>(null);
+  const insets = useSafeAreaInsets();
   const [plus, setPlus] = useState(false);
+  const [shut, setShut] = useState(false);
   const { checking } = useShell();
   usePlusAsk(useCallback(() => setPlus(true), []));
+  const closed = useCallback(() => {
+    setPlus(false);
+    setShut(false);
+  }, []);
   return (
     <View style={s.root}>
       <BlurTargetView ref={target} style={s.root}>
@@ -24,8 +31,9 @@ export default function TabsLayout() {
           <Tabs.Screen name="checking" />
         </Tabs>
       </BlurTargetView>
-      <BottomBar target={target} badge={checking.kind === "ok" ? checking.data.total : 0} onPlus={() => setPlus(true)} />
-      {plus ? <PlusSheet target={target} onClose={() => setPlus(false)} /> : null}
+      {/* The sheet sits under the bar, so the bubble stays on top and shows × while it is open. */}
+      {plus ? <PlusSheet target={target} lift={BAR_HEIGHT + insets.bottom + 30} shut={shut} onClose={closed} /> : null}
+      <BottomBar target={target} badge={checking.kind === "ok" ? checking.data.total : 0} open={plus && !shut} onPlus={() => (plus ? setShut(true) : setPlus(true))} />
     </View>
   );
 }

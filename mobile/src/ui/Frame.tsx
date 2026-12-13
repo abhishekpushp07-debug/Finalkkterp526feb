@@ -1,8 +1,11 @@
+import MaskedView from "@react-native-masked-view/masked-view";
 import { BlurTargetView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import { type ComponentRef, type ReactNode, useCallback, useRef } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { type ComponentRef, type ComponentType, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Platform, RefreshControl, StyleSheet, type TextStyle, View } from "react-native";
+import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useScrollOffset } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hindi, space, useTheme } from "@/src/theme";
@@ -11,18 +14,63 @@ import { Mesh } from "@/src/ui/Mesh";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
-export const useHeadHeight = () => useSafeAreaInsets().top + 64;
+/** `compact`: the tab hubs' Instagram-like top bar (title row 52 dp). */
+export const useHeadHeight = (compact?: boolean) => useSafeAreaInsets().top + (compact ? 52 : 64);
 
-type Props = { title: string; sub?: string; testID: string; back?: boolean; brand?: boolean; right?: ReactNode; busy?: boolean; fixed?: boolean; below?: ReactNode; belowHeight?: number; tall?: boolean; onRefresh?: () => void; bottom?: number; children: ReactNode };
+type Props = { title: string; sub?: string; testID: string; back?: boolean; brand?: boolean; right?: ReactNode; busy?: boolean; fixed?: boolean; below?: ReactNode; belowHeight?: number; tall?: boolean; compact?: boolean; onRefresh?: () => void; bottom?: number; children: ReactNode };
 
-export function Frame({ title, sub, testID, back, brand, right, busy, fixed, below, belowHeight = 56, tall, onRefresh, bottom = 0, children }: Props) {
+const FOLD = 64;
+// The package's class typing predates React 19's JSX types.
+const Mask = MaskedView as unknown as ComponentType<{ maskElement: ReactElement; children: ReactNode }>;
+
+/** The "धर्म" wordmark with a very subtle teal → sky gradient. */
+function Wordmark({ title, testID }: { title: string; testID: string }) {
+  const { colors } = useTheme();
+  if (Platform.OS === "web") {
+    const web = { backgroundImage: `linear-gradient(90deg, ${colors.wordA}, ${colors.wordB})`, backgroundClip: "text", WebkitBackgroundClip: "text", color: "transparent" } as unknown as TextStyle;
+    return (
+      <Txt v="title" lines={1} testID={testID} style={[s.brand, web]}>
+        {title}
+      </Txt>
+    );
+  }
+  return (
+    <Mask
+      maskElement={
+        <Txt v="title" lines={1} testID={testID} style={s.brand}>
+          {title}
+        </Txt>
+      }
+    >
+      <LinearGradient colors={[colors.wordA, colors.wordB]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}>
+        <Txt v="title" lines={1} style={[s.brand, s.hidden]}>
+          {title}
+        </Txt>
+      </LinearGradient>
+    </Mask>
+  );
+}
+
+export function Frame({ title, sub, testID, back, brand, right, busy, fixed, below, belowHeight = 56, tall, compact, onRefresh, bottom = 0, children }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const target = useRef<ComponentRef<typeof View>>(null);
-  const head = useHeadHeight() + (tall ? 18 : 0);
+  const head = useHeadHeight(compact) + (tall ? 18 : 0);
   // Back to this screen: the page returns to the spot it was left at (a hidden web screen loses its scroll).
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroller = useAnimatedRef<Animated.ScrollView>();
+  // Home: the header folds into a frosted top bar as the page scrolls (REQ-206); nothing below it moves.
+  const fold = !!brand && !fixed;
+  const offset = useScrollOffset(fold ? scroller : null);
+  const small = insets.top + 56;
+  const bar = useAnimatedStyle(() => (fold ? { height: interpolate(offset.value, [0, FOLD], [head, small], Extrapolation.CLAMP) } : {}));
+  const mark = useAnimatedStyle(() => (fold ? { transform: [{ scale: interpolate(offset.value, [0, FOLD], [1, 0.8], Extrapolation.CLAMP) }] } : {}));
+  const fade = useAnimatedStyle(() => (fold ? { opacity: interpolate(offset.value, [0, FOLD * 0.6], [1, 0], Extrapolation.CLAMP), height: interpolate(offset.value, [0, FOLD], [30, 0], Extrapolation.CLAMP) } : {}));
+  // Pull to refresh: the teal spinner stays while the re-read calls are out (REQ-207).
+  const [pulled, setPulled] = useState(false);
+  useEffect(() => {
+    if (!busy) setPulled(false);
+  }, [busy]);
   const spot = useRef(0);
   const focused = useRef(true);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -36,7 +84,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
         focused.current = false;
         [...timers, ready, settle.current].forEach((t) => t && clearTimeout(t));
       };
-    }, []),
+    }, [scroller]),
   );
   return (
     <View style={s.root} testID={testID}>
@@ -45,7 +93,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
         {fixed ? (
           <View style={s.root}>{children}</View>
         ) : (
-        <ScrollView
+        <Animated.ScrollView
           ref={scroller}
           scrollEventThrottle={32}
           onScroll={(e) => {
@@ -54,27 +102,53 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
             if (settle.current) clearTimeout(settle.current);
             if (focused.current) settle.current = setTimeout(() => (spot.current = y), 250);
           }}
-          refreshControl={onRefresh ? <RefreshControl refreshing={false} onRefresh={onRefresh} progressViewOffset={head} tintColor={colors.teal} colors={[colors.teal]} /> : undefined}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl
+                refreshing={pulled && !!busy}
+                onRefresh={() => {
+                  setPulled(true);
+                  onRefresh();
+                }}
+                progressViewOffset={head}
+                tintColor={colors.teal}
+                colors={[colors.teal, colors.sky]}
+                progressBackgroundColor={colors.surface}
+              />
+            ) : undefined
+          }
           contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: bottom + space.xl, paddingHorizontal: space.lg, gap: space.md }}>
           {children}
-        </ScrollView>
+        </Animated.ScrollView>
         )}
       </BlurTargetView>
-      <GlassBar kind="bar" target={target} style={[s.head, { paddingTop: insets.top, height: head + (below ? belowHeight : 0), borderBottomColor: colors.rim }]}>
-        <View style={[s.headRow, below ? s.fixedRow : null]}>
+      <Animated.View style={[s.head, { height: head + (below ? belowHeight : 0) }, bar]}>
+      <GlassBar kind="bar" target={target} style={[s.fill, { paddingTop: insets.top, borderBottomColor: colors.rim }]}>
+        <View pointerEvents="none" style={[s.shine, { top: insets.top }]}>
+          <LinearGradient colors={[colors.rimSoft, "transparent"]} style={StyleSheet.absoluteFill} />
+        </View>
+        <View style={[s.headRow, below ? (compact ? s.compactRow : s.fixedRow) : null]}>
           {back && (
             <Press testID="back-button" label="Back" slop={4} onPress={() => router.back()} style={[s.back, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
               <ChevronLeft size={22} color={colors.onSurface} strokeWidth={2.2} />
             </Press>
           )}
           <View style={s.titles}>
-            <Txt v="title" lines={1} testID={`${testID}-title`} style={brand ? s.brand : undefined}>
-              {title}
-            </Txt>
-            {sub ? (
-              <Txt v="caption" muted lines={tall ? 2 : 1} testID={`${testID}-sub`}>
-                {sub}
+            {brand ? (
+              <Animated.View style={[s.markBox, mark]}>
+                <Wordmark title={title} testID={`${testID}-title`} />
+              </Animated.View>
+            ) : (
+              <Txt v="title" lines={1} testID={`${testID}-title`} style={compact ? s.compactTitle : undefined}>
+                {title}
               </Txt>
+            )}
+            {sub ? (
+              <Animated.View style={[s.subBox, fade]}>
+                <Txt v="caption" muted lines={tall ? 2 : 1} testID={`${testID}-sub`}>
+                  {sub}
+                </Txt>
+              </Animated.View>
             ) : null}
           </View>
           {right}
@@ -82,13 +156,21 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
         {below}
         {busy ? <View testID="updating-line" style={[s.busy, { backgroundColor: colors.teal }]} /> : null}
       </GlassBar>
+      </Animated.View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
   root: { flex: 1 },
-  head: { position: "absolute", top: 0, left: 0, right: 0, borderBottomWidth: StyleSheet.hairlineWidth },
+  head: { position: "absolute", top: 0, left: 0, right: 0 },
+  fill: { flex: 1, borderBottomWidth: StyleSheet.hairlineWidth },
+  shine: { position: "absolute", left: 0, right: 0, height: 24 },
+  markBox: { alignSelf: "flex-start", transformOrigin: "left center" },
+  subBox: { overflow: "hidden" },
+  hidden: { opacity: 0 },
+  compactRow: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: 52 },
+  compactTitle: { fontSize: 22, lineHeight: 28 },
   headRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg },
   back: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   titles: { flex: 1 },

@@ -12,6 +12,7 @@ import { useShell } from "@/src/shell";
 import { radius, space, useTheme } from "@/src/theme";
 import { Frame } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { Txt } from "@/src/ui/Txt";
@@ -59,9 +60,10 @@ export default function BookScreen() {
           {made || options.kind === "ok" ? (
             <Press
               testID="book-prepare-again"
-              onPress={() => (made ? void redo() : router.replace({ pathname: "/book/make", params: { book: options.kind === "ok" ? (options.data.books[0]?.key ?? "") : "" } }))} style={[s.again, { backgroundColor: colors.brandPrimary }]}>
-              <RefreshCw size={16} color={colors.onBrandPrimary} />
-              <Txt v="card" color={colors.onBrandPrimary}>
+              onPress={() => (made ? void redo() : router.replace({ pathname: "/book/make", params: { book: options.kind === "ok" ? (options.data.books[0]?.key ?? "") : "" } }))} style={[s.again, { borderColor: colors.rim }]}>
+              <LiquidFill round={25} />
+              <RefreshCw size={16} color={colors.ink} />
+              <Txt v="card" color={colors.ink}>
                 Prepare again
               </Txt>
             </Press>
@@ -125,5 +127,5 @@ const s = StyleSheet.create({
   chapter: { minHeight: 76, padding: space.lg, flexDirection: "row", alignItems: "center", gap: space.md },
   num: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   grow: { flex: 1, gap: 2 },
-  again: { height: 50, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
+  again: { height: 50, borderRadius: radius.pill, borderWidth: 1, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
 });

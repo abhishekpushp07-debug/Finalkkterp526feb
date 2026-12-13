@@ -39,3 +39,7 @@
 - W-21 Wallet ledger and Staff ledger answer 400 on their own defaults (`/check` ok=false); the Checker gets 400 instead of 403 there.
 - S-1 Store screenshots in /app/mobile/store show "Step One Test Co" — retake on a demo company before any public listing.
 - S-2 Play policy: a listing must describe the app truthfully (hidden features can be refused). Recommended: release on Internal / Closed testing (invite-only) for the owner's people.
+- W-22 Salary slip photos link answers 400 (app hides the strip there).
+- D-14 Checking counts: Home strip 4,322 (= /checking total, incl. flagged) vs Dashboard All Pending 3,303 (unchecked). Phase 10 shows both on the dashboard header so the difference is clear.
+- T-3 One ST7301 Owner phone linked ~13:03 UTC 2026-12-13 left linked when the preview slept; builder unlinks it on wake (standing order).
+- H-1 Real-phone checks for the owner: recents shows Darshan; key in Keystore; blur on Android 12+; cold start < 1.5 s; Android Back on Home → background; share box + no leftover files; smooth scroll on a mid phone.

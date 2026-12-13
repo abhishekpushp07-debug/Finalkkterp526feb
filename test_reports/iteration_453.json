@@ -1,0 +1,40 @@
+{
+  "summary": "Phase 9 (look + motion) mobile-only test on Expo web, 390x844, ALL owner API calls Playwright-routed to guide sample answers via /tmp/fake/route.py + masters.json override (no real sign-in, no Live, unlink-yes never pressed). Ran 3 runs (no-preference light, no-preference dark, reduce dark) + a keypad probe. JRN-132/133/135/136/137/138/139/140 plus Checking/entry sheet/Profile/theme switch/unlink-no/story viewer all PASS. 0 pageerrors, 0 console errors. No functional regressions. Only minor look notes.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Plus sheet (Light, web)", "issues": ["The sheet glass is see-through enough that Home text behind it (story labels 'Wallet/P2/Labour Contractor', 'Checking me baaki', grid titles) shows faintly between and under the master cells. Still readable, but a bit busy. A stronger frost/opacity on web would help."]},
+      {"screen": "Darshan keypad", "issues": ["White digits on keys 3 and 9 sit over the brightest part of the photo and have low contrast there. The bottom fade (0.62 alpha) only covers rows 3-4 well."]},
+      {"screen": "Profile (Light)", "issues": ["The theme switch's off track (white on a white card) is low-contrast."]},
+      {"screen": "Profile theme switch", "issues": ["Observation, not a phase-9 change: switching the theme twice leaves an explicit 'Light' choice, so after that the system dark setting (emulate_media dark) is no longer followed."]}
+    ],
+    "react_native_issues": [{"component": "Bottom bar tabs", "issue": "tab-home/bill/payment/checking set neither aria-selected nor aria-current on web. Minor a11y point; the selected capsule is drawn correctly."}]
+  },
+  "verified": {
+    "JRN-132": "26 story-* in stories-row. Rings use a url(#gr*) SVG gradient stroke, a white gap and coloured icon strokes (#13857A, #6D4BB3), never black. home-title shows 'धर्म' with a linear-gradient text clip. 7 grid tiles with tone bubbles.",
+    "JRN-133": "Header 82 -> 56 px, wordmark 34.4 -> 27.5 px wide, home-sub opacity 1 -> 0. Back to 82 / 1 after scrolling up. First grid tile returns to y=346, so nothing jumps.",
+    "JRN-135": "With routes delayed 3.5 s, home-skeleton and report-skeleton both appear. no-preference: shimmer bands translateX change over time (moving). reduce: no bands at all (static).",
+    "JRN-136": "plus-sheet opens; tab-plus aria-label='Close'; 17 plus-master-* cells with tone icons. Tapping tab-plus again closes it (label goes back to 'Naya'). plus-sheet-scrim closes it. plus-master-unit opens /master/unit/form?plus=1.",
+    "JRN-137": "filter-apply has a linear-gradient(90deg, #7FDCCF -> #8CCBF5) background, ink text rgb(15,39,51) and a 25 px radius. filter-reset and filter-cancel are glass pills. The Checking segment is in a visible track; its testIDs are filter-checked-checked and filter-checked-unchecked, not filter-checking-*. Apply closes the panel and Cancel closes it.",
+    "JRN-138": "17 masters-<key> cards, each with masters-<key>-icon, no order numbers. Order: unit, item-category, service, item, party, kharch-category, ... as the pipeline gives.",
+    "JRN-139": "keypad-key-0..9 are 76x76 round glass circles (rgba white 0.1 fill, 0.55 rim). The deity is clear in the upper half. Typed code and PIN are never shown. keypad-back is 76x76.",
+    "JRN-140": "Tab cycling and story open/close (story-viewer, story-close) work with reduced_motion reduce and no-preference.",
+    "other": "checking-card-0 (tone bubble, status capsule, amount on the right): tapping opens the entry sheet and entry-sheet-scrim closes it. profile-avatar shows the ring. settings-theme-switch toggles and comes back. settings-unlink -> unlink-sheet -> unlink-no closes it and the session stays. Bill and Payment headers are compact. Light and Dark screens show no clipped text."
+  },
+  "test_report_links": ["/tmp/p9/t1.py", "/tmp/p9/t2.py", "/tmp/p9/t3.py", "/tmp/p9/t4.py", "/app/e1_test_reports/phase9_shots/"],
+  "action_items": [
+    "Optional: give the plus sheet a stronger frost/opacity on web so the Home text behind it does not show through.",
+    "Optional: deepen the keypad bottom fade, or add a subtle digit text-shadow, so keys 3 and 9 read better.",
+    "Optional: give the theme switch's off track more contrast in Light.",
+    "FYI for the spec: the Checking segment testIDs are filter-checked-checked and filter-checked-unchecked (filter-checking-* does not exist). Update the journey/spec, not the code."
+  ],
+  "critical_code_review_comments": ["The Shimmer Bone honours useReducedMotion and renders no band at all, which is correct. Frame fold uses scroll-driven interpolate with clamp, and the content padding does not change, so there is no layout jump."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (owner API asleep, skipped as instructed)", "frontend": "100% functional (all checks pass after correcting the shimmer probe and the checking-segment testID name); 4 minor look notes"},
+  "seed_data_creation": "None. Everything routed; the only non-GETs were routed phone/link, phone/open and checking .../open.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Scripts are in /tmp/p9 (t1 = full journeys light, t2/t3 = dark + skeleton delay + reduce, t3 samples the shimmer band's translateX). Reanimated on web animates via inline style.transform, not the Web Animations API, so sample transforms over time to detect motion."
+}

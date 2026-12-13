@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { CalendarDays, ChevronRight, SlidersHorizontal, X } from "lucide-react-native";
 import { type ComponentRef, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from "react-native";
@@ -10,8 +11,10 @@ import { type Choice, Picker } from "@/src/Picker";
 import type { Filter, Params, ReportAnswer } from "@/src/report/types";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { LiquidTabs, Segmented } from "@/src/ui/Bubble";
+import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
+import { Bone } from "@/src/ui/Shimmer";
 import { Toggle } from "@/src/ui/Toggle";
 import { Txt } from "@/src/ui/Txt";
 
@@ -145,7 +148,7 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
                     {f.label}
                   </Txt>
                 ) : null}
-                {waiting?.includes(f.key) ? <View testID={`filter-${f.key}-waiting`} style={[s.bone, { backgroundColor: colors.ringTrack, borderColor: colors.borderStrong }]} /> : control(f)}
+                {waiting?.includes(f.key) ? <Bone testID={`filter-${f.key}-waiting`} style={s.bone} /> : control(f)}
               </View>
             ))}
           </ScrollView>
@@ -157,15 +160,18 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
             </View>
           ) : null}
           <View style={s.foot}>
-            <Press testID="filter-reset" onPress={() => setDraft(resetAll(filters, draft))} style={[s.side, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+            <Press testID="filter-reset" onPress={() => setDraft(resetAll(filters, draft))} style={[s.side, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}>
+              <ClearGlass />
               <Txt v="label">Reset</Txt>
             </Press>
-            <Press testID="filter-cancel" onPress={onClose} style={[s.side, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+            <Press testID="filter-cancel" onPress={onClose} style={[s.side, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}>
+              <ClearGlass />
               <Txt v="label">Cancel</Txt>
             </Press>
-            <Press testID="filter-apply" onPress={busy ? undefined : () => void apply()} style={[s.apply, { backgroundColor: colors.brandPrimary, boxShadow: `0 0 16px ${colors.bubbleGlow}` }]}>
-              {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <SlidersHorizontal size={16} color={colors.onBrandPrimary} />}
-              <Txt v="card" color={colors.onBrandPrimary}>
+            <Press testID="filter-apply" onPress={busy ? undefined : () => void apply()} style={[s.apply, { borderColor: colors.rim, boxShadow: `0 6px 18px ${colors.bubbleSheenB}, 0 0 14px ${colors.bubbleGlow}` }]}>
+              <LiquidFill round={25} />
+              {busy ? <ActivityIndicator color={colors.ink} /> : <SlidersHorizontal size={16} color={colors.ink} />}
+              <Txt v="card" color={colors.ink}>
                 Apply
               </Txt>
             </Press>
@@ -219,10 +225,16 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
   );
 }
 
+/** A clear glass pill's light: a soft bright top fading down. */
+function ClearGlass() {
+  const { colors } = useTheme();
+  return <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.8 }} style={[StyleSheet.absoluteFill, s.round]} />;
+}
+
 const s = StyleSheet.create({
   fill: { flex: 1 },
   body: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm },
-  bone: { height: 44, borderRadius: radius.pill, borderWidth: 1 },
+  bone: { height: 44, borderRadius: radius.pill },
   row: { borderRadius: radius.md, borderWidth: 1, padding: space.md, gap: space.sm, overflow: "hidden" },
   bleed: { marginHorizontal: -space.md },
   grow: { flex: 1 },
@@ -233,6 +245,7 @@ const s = StyleSheet.create({
   clear: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   line: { marginHorizontal: space.lg, marginTop: space.sm, borderRadius: radius.sm, borderWidth: 1, padding: space.md },
   foot: { flexDirection: "row", gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.md },
-  side: { flex: 1, height: 50, borderRadius: 25, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  apply: { flex: 1.6, height: 50, borderRadius: 25, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
+  side: { flex: 1, height: 50, borderRadius: 25, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  apply: { flex: 1.6, height: 50, borderRadius: 25, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, overflow: "hidden" },
+  round: { borderRadius: 25 },
 });
