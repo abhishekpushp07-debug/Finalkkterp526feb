@@ -24,12 +24,12 @@ function TileCard({ tile, tabs, testID }: { tile: Tile; tabs: boolean; testID: s
         {
           backgroundColor: tile.on ? colors.bubble : info ? colors.border : colors.surfaceSecondary,
           borderColor: tile.on ? colors.bubbleRim : colors.rim,
-          borderLeftColor: info ? colors.borderStrong : edge,
           boxShadow: tile.on ? `0 0 16px ${colors.bubbleGlow}` : undefined,
         },
         tile.role === "sum" && { borderWidth: 1.5, borderColor: edge },
       ]}
     >
+      <View style={[s.stripe, { backgroundColor: info ? colors.borderStrong : edge }]} />
       <View style={s.top}>
         <Txt v="small" muted style={s.grow} lines={2}>
           {tile.label}
@@ -69,7 +69,8 @@ const s = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm },
   half: { width: "48.6%" },
   full: { width: "100%" },
-  tile: { minHeight: 84, padding: space.md, paddingLeft: space.md + 2, borderRadius: radius.md, borderWidth: 1, borderLeftWidth: 3, gap: 4 },
+  tile: { minHeight: 84, padding: space.md, paddingLeft: space.md + 4, borderRadius: radius.md, borderWidth: 1, gap: 4, overflow: "hidden" },
+  stripe: { position: "absolute", left: 0, top: 14, bottom: 14, width: 3, borderTopRightRadius: 2, borderBottomRightRadius: 2 },
   top: { flexDirection: "row", alignItems: "flex-start", gap: space.xs },
   grow: { flex: 1 },
   value: { fontSize: 17, lineHeight: 23 },

@@ -60,4 +60,9 @@ Bill / Payment / Checking tabs show their frames only: title, the liquid tab nam
 | 21 | Excel / PDF: native cache → share box → file deleted after share and on Darshan; web download; "Ban raha hai..."; `detail` on error | src/report/files.ts, files.web.ts, Footer.tsx | done |
 | 22 | Grid, Other books, stories and All reports open the real report (home `query` / `also` sent as given) | all-reports.tsx, report/[id].tsx | done |
 | 23–24 | Bill and Payment tabs render their registers with the same renderer; the tab is remembered while the app is open; a sub-tab the person can't open is left out | src/Hub.tsx | done |
-| 25 | Self-check on Expo web against ST7301 | — | waiting: the preview test website is asleep (404) |
+| 25 | Live journeys JRN-32..52, the full /catalog walk and the 20-report number check on Expo web against ST7301 | — | **PENDING-SERVER**: the owner's preview test website is asleep (404) |
+
+## Open items
+- **PENDING-SERVER:** every Phase 2 live journey, the catalog walk (opened / failed count) and the testing agent run. Do them as soon as `https://kkt-construction-erp--0j3lwram.preview.emergentagent.com/api/owner-app/v1/version` answers 401 again.
+- **Unlink when that server is back:** the test phone "agent-python" (ST7301 Owner) is still linked there. Use `/api/owner-app-links` → unlink.
+- A local pod test server was tried and then fully undone at the owner's request: backend stopped, local Mongo back to `status_checks` only, its credentials section removed. No result from it counts as evidence.

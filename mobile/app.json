@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#E3F6F7",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.emergent.dharmapp.hg0xd8"
     },
     "android": {
       "allowBackup": false,
@@ -18,7 +19,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#E3F6F7"
       },
-      "permissions": []
+      "permissions": [],
+      "package": "com.emergent.dharmapp.hg0xd8"
     },
     "web": {
       "bundler": "metro",
