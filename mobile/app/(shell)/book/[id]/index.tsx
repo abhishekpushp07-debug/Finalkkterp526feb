@@ -8,6 +8,7 @@ import { madeOf, prepare } from "@/src/books/book";
 import { BookFile } from "@/src/books/BookFile";
 import { useJob, useOutline } from "@/src/books/job";
 import { LiquidProgress } from "@/src/books/LiquidProgress";
+import { useShell } from "@/src/shell";
 import { radius, space, useTheme } from "@/src/theme";
 import { Frame } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
@@ -22,6 +23,7 @@ export default function BookScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const look = useJob(id);
+  const { options } = useShell();
   const done = look.kind === "done";
   const outline = useOutline(id, done);
   const made = madeOf(id);
@@ -54,8 +56,10 @@ export default function BookScreen() {
       {look.kind === "line" ? (
         <View style={s.gap}>
           <Problem testID="book-gone" line={look.line} />
-          {made ? (
-            <Press testID="book-prepare-again" onPress={() => void redo()} style={[s.again, { backgroundColor: colors.brandPrimary }]}>
+          {made || options.kind === "ok" ? (
+            <Press
+              testID="book-prepare-again"
+              onPress={() => (made ? void redo() : router.replace({ pathname: "/book/make", params: { book: options.kind === "ok" ? (options.data.books[0]?.key ?? "") : "" } }))} style={[s.again, { backgroundColor: colors.brandPrimary }]}>
               <RefreshCw size={16} color={colors.onBrandPrimary} />
               <Txt v="card" color={colors.onBrandPrimary}>
                 Prepare again

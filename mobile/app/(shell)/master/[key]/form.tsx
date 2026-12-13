@@ -73,7 +73,8 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
     (f) => !(f.type === "array" && !["item_category_ids", "unit_ids"].includes(f.key)) && f.type !== "object" && !(f.key === "category" && def.fields.some((x) => x.key === "category_id")),
   );
   const [values, setValues] = useState<Record<string, unknown>>(() => (row ? Object.fromEntries(def.fields.map((f) => [f.key, row[f.key]])) : {}));
-  const [names, setNames] = useState<Record<string, string>>({});
+  // The picked row's own names for its ids (e.g. `category` for `category_id`), so a change form shows names, not ids.
+  const [names, setNames] = useState<Record<string, string>>(() => (row && typeof row.category_id === "string" && typeof row.category === "string" ? { [row.category_id]: row.category } : {}));
   const [lines, setLines] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [unsent, setUnsent] = useState(false);
@@ -93,6 +94,8 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
     setBusy(false);
     if (a.kind === "gone") return;
     if (a.kind === "quiet") return setLines(["Thodi der me dobara"]);
+    // One key = one change: a new key after any answer, the same one only for a resend after no answer.
+    if (!(a.kind === "line" && a.dropped)) key.current = freshKey();
     if (a.kind === "line") {
       setUnsent(!!a.dropped);
       setLines([a.line]);

@@ -68,7 +68,7 @@ export function MasterDetail({ def, row, onChange, onBanks, onDone, onStale, onC
               {f.about || f.key}
             </Txt>
             <Txt v="label" style={s.value} testID={`master-detail-${f.key}`}>
-              {show(row[f.key])}
+              {show(f.key.endsWith("_id") && typeof row[f.key.slice(0, -3)] === "string" ? row[f.key.slice(0, -3)] : (row[f.key.replace(/_id$/, "_name")] ?? row[f.key]))}
             </Txt>
           </View>
         ))}
@@ -91,9 +91,9 @@ export function MasterDetail({ def, row, onChange, onBanks, onDone, onStale, onC
               <Press testID="master-confirm-no" onPress={() => setAsk(null)} style={[s.btn, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
                 <Txt v="label">Nahi</Txt>
               </Press>
-              <Press testID="master-confirm-yes" onPress={busy || !online ? undefined : confirm} style={[s.btn, { backgroundColor: colors.roseInk, borderColor: colors.roseRim }]}>
-                {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : null}
-                <Txt v="label" color={colors.onBrandPrimary}>
+              <Press testID="master-confirm-yes" onPress={busy || !online ? undefined : confirm} style={[s.btn, { backgroundColor: colors.surfaceSecondary, borderColor: colors.roseInk }]}>
+                {busy ? <ActivityIndicator color={colors.roseInk} /> : null}
+                <Txt v="label" color={colors.roseInk}>
                   {key && line ? "Dobara bhejo" : ask.label}
                 </Txt>
               </Press>

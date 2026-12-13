@@ -2,7 +2,10 @@ import { useSyncExternalStore } from "react";
 
 import { forgetKey } from "@/src/keystore";
 
-const BASE = process.env.EXPO_PUBLIC_API_BASE;
+/** The one Live server every release build uses (D-11); no picker, nothing on the phone can change it. */
+export const LIVE_BASE = "https://sitepe.app/api/owner-app/v1";
+// Development / Expo preview (`__DEV__`) reads the owner's preview test website from EXPO_PUBLIC_API_BASE; a release build never does.
+const BASE = __DEV__ ? process.env.EXPO_PUBLIC_API_BASE : LIVE_BASE;
 
 export type Person = { name: string; owner: boolean };
 export type Session = { token: string; person: Person };

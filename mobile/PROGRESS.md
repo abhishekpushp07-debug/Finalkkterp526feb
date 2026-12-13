@@ -130,3 +130,19 @@ Decisions noted: the big total is `/checking?limit=1` (badge and Home strip); th
 | 14-15 | Home Books: Open book, Saved views (prepare with the saved state), Monthly books (open by id), "Made just now" (memory, 3, cleared at Darshan) | `src/home/Books.tsx` | DONE (ST7301 has no saved views, so that row is hidden) |
 | 16-17 | Other books (Phase 2 screens) and the `file` block (button + its about line) | `src/report/Footer.tsx` | DONE |
 | 18-21 | Live journeys JRN-92..104 (Owner + Site Supervisor) | testing agent iteration_451 + own check | DONE: 12/13 pass at first, and JRN-94 passes after the fix (the half comparison now shows the maker's line, and Prepare sends nothing). This run made 2 small books (1 site, 3 chapters each). |
+
+# Phase 7: Masters + "+" quick-add
+
+| # | Pocket | Where | Status |
+|---|---|---|---|
+| 1-2 | `GET /masters`; Masters home: the masters with `can.see`, in `order`, as glass cards (step bubble, website place, "sirf dekhna") | `app/(shell)/masters.tsx`, `src/masters/data.ts` | DONE |
+| 3-5 | List: search `q` (350 ms), `cursor` paging without duplicates, Chalu / Band badge, the master's own filters in the Phase 4 panel; row detail sheet with every field and only the `can` actions | `app/(shell)/master/[key]/index.tsx`, `src/masters/MasterDetail.tsx` | DONE |
+| 6 | Form engine from `fields`: text / number / boolean (toggle) / choices (segmented) / dates (wheel) / list-backed fields → Picker or MultiPicker in the top overlay (global list, or another master's rows: Units, Projects, HSN, the parent category) | `src/masters/MasterField.tsx` | DONE |
+| 7-11 | Add (POST), change (PUT with the full form + stamp), band / chalu, delete (`?stamp=`), each with its own Idempotency-Key. No answer → same key + same body (`src/save.ts`, shared with Checking's decide); 423 → door waits 2 s ×3; any answer → a new key for the next change | `app/(shell)/master/[key]/form.tsx`, `src/save.ts` | DONE |
+| 12-13 | Refusals as given (website lines from `{ok:false, errors}`, 403 / 405 lines, 409 → toast + row reopened with a fresh stamp, 404 → list read again); offline → Save disabled with "Internet nahi hai" | same | DONE |
+| 14 | Party bank accounts: list + add with a key (fields of the website's PartyBank form) | `app/(shell)/master/[key]/banks.tsx` | DONE |
+| 15-16 | Site ↔ Party links and Client Companies follow `can` (the Supervisor has no link right on ST7301; Client Companies only for the Owner) | — | DONE (see report) |
+| 17 | "+" sheet → master add form; after a save the sheet opens again; none to add → its line | `src/PlusSheet.tsx`, `(tabs)/_layout.tsx` | DONE |
+| 18-20 | "Pehle chahiye: …" from `need`; 451 → Darshan, form + key forgotten; liquid-glass look, teal focus glow, glossy pill Save, rose glass confirm | — | DONE |
+| 21 | Live self-check (Owner / Checker / Site Supervisor, ST7301, TEST APP rows) | testing agent iteration_452 + own check | DONE: 16/17 pass; JRN-116 partly, because the Supervisor has no link right. The fix (a new key after any answer) was rechecked live. |
+| — | Root's pocket: a book not made in this session answering 404 → its line + Prepare again opens the book maker (default sections) | `app/(shell)/book/[id]/index.tsx` | DONE |

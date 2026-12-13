@@ -34,6 +34,11 @@ export function PlusSheet({ target, onClose }: { target: Target; onClose: () => 
         {masters.kind === "loading" ? <Txt muted>…</Txt> : null}
         {masters.kind === "line" ? <Problem testID="plus-sheet-error" line={masters.line} onAgain={again} /> : null}
         {masters.kind === "refused" ? <Problem testID="plus-sheet-error" line={masters.line} /> : null}
+        {masters.kind === "ok" && !masters.data.masters.some((m) => m.can.add) ? (
+          <Txt muted testID="plus-sheet-none">
+            Aapke right me naya jodna nahi hai
+          </Txt>
+        ) : null}
         {masters.kind === "ok"
           ? ordered(masters.data)
               .filter((m) => m.can.add)

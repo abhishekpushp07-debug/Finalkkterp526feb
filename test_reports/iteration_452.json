@@ -1,0 +1,39 @@
+{
+  "summary": "Phase 7 Masters (mobile only, owner PREVIEW server, writes only in ST7301). JRN-105..121 run via Playwright at 390x844 with real device keys + PIN. PASS: 105 (17 cards, order unit,item-category,service,item,party,... same as GET /masters), 106 (q=TES, cursor pages, no duplicate ids, Chalu/Band badges), 107 (POST /masters/item + key, toast 'Items: naya jud gaya', row in list), 108 (first POST aborted, auto-resend with SAME key app-mxljkdud-fmaqptzov4 and SAME body, only one row 'TEST APP 0747b'), 109 (PUT full form + stamp, new key, 'Items: badal gaya'), 110 (real conflict via API PUT -> app PUT 409 -> 'Kisi ne badal diya — dobara kholiye'; back -> list re-read, later status calls used fresh stamps), 111 (status Band then Chalu, new key + fresh stamp each, badge flips), 112 (Units: no master-status), 113 (bg-purpose TEST row created and DELETE ?stamp + key, row gone; Items have no master-delete), 114 (empty name -> 'Field required' in master-form-lines, nothing saved), 115 (party TEST A1 2391ce bank account TEST APP 0752 added with key, appears), 117 (checker: no master can.see -> 'Aapke right me koi master nahi hai'), 118 (+ -> plus-master-unit -> Units form; saved TEST APP 0750u; back on home with plus-sheet open; then deleted), 119 (offline: 'Internet nahi hai', Save disabled, 0 requests), 120 (451 -> Darshan -> PIN -> reopened form empty), 121 (Light + Dark screenshots ok). JRN-116 PARTIAL: supervisor has no masters.site_party_mapping.view on the website (GET 403), so the Site<->Party card is correctly absent; the 403 line was verified with the owner + page.route 403 fulfil (nothing sent). Supervisor sees 9 masters all 'sirf dekhna', no add/change/status/delete.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "master/[key]/form.tsx (change mode) + MasterDetail", "issue": "Items change form shows 'Category Id' as raw UUID (b864ad67-...) because `names` starts empty; detail sheet also shows the raw Category Id row. Seed names from row.category (or hide category_id in detail).", "testID": "master-field-category_id / master-detail-category_id", "priority": "LOW"},
+      {"component": "PlusSheet", "issue": "For a person with no can.add (checker) the '+' opens an empty sheet with only the title 'Naya jodo' - no line. Hide '+' or show a line like 'Aapke right me kuch naya jodna nahi hai'.", "testID": "plus-sheet", "priority": "LOW"},
+      {"component": "master/[key]/form.tsx", "issue": "Empty-name refusal shows only 'Field required' in master-form-lines (not under Name) - user cannot tell which field. Map the pipeline's loc/field to the field if the answer carries it.", "testID": "master-form-lines", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Master add/change form Idempotency-Key", "issue": "The form keeps the same key after a DEFINITE answer. JRN-114: POST {values:{}} -> refusal, then name filled and Save again sent the SAME key app-mxljmmhx-6hrkodk6rm with a DIFFERENT body {values:{name:'TEST APP 0749e'}}. Same after a 400/409 in change mode. Website happened to evaluate the new body, but key reuse with a new body breaks idempotency (could replay the old refusal or be rejected). Renew key.current = freshKey() after any non-dropped answer (banks.tsx already does this).", "affected_testIDs": ["master-form-save"]}
+    ],
+    "design_issues": [
+      {"screen": "MasterDetail confirm (Dark)", "issues": ["Delete / Band confirm button: light text on light pink roseInk background in Dark - low contrast."]},
+      {"screen": "Units / Site-Party forms", "issues": ["unit_type and relationship are free text (user must know 'count' etc.); pipeline gives no choices - consider a known list."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/p7api.py", "/tmp/p7_cleanup.py", "/tmp/p7_*.png"],
+  "action_items": [
+    "Renew the form Idempotency-Key after any definite answer (ok:false / 400 / 409 / 403); keep it only for dropped/no-answer resends.",
+    "Show category name (not UUID) in Items change form and detail.",
+    "PlusSheet: handle zero can.add (hide '+' or show a line).",
+    "Dark mode: raise contrast of the rose confirm button text.",
+    "JRN-116 needs a supervisor with masters.site_party_mapping.view on the website to test 'only his sites' for real."
+  ],
+  "critical_code_review_comments": [
+    "form.tsx: key = useRef(freshKey()) is never renewed on refusal/409 (only banks.tsx renews).",
+    "form.tsx: bodyOf iterates the filtered fields so `category` name set in set() is never sent on add (server fills it; harmless).",
+    "MasterDetail: confirm key reset to null after definite answer - correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (mobile only)", "frontend": "16/17 journeys pass, JRN-116 partial (rights absent on website); 1 medium + 5 low issues"},
+  "seed_data_creation": "ST7301 rows made by T1: Items TEST APP 0747 (7357355f-7dd0-4a4e-923e-60d6a5ead4ed) and TEST APP 0747b (9ec59f19-5fc7-4a78-9d98-789e0b84bf57) -> BANDED (inactive, items have no delete). BG Purposes TEST APP 0750 (342967c7-0180-4717-b228-a9da224920a2) and TEST APP 0755d (0a4f4fb1-1eee-4b40-8513-9fd242dad5aa) -> DELETED. Unit TEST APP 0750u (ec26b2db-6eb5-436c-9abd-9f506a92d4f4) -> DELETED. Party bank account TEST APP 0752 / TEST APP Bank / 5862979770 (47c5ad20-e788-4908-bef2-0b6a336f424f) on TEST party TEST A1 2391ce (885c125c-...) -> REMAINS (no delete/band offered for bank accounts). Item TEST APP 0749e NOT created (verified). Site-party POST was fulfilled by page.route (never sent). Main agent's TEST APP 0744 untouched (still Chalu).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /tmp/real.py enter(page, who) and /tmp/p7api.py (token via POST /phone/open). Masters screen has no bottom bar (tab-plus not visible there). Escape does not close Sheets on web. Supervisor: 9 masters see-only, no site-party view. Checker: no masters at all. Phones were NOT unlinked.",
+  "rca_of_issue": "Key reuse: form.tsx creates key once per mount (useRef) and save() never calls freshKey() after a definite answer; reproduce: Items add -> Save empty -> fill name -> Save; both POSTs carry the same Idempotency-Key."
+}

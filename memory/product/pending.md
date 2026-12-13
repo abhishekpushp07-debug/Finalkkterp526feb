@@ -28,3 +28,10 @@
 - W-15 Book compare refusal arrives as "This report could not be read: Comparison needs a From and a To date" (server wording).
 - W-16 Tile label "Total expense excl suppl" arrives already cut short from the server.
 - D-9 Book chapter order uses up / down arrows (≥ 44 px), not drag — reliable on cheap Android.
+- D-13 Master `*_id` fields map to the global list / master holding those rows (sites, parties, party types, item categories, Units, Projects, HSN, parent = same master) — see /app/mobile/MAPPING.md; party bank add form uses the website PartyBank fields.
+- W-17 Site Supervisor lacks `masters.site_party_mapping.view` on ST7301 → "only his sites" for Site ↔ Party links not provable until the website gives that right.
+- W-18 Empty-name master refusal is just "Field required" (no field name).
+- W-19 Unit type and Relationship have no choices in /masters → typed by hand.
+- T-1 Test rows left on ST7301 (website gives no delete): Items "TEST APP 0747", "TEST APP 0747b" (Band), "TEST APP 0744" (Chalu); bank account "TEST APP 0752" on party "TEST A1 2391ce".
+- D-10 Package name com.dharm.darshan (permanent on Play Store).
+- T-2 Tester rows on ST7301: Item "TEST E2E 0802" (and one bank account) — website gives no delete for them.

@@ -28,3 +28,16 @@ Code: `src/content.ts` → `STORIES`, `storyReports()`.
 - Book maker state rows = the `/catalog` filters of `universal-report` without `sections` / `order`, drawn by the Phase 4 panel. Values are turned into the state's types: multi → list, number → number, flag → true / false, others → text. The body is `empty_state` + picks only.
 - `order` is sent only after the owner moves a chapter: the chosen chapters in his order, then the rest in the usual order. "Usual order" sends `[]`.
 - Book files use `xlsx` for Excel (`/universal/books/{id}/files/{pdf|xlsx}`, as `owner_app/files.py` reads).
+
+## Phase 7: Masters
+- `/masters` names no list for the `*_id` fields, so each field's picker is read from the global list or the master that holds those rows (`src/masters/data.ts` SOURCES):
+  - sites: `site_id`, `current_site_id`, `assigned_site_id`
+  - parties: `party_id`, `owner_party_id`
+  - party types: `party_type`
+  - item categories: `category_id`, `item_category_ids`
+  - Units master: `unit_id`, `base_unit_id`, `unit_ids`, and `unit` (keeps the unit name)
+  - Projects master: `project_id`
+  - HSN master: `hsn_code` (keeps the code)
+  - `parent_id`: the same master
+- Items: `category` (the name) is sent with the picked `category_id`, as the website's own rows keep both.
+- Party bank add form = the website's PartyBank model (banking_name, bank_name, account_no required; ifsc, branch, is_main).
