@@ -1,5 +1,6 @@
 """Salary Phase 2 B3 (ST7301 TEST staff only): "Slips bhejiye". The list (phone / no phone, sent or not), one tap = a fresh private link + the
 WhatsApp message, the link opens the one slip PDF without login, a new link stops the old one, a cancelled slip's link stops, rights."""
+import sys
 import uuid
 
 import httpx
@@ -62,3 +63,4 @@ ok(post(f"/api/salary-v2/slip-send/{slip['Phone']['id']}/link").status_code == 4
 hist = db.audit_logs.count_documents({"company_id": cid, "entity_type": "salary_slip", "entity_id": slip["Phone"]["id"], "action": "share_link"})
 ok(hist == 2, "each send is in the slip's history", hist)
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

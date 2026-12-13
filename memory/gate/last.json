@@ -1,0 +1,138 @@
+{
+ "at": "2026-12-13T18:15:47.267301+00:00",
+ "line": "Gate: 11 passed \u00b7 0 failed \u00b7 0 skipped (6 min)",
+ "steps": [
+  {
+   "name": "Money: bill / challan maths, hand examples + 300 bills, screen = phone = server; stock floor and value",
+   "cmd": "sh /app/scripts/scratch_mongo.sh > /dev/null && /root/.venv/bin/python -m pytest tests/money_guards -q -p no:cacheprovider",
+   "exit": 0,
+   "passed": true,
+   "seconds": 3,
+   "last_lines": [
+    "........................................................................ [ 85%]",
+    "............                                                             [100%]",
+    "84 passed in 1.51s"
+   ]
+  },
+  {
+   "name": "Money guards turn red on 20 planted mistakes (throwaway copies)",
+   "cmd": "/root/.venv/bin/python tests/money_guards/plant_money_mistakes.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 35,
+   "last_lines": [
+    "CAUGHT   stock: value paise rounded half-even",
+    "CAUGHT   stock: an issue taken at no value",
+    "caught 20 of 20; real files untouched"
+   ]
+  },
+  {
+   "name": "Company wall: no id of another company on ~750 addresses (2 companies)",
+   "cmd": "/root/.venv/bin/python tests/walls/check_company_walls.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 179,
+   "last_lines": [
+    "PERF|a1dc8056|erp-api|erp|GET|/api/wp-reports/party-purchases|18ms|1092B|status=200",
+    "PERF|01174c59|erp-api|erp|GET|/api/wp-reports/real-stock-status|10ms|984B|status=200",
+    "PERF|2f474bef|erp-api|erp|GET|/api/wp-reports/real-stock-status|8ms|1000B|status=200"
+   ]
+  },
+  {
+   "name": "Site wall: a site-limited person sees no entry of another site",
+   "cmd": "/root/.venv/bin/python tests/walls/check_site_walls.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 11,
+   "last_lines": [
+    "PERF|31b7508d|erp-api|erp|GET|/api/wp-reports/party-purchases/documents|4ms|55B|status=403",
+    "PERF|7915dc28|erp-api|erp|GET|/api/wp-reports/real-stock-status|3ms|55B|status=403",
+    "PERF|1a80e513|erp-api|erp|GET|/api/wp-reports/real-stock-status|3ms|55B|status=403"
+   ]
+  },
+  {
+   "name": "Walls turn red on planted leaks (throwaway backend copy)",
+   "cmd": "/root/.venv/bin/python tests/walls/plant_wall_mistakes.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 10,
+   "last_lines": [
+    "CAUGHT   audit M08: Bills list loses its company filter | BAD ST7301: 3 addresses, 6 reads (6 answered 200) in 3s, ids of another company: 48 at [('/api/bills', '9065a9be-fcc1-417b-be9a-b9b477204eb9')]",
+    "CAUGHT   audit M07: a site-limited person sees every site | BAD ST7301 S1 Site Supervisor: 3 addresses, 6 reads (2 answered 200) in 3s, entries of another site: 118 at [('/api/challans', 'bills'), ('/api/challans', 'challans')]",
+    "caught 2 of 2; real backend untouched"
+   ]
+  },
+  {
+   "name": "Phone: Check everything OK for owner, site person, checker, 2 companies",
+   "cmd": "/root/.venv/bin/python check_f1_check_all.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 40,
+   "last_lines": [
+    "OK  WA2606 owner: no 'choose first' error left outside nothing_to_pick ['staff-ledger']",
+    "OK  WA2606 owner: nothing_to_pick list = its rows",
+    "BAD 0"
+   ]
+  },
+  {
+   "name": "Phone: 13 registers open and tie to the website",
+   "cmd": "/root/.venv/bin/python check_registers.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 4,
+   "last_lines": [
+    "NONE WA2606 register.trip 37ms checks=9  []",
+    "OK   WA2606 stock-ledger 56ms checks=10  []",
+    "BAD 0"
+   ]
+  },
+  {
+   "name": "Phone: Phase 0 reports, rights = website, Home 35 lines",
+   "cmd": "/root/.venv/bin/python check_g5_phase0.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 63,
+   "last_lines": [
+    "PASS Home: 35 lines, 4 groups",
+    "PASS no new report was put on Home",
+    "BAD 0 []"
+   ]
+  },
+  {
+   "name": "Phone: deep report check (last page, deeper levels)",
+   "cmd": "/root/.venv/bin/python check_p2_report_deep.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 30,
+   "last_lines": [
+    "whole check 215 nothing ['lender-statements', 'p2.party-statement', 'pc.register', 'pc.site-wise', 'pc.officer-wise', 'pc.summary', 'register.daily-kharch', 'roznamcha.staff-expenses', 'full.inventory.reorder-analysis', 'full.projects.progress-tracking', 'full.projects.material-consumption-vs-budget', 'full.parties.transaction-summary', 'quick.suppliers.due-summary', 'quick.sites.due-snapshot', 'quick.sites.unchecked-control', 'quick.people.staff-advance', 'quick.people.labour-subcontract', 'quick.payments.due-vs-paid', 'wp.S1-stock-vs-planned', 'wp.S2-upcoming-need', 'wp.S3-availability-risk', 'wp.S4-movement-variance', 'wp.S5-excess-stock', 'wp.T1-planned-vs-achieved', 'wp.T2-slippage', 'wp.M1-target-vs-executed', 'wp.M2-material-by-stage', 'wp.M3-monthly-trend', 'wp.R1-stage-stock-summary', 'wp.R2-stage-material-inflow', 'wp.R3-stage-consumption-vs-target'] not ok []",
+    "PASS ST7301: every report OK or 'nothing to compare'",
+    "BAD 0 []"
+   ]
+  },
+  {
+   "name": "Phone: a check with nothing compared is never OK",
+   "cmd": "/root/.venv/bin/python check_review19_291.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 1,
+   "last_lines": [
+    "PASS an only-opened level is marked opens_only",
+    "PASS so a report with only that is never OK (the gate in check.one)",
+    "BAD 0 []"
+   ]
+  },
+  {
+   "name": "Guide 5.0.1 download complete, refuses when a part is missing",
+   "cmd": "/root/.venv/bin/python check_g5_guide.py",
+   "exit": 0,
+   "passed": true,
+   "seconds": 1,
+   "last_lines": [
+    "PASS one missing app-look picture: the download is refused (503) and names it",
+    "PASS app-look picture back: whole again",
+    "BAD 0 []"
+   ]
+  }
+ ]
+}

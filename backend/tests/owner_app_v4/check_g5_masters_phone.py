@@ -69,3 +69,4 @@ try:
 finally:
     owner.post(API + "/owner-app-links/unlink-all", timeout=60)
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

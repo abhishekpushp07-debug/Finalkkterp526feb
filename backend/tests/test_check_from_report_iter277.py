@@ -53,7 +53,9 @@ def test_rows_carry_the_entry_to_check(w):
     assert marked, "no checkable row in WA2606"
     allowed = CHECKABLE | set(checking_types.TYPES)
     assert all(r["check_module"] in allowed and r["check_id"] and r["check_label"] and r["stage"] in ("checking", "senior review") for r in marked)
-    assert not any(r.get("check_module") == "roznamcha_expenses" for r in rows)   # wallet kharch is not on the Checking screen
+    # Phase 2.8: wallet category kharch (no party) is on the Checking screen; a party wallet spend is checked as its Payment, so no button
+    listed = {e["id"] for e in w["call"]("checker", "GET", "/checking/pending", params={"module": "roznamcha_expenses"}).json()["entries"]}
+    assert {r["check_id"] for r in rows if r.get("check_module") == "roznamcha_expenses"} <= listed
     assert not any(r.get("check_module") for r in rows if r["stage"] not in ("checking", "senior review"))
 
 

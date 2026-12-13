@@ -1,0 +1,9 @@
+200 overall ok False reports 215 not ok 8
+  ('full.parties.ledger.party', 'Party: choose first (the website also asks for it before opening the report).', [])
+  ('full.parties.transaction-summary', 'Party: choose first (the website also asks for it before opening the report).', [])
+  ('quick.people.transactions', 'This report could not be read: Select a party type or up to 200 parties for one register', [])
+  ('wp.R1-stage-stock-summary', 'Sites: choose first (the website also asks for it before opening the report).', [])
+  ('wp.R2-stage-material-inflow', 'Sites: choose first (the website also asks for it before opening the report).', [])
+  ('wp.R3-stage-consumption-vs-target', 'Sites: choose first (the website also asks for it before opening the report).', [])
+  ('wallet-ledger', 'Wallet: pehle ek wallet chuniye.', [])
+  ('staff-ledger', 'Staff: pehle ek staff chuniye.', [])

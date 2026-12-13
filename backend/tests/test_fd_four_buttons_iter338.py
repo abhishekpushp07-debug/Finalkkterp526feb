@@ -20,7 +20,7 @@ def running_fds(st):
 def total_principal(fds):
     """FDPage.js "Total Principal": running FDs that are not record-only, remaining (else principal)."""
     return money(sum(f["principal_remaining"] if f.get("principal_remaining") is not None else f.get("principal_amount") or 0
-                     for f in fds if f.get("funding_basis") != "record_only"))
+                     for f in fds if f.get("funding_basis") != "record_only" and f.get("checked_status") != "rejected"))   # Rejected: listed, never counted
 
 
 def test_fd_buttons_add_up_to_the_fd_screen_total_principal(st):
@@ -29,7 +29,7 @@ def test_fd_buttons_add_up_to_the_fd_screen_total_principal(st):
     assert s["running_fd"]["amount"] == total_principal(fds)
     assert money(s["ongoing_fd"]["amount"] + s["fd_to_be_broken"]["amount"]) == s["running_fd"]["amount"]
     for key, marked in (("ongoing_fd", False), ("fd_to_be_broken", True)):
-        picked = [f for f in fds if (f.get("break_intent") == "to_be_broken") == marked]
+        picked = [f for f in fds if (f.get("break_intent") == "to_be_broken") == marked and f.get("checked_status") != "rejected"]
         assert s[key]["count"] == len(picked)   # every running FD still counted, record-only too
         assert s[key]["amount"] == total_principal(picked)
         assert s[key]["record_only"] == len([f for f in picked if f.get("funding_basis") == "record_only"])
@@ -39,5 +39,5 @@ def test_bg_buttons_unchanged(st):
     s = summary(st)
     bgs = st["call"]("GET", "/fd-bg/bg", params={"status": "ACTIVE"}).json()["bgs"]
     for key, marked in (("ongoing_bg", False), ("bg_to_be_broken", True)):
-        picked = [b for b in bgs if (b.get("break_intent") == "to_be_broken") == marked]
+        picked = [b for b in bgs if (b.get("break_intent") == "to_be_broken") == marked and b.get("checked_status") != "rejected"]
         assert s[key] == {"count": len(picked), "amount": money(sum(b.get("bg_amount") or 0 for b in picked))}

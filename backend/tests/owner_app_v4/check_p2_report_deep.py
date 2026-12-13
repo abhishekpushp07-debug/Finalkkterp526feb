@@ -1,5 +1,6 @@
 """Phase 2 A1 (read only, ST7301 / WA2606): Report check compares type, Checking, bank (payments) and the salary slip month too; a register
 with nothing to compare is never OK; long lists are compared on their last page too; deeper levels come from across the list."""
+import sys
 import probe
 from owner_app import check, r_registers2 as r2, regkit as rk
 
@@ -49,3 +50,4 @@ off = [r["report"]["id"] for r in whole["reports"] if not r["ok"] and not r.get(
 print("whole check", len(whole["reports"]), "nothing", whole.get("nothing_to_compare"), "not ok", off)
 ok(whole["ok"] and not off, "ST7301: every report OK or 'nothing to compare'")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

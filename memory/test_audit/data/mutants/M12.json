@@ -1,0 +1,102 @@
+{
+ "id": "M12",
+ "title": "Real Stock Status item filter matches by name again",
+ "file": "routers/real_stock_status.py",
+ "guardians": [
+  "owner_app_v4/check_g5_exact_item.py",
+  "test_party_purchases_iter259.py",
+  "test_low_stock_card_iter336.py",
+  "/tmp/mut/guard_report_check.py"
+ ],
+ "baseline_passed": 14,
+ "baseline": [
+  {
+   "file": "owner_app_v4/check_g5_exact_item.py",
+   "kind": "script",
+   "secs": 0,
+   "exit": 0,
+   "tail": "bought = its own bill only (10 bags), the nameless old Cement line is left out\nOK  stock: total value = 4,000\nOK  stock: a unique name still finds its old nameless line (Sand bought 20)\nOK  stock: no item picked = all stock (17 bags Cement + Sand)\nOK  stock: two same-named Cements picked = two cards, each its own id and stock (10 / 7)\nOK  stock: the two cards carry different names on screen\nOK  purchases: only the picked Cement (10 bags, Rs 4,000)\nOK  purchase documents: only bill B-1 behind the picked Cement\nOK  purchase documents without a filter: unchanged (all 3 Cement documents)\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_party_purchases_iter259.py",
+   "kind": "pytest",
+   "secs": 4,
+   "exit": 0,
+   "tail": "event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n6 passed, 21 warnings in 2.24s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "test_low_stock_card_iter336.py",
+   "kind": "pytest",
+   "secs": 56,
+   "exit": 0,
+   "tail": "......                                                                   [100%]\n6 passed in 55.53s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "/tmp/mut/guard_report_check.py",
+   "kind": "script",
+   "secs": 1,
+   "exit": 0,
+   "tail": "real-stock-status 200 ok 2 checks []\nregister.other-expenses 200 ok 3 checks []\nregister.inventory-transactions 200 ok 2 checks []\ninventory.valuation 200 ok 7 checks []\nfull.inventory.stock-summary 200 ok 12 checks []\nwp.S1-stock-vs-planned 200 nothing to compare 6 checks []\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "owner_app_v4/check_g5_exact_item.py",
+   "kind": "script",
+   "secs": 0,
+   "exit": 1,
+   "tail": " left out\nBAD stock: total value = 4,000\nOK  stock: a unique name still finds its old nameless line (Sand bought 20)\nOK  stock: no item picked = all stock (17 bags Cement + Sand)\nOK  stock: two same-named Cements picked = two cards, each its own id and stock (10 / 7)\nOK  stock: the two cards carry different names on screen\nOK  purchases: only the picked Cement (10 bags, Rs 4,000)\nOK  purchase documents: only bill B-1 behind the picked Cement\nOK  purchase documents without a filter: unchanged (all 3 Cement documents)\nBAD 2 ['stock: one card for the picked Cement', 'stock: total value = 4,000']\n",
+   "counts": {
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_party_purchases_iter259.py",
+   "kind": "pytest",
+   "secs": 4,
+   "exit": 0,
+   "tail": "event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n6 passed, 21 warnings in 2.20s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "test_low_stock_card_iter336.py",
+   "kind": "pytest",
+   "secs": 56,
+   "exit": 0,
+   "tail": "......                                                                   [100%]\n6 passed in 55.52s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "/tmp/mut/guard_report_check.py",
+   "kind": "script",
+   "secs": 1,
+   "exit": 0,
+   "tail": "real-stock-status 200 ok 2 checks []\nregister.other-expenses 200 ok 3 checks []\nregister.inventory-transactions 200 ok 2 checks []\ninventory.valuation 200 ok 7 checks []\nfull.inventory.stock-summary 200 ok 12 checks []\nwp.S1-stock-vs-planned 200 nothing to compare 6 checks []\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  }
+ ],
+ "killed_by": [
+  "owner_app_v4/check_g5_exact_item.py::check_g5_exact_item -> failed"
+ ],
+ "still_passing": 13,
+ "verdict": "KILLED",
+ "secs": 160
+}

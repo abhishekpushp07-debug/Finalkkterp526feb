@@ -1,0 +1,104 @@
+{
+ "id": "M10",
+ "title": "stock may go below zero",
+ "file": "stock_service.py",
+ "guardians": [
+  "test_full_erp_iteration28.py",
+  "test_site_transfer_v2_iteration29.py",
+  "test_inventory_module.py",
+  "test_stock_transfer_iteration31.py"
+ ],
+ "baseline_passed": 2,
+ "baseline": [
+  {
+   "file": "test_full_erp_iteration28.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "::test_salary_staff\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_p2_deals\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_fd_list\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_bg_list\n2 failed, 2 passed, 54 errors in 0.62s\n",
+   "counts": {
+    "failed": 56,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_site_transfer_v2_iteration29.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "AuthAndSetup::test_login_works\nERROR tests/test_site_transfer_v2_iteration29.py::TestAvailableStock::test_available_stock_returns_items_with_qty\nERROR tests/test_site_transfer_v2_iteration29.py::TestAvailableStock::test_available_stock_invalid_site_returns_404\n6 failed, 8 skipped, 3 errors in 0.25s\n",
+   "counts": {
+    "failed": 9,
+    "skipped": 8
+   }
+  },
+  {
+   "file": "test_inventory_module.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "r\nERROR tests/test_inventory_module.py::TestInventoryBackend::test_stock_ledger_with_site_filter\nERROR tests/test_inventory_module.py::TestInventoryBackend::test_get_transactions\nERROR tests/test_inventory_module.py::TestInventoryBackend::test_dashboard_updated_after_transactions\n18 errors in 0.28s\n",
+   "counts": {
+    "failed": 18
+   }
+  },
+  {
+   "file": "test_stock_transfer_iteration31.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "R tests/test_stock_transfer_iteration31.py::TestTransferAccounting::test_cost_from_transfers\nERROR tests/test_stock_transfer_iteration31.py::TestTransferAccounting::test_transfer_summary\nERROR tests/test_stock_transfer_iteration31.py::TestTransferAccounting::test_valuation_report\n45 errors in 0.44s\n",
+   "counts": {
+    "failed": 45
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_full_erp_iteration28.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "::test_salary_staff\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_p2_deals\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_fd_list\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_bg_list\n2 failed, 2 passed, 54 errors in 0.61s\n",
+   "counts": {
+    "failed": 56,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_site_transfer_v2_iteration29.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "AuthAndSetup::test_login_works\nERROR tests/test_site_transfer_v2_iteration29.py::TestAvailableStock::test_available_stock_returns_items_with_qty\nERROR tests/test_site_transfer_v2_iteration29.py::TestAvailableStock::test_available_stock_invalid_site_returns_404\n6 failed, 8 skipped, 3 errors in 0.25s\n",
+   "counts": {
+    "failed": 9,
+    "skipped": 8
+   }
+  },
+  {
+   "file": "test_inventory_module.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "r\nERROR tests/test_inventory_module.py::TestInventoryBackend::test_stock_ledger_with_site_filter\nERROR tests/test_inventory_module.py::TestInventoryBackend::test_get_transactions\nERROR tests/test_inventory_module.py::TestInventoryBackend::test_dashboard_updated_after_transactions\n18 errors in 0.28s\n",
+   "counts": {
+    "failed": 18
+   }
+  },
+  {
+   "file": "test_stock_transfer_iteration31.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "R tests/test_stock_transfer_iteration31.py::TestTransferAccounting::test_cost_from_transfers\nERROR tests/test_stock_transfer_iteration31.py::TestTransferAccounting::test_transfer_summary\nERROR tests/test_stock_transfer_iteration31.py::TestTransferAccounting::test_valuation_report\n45 errors in 0.44s\n",
+   "counts": {
+    "failed": 45
+   }
+  }
+ ],
+ "killed_by": [],
+ "still_passing": 2,
+ "verdict": "SURVIVED",
+ "secs": 43
+}

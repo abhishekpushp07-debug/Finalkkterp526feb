@@ -264,8 +264,9 @@ class TestPCFactoryWallet:
 
         # verify ledger leg
         leg_id = entry["cash_wallet_entry_id"]
+        pages = owner.get(f"{BASE_URL}/api/roznamcha/ledger/{wid}", params={"limit": 200}, timeout=60).json()["pages"]   # oldest first: the new leg is on the last page
         lst = owner.get(f"{BASE_URL}/api/roznamcha/ledger/{wid}",
-                        params={"limit": 200}, timeout=60)
+                        params={"limit": 200, "page": pages}, timeout=60)
         assert lst.status_code == 200, lst.text
         data = lst.json()
         entries = data.get("entries") or data.get("rows") or data.get("ledger") or []

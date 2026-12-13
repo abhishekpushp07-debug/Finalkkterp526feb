@@ -1,0 +1,614 @@
+{
+ "id": "WM02+M03+M14",
+ "title": "invoice discount not subtracted from grand total + line GST divided by 1000 instead of 100 + paise rounding cuts down instead of half-up",
+ "set": "BILLS",
+ "files": [
+  "test_ca_book.py",
+  "test_ca_book_iter264.py",
+  "test_checking_module.py",
+  "test_core_masters_audit.py",
+  "test_frr_campaign.py",
+  "test_full_erp_iteration28.py",
+  "test_kharcha_p2_crosscheck_iter425.py",
+  "test_kharcha_p2_unbilled_challan.py",
+  "test_launch_certification.py",
+  "test_mega_qa_v2.py",
+  "test_p10_iter296.py",
+  "test_p24b_t1_iter433.py",
+  "test_p25_t1_iter434.py",
+  "test_p26_t1_iter435.py",
+  "test_pricing_tracking_iter262.py",
+  "test_qa_full_harness.py",
+  "test_register_bill_iter270.py",
+  "test_rejected_stock_iter370.py",
+  "test_second_opinion_iter363.py",
+  "test_step9_phase1_journey.py",
+  "test_subcontract_s5_s6.py",
+  "test_subcontract_s5_s6_iter354.py",
+  "test_supplier_invoice_edges_iter276.py",
+  "test_supplier_invoice_iter275.py",
+  "test_t1_rejected_probes_iter375.py",
+  "test_tds_audit_switch_iter301.py",
+  "test_ultimate_erp_mutations.py"
+ ],
+ "baseline_passed": 167,
+ "killed_by": [],
+ "verdict": "SURVIVED",
+ "secs": 1457,
+ "baseline": [
+  {
+   "file": "test_ca_book.py",
+   "kind": "pytest",
+   "secs": 38,
+   "exit": 1,
+   "tail": "_owner]\nFAILED tests/test_ca_book.py::TestReports::test_left_out_never_reaches_the_book\nFAILED tests/test_ca_book.py::TestTally::test_file_is_valid_tally_xml_and_every_voucher_balances\nFAILED tests/test_ca_book.py::TestSecretLink::test_link_reads_only_the_shared_period\n5 failed, 10 passed in 37.34s\n",
+   "counts": {
+    "failed": 5,
+    "passed": 10
+   }
+  },
+  {
+   "file": "test_ca_book_iter264.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": "t 0xf9360df799e0> = requests.get\n\ntests/test_ca_book_iter264.py:201: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_ca_book_iter264.py::TestSecretLinkExtras::test_part_out_and_writes_and_tally\n1 failed, 6 passed, 1 skipped in 10.35s\n",
+   "counts": {
+    "passed": 6,
+    "skipped": 1,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_checking_module.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "t\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_govt_receipts_detail_endpoint\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_bills_have_line_items\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_challans_detail_endpoint\n1 passed, 16 errors in 0.18s\n",
+   "counts": {
+    "failed": 16,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_core_masters_audit.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "R tests/test_core_masters_audit.py::TestDynamicTypeAPIs::test_bill_types_api\nERROR tests/test_core_masters_audit.py::TestDynamicTypeAPIs::test_payment_types_api\nERROR tests/test_core_masters_audit.py::TestBillLineItemValidation::test_bill_with_valid_line_items\n1 failed, 1 passed, 25 errors in 0.34s\n",
+   "counts": {
+    "failed": 26,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_frr_campaign.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "on\nERROR tests/test_frr_campaign.py::TestPerformanceDropdowns::test_party_search_p95\nERROR tests/test_frr_campaign.py::TestPerformanceDropdowns::test_item_search_p95\nERROR tests/test_frr_campaign.py::TestPerformanceDropdowns::test_empty_search_returns_initial\n3 failed, 15 passed, 30 errors in 0.94s\n",
+   "counts": {
+    "failed": 33,
+    "passed": 15
+   }
+  },
+  {
+   "file": "test_full_erp_iteration28.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "::test_salary_staff\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_p2_deals\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_fd_list\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_bg_list\n3 failed, 1 passed, 54 errors in 0.64s\n",
+   "counts": {
+    "failed": 57,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_kharcha_p2_crosscheck_iter425.py",
+   "kind": "pytest",
+   "secs": 328,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 327.23s (0:05:27)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_kharcha_p2_unbilled_challan.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 0,
+   "tail": "....                                                                     [100%]\n4 passed in 9.84s\n",
+   "counts": {
+    "passed": 4
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n1 failed, 1 passed, 48 errors in 0.60s\n",
+   "counts": {
+    "failed": 49,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_mega_qa_v2.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "onsistent\nERROR tests/test_mega_qa_v2.py::TestDataIntegrityDeep::test_export_report_format\nERROR tests/test_mega_qa_v2.py::TestDataIntegrityDeep::test_all_sites_accessible\nERROR tests/test_mega_qa_v2.py::TestDataIntegrityDeep::test_audit_trail_captures_actions\n1 failed, 2 passed, 42 errors in 0.67s\n",
+   "counts": {
+    "failed": 43,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_p10_iter296.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": "l to deposit on this bill\"}\n=========================== short test summary info ============================\nFAILED tests/test_p10_iter296.py::test_bill_initial_state - AssertionError: a...\nFAILED tests/test_p10_iter296.py::test_deposit_part_amount - AssertionError: ...\n2 failed, 9 passed in 28.45s\n",
+   "counts": {
+    "failed": 2,
+    "passed": 9
+   }
+  },
+  {
+   "file": "test_p24b_t1_iter433.py",
+   "kind": "pytest",
+   "secs": 83,
+   "exit": 0,
+   "tail": "...........                                                              [100%]\n11 passed in 82.16s (0:01:22)\n",
+   "counts": {
+    "passed": 11
+   }
+  },
+  {
+   "file": "test_p25_t1_iter434.py",
+   "kind": "pytest",
+   "secs": 92,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 91.31s (0:01:31)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_p26_t1_iter435.py",
+   "kind": "pytest",
+   "secs": 101,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 99.66s (0:01:39)\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_pricing_tracking_iter262.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": ".py::TestChallanPricing::test_awkward_decimal_rounding\nERROR tests/test_pricing_tracking_iter262.py::TestChallanToBill::test_convert_preserves_charge_gst\nERROR tests/test_pricing_tracking_iter262.py::TestChallanAmountEverywhere::test_detail_recent_activity_and_register\n5 passed, 10 errors in 10.59s\n",
+   "counts": {
+    "failed": 10,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.29s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_register_bill_iter270.py",
+   "kind": "pytest",
+   "secs": 20,
+   "exit": 1,
+   "tail": "', '14a36ed5-c044-4ce2-9c33-ec8f20885ccf', ...]\n\ntests/test_register_bill_iter270.py:110: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_register_bill_iter270.py::test_register_bill_reaches_bill_checking\n1 failed, 6 passed in 19.29s\n",
+   "counts": {
+    "passed": 6,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_rejected_stock_iter370.py",
+   "kind": "pytest",
+   "secs": 92,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 90.65s (0:01:30)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_second_opinion_iter363.py",
+   "kind": "pytest",
+   "secs": 154,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 153.13s (0:02:33)\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_step9_phase1_journey.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 1,
+   "tail": "=================== short test summary info ============================\nFAILED tests/test_step9_phase1_journey.py::TestC_Bill::test_c3_direct_bill_with_challan_refs\nFAILED tests/test_step9_phase1_journey.py::TestD_Payment::test_d4_supplier_ledger_due_tieout\n2 failed, 24 passed, 1 skipped in 18.73s\n",
+   "counts": {
+    "passed": 24,
+    "failed": 2,
+    "skipped": 1
+   }
+  },
+  {
+   "file": "test_subcontract_s5_s6.py",
+   "kind": "pytest",
+   "secs": 4,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 2.99s\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_subcontract_s5_s6_iter354.py",
+   "kind": "pytest",
+   "secs": 3,
+   "exit": 0,
+   "tail": ".....                                                                    [100%]\n5 passed in 1.94s\n",
+   "counts": {
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_supplier_invoice_edges_iter276.py",
+   "kind": "pytest",
+   "secs": 20,
+   "exit": 0,
+   "tail": ".....                                                                    [100%]\n5 passed in 19.37s\n",
+   "counts": {
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_supplier_invoice_iter275.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 0,
+   "tail": "......                                                                   [100%]\n6 passed in 27.92s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "test_t1_rejected_probes_iter375.py",
+   "kind": "pytest",
+   "secs": 60,
+   "exit": 1,
+   "tail": "', '_label': 'Individual TDS deposit', 'label': None, 'amount': 8.0, 'checked_status': 'unchecked'}\n=========================== short test summary info ============================\nFAILED tests/test_t1_rejected_probes_iter375.py::test_tds_deposit_checking_and_edit_guard\n1 failed, 5 passed in 59.25s\n",
+   "counts": {
+    "passed": 5,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_tds_audit_switch_iter301.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 0,
+   "tail": "...                                                                      [100%]\n3 passed in 10.15s\n",
+   "counts": {
+    "passed": 3
+   }
+  },
+  {
+   "file": "test_ultimate_erp_mutations.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": "es_dropdown\nERROR tests/test_ultimate_erp_mutations.py::TestCompanyReportExport::test_wp_check_stage_material\nERROR tests/test_ultimate_erp_mutations.py::TestCompanyReportExport::test_root_api\nERROR tests/test_ultimate_erp_mutations.py::TestCompanyReportExport::test_web6p_burst\n306 errors in 10.49s\n",
+   "counts": {
+    "failed": 306
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_ca_book.py",
+   "kind": "pytest",
+   "secs": 38,
+   "exit": 1,
+   "tail": "_owner]\nFAILED tests/test_ca_book.py::TestReports::test_left_out_never_reaches_the_book\nFAILED tests/test_ca_book.py::TestTally::test_file_is_valid_tally_xml_and_every_voucher_balances\nFAILED tests/test_ca_book.py::TestSecretLink::test_link_reads_only_the_shared_period\n5 failed, 10 passed in 37.42s\n",
+   "counts": {
+    "failed": 5,
+    "passed": 10
+   }
+  },
+  {
+   "file": "test_ca_book_iter264.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": "t 0xffe55790d9e0> = requests.get\n\ntests/test_ca_book_iter264.py:201: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_ca_book_iter264.py::TestSecretLinkExtras::test_part_out_and_writes_and_tally\n1 failed, 6 passed, 1 skipped in 10.34s\n",
+   "counts": {
+    "passed": 6,
+    "skipped": 1,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_checking_module.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "t\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_govt_receipts_detail_endpoint\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_bills_have_line_items\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_challans_detail_endpoint\n1 passed, 16 errors in 0.20s\n",
+   "counts": {
+    "failed": 16,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_core_masters_audit.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "R tests/test_core_masters_audit.py::TestDynamicTypeAPIs::test_bill_types_api\nERROR tests/test_core_masters_audit.py::TestDynamicTypeAPIs::test_payment_types_api\nERROR tests/test_core_masters_audit.py::TestBillLineItemValidation::test_bill_with_valid_line_items\n1 failed, 1 passed, 25 errors in 0.33s\n",
+   "counts": {
+    "failed": 26,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_frr_campaign.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "on\nERROR tests/test_frr_campaign.py::TestPerformanceDropdowns::test_party_search_p95\nERROR tests/test_frr_campaign.py::TestPerformanceDropdowns::test_item_search_p95\nERROR tests/test_frr_campaign.py::TestPerformanceDropdowns::test_empty_search_returns_initial\n3 failed, 15 passed, 30 errors in 0.86s\n",
+   "counts": {
+    "failed": 33,
+    "passed": 15
+   }
+  },
+  {
+   "file": "test_full_erp_iteration28.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "::test_salary_staff\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_p2_deals\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_fd_list\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_bg_list\n3 failed, 1 passed, 54 errors in 0.61s\n",
+   "counts": {
+    "failed": 57,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_kharcha_p2_crosscheck_iter425.py",
+   "kind": "pytest",
+   "secs": 328,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 327.20s (0:05:27)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_kharcha_p2_unbilled_challan.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 0,
+   "tail": "....                                                                     [100%]\n4 passed in 10.07s\n",
+   "counts": {
+    "passed": 4
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n1 failed, 1 passed, 48 errors in 0.63s\n",
+   "counts": {
+    "failed": 49,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_mega_qa_v2.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "onsistent\nERROR tests/test_mega_qa_v2.py::TestDataIntegrityDeep::test_export_report_format\nERROR tests/test_mega_qa_v2.py::TestDataIntegrityDeep::test_all_sites_accessible\nERROR tests/test_mega_qa_v2.py::TestDataIntegrityDeep::test_audit_trail_captures_actions\n1 failed, 2 passed, 42 errors in 0.68s\n",
+   "counts": {
+    "failed": 43,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_p10_iter296.py",
+   "kind": "pytest",
+   "secs": 329,
+   "exit": 1,
+   "tail": "t on this bill\"}\n=========================== short test summary info ============================\nFAILED tests/test_p10_iter296.py::test_bill_initial_state - AssertionError: a...\nFAILED tests/test_p10_iter296.py::test_deposit_part_amount - AssertionError: ...\n2 failed, 9 passed in 328.70s (0:05:28)\n",
+   "counts": {
+    "failed": 2,
+    "passed": 9
+   }
+  },
+  {
+   "file": "test_p24b_t1_iter433.py",
+   "kind": "pytest",
+   "secs": 83,
+   "exit": 0,
+   "tail": "...........                                                              [100%]\n11 passed in 82.22s (0:01:22)\n",
+   "counts": {
+    "passed": 11
+   }
+  },
+  {
+   "file": "test_p25_t1_iter434.py",
+   "kind": "pytest",
+   "secs": 92,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 91.26s (0:01:31)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_p26_t1_iter435.py",
+   "kind": "pytest",
+   "secs": 101,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 99.69s (0:01:39)\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_pricing_tracking_iter262.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": ".py::TestChallanPricing::test_awkward_decimal_rounding\nERROR tests/test_pricing_tracking_iter262.py::TestChallanToBill::test_convert_preserves_charge_gst\nERROR tests/test_pricing_tracking_iter262.py::TestChallanAmountEverywhere::test_detail_recent_activity_and_register\n5 passed, 10 errors in 10.80s\n",
+   "counts": {
+    "failed": 10,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.31s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_register_bill_iter270.py",
+   "kind": "pytest",
+   "secs": 20,
+   "exit": 1,
+   "tail": "', '14a36ed5-c044-4ce2-9c33-ec8f20885ccf', ...]\n\ntests/test_register_bill_iter270.py:110: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_register_bill_iter270.py::test_register_bill_reaches_bill_checking\n1 failed, 6 passed in 19.35s\n",
+   "counts": {
+    "passed": 6,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_rejected_stock_iter370.py",
+   "kind": "pytest",
+   "secs": 92,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 90.65s (0:01:30)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_second_opinion_iter363.py",
+   "kind": "pytest",
+   "secs": 154,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 153.09s (0:02:33)\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_step9_phase1_journey.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 1,
+   "tail": "=================== short test summary info ============================\nFAILED tests/test_step9_phase1_journey.py::TestC_Bill::test_c3_direct_bill_with_challan_refs\nFAILED tests/test_step9_phase1_journey.py::TestD_Payment::test_d4_supplier_ledger_due_tieout\n2 failed, 24 passed, 1 skipped in 18.72s\n",
+   "counts": {
+    "passed": 24,
+    "failed": 2,
+    "skipped": 1
+   }
+  },
+  {
+   "file": "test_subcontract_s5_s6.py",
+   "kind": "pytest",
+   "secs": 4,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 3.06s\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_subcontract_s5_s6_iter354.py",
+   "kind": "pytest",
+   "secs": 3,
+   "exit": 0,
+   "tail": ".....                                                                    [100%]\n5 passed in 1.98s\n",
+   "counts": {
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_supplier_invoice_edges_iter276.py",
+   "kind": "pytest",
+   "secs": 20,
+   "exit": 0,
+   "tail": ".....                                                                    [100%]\n5 passed in 19.45s\n",
+   "counts": {
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_supplier_invoice_iter275.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 0,
+   "tail": "......                                                                   [100%]\n6 passed in 27.92s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "test_t1_rejected_probes_iter375.py",
+   "kind": "pytest",
+   "secs": 60,
+   "exit": 1,
+   "tail": "', '_label': 'Individual TDS deposit', 'label': None, 'amount': 8.0, 'checked_status': 'unchecked'}\n=========================== short test summary info ============================\nFAILED tests/test_t1_rejected_probes_iter375.py::test_tds_deposit_checking_and_edit_guard\n1 failed, 5 passed in 59.27s\n",
+   "counts": {
+    "passed": 5,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_tds_audit_switch_iter301.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 0,
+   "tail": "...                                                                      [100%]\n3 passed in 10.15s\n",
+   "counts": {
+    "passed": 3
+   }
+  },
+  {
+   "file": "test_ultimate_erp_mutations.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": "es_dropdown\nERROR tests/test_ultimate_erp_mutations.py::TestCompanyReportExport::test_wp_check_stage_material\nERROR tests/test_ultimate_erp_mutations.py::TestCompanyReportExport::test_root_api\nERROR tests/test_ultimate_erp_mutations.py::TestCompanyReportExport::test_web6p_burst\n306 errors in 10.69s\n",
+   "counts": {
+    "failed": 306
+   }
+  }
+ ]
+}

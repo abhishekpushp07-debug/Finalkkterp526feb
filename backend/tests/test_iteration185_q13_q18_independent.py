@@ -367,11 +367,11 @@ def test_q18_explicit_ab_and_company_rollup(owner_session, mongo_db):
 def test_q18_interest_is_expense_not_cash_subtraction(owner_session, mongo_db):
     expected = independent_interest_all_loans(mongo_db, [SITE_A, SITE_B])
     s = q18_summary(owner_session, site_ids=f"{SITE_A},{SITE_B}")["summary"]
-    assert abs(m2(s["interest_cost"]) - expected["interest_expense"]) <= 0.05  # per-month rounding in the engine
-    assert expected["interest_expense"] != m2(expected["interest_expense"] - expected["interest_cash"])  # never cash-netted
+    # Owner's Kharcha rule (2026-12-07): loan interest is cost when it is paid (byaaj diya), never the accrued figure
+    assert m2(s["interest_cost"]) == expected["interest_cash"] and expected["interest_cash"] != expected["interest_expense"]
     site_a_only = independent_interest_all_loans(mongo_db, [SITE_A])
     a = q18_summary(owner_session, site_ids=SITE_A)["summary"]
-    assert abs(m2(a["interest_cost"]) - site_a_only["interest_expense"]) <= 0.05
+    assert m2(a["interest_cost"]) == site_a_only["interest_cash"]
 
 
 def test_q18_scope_own_other_and_readonly_behaviour(owner_session):

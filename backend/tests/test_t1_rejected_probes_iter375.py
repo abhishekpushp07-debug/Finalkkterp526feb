@@ -58,9 +58,11 @@ def test_tds_deposit_checking_and_edit_guard(s):
     hit = [e for e in rows if e.get("id") == rem["id"]]
     assert hit, f"deposit not in Checking: {str(body)[:400]}"
     print("checking row", {k: hit[0].get(k) for k in ("_module", "_label", "label", "amount", "checked_status")})
-    over = s["owner"].put(f"{API}/supplier-settlements/bills/{BILL137}/withholding-remittances/{rem['id']}",
-                          json={"effective_date": rem["remittance_date"], "amount": 500, "bank_account_id": rem["bank_account_id"],
-                                "reference": rem["reference"], "reason": "TEST T1 over amount probe"})
+    url = f"{API}/supplier-settlements/bills/{BILL137}/withholding-remittances/{rem['id']}"
+    edit = {"effective_date": rem["remittance_date"], "amount": 500, "bank_account_id": rem["bank_account_id"], "reference": rem["reference"], "reason": "TEST T1 over amount probe"}
+    ahead = s["owner"].put(url, json=edit)   # plan 12 Dec Phase 2: a TDS deposit is never dated after today
+    assert ahead.status_code == 400 and "aaj ke baad" in ahead.text, ahead.text
+    over = s["owner"].put(url, json={**edit, "effective_date": TODAY})
     assert over.status_code == 409, over.text
     bill = s["owner"].get(f"{API}/bills/{BILL137}").json()
     bill = bill.get("bill", bill)

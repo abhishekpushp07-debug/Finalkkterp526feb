@@ -27,6 +27,7 @@ async def main():
     labels = [f["label"] for f in j.get("facts") or []]
     ok = r.status_code == 200 and j.get("read_only") is True and j.get("can_decide") is False and "Entry no" in labels and "Kul income" in labels
     print("PASS" if ok else "FAIL", r.status_code, labels, str(j)[:200] if not ok else "")
+    return ok
 
 
-asyncio.run(main())
+sys.exit(0 if asyncio.run(main()) else 1)

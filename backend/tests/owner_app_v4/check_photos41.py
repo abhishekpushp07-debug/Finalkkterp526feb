@@ -57,3 +57,4 @@ print("create-only", mine["count"], mine["all"], len(mine["photos"]), mine["can_
 print("owner", owner["count"], owner["all"], len(owner["photos"]), "not-mine", other.status_code)
 ok = mine["count"] == 10 and owner["count"] == 10 and not mine["all"] and thumb is not None and thumb.status_code == 200 and other.status_code == 404
 print("PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

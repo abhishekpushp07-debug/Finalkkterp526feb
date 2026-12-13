@@ -60,3 +60,4 @@ finally:
     back = probe.post(C, f"/api/parties/{party['id']}", {**body, "name": doc["name"]}, method="PUT")
     ok(back.status_code == 200 and db.parties.find_one({"id": party["id"]}, {"_id": 0, "name": 1})["name"] == doc["name"], "supplier name put back")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

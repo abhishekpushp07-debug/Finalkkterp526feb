@@ -68,3 +68,4 @@ async def main():
     print("BAD", len(BAD), BAD)
 
 asyncio.run(main())
+sys.exit(1 if BAD else 0)

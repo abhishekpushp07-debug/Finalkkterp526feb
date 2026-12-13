@@ -1,0 +1,86 @@
+{
+ "id": "M15",
+ "title": "old session still works after the PIN changed",
+ "file": "deps.py",
+ "guardians": [
+  "test_sign_in_pin_iter257.py",
+  "test_pin_wallet_security_iter257.py",
+  "test_owner_app_p3.py"
+ ],
+ "baseline_passed": 25,
+ "baseline": [
+  {
+   "file": "test_sign_in_pin_iter257.py",
+   "kind": "pytest",
+   "secs": 7,
+   "exit": 0,
+   "tail": "event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n7 passed, 21 warnings in 5.60s\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_pin_wallet_security_iter257.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 18.74s\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_owner_app_p3.py",
+   "kind": "pytest",
+   "secs": 241,
+   "exit": 0,
+   "tail": "...........                                                              [100%]\n11 passed in 240.10s (0:04:00)\n",
+   "counts": {
+    "passed": 11
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_sign_in_pin_iter257.py",
+   "kind": "pytest",
+   "secs": 7,
+   "exit": 1,
+   "tail": "_iter257.py::test_person_without_pin_must_make_one_before_any_session\nFAILED tests/test_sign_in_pin_iter257.py::test_only_the_owner_resets_a_pin_with_the_owners_own_pin\nFAILED tests/test_sign_in_pin_iter257.py::test_owner_pin_is_reset_only_from_the_ceo_panel\n3 failed, 4 passed, 21 warnings in 5.63s\n",
+   "counts": {
+    "failed": 3,
+    "passed": 4
+   }
+  },
+  {
+   "file": "test_pin_wallet_security_iter257.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 18.74s\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_owner_app_p3.py",
+   "kind": "pytest",
+   "secs": 241,
+   "exit": 1,
+   "tail": " <Response [200]>.status_code\n\ntests/test_owner_app_p3.py:301: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_owner_app_p3.py::test_person_stopped_or_pin_changed_on_the_website_closes_the_app\n1 failed, 10 passed in 239.92s (0:03:59)\n",
+   "counts": {
+    "passed": 10,
+    "failed": 1
+   }
+  }
+ ],
+ "killed_by": [
+  "test_sign_in_pin_iter257.py::tests.test_sign_in_pin_iter257::test_person_without_pin_must_make_one_before_any_session -> failed",
+  "test_sign_in_pin_iter257.py::tests.test_sign_in_pin_iter257::test_only_the_owner_resets_a_pin_with_the_owners_own_pin -> failed",
+  "test_sign_in_pin_iter257.py::tests.test_sign_in_pin_iter257::test_owner_pin_is_reset_only_from_the_ceo_panel -> failed",
+  "test_owner_app_p3.py::tests.test_owner_app_p3::test_person_stopped_or_pin_changed_on_the_website_closes_the_app -> failed"
+ ],
+ "still_passing": 21,
+ "verdict": "KILLED",
+ "secs": 570
+}

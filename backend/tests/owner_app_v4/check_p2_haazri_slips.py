@@ -1,6 +1,7 @@
 """Salary Phase 2 B1 (ST7301 TEST staff only): Daily slips from haazri. Payroll Run / Missing slips make the slip from (P + ½ Aadha) x rate,
 no haazri = no slip ("haazri missing"), changed haazri shows "haazri badli" and one tap makes it again, days are not typed on a haazri slip,
 and once the slip has a payment that month's haazri is closed. Nothing is deleted (cancel keeps history)."""
+import sys
 import uuid
 
 import httpx
@@ -100,3 +101,4 @@ ok(not probe.get("ST7301", f"/api/salary-v2/slips?staff_id={d2['id']}&month=2026
 after = probe.get("ST7301", "/api/salary-v2/auto/missing?month=2026-11").json()
 ok(after["missing"] == 0 and d2["name"] in after["no_haazri_names"], "banner after: nothing left to make, haazri missing still named", after["missing"], after["no_haazri"])
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

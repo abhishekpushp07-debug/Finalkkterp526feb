@@ -1,0 +1,131 @@
+{
+ "id": "M01",
+ "title": "salary net ignores deductions",
+ "file": "routers/salary_v2.py",
+ "guardians": [
+  "test_salary_v2_p1.py",
+  "test_salary_correct_slip_iter323.py",
+  "test_salary_options_iter321.py",
+  "canonical_verification/test_batch16_salary_oracle.py",
+  "owner_app_v4/check_p2_slip_carry.py"
+ ],
+ "baseline_passed": 22,
+ "baseline": [
+  {
+   "file": "test_salary_v2_p1.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "sssssssssssssssss                                                        [100%]\n17 skipped in 0.13s\n",
+   "counts": {
+    "skipped": 17
+   }
+  },
+  {
+   "file": "test_salary_correct_slip_iter323.py",
+   "kind": "pytest",
+   "secs": 319,
+   "exit": 1,
+   "tail": "e pocket S1\nE       assert []\n\ntests/test_salary_correct_slip_iter323.py:152: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_salary_correct_slip_iter323.py::test_old_slip_with_auto_hra_by_name\n1 failed, 6 passed in 318.06s (0:05:18)\n",
+   "counts": {
+    "passed": 6,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_salary_options_iter321.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 0,
+   "tail": "...............                                                          [100%]\n15 passed in 10.44s\n",
+   "counts": {
+    "passed": 15
+   }
+  },
+  {
+   "file": "canonical_verification/test_batch16_salary_oracle.py",
+   "kind": "script",
+   "secs": 1,
+   "exit": 1,
+   "tail": "=====================\nTOTAL: 14 | \u2705 PASS=7 | \u274c FAIL=7\n\nFAILURES:\n  \u274c #R1 /salary-v2/reports/salary-register: rows=0 api_total=0 sum_rows=N/A\n  \u274c #R2 /salary-v2/reports/site-cost-summary: sites=0 api_sum=0\n  \u274c #R3 /salary-v2/reports/total-report: staff=0 breakdown=OK\n  \u274c #R4 /salary-v2/reports/payment-status: \n  \u274c #R5 /salary-v2/reports/components-breakdown: components=0\n  \u274c #R6 /salary-v2/reports/designation-summary: designations=0 sum=0\n  \u274c #R7 /salary-v2/reports/staff-ledger-summary: staff_rows=0\nElapsed: 0.0s\nSeeded test data cleaned up.\nReport: /app/test_reports/batch16_salary_oracle.json\n",
+   "counts": {
+    "failed": 1
+   }
+  },
+  {
+   "file": "owner_app_v4/check_p2_slip_carry.py",
+   "kind": "script",
+   "secs": 34,
+   "exit": 0,
+   "tail": " window detail: the slip's own lines and net 200\nPASS a remade auto slip stays in 'Apne aap bani' 200 {\"message\":\"Slip dobara ban gayi. Yeh Checking me jayegi.\",\"slip\":{\"id\":\"6d882828-706d-41d0-887b-51d84328bf3a\",\"company_\nPASS slip PDF shows the haazri summary 200\nPASS PDF numbers: 4.5 paid days of a 31-day month ATTENDANCE (HAAZRI)\nPRESENT (P)\nHALF DAY (AADHA)\nABSENT (A)\nNOT MARKED\nPAID DAYS\n4\n1\n1\n25\n4.5\nHaazri July 2026: 31 din \u00b7 Paid days = P + \u00bd \u00d7 Aadha \u00b7 Daily rate \nPASS a monthly slip PDF has no haazri block\nPASS Salary Slips 'Apne aap bani': only the system-made slips 120 198\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_salary_v2_p1.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "sssssssssssssssss                                                        [100%]\n17 skipped in 0.13s\n",
+   "counts": {
+    "skipped": 17
+   }
+  },
+  {
+   "file": "test_salary_correct_slip_iter323.py",
+   "kind": "pytest",
+   "secs": 319,
+   "exit": 1,
+   "tail": "nError\n=========================== short test summary info ============================\nFAILED tests/test_salary_correct_slip_iter323.py::test_remove_hra_from_part_paid_slip\nFAILED tests/test_salary_correct_slip_iter323.py::test_old_slip_with_auto_hra_by_name\n2 failed, 5 passed in 318.05s (0:05:18)\n",
+   "counts": {
+    "failed": 2,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_salary_options_iter321.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": "salary_tds - ...\nFAILED tests/test_salary_options_iter321.py::test_percent_options_with_pf_esi_and_others_add\nFAILED tests/test_salary_options_iter321.py::test_others_cut - assert (12000....\nFAILED tests/test_salary_options_iter321.py::test_negative_net_refused_no_slip\n4 failed, 11 passed in 10.43s\n",
+   "counts": {
+    "passed": 11,
+    "failed": 4
+   }
+  },
+  {
+   "file": "canonical_verification/test_batch16_salary_oracle.py",
+   "kind": "script",
+   "secs": 1,
+   "exit": 1,
+   "tail": "=====================\nTOTAL: 14 | \u2705 PASS=7 | \u274c FAIL=7\n\nFAILURES:\n  \u274c #R1 /salary-v2/reports/salary-register: rows=0 api_total=0 sum_rows=N/A\n  \u274c #R2 /salary-v2/reports/site-cost-summary: sites=0 api_sum=0\n  \u274c #R3 /salary-v2/reports/total-report: staff=0 breakdown=OK\n  \u274c #R4 /salary-v2/reports/payment-status: \n  \u274c #R5 /salary-v2/reports/components-breakdown: components=0\n  \u274c #R6 /salary-v2/reports/designation-summary: designations=0 sum=0\n  \u274c #R7 /salary-v2/reports/staff-ledger-summary: staff_rows=0\nElapsed: 0.0s\nSeeded test data cleaned up.\nReport: /app/test_reports/batch16_salary_oracle.json\n",
+   "counts": {
+    "failed": 1
+   }
+  },
+  {
+   "file": "owner_app_v4/check_p2_slip_carry.py",
+   "kind": "script",
+   "secs": 34,
+   "exit": 0,
+   "tail": "ade auto slip stays in 'Apne aap bani' 200 {\"message\":\"Slip dobara ban gayi. Yeh Checking me jayegi.\",\"slip\":{\"id\":\"87fc8e20-8bb9-41f4-9056-9a1baccd41cb\",\"company_\nPASS slip PDF shows the haazri summary 200\nPASS PDF numbers: 4.5 paid days of a 31-day month ATTENDANCE (HAAZRI)\nPRESENT (P)\nHALF DAY (AADHA)\nABSENT (A)\nNOT MARKED\nPAID DAYS\n4\n1\n1\n25\n4.5\nHaazri July 2026: 31 din \u00b7 Paid days = P + \u00bd \u00d7 Aadha \u00b7 Daily rate \nPASS a monthly slip PDF has no haazri block\nPASS Salary Slips 'Apne aap bani': only the system-made slips 120 198\nBAD 1 [\"new Basic from today's haazri (4.5 days) + the kept lines\"]\n",
+   "counts": {
+    "failed": 1
+   }
+  }
+ ],
+ "killed_by": [
+  "test_salary_correct_slip_iter323.py::tests.test_salary_correct_slip_iter323::test_remove_hra_from_part_paid_slip -> failed",
+  "test_salary_options_iter321.py::tests.test_salary_options_iter321::test_fixed_hra_and_salary_tds -> failed",
+  "test_salary_options_iter321.py::tests.test_salary_options_iter321::test_percent_options_with_pf_esi_and_others_add -> failed",
+  "test_salary_options_iter321.py::tests.test_salary_options_iter321::test_others_cut -> failed",
+  "test_salary_options_iter321.py::tests.test_salary_options_iter321::test_negative_net_refused_no_slip -> failed",
+  "owner_app_v4/check_p2_slip_carry.py::check_p2_slip_carry -> failed"
+ ],
+ "still_passing": 16,
+ "verdict": "KILLED",
+ "secs": 767
+}

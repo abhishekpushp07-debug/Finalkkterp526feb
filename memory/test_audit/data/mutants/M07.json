@@ -1,0 +1,141 @@
+{
+ "id": "M07",
+ "title": "site-limited people see every site",
+ "file": "transaction_queries.py",
+ "guardians": [
+  "test_govt_receipt_site_limit_iter298.py",
+  "test_p10_iter296.py",
+  "test_lean_audit_scope_iter419.py",
+  "test_p12_site_scope_iter410.py",
+  "test_step7a_backend_isolation.py"
+ ],
+ "baseline_passed": 29,
+ "baseline": [
+  {
+   "file": "test_govt_receipt_site_limit_iter298.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 0,
+   "tail": "ss.s                                                                     [100%]\n1 passed, 3 skipped in 18.84s\n",
+   "counts": {
+    "skipped": 3,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_p10_iter296.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": "l to deposit on this bill\"}\n=========================== short test summary info ============================\nFAILED tests/test_p10_iter296.py::test_bill_initial_state - AssertionError: a...\nFAILED tests/test_p10_iter296.py::test_deposit_part_amount - AssertionError: ...\n2 failed, 9 passed in 28.39s\n",
+   "counts": {
+    "failed": 2,
+    "passed": 9
+   }
+  },
+  {
+   "file": "test_lean_audit_scope_iter419.py",
+   "kind": "pytest",
+   "secs": 20,
+   "exit": 0,
+   "tail": "....                                                                     [100%]\n4 passed in 18.76s\n",
+   "counts": {
+    "passed": 4
+   }
+  },
+  {
+   "file": "test_p12_site_scope_iter410.py",
+   "kind": "pytest",
+   "secs": 38,
+   "exit": 0,
+   "tail": ".......s                                                                 [100%]\n7 passed, 1 skipped in 37.21s\n",
+   "counts": {
+    "passed": 7,
+    "skipped": 1
+   }
+  },
+  {
+   "file": "test_step7a_backend_isolation.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssss......ssssss..s                                                      [100%]\n8 passed, 11 skipped in 0.13s\n",
+   "counts": {
+    "skipped": 11,
+    "passed": 8
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_govt_receipt_site_limit_iter298.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 1,
+   "tail": "nse [200]>.status_code\n\ntests/test_govt_receipt_site_limit_iter298.py:82: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_govt_receipt_site_limit_iter298.py::test_he_cannot_save_a_receipt_on_another_site\n1 failed, 3 skipped in 18.84s\n",
+   "counts": {
+    "skipped": 3,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_p10_iter296.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": "l to deposit on this bill\"}\n=========================== short test summary info ============================\nFAILED tests/test_p10_iter296.py::test_bill_initial_state - AssertionError: a...\nFAILED tests/test_p10_iter296.py::test_deposit_part_amount - AssertionError: ...\n2 failed, 9 passed in 28.39s\n",
+   "counts": {
+    "failed": 2,
+    "passed": 9
+   }
+  },
+  {
+   "file": "test_lean_audit_scope_iter419.py",
+   "kind": "pytest",
+   "secs": 20,
+   "exit": 1,
+   "tail": "sertionError\n=========================== short test summary info ============================\nFAILED tests/test_lean_audit_scope_iter419.py::test_audit_logs_site_person_scoped\nFAILED tests/test_lean_audit_scope_iter419.py::test_audit_logs_site_person_filter_cannot_widen\n2 failed, 2 passed in 18.78s\n",
+   "counts": {
+    "passed": 2,
+    "failed": 2
+   }
+  },
+  {
+   "file": "test_p12_site_scope_iter410.py",
+   "kind": "pytest",
+   "secs": 38,
+   "exit": 1,
+   "tail": "_scope_iter410.py::test_expense_category_options_scoped\nFAILED tests/test_p12_site_scope_iter410.py::test_site_transfer_kpis_only_transfers_touching_own_sites\nFAILED tests/test_p12_site_scope_iter410.py::test_source_bank_book_site_view_for_site_limited_person\n6 failed, 1 passed, 1 skipped in 37.15s\n",
+   "counts": {
+    "failed": 6,
+    "passed": 1,
+    "skipped": 1
+   }
+  },
+  {
+   "file": "test_step7a_backend_isolation.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssss......ssssss..s                                                      [100%]\n8 passed, 11 skipped in 0.13s\n",
+   "counts": {
+    "skipped": 11,
+    "passed": 8
+   }
+  }
+ ],
+ "killed_by": [
+  "test_govt_receipt_site_limit_iter298.py::tests.test_govt_receipt_site_limit_iter298::test_he_cannot_save_a_receipt_on_another_site -> failed",
+  "test_lean_audit_scope_iter419.py::tests.test_lean_audit_scope_iter419::test_audit_logs_site_person_scoped -> failed",
+  "test_lean_audit_scope_iter419.py::tests.test_lean_audit_scope_iter419::test_audit_logs_site_person_filter_cannot_widen -> failed",
+  "test_p12_site_scope_iter410.py::tests.test_p12_site_scope_iter410::test_recent_activity_only_own_sites -> failed",
+  "test_p12_site_scope_iter410.py::tests.test_p12_site_scope_iter410::test_outstanding_payables_and_receivables_scoped -> failed",
+  "test_p12_site_scope_iter410.py::tests.test_p12_site_scope_iter410::test_real_stock_status_narrowed_to_own_sites -> failed",
+  "test_p12_site_scope_iter410.py::tests.test_p12_site_scope_iter410::test_expense_category_options_scoped -> failed",
+  "test_p12_site_scope_iter410.py::tests.test_p12_site_scope_iter410::test_site_transfer_kpis_only_transfers_touching_own_sites -> failed",
+  "test_p12_site_scope_iter410.py::tests.test_p12_site_scope_iter410::test_source_bank_book_site_view_for_site_limited_person -> failed"
+ ],
+ "still_passing": 20,
+ "verdict": "KILLED",
+ "secs": 251
+}

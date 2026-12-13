@@ -2,6 +2,7 @@
 Checked unpaid slips only, left-out reasons, last 4 digits on screen, full numbers only in the file, a slip in an open file waits (no second
 file, no hand payment, no edit / cancel), Axis .xls layout, SBI SBI-to-SBI and other-bank text files, "Bank ne pay kiya" = normal salary
 payments in one save, failed rows free again, cancel file. Nothing is deleted."""
+import sys
 import io
 import json
 import time
@@ -158,3 +159,4 @@ ok({"C", "F", "E"} <= free, "its slips are free again", sorted(free))
 hist = db.audit_logs.count_documents({"company_id": cid, "entity_type": "salary_bank_file", "entity_id": {"$in": [axis["id"], sbi["id"]]}})
 ok(hist >= 5, "every step of the files is in history", hist)
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

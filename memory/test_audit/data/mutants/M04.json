@@ -1,0 +1,134 @@
+{
+ "id": "M04",
+ "title": "maker can check his own entry",
+ "file": "maker_checker.py",
+ "guardians": [
+  "test_check_rules_api_iter279.py",
+  "test_check_from_report_iter277.py",
+  "test_p28_wallet_checking.py",
+  "test_phase2_write_mode_iter248.py",
+  "test_step3_4_5_checking_intent.py"
+ ],
+ "baseline_passed": 29,
+ "baseline": [
+  {
+   "file": "test_check_rules_api_iter279.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 0,
+   "tail": "..........                                                               [100%]\n10 passed in 1.52s\n",
+   "counts": {
+    "passed": 10
+   }
+  },
+  {
+   "file": "test_check_from_report_iter277.py",
+   "kind": "pytest",
+   "secs": 4,
+   "exit": 1,
+   "tail": "\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_check_from_report_iter277.py::test_rows_carry_the_entry_to_check\n1 failed, 3 passed, 1 skipped, 21 warnings in 2.60s\n",
+   "counts": {
+    "failed": 1,
+    "skipped": 1,
+    "passed": 3
+   }
+  },
+  {
+   "file": "test_p28_wallet_checking.py",
+   "kind": "pytest",
+   "secs": 51,
+   "exit": 0,
+   "tail": ".....                                                                    [100%]\n5 passed in 50.32s\n",
+   "counts": {
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_phase2_write_mode_iter248.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 0,
+   "tail": ".....s....                                                               [100%]\n9 passed, 1 skipped in 28.16s\n",
+   "counts": {
+    "passed": 9,
+    "skipped": 1
+   }
+  },
+  {
+   "file": "test_step3_4_5_checking_intent.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": "ing_intent.py::TestIntent::test_mark_to_be_broken_then_ongoing_no_balance_change\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_bg_links_show_linked_fd_and_warning\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_closed_record_intent_400\n2 passed, 15 errors in 28.00s\n",
+   "counts": {
+    "failed": 15,
+    "passed": 2
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_check_rules_api_iter279.py",
+   "kind": "pytest",
+   "secs": 4,
+   "exit": 1,
+   "tail": "     +  where 429 = <Response [429]>.status_code\n\ntests/test_check_rules_api_iter279.py:71: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_check_rules_api_iter279.py::test_reason_given_maker_still_blocked\n1 failed, 9 passed in 2.61s\n",
+   "counts": {
+    "passed": 9,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_check_from_report_iter277.py",
+   "kind": "pytest",
+   "secs": 5,
+   "exit": 1,
+   "tail": "\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_check_from_report_iter277.py::test_rows_carry_the_entry_to_check\n1 failed, 3 passed, 1 skipped, 21 warnings in 3.29s\n",
+   "counts": {
+    "failed": 1,
+    "skipped": 1,
+    "passed": 3
+   }
+  },
+  {
+   "file": "test_p28_wallet_checking.py",
+   "kind": "pytest",
+   "secs": 52,
+   "exit": 1,
+   "tail": "3\nE        +  where 429 = <Response [429]>.status_code\n\ntests/test_p28_wallet_checking.py:72: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_p28_wallet_checking.py::test_detail_and_maker_rule - Assert...\n1 failed, 4 passed in 50.33s\n",
+   "counts": {
+    "passed": 4,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_phase2_write_mode_iter248.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 0,
+   "tail": ".....s....                                                               [100%]\n9 passed, 1 skipped in 28.12s\n",
+   "counts": {
+    "passed": 9,
+    "skipped": 1
+   }
+  },
+  {
+   "file": "test_step3_4_5_checking_intent.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": "ing_intent.py::TestIntent::test_mark_to_be_broken_then_ongoing_no_balance_change\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_bg_links_show_linked_fd_and_warning\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_closed_record_intent_400\n2 passed, 15 errors in 28.04s\n",
+   "counts": {
+    "failed": 15,
+    "passed": 2
+   }
+  }
+ ],
+ "killed_by": [
+  "test_check_rules_api_iter279.py::tests.test_check_rules_api_iter279::test_reason_given_maker_still_blocked -> failed",
+  "test_p28_wallet_checking.py::tests.test_p28_wallet_checking::test_detail_and_maker_rule -> failed"
+ ],
+ "still_passing": 27,
+ "verdict": "KILLED",
+ "secs": 270
+}

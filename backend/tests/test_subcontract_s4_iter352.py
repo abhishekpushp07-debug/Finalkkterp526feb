@@ -161,7 +161,8 @@ class TestS4Entries:
         rl = s.post(f"{SC}/{t['id']}/lines/{line['id']}/remove", json={"reason": "TEST"}, timeout=60)
         assert rl.status_code == 409, rl.text
         assert s.put(f"{SC}/{t['id']}", json={"status": "closed", "reason": "TEST band"}, timeout=60).status_code == 200
-        assert _save(fx, _body(fx, work_id=work["id"])).status_code == 409
+        shut = _save(fx, _body(fx, work_id=work["id"]))   # a closed stage keeps only its own old entries: no live Subcontract on this Work
+        assert shut.status_code == 404 and "chalu Subcontract nahi mila" in shut.text, shut.text
         ed = _save(fx, _body(fx, work_id=work["id"], work=[{"item_id": fx["w"]["item_id"], "unit": fx["w"]["units"][0], "quantity": 2, "rate": 0}], reason="TEST edit"), e["id"])
         assert ed.status_code == 200, ed.text
         assert ed.json()["entry"]["total_amount"] == 760 and ed.json()["entry"]["checked_status"] == "unchecked"

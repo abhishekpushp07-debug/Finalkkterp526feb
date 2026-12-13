@@ -47,3 +47,4 @@ ok = (set(results["menu"]) <= {"daily-kharch", "payment", "challan", "bill", "go
       and all(code in (403, 405) for code in results["website writes from the phone"].values())
       and results["after unlink: create menu"] == 401 and results["after unlink: jaanch"] == 401 and results["checking list"] == 200)
 print("PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

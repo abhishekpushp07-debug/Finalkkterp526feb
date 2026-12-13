@@ -63,7 +63,8 @@ def test_paging(owner):
     while d["has_more"]:
         d = owner.get(API, params={"q": "bag", "limit": 25, **d["next_cursor"]}).json()
         ids += [e["id"] for e in d["events"]]
-    assert len(ids) == len(set(ids)) == len(full["events"])
+    first = [e["id"] for e in full["events"]]   # more than 100 'bag' events now: pages of 25 start with the same 100, then go on
+    assert len(ids) == len(set(ids)) and ids[:len(first)] == first and (full["has_more"] or len(ids) == len(first))
 
 
 # Search: combines with record_id / module / date / actor filters

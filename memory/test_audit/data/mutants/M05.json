@@ -1,0 +1,112 @@
+{
+ "id": "M05",
+ "title": "Reject / Flag without a reason accepted",
+ "file": "routers/transactions.py",
+ "guardians": [
+  "test_check_rules_api_iter279.py",
+  "test_checking_module.py",
+  "test_checking_verification_ux.py",
+  "test_step3_4_5_checking_intent.py"
+ ],
+ "baseline_passed": 13,
+ "baseline": [
+  {
+   "file": "test_check_rules_api_iter279.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 0,
+   "tail": "..........                                                               [100%]\n10 passed in 1.46s\n",
+   "counts": {
+    "passed": 10
+   }
+  },
+  {
+   "file": "test_checking_module.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "t\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_govt_receipts_detail_endpoint\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_bills_have_line_items\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_challans_detail_endpoint\n1 passed, 16 errors in 0.18s\n",
+   "counts": {
+    "failed": 16,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_checking_verification_ux.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "fication_ux.py::TestCheckingVerificationUX::test_T3_payment_detail_endpoint\nERROR tests/test_checking_verification_ux.py::TestCheckingVerificationUX::test_T3_expense_detail_endpoint\nERROR tests/test_checking_verification_ux.py::TestCheckingModuleCounts::test_pending_entries_count\n12 errors in 0.22s\n",
+   "counts": {
+    "failed": 12
+   }
+  },
+  {
+   "file": "test_step3_4_5_checking_intent.py",
+   "kind": "pytest",
+   "secs": 319,
+   "exit": 1,
+   "tail": "py::TestIntent::test_mark_to_be_broken_then_ongoing_no_balance_change\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_bg_links_show_linked_fd_and_warning\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_closed_record_intent_400\n2 passed, 15 errors in 318.01s (0:05:18)\n",
+   "counts": {
+    "failed": 15,
+    "passed": 2
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_check_rules_api_iter279.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "::test_reason_required[-rejected]\nFAILED tests/test_check_rules_api_iter279.py::test_reason_required[-flagged]\nFAILED tests/test_check_rules_api_iter279.py::test_reason_required[   -rejected]\nFAILED tests/test_check_rules_api_iter279.py::test_reason_required[   -flagged]\n6 failed, 4 passed in 1.41s\n",
+   "counts": {
+    "passed": 4,
+    "failed": 6
+   }
+  },
+  {
+   "file": "test_checking_module.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "t\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_govt_receipts_detail_endpoint\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_bills_have_line_items\nERROR tests/test_checking_module.py::TestIssue3DetailAPIs::test_challans_detail_endpoint\n1 passed, 16 errors in 0.18s\n",
+   "counts": {
+    "failed": 16,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_checking_verification_ux.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "fication_ux.py::TestCheckingVerificationUX::test_T3_payment_detail_endpoint\nERROR tests/test_checking_verification_ux.py::TestCheckingVerificationUX::test_T3_expense_detail_endpoint\nERROR tests/test_checking_verification_ux.py::TestCheckingModuleCounts::test_pending_entries_count\n12 errors in 0.22s\n",
+   "counts": {
+    "failed": 12
+   }
+  },
+  {
+   "file": "test_step3_4_5_checking_intent.py",
+   "kind": "pytest",
+   "secs": 319,
+   "exit": 1,
+   "tail": "py::TestIntent::test_mark_to_be_broken_then_ongoing_no_balance_change\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_bg_links_show_linked_fd_and_warning\nERROR tests/test_step3_4_5_checking_intent.py::TestIntent::test_closed_record_intent_400\n2 passed, 15 errors in 318.01s (0:05:18)\n",
+   "counts": {
+    "failed": 15,
+    "passed": 2
+   }
+  }
+ ],
+ "killed_by": [
+  "test_check_rules_api_iter279.py::tests.test_check_rules_api_iter279::test_reason_required[None-rejected] -> failed",
+  "test_check_rules_api_iter279.py::tests.test_check_rules_api_iter279::test_reason_required[None-flagged] -> failed",
+  "test_check_rules_api_iter279.py::tests.test_check_rules_api_iter279::test_reason_required[-rejected] -> failed",
+  "test_check_rules_api_iter279.py::tests.test_check_rules_api_iter279::test_reason_required[-flagged] -> failed",
+  "test_check_rules_api_iter279.py::tests.test_check_rules_api_iter279::test_reason_required[   -rejected] -> failed",
+  "test_check_rules_api_iter279.py::tests.test_check_rules_api_iter279::test_reason_required[   -flagged] -> failed"
+ ],
+ "still_passing": 7,
+ "verdict": "KILLED",
+ "secs": 679
+}

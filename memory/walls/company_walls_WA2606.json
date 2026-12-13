@@ -1,0 +1,4101 @@
+{
+ "code": "WA2606",
+ "addresses": 3,
+ "calls": 6,
+ "ok_200": 6,
+ "leaks": [
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "9bfe6777-8302-4f7f-a7c6-89154da07230",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "effa4e18-685c-44e6-97c0-aaf7b0ea38a3",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f6ec8833-5087-45d5-bc03-13eb7ddade88",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "61f0b136-6764-471a-becf-440a65b368bf",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "ec4eff3a-d3ec-4007-8c5c-36eb1b4d372a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "06e99e04-d5d6-48db-80d7-d0e7fc937671",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "06e99e04-d5d6-48db-80d7-d0e7fc937671",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "42f83e18-f150-408e-9a24-46ff4252797d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "7e40e62a-ac86-4a97-95e3-ec2e90aff333",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "205437a4-99a3-4a30-9d33-5176316928e6",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "628af973-bddf-41b7-9f45-5323c19e5079",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "628af973-bddf-41b7-9f45-5323c19e5079",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "831125cd-4e14-494a-9644-ba4b69eb8a2e",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f996ea79-c7c3-4450-aed1-311c8aef2cde",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "ca85b722-c81a-422d-b1ba-e8c4e2853d78",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].attachments[0].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].attachments[0].uploaded_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f5a81cbf-1c34-4f0d-a64b-e3c1d70434b5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "0b85a080-ddd1-412a-bc5f-439cb9c73b2c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "6373c54a-a727-482b-bd80-04015dd01ffe",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].attachments[0].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].attachments[0].uploaded_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f5a81cbf-1c34-4f0d-a64b-e3c1d70434b5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d62cf03b-2c9d-4766-a598-a1b9778b66f7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "999b24d9-3add-40db-9672-53c23a43d679",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].attachments[0].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].attachments[0].uploaded_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f5a81cbf-1c34-4f0d-a64b-e3c1d70434b5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e9a1d2e8-1738-4dc3-8ead-0fc3836cf02b",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "ec4eff3a-d3ec-4007-8c5c-36eb1b4d372a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "fe66f36d-9994-4c57-8db3-e4024c60c7f1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2d0d9140-383e-4616-a9d1-071d7c7ad2d9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_entry_ids[1]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "fe66f36d-9994-4c57-8db3-e4024c60c7f1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "2d0d9140-383e-4616-a9d1-071d7c7ad2d9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_refs[1].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "42f83e18-f150-408e-9a24-46ff4252797d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "9ec590cd-a17a-4051-9ab3-230004223d0a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "205437a4-99a3-4a30-9d33-5176316928e6",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "657c3ab8-1631-4d11-892a-fef52dfdcd63",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "c6b7787b-6e26-48a8-883d-cc9126849c39",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_entry_ids[1]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "657c3ab8-1631-4d11-892a-fef52dfdcd63",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "c6b7787b-6e26-48a8-883d-cc9126849c39",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_refs[1].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "831125cd-4e14-494a-9644-ba4b69eb8a2e",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "6364fc2d-1577-412c-97f3-05f9985b7168",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f2672ee3-f94a-49c4-b869-d37d8a4c9a14",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "144dc68a-6bc1-4f71-98e9-3a2c13f2eb48",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "702c3611-2beb-444c-9ac7-2e1cde97e247",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "add8c471-2db1-425f-8a9b-39687071c4dd",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "ed6c016b-3dde-4bb1-a0aa-f9b1ddd1c6f3",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "17f3fb19-300d-4491-be66-10f7dd47c435",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "373bb7dc-b4b0-48a8-ba9a-bfc43d3f93af",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "ac26d928-f0cf-4e90-a4da-02422f874254",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "1a5ab8d2-01c4-4ce8-88e0-2bb366376b72",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "b06db1ac-e503-4046-8a91-ecb2e1419b1a",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "8ad3bed4-b512-42d8-b77d-4aa995f21b9f",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "3ccd388e-15d7-4684-b316-5c4ba7ce1b0f",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "b035d633-fb6c-49e8-a35a-bbdbf108f01a",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "085ebc46-797e-4fc8-8c22-e1746df85002",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e962b632-5ea3-47ef-a0bc-b41d2ce92cc7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "a5d0f89a-e4d6-4bc0-a1b1-62a3e2b15b8d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f6a6c8e4-3874-4bc6-a144-d97248ef1d54",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "a5d0f89a-e4d6-4bc0-a1b1-62a3e2b15b8d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "c5b05b23-9707-40dd-9f31-5cedea161e85",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "dd50c6c7-28fb-4e18-a8e3-3ec230488c54",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "1f708339-fdae-4d3c-87d2-46e2c7a31eef",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "10477c79-337e-4861-9a34-299ea204925a",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "b79d7ff8-9fc5-4da0-8017-1bcb3a029712",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "dd40ae4e-41bd-488c-9af3-2b4e797b6cf9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "dc84b62a-8bf3-4891-8be4-5ca2bd9f6d23",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "56639853-c842-4d0a-b4e3-72786627459f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "44d527bc-cefb-4e1c-8790-833dc25dee7f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "fcd3e62d-7e0a-4e1c-9fb7-bd1501527b13",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "b670d301-f8ab-44b1-b410-0eac73e181de",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "fcd3e62d-7e0a-4e1c-9fb7-bd1501527b13",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "0cb71c2c-5676-45de-95d8-82ebbc8e8327",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d1dcf6bf-c6db-4319-8cb5-6b135032f8f7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "1a432769-2530-4589-ac7d-a0106ae939a5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "50be3e6a-ab73-4dc1-8854-0b50ea5689e0",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "753883c5-9894-4777-8429-5e998a83ac4c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "7c1b6160-bb45-4945-9d74-61a17a05ac9b",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "753883c5-9894-4777-8429-5e998a83ac4c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "fe515f3d-fb44-42b4-9cbc-95f3994237e9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "9bc05ebd-915e-44a8-b555-cba33de7fc48",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].agreement_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d008d4f8-9e78-419a-8215-d37083f8490f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].edits[0].by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].updated_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "1bffb689-df9d-447e-a2f1-3b4a88bfcec1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "200dea85-1027-4446-bc3e-f771cf7d2bd2",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "deb974e0-4e0b-4090-aeaf-5a6a9a5b902f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "984930f2-c6c7-41bd-9f70-f35118cfb0be",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "984930f2-c6c7-41bd-9f70-f35118cfb0be",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "536c8108-2775-4d87-b429-d0586507741c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "67260616-f7c5-4996-9d61-4225b873bfad",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "67260616-f7c5-4996-9d61-4225b873bfad",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "82b912af-6268-40cd-8f5c-bbbe01191175",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "deb974e0-4e0b-4090-aeaf-5a6a9a5b902f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "eb0dc94d-18a1-472a-8a02-7126817327d2",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "dfc88f13-71ec-4f7c-94ba-4e11bee26735",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].kiraya_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "dfc88f13-71ec-4f7c-94ba-4e11bee26735",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].kiraya_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "7dab5fb3-3b62-4b76-a9e6-bae9c529a8f7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "eb0dc94d-18a1-472a-8a02-7126817327d2",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "986ea7fd-efc1-4c9e-ac9b-7f36ea84201d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].kiraya_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "986ea7fd-efc1-4c9e-ac9b-7f36ea84201d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].kiraya_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "fcf8c2f6-d811-44f9-a6c2-6ba1b30dcdf6",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "db480e67-bf84-481c-a56a-e66ed6f3e40a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "75613579-39bf-4301-b3c6-7a21036cb83d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "75613579-39bf-4301-b3c6-7a21036cb83d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "35d59044-b37c-4df1-80c8-761dee6e8ada",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "b9231306-3b49-4b63-bd34-fcc450de9c84",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "deb974e0-4e0b-4090-aeaf-5a6a9a5b902f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "c2868188-6d9a-4557-b04e-3ac61b13cbaf",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "c2868188-6d9a-4557-b04e-3ac61b13cbaf",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "1bffb689-df9d-447e-a2f1-3b4a88bfcec1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "bddf3864-fcdf-431a-bce5-59c1c55ad844",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "a8c3b629-7e64-443c-9a1c-e5d672b691f4",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "a8c3b629-7e64-443c-9a1c-e5d672b691f4",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "59452ea7-44b1-4850-b369-1f5e3391cd47",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "f1ca5c39-de6f-4f30-9f66-eb0bc620ec85",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e418bfdb-d817-4478-bb31-13b647cce8f9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "e418bfdb-d817-4478-bb31-13b647cce8f9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "fbe220ad-9860-450d-986e-161677a0f48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "9deef36b-6e95-499f-8154-c4ae292377bd",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "c6cf3e05-7f8e-4635-9c56-9878b2982a2b",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {},
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "9bfe6777-8302-4f7f-a7c6-89154da07230",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "effa4e18-685c-44e6-97c0-aaf7b0ea38a3",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f6ec8833-5087-45d5-bc03-13eb7ddade88",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[12].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "61f0b136-6764-471a-becf-440a65b368bf",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "ec4eff3a-d3ec-4007-8c5c-36eb1b4d372a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "06e99e04-d5d6-48db-80d7-d0e7fc937671",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "06e99e04-d5d6-48db-80d7-d0e7fc937671",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "42f83e18-f150-408e-9a24-46ff4252797d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[13].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "7e40e62a-ac86-4a97-95e3-ec2e90aff333",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "205437a4-99a3-4a30-9d33-5176316928e6",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "628af973-bddf-41b7-9f45-5323c19e5079",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "628af973-bddf-41b7-9f45-5323c19e5079",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "831125cd-4e14-494a-9644-ba4b69eb8a2e",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[14].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f996ea79-c7c3-4450-aed1-311c8aef2cde",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "ca85b722-c81a-422d-b1ba-e8c4e2853d78",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].attachments[0].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].attachments[0].uploaded_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f5a81cbf-1c34-4f0d-a64b-e3c1d70434b5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[18].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "0b85a080-ddd1-412a-bc5f-439cb9c73b2c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "6373c54a-a727-482b-bd80-04015dd01ffe",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].attachments[0].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].attachments[0].uploaded_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f5a81cbf-1c34-4f0d-a64b-e3c1d70434b5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[19].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d62cf03b-2c9d-4766-a598-a1b9778b66f7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "999b24d9-3add-40db-9672-53c23a43d679",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].attachments[0].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].attachments[0].uploaded_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2ea338ed-6ee7-4632-9119-507b97486aa9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f5a81cbf-1c34-4f0d-a64b-e3c1d70434b5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[20].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e9a1d2e8-1738-4dc3-8ead-0fc3836cf02b",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "ec4eff3a-d3ec-4007-8c5c-36eb1b4d372a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "fe66f36d-9994-4c57-8db3-e4024c60c7f1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2d0d9140-383e-4616-a9d1-071d7c7ad2d9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_entry_ids[1]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "fe66f36d-9994-4c57-8db3-e4024c60c7f1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "2d0d9140-383e-4616-a9d1-071d7c7ad2d9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].register_refs[1].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "42f83e18-f150-408e-9a24-46ff4252797d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[21].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "9ec590cd-a17a-4051-9ab3-230004223d0a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "205437a4-99a3-4a30-9d33-5176316928e6",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "657c3ab8-1631-4d11-892a-fef52dfdcd63",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "c6b7787b-6e26-48a8-883d-cc9126849c39",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_entry_ids[1]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "657c3ab8-1631-4d11-892a-fef52dfdcd63",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "c6b7787b-6e26-48a8-883d-cc9126849c39",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].register_refs[1].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "831125cd-4e14-494a-9644-ba4b69eb8a2e",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[22].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "6364fc2d-1577-412c-97f3-05f9985b7168",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f2672ee3-f94a-49c4-b869-d37d8a4c9a14",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "144dc68a-6bc1-4f71-98e9-3a2c13f2eb48",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "702c3611-2beb-444c-9ac7-2e1cde97e247",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "add8c471-2db1-425f-8a9b-39687071c4dd",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[27].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "ed6c016b-3dde-4bb1-a0aa-f9b1ddd1c6f3",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "17f3fb19-300d-4491-be66-10f7dd47c435",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "373bb7dc-b4b0-48a8-ba9a-bfc43d3f93af",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "ac26d928-f0cf-4e90-a4da-02422f874254",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "1a5ab8d2-01c4-4ce8-88e0-2bb366376b72",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[28].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "b06db1ac-e503-4046-8a91-ecb2e1419b1a",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "8ad3bed4-b512-42d8-b77d-4aa995f21b9f",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "3ccd388e-15d7-4684-b316-5c4ba7ce1b0f",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "b035d633-fb6c-49e8-a35a-bbdbf108f01a",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "085ebc46-797e-4fc8-8c22-e1746df85002",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[29].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e962b632-5ea3-47ef-a0bc-b41d2ce92cc7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "a5d0f89a-e4d6-4bc0-a1b1-62a3e2b15b8d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[30].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f6a6c8e4-3874-4bc6-a144-d97248ef1d54",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "a5d0f89a-e4d6-4bc0-a1b1-62a3e2b15b8d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[31].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "c5b05b23-9707-40dd-9f31-5cedea161e85",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "dd50c6c7-28fb-4e18-a8e3-3ec230488c54",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "1f708339-fdae-4d3c-87d2-46e2c7a31eef",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "10477c79-337e-4861-9a34-299ea204925a",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "b79d7ff8-9fc5-4da0-8017-1bcb3a029712",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "550f17d0-1eb7-456b-98d9-8e9be21ec6a4",
+   "of_company": "9065a9be-fcc1-417b-be9a-b9b477204eb9",
+   "at": "$.bills[32].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "dd40ae4e-41bd-488c-9af3-2b4e797b6cf9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "dc84b62a-8bf3-4891-8be4-5ca2bd9f6d23",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "56639853-c842-4d0a-b4e3-72786627459f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[33].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "44d527bc-cefb-4e1c-8790-833dc25dee7f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "fcd3e62d-7e0a-4e1c-9fb7-bd1501527b13",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[34].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "b670d301-f8ab-44b1-b410-0eac73e181de",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "fcd3e62d-7e0a-4e1c-9fb7-bd1501527b13",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[35].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "0cb71c2c-5676-45de-95d8-82ebbc8e8327",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d1dcf6bf-c6db-4319-8cb5-6b135032f8f7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "1a432769-2530-4589-ac7d-a0106ae939a5",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[36].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "50be3e6a-ab73-4dc1-8854-0b50ea5689e0",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "753883c5-9894-4777-8429-5e998a83ac4c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[37].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "7c1b6160-bb45-4945-9d74-61a17a05ac9b",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "753883c5-9894-4777-8429-5e998a83ac4c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[38].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "fe515f3d-fb44-42b4-9cbc-95f3994237e9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "9bc05ebd-915e-44a8-b555-cba33de7fc48",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[39].agreement_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d008d4f8-9e78-419a-8215-d37083f8490f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "21139283-9eb7-4ccb-a57a-b1489ce33858",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].edits[0].by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].updated_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "1bffb689-df9d-447e-a2f1-3b4a88bfcec1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[40].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "200dea85-1027-4446-bc3e-f771cf7d2bd2",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "deb974e0-4e0b-4090-aeaf-5a6a9a5b902f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "984930f2-c6c7-41bd-9f70-f35118cfb0be",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "984930f2-c6c7-41bd-9f70-f35118cfb0be",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[41].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "536c8108-2775-4d87-b429-d0586507741c",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "67260616-f7c5-4996-9d61-4225b873bfad",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "67260616-f7c5-4996-9d61-4225b873bfad",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[42].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "82b912af-6268-40cd-8f5c-bbbe01191175",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "deb974e0-4e0b-4090-aeaf-5a6a9a5b902f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "eb0dc94d-18a1-472a-8a02-7126817327d2",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "dfc88f13-71ec-4f7c-94ba-4e11bee26735",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].kiraya_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "dfc88f13-71ec-4f7c-94ba-4e11bee26735",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].kiraya_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[43].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "7dab5fb3-3b62-4b76-a9e6-bae9c529a8f7",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "eb0dc94d-18a1-472a-8a02-7126817327d2",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "986ea7fd-efc1-4c9e-ac9b-7f36ea84201d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].kiraya_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "986ea7fd-efc1-4c9e-ac9b-7f36ea84201d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].kiraya_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[44].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "fcf8c2f6-d811-44f9-a6c2-6ba1b30dcdf6",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "db480e67-bf84-481c-a56a-e66ed6f3e40a",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "75613579-39bf-4301-b3c6-7a21036cb83d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "75613579-39bf-4301-b3c6-7a21036cb83d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "35d59044-b37c-4df1-80c8-761dee6e8ada",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[45].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "b9231306-3b49-4b63-bd34-fcc450de9c84",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "deb974e0-4e0b-4090-aeaf-5a6a9a5b902f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "c2868188-6d9a-4557-b04e-3ac61b13cbaf",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "c2868188-6d9a-4557-b04e-3ac61b13cbaf",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "1bffb689-df9d-447e-a2f1-3b4a88bfcec1",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[46].opened_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "bddf3864-fcdf-431a-bce5-59c1c55ad844",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e6732b19-91cf-403b-b7e3-51c406a5c48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "a8c3b629-7e64-443c-9a1c-e5d672b691f4",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].trip_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "a8c3b629-7e64-443c-9a1c-e5d672b691f4",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].trip_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[47].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "59452ea7-44b1-4850-b369-1f5e3391cd47",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "f1ca5c39-de6f-4f30-9f66-eb0bc620ec85",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e418bfdb-d817-4478-bb31-13b647cce8f9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].register_entry_ids[0]"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "e418bfdb-d817-4478-bb31-13b647cce8f9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].register_refs[0].entry_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "fbe220ad-9860-450d-986e-161677a0f48d",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].sc_deal_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[48].created_by"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "9deef36b-6e95-499f-8154-c4ae292377bd",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].site_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "65302c63-cd5f-47d5-b838-6a5197e52d2f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].project_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "d0fe698b-52a3-425c-8c48-09012128f44f",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].party_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "c6cf3e05-7f8e-4635-9c56-9878b2982a2b",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].source_challan_id"
+  },
+  {
+   "path": "/api/bills",
+   "params": {
+    "date_from": "2026-04-01",
+    "date_to": "2026-12-31",
+    "from_date": "2026-04-01",
+    "to_date": "2026-12-31"
+   },
+   "id": "45fbf981-8219-4500-9e50-68038372c987",
+   "of_company": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "at": "$.bills[49].created_by"
+  }
+ ],
+ "status": {
+  "/api/challans {}": 200,
+  "/api/bills {}": 200,
+  "/api/bills {\"date_from\": \"2026-04-01\", \"date_to\": \"2026-12-31\", \"from_date\": \"2026-04-01\", \"to_date\": \"2026-12-31\"}": 200,
+  "/api/challans {\"date_from\": \"2026-04-01\", \"date_to\": \"2026-12-31\", \"from_date\": \"2026-04-01\", \"to_date\": \"2026-12-31\"}": 200,
+  "/api/payments {}": 200,
+  "/api/payments {\"date_from\": \"2026-04-01\", \"date_to\": \"2026-12-31\", \"from_date\": \"2026-04-01\", \"to_date\": \"2026-12-31\"}": 200
+ }
+}

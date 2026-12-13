@@ -47,3 +47,4 @@ print("again", again[0], str(again[1])[:120])
 print("after", after["count"], after["can_add"], after.get("note"), "thumb", thumb.status_code, thumb.headers.get("content-type"), len(thumb.content))
 ok = after["count"] == 10 and results[-1][0] == 409 and thumb.status_code == 200
 print("PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

@@ -82,3 +82,4 @@ finally:
     held.rename(look)
 ok(guide_zip.missing() == [], "app-look picture back: whole again")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

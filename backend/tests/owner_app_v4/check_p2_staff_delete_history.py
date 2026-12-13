@@ -1,4 +1,5 @@
 """Phase 2 audit item (ST7301): deleting a never-used staff member leaves a Global History line; a staff member with a slip is still refused."""
+import sys
 import httpx
 
 import probe
@@ -31,3 +32,4 @@ used = next(x for x in db.salary_slips.find({"company_id": cid, "staff_id": {"$t
 refused = httpx.delete(probe.BASE + f"/api/salary-v2/staff/{used['staff_id']}", headers=probe.headers("ST7301"), timeout=60)
 ok(refused.status_code == 409, f"staff with a slip still refused ({refused.status_code})")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

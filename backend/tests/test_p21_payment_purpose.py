@@ -15,6 +15,7 @@ with open("/app/backend/.env") as fh:
 DB = MongoClient(env["MONGO_URL"].strip('"'))[env["DB_NAME"].strip('"')]
 CID = "c3e85d16-fede-4ce2-ab36-468fde877400"   # ST7301
 DAY = "2026-12-06"
+BACK = "2027-03-31"   # Plan 10 Dec pocket 4: a new EMD / Security jama needs its expected return date
 _S = {}
 
 
@@ -45,7 +46,7 @@ def card_nsc(site):
 def test_jama_payment_is_stored_listed_labelled_and_kharcha():
     sub, _, site, bank = ids()
     before = card_nsc(site)
-    r = pay(sub, "subcontractor", site, bank, payment_purpose="deposit", deposit_kind="security")
+    r = pay(sub, "subcontractor", site, bank, payment_purpose="deposit", deposit_kind="security", expected_return_date=BACK)
     assert r.status_code == 200, r.text[:300]
     p = r.json()["payment"]
     assert (p["payment_purpose"], p["deposit_kind"]) == ("deposit", "security")
@@ -107,7 +108,7 @@ def test_advance_never_links_to_a_bill_and_one_field_edit_keeps_the_other():
     r = s().put(f"{BASE_URL}/api/supplier-settlements/payments/{adv['id']}/allocations",
                 json={"allocations": [{"bill_id": "any-bill", "amount": 1}], "reason": "TEST p21 link"}, timeout=60)
     assert r.status_code == 409 and "bill" in r.json()["detail"]
-    jama = pay(sub, "subcontractor", site, bank, payment_purpose="deposit", deposit_kind="security").json()["payment"]
+    jama = pay(sub, "subcontractor", site, bank, payment_purpose="deposit", deposit_kind="security", expected_return_date=BACK).json()["payment"]
     body = {"payment_date": DAY, "payment_type": "supplier", "site_id": site, "party_id": sub, "party_type": "subcontractor",
             "bank_account_id": bank, "amount": 11, "remarks": "TEST p21 kind only", "correction_reason": "TEST p21 kind", "deposit_kind": "emd"}
     assert s().put(f"{BASE_URL}/api/payments/{jama['id']}", json=body, timeout=60).status_code == 200

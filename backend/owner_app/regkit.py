@@ -225,8 +225,8 @@ def view_check(section, data, view):
     c, sections = kit.checked, data.get("sections") or {}
     summary = sections.get("summary") or {}
     whole = any(x.get("type") == "tiles" for x in section["blocks"])   # False = the person is paging one table: only that table is on screen
-    out = [c(f"{label}: pipeline = website", shown(section, label), summary[key]) for key, label, *rest in view["tiles"]
-           if whole and key in summary and (rest or ["money"])[0] != "text"]
+    out = [c(f"{label}: pipeline = website", shown(section, label), summary[key]) for key, label, *rest in view["tiles"]   # both empty = nothing to compare
+           if whole and key in summary and (rest or ["money"])[0] != "text" and (summary[key] is not None or shown(section, label) is not None)]
     for name in view["tables"]:
         table, rows = table_of(section, name), sections.get(name) or []
         if not table and not whole:

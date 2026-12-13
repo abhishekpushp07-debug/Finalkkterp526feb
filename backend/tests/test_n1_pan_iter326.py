@@ -103,6 +103,9 @@ def test_every_individual_type_takes_a_pan(owner):
         pan = f"ZZ{'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]}PT{1000 + i}K"
         r = owner.post(f"{BASE_URL}/api/parties", json={"party_type": code, "name": f"TEST N1 {code} {TAG}", "pan": pan,
                                                           "opening_balance": 0, "opening_balance_type": "cr"}, timeout=60)
+        if code == "tax_office":   # Owner plan 1E: its two offices are made by SitePe itself, never by hand
+            assert r.status_code == 409 and "apne aap" in r.text, r.text
+            continue
         assert r.status_code == 200, f"{code}: {r.text}"
         party = r.json()["party"]
         MADE_PARTIES.append(party["id"])

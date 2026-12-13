@@ -1,0 +1,156 @@
+[
+ {
+  "area": "Sign-in & PIN",
+  "files": 8,
+  "tests": 48,
+  "passed_in_census": 30,
+  "value_tests_in_live_files": 12
+ },
+ {
+  "area": "Access rights, site scope, company isolation",
+  "files": 22,
+  "tests": 185,
+  "passed_in_census": 69,
+  "value_tests_in_live_files": 87
+ },
+ {
+  "area": "Phone pipeline (owner app)",
+  "files": 7,
+  "tests": 84,
+  "passed_in_census": 91,
+  "value_tests_in_live_files": 59
+ },
+ {
+  "area": "Emergency Lock",
+  "files": 0,
+  "tests": 0,
+  "passed_in_census": 0,
+  "value_tests_in_live_files": 0
+ },
+ {
+  "area": "Masters (parties, items, sites)",
+  "files": 36,
+  "tests": 392,
+  "passed_in_census": 123,
+  "value_tests_in_live_files": 144
+ },
+ {
+  "area": "Purchases (challans, bills, supplier invoices)",
+  "files": 30,
+  "tests": 191,
+  "passed_in_census": 114,
+  "value_tests_in_live_files": 102
+ },
+ {
+  "area": "Payments, TDS, bank",
+  "files": 38,
+  "tests": 211,
+  "passed_in_census": 163,
+  "value_tests_in_live_files": 159
+ },
+ {
+  "area": "Expenses, Daily Kharch, Roznamcha, wallets",
+  "files": 32,
+  "tests": 285,
+  "passed_in_census": 287,
+  "value_tests_in_live_files": 182
+ },
+ {
+  "area": "Salary, Haazri, staff advances",
+  "files": 31,
+  "tests": 234,
+  "passed_in_census": 111,
+  "value_tests_in_live_files": 139
+ },
+ {
+  "area": "Stock, inventory, site transfers",
+  "files": 22,
+  "tests": 236,
+  "passed_in_census": 63,
+  "value_tests_in_live_files": 65
+ },
+ {
+  "area": "Checking (maker-checker, 2nd opinion, rejected)",
+  "files": 76,
+  "tests": 421,
+  "passed_in_census": 360,
+  "value_tests_in_live_files": 315
+ },
+ {
+  "area": "Loans, FD / BG, lenders",
+  "files": 22,
+  "tests": 194,
+  "passed_in_census": 122,
+  "value_tests_in_live_files": 90
+ },
+ {
+  "area": "P2 deals",
+  "files": 14,
+  "tests": 144,
+  "passed_in_census": 118,
+  "value_tests_in_live_files": 83
+ },
+ {
+  "area": "Registers & contracts (labour, trip, kiraya, fee, govt, subcontract)",
+  "files": 41,
+  "tests": 251,
+  "passed_in_census": 176,
+  "value_tests_in_live_files": 176
+ },
+ {
+  "area": "Reports, ledgers, dashboards",
+  "files": 68,
+  "tests": 623,
+  "passed_in_census": 287,
+  "value_tests_in_live_files": 240
+ },
+ {
+  "area": "CA book, Tally, exports, backups",
+  "files": 12,
+  "tests": 97,
+  "passed_in_census": 24,
+  "value_tests_in_live_files": 32
+ },
+ {
+  "area": "Client portal",
+  "files": 10,
+  "tests": 88,
+  "passed_in_census": 82,
+  "value_tests_in_live_files": 72
+ },
+ {
+  "area": "Photos & documents",
+  "files": 7,
+  "tests": 94,
+  "passed_in_census": 38,
+  "value_tests_in_live_files": 68
+ },
+ {
+  "area": "Budget & opening balances",
+  "files": 13,
+  "tests": 88,
+  "passed_in_census": 58,
+  "value_tests_in_live_files": 44
+ },
+ {
+  "area": "Global history / audit trail",
+  "files": 13,
+  "tests": 138,
+  "passed_in_census": 64,
+  "value_tests_in_live_files": 61
+ },
+ {
+  "area": "Night jobs & email",
+  "files": 3,
+  "tests": 14,
+  "passed_in_census": 14,
+  "value_tests_in_live_files": 12
+ },
+ {
+  "area": "Speed / performance",
+  "files": 12,
+  "tests": 63,
+  "passed_in_census": 30,
+  "value_tests_in_live_files": 24
+ }
+]

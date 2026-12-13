@@ -155,3 +155,4 @@ if __name__ == "__main__":
     if "crash" in wanted:
         results.append(crash("WA2606"))
     print("ALL PASS" if all(results) else "SOME FAIL")
+    sys.exit(0 if all(results) else 1)

@@ -240,7 +240,8 @@ async def check_salary(run, reader: object, query: dict | None = None):
     data = await reader.get(SALARY, salary_params(ask))
     out = rk.view_check(section, data, SALARY_VIEW)
     s = data["sections"]["summary"]
-    out.append(kit.checked("Net payable − Paid = Due", round(s["net_payable"] - s["paid_through_cutoff"], 2), s["residual_due"]))
+    if s["net_payable"] is not None and s["paid_through_cutoff"] is not None:   # the website leaves both empty when a slip has no such figure
+        out.append(kit.checked("Net payable − Paid = Due", round(s["net_payable"] - s["paid_through_cutoff"], 2), s["residual_due"]))
     params = payout_params(ask)
     got = await reader.maybe(PAYOUTS, {**params, "page": 1, "limit": 1})
     if got is not None:

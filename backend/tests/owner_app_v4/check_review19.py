@@ -1,5 +1,6 @@
 """Review iteration_19 fixes (ST7301 read + Jaanch only): R-BUG-311 Other Income row opens read-only for a viewer without Checking;
 R-BUG-350 Trip double-fare warning carries no rupee figure; R-BUG-326 Detailed Salary Payments cards keep only the last 4 digits."""
+import sys
 import probe
 
 db = probe.db
@@ -43,3 +44,4 @@ full = [c["party_bank"]["account_no"] for c in cards if isinstance(c.get("party_
         and not str(c["party_bank"]["account_no"]).startswith("••")]
 expect("326: Detailed Salary Payments keep only the last 4 digits", not full and cards, len(cards), len(full))
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

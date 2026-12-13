@@ -1,0 +1,129 @@
+{
+ "id": "M09",
+ "title": "same save key with different values replays the old save",
+ "file": "business_commands/service.py",
+ "guardians": [
+  "test_opening_edit_iter380.py",
+  "test_ca_book_iter264.py",
+  "owner_app_v4/check_p2_refund_key.py",
+  "owner_app_v4/check_g5_masters_phone.py",
+  "test_iteration113_business_command_rollback.py"
+ ],
+ "baseline_passed": 14,
+ "baseline": [
+  {
+   "file": "test_opening_edit_iter380.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 0,
+   "tail": "..                                                                       [100%]\n2 passed in 9.72s\n",
+   "counts": {
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_ca_book_iter264.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": "t 0xfbb86b38d9e0> = requests.get\n\ntests/test_ca_book_iter264.py:201: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_ca_book_iter264.py::TestSecretLinkExtras::test_part_out_and_writes_and_tally\n1 failed, 6 passed, 1 skipped in 10.58s\n",
+   "counts": {
+    "passed": 6,
+    "skipped": 1,
+    "failed": 1
+   }
+  },
+  {
+   "file": "owner_app_v4/check_p2_refund_key.py",
+   "kind": "script",
+   "secs": 10,
+   "exit": 0,
+   "tail": ":{\"id\":\"35e46f5a-701f-4ddb-911a-f7f490dedad4\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"entry_no\":\"OI00073/2026-27\",\"site_id\":\"\",\"site_name\":\"Compan\nagain 200 {\"message\":\"Income entry created\",\"entry\":{\"id\":\"35e46f5a-701f-4ddb-911a-f7f490dedad4\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"entry_no\":\"OI00073/2026-27\",\"site_id\":\"\",\"site_name\":\"Compan\nPASS both answers 200\nPASS the same entry answered twice\nPASS one entry saved (1)\nsame key, other body 409 {\"detail\":\"This save key was already used for different values\"}\nPASS same key with a different entry is refused\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  },
+  {
+   "file": "owner_app_v4/check_g5_masters_phone.py",
+   "kind": "script",
+   "secs": 11,
+   "exit": 0,
+   "tail": "PASS the Owner can link a phone\nPASS phone: masters catalog\nPASS phone: unit list\nPASS phone token cannot use the website's own master address\nPASS phone: add a unit through the website's own save\nPASS history: 'App se' for the phone's save\nPASS history names the phone\nPASS another company's master: not found, unchanged\nPASS phone: delete the TEST unit (not in use) with its stamp\nPASS after Unlink: the Masters door is closed at once\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_iteration113_business_command_rollback.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "....                                                                     [100%]\n4 passed in 0.36s\n",
+   "counts": {
+    "passed": 4
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_opening_edit_iter380.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 0,
+   "tail": "..                                                                       [100%]\n2 passed in 9.72s\n",
+   "counts": {
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_ca_book_iter264.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": "t 0xfcab78e219e0> = requests.get\n\ntests/test_ca_book_iter264.py:201: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_ca_book_iter264.py::TestSecretLinkExtras::test_part_out_and_writes_and_tally\n1 failed, 6 passed, 1 skipped in 10.37s\n",
+   "counts": {
+    "passed": 6,
+    "skipped": 1,
+    "failed": 1
+   }
+  },
+  {
+   "file": "owner_app_v4/check_p2_refund_key.py",
+   "kind": "script",
+   "secs": 10,
+   "exit": 0,
+   "tail": "\"site_name\":\"Compan\nagain 200 {\"message\":\"Income entry created\",\"entry\":{\"id\":\"77d11d2f-d500-4c58-abcb-43e37bc7f139\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"entry_no\":\"OI00073/2026-27\",\"site_id\":\"\",\"site_name\":\"Compan\nPASS both answers 200\nPASS the same entry answered twice\nPASS one entry saved (1)\nsame key, other body 200 {\"message\":\"Income entry created\",\"entry\":{\"id\":\"77d11d2f-d500-4c58-abcb-43e37bc7f139\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"entry_no\":\"OI00073/2\nFAIL same key with a different entry is refused\nBAD 1 ['same key with a different entry is refused']\n",
+   "counts": {
+    "failed": 1
+   }
+  },
+  {
+   "file": "owner_app_v4/check_g5_masters_phone.py",
+   "kind": "script",
+   "secs": 11,
+   "exit": 0,
+   "tail": "PASS the Owner can link a phone\nPASS phone: masters catalog\nPASS phone: unit list\nPASS phone token cannot use the website's own master address\nPASS phone: add a unit through the website's own save\nPASS history: 'App se' for the phone's save\nPASS history names the phone\nPASS another company's master: not found, unchanged\nPASS phone: delete the TEST unit (not in use) with its stamp\nPASS after Unlink: the Masters door is closed at once\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_iteration113_business_command_rollback.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "test_iteration113_business_command_rollback.py:106: Failed\n=========================== short test summary info ============================\nFAILED tests/test_iteration113_business_command_rollback.py::test_command_handler_duplicate_idempotency_replay_and_payload_conflict\n1 failed, 3 passed in 0.39s\n",
+   "counts": {
+    "passed": 3,
+    "failed": 1
+   }
+  }
+ ],
+ "killed_by": [
+  "owner_app_v4/check_p2_refund_key.py::check_p2_refund_key -> failed",
+  "test_iteration113_business_command_rollback.py::tests.test_iteration113_business_command_rollback::test_command_handler_duplicate_idempotency_replay_and_payload_conflict -> failed"
+ ],
+ "still_passing": 12,
+ "verdict": "KILLED",
+ "secs": 124
+}

@@ -1,6 +1,7 @@
 """Review iteration_21 fixes (ST7301 TEST staff and TEST company bank only): a Daily slip whose haazri changed is not paid (hand or bank file)
 until made again; haazri waits while its slip is in an open bank file; a file pays the account copied into it; a download carries only the
 rows still waiting and a settled file cannot be downloaded again. Nothing is deleted."""
+import sys
 import time
 import uuid
 
@@ -89,3 +90,4 @@ d = probe.get("ST7301", f"{B}/{fz['id']}/download?part=xls")
 ok(d.status_code == 200 and d.content[:4] == b"\xd0\xcf\x11\xe0", "an open file still downloads", d.status_code)
 post(f"{B}/{fz['id']}/cancel", {"reason": "TEST R21 end"})
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

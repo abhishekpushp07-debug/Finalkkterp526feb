@@ -29,7 +29,7 @@ def test_live_view_unchanged_and_today_is_live(w):
 
 
 def expense_sum(w, match, lo, hi):
-    rows = w["run"](raw_db.expenses.aggregate([{"$match": {"company_id": w["cid"], **match, "expense_date": {"$gte": lo, "$lte": hi}}},
+    rows = w["run"](raw_db.expenses.aggregate([{"$match": {"company_id": w["cid"], **match, "checked_status": {"$ne": "rejected"}, "expense_date": {"$gte": lo, "$lte": hi}}},   # Rejected rule
                                                 {"$group": {"_id": None, "n": {"$sum": "$amount"}}}]).to_list(1))
     return money(rows[0]["n"]) if rows else 0.0
 

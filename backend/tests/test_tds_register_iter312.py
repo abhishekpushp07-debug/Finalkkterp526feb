@@ -13,6 +13,7 @@ import server  # noqa: E402
 from auth import create_access_token  # noqa: E402
 from deps import raw_db  # noqa: E402
 from supplier_settlement import external_bill_query, money  # noqa: E402
+from rejected_rule import counting  # noqa: E402
 
 TAG = datetime.datetime.now().strftime("%H%M%S")
 TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).date().isoformat()
@@ -55,9 +56,10 @@ def raw(st):
         cid, tds = st["cid"], {"$in": ["payment_tds", "tds_only"]}
         bills = await raw_db.bills.find({"company_id": cid, "is_deleted": {"$ne": True}, "withholding_amount": {"$gt": 0}, "bill_date": {"$lte": END}, **external_bill_query()},
                                         {"_id": 0, "id": 1, "bill_date": 1, "withholding_amount": 1}).to_list(None)
-        remits = await raw_db.bill_withholding_remittances.find({"company_id": cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": END},
-                                                                 "bill_id": {"$in": [b["id"] for b in bills]}}, {"_id": 0}).to_list(None)
-        pays = await raw_db.payments.find({"company_id": cid, "is_deleted": {"$ne": True}, "payment_kind": tds, "payment_date": {"$gte": START, "$lte": END}},
+        # a final Rejected entry counts nowhere (Checking golden rule, Phase 2, 2026-12-04)
+        remits = await raw_db.bill_withholding_remittances.find(counting({"company_id": cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": END},
+                                                                          "bill_id": {"$in": [b["id"] for b in bills]}}), {"_id": 0}).to_list(None)
+        pays = await raw_db.payments.find(counting({"company_id": cid, "is_deleted": {"$ne": True}, "payment_kind": tds, "payment_date": {"$gte": START, "$lte": END}}),
                                           {"_id": 0, "tds_amount": 1}).to_list(None)
         return bills, remits, pays
     return st["loop"].run_until_complete(read())
@@ -68,13 +70,18 @@ def test_tiles_add_up_from_the_raw_entries(st):
     t = st["reg"]["tiles"]
     in_q = [b for b in bills if b["bill_date"] >= START]
     pay_tds = money(sum(p["tds_amount"] for p in pays))
-    assert t["bill_tds"] == money(sum(b["withholding_amount"] for b in in_q)) and t["payment_tds"] == pay_tds and t["tds"] == money(t["bill_tds"] + pay_tds)
-    assert t["deposited"] == money(sum(r["amount"] for r in remits if r["remittance_date"] >= START) + pay_tds)
-    assert t["to_deposit"] == money(sum(b["withholding_amount"] for b in bills) - sum(r["amount"] for r in remits))
-    assert t["opening"] == money(sum(b["withholding_amount"] for b in bills if b["bill_date"] < START) - sum(r["amount"] for r in remits if r["remittance_date"] < START))
+    # 2026-12-10: the register also carries Salary TDS (its own three tiles; to deposit = before + cut - deposited)
+    salary_before = money(t["salary_to_deposit"] - t["salary_tds"] + t["salary_deposited"])
+    assert t["bill_tds"] == money(sum(b["withholding_amount"] for b in in_q)) and t["payment_tds"] == pay_tds
+    assert t["tds"] == money(t["bill_tds"] + pay_tds + t["salary_tds"])
+    assert t["deposited"] == money(sum(r["amount"] for r in remits if r["remittance_date"] >= START) + pay_tds + t["salary_deposited"])
+    assert t["to_deposit"] == money(sum(b["withholding_amount"] for b in bills) - sum(r["amount"] for r in remits) + t["salary_to_deposit"])
+    assert t["opening"] == money(sum(b["withholding_amount"] for b in bills if b["bill_date"] < START) - sum(r["amount"] for r in remits if r["remittance_date"] < START)
+                                 + salary_before)
     reg = st["reg"]
     assert money(sum(r["tds"] for r in reg["individuals"])) == t["tds"] and money(sum(r["tds"] for r in reg["from_bills"])) == t["bill_tds"]
-    assert money(sum(r["tds"] for r in reg["from_payments"])) == t["payment_tds"] and money(sum(r["amount"] for r in reg["deposits"])) == money(t["deposited"] - pay_tds)
+    assert money(sum(r["tds"] for r in reg["from_salary"])) == t["salary_tds"]
+    assert money(sum(r["tds"] for r in reg["from_payments"])) == t["payment_tds"] and money(sum(r["amount"] for r in reg["deposits"])) == money(t["deposited"] - pay_tds - t["salary_deposited"])
 
 
 def test_each_bill_shows_its_challans_and_what_is_left(st):

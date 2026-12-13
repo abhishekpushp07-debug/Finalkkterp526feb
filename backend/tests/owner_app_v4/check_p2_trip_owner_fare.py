@@ -1,5 +1,6 @@
 """Phase 2 A5 (ST7301, Jaanch only): the Trip "Dohra bhaada" warning shows the owner the earlier challan's transport charge with its date and
 number; a create-only person still gets the number and date only."""
+import sys
 import probe
 
 db = probe.db
@@ -29,3 +30,4 @@ six = probe.post("ST7301", f"{D}/create/trip/jaanch", {"values": v}, SIX).json()
 print("create-only:", six.get("message"))
 ok(six.get("code") == "double_fare" and ch["challan_no"] in six["message"] and "Rs" not in six["message"], "create-only: number and date, no rupee figure")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

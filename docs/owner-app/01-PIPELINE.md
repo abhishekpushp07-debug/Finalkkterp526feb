@@ -158,6 +158,9 @@ Kuch reports me tiles hi tab hain (TDS Register ke "Tabs", Checking ke "All Pend
 4.2.1 (juda): jawab me `"nothing_to_compare": true|false`. `true` = is period / filter me milane ko kuch tha hi nahi (sab 0 = 0, koi line nahi):
 tab `ok` hamesha `false` hai, par yeh galti nahi. App "OK" na likhe, "Milane ko kuch nahi" (grey) likhe. `GET /check` (sab reports) ke
 jawab me bhi `nothing_to_compare: [report id...]`; uska `ok` = baaki sab reports OK (in khaali reports ko chhod kar).
+5.0.1 (juda): `GET /check` me jo report pehle ek naam chunwati hai (Party / Site / Wallet / Staff, ya Party Type) aur bina chune mana karti hai, woh
+person ki apni list ke pehle chalu naam se check hoti hai; us report ki line me `"picked": {filter: id}`. List khaali (ya band) ho to line me
+`"nothing_to_pick": true` aur jawab me `nothing_to_pick: [report id...]` — yeh bhi galti nahi, `ok` me nahi ginti. App: "Chunne ko naam nahi" (grey).
 Lambi list (ek panne se zyada) ka aakhri panna bhi milaya jaata hai (`"Entries, last page: ..."` line); neeche ke level list ke shuru, beech
 aur aakhir ki line se khule jaate hain (3 alag report tak, kul 6). Row ki milaan me ab type, Checking, bank (payments) aur salary slip ka mahina bhi.
 

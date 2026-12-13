@@ -11,6 +11,7 @@ BASE = BASE.rstrip("/")
 
 EXPECT = {"JO2026": ("9000000201", 240142.46), "FU1750": ("9017532522", 227873.51),   # FU1750 re-based 2026-12-07: + Rs 30,000 un-billed supplier challan (Kharcha Pocket 2)
           "ST7301": ("9111107301", None), "WA2606": ("9111102606", None)}   # None = a moving test fixture: the card, book and popup must agree with each other
+AS_OF = {"FU1750": "2026-12-07"}   # lender interest grows every day (Rs 20.53/day here): the fixed figure is the book as of that day
 _S = {}
 
 
@@ -51,7 +52,9 @@ def test_card_equals_book_and_popup(code):
     ana = get(code, "/api/simple-reports/company/detailed-analysis")
     kp = dues_kpis(ana)
     print(code, {k: v.get("value") for k, v in kp.items()})
-    exp = EXPECT[code][1] if EXPECT[code][1] is not None else book["summary"]["dues"]
+    exp = EXPECT[code][1] if EXPECT[code][1] is not None and code not in AS_OF else book["summary"]["dues"]
+    if code in AS_OF:
+        assert abs(get(code, "/api/dues-advance-book", date_to=AS_OF[code])["summary"]["dues"] - EXPECT[code][1]) < 0.01
     assert abs(book["summary"]["dues"] - exp) < 0.01, book["summary"]
     assert abs(total["grand_total"]["dues"] - exp) < 0.01, total["grand_total"]
     tot_key = [k for k in kp if k.startswith("Total Dues")]

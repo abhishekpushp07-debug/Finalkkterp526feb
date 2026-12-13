@@ -93,7 +93,7 @@ def test_bank_book_shows_what_left_the_bank(st):
         mine = [e for e in book["entries"] if e["bank_id"] == bank["bank_id"]]
         assert money(sum(e["debit"] for e in mine)) == bank["debit"] and money(sum(e["credit"] for e in mine)) == bank["credit"]
         assert money(bank["opening"] + bank["opening_introduced"] + bank["credit"] - bank["debit"]) == bank["closing"]
-        assert mine[-1]["balance"] == bank["closing"]
+        assert not mine or mine[-1]["balance"] == bank["closing"]   # a bank with no line today shows only its opening = closing
 
 
 def test_payment_page_and_list_carry_the_parts(st):

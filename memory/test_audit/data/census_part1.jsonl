@@ -1,0 +1,10 @@
+{"file": "backend/tests/test_rejected_salary_tds_iter397.py", "secs": 155.1, "exit": 0, "counts": {"PASSED": 7}, "status": "ran", "reasons": [], "summary": "7 passed"}
+{"file": "backend/tests/test_rejected_salary_tds_t2t_extra_iter398.py", "secs": 184.6, "exit": 0, "counts": {"PASSED": 2}, "status": "ran", "reasons": [], "summary": "2 passed"}
+{"file": "backend/tests/test_rejected_salary_tds_t2t_iter398.py", "secs": 156.2, "exit": 0, "counts": {"PASSED": 10}, "status": "ran", "reasons": [], "summary": "10 passed"}
+{"file": "backend/tests/test_rejected_staff_advance_iter389.py", "secs": 91.9, "exit": 0, "counts": {"PASSED": 4}, "status": "ran", "reasons": [], "summary": "4 passed"}
+{"file": "backend/tests/test_lean_trial1_iter417.py", "secs": 20.9, "exit": 0, "counts": {"PASSED": 3}, "status": "ran", "reasons": [], "summary": "3 passed"}
+{"file": "backend/tests/test_loan_payment_edit_iter379.py", "secs": 10.4, "exit": 0, "counts": {"PASSED": 3}, "status": "ran", "reasons": [], "summary": "3 passed"}
+{"file": "backend/tests/test_masters_dual_write_iteration75.py", "secs": 0.7, "exit": 0, "counts": {"SKIPPED": 10}, "status": "ran", "reasons": [], "summary": "10 skipped"}
+{"file": "backend/tests/test_morning_mail_iter277.py", "secs": 4.9, "exit": 0, "counts": {"PASSED": 7}, "status": "ran", "reasons": [], "summary": "7 passed, 21 warnings"}
+{"file": "backend/tests/test_opening_reject_cross_t2t.py", "secs": 93.2, "exit": 0, "counts": {"PASSED": 8}, "status": "ran", "reasons": [], "summary": "8 passed"}
+{"file": "backend/tests/test_owner8_round_iter320.py", "secs": 29.5, "exit": 0, "counts": {"PASSED": 12}, "status": "ran", "reasons": [], "summary": "13 passed"}

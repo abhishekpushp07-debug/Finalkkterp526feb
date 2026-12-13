@@ -138,3 +138,4 @@ expect("switch off: the website's trial again", s2.status_code == 200 and j2.get
 r = probe.post("ST7301", "/api/owner-app-links/jaanch", {"checks_only": True}, sc)
 expect("switch: Owner only", r.status_code == 403, r.status_code)
 print("BAD", len(bad), bad)
+sys.exit(1 if bad else 0)

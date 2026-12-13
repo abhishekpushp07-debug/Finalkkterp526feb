@@ -1,4 +1,5 @@
 """Guide 4.2 (plan 12 Dec E): the Owner's guide zip from the website has 4.2.0, the new pages, the 10 pictures and no secrets (ST7301 read only)."""
+import sys
 import io
 import re
 import zipfile
@@ -51,3 +52,4 @@ expect("samples: create-only lists carry no rate", all(o.get("rate") is None for
 v = probe.get("ST7301", "/api/owner-app/v1/version").json()
 expect("/version says 4.2.0 with drafts", v.get("guide_version") == "4.2.1" and v.get("drafts", {}).get("most") == 20, v)
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

@@ -1,4 +1,5 @@
 """Phase 2 A2 (ST7301): a Checking-only person sees another person's entry photos only within 30 minutes of opening its review; the owner always."""
+import sys
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -45,3 +46,4 @@ ok(probe.get("ST7301", f"{D}/checking/challans/{eid}/photos").json().get("all") 
 again = probe.post("ST7301", f"{D}/checking/challans/{eid}/open", {"session_id": "w" + uuid.uuid4().hex[:8]}, CHECKER)
 ok(again.status_code == 200 and sees() and thumb() == 200, "opening the review again opens them again")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

@@ -58,3 +58,4 @@ async def main():
 
 
 asyncio.run(main())
+sys.exit(1 if BAD else 0)

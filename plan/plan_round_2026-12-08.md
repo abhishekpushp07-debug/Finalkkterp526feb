@@ -43,4 +43,10 @@ Owner answers: site filter = many sites; read-only company test rows stay; 1 Jan
 - Brotli and dropdown stay as decided on 8 Dec (risk > gain). Re-measure once after Phase 1; change only if gain is big and safe.
 
 ## Owner ke aane par (nothing blocks work)
-- (none yet)
+- (2026-12-13, Rule 1: business logic not touched; only shown here) Server saves a bill / challan's GST amount as sent: a "GST 18%"
+  entry can be saved with ₹0 GST by a hand-made request (the website screen and phone always send the right figure; proved by
+  tests/money_guards). Should the server refuse a GST amount that does not match its GST %? (only new saves; old entries listed, not changed)
+- Govt receipts round ₹2.345 to ₹2.34 (banker's rounding); bills / stock round to ₹2.35. Make receipts half-up too?
+- Bill number series follow UTC: a bill made on 1 April before 5:30 am (India) gets the old year's series. Switch to India time?
+- Site transfer visibility: reports need both sites to be yours, record history needs one. One rule — "both" or "either"?
+- Old disk space: /app is 96% full (agent scratch in /root/sal 1.8 GB, /root/scratch, /root/perf_old, npm cache 0.8 GB). Remove them?

@@ -38,3 +38,4 @@ for h in hist:
     print("  history", h)
 ok = not own.get("ok") and not early.get("ok") and not no_reason.get("ok") and flag.get("ok") and again == flag and check.get("ok") and doc["checked_status"] == "checked"
 print("PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

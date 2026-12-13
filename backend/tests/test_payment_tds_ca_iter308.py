@@ -37,7 +37,9 @@ def snap(call):
     blocks = [b for b in section(call("GET", "/ca-book/reports", params=DAY).json(), "tds_balance")["blocks"] if b]
     tiles = {t["label"]: t["value"] for b in blocks if b.get("type") == "tiles" for t in b["items"]}
     tally = call("GET", "/ca-book/tally", params=DAY).json()
-    return {"paid_bank": audit["summary"]["paid_bank"], "audit_net": audit["bank_check"]["audit_net"], "book_net": audit["bank_check"]["book_net"],
+    pay = next(x for x in tally["sections"] if x["key"] == "party_payments")
+    return {"tally_on": tally["settings"]["sections"], "pay_by_hand": pay["by_hand"], "pay_by_hand_amount": pay["by_hand_amount"],
+            "skipped_here": sorted(x["amount"] for x in tally["skipped"] if x["ref"] == CHALLAN and "band hai" in x["reason"]),"paid_bank": audit["summary"]["paid_bank"], "audit_net": audit["bank_check"]["audit_net"], "book_net": audit["bank_check"]["book_net"],
             "audit_tds": next((k["total"] for k in other["totals"]["by_kind"] if k["kind"] == "Individual TDS deposited"), 0),
             "ca_cut": tiles["Individual TDS we cut"], "ca_deposited": tiles["Individual TDS deposited"], "ca_to_deposit": tiles["Individual TDS still to deposit"],
             "tally_vouchers": tally["counts"]["vouchers"], "tally_debit": tally["debit"], "tally_skipped": tally["counts"]["skipped"],
@@ -73,7 +75,7 @@ def st():
 
 
 def moved(st):
-    return {k: money(st["after"][k] - st["before"][k]) for k in st["before"] if k not in ("matches", "balanced")}
+    return {k: money(st["after"][k] - st["before"][k]) for k in st["before"] if k not in ("matches", "balanced", "tally_on", "skipped_here")}
 
 
 def test_audit_bank_money_is_complete_and_tds_has_its_challan(st):
@@ -101,8 +103,15 @@ def test_ca_master_book_tds_cut_equals_deposited(st):
 
 
 def test_tally_vouchers_balance_and_debit_the_party(st):
-    d = moved(st)
-    assert (d["tally_vouchers"], d["tally_debit"], d["tally_skipped"]) == (3, 100500, 0) and st["after"]["balanced"], d
+    d, on = moved(st), st["after"]["tally_on"]
+    assert st["after"]["balanced"], d
+    # Tally section switches (2026-12-10): a section that is off never goes in the file; party payments are 'by hand', TDS legs skipped with the reason
+    if not (on["party_payments"] and on["tax_paid"]):
+        assert (d["tally_vouchers"], d["tally_debit"]) == (0, 0) and not on["party_payments"] and not on["tax_paid"], (d, on)
+        assert (d["tally_skipped"], st["after"]["skipped_here"]) == (2, [500, 1000]), (d, st["after"]["skipped_here"])
+        assert (d["pay_by_hand"], d["pay_by_hand_amount"]) == (1, 99000), d   # the party part by bank; its TDS leg is skipped above
+        return
+    assert (d["tally_vouchers"], d["tally_debit"], d["tally_skipped"]) == (3, 100500, 0), d
     r = st["call"]("GET", "/ca-book/tally/file", params=DAY)
     assert r.status_code == 200
     xml = zipfile.ZipFile(io.BytesIO(r.content)).read("2_Tally_Vouchers.xml").decode()

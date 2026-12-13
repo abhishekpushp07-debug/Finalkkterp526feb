@@ -46,13 +46,15 @@ def test_ledger_words_follow_how_the_party_was_paid(call):
         owner = db(lambda: raw_db.users.find_one({"company_id": cid, "is_owner": True}, {"_id": 0}))
         h = {"Authorization": "Bearer " + create_access_token({"user_id": owner["id"], "company_id": cid, "pv": owner.get("pin_version", 0)})}
         parties = db(lambda: raw_db.parties.find({"company_id": cid, "party_type": {"$in": ["supplier", "labour_contractor", "subcontractor"]}}, {"_id": 0, "id": 1}).to_list(400))
-        pays = {p["id"]: p for p in db(lambda: raw_db.payments.find({"company_id": cid}, {"_id": 0, "id": 1, "is_cash": 1, "bank_account_id": 1}).to_list(None))}
+        pays = {p["id"]: p for p in db(lambda: raw_db.payments.find({"company_id": cid}, {"_id": 0, "id": 1, "is_cash": 1, "bank_account_id": 1, "payment_purpose": 1,
+                                                                                           "source_module": 1}).to_list(None))}
         for party in parties:
             for e in call.raw(h, f"/ledgers/{party['id']}", page_size=10000).json().get("entries", []):
-                if e.get("type") == "payment" and e.get("credit", 0) > 0 and e["entity_id"] in pays:
+                if e.get("type") == "payment" and e.get("credit", 0) > 0 and e["entity_id"] in pays and pays[e["entity_id"]].get("source_module") != "deposit_refund":
                     p = pays[e["entity_id"]]
                     want = "Party cash payment" if p.get("is_cash") else "Party bank payment" if p.get("bank_account_id") else "Party payment"
-                    assert e["description"] == want, (code, e["ref_no"], e["description"], want)
+                    words = {"advance": [" · Advance"], "deposit": [" · Jama ("]}.get(p.get("payment_purpose"), [""])[0]   # Phase 2.1a (2026-12-07): the purpose follows
+                    assert e["description"] == want + words or (words.endswith("(") and e["description"].startswith(want + words)), (code, e["ref_no"], e["description"], want)
                     seen.add(want)
     assert {"Party cash payment", "Party bank payment"} <= seen, seen
 
@@ -61,7 +63,8 @@ def test_search_finds_a_payment_past_the_oldest_500(call):
     assert db(lambda: raw_db.payments.count_documents(WAITING)) > 500
     newest = db(lambda: raw_db.payments.find(WAITING, {"_id": 0, "id": 1, "payment_no": 1}).sort("created_at", -1).limit(1).to_list(1))[0]
     plain = call("owner", "/checking/pending", module="payments").json()
-    assert len(plain["entries"]) == 500 and plain["capped"]["payments"] > 500
+    waiting = [e for e in plain["entries"] if e["checked_status"] == "unchecked"]   # 2nd Opinion (flagged) entries are always listed on top of the 500
+    assert len(waiting) == 500 and plain["capped"]["payments"] > 500
     assert newest["id"] not in {e["id"] for e in plain["entries"]}
     for text in (newest["payment_no"], newest["payment_no"].lower()[:8]):
         hits = call("owner", "/checking/pending", module="payments", search=text).json()["entries"]
@@ -70,12 +73,14 @@ def test_search_finds_a_payment_past_the_oldest_500(call):
 
 
 def test_search_by_party_name_and_short_text_is_ignored(call):
-    newest = db(lambda: raw_db.payments.find(WAITING, {"_id": 0, "id": 1, "party_id": 1}).sort("created_at", -1).limit(1).to_list(1))[0]
+    rows = db(lambda: raw_db.payments.find(WAITING, {"_id": 0, "id": 1, "party_id": 1}).sort("created_at", -1).to_list(None))
+    many = {pid for pid in {r["party_id"] for r in rows} if sum(r["party_id"] == pid for r in rows) >= 500}   # a party's own list is capped at 500 too
+    newest = next(r for r in rows if r["party_id"] not in many)
     party = db(lambda: raw_db.parties.find_one({"id": newest["party_id"]}, {"_id": 0, "name": 1}))["name"]
     hits = call("owner", "/checking/pending", module="payments", search=party[2:12]).json()["entries"]
     assert newest["id"] in {e["id"] for e in hits}
     one = call("owner", "/checking/pending", module="payments", search="P").json()
-    assert len(one["entries"]) == 500 and one["capped"]   # one letter = the normal list (the page filters it itself)
+    assert sum(e["checked_status"] == "unchecked" for e in one["entries"]) == 500 and one["capped"]   # one letter = the normal list (the page filters it itself)
 
 
 def test_search_keeps_the_checkers_site_limit(call):

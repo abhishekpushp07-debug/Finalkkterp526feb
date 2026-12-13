@@ -55,3 +55,4 @@ finally:
     guide_zip.GUIDE = real
     shutil.rmtree(copy.parent)
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

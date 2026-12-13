@@ -29,7 +29,7 @@ def test_s1_overexecution_does_not_create_phantom_extra_need(monkeypatch):
         }
 
     monkeypatch.setattr(wp_reports, "_get_wp_data", fake_get_wp_data)
-    out = _run(wp_reports.s1_stock_vs_planned("sid", {"company_id": "cid"}))
+    out = _run(wp_reports.s1_stock_vs_planned(site_id="sid", user={"company_id": "cid"}))   # as_of came second (by-day pocket)
     row = out["data"][0]
     assert row["remaining_need"] == 0
     assert row["short_excess"] == 10
@@ -52,7 +52,7 @@ def test_s1_multiple_stock_lots_sum_correctly(monkeypatch):
         }
 
     monkeypatch.setattr(wp_reports, "_get_wp_data", fake_get_wp_data)
-    out = _run(wp_reports.s1_stock_vs_planned("sid", {"company_id": "cid"}))
+    out = _run(wp_reports.s1_stock_vs_planned(site_id="sid", user={"company_id": "cid"}))   # as_of came second (by-day pocket)
     row = out["data"][0]
     assert row["current_stock"] == 57
     assert row["remaining_need"] == 47

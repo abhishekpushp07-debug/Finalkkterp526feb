@@ -1,14 +1,18 @@
 """Report check: does a report open, and do its figures tie back to the website address they come from?"""
 import asyncio
 import inspect
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
 
-from . import kit, registry
+from . import kit, lists, registry
+from .inner import Reader
+
+EITHER = {"quick.people.transactions": "party_types"}   # the website asks for a party type or parties: a sample check picks a party type
 
 
-async def one(reader, user, report_id, query: dict | None = None):
+async def one(reader: Reader, user: dict, report_id: str, query: dict | None = None) -> dict:
     """query = the filters on the person's screen: a report whose check takes them is checked with exactly those (`filters_checked`)."""
     spec = registry.find(report_id)
     test = registry.CHECKS.get(report_id)
@@ -19,7 +23,7 @@ async def one(reader, user, report_id, query: dict | None = None):
         raise HTTPException(403, "This report is not in your access.")
     asks = {}
 
-    async def run(rid: str, q: dict):
+    async def run(rid: str, q: dict) -> dict:
         section, asks[rid] = await registry.run(reader, user, rid, q)
         return section
     run.asks = asks
@@ -41,7 +45,7 @@ async def one(reader, user, report_id, query: dict | None = None):
     return out
 
 
-def something(value) -> bool:
+def something(value: object) -> bool:
     """A figure that is really there: not empty, not 0."""
     if isinstance(value, bool):
         return value
@@ -65,16 +69,15 @@ def first_levels(section: dict | None) -> list[dict]:
     return [rows[i] for i in range(3) for rows in spread if i < len(rows)][:SPREAD]
 
 
-async def deeper(run, reader, section: dict | None) -> list:
-    """R-BUG-318: the next level is checked too: for each different deeper report (up to 3) its first row opens it with that row's filters,
-    and the deeper report's own check runs when it has one (a level this person may not open is left out, like the app hides it)."""
+async def deeper(run: Callable, reader: Reader, section: dict | None) -> list:
+    """R-BUG-318: each different deeper report (up to 3) opens with its rows' filters and runs its own check (a level closed to this person is left out)."""
     out = []
     for link in first_levels(section):
         out += await level(run, reader, link)
     return out
 
 
-async def level(run, reader, link: dict) -> list:
+async def level(run: Callable, reader: Reader, link: dict) -> list:
     child = registry.REPORTS[link["report"]]
     test = registry.CHECKS.get(link["report"])
     try:
@@ -90,13 +93,33 @@ async def level(run, reader, link: dict) -> list:
         return [{"name": f"Next level opens: {child['name']}", "ok": False, "left": str(error.detail)[:200], "right": "opens", "note": ""}]
 
 
-async def every(reader, user):
+async def sample(reader: Reader, spec: dict) -> dict[str, str] | None:
+    """The first active name of each list the report needs (None: a list is empty or closed to this person)."""
+    picks = {}
+    for f in (f for f in spec["filters"] if f.get("required") or EITHER.get(spec["id"]) == f["key"]):
+        try:
+            items = (await lists.read(reader, f["list"], {"limit": "50"}))["items"]
+        except HTTPException as error:
+            if error.status_code in (401, 423):
+                raise
+            items = []
+        if not items:
+            return None
+        picks[f["key"]] = next((i for i in items if not i.get("inactive")), items[0])["id"]
+    return picks
+
+
+async def every(reader: Reader, user: dict) -> dict:
     ids = [rid for rid, spec in registry.REPORTS.items() if spec.get("read") and not spec.get("child_of") and registry.allowed(user, spec)]
     gate = asyncio.Semaphore(4)   # a few reports at a time; the answer keeps the list order
 
-    async def checked(report_id):
+    async def checked(report_id: str) -> dict:
         async with gate:
-            return await one(reader, user, report_id)
+            row = await one(reader, user, report_id)
+            picks = await sample(reader, registry.REPORTS[report_id]) if row["error"] else {}   # refuses without a pick: checked with a sample pick
+            if picks:
+                return {**await one(reader, user, report_id, picks), "picked": picks}
+            return {**row, "nothing_to_pick": True} if picks is None else row
     tasks = [asyncio.ensure_future(checked(rid)) for rid in ids]
     try:
         rows = await asyncio.gather(*tasks)
@@ -105,6 +128,7 @@ async def every(reader, user):
             task.cancel()
         raise
     # R-BUG-318: a report with nothing to compare is listed apart; it neither fails the whole check nor counts as an OK
-    done = [r for r in rows if not r.get("nothing_to_compare") or r.get("error")]
+    done = [r for r in rows if not r.get("nothing_to_pick") and (not r.get("nothing_to_compare") or r.get("error"))]
     return {"ok": bool(done) and all(r["ok"] for r in done), "reports": list(rows),
-            "nothing_to_compare": [r["report"]["id"] for r in rows if r.get("nothing_to_compare") and not r.get("error")]}
+            "nothing_to_compare": [r["report"]["id"] for r in rows if r.get("nothing_to_compare") and not r.get("error")],
+            "nothing_to_pick": [r["report"]["id"] for r in rows if r.get("nothing_to_pick")]}

@@ -1,0 +1,108 @@
+{
+ "id": "M08",
+ "title": "Bills list loses its company filter",
+ "file": "routers/transactions.py",
+ "guardians": [
+  "test_step7a_backend_isolation.py",
+  "test_cursor_pagination_contract.py",
+  "test_qa_full_harness.py",
+  "test_iteration142_readonly_effects_and_isolation.py"
+ ],
+ "baseline_passed": 11,
+ "baseline": [
+  {
+   "file": "test_step7a_backend_isolation.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssss......ssssss..s                                                      [100%]\n8 passed, 11 skipped in 0.18s\n",
+   "counts": {
+    "skipped": 11,
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_cursor_pagination_contract.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "1]>.status_code\n\ntests/test_cursor_pagination_contract.py:383: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_cursor_pagination_contract.py::TestHealthAndBasicEndpoints::test_login_normal_user\n1 failed, 1 passed, 21 skipped in 0.14s\n",
+   "counts": {
+    "skipped": 21,
+    "passed": 1,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.30s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_iteration142_readonly_effects_and_isolation.py",
+   "kind": "pytest",
+   "secs": 10,
+   "exit": 1,
+   "tail": "_links_receipt_fuel_salary_loan_fd_bg_p2\nERROR tests/test_iteration142_readonly_effects_and_isolation.py::test_04_readonly_gets_do_not_mutate_banks_stock_docs_counters\nERROR tests/test_iteration142_readonly_effects_and_isolation.py::test_05_site_scoped_reports_and_exports_isolated\n5 errors in 9.36s\n",
+   "counts": {
+    "failed": 5
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_step7a_backend_isolation.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssss......ssssss..s                                                      [100%]\n8 passed, 11 skipped in 0.16s\n",
+   "counts": {
+    "skipped": 11,
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_cursor_pagination_contract.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "1]>.status_code\n\ntests/test_cursor_pagination_contract.py:383: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_cursor_pagination_contract.py::TestHealthAndBasicEndpoints::test_login_normal_user\n1 failed, 1 passed, 21 skipped in 0.14s\n",
+   "counts": {
+    "skipped": 21,
+    "passed": 1,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.69s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_iteration142_readonly_effects_and_isolation.py",
+   "kind": "pytest",
+   "secs": 10,
+   "exit": 1,
+   "tail": "_links_receipt_fuel_salary_loan_fd_bg_p2\nERROR tests/test_iteration142_readonly_effects_and_isolation.py::test_04_readonly_gets_do_not_mutate_banks_stock_docs_counters\nERROR tests/test_iteration142_readonly_effects_and_isolation.py::test_05_site_scoped_reports_and_exports_isolated\n5 errors in 9.39s\n",
+   "counts": {
+    "failed": 5
+   }
+  }
+ ],
+ "killed_by": [],
+ "still_passing": 11,
+ "verdict": "SURVIVED",
+ "secs": 64
+}

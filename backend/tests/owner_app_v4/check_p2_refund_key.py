@@ -35,3 +35,4 @@ r3 = s.post(f"{API}/other-income/entries", json={**body, "remarks": tag + " chan
 print("same key, other body", r3.status_code, r3.text[:160])
 ok(r3.status_code in (409, 422), "same key with a different entry is refused")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

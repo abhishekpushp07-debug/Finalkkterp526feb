@@ -1,0 +1,131 @@
+{
+ "id": "M16",
+ "title": "central permission gate lets everyone in",
+ "file": "access_control/guard.py",
+ "guardians": [
+  "test_rejected_expenses_iter369.py",
+  "test_phase2_section_access_iter250.py",
+  "test_lean_perm_reports_iter421.py",
+  "test_p10_iter296.py",
+  "test_govt_receipt_site_limit_iter298.py"
+ ],
+ "baseline_passed": 34,
+ "baseline": [
+  {
+   "file": "test_rejected_expenses_iter369.py",
+   "kind": "pytest",
+   "secs": 113,
+   "exit": 0,
+   "tail": ".................                                                        [100%]\n17 passed in 112.81s (0:01:52)\n",
+   "counts": {
+    "passed": 17
+   }
+  },
+  {
+   "file": "test_phase2_section_access_iter250.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 0,
+   "tail": ".                                                                        [100%]\n1 passed in 18.85s\n",
+   "counts": {
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_lean_perm_reports_iter421.py",
+   "kind": "pytest",
+   "secs": 79,
+   "exit": 0,
+   "tail": "......                                                                   [100%]\n6 passed in 78.36s (0:01:18)\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "test_p10_iter296.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": "l to deposit on this bill\"}\n=========================== short test summary info ============================\nFAILED tests/test_p10_iter296.py::test_bill_initial_state - AssertionError: a...\nFAILED tests/test_p10_iter296.py::test_deposit_part_amount - AssertionError: ...\n2 failed, 9 passed in 28.36s\n",
+   "counts": {
+    "failed": 2,
+    "passed": 9
+   }
+  },
+  {
+   "file": "test_govt_receipt_site_limit_iter298.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 0,
+   "tail": "ss.s                                                                     [100%]\n1 passed, 3 skipped in 18.82s\n",
+   "counts": {
+    "skipped": 3,
+    "passed": 1
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_rejected_expenses_iter369.py",
+   "kind": "pytest",
+   "secs": 113,
+   "exit": 0,
+   "tail": ".................                                                        [100%]\n17 passed in 112.81s (0:01:52)\n",
+   "counts": {
+    "passed": 17
+   }
+  },
+  {
+   "file": "test_phase2_section_access_iter250.py",
+   "kind": "pytest",
+   "secs": 20,
+   "exit": 1,
+   "tail": "ponse [200]>.status_code\n\ntests/test_phase2_section_access_iter250.py:41: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_phase2_section_access_iter250.py::test_part_removed_from_section_is_denied_and_sibling_works\n1 failed in 18.83s\n",
+   "counts": {
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_lean_perm_reports_iter421.py",
+   "kind": "pytest",
+   "secs": 79,
+   "exit": 1,
+   "tail": "ner-for-his-sites\n=========================== short test summary info ============================\nFAILED tests/test_lean_perm_reports_iter421.py::test_rights_refused_before_any_read\nFAILED tests/test_lean_perm_reports_iter421.py::test_site_limited_party_money\n2 failed, 4 passed in 78.18s (0:01:18)\n",
+   "counts": {
+    "passed": 4,
+    "failed": 2
+   }
+  },
+  {
+   "file": "test_p10_iter296.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": "===========================\nFAILED tests/test_p10_iter296.py::test_bill_initial_state - AssertionError: a...\nFAILED tests/test_p10_iter296.py::test_access_checker_blocked - assert 400 ==...\nFAILED tests/test_p10_iter296.py::test_deposit_part_amount - AssertionError: ...\n3 failed, 8 passed in 28.42s\n",
+   "counts": {
+    "failed": 3,
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_govt_receipt_site_limit_iter298.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 0,
+   "tail": "ss.s                                                                     [100%]\n1 passed, 3 skipped in 18.84s\n",
+   "counts": {
+    "skipped": 3,
+    "passed": 1
+   }
+  }
+ ],
+ "killed_by": [
+  "test_phase2_section_access_iter250.py::tests.test_phase2_section_access_iter250::test_part_removed_from_section_is_denied_and_sibling_works -> failed",
+  "test_lean_perm_reports_iter421.py::tests.test_lean_perm_reports_iter421::test_rights_refused_before_any_read -> failed",
+  "test_lean_perm_reports_iter421.py::tests.test_lean_perm_reports_iter421::test_site_limited_party_money -> failed",
+  "test_p10_iter296.py::tests.test_p10_iter296::test_access_checker_blocked -> failed"
+ ],
+ "still_passing": 30,
+ "verdict": "KILLED",
+ "secs": 556
+}

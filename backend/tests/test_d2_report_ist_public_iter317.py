@@ -6,9 +6,13 @@ import requests
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL') or open('/app/frontend/.env').read().split('REACT_APP_BACKEND_URL=')[1].split()[0]
 BASE_URL = BASE_URL.rstrip('/')
-TOKEN = open('/root/st7301_owner_token.txt').read().strip()
-H = {"Authorization": f"Bearer {TOKEN}"}
-TODAY = os.environ.get('D2_TODAY', '2026-11-29')
+from datetime import datetime  # noqa: E402
+from zoneinfo import ZoneInfo  # noqa: E402
+
+from auth_session_helper import login_session  # noqa: E402
+
+H = {}   # a fresh ST7301 owner sign-in (the old saved token file has expired)
+TODAY = os.environ.get('D2_TODAY') or datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat()
 ROUTES = ['/operations/checking-status', '/operations/audit-trail', '/operations/exception-report', '/financial/tax-summary',
           '/parties/supplier-analysis', '/operations/summary-dashboard', '/financial/summary', '/operations/challan-register',
           '/financial/payments-analysis', '/operations/user-activity']
@@ -16,6 +20,8 @@ VOLATILE = {'generated_at', 'generated', 'as_of', 'took_ms', 'elapsed_ms', 'cach
 
 
 def get(path, **params):
+    if not H:
+        H.update(Authorization=login_session("ST7301", "9111107301").headers["Authorization"])
     r = requests.get(f"{BASE_URL}/api/reports{path}", headers=H, params=params, timeout=120)
     assert r.status_code == 200, f"{path} {params} -> {r.status_code} {r.text[:200]}"
     return r.json()

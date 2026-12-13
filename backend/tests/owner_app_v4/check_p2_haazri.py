@@ -1,5 +1,6 @@
 """Salary Phase 2 B1 (ST7301): Daily staff haazri grid: P / A / Aadha marks, (P + ½ Aadha) × rate, history lines, no future day, no monthly staff,
 view right sees, a person without the slip-making right cannot mark."""
+import sys
 import httpx
 
 import probe
@@ -54,3 +55,4 @@ again = probe.get("ST7301", f"{H}?month={MONTH}").json()
 row = next(s for s in again["staff"] if s["id"] == sid)
 ok(row["marks"] == {"1": "P", "2": "P", "3": "H", "5": "H"} and row["pay"] == 1500, "the grid reads back what was marked")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

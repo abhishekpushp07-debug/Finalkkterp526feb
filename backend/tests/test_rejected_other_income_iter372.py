@@ -37,6 +37,9 @@ def ledger_ids(owner):
 @pytest.fixture(scope="module")
 def flow():
     owner, first, second = (login_session("ST7301", p) for p in ("9111107301", "9111107303", "9111107304"))
+    for eid in (OI32, OI01):   # a run before left it final Rejected: the operator's Edit sends it back first (the rule this file proves)
+        if entry(owner, eid).get("checked_status") == "rejected":
+            assert owner.put(f"{API}/other-income/entries/{eid}", json={"remarks": "TEST RJ sent back for a new run"}).status_code == 200
     before = {eid: entry(owner, eid) for eid in (OI32, OI01)}
     first_ids = [eid for eid, e in before.items() if (e.get("checked_status") or "unchecked") != "flagged"]
     firsts = decide(first, first_ids) if first_ids else []

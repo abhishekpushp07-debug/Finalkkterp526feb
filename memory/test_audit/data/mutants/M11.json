@@ -1,0 +1,129 @@
+{
+ "id": "M11",
+ "title": "PIN lock after 6 wrong tries instead of 5",
+ "file": "user_pin.py",
+ "guardians": [
+  "test_sign_in_pin_iter257.py",
+  "test_pin_wallet_security_iter257.py",
+  "test_login_bcrypt_iter276.py",
+  "test_iteration103_auth_signup_regression.py",
+  "test_auth_no_password.py"
+ ],
+ "baseline_passed": 35,
+ "baseline": [
+  {
+   "file": "test_sign_in_pin_iter257.py",
+   "kind": "pytest",
+   "secs": 7,
+   "exit": 0,
+   "tail": "event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n7 passed, 21 warnings in 5.58s\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_pin_wallet_security_iter257.py",
+   "kind": "pytest",
+   "secs": 319,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 318.74s (0:05:18)\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_login_bcrypt_iter276.py",
+   "kind": "pytest",
+   "secs": 176,
+   "exit": 0,
+   "tail": "...................                                                      [100%]\n19 passed in 175.11s (0:02:55)\n",
+   "counts": {
+    "passed": 19
+   }
+  },
+  {
+   "file": "test_iteration103_auth_signup_regression.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "e\nFAILED tests/test_iteration103_auth_signup_regression.py::TestAuthSignupRegression::test_bearer_cors_preflight_and_actual_response\nFAILED tests/test_iteration103_auth_signup_regression.py::TestAuthSignupRegression::test_documented_rate_limiter_threshold_and_recovery\n13 failed, 2 warnings in 0.41s\n",
+   "counts": {
+    "failed": 13
+   }
+  },
+  {
+   "file": "test_auth_no_password.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "TestCompanySignup::test_company_signup_creates_company_code\nFAILED tests/test_auth_no_password.py::TestCompanySignup::test_company_signup_duplicate_phone_fails\nFAILED tests/test_auth_no_password.py::TestEmployeeSignup::test_employee_signup_invalid_company_code\n3 failed, 2 passed, 6 skipped in 0.13s\n",
+   "counts": {
+    "failed": 3,
+    "skipped": 6,
+    "passed": 2
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_sign_in_pin_iter257.py",
+   "kind": "pytest",
+   "secs": 7,
+   "exit": 1,
+   "tail": "apture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sign_in_pin_iter257.py::test_sign_in_needs_the_right_pin - ...\nFAILED tests/test_sign_in_pin_iter257.py::test_five_wrong_pins_lock_the_pin\n2 failed, 5 passed, 21 warnings in 4.95s\n",
+   "counts": {
+    "passed": 5,
+    "failed": 2
+   }
+  },
+  {
+   "file": "test_pin_wallet_security_iter257.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 0,
+   "tail": ".......                                                                  [100%]\n7 passed in 18.74s\n",
+   "counts": {
+    "passed": 7
+   }
+  },
+  {
+   "file": "test_login_bcrypt_iter276.py",
+   "kind": "pytest",
+   "secs": 176,
+   "exit": 0,
+   "tail": "...................                                                      [100%]\n19 passed in 175.10s (0:02:55)\n",
+   "counts": {
+    "passed": 19
+   }
+  },
+  {
+   "file": "test_iteration103_auth_signup_regression.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "e\nFAILED tests/test_iteration103_auth_signup_regression.py::TestAuthSignupRegression::test_bearer_cors_preflight_and_actual_response\nFAILED tests/test_iteration103_auth_signup_regression.py::TestAuthSignupRegression::test_documented_rate_limiter_threshold_and_recovery\n13 failed, 2 warnings in 0.41s\n",
+   "counts": {
+    "failed": 13
+   }
+  },
+  {
+   "file": "test_auth_no_password.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "TestCompanySignup::test_company_signup_creates_company_code\nFAILED tests/test_auth_no_password.py::TestCompanySignup::test_company_signup_duplicate_phone_fails\nFAILED tests/test_auth_no_password.py::TestEmployeeSignup::test_employee_signup_invalid_company_code\n3 failed, 2 passed, 6 skipped in 0.13s\n",
+   "counts": {
+    "failed": 3,
+    "skipped": 6,
+    "passed": 2
+   }
+  }
+ ],
+ "killed_by": [
+  "test_sign_in_pin_iter257.py::tests.test_sign_in_pin_iter257::test_sign_in_needs_the_right_pin -> failed",
+  "test_sign_in_pin_iter257.py::tests.test_sign_in_pin_iter257::test_five_wrong_pins_lock_the_pin -> failed"
+ ],
+ "still_passing": 33,
+ "verdict": "KILLED",
+ "secs": 747
+}

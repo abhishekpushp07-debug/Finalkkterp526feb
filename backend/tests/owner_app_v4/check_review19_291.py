@@ -1,5 +1,6 @@
 """Review 19 R-BUG-291 + 318 (read only): the apart-read row check catches a wrong number, date, party or site (not only money); a level
 that only opened is marked and never counts as a comparison; each different deeper report is opened (up to 3)."""
+import sys
 import asyncio
 
 import probe
@@ -49,3 +50,4 @@ print("deeper level without its own check:", got)
 ok(len(got) == 1 and got[0]["opens_only"] and got[0]["ok"], "an only-opened level is marked opens_only")
 ok(not (any(not c.get("opens_only") for c in got) and all(c["ok"] for c in got)), "so a report with only that is never OK (the gate in check.one)")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

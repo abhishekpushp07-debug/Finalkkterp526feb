@@ -198,7 +198,8 @@ class TestSecretLinkExtras:
         head = {"X-CA-Session": opened.json()["session"]}
         # Tally inside the shared period works, outside is refused
         assert requests.get(f"{API}/ca-portal/tally", params=SHARED, headers=head).status_code == 200
-        assert requests.get(f"{API}/ca-portal/tally/file", params=SHARED, headers=head).status_code == 200
+        old = requests.get(f"{API}/ca-portal/tally/file", params=SHARED, headers=head)   # T3 (2026-12-09): a Tally file comes only as a numbered batch
+        assert old.status_code == 409 and "numbered batch" in old.text, old.text
         assert requests.get(f"{API}/ca-portal/tally", params=OUTSIDE, headers=head).status_code == 403
         # A CA asking for "out" (Left-out entries) is refused outright; "in" and no part both serve In Audit rows only.
         r = requests.get(f"{API}/ca-portal/sections/bills", params={**SHARED, "part": "out"}, headers=head)

@@ -1,6 +1,7 @@
 """Guide 5.0 App Phase 1 (ST7301 TEST masters only): the phone's Masters door = the website's own master addresses, rights and words.
 Catalog, list with stamps, add with a save key (sent again = the same one), change / delete refused when someone changed it since it was read,
 the website's own 'in use' refusal, no right = 403, history 'App se' (via app). Nothing real is touched; TEST masters only."""
+import sys
 import uuid
 
 import probe
@@ -72,3 +73,4 @@ ok(all(x.get("kind") == "service" for x in svc["rows"]), "Services = only servic
 r = probe.get("ST7301", D + "/client-company", who=checker)
 ok(r.status_code == 403, "Client Companies: Owner only", r.status_code)
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

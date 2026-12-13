@@ -6,7 +6,8 @@ import re
 ROOT = pathlib.Path("/app/backend")
 REVIEWED = {
     # key prefix: why the same answer is right for everyone who reaches it with the same key
-    "company:detailed-v8": "Company Insights: owner/admin only (site-limited users get 403); same company-wide figures for all of them",
+    "company:detailed-v9": "Company Insights: owner/admin only (site-limited users get 403); same company-wide figures for all of them",
+    "dues-book:v1": "Per person (actor id + sites + owner/admin + rights in the key; India day too)",
     "dash:stats:mat": "Dashboard counts by the person's own site scope (sites in the key); no person-dependent column",
     "dash:stats:external:v3": "Dashboard counts by the person's own site scope (sites in the key); no person-dependent column",
     "rpt:site-performance-v2": "Report module: ReportCacheProxy adds the person's report sites to the key",

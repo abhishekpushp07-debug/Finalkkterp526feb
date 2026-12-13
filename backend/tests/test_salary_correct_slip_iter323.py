@@ -147,7 +147,7 @@ def test_fully_paid_and_locked_slips_do_not_change(owner, bank):
 
 def test_old_slip_with_auto_hra_by_name(owner):
     """A slip made before the options carries its HRA line without a code; it is found by name."""
-    old = [s for s in owner.get(f"{BASE_URL}/api/salary-v2/slips", params={"limit": 200}, timeout=60).json()["slips"]
+    old = [s for s in owner.get(f"{BASE_URL}/api/salary-v2/slips", params={"limit": 200, "oldest_first": "true"}, timeout=60).json()["slips"]
            if any(r.get("name") == "HRA" and not r.get("code") for r in s["earnings"])]
     assert old, "ST7301 keeps slips made before pocket S1"
     target = next((s for s in old if s["payment_status"] == "paid"), None)

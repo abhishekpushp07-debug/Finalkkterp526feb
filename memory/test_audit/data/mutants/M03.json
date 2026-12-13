@@ -1,0 +1,148 @@
+{
+ "id": "M03",
+ "title": "line GST divided by 1000 instead of 100",
+ "file": "transaction_validation.py",
+ "guardians": [
+  "test_pricing_tracking_iter262.py",
+  "test_iteration15_features.py",
+  "test_qa_full_harness.py",
+  "test_phase3_to_6.py",
+  "test_launch_certification.py",
+  "test_erp_features.py"
+ ],
+ "baseline_passed": 8,
+ "baseline": [
+  {
+   "file": "test_pricing_tracking_iter262.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": ".py::TestChallanPricing::test_awkward_decimal_rounding\nERROR tests/test_pricing_tracking_iter262.py::TestChallanToBill::test_convert_preserves_charge_gst\nERROR tests/test_pricing_tracking_iter262.py::TestChallanAmountEverywhere::test_detail_recent_activity_and_register\n5 passed, 10 errors in 10.73s\n",
+   "counts": {
+    "failed": 10,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_iteration15_features.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "sssssssssssssss                                                          [100%]\n15 skipped in 0.10s\n",
+   "counts": {
+    "skipped": 15
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.31s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_phase3_to_6.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "est_multi_site_filter\nERROR tests/test_phase3_to_6.py::TestMultiSelectFiltering::test_date_range_filter\nERROR tests/test_phase3_to_6.py::TestMultiSelectFiltering::test_checked_status_filter\nERROR tests/test_phase3_to_6.py::TestMultiSelectFiltering::test_combined_filters\n2 failed, 39 errors in 0.45s\n",
+   "counts": {
+    "failed": 41
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n1 failed, 1 passed, 48 errors in 0.61s\n",
+   "counts": {
+    "failed": 49,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_erp_features.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "estReportsAPI::test_bank_book_report - ass...\nERROR tests/test_erp_features.py::TestReportsAPI::test_checking_summary_report\nERROR tests/test_erp_features.py::TestReportsAPI::test_challan_register_report\nERROR tests/test_erp_features.py::TestCheckingAPI::test_get_pending_checking\n21 errors in 0.28s\n",
+   "counts": {
+    "failed": 21
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_pricing_tracking_iter262.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": ".py::TestChallanPricing::test_awkward_decimal_rounding\nERROR tests/test_pricing_tracking_iter262.py::TestChallanToBill::test_convert_preserves_charge_gst\nERROR tests/test_pricing_tracking_iter262.py::TestChallanAmountEverywhere::test_detail_recent_activity_and_register\n5 passed, 10 errors in 10.79s\n",
+   "counts": {
+    "failed": 10,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_iteration15_features.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "sssssssssssssss                                                          [100%]\n15 skipped in 0.10s\n",
+   "counts": {
+    "skipped": 15
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.30s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_phase3_to_6.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "est_multi_site_filter\nERROR tests/test_phase3_to_6.py::TestMultiSelectFiltering::test_date_range_filter\nERROR tests/test_phase3_to_6.py::TestMultiSelectFiltering::test_checked_status_filter\nERROR tests/test_phase3_to_6.py::TestMultiSelectFiltering::test_combined_filters\n2 failed, 39 errors in 0.44s\n",
+   "counts": {
+    "failed": 41
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n1 failed, 1 passed, 48 errors in 0.60s\n",
+   "counts": {
+    "failed": 49,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_erp_features.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "estReportsAPI::test_bank_book_report - ass...\nERROR tests/test_erp_features.py::TestReportsAPI::test_checking_summary_report\nERROR tests/test_erp_features.py::TestReportsAPI::test_challan_register_report\nERROR tests/test_erp_features.py::TestCheckingAPI::test_get_pending_checking\n21 errors in 0.27s\n",
+   "counts": {
+    "failed": 21
+   }
+  }
+ ],
+ "killed_by": [],
+ "still_passing": 8,
+ "verdict": "SURVIVED",
+ "secs": 68
+}

@@ -106,7 +106,7 @@ def test_register_bill_amount_cannot_be_rewritten(w):
 
 
 def test_register_bill_reaches_bill_checking(w):
-    pending = w["s"].get(f"{BASE_URL}/api/checking/pending", params={"module": "bills"}).json()
+    pending = w["s"].get(f"{BASE_URL}/api/checking/pending", params={"module": "bills", "newest": "true"}).json()   # ST7301 has 500+ waiting bills: newest first
     assert w["bill"]["id"] in [x["id"] for x in pending["entries"]]
 
 

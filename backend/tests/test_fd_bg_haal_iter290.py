@@ -110,14 +110,15 @@ def test_every_row_says_where_it_stands(st):
     today = today_ist()
     assert fds and bgs
     liens = {}
-    for b in st["run"](raw_db.bg_master.find({"company_id": st["cid"], "status": "ACTIVE"}, {"_id": 0, "linked_fd_id": 1, "lien_amount": 1}).to_list(None)):
+    for b in st["run"](raw_db.bg_master.find({"company_id": st["cid"], "status": "ACTIVE", "checked_status": {"$ne": "rejected"}},   # a Rejected BG holds nothing
+                                             {"_id": 0, "linked_fd_id": 1, "lien_amount": 1}).to_list(None)):
         liens.setdefault(b.get("linked_fd_id"), []).append(b["lien_amount"])
     for f in fds:
         h = f["haal"]
         if f["status"] == "ACTIVE":
             assert h["days"] == (date.fromisoformat(f["maturity_date"]) - date.fromisoformat(today)).days
             assert h["state"] == ("overdue" if h["days"] < 0 else "to_be_broken" if f.get("break_intent") == "to_be_broken" else "ongoing")
-            if f.get("funding_basis") == "record_only":
+            if f.get("funding_basis") == "record_only" or f.get("checked_status") == "rejected":   # a final Rejected FD counts nowhere (Phase 2)
                 assert h["held"] is None and h["free"] is None
             else:
                 held = money(sum(liens.get(f["id"], [])))
@@ -134,7 +135,8 @@ def test_every_row_says_where_it_stands(st):
 
 def test_four_buttons_add_up_to_everything_running(st):
     fds, bgs, s = lists(st)
-    running_fd, running_bg = [f for f in fds if f["status"] == "ACTIVE"], [b for b in bgs if b["status"] == "ACTIVE"]
+    live = lambda x: x["status"] == "ACTIVE" and x.get("checked_status") != "rejected"   # noqa: E731  Rejected rule: listed, never counted
+    running_fd, running_bg = [f for f in fds if live(f)], [b for b in bgs if live(b)]
     assert s["ongoing_fd"]["count"] + s["fd_to_be_broken"]["count"] == s["running_fd"]["count"] == len(running_fd)
     assert s["ongoing_bg"]["count"] + s["bg_to_be_broken"]["count"] == s["running_bg"]["count"] == len(running_bg)
     assert money(s["ongoing_fd"]["amount"] + s["fd_to_be_broken"]["amount"]) == s["running_fd"]["amount"]

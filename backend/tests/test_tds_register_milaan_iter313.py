@@ -62,19 +62,45 @@ def outside_audit(st):
     return st["loop"].run_until_complete(read())
 
 
+def opening_tds(st):
+    """Opening TDS to deposit dated inside the period (Opening balances, kind supplier_tax), every one that is not final Rejected."""
+    async def read():
+        rows = await raw_db.opening_balances.find({"company_id": st["cid"], "kind": "supplier_tax", "checked_status": {"$ne": "rejected"},
+                                                   "effective_date": {"$gte": START, "$lte": END}}, {"_id": 0, "amount": 1}).to_list(None)
+        return money(sum(r["amount"] for r in rows))
+    return st["loop"].run_until_complete(read())
+
+
+def on_openings(st):
+    """Individual TDS deposited in the period against an Opening balance (kind supplier_tax), not against a bill."""
+    async def read():
+        ids = [o["id"] for o in await raw_db.opening_balances.find({"company_id": st["cid"]}, {"_id": 0, "id": 1}).to_list(None)]
+        rows = await raw_db.bill_withholding_remittances.find({"company_id": st["cid"], "is_deleted": {"$ne": True}, "bill_id": {"$in": ids},
+                                                               "remittance_date": {"$gte": START, "$lte": END}}, {"_id": 0, "amount": 1}).to_list(None)
+        return money(sum(r["amount"] for r in rows))
+    return st["loop"].run_until_complete(read())
+
+
 def test_register_matches_ca_master_book_audit_and_tax_report(st):
     r, ca = reg(st), ca_tiles(st)
     t = r["tiles"]
     cut_out, paid_out, left_out = outside_audit(st)
-    assert (ca["Individual TDS we cut"], ca["Individual TDS deposited"], ca["Individual TDS still to deposit"], ca["Govt TDS cut"]) == \
+    # 2026-12-10: the register also carries Salary TDS; the CA Master Book shows it in its own three tiles
+    assert (ca["Salary TDS we cut"], ca["Salary TDS deposited"], ca["Salary TDS still to deposit"]) == (t["salary_tds"], t["salary_deposited"], t["salary_to_deposit"])
+    assert (money(ca["Individual TDS we cut"] + ca["Salary TDS we cut"]), money(ca["Individual TDS deposited"] + ca["Salary TDS deposited"]),
+            money(ca["Individual TDS still to deposit"] + ca["Salary TDS still to deposit"]), ca["Govt TDS cut"]) == \
         (money(t["tds"] - cut_out), money(t["deposited"] - paid_out), money(t["to_deposit"] - left_out), t["govt_tds"]), (ca, t, cut_out, paid_out, left_out)
-    other = st["call"]("GET", "/audit-book/sections/other_out", params=DAYS).json()
-    audit_tds = next((k["total"] for k in other["totals"]["by_kind"] if k["kind"] == "Individual TDS deposited"), 0)
-    assert audit_tds == t["deposited"]   # every Individual TDS deposit is bank money, In Audit or not
+    other = {k["kind"]: k["total"] for k in st["call"]("GET", "/audit-book/sections/other_out", params=DAYS).json()["totals"]["by_kind"]}
+    # every TDS deposit is bank money, In Audit or not; the register leaves out deposits against Opening TDS (owner list 2026-12-13)
+    assert money(other.get("Individual TDS deposited", 0)) == money(t["deposited"] - t["salary_deposited"] + on_openings(st)), (other, t)
+    assert money(other.get("Salary TDS deposited", 0) + other.get("Salary TDS deposit cancelled", 0)) == t["salary_deposited"], (other, t)
     assert st["call"]("GET", "/audit-book", params=DAYS).json()["summary"]["govt_tds"] == t["govt_tds"]
     taxed = st["call"]("GET", "/reports/financial/tax-summary", params={"period": "custom", "from_date": START, "to_date": END}).json()["sections"]["summary"]
-    assert (taxed["period_withholding"], taxed["period_tax_remitted"], taxed["opening_tax_due"]) == (t["bill_tds"], money(t["deposited"] - t["payment_tds"]), t["opening"])
-    assert taxed["tax_due"] == t["to_deposit"]
+    # The Tax report also counts Opening TDS (Opening balances, kind supplier_tax, not Rejected) and deposits against it; the register does not (owner list)
+    cut, paid = opening_tds(st), on_openings(st)
+    assert (taxed["period_withholding"], taxed["period_tax_remitted"]) == (money(t["bill_tds"] + cut), money(t["deposited"] - t["payment_tds"] - t["salary_deposited"] + paid)), (taxed, t)
+    assert taxed["tax_due"] == money(t["to_deposit"] - t["salary_to_deposit"] + cut - paid) and t["opening"] == money(taxed["opening_tax_due"] + taxed["salary_tds_opening_due"])
+    assert (taxed["salary_tds_period_cut"], taxed["salary_tds_period_deposited"], taxed["salary_tds_due"]) == (t["salary_tds"], t["salary_deposited"], t["salary_to_deposit"])
 
 
 def test_excel_has_the_same_figures_as_the_screen(st):
@@ -83,7 +109,7 @@ def test_excel_has_the_same_figures_as_the_screen(st):
     assert got.status_code == 200 and got.headers["content-type"].startswith("application/vnd.openxmlformats")
     assert 'filename="TDS_Register_FY2026-27_Q3.xlsx"' in got.headers["content-disposition"]
     book = openpyxl.load_workbook(io.BytesIO(got.content), data_only=True)
-    assert book.sheetnames == ["Summary", "All individuals", "From bills", "Deposits", "From payments", "Govt TDS"]
+    assert book.sheetnames == ["Summary", "All individuals", "From bills", "Deposits", "From payments", "Salary TDS", "Salary TDS deposits", "Govt TDS"]
     summary = {row[0]: row[1] for row in book["Summary"].iter_rows(values_only=True) if row and row[0]}
     assert (summary["Individual TDS cut"], summary["Individual TDS deposited"], summary["Individual TDS to deposit (end of period)"], summary["Govt TDS (cut from our receipts)"]) == \
         (r["tiles"]["tds"], r["tiles"]["deposited"], r["tiles"]["to_deposit"], r["tiles"]["govt_tds"])

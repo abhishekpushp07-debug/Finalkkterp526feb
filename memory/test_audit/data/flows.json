@@ -1,0 +1,128 @@
+[
+ {
+  "flow": "Sign in with PIN, wrong-PIN lock",
+  "files": 145,
+  "live_files": 56,
+  "passing_tests": 304,
+  "value_tests_in_live_files": 483
+ },
+ {
+  "flow": "Company walls (one company never sees another)",
+  "files": 135,
+  "live_files": 105,
+  "passing_tests": 750,
+  "value_tests_in_live_files": 616
+ },
+ {
+  "flow": "Site walls (site-limited people)",
+  "files": 99,
+  "live_files": 70,
+  "passing_tests": 421,
+  "value_tests_in_live_files": 402
+ },
+ {
+  "flow": "Rights / permission gate",
+  "files": 247,
+  "live_files": 176,
+  "passing_tests": 1243,
+  "value_tests_in_live_files": 1149
+ },
+ {
+  "flow": "Bill / challan create with GST, discount, totals",
+  "files": 127,
+  "live_files": 74,
+  "passing_tests": 489,
+  "value_tests_in_live_files": 558
+ },
+ {
+  "flow": "Payments against bills, TDS",
+  "files": 182,
+  "live_files": 103,
+  "passing_tests": 634,
+  "value_tests_in_live_files": 683
+ },
+ {
+  "flow": "Salary make, net pay, slips",
+  "files": 84,
+  "live_files": 46,
+  "passing_tests": 187,
+  "value_tests_in_live_files": 203
+ },
+ {
+  "flow": "Stock in / out, never below zero",
+  "files": 165,
+  "live_files": 91,
+  "passing_tests": 579,
+  "value_tests_in_live_files": 723
+ },
+ {
+  "flow": "Checking (maker-checker, reject reason)",
+  "files": 282,
+  "live_files": 182,
+  "passing_tests": 1150,
+  "value_tests_in_live_files": 1165
+ },
+ {
+  "flow": "Save key (double-tap / retry safety)",
+  "files": 21,
+  "live_files": 11,
+  "passing_tests": 36,
+  "value_tests_in_live_files": 38
+ },
+ {
+  "flow": "Emergency Lock",
+  "files": 4,
+  "live_files": 3,
+  "passing_tests": 23,
+  "value_tests_in_live_files": 14
+ },
+ {
+  "flow": "Phone pipeline reports = website",
+  "files": 53,
+  "live_files": 42,
+  "passing_tests": 301,
+  "value_tests_in_live_files": 172
+ },
+ {
+  "flow": "Backups and restore",
+  "files": 54,
+  "live_files": 33,
+  "passing_tests": 187,
+  "value_tests_in_live_files": 241
+ },
+ {
+  "flow": "CA book / Tally export",
+  "files": 15,
+  "live_files": 12,
+  "passing_tests": 92,
+  "value_tests_in_live_files": 64
+ },
+ {
+  "flow": "Client portal (billpe)",
+  "files": 13,
+  "live_files": 10,
+  "passing_tests": 84,
+  "value_tests_in_live_files": 74
+ },
+ {
+  "flow": "Photos and documents",
+  "files": 140,
+  "live_files": 95,
+  "passing_tests": 486,
+  "value_tests_in_live_files": 591
+ },
+ {
+  "flow": "Global History",
+  "files": 15,
+  "live_files": 11,
+  "passing_tests": 72,
+  "value_tests_in_live_files": 62
+ },
+ {
+  "flow": "Night jobs (salary run, mails, backups at night)",
+  "files": 27,
+  "live_files": 16,
+  "passing_tests": 81,
+  "value_tests_in_live_files": 126
+ }
+]

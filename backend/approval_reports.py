@@ -50,7 +50,7 @@ async def checking_items(user, end, site_ids, rows=None):
             continue
         since = r["checked_on"] if stage == "correction" else r["entered_on"]
         out.append(row(stage, f"{r['kind']} {r['ref']}".strip(), r["party"], r["site"], r["date"], end, r["amount"], r["source_type"], r["source_id"], since, r["source_entry_id"]))
-        if stage != "correction" and r["module"] in checkable:
+        if stage != "correction" and r["module"] in checkable and not (r["module"] == "roznamcha_expenses" and r["party_id"]):   # a party wallet spend: its Payment
             # owner plan 13: Check straight from this report (the maker's own entry is marked, never checkable by him)
             out[-1].update(check_module=r["module"], check_id=r["entry_id"], check_label=r["kind"], check_mine=user["id"] in (r.get("_makers") or ()),
                            check_first_mine=bool(r.get("_first")) and r.get("_first") == user["id"])

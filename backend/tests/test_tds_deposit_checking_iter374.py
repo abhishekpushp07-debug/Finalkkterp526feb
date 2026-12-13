@@ -4,7 +4,8 @@ The checked bill stays checked; the deposit goes to Checking; Edit sends it to C
 nowhere (the bill's deposited / still-to-deposit amounts ignore it) until it is edited."""
 import time
 import uuid
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -15,6 +16,7 @@ API = f"{BASE_URL}/api"
 BILL, BANK = "4a52772f-b939-41bc-b367-5213d80fd384", "655a7ef4-1c96-4f8e-9ea6-37d462d5d757"
 ROOT = f"{API}/supplier-settlements/bills/{BILL}"
 FUTURE = (date.today() + timedelta(days=10)).isoformat()
+DAY = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # plan 12 Dec Phase 2: a TDS deposit is never dated after today (the old future-date rule is gone)
 
 
 def position(owner):
@@ -38,7 +40,10 @@ def flow():
     if start["position"]["withholding_due"] < 2:   # each run keeps Rs 2 deposited on this Rs 30 bill
         pytest.skip("BILL00136 has no Individual TDS left to deposit")
     body = {"effective_date": FUTURE, "amount": 1, "bank_account_id": BANK, "reference": f"TEST RJ TDS {uuid.uuid4().hex[:8]}",
-            "reason": "TEST Individual TDS deposit, future date"}
+            "reason": "TEST Individual TDS deposit"}
+    ahead = owner.post(f"{ROOT}/withholding-remittances", json=body)
+    assert ahead.status_code == 400 and "aaj ke baad" in ahead.text, ahead.text
+    body["effective_date"] = DAY
     made = owner.post(f"{ROOT}/withholding-remittances", json=body)
     assert made.status_code == 200, made.text
     rid = made.json()["remittance"]["id"]
@@ -52,7 +57,7 @@ def test_switched_on():
 def test_future_deposit_is_its_own_checking_entry(flow):
     after = position(flow["owner"])
     assert after["checked_status"] == "checked"                   # the bill keeps its check
-    assert flow["made"]["remittance"]["checked_status"] == "unchecked" and flow["made"]["remittance"]["remittance_date"] == FUTURE
+    assert flow["made"]["remittance"]["checked_status"] == "unchecked" and flow["made"]["remittance"]["remittance_date"] == DAY
     assert round(after["position"]["withholding_remitted"] - flow["start"]["position"]["withholding_remitted"], 2) == 1
     detail = flow["first"].get(f"{API}/checking/bill_withholding_remittances/{flow['rid']}/detail")
     assert detail.status_code == 200, detail.text

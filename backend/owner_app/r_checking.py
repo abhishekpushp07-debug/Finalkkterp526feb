@@ -66,8 +66,13 @@ async def checking(ask):
     not_shown = sum(max(0, total - shown) for _, total, shown in cap_rows)
     deep = len(word) >= 2 and capped and not legacy   # a type has more than 500 waiting: the website asks the server, so an entry past the oldest 500 is found too
     listed = (await ask.reader.get(PENDING, {"module": module, "search": word, "light": "true"}))["entries"] if deep else entries
-    # The site box: the person's own sites, then any site of a waiting entry he can already see.
-    mine = await ask.names("sites")
+    # The site box: the person's own sites (a checker may have no site list, like the website), then any site of a waiting entry he can already see.
+    try:
+        mine = await ask.names("sites")
+    except kit.HTTPException as error:
+        if error.status_code != 403:
+            raise
+        mine = {}
     seen = {(e.get("_site_id") or e.get("site_id")): e["site_name"] for e in entries if (e.get("_site_id") or e.get("site_id")) and e.get("site_name")}
     sites = ask.offer("sites", [{"id": k, "name": v} for k, v in mine.items()] + sorted(({"id": k, "name": v} for k, v in seen.items() if k not in mine), key=lambda s: s["name"]))
     await ask.say("view")

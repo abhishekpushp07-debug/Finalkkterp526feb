@@ -138,8 +138,8 @@ class BusinessRequestMetadata:
         import prewarm
         company = _token_company(scope)   # each switch can be on for only some companies (CANARY)
         replay = flag_mode("READ_REPLAY_V1", company) == "new"
-        # a background 'keep ready' read (prewarm.py) is answered here, never by the helper, and never counted as a heavy read
-        fair = company and not prewarm.is_replay(scope) and not report_lane.in_child() and flag_mode("FAIR_SHARE_V1", company) == "new"
+        # a background 'keep ready' read is answered here, never by the helper; a save's own proof read (X-Inner-Read) too: only this process knows it
+        fair = company and not prewarm.is_replay(scope) and not report_lane.in_child() and not Headers(scope=scope).get("x-inner-read") and flag_mode("FAIR_SHARE_V1", company) == "new"
         send = prewarm.watch(scope, send, company)
         import speed_rollout
         if speed_rollout.sample(scope, company):   # 1 in 10, idle only: compared the other way after it is answered

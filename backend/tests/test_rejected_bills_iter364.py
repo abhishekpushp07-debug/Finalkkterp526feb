@@ -59,15 +59,16 @@ def test_rejected_bill_is_visible_but_not_in_its_ledger(owner, bill_id):
 
 
 def test_waiting_and_second_opinion_bills_still_count(owner):
-    """2nd Opinion fixture: BILL00228/2026-27 (first reject by Step Checker only, 2026-12-04)."""
-    seen = set()
+    """2nd Opinion fixture BILL00228/2026-27 became final Rejected on 2026-12-07: a 2nd Opinion bill is checked whenever ST7301 has one."""
+    seen, there = set(), {"unchecked"}
     for state in ("unchecked", "flagged"):
         bills = owner.get(f"{API}/bills", params={"checked_status": state, "limit": 5}).json()["bills"]
+        there |= {state} if bills else set()
         for bill in bills[:2]:
             rows = _ledger(owner, bill["party_id"])["entries"]
             assert bill["id"] in {e.get("entity_id") for e in rows}, (state, bill["bill_no"])
             seen.add(state)
-    assert seen == {"unchecked", "flagged"}, seen
+    assert seen == there, (seen, there)
 
 
 def test_payments_of_a_rejected_bill_party_still_count(owner):

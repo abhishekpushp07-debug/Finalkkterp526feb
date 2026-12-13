@@ -89,6 +89,8 @@ def env():
                 **({"pay_from_wallet_id": WALLET} if cash else {"bank_account_id": bank})}
         return ok(owner.post(f"{API}/staff-advances", json=body))
 
+    if wallet() < 200:   # other ST7301 tests spend this TEST wallet: top it up with the admin's normal adjustment first
+        ok(owner.post(f"{API}/roznamcha/adjustment", json={"wallet_id": WALLET, "entry_type": "CREDIT", "amount": 500, "entry_date": TODAY, "reason": "TEST T1 iter390 top-up"}))
     fx["w0"] = wallet()
     fx["PC"], fx["PB"] = pay(30, "cash"), pay(25, "bank")
     fx["RB"] = ok(owner.post(f"{API}/salary-v2/payments/{fx['PB']['id']}/reverse", json={"reversal_date": TODAY, "reason": "TEST T1 reverse"}))["reversal"]

@@ -115,12 +115,12 @@ def test_csv_has_own_columns_and_totals(st):
     text = st["owner"].get(f"{BASE_URL}/api/salary-v2/export/salary-register", params={"month": MONTH, "designation": f"S2 {TAG}"}, timeout=120).text
     rows = list(csv.reader(io.StringIO(text)))
     assert rows[0] == ["Month", "Staff Name", "Designation", "Base Salary", "HRA", "Others (added)", "Gross", "Salary TDS", "Others (cut)",
-                       "Deductions", "Net Salary", "Paid", "Balance", "Status"]
-    lines = {r[1].split()[2]: dict(zip(rows[0], r)) for r in rows[1:] if len(r) == 14 and r[0] == MONTH}
+                       "Deductions", "Net Salary", "Paid", "Balance", "Status", "Salary TDS deposit"]   # + deposit column (Salary TDS pocket)
+    lines = {r[1].split()[2]: dict(zip(rows[0], r)) for r in rows[1:] if len(r) == len(rows[0]) and r[0] == MONTH}
     assert len(lines) == 4
     assert (float(lines["HraTds"]["HRA"]), float(lines["HraTds"]["Salary TDS"]), float(lines["HraTds"]["Gross"]), float(lines["HraTds"]["Net Salary"])) == (3000, 1500, 33000, 31500)
     assert float(lines["OtherAdd"]["Others (added)"]) == 500 and float(lines["OtherCut"]["Others (cut)"]) == 250
-    totals = dict(zip(rows[0], rows[-1]))
+    totals = dict(zip(rows[0], next(r for r in rows if r and r[0] == "TOTALS")))   # Salary TDS lines follow the TOTALS row now
     assert totals["Month"] == "TOTALS"
     for column in ("HRA", "Others (added)", "Gross", "Salary TDS", "Others (cut)", "Net Salary"):
         assert float(totals[column]) == round(sum(float(line[column]) for line in lines.values()), 2), column
@@ -129,5 +129,7 @@ def test_csv_has_own_columns_and_totals(st):
 def test_slip_before_options_keeps_its_hra_in_csv(st):
     text = st["owner"].get(f"{BASE_URL}/api/salary-v2/export/salary-register", timeout=120).text
     rows = list(csv.reader(io.StringIO(text)))
-    old = [dict(zip(rows[0], r)) for r in rows[1:] if len(r) == 14 and "TEST P19 Staff" in r[1]]
+    slips = st["owner"].get(f"{BASE_URL}/api/salary-v2/slips", params={"limit": 200, "oldest_first": "true"}, timeout=60).json()["slips"]
+    before = {(x["month"], x["staff_name"]) for x in slips if any(e.get("name") == "HRA" and not e.get("code") for e in x["earnings"])}   # made before the options
+    old = [dict(zip(rows[0], r)) for r in rows[1:] if len(r) == len(rows[0]) and "TEST P19 Staff" in r[1] and (r[0], r[1]) in before]
     assert old and all(float(r["HRA"]) == round(float(r["Base Salary"]) * 0.1, 2) and float(r["Gross"]) == round(float(r["Base Salary"]) * 1.1, 2) for r in old)

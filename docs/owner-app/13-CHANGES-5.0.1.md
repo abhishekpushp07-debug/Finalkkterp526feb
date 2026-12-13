@@ -50,3 +50,10 @@ Excel / PDF / Report check. Tasveer test company ke asli pipeline jawab se bani 
 - R-BUG-441: catalog-membership lines are opens_only (never make an OK alone); family checks now compare tiles to the website summary. ST7301: 121 ok, 21 nothing-to-compare, 0 failing, 6 need a party/site pick (400 by design).
 - R-BUG-456: Checking filter only on register.other-expenses (only website address that reads it); others refuse `checked` with 400.
 - Open from iteration_24 (not fixed): R-BUG-460 picker shows only name+unit for same-named items; R-BUG-447 Material Rates default period; R-BUG-390/450 salary Make-again carry-over; R-BUG-442 one page per family not per report; plus mediums (renderer links/empty states, indexes, audit fields, old samples in zip).
+
+## 2026-12 — "Check everything" (`GET /check`) OK again
+- Jo report pehle ek naam chunwati hai (Party Ledger, Transaction Summary, Party Transactions, WP R1–R3, Wallet ledger, Staff ledger) ab person ki apni
+  list ke pehle chalu naam se check hoti hai (line me `picked`); list khaali / band ho to `nothing_to_pick` (galti nahi). `01-PIPELINE.md` §6.
+- Checking dashboard ab us checker ke liye bhi khulta hai jiske paas site list ka haq nahi (website jaisa: waiting entries ki sites).
+- Salary Register check: website jo figure khaali deti hai (dono taraf khaali) woh milaan me nahi ginta, ab crash nahi.
+- Preview: ST7301 Owner, S1 Site Supervisor, Step Checker, WA2606, FU1750, JO2026 — sabka overall `ok: true`. Test: `tests/owner_app_v4/check_f1_check_all.py`.

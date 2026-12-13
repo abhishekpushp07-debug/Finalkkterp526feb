@@ -8,7 +8,7 @@ from auth_session_helper import login_session, BASE_URL  # noqa: E402
 SITE_A = "784cea58"
 SITE_B = "773bec4c-ef2f-417a-a70d-353efdfb07d7"
 ENDPOINTS = ["bills", "payments", "challans", "roznamcha", "other-income", "inventory-transactions", "total-expense"]
-P = {"date_from": "2026-04-01", "date_to": "2026-12-31", "limit": 500}
+P = {"date_from": "2026-04-01", "date_to": "2026-12-31", "limit": 200}   # list pages are 200 at most now
 
 
 @pytest.fixture(scope="module")
@@ -38,13 +38,18 @@ def _site_a_full(owner):
     return [k for k in _site_ids(owner) if k.startswith(SITE_A)][0]
 
 
+def _rows(data):
+    """Detail cards; Other Expenses (source-positions contract, 2026-12-07) lists its source rows and site lines instead."""
+    return data["cards"] if "cards" in data else data["sections"]["sources"] + data["by_site"]
+
+
 # Site-only viewer default scope: only own site (or no site) on every card
 @pytest.mark.parametrize("ep", ENDPOINTS)
 def test_viewer_a_default_scope(va, owner, ep):
     a = _site_a_full(owner)
     r = va.get(f"{BASE_URL}/api/detailed-reports/{ep}", params=P)
     assert r.status_code == 200, r.text[:300]
-    cards = r.json()["cards"]
+    cards = _rows(r.json())
     bad = [c.get("site_id") for c in cards if c.get("site_id") and c.get("site_id") != a]
     assert not bad, f"{ep}: foreign sites {set(bad)}"
 
@@ -60,7 +65,7 @@ def test_viewer_b_default_scope_and_siteA_forbidden(vb, owner, ep):
     a = _site_a_full(owner)
     r = vb.get(f"{BASE_URL}/api/detailed-reports/{ep}", params=P)
     assert r.status_code == 200, r.text[:300]
-    bad = [c.get("site_id") for c in r.json()["cards"] if c.get("site_id") and c.get("site_id") != SITE_B]
+    bad = [c.get("site_id") for c in _rows(r.json()) if c.get("site_id") and c.get("site_id") != SITE_B]
     assert not bad, f"{ep}: foreign sites {set(bad)}"
     r2 = vb.get(f"{BASE_URL}/api/detailed-reports/{ep}", params={**P, "sites": a})
     assert r2.status_code == 403, f"{ep}: {r2.status_code}"

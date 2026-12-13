@@ -56,7 +56,8 @@ def snap(session):
             "ca_individual_deposited": tiles["Individual TDS deposited"], "ca_individual_due": tiles["Individual TDS still to deposit"],
             "reg_cut": register["salary_tds"], "reg_deposited": register["salary_deposited"], "reg_due": register["salary_to_deposit"],
             "tally_vouchers": tally["counts"]["vouchers"], "tally_debit": tally["debit"], "tally_credit": tally["credit"], "tally_skipped": tally["counts"]["skipped"],
-            "balanced": tally["balanced"], "tally_ledgers": {x["name"] for x in tally["ledgers"]}}
+            "balanced": tally["balanced"], "tally_ledgers": {x["name"] for x in tally["ledgers"]},
+            "tally_off": [x for x in tally["skipped"] if x["ref"] == REF and "band hai" in x["reason"]]}   # Tally section switches (2026-12-10): an off section is skipped with the reason
 
 
 def moved(before, after, keys):
@@ -112,9 +113,11 @@ def test_cut_shows_in_ca_book_and_register_alike_and_moves_no_money(st):
 
 def test_deposit_is_one_amount_in_audit_ca_book_register_and_tally(st):
     c, d = S["cut"], S["deposited"]
+    tally = (0, 0, 0, 1) if d["tally_off"] else (1, 900, 900, 0)
     assert moved(c, d, ("paid_bank", "audit_net", "book_net", "audit_deposited", "ca_deposited", "ca_due", "reg_deposited", "reg_due", "tally_vouchers", "tally_debit",
-                        "tally_credit", "tally_skipped")) == (900, -900, -900, 900, 900, -900, 900, -900, 1, 900, 900, 0)
-    assert d["matches"] and d["balanced"] and "Salary" in d["tally_ledgers"]
+                        "tally_credit", "tally_skipped")) == (900, -900, -900, 900, 900, -900, 900, -900) + tally
+    assert [x["amount"] for x in d["tally_off"]] in ([], [900])
+    assert d["matches"] and d["balanced"] and (bool(d["tally_off"]) or "Salary" in d["tally_ledgers"])
     assert moved(c, d, ("audit_individual", "ca_individual_cut", "ca_individual_deposited", "ca_individual_due", "ca_cut")) == (0,) * 5
     assert (d["ca_cut"], d["ca_deposited"], d["ca_due"]) == (d["reg_cut"], d["reg_deposited"], d["reg_due"])
 
@@ -143,6 +146,9 @@ def test_ca_master_book_lists_staff_and_the_deposit(st):
 
 
 def test_tally_voucher_debits_salary_and_credits_the_bank(st):
+    if S["deposited"]["tally_off"]:
+        assert [x["amount"] for x in S["deposited"]["tally_off"]] == [900]   # off section: not in any Tally batch (file = numbered batches since 2026-12-10)
+        return
     text, legs = voucher(st, S["dep"]["id"])
     assert 'VCHTYPE="Payment"' in text and REF in text and "Oct 2026" in text and "<DATE>20261107</DATE>" in text
     assert sum(a for _, a in legs) == 0 and len(legs) == 2
@@ -167,7 +173,7 @@ def test_cancel_is_its_own_minus_line_everywhere(st):
     assert r.status_code == 200, r.text
     undo, now = r.json()["cancel"], snap(st)
     assert moved(d, now, ("paid_bank", "audit_net", "book_net", "audit_deposited", "audit_cancelled", "ca_deposited", "ca_due", "reg_deposited", "reg_due",
-                          "tally_vouchers", "tally_skipped")) == (-900, 900, 900, 0, -900, -900, 900, -900, 900, 1, 0)
+                          "tally_vouchers", "tally_skipped")) == (-900, 900, 900, 0, -900, -900, 900, -900, 900) + ((0, 1) if d["tally_off"] else (1, 0))
     assert now["matches"] and now["balanced"] and seal(st)
     assert moved(S["cut"], now, ("paid_bank", "audit_net", "book_net", "ca_cut", "ca_deposited", "ca_due")) == (0,) * 6   # back to where it was before the deposit
     rows = {x["id"]: x for x in get(st, "/audit-book/sections/other_out").json()["rows"]}
@@ -177,6 +183,9 @@ def test_cancel_is_its_own_minus_line_everywhere(st):
     assert (mine["tds"], mine["paid"], mine["due"]) == (900, 0, 900)
     moves = sorted((x["kind"], x["amount"]) for x in tables["Salary TDS deposited in this period"]["rows"] if x["ref"] == REF)
     assert moves == [("Cancel", -900), ("Deposit", 900)]
+    if d["tally_off"]:
+        assert sorted(x["amount"] for x in now["tally_off"]) == [-900, 900]
+        return
     text, legs = voucher(st, undo["id"])
     assert 'VCHTYPE="Receipt"' in text and REF in text and sum(a for _, a in legs) == 0
     assert dict(legs)["Salary"] == 900 and next(a for n, a in legs if n != "Salary") == -900          # bank debit, Salary credit

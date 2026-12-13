@@ -160,3 +160,4 @@ if PHONE:
     expect("phone: the website's own save address straight from the phone stays closed", direct == 403, direct)
     probe.post("ST7301", f"/api/owner-app-links/{link['link_id']}/unlink")
 print("BAD", len(bad), bad)
+sys.exit(1 if bad else 0)

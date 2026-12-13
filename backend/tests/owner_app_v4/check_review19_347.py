@@ -1,4 +1,5 @@
 """Review 19 R-BUG-347: a Checking-only person sees another person's entry photos on the phone only after opening its review (ST7301)."""
+import sys
 import uuid
 
 import probe
@@ -39,3 +40,4 @@ ok(pic2.status_code == 200, f"after opening: the photo opens ({pic2.status_code}
 owner = probe.get("ST7301", f"{D}/checking/challans/{eid}/photos").json()
 ok(owner.get("all") is True, "Owner sees every photo")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

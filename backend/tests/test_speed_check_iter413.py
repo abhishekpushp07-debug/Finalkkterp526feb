@@ -46,8 +46,8 @@ def test_report_check_same_list_and_quick(owner):
     d = r.json()
     assert r.status_code == 200 and d["ok"] is True
     ids = [x["report"]["id"] for x in d["reports"]]
-    assert ids[:3] == ["current-status", "total-party-dues", "company-insights"] and len(ids) == len(set(ids)) == 35
-    assert took < 6.0, f"Report check took {took:.2f}s"
+    assert ids[:3] == ["current-status", "total-party-dues", "company-insights"] and len(ids) == len(set(ids)) >= 200   # every report now, not the 35 Home lines
+    assert took < 0.25 * len(ids), f"Report check took {took:.2f}s for {len(ids)} reports"   # 35 in 6 s then; ~0.16 s a report on 2026-12-13
 
 
 def test_rule_change_excel_and_lender_statement_open_quickly(owner):

@@ -1536,3 +1536,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - R-BUG-441: catalog-membership lines are opens_only (never make an OK alone); family checks now compare tiles to the website summary. ST7301: 121 ok, 21 nothing-to-compare, 0 failing, 6 need a party/site pick (400 by design).
 - R-BUG-456: Checking filter only on register.other-expenses (only website address that reads it); others refuse `checked` with 400.
 - Open from iteration_24 (not fixed): R-BUG-460 picker shows only name+unit for same-named items; R-BUG-447 Material Rates default period; R-BUG-390/450 salary Make-again carry-over; R-BUG-442 one page per family not per report; plus mediums (renderer links/empty states, indexes, audit fields, old samples in zip).
+
+## 2026-12-13 — Test-suite quality audit (read-only on app code; report in memory/test_audit/)
+- Census in a throwaway env (own mongod + own server): 556 files, 5,148 tests -> 42% pass, 42% error, 8% fail, 8% skip; 180 files never pass (1,852 tests); 35 of 54 phone check scripts exit 0 even on BAD; no CI / publish gate.
+- Mutation testing: 16 deliberate bugs, 11 caught. NOT caught: bill discount, GST %, paise rounding (also survive the 27-file wide net), Bills list company filter (only a 429 flake turned red), stock below zero (no test asserts "Insufficient stock"). Report check (pipeline = website) stays OK when stock value is 10% wrong.
+- Live regression found by an existing test nobody ran: overall phone Check (/api/owner-app/v1/check) ok:false since 5.0.1, because 8 needs-a-pick reports count as errors. Not fixed yet (Owner asked to approve fixes first).
+- Test-trust score 38/100 average over 20 levels; phase plan F1, T1-T7 in TEST_SUITE_AUDIT.md section 9, awaiting Owner permission.
+- Safety: pod is 8 GB / 2 CPU; 4 parallel throwaway envs restarted the pod twice; a scratch copy inside the preview mongod hit its 1,024 open-files limit and restarted it. No data lost. Rules in memory/test_audit/LEARNINGS.md.

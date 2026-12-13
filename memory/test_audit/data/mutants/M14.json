@@ -1,0 +1,106 @@
+{
+ "id": "M14",
+ "title": "paise rounding cuts down instead of half-up",
+ "file": "transaction_validation.py",
+ "guardians": [
+  "test_pricing_tracking_iter262.py",
+  "test_payment_tds_save_iter306.py",
+  "test_qa_full_harness.py",
+  "test_launch_certification.py"
+ ],
+ "baseline_passed": 31,
+ "baseline": [
+  {
+   "file": "test_pricing_tracking_iter262.py",
+   "kind": "pytest",
+   "secs": 11,
+   "exit": 1,
+   "tail": ".py::TestChallanPricing::test_awkward_decimal_rounding\nERROR tests/test_pricing_tracking_iter262.py::TestChallanToBill::test_convert_preserves_charge_gst\nERROR tests/test_pricing_tracking_iter262.py::TestChallanAmountEverywhere::test_detail_recent_activity_and_register\n5 passed, 10 errors in 10.79s\n",
+   "counts": {
+    "failed": 10,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_payment_tds_save_iter306.py",
+   "kind": "pytest",
+   "secs": 37,
+   "exit": 0,
+   "tail": "ent handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n23 passed, 21 warnings in 35.07s\n",
+   "counts": {
+    "passed": 23
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.36s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n1 failed, 1 passed, 48 errors in 0.62s\n",
+   "counts": {
+    "failed": 49,
+    "passed": 1
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_pricing_tracking_iter262.py",
+   "kind": "pytest",
+   "secs": 12,
+   "exit": 1,
+   "tail": ".py::TestChallanPricing::test_awkward_decimal_rounding\nERROR tests/test_pricing_tracking_iter262.py::TestChallanToBill::test_convert_preserves_charge_gst\nERROR tests/test_pricing_tracking_iter262.py::TestChallanAmountEverywhere::test_detail_recent_activity_and_register\n5 passed, 10 errors in 11.03s\n",
+   "counts": {
+    "failed": 10,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_payment_tds_save_iter306.py",
+   "kind": "pytest",
+   "secs": 37,
+   "exit": 0,
+   "tail": "ent handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n23 passed, 21 warnings in 35.25s\n",
+   "counts": {
+    "passed": 23
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.31s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n1 failed, 1 passed, 48 errors in 0.62s\n",
+   "counts": {
+    "failed": 49,
+    "passed": 1
+   }
+  }
+ ],
+ "killed_by": [],
+ "still_passing": 31,
+ "verdict": "SURVIVED",
+ "secs": 140
+}

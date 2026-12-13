@@ -12,6 +12,7 @@ from auth_session_helper import login_session
 from test_p21_payment_purpose import BASE_URL, CID, DAY, DB, ids, pay, s
 
 BACK = "2026-12-07"
+WAPSI = "2027-03-31"   # Plan 10 Dec pocket 4: a new EMD / Security jama needs its expected return date
 PERIOD = {"from_date": "2026-04-01", "to_date": "2026-12-31"}
 _C = {}
 
@@ -85,7 +86,7 @@ def test_lender_plain_payment_still_refused_and_supplier_not_kharcha():
 def test_jama_counts_once_and_wapsi_lowers_both_and_shows_in_bank_book():
     sub, _, site, bank = ids()
     g0 = card()["company_totals"]
-    jama = pay(sub, "subcontractor", site, bank, amount=13, payment_purpose="deposit", deposit_kind="security").json()["payment"]
+    jama = pay(sub, "subcontractor", site, bank, amount=13, payment_purpose="deposit", deposit_kind="security", expected_return_date=WAPSI).json()["payment"]
     g1 = card()["company_totals"]
     assert abs(g1["total_expense"] - g0["total_expense"] - 13) < 0.01
     assert abs(g1["jama_outstanding"] - g0["jama_outstanding"] - 13) < 0.01
@@ -118,7 +119,7 @@ def test_reversed_jama_has_no_wapsi_and_leaves_the_line():
 
 def test_jama_with_money_back_cannot_move_site_or_party():
     sub, _, site, bank = ids()
-    jama = pay(sub, "subcontractor", site, bank, amount=6, payment_purpose="deposit", deposit_kind="emd").json()["payment"]
+    jama = pay(sub, "subcontractor", site, bank, amount=6, payment_purpose="deposit", deposit_kind="emd", expected_return_date=WAPSI).json()["payment"]
     assert refund(jama["id"], bank, 2).status_code == 200
     body = {"payment_date": DAY, "payment_type": "supplier", "site_id": site, "party_id": sub, "party_type": "subcontractor",
             "bank_account_id": bank, "amount": 6, "remarks": "TEST t1 p21 move", "correction_reason": "TEST t1 p21 move"}
@@ -179,7 +180,8 @@ def test_wallet_jama_edit_keeps_purpose_and_cannot_go_below_back():
     if not wallet:
         pytest.skip("no ST7301 wallet with Rs 20")
     body = {"wallet_id": wallet["id"], "site_id": site, "amount": 6, "entry_date": DAY, "payment_mode": "cash", "spend_type": "individual",
-            "linked_party_id": sub, "remarks": "TEST t1 p21 wallet jama", "payment_purpose": "deposit", "deposit_kind": "emd"}
+            "linked_party_id": sub, "remarks": "TEST t1 p21 wallet jama", "payment_purpose": "deposit", "deposit_kind": "emd",
+            "expected_return_date": WAPSI}
     r = s().post(f"{BASE_URL}/api/roznamcha/expense", json=body, timeout=60)
     assert r.status_code == 200, r.text[:300]
     eid = r.json()["expense_id"]
@@ -202,7 +204,7 @@ def test_wallet_jama_edit_keeps_purpose_and_cannot_go_below_back():
 
 def test_bank_jama_kind_only_edit_keeps_jama():
     sub, _, site, bank = ids()
-    jama = pay(sub, "subcontractor", site, bank, amount=3, payment_purpose="deposit", deposit_kind="emd").json()["payment"]
+    jama = pay(sub, "subcontractor", site, bank, amount=3, payment_purpose="deposit", deposit_kind="emd", expected_return_date=WAPSI).json()["payment"]
     body = {"payment_date": DAY, "payment_type": "supplier", "site_id": site, "party_id": sub, "party_type": "subcontractor",
             "bank_account_id": bank, "amount": 3, "remarks": "TEST t1 p21 kind", "correction_reason": "TEST t1 kind", "deposit_kind": "security"}
     r = s().put(f"{BASE_URL}/api/payments/{jama['id']}", json=body, timeout=60)
@@ -217,7 +219,7 @@ def test_drill_and_owner_app_and_insights_agree():
     d = s().get(f"{BASE_URL}/api/simple-reports/company/partb-drilldown", params=params, timeout=200).json()
     meta = d["meta"]
     assert meta["info_only"] and meta["total_column"] == "amount"
-    assert meta["columns"] == ["reference", "party", "party_type", "kind", "date", "given", "returned", "amount"]
+    assert meta["columns"] == ["reference", "party", "party_type", "kind", "date", "given", "returned", "amount", "expected_return_date", "due_text"]   # + wapsi date (10 Dec p4)
     assert abs(d["total"] - g["jama_outstanding"]) < 0.01
     side = {x["label"]: x["amount"] for x in meta["side_lines"]}
     assert abs(side["Retention (govt ke paas ruka)"] - g["retention_outstanding"]) < 0.01 and "FD mein pada mool" in side

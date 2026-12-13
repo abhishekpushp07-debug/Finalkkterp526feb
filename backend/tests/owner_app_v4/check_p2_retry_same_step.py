@@ -67,3 +67,4 @@ ok(bool(row) and row["state"] == "succeeded", "the phone save's command carries 
 two = probe.post(C, f"{D}/create/challan", {"values": values}, key=key).json()
 ok(two.get("ok") and two["entry"]["id"] == one["entry"]["id"], "same key again: the same entry")
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

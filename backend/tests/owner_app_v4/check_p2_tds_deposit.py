@@ -60,3 +60,4 @@ async def tally():
     return [v["id"] for v in m.vouchers if v["entry_id"] == rid]
 expect("no Tally voucher for the cancelled deposit", asyncio.run(tally()) == [])
 print("BAD", len(bad), bad)
+sys.exit(1 if bad else 0)

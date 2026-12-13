@@ -1,0 +1,420 @@
+{
+ "id": "WM08",
+ "title": "Bills list loses its company filter",
+ "set": "COMPANY",
+ "files": [
+  "connected_journeys/test_financial_logic_regression.py",
+  "test_full_erp_iteration28.py",
+  "test_iteration114_phase2_linked_payment_contracts.py",
+  "test_iteration123_loan_contract_v2_expanded.py",
+  "test_iteration137_permission_scopes.py",
+  "test_kharcha_p6_t1_iter429.py",
+  "test_launch_certification.py",
+  "test_owner8_round_iter320.py",
+  "test_owner_app_p3_agent.py",
+  "test_p25_t1_iter434.py",
+  "test_perf_guards_speed.py",
+  "test_phase4_regression_iter255.py",
+  "test_photo_archive_iter305.py",
+  "test_qa_full_harness.py",
+  "test_salary_correct_slip_iter323.py",
+  "test_site_photo_purge_iter304.py",
+  "test_step7a_backend_isolation.py",
+  "test_step9_phase1_journey.py"
+ ],
+ "baseline_passed": 146,
+ "killed_by": [
+  "test_launch_certification.py::tests.test_launch_certification.TestPhase0Auth::test_1_invalid_credentials -> failed"
+ ],
+ "verdict": "KILLED",
+ "secs": 693,
+ "baseline": [
+  {
+   "file": "connected_journeys/test_financial_logic_regression.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "ross_tenant_child_endpoints_and_override_isolation\nERROR tests/connected_journeys/test_financial_logic_regression.py::test_financial_module_readonly_rbac\nERROR tests/connected_journeys/test_financial_logic_regression.py::test_iteration93_financial_logic_evidence_artifact\n2 passed, 6 errors in 0.43s\n",
+   "counts": {
+    "passed": 2,
+    "failed": 6
+   }
+  },
+  {
+   "file": "test_full_erp_iteration28.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "::test_salary_staff\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_p2_deals\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_fd_list\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_bg_list\n2 failed, 2 passed, 54 errors in 0.63s\n",
+   "counts": {
+    "failed": 56,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_iteration114_phase2_linked_payment_contracts.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssssssssss.                                                              [100%]\n1 passed, 10 skipped in 0.35s\n",
+   "counts": {
+    "skipped": 10,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_iteration123_loan_contract_v2_expanded.py",
+   "kind": "pytest",
+   "secs": 10,
+   "exit": 1,
+   "tail": "ariance_confirmed_no_rewrite\nERROR tests/test_iteration123_loan_contract_v2_expanded.py::test_11_after_close_public_writes_rejected_without_preclose_confusion\nERROR tests/test_iteration123_loan_contract_v2_expanded.py::test_12_by_party_endpoint_active_only_is_intentional\n8 passed, 4 errors in 9.53s\n",
+   "counts": {
+    "failed": 4,
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_iteration137_permission_scopes.py",
+   "kind": "pytest",
+   "secs": 10,
+   "exit": 1,
+   "tail": "ERROR tests/test_iteration137_permission_scopes.py::test_09_site_restricted_salary_export_filters_rows_and_blocks_unauthorized_site\nERROR tests/test_iteration137_permission_scopes.py::test_10_source_export_needs_matching_source_view_even_with_other_report_views\n1 failed, 2 passed, 7 errors in 9.54s\n",
+   "counts": {
+    "failed": 8,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_kharcha_p6_t1_iter429.py",
+   "kind": "pytest",
+   "secs": 22,
+   "exit": 0,
+   "tail": "............................                                             [100%]\n28 passed in 21.07s\n",
+   "counts": {
+    "passed": 28
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n1 failed, 1 passed, 48 errors in 0.61s\n",
+   "counts": {
+    "failed": 49,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_owner8_round_iter320.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 0,
+   "tail": ".............                                                            [100%]\n13 passed in 27.93s\n",
+   "counts": {
+    "passed": 13
+   }
+  },
+  {
+   "file": "test_owner_app_p3_agent.py",
+   "kind": "pytest",
+   "secs": 47,
+   "exit": 0,
+   "tail": "............                                                             [100%]\n12 passed in 46.33s\n",
+   "counts": {
+    "passed": 12
+   }
+  },
+  {
+   "file": "test_p25_t1_iter434.py",
+   "kind": "pytest",
+   "secs": 92,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 91.11s (0:01:31)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_perf_guards_speed.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "......                                                                   [100%]\n6 passed in 0.54s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "test_phase4_regression_iter255.py",
+   "kind": "pytest",
+   "secs": 93,
+   "exit": 0,
+   "tail": "................                                                         [100%]\n16 passed in 92.32s (0:01:32)\n",
+   "counts": {
+    "passed": 16
+   }
+  },
+  {
+   "file": "test_photo_archive_iter305.py",
+   "kind": "pytest",
+   "secs": 5,
+   "exit": 1,
+   "tail": "er305.py::test_07_an_old_backup_still_finds_the_photo_in_the_archive\nFAILED tests/test_photo_archive_iter305.py::test_08_only_the_same_people_as_before\nFAILED tests/test_photo_archive_iter305.py::test_09_an_inactive_sites_delete_takes_the_archived_photo_too\n11 failed, 2 passed, 21 warnings in 3.43s\n",
+   "counts": {
+    "failed": 11,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.32s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_salary_correct_slip_iter323.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": " made before pocket S1\nE       assert []\n\ntests/test_salary_correct_slip_iter323.py:152: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_salary_correct_slip_iter323.py::test_old_slip_with_auto_hra_by_name\n1 failed, 6 passed in 28.05s\n",
+   "counts": {
+    "passed": 6,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_site_photo_purge_iter304.py",
+   "kind": "pytest",
+   "secs": 17,
+   "exit": 1,
+   "tail": "/test_site_photo_purge_iter304.py::test_11_a_held_photo_waits_for_the_owner\nFAILED tests/test_site_photo_purge_iter304.py::test_13_an_old_backup_does_not_bring_a_photo_back\nFAILED tests/test_site_photo_purge_iter304.py::test_14_switch_off_stops_every_count\n13 failed, 5 passed, 21 warnings in 15.04s\n",
+   "counts": {
+    "failed": 13,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_step7a_backend_isolation.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssss......ssssss..s                                                      [100%]\n8 passed, 11 skipped in 0.13s\n",
+   "counts": {
+    "skipped": 11,
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_step9_phase1_journey.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 1,
+   "tail": "=================== short test summary info ============================\nFAILED tests/test_step9_phase1_journey.py::TestC_Bill::test_c3_direct_bill_with_challan_refs\nFAILED tests/test_step9_phase1_journey.py::TestD_Payment::test_d4_supplier_ledger_due_tieout\n2 failed, 24 passed, 1 skipped in 18.73s\n",
+   "counts": {
+    "passed": 24,
+    "failed": 2,
+    "skipped": 1
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "connected_journeys/test_financial_logic_regression.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "ross_tenant_child_endpoints_and_override_isolation\nERROR tests/connected_journeys/test_financial_logic_regression.py::test_financial_module_readonly_rbac\nERROR tests/connected_journeys/test_financial_logic_regression.py::test_iteration93_financial_logic_evidence_artifact\n2 passed, 6 errors in 0.44s\n",
+   "counts": {
+    "passed": 2,
+    "failed": 6
+   }
+  },
+  {
+   "file": "test_full_erp_iteration28.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "::test_salary_staff\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_p2_deals\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_fd_list\nERROR tests/test_full_erp_iteration28.py::TestAdditionalEndpoints::test_bg_list\n2 failed, 2 passed, 54 errors in 0.63s\n",
+   "counts": {
+    "failed": 56,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_iteration114_phase2_linked_payment_contracts.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssssssssss.                                                              [100%]\n1 passed, 10 skipped in 0.34s\n",
+   "counts": {
+    "skipped": 10,
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_iteration123_loan_contract_v2_expanded.py",
+   "kind": "pytest",
+   "secs": 10,
+   "exit": 1,
+   "tail": "ariance_confirmed_no_rewrite\nERROR tests/test_iteration123_loan_contract_v2_expanded.py::test_11_after_close_public_writes_rejected_without_preclose_confusion\nERROR tests/test_iteration123_loan_contract_v2_expanded.py::test_12_by_party_endpoint_active_only_is_intentional\n8 passed, 4 errors in 9.53s\n",
+   "counts": {
+    "failed": 4,
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_iteration137_permission_scopes.py",
+   "kind": "pytest",
+   "secs": 10,
+   "exit": 1,
+   "tail": "ERROR tests/test_iteration137_permission_scopes.py::test_09_site_restricted_salary_export_filters_rows_and_blocks_unauthorized_site\nERROR tests/test_iteration137_permission_scopes.py::test_10_source_export_needs_matching_source_view_even_with_other_report_views\n1 failed, 2 passed, 7 errors in 9.54s\n",
+   "counts": {
+    "failed": 8,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_kharcha_p6_t1_iter429.py",
+   "kind": "pytest",
+   "secs": 22,
+   "exit": 0,
+   "tail": "............................                                             [100%]\n28 passed in 20.97s\n",
+   "counts": {
+    "passed": 28
+   }
+  },
+  {
+   "file": "test_launch_certification.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 1,
+   "tail": "st_launch_certification.py::TestPhase10DatabaseIntegrity::test_0_no_ghost_inventory\nERROR tests/test_launch_certification.py::TestPhase10DatabaseIntegrity::test_1_verify_no_cross_company_leakage\nERROR tests/test_launch_certification.py::TestCleanup::test_cleanup_summary\n2 failed, 48 errors in 0.62s\n",
+   "counts": {
+    "failed": 50
+   }
+  },
+  {
+   "file": "test_owner8_round_iter320.py",
+   "kind": "pytest",
+   "secs": 318,
+   "exit": 0,
+   "tail": ".............                                                            [100%]\n13 passed in 316.94s (0:05:16)\n",
+   "counts": {
+    "passed": 13
+   }
+  },
+  {
+   "file": "test_owner_app_p3_agent.py",
+   "kind": "pytest",
+   "secs": 47,
+   "exit": 0,
+   "tail": "............                                                             [100%]\n12 passed in 46.33s\n",
+   "counts": {
+    "passed": 12
+   }
+  },
+  {
+   "file": "test_p25_t1_iter434.py",
+   "kind": "pytest",
+   "secs": 93,
+   "exit": 0,
+   "tail": "........                                                                 [100%]\n8 passed in 91.66s (0:01:31)\n",
+   "counts": {
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_perf_guards_speed.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "......                                                                   [100%]\n6 passed in 0.52s\n",
+   "counts": {
+    "passed": 6
+   }
+  },
+  {
+   "file": "test_phase4_regression_iter255.py",
+   "kind": "pytest",
+   "secs": 93,
+   "exit": 0,
+   "tail": "................                                                         [100%]\n16 passed in 92.32s (0:01:32)\n",
+   "counts": {
+    "passed": 16
+   }
+  },
+  {
+   "file": "test_photo_archive_iter305.py",
+   "kind": "pytest",
+   "secs": 6,
+   "exit": 1,
+   "tail": "er305.py::test_07_an_old_backup_still_finds_the_photo_in_the_archive\nFAILED tests/test_photo_archive_iter305.py::test_08_only_the_same_people_as_before\nFAILED tests/test_photo_archive_iter305.py::test_09_an_inactive_sites_delete_takes_the_archived_photo_too\n11 failed, 2 passed, 21 warnings in 3.51s\n",
+   "counts": {
+    "failed": 11,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_qa_full_harness.py",
+   "kind": "pytest",
+   "secs": 2,
+   "exit": 1,
+   "tail": "- A...\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_empty_results_handled\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_site_transfer_same_site_blocked\nERROR tests/test_qa_full_harness.py::TestEdgeCases::test_roznamcha_same_wallet_transfer_blocked\n2 passed, 36 errors in 1.30s\n",
+   "counts": {
+    "failed": 36,
+    "passed": 2
+   }
+  },
+  {
+   "file": "test_salary_correct_slip_iter323.py",
+   "kind": "pytest",
+   "secs": 29,
+   "exit": 1,
+   "tail": " made before pocket S1\nE       assert []\n\ntests/test_salary_correct_slip_iter323.py:152: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_salary_correct_slip_iter323.py::test_old_slip_with_auto_hra_by_name\n1 failed, 6 passed in 28.07s\n",
+   "counts": {
+    "passed": 6,
+    "failed": 1
+   }
+  },
+  {
+   "file": "test_site_photo_purge_iter304.py",
+   "kind": "pytest",
+   "secs": 18,
+   "exit": 1,
+   "tail": "/test_site_photo_purge_iter304.py::test_11_a_held_photo_waits_for_the_owner\nFAILED tests/test_site_photo_purge_iter304.py::test_13_an_old_backup_does_not_bring_a_photo_back\nFAILED tests/test_site_photo_purge_iter304.py::test_14_switch_off_stops_every_count\n13 failed, 5 passed, 21 warnings in 16.23s\n",
+   "counts": {
+    "failed": 13,
+    "passed": 5
+   }
+  },
+  {
+   "file": "test_step7a_backend_isolation.py",
+   "kind": "pytest",
+   "secs": 1,
+   "exit": 0,
+   "tail": "ssss......ssssss..s                                                      [100%]\n8 passed, 11 skipped in 0.13s\n",
+   "counts": {
+    "skipped": 11,
+    "passed": 8
+   }
+  },
+  {
+   "file": "test_step9_phase1_journey.py",
+   "kind": "pytest",
+   "secs": 19,
+   "exit": 1,
+   "tail": "=================== short test summary info ============================\nFAILED tests/test_step9_phase1_journey.py::TestC_Bill::test_c3_direct_bill_with_challan_refs\nFAILED tests/test_step9_phase1_journey.py::TestD_Payment::test_d4_supplier_ledger_due_tieout\n2 failed, 24 passed, 1 skipped in 18.73s\n",
+   "counts": {
+    "passed": 24,
+    "failed": 2,
+    "skipped": 1
+   }
+  }
+ ]
+}

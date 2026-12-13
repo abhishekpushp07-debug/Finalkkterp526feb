@@ -1,0 +1,82 @@
+{
+ "id": "M06",
+ "title": "Emergency Lock lets signed-in sessions through",
+ "file": "emergency_lock.py",
+ "guardians": [
+  "test_owner_app_p3.py",
+  "owner_app_v4/check_p2_ceo_lock.py",
+  "test_owner_app_p3_agent.py"
+ ],
+ "baseline_passed": 24,
+ "baseline": [
+  {
+   "file": "test_owner_app_p3.py",
+   "kind": "pytest",
+   "secs": 241,
+   "exit": 0,
+   "tail": "...........                                                              [100%]\n11 passed in 240.28s (0:04:00)\n",
+   "counts": {
+    "passed": 11
+   }
+  },
+  {
+   "file": "owner_app_v4/check_p2_ceo_lock.py",
+   "kind": "script",
+   "secs": 1,
+   "exit": 0,
+   "tail": ": 7, 'payments': 7, 'challans': 6, 'govt_receipts': 5, 'salary': 3, 'ledger': 0}}\noverview after  {'period': {'from': '2026-04-01', 'to': '2026-12-31'}, 'segment': 'all', 'kpis': {'total_companies': 9, 'active_7d': 6, 'new_signups_mtd': 9, 'total_gmv_mtd': 2940738.57, 'total_collections_mtd': 111592.22, 'total_expenses_mtd': 1005.0, 'net_position': -2829146.35, 'churn_risk_count': 3, 'challans_mtd': 142}, 'module_adoption': {'bills': 6, 'payments': 6, 'challans': 5, 'govt_receipts': 4, 'salary': 2, 'ledger': 0}}\nPASS locked: overview figures drop the company\nPASS unlock: figures back\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_owner_app_p3_agent.py",
+   "kind": "pytest",
+   "secs": 47,
+   "exit": 0,
+   "tail": "............                                                             [100%]\n12 passed in 46.33s\n",
+   "counts": {
+    "passed": 12
+   }
+  }
+ ],
+ "mutant": [
+  {
+   "file": "test_owner_app_p3.py",
+   "kind": "pytest",
+   "secs": 232,
+   "exit": 1,
+   "tail": "  where 401 = <Response [401]>.status_code\n\ntests/test_owner_app_p3.py:411: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_owner_app_p3.py::test_lock_blanks_everything_and_open_brings_it_back\n1 failed, 10 passed in 231.12s (0:03:51)\n",
+   "counts": {
+    "passed": 10,
+    "failed": 1
+   }
+  },
+  {
+   "file": "owner_app_v4/check_p2_ceo_lock.py",
+   "kind": "script",
+   "secs": 1,
+   "exit": 0,
+   "tail": ": 7, 'payments': 7, 'challans': 6, 'govt_receipts': 5, 'salary': 3, 'ledger': 0}}\noverview after  {'period': {'from': '2026-04-01', 'to': '2026-12-31'}, 'segment': 'all', 'kpis': {'total_companies': 9, 'active_7d': 6, 'new_signups_mtd': 9, 'total_gmv_mtd': 2940738.57, 'total_collections_mtd': 111592.22, 'total_expenses_mtd': 1005.0, 'net_position': -2829146.35, 'churn_risk_count': 3, 'challans_mtd': 142}, 'module_adoption': {'bills': 6, 'payments': 6, 'challans': 5, 'govt_receipts': 4, 'salary': 2, 'ledger': 0}}\nPASS locked: overview figures drop the company\nPASS unlock: figures back\nBAD 0 []\n",
+   "counts": {
+    "passed": 1
+   }
+  },
+  {
+   "file": "test_owner_app_p3_agent.py",
+   "kind": "pytest",
+   "secs": 47,
+   "exit": 0,
+   "tail": "............                                                             [100%]\n12 passed in 46.33s\n",
+   "counts": {
+    "passed": 12
+   }
+  }
+ ],
+ "killed_by": [
+  "test_owner_app_p3.py::tests.test_owner_app_p3::test_lock_blanks_everything_and_open_brings_it_back -> failed"
+ ],
+ "still_passing": 23,
+ "verdict": "KILLED",
+ "secs": 606
+}

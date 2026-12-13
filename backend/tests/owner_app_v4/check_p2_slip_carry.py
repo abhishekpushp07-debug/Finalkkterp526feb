@@ -1,6 +1,7 @@
 """Salary 12 Dec pockets (ST7301 TEST staff only): Make again keeps the old slip's Bonus / Penalty / named lines (a Staff Master option line is
 made fresh, never twice); the new slip and every edit wait in Checking; the slip PDF of a haazri slip shows Present / Half / Absent / Not marked /
 Paid days; Salary Slips can list only the slips the system made by itself. Nothing is deleted (cancel keeps history)."""
+import sys
 import io
 import time
 import uuid
@@ -121,3 +122,4 @@ every = probe.get("ST7301", "/api/salary-v2/slips?month=2026-11&limit=200").json
 ok(auto["total"] and all(s.get("auto_month") or s.get("auto_from_month") for s in auto["slips"]) and every["total"] >= auto["total"],
    "Salary Slips 'Apne aap bani': only the system-made slips", auto["total"], every["total"])
 print("BAD", len(BAD), BAD)
+sys.exit(1 if BAD else 0)

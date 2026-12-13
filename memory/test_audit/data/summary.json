@@ -1,0 +1,233 @@
+{
+ "files": 556,
+ "status": {
+  "ran": 462,
+  "pass": 40,
+  "BAD printed, exit 0": 8,
+  "crash": 6,
+  "timeout": 18,
+  "not run (touches /api/cron)": 7,
+  "collection error": 15
+ },
+ "tests": {
+  "FAILED": 421,
+  "PASSED": 2153,
+  "SKIPPED": 428,
+  "ERROR": 2146
+ },
+ "pytest_files_all_green": 208,
+ "pytest_files_mixed": 114,
+ "pytest_files_nothing_passes": 180,
+ "check_scripts": {
+  "pass": 40,
+  "BAD printed, exit 0": 8,
+  "crash": 6
+ },
+ "failure_reasons_sampled": {
+  "other": 989,
+  "setup broke (fixture, missing seed data)": 108,
+  "rate limit (too many logins)": 36,
+  "photo storage switched off in the test copy": 107,
+  "stale login (old password, old or deleted company)": 689,
+  "assertion failed": 210,
+  "cannot import / collect": 3,
+  "guide files / outside paths": 23
+ },
+ "by_dir": {
+  "backend/tests/batch5": {
+   "FAILED": 19,
+   "PASSED": 8
+  },
+  "backend/tests/clean_story_phase_a": {
+   "SKIPPED": 1
+  },
+  "backend/tests/clean_story_phase_b": {
+   "FAILED": 1
+  },
+  "backend/tests/connected_journeys": {
+   "SKIPPED": 1,
+   "ERROR": 33,
+   "FAILED": 1,
+   "PASSED": 2
+  },
+  "backend/tests": {
+   "PASSED": 2131,
+   "FAILED": 393,
+   "ERROR": 2104,
+   "SKIPPED": 426
+  },
+  "tests/batch1": {
+   "PASSED": 1
+  },
+  "tests/batch13": {
+   "FAILED": 6,
+   "PASSED": 8
+  },
+  "tests/test_iteration174_report_proofs.py": {
+   "ERROR": 9,
+   "PASSED": 3,
+   "FAILED": 1
+  }
+ },
+ "mutants": [
+  {
+   "id": "M01",
+   "title": "salary net ignores deductions",
+   "verdict": "KILLED",
+   "killed": 6,
+   "baseline_passed": 22,
+   "killers": [
+    "owner_app_v4/check_p2_slip_carry.py",
+    "test_salary_correct_slip_iter323.py",
+    "test_salary_options_iter321.py"
+   ]
+  },
+  {
+   "id": "M02",
+   "title": "invoice discount not subtracted from grand total",
+   "verdict": "SURVIVED",
+   "killed": 0,
+   "baseline_passed": 8,
+   "killers": []
+  },
+  {
+   "id": "M03",
+   "title": "line GST divided by 1000 instead of 100",
+   "verdict": "SURVIVED",
+   "killed": 0,
+   "baseline_passed": 8,
+   "killers": []
+  },
+  {
+   "id": "M04",
+   "title": "maker can check his own entry",
+   "verdict": "KILLED",
+   "killed": 2,
+   "baseline_passed": 29,
+   "killers": [
+    "test_check_rules_api_iter279.py",
+    "test_p28_wallet_checking.py"
+   ]
+  },
+  {
+   "id": "M05",
+   "title": "Reject / Flag without a reason accepted",
+   "verdict": "KILLED",
+   "killed": 6,
+   "baseline_passed": 13,
+   "killers": [
+    "test_check_rules_api_iter279.py"
+   ]
+  },
+  {
+   "id": "M06",
+   "title": "Emergency Lock lets signed-in sessions through",
+   "verdict": "KILLED",
+   "killed": 1,
+   "baseline_passed": 24,
+   "killers": [
+    "test_owner_app_p3.py"
+   ]
+  },
+  {
+   "id": "M07",
+   "title": "site-limited people see every site",
+   "verdict": "KILLED",
+   "killed": 9,
+   "baseline_passed": 29,
+   "killers": [
+    "test_govt_receipt_site_limit_iter298.py",
+    "test_lean_audit_scope_iter419.py",
+    "test_p12_site_scope_iter410.py"
+   ]
+  },
+  {
+   "id": "M08",
+   "title": "Bills list loses its company filter",
+   "verdict": "SURVIVED",
+   "killed": 0,
+   "baseline_passed": 11,
+   "killers": []
+  },
+  {
+   "id": "M09",
+   "title": "same save key with different values replays the old save",
+   "verdict": "KILLED",
+   "killed": 2,
+   "baseline_passed": 14,
+   "killers": [
+    "owner_app_v4/check_p2_refund_key.py",
+    "test_iteration113_business_command_rollback.py"
+   ]
+  },
+  {
+   "id": "M10",
+   "title": "stock may go below zero",
+   "verdict": "SURVIVED",
+   "killed": 0,
+   "baseline_passed": 2,
+   "killers": []
+  },
+  {
+   "id": "M11",
+   "title": "PIN lock after 6 wrong tries instead of 5",
+   "verdict": "KILLED",
+   "killed": 2,
+   "baseline_passed": 35,
+   "killers": [
+    "test_sign_in_pin_iter257.py"
+   ]
+  },
+  {
+   "id": "M12",
+   "title": "Real Stock Status item filter matches by name again",
+   "verdict": "KILLED",
+   "killed": 1,
+   "baseline_passed": 14,
+   "killers": [
+    "owner_app_v4/check_g5_exact_item.py"
+   ]
+  },
+  {
+   "id": "M13",
+   "title": "stock value overstated by 10% (website and phone alike)",
+   "verdict": "KILLED",
+   "killed": 1,
+   "baseline_passed": 9,
+   "killers": [
+    "owner_app_v4/check_g5_exact_item.py"
+   ]
+  },
+  {
+   "id": "M14",
+   "title": "paise rounding cuts down instead of half-up",
+   "verdict": "SURVIVED",
+   "killed": 0,
+   "baseline_passed": 31,
+   "killers": []
+  },
+  {
+   "id": "M15",
+   "title": "old session still works after the PIN changed",
+   "verdict": "KILLED",
+   "killed": 4,
+   "baseline_passed": 25,
+   "killers": [
+    "test_owner_app_p3.py",
+    "test_sign_in_pin_iter257.py"
+   ]
+  },
+  {
+   "id": "M16",
+   "title": "central permission gate lets everyone in",
+   "verdict": "KILLED",
+   "killed": 4,
+   "baseline_passed": 34,
+   "killers": [
+    "test_lean_perm_reports_iter421.py",
+    "test_p10_iter296.py",
+    "test_phase2_section_access_iter250.py"
+   ]
+  }
+ ]
+}

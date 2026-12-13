@@ -35,10 +35,10 @@ def masters(owner):
     sites = owner.get(f"{BASE_URL}/api/sites", timeout=60).json()
     sites = sites if isinstance(sites, list) else sites.get("data") or sites.get("sites") or []
     site = next(s for s in sites if s.get("name") == "S1 Site")
-    parties = owner.get(f"{BASE_URL}/api/parties", timeout=60).json()
+    parties = owner.get(f"{BASE_URL}/api/parties", params={"search": "S1 Supplier"}, timeout=60).json()   # 900+ parties: the first page no longer has it
     parties = parties if isinstance(parties, list) else parties.get("data") or parties.get("parties") or []
     party = next(p for p in parties if p.get("name") == "S1 Supplier")
-    items = owner.get(f"{BASE_URL}/api/items", timeout=60).json()
+    items = owner.get(f"{BASE_URL}/api/items", params={"search": "S1 Cement 53"}, timeout=60).json()
     items = items if isinstance(items, list) else items.get("data") or items.get("items") or []
     item = next(i for i in items if i.get("name") == "S1 Cement 53")
     return {"site": site, "party": party, "item": item}
