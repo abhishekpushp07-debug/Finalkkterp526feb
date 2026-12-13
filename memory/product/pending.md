@@ -25,3 +25,6 @@
 - W-14 P2 Deal Summary answer `title` is the party name ("TEST P9 P2 Supplier") — app shows `title` as given; confirm the server intends it.
 - D-7 Story report cards show the catalog `about` line (catalog has no `tagline`).
 - D-8 After Darshan, sign-in always lands on Home (never restores a deep screen) — security first.
+- W-15 Book compare refusal arrives as "This report could not be read: Comparison needs a From and a To date" (server wording).
+- W-16 Tile label "Total expense excl suppl" arrives already cut short from the server.
+- D-9 Book chapter order uses up / down arrows (≥ 44 px), not drag — reliable on cheap Android.

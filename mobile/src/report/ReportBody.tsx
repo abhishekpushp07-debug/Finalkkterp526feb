@@ -30,7 +30,7 @@ const BLOCKS: { [K in Drawn]: Draw<K> } = {
   bars: Bars,
   donut: Donut,
   columns: Columns,
-  file: ({ block, testID }) => <FileButton testID={testID} title={block.title} icon="pdf" path={`${block.path}?${query(block.params ?? {})}`} />,
+  file: ({ block, testID }) => <FileButton testID={testID} title={block.title} about={block.about} icon="pdf" path={`${block.path}?${query(block.params ?? {})}`} />,
 };
 
 const known = (b: Block): b is Extract<Block, { type: Drawn }> => b.type in BLOCKS;
@@ -72,12 +72,14 @@ type Props = {
   top: number;
   bottom: number;
   filters: Filters;
+  /** A book chapter: no files row, no Report check, no level line (the book has its own). */
+  bare?: boolean;
 };
 
 /** The report's Filters pill: badge count, opener (focus = the row to scroll to) and the row a refusal points at. */
 export type Filters = { count: number; shown: boolean; searchable: boolean; open: (focus?: string) => void; refusedAt?: string };
 
-export function ReportBody({ id, params, depth, files, report, header, embedded, top, bottom, filters }: Props) {
+export function ReportBody({ id, params, depth, files, report, header, embedded, top, bottom, filters, bare }: Props) {
   const { state, more, again, q, search } = report;
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [entity, setEntity] = useState<string | null>(null);
@@ -91,9 +93,9 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
       { t: "top", id: "top" },
       ...flatten(answer.blocks, "b", true, flipped),
       ...(entities.length ? [{ t: "entities", id: "entities" } as Item, ...flatten(picked?.blocks ?? [], `e-${picked?.key}`, false, flipped)] : []),
-      { t: "foot", id: "foot" },
+      ...(bare ? [] : [{ t: "foot", id: "foot" } as Item]),
     ];
-  }, [answer, entities.length, picked, flipped]);
+  }, [answer, entities.length, picked, flipped, bare]);
 
   const flip = (key: string) =>
     setFlipped((f) => {

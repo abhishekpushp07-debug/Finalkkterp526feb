@@ -1,0 +1,158 @@
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Save } from "lucide-react-native";
+import { useRef, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useOnline } from "@/src/checking/online";
+import { type Field, type MasterDef, type MastersAnswer, type Row, type Saved, ordered } from "@/src/masters/data";
+import { MasterField } from "@/src/masters/MasterField";
+import { held, CHANGED, GONE } from "@/src/masters/held";
+import { askPlus } from "@/src/PlusSheet";
+import { freshKey, sendChange } from "@/src/save";
+import { useLoad } from "@/src/shell";
+import { radius, space, useTheme } from "@/src/theme";
+import { Frame, useHeadHeight } from "@/src/ui/Frame";
+import { GlassCard } from "@/src/ui/Glass";
+import { Press } from "@/src/ui/Press";
+import { Problem } from "@/src/ui/Problem";
+import { toast } from "@/src/ui/Toast";
+import { Txt } from "@/src/ui/Txt";
+
+/** Add / change one master, the form built only from its `fields` (REQ-179, REQ-181..183, REQ-186..191). */
+export default function MasterForm() {
+  const { key, id, plus } = useLocalSearchParams<{ key: string; id?: string; plus?: string }>();
+  const [masters, again] = useLoad<MastersAnswer>("/masters");
+  const def = masters.kind === "ok" ? masters.data.masters.find((m) => m.key === key) : undefined;
+  const row = id ? held.row : null;
+  if (!def) {
+    return (
+      <Frame testID="master-form" title="Master" back>
+        {masters.kind === "line" ? <Problem testID="master-form-error" line={masters.line} onAgain={again} /> : <ActivityIndicator />}
+      </Frame>
+    );
+  }
+  if (id && (!row || row.id !== id)) {
+    return (
+      <Frame testID="master-form" title={def.name} back>
+        <Problem testID="master-form-error" line={GONE} />
+      </Frame>
+    );
+  }
+  const needs = masters.kind === "ok" ? def.need.map((k) => ordered(masters.data).find((m) => m.key === k)?.name ?? k) : [];
+  return <Form def={def} row={row} plus={plus === "1"} needs={needs} />;
+}
+
+const blank = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+
+/** Form values → the save body: numbers as numbers; an add sends only what is filled, a change the full form. */
+function bodyOf(fields: Field[], values: Record<string, unknown>, full: boolean) {
+  const out: Record<string, unknown> = {};
+  for (const f of fields) {
+    const v = values[f.key];
+    if (blank(v)) {
+      if (full) out[f.key] = f.type === "array" ? [] : null;
+      continue;
+    }
+    out[f.key] = (f.type === "number" || f.type === "integer") && typeof v === "string" ? Number(v.replace(/,/g, "")) : v;
+  }
+  return out;
+}
+
+function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus: boolean; needs: string[] }) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const head = useHeadHeight();
+  const { colors } = useTheme();
+  const online = useOnline();
+  // A new key each time the form opens; a resend after no answer keeps it (REQ-181, REQ-186).
+  const key = useRef(freshKey());
+  // `category` (the name) goes with the picked `category_id`, so it is not typed separately.
+  const fields = def.fields.filter(
+    (f) => !(f.type === "array" && !["item_category_ids", "unit_ids"].includes(f.key)) && f.type !== "object" && !(f.key === "category" && def.fields.some((x) => x.key === "category_id")),
+  );
+  const [values, setValues] = useState<Record<string, unknown>>(() => (row ? Object.fromEntries(def.fields.map((f) => [f.key, row[f.key]])) : {}));
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [lines, setLines] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [unsent, setUnsent] = useState(false);
+
+  const set = (f: Field, v: unknown, picked?: { id: string; name: string }[]) => {
+    setValues((was) => ({ ...was, [f.key]: v, ...(f.key === "category_id" && def.fields.some((x) => x.key === "category") ? { category: picked?.[0]?.name ?? null } : {}) }));
+    if (picked?.length) setNames((was) => ({ ...was, ...Object.fromEntries(picked.map((c) => [c.id, c.name])) }));
+  };
+
+  const save = async () => {
+    if (busy || !online) return;
+    setBusy(true);
+    setLines([]);
+    const a = row
+      ? await sendChange<Saved>(`/masters/${def.key}/${row.id}`, { values: { ...Object.fromEntries(def.fields.map((f) => [f.key, row[f.key]])), ...bodyOf(fields, values, true) }, stamp: row.stamp }, key.current, "PUT")
+      : await sendChange<Saved>(`/masters/${def.key}`, { values: bodyOf(fields, values, false) }, key.current);
+    setBusy(false);
+    if (a.kind === "gone") return;
+    if (a.kind === "quiet") return setLines(["Thodi der me dobara"]);
+    if (a.kind === "line") {
+      setUnsent(!!a.dropped);
+      setLines([a.line]);
+      // 409: the row changed elsewhere → back to the list, which reads it again with its fresh stamp; 404: the list is read again.
+      if (a.line === CHANGED || a.line === GONE) held.stale = true;
+      return;
+    }
+    setUnsent(false);
+    if (!a.data.ok) return setLines(a.data.errors ?? []);
+    held.stale = true;
+    toast(a.data.message ?? "");
+    router.back();
+    if (plus) askPlus();
+  };
+
+  const errorsOf = (f: Field) => lines.filter((l) => l.toLowerCase().includes(f.key.toLowerCase()) || (!!f.about && l.toLowerCase().includes(f.about.toLowerCase())));
+  const loose = lines.filter((l) => !fields.some((f) => errorsOf(f).includes(l)));
+
+  return (
+    <Frame testID="master-form" title={row ? `${def.name} · badlo` : `${def.name} · naya`} sub={def.website_place} back fixed>
+      <KeyboardAwareScrollView bottomOffset={96} contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: insets.bottom + space.xxl, paddingHorizontal: space.lg, gap: space.md }}>
+        {needs.length && !row ? (
+          <Txt v="small" muted testID="master-form-need">{`Pehle chahiye: ${needs.join(", ")}`}</Txt>
+        ) : null}
+        <GlassCard testID="master-form-card" style={s.card}>
+          {fields.map((f) => (
+            <MasterField key={f.key} master={def.key} field={f} value={values[f.key]} names={names} errors={errorsOf(f)} onChange={(v, picked) => set(f, v, picked)} />
+          ))}
+        </GlassCard>
+        {loose.length ? (
+          <View testID="master-form-lines" style={[s.lines, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+            {loose.map((l) => (
+              <Txt key={l} v="label" color={colors.roseInk}>
+                {l}
+              </Txt>
+            ))}
+          </View>
+        ) : null}
+        {!online ? (
+          <Txt v="label" color={colors.roseInk} testID="master-form-offline">
+            Internet nahi hai
+          </Txt>
+        ) : null}
+        <Press
+          testID="master-form-save"
+          onPress={!online || busy ? undefined : () => void save()}
+          style={[s.save, { backgroundColor: online ? colors.brandPrimary : colors.border, boxShadow: online ? `0 8px 22px ${colors.bubbleGlow}` : undefined }]}
+        >
+          {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Save size={18} color={colors.onBrandPrimary} />}
+          <Txt v="card" color={colors.onBrandPrimary}>
+            {unsent ? "Dobara bhejo" : "Save"}
+          </Txt>
+        </Press>
+      </KeyboardAwareScrollView>
+    </Frame>
+  );
+}
+
+const s = StyleSheet.create({
+  card: { padding: space.lg, gap: space.lg },
+  lines: { borderRadius: radius.md, borderWidth: 1, padding: space.md, gap: 4 },
+  save: { height: 54, borderRadius: 27, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, overflow: "hidden" },
+});

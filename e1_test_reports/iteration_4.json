@@ -1,0 +1,37 @@
+{
+  "iteration": 4,
+  "phase": "5-6",
+  "target": "Expo web 390x844 https://dharm-app-1--71aox4ph.expo.preview.emergentagent.com -> Preview test website pipeline (/version 401 = alive throughout)",
+  "passed": 13,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "notes": [
+    {"severity": "note", "item": "404 on a MONTHLY book shows the line 'This book is no longer kept. Prepare it again.' but no 'Prepare again' button (button only for books made this session, because a monthly book has no state on the phone). REQ-172 says line + Prepare again. For made books the button works (p6-prepare-429-and-again). Builder/owner to confirm this is intended."},
+    {"severity": "note", "item": "Book job poll measured ~2.2 s between GETs (0.2 s, then 2.2 s) vs ~1.5 s spec; looks like 1.5 s wait + request time (one request at a time). PDF file poll ~2.1 s. Acceptable."},
+    {"severity": "note", "item": "Not exercised: real swipe gestures between modules and swipe-down close with same Home scroll (edge taps + close button were tested); Excel download (PDF download tested, Excel uses the same code path); custom compare tested with zero dates, not exactly one date (same condition `!(from && to)` in make.tsx)."},
+    {"severity": "note", "item": "Page error seen in one run: 'Unable to resolve module @/src/masters/held' from app/(shell)/master/[key]/form.tsx - Phase 7 work in progress by the builder, not part of Phase 5/6."},
+    {"severity": "improvement", "item": "Dev-only red toast 'Invalid DOM property transform-origin' sits over the bottom of screens on Expo web (dev server warning; it does not ship)."}
+  ],
+  "action_items": [
+    {"item": "p6-prepare-outline-chapter-files makes a REAL Universal book on every re-run (website keeps 3 per user). Re-run it only on purpose. This run made 1 book: c84c4b29-6dcd-4f35-b7e7-2a204d437c5d (Finance, 1 site 'Lock Test Site', 3 chapters)."},
+    {"item": "Browser checks have hardcoded device keys for phones that are now unlinked. To re-run, link new phones and change the DK const (same as earlier iterations). The backend test needs env E1_DK."}
+  ],
+  "data_changes": "Website sign-ins: 1 (Owner). Linked 2 phones (Owner, Supervisor) and unlinked both at the end; 1 phone is still linked (Owner, linked 07:42 by the builder, not touched). Writes: 1 Universal book (above). No Checking decisions, no master changes. 404/429/progress screens were done by intercepting responses (no extra books).",
+  "screenshots": "/app/e1_test_reports/phase56_shots/{light,dark}-{story-viewer,all-reports-search,book-maker,book-progress,book-outline,book-chapter}.png",
+  "checks": [
+    {"criterion": "JRN-82..85 story viewer", "name": "p5-story-viewer", "lane": "browser", "status": "passed", "evidence": "Tap P2 opens story-page-p2 with 13 segments, segment-1-on; after 7 s still on P2 (no auto-advance); edge-right -> labour, edge-left -> p2; card story-card-p2.deal-summary opens report, Back returns to story-page-p2; close -> Home, P2/Labour rings grey."},
+    {"criterion": "JRN-86 rings reset after Darshan", "name": "p5-rings-reset-after-darshan", "lane": "browser", "status": "passed", "evidence": "story-wallet-new -> view -> story-wallet-viewed -> away >2 min + Darshan PIN -> story-wallet-new again."},
+    {"criterion": "JRN-87/103 Supervisor stories + no Books", "name": "p56-supervisor-stories-no-books", "lane": "browser", "status": "passed", "evidence": "Supervisor rings: only story-employees (cards employee-tracking.me, .score); books-section count 0."},
+    {"criterion": "JRN-88/89 All reports browser", "name": "p5-all-reports-search", "lane": "browser", "status": "passed", "evidence": "home groups (home-company, home-registers, home-stock, home-books) then more-* groups, chips present; 'ledger' -> Stock Ledger, Individual Ledger, FD Ledger, Party Ledger... with 0 owner-app requests; 'zzzz' -> 'Koi report nahi mili'."},
+    {"criterion": "JRN-92/93 book maker + estimate", "name": "p6-book-maker-estimate", "lane": "browser", "status": "passed", "evidence": "Whole book: 14/14 chapters pre-picked; POST /universal/estimate body = empty_state fields + sections; shows '1,196 pages / 7 sites · 899 parties · 100 items'."},
+    {"criterion": "JRN-94 custom compare blocks Prepare", "name": "p6-custom-compare-blocks", "lane": "browser", "status": "passed", "evidence": "Comparison 'chosen dates' + Apply -> book-compare-missing 'Choose both comparison dates to prepare.', estimate box 'Choose both comparison dates to see the pages.', tap Prepare -> 0 POSTs."},
+    {"criterion": "JRN-95..97 prepare, outline, chapters, pages, files", "name": "p6-prepare-outline-chapter-files", "lane": "browser", "status": "passed", "evidence": "Finance, 3 chapters: estimate refreshed 119 -> 36 -> 33 pages with sections [status,summary,dues] and site_ids [d4ba...]; POST /universal/books -> progress step \"Reading the company's figures\"; outline status/summary/dues; meta 'Sites: Lock Test Site'; PDF POST/poll/GET -> download Universal-Report-Step-One-Test-Co-2026-12-13.pdf; chapter status renders via report renderer."},
+    {"criterion": "JRN-99/100 monthly book + pages + 404", "name": "p6-monthly-pages-404", "lane": "browser", "status": "passed", "evidence": "Monthly 2026-11 opens /book/face4e96...; outline 14 chapters (insights 46 pages); pager 'Chapter · 46 pages' -> next 'Page 1 of 46' via GET .../chapters/insights/page?index=0; intercepted 404 -> 'This book is no longer kept. Prepare it again.' (no Prepare again on monthly - see notes)."},
+    {"criterion": "JRN-100 429 line + Prepare again", "name": "p6-prepare-429-and-again", "lane": "browser", "status": "passed", "evidence": "Intercepted POST 429 -> book-prepare-error shows the pipeline line; made book then 404 -> book-gone line + book-prepare-again; Prepare again with 429 -> book-prepare-again-error line. 3 POSTs all intercepted."},
+    {"criterion": "JRN-101/102 other books", "name": "p6-other-books-render", "lane": "browser", "status": "passed", "evidence": "Dues & Advance 39 blocks; Bank Book asks 'Select Bank account'; Cash Day 47 blocks; Ledger asks 'Select Party'; Loan & Interest 42 blocks; Audit 34 blocks; no 4xx/5xx on report calls."},
+    {"criterion": "JRN-102 Subcontract file block", "name": "p6-subcontract-file-block", "lane": "browser", "status": "passed", "evidence": "Subcontract Report -> Ramesh hz24270 -> statement block -> GET /files/subcontract-statement/7578...?date_to=2026-12-13 200 -> download Subcontractor_Statement_Ramesh_hz24270_start_to_2026-12-13.pdf."},
+    {"criterion": "JRN-91/104 look Light + Dark", "name": "p56-light-dark-shots", "lane": "browser", "status": "passed", "evidence": "12 shots in phase56_shots (story viewer, All reports search, maker, progress, outline, Dues chapter x Light/Dark); readable, nothing clipped (only the dev warning toast at the bottom)."},
+    {"criterion": "JRN-93/99 pipeline contract (estimate, 404 line)", "name": "test_tscheck_universal_pipeline.py", "lane": "backend", "status": "passed", "evidence": "POST /universal/estimate 200 x2, 3 chapters pages >= 1 chapter; GET /universal/books/<unknown>/outline 404 {detail:'This book is no longer kept. Prepare it again.'}. 2 passed in 1.09s."}
+  ]
+}

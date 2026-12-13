@@ -1,11 +1,11 @@
 import { BlurTargetView } from "expo-blur";
 import { Tabs } from "expo-router";
-import { type ComponentRef, useRef, useState } from "react";
+import { type ComponentRef, useCallback, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useShell } from "@/src/shell";
 import { BottomBar } from "@/src/ui/BottomBar";
-import { PlusSheet } from "@/src/PlusSheet";
+import { PlusSheet, usePlusAsk } from "@/src/PlusSheet";
 
 export const unstable_settings = { anchor: "home" };
 
@@ -13,6 +13,7 @@ export default function TabsLayout() {
   const target = useRef<ComponentRef<typeof View>>(null);
   const [plus, setPlus] = useState(false);
   const { checking } = useShell();
+  usePlusAsk(useCallback(() => setPlus(true), []));
   return (
     <View style={s.root}>
       <BlurTargetView ref={target} style={s.root}>

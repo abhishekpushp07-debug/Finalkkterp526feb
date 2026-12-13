@@ -1,9 +1,11 @@
 import { useRouter } from "expo-router";
+import { BookOpen } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { OTHER_BOOKS, reportIndex } from "@/src/content";
-import type { Catalog, UniversalOptions } from "@/src/pipeline";
+import { prepare, useMade } from "@/src/books/book";
+import type { Catalog, SavedView, UniversalOptions } from "@/src/pipeline";
 import type { Load } from "@/src/shell";
 import { radius, space, useTheme } from "@/src/theme";
 import { LiquidTabs } from "@/src/ui/Bubble";
@@ -13,10 +15,23 @@ import { Problem } from "@/src/ui/Problem";
 import { Txt } from "@/src/ui/Txt";
 
 function Universal({ options }: { options: UniversalOptions }) {
+  const router = useRouter();
   const { colors } = useTheme();
+  const made = useMade();
   const [book, setBook] = useState(options.books[0]?.key ?? "");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [line, setLine] = useState<string | null>(null);
   const titles = new Map(options.chapters.map((c) => [c.key, c.title]));
   const picked = options.books.find((b) => b.key === book);
+  // A saved view is prepared with its state exactly as the website saved it (REQ-170).
+  const view = async (v: SavedView) => {
+    setBusy(v.id);
+    setLine(null);
+    const got = await prepare(v.state, v.name);
+    setBusy(null);
+    if ("id" in got) router.push(`/book/${got.id}`);
+    else setLine(got.line);
+  };
   return (
     <View style={s.gap}>
       <View style={s.bleed}>
@@ -28,6 +43,38 @@ function Universal({ options }: { options: UniversalOptions }) {
             <Txt v="caption">{titles.get(key) ?? key}</Txt>
           </View>
         ))}
+      </View>
+      <Press testID="books-open" onPress={() => router.push({ pathname: "/book/make", params: { book } })} style={[s.open, { backgroundColor: colors.brandPrimary }]}>
+        <BookOpen size={17} color={colors.onBrandPrimary} />
+        <Txt v="card" color={colors.onBrandPrimary}>
+          Open book
+        </Txt>
+      </Press>
+      <Shelf testID="books-views" title="Saved views" items={options.views.map((v) => ({ key: v.id, label: busy === v.id ? "Ban rahi hai..." : v.name, go: () => void view(v) }))} />
+      {line ? <Problem testID="books-view-error" line={line} /> : null}
+      <Shelf testID="books-monthly" title="Monthly books" items={options.monthly.books.map((m) => ({ key: m.id, label: `${m.month} · ${m.period}`, go: () => router.push(`/book/${m.id}`) }))} />
+      <Shelf testID="books-recent" title="Made just now" items={made.map((m) => ({ key: m.id, label: m.title, go: () => router.push(`/book/${m.id}`) }))} />
+    </View>
+  );
+}
+
+/** A row of glowing book chips; nothing shown when the row is empty. */
+function Shelf({ title, items, testID }: { title: string; items: { key: string; label: string; go: () => void }[]; testID: string }) {
+  const { colors } = useTheme();
+  if (items.length === 0) return null;
+  return (
+    <View style={s.gap} testID={testID}>
+      <Txt v="micro" muted>
+        {title}
+      </Txt>
+      <View style={s.bleed}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+          {items.map((it) => (
+            <Press key={it.key} slop={4} testID={`${testID}-${it.key}`} onPress={it.go} style={[s.chip, { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 12px ${colors.bubbleGlow}` }]}>
+              <Txt v="label">{it.label}</Txt>
+            </Press>
+          ))}
+        </ScrollView>
       </View>
     </View>
   );
@@ -71,6 +118,7 @@ const s = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   small: { height: 28, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },
   skeleton: { height: 160 },
+  open: { height: 50, borderRadius: 25, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
   chips: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   chip: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },
 });

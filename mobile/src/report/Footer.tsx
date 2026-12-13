@@ -35,7 +35,7 @@ export function Levels({ levels, depth }: { levels: string[]; depth: number }) {
   );
 }
 
-export function FileButton({ title, path, testID, icon }: { title: string; path: string; testID: string; icon: "pdf" | "excel" }) {
+export function FileButton({ title, about, path, testID, icon }: { title: string; about?: string; path: string; testID: string; icon: "pdf" | "excel" }) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState<string | null>(null);
@@ -54,6 +54,11 @@ export function FileButton({ title, path, testID, icon }: { title: string; path:
         {busy ? <ActivityIndicator size="small" color={colors.teal} /> : <Icon size={15} color={colors.onSurface} />}
         <Txt v="label">{busy ? "Ban raha hai..." : title}</Txt>
       </Press>
+      {about ? (
+        <Txt v="caption" muted testID={`${testID}-about`}>
+          {about}
+        </Txt>
+      ) : null}
       {line ? (
         <Txt v="caption" testID={`${testID}-error`}>
           {line}

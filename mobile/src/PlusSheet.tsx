@@ -1,17 +1,32 @@
-import { useCallback } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect } from "react";
+import { ScrollView, StyleSheet } from "react-native";
 
-import type { Masters } from "@/src/pipeline";
+import { type MastersAnswer, ordered } from "@/src/masters/data";
 import { useLoad } from "@/src/shell";
 import { radius, space, useTheme } from "@/src/theme";
 import type { Target } from "@/src/ui/Glass";
+import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { Sheet } from "@/src/ui/Sheet";
 import { Txt } from "@/src/ui/Txt";
 
+// After a save from the "+" sheet the sheet opens again (REQ-194).
+let reopen: (() => void) | null = null;
+export const askPlus = () => reopen?.();
+export function usePlusAsk(open: () => void) {
+  useEffect(() => {
+    reopen = open;
+    return () => {
+      reopen = null;
+    };
+  }, [open]);
+}
+
 export function PlusSheet({ target, onClose }: { target: Target; onClose: () => void }) {
   const { colors } = useTheme();
-  const [masters, again] = useLoad<Masters>("/masters");
+  const router = useRouter();
+  const [masters, again] = useLoad<MastersAnswer>("/masters");
   const close = useCallback(() => onClose(), [onClose]);
   return (
     <Sheet title="Naya jodo" onClose={close} target={target} testID="plus-sheet">
@@ -20,14 +35,22 @@ export function PlusSheet({ target, onClose }: { target: Target; onClose: () => 
         {masters.kind === "line" ? <Problem testID="plus-sheet-error" line={masters.line} onAgain={again} /> : null}
         {masters.kind === "refused" ? <Problem testID="plus-sheet-error" line={masters.line} /> : null}
         {masters.kind === "ok"
-          ? masters.data.masters
+          ? ordered(masters.data)
               .filter((m) => m.can.add)
               .map((m) => (
-                <View key={m.key} testID={`plus-master-${m.key}`} style={[s.cell, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim, boxShadow: `0 0 10px ${colors.bubbleGlow}` }]}>
+                <Press
+                  key={m.key}
+                  testID={`plus-master-${m.key}`}
+                  onPress={() => {
+                    close();
+                    router.push(`/master/${m.key}/form?plus=1`);
+                  }}
+                  style={[s.cell, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim, boxShadow: `0 0 10px ${colors.bubbleGlow}` }]}
+                >
                   <Txt v="label" lines={2} style={s.center}>
                     {m.name}
                   </Txt>
-                </View>
+                </Press>
               ))
           : null}
       </ScrollView>

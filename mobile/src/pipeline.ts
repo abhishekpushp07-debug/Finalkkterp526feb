@@ -15,7 +15,21 @@ export type Catalog = { groups: Group[]; home: { key: string; name: string; repo
 export type CheckingCount = { total: number; types: { key: string; name: string; count: number }[] };
 
 export type Book = { key: string; title: string; sections: string[] };
-export type UniversalOptions = { company: string; books: Book[]; chapters: { key: string; title: string }[] };
+export type Chapter = { key: string; title: string; about: string; pages_of: string };
+export type BookState = Record<string, unknown> & { sections: string[]; order: string[] };
+export type SavedView = { id: string; name: string; state: BookState; saved_by?: string; saved_at?: string };
+export type MonthlyBook = { id: string; month: string; period: string; prepared: string };
+export type UniversalOptions = {
+  company: string;
+  books: Book[];
+  chapters: Chapter[];
+  compare: { key: string; label: string }[];
+  period: { from: string; to: string };
+  views: SavedView[];
+  monthly: { books: MonthlyBook[] };
+  pickers: Record<string, string>;
+  empty_state: BookState;
+};
 
 export type Master = { key: string; name: string; can: { add?: boolean } };
 export type Masters = { order: string[]; masters: Master[] };

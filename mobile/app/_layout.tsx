@@ -13,6 +13,9 @@ import { ErrorBoundary } from "@/src/components/error-boundary";
 import { DARSHAN } from "@/src/darshan";
 import { forgetFilters } from "@/src/filters/model";
 import { forgetViewed } from "@/src/stories/viewed";
+import { forgetBooks } from "@/src/books/book";
+import { forgetOutlines } from "@/src/books/job";
+import { forgetHeld } from "@/src/masters/held";
 import { closeSession, useSession } from "@/src/door";
 import { clearExports } from "@/src/report/files";
 import { fontFiles, loadTheme, useTheme } from "@/src/theme";
@@ -59,6 +62,9 @@ export default function RootLayout() {
     clearExports();
     forgetFilters();
     forgetViewed();
+    forgetBooks();
+    forgetOutlines();
+    forgetHeld();
   }, [session]);
   const ready = fontsReady && themeReady;
   useEffect(() => {

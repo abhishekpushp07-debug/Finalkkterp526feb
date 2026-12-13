@@ -1,0 +1,52 @@
+{
+  "summary": "Phase 6 Books, first test, mobile only (390x844, owner's PREVIEW server via EXPO_PUBLIC_API_BASE, no Live, no local backend). 13 journeys checked: JRN-92 to JRN-104. 12 pass. JRN-94 partly fails: the book-compare-missing line can never show. Custom comparison with only From is turned down inside the Filters panel, because POST /universal/estimate refuses it with 'Comparison needs a From and a To date'. So the maker never holds that state. Prepare still cannot send it, so REQ-161 holds in effect. With both dates, Apply works and the Prepare body has compare=custom and both dates (POST answered 429 by page.route, so no book was made). Exactly ONE new real book was made this run, by mistake: my script tapped Prepare after the panel refused, and the state had gone back to compare=none. That book has 1 site (Lock Test Site) and 3 chapters (status, summary, dues), so it is within the allowed limit. Its id was not recorded. No other books were made. Every 404/429/running answer used in testing came from page.route. The preview server answered 502 on /phone/open, then the ingress 404, for about 3 minutes in the middle of the run. It came back by itself and testing continued. No 403 Unlinked was seen.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "book/make.tsx Filters panel → Prepare guard", "issue": "book-compare-missing is unreachable. FilterPanel.onApply first sends POST /universal/estimate. The pipeline refuses compare=custom with one date, so the panel shows filter-panel-error-line 'This report could not be read: Comparison needs a From and a To date' and params are never set. The `custom` guard in make.tsx is dead code, and the 'This report could not be read:' prefix reads oddly on a book maker.", "testID": "book-compare-missing", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Book maker estimate card", "issues": ["Period wraps in the middle of a date: '2026-04-01 → 2026-' / '12-13'", "'1 sites' — singular/plural not handled for sites, parties and items"]},
+      {"screen": "Book outline (light mode)", "issues": ["PDF and Excel pills (book-file-pdf/xlsx) show almost no edge on the white card. They read as plain text in light mode, while dark mode shows clear pills."]},
+      {"screen": "Book progress", "issues": ["Header says 'Universal Report' while a monthly book is being made (meta is null until done). The monthly label would read better."]},
+      {"screen": "Book chapter (report renderer tiles)", "issues": ["Tile label 'Total expense excl suppl…' is cut off at 1 line (Phase 2 renderer, shown in book chapter Site pages)"]},
+      {"screen": "BookFile error line", "issues": ["book-file-<fmt>-error caption has no error (rose) colour, so it looks like normal text (code review; not triggered)"]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/b6_common.py", "/tmp/b6_a.py", "/tmp/b6_b.py", "/tmp/b6_c.py", "/tmp/b6_d.py", "/tmp/b6_e.py", "/tmp/b6_g.py", "/tmp/b6_h.py", "/tmp/b6_maker_dark.jpg", "/tmp/b6_progress_light.jpg", "/tmp/b6_progress_dark.jpg", "/tmp/b6_outline_dark.jpg", "/tmp/b6_chapter_dark.jpg", "/tmp/b6_page2_light.jpg"],
+  "action_items": [
+    "JRN-94/REQ-161: choose one path. (a) Let the panel apply compare=custom with one date when that is the only refusal, so the maker shows book-compare-missing and Prepare stays inert. Or (b) treat the panel refusal as the designed behaviour and remove the dead `custom` guard. Either way, drop the 'This report could not be read:' prefix for the book maker.",
+    "Estimate line: keep each date on one line (or show the period on its own line) and handle singular/plural (1 site).",
+    "Light mode: give the PDF/Excel pills on the book outline a visible border or background.",
+    "Optional: use the monthly label for the progress title of a monthly book. Use the rose colour for book-file error captions."
+  ],
+  "critical_code_review_comments": [
+    "make.tsx: `custom` (compare=custom without both dates) can never be true in practice, because onApply refuses before setParams. The book-compare-missing branch and the Prepare guard are dead code.",
+    "job.ts polling is correct: one request at a time, next ask 1.5 s after the answer; a 404/429 'line' ends the wait (only 1 GET seen after the 404).",
+    "BookFile: POST repeats every 2 s while running, then GET the file; the unmount guard is fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "92% (12/13 journeys; JRN-94 partial)"},
+  "journey_results": {
+    "JRN-92": "PASS. Finance tab → books-open → book-maker. 8 of 14 chapters on (status, insights, summary, budget, dues, register, definitions, checks). book-filters opens a panel with all 16 rows (Sites … Site cards). Estimate: 119 pages · 7 sites · 899 parties · 100 items · 2026-04-01 → 2026-12-13.",
+    "JRN-93": "PASS. Chapters turned off down to 3. 1 site picked (Lock Test Site) → Apply → POST /universal/estimate body = empty_state + site_ids [d4ba400d…] + sections [status, summary, dues] only. Estimate dropped to 33 pages · 1 site. book-order-toggle shows the -up/-down rows. status-down gives the order [summary, status, dues] and sends a new estimate with that order. book-order-usual resets and then hides.",
+    "JRN-94": "PARTIAL. With only From set, the panel refuses ('Comparison needs a From and a To date'), so book-compare-missing never shows (see ui_bugs). With both dates: Apply works and the Prepare POST body has compare=custom, compare_from=2025-04-01, compare_to=2025-11-30 (answered 429 by page.route, no book made).",
+    "JRN-95": "PASS. book-progress shows the liquid bar and the step text from the job. GET /universal/books/{id} gaps: 1.53 s, 1.51 s, 1.50 s, never faster. When done, the book-outline-<key> cards show. The running answers came from page.route on the monthly book; the real job of the accidental book went to done quickly.",
+    "JRN-96": "PASS. The monthly chip opens straight to its 14 outline cards. Site pages → book-pager. 'Chapter · 4 pages' → next 'Page 1 of 4' (Lock Test Site) → next 'Page 2 of 4' (S1 Site) → prev 'Page 1 of 4'. Requests: chapters/sites, then page?index=0, index=1, index=0.",
+    "JRN-97": "PASS on b8ec2462. PDF: label 'Ban raha hai...', POST, POST 2.12 s later, GET, then download Universal-Report-Step-One-Test-Co-2026-12-13.pdf. Excel: same pattern (gap 2.10 s), .xlsx downloaded. No error line.",
+    "JRN-98": "N/A. options.views is empty, and books-views is absent as expected.",
+    "JRN-99": "PASS (covered in JRN-96).",
+    "JRN-100": "PASS. 404 on GET → book-gone 'This book is no longer kept. Prepare it again.' with book-prepare-again (the book was 'made' this session through an intercepted POST). Polling stopped after the 404. Prepare again with an intercepted 429 → book-prepare-again-error 'Two books are being made'. On the maker, 429 → book-prepare-error with Try again. Prepare could be tapped again (2 POSTs). No crash.",
+    "JRN-101": "PASS. Dues & Advance (14 blocks / 22 rows), Bank Book (required gate → picked S4T19358 Bank → 17 blocks / 3 tables), Cash Day Book (16 blocks), Individual ledger (gate → party GST → 19 blocks), Loan & Interest (28 rows; scrolling sent ?after=<cursor> and grew to 36 rows), Audit (CA) (11 blocks / 1 table). No blank screens.",
+    "JRN-102": "PASS. All reports → 'Subcontract' → Subcontract Report → Ramesh hz24270 → block-b-2 'Subcontractor Statement PDF' with its about line below → GET /files/subcontract-statement/<id>?date_to=2026-12-13 → download Subcontractor_Statement_Ramesh_hz24270_start_to_2026-12-13.pdf, no error.",
+    "JRN-103": "PASS. Supervisor: options are refused and he has no other books, so books-section is absent entirely (no tabs, no books-open).",
+    "JRN-104": "PASS. Light and dark shots of the maker, progress, outline and a chapter/page. Readable, nothing clipped except the 1-line tile label noted under design issues."
+  },
+  "seed_data_creation": "One real Universal book was prepared by mistake (Finance, 1 site Lock Test Site, 3 chapters status/summary/dues, compare none); its id was not captured. PDF/XLSX of b8ec2462 were generated on the server and downloaded in the browser; no files were kept on the device.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /tmp/b6_*.py with exec(open(...).read(), globals()), then await run_x(page) (top-level await cannot be exec'd). Scroll Home chips into view with scrollIntoView({block:'center'}); otherwise a force-click lands on the tab bar (Payment). The preview server can go down briefly (502 on /phone/open, then the ingress 404 'page not found'); poll POST /phone/open until it answers 422 before signing in. To test book screens without making books: page.route POST /universal/books → 200 {id: b8ec…} (remembered as 'made') or 429.",
+  "rca_of_issue": "JRN-94: FilterPanel.apply → onApply in make.tsx sends POST /universal/estimate with the draft state. The pipeline answers with a refusal line for custom compare with one date, and onApply returns that line, so the panel stays open with the error and setParams never runs. params.compare therefore never becomes 'custom' with a missing date, and `custom` / book-compare-missing never render. Repro: maker → Filters → Comparison 'chosen dates' → set only Comparison From → Apply."
+}

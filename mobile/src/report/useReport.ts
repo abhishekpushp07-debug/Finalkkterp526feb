@@ -63,7 +63,17 @@ function grow(
   };
 }
 
-export function useReport(id: string, params: Params) {
+/** A Universal book chapter / page answers only the block words (title, tagline, blocks); the rest of the answer is empty. */
+const fill = (raw: Partial<ReportAnswer>, id: string): ReportAnswer => ({
+  ...raw,
+  report: raw.report ?? { id, name: raw.title ?? "", group: "", level_of: null },
+  applied: raw.applied ?? { filters: [], period: null, choices: {} },
+  levels: raw.levels ?? [],
+  blocks: raw.blocks ?? [],
+});
+
+/** `path` = the address read (default the report's own); a Universal book chapter or page passes its own. */
+export function useReport(id: string, params: Params, path = `/reports/${id}`) {
   const [held, setHeld] = useState<Held>({
     ask: "",
     state: { kind: "loading" },
@@ -92,7 +102,7 @@ export function useReport(id: string, params: Params) {
     }
     let live = true;
     const ask = want.split("#")[0];
-    void call<ReportAnswer>(`/reports/${id}${ask ? `?${ask}` : ""}`).then(
+    void call<ReportAnswer>(`${path}${ask ? `?${ask}` : ""}`).then(
       (a) => {
         if (!live || a.kind === "gone") return;
         if (a.kind === "quiet")
@@ -105,7 +115,7 @@ export function useReport(id: string, params: Params) {
           ask: want,
           state:
             a.kind === "ok"
-              ? { kind: "ok", answer: a.data, busy: false, paging: null }
+              ? { kind: "ok", answer: fill(a.data, id), busy: false, paging: null }
               : { kind: "line", line: a.line, again: a.again },
         });
       },
@@ -113,7 +123,7 @@ export function useReport(id: string, params: Params) {
     return () => {
       live = false;
     };
-  }, [id, want]);
+  }, [id, want, path]);
 
   const more = (at: number) => {
     if (state.kind !== "ok" || state.paging?.line === null) return;
@@ -123,7 +133,7 @@ export function useReport(id: string, params: Params) {
       s.kind === "ok" ? { ...s, paging: { at, line: null } } : s,
     );
     const ask = query({ ...params, ...(q ? { q } : {}), ...nextPage(page) });
-    void call<ReportAnswer>(`/reports/${id}?${ask}`).then((a) => {
+    void call<ReportAnswer>(`${path}?${ask}`).then((a) => {
       setState((s) => {
         if (s.kind !== "ok") return s;
         if (a.kind === "ok")

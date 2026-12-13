@@ -42,7 +42,9 @@ const RULES: Record<number, Rule> = {
   401: (detail) => (detail === "Unlinked" ? unlinked() : (closeSession(), GONE)),
   403: (detail) => (detail === "Unlinked" ? unlinked() : { kind: "line", line: detail, again: false }),
   423: () => "retry",
-  429: (_, res, address) => {
+  429: (detail, res, address) => {
+    // Prepare a Universal book: 429 = two books are already being made (pipeline §9.4): its line, and the owner may try again.
+    if (address === "/universal/books") return { kind: "line", line: detail || "Two books are being made. Try again in a moment.", again: true };
     waitUntil.set(address, Date.now() + Number(res.headers.get("Retry-After") ?? 60) * 1000);
     return { kind: "quiet" };
   },
@@ -57,7 +59,7 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const json = (res: Response) => res.json();
 
-type Extra = { headers?: Record<string, string>; timeout?: number };
+type Extra = { headers?: Record<string, string>; timeout?: number; method?: "PUT" | "DELETE" };
 
 export async function call<T>(path: string, body?: object, read: (res: Response) => Promise<unknown> = json, tries = 3, extra: Extra = {}): Promise<Answer<T>> {
   const address = path.split("?")[0];
@@ -68,7 +70,7 @@ export async function call<T>(path: string, body?: object, read: (res: Response)
   const timer = extra.timeout ? setTimeout(() => stop.abort(), extra.timeout) : undefined;
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body), cache: "no-store", signal: stop.signal });
+    res = await fetch(`${BASE}${path}`, { method: extra.method ?? (body ? "POST" : "GET"), headers, body: body && JSON.stringify(body), cache: "no-store", signal: stop.signal });
   } catch {
     return { kind: "line", line: "Internet nahi hai", again: true, dropped: true };
   } finally {
