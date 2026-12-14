@@ -40,7 +40,11 @@ Any company can come in from the app exactly like the website: sign in with the 
 15. Release check: auth calls go to https://sitepe.app in release, preview host only in dev
 16. Regression: Phase 1–10 saved checks (link-code path) still pass
 17. Live test on preview: sign in ST7301 Owner; new company (1); join ST7301 (1, then the owner rejects / stops it on the website via API); quick PIN; sign out; 401 / 451 intercepted
-18. Pending item for the website: in-app account deletion request (Google Play rule for apps that create accounts) — W-23
+18. Pending item for the website: in-app account deletion request (Google Play rule for apps that create accounts) — W-26 (W-23…W-25 are taken by Phase 11)
+
+## Look (after Phase 27)
+- Every new surface (Welcome sheet, its three tabs, forms, success card, Sign out confirm) is built only from the Phase 27 material in `src/ui/glass/` (Track, Lens, Pane, Silk, useLiquid) and the existing pills/toggles — no new one-off styles. The three tabs are a Segmented track with the travelling lens; Darshan stays clear behind the frosted sheet.
+- Text contrast ≥ 4.5:1 in Light and Dark (Phase 27 contrast pocket applies here too).
 
 ## Functional requirements
 - REQ-250 [event] When Darshan is held for 2 seconds with no remembered sign-in, the system shall open the Welcome sheet with Sign in, New company and Join company.

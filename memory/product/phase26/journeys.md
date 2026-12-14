@@ -6,10 +6,10 @@ Setup: Expo web preview, preview test website. Sign-ups at most: 1 new company, 
   steps: Fresh app (nothing remembered); hold Darshan 2 s.
   expected: Frosted Welcome sheet with liquid tabs Sign in · New company · Join company and a small "I have a link code" row.
 - id: JRN-261
-  steps: Sign in with ST7301 / 9111107301 / 4643.
+  steps: Sign in with the ST7301 Owner code + phone + preview PIN from /app/memory/test_credentials.md.
   expected: Home opens as Step1 Owner (same data as before); the website's login gave the token; the key store now holds only company code + phone (+ theme).
 - id: JRN-262
-  steps: Background > 2 min, come back, hold 2 s, type 4643.
+  steps: Background > 2 min, come back, hold 2 s, type the preview PIN.
   expected: Hidden 4-digit keypad (no sheet); the 4th digit opens Home.
 - id: JRN-263
   steps: On the quick keypad type a wrong PIN once (intercept the login with 401 — no real wrong PIN).

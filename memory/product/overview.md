@@ -71,7 +71,10 @@ Current release = Guide Phase 0 (all reports & books) + Guide Phase 1 (masters).
 10. Phase 10 — Hardening for real phones (slow 4G, stale-request cancel, token expiry mid-session, long sessions, hardware back, big lists) → F-3, F-26, F-28
 
 11–25. Verification programme (owner order): 240 reports one pocket each (11–20), company separation (21), roles (22), cross-report consistency (23), round trips (24), final (25) → `/app/memory/product/verify/programme.md`
-26. Phase 26 — Sign in like the website (Sign in · New company · Join company; quick PIN; brand file) — runs right after Phase 11 → `phase26/`
+26. Phase 26 — Sign in like the website (Sign in · New company · Join company; quick PIN; brand file) — runs right after Phase 27 → `phase26/`
+27. Phase 27 — Liquid Glass 2.0 (look + motion only, toggle-reference material app-wide, per-tab silk) → `phase27/`
+
+Status (14 Dec 2026): Phases 1–10 DONE + tested · Phase 11 DONE (24/24, 0 FAIL) · Phase 27 DONE, independent check 19/19 (iteration_7), contrast pocket 24 in build · Phase 26 next · then Phases 12–25.
 
 Roadmap after the owner Accepts Guide Phase 0 + 1 (each phase ≤ 25 pockets, written when it starts):
 11–12 Create foundation (13 entry forms, Jaanch → Save, save key, photos, Drafts) · 13–17 Guide Phase 2 Challan & Bill + stock · 18–22 Guide Phase 3 Payment · 23–27 Guide Phase 4 Wallet · 28–32 Guide Phase 5 P2 · 33–37 Guide Phase 6 Government · 38–43 Guide Phase 7 Contract (Labour contractor) + Work Programme · 44–48 Guide Phase 8 Salary · 49 Company / staff sign-up · 50 Play Store pack + launch hardening.
