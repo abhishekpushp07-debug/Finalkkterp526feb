@@ -265,7 +265,7 @@
    "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
   },
   {
-   "url": "/api/labour-register/subcontract-bills/billable?party_id=0014497b-9e84-4c8e-953e-fda146f37836&site_id=19d839b6-160b-4059-a39b-fbf5d0488528",
+   "url": "/api/labour-register/subcontract-bills/billable?party_id=construction-books-5--6d50sbnr&site_id=construction-books-5--6d50sbnr",
    "status_then": 400,
    "status_now": 400,
    "detail": "Contractor chuniye (supplier, staff aur lender register me nahi aate)",
@@ -643,7 +643,7 @@
    "why": "The capture fills every {id} with a sample of the same company; that record kind does not exist for it (no logo / certificate / source challan / fee entry)"
   },
   {
-   "url": "/api/labour-register/subcontract-bills/billable?party_id=041622e3-281b-4a34-9a27-5acb915dd865&site_id=776830be-c00a-43b3-818a-ddc1ecca3746",
+   "url": "/api/labour-register/subcontract-bills/billable?party_id=construction-books-5--6d50sbnr&site_id=construction-books-5--6d50sbnr",
    "status_then": 404,
    "status_now": 404,
    "detail": "Is site par is subcontractor ka koi Subcontract nahi",

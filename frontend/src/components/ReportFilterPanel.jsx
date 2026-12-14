@@ -26,7 +26,7 @@ import { todayIST } from '../utils/istDate';
  *   partyLabel:        string (default "Party")
  *
  *   -- Date range (optional) --
- *   showDate:          boolean (default true)
+ *   showDate:          boolean (default true); asOf: boolean — an "as on" report: only the To date (no From, no presets)
  *   dateFrom:          string (YYYY-MM-DD)
  *   dateTo:            string (YYYY-MM-DD)
  *   onDateFromChange:  (string) => void
@@ -80,7 +80,7 @@ export const ReportFilterPanel = ({
   partyLabel = 'Party',
   partyPlaceholder = 'All Parties',
   // Date
-  showDate = true,
+  showDate = true, asOf = false,
   dateFrom = '',
   dateTo = '',
   onDateFromChange,
@@ -183,7 +183,7 @@ export const ReportFilterPanel = ({
         {showDate && dateExpanded && (
           <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f1f5f9', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
             {/* Presets */}
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {!asOf && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {DATE_PRESETS.map(p => {
                 const preset = p.get();
                 const active = dateFrom === preset.from && dateTo === preset.to;
@@ -201,15 +201,15 @@ export const ReportFilterPanel = ({
                   </button>
                 );
               })}
-            </div>
+            </div>}
             {/* Custom date inputs */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>From</label>
+              {!asOf && <><label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>From</label>
               <input type="date" value={dateFrom}
                 onChange={e => onDateFromChange?.(e.target.value)}
                 data-testid="report-filter-from-date"
-                style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
-              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>To</label>
+                style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} /></>}
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }} data-testid="report-filter-to-label">{asOf ? 'As on' : 'To'}</label>
               <input type="date" value={dateTo}
                 onChange={e => onDateToChange?.(e.target.value)}
                 data-testid="report-filter-to-date"

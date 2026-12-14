@@ -1,59 +1,52 @@
-"""Unit coverage for WP movement math and stock/planned report invariants (in-memory only)."""
-
-from __future__ import annotations
-
+"""Unit coverage for WP stock/planned report invariants (in-memory only, current S1 contract; S4 movement math in test_wp_s4_movement_unit)."""
 import asyncio
-import sys
 
+import pytest
 
-if "/app/backend" not in sys.path:
-    sys.path.append("/app/backend")
-
+import wp_material_reports as wpm
+import wp_sources
 from routers import work_programme_reports as wp_reports
 
-
-def _run(coro):
-    return asyncio.run(coro)
-
-
-def test_s1_overexecution_does_not_create_phantom_extra_need(monkeypatch):
-    # Module: stock/planned report should clamp remaining need at zero
-    async def fake_get_wp_data(_cid, _sid):
-        return {
-            "stocks": [{"item_name": "Cement", "quantity": 10}],
-            "materials": [{"item_name": "Cement", "uom": "bag", "planned_qty": 30, "target_qty": 50}],
-            "executed": [{"item_name": "Cement", "executed_qty": 80}],
-            "stages": [],
-            "plans": [],
-            "achieved": [],
-        }
-
-    monkeypatch.setattr(wp_reports, "_get_wp_data", fake_get_wp_data)
-    out = _run(wp_reports.s1_stock_vs_planned(site_id="sid", user={"company_id": "cid"}))   # as_of came second (by-day pocket)
-    row = out["data"][0]
-    assert row["remaining_need"] == 0
-    assert row["short_excess"] == 10
-    assert row["days_cover"] is None
+USER = {"company_id": "cid"}
+CEMENT = {"site_id": "sid", "stage_id": "st1", "item_id": "cem", "item_name": "Cement", "uom": "bag"}
 
 
-def test_s1_multiple_stock_lots_sum_correctly(monkeypatch):
-    # Module: repeated inventory lots should aggregate correctly by item
-    async def fake_get_wp_data(_cid, _sid):
-        return {
-            "stocks": [
-                {"item_name": "Cement", "quantity": 30},
-                {"item_name": "Cement", "quantity": 27},
-            ],
-            "materials": [{"item_name": "Cement", "uom": "bag", "planned_qty": 50, "target_qty": 75}],
-            "executed": [{"item_name": "Cement", "executed_qty": 28}],
-            "stages": [],
-            "plans": [],
-            "achieved": [],
-        }
+def _wire(monkeypatch: pytest.MonkeyPatch, material: dict, done: float = 0, plan: dict | None = None, lots: tuple = (), txns: tuple = ()) -> None:
+    async def sites(_user: dict, _ids: object = None) -> tuple:
+        return [{"id": "sid", "name": "Site"}], {"sid": {"start_date": "2026-01-01", "total_months": 12}}, []
 
-    monkeypatch.setattr(wp_reports, "_get_wp_data", fake_get_wp_data)
-    out = _run(wp_reports.s1_stock_vs_planned(site_id="sid", user={"company_id": "cid"}))   # as_of came second (by-day pocket)
-    row = out["data"][0]
-    assert row["current_stock"] == 57
-    assert row["remaining_need"] == 47
-    assert row["short_excess"] == 10
+    async def wp(_cid: str, _ids: list) -> dict:
+        return {"default": {}, "plan": {"st1": plan or {}}, "stages": [{"id": "st1", "site_id": "sid", "stage_name": "Footing"}],
+                "materials": [{**CEMENT, **material}], "exec": {("st1", "cem"): {"executed_qty": done}}}
+
+    async def complete(coll: str, query: dict, *_a: object, **_k: object) -> list:
+        if coll == "inventory_stock":
+            return [{"site_id": "sid", "item_id": "cem", "item_name": "Cement", "quantity": q} for q in lots]
+        rng = query.get("txn_date") or {}
+        kept = [t for t in txns if any(all(k in t if v == {"$exists": True} else t.get(k) == v for k, v in c.items()) for c in query["$or"])]
+        return [t for t in kept if rng.get("$gte", "") <= t["txn_date"] <= rng.get("$lte", "9999")]
+
+    monkeypatch.setattr(wpm, "wp_sites", sites)
+    monkeypatch.setattr(wpm, "load_wp", wp)
+    monkeypatch.setattr(wp_sources, "complete", complete)
+
+
+def _s1(monkeypatch: pytest.MonkeyPatch, lots: tuple, target: float, done: float, planned: float) -> dict:
+    _wire(monkeypatch, {"planned_qty": planned, "target_qty": target}, done=done, lots=lots)
+    return asyncio.run(wp_reports.s1_stock_vs_planned(site_id="sid", as_of="2026-12-01", user=USER))["data"][0]
+
+
+def test_s1_overexecution_does_not_create_phantom_extra_need(monkeypatch: pytest.MonkeyPatch) -> None:
+    row = _s1(monkeypatch, (10,), target=50, done=80, planned=30)
+    assert row["remaining_qty"] == 0
+    assert row["on_hand"] == 10
+    assert row["gap_qty"] == 10
+    assert row["status"] == "enough"
+
+
+def test_s1_multiple_stock_lots_sum_correctly(monkeypatch: pytest.MonkeyPatch) -> None:
+    row = _s1(monkeypatch, (30, 27), target=75, done=28, planned=50)
+    assert row["on_hand"] == 57
+    assert row["remaining_qty"] == 47
+    assert row["gap_qty"] == 10
+    assert row["baseline_gap_qty"] == -18

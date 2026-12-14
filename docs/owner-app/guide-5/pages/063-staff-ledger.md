@@ -32,7 +32,7 @@ Ek staff ka salary haq, payment, advance aur baaki.
 
 ## 6. Example
 > Test company ST7301 · period report ka apna period · Staff: TEST P19 Staff 142113
-> Owner Home → 'Staff ledger' kholta hai (pipeline `GET /api/owner-app/v1/reports/staff-ledger`?staff=b45ecbc7-a0d0-4f35-9aef-d1e47390aba2).
+> Owner Home → 'Staff ledger' kholta hai (pipeline `GET /api/owner-app/v1/reports/staff-ledger`?staff=construction-books-5--6d50sbnr).
 > Screen par: Salary entitled = ₹1,05,000.00 · Paid (net) = ₹30,001.00 · Salary payable = ₹74,999.00 · Advance outstanding = ₹0.00 · Closing balance = ₹74,999.00 · Status = DUE
 > Table 'Entries (6)' ki pehli line: Date 2026-10-31, Ref 2026-10, Kya Salary 2026-10 entitlement, Site S1 Site, Debit (haq) ₹55,000.00
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).

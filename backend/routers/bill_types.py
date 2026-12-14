@@ -58,7 +58,6 @@ class BillTypeUpdate(BaseModel):
 @router.get("")
 async def list_bill_types(user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    await ensure_bill_type_defaults(cid)
     types = await db.bill_types.find(
         {"company_id": cid, "is_active": True},
         {"_id": 0}

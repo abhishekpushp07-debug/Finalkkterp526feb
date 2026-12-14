@@ -46,7 +46,6 @@ async def ensure_purposes(cid):
 
 
 async def list_purposes(cid):
-    await ensure_purposes(cid)
     return await db.bg_purposes.find({"company_id": cid, "status": "active"}, {"_id": 0}).sort([("sort_order", 1), ("name", 1)]).to_list(500)
 
 

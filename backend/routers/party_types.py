@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone
-import uuid, asyncio
+import uuid
 
 from deps import db, get_current_user, create_audit_log, require_permission
 
@@ -60,14 +60,8 @@ class PartyTypeUpdate(BaseModel):
 
 @router.get("")
 async def list_party_types(user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    from tax_office import ensure_tax_office
-    await ensure_tax_office(cid)   # owner plan 1E: the protected Tax Office type and its two offices
-    active = lambda: db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0}).sort("sort_order", 1).to_list(100)
-    count, types = await asyncio.gather(db.party_types.count_documents({"company_id": cid}), active())
-    if count == 0:
-        await ensure_defaults(cid)
-        types = await active()
+    """A plain read: the defaults and the Tax Office type are made at sign-up / the company's first save (company_masters)."""
+    types = await db.party_types.find({"company_id": user["company_id"], "is_active": True}, {"_id": 0}).sort("sort_order", 1).to_list(100)
     from party_models import with_model
     return {"party_types": [with_model(t) for t in types]}
 

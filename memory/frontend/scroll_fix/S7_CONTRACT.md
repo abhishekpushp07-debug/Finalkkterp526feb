@@ -20,7 +20,7 @@
 | D3 | 1920x800 | /daily-kharch | Heavy page 3 | sH>cH, scrollTo works |
 
 ## Environments
-- Preview domain: `https://kkt-construction-erp--0j3lwram.preview.emergentagent.com`
+- Preview domain: `https://construction-books-5--6d50sbnr.preview.emergentagent.com`
 - Debug mode: `?debugScroll=1` on all routes
 - Viewports: 375x667 (iPhone SE), 375x400 (keyboard sim), 360x800 (Android), 1920x800 (Desktop)
 

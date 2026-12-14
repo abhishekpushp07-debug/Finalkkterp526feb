@@ -15,7 +15,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://kkt-construction-erp--0j3lwram.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://construction-books-5--6d50sbnr.preview.emergentagent.com').rstrip('/')
 
 class TestKPIDrilldownAPI:
     """Tests for /api/simple-reports/kpi-drilldown endpoint"""

@@ -941,7 +941,7 @@
 "db_ms": 3,
 "collscans": []
 },
-"/api/employee-tracking/activity?day=2026-11-16&user_id=1bffb689-df9d-447e-a2f1-3b4a88bfcec1": {
+"/api/employee-tracking/activity?day=2026-11-16&user_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 7,
 "queries": 8,
@@ -951,7 +951,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/employee-tracking/checks?day=2026-11-16&user_id=1bffb689-df9d-447e-a2f1-3b4a88bfcec1": {
+"/api/employee-tracking/checks?day=2026-11-16&user_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 7,
 "queries": 8,
@@ -1001,7 +1001,7 @@
 "db_ms": 382,
 "collscans": []
 },
-"/api/employee-tracking/timeline?day=2026-11-16&user_id=1bffb689-df9d-447e-a2f1-3b4a88bfcec1": {
+"/api/employee-tracking/timeline?day=2026-11-16&user_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 5,
 "queries": 7,
@@ -1343,7 +1343,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/fd-bg/free-fds?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/fd-bg/free-fds?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 7,
 "queries": 8,
@@ -1723,7 +1723,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/inventory/fuel-stock-options?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/inventory/fuel-stock-options?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 5,
 "queries": 7,
@@ -2023,7 +2023,7 @@
 "db_ms": 3,
 "collscans": []
 },
-"/api/labour-register/month?month=2026-11&site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/labour-register/month?month=2026-11&site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 7,
 "queries": 7,
@@ -2033,7 +2033,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/labour-register/subcontract-bills/billable?party_id=0014497b-9e84-4c8e-953e-fda146f37836&site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/labour-register/subcontract-bills/billable?party_id=construction-books-5--6d50sbnr&site_id=construction-books-5--6d50sbnr": {
 "status": 400,
 "ms": 6,
 "queries": 7,
@@ -2043,7 +2043,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/labour-register/subcontracts?party_id=0014497b-9e84-4c8e-953e-fda146f37836": {
+"/api/labour-register/subcontracts?party_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 10,
 "queries": 11,
@@ -2053,7 +2053,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/labour-register/subcontracts/deal-ledgers?party_id=0014497b-9e84-4c8e-953e-fda146f37836": {
+"/api/labour-register/subcontracts/deal-ledgers?party_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 14,
 "queries": 18,
@@ -2063,7 +2063,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/labour-register/subcontracts/deals?party_id=0014497b-9e84-4c8e-953e-fda146f37836&site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/labour-register/subcontracts/deals?party_id=construction-books-5--6d50sbnr&site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 6,
 "queries": 7,
@@ -2653,7 +2653,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/masters/site-works?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/masters/site-works?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 7,
 "queries": 8,
@@ -2663,7 +2663,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/masters/site-works/in-use?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/masters/site-works/in-use?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 7,
 "queries": 8,
@@ -2703,7 +2703,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/masters/smart/last-rates?party_id=0014497b-9e84-4c8e-953e-fda146f37836": {
+"/api/masters/smart/last-rates?party_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 5,
 "queries": 6,
@@ -2723,7 +2723,7 @@
 "db_ms": 1,
 "collscans": []
 },
-"/api/masters/smart/rate?item_id=0063f34e-f984-482f-9c2c-faa3ba9069ee&supplier_id=0014497b-9e84-4c8e-953e-fda146f37836": {
+"/api/masters/smart/rate?item_id=construction-books-5--6d50sbnr&supplier_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 8,
 "queries": 10,
@@ -4045,7 +4045,7 @@
 "db_ms": 7,
 "collscans": []
 },
-"/api/reports/parties/transaction-summary?from_date=2026-04-01&party_id=0014497b-9e84-4c8e-953e-fda146f37836&to_date=2026-12-31": {
+"/api/reports/parties/transaction-summary?from_date=2026-04-01&party_id=construction-books-5--6d50sbnr&to_date=2026-12-31": {
 "status": 200,
 "ms": 13,
 "queries": 17,
@@ -5859,7 +5859,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/source-reports/bank-book?bank_account_id=04e5c6e0-70bf-49cf-8069-241a4c9c3f8c&from_date=2026-04-01&to_date=2026-12-31": {
+"/api/source-reports/bank-book?bank_account_id=construction-books-5--6d50sbnr&from_date=2026-04-01&to_date=2026-12-31": {
 "status": 200,
 "ms": 17,
 "queries": 37,
@@ -5899,7 +5899,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/source-reports/site-cost?from_date=2026-04-01&site_id=19d839b6-160b-4059-a39b-fbf5d0488528&to_date=2026-12-31": {
+"/api/source-reports/site-cost?from_date=2026-04-01&site_id=construction-books-5--6d50sbnr&to_date=2026-12-31": {
 "status": 200,
 "ms": 14,
 "queries": 9,
@@ -6271,7 +6271,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/work-programme/helpers/latest-rate?item_id=0063f34e-f984-482f-9c2c-faa3ba9069ee": {
+"/api/work-programme/helpers/latest-rate?item_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 11,
 "queries": 8,
@@ -6281,7 +6281,7 @@
 "db_ms": 3,
 "collscans": []
 },
-"/api/work-programme/helpers/site-achieved-suggestion?item_id=0063f34e-f984-482f-9c2c-faa3ba9069ee&site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/work-programme/helpers/site-achieved-suggestion?item_id=construction-books-5--6d50sbnr&site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 8,
 "queries": 8,
@@ -6291,7 +6291,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/work-programme/site-config?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/work-programme/site-config?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 6,
 "queries": 7,
@@ -6791,7 +6791,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/work-programme/stages?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/work-programme/stages?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 6,
 "queries": 7,
@@ -6841,7 +6841,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/wp-reports/R1-stage-stock-summary?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/wp-reports/R1-stage-stock-summary?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 11,
 "queries": 9,
@@ -6851,7 +6851,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/wp-reports/R2-stage-material-inflow?date_from=2026-04-01&date_to=2026-12-31&site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/wp-reports/R2-stage-material-inflow?date_from=2026-04-01&date_to=2026-12-31&site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 10,
 "queries": 9,
@@ -6861,7 +6861,7 @@
 "db_ms": 0,
 "collscans": []
 },
-"/api/wp-reports/R3-stage-consumption-vs-target?site_id=19d839b6-160b-4059-a39b-fbf5d0488528": {
+"/api/wp-reports/R3-stage-consumption-vs-target?site_id=construction-books-5--6d50sbnr": {
 "status": 200,
 "ms": 13,
 "queries": 12,

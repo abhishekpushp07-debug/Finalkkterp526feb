@@ -196,7 +196,7 @@
    "/api/storage/usage? n 139->163 sum 86281497.0->86293765.0",
    "/api/trip-register/entries?date_from=2026-04-01&date_to=2026-12-31 n 879->909 sum 1639038.0->1661100.0",
    "/api/universal-report/options? n 14->14 sum 783.0->794.0",
-   "/api/wp-reports/R1-stage-stock-summary?site_id=19d839b6-160b-4059-a39b-fbf5d0488528 n 495->495 sum 2886303.52->7892678.57"
+   "/api/wp-reports/R1-stage-stock-summary?site_id=construction-books-5--6d50sbnr n 495->495 sum 2886303.52->7892678.57"
   ],
   "status_changed": [],
   "leaks": [],
@@ -339,9 +339,9 @@
    "/api/site-inactive/overview? n 12->12 sum 8489.0->8496.0",
    "/api/site-inactive/<site_id:776830be-c00a-43b3-818a-ddc1ecca3746>/precheck? n 44->44 sum 145330.25->145353.25",
    "/api/site-transfers/available-stock/<site_id:776830be-c00a-43b3-818a-ddc1ecca3746>? n 4->7 sum 22812.25->22816.25",
-   "/api/source-reports/site-cost?from_date=2026-04-01&site_id=776830be-c00a-43b3-818a-ddc1ecca3746&to_date=2026-12-31 n 6->6 sum 106000.0->106001.0",
+   "/api/source-reports/site-cost?from_date=2026-04-01&site_id=construction-books-5--6d50sbnr&to_date=2026-12-31 n 6->6 sum 106000.0->106001.0",
    "/api/stock-count/site-stock/<site_id:776830be-c00a-43b3-818a-ddc1ecca3746>? n 2->4 sum 331.25->333.25",
-   "/api/wp-reports/R1-stage-stock-summary?site_id=776830be-c00a-43b3-818a-ddc1ecca3746 n 5->5 sum 24172.0->712.0",
+   "/api/wp-reports/R1-stage-stock-summary?site_id=construction-books-5--6d50sbnr n 5->5 sum 24172.0->712.0",
    "/api/wp-reports/party-purchases?date_from=2026-04-01&date_to=2026-12-31 n 19->19 sum 90600.0->90609.0",
    "/api/wp-reports/real-stock-status?date_from=2026-04-01&date_to=2026-12-31 n 19->19 sum 159110.25->159123.86"
   ],

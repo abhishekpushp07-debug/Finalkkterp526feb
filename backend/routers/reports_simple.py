@@ -463,12 +463,10 @@ async def company_detailed_analysis(
         return cached
 
     # ── All counted sites (inactive sites keep counting) ───────────────
-    # Speed: the sites, the active loans (they were read four separate times below) and the party-type defaults are asked together.
-    from routers.party_types import ensure_defaults
-    all_sites, active_loans_v2, _ = await asyncio.gather(
+    # Speed: the sites and the active loans (they were read four separate times below) are asked together.
+    all_sites, active_loans_v2 = await asyncio.gather(
         db.sites.find(counted_sites({"company_id": cid}), {"_id": 0}).to_list(500),
-        db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500),
-        ensure_defaults(cid))
+        db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500))
     target_sites = all_sites
     if sites_filter:
         target_sites = [s for s in all_sites if s["id"] in sites_filter]
@@ -1657,9 +1655,7 @@ async def total_party_dues(
     Type and grand totals keep dues and advance apart. date_from / date_to are accepted and not used (the card is as of today)."""
     import party_dues_card
     from dues_book import label_of
-    from routers.party_types import ensure_defaults
     cid = user["company_id"]
-    await ensure_defaults(cid)
     chosen = [t.strip() for t in (party_types or "").split(",") if t.strip()]
     view = await party_dues_card.view(user, sites or None, chosen or None)
     master = [p["code"] for p in await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)]

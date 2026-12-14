@@ -1,0 +1,60 @@
+"""A view never makes a company's system masters; sign-up and the company's first save do (R-BUG-470 + read-only GETs).
+In-process app on the throwaway MongoDB of scripts/scratch_mongo.sh (127.0.0.1:27018) only, never the preview or live database."""
+import os
+import sys
+import uuid
+
+import pytest
+
+SCRATCH = os.environ.get("SCRATCH_MONGO_URL", "mongodb://127.0.0.1:27018")
+assert SCRATCH.endswith(":27018"), "runs only on the throwaway database"
+os.environ["MONGO_URL"], os.environ["DB_NAME"] = SCRATCH, "scratch_view_masters"
+sys.path.insert(0, "/app/backend")
+os.chdir("/app/backend")
+import httpx  # noqa: E402
+
+import server  # noqa: E402
+from deps import raw_db  # noqa: E402
+
+MASTERS = ("party_types", "bill_types", "payment_types", "bg_purposes", "expense_categories", "checking_settings", "roles")
+VIEWS = ("/api/party-types", "/api/bill-types", "/api/payment-types", "/api/masters/bg-purposes", "/api/masters/expense-categories",
+         "/api/tax-office?head=gst", "/api/checking/pending?light=true", "/api/access-control/roles")
+
+
+async def counts(cid: str) -> dict[str, int]:
+    out = {k: await raw_db[k].count_documents({"company_id": cid}) for k in MASTERS}
+    out["tax_offices"] = await raw_db.parties.count_documents({"company_id": cid, "party_type": "tax_office"})
+    return out
+
+
+async def old_company() -> tuple[str, dict]:
+    """A company as the older ones are: an owner, none of the system masters made yet (written straight into the throwaway database)."""
+    from auth import create_access_token
+    cid, uid, now = str(uuid.uuid4()), str(uuid.uuid4()), "2026-11-01T00:00:00+00:00"
+    await raw_db.companies.insert_one({"id": cid, "name": "TEST old company", "code": f"TO{uuid.uuid4().hex[:4]}", "created_at": now})
+    await raw_db.users.insert_one({"id": uid, "company_id": cid, "phone": "9000000000", "name": "TEST old owner", "status": "approved",
+                                   "is_owner": True, "assigned_site_ids": [], "created_at": now})
+    return cid, {"Authorization": f"Bearer {create_access_token({'user_id': uid, 'company_id': cid, 'pv': 0})}"}
+
+
+@pytest.mark.asyncio
+async def test_view_never_makes_masters_first_save_does() -> None:
+    tag = uuid.uuid4().hex[:4]
+    digits = str(1000 + int(tag, 16) % 9000)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app, client=(f"10.9.{int(tag[:2], 16)}.{int(tag[2:], 16)}", 1)),
+                                 base_url="http://t", timeout=120) as c:
+        r = await c.post("/api/auth/signup/company", json={"company_name": f"Test View {tag}", "phone": f"98{digits}{digits}"[:10],
+                                                            "owner_name": "TEST owner", "owner_digits_4": digits, "pin": "4643", "confirm_pin": "4643"})
+        assert r.status_code == 200, r.text
+        head = {"Authorization": f"Bearer {r.json()['token']}"}
+        cid = (await raw_db.users.find_one({"id": r.json()["user"]["id"]}))["company_id"]
+        made = await counts(cid)
+        assert all(made.values()) and made["tax_offices"] == 2, f"sign-up makes every system master: {made}"
+        cid, head = await old_company()
+        for path in VIEWS:
+            assert (await c.get(path, headers=head)).status_code in (200, 403), path
+        assert not any((await counts(cid)).values()), f"a view made a master: {await counts(cid)}"
+        r = await c.post("/api/party-types", headers=head, json={"code": f"test_{tag}", "label": f"TEST type {tag}"})
+        assert r.status_code in (200, 201), r.text
+        again = await counts(cid)
+        assert all(again.values()) and again["tax_offices"] == 2, f"the first save makes them: {again}"

@@ -7,10 +7,10 @@ import io
 import json
 import sys
 import zipfile
-from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+import requests
 from dotenv import dotenv_values
 from openpyxl import load_workbook
 from pypdf import PdfReader
@@ -29,14 +29,14 @@ def _manifest() -> dict:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
-def _safe_json(resp):
+def _safe_json(resp: requests.Response) -> dict:
     try:
         return resp.json()
     except Exception:
         return {"raw": resp.text[:1000]}
 
 
-def _owner_and_sites():
+def _owner_and_sites() -> tuple:
     m = _manifest()
     code = m["company"]["company_code"]
     phone = m["company"]["owner_phone"]
@@ -61,61 +61,45 @@ def _xlsx_xml_text(content: bytes) -> str:
         )
 
 
-def _flatten_source_ids(rows: list[dict]) -> list[str]:
-    out: list[str] = []
-    for row in rows:
-        srcs = row.get("source_ids")
-        if isinstance(srcs, list):
-            out.extend([str(s) for s in srcs if s])
-    return sorted(set(out))
+def _compact(text: str) -> str:
+    return text.replace("\n", "").replace(" ", "")
+
+
+def _exports(owner: requests.Session, name: str, payload: dict) -> dict:
+    out = {}
+    for fmt in ("csv", "excel", "pdf"):
+        resp = owner.post(f"{BASE_URL}/api/export/report", json={"report_name": name, "data": payload, "format": fmt}, timeout=180)
+        assert resp.status_code == 200, f"{fmt}: {resp.text[:600]}"
+        out[fmt] = resp.content
+    return out
 
 
 @pytest.mark.full175
-def test_wp_actual_exports_keep_every_source_id_across_csv_xlsx_pdf():
-    # Module: universal export should preserve all WP source_ids in CSV/XLSX/PDF
+def test_wp_actual_exports_keep_every_row_across_csv_xlsx_pdf() -> None:
+    # Current S4/M3 rows carry no source_ids: each row's month and item must survive every export format.
     owner, site_a, _ = _owner_and_sites()
 
-    for report in ("S4-movement-variance", "M3-monthly-trend"):
+    for report, label in (("S4-movement-variance", "item_name"), ("M3-monthly-trend", "site")):
         r = owner.get(f"{BASE_URL}/api/wp-reports/{report}", params={"site_id": site_a}, timeout=180)
         assert r.status_code == 200, r.text[:800]
         payload = _safe_json(r)
         rows = payload.get("data") or []
-        assert isinstance(rows, list)
-        source_ids = _flatten_source_ids(rows)
-        assert source_ids, f"No source_ids found in {report} payload"
+        assert rows, f"{report}: FU1750 Site A has a dated programme, rows expected"
 
-        csv_resp = owner.post(
-            f"{BASE_URL}/api/export/report",
-            json={"report_name": f"FU1750-{report}", "data": payload, "format": "csv"},
-            timeout=180,
-        )
-        xlsx_resp = owner.post(
-            f"{BASE_URL}/api/export/report",
-            json={"report_name": f"FU1750-{report}", "data": payload, "format": "excel"},
-            timeout=180,
-        )
-        pdf_resp = owner.post(
-            f"{BASE_URL}/api/export/report",
-            json={"report_name": f"FU1750-{report}", "data": payload, "format": "pdf"},
-            timeout=180,
-        )
-        assert csv_resp.status_code == 200, csv_resp.text[:600]
-        assert xlsx_resp.status_code == 200, xlsx_resp.text[:600]
-        assert pdf_resp.status_code == 200, pdf_resp.text[:600]
-
-        csv_text = csv_resp.content.decode("utf-8-sig", errors="ignore")
-        xlsx_text = _xlsx_xml_text(xlsx_resp.content)
-        pdf_text = _pdf_text(pdf_resp.content)
-        pdf_compact = pdf_text.replace("\n", "").replace(" ", "")
-
-        for sid in source_ids:
-            assert sid in csv_text, f"{sid} missing from CSV export for {report}"
-            assert sid in xlsx_text, f"{sid} missing from XLSX export for {report}"
-            assert sid in pdf_compact, f"{sid} missing from PDF export for {report}"
+        files = _exports(owner, f"FU1750-{report}", payload)
+        texts = {"csv": files["csv"].decode("utf-8-sig", errors="ignore"), "excel": _xlsx_xml_text(files["excel"]),
+                 "pdf": _compact(_pdf_text(files["pdf"]))}
+        for row in rows:
+            for fmt, text in texts.items():
+                for value in (row["month"], row[label]):
+                    probe = _compact(value) if fmt == "pdf" else value
+                    assert probe in text, f"{value} missing from {fmt} export for {report}"
+        csv_rows = list(csv.reader(io.StringIO(texts["csv"])))
+        assert sum(1 for line in csv_rows if line and line[0] == rows[0]["site"]) >= len(rows)
 
 
 @pytest.mark.full175
-def test_universal_export_synthetic_gt50rows_gt10cols_no_truncation_and_formula_safe():
+def test_universal_export_synthetic_gt50rows_gt10cols_no_truncation_and_formula_safe() -> None:
     # Module: synthetic export stress (rows/columns/source_ids/formula safety) without real financial data
     owner, _, _ = _owner_and_sites()
 
@@ -213,85 +197,39 @@ def test_universal_export_synthetic_gt50rows_gt10cols_no_truncation_and_formula_
 
 
 @pytest.mark.full175
-def test_wp_monthly_filters_values_pre_return_window_and_siteb_empty_window():
-    # Module: monthly date filters must reflect source txn dates and preserve month basis behavior
+def test_wp_monthly_filters_keep_month_window_and_siteb_empty_window() -> None:
+    # Month window = only the selected programme months; S4 use math (issue − linked return) is unit-tested in iter182.
     owner, site_a, site_b = _owner_and_sites()
 
-    s4_march = owner.get(
-        f"{BASE_URL}/api/wp-reports/S4-movement-variance",
-        params={"site_id": site_a, "date_from": "2026-03-01", "date_to": "2026-03-31"},
-        timeout=180,
-    )
-    s4_may = owner.get(
-        f"{BASE_URL}/api/wp-reports/S4-movement-variance",
-        params={"site_id": site_a, "date_from": "2026-05-01", "date_to": "2026-05-31"},
-        timeout=180,
-    )
-    assert s4_march.status_code == 200, s4_march.text[:700]
-    assert s4_may.status_code == 200, s4_may.text[:700]
-    march_rows = (_safe_json(s4_march).get("data") or [])
-    may_rows = (_safe_json(s4_may).get("data") or [])
-    m3 = next((r for r in march_rows if int(r.get("month", -1)) == 3), None)
-    m5 = next((r for r in may_rows if int(r.get("month", -1)) == 5), None)
-    assert m3 is not None
-    assert m5 is not None
-    assert round(float(m3.get("actual_consumption", 0)), 2) == 250.0
-    assert round(float(m5.get("actual_consumption", 0)), 2) == 30.0
+    def s4(site: str, date_from: str, date_to: str) -> dict:
+        r = owner.get(f"{BASE_URL}/api/wp-reports/S4-movement-variance",
+                      params={"site_id": site, "date_from": date_from, "date_to": date_to}, timeout=180)
+        assert r.status_code == 200, r.text[:700]
+        return _safe_json(r)
 
-    tx = owner.get(
-        f"{BASE_URL}/api/detailed-reports/inventory-transactions",
-        params={
-            "sites": site_a,
-            "txn_types": "consumption,issue,return_in",
-            "date_from": "2026-03-01",
-            "date_to": "2026-03-31",
-            "page": 1,
-            "limit": 200,
-        },
-        timeout=180,
-    )
-    assert tx.status_code == 200, tx.text[:700]
-    cards = (_safe_json(tx).get("cards") or [])
-    issue = next((c for c in cards if c.get("txn_type") in ("consumption", "issue") and round(float(c.get("total_amount", 0)), 2) == 300.0), None)
-    ret = None
-    if issue:
-        ret = next((c for c in cards if c.get("txn_type") == "return_in" and c.get("source_consumption_id") == issue.get("id")), None)
-    assert issue is not None, f"March issue txn worth 300 missing: {cards[:3]}"
-    assert ret is not None, f"Linked return txn missing for issue={issue.get('id')}"
+    for month, last in (("2026-03", "31"), ("2026-05", "31")):
+        payload = s4(site_a, f"{month}-01", f"{month}-{last}")
+        assert payload["data"], f"{month}: Site A programme target rows expected"
+        assert {r["month"] for r in payload["data"]} == {month}
+        assert [(m["month"], m["coverage"]) for m in payload["sections"]["months"]] == [(month, "full month")]
+        assert payload["sections"]["months"][0]["target_value"] == round(sum(r["target_value"] for r in payload["data"]), 2)
 
-    ret_date = date.fromisoformat(ret["txn_date"])
-    pre_return_to = (ret_date - timedelta(days=1)).isoformat()
-    s4_pre = owner.get(
-        f"{BASE_URL}/api/wp-reports/S4-movement-variance",
-        params={"site_id": site_a, "date_from": issue["txn_date"], "date_to": pre_return_to},
-        timeout=180,
-    )
-    assert s4_pre.status_code == 200, s4_pre.text[:700]
-    pre_rows = (_safe_json(s4_pre).get("data") or [])
-    pre_m3 = next((r for r in pre_rows if int(r.get("month", -1)) == 3), None)
-    assert pre_m3 is not None
-    assert round(float(pre_m3.get("actual_consumption", 0)), 2) == 300.0
+    part = s4(site_a, "2026-03-05", "2026-03-19")
+    assert [(m["month"], m["coverage"]) for m in part["sections"]["months"]] == [("2026-03", "part month")]
 
-    s4_siteb = owner.get(
-        f"{BASE_URL}/api/wp-reports/S4-movement-variance",
-        params={"site_id": site_b, "date_from": "2026-03-01", "date_to": "2026-03-31"},
-        timeout=180,
-    )
-    assert s4_siteb.status_code == 200, s4_siteb.text[:700]
-    siteb_payload = _safe_json(s4_siteb)
-    assert isinstance(siteb_payload.get("data"), list)
-    assert len(siteb_payload.get("data")) == 0
+    siteb_payload = s4(site_b, "2026-03-01", "2026-03-31")
+    assert siteb_payload.get("data") == []
 
 
 @pytest.mark.full175
-def test_wp_scope_guards_remain_for_restricted_and_readonly_actors():
+def test_wp_scope_guards_remain_for_restricted_and_readonly_actors() -> None:
     # Module: site-scope and readonly mutation denial with real actors
     owner, site_a, site_b = _owner_and_sites()
 
     site_a_viewer = login_session("FU1750", "9017532602")
     site_b_viewer = login_session("FU1750", "9017532603")
     read_only = login_session("FU1750", "9017532604")
-    tenant_b = login_session("XX0000", "1")
+    tenant_b = login_session("JO2026", "9000000201")   # XX0000 was removed in the 2026-11-14 cleanup
 
     pos_a = site_a_viewer.get(f"{BASE_URL}/api/wp-reports/S1-stock-vs-planned", params={"site_id": site_a}, timeout=120)
     neg_a = site_a_viewer.get(f"{BASE_URL}/api/wp-reports/S1-stock-vs-planned", params={"site_id": site_b}, timeout=120)

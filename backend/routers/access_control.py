@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, ConfigDict
 from deps import db, raw_db, get_current_user, auth_cache_invalidate
 from access_control.catalog import CATALOG, POLICIES
-from access_control.service import load_access, validate_keys, ensure_roles, require_super
+from access_control.service import load_access, validate_keys, require_super
 
 router = APIRouter(prefix="/api/access-control", tags=["Access Control"])
 
@@ -118,7 +118,6 @@ async def save_access(user_id: str, request: AccessSave, user=Depends(admin)):
 
 @router.get("/roles", response_model=DataResponse)
 async def roles(user=Depends(admin)):
-    await ensure_roles(raw_db, user["company_id"])
     rows = await db.roles.find({"company_id": user["company_id"]}, {"_id": 0}).sort("name", 1).limit(501).to_list(501)
     if len(rows) > 500: raise HTTPException(409, "Role catalogue exceeds500; archive unused roles")
     grants = await db.role_has_permissions.find({"company_id": user["company_id"]}, {"_id": 0}).limit(501).to_list(501)

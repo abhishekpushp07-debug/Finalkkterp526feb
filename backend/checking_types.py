@@ -99,16 +99,17 @@ def sites_of(user):
 NEW_COMPANY_FROM = "2026-12-10"
 
 
-async def go_live(company_id):
-    """The moment the new types reached Checking for this company; stamped once, on first use."""
+async def go_live(company_id: str, stamp: bool = False) -> str:
+    """The moment the new types reached Checking for this company; stamped once by its first save (R-BUG-470: a view only reads it)."""
     now = datetime.now(timezone.utc).isoformat()
-    # Already stamped (every use after the first): one plain read. The stamping write below runs only when no row exists yet.
     known = await db.checking_settings.find_one({"company_id": company_id}, {"_id": 0, "new_types_from": 1})
     if known is not None:
         return known.get("new_types_from") or now
     born = ((await db.companies.find_one({"id": company_id}, {"_id": 0, "created_at": 1})) or {}).get("created_at") or ""
     born = born.isoformat() if hasattr(born, "isoformat") else str(born)
     start = born if NEW_COMPANY_FROM <= born < now else now   # R-BUG-226: a company that joins now has no legacy: its first entries wait for Checking
+    if not stamp:
+        return start
     row = await db.checking_settings.find_one_and_update({"company_id": company_id}, {"$setOnInsert": {"company_id": company_id, "new_types_from": start}},
                                                          upsert=True, return_document=True, projection={"_id": 0})
     return (row or {}).get("new_types_from") or now
@@ -166,7 +167,6 @@ async def decorate(company_id, kind, docs):
 
     async def none():
         return []
-    # The two name lists do not depend on each other: read together.
     site_rows, user_rows = await asyncio.gather(
         db.sites.find({"company_id": company_id, "id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000) if site_ids else none(),
         db.users.find({"id": {"$in": user_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000) if user_ids else none())

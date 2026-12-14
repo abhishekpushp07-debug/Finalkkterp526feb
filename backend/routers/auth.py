@@ -4,7 +4,6 @@ from pydantic import BaseModel
 from pymongo.errors import DuplicateKeyError
 from typing import List, Optional
 from datetime import datetime, timezone
-from collections import defaultdict
 import uuid, random, time, logging, re, os
 logger = logging.getLogger("erp")
 
@@ -154,8 +153,9 @@ async def signup_company(request: CompanySignupRequest, req: Request):
             "id": str(uuid.uuid4()), "company_id": company["id"],
             "code": pt_code, "name": pt_name, "is_active": True, "created_at": now_ts
         })
-    token = create_access_token({"user_id": user["id"], "company_id": company["id"],
-                                 "pv": await user_pin.create(user, request.pin, request.confirm_pin)})
+    from company_masters import ready
+    await ready(company["id"])   # party / bill / payment types, Tax Office, BG purposes, Kharch heads: a view never makes them
+    token = create_access_token({"user_id": user["id"], "company_id": company["id"], "pv": await user_pin.create(user, request.pin, request.confirm_pin)})
     return {"message": "Company created successfully", "company_code": code, "token": token, "user": {"id": user["id"], "name": user["name"], "phone": user["phone"], "is_owner": True}}
 
 

@@ -25,7 +25,7 @@ def write(name: str, body: dict) -> None:
 def samples() -> None:
     write("create-only.bill.bill_types", probe.get("ST7301", f"{DOOR}/create/bill/options/bill_types", CO).json())
     write("create-only.p2-receipt.deals", probe.get("ST7301", f"{DOOR}/create/p2-receipt/options/deals", CO).json())
-    write("create-only.govt-receipt.site_gst", probe.get("ST7301", f"{DOOR}/create/govt-receipt/options/site_gst?site_id=e8ec7440-5346-496d-a6f7-c0041f8aebd3", CO).json())
+    write("create-only.govt-receipt.site_gst", probe.get("ST7301", f"{DOOR}/create/govt-receipt/options/site_gst?site_id=construction-books-5--6d50sbnr", CO).json())
     write("photos.create-only", probe.get("ST7301", f"{DOOR}/photos/challan/{CHALLAN}", CO).json())
     write("photos.owner", probe.get("ST7301", f"{DOOR}/photos/challan/{CHALLAN}").json())
     listing = probe.get("WA2606", f"{DOOR}/checking?status=unchecked&limit=3").json()

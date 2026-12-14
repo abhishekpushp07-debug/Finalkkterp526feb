@@ -1,6 +1,6 @@
 async def run_test(page, output_dir, page_url):
     try:
-        base_url = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
+        base_url = "https://construction-books-5--6d50sbnr.preview.emergentagent.com"
 
         async def login_owner():
             print("Step 1: Login with existing owner")

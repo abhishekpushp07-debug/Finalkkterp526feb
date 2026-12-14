@@ -31,7 +31,7 @@ async def one(reader: Reader, user: dict, report_id: str, query: dict | None = N
         section = await run(report_id, (query or {}) if takes else {}) if not spec.get("child_of") else None
         out["opens"] = True
         out["checks"] = [c for c in await (test(run, reader, query or {}) if takes else test(run, reader)) if c] if test else []
-        out["checks"] += await deeper(run, reader, section)
+        out["checks"] += [c for link in first_levels(section) for c in await level(run, reader, link)]   # R-BUG-318: the next level is checked too
         # R-BUG-318: nothing compared is never "OK" (a deeper level that only opened is not a comparison; 0 = 0 everywhere = nothing to compare)
         compared = [c for c in out["checks"] if not c.get("opens_only")]
         out["nothing_to_compare"] = not any(something(c.get("left")) or something(c.get("right")) for c in compared)
@@ -47,11 +47,7 @@ async def one(reader: Reader, user: dict, report_id: str, query: dict | None = N
 
 def something(value: object) -> bool:
     """A figure that is really there: not empty, not 0."""
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, (int, float)):
-        return abs(value) >= 0.005
-    return value not in (None, "", [], {})
+    return value if isinstance(value, bool) else abs(value) >= 0.005 if isinstance(value, (int, float)) else value not in (None, "", [], {})
 
 
 DEEPER, SPREAD = 3, 6   # up to 3 different deeper reports, up to 6 rows in all, so a check stays quick
@@ -69,15 +65,8 @@ def first_levels(section: dict | None) -> list[dict]:
     return [rows[i] for i in range(3) for rows in spread if i < len(rows)][:SPREAD]
 
 
-async def deeper(run: Callable, reader: Reader, section: dict | None) -> list:
-    """R-BUG-318: each different deeper report (up to 3) opens with its rows' filters and runs its own check (a level closed to this person is left out)."""
-    out = []
-    for link in first_levels(section):
-        out += await level(run, reader, link)
-    return out
-
-
 async def level(run: Callable, reader: Reader, link: dict) -> list:
+    """A deeper report opens with its row's filters and runs its own check (a level closed to this person is left out)."""
     child = registry.REPORTS[link["report"]]
     test = registry.CHECKS.get(link["report"])
     try:
@@ -88,21 +77,14 @@ async def level(run: Callable, reader: Reader, link: dict) -> list:
     except HTTPException as error:
         if error.status_code in (401, 423):
             raise
-        if error.status_code == 403:
-            return []
-        return [{"name": f"Next level opens: {child['name']}", "ok": False, "left": str(error.detail)[:200], "right": "opens", "note": ""}]
+        return [] if error.status_code == 403 else [{"name": f"Next level opens: {child['name']}", "ok": False, "left": str(error.detail)[:200], "right": "opens", "note": ""}]
 
 
 async def sample(reader: Reader, spec: dict) -> dict[str, str] | None:
-    """The first active name of each list the report needs (None: a list is empty or closed to this person)."""
+    """The first active name of each list the report needs (None: a list is empty; a list that is closed or broken raises)."""
     picks = {}
     for f in (f for f in spec["filters"] if f.get("required") or EITHER.get(spec["id"]) == f["key"]):
-        try:
-            items = (await lists.read(reader, f["list"], {"limit": "50"}))["items"]
-        except HTTPException as error:
-            if error.status_code in (401, 423):
-                raise
-            items = []
+        items = (await lists.read(reader, f["list"], {"limit": "50"}))["items"]
         if not items:
             return None
         picks[f["key"]] = next((i for i in items if not i.get("inactive")), items[0])["id"]
@@ -116,7 +98,12 @@ async def every(reader: Reader, user: dict) -> dict:
     async def checked(report_id: str) -> dict:
         async with gate:
             row = await one(reader, user, report_id)
-            picks = await sample(reader, registry.REPORTS[report_id]) if row["error"] else {}   # refuses without a pick: checked with a sample pick
+            try:
+                picks = await sample(reader, registry.REPORTS[report_id]) if row["error"] else {}   # refuses without a pick: checked with a sample pick
+            except HTTPException as error:   # a pick list closed to this person: nothing to pick; R-BUG-466: a broken one fails the check
+                if error.status_code in (401, 423):
+                    raise
+                return {**row, "nothing_to_pick": True} if error.status_code == 403 else {**row, "error": f"{row['error']} · pick list: {error.detail}"}
             if picks:
                 return {**await one(reader, user, report_id, picks), "picked": picks}
             return {**row, "nothing_to_pick": True} if picks is None else row

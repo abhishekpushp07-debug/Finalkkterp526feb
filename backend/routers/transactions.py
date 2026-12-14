@@ -1304,12 +1304,12 @@ async def _pending_module_entries(user, company_id, modules_to_check, search="",
 async def checking_entry_detail(module: str, entry_id: str, user: dict = Depends(require_permission("checking_view"))):
     """Full saved detail of an entry for the checker's window: a checker reads what he checks, under the checking right and his site limit."""
     import checking_types
-    classic = {"challans": get_challan, "bills": get_bill, "payments": get_payment, "expenses": get_expense, "govt_receipts": get_govt_receipt}
-    if module in classic:
-        return await classic[module](entry_id, user)
-    if module == "salary_slips":   # the slip's lines, net and haazri, under the slip's own site rule
-        from routers.salary_v2 import get_slip
-        return await get_slip(entry_id, user)
+    from routers.salary_v2 import get_slip   # the slip's lines, net and haazri; the advance's saved values: each under its own site rule
+    from staff_advance_reads import checking_view
+    readers = {"challans": get_challan, "bills": get_bill, "payments": get_payment, "expenses": get_expense, "govt_receipts": get_govt_receipt,
+               "salary_slips": get_slip, "staff_advances": checking_view}
+    if module in readers:
+        return await readers[module](entry_id, user)
     if module not in checking_types.TYPES:
         raise HTTPException(status_code=400, detail="Invalid module")
     return await checking_types.detail(user, module, entry_id)

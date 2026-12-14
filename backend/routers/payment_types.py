@@ -28,9 +28,12 @@ async def list_payment_types(include_inactive: bool = False, user: dict = Depend
     query = {"company_id": user["company_id"]}
     if not include_inactive:
         query["$or"] = [{"is_active": True}, {"is_active": {"$exists": False}}]
-    types = await db.payment_types.find(query, {"_id": 0}).to_list(200)
-    # FIX B030: Auto-seed defaults if no payment types exist
-    if not types:
+    return {"payment_types": await db.payment_types.find(query, {"_id": 0}).to_list(200)}
+
+
+async def ensure_payment_types(cid: str) -> None:
+    """FIX B030 defaults when a company has no payment type, and Tax Payment once (owner plan 1E.3); made by company_masters, never by a view."""
+    if not await db.payment_types.find_one({"company_id": cid}, {"_id": 1}):
         defaults = [
             {"code": "supplier_payment", "name": "Supplier Payment", "applicable_party_types": ["supplier"], "is_system": True},
             {"code": "subcontractor_payment", "name": "Subcontractor Payment", "applicable_party_types": ["subcontractor"], "is_system": True},
@@ -42,23 +45,19 @@ async def list_payment_types(include_inactive: bool = False, user: dict = Depend
             {"code": "govt_fee", "name": "Government Fee", "applicable_party_types": ["government"], "is_system": True},
         ]
         for d in defaults:
-            d.update({"id": str(uuid.uuid4()), "company_id": user["company_id"], "is_active": True, "description": "", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()})
+            d.update({"id": str(uuid.uuid4()), "company_id": cid, "is_active": True, "description": "", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()})
         await db.payment_types.insert_many(defaults)
-        types = [{k: v for k, v in d.items() if k != "_id"} for d in defaults]
-    if not any(t.get("code") == "tax_payment" for t in types) and (include_inactive or not await db.payment_types.find_one({"company_id": user["company_id"], "code": "tax_payment"}, {"_id": 1})):
-        # owner plan 1E.3: Tax payment to the Income Tax (TDS) / GST office, made once per company
+    if not await db.payment_types.find_one({"company_id": cid, "code": "tax_payment"}, {"_id": 1}):
         from tax_office import ensure_tax_office
-        await ensure_tax_office(user["company_id"])
+        await ensure_tax_office(cid)
         now = datetime.now(timezone.utc).isoformat()
-        tax_type = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "code": "tax_payment", "name": "Tax Payment", "applicable_party_types": ["tax_office"],
+        tax_type = {"id": str(uuid.uuid4()), "company_id": cid, "code": "tax_payment", "name": "Tax Payment", "applicable_party_types": ["tax_office"],
                     "is_system": True, "is_active": True, "description": "Income Tax / GST: bank, challan / UTR, period", "created_at": now, "updated_at": now}
         try:
             await db.payment_types.insert_one(tax_type)
         except Exception as error:   # made a moment ago by another request
             if "E11000" not in str(error):
                 raise
-        types.append({k: v for k, v in tax_type.items() if k != "_id"})
-    return {"payment_types": types}
 
 
 @router.post("")

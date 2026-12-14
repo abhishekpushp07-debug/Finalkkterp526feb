@@ -83,14 +83,8 @@ async def checking(ask):
     view = ask["view"]
     rows = sorted(listed, key=lambda e: e.get("created_at") or "")   # the oldest waiting entry first
     rows = [e for e in rows if e.get("checked_status") == ("flagged" if view == "flagged" else "unchecked")]
-    if ask["sites"]:
-        rows = [e for e in rows if (e.get("_site_id") or e.get("site_id")) in ask["sites"]]
-    if word:
-        rows = [e for e in rows if found(e, word.lower())]
-    if ask["date_from"]:
-        rows = [e for e in rows if dated(e) >= ask["date_from"]]
-    if ask["date_to"]:
-        rows = [e for e in rows if dated(e) <= ask["date_to"]]
+    rows = [e for e in rows if (not ask["sites"] or (e.get("_site_id") or e.get("site_id")) in ask["sites"]) and (not word or found(e, word.lower()))
+            and (not ask["date_from"] or dated(e) >= ask["date_from"]) and (not ask["date_to"] or dated(e) <= ask["date_to"])]
     shown, page = ask.rows([line(e) for e in rows])
     carry = {k: v for k, v in ask.carry().items() if k not in ("view", "module", "q")}
     pending, flagged = sum(1 for e in entries if e.get("checked_status") == "unchecked"), sum(1 for e in entries if e.get("checked_status") == "flagged")

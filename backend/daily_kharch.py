@@ -65,7 +65,6 @@ def shaped(c):
 
 
 async def list_categories(cid, scope=None, include_inactive=False):
-    await ensure_defaults(cid)
     query = {"company_id": cid, **({} if include_inactive else {"status": "active"})}
     rows = [shaped(c) for c in await db.expense_categories.find(query, {"_id": 0}).sort("name", 1).to_list(500)]
     return [c for c in rows if not scope or c[SCOPES[scope]]]

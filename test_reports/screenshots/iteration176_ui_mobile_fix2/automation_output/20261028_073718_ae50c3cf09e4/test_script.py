@@ -1,6 +1,6 @@
 async def run_test(page, output_dir, page_url):
     try:
-        base_url = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
+        base_url = "https://construction-books-5--6d50sbnr.preview.emergentagent.com"
         await page.set_viewport_size({"width": 390, "height": 844})
         if await page.locator('[data-testid="login-company-code"]').count() > 0:
             await page.fill('[data-testid="login-company-code"]', 'IT5105')

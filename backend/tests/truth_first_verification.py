@@ -22,7 +22,7 @@ Salary: 2 slips, net=83462.5, paid=20580
 """
 import requests, json, sys
 
-API = "https://kkt-construction-erp--0j3lwram.preview.emergentagent.com"
+API = "https://construction-books-5--6d50sbnr.preview.emergentagent.com"
 TOKEN = requests.post(f"{API}/api/auth/login", json={"company_code":"5524","phone":"7004186276"}).json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}
 P=0; F=0; BUGS=[]

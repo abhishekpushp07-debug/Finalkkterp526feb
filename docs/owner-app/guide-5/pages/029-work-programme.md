@@ -31,7 +31,7 @@ Kaam samay par chal raha hai ya nahi.
 
 ## 6. Example
 > Test company ST7301 · period report ka apna period · Site: Lock Test Site
-> Owner Home → 'Work Programme' kholta hai (pipeline `GET /api/owner-app/v1/reports/work-programme`?site=d4ba400d-26f2-4eac-9137-0e13b9629c50).
+> Owner Home → 'Work Programme' kholta hai (pipeline `GET /api/owner-app/v1/reports/work-programme`?site=construction-books-5--6d50sbnr).
 > Screen par: Stages = 1 · Completed = 0 · In progress = 0 · Not started = 1 · Plan till now = 0.0 · Achieved till now = 0.0
 > Table 'Stages (1)' ki pehli line: # 0, Stage Unstaged, Plan start —, Plan end —, Plan till now % 0
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).

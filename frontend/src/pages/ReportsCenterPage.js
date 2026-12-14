@@ -217,7 +217,7 @@ const ReportsCenterPage = () => {
       } else if (report.party_optional && partyId) params.party_id = partyId;
       if (filters.period && !filters.from_date && !filters.to_date) params.period = filters.period;
       if (filters.site_id && filters.site_id !== 'all') params.site_id = filters.site_id;
-      if (filters.from_date) params.from_date = filters.from_date;
+      if (filters.from_date && !report.as_of) params.from_date = filters.from_date;  // R-BUG-469: an "as on" report reads the To date only
       if (filters.to_date) params.to_date = filters.to_date;
       const res = await api.get(`/api/reports${endpoint}`, { params });
       setReportData(res.data);
@@ -316,7 +316,7 @@ const ReportsCenterPage = () => {
           selectedParty={partyId}
           onPartyChange={setPartyId}
           partyLabel="Party / Supplier"
-          showDate={true}
+          showDate={true} asOf={Boolean(activeReport.as_of)}
           dateFrom={filters.from_date}
           dateTo={filters.to_date}
           onDateFromChange={v => setFilters(f => ({ ...f, from_date: v }))}
@@ -324,7 +324,7 @@ const ReportsCenterPage = () => {
           onApply={() => loadReport(activeReport)}
           palette={PALETTE[0]}
           testId="reports-center-filter-panel"
-          extraFilters={
+          extraFilters={!activeReport.as_of && (
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>{filters.from_date || filters.to_date ? 'Period (dates set)' : 'Period'}</label>
               <Select value={filters.from_date || filters.to_date ? 'custom' : filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))} disabled={Boolean(filters.from_date || filters.to_date)}>
@@ -340,7 +340,7 @@ const ReportsCenterPage = () => {
                 </SelectContent>
               </Select>
             </div>
-          }
+          )}
         />
 
         {/* Report Content */}

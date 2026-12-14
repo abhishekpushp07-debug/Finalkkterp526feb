@@ -176,7 +176,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
       .finally(() => { if (mounted) loadDetail(); });
 
     // (2) detail fetch
-    const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts', salary_slips:'salary_slips' };
+    const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts', salary_slips:'salary_slips', staff_advances:'staff_advances' };
     const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt', salary_slips:'slip' };
     const mod = modMap[entry._module];
     const loadDetail = () => {
@@ -317,10 +317,10 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module==='bills' && detail?.subcontract_bill && <ScBillFacts bill={detail} showLink={false} />}
               {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
               {entry._module === 'uploaded_files' && <DriveFilePeek file={entry} />}
-              {entry._generic && detail && <EntryFields detail={detail} />}
+              {(entry._generic || entry._module === 'staff_advances') && detail && <EntryFields detail={detail} />}
               {entry._module==='govt_receipts' && detail?.id && <ReceiptCheckDetail detail={detail} />}
               {entry._module==='salary_slips' && detail?.id && <div data-testid="popup-salary-slip"><p className="mb-2 text-xs font-semibold text-slate-700">{detail.staff_name} · {detail.month}{detail.haazri ? ` · Haazri ${detail.haazri.p} P + ${detail.haazri.h} Aadha = ${detail.haazri.days} din` : ''}</p><SlipLines slip={detail} prefix="popup-" /></div>}
-              {!entry._generic && !['bills','challans','payments','govt_receipts','salary_slips'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
+              {!entry._generic && !['bills','challans','payments','govt_receipts','salary_slips','staff_advances'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
               {entry._module !== 'uploaded_files' && <EntryChanges module={entry._module} entryId={entry.id} />}
               {PHOTO_MODULES.includes(entry._module) && <div data-testid="popup-entry-photos"><EntryDocuments module={entry._module} entityId={entry.id} compact title="Photos" /></div>}
               {(entry.remarks||detail?.remarks) && (

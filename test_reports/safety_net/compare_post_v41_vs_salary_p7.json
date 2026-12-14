@@ -144,7 +144,7 @@
    "/api/site-inactive/overview? n 518->518 sum 66649067.0->66649107.0",
    "/api/site-inactive/<site_id:19d839b6-160b-4059-a39b-fbf5d0488528>/precheck? n 106->106 sum 49086855.0->50479010.67",
    "/api/universal-report/options? n 14->14 sum 777.0->783.0",
-   "/api/wp-reports/R1-stage-stock-summary?site_id=19d839b6-160b-4059-a39b-fbf5d0488528 n 495->495 sum 7892678.57->2886303.52"
+   "/api/wp-reports/R1-stage-stock-summary?site_id=construction-books-5--6d50sbnr n 495->495 sum 7892678.57->2886303.52"
   ],
   "status_changed": [],
   "leaks": [],
@@ -158,7 +158,7 @@
    "/api/ca-book/shares? n 46->48 sum 64.0->65.0",
    "/api/reports/operations/audit-trail?from_date=2026-04-01&to_date=2026-12-31 n 1350->1350 sum 331683.87->331686.87",
    "/api/reports/operations/user-activity?from_date=2026-04-01&to_date=2026-12-31 n 69->69 sum 6775.0->6785.0",
-   "/api/wp-reports/R1-stage-stock-summary?site_id=776830be-c00a-43b3-818a-ddc1ecca3746 n 5->5 sum 2842.0->24172.0"
+   "/api/wp-reports/R1-stage-stock-summary?site_id=construction-books-5--6d50sbnr n 5->5 sum 2842.0->24172.0"
   ],
   "status_changed": [],
   "leaks": [],

@@ -45,6 +45,10 @@ async def real_stock_status(
     chosen_names = {(item_map[x].get("name") or "").strip().lower() for x in i_ids if x in item_map} - {""}
     chosen_names = {n for n in chosen_names if name_count[n] == 1}
 
+    def name_of(row: dict) -> str:
+        """R-BUG-465/440: a line with an item id is shown under the item's name today (a renamed item keeps its old lines); an id-less line keeps its saved name."""
+        return (item_map.get(row.get("item_id")) or {}).get("name") or row.get("item_name") or ""
+
     def picked(row_item_id, row_name):
         """The Items filter: a line with an item id must be that very item; an old line without an id only by a name no other item has."""
         return not i_ids or (row_item_id in i_ids if row_item_id else (row_name or "").strip().lower() in chosen_names)
@@ -56,7 +60,7 @@ async def real_stock_status(
     # A material stocked in more than one unit (kg and pieces) is shown as one line per unit; quantities are never mixed.
     _units_seen = defaultdict(set)
     for s in stocks:
-        _units_seen[s.get("item_name", "") or s.get("item_id", "")].add((s.get("unit") or "").strip().lower())
+        _units_seen[name_of(s) or s.get("item_id", "")].add((s.get("unit") or "").strip().lower())
     _multi_unit = {name for name, seen in _units_seen.items() if len(seen) > 1}
 
     def unit_label(name, unit, item_id=None):
@@ -70,7 +74,7 @@ async def real_stock_status(
     item_stock = defaultdict(lambda: {"total_qty": 0, "total_value": 0, "unit": "nos", "sites": {}})
     for s in stocks:
         iid = s.get("item_id") or s.get("item_name", "")
-        iname = s.get("item_name", "")
+        iname = name_of(s)
         if not picked(s.get("item_id"), iname):
             continue
         qty = s.get("quantity", 0)
@@ -91,10 +95,8 @@ async def real_stock_status(
 
     # ═══ STOCK TRANSACTIONS (movement) ═══
     txn_q = {"company_id": cid, "site_id": {"$in": filter_site_ids}}
-    if date_from:
-        txn_q["txn_date"] = {"$gte": date_from}
-    if date_to:
-        txn_q.setdefault("txn_date", {})["$lte"] = date_to
+    if date_from or date_to:
+        txn_q["txn_date"] = {op: day for op, day in (("$gte", date_from), ("$lte", date_to)) if day}
     if m_types:
         txn_q["txn_type"] = {"$in": m_types}
     txns = await db.stock_transactions.find(counting(txn_q), {"_id": 0}).to_list(None)
@@ -107,7 +109,7 @@ async def real_stock_status(
     PURCHASE_TYPES = {"bill_receive", "grn_receive"}
     for t in txns:
         for li in t.get("items", []):
-            iname = li.get("item_name", "")
+            iname = name_of(li)
             iid_check = li.get("item_id", "")
             if not picked(iid_check, iname):
                 continue
@@ -133,10 +135,8 @@ async def real_stock_status(
     if single_site:
         selected_site_id = s_ids[0]
         tr_q = {"company_id": cid}
-        if date_from:
-            tr_q["transfer_date"] = {"$gte": date_from}
-        if date_to:
-            tr_q.setdefault("transfer_date", {})["$lte"] = date_to
+        if date_from or date_to:
+            tr_q["transfer_date"] = {op: day for op, day in (("$gte", date_from), ("$lte", date_to)) if day}
 
         # Sent FROM this site
         sent_q = {**tr_q, "source_site_id": selected_site_id}
@@ -144,7 +144,7 @@ async def real_stock_status(
         for t in sent_transfers:
             dest_name = t.get("destination_site_name", site_map.get(t.get("destination_site_id", ""), "?"))
             for li in t.get("line_items", []):
-                iname = li.get("item_name", "")
+                iname = name_of(li)
                 if not picked(li.get("item_id", ""), iname):
                     continue
                 iname = unit_label(iname, li.get("unit"), li.get("item_id"))
@@ -159,7 +159,7 @@ async def real_stock_status(
         for t in recv_transfers:
             src_name = t.get("source_site_name", site_map.get(t.get("source_site_id", ""), "?"))
             for li in t.get("line_items", []):
-                iname = li.get("item_name", "")
+                iname = name_of(li)
                 if not picked(li.get("item_id", ""), iname):
                     continue
                 iname = unit_label(iname, li.get("unit"), li.get("item_id"))

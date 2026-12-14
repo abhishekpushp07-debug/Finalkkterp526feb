@@ -235,8 +235,7 @@ async def salary(ask):
 
 
 async def check_salary(run, reader: object, query: dict | None = None):
-    section = await run("register.salary", query or {})
-    ask = run.asks["register.salary"]
+    section, ask = await run("register.salary", query or {}), run.asks["register.salary"]
     data = await reader.get(SALARY, salary_params(ask))
     out = rk.view_check(section, data, SALARY_VIEW)
     s = data["sections"]["summary"]

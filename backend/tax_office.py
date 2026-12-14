@@ -22,7 +22,7 @@ def office_id(cid: str, head: str) -> str:
 
 
 async def ensure_tax_office(cid: str) -> None:
-    """The type and its two offices exist in every company (made on first need; nothing else is touched)."""
+    """The type and its two offices exist in every company (made by company_masters; nothing else is touched)."""
     if cid in _READY:
         return
     from routers.party_types import ensure_defaults
@@ -82,7 +82,6 @@ async def office_view(user: dict, head: str, fy: str | None, site_ids: str | Non
     if head not in HEADS:
         raise HTTPException(400, "head = income_tax ya gst")
     cid = user["company_id"]
-    await ensure_tax_office(cid)
     fy, start, end = fy_bounds(fy)
     from receipt_reports import receipt_report
     key = "recorded_tds" if head == "income_tax" else "recorded_gst"

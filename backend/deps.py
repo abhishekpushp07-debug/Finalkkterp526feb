@@ -49,10 +49,7 @@ db = JournalDatabase(raw_db)
 # ── STEP 9C: Pool guardrail logger ──────────────────────────────────────
 _pool_warn_threshold_ms = int(os.environ.get("POOL_WARN_THRESHOLD_MS", "50"))
 
-# ── STEP 8D: Read Replica support (OFF by default) ──────────────────────
-# When READ_REPLICA_URL is set and db_replica_reads flag is ENABLED,
-# HEAVY GET endpoints on app-api can route reads to the replica.
-# Writes ALWAYS go to primary. ERP remains primary by default.
+# ── STEP 8D: read replica (OFF by default): READ_REPLICA_URL + flag db_replica_reads -> heavy app-api GETs read it; writes always primary ──
 _read_replica_url = os.environ.get('READ_REPLICA_URL', '')
 if _read_replica_url:
     _replica_client = AsyncIOMotorClient(
@@ -197,6 +194,9 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     if context is not None:
         context["resolved_user"] = user
         context["actor"] = {k: user.get(k) for k in ("id", "name", "company_id")}
+    if context is not None and context.get("method") not in ("GET", "HEAD"):   # a view never makes anything: the company's first save makes its system masters
+        from company_masters import ready
+        await ready(cid)
     return user
 
 

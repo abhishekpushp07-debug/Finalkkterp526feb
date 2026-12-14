@@ -29,7 +29,7 @@ Site par maal ka kharcha aur bacha stock.
 
 ## 6. Example
 > Test company ST7301 · period 01 Jan 2026 to 13 Dec 2026 · Site: Lock Test Site
-> Owner Home → 'Site Cost' kholta hai (pipeline `GET /api/owner-app/v1/reports/site-cost`?site=d4ba400d-26f2-4eac-9137-0e13b9629c50).
+> Owner Home → 'Site Cost' kholta hai (pipeline `GET /api/owner-app/v1/reports/site-cost`?site=construction-books-5--6d50sbnr).
 > Screen par: External bill purchase cost = ₹2,84,540.00 · Closing stock value = ₹115.42 · Fuel allocation · already included = ₹0.00 · Net fuel litres = 0
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
 

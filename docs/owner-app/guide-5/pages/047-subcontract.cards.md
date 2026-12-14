@@ -27,7 +27,7 @@ Kis Work par kaun kis rate par kaam kar raha hai.
 
 ## 6. Example
 > Test company ST7301 · period report ka apna period · Site: Lock Test Site
-> Owner Home → 'Subcontract cards' kholta hai (pipeline `GET /api/owner-app/v1/reports/subcontract.cards`?site=d4ba400d-26f2-4eac-9137-0e13b9629c50).
+> Owner Home → 'Subcontract cards' kholta hai (pipeline `GET /api/owner-app/v1/reports/subcontract.cards`?site=construction-books-5--6d50sbnr).
 > Screen par: Works = 1 · Subcontracts = 0 · Subcontractors = 0
 > Table 'Works' ki pehli line: Work TEST SW 1st Floor, Plan matra 4500.0, Unit bag, Status Chalu, Subcontracts 0
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).
