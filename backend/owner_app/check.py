@@ -39,7 +39,7 @@ async def one(reader: Reader, user: dict, report_id: str, query: dict | None = N
     except HTTPException as error:
         if error.status_code in (401, 423):
             raise
-        out["error"] = str(error.detail)
+        out["error"], out["error_status"] = str(error.detail), error.status_code
     except Exception as error:   # noqa: BLE001  a check must never bring the app down: say what failed
         out["error"] = f"This report could not be read: {type(error).__name__}"
     return out
@@ -98,8 +98,9 @@ async def every(reader: Reader, user: dict) -> dict:
     async def checked(report_id: str) -> dict:
         async with gate:
             row = await one(reader, user, report_id)
+            refused = row.pop("error_status", None) == 400   # R-BUG-466: only a refusal (asks for a pick) is re-checked with a sample; a 502 stays a failure
             try:
-                picks = await sample(reader, registry.REPORTS[report_id]) if row["error"] else {}   # refuses without a pick: checked with a sample pick
+                picks = await sample(reader, registry.REPORTS[report_id]) if refused else {}   # refuses without a pick: checked with a sample pick
             except HTTPException as error:   # a pick list closed to this person: nothing to pick; R-BUG-466: a broken one fails the check
                 if error.status_code in (401, 423):
                     raise

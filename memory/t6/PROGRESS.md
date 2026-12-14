@@ -25,4 +25,7 @@ Proof tools here: tok.py (token), proof_466.py, proof_rchecking.py, rss_snap.py,
 8. TDS Rs120 jaanch DONE (read-only, nothing changed): ST7301 has 3 Individual TDS deposits of Rs40 on 2026-12-05 against Opening TDS
    balances (opening_balances kind supplier_tax 0c33b338 / 1f19e684 / 27b8e2b4), not against bills. Audit Book counts them as bank money out;
    TDS Register leaves Opening TDS deposits out (owner list 2026-12-13). 2354 − 2234 = 120 = 3 × 40. iter313 test 1+2 pass.
-Next: testing agent.
+9. testing agent iteration_26 -> fixed R-BUG-474 (masters only on an allowed business save: deps early-return path + company_masters.on_save),
+   R-BUG-476 (payment-types GET returns unsaved defaults), R-BUG-466 (error_status 400 only re-sampled), R-BUG-473 (Factory Cash name).
+   Verified: view-masters test (+export, +payment defaults) passed; proof_466 untouched ok / 502 false / 403 nothing_to_pick; WA2606 default cash
+   advance shows 'WK Factory Cash'. Open: 469 decision, 477, 478, 479, 483, 465/440 name-only, 441, 475, 480, 481, 482.

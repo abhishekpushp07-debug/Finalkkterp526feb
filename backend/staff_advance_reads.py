@@ -37,16 +37,16 @@ async def list_advances(user, *, staff_party_id=None, status=None, site_id=None,
 
 async def advance_detail(user, advance_id):
     advance = await advance_record(user, advance_id)
-    rows = await db.staff_advance_settlements.find({"company_id": user["company_id"], "advance_id": advance_id},
-        {"_id": 0}).sort([("settlement_date", -1), ("id", -1)]).limit(51).to_list(51)
+    rows = await db.staff_advance_settlements.find({"company_id": user["company_id"], "advance_id": advance_id}, {"_id": 0}).sort([("settlement_date", -1), ("id", -1)]).limit(51).to_list(51)
     return {"advance": advance, "settlements": rows[:50], "has_more_settlements": len(rows) > 50}
 
 
 async def checking_view(advance_id: str, user: dict) -> dict:
     from checking_types import HIDDEN, words
-    out = await advance_detail(user, advance_id)
-    a, (coll, key, name) = out["advance"], ("roznamcha_wallets", "pay_from_wallet_id", "name") if out["advance"].get("is_cash") else ("bank_accounts", "bank_account_id", "bank_name")
-    src = await db[coll].find_one({"company_id": a["company_id"], "id": a.get(key)}, {"_id": 0, name: 1}) if a.get(key) else None
+    a = (out := await advance_detail(user, advance_id))["advance"]
+    pay = await db.payments.find_one({"company_id": a["company_id"], "id": a.get("source_payment_id")}, {"_id": 0, "cash_wallet_id": 1}) if a.get("is_cash") else None   # R-BUG-473: Factory Cash used
+    coll, ref, name = ("roznamcha_wallets", a.get("pay_from_wallet_id") or (pay or {}).get("cash_wallet_id"), "name") if a.get("is_cash") else ("bank_accounts", a.get("bank_account_id"), "bank_name")
+    src = await db[coll].find_one({"company_id": a["company_id"], "id": ref}, {"_id": 0, name: 1}) if ref else None
     fields = [{"label": words(k), "value": v} for k, v in a.items() if k not in HIDDEN and not k.endswith("_id") and isinstance(v, (str, int, float, bool)) and v not in ("", None)]
     return {**a, "fields": fields + [{"label": "Paid from", "value": (src or {}).get(name) or ("Cash" if a.get("is_cash") else "Bank")}],
             "lines": [{"item_name": f"{s['settlement_type'].replace('_', ' ')} · {s['settlement_date']}{' · Rejected' if s.get('checked_status') == 'rejected' else ''}",

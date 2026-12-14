@@ -54,6 +54,10 @@ async def test_view_never_makes_masters_first_save_does() -> None:
         for path in VIEWS:
             assert (await c.get(path, headers=head)).status_code in (200, 403), path
         assert not any((await counts(cid)).values()), f"a view made a master: {await counts(cid)}"
+        shown = (await c.get("/api/payment-types", headers=head)).json()["payment_types"]   # R-BUG-476: the form still gets the defaults
+        assert {t["code"] for t in shown} >= {"supplier_payment", "subcontractor_payment", "labour_payment"} and not await raw_db.payment_types.count_documents({"company_id": cid})
+        r = await c.post("/api/export/report", headers=head, json={"report_name": "TEST", "data": {"data": [{"a": 1}]}, "format": "csv"})
+        assert r.status_code == 200 and not any((await counts(cid)).values()), f"an export (POST) made a master: {await counts(cid)}"   # R-BUG-474
         r = await c.post("/api/party-types", headers=head, json={"code": f"test_{tag}", "label": f"TEST type {tag}"})
         assert r.status_code in (200, 201), r.text
         again = await counts(cid)

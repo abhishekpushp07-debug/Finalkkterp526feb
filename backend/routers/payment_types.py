@@ -28,25 +28,26 @@ async def list_payment_types(include_inactive: bool = False, user: dict = Depend
     query = {"company_id": user["company_id"]}
     if not include_inactive:
         query["$or"] = [{"is_active": True}, {"is_active": {"$exists": False}}]
-    return {"payment_types": await db.payment_types.find(query, {"_id": 0}).to_list(200)}
+    types = await db.payment_types.find(query, {"_id": 0}).to_list(200)
+    # R-BUG-476: a company with no payment type yet is shown the defaults (nothing saved); its first save makes them for real
+    return {"payment_types": types or ([] if await db.payment_types.find_one({"company_id": user["company_id"]}, {"_id": 1}) else defaults(user["company_id"]))}
+
+
+DEFAULTS = (("supplier_payment", "Supplier Payment", "supplier"), ("subcontractor_payment", "Subcontractor Payment", "subcontractor"),
+            ("labour_payment", "Labour Payment", "labour_contractor"), ("staff_salary", "Salary", "staff"), ("staff_advance", "Advance", "staff"),
+            ("interest_payment", "Interest Payment", "lender"), ("loan_repayment", "Loan Repayment", "lender"), ("govt_fee", "Government Fee", "government"))
+
+
+def defaults(cid: str) -> list:
+    now = datetime.now(timezone.utc).isoformat()
+    return [{"code": code, "name": name, "applicable_party_types": [party], "is_system": True, "id": str(uuid.uuid4()), "company_id": cid, "is_active": True,
+             "description": "", "created_at": now, "updated_at": now} for code, name, party in DEFAULTS]
 
 
 async def ensure_payment_types(cid: str) -> None:
     """FIX B030 defaults when a company has no payment type, and Tax Payment once (owner plan 1E.3); made by company_masters, never by a view."""
     if not await db.payment_types.find_one({"company_id": cid}, {"_id": 1}):
-        defaults = [
-            {"code": "supplier_payment", "name": "Supplier Payment", "applicable_party_types": ["supplier"], "is_system": True},
-            {"code": "subcontractor_payment", "name": "Subcontractor Payment", "applicable_party_types": ["subcontractor"], "is_system": True},
-            {"code": "labour_payment", "name": "Labour Payment", "applicable_party_types": ["labour_contractor"], "is_system": True},
-            {"code": "staff_salary", "name": "Salary", "applicable_party_types": ["staff"], "is_system": True},
-            {"code": "staff_advance", "name": "Advance", "applicable_party_types": ["staff"], "is_system": True},
-            {"code": "interest_payment", "name": "Interest Payment", "applicable_party_types": ["lender"], "is_system": True},
-            {"code": "loan_repayment", "name": "Loan Repayment", "applicable_party_types": ["lender"], "is_system": True},
-            {"code": "govt_fee", "name": "Government Fee", "applicable_party_types": ["government"], "is_system": True},
-        ]
-        for d in defaults:
-            d.update({"id": str(uuid.uuid4()), "company_id": cid, "is_active": True, "description": "", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()})
-        await db.payment_types.insert_many(defaults)
+        await db.payment_types.insert_many(defaults(cid))
     if not await db.payment_types.find_one({"company_id": cid, "code": "tax_payment"}, {"_id": 1}):
         from tax_office import ensure_tax_office
         await ensure_tax_office(cid)

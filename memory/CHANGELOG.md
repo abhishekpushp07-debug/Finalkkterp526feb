@@ -1555,3 +1555,9 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   Individual TDS date, interest = byaaj diya, list max 200...); list in memory/t5/TRIAGE.md. Gate scripts/gate.py 11/0/0.
 - Open from iteration_25: R-BUG-471 (staff advance popup has no detail), R-BUG-466 (check-all sampler: picker 500 counts as nothing-to-pick),
   R-BUG-441/465/440 (family row contents; Real Stock Status after item rename), 467, 469, 470, 472.
+
+## 2026-12-14 (T6 pockets)
+- R-BUG-471 Staff Advance in Checking popup; R-BUG-473 Factory Cash wallet name; R-BUG-466 phone false all-clear (400 vs 502);
+  R-BUG-469 as-on reports; R-BUG-472 indexes; R-BUG-465/440 Real Stock rename (item id); read-only views (company_masters, R-BUG-474 only
+  allowed saves, R-BUG-476 payment-type defaults shown unsaved); legacy tests 182/184/188 + S4 unit; TDS Rs120 read-only finding.
+- Tests: 16 legacy passed; test_view_never_makes_masters (scratch 27018) passed; proof_466 ok; lean ok.

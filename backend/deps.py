@@ -152,6 +152,9 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     from business_commands.context import request_context
     context = request_context.get()
     if context and context.get("resolved_user", {}).get("id") == user_id:
+        if context.get("authorized_permission"):   # R-BUG-474: the route's own call, after the guard allowed it: only an allowed save makes masters
+            from company_masters import on_save
+            await on_save(context["resolved_user"]["company_id"], context)
         return context["resolved_user"]
     from access_control.service import load_access, fetch_user_access, fetch_access_one_trip
     from business_commands.service import guard_company_access
@@ -194,9 +197,6 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     if context is not None:
         context["resolved_user"] = user
         context["actor"] = {k: user.get(k) for k in ("id", "name", "company_id")}
-    if context is not None and context.get("method") not in ("GET", "HEAD"):   # a view never makes anything: the company's first save makes its system masters
-        from company_masters import ready
-        await ready(cid)
     return user
 
 

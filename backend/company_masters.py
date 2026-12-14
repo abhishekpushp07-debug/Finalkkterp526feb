@@ -21,3 +21,11 @@ async def ready(cid: str) -> None:
         await make(cid)
     await checking_types.go_live(cid, stamp=True)
     _READY.add(cid)
+
+
+async def on_save(cid: str, context: dict) -> None:
+    """Only an allowed save (the route guard has passed it) makes the masters; views and exports, even sent as POST, never do."""
+    from access_control.catalog import POLICIES
+    policy = POLICIES.get((context.get("method"), context.get("route_template"))) or {}
+    if context.get("method") not in ("GET", "HEAD") and policy.get("kind") == "business" and policy.get("action") not in ("view", "export"):
+        await ready(cid)

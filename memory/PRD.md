@@ -105,3 +105,12 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   (phone app not built) and Store readiness 20 (last build phase).
 - 2026-12 iteration 24 review: fixed R-BUG-440/441/444/456; open highs R-BUG-460, 447, 390, 450, 442 (see CHANGELOG).
 - 2026-12-13 test-suite audit: memory/test_audit/TEST_SUITE_AUDIT.md (score 38/100; open P0: overall phone Check ok:false; fixes await Owner permission).
+- 2026-12-14 T6 pockets (detail: memory/t6/PROGRESS.md, review iteration_26): Staff Advance detail in Checking popup (bank / wallet name,
+  Factory Cash default via its payment); phone Check everything: only a 400 refusal is re-checked with a sample pick, a 502 stays a failure;
+  Approval Workflow / Credit Analysis / Document Aging = "As on" date only; Real Stock Status keeps renamed items (with item id) on one card;
+  views never make system masters - sign-up and the first ALLOWED save do (company_masters.on_save; exports / refused saves make nothing;
+  payment-types list shows unsaved defaults to a company with none); legacy tests 182/184/188 rewritten (+ test_wp_s4_movement_unit.py);
+  TDS Rs120 = 3 x Rs40 Opening-TDS deposits (by design, nothing changed).
+- Open from iteration_26: R-BUG-469 decision (as-on vs From date), 477/483 (first-save master init outside save journal/lock),
+  478 (Verify unlocks when detail fails), 479 (startup seeds roles), 465/440 (name-only rename lines), 441 (family row contents),
+  475, 480 (phone To-date vs timestamps), 481, 482 (guide sample IDs).
