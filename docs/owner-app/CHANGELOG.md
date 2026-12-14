@@ -1,5 +1,12 @@
 # Changelog
 
+## Report check, 14 Dec 2026 (sirf juda, koi jawab nahi badla)
+
+- Website catalog wali reports (Expense, Inventory, Site to Site, FD & BG, Roznamcha, Full, Salary, Quick, WP): har table ki **pehli line, phir har teesri
+  (4, 7, 10 …) aur aakhri line** website ki usi jagah wali line se khaana-khaana milti hai (`<table>: lines 1, 4, 7 … and the last = website, box by box`,
+  `left` = sahi lines, `right` = jaanchi lines, `note` = pehli 3 galat lines). Har footer total hamesha milta hai (`<table> · <khaana>: total = website`).
+- Puraana `footer = every website row added` isi me aa gaya (ab har table ka, Full Reports ke bhi). Code: `backend/owner_app/rowcheck.py`.
+
 ## 5.0.0 — Guide Book 5.0 (tasveer wali) + App Phase 1 Masters
 
 - Nayi book `guide-5/`: har report / book / master ka page, 8 hisse, laptop + phone screenshot (ST7301), ₹ wala example, checklist.

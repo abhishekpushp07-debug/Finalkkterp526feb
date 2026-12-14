@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from . import kit, regkit as rk, webshape
+from . import kit, regkit as rk, rowcheck, webshape
 from .kit import F, b
 
 CATALOGS = json.loads(Path(__file__).with_name("website_catalogs.json").read_text())
@@ -260,10 +260,8 @@ def checker(rid, family, report):
                 continue
             rows = [r for r in sections[name] if isinstance(r, dict)]
             out.append(c(f"{name}: rows = website", block["page"]["total"], len(rows)))
-            for key, total in (block.get("total") or {}).items():
-                if isinstance(total, (int, float)) and rows and all(isinstance(r.get(key), (int, float)) for r in rows):
-                    out.append(c(f"{name} · {key}: footer = every website row added", total, kit.paise_sum(rows, key)))
-        return out
+        # owner 2026-12-14: every table's 1st, every 3rd (4th, 7th …) and last line box by box, and every footer total
+        return out + await rowcheck.lines_and_totals(run, rid, query, section, data, view)
     return check
 
 

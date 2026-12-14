@@ -114,3 +114,7 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Open from iteration_26: R-BUG-469 decision (as-on vs From date), 477/483 (first-save master init outside save journal/lock),
   478 (Verify unlocks when detail fails), 479 (startup seeds roles), 465/440 (name-only rename lines), 441 (family row contents),
   475, 480 (phone To-date vs timestamps), 481, 482 (guide sample IDs).
+- 2026-12-14 Phone Row Check (owner: "1st, phir har 3rd, last compulsory, total compulsory"): owner_app/rowcheck.py, used by every catalog-family
+  report check (r_family checker). Lines 1, 4, 7 … + last compared box by box with the website's own rows (pages opened as needed); every footer
+  total = website rows added / summary figure. ST7301 owner: 406 table checks, 41,480 lines, 1,218 totals, all OK; Check everything 26s -> 37s.
+  Tamper proof memory/t6/proof_rowcheck.py (swap 1<->4 caught, footer +1 caught, line 2 skipped by design). Tests: tests/test_owner_rowcheck_unit.py.
