@@ -634,8 +634,9 @@ const CheckingPage = () => {
         (e.flag_reason||'').toLowerCase().includes(q)
       );
     }
-    if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'').slice(0, 10) >= dateFrom);
-    if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'').slice(0, 10) <= dateTo);
+    const entryDay = e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.advance_date||e.expense_date||e.receipt_date||e.salary_date||e.created_at||'').slice(0, 10);   // R-BUG-480
+    if (dateFrom) r = r.filter(e => entryDay(e) >= dateFrom);
+    if (dateTo)   r = r.filter(e => entryDay(e) <= dateTo);
     return r;
   }, [ordered, listSites, listQuery, dateFrom, dateTo, listView]);
 

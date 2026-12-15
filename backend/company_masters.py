@@ -10,17 +10,26 @@ async def ready(cid: str) -> None:
     """Once per server process and company; every maker only adds what is missing."""
     if cid in _READY:
         return
-    from business_commands.context import active_journal
+    from business_commands.context import active_journal, request_context
+    journal = active_journal.get()
+    if journal is not None and quiet(request_context.get() or {}):
+        return
     made_by = _MADE.pop(cid, None)
     if made_by and ((await raw_db.business_commands.find_one({"_id": made_by}, {"state": 1})) or {}).get("state") == "succeeded":
         _READY.add(cid)
         return
-    journal = active_journal.get()
     await make(cid, journal is not None)
     if journal is None:
-        _READY.add(cid)   # sign-up: written as it goes
+        _READY.add(cid)   # sign-up / sign-in: written as it goes
     else:
         _MADE[cid] = journal.command_id
+
+
+def quiet(context: dict) -> bool:
+    """R-BUG-490: a Checking review clock, or a view / export sent as POST: kept safe as a command, but it makes no master."""
+    from access_control.catalog import POLICIES
+    template = context.get("route_template") or ""
+    return (POLICIES.get((context.get("method"), template)) or {}).get("action") in ("view", "export") or template.endswith("/{entry_id}/open")
 
 
 async def make(cid: str, in_save: bool) -> None:

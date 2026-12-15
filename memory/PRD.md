@@ -118,3 +118,10 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   report check (r_family checker). Lines 1, 4, 7 … + last compared box by box with the website's own rows (pages opened as needed); every footer
   total = website rows added / summary figure. ST7301 owner: 406 table checks, 41,480 lines, 1,218 totals, all OK; Check everything 26s -> 37s.
   Tamper proof memory/t6/proof_rowcheck.py (swap 1<->4 caught, footer +1 caught, line 2 skipped by design). Tests: tests/test_owner_rowcheck_unit.py.
+- 2026-12-14 Correctness pocket (iteration_26 -> 27): R-BUG-480 Checking date filter = entry's own day (bill/challan/payment/_date/advance/expense/
+  receipt/salary date, then created_at) on phone + website; R-BUG-478 Verify/Reject locked when a Checking detail fails or is loading;
+  R-BUG-477/483 masters made inside the first allowed save (company lock + journal, undone with it; company_masters._MADE marks ready after commit);
+  R-BUG-490 review clock / view / export POSTs make no masters; R-BUG-491/495 masters also made at sign-in (session_reply), so an older company's
+  Kharch heads / Tax Offices / Tax Payment exist before any form; R-BUG-479 no start-up role seeding; R-BUG-475 sign-up = full default payment types.
+  Open (iteration_27): 477 owner rule (an owner's own 'Payment' head is adopted as individual-only), row-check depth 484/486/487/488/492/497,
+  466 (400 + empty picker), 485, 489, 493, 494, 496, 498, 499, 465.

@@ -1562,3 +1562,4 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   allowed saves, R-BUG-476 payment-type defaults shown unsaved); legacy tests 182/184/188 + S4 unit; TDS Rs120 read-only finding.
 - Tests: 16 legacy passed; test_view_never_makes_masters (scratch 27018) passed; proof_466 ok; lean ok.
 - 2026-12-14 Phone Row Check: 1st / every 3rd / last line + every footer total in all catalog-family report checks (owner_app/rowcheck.py).
+- 2026-12-14 Correctness pocket: R-BUG-475/477(journal)/478/479/480/483/490/491/495 (see PRD). Tests: test_view_never_makes_masters 2 passed.

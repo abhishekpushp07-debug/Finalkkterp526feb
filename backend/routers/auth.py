@@ -228,6 +228,8 @@ async def session_reply(company: dict, user: dict):
     from access_control.service import load_access
     from deps import raw_db
     access = await load_access(raw_db, user)
+    from company_masters import ready   # R-BUG-491/495: an older company's Kharch heads, Tax Offices and types are there before any form opens
+    await ready(company["id"])
     import emergency_lock
     seal = await emergency_lock.epoch(company["id"])
     token = create_access_token({"user_id": user["id"], "company_id": company["id"], "pv": user.get("pin_version", 0), **({"ce": seal} if seal else {})})

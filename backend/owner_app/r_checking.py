@@ -26,8 +26,9 @@ def found(e, word):
             or any(word in (e.get(k) or "").lower() for k in ("party_name", "site_name", "remarks", "flag_reason")))
 
 
-def dated(e):   # R-BUG-480: the website's own order of dates, and the day only (a timestamp is never 'after' its own To date)
-    return (e.get("bill_date") or e.get("challan_date") or e.get("payment_date") or e.get("_date") or e.get("created_at") or "")[:10]
+def dated(e):   # R-BUG-480: the entry's own date in the website's order (an advance / expense / receipt / slip date too), the day only
+    return (e.get("bill_date") or e.get("challan_date") or e.get("payment_date") or e.get("_date") or e.get("advance_date") or e.get("expense_date")
+            or e.get("receipt_date") or e.get("salary_date") or e.get("created_at") or "")[:10]
 
 
 def tds_text(e):
