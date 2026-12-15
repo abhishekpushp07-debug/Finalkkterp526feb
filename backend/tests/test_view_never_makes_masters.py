@@ -37,7 +37,7 @@ async def old_company() -> tuple[str, dict]:
     return cid, {"Authorization": f"Bearer {create_access_token({'user_id': uid, 'company_id': cid, 'pv': 0})}"}
 
 
-@pytest.mark.asyncio
+@pytest.mark.asyncio(loop_scope="module")
 async def test_view_never_makes_masters_first_save_does() -> None:
     tag = uuid.uuid4().hex[:4]
     digits = str(1000 + int(tag, 16) % 9000)
@@ -62,3 +62,29 @@ async def test_view_never_makes_masters_first_save_does() -> None:
         assert r.status_code in (200, 201), r.text
         again = await counts(cid)
         assert all(again.values()) and again["tax_offices"] == 2, f"the first save makes them: {again}"
+
+
+@pytest.mark.asyncio(loop_scope="module")
+async def test_masters_go_with_the_first_save_and_back_with_its_undo() -> None:
+    """R-BUG-477/483/475: made inside the first allowed save (journaled), undone if that save fails; sign-up gets every default payment type."""
+    cid, head = await old_company()
+    own = {"id": str(uuid.uuid4()), "company_id": cid, "name": "Payment", "status": "active", "show_in_daily_kharch": True, "show_in_wallet": True}
+    await raw_db.expense_categories.insert_one(dict(own))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t", timeout=120) as c:
+        bad = await c.post("/api/party-types", headers=head, json={"code": "x" * 60, "label": "TEST too long"})
+        assert bad.status_code == 400, bad.text
+        left = await counts(cid)
+        assert left["expense_categories"] == 1 and not any(v for k, v in left.items() if k != "expense_categories"), f"an undone save leaves no master: {left}"
+        mine = await raw_db.expense_categories.find_one({"id": own["id"]}, {"_id": 0})
+        assert mine == own, f"the owner's own Payment head is back as it was: {mine}"
+        good = await c.post("/api/party-types", headers=head, json={"code": f"test_{uuid.uuid4().hex[:4]}", "label": "TEST type"})
+        assert good.status_code in (200, 201), good.text
+        made = await counts(cid)
+        assert all(made.values()) and made["tax_offices"] == 2, made
+        save = await raw_db.business_commands.find_one({"company_id": cid, "state": "succeeded"}, {"preimages": 1})
+        assert {"expense_categories", "roles", "party_types", "payment_types"} <= {p["collection"] for p in save["preimages"]}, "journaled with the save"
+    from company_masters import make
+    fresh = str(uuid.uuid4())
+    await make(fresh, False)
+    codes = {t["code"] async for t in raw_db.payment_types.find({"company_id": fresh}, {"code": 1})}
+    assert {"supplier_payment", "subcontractor_payment", "labour_payment", "staff_salary", "staff_advance", "loan_repayment"} <= codes, codes

@@ -12,6 +12,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.routing import APIRoute
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
+from cache import report_cache
 from .context import active_journal, dry_runs, inner_reads, is_command_path, request_context
 from .dry_run import DryRun, undo_dry_run, would_save
 from .journal import Journal
@@ -192,7 +193,8 @@ def command_handler(fn, raw_db):
         lease = asyncio.ensure_future(keep_alive(raw_db, cid, command_id, journal))
         try:
             await bump
-            result = await fn(**kwargs)
+            from company_masters import ready   # R-BUG-477/483: an older company's masters are made inside its first allowed save (lock held, journaled)
+            result = await ready(cid) or await fn(**kwargs)
             journal.assert_owner()
             if context.get("dry_run") and context["dry_run"] in dry_runs:
                 raise DryRun(result, await would_save(journal))
@@ -240,7 +242,6 @@ def command_handler(fn, raw_db):
                 context["command_state"] = "rolled_back"
                 lease.cancel()
                 await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
-                from cache import report_cache
                 await report_cache.invalidate_company(cid)
             except HTTPException:
                 raise
@@ -270,7 +271,6 @@ def command_handler(fn, raw_db):
                     await repair(raw_db, cid, command_id)
                 else:
                     await journal.commands.update_one({"_id": command_id}, {"$set": {"projections": "done"}})
-            from cache import report_cache
             await report_cache.invalidate_company(cid)
             await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
             import prewarm

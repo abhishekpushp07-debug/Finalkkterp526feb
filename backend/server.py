@@ -848,10 +848,7 @@ install_access_guards(app)
 
 @app.on_event("startup")
 async def access_audit_indexes():
-    await register_catalog(raw_db)
-    from access_control.service import ensure_roles
-    async for company in raw_db.companies.find({}, {"_id": 0, "id": 1}):
-        await ensure_roles(raw_db, company["id"])
+    await register_catalog(raw_db)   # R-BUG-479: a company's Super Admin role is made at sign-up / its first save (company_masters), never at start-up
     for collection, field in (("user_has_roles", "user_id"), ("user_has_direct_permissions", "user_id"), ("role_has_permissions", "role_id")):
         await raw_db[collection].create_index([("company_id", 1), (field, 1)], unique=True, name="access_relation_identity")
     await raw_db.roles.create_index([("company_id", 1), ("id", 1)], unique=True, name="access_role_identity")

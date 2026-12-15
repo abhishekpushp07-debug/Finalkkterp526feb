@@ -180,15 +180,10 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
     const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt', salary_slips:'slip' };
     const mod = modMap[entry._module];
     const loadDetail = () => {
-    if (entry._generic) {
+    if (entry._generic || mod) {   // R-BUG-478: a detail that does not load keeps Verify / Reject locked (nothing is checked unseen)
       api.get(`/api/checking/${entry._module}/${entry.id}/detail`)
-        .then(r => { if (mounted) setDetail(r.data || {}); })
-        .catch(() => { if (mounted) setDetail({}); })
-        .finally(() => { if (mounted) setLoadingDetail(false); });
-    } else if (mod) {
-      api.get(`/api/checking/${entry._module}/${entry.id}/detail`)
-        .then(r => { if (mounted) setDetail(r.data?.[detailKey[entry._module]] || r.data?.bill || r.data?.challan || r.data?.payment || r.data?.expense || r.data?.receipt || r.data || {}); })
-        .catch(() => { if (mounted) { setDetail({}); toast.error('Entry ki detail load nahi hui. Band karke dobara kholo.'); } })
+        .then(r => { if (mounted) setDetail(entry._generic ? (r.data || {}) : (r.data?.[detailKey[entry._module]] || r.data?.bill || r.data?.challan || r.data?.payment || r.data?.expense || r.data?.receipt || r.data || {})); })
+        .catch(() => { if (mounted) { setDetail({ _failed: true }); toast.error('Entry ki detail load nahi hui. Band karke dobara kholo.'); } })
         .finally(() => { if (mounted) setLoadingDetail(false); });
     } else { setLoadingDetail(false); }
     };
@@ -245,7 +240,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const firstMine  = !blockedMaker && isFirstChecker(first, user);
   const blocked    = blockedMaker || firstMine;
   const sl         = secondsLeft ?? MIN_REVIEW_SECONDS;
-  const canVerify  = secondsLeft !== null && secondsLeft === 0;
+  const canVerify  = secondsLeft !== null && secondsLeft === 0 && !loadingDetail && !detail?._failed;
   const progressPct = secondsLeft === null ? 0 : Math.round(((MIN_REVIEW_SECONDS - sl) / MIN_REVIEW_SECONDS) * 100);
 
   return (
@@ -311,6 +306,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
             </div>
           ) : (
             <div className="space-y-4">
+              {detail?._failed && <p data-testid="popup-detail-failed" style={{ fontSize:12,fontWeight:600,color:'#b91c1c',margin:0 }}>Entry ki detail load nahi hui, isliye Verify / Reject band hai. Popup band karke dobara kholo.</p>}
               {entry._module==='challans' && detail && <ChallanRefsTable testId="popup-challan-numbers" refs={[{ company_challan_no: detail.company_challan_no, system_challan_no: detail.challan_no, vehicle_no: detail.vehicle_no }]} />}
               {entry._module==='bills' && detail?.challan_refs?.length > 0 && <ChallanRefsTable testId="popup-challan-numbers" refs={detail.challan_refs} />}
               {(entry._module==='bills'||entry._module==='challans') && detail && <BillDetail detail={detail} />}
@@ -638,8 +634,8 @@ const CheckingPage = () => {
         (e.flag_reason||'').toLowerCase().includes(q)
       );
     }
-    if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'') >= dateFrom);
-    if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'') <= dateTo);
+    if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'').slice(0, 10) >= dateFrom);
+    if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.created_at||'').slice(0, 10) <= dateTo);
     return r;
   }, [ordered, listSites, listQuery, dateFrom, dateTo, listView]);
 
