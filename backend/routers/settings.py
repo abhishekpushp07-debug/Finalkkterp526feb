@@ -379,17 +379,14 @@ async def get_parties(
     client_company_id: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    import time as _t
-    import asyncio as _aio
-    import json as _json
+    import asyncio as _aio, json as _json, time as _t
     from pagination import (
         clamp_limit, decode_cursor, build_cursor_query,
         build_sort_spec, build_page_response, build_meta, make_filters_hash,
     )
 
     _start = _t.perf_counter()
-    _db_start = 0.0
-    _db_total = 0.0
+    _db_start = _db_total = 0.0
     _qcount = 0
 
     limit = clamp_limit(limit)
@@ -425,6 +422,8 @@ async def get_parties(
     _qcount += 2
     _db_total += (_t.perf_counter() - _db_start)
 
+    from tax_defaults import shown_offices   # R-BUG-495: an older company's two Tax Offices, shown (not saved) until its first save makes them
+    rows += await shown_offices(user["company_id"], filters, cursor)
     resp_bytes = len(_json.dumps(rows, default=str).encode())
     page_obj = build_page_response(rows, total, limit, sort_by, sort_dir, fh)
     meta = build_meta(

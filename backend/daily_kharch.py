@@ -39,24 +39,12 @@ async def ensure_defaults(cid):
     """Owner choice: every company starts with these seven in the Kharch master; more can be added, none is ever deleted."""
     if await db.expense_categories.count_documents({"company_id": cid, "kharch_default": True}, limit=len(DEFAULTS)) >= len(DEFAULTS):
         return
-    rows = await db.expense_categories.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "kharch_default": 1}).to_list(None)
-    ids, by_key = {r["id"] for r in rows}, {name_key(r.get("name")): r for r in rows}
-    now = stamp()
-    for name in DEFAULTS:
-        did = str(uuid5(NAMESPACE_URL, f"sitepe:{cid}:kharch:{name_key(name)}"))
-        individual = name == PAYMENT
-        only = {"individual_only": True, "show_in_wallet": True, "show_in_daily_kharch": False} if individual else {}
-        found = by_key.get(name_key(name))
-        if did in ids or (found and found.get("kharch_default")):
-            continue
-        if found:
-            await db.expense_categories.update_one({"company_id": cid, "id": found["id"]}, {"$set": {"kharch_default": True, **only}})
-            continue
-        doc = {"id": did, "company_id": cid, "name": name, "name_key": name_key(name), "code": None, "parent_id": None,
-               "is_reimbursable": False, "requires_approval": False, "gl_code": None, "status": "active", "show_in_wallet": True,
-               "show_in_daily_kharch": True, "individual_only": False, "kharch_default": True, "created_by": "system",
-               "created_at": now, "updated_at": now, **only}
-        await db.expense_categories.update_one({"company_id": cid, "id": did}, {"$setOnInsert": doc}, upsert=True)
+    from kharch_defaults import only, unmade_defaults
+    adopt, make = await unmade_defaults(cid)
+    for found in adopt:   # an owner-made head with the same name becomes the default
+        await db.expense_categories.update_one({"company_id": cid, "id": found["id"]}, {"$set": {"kharch_default": True, **only(found["name"])}})
+    for doc in make:
+        await db.expense_categories.update_one({"company_id": cid, "id": doc["id"]}, {"$setOnInsert": doc}, upsert=True)
 
 
 def shaped(c):
@@ -67,6 +55,9 @@ def shaped(c):
 async def list_categories(cid, scope=None, include_inactive=False):
     query = {"company_id": cid, **({} if include_inactive else {"status": "active"})}
     rows = [shaped(c) for c in await db.expense_categories.find(query, {"_id": 0}).sort("name", 1).to_list(500)]
+    if await db.expense_categories.count_documents({"company_id": cid, "kharch_default": True}, limit=len(DEFAULTS)) < len(DEFAULTS):   # R-BUG-491: shown, not saved
+        from kharch_defaults import unmade_defaults
+        rows = sorted(rows + [shaped(c) for c in (await unmade_defaults(cid))[1]], key=lambda c: c["name"])
     return [c for c in rows if not scope or c[SCOPES[scope]]]
 
 

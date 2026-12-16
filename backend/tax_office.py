@@ -2,7 +2,6 @@
 Receipt TDS / GST cut = a credit line read from the receipt (never a second kharcha). A payment to the office = kharcha "Tax".
 "Tax bana" is only information: credit + paid - tax bana says "Aur dena hai" or "Refund milega". A refund = Other Income."""
 import re
-import uuid
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -11,14 +10,9 @@ from deps import db
 from rejected_rule import counting
 from supplier_settlement import money
 
-TYPE = "tax_office"
-HEADS = {"income_tax": "Income Tax (TDS)", "gst": "GST"}
+from tax_defaults import HEADS, TYPE, office_doc, office_id, type_doc  # noqa: F401 (office_id: used by the Tax Office readers)
 REFUND_SOURCE = {"income_tax": "Income Tax Refund", "gst": "GST Refund"}
 _READY: set = set()
-
-
-def office_id(cid: str, head: str) -> str:
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"sitepe-tax-office:{cid}:{head}"))   # fixed id: a second start can never add a copy
 
 
 async def ensure_tax_office(cid: str) -> None:
@@ -27,17 +21,11 @@ async def ensure_tax_office(cid: str) -> None:
         return
     from routers.party_types import ensure_defaults
     await ensure_defaults(cid)   # a brand-new company still gets its normal types first
-    now = datetime.now(timezone.utc).isoformat()
-    await db.party_types.update_one({"company_id": cid, "code": TYPE}, {"$setOnInsert": {
-        "id": str(uuid.uuid4()), "company_id": cid, "code": TYPE, "label": "Tax Office", "icon": "Landmark", "sort_order": 90,
-        "is_system": True, "is_active": True, "no_bill": True, "created_at": now, "updated_at": now}}, upsert=True)
-    for head, name in HEADS.items():
-        pid = office_id(cid, head)
-        if not await db.parties.find_one({"id": pid}, {"_id": 0, "id": 1}):
+    await db.party_types.update_one({"company_id": cid, "code": TYPE}, {"$setOnInsert": type_doc(cid)}, upsert=True)
+    for head in HEADS:
+        if not await db.parties.find_one({"id": office_id(cid, head)}, {"_id": 0, "id": 1}):
             try:
-                await db.parties.insert_one({"id": pid, "company_id": cid, "party_type": TYPE, "tax_head": head, "name": name, "name_lower": name.lower(),
-                    "code": "", "phone": "", "email": "", "address": "", "gstin": "", "pan": "", "opening_balance": 0.0, "opening_balance_type": "cr",
-                    "assigned_site_id": None, "status": "active", "is_system": True, "created_by": "system", "created_at": now, "updated_at": now})
+                await db.parties.insert_one(office_doc(cid, head))
             except Exception as error:   # another server made it a moment ago
                 if "E11000" not in str(error):
                     raise

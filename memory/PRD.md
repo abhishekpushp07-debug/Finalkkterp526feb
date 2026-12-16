@@ -129,3 +129,11 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   /catalog, `more` and /check carry only these (levels included; `dikhao` nested in each entry); 137 built reports recorded as LATER in
   docs/owner-app/REPORTS-50.md (addresses still answer, not in catalog). Catalog ~800 KB -> ~205 KB; Check everything ST7301 owner 78 reports,
   23,006 lines, all OK, 21 s (was 37 s). New: 14-CHANGES-5.1.md, `nothing_to_check`. Tests: tests/test_owner_first50.py (3 passed).
+
+## 2026-12 — First-50 phone pipeline + masters shown-not-saved (iteration_28 fixes)
+- First 50 phone reports (owner_app/first50.py, guide 5.1.0, REPORTS-50.md); full registry kept; 137 top-level reports deferred (recorded in first50/REPORTS-50).
+- Login no longer makes company masters (fixes R-BUG-477 at sign-in, R-BUG-504, and removes login-path R-BUG-483/474).
+- R-BUG-491: Daily Kharch default heads shown (fixed ids, not saved) via kharch_defaults.py; the first save makes them.
+- R-BUG-495: Tax Office type, its 2 offices (fixed ids) and Tax Payment type shown (not saved) via tax_defaults.py in party-types, parties and payment-types lists.
+- Self-check: TE2520/NI0901 lists show them, DB counts unchanged; scratch tests 2 passed; first50 tests 3 passed.
+- Open (iteration_28): R-BUG-466 all-clear on empty/forbidden picker, R-BUG-501 ZIP still packs 5.0 PDF, R-BUG-500/505/507 first-50 reach, 496/499 checking dates/counters, 506/508 background jobs, 502/503/509 guide extras, 465 rename history, 477 first-save adoption of same-name Payment head.

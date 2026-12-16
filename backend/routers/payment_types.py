@@ -29,8 +29,9 @@ async def list_payment_types(include_inactive: bool = False, user: dict = Depend
     if not include_inactive:
         query["$or"] = [{"is_active": True}, {"is_active": {"$exists": False}}]
     types = await db.payment_types.find(query, {"_id": 0}).to_list(200)
-    # R-BUG-476: a company with no payment type yet is shown the defaults (nothing saved); its first save makes them for real
-    return {"payment_types": types or ([] if await db.payment_types.find_one({"company_id": user["company_id"]}, {"_id": 1}) else defaults(user["company_id"]))}
+    from tax_defaults import unmade_payment   # R-BUG-476/495: what the company's first save makes (defaults, Tax Payment) is shown, nothing saved
+    types = types or ([] if await db.payment_types.find_one({"company_id": user["company_id"]}, {"_id": 1}) else defaults(user["company_id"]))
+    return {"payment_types": types + await unmade_payment(user["company_id"])}
 
 
 DEFAULTS = (("supplier_payment", "Supplier Payment", "supplier"), ("subcontractor_payment", "Subcontractor Payment", "subcontractor"),
@@ -49,13 +50,11 @@ async def ensure_payment_types(cid: str) -> None:
     if not await db.payment_types.find_one({"company_id": cid}, {"_id": 1}):
         await db.payment_types.insert_many(defaults(cid))
     if not await db.payment_types.find_one({"company_id": cid, "code": "tax_payment"}, {"_id": 1}):
+        from tax_defaults import payment_doc
         from tax_office import ensure_tax_office
         await ensure_tax_office(cid)
-        now = datetime.now(timezone.utc).isoformat()
-        tax_type = {"id": str(uuid.uuid4()), "company_id": cid, "code": "tax_payment", "name": "Tax Payment", "applicable_party_types": ["tax_office"],
-                    "is_system": True, "is_active": True, "description": "Income Tax / GST: bank, challan / UTR, period", "created_at": now, "updated_at": now}
         try:
-            await db.payment_types.insert_one(tax_type)
+            await db.payment_types.insert_one(payment_doc(cid))
         except Exception as error:   # made a moment ago by another request
             if "E11000" not in str(error):
                 raise

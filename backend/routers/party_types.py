@@ -24,24 +24,14 @@ DEFAULT_TYPES = [
 
 async def ensure_defaults(company_id: str):
     """Seed default party types for a company if none exist."""
-    count = await db.party_types.count_documents({"company_id": company_id})
-    if count == 0:
-        now = datetime.now(timezone.utc).isoformat()
-        docs = []
-        for t in DEFAULT_TYPES:
-            docs.append({
-                "id": str(uuid.uuid4()),
-                "company_id": company_id,
-                "code": t["code"],
-                "label": t["label"],
-                "icon": t["icon"],
-                "sort_order": t["sort_order"],
-                "is_system": True,
-                "is_active": True,
-                "created_at": now,
-                "updated_at": now,
-            })
-        await db.party_types.insert_many(docs)
+    if await db.party_types.count_documents({"company_id": company_id}) == 0:
+        await db.party_types.insert_many(default_docs(company_id))
+
+
+def default_docs(company_id: str) -> list[dict]:
+    now = datetime.now(timezone.utc).isoformat()
+    return [{"id": str(uuid.uuid4()), "company_id": company_id, "code": t["code"], "label": t["label"], "icon": t["icon"], "sort_order": t["sort_order"],
+             "is_system": True, "is_active": True, "created_at": now, "updated_at": now} for t in DEFAULT_TYPES]
 
 
 class PartyTypeCreate(BaseModel):
@@ -61,7 +51,10 @@ class PartyTypeUpdate(BaseModel):
 @router.get("")
 async def list_party_types(user: dict = Depends(get_current_user)):
     """A plain read: the defaults and the Tax Office type are made at sign-up / the company's first save (company_masters)."""
-    types = await db.party_types.find({"company_id": user["company_id"], "is_active": True}, {"_id": 0}).sort("sort_order", 1).to_list(100)
+    cid = user["company_id"]
+    types = await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0}).sort("sort_order", 1).to_list(100)
+    from tax_defaults import unmade_type   # R-BUG-495: what the company's first save makes (defaults, Tax Office) is shown, nothing saved
+    types = (types or ([] if await db.party_types.find_one({"company_id": cid}, {"_id": 1}) else default_docs(cid))) + await unmade_type(cid)
     from party_models import with_model
     return {"party_types": [with_model(t) for t in types]}
 

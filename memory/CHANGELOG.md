@@ -1563,3 +1563,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Tests: 16 legacy passed; test_view_never_makes_masters (scratch 27018) passed; proof_466 ok; lean ok.
 - 2026-12-14 Phone Row Check: 1st / every 3rd / last line + every footer total in all catalog-family report checks (owner_app/rowcheck.py).
 - 2026-12-14 Correctness pocket: R-BUG-475/477(journal)/478/479/480/483/490/491/495 (see PRD). Tests: test_view_never_makes_masters 2 passed.
+
+## 2026-12 — First-50 phone pipeline + masters shown-not-saved (iteration_28 fixes)
+- First 50 phone reports (owner_app/first50.py, guide 5.1.0, REPORTS-50.md); full registry kept; 137 top-level reports deferred (recorded in first50/REPORTS-50).
+- Login no longer makes company masters (fixes R-BUG-477 at sign-in, R-BUG-504, and removes login-path R-BUG-483/474).
+- R-BUG-491: Daily Kharch default heads shown (fixed ids, not saved) via kharch_defaults.py; the first save makes them.
+- R-BUG-495: Tax Office type, its 2 offices (fixed ids) and Tax Payment type shown (not saved) via tax_defaults.py in party-types, parties and payment-types lists.
+- Self-check: TE2520/NI0901 lists show them, DB counts unchanged; scratch tests 2 passed; first50 tests 3 passed.
+- Open (iteration_28): R-BUG-466 all-clear on empty/forbidden picker, R-BUG-501 ZIP still packs 5.0 PDF, R-BUG-500/505/507 first-50 reach, 496/499 checking dates/counters, 506/508 background jobs, 502/503/509 guide extras, 465 rename history, 477 first-save adoption of same-name Payment head.
