@@ -71,3 +71,8 @@ Live ST7301 Owner, default period 01 Apr–16 Dec 2026. The website now answers 
 - Same label, different split across report views: `quick.company.cashflow` shows Opening ₹46,300 + Opening added ₹4,200, while `full.financial.cash-flow` shows Opening ₹0 + Opening added ₹50,500. Both add up to ₹50,500. Please confirm the two labels are meant to differ.
 - Money values arrive unrounded, for example 6265929.030000002 (Outstanding Payables "Total pending") and 16833944.510000005 (Concurrent Party "Bill Value"). The app shows 2 decimals (REQ-66), so the screens are correct. Please round at source.
 - For reference, the website's own `/check` found 0 failures: ST7301 Owner 1,389 checks, Checker 40, WA2606 1,357, TE3200 732.
+
+## W-33 (Phase 55, 2026-12-16, recorded answers): `other_income` Checking facts are all `kind: "text"`
+- `GET /checking/other_income/{id}`: every fact comes with `kind: "text"`, including dates ("Income date" 2026-12-13), amounts ("Cash amount" 150) and timestamps ("Created at" 2026-12-13T18:32:11.979555+00:00).
+- Bills send `date` / `money2` / `datetime` for the same kinds of fact.
+- The app shows each fact exactly as sent, so the Other income sheet reads raw. Please send the real kinds for this module.

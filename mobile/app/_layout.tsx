@@ -4,7 +4,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { AppState, LogBox, StyleSheet } from "react-native";
+import { AppState, LogBox, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -88,7 +88,9 @@ export default function RootLayout() {
           </Stack>
           {session ? <OverlayHost /> : null}
           {session ? <ToastHost /> : null}
-          {covered ? <Image testID="darshan-cover" source={DARSHAN[0]} contentFit="cover" style={StyleSheet.absoluteFill} /> : null}
+          {covered && DARSHAN[0] ? <Image testID="darshan-cover" source={DARSHAN[0]} contentFit="cover" style={StyleSheet.absoluteFill} /> : null}
+          {/* A brand without Darshan photos covers the app switcher with a plain screen (same testID). */}
+          {covered && !DARSHAN[0] ? <View testID="darshan-cover" style={[StyleSheet.absoluteFill, { backgroundColor: "#0B1220" }]} /> : null}
         </ErrorBoundary>
         </KeyboardProvider>
       </SafeAreaProvider>

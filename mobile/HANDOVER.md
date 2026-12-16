@@ -34,3 +34,14 @@ The older way still works: on your website go to **Settings → Android app**, m
 - Opening time: Darshan should show in under 1.5 s. On the web preview, Home came about 0.8 s after the PIN.
 - Large text (Settings → Display → Font size) and reduce motion: nothing cut off.
 - The app icon (diya) on your home screen, including the themed (monochrome) icon on Android 13+.
+
+## Make the APK and install it on your phone (Phase 39)
+1. In Emergent, press **Publish** (top right) → **Publish to Play store** → **Generate new build**. Nothing else needs to change: the build always talks only to https://sitepe.app.
+2. When the build is ready, Emergent gives you two files:
+   - the **APK**: download it on your phone, open it, and allow "Install unknown apps" once. Use this one for your own phone test.
+   - the **AAB**: this one is for the Play Store only (Play Console → upload). You do not need it for the phone test.
+3. Open धर्म, hold the photo for 2 seconds, and sign in with your company code, phone and PIN.
+4. Go through **PHONE-TEST.md** (sections A–D) and tick OK / Not OK.
+5. **Feedback:** for anything Not OK, send the row number, a screen recording (PHONE-TEST.md, last section) and the time it happened. Your phone keeps no business data, so recordings are safe to share with us only.
+
+What a release build is (checked offline in Phase 39, nothing built here): app **धर्म**, package `com.dharm.darshan`, version 1.0.0 (code 1), INTERNET + network state (no prompt) only, dark splash on dark phones, no backup of app data, Hermes on, Live website only.

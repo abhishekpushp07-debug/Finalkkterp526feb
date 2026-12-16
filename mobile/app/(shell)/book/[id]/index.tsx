@@ -53,7 +53,8 @@ export default function BookScreen() {
           </Txt>
         </GlassCard>
       ) : null}
-      {look.kind === "failed" ? <Problem testID="book-failed" line={look.error} /> : null}
+      {/* F-36-2: a failed job without its error gets the app's line, never an empty card (REQ-820) */}
+      {look.kind === "failed" ? <Problem testID="book-failed" line={look.error || "This book could not be made"} /> : null}
       {look.kind === "line" ? (
         <View style={s.gap}>
           <Problem testID="book-gone" line={look.line} />

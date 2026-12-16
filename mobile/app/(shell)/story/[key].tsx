@@ -100,7 +100,7 @@ export default function StoryViewer() {
       drop.set(Math.max(0, e.translationY));
     },
     onDeactivate: (e) => {
-      if (e.translationY > 120 || e.velocityY > 900) drop.set(withTiming(height, { duration: still ? 0 : 220 }, () => scheduleOnRN(close)));
+      if (e.translationY > 120 || e.velocityY > 900) drop.set(withTiming(height, { duration: still ? 0 : motion.base }, () => scheduleOnRN(close)));
       else drop.set(withSpring(0, motion.spring));
     },
   });

@@ -43,6 +43,9 @@ export function Press({ onPress, style, testID, label, slop, glow, onPressIn, on
       accessibilityState={state}
       aria-pressed={state?.selected}
       aria-disabled={state?.disabled}
+      // F-55-1: react-native-web's Pressable writes aria-disabled only from `disabled`, so a shut Flag / Reject
+      // (offline, sending) was announced as an active button on web. The callers already pass no onPress when shut.
+      disabled={state?.disabled}
       hitSlop={slop}
       onPress={onPress}
       onPressIn={() => {

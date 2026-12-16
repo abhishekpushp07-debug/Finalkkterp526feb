@@ -8,7 +8,8 @@ import { Platform, RefreshControl, StyleSheet, type TextStyle, View } from "reac
 import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useDerivedValue, useScrollOffset, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { hindi, space, useTheme } from "@/src/theme";
+import { BRAND } from "@/src/brand";
+import { font, hindi, motion, space, useTheme } from "@/src/theme";
 import { ElasticString } from "@/src/ui/flux/ElasticString";
 import { GlassBar } from "@/src/ui/Glass";
 import { Silk } from "@/src/ui/glass/Silk";
@@ -24,7 +25,7 @@ const FOLD = 64;
 // The package's class typing predates React 19's JSX types.
 const Mask = MaskedView as unknown as ComponentType<{ maskElement: ReactElement; children: ReactNode }>;
 
-/** The "धर्म" wordmark with a very subtle teal → sky gradient. */
+/** The brand wordmark (BRAND.name) with a very subtle teal → sky gradient. */
 function Wordmark({ title, testID }: { title: string; testID: string }) {
   const { colors } = useTheme();
   if (Platform.OS === "web") {
@@ -83,7 +84,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
   const rest = useSharedValue(0);
   const refreshing = pulled && !!busy;
   useEffect(() => {
-    rest.set(refreshing ? withSpring(46, { damping: 15, stiffness: 240 }) : 0);
+    rest.set(refreshing ? withSpring(46, motion.snap) : 0);
   }, [refreshing, rest]);
   const pull = useDerivedValue(() => Math.max(fold ? -offset.value : 0, rest.value));
   const spot = useRef(0);
@@ -191,6 +192,7 @@ const s = StyleSheet.create({
   back: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   titles: { flex: 1 },
   fixedRow: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: 64 },
-  brand: { fontFamily: hindi("Bold"), fontSize: 26, lineHeight: 40 },
+  // Phase 43: the wordmark's type comes from the brand (Dharm: Devanagari, unchanged).
+  brand: { fontFamily: BRAND.wordmark === "latin" ? font("Bold") : hindi("Bold"), fontSize: 26, lineHeight: 40 },
   busy: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2, opacity: 0.7 },
 });

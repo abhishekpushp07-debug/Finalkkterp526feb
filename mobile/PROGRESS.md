@@ -643,3 +643,127 @@ Saved checks the tester flagged, changed to follow the catalog / the website's v
 - Unit tests 93 / 93 (+3 in `security.test.ts`); offline suite 67 / 0 / 25 live only of 92; tsc clean; lint = the 8 known O-2 advisories.
 - Release: JS 3,339,058 B, assets 3,879,480 B (+251 B for the fixes). Live base present, preview host absent.
 - 16 screens, Light and Dark, are still pixel-identical.
+
+## Phase 55: Checking dashboard deep pass (offline, 2026-12-16)
+- 25 of 25 pockets done; details in CHECKING.md.
+- `scripts/checking/deep.mjs`: 74 checks over 6 groups, all passing. Covered:
+  - list, filters, search, all 29 modules, paging
+  - sheet facts / photos / history
+  - ring + every decision answer (intercepted)
+  - roles, empty / slow / error, Light/Dark 360/390, reduce motion, a11y
+- **F-55-1:** `src/ui/Press.tsx`. A shut Flag / Reject now carries aria-disabled on web.
+- **F-55-2:** `src/door.ts`. A 5xx with a website `detail` shows that line, not the app's.
+- W-33 (website): `other_income` facts are all `kind: "text"`.
+- Unit tests 99 / 99 (+1 door test); offline suite 70 / 0 / 25 live only of 95; tsc clean.
+
+## Phase 35: Flux polish 2 (offline, 2026-12-16)
+Looks and motion only. Lists and Checking cards stay calm.
+- **Shots:** `look/v4/before/` and `look/v4/after/`, made by `scripts/look/v4.mjs before|after`.
+  - 16 surfaces × Light/Dark = 32 pairs, at rest, with reduce motion.
+  - The after shots are pixel-identical to the before shots (0.00 % changed), so nothing moved at rest.
+
+| # | Pocket | Result |
+|---|---|---|
+| 1 | Check pill squish | done: `decision-check` is now `Press squish` with the same testID, disabled while counting / shut, and the same liquid fill (`src/checking/DecisionBar.tsx`) |
+| 2 | Filter option rows | v4 05: lens chips as Phase 27; no change |
+| 3 | Report headers | v4 03; no change |
+| 4 | Story viewer chrome | v4 07; no change |
+| 5 | Books screen | v4 08; no change |
+| 6 | Masters list + form fields | v4 09 / 10. **F-35-1:** master row "Chalu" was 2.37:1 in Light; it now uses the deep tone teal: 0 flags (`app/(shell)/master/[key]/index.tsx`) |
+| 7 | Entry sheet chrome | v4 12; no change |
+| 8 | Toast / status lines | the toast exit now uses `motion.fast` (P20) |
+| 9 | Empty states | v4 14; no change |
+| 10 | Error states | v4 13 (website line + liquid Try again); no change |
+| 11 | Picker sheet | v4 05; no change |
+| 12 | Date picker | v4 06; no change |
+| 13 | All Reports search bar | v4 02; no change |
+| 14 | Home strip + tiles rim | v4 01; no change |
+| 15 | Darshan keypad | v4 15; no change |
+| 16 | Welcome sheet | v4 16; no change |
+| 17 | Dark per-tab tints | v4 dark set; no change |
+| 18 | Light silk | v4 light set; no change |
+| 19 | Icon set | all 74 icons come from `src/icons.ts` (lucide per-icon); no stray icon imports |
+| 20 | One motion config | `motion.snap` added for the elastic pull's overshoot. Off-scale timings moved to `motion.fast` / `motion.base`: Photos, confirm box, toast, toggle, story drop, pull (Frame + Checking). Designed effects keep their own timings: ring 1 s, shimmer, hold liquid, Darshan rise, bubble travel |
+| 21 | Haptics hints | not added: `expo-haptics` is not installed; it is a new native dependency, needs an off switch in Settings and a release build → owner decision |
+| 22 | Before / after | look/v4 |
+| 23 | Contrast sweep | `scripts/a11y/contrast.mjs` Light + Dark. One real flag, fixed (F-35-1). Left as known sampler cases: text on the liquid / selected bubble (tab-bill, story ring, book-prepare on its fill) and inactive glass tab labels at 3.01:1 (`#465E6E` on the chip; Phase 28 muted token) |
+| 24 | Regression | deep.mjs sheet 22 / 22 after P1; offline suite + unit tests green |
+| 25 | Wrap-up | release JS 3,339,526 B (+468 B since Phase 34), assets 3,879,480 B; Live base present, preview host absent |
+
+## Phase 36: error, empty and slow states (offline, 2026-12-16)
+- 25 of 25 pockets done or justified; details in STATES.md.
+- `scripts/states/states.mjs`: 34 fixture checks over 6 groups, all passing.
+- **F-36-1:** `src/door.ts`. A screen mounting again joined an aborted shared read and stayed loading; Settings showed "Guide 5.2.0" instead of the website's 5.3.0.
+- **F-36-2:** `app/(shell)/book/[id]/index.tsx` and `src/books/BookFile.tsx`. A failed book or file with no `error` now gets the app's line.
+- **P5:** the offline line asks again by itself when the phone is back online (`src/ui/Problem.tsx`).
+- **P6:** "Thoda waqt lag raha hai…" under the skeletons after 3 s (`src/ui/SlowLine.tsx`).
+- Unit tests 100 / 100; offline suite 70 / 0 / 25 live only of 95; tsc clean. Release JS 3,340,711 B; Live only.
+
+## Phase 39: Release readiness + version rule D-43 (offline, 2026-12-16)
+Nothing was built or published. Only the config and files were checked.
+
+| # | Pocket | Result |
+|---|---|---|
+| 1 | Version compare util | `partsOf` + `needsNewApp` (`src/pipeline.ts`); unit tests `tests/unit/version.test.ts` 4 / 4 |
+| 2 | "Naya app chahiye" screen + wiring | `src/ui/NewAppNeeded.tsx`: Flux glass on Silk, the website's `detail` if any, liquid "Phir se dekho" that re-asks /version. `VersionGate` in `app/(shell)/_layout.tsx` waits for the first /version, so no report is asked before the rule is known. A failed /version keeps the app as today |
+| 3 | Fixture checks | `scripts/release/d43.mjs`: 16 / 16, results below |
+| 4 | app.json identity | name धर्म, version 1.0.0, versionCode 1, package `com.dharm.darshan`: unchanged ✓ |
+| 5 | Adaptive icon safe zone / monochrome | diya + bubble inside the 66 dp safe circle (max radius 0.21 W ≤ 0.31 W) ✓; monochrome = 1 colour + alpha ✓ |
+| 6 | Splash | 400×400 square, `contain`, 200 dp wide: no stretch ✓. **R-1 done** (CTO): a dark splash, see "Pocket R-1" below |
+| 7 | Permissions | config: INTERNET only; CAMERA / RECORD_AUDIO / LOCATION / CONTACTS / SYSTEM_ALERT_WINDOW / VIBRATE / READ+WRITE_EXTERNAL_STORAGE blocked (`tools:node="remove"`). Library manifests also add ACCESS_NETWORK_STATE (expo-image, NetInfo). **R-2 accepted** (CTO): REQ-392 now reads **"INTERNET + network state (no prompt)"**; network state is what the "Internet nahi hai" line needs |
+| 8 | allowBackup / cleartext / debuggable | `allowBackup=false` + secure-store backup / data-extraction rules ✓; cleartext and debuggable are on only in debug builds (Expo / Gradle release defaults) ✓ |
+| 9 | Hermes / R8 | Hermes = SDK 54 default (no `jsEngine` override) ✓. R8 / ProGuard minify is **off** (Expo default; turning it on needs expo-build-properties). **R-3** (CTO): R8 stays off until the owner's first phone test passes |
+| 10 | release_check.sh | Live base present, preview host absent; release JS 3,342,922 B (+2,211 B: D-43 screen + gate), assets 3,879,480 B |
+| 11 | STORE.md | final for the private build; ContractPe listing kept separate; permissions line for Data safety |
+| 12 | PHONE-TEST.md | new section D: Naye section, Important story, दिखाओ, Check everything, Guide line / dot |
+| 13 | HANDOVER.md | "Make the APK and install it": Publish → Play store build → AAB internal testing or APK → feedback |
+| 14–24 | Fix pockets | none needed. R-1, R-2 and R-3 are owner decisions (config / native package) |
+| 25 | Wrap-up | unit tests 104 / 104; offline suite 70 / 0 / 25 live only of 95; tsc and eslint clean |
+
+**D-43 fixture results** (`/tmp/d43.json`, shots `reports-check/p39/new-app-{light,dark}[-detail].png`):
+
+| /version answer | Result |
+|---|---|
+| 5.2.0 | app works, no dot ✓ |
+| 5.3.0 / 5.9.0 | app works + info dot ✓ |
+| 6.0.0 (Light + Dark) | "Naya app chahiye"; a report opened by address stays shut, 0 report asks ✓ |
+| 4.9.0 (Light + Dark) | stop, 0 report asks ✓ |
+| pipeline `owner-app/v2` (Light + Dark) | stop, 0 report asks ✓ |
+| 6.0.0 with `detail` | the website's own line shown ✓ |
+| "Phir se dekho" → website back on 5.2.0 | /version asked again; the report asked by address opens ✓ |
+| `{}` (missing fields) / 404 | app works as today, no dot ✓ |
+
+## Phase 43: Brand isolation for ContractPe (offline, 2026-12-16)
+
+| # | Pocket | Result |
+|---|---|---|
+| 1 | Audit | BRAND.md, "Brand audit" table |
+| 2 | Move hard-coded values | wordmark type, "Back to Darshan", front photos + cover, धर्म comments moved / reworded; Dharm unchanged (pixel-identical) |
+| 3 | `darshan: false` mode | `app/index.tsx`: opens straight to the Welcome sheet; a remembered sign-in → quick PIN on a plain lock screen (`front-plain`); no hold, no photo |
+| 4 | Brand folders | `brands/dharm/brand.ts` (art stays where app.json points), `brands/contractpe/brand.ts` + neutral "CP" placeholder art (icon, adaptive, monochrome, splash, favicon) |
+| 5 | app.config.js | no BRAND → app.json exactly (unit-tested); `BRAND=contractpe` → name / slug / scheme / package / iOS id / icons / splash / favicon from the brand, and `src/brand.active.ts` → contractpe |
+| 6 | release_check per brand | Dharm: Live base present, preview host absent, JS 3,344,041 B. ContractPe: same two OK (server placeholder https://sitepe.app), JS 3,337,680 B |
+| 7 | Suites in both brands | Dharm: offline suite 70 / 0 / 25 live only of 95. ContractPe: `scripts/brand/contractpe.mjs` 16 / 16 (Darshan checks skipped, plain-lock checks added; Light + Dark) |
+| 8 | Unit tests | `tests/unit/brand.test.ts` 4 / 4 |
+| 9 | BRAND.md | how ContractPe becomes its own Emergent project from GitHub; never change list |
+| 10–24 | Fix pockets | F-43-1: the ContractPe wordmark fell back to a serif (Devanagari font for Latin). It now uses the brand's `wordmark: "latin"` |
+| 25 | Wrap-up | Dharm Darshan photo / keypad / Welcome, Light + Dark: 6 / 6 pixel-identical (`look/brand/before` vs `after`); unit tests 108 / 108; tsc and eslint clean |
+
+**Leak grep (Q-430):** ContractPe web export (prod and dev) and the Android release JS have 0 × "धर्म" (also 0 as
+`\u0927…`), 0 darshan photo files, 0 "Back to Darshan", 0 "com.dharm". What is left is 12 internal names
+(`darshan` property, `darshan-*` testIDs, module path), none of them shown. Screens show no धर्म / deity word or image.
+
+**Shots:** `look/brand/contractpe/welcome-{light,dark}.png`, `lock-screen-{light,dark}.png`, `home-light.png`.
+
+## Pocket R-1: dark splash (CTO decisions on R-1 / R-2 / R-3, offline, 2026-12-16)
+- **R-1:** app.json, splash keys only. The `expo-splash-screen` plugin gets
+  `"dark": { "image": "./assets/images/splash-image.png", "backgroundColor": "#05060A" }`. `#05060A` is the Flux Dark
+  ground (`dark.surface`, D-27); the same lamp image is used, since there is no dark variant. Name, package, version,
+  icons and everything else are unchanged.
+  - Config check (`expo config --type introspect`, nothing built): Dharm's `splashscreen_background` is #E3F6F7 in
+    `colors` and #05060A in `colorsNight`.
+  - `BRAND=contractpe`: app.config.js now also points the dark splash at the ContractPe image. Night colour #05060A,
+    day #F4F6F8, package com.contractpe.app. Afterwards `src/brand.active.ts` was back on Dharm.
+- **R-2:** accepted. REQ-392 reads "INTERNET + network state (no prompt)" (Phase 39 row 7, STORE.md).
+- **R-3:** R8 stays off until the owner's first phone test passes (Phase 39 row 9).
+- **HANDOVER.md:** the Play Store build gives an APK (install on the phone directly) and an AAB (Play Store only).

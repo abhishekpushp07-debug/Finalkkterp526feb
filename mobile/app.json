@@ -38,7 +38,11 @@
           "image": "./assets/images/splash-image.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#E3F6F7"
+          "backgroundColor": "#E3F6F7",
+          "dark": {
+            "image": "./assets/images/splash-image.png",
+            "backgroundColor": "#05060A"
+          }
         }
       ],
       "expo-font",

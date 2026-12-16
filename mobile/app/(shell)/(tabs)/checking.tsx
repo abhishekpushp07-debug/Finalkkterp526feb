@@ -20,7 +20,7 @@ import type { Card, View as Which, Waiting } from "@/src/checking/types";
 import { useWaiting } from "@/src/checking/useWaiting";
 import { indian } from "@/src/format";
 import { useLoad, useShell } from "@/src/shell";
-import { font, radius, space, useTheme } from "@/src/theme";
+import { font, motion, radius, space, useTheme } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { LiquidTabs, Segmented } from "@/src/ui/Bubble";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
@@ -30,6 +30,7 @@ import { Empty } from "@/src/ui/Empty";
 import { Problem } from "@/src/ui/Problem";
 import { Bone } from "@/src/ui/Shimmer";
 import { Txt } from "@/src/ui/Txt";
+import { SlowLine } from "@/src/ui/SlowLine";
 
 const VIEWS: { key: Which; label: string; empty: string }[] = [
   { key: "unchecked", label: "All Pending", empty: "No unchecked entries pending verification." },
@@ -78,7 +79,7 @@ export default function Checking() {
   // Phase 28: the elastic string dips and snaps back with one overshoot when a pull refreshes (draw only).
   const kick = useSharedValue(0);
   const refresh = () => {
-    kick.set(withSequence(withTiming(46, { duration: 160 }), withSpring(0, { damping: 15, stiffness: 240 })));
+    kick.set(withSequence(withTiming(46, { duration: motion.fast }), withSpring(0, motion.snap)));
     list.refresh();
     recount();
     recountPending();
@@ -183,6 +184,7 @@ export default function Checking() {
           ListEmptyComponent={
             got === null ? (
               <View style={s.bones}>
+                <SlowLine testID="checking-slow" />
                 {[0, 1, 2].map((i) => (
                   <Bone key={i} style={s.bone} />
                 ))}

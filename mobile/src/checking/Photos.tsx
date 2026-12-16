@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Photo, PhotoList } from "@/src/checking/types";
 import { call } from "@/src/door";
 import { useLoad } from "@/src/shell";
-import { radius, space, useTheme } from "@/src/theme";
+import { motion, radius, space, useTheme } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
@@ -113,7 +113,7 @@ export function PhotoViewer({ photos, start, onClose }: { photos: Photo[]; start
     return () => sub.remove();
   }, [onClose]);
   return (
-    <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} style={[StyleSheet.absoluteFill, s.viewer]} testID="photo-viewer">
+    <Animated.View entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)} style={[StyleSheet.absoluteFill, s.viewer]} testID="photo-viewer">
       <FlatList
         testID="photo-viewer-pages"
         data={photos}

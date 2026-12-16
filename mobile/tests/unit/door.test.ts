@@ -60,6 +60,23 @@ describe("status rules (pockets 3-5)", () => {
     queue = [{ status: 404, body: {} }];
     expect(await call("/e")).toMatchObject({ kind: "line", line: "This report could not be read", status: 404, detail: "" });
   });
+  test("F-55-2: a 5xx with the website's detail shows that line; a bare 5xx gets the app's line", async () => {
+    queue = [{ status: 500, body: { detail: "Checking is being updated" } }];
+    expect(await call("/e5")).toMatchObject({ kind: "line", line: "Checking is being updated", again: true, status: 500 });
+    queue = [{ status: 502, body: {} }];
+    expect(await call("/e6")).toMatchObject({ kind: "line", line: "This report could not be read", again: true, status: 502 });
+  });
+  test("F-36-1: a screen that mounts again while its shared read is being aborted gets a read of its own", async () => {
+    queue = [{ status: 200, body: { n: 1 } }, { status: 200, body: { n: 2 } }];
+    const a = new AbortController();
+    const first = call("/g", undefined, undefined, undefined, { signal: a.signal });
+    a.abort();
+    const b = new AbortController();
+    const second = call("/g", undefined, undefined, undefined, { signal: b.signal });
+    expect(await first).toEqual({ kind: "quiet" });
+    expect(await second).toEqual({ kind: "ok", data: { n: 2 } });
+    expect(seen.length).toBe(2);
+  });
   test("451 closes the session", async () => {
     openSession({ token: "T", person: { name: "A", owner: true } });
     queue = [{ status: 451, body: { detail: "Locked" } }];

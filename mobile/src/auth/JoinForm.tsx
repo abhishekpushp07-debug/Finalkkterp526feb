@@ -4,6 +4,7 @@ import { Keyboard } from "react-native";
 import { signupEmployee } from "@/src/auth/client";
 import { Field, FormPane, full, Said, SendPill } from "@/src/auth/Field";
 import { Txt } from "@/src/ui/Txt";
+import { BRAND } from "@/src/brand";
 
 /** Pocket 6: a join request on the website; the person waits for the Owner's approval there, then signs in. */
 export function JoinForm({ onDone }: { onDone: () => void }) {
@@ -36,7 +37,7 @@ export function JoinForm({ onDone }: { onDone: () => void }) {
         <Txt v="card" testID="join-success-line">
           Request sent — the Owner approves it on the website
         </Txt>
-        <SendPill testID="join-success-done" label="Back to Darshan" ready onPress={onDone} />
+        <SendPill testID="join-success-done" label={BRAND.words.backToFront} ready onPress={onDone} />
       </FormPane>
     );
   return (

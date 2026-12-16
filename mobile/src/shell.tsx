@@ -39,6 +39,8 @@ type Shell = {
   options: Load<UniversalOptions>;
   reload: () => void;
   recount: () => void;
+  /** D-43: ask /version again ("Phir se dekho"). */
+  reversion: () => void;
 };
 
 const ShellContext = createContext<Shell | null>(null);
@@ -49,7 +51,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   const [checking, k] = useLoad<CheckingCount>("/checking?limit=1");
   const [options, o] = useLoad<UniversalOptions>("/universal/options");
   const reload = useCallback(() => [v, c, k, o].forEach((fn) => fn()), [v, c, k, o]);
-  return <ShellContext.Provider value={{ version, catalog, checking, options, reload, recount: k }}>{children}</ShellContext.Provider>;
+  return <ShellContext.Provider value={{ version, catalog, checking, options, reload, recount: k, reversion: v }}>{children}</ShellContext.Provider>;
 }
 
 export const useShell = () => useContext(ShellContext) as Shell;

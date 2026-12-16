@@ -16,6 +16,7 @@ import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { Frame } from "@/src/ui/Frame";
 import { Problem } from "@/src/ui/Problem";
 import { Bone } from "@/src/ui/Shimmer";
+import { SlowLine } from "@/src/ui/SlowLine";
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -46,6 +47,7 @@ export default function Home() {
 function Skeleton() {
   return (
     <View testID="home-skeleton" style={s.gap}>
+      <SlowLine testID="home-skeleton-slow" />
       <View style={s.row}>
         {[0, 1, 2, 3, 4].map((i) => (
           <Bone key={i} style={s.story} />

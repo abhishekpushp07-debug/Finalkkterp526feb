@@ -4,7 +4,7 @@ import { BackHandler, Pressable, StyleSheet, TextInput, View } from "react-nativ
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { Ring } from "@/src/checking/Ring";
-import { font, radius, space, useTheme } from "@/src/theme";
+import { font, motion, radius, space, useTheme } from "@/src/theme";
 import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
@@ -53,12 +53,12 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
         </View>
       ) : null}
       <View style={s.row}>
-        <Pressable
+        {/* Phase 35 P1: the Check pill squishes like the other liquid pills (Press: same testID, disabled while shut) */}
+        <Press
           testID="decision-check"
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !ready }}
-          disabled={!ready}
-          onPress={onCheck}
+          squish
+          state={{ disabled: !ready }}
+          onPress={ready ? onCheck : undefined}
           style={[
             s.check,
             ready
@@ -83,7 +83,7 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
           <Txt v="card" color={ready ? colors.ink : colors.muted}>
             Check
           </Txt>
-        </Pressable>
+        </Press>
         <Press testID="decision-flag" state={{ disabled: shut }} onPress={shut ? undefined : onFlag} style={[s.side, { backgroundColor: colors.amberGlass, borderColor: colors.amberRim }, shut && s.dim]}>
           <Flag size={16} color={colors.amberInk} strokeWidth={2.2} />
           <Txt v="label" color={colors.amberInk}>
@@ -112,7 +112,7 @@ export function ConfirmBox({ onYes, onNo }: { onYes: () => void; onNo: () => voi
     return () => sub.remove();
   }, [onNo]);
   return (
-    <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(120)} style={[StyleSheet.absoluteFill, s.center, { backgroundColor: colors.scrim }]} testID="confirm-box">
+    <Animated.View entering={FadeIn.duration(motion.fast)} exiting={FadeOut.duration(motion.fast)} style={[StyleSheet.absoluteFill, s.center, { backgroundColor: colors.scrim }]} testID="confirm-box">
       <Pressable style={StyleSheet.absoluteFill} onPress={onNo} testID="confirm-scrim" accessibilityLabel="Close" />
       <View
         style={[s.box, { backgroundColor: colors.sheet, borderColor: colors.rim, boxShadow: `0 0 24px ${colors.bubbleGlow}, 0 12px 30px ${scheme === "dark" ? "rgba(0,0,0,0.45)" : "rgba(15,39,51,0.16)"}` }]}

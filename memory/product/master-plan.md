@@ -50,3 +50,11 @@ Legend: **L** = needs the live preview · **S** = can run on the snapshot / offl
 
 Order rule when the preview sleeps: Phases 13–20 run their snapshot lines (R-1…R-3, R-5, R-7 on recorded answers) and mark live-only lines "live pending"; then S-phases 30–36, 39, 43. When the preview wakes: refresh snapshot (Phase 29 recorder) → finish "live pending" lines → L-phases.
 Entry forms (30–38) stay locked until the owner accepts guide Phase 0 + 1 (his own rule).
+
+## Owner's order (16 Dec 2026) — "Abhi nahi" for entry forms
+Entry forms stay locked. Priority until the owner is fully satisfied with **the 75 main reports + Checking dashboard**, company-wise, and **100 % sign-in / sign-up sync app ↔ website**:
+1. Phase 39 — adapt guide 5.3.0 (needs the 5.3.0 guide ZIP from the preview: L).
+2. Phase 24 — App ↔ website sync round trips, real UI on both sides (L, test companies only): app sign-up → website login UI; website sign-up UI → app sign-in; app join → website approve → app sign-in; Checking decision app → website and website → app; masters change both ways; link/unlink; sign out.
+3. Phase 25 — Final verification focused on the 75 reports + all दिखाओ views + Checking dashboard, under the current guide (L, snapshot fallback).
+4. Phase 55 (new) — Checking dashboard deep pass: every tab/chip/filter/status, entry sheet, photos, decision ring per role, counts parity, long lists, empty/slow/error states (S then L).
+5. Phases 35, 36 (offline polish + states), 39 release readiness, 43 brand isolation for ContractPe.

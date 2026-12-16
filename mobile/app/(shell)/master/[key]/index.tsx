@@ -57,7 +57,7 @@ function List({ def }: { def: MasterDef }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const head = useHeadHeight();
-  const { colors } = useTheme();
+  const { colors, tone } = useTheme();
   const filters = listFilters(def);
   const [text, setText] = useState("");
   const [word, setWord] = useState("");
@@ -171,7 +171,8 @@ function List({ def }: { def: MasterDef }) {
               ) : null}
             </View>
             <View style={[s.badge, isOn(item) ? { backgroundColor: colors.surfaceTertiary, borderColor: colors.bubbleRim } : { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
-              <Txt v="caption" color={isOn(item) ? colors.teal : colors.roseInk} testID={`master-row-${item.id}-status`}>
+              {/* F-35-1: "Chalu" in the deep tone teal (Light 2.37:1 → ≥ 4.5:1 on its pill; Dark keeps #5FD3C6) */}
+              <Txt v="caption" color={isOn(item) ? tone.teal : colors.roseInk} testID={`master-row-${item.id}-status`}>
                 {isOn(item) ? "Chalu" : "Band"}
               </Txt>
             </View>

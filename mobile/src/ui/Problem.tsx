@@ -1,4 +1,7 @@
+import { useEffect, useRef } from "react";
 import { StyleSheet } from "react-native";
+
+import { useOnline } from "@/src/checking/online";
 
 import { radius, space, useTheme } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
@@ -6,8 +9,19 @@ import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
+/** The door's own words for "no answer" (src/door.ts). */
+export const OFFLINE_LINE = "Internet nahi hai";
+
 export function Problem({ line, onAgain, testID }: { line: string; onAgain?: () => void; testID: string }) {
   const { colors } = useTheme();
+  // Phase 36 pocket 5: a read that failed with no internet asks again once by itself when the phone is back online
+  // (the same Try again the person would tap); refusals and website lines never repeat by themselves.
+  const online = useOnline();
+  const was = useRef(online);
+  useEffect(() => {
+    if (!was.current && online && line === OFFLINE_LINE) onAgain?.();
+    was.current = online;
+  }, [online, line, onAgain]);
   return (
     <GlassCard testID={testID} style={s.card}>
       <Txt v="label" testID={`${testID}-line`}>

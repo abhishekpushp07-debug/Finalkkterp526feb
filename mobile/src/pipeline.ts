@@ -61,3 +61,19 @@ export function newerMinor(a: string, b: string): boolean {
   return false;
 }
 export const PIPELINE = "owner-app/v1";
+
+/** Phase 39 pocket 1: "5.3.0" → [5, 3, 0]; a part that is not a number counts as 0; no text → null. */
+export function partsOf(v: string | null | undefined): [number, number, number] | null {
+  if (!v || typeof v !== "string") return null;
+  const [a, b, c] = v.split(".").map((n) => Number(n) || 0);
+  return [a ?? 0, b ?? 0, c ?? 0];
+}
+
+/** D-43: the website speaks a different major guide (e.g. 6.0.0 over 5.x) or a different pipeline → "Naya app chahiye".
+ * A missing answer or missing fields keep the app working as today; a same-major newer minor only shows the dot (D-41). */
+export function needsNewApp(v: { pipeline?: string | null; guide_version?: string | null } | null | undefined, guide = GUIDE): boolean {
+  if (!v) return false;
+  if (v.pipeline && v.pipeline !== PIPELINE) return true;
+  const [mine, theirs] = [partsOf(guide), partsOf(v.guide_version)];
+  return !!mine && !!theirs && mine[0] !== theirs[0];
+}

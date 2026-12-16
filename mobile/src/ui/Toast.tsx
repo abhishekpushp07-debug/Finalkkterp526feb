@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { radius, space, useTheme } from "@/src/theme";
+import { motion, radius, space, useTheme } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { Txt } from "@/src/ui/Txt";
 
@@ -35,7 +35,7 @@ export function ToastHost() {
       <Animated.View
         key={line}
         entering={FadeInDown.duration(220)}
-        exiting={FadeOut.duration(160)}
+        exiting={FadeOut.duration(motion.fast)}
         testID="toast"
         style={[s.card, { backgroundColor: colors.sheet, borderColor: colors.rim, boxShadow: `0 0 18px ${colors.bubbleGlow}, 0 8px 22px ${scheme === "dark" ? "rgba(0,0,0,0.4)" : "rgba(15,39,51,0.12)"}` }]}
       >

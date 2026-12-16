@@ -30,7 +30,8 @@ export function BookFile({ id, fmt, title }: { id: string; fmt: "pdf" | "xlsx"; 
       if (!live.current) return null;
       if (a.kind !== "ok") return a.kind === "line" ? a.line : null;
       if (a.data.status === "done") return shareFile(path);
-      if (a.data.status === "failed") return a.data.error ?? "";
+      // F-36-2: the website's error, or the app's line when it sent none (was "": nothing shown at all)
+      if (a.data.status === "failed") return a.data.error || "This file could not be made";
       await new Promise((done) => setTimeout(done, EVERY));
     }
   };

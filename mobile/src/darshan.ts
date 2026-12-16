@@ -1,22 +1,2 @@
-export const DARSHAN = [
-  require("@/assets/darshan/darshan_01.webp"),
-  require("@/assets/darshan/darshan_02.webp"),
-  require("@/assets/darshan/darshan_03.webp"),
-  require("@/assets/darshan/darshan_04.webp"),
-  require("@/assets/darshan/darshan_05.webp"),
-  require("@/assets/darshan/darshan_06.webp"),
-  require("@/assets/darshan/darshan_07.webp"),
-  require("@/assets/darshan/darshan_08.webp"),
-  require("@/assets/darshan/darshan_09.webp"),
-  require("@/assets/darshan/darshan_10.webp"),
-  require("@/assets/darshan/darshan_11.webp"),
-  require("@/assets/darshan/darshan_12.webp"),
-  require("@/assets/darshan/darshan_13.webp"),
-  require("@/assets/darshan/darshan_14.webp"),
-  require("@/assets/darshan/darshan_15.webp"),
-  require("@/assets/darshan/darshan_16.webp"),
-  require("@/assets/darshan/darshan_17.webp"),
-  require("@/assets/darshan/darshan_18.webp"),
-  require("@/assets/darshan/darshan_19.webp"),
-  require("@/assets/darshan/darshan_20.webp"),
-];
+// The front-door photos of the active brand (Dharm: the Darshan photos; a brand without Darshan: none).
+export { FRONT_PHOTOS as DARSHAN } from "./brand.active";

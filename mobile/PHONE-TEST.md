@@ -36,6 +36,16 @@ Phone: ____________  Android version: ____  Date: ________
 | 15 | Settings → **Sign out** → Yes | Darshan par wapas; photo dabane par **Welcome** sheet aati hai aur poora sign in (code, phone, PIN) dobara chahiye | ☐ | ☐ |
 | 16 | Phone ki Settings → Accessibility → **Remove animations** ON kijiye, app kholiye | Lens, switch, liquid sab **bina animation** turant badalte hain; sab kaam karta hai. (Test ke baad OFF kar dijiye) | ☐ | ☐ |
 
+## D. Guide 5.2 / 5.3 ki cheezein (Phase 39)
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 14 | Home neeche scroll karke **Naye reports** dekhiye | Pehle **Important** wale bade kaanch ke card, phir baaki naye reports ki line; tap karne par wahi report khulti hai | ☐ | ☐ |
+| 15 | Home par **Important** story (stories ki line me) kholiye | Story chalti hai; har panna website ki report ka naam aur aankda dikhata hai | ☐ | ☐ |
+| 16 | Koi report kholiye jisme upar **दिखाओ** ho, aur doosra view chuniye | Wahi report doosre roop me khulti hai; aankde website jaise hi | ☐ | ☐ |
+| 17 | All Reports → **Check everything** dabaiye | Har report ek-ek karke jaanchi jaati hai; ant me "sab theek" ya kaunsi report me farq hai | ☐ | ☐ |
+| 18 | Profile me neeche **Guide** line dekhiye | "Guide 5.x · owner-app/v1"; website naya 5.x ho to chhota **dot**. **Naya app chahiye** wali screen sirf tab aati hai jab website bilkul naye (6.x) guide par chali jaaye | ☐ | ☐ |
+
 ## Screen recording kaise bhejein (agar kuch Not OK ho)
 
 1. Upar se do baar neeche swipe kijiye → **Screen record** tile dabaiye (na dikhe to ✏️ edit dabakar tile jodiye).

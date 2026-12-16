@@ -1,4 +1,4 @@
-# धर्म — Play Store listing (draft)
+# धर्म — Play Store listing (final for the private build, Phase 39)
 
 Package `com.dharm.darshan` · version 1.0.0 (versionCode 1) · category **Business** · content rating: Everyone · price: free · no ads.
 
@@ -83,3 +83,8 @@ Note: these were taken on the preview test company ("Step One Test Co", test dat
 - Icon: `assets/images/icon.png` (1024 px). Adaptive icon: `adaptive-icon.png` on `#E3F6F7`. Android 13 themed icon: `monochrome-icon.png`.
 - Splash: `assets/images/splash-image.png` on `#E3F6F7`.
 - Feature graphic (1024 × 500): to be made from the icon on the light teal background when the owner wants one.
+
+## Status (Phase 39)
+- Final for the **private** धर्म build (owner + people he lets in; no public sign-up).
+- The **ContractPe** listing is kept separate. It will be written for its own project (Phase 43, BRAND.md); no ContractPe words or art are in this listing.
+- Permissions (REQ-392, accepted): **INTERNET + network state (no prompt)**. Network state is used only to say "Internet nahi hai". No camera, location, contacts, storage or microphone.

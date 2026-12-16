@@ -127,3 +127,17 @@
 - **Changes**: F-23-1 web fit for long tile figures (src/ui/Txt.tsx); unit tests tests/unit/parity.test.ts; verify scripts separation*.py, rights_more.py, rights_app.py, parity_api.py, parity_app.py; core.py login_row for WA2606/TE3200 owners; SEPARATION.md, RIGHTS.md, PARITY.md; pending W-31, W-32
 - **Files modified**: mobile/src/ui/Txt.tsx, mobile/tests/unit/parity.test.ts, mobile/scripts/verify/*, mobile/SEPARATION.md, mobile/RIGHTS.md, mobile/PARITY.md
 - **Web files referenced**: none (external website pipeline via owner-app/v1)
+
+## Iteration (Phases 55, 35, 36) — Checking deep pass, Flux polish 2, states (offline)
+- **Commit**: d29fb970519a6f2112d9f7b1d1c27aa9ce829ff5 (base; work in progress uncommitted at time of writing)
+- **Date**: 2026-12-16
+- **Changes**: F-55-1 Press disabled on web; F-55-2 5xx website detail; Check pill squish + motion unify (motion.snap); F-35-1 master "Chalu" contrast; F-36-1 aborted shared read; F-36-2 failed book/file app line; SlowLine; Problem auto-retry online; scripts/checking (deep.mjs, rig55.mjs), scripts/look/v4.mjs, scripts/states/states.mjs; CHECKING.md, STATES.md, PROGRESS sections; look/v4 before/after; W-33
+- **Files modified**: src/ui/Press.tsx, src/door.ts, src/checking/DecisionBar.tsx, src/checking/Photos.tsx, src/ui/Toast.tsx, src/ui/Toggle.tsx, src/ui/Frame.tsx, src/theme.ts, app/(shell)/(tabs)/checking.tsx, app/(shell)/(tabs)/home.tsx, app/(shell)/story/[key].tsx, app/(shell)/master/[key]/index.tsx, app/(shell)/book/[id]/index.tsx, src/books/BookFile.tsx, src/report/ReportBody.tsx, src/ui/Problem.tsx, src/ui/SlowLine.tsx (new), tests/unit/door.test.ts
+- **Web files referenced**: none (guide /app/docs/owner-app 01-PIPELINE §13, 05-APP-RULES §4)
+
+## Iteration (Phases 39, 43) — release readiness + D-43, brand isolation (offline)
+- **Commit**: d29fb970519a6f2112d9f7b1d1c27aa9ce829ff5 (base; work in progress uncommitted at time of writing)
+- **Date**: 2026-12-16
+- **Changes**: D-43 needsNewApp + NewAppNeeded + VersionGate; scripts/release/d43.mjs; STORE/PHONE-TEST/HANDOVER updates; brands/ (dharm, contractpe placeholder art), app.config.js dev switch writing src/brand.active.ts; non-darshan front; wordmark from brand; scripts/brand/*; BRAND.md; unit tests version + brand
+- **Files modified**: src/pipeline.ts, src/shell.tsx, app/(shell)/_layout.tsx, src/ui/NewAppNeeded.tsx (new), src/brand.ts, src/brand.active.ts (new, generated), src/darshan.ts, app/index.tsx, app/_layout.tsx, src/auth/JoinForm.tsx, src/ui/Frame.tsx, brands/** (new), app.config.js (new), tests/unit/{version,brand}.test.ts
+- **Web files referenced**: none

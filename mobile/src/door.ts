@@ -70,9 +70,10 @@ const QUIET: Answer<never> = { kind: "quiet" };
 const READ_MS = 20_000;
 const SAVE_MS = 25_000;
 
-const fallback = (status: number, detail: string): Shut =>
-  // A refusal with no detail (e.g. a bare 404 / 405) still gets a line, never an empty card.
-  status >= 500 || !detail ? { kind: "line", line: "This report could not be read", again: true } : { kind: "line", line: detail, again: true };
+const fallback = (detail: string): Shut =>
+  // A refusal with no detail (e.g. a bare 404 / 405 / an HTML 502) still gets a line, never an empty card. F-55-2: a 5xx
+  // that carries the website's own `detail` shows that line (REQ-820), like every other status.
+  !detail ? { kind: "line", line: "This report could not be read", again: true } : { kind: "line", line: detail, again: true };
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -89,6 +90,9 @@ export function call<T>(path: string, body?: object, read: (res: Response) => Pr
   if (body || extra.method || extra.headers || read !== json) return send<T>(path, body, read, tries, extra);
   const key = `${session?.token ?? ""} ${tries} ${extra.timeout ?? ""} ${path}`;
   let shared = flying.get(key);
+  // F-36-1: a shared read that every caller already let go of is being aborted; a caller arriving in that same moment
+  // (a screen that unmounts and mounts again) must get its own read, not the aborted one's empty answer.
+  if (shared?.stop.signal.aborted) shared = undefined;
   if (!shared) {
     const stop = new AbortController();
     const made: Flying = { answer: send<unknown>(path, undefined, json, tries, { timeout: extra.timeout, signal: stop.signal }), users: 0, stop };
@@ -138,7 +142,7 @@ async function send<T>(path: string, body: object | undefined, read: (res: Respo
     extra.signal?.removeEventListener("abort", drop);
   }
   const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? "");
-  const out = await (RULES[res.status] ?? ((d: string) => fallback(res.status, d)))(detail, res, address);
+  const out = await (RULES[res.status] ?? fallback)(detail, res, address);
   // A refusal also carries its HTTP status and the raw detail, for screens with their own words (masters: any 409, an empty detail).
   if (out !== "retry" && out !== "wait") return out.kind === "line" ? { ...out, status: res.status, detail } : out;
   if (tries === 0) return out === "wait" ? QUIET : { kind: "line", line: (res.status === 503 && detail) || "Thodi der me dobara", again: true, status: res.status, detail };

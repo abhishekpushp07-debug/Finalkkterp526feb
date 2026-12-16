@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { useTheme } from "@/src/theme";
+import { motion, useTheme } from "@/src/theme";
 import { IrisRim } from "@/src/ui/flux/Iris";
 import { Pearl } from "@/src/ui/flux/Pearl";
 import { useLiquid } from "@/src/ui/glass/Material";
@@ -30,7 +30,7 @@ export function Toggle({ on, onChange, testID, label, morph }: Props) {
   const t = useSharedValue(on ? 1 : 0);
   useEffect(() => {
     liquid.go(x, on ? end : 4, sx, sy);
-    t.set(liquid.still ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: 180 }));
+    t.set(liquid.still ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: motion.base }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, end, liquid.still, x, sx, sy, t]);
   const hot = useDerivedValue(() => x.value + KNOB / 2);

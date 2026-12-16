@@ -17,6 +17,7 @@ import { Problem } from "@/src/ui/Problem";
 import { useKeptPlace } from "@/src/ui/keptPlace";
 import { Bone } from "@/src/ui/Shimmer";
 import { Txt } from "@/src/ui/Txt";
+import { SlowLine } from "@/src/ui/SlowLine";
 
 type Drawn = Exclude<Block["type"], "table">;
 type Draw<K extends Drawn> = (p: { block: Extract<Block, { type: K }>; testID: string }) => ReactElement | null;
@@ -241,6 +242,7 @@ function Entities({ label, entities, value, onChange, picked }: { label: string;
 function Skeleton() {
   return (
     <View style={s.top} testID="report-skeleton">
+      <SlowLine testID="report-skeleton-slow" />
       <Bone style={[s.bone, s.big]} />
       <View style={s.pair}>
         <Bone style={[s.bone, s.flex]} />

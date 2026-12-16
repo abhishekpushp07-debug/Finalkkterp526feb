@@ -221,7 +221,8 @@ export const themes: Record<ColorScheme, ThemeColors> = { light, dark };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 18, lg: 24, pill: 999 } as const;
 /** One spring everywhere (damping 18, stiffness 220); timings stay within 150–250 ms. */
-export const motion = { fast: 150, base: 200, slow: 250, press: 0.97, spring: { damping: 18, stiffness: 220 } } as const;
+/** `snap`: the elastic pull-to-refresh string's one overshoot (Phase 28), shared by Frame and Checking (Phase 35 P20). */
+export const motion = { fast: 150, base: 200, slow: 250, press: 0.97, spring: { damping: 18, stiffness: 220 }, snap: { damping: 15, stiffness: 240 } } as const;
 
 type Weight = "Regular" | "Medium" | "SemiBold" | "Bold";
 export const fontFiles = {
