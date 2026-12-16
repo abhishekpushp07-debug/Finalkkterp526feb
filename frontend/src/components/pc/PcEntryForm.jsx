@@ -73,7 +73,7 @@ export const PcEntryForm = ({ entry }) => {
                 </button>
               ) : null} /></div>
           <div className="space-y-1.5"><Label>Date *</Label>
-            <Input type="date" max={today()} value={form.pc_date} onChange={e => set('pc_date', e.target.value)} className="h-11" data-testid="pc-date" required /></div>
+            <Input type="date" entry max={today()} value={form.pc_date} onChange={e => set('pc_date', e.target.value)} className="h-11" data-testid="pc-date" required /></div>
           <div className="space-y-1.5"><Label>Amount *</Label>
             <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
               <Input type="number" min="0.01" step="0.01" inputMode="decimal" value={form.amount} onChange={e => set('amount', e.target.value)}

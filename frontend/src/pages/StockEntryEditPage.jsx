@@ -55,7 +55,7 @@ export default function StockEntryEditPage() {
           : <p className="text-xs text-slate-500">Cost: current stock value</p>}
       </div>)}
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" required value={form.txn_date} onChange={e => setForm(f => ({ ...f, txn_date: e.target.value }))} data-testid="stock-edit-date" /></label>
+        <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" entry required value={form.txn_date} onChange={e => setForm(f => ({ ...f, txn_date: e.target.value }))} data-testid="stock-edit-date" /></label>
         <label className="text-sm">Remarks<ScopedControl as={Input} policy={{ action: 'local' }} value={form.remarks} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} data-testid="stock-edit-remarks" /></label>
       </div>
       <label className="block text-sm">Correction reason<ScopedControl as={Input} policy={{ action: 'local' }} value={form.correction_reason} onChange={e => setForm(f => ({ ...f, correction_reason: e.target.value }))} placeholder="Kya badla aur kyon" data-testid="stock-edit-reason" /></label>

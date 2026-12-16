@@ -29,7 +29,7 @@ export const StockCountEditPanel = ({ session, onClose, onDone }) => {
     <section className="space-y-3 rounded-xl border border-teal-200 bg-white p-4" data-testid="stock-count-edit-panel">
       <h2 className="flex items-center gap-2 text-sm font-bold text-slate-800"><Pencil className="h-4 w-4 text-teal-700" />Edit (dobara ginti) {session.count_no}</h2>
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="text-sm">Count date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" max={todayIST()} value={date} onChange={e => setDate(e.target.value)} data-testid="stock-count-edit-date" /></label>
+        <label className="text-sm">Count date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" entry max={todayIST()} value={date} onChange={e => setDate(e.target.value)} data-testid="stock-count-edit-date" /></label>
         <label className="text-sm">Remarks<ScopedControl as={Input} policy={{ action: 'local' }} value={remarks} onChange={e => setRemarks(e.target.value)} data-testid="stock-count-edit-remarks" /></label>
         <label className="text-sm">Correction reason{session.checked_status === 'checked' ? ' *' : ''}<ScopedControl as={Input} policy={{ action: 'local' }} value={reason} onChange={e => setReason(e.target.value)} placeholder="Kya badla aur kyon" data-testid="stock-count-edit-reason" /></label>
       </div>

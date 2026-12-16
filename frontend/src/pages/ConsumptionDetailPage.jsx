@@ -49,7 +49,7 @@ export default function ConsumptionDetailPage() {
         {hasPermission('challan_create') && <Input aria-label={`Return quantity for ${line.item_name}`} data-testid={`issue-return-qty-${index}`} type="number" min="0" max={line.returnable_quantity} step="0.0001" value={quantities[index] || ''} disabled={busy || !line.returnable_quantity} onChange={e => setQuantities(values => ({ ...values, [index]: e.target.value }))} />}
       </div>)}
       {hasPermission('challan_create') && txn.items.some(line => line.returnable_quantity > 0) && <>
-        <div><label htmlFor="return-date" className="mb-2 block text-sm">Return date</label><Input id="return-date" data-testid="consumption-return-date" type="date" required min={txn.txn_date} value={date} onChange={e => setDate(e.target.value)} disabled={busy} /></div>
+        <div><label htmlFor="return-date" className="mb-2 block text-sm">Return date</label><Input id="return-date" data-testid="consumption-return-date" type="date" entry required min={txn.txn_date} value={date} onChange={e => setDate(e.target.value)} disabled={busy} /></div>
         <div><label htmlFor="return-reason" className="mb-2 block text-sm">Unused material / correction reason</label><Textarea id="return-reason" data-testid="consumption-return-reason" required minLength={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} disabled={busy} /></div>
         <Button type="submit" disabled={busy} data-testid="consumption-return-save">{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RotateCcw className="mr-2 h-4 w-4" />}Return unused material</Button>
       </>}

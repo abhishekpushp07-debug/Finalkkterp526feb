@@ -1,0 +1,131 @@
+POST /api/bank-accounts create | opening_balance_date | q: 
+PUT /api/bank-accounts/{account_id} edit | opening_balance_date | q: 
+POST /api/bills create | bill_date, due_date | q: 
+POST /api/bills/invoice-group/create convert | bill_date, due_date | q: 
+PUT /api/bills/{bill_id} edit | bill_date, due_date | q: 
+PUT /api/budget/monthly/bulk edit | month | q: 
+POST /api/challans create | challan_date | q: 
+PUT /api/challans/{challan_id} edit | challan_date | q: 
+POST /api/daily-kharch/{expense_id}/reverse edit | date | q: 
+POST /api/expenses create | expense_date | q: 
+PUT /api/expenses/{expense_id} edit | expense_date | q: 
+POST /api/fd-bg/bg create | issue_date, expiry_date | q: 
+PUT /api/fd-bg/bg/{bg_id} edit | issue_date, expiry_date | q: 
+POST /api/fd-bg/bg/{bg_id}/charges create | charge_date | q: 
+POST /api/fd-bg/bg/{bg_id}/intent edit | break_date | q: 
+POST /api/fd-bg/fd create | start_date, maturity_date | q: 
+PUT /api/fd-bg/fd/{fd_id} edit | start_date, maturity_date | q: 
+POST /api/fd-bg/fd/{fd_id}/close edit | close_date | q: 
+POST /api/fd-bg/fd/{fd_id}/intent edit | break_date | q: 
+POST /api/fee-register/agreements create | start_date, end_date | q: 
+POST /api/fee-register/agreements/{agreement_id}/close edit | end_date | q: 
+POST /api/fee-register/entries create | entry_date | q: 
+PUT /api/fee-register/entries/{bill_id} edit | entry_date | q: 
+POST /api/govt-demand/entries create | entry_date, due_date | q: 
+PUT /api/govt-demand/entries/{bill_id} edit | entry_date, due_date | q: 
+POST /api/govt-receipts create | receipt_date, time_extension_due_date, retention_due_date | q: 
+PUT /api/govt-receipts/{receipt_id} edit | receipt_date, time_extension_due_date, retention_due_date | q: 
+POST /api/govt-receipts/{receipt_id}/events/{event_id}/reverse edit | date | q: 
+POST /api/govt-receipts/{receipt_id}/reverse edit | date | q: 
+POST /api/govt-receipts/{receipt_id}/settlements create | date | q: 
+POST /api/inventory/adjustment create | adjustment_date | q: 
+POST /api/inventory/consumption create | consumption_date | q: 
+POST /api/inventory/consumptions/{consumption_id}/return create | return_date | q: 
+POST /api/inventory/grn create | grn_date | q: 
+PUT /api/inventory/transactions/{transaction_id} edit | txn_date | q: 
+POST /api/inventory/transfer create | transfer_date | q: 
+POST /api/kiraya-register/agreements create | start_date, end_date | q: 
+POST /api/kiraya-register/agreements/{agreement_id}/close edit | end_date | q: 
+POST /api/kiraya-register/bill create | bill_date, due_date | q: 
+POST /api/kiraya-register/entries create | entry_date | q: 
+PUT /api/kiraya-register/entries/{entry_id} edit | entry_date | q: 
+POST /api/labour-register/bill create | bill_date, due_date | q: 
+PUT /api/labour-register/direct-bill edit | on | q: 
+POST /api/labour-register/entries create | entry_date | q: 
+PUT /api/labour-register/entries/{entry_id} edit | entry_date | q: 
+POST /api/labour-register/kist-bill create | bill_date, due_date | q: 
+POST /api/labour-register/subcontract-bills create | bill_date, due_date, katauti.when, retention.on | q: 
+PUT /api/labour-register/subcontract-bills/{bill_id} edit | bill_date, due_date, katauti.when, retention.on | q: 
+POST /api/labour-register/subcontracts create | start_date, lines.from_date | q: 
+PUT /api/labour-register/subcontracts/{theka_id} edit | start_date | q: 
+POST /api/labour-register/subcontracts/{theka_id}/lines edit | from_date | q: 
+PUT /api/labour-register/subcontracts/{theka_id}/lines/{line_id} edit | from_date | q: 
+POST /api/labour-register/subcontracts/{theka_id}/reprice edit | from_date | q: 
+POST /api/loans create | start_date, end_date | q: 
+POST /api/loans-v2 create | start_date | q: 
+POST /api/loans-v2/{loan_id}/close edit | date | q: 
+POST /api/loans-v2/{loan_id}/disbursements create | date | q: 
+POST /api/loans-v2/{loan_id}/interest-refunds create | date | q: 
+POST /api/loans-v2/{loan_id}/payments create | date | q: 
+PUT /api/loans-v2/{loan_id}/payments/{payment_id} edit | date | q: 
+POST /api/loans-v2/{loan_id}/payments/{payment_id}/reverse edit | date | q: 
+POST /api/loans-v2/{loan_id}/rate-changes edit | date | q: 
+PATCH /api/loans-v2/{loan_id}/schedule/{schedule_id} edit | effective_date | q: 
+POST /api/masters/equipment create | assignment_date | q: 
+PUT /api/masters/equipment/{equipment_id} edit | assignment_date | q: 
+POST /api/opening-balances create | effective_date | q: 
+PUT /api/opening-balances/{entry_id} edit | effective_date | q: 
+POST /api/opening-balances/{entry_id}/settlements edit | date | q: 
+POST /api/other-income/entries create | income_date | q: 
+PUT /api/other-income/entries/{entry_id} edit | income_date | q: 
+POST /api/outstanding/receivable-entries create | due_date | q: 
+PUT /api/outstanding/receivable-entries/{entry_id} edit | due_date | q: 
+POST /api/p2/deals create | deal_date | q: 
+PUT /api/p2/deals/{deal_id} edit | deal_date | q: 
+POST /api/p2/receipts create | receipt_date | q: 
+PUT /api/p2/receipts/{receipt_id} edit | receipt_date | q: 
+POST /api/p2/receipts/{receipt_id}/cancel edit | date | q: 
+POST /api/payments create | payment_date, expected_return_date | q: 
+PUT /api/payments/{payment_id} edit | payment_date, expected_return_date | q: 
+POST /api/payments/{payment_id}/deposit-forfeit create | forfeit_date | q: 
+POST /api/payments/{payment_id}/deposit-refund create | refund_date | q: 
+PUT /api/payments/{payment_id}/return-date edit | expected_return_date | q: 
+POST /api/payments/{payment_id}/reverse edit | reversal_date | q: 
+POST /api/pc/entries create | pc_date | q: 
+PUT /api/pc/entries/{entry_id} edit | pc_date | q: 
+POST /api/pc/entries/{entry_id}/reverse edit | date | q: 
+POST /api/projects create | start_date, expected_end_date | q: 
+PUT /api/projects/{project_id} edit | start_date, expected_end_date | q: 
+POST /api/roznamcha/adjustment create | entry_date | q: 
+PUT /api/roznamcha/adjustment/{entry_id} edit | entry_date | q: 
+POST /api/roznamcha/expense create | entry_date, expected_return_date | q: 
+PUT /api/roznamcha/expenses/{expense_id} edit | entry_date | q: 
+POST /api/roznamcha/expenses/{expense_id}/reverse edit | date | q: 
+POST /api/roznamcha/transfer create | entry_date | q: 
+PUT /api/roznamcha/transfer/{transfer_id} edit | entry_date | q: 
+POST /api/roznamcha/wallets create | opening_date | q: 
+PUT /api/roznamcha/wallets/{wallet_id} edit | opening_date | q: 
+POST /api/salary-tds/deposits create | deposit_date | q: 
+PUT /api/salary-tds/deposits/{deposit_id} create | deposit_date | q: 
+POST /api/salary-tds/deposits/{deposit_id}/cancel create | cancel_date | q: 
+POST /api/salary-v2/auto/make create | month | q: 
+POST /api/salary-v2/bank-files create | month, value_date | q: 
+POST /api/salary-v2/bank-files/{file_id}/paid create | payment_date | q: 
+POST /api/salary-v2/payments create | payment_date | q: 
+PUT /api/salary-v2/payments/{payment_id} edit | payment_date | q: 
+POST /api/salary-v2/payments/{payment_id}/reverse edit | reversal_date | q: 
+POST /api/salary-v2/payroll/run create | month | q: 
+POST /api/salary-v2/staff create | joining_date | q: 
+PUT /api/salary-v2/staff/{staff_id} edit | joining_date | q: 
+POST /api/site-photos/switch edit | on | q: 
+POST /api/site-transfers create | transfer_date | q: 
+PUT /api/site-transfers/{transfer_id} edit | transfer_date | q: 
+POST /api/site-transfers/{transfer_id}/return create | receipt_date | q: 
+POST /api/sites create | retention_due_date | q: 
+PUT /api/sites/{site_id} edit | retention_due_date | q: 
+POST /api/staff-advances create | advance_date | q: 
+POST /api/staff-advances/{advance_id}/settle create | settlement_date | q: 
+POST /api/stock-count/sessions create | count_date | q: 
+PUT /api/stock-count/sessions/{session_id} create | count_date | q: 
+POST /api/supplier-settlements/bills/{bill_id}/retention create | effective_date | q: 
+POST /api/supplier-settlements/bills/{bill_id}/retention/{event_id}/reverse edit | effective_date | q: 
+POST /api/supplier-settlements/bills/{bill_id}/withholding-remittances create | effective_date | q: 
+PUT /api/supplier-settlements/bills/{bill_id}/withholding-remittances/{remittance_id} edit | effective_date | q: 
+PUT /api/supplier-settlements/payments/{payment_id}/allocations edit | allocations.allocation_date | q: 
+POST /api/trip-register/bill create | bill_date, due_date | q: 
+POST /api/trip-register/entries create | entry_date | q: 
+PUT /api/trip-register/entries/{entry_id} edit | entry_date | q: 
+POST /api/work-programme/materials/manual-executed create | as_of_date | q: 
+PUT /api/work-programme/site-config edit | start_date | q: 
+total business write routes 325 with dates 129
+no-body-model routes 69

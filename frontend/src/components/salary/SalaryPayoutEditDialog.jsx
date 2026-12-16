@@ -33,7 +33,7 @@ export const SalaryPayoutEditDialog = ({ api, payment, onClose, onDone }) => {
         <p className="text-sm text-slate-600 break-words" data-testid="salary-edit-original">{payment.staff_name} · {payment.month} · was {formatCurrency(payment.amount)}</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-xs font-medium text-slate-700">Amount<ScopedControl as={Input} policy={{ action: 'local' }} type="number" step="0.01" min="0.01" required value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="salary-edit-amount" /></label>
-          <label className="block text-xs font-medium text-slate-700">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" required value={form.payment_date} onChange={e => set('payment_date', e.target.value)} data-testid="salary-edit-date" /></label>
+          <label className="block text-xs font-medium text-slate-700">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" entry required value={form.payment_date} onChange={e => set('payment_date', e.target.value)} data-testid="salary-edit-date" /></label>
         </div>
         <label className="block text-xs font-medium text-slate-700">Mode
           <ScopedControl as="select" policy={{ action: 'local' }} className="w-full rounded border p-2 bg-white text-sm" value={form.payment_mode} onChange={e => set('payment_mode', e.target.value)} data-testid="salary-edit-mode">

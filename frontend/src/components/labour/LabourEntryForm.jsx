@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus, Save, Trash2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { DialogHeader, DialogTitle } from '../ui/dialog';
 import { ReportModal } from '../ReportModal.jsx';
 import { PALETTE } from '../Theme.jsx';
@@ -57,8 +58,7 @@ const Lines = ({ kind, lines, services, onChange, testId, rateOf }) => {
         : { item_id: services[0].item_id, unit: services[0].unit || services[0].rate_unit || services[0].units?.[0] || '', quantity: '', rate: services[0].rate || 0 }])} data-testid={`${testId}-add`}>
         <Plus className="mr-1 h-3.5 w-3.5" />{kind === 'attendance' ? 'Haazri line' : 'Kaam line'}
       </Button>
-    </div>
-  );
+    </div>);
 };
 
 const CancelBox = ({ entryId, onDone }) => {
@@ -132,7 +132,7 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
       {entry && entry.status !== 'cancelled' && <RejectedNote status={entry.checked_status} testId="lr-rejected-note" fix="Edit (Save) karke" />}
       <fieldset disabled={Boolean(locked)} className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <label className="text-xs font-bold text-slate-600">Date<input type="date" max={today()} className={fieldClass} value={form.entry_date} onChange={e => set({ entry_date: e.target.value })} data-testid="lr-date" /></label>
+          <label className="text-xs font-bold text-slate-600">Date<Input type="date" entry max={today()} className={fieldClass} value={form.entry_date} onChange={e => set({ entry_date: e.target.value })} data-testid="lr-date" /></label>
           <label className="text-xs font-bold text-slate-600">Site<select className={fieldClass} value={form.site_id} onChange={e => set({ site_id: e.target.value, deal_part_id: '', work_id: '' })} data-testid="lr-site">
             <option value="">Site chuniye</option>{sites.filter(s => s.status !== 'inactive' || s.id === form.site_id).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
           <label className="text-xs font-bold text-slate-600">Contractor<select className={fieldClass} value={form.party_id} onChange={e => set({ party_id: e.target.value, attendance: [], work: [], deal_part_id: '', work_id: '' })} data-testid="lr-party">

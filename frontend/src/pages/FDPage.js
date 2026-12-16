@@ -250,7 +250,7 @@ const FDPage = () => {
               <DepositLossField value={closeForm.principal_loss} onLossChange={value => setCloseForm(f => ({ ...f, principal_loss: value }))} />
               <div><label className="text-xs text-slate-500 block mb-1">Amount Received *</label><Input type="number" value={closeForm.amount_received} onChange={e => setCloseForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="close-amount" /></div>
               <div><label className="text-xs text-slate-500 block mb-1">Interest Earned</label><Input type="number" value={closeForm.interest_earned} onChange={e => setCloseForm(f => ({ ...f, interest_earned: e.target.value }))} data-testid="close-interest" /></div>
-              <div><label className="text-xs text-slate-500 block mb-1">Close Date</label><Input type="date" value={closeForm.close_date} onChange={e => setCloseForm(f => ({ ...f, close_date: e.target.value }))} /></div>
+              <div><label className="text-xs text-slate-500 block mb-1">Close Date</label><Input type="date" entry value={closeForm.close_date} onChange={e => setCloseForm(f => ({ ...f, close_date: e.target.value }))} /></div>
               <div className="flex justify-end gap-3 pt-2">
                 <Button type="button" variant="outline" onClick={() => setShowClose(null)}>Cancel</Button>
                 <Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="submit-close-btn">Close FD</Button>

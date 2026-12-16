@@ -80,7 +80,7 @@ export const DepositSalaryTdsDialog = ({ month: firstMonth = '', onClose, onDone
               : <SalaryTdsPendingList lines={data.lines} picked={picked} onToggle={toggle} onAll={tickAll} />}
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block"><span className={LABEL}>Deposit date</span>
-                <Input type="date" max={todayIST()} value={form.deposit_date} onChange={e => set({ deposit_date: e.target.value })} data-testid="deposit-salary-tds-date" /></label>
+                <Input type="date" entry max={todayIST()} value={form.deposit_date} onChange={e => set({ deposit_date: e.target.value })} data-testid="deposit-salary-tds-date" /></label>
               <label className="block"><span className={LABEL}>Company bank account</span>
                 <select value={form.bank_account_id} onChange={e => set({ bank_account_id: e.target.value })} className={FIELD} data-testid="deposit-salary-tds-bank">
                   <option value="">Choose bank</option>{banks.map(b => <option key={b.id} value={b.id}>{bankLabel(b)}</option>)}

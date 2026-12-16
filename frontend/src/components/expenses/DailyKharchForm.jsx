@@ -123,7 +123,7 @@ export const DailyKharchForm = ({ expense }) => {
             <div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
               <Input type="number" min="0" step="0.01" value={form.amount} disabled={frozen} onChange={e => set('amount', e.target.value)} className="input-glossy !pl-8 text-xl font-bold" data-testid="kharch-amount" /></div></div>
           <div className="space-y-2"><Label>Tareekh *</Label>
-            <Input type="date" value={form.expense_date} disabled={frozen} onChange={e => set('expense_date', e.target.value)} className="input-glossy" data-testid="kharch-date" /></div>
+            <Input type="date" entry value={form.expense_date} disabled={frozen} onChange={e => set('expense_date', e.target.value)} className="input-glossy" data-testid="kharch-date" /></div>
           {frozen && <p className="md:col-span-2 -mt-3 flex items-center gap-1.5 text-xs text-slate-500" data-testid="kharch-locked-note"><Lock className="h-3 w-3" />Rakam, tareekh ya wallet badalna ho to yeh entry Reverse karke nayi banaiye.</p>}
           {fixing && <p className="md:col-span-2 -mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800" data-testid="kharch-fix-note">Yeh entry Reject hui thi, iska paisa wallet mein wapas hai. Rakam, tareekh aur wallet bhi theek kar sakte hain; save karne par paisa phir se katega aur entry dobara Checking mein jaayegi.</p>}
           <div className="md:col-span-2 space-y-2"><Label>Remarks *</Label>

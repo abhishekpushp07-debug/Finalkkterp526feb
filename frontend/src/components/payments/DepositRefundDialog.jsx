@@ -37,7 +37,7 @@ const RefundForm = ({ payment, banks, form, setForm }) => (
   <div className="space-y-3">
     <div className="grid grid-cols-2 gap-3">
       <div className="space-y-1"><Label>Wapsi ki tareekh</Label>
-        <Input type="date" min={payment.payment_date} value={form.refund_date} onChange={e => setForm(f => ({ ...f, refund_date: e.target.value }))} data-testid="deposit-refund-date" />
+        <Input type="date" entry min={payment.payment_date} value={form.refund_date} onChange={e => setForm(f => ({ ...f, refund_date: e.target.value }))} data-testid="deposit-refund-date" />
       </div>
       <div className="space-y-1"><Label>Kitna wapas aaya</Label>
         <Input type="number" min="0" step="0.01" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} data-testid="deposit-refund-amount" />

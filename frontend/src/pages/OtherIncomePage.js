@@ -194,7 +194,7 @@ const OtherIncomePage = () => {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div><label className="text-xs text-slate-500">Received From</label><Input value={form.received_from} onChange={e => setForm(f => ({ ...f, received_from: e.target.value }))} placeholder="Person / Company" /></div>
-              <div><label className="text-xs text-slate-500">Date *</label><Input type="date" value={form.income_date} onChange={e => setForm(f => ({ ...f, income_date: e.target.value }))} /></div>
+              <div><label className="text-xs text-slate-500">Date *</label><Input type="date" entry value={form.income_date} onChange={e => setForm(f => ({ ...f, income_date: e.target.value }))} /></div>
             </div>
             <div><label className="text-xs text-slate-500">Payment Mode</label>
               <Select value={form.payment_mode} onValueChange={v => setForm(f => ({ ...f, payment_mode: v }))}>

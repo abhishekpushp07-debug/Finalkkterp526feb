@@ -376,7 +376,7 @@ const SiteTransferFormPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="text-xs text-slate-500 block mb-1">Transfer Date *</label>
-              <Input type="date" value={form.transfer_date} onChange={e => setForm(f => ({ ...f, transfer_date: e.target.value }))} data-testid="transfer-date" />
+              <Input type="date" entry value={form.transfer_date} onChange={e => setForm(f => ({ ...f, transfer_date: e.target.value }))} data-testid="transfer-date" />
             </div>
             <div>
               <label className="text-xs text-slate-500 block mb-1">Source Site (Stock From) *</label>

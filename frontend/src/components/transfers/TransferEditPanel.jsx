@@ -29,7 +29,7 @@ export const TransferEditPanel = ({ transfer, onClose, onSaved }) => {
       <ScopedControl as={Input} policy={{ action: 'local' }} type="number" min="0.0001" step="0.0001" required value={form.lines[i].quantity} onChange={e => setQty(i, e.target.value)} data-testid={`transfer-edit-qty-${i}`} />
     </label>)}
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" required value={form.transfer_date} onChange={e => setForm(f => ({ ...f, transfer_date: e.target.value }))} data-testid="transfer-edit-date" /></label>
+      <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" entry required value={form.transfer_date} onChange={e => setForm(f => ({ ...f, transfer_date: e.target.value }))} data-testid="transfer-edit-date" /></label>
       <label className="text-sm">Vehicle no<ScopedControl as={Input} policy={{ action: 'local' }} value={form.vehicle_no} onChange={e => setForm(f => ({ ...f, vehicle_no: e.target.value }))} data-testid="transfer-edit-vehicle" /></label>
     </div>
     <label className="block text-sm">Remarks<ScopedControl as={Input} policy={{ action: 'local' }} value={form.remarks} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} data-testid="transfer-edit-remarks" /></label>

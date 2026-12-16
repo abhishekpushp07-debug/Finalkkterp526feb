@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
 import { WalletSpendEditDialog } from '../components/wallet/WalletSpendEditDialog';
 import { AdjustmentEditDialog } from '../components/wallet/AdjustmentEditDialog';
+import { PayeeNarration } from '../components/wallet/PayeeNarration';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
 import { useRecentFirst } from '../hooks/useRecentFirst';
@@ -26,8 +27,7 @@ const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const TYPE_LABELS = { CASH_PAYMENT: 'Cash payment', CASH_PAYMENT_REVERSAL: 'Cash payment cancelled', WALLET_TRANSFER: 'Transfer out',
-  P2_COLLECTION: 'P2 cash collection', EXPENSE_REVERSAL: 'Expense reversed', PC_PAYMENT: 'PC', PC_PAYMENT_REVERSAL: 'PC reversed' };
+const TYPE_LABELS = { CASH_PAYMENT: 'Cash payment', CASH_PAYMENT_REVERSAL: 'Cash payment cancelled', WALLET_TRANSFER: 'Transfer out', P2_COLLECTION: 'P2 cash collection', EXPENSE_REVERSAL: 'Expense reversed', PC_PAYMENT: 'PC', PC_PAYMENT_REVERSAL: 'PC reversed' };
 const TYPE_STYLES = { EXPENSE: 'bg-red-100 text-red-700', ADJUSTMENT: 'bg-amber-100 text-amber-700', CASH_PAYMENT: 'bg-orange-100 text-orange-800',
   CASH_PAYMENT_REVERSAL: 'bg-teal-100 text-teal-800', PC_PAYMENT: 'bg-stone-200 text-stone-800', PC_PAYMENT_REVERSAL: 'bg-teal-100 text-teal-800' };
 const typeLabel = t => TYPE_LABELS[t] || (t || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase());
@@ -201,9 +201,9 @@ const RoznamchaLedgerPage = () => {
                 <tr key={e.id} data-focus={Boolean(focus && (e.expense_id === focus || e.id === focus))} className={`border-b border-slate-100 hover:bg-slate-50 ${focus && (e.expense_id === focus || e.id === focus) ? 'bg-amber-100 ring-2 ring-inset ring-amber-400' : e.is_expense ? 'bg-red-50/30' : ''}`} data-testid={`ledger-row-${i}`}>
                   <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{formatDate(e.entry_date)}</td>
                   <td className="py-2.5 px-3 font-mono text-xs text-slate-500">{e.entry_no}</td>
-                  <td className="py-2.5 px-3 text-slate-700 max-w-[280px] truncate">
-                    {sourceLink(e) ? <button type="button" onClick={() => navigate(sourceLink(e))} className="text-teal-700 underline hover:text-teal-900" data-testid={`ledger-source-link-${i}`}>{e.narration}</button> : e.narration}
-                    {e.is_expense && e.entry_type === 'DEBIT' && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">EXPENSE</span>}
+                  <td className="py-2.5 px-3 text-slate-700 max-w-[280px]">
+                    <PayeeNarration payee={e.payee} narration={e.narration} onOpen={sourceLink(e) && (() => navigate(sourceLink(e)))} openTestId={`ledger-source-link-${i}`} testId={`ledger-line-${i}`}>
+                      {e.is_expense && e.entry_type === 'DEBIT' && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">EXPENSE</span>}</PayeeNarration>
                   </td>
                   <td className="py-2.5 px-3">
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${TYPE_STYLES[e.sub_type] || 'bg-slate-100 text-slate-600'}`} data-testid={`ledger-type-${i}`}>
@@ -262,7 +262,7 @@ const RoznamchaLedgerPage = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input type="number" value={transferForm.amount} onChange={e => setTransferForm(f => ({ ...f, amount: e.target.value }))} data-testid="transfer-amount" /></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" value={transferForm.entry_date} onChange={e => setTransferForm(f => ({ ...f, entry_date: e.target.value }))} data-testid="transfer-date" /></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" entry value={transferForm.entry_date} onChange={e => setTransferForm(f => ({ ...f, entry_date: e.target.value }))} data-testid="transfer-date" /></div>
               </div>
               <div><label className="text-xs text-slate-500 block mb-1">Note</label><Input value={transferForm.narration} onChange={e => setTransferForm(f => ({ ...f, narration: e.target.value }))} placeholder="Optional note..." data-testid="transfer-note" /></div>
               <div className="flex justify-end gap-3 pt-2">

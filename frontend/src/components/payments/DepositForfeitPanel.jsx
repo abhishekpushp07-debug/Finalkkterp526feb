@@ -12,7 +12,7 @@ export const ForfeitForm = ({ payment, form, setForm }) => (
     <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900" data-testid="deposit-forfeit-note">Paisa wapas nahi aayega. Kharcha nahi badlega; sirf jama ka baaki kam hoga. CA ki Tally me 'EMD / Security Forfeited'.</p>
     <div className="grid grid-cols-2 gap-3">
       <div className="space-y-1"><Label>Zabt ki tareekh</Label>
-        <Input type="date" min={payment.payment_date} value={form.forfeit_date} onChange={e => setForm(f => ({ ...f, forfeit_date: e.target.value }))} data-testid="deposit-forfeit-date" />
+        <Input type="date" entry min={payment.payment_date} value={form.forfeit_date} onChange={e => setForm(f => ({ ...f, forfeit_date: e.target.value }))} data-testid="deposit-forfeit-date" />
       </div>
       <div className="space-y-1"><Label>Kitna zabt hua</Label>
         <Input type="number" min="0" step="0.01" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} data-testid="deposit-forfeit-amount" />

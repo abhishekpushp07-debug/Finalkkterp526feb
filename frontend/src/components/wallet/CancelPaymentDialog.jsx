@@ -42,7 +42,7 @@ export const CancelPaymentDialog = ({ payment, open, onClose, onDone }) => {
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1"><Label>Cancel date</Label>
-            <Input type="date" min={payment.payment_date} value={form.reversal_date} onChange={e => setForm(f => ({ ...f, reversal_date: e.target.value }))} data-testid="cancel-payment-date" />
+            <Input type="date" entry min={payment.payment_date} value={form.reversal_date} onChange={e => setForm(f => ({ ...f, reversal_date: e.target.value }))} data-testid="cancel-payment-date" />
           </div>
           <div className="space-y-1"><Label>Reason</Label>
             <Input value={form.reason} maxLength={300} placeholder="e.g. Entered twice by mistake" onChange={e => setForm(f => ({ ...f, reason: e.target.value }))} data-testid="cancel-payment-reason" />

@@ -271,7 +271,7 @@ const ChallanFormPage = () => {
               <Label htmlFor="challan_date">Challan Date *</Label>
               <Input
                 id="challan_date"
-                type="date"
+                type="date" entry
                 value={formData.challan_date}
                 onChange={(e) => setFormData({ ...formData, challan_date: e.target.value })}
                 className="input-glossy"

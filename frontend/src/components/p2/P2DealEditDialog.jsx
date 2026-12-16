@@ -34,7 +34,7 @@ export const P2DealEditDialog = ({ deal, onClose, onDone }) => {
       <DialogHeader><DialogTitle className="flex items-center gap-2 pr-8 text-base sm:text-lg break-all"><Pencil className="h-5 w-5 text-rose-700" />Edit deal {deal.deal_no}</DialogTitle></DialogHeader>
       <ScopedControl as="form" policy={EDIT} onSubmit={submit} className="space-y-3" data-testid="p2-deal-edit-form">
         <div className="grid grid-cols-2 gap-3">
-          <label className="text-sm">Deal date<ScopedControl as={Input} policy={LOCAL} type="date" required value={form.deal_date} onChange={e => set('deal_date', e.target.value)} data-testid="p2-deal-edit-date" /></label>
+          <label className="text-sm">Deal date<ScopedControl as={Input} policy={LOCAL} type="date" entry required value={form.deal_date} onChange={e => set('deal_date', e.target.value)} data-testid="p2-deal-edit-date" /></label>
           <label className="text-sm">Gross amount<ScopedControl as={Input} policy={LOCAL} type="number" min="0.01" step="0.01" required value={form.bill_amount} onChange={e => set('bill_amount', e.target.value)} data-testid="p2-deal-edit-gross" /></label>
         </div>
         <div className="text-sm">Supplier

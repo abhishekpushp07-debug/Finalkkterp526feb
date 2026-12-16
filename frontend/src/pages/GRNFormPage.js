@@ -114,7 +114,7 @@ const GRNFormPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>Date *</Label>
-              <Input type="date" value={form.grn_date} onChange={(e) => setForm({ ...form, grn_date: e.target.value })} className="input-glossy" required data-testid="grn-date" />
+              <Input type="date" entry value={form.grn_date} onChange={(e) => setForm({ ...form, grn_date: e.target.value })} className="input-glossy" required data-testid="grn-date" />
             </div>
             <div className="space-y-2">
               <Label>Site *</Label>

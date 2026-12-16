@@ -39,7 +39,7 @@ const SettleDialog = ({ api, file, step, onClose, onDone }) => {
         <DialogHeader><DialogTitle>{info.title} — {file.file_no}</DialogTitle><DialogDescription className="text-xs">{info.text}</DialogDescription></DialogHeader>
         {step === 'paid' && (
           <div className="grid grid-cols-2 gap-2">
-            <div><label className="text-xs text-slate-500">Bank ne kab pay kiya</label><Input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} data-testid="bank-paid-date" /></div>
+            <div><label className="text-xs text-slate-500">Bank ne kab pay kiya</label><Input type="date" entry value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} data-testid="bank-paid-date" /></div>
             <div><label className="text-xs text-slate-500">Bank reference *</label><Input value={form.ref} maxLength={60} onChange={e => setForm(f => ({ ...f, ref: e.target.value }))} placeholder="UTR / batch no." data-testid="bank-paid-ref" /></div>
           </div>
         )}

@@ -51,7 +51,7 @@ const AdjustmentFormPage = () => {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="glass-card p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2"><Label>Date *</Label><Input type="date" value={form.adjustment_date} onChange={(e) => setForm({ ...form, adjustment_date: e.target.value })} className="input-glossy" required /></div>
+            <div className="space-y-2"><Label>Date *</Label><Input type="date" entry value={form.adjustment_date} onChange={(e) => setForm({ ...form, adjustment_date: e.target.value })} className="input-glossy" required /></div>
             <div className="space-y-2"><Label>Site *</Label>
               <Select value={form.site_id} onValueChange={(v) => setForm({ ...form, site_id: v })}><SelectTrigger data-testid="adj-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>

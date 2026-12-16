@@ -3,6 +3,7 @@ import { Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { ReportModal } from '../../ReportModal';
 import { Button } from '../../ui/button';
+import { Input } from '../../ui/input';
 import { errText, fieldClass } from '../lrKit';
 import { BillEntriesPick } from './BillEntriesPick';
 import { BillFixedPick, partKey } from './BillFixedPick';
@@ -74,7 +75,7 @@ export const ScBillDialog = ({ target, onClose, onSaved }) => {
       {!data ? <div className="p-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div> : (
         <div className="space-y-4 overflow-y-auto p-5">
           <div className="grid gap-3 sm:grid-cols-4">
-            <Field label="Bill ki tareekh"><input type="date" className={fieldClass} value={head.bill_date} max={today()} onChange={e => setHead({ ...head, bill_date: e.target.value })} data-testid="scb-bill-date" /></Field>
+            <Field label="Bill ki tareekh"><Input type="date" entry className={fieldClass} value={head.bill_date} max={today()} onChange={e => setHead({ ...head, bill_date: e.target.value })} data-testid="scb-bill-date" /></Field>
             <Field label="Due date (optional)"><input type="date" className={fieldClass} value={head.due_date} onChange={e => setHead({ ...head, due_date: e.target.value })} data-testid="scb-due-date" /></Field>
             <Field label="Subcontractor ka bill no (optional)"><input className={fieldClass} maxLength={60} value={head.contractor_bill_no} onChange={e => setHead({ ...head, contractor_bill_no: e.target.value })} data-testid="scb-contractor-no" /></Field>
             <Field label="GST % (optional)"><input className={fieldClass} inputMode="decimal" placeholder="0" value={head.gst_percent} onChange={e => setHead({ ...head, gst_percent: e.target.value })} data-testid="scb-gst" /></Field>
@@ -99,6 +100,5 @@ export const ScBillDialog = ({ target, onClose, onSaved }) => {
           </div>
         </div>
       )}
-    </ReportModal>
-  );
+    </ReportModal>);
 };

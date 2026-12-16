@@ -328,7 +328,7 @@ const BillFormPage = () => {
             <div className="space-y-2">
               <Label>Bill Date *</Label>
               <Input 
-                type="date" 
+                type="date" entry 
                 value={formData.bill_date} 
                 onChange={(e) => setFormData({ ...formData, bill_date: e.target.value })} 
                 className="input-glossy" 

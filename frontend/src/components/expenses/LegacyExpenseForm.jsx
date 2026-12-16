@@ -70,7 +70,7 @@ export const LegacyExpenseForm = ({ expense }) => {
         <h2 className="text-lg font-semibold text-slate-800 mb-1">Expense Details</h2>
         <p className="text-xs text-amber-700 mb-4" data-testid="legacy-expense-note">Yeh purana expense hai (wallet se pehle ka). Jaise save hua tha waise hi badliye.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2"><Label>Expense Date *</Label><Input type="date" value={formData.expense_date} onChange={(e) => setFormData({ ...formData, expense_date: e.target.value })} className="input-glossy" required data-testid="expense-date" /></div>
+          <div className="space-y-2"><Label>Expense Date *</Label><Input type="date" entry value={formData.expense_date} onChange={(e) => setFormData({ ...formData, expense_date: e.target.value })} className="input-glossy" required data-testid="expense-date" /></div>
           <div className="space-y-2"><Label>Site *</Label>
             <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}><SelectTrigger data-testid="expense-site"><SelectValue placeholder="Select site" /></SelectTrigger>
               <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>

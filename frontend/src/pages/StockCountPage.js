@@ -235,7 +235,7 @@ const StockCountPage = () => {
             </div>
             <div>
               <label className="text-sm font-medium text-slate-700 block mb-1">Count Date</label>
-              <Input type="date" value={formDate} onChange={e => setFormDate(e.target.value)} data-testid="count-date" />
+              <Input type="date" entry value={formDate} onChange={e => setFormDate(e.target.value)} data-testid="count-date" />
             </div>
             <div>
               <label className="text-sm font-medium text-slate-700 block mb-1">Remarks</label>

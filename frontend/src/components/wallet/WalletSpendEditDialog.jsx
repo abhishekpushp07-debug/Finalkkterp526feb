@@ -39,7 +39,7 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
       <ScopedControl as="form" policy={{ permission: 'finance.roznamcha.edit' }} onSubmit={submit} className="space-y-3" data-testid="wallet-spend-edit-form">
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">Amount<ScopedControl as={Input} policy={{ action: 'local' }} type="number" min="0.01" step="0.01" required value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="wallet-spend-edit-amount" /></label>
-          <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" required value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="wallet-spend-edit-date" /></label>
+          <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" entry required value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="wallet-spend-edit-date" /></label>
         </div>
         <label className="block text-sm">Wallet
           <ScopedControl as="select" policy={{ action: 'local' }} className="w-full rounded border p-2 bg-white" value={form.wallet_id} onChange={e => set('wallet_id', e.target.value)} data-testid="wallet-spend-edit-wallet">

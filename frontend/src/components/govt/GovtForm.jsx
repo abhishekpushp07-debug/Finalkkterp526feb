@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { ReportModal } from '../ReportModal.jsx';
 import { RejectedNote } from '../checking/CheckStatusBadge';
 import { formatCurrency } from '../../services/api';
@@ -55,7 +56,7 @@ export const GovtForm = ({ open, entry, parties, sites, kinds, rights, onClose, 
     <ReportModal open={open} onClose={onClose} size="lg" testId="gd-form-modal" subtitle="Govt Demand" title={entry ? `${entry.bill_no} · govt demand` : 'Nayi govt demand'}>
       {entry && <RejectedNote status={entry.checked_status} testId="gd-rejected-note" fix="Edit (Save) karke" />}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Tareekh">{input('entry_date', { type: 'date', onBlur: () => check() })}</Field>
+        <Field label="Tareekh"><Input type="date" entry className={fieldClass} value={f.entry_date} onChange={e => set({ entry_date: e.target.value })} onBlur={() => check()} data-testid="gd-entry-date" /></Field>
         <Pick label="Site" value={f.site_id} list={sites.map(s => [s.id, s.name])} onChange={v => pick({ site_id: v })} testId="gd-site" />
         <Pick label="Govt vibhag" value={f.party_id} list={parties.map(p => [p.id, p.name])} onChange={v => set({ party_id: v })} testId="gd-party" />
         <Pick label="Kis cheez ka" value={f.kind} list={Object.entries(kinds)} onChange={v => pick({ kind: v })} testId="gd-kind" />
@@ -73,6 +74,5 @@ export const GovtForm = ({ open, entry, parties, sites, kinds, rights, onClose, 
         {can && <Button type="button" onClick={save} disabled={saving || !ok} data-access-permission="finance.bill.create" className="bg-sky-700 text-white hover:bg-sky-800" data-testid="gd-save">
           {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Save className="mr-1 h-4 w-4" />}{entry ? 'Save · Checking me' : 'Demand banao'}</Button>}
       </div>
-    </ReportModal>
-  );
+    </ReportModal>);
 };

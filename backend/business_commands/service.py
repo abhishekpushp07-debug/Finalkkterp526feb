@@ -4,6 +4,7 @@ import json
 import logging
 import uuid
 from datetime import datetime, timezone
+from contextlib import suppress
 from functools import wraps
 
 from bson import ObjectId
@@ -133,7 +134,7 @@ def app_values(context) -> dict:
     return {"app_values": value} if from_app(context) else {}
 
 
-def command_handler(fn, raw_db):
+def command_handler(fn, raw_db, route_path: str | None = None):
     @wraps(fn)
     async def execute(**kwargs):
         if active_journal.get():
@@ -167,6 +168,8 @@ def command_handler(fn, raw_db):
                 context["command_state"] = "rolled_back"
                 raise HTTPException(prior.get("error_status", 409), prior.get("error_message", "Save was rolled back; start a new save"))
             raise HTTPException(423, "This save is still pending or requires recovery; do not create a duplicate")
+        from entry_window import check_changed, check_new   # owner 2026-12-16: an entry's day is today or the 3 days before (Owner / Super Admin: any)
+        check_new(user, context["method"], route_path or context["path"], payload)
         try:
             await raw_db.business_locks.insert_one({"_id": cid, "command_id": command_id,
                                                      "creator_id": user["id"], "acquired_at": now(),
@@ -195,6 +198,7 @@ def command_handler(fn, raw_db):
             await bump
             from company_masters import ready   # R-BUG-477/483: an older company's masters are made inside its first allowed save (lock held, journaled)
             result = await ready(cid) or await fn(**kwargs)
+            check_changed(user, context["method"], route_path or context["path"], payload, journal.steps)
             journal.assert_owner()
             if context.get("dry_run") and context["dry_run"] in dry_runs:
                 raise DryRun(result, await would_save(journal))
@@ -221,10 +225,8 @@ def command_handler(fn, raw_db):
                 # A lost database acknowledgement is NOT proof a write failed.
                 # Never compensate blindly, release the lock or announce success.
                 logger.error("BUSINESS_DATABASE_OUTCOME_UNCERTAIN command=%s", command_id)
-                try:
+                with suppress(Exception):
                     await journal.commands.update_one({"_id": command_id, "state": "running"}, {"$set": {"state": "recovery_required"}})
-                except Exception:
-                    pass
                 context["command_state"] = "recovery_required"
                 raise HTTPException(503, "Database outcome is uncertain. Save is locked for operator recovery; do not duplicate it.") from None
             try:
@@ -247,10 +249,8 @@ def command_handler(fn, raw_db):
                 raise
             except Exception:
                 logger.error("BUSINESS_RECOVERY_REQUIRED command=%s", command_id)
-                try:
+                with suppress(Exception):
                     await journal.commands.update_one({"_id": command_id, "state": "rolling_back"}, {"$set": {"state": "recovery_required"}})
-                except Exception:
-                    pass
                 raise HTTPException(503, "Save needs operator recovery. Company changes are locked; do not enter this transaction again.") from None
             if isinstance(exc, HTTPException):
                 raise
@@ -279,10 +279,8 @@ def command_handler(fn, raw_db):
             # The save is committed (state "succeeded"): it must answer success, or a retry with a fresh key would save it twice.
             # Pending counters stay marked for the A12 repair, caches follow the bumped revision, a left lock is cleared as terminal.
             logger.error("BUSINESS_AFTER_COMMIT_CLEANUP_FAILED command=%s", command_id, exc_info=True)
-            try:   # the next request on this company repairs it before the lock goes (guard_company_access)
+            with suppress(Exception):   # the next request on this company repairs it before the lock goes (guard_company_access)
                 await journal.commands.update_one({"_id": command_id, "projections": "pending"}, {"$set": {"projections": "failed"}})
-            except Exception:
-                pass
         finally:
             lease.cancel()
         return encoded
@@ -311,5 +309,5 @@ def install_command_routes(app, raw_db):
         eligible = isinstance(route, APIRoute) and any(POLICIES.get((m, route.path), {}).get("kind") == "business" and POLICIES[(m, route.path)]["action"] not in ("view", "export") for m in route.methods)
         if (isinstance(route, APIRoute) and not getattr(route, "business_journal_installed", False) and (is_command_path(route.path) or eligible)
                 and set(route.methods) & {"POST", "PUT", "PATCH", "DELETE"}):
-            route.dependant.call = command_handler(route.dependant.call, raw_db)
+            route.dependant.call = command_handler(route.dependant.call, raw_db, route.path)
             route.business_journal_installed = True

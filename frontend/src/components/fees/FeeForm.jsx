@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { ReportModal } from '../ReportModal.jsx';
 import { RejectedNote } from '../checking/CheckStatusBadge';
 import { formatCurrency } from '../../services/api';
@@ -44,7 +45,7 @@ export const FeeForm = ({ open, entry, parties, sites, rights, onClose, onSaved 
     <ReportModal open={open} onClose={onClose} size="lg" testId="fe-form-modal" subtitle="Fee Register" title={entry ? `${entry.bill_no} · fee entry` : 'Nayi fee entry'}>
       {entry && <RejectedNote status={entry.checked_status} testId="fe-rejected-note" fix="Edit (Save) karke" />}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Tareekh">{input('entry_date', { type: 'date' })}</Field>
+        <Field label="Tareekh"><Input type="date" entry className={fieldClass} value={f.entry_date} onChange={e => set({ entry_date: e.target.value })} data-testid="fe-entry-date" /></Field>
         <Pick label="Site" value={f.site_id} list={sites} onChange={v => set({ site_id: v })} testId="fe-site" />
         <Pick label="Consultant" value={f.party_id} list={parties} onChange={v => set({ party_id: v })} testId="fe-party" />
         <Field label="Consultant ka bill no (optional)">{input('party_bill_no', { maxLength: 40 })}</Field>
@@ -66,6 +67,5 @@ export const FeeForm = ({ open, entry, parties, sites, rights, onClose, onSaved 
         {can && <Button type="button" onClick={save} disabled={saving || !ok} data-access-permission="finance.bill.create" className="bg-sky-700 text-white hover:bg-sky-800" data-testid="fe-save">
           {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Save className="mr-1 h-4 w-4" />}{entry ? 'Save · Checking me' : 'Fee entry banao'}</Button>}
       </div>
-    </ReportModal>
-  );
+    </ReportModal>);
 };

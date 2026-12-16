@@ -202,7 +202,7 @@ const P2DealDetailPage = () => {
             <form onSubmit={addReceipt} className="space-y-4" data-testid="p2-receipt-form">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input required type="number" step="0.01" min="0.01" max={deal.pending_amount} value={receiptForm.amount_received} onChange={e => setReceiptForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="receipt-amount" /></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" value={receiptForm.receipt_date} onChange={e => setReceiptForm(f => ({ ...f, receipt_date: e.target.value }))} data-testid="receipt-date" /></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" entry value={receiptForm.receipt_date} onChange={e => setReceiptForm(f => ({ ...f, receipt_date: e.target.value }))} data-testid="receipt-date" /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

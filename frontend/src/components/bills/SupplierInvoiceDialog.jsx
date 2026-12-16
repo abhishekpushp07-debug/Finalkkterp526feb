@@ -3,6 +3,7 @@ import { Layers, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ReportModal } from '../ReportModal';
 import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { formatCurrency, invoiceGroupAPI } from '../../services/api';
 import { InvoiceChallanPicker } from './InvoiceChallanPicker';
 import { InvoiceGroupDone } from './InvoiceGroupDone';
@@ -61,7 +62,7 @@ export const SupplierInvoiceDialog = ({ open, onClose, onDone }) => {
               {suppliers.map(s => <option key={s.party_id} value={s.party_id}>{s.party_name} · {s.challans} challan</option>)}
             </select></Pick>
             <Pick label="Supplier invoice no *"><input className={field} maxLength={60} value={form.supplier_invoice_no} onChange={e => set({ supplier_invoice_no: e.target.value })} data-testid="si-invoice-no" /></Pick>
-            <Pick label="Bill ki tareekh"><input type="date" className={field} max={today()} value={form.bill_date} onChange={e => set({ bill_date: e.target.value })} data-testid="si-date" /></Pick>
+            <Pick label="Bill ki tareekh"><Input type="date" entry className={field} max={today()} value={form.bill_date} onChange={e => set({ bill_date: e.target.value })} data-testid="si-date" /></Pick>
           </div>
           {loading ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-sky-600" />
             : !form.party_id ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="si-hint">{suppliers.length ? 'Pehle supplier chuniye. Sirf approve hue, bina bill wale challan dikhenge.' : 'Abhi kisi supplier ka bina bill wala (approved) challan nahi hai.'}</p>
@@ -81,6 +82,5 @@ export const SupplierInvoiceDialog = ({ open, onClose, onDone }) => {
           </div>
         </div>
       )}
-    </ReportModal>
-  );
+    </ReportModal>);
 };

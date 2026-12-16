@@ -29,7 +29,7 @@ export const SalaryPayoutReverseDialog = ({ api, payment, onClose, onDone }) => 
         <p className="text-sm text-slate-600 break-words" data-testid="salary-reverse-original">{payment?.pay_no} · {payment?.staff_name} · {formatCurrency(payment?.amount)} · paid {payment?.payment_date}</p>
         <p className="text-xs text-slate-500">A dated contra restores the salary payable and the paid cash once. The original payout and payroll cost stay unchanged.</p>
         <label className="block text-xs font-medium text-slate-700">Reversal date
-          <Input data-testid="salary-reverse-date" type="date" min={payment?.payment_date} value={form.reversal_date} onChange={e => setForm(f => ({ ...f, reversal_date: e.target.value }))} required />
+          <Input data-testid="salary-reverse-date" type="date" entry min={payment?.payment_date} value={form.reversal_date} onChange={e => setForm(f => ({ ...f, reversal_date: e.target.value }))} required />
         </label>
         <label className="block text-xs font-medium text-slate-700">Reason
           <Input data-testid="salary-reverse-reason" minLength={5} value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))} placeholder="Why is this payout being reversed?" required />

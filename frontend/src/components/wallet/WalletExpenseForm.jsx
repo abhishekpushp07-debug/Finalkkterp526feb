@@ -121,7 +121,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         returnDate={form.expected_return_date} minDate={form.entry_date} onChange={v => setForm(f => ({ ...f, ...v }))} testId="expense-purpose" />}
       <div className="grid grid-cols-2 gap-3">
         <div><label className={label}>Rakam *</label><Input type="number" min="0" step="0.01" value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="expense-amount" /></div>
-        <div><label className={label}>Tareekh *</label><Input type="date" value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="expense-date" /></div>
+        <div><label className={label}>Tareekh *</label><Input type="date" entry value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="expense-date" /></div>
       </div>
       <div><label className={label}>Remarks {individual ? '' : '*'}</label><Input value={form.remarks} onChange={e => set('remarks', e.target.value)} placeholder="Kya aur kyun..." data-testid="expense-remarks" /></div>
       <div className="grid grid-cols-2 gap-3">

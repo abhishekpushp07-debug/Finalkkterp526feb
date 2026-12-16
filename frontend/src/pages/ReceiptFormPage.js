@@ -199,7 +199,7 @@ const ReceiptFormPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>Receipt Date *</Label>
-              <Input type="date" value={formData.receipt_date} onChange={(e) => setFormData({ ...formData, receipt_date: e.target.value })} className="input-glossy" required data-testid="receipt-date" />
+              <Input type="date" entry value={formData.receipt_date} onChange={(e) => setFormData({ ...formData, receipt_date: e.target.value })} className="input-glossy" required data-testid="receipt-date" />
             </div>
             <div className="space-y-2">
               <Label>Site *</Label>

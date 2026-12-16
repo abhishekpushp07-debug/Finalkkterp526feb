@@ -77,7 +77,7 @@ export const PcEntryDialog = ({ entry, isMine, onClose, onChanged }) => {
         {mode && (
           <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3" data-testid={`pc-entry-${mode}-box`}>
             {mode === 'reverse' && <label className="block text-xs font-semibold text-slate-600">Reverse ki tareekh
-              <Input type="date" min={entry.pc_date} max={today()} value={date} onChange={e => setDate(e.target.value)} className="mt-1 bg-white" data-testid="pc-reverse-date" /></label>}
+              <Input type="date" entry min={entry.pc_date} max={today()} value={date} onChange={e => setDate(e.target.value)} className="mt-1 bg-white" data-testid="pc-reverse-date" /></label>}
             <Textarea rows={2} value={text} onChange={e => setText(e.target.value)} className="bg-white" data-testid="pc-entry-reason"
               placeholder={mode === 'reverse' ? 'Reverse ki wajah, jaise: galat site chuni thi' : mode === 'reject' ? (waiting ? 'Final reject ki wajah' : 'Reject ki wajah (2nd Opinion me jayega)') : 'Flag ki wajah'} />
             {mode === 'reverse' && <p className="text-xs text-slate-500">Ek minus entry banegi; purani entry itihaas me jyon-ki-tyon rahegi.</p>}

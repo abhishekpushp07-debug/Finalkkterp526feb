@@ -1,110 +1,106 @@
-# धर्म phone app: 25 nayi reports ("Naye reports" batch)
+# Purani tareekh ki entry: 72 ghante ki khidki, aur Wallet report mein naam + narration dono
 
-Phone par pehli 50 reports ke saath 25 aur zaroori reports aayengi: site ka faayda, profit, loan, FD/BG, tax, party/supplier, stock aur salary.
-Yeh reports website par pehle se bani hain, isliye phone par wahi number aayenge, bas nayi jagah par.
+Website aur धर्म app mein har entry ab aaj ke saath pichhle 3 din ki tareekh par bhi ho sakegi. Owner aur Super Admin par koi seema nahi.
+Wallet report mein har line par paane wale ka naam upar dikhega aur narration uske neeche chhote akshar mein. Ab dono mein se koi gayab nahi hoga.
 
 ## Kiske liye
-- **Owner:** ek nazar mein site ka faayda, profit, loan ka byaaj, FD maturity, aur tax kitna baaki hai, yeh dekhna.
-- **Accountant / manager:** party, supplier, salary aur stock ka hisaab phone par.
-- **Limited staff:** sirf woh reports dikhengi jinki website par permission hai.
-- **App agent (Android app banane wala):** 25 reports ki poori guide aur nayi 5.2 PDF, ZIP mein.
+- **Site / office staff:** chalan, bill ya report der se aaye to bhi entry sahi tareekh par kar sakein. Woh tareekh 3 din tak purani ho sakti hai.
+- **Owner aur Super Admin:** kisi bhi purani tareekh ki entry kar sakein. Galti theek karne ya purana hisaab daalne ke liye.
+- **Checker:** use pata chale ki kaun si entry baad mein likhi gayi (Phase 2).
+- **Wallet dekhne wale:** har kharche mein dikhe kisko diya aur kis kaam ke liye.
 
 ## Core features aur experience
 
-### Home par alag "Naye reports" khaana
-- Home par ek naya khaana **"Naye reports"** aayega. Pehle wali 50 reports aur Home ki 35 lines jaisi hain waisi rahengi.
-- Khaane ke sabse upar **"Important"** hissa hoga, jismein 8 sabse zaroori reports pehle dikhengi. Baaki 17 reports neeche group mein hongi.
+### 1. 72 ghante ki khidki (Phase 1)
+- **Kaun se din:** aaj aur usse pehle ke 3 din. Udaharan: aaj 16 December hai to 13, 14, 15 aur 16 chun sakte hain. 12 ya usse purani tareekh nahi chalegi.
+  Din raat 12 baje (India time) badalta hai.
+- **Kahan:** har us entry par jo kisi ek din ki hoti hai, puri website par. Isme yeh sab hain:
+  - Chalan, Bill, Payment (Tax, P2, PC samet), aamdani aur RA receipt
+  - Wallet ka kharcha, transfer aur adjustment; Daily Kharch aur doosre kharche
+  - Labour register / haazri, Subcontract ka kaam
+  - Stock: material aana, jaana, kharch hona; site transfer, wapsi
+  - Staff advance aur uska hisaab
+  - Loan, FD aur BG ki entries; salary ka bhugtaan
+- **Edit:** kisi entry ki tareekh badli jaye to nayi tareekh bhi isi khidki mein honi chahiye. Edit ke baaki niyam jaise hain waise rahenge.
+- **Owner aur Super Admin:** inke liye koi seema nahi.
+- **Server khud jaanchega:** yeh niyam sirf screen par nahi, save karte waqt server par lagega. Isliye website, phone app ya kisi aur raaste se khidki se purani entry nahi ho sakegi.
+- **Saaf sandesh:** khidki se bahar ki tareekh par save ruk jayega aur yeh sandesh aayega:
+  "Sirf aaj aur pichhle 3 din (13–16 Dec) ki entry ho sakti hai. Isse purani entry Owner kar sakte hain."
 
-### 25 reports
+### 2. Tareekh chunna aasaan (Phase 1)
+- Har form ke tareekh box mein sirf allowed din khulenge. Baaki din halke (grey) dikhenge.
+- Box ke paas chhote button: **Aaj · Kal · Parson · 3 din pehle**. Ek tap mein tareekh lag jayegi.
+- Purani tareekh chuni ho to box ke neeche ek halki line: "Yeh entry 2 din purani tareekh par jayegi".
+- Owner ke form mein buttons wahi rahenge, aur calendar mein koi bhi purani tareekh chuni ja sakegi.
 
-**Important (8):**
-| # | Report | Kya batati hai |
-|---:|---|---|
-| 1 | Site Performance | Har site ka kharcha, aamdani aur faayda |
-| 2 | Simple Gross Profit | Company ka gross profit |
-| 3 | Simple Net Profit | Saare kharche ke baad asli profit |
-| 4 | Profitability Analysis | Site / kaam ke hisaab se profit |
-| 5 | Loan & Interest | Kitna loan baaki hai aur kitna byaaj |
-| 6 | Tax Summary (GST + TDS) | GST aur TDS kitna bana, kitna bhara, kitna baaki |
-| 7 | FD Maturity Calendar | Kaun si FD kab pakegi |
-| 8 | Low Stock Alert | Kaunsa material khatam hone wala hai |
+### 3. Wallet report: naam upar, narration neeche (Phase 1)
+- **Har line par:**
+  - Upar paane wale ka naam (mota akshar): jise paisa diya, ya party, ya staff.
+  - Neeche narration (chhote, halke akshar).
+  - Sirf ek hi likha ho to wahi dikhega. Naam aur narration ek jaise hon to ek hi baar.
+- **Kahan:**
+  - Website ka Wallet ledger
+  - Roznamcha / wallet ki doosri reports
+  - In reports ki Excel / PDF: ek hi khaane mein do lines
+- **Purani entries:** naam entry ya uske mool kharche/payment mein save hai, to purani entries mein bhi dikhega. Koi purani entry dobara likhi ya badli nahi jayegi.
 
-**Baaki 17:**
-| # | Report | Group |
-|---:|---|---|
-| 9 | Govt Receipts Analysis (RA) | Paisa / Profit |
-| 10 | Detailed Company Analysis | Paisa / Profit |
-| 11 | Bank Reconciliation | Paisa / Profit |
-| 12 | Cost Analysis | Site |
-| 13 | Material vs Budget | Site |
-| 14 | Site Cost Split | Site |
-| 15 | Next 30/60/90 Day Need vs Stock | Site / Stock |
-| 16 | Lender Statements (monthly) | Loan, FD/BG, Tax |
-| 17 | FD Summary | Loan, FD/BG, Tax |
-| 18 | BG Summary | Loan, FD/BG, Tax |
-| 19 | Salary TDS: Govt ko dena baaki | Loan, FD/BG, Tax |
-| 20 | Party Summary | Party / Supplier |
-| 21 | Supplier Analysis | Party / Supplier |
-| 22 | Supplier Rate Compare | Party / Supplier |
-| 23 | In Transit (raaste mein material) | Stock |
-| 24 | Salary Payment Status | Salary |
-| 25 | Site-wise Salary Cost | Salary |
+### 4. Checking mein "baad mein likhi" ki pehchaan (Phase 2)
+- Jo entry apni tareekh ke baad wale din likhi gayi, uske saath Checking mein chhota tag dikhega, jaise **"2 din baad likhi"**. Saath mein asli likhne ka samay bhi.
+- Checker ka kaam pehle jaisa: Check / Flag / Reject.
 
-### "दिखाओ" ke doosre roop
-Yeh 25 mein nahi gine jaate. Inmein wahi paisa doosre tareeke se dikhta hai:
-
-| Report | दिखाओ mein |
-|---|---|
-| Loan & Interest | Loans Register |
-| FD Summary | FD Ledger, FD Linked to BG |
-| BG Summary | BG Charges Register |
-| Salary Payment Status | Salary Payments Register |
-| Site Performance | Project Overview |
-
-### Baaki kaam
-- **Permission website jaisi:** jise website par report dekhne ki ijazat nahi, use phone par bhi nahi dikhegi.
-- **Pehle se pakdi do dikkatein isi batch mein theek hongi:**
-  - Labour staff ko unke Subcontract cards dikhne lagenge.
-  - "Aur reports" se kholi report mein uske "दिखाओ" roop bhi milenge.
-- **Record:** report list ki file badlegi. Usme 50 + 25 = 75 reports phone par dikhengi, aur baaki ~112 "baad mein" ke record mein rahengi. Website par koi report hatayi nahi jayegi.
-- **Guide 5.2:** app agent ko nayi guide milegi. ZIP mein ab nayi 5.2 PDF jayegi, purani 5.0 nahi. Purani PDF history ke liye rakhi rahegi.
-- **Check everything:** aapke faisle ke mutabik yeh 25 abhi isme **nahi** hongi. Background check banne ke baad judengi. Release se pehle har nayi report ka number ek baar website se milaaya jayega.
+### 5. धर्म phone app (Phase 2)
+- **Phase 1 se:** server pichhle 3 din ki tareekh phone se bhi le lega.
+- **Phase 2 mein:**
+  - Phone ke Create forms mein wahi allowed din aur Aaj / Kal / Parson buttons.
+  - Wallet ledger mein naam aur narration dono.
+  - Checking mein "baad mein likhi" tag.
+  - App agent ke liye guide 5.3: allowed din kahan se milte hain, sandesh, aur naam-narration ka roop.
 
 ## User flow
-1. Owner PIN dalkar Home kholta hai. Purane khaane waise hi hain, ek naya khaana **"Naye reports"** dikhta hai.
-2. Khaana kholte hi upar **Important** mein 8 reports, neeche baaki group mein.
-3. Report kholne par wahi filters, tiles, table aur Excel/PDF milte hain jo pehli 50 mein hain. Jahan doosre roop hain, wahan "दिखाओ" bhi.
-4. Limited staff ko khaane mein sirf unki permission wali reports dikhti hain. Ek bhi report na ho to khaana nahi dikhta.
-5. App agent guide ZIP download karta hai: andar 5.2 PDF, 25 reports ki list aur unke jawab ke namoone.
+1. 16 Dec ko site supervisor Chalan form kholta hai. Tareekh mein aaj (16) laga hai. Kal, Parson aur 3 din pehle ke button hain.
+2. Supplier ka chalan 14 tareekh ka hai. Woh "Parson" dabata hai, save karta hai, aur entry 14 tareekh ki ban jati hai.
+3. Woh 12 tareekh likhne ki koshish kare to calendar mein 12 band dikhta hai. Seedha type kare to save par saaf sandesh aata hai.
+4. Owner wahi form kholta hai. Use 10 November bhi chunne deta hai, entry ban jati hai.
+5. 14 tareekh ki wallet report, khaate aur report mein woh entry apni jagah dikhti hai. Pichhle din ka balance usi hisaab se aage chalta hai.
+6. Wallet ledger mein line aisi dikhti hai: upar **"Ramesh chai wala"**, neeche chhote akshar mein "5 log ki chai, site A".
+7. (Phase 2) Checker ko Checking mein yeh entry "2 din baad likhi" tag ke saath dikhti hai.
 
 ## UI/UX feel
-- Pehli 50 jaisa hi roop: Light/Dark, kaanch wale cards, website ke `tone` wale rang. Koi naya design nahi.
-- "Important" hissa thoda ubhra hua dikhega (bade cards ya upar ki ek line), taaki zaroori reports turant dikhen.
-- Naye khaane se purani 50 ki jagah ya order nahi badlega.
+- Abhi jaisa hi roop. Koi naya page ya naya design nahi.
+- Tareekh ke buttons chhote aur gol, website ke rang mein. Daba hua button ubhra hua.
+- Khidki se bahar ki tareekh ka sandesh shaant rang mein, laal chetavni nahi. Ek line mein bataye kya chalega aur kaun kar sakta hai.
+- Wallet line mein naam saaf aur mota; narration halke rang mein uske theek neeche. Table ki line thodi oonchi hogi, columns wahi rahenge.
 
 ## Implementation phases
 
-### Phase 1 (MVP, abhi banega): 25 reports phone par
-- "Naye reports" khaana aur usme "Important" hissa
-- 25 reports aur upar wale 5 "दिखाओ" roop
-- Website jaisi permission
-- Subcontract cards aur "Aur reports" ke "दिखाओ" wali dono dikkatein theek
-- Record file mein 75 reports
-- Guide 5.2, aur ZIP mein nayi 5.2 PDF
+### Phase 1: Face 1, 25 pockets (abhi banega)
+- 72 ghante ka ek hi niyam: aaj + pichhle 3 din, India time. Server par lagega, har entry ke save aur tareekh-edit par.
+- Owner aur Super Admin ke liye koi seema nahi.
+- Website ke har entry form mein tareekh box: allowed din, Aaj / Kal / Parson / 3 din pehle buttons, purani tareekh ki line.
+- Khidki se bahar par saaf sandesh, har form mein ek jaisa.
+- Wallet ledger, Roznamcha / wallet reports aur unki Excel / PDF mein naam upar, narration neeche.
+- Pockets ek-ek kaam ke hisaab se: pehle niyam, phir har form, phir wallet report. Har pocket alag rahega taaki ek ka kaam doosre ko na chhede.
 
-### Phase 2: Sach bolne wala Check
-"Check everything" har report ka saaf nateeja dega: **Mila / Fail / Band (permission nahi) / Kuch nahi tha**. Ek bhi report Fail ho to "sab theek" nahi aayega. Band aur chhodi gayi reports ki list alag dikhegi.
+### Phase 2: Face 2, 25 pockets (Phase 1 ke baad)
+- Checking mein "baad mein likhi" tag (website).
+- धर्म app: Create forms mein allowed din aur buttons, Wallet ledger mein naam + narration, Checking tag.
+- App agent ke liye guide 5.3 aur nayi book.
 
-### Phase 3: Background Check everything
-- Owner "Start" dabaye, phone par progress dikhe, aur baad mein aakar aakhri nateeja dekh sake.
-- Ek user ka ek waqt mein ek hi check chalega. Raat ka koi job nahi hoga.
-- Iske baad yeh 25 reports bhi Check everything mein judengi.
+### Phase 3: sirf Owner ke kehne par
+- Owner settings se khidki chhoti ya badi karna (48 / 72 / 96 ghante).
+- Kisi ek vyakti ko Owner ki taraf se zyada din ki chhoot.
 
 ## Assumptions
-- **"Stories me section Important":** iska matlab maana hai ki "Naye reports" khaane ke sabse upar ek **Important** hissa ho, jismein 8 sabse zaroori reports pehle dikhen.
-- **25 reports kaise chuni:** aapne kaha "sab hi important hai", isliye saare kaamon se chuni hain. Jo reports pehli 50 ki copy jaisi thin, woh chhod di hain, jaise doosri Outstanding Payables, doosra Salary Register, Transfer Register, Reports Hub aur Employee Tracking.
-- **Ginti:** "दिखाओ" ke 5 roop 25 mein nahi gine gaye. Unke andar ke levels bhi nahi gine.
-- **Speed:** speed sudhaarne ka kaam pehli 50 tak hi rahega. Nayi 25 ki speed wahi rahegi jo website par hai.
-- **Size:** phone ki report list ka size ~205 KB se badhkar lagbhag ~300 KB hoga.
-- **Version:** guide ka version 5.2.0 hoga. Pehli 50 ke address, jawab ka dhaancha aur Home ki 35 lines nahi badlenge.
-- **Website:** website par koi report jodi, hatayi ya badli nahi jayegi. Koi hisaab ya purana data nahi badlega.
+- **72 ghante ka matlab:** aaj + pichhle 3 poore din (calendar ke hisaab se, ghante gin kar nahi). Yeh aapke udaharan jaisa hai: 16 ko 13, 14, 15, 16.
+  Din India time par raat 12 baje badalta hai.
+- **"Owner" ka matlab:** company ka Owner aur Super Admin. Baaki sab, admin aur manager samet, 72 ghante ke niyam mein.
+- **Aage ki tareekh:** aaj ke baad ki tareekh ka niyam jaisa abhi hai waisa rahega. Jaise TDS jama karne ki aage ki tareekh, jo pehle se chalti hai.
+- **Jo tareekh entry ka din nahi:** in par niyam nahi lagega. Jaise due date, wapsi ki tareekh, FD maturity, cheque date, salary ka mahina.
+  Opening balance / shuruaati setup ki tareekh bhi apne niyam par rahegi.
+- **Jo form pehle se purani tareekh leta hai:** agar koi form abhi 3 din se purani tareekh leta hai, woh tang nahi kiya jayega, bina badle rahega.
+  Build ke waqt aise forms ki suchi aapko di jayegi.
+- **Band cheezein band hi rahengi:** band (inactive) site, lock ki hui salary slip aur Emergency Lock purani tareekh se bhi nahi khulenge.
+- **Hisaab:** purani tareekh ki entry se us din ke baad ke balance aur reports apne aap sahi ho jayenge. Koi purani entry, koi number, koi calculation badla nahi jayega.
+- **Checking:** nayi purani-tareekh wali entry baaki entries ki tarah Checking mein pending jayegi, chahe us din ki baaki entries check ho chuki hon.
+- **Wallet:** naam wahi dikhega jo entry ya uske mool kharche/payment mein save hai. Naya data nahi banaya jayega.
+- **Phone:** Phase 1 se server phone ki pichhle 3 din wali entry bhi le lega. Phone ki screen ka badlaav Phase 2 mein.

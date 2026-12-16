@@ -520,7 +520,7 @@ const SalarySlipsPage = () => {
             </div>
             <div><label className="text-xs text-slate-500">Payment Amount *</label><Input type="number" value={payForm.amount || ''} onChange={e => setPayForm(f => ({ ...f, amount: parseFloat(e.target.value) || 0 }))} max={payDialog.slip?.balance} data-testid="pay-amount" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="text-xs text-slate-500">Date</label><Input data-testid="slip-payment-date" type="date" value={payForm.payment_date} onChange={e => setPayForm(f => ({ ...f, payment_date: e.target.value }))} /></div>
+              <div><label className="text-xs text-slate-500">Date</label><Input data-testid="slip-payment-date" type="date" entry value={payForm.payment_date} onChange={e => setPayForm(f => ({ ...f, payment_date: e.target.value }))} /></div>
               <div><label className="text-xs text-slate-500">Mode</label>
                 <Select value={payForm.payment_mode} onValueChange={v => setPayForm(f => ({ ...f, payment_mode: v }))}>
                   <SelectTrigger data-testid="slip-payment-mode" className="h-9"><SelectValue /></SelectTrigger>
@@ -954,7 +954,7 @@ const SalaryPaymentsPage = () => {
               </div>
               <div>
                 <label className="text-xs font-medium text-slate-700 block mb-1">Payment Date</label>
-                <Input data-testid="native-salary-date" type="date" value={formData.payment_date} onChange={e => setFormData(p => ({ ...p, payment_date: e.target.value }))} />
+                <Input data-testid="native-salary-date" type="date" entry value={formData.payment_date} onChange={e => setFormData(p => ({ ...p, payment_date: e.target.value }))} />
               </div>
             </div>
             <SalaryBankField mode={formData.payment_mode} value={formData.bank_account_id} onChange={v => setFormData(f => ({ ...f, bank_account_id: v }))} testId="native-salary-payment-bank" />

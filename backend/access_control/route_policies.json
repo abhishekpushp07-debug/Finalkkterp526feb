@@ -274,6 +274,11 @@
   "action": "view",
   "endpoint": "routers.finance.get_audit_logs"
  },
+ "GET /api/auth/entry-window": {
+  "kind": "self",
+  "endpoint": "routers.auth.entry_window_days",
+  "note": "Owner 2026-12-16 (72 ghante): the days this person's own entry forms may take (today + 3 before; Owner / Super Admin any). Reads only the signed-in person; no write."
+ },
  "GET /api/auth/me": {
   "kind": "self",
   "endpoint": "routers.auth.get_me"

@@ -21633,5 +21633,62 @@
     "owner": "SalarySlipsPage",
     "line": 449,
     "code": "onClick={() => setAutoOnly(v => !v)}"
+  },
+  "components/bills/SupplierInvoiceDialog.jsx:SupplierInvoiceDialog:Input:ec4023ab3619": {
+    "action": "local",
+    "file": "components/bills/SupplierInvoiceDialog.jsx",
+    "owner": "SupplierInvoiceDialog",
+    "line": 63,
+    "code": "onChange={e => set({ bill_date: e.target.value })}"
+  },
+  "components/fees/FeeForm.jsx:FeeForm:Input:bb40cd10994b": {
+    "action": "local",
+    "file": "components/fees/FeeForm.jsx",
+    "owner": "FeeForm"
+  },
+  "components/govt/GovtForm.jsx:GovtForm:Input:5759959d2d25": {
+    "action": "local",
+    "file": "components/govt/GovtForm.jsx",
+    "owner": "GovtForm"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:Input:bb40cd10994b": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 97,
+    "code": "onChange={e => set({ entry_date: e.target.value })}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:Input:ec4023ab3619": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 83,
+    "code": "onChange={e => set({ bill_date: e.target.value })}"
+  },
+  "components/labour/subcontract/ScBillDialog.jsx:ScBillDialog:Input:045473e7158a": {
+    "action": "local",
+    "file": "components/labour/subcontract/ScBillDialog.jsx",
+    "owner": "ScBillDialog",
+    "line": 73,
+    "code": "onChange={e => setHead({ ...head, bill_date: e.target.value })}"
+  },
+  "components/trips/TripBillDialog.jsx:UsageBillDialog:Input:ec4023ab3619": {
+    "action": "local",
+    "file": "components/trips/TripBillDialog.jsx",
+    "owner": "UsageBillDialog",
+    "line": 80,
+    "code": "onChange={e => set({ bill_date: e.target.value })}"
+  },
+  "components/trips/TripForm.jsx:Head:Input:bb40cd10994b": {
+    "action": "local",
+    "file": "components/trips/TripForm.jsx",
+    "owner": "Head",
+    "line": 37,
+    "code": "onChange={e => set({ entry_date: e.target.value })}"
+  },
+  "components/wallet/PayeeNarration.jsx:PayeeNarration:button:3bf4be518678": {
+    "action": "local",
+    "file": "components/wallet/PayeeNarration.jsx",
+    "owner": "PayeeNarration"
   }
 }

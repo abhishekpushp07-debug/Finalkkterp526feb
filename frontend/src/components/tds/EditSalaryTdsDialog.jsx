@@ -47,7 +47,7 @@ export const EditSalaryTdsDialog = ({ deposit, onClose, onDone }) => {
         <div className="space-y-4">
           <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm" data-testid="edit-salary-tds-facts"><b className="tabular-nums">{inr(Math.abs(deposit.amount))}</b> · {deposit.staff_count} staff · {deposit.staff}</p>
           <label className="block"><span className={LABEL}>{cancel ? 'Cancel date' : 'Deposit date'}</span>
-            <Input type="date" max={todayIST()} value={form.deposit_date} onChange={e => set({ deposit_date: e.target.value })} data-testid="edit-salary-tds-date" /></label>
+            <Input type="date" entry max={todayIST()} value={form.deposit_date} onChange={e => set({ deposit_date: e.target.value })} data-testid="edit-salary-tds-date" /></label>
           {!cancel && <>
           <label className="block"><span className={LABEL}>Company bank account</span>
             <select value={form.bank_account_id} onChange={e => set({ bank_account_id: e.target.value })} className={FIELD} data-testid="edit-salary-tds-bank">

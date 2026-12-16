@@ -39,7 +39,7 @@ export const ReverseKharchDialog = ({ kind, entry, onClose, onDone }) => {
           <p className="text-slate-600">{formatCurrency(entry.amount)} · {formatDate(entry.expense_date)} · {entry.wallet_name || entry.cash_wallet_name || ''}</p>
         </div>
         <label className="block text-xs text-slate-500">Reverse ki tareekh
-          <Input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} className="mt-1" data-testid="reverse-kharch-date" />
+          <Input type="date" entry value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} className="mt-1" data-testid="reverse-kharch-date" />
         </label>
         <label className="block text-xs text-slate-500">Kaaran *
           <Textarea rows={2} value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))} placeholder="Jaise: galat rakam likhi thi" className="mt-1" data-testid="reverse-kharch-reason" />

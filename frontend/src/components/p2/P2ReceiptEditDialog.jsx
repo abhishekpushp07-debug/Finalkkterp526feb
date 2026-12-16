@@ -39,7 +39,7 @@ export const P2ReceiptEditDialog = ({ receipt, banks, onClose, onDone }) => {
       <DialogHeader><DialogTitle className="flex items-center gap-2 pr-8 text-base sm:text-lg break-all"><Pencil className="h-5 w-5 text-emerald-700" />{isCancel ? 'Edit cancel entry' : 'Edit collection'} {receipt.receipt_no}</DialogTitle></DialogHeader>
       <ScopedControl as="form" policy={EDIT} onSubmit={submit} className="space-y-3" data-testid="p2-receipt-edit-form">
         <div className="grid grid-cols-2 gap-3">
-          <label className="text-sm">{isCancel ? 'Cancel date' : 'Date'}<ScopedControl as={Input} policy={LOCAL} type="date" required value={form.receipt_date} onChange={e => set('receipt_date', e.target.value)} data-testid="p2-receipt-edit-date" /></label>
+          <label className="text-sm">{isCancel ? 'Cancel date' : 'Date'}<ScopedControl as={Input} policy={LOCAL} type="date" entry required value={form.receipt_date} onChange={e => set('receipt_date', e.target.value)} data-testid="p2-receipt-edit-date" /></label>
           {isCancel ? <p className="text-sm pt-6" data-testid="p2-receipt-edit-cancel-amount">Amount {money(receipt.amount_received)} (collection ki rakam)</p>
             : <label className="text-sm">Amount<ScopedControl as={Input} policy={LOCAL} type="number" min="0.01" step="0.01" required value={form.amount_received} onChange={e => set('amount_received', e.target.value)} data-testid="p2-receipt-edit-amount" /></label>}
         </div>

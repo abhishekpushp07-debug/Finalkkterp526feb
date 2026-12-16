@@ -136,7 +136,7 @@ const ConsumptionFormPage = () => {
             <div className="space-y-2">
               <Label>Date *</Label>
               <Input 
-                type="date" 
+                type="date" entry 
                 value={form.consumption_date} 
                 onChange={(e) => setForm({ ...form, consumption_date: e.target.value })} 
                 className="input-glossy" 

@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { ReportModal } from '../ReportModal';
 import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { formatCurrency, formatDate } from '../../services/api';
 import { todayIST } from '../../utils/istDate';
 import { errText, fieldClass } from '../labour/lrKit';
@@ -30,8 +31,7 @@ const TripPicker = ({ book, rows, chosen, onToggle, onAll }) => (
         </label>
       ))}
     </div>
-  </div>
-);
+  </div>);
 
 const Done = ({ book, bills, onClose }) => (
   <div className="space-y-4 p-6 text-center" data-testid={`${book.bp}-done`}>
@@ -77,7 +77,7 @@ export const UsageBillDialog = ({ book, open, parties, onClose, onDone }) => {
         <div className="space-y-4 p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <Pick label={book.who}><select className={fieldClass} value={form.party_id} onChange={e => set({ party_id: e.target.value })} data-testid={`${book.bp}-party`}><option value="">{book.who} chuniye</option>{parties.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Pick>
-            <Pick label="Bill ki tareekh"><input type="date" className={fieldClass} max={todayIST()} value={form.bill_date} onChange={e => set({ bill_date: e.target.value })} data-testid={`${book.bp}-date`} /></Pick>
+            <Pick label="Bill ki tareekh"><Input type="date" entry className={fieldClass} max={todayIST()} value={form.bill_date} onChange={e => set({ bill_date: e.target.value })} data-testid={`${book.bp}-date`} /></Pick>
             <Pick label={`${book.who} ka bill no`}><input className={fieldClass} maxLength={60} value={form.bill_no} onChange={e => set({ bill_no: e.target.value })} data-testid={`${book.bp}-bill-no`} /></Pick>
           </div>
           {loading ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-sky-600" />

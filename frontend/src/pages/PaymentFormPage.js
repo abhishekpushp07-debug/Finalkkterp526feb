@@ -304,7 +304,7 @@ const PaymentFormPage = () => {
                   <SelectItem data-testid="payment-type-add-new-option" value="__new__" className="text-sky-600 font-semibold border-t mt-1 pt-1">+ Add New Type</SelectItem>
                 </SelectContent>
               </Select></div>
-            <div className="space-y-2"><Label>Payment Date *</Label><Input type="date" value={formData.payment_date} onChange={(e) => setFormData({ ...formData, payment_date: e.target.value })} className="input-glossy" required data-testid="payment-date" /></div>
+            <div className="space-y-2"><Label>Payment Date *</Label><Input type="date" entry value={formData.payment_date} onChange={(e) => setFormData({ ...formData, payment_date: e.target.value })} className="input-glossy" required data-testid="payment-date" /></div>
             <div className="space-y-2"><Label>Site *</Label>
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}><SelectTrigger data-testid="payment-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{sites.map(s => <SelectItem data-testid={`payment-site-option-${s.id}`} key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>

@@ -109,7 +109,7 @@ const RoznamchaTransferPage = () => {
             </div>
             <div>
               <label className="text-xs text-slate-500 block mb-1">Date *</label>
-              <Input type="date" value={form.entry_date} onChange={e => setForm(f => ({ ...f, entry_date: e.target.value }))} className="text-lg" data-testid="transfer-date" />
+              <Input type="date" entry value={form.entry_date} onChange={e => setForm(f => ({ ...f, entry_date: e.target.value }))} className="text-lg" data-testid="transfer-date" />
             </div>
           </div>
 

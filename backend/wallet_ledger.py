@@ -5,6 +5,7 @@ from supplier_settlement import money
 from wallet_sources import get_wallet_source
 from datetime import date, timedelta
 from opening_contracts import opening_signed
+from wallet_payee import with_payee
 
 ORDER = {False: {"entry_date": 1, "created_at": 1, "id": 1}, True: {"entry_date": -1, "created_at": -1, "id": -1}}
 
@@ -30,13 +31,8 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit, n
     initial = opening_signed(wallet, previous_day)
     introduced = opening_signed(wallet, date_to) - initial
     opening = money(initial + prior)
-    query = dict(base)
-    if date_from or date_to:
-        query["entry_date"] = {}
-        if date_from:
-            query["entry_date"]["$gte"] = date_from
-        if date_to:
-            query["entry_date"]["$lte"] = date_to
+    when = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}
+    query = {**base, **({"entry_date": when} if when else {})}
     result = await db.roznamcha_entries.aggregate([
         {"$match": query}, {"$facet": {
             "summary": [{"$group": {"_id": None, "total": {"$sum": 1},
@@ -57,6 +53,7 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit, n
         reversed_ids = set(await db.roznamcha_entries.distinct("reverses_entry_id", {**base, "reverses_entry_id": {"$in": page_ids}}))
         for e in body["entries"]:
             e["reversed"] = e["id"] in reversed_ids
+    await with_payee(user["company_id"], body["entries"])   # Owner 2026-12-16: whom the cash went to, above the narration
     totals = (body["summary"] or [{"total": 0, "credit": 0, "debit": 0, "expense": 0}])[0]
     closing = money(opening + introduced + totals["credit"] - totals["debit"])
     return {"wallet": wallet, "entries": body["entries"], "total": totals["total"], "page": page,
@@ -80,6 +77,7 @@ async def own_entries(user, wallet, date_from, date_to, page, limit, newest=Fals
                                                                                  "reverses_entry_id": {"$in": ids}})) if ids else set()
     for e in entries:
         e["reversed"], e["running_balance"] = e["id"] in reversed_ids, None
+    await with_payee(user["company_id"], entries)
     return {"wallet": wallet, "entries": entries, "total": total, "page": page, "pages": (total + limit - 1) // limit,
             "summary": {key: None for key in ("opening_balance", "opening_introduced", "total_credit", "total_debit", "total_expenses",
                                                "current_balance", "closing_balance")},

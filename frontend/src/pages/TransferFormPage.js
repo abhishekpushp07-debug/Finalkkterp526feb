@@ -91,7 +91,7 @@ const TransferFormPage = () => {
             <div className="space-y-2">
               <Label>Date *</Label>
               <Input 
-                type="date" 
+                type="date" entry 
                 value={form.transfer_date} 
                 onChange={(e) => setForm({ ...form, transfer_date: e.target.value })} 
                 className="input-glossy" 

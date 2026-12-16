@@ -396,7 +396,7 @@ const LoanDetail = ({ loanId, onBack }) => {
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
           <h4 className="text-sm font-bold text-slate-700">Add Disbursement</h4>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label className="text-xs text-slate-500 mb-1 block">Date</Label><Input type="date" value={disbForm.date} onChange={e => setDisbForm(p => ({ ...p, date: e.target.value }))} className="rounded-lg text-sm" /></div>
+            <div><Label className="text-xs text-slate-500 mb-1 block">Date</Label><Input type="date" entry value={disbForm.date} onChange={e => setDisbForm(p => ({ ...p, date: e.target.value }))} className="rounded-lg text-sm" /></div>
             <div><Label className="text-xs text-slate-500 mb-1 block">Amount (₹)</Label><Input type="number" value={disbForm.amount} onChange={e => setDisbForm(p => ({ ...p, amount: e.target.value }))} className="rounded-lg text-sm" placeholder="Amount" /></div>
           </div>
           <Input value={disbForm.remarks} onChange={e => setDisbForm(p => ({ ...p, remarks: e.target.value }))} className="rounded-lg text-sm" placeholder="Remarks (optional)" />
@@ -412,7 +412,7 @@ const LoanDetail = ({ loanId, onBack }) => {
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
           <h4 className="text-sm font-bold text-slate-700">Record Interest Payment</h4>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label className="text-xs text-slate-500 mb-1 block">Date</Label><Input type="date" value={payForm.date} onChange={e => setPayForm(p => ({ ...p, date: e.target.value }))} className="rounded-lg text-sm" /></div>
+            <div><Label className="text-xs text-slate-500 mb-1 block">Date</Label><Input type="date" entry value={payForm.date} onChange={e => setPayForm(p => ({ ...p, date: e.target.value }))} className="rounded-lg text-sm" /></div>
             <div><Label className="text-xs text-slate-500 mb-1 block">Total Amount (₹)</Label><Input type="number" value={payForm.amount_total} onChange={e => setPayForm(p => ({ ...p, amount_total: e.target.value }))} className="rounded-lg text-sm" placeholder="Total paid" /></div>
           </div>
           <div className="grid grid-cols-2 gap-3">

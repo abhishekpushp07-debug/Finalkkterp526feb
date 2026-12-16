@@ -49,7 +49,7 @@ export const CollectionCancel = ({ receipt, cancelRejected, onDone }) => {
           </p>
           <div>
             <label className="mb-1 block text-xs text-slate-500">Cancel ki tareekh *</label>
-            <Input required type="date" min={receipt.receipt_date} value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} data-testid="p2-collection-cancel-date" />
+            <Input required type="date" entry min={receipt.receipt_date} value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} data-testid="p2-collection-cancel-date" />
           </div>
           <div>
             <label className="mb-1 block text-xs text-slate-500">Wajah *</label>

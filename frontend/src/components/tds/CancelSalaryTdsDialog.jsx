@@ -45,7 +45,7 @@ export const CancelSalaryTdsDialog = ({ deposit, onClose, onDone }) => {
           </dl>
           <p className="text-xs text-slate-500">Poora jama cancel hoga: paisa bank me wapas, aur in staff ka Salary TDS dobara "To deposit" me. Asli jama mitega nahi; cancel ki apni entry banegi aur Checking me dikhegi.</p>
           <label className="block"><span className={LABEL}>Cancel date</span>
-            <Input type="date" min={deposit.date} max={todayIST()} value={form.cancel_date} onChange={e => set({ cancel_date: e.target.value })} data-testid="cancel-salary-tds-date" /></label>
+            <Input type="date" entry min={deposit.date} max={todayIST()} value={form.cancel_date} onChange={e => set({ cancel_date: e.target.value })} data-testid="cancel-salary-tds-date" /></label>
           <label className="block"><span className={LABEL}>Reason</span>
             <Input value={form.reason} maxLength={500} onChange={e => set({ reason: e.target.value })} placeholder="Why is this deposit wrong?" data-testid="cancel-salary-tds-reason" /></label>
           {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700" data-testid="cancel-salary-tds-error">{error}</p>}

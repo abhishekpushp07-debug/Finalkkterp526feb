@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, Save, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { ReportModal } from '../ReportModal.jsx';
 import { RejectedNote } from '../checking/CheckStatusBadge';
 import { formatCurrency } from '../../services/api';
@@ -28,13 +29,12 @@ const CancelBox = ({ book, entryId, onDone }) => {
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3" data-testid={`${book.p}-cancel-box`}>
       <input className={`${fieldClass} flex-1`} placeholder="Cancel karne ki wajah" value={reason} onChange={e => setReason(e.target.value)} data-testid={`${book.p}-cancel-reason`} />
       <Button type="button" variant="destructive" disabled={busy || reason.trim().length < 3} onClick={run} data-access-permission={`operations.${book.key}.edit`} data-testid={`${book.p}-cancel-confirm`}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Cancel pakka'}</Button>
-    </div>
-  );
+    </div>);
 };
 
 const Head = ({ book, form, set, sites, parties }) => (
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-    <Field label="Date"><input type="date" max={todayIST()} className={fieldClass} value={form.entry_date} onChange={e => set({ entry_date: e.target.value })} data-testid={`${book.p}-date`} /></Field>
+    <Field label="Date"><Input type="date" entry max={todayIST()} className={fieldClass} value={form.entry_date} onChange={e => set({ entry_date: e.target.value })} data-testid={`${book.p}-date`} /></Field>
     <Field label="Site"><select className={fieldClass} value={form.site_id} onChange={e => set({ site_id: e.target.value })} data-testid={`${book.p}-site`}>
       <option value="">Site chuniye</option>{sites.filter(s => s.status !== 'inactive' || s.id === form.site_id).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
     <Field label={book.who}><select className={fieldClass} value={form.party_id} onChange={e => set({ party_id: e.target.value, lines: [] })} data-testid={`${book.p}-party`}>

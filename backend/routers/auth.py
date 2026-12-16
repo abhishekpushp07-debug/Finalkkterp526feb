@@ -299,6 +299,13 @@ async def login(request: LoginRequest, req: Request):
     return await session_reply(company, user)
 
 
+@router.get("/auth/entry-window")
+async def entry_window_days(user: dict = Depends(get_current_user)) -> dict:
+    """Owner 2026-12-16: the days this person's entry forms may take (today + 3 before; Owner / Super Admin any)."""
+    from entry_window import window
+    return window(user)
+
+
 @router.get("/auth/me")
 async def get_me(user: dict = Depends(get_current_user)):
     # CEO fast path — no DB company lookup

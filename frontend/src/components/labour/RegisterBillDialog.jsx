@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { ReportModal } from '../ReportModal';
 import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { formatCurrency, formatDate } from '../../services/api';
 import { attendanceText, errText, fieldClass, lrApi, workText } from './lrKit';
 import { todayIST } from '../../utils/istDate';
@@ -32,8 +33,7 @@ const EntryPicker = ({ rows, chosen, onToggle, onAll }) => (
         </label>
       ))}
     </div>
-  </div>
-);
+  </div>);
 
 // preset (C6): { site_id, party_id, deal_id } from the register's filters. One bill = one deal (each deal has its own ledger).
 export const RegisterBillDialog = ({ open, preset, sites, contractors, onClose, onDone }) => {
@@ -98,7 +98,7 @@ export const RegisterBillDialog = ({ open, preset, sites, contractors, onClose, 
           <div className="grid gap-3 sm:grid-cols-3">
             <Pick label="Site"><select className={fieldClass} value={form.site_id} onChange={e => { set({ site_id: e.target.value }); setDeal(''); }} data-testid="rb-site"><option value="">Site chuniye</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Pick>
             <Pick label="Contractor"><select className={fieldClass} value={form.party_id} onChange={e => { set({ party_id: e.target.value }); setDeal(''); }} data-testid="rb-party"><option value="">Contractor chuniye</option>{contractors.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Pick>
-            <Pick label="Bill ki tareekh"><input type="date" className={fieldClass} max={today()} value={form.bill_date} onChange={e => set({ bill_date: e.target.value })} data-testid="rb-date" /></Pick>
+            <Pick label="Bill ki tareekh"><Input type="date" entry className={fieldClass} max={today()} value={form.bill_date} onChange={e => set({ bill_date: e.target.value })} data-testid="rb-date" /></Pick>
           </div>
           {loading ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-600" />
             : !form.site_id || !form.party_id ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="rb-hint">Pehle site aur contractor chuniye.</p>

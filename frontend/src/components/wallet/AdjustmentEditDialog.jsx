@@ -29,7 +29,7 @@ export const AdjustmentEditDialog = ({ entry, onClose, onDone }) => {
         {entry.source_rejected && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" data-testid="adjustment-edit-rejected-note">Rejected: yeh adjustment wallet me nahi gina jaata. Save karne par yeh phir ginega aur Checking mein jayega.</p>}
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">Amount<ScopedControl as={Input} policy={{ action: 'local' }} type="number" min="0.01" step="0.01" required value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="adjustment-edit-amount" /></label>
-          <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" required value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="adjustment-edit-date" /></label>
+          <label className="text-sm">Date<ScopedControl as={Input} policy={{ action: 'local' }} type="date" entry required value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="adjustment-edit-date" /></label>
         </div>
         <label className="block text-sm">Reason<ScopedControl as={Input} policy={{ action: 'local' }} required minLength={3} value={form.reason} onChange={e => set('reason', e.target.value)} data-testid="adjustment-edit-reason" /></label>
         <label className="block text-sm">Correction reason<ScopedControl as={Input} policy={{ action: 'local' }} value={form.correction_reason} onChange={e => set('correction_reason', e.target.value)} placeholder="Kya badla aur kyon" data-testid="adjustment-edit-correction" /></label>

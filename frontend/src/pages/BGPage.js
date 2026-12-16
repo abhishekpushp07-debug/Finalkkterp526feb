@@ -293,7 +293,7 @@ const BGPage = () => {
               {chargeBank && <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600" data-testid="charge-paid-from">Debited from <b className="text-slate-800">{chargeBank}</b> — the bank of this BG</p>}
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Type *</label><Select value={chargeForm.charge_type} onValueChange={v => setChargeForm(f => ({ ...f, charge_type: v }))}><SelectTrigger data-testid="charge-type"><SelectValue /></SelectTrigger><SelectContent>{CHARGE_TYPES.map(t => <SelectItem key={t} value={t} data-testid={`charge-type-option-${t}`}>{CHARGE_LABELS[t]}</SelectItem>)}</SelectContent></Select></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" min={chargeBg?.issue_date} value={chargeForm.charge_date} onChange={e => setChargeForm(f => ({ ...f, charge_date: e.target.value }))} data-testid="charge-date" /></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" entry min={chargeBg?.issue_date} value={chargeForm.charge_date} onChange={e => setChargeForm(f => ({ ...f, charge_date: e.target.value }))} data-testid="charge-date" /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Charge amount (without GST) *</label><Input type="number" step="0.01" value={chargeForm.amount} onChange={e => setChargeForm(f => ({ ...f, amount: e.target.value }))} data-testid="charge-amount" /></div>
