@@ -86,12 +86,9 @@ async def require_ceo(credentials: HTTPAuthorizationCredentials = Depends(securi
     payload = decode_access_token(credentials.credentials)
     if not payload or not payload.get("is_ceo"):
         raise HTTPException(status_code=403, detail="CEO access only. Unauthorized.")
-    return {
-        "user_id": payload.get("user_id", "ceo-sitepe-system"),
-        "name": payload.get("name", "SitePe CEO"),
-        "is_ceo": True,
-        "role": "ceo",
-    }
+    from account_close import ceo_current
+    await ceo_current(payload)   # R-BUG-554: a signed-out CEO session stops on /ceo/* too
+    return {"user_id": payload.get("user_id", "ceo-sitepe-system"), "name": payload.get("name", "SitePe CEO"), "is_ceo": True, "role": "ceo"}
 def serialize_doc(doc: dict) -> dict:
     if doc is None:
         return None

@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
-from account_close import company_closed, session_current
+from account_close import ceo_current, company_closed, session_current
 from deps import raw_db
 
 BLANK = 451   # the blank answer: no words, the screen turns white (the app shows only Darshan)
@@ -186,8 +186,8 @@ async def alive(request):
     payload = decode_access_token(header[7:]) if header.lower().startswith("bearer ") else None
     if not payload:
         raise HTTPException(401, "Not authenticated")
+    await (ceo_current(payload) if payload.get("is_ceo") else session_gate(payload, request_context.get()))   # R-BUG-577: CEO sign-out counts too
     if not payload.get("is_ceo"):
-        await session_gate(payload, request_context.get())
         await session_current(payload)
     return {"ok": True}
 

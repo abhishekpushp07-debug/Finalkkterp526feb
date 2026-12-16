@@ -98,4 +98,4 @@ async def make(reader: object, user: dict, report_id: str, fmt_name: str, query:
     section, ask = await whole(reader, user, report_id, query)
     if fmt_name == "excel":
         return await asyncio.to_thread(excel, section, ask), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", f'attachment; filename="{report_id.replace(".", "_")}.xlsx"'
-    return await asyncio.to_thread(pdf, section, ask), "application/pdf"   # R-BUG-572: drawn off the server's main loop, f'attachment; filename="{report_id.replace(".", "_")}.pdf"'
+    return await asyncio.to_thread(pdf, section, ask), "application/pdf", f'attachment; filename="{report_id.replace(".", "_")}.pdf"'   # R-BUG-572/574: drawn off the main loop

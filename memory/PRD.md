@@ -177,3 +177,8 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - W-32: Active Loans ↔ 'Total Principal' tile (phone + website modal); Total Supplier Bills ↔ 'Bill Value ka hissa' (Bills + bina-bill challan; opening due only in report); Cumulative KPI site-wise 'Company level' row.
 - Account (account_close.py, routers/account.py, Settings → Account, public /delete-account): sign out = all sessions (pin_version bump; website Logout too; alive heartbeat 401s revoked sessions); staff close = Owner approval (status closed, PIN cleared, phones unlinked, cannot be re-approved); Owner close = company closes 30 days later (closes_at on company lock row, enforced lazily, no cron); /version has company {name, code, closes_at}.
 - Tests: tests/test_account_close.py (scratch Mongo, 3 pass). iteration_32 review: fixed 537 (wallet Rejected line no amount), 562+566 (export notes / subcontract cards), 560 (closed stays closed), 569 (alive checks session). Open from review: CA portal + phone open not refusing a closed company at day 30 (570/552; every later request is refused), job restart/latest lookup (548/555), sign-out network failure (547).
+
+
+### 2026-12 iteration_33 follow-up
+- Fixed: phone PDF export (574), CEO sign-out everywhere on /ceo/* and /alive (554, 577), hidden-balance wallet check (585).
+- Open (review 33): closure/approval races on interruption (558, 559, 575, 587, 560); old stored export files after a right or site is removed (567, 584); sign-out client edge cases (576, 578, 588); job race/index items (573, 548, 579, 580, 581); guide extras (582, 583, 510, 586).

@@ -1590,3 +1590,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 
 ## 2026-12-17 Guide 5.4: background jobs, exports everywhere, account closing + sign out everywhere
 - owner_app/jobs.py, routers/owner_app_jobs.py, owner_app/empty.py, owner_app/file_blocks.py, account_close.py, routers/account.py, pages/AccountPage.jsx, pages/DeleteAccountPage.jsx, components/account/*, services/signOut.js; docs 17-CHANGES-5.4.md, book guide-5/DHARM-GUIDE-5.4.pdf; iteration_32 fixes 537/560/562+566/569.
+
+## 2026-12 — Review iteration_33 (after 5.4.1) — 4 fixes
+- R-BUG-574: phone PDF export (direct + background job) was broken (filename lost behind a comment) → fixed in owner_app/files.py; tax-summary PDF 200, 100872 bytes.
+- R-BUG-554: require_ceo now checks the CEO session number (Sign out everywhere ends old CEO tokens on /api/ceo/*) — deps.py.
+- R-BUG-577: /alive for a CEO token checks the CEO session number — emergency_lock.py.
+- R-BUG-585: wallet-ledger Check skips the closing-balance comparison when the website hides the balance — r_more.py.
+- Open from iteration_33 (not fixed this turn): 558/559/575/587/560 interrupted/concurrent closure races, 567/584 old stored files after right/site removal, 576/578/588 sign-out client edge cases, 573/548/579/580/581 job races/index, 582/583/510/586 guide/contract extras.

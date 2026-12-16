@@ -454,7 +454,7 @@ def page_check(rid):
             return [ch("Items: pipeline = website", block(section, "items")["page"]["total"], w["total"])]
         if rid == "wallet-ledger":
             w = await reader.get(f"/api/roznamcha/ledger/{run.asks[rid]['wallet']}", {"page": 1, "limit": 1, **{k: run.asks[rid][k] for k in ("date_from", "date_to")}})   # R-BUG-536: screen dates
-            return [ch("Closing balance: pipeline = website", tile(section, "Closing balance"), w["summary"]["closing_balance"]),
+            return [*([] if w.get("balance_hidden") else [ch("Closing balance: pipeline = website", tile(section, "Closing balance"), w["summary"]["closing_balance"])]),   # R-BUG-585
                     ch("Entries: pipeline = website", block(section, "entries")["page"]["total"], w["total"])]
         if rid == "staff-ledger":
             w = await reader.get(f"/api/salary-v2/ledger/{run.asks[rid]['staff']}", {})
