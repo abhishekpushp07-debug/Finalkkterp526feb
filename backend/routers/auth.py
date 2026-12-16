@@ -206,12 +206,12 @@ async def login_person(company_code: str, phone: str):
 
     if not user:
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    if user["status"] == "pending":
-        raise HTTPException(status_code=403, detail="Your account is pending approval by admin")
-    if user["status"] == "rejected":
-        raise HTTPException(status_code=403, detail="Your account has been rejected")
-    if user["status"] == "suspended":
-        raise HTTPException(status_code=403, detail="Your account has been suspended")
+    refused = {"pending": "Your account is pending approval by admin", "rejected": "Your account has been rejected", "suspended": "Your account has been suspended",
+               "closed": "Aapka account band ho chuka hai (Owner ne manzoori di). Aapka purana hisaab company ke paas surakshit hai."}   # closed: account_close.py
+    if user["status"] in refused:
+        raise HTTPException(status_code=403, detail=refused[user["status"]])
+    from account_close import refuse_closed
+    await refuse_closed(company["id"])   # Owner 2026-12-17: the company's closing day has come
     return company, user
 
 

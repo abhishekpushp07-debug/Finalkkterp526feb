@@ -21690,5 +21690,75 @@
     "action": "local",
     "file": "components/wallet/PayeeNarration.jsx",
     "owner": "PayeeNarration"
+  },
+  "components/account/AccountParts.jsx:SignOutCard:Button:ca7d9ef28fe9": {
+    "action": "explicit",
+    "file": "components/account/AccountParts.jsx",
+    "owner": "SignOutCard",
+    "line": 31,
+    "code": "onClick={everywhere}"
+  },
+  "components/account/AccountParts.jsx:AskForm:form:8b7df9cd4cbc": {
+    "action": "explicit",
+    "file": "components/account/AccountParts.jsx",
+    "owner": "AskForm",
+    "line": 48,
+    "code": "onSubmit={submit}"
+  },
+  "components/account/AccountParts.jsx:AskForm:textarea:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/account/AccountParts.jsx",
+    "owner": "AskForm",
+    "line": 50,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/account/AccountParts.jsx:AskForm:PinField:27f1b7816cf5": {
+    "action": "local",
+    "file": "components/account/AccountParts.jsx",
+    "owner": "AskForm",
+    "line": 52,
+    "code": "onChange={setPin}"
+  },
+  "components/account/AccountParts.jsx:AskForm:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/account/AccountParts.jsx",
+    "owner": "AskForm",
+    "line": 54,
+    "code": "SUBMIT"
+  },
+  "components/account/AccountParts.jsx:TakeBack:Button:489c558cd0f9": {
+    "action": "explicit",
+    "file": "components/account/AccountParts.jsx",
+    "owner": "TakeBack",
+    "line": 70,
+    "code": "onClick={back}"
+  },
+  "components/account/CloseCards.jsx:CloseCompany:input:778af757dc90": {
+    "action": "local",
+    "file": "components/account/CloseCards.jsx",
+    "owner": "CloseCompany",
+    "line": 35,
+    "code": "onChange={e => setTyped(e.target.value)}"
+  },
+  "components/account/StaffAsks.jsx:Row:Button:18dbed0b9768": {
+    "action": "explicit",
+    "file": "components/account/StaffAsks.jsx",
+    "owner": "Row",
+    "line": 17,
+    "code": "onClick={() => onDecide(ask, 'decline')}"
+  },
+  "components/account/StaffAsks.jsx:Row:Button:38ec2f67248e": {
+    "action": "explicit",
+    "file": "components/account/StaffAsks.jsx",
+    "owner": "Row",
+    "line": 18,
+    "code": "onClick={() => onDecide(ask, 'approve')}"
+  },
+  "components/account/StaffAsks.jsx:StaffAsks:PinField:27f1b7816cf5": {
+    "action": "local",
+    "file": "components/account/StaffAsks.jsx",
+    "owner": "StaffAsks",
+    "line": 45,
+    "code": "onChange={setPin}"
   }
 }

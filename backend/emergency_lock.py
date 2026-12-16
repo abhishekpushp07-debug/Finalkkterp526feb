@@ -70,10 +70,12 @@ async def session_gate(payload, context, row=UNREAD):
     """Every signed-in request: blank when the company is closed; sign in again when the session is older than the last lock.
     `row` = this company's lock row already read in the same round trip as the user (ONE_TRIP_ACCESS_V1)."""
     cid = payload.get("company_id")
+    from account_close import company_closed   # not at the top: account_close needs the sign-in module, which needs the server's secret
     if row is UNREAD:
-        row = await box.find_one({"_id": cid}, {"_id": 0, "locked": 1, "epoch": 1}) if cid else None
+        row = await box.find_one({"_id": cid}, {"_id": 0, "locked": 1, "epoch": 1, "closes_at": 1}) if cid else None
     if row and row.get("locked"):
         raise blank()
+    company_closed(row)   # Owner 2026-12-17: the Owner asked the company to close and its day has come
     if row and int(payload.get("ce") or 0) != int(row.get("epoch") or 0):
         raise HTTPException(401, "Please sign in again.")
     if payload.get("oal"):
@@ -107,10 +109,8 @@ def guard_key(request):
 async def by_sign_in(pin, request):
     """A Lock or Open code typed in the sign-in PIN box. "lock" / "open" when the code was taken; None and the sign-in carries on as always."""
     kind = {size: name for name, size in SIZES.items()}.get(len(pin)) if pin.isascii() and pin.isdigit() else None
-    if not kind:
-        return None
     key = guard_key(request)
-    if not await guard_open(key):
+    if not kind or not await guard_open(key):
         return None
     found = await box.find_one({f"{kind}_print": await asyncio.to_thread(print_of, pin, kind)}, {"_id": 1})
     if not found:
@@ -162,11 +162,9 @@ async def set_codes(user, body):
     import user_pin
     await user_pin.check(user, body["pin"], wrong=403)
     prints = await asyncio.to_thread(lambda: {f"{kind}_print": print_of(body[f"{kind}_code"], kind) for kind in SIZES})
-    changing = bool(row.get("open_print")) and row.get("key_mark") == key_mark()
-    if changing:
-        current = body.get("current_open_code") or ""
-        if not re.fullmatch(r"\d{10}", current) or not hmac.compare_digest(await asyncio.to_thread(print_of, current, "open"), row["open_print"]):
-            raise HTTPException(403, "The Open code in use is wrong")
+    changing, current = bool(row.get("open_print")) and row.get("key_mark") == key_mark(), body.get("current_open_code") or ""
+    if changing and (not re.fullmatch(r"\d{10}", current) or not hmac.compare_digest(await asyncio.to_thread(print_of, current, "open"), row["open_print"])):
+        raise HTTPException(403, "The Open code in use is wrong")
     at = stamp()
     try:
         await box.update_one({"_id": cid}, {

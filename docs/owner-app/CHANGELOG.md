@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.4.0 — Background kaam, sabki Excel / PDF, saaf jawab (17 Dec 2026)
+
+- Check everything (ab 75 + roop) aur Excel / PDF background me: `POST /jobs/check`, `POST /jobs/files/{report}/{fmt}`, `GET /jobs/{id}`, `GET /jobs/{id}/file`.
+- Naye 25 + har दिखाओ roop par `files`. Report `either` (Party Transactions: party type ya party pehle). Catalog `empty` (role me koi report nahi, kyun).
+- Account (Play Store): `POST /sign-out` (har session), `/account/close` (staff: Owner ki manzoori; Owner: 30 din baad company band), `/version` me `company`.
+- Company Insights: Active Loans, Total Supplier Bills, Cumulative kharcha ke card ab apni report se milte hain. Book `guide-5/DHARM-GUIDE-5.4.pdf`. Poora: `17-CHANGES-5.4.md`.
+
 ## 5.3.0 — Tareekh ki khidki, Wallet naam, Checking tag (16 Dec 2026)
 
 - Create: entry-din box par `days` (aaj + pichhle 3 din, India time; Owner / Super Admin koi bhi din), chips Aaj / Kal / Parson / 3 din pehle, `hint`, `outside`.

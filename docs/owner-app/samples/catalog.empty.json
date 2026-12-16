@@ -1,0 +1,8 @@
+{
+ "_note": "5.4: Site Supervisor (ST7301, sirf challan wala role) — role me koi report nahi",
+ "empty": {
+  "text": "Aapke role (S1 Challan Entry) me website par koi report dekhne ka haq nahi hai, isliye app me bhi koi report nahi dikhti.",
+  "fix": "Owner website par Roles me is role ko report dekhne ka haq de sakte hain. Haq milte hi reports yahan aa jayengi."
+ },
+ "reports": []
+}

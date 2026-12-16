@@ -13,7 +13,8 @@ import { HaazriAlert } from './labour/HaazriAlert';
 import { OwnerAlertBanner } from './alerts/OwnerAlertBanner';
 import { AlertSlot } from './alerts/AlertSlot';
 import { NavSearch } from './nav/NavSearch';
-import { LayoutDashboard, FileText, Receipt, CreditCard, Wallet, CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X, Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck, Shield, ClipboardList, Copy, Warehouse, IndianRupee, BadgeIndianRupee, Table2, Power, Timer, PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole, Globe2, Truck, Forklift, PencilRuler, ScrollText } from 'lucide-react';
+import { LayoutDashboard, FileText, Receipt, CreditCard, Wallet, CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X, Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck, Shield, ClipboardList, Copy, Warehouse, IndianRupee, BadgeIndianRupee, Table2, Power, Timer, PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole, Globe2, Truck, Forklift, PencilRuler, ScrollText, UserX } from 'lucide-react';
+import { signOutAll } from '../services/signOut';
 import { Button } from '../components/ui/button';
 import {
   DropdownMenu,
@@ -58,10 +59,7 @@ const Layout = () => {
   // Employee working time: counted for everyone except the owner (owner rule 2026-11-20).
   useActivityTracker(Boolean(user) && !user.is_owner && !user.is_ceo);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  const handleLogout = async () => { await signOutAll(); logout(); navigate('/login'); };   // Owner 2026-12-17: every session of this person
 
   const menuItems = [
     { 
@@ -279,6 +277,7 @@ const Layout = () => {
     { path: '/settings/android-app', label: 'Android app', icon: Smartphone, permission: null, ownerOnly: true },
     { path: '/settings/client-portal', label: 'Client Portal', icon: Globe2, permission: null, bossOnly: true },
     { path: '/settings/security', label: 'Security', icon: LockKeyhole, permission: null, ownerOnly: true },
+    { path: '/settings/account', label: 'Account', icon: UserX, permission: null },
   ];
 
   const wpNavItems = [

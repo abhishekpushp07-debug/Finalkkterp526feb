@@ -193,11 +193,10 @@ def reader_for(family, report):
 
     async def read(ask):
         missing = [f["label"] for f in ask.spec["filters"] if f.get("required") and ask.chosen.get(f["key"]) in (None, "", [])]
+        missing += [" ya ".join(f["label"] for f in ask.spec["filters"] if f["key"] in ask.spec["either"])] if ask.spec["either"] and not any(ask.chosen.get(k) for k in ask.spec["either"]) else []
         if missing:
             raise HTTPException(400, f"{missing[0]}: choose first (the website also asks for it before opening the report).")
-        endpoint = report["endpoint"]
-        if "{party_id}" in endpoint:
-            endpoint = endpoint.replace("{party_id}", ask["party"])
+        endpoint = report["endpoint"].replace("{party_id}", ask["party"]) if "{party_id}" in report["endpoint"] else report["endpoint"]
         data = await fetch(ask.reader, ask, family, report, endpoint)
         if family == "simple-reports" and any(f["key"] == "payment_types" for f in ask.spec["filters"]):
             types = (await ask.reader.get("/api/payment-types")).get("payment_types") or []
@@ -229,7 +228,7 @@ def spec(family, report):
             "understand": "Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa "
                           "(rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.",
             "errors": "Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori).",
-            "family": family, "endpoint": report["endpoint"]}
+            "family": family, "endpoint": report["endpoint"], "either": report.get("pick_one") or []}   # W-27: one of these must be chosen first (Party Transactions)
 
 
 REPORTS = [spec(family, report) for family, rows in CATALOGS.items() for report in rows]

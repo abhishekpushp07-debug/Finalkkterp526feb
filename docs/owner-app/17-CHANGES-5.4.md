@@ -1,0 +1,62 @@
+# 17 — 5.4.0 me kya badla (5.3.0 se)
+
+App Agent ki website-list (W-27 … W-32) ke reports wale kaam. Koi number, koi purani entry, koi haq nahi badla: sab website ke jawab se, company-wise.
+
+## 1. Check everything aur Excel / PDF background me (W-30)
+
+| Raasta (`/api/owner-app/v1`) | Kya |
+|---|---|
+| `POST /jobs/check` | Check everything shuru: pehli 50 + Naye 25 + unke दिखाओ roop (sirf jo is vyakti ke haq me hain) |
+| `POST /jobs/files/{report}/{excel\|pdf}?<filters>` | Ek report ki Excel / PDF shuru, wahi filters jo screen par |
+| `GET /jobs/{id}` | Haal: `status` = `queued` / `running` / `done` / `failed`, `done` / `total`, `error`; check ka poora jawab `result` me (purane `GET /check` jaisa) |
+| `GET /jobs/{id}/file` | Bani hui file. `done` se pehle `409` |
+
+- Shuru karte hi jawab aata hai; phone har 3 second par `GET /jobs/{id}` puchhe aur beech me baaki kaam kar sake. Namoona: `samples/jobs.check.json`.
+- Ek vyakti ka har kind (check / excel / pdf) ka ek hi kaam: naya shuru karne par purana hat jaata hai (us id par `404` = dobara shuru karo).
+- Server par ek saath 2 kaam, baaki `queued`. 3 minute tak koi khabar nahi = `failed` ("Server beech me ruk gaya"). Company par doosra kaam chal raha ho (`423`) to `failed` + saaf line.
+- Kaam sirf isi vyakti ka: doosra vyakti (ya doosri company) us id ko nahi dekh sakta (`404`). Company ki kitaabon me kuch nahi likha jaata.
+- Purana seedha `GET /check` waisa hi (pehli 50 + roop).
+
+## 2. Excel / PDF sab par (W-28)
+
+- Naye 25 aur har दिखाओ roop ke catalog me ab `files: ["excel", "pdf"]`. Haq website ka "Reports export" (Owner / Super Admin hamesha).
+- File me har table ki har line (saare panne, 10,000 line tak), tiles aur footer — sirf screen ki pehli lines nahi. Har report ke apne filters (site, tareekh, type…).
+- Chhoti report seedha `GET /reports/{id}/files/{fmt}`; badi (jaise Document aging) ke liye background raasta.
+
+## 3. Pehle chuno (W-27): `either`
+
+- Report par `either` = in filters me se **ek chune bina** report nahi khulti. Party Transactions: `["party_types", "parties"]`.
+- App: pehle filter box kholo ("Party type ya Party chuniye"), tab report mangao. Bina chune mangoge to saaf `400` line.
+
+## 4. Khaali catalog (W-29): `empty`
+
+- Jis vyakti ke website role me ek bhi report dekhne ka haq nahi (jaise sirf challan wala Site Supervisor), use phone par bhi 0 report — bilkul website ke Reports menu jaisa.
+- Tab catalog me `empty: {"text", "fix"}` aata hai: screen par yahi do line dikhao (khaali screen nahi). Namoona: `samples/catalog.empty.json`.
+- Haq Owner website par Roles me deta hai; haq milte hi reports apne aap aa jati hain. App khud koi haq nahi badhata.
+
+## 5. Company Insights ke card ab apni report se milte hain (W-32)
+
+| Card | Report me kahan milta hai |
+|---|---|
+| Active Loans | Loan report ka naya tile **Total Principal** (website modal me bhi) |
+| Total Supplier Bills (excl. Transfer) | Supplier report me naya hissa **Bill Value ka hissa**: Bills + Bina-bill challan = card. Opening due sirf report me (card me nahi) |
+| Cumulative real kharcha + aaj ka party due | Site-wise list me nayi line **Company level** (bina site ka kharcha / sites ke beech transfer ka farak), taaki jod card ke barabar ho |
+
+Card ke number nahi badle; sirf report me batana ki woh number kahan se bana.
+
+## 6. Account (Play Store): sign out, account band, company ka naam
+
+| Raasta (`/api/owner-app/v1`) | Kya |
+|---|---|
+| `GET /version` | ab `company: {name, code, closes_at}` bhi (screen ke upar company ka naam; `closes_at` ho to "Company <din> ko band hogi") |
+| `POST /sign-out` | Is vyakti ke **saare** session band: website, doosre computer, har phone. Phone ka jod bana rehta hai; PIN se dobara khulega |
+| `GET /account/close` | `ask` (khuli maang ya `null`), `owner`, `close_days` (30), `company` |
+| `POST /account/close` `{"pin", "reason"}` | Staff: account band karne ki maang (Owner ki manzoori ke baad band). Owner: **30 din baad poori company band** |
+| `POST /account/close/cancel` | Apni khuli maang wapas (Owner: company band hona ruk jata hai) |
+| `GET /account/close/requests` | Sirf Owner: staff ki khuli maang |
+| `POST /account/close/requests/{id}/approve` ya `/decline` `{"pin"}` | Sirf Owner, apne PIN se. Approve = us vyakti ka account abhi band: sign in nahi, har session aur juda phone band, PIN mit jata hai |
+
+- Website par wahi: Settings → Account (`/settings/account`); sab ek hi jagah likha jaata hai, isliye app aur website hamesha ek jaise. Website ka "Logout" bhi ab saare session band karta hai.
+- Galat PIN = `403` (website / app ko sign out nahi karta). Ek vyakti ki ek hi khuli maang (dobara bhejo = wahi maang).
+- Band account ka sign in: `403` "Aapka account band ho chuka hai". Company ka din aa gaya: har raste par `403` "Yeh company … ko band ho chuki hai".
+- Kuch mitaya nahi jaata: entries, hisaab, history company ke records me rehte hain. Play Store ke liye bina sign-in wala page: `/delete-account`. Namoona: `samples/account.close.json`.

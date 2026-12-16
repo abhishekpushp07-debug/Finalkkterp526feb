@@ -185,7 +185,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=403, detail="User not approved")
     # A session belongs to one PIN: making or resetting the PIN stops every older session.
     if int(payload.get("pv") or 0) != int(user.get("pin_version") or 0):
-        raise HTTPException(status_code=401, detail="Your sign-in PIN changed. Please sign in again.")
+        raise HTTPException(status_code=401, detail="Aap sign out ho chuke hain ya PIN badla hai. Dobara sign in kijiye.")
     if isinstance(guarded, BaseException):
         raise guarded
     if mode == "new":

@@ -1,0 +1,126 @@
+{
+ "_note": "5.4: POST /jobs/check (pehla jawab) phir GET /jobs/{id} jab done (result.reports yahan sirf pehli line)",
+ "start": {
+  "job": {
+   "company_id": "3a2dec9e-1de3-47d3-9896-1883bf449b78",
+   "user_id": "0df4f233-1058-43ee-9183-233d85403f77",
+   "kind": "check",
+   "id": "7731f7e0-a84a-4921-808b-a5e75ac7d1d6",
+   "what": {
+    "reports": "phone"
+   },
+   "status": "queued",
+   "done": 0,
+   "total": 2,
+   "result": null,
+   "file": null,
+   "error": null,
+   "started_at": "2026-12-16T20:08:00.539545+00:00",
+   "finished_at": null,
+   "seen_at": "2026-12-16T20:08:00.540212+00:00"
+  }
+ },
+ "done": {
+  "job": {
+   "company_id": "3a2dec9e-1de3-47d3-9896-1883bf449b78",
+   "user_id": "0df4f233-1058-43ee-9183-233d85403f77",
+   "kind": "check",
+   "id": "7731f7e0-a84a-4921-808b-a5e75ac7d1d6",
+   "what": {
+    "reports": "phone"
+   },
+   "status": "done",
+   "done": 2,
+   "total": 2,
+   "result": {
+    "ok": true,
+    "nothing_to_check": false,
+    "nothing_to_compare": [
+     "wallet-ledger"
+    ],
+    "nothing_to_pick": [],
+    "reports": [
+     {
+      "report": {
+       "id": "checking",
+       "name": "Checking dashboard (sirf dekhna)",
+       "group": "checking"
+      },
+      "opens": true,
+      "ok": true,
+      "nothing_to_compare": false,
+      "checks": [
+       {
+        "name": "Unchecked: pipeline = website",
+        "ok": true,
+        "left": 391,
+        "right": 391,
+        "note": ""
+       },
+       {
+        "name": "All Pending: pipeline = website",
+        "ok": true,
+        "left": 386,
+        "right": 386,
+        "note": ""
+       },
+       {
+        "name": "2nd Opinion: pipeline = website",
+        "ok": true,
+        "left": 5,
+        "right": 5,
+        "note": ""
+       },
+       {
+        "name": "Type-wise: every type added = website",
+        "ok": true,
+        "left": 391,
+        "right": 391,
+        "note": ""
+       },
+       {
+        "name": "List (All Pending): entries on the pipeline = website",
+        "ok": true,
+        "left": 386,
+        "right": 386,
+        "note": ""
+       },
+       {
+        "name": "Next level opens: Checking dashboard (sirf dekhna)",
+        "ok": true,
+        "left": true,
+        "right": true,
+        "note": "",
+        "opens_only": true
+       },
+       {
+        "name": "Next level opens: Checking dashboard (sirf dekhna)",
+        "ok": true,
+        "left": true,
+        "right": true,
+        "note": "",
+        "opens_only": true
+       },
+       {
+        "name": "Next level opens: Checking dashboard (sirf dekhna)",
+        "ok": true,
+        "left": true,
+        "right": true,
+        "note": "",
+        "opens_only": true
+       }
+      ],
+      "error": null,
+      "filters_checked": false,
+      "checked_at": "2026-12-16T20:08:00.541594+00:00"
+     }
+    ]
+   },
+   "file": null,
+   "error": null,
+   "started_at": "2026-12-16T20:08:00.539545+00:00",
+   "finished_at": "2026-12-16T20:08:00.541408+00:00",
+   "seen_at": "2026-12-16T20:08:00.586549+00:00"
+  }
+ }
+}

@@ -1339,12 +1339,12 @@ async def company_detailed_analysis(
     cumulative = round(agg_expense_total + cum_due["total"], 2)
     site_due = {r["site_id"]: baaki_lines.card(cum_types, r["site_id"])["due"]["total"] for r in site_rows}
     cum_note = ("Sirf dikhane ke liye: kisi kharcha, profit, ledger ya export ke jod mein nahi. Har party ka due alag (sirf jahan dena payment se zyada), "
-                "phir type-wise jod. Supplier ka due nahi judta (woh uske bill mein pehle se hai). Ek party ka advance doosri ka due kam nahi karta. "
-                "Lender: sirf byaaj baaki; mool baaki sirf jaankari.")
+                "phir type-wise jod. Supplier ka due nahi judta (woh uske bill mein pehle se hai). Ek party ka advance doosri ka due kam nahi karta. Lender: sirf byaaj baaki; mool baaki sirf jaankari.")
     due_rows = [(f"{t['label']}: dena baaki", t["due"]) for t in cum_due["types"]]
+    cum_sites = sorted([{"site": r["site_name"], "value": round(r["total_expense"] + site_due[r["site_id"]], 2)} for r in site_rows], key=lambda x: -x["value"])
     add("Cumulative", "Cumulative real kharcha", cumulative, None,
-        detail("Aaj ka kharcha (Total Expense) + har non-supplier individual ka due", f"Total Expense + har party ka apna ledger, shuru se {dt} tak",
-               cum_note, sorted([{"site": r["site_name"], "value": round(r["total_expense"] + site_due[r["site_id"]], 2)} for r in site_rows], key=lambda x: -x["value"]),
+        detail("Aaj ka kharcha (Total Expense) + har non-supplier individual ka due", f"Total Expense + har party ka apna ledger, shuru se {dt} tak", cum_note,
+               cum_sites + ([{"site": "Company level (kisi ek site ka nahi / site transfer ka farak)", "value": gap}] if (gap := round(cumulative - sum(x["value"] for x in cum_sites), 2)) else []),   # W-32: adds up to the card
                [section("Cumulative", ("Aaj ka kharcha (Total Expense)", agg_expense_total), *due_rows, ("= CUMULATIVE REAL KHARCHA", cumulative)),
                 section("Sirf jaankari (jod mein nahi)", ("Lender mool baaki", cum_due["principal_info"]))]))
     add("Cumulative", "Non-supplier due (Cumulative ka hissa)", cum_due["total"], None,
@@ -1607,7 +1607,7 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
             ]},
             {"id": "people", "name": "People / Individuals", "icon": "users", "reports": [
                 {"id": "party-summary", "name": "Party Summary", "endpoint": "/people/party-summary", "hidden_filters": ["checked"]},
-                {"id": "transactions", "name": "Party Transactions", "endpoint": "/people/transactions", "hidden_filters": ["checked"]},
+                {"id": "transactions", "name": "Party Transactions", "endpoint": "/people/transactions", "hidden_filters": ["checked"], "pick_one": ["party_types", "parties"]},
                 {"id": "staff-advance", "name": "Staff Salary & Advance", "endpoint": "/people/staff-advance", "hidden_filters": ["checked", "party_type"]},
                 {"id": "labour-subcontract", "name": "Labour / Subcontract Summary", "endpoint": "/people/labour-subcontract"},
                 {"id": "lender-interest", "name": "Lender & Interest", "endpoint": "/people/lender-interest"},

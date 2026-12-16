@@ -17,7 +17,7 @@ const sumOf = (loans, key) => loans.reduce((s, l) => s + (l[key] || 0), 0);
 const loanExport = (loans, no) => ({
   filename: 'loan_aggregate_report', title: `Loan Aggregate Report (KPI #${no})`, note: `Position as on ${todayText()}`,
   summary: {
-    totals: [['Active loans', loans.length], ['Principal outstanding', sumOf(loans, 'principal_outstanding')], ['Interest due (unpaid)', sumOf(loans, 'interest_due_unpaid')]],
+    totals: [['Active loans', loans.length], ['Total principal', sumOf(loans, 'principal_amount')], ['Principal outstanding', sumOf(loans, 'principal_outstanding')], ['Interest due (unpaid)', sumOf(loans, 'interest_due_unpaid')]],
     head: ['Loan', 'Lender', 'Outstanding', 'Interest due', 'Next due date', 'Status'],
     rows: loans.map(l => [l.loan_name, l.lender_name, l.principal_outstanding, l.interest_due_unpaid, l.next_due_date || '', (l.status || '').toUpperCase()]),
   },
@@ -78,7 +78,7 @@ export const LoanAggregateModal = ({ kpi, onClose }) => {
   const [search, setSearch] = useState('');
   const q = search.trim().toLowerCase();
   const filtered = loans.filter(l => !q || l.loan_name.toLowerCase().includes(q) || l.lender_name.toLowerCase().includes(q));
-  const tiles = [['Total Loans', loans.length, '#fff'], ['Outstanding', fmt(sumOf(loans, 'principal_outstanding')), '#fde68a'], ['Interest Due', fmt(sumOf(loans, 'interest_due_unpaid')), '#fecaca']];
+  const tiles = [['Total Loans', loans.length, '#fff'], ['Total Principal', fmt(sumOf(loans, 'principal_amount')), '#bfdbfe'], ['Outstanding', fmt(sumOf(loans, 'principal_outstanding')), '#fde68a'], ['Interest Due', fmt(sumOf(loans, 'interest_due_unpaid')), '#fecaca']];   // W-32: Total Principal = the Active Loans card
 
   return (
     <ModalShell onClose={onClose} testId="loan-aggregate-modal">

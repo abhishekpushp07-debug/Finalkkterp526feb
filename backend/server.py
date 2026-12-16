@@ -506,7 +506,6 @@ app.include_router(dashboard_widgets_router)
 
 from routers.company_insights import router as company_insights_router
 app.include_router(company_insights_router)
-
 from routers.kpi_schema_backfill import router as kpi_schema_backfill_router
 app.include_router(kpi_schema_backfill_router)
 from routers.site_lifecycle import router as site_lifecycle_router
@@ -519,14 +518,15 @@ from routers.party_types import router as party_types_router
 app.include_router(party_types_router)
 from routers.bill_types import router as bill_types_router
 app.include_router(bill_types_router)
-
 from routers.kpi_drilldown import router as kpi_drilldown_router
 app.include_router(kpi_drilldown_router)
-
-# Owner app "धर्म": the read-only report door for the Android app
+# Owner app "धर्म": the read-only report door (5.4: + background Check everything, Excel / PDF), Phase 3 phone link + Emergency Lock pages
 from routers.owner_app import router as owner_app_router
 app.include_router(owner_app_router)
-# Phase 3: linking a phone, and the Emergency Lock's Settings pages
+from routers.owner_app_jobs import router as owner_app_jobs_router
+app.include_router(owner_app_jobs_router)
+from routers.account import router as account_router   # Play Store: sign out everywhere, close an account (website + app)
+app.include_router(account_router)
 from routers.owner_app_phone import router as owner_app_phone_router
 app.include_router(owner_app_phone_router)
 # SitePe Client Portal (owner plan 2026-12-03): a client company reads its own sites from its own website, read only

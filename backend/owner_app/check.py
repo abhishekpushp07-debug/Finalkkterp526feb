@@ -45,8 +45,7 @@ async def one(reader: Reader, user: dict, report_id: str, query: dict | None = N
     return out
 
 
-def something(value: object) -> bool:
-    """A figure that is really there: not empty, not 0."""
+def something(value: object) -> bool:   # a figure that is really there: not empty, not 0
     return value if isinstance(value, bool) else abs(value) >= 0.005 if isinstance(value, (int, float)) else value not in (None, "", [], {})
 
 
@@ -80,8 +79,7 @@ async def level(run: Callable, reader: Reader, link: dict) -> list:
         return [] if error.status_code == 403 else [{"name": f"Next level opens: {child['name']}", "ok": False, "left": str(error.detail)[:200], "right": "opens", "note": ""}]
 
 
-async def sample(reader: Reader, spec: dict) -> dict[str, str] | None:
-    """The first active name of each list the report needs (None: a list is empty; a list that is closed or broken raises)."""
+async def sample(reader: Reader, spec: dict) -> dict[str, str] | None:   # the first active name of each list it needs (None: a list is empty; closed / broken raises)
     picks = {}
     for f in (f for f in spec["filters"] if f.get("required") or EITHER.get(spec["id"]) == f["key"]):
         items = (await lists.read(reader, f["list"], {"limit": "50"}))["items"]
@@ -91,9 +89,9 @@ async def sample(reader: Reader, spec: dict) -> dict[str, str] | None:
     return picks
 
 
-async def every(reader: Reader, user: dict) -> dict:
-    """The phone's first 50 and their other forms (first50.py); each report's levels are checked inside it."""
-    wanted = (*first50.FIRST_50, *(v for k in first50.FIRST_50 for v in first50.DIKHAO.get(k, ())))
+async def every(reader: Reader, user: dict, reports: tuple = first50.FIRST_50, tick: Callable | None = None) -> dict:
+    """The phone's first 50 (5.4 background: all 75, jobs.py) and their other forms; each report's levels inside it. `tick(task)`: one report done."""
+    wanted = (*reports, *(v for k in reports for v in first50.DIKHAO.get(k, ())))
     ids = [rid for rid in wanted if (spec := registry.REPORTS.get(rid)) and spec.get("read") and registry.allowed(user, spec)]
     gate = asyncio.Semaphore(4)   # a few reports at a time; the answer keeps the list order
 
@@ -111,6 +109,8 @@ async def every(reader: Reader, user: dict) -> dict:
                 return {**await one(reader, user, report_id, picks), "picked": picks}
             return {**row, "nothing_to_pick": True} if picks is None else row
     tasks = [asyncio.ensure_future(checked(rid)) for rid in ids]
+    for task in tasks if tick else ():
+        task.add_done_callback(tick)
     try:
         rows = await asyncio.gather(*tasks)
     except BaseException:   # signed out / company busy: stop the other checks too

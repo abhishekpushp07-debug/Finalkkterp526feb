@@ -75,6 +75,8 @@ const InactiveSitesPage      = lazyRetry(() => import('./pages/InactiveSitesPage
 const AndroidAppPage         = lazyRetry(() => import('./pages/AndroidAppPage'));
 const ClientPortalPage       = lazyRetry(() => import('./pages/ClientPortalPage'));
 const SecurityPage           = lazyRetry(() => import('./pages/SecurityPage'));
+const AccountPage            = lazyRetry(() => import('./pages/AccountPage'));
+const DeleteAccountPage      = lazyRetry(() => import('./pages/DeleteAccountPage'));
 const ItemsPage              = lazyRetry(() => import('./pages/ItemsPage'));
 const BanksPage              = lazyRetry(() => import('./pages/BanksPage'));
 const OpeningBalancesPage = lazyRetry(() => import('./pages/OpeningBalancesPage'));
@@ -320,11 +322,10 @@ function AppRoutes() {
       <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
       <Route path="/signup/company" element={<PublicRoute><CompanySignupPage /></PublicRoute>} />
       <Route path="/signup/employee" element={<PublicRoute><EmployeeSignupPage /></PublicRoute>} />
-      {/* A CA's secret link: its own access code, no SitePe sign-in */}
-      <Route path="/ca/:token" element={<CaPortalPage />} />
-      {/* The confirm / stop links inside the morning Control email */}
-      <Route path="/morning-mail/confirm" element={<MorningMailLinkPage />} />
+      <Route path="/ca/:token" element={<CaPortalPage />} />{/* A CA's secret link: its own access code, no SitePe sign-in */}
+      <Route path="/morning-mail/confirm" element={<MorningMailLinkPage />} />{/* the confirm / stop links inside the morning Control email */}
       <Route path="/morning-mail/stop" element={<MorningMailLinkPage />} />
+      <Route path="/delete-account" element={<DeleteAccountPage />} />
 
       {/* ── CEO Control Center (isolated namespace) ── */}
       <Route path="/ceo" element={<ProtectedRoute><CeoGuard /></ProtectedRoute>}>
@@ -409,7 +410,6 @@ function AppRoutes() {
         <Route path="roznamcha/expenses" element={<RoznamchaExpenseReviewPage />} />
         <Route path="reports/roznamcha" element={<PermissionGate permission="report_view"><RoznamchaReportsPage /></PermissionGate>} />
         <Route path="reports/cash-day-book" element={<PermissionGate permission="reports.cash_day_book.view"><CashDayBookPage /></PermissionGate>} />
-
         {/* Insight */}
         <Route path="insights/material-rates" element={<PermissionGate permission="report_view"><MaterialRatesPage /></PermissionGate>} />
         <Route path="insights/low-stock" element={<PermissionGate permission="report_view"><LowStockPage /></PermissionGate>} />
@@ -455,7 +455,6 @@ function AppRoutes() {
         <Route path="universal-report" element={<UniversalReportPage />} />
         {/* Dues & Advance Book: gated by reports.dues_advance_book.* in pagePolicies */}
         <Route path="dues-advance-book" element={<DuesBookPage />} />
-
         {/* PC (govt officers): pages are gated by finance.pc.* in pagePolicies */}
         <Route path="pc" element={<PcPage />} />
         <Route path="labour-register" element={<LabourRegisterPage />} />
@@ -497,6 +496,7 @@ function AppRoutes() {
         <Route path="settings/android-app" element={<AndroidAppPage />} />
         <Route path="settings/client-portal" element={<ClientPortalPage />} />
         <Route path="settings/security" element={<SecurityPage />} />
+        <Route path="settings/account" element={<AccountPage />} />
         <Route path="settings/parties" element={<PermissionGate permission="master_party"><PartiesPage /></PermissionGate>} />
         <Route path="settings/items" element={<PermissionGate permission="master_item"><ItemsPage /></PermissionGate>} />
         <Route path="settings/banks" element={<PermissionGate permission="master_bank"><BanksPage /></PermissionGate>} />

@@ -1,16 +1,21 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "5.3.0",
- "server_day": "2026-12-16",
- "person": {
-  "name": "WK Owner",
-  "owner": true,
-  "super_admin": true
- },
+ "guide_version": "5.4.0",
+ "server_day": "2026-12-17",
  "drafts": {
   "most": 20,
   "days": 7,
   "save_key_days": 30,
   "jaanch_again": true
+ },
+ "company": {
+  "name": "Wallet Kharch Test Co",
+  "code": "WA2606",
+  "closes_at": null
+ },
+ "person": {
+  "name": "WK Checker",
+  "owner": false,
+  "super_admin": false
  }
 }

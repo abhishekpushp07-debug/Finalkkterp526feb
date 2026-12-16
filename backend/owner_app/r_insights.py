@@ -260,10 +260,8 @@ async def positions(ask, path, extra=None):
 
 def narrowed(rows, sites):
     """A party's site rows for the picked sites, and their sum (None when none of its sites is picked)."""
-    if not sites:
-        return rows, None
-    kept = [x for x in rows if (x.get("site_id") or "unassigned") in sites]
-    return kept, add(kept) if kept else None
+    kept = [x for x in rows if (x.get("site_id") or "unassigned") in sites] if sites else rows
+    return kept, add(kept) if sites and kept else None
 
 
 def site_choices(rows):
@@ -273,10 +271,8 @@ def site_choices(rows):
 async def site_offer(ask, rows):
     """The report's own sites; a chosen site of the reader with nothing in the report stays chosen (it simply has no line)."""
     own = site_choices(rows)
-    extra = [v for v in ask["sites"] if v not in {o["id"] for o in own}]
-    if extra:
-        names = await ask.names("sites")
-        own += [{"id": v, "name": names[v]} for v in extra if v in names]
+    if extra := [v for v in ask["sites"] if v not in {o["id"] for o in own}]:
+        own += [{"id": v, "name": names[v]} for names in [await ask.names("sites")] for v in extra if v in names]
     return ask.offer("sites", own)
 
 
@@ -296,10 +292,14 @@ async def suppliers(ask):
                 lines.append((s["supplier_id"], s["supplier_name"], type_name(s.get("party_type")) if s.get("party_type") else "", total or s["subtotal"],
                               [(x.get("site_name") or "Unassigned", x) for x in rows]))
     grand = add([x[3] for x in lines])
-    return shape_positions(ask, "company-insights.suppliers", "Concurrent Supplier Report",
-                           f"{b.many(len(lines), 'supplier')} with entries · {data['period']['from']} → {data['period']['to']}", grand,
-                           "All Selected Suppliers · All Selected Sites", ("Supplier", "Site"), lines, data["period"],
-                           "Status = Paid − Bill · Balance till end = party ledger closing · Excludes internal transfers", ask["open"], data)
+    out = shape_positions(ask, "company-insights.suppliers", "Concurrent Supplier Report",
+                          f"{b.many(len(lines), 'supplier')} with entries · {data['period']['from']} → {data['period']['to']}", grand,
+                          "All Selected Suppliers · All Selected Sites", ("Supplier", "Site"), lines, data["period"],
+                          "Status = Paid − Bill · Balance till end = party ledger closing · Excludes internal transfers", ask["open"], data)
+    parts = {} if ask["open"] else grand["bill_parts"]   # W-32: the card "Total Supplier Bills" = bills + bina-bill challan; opening due is only in this report
+    out["blocks"][-1:-1] = [b.facts([(BILL.get(k, k), r(v)) for k, v in parts.items()] + [("Card 'Total Supplier Bills' (opening due ke bina)", r(
+        (parts.get("bills") or 0) + (parts.get("challans") or 0)))], "Bill Value ka hissa")] if parts else []
+    return out
 
 
 async def parties(ask):
@@ -399,7 +399,7 @@ async def loans(ask):
         rows, None, "Active loans · Loan Module v2")
     table["page"] = pg
     return b.section("company-insights.loans", "Loan Aggregate Report", f"KPI #{(kpi or {}).get('no', '')} · {b.many(len(shown), 'active loan')}", [
-        b.tiles([b.tile("Total Loans", len(everyone), "count"), b.tile("Outstanding", total("principal_outstanding"), M), b.tile("Interest Due", total("interest_due_unpaid"), M)]),
+        b.tiles([b.tile("Total Loans", len(everyone), "count"), b.tile("Total Principal", total("principal_amount"), M), b.tile("Outstanding", total("principal_outstanding"), M), b.tile("Interest Due", total("interest_due_unpaid"), M)]),
         b.note("Position as on today"), table if shown else b.note("No loans found")])
 
 

@@ -3,14 +3,14 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { sumPositions, PosHeader, PosCells, FinalSummary, PositionDrill, IncompleteNote, exportPositions, POS_GRID, POS_MIN_WIDTH } from '../positionParts';
 import { DateRow, ModalHeader, ModalShell, SearchBar } from '../DrilldownShared';
 import { ExportButtons } from '../reports/rangeExportKit';
+import { BillPartsNote } from './BillPartsNote';
 import { BodyNote, PickList, Spinner, periodQuery, useReport } from './insightModalKit';
 
 const TEAL = '#0f766e';
 const TYPE_COLORS = { supplier: '#0f766e', staff: '#7c3aed', lender: '#ca8a04', contractor: '#0891b2', labour: '#ea580c' };
 const typeColor = type => TYPE_COLORS[type?.toLowerCase()] || '#475569';
 const typeName = type => String(type || 'party').replace(/_/g, ' ');
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const has = (text, q) => !q || String(text || '').toLowerCase().includes(q);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`, has = (text, q) => !q || String(text || '').toLowerCase().includes(q);
 const toggleIn = setter => id => setter(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
 const flip = (setter, key) => () => setter(p => ({ ...p, [key]: !p[key] }));
 const sitesOf = rows => [...new Map(rows.map(r => [r.site_id, { id: r.site_id, name: r.site_name }])).values()];
@@ -124,7 +124,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
           selected={selSites} onToggle={toggleIn(setSelSites)} onClear={() => setSelSites([])} />
       </>}>
       {() => <>
-        <GrandCard prefix="supplier-agg" color={TEAL} tone="#f0fdfa" caption="All Selected Suppliers · All Selected Sites" pos={grand} period={report.data.period} />
+        <GrandCard prefix="supplier-agg" color={TEAL} tone="#f0fdfa" caption="All Selected Suppliers · All Selected Sites" pos={grand} period={report.data.period} /><BillPartsNote parts={grand.bill_parts} />
         <ExportRow prefix="supplier-agg" count={shown.length} noun="supplier" onExport={exportFile} />
         <PosHeader color={TEAL} name="Supplier / Site" testId="supplier-agg-header" />
         {!shown.length && <Empty testId="supplier-agg-empty">No suppliers found</Empty>}

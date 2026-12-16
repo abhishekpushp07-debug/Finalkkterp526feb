@@ -1,4 +1,4 @@
-<!doctype html><html lang='hi'><head><meta charset='utf-8'><title>धर्म — App Guide Book 5.3.0</title><style>
+<!doctype html><html lang='hi'><head><meta charset='utf-8'><title>धर्म — App Guide Book 5.4.0</title><style>
 @import url('fonts/fonts.css');
 @page { size: A4; margin: 13mm 12mm 14mm 12mm; }
 * { box-sizing: border-box; }
@@ -32,7 +32,7 @@ ul.check { list-style: none; margin-left: 0; } ul.check li::before { content: '�
 .bands { display: flex; gap: 6px; flex-wrap: wrap; } .bands span { padding: 3px 9px; border-radius: 99px; font-size: 8pt; font-weight: 600; color: #fff; }
 .score td.n { text-align: right; font-weight: 800; } .low { color: #b91c1c; } .good { color: #15803d; }
 .map { width: 100%; }
-</style></head><body><section class="cover"><div><div class="dharm">धर्म</div><h1>App Guide Book 5.3.0</h1>
+</style></head><body><section class="cover"><div><div class="dharm">धर्म</div><h1>App Guide Book 5.4.0</h1>
 <p style="font-size:12pt;max-width:140mm">&quot;धर्म&quot; ek company app hai: construction company ka Owner aur uske chune hue log phone par wahi dekhein aur wahi karein jo SitePe website par karte hain — har report, har book, har master, aur phase-dar-phase har entry. Phone kabhi paisa khud nahi ginta: har number aur har save website ka apna hai.</p></div><div class="bands"><span style="background:#B8860B">Phase 0 · Gold</span><span style="background:#0F766E">Phase 1 · Masters</span><span style="background:#1D4ED8">Phase 2 · Challan aur Bill (har Individual sub-type) + stock</span><span style="background:#7C3AED">Phase 3 · Payment (sirf account se)</span><span style="background:#C2410C">Phase 4 · Wallet (cash)</span><span style="background:#BE185D">Phase 5 · P2</span><span style="background:#15803D">Phase 6 · Government</span><span style="background:#0E7490">Phase 7 · Contract (Labour contractor = Subcontractor)</span><span style="background:#9333EA">Phase 8 · Salary</span></div>
 <p style="font-size:9pt;color:#a8a29e">Pipeline owner-app/v1 · test company ST7301 · koi PIN / code / asli data nahi</p></section>
 <section class="page"><div class="band"><span>Start here</span><span>Front pages</span></div><h1>Start here</h1><p>&quot;धर्म&quot; ek company app hai: construction company ka Owner aur uske chune hue log phone par wahi dekhein aur wahi karein jo SitePe website par karte hain — har report, har book, har master, aur phase-dar-phase har entry. Phone kabhi paisa khud nahi ginta: har number aur har save website ka apna hai.</p>
@@ -139,7 +139,41 @@ saath me <code>late.written_at</code> (India time me dikhao, jaise "16 Dec, 10:4
   &quot;text&quot;: &quot;2 din baad likhi&quot;,
   &quot;written_at&quot;: &quot;2026-12-16T05:12:40+00:00&quot;
  }
-}</pre></section><section class="page" style="--phase:#B8860B">
+}</pre></section><section class="page"><div class="band"><span>Front pages</span><span>Background · Excel / PDF · 5.4</span></div>
+<h1>Background kaam, sabki Excel / PDF, saaf jawab</h1>
+<h2>1. Check everything aur Export background me</h2>
+<table><tr><th>Raasta (/api/owner-app/v1)</th><th>Kya</th></tr><tr><td><code>POST /jobs/check</code></td><td>Check everything shuru (75 + unke दिखाओ roop, jo is vyakti ke haq me hain)</td></tr><tr><td><code>POST /jobs/files/{report}/{excel|pdf}?filters</code></td><td>Ek report ki Excel / PDF shuru (wahi filters jo screen par)</td></tr><tr><td><code>GET /jobs/{id}</code></td><td>Haal: status queued / running / done / failed, done / total, error; check ka poora jawab `result` me</td></tr><tr><td><code>GET /jobs/{id}/file</code></td><td>Bani hui file (bytes) — share box se bhejo, phone par mat rakho</td></tr></table>
+<ul><li>Shuru karte hi phone aage badh sakta hai; har 3 second par <code>GET /jobs/{id}</code>. Ek vyakti ka ek kind (check / excel / pdf) ek hi kaam:
+naya shuru karne par purana hat jaata hai (404 = dobara shuru karo).</li>
+<li>Server par ek saath 2 kaam; baaki <code>queued</code>. 3 minute tak koi khabar nahi = <code>failed</code> ("Server beech me ruk gaya").</li>
+<li>Background Check everything me ab Naye 25 bhi (75 reports + unke roop). Purana <code>GET /check</code> waisa hi (pehle 50).</li></ul>
+<pre>{
+ &quot;job&quot;: {
+  &quot;id&quot;: &quot;8c1f…&quot;,
+  &quot;kind&quot;: &quot;check&quot;,
+  &quot;status&quot;: &quot;running&quot;,
+  &quot;done&quot;: 41,
+  &quot;total&quot;: 109,
+  &quot;error&quot;: null,
+  &quot;result&quot;: null,
+  &quot;file&quot;: null,
+  &quot;started_at&quot;: &quot;2026-12-17T05:10:02+00:00&quot;,
+  &quot;finished_at&quot;: null,
+  &quot;seen_at&quot;: &quot;2026-12-17T05:10:31+00:00&quot;
+ }
+}</pre>
+<h2>2. Excel / PDF</h2>
+<ul><li>Naye 25 aur har दिखाओ roop ke catalog me ab <code>files: ["excel", "pdf"]</code>. Haq: website ka Reports export (Owner / Super Admin hamesha).</li>
+<li>Har table ki har line (saare panne, 10,000 tak), tiles aur footer. Chhoti report seedha <code>GET /reports/{id}/files/{fmt}</code>; badi ke liye background.</li></ul>
+<h2>3. Saaf jawab</h2>
+<ul><li>Report par <code>either</code> (jaise Party Transactions: <code>["party_types", "parties"]</code>): in me se ek chune bina report na kholo, pehle chunne ko kaho.</li>
+<li>Catalog me <code>empty</code>: jab is vyakti ke role me ek bhi report nahi (jaise sirf challan wala Site Supervisor) — <code>empty.text</code> aur <code>empty.fix</code> dikhao.</li>
+<li>Company Insights: "Active Loans" card = Loan report ka tile "Total Principal"; "Total Supplier Bills" card = Supplier report ke "Bill Value ka hissa" me
+Bills + Bina-bill challan; "Cumulative real kharcha" ki site-wise list me "Company level" line, taaki jod card ke barabar ho.</li></ul>
+<h2>4. Account (Play Store)</h2>
+<ul><li><code>GET /version</code> me <code>company: {name, code, closes_at}</code>. <code>POST /sign-out</code> = is vyakti ke saare session band (website + har phone).</li>
+<li><code>POST /account/close {pin, reason}</code>: staff = maang, Owner ki manzoori (<code>/account/close/requests/{id}/approve</code>) ke baad band; Owner = 30 din baad poori company band.
+<code>/account/close/cancel</code> = wapas. Kuch mitaya nahi jaata. Website: Settings → Account; bina sign-in: <code>/delete-account</code>.</li></ul></section><section class="page" style="--phase:#B8860B">
 <div class="band"><span>App Phase 0 · Gold (reports &amp; books)</span><span>Company Report aur Current Insights · #1</span></div>
 <h1>Company Report (Current Status)</h1>
 <h3>1 · Kahan hai</h3><div class="where">Home → Company Report aur Current Insights · <code>/company-report</code></div>

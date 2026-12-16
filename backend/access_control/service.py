@@ -67,7 +67,7 @@ async def fetch_access_one_trip(db, cid, uid):
         {"$lookup": {"from": "user_has_direct_permissions", "pipeline": [
             {"$match": {"company_id": cid, "user_id": uid}}, {"$limit": 1}, {"$project": {"_id": 0}}], "as": "_direct"}},
         {"$unionWith": {"coll": "company_emergency", "pipeline": [
-            {"$match": {"_id": cid}}, {"$project": {"_id": 0, "locked": 1, "epoch": 1, "_part": {"$literal": "emergency"}}}]}},
+            {"$match": {"_id": cid}}, {"$project": {"_id": 0, "locked": 1, "epoch": 1, "closes_at": 1, "_part": {"$literal": "emergency"}}}]}},
         {"$unionWith": {"coll": "business_read_versions", "pipeline": [
             {"$match": {"_id": cid}}, {"$project": {"_id": 0, "revision": 1, "_part": {"$literal": "revision"}}}]}},
         {"$unionWith": {"coll": "business_locks", "pipeline": [

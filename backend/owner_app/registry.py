@@ -5,13 +5,14 @@ from . import (first50, planned, r_books, r_checking, r_dues, r_family, r_govt, 
                r_registers2, r_status, r_subcontract, r_tracking, r_wp, universal)
 from .kit import Ask
 
-GROUPS = [("current-status", "Current Status"), ("total-party-dues", "Total Party Dues"), ("company-insights", "Company Insights"),
-          ("universal-report", "Universal Report"), ("books", "Books"), ("ledgers", "Individual ledgers"), ("p2", "P2 reports"), ("pc", "PC reports"), ("subcontract", "Subcontract"), ("work-programme", "Work Programme"),
-          ("govt-money", "Government money"), ("employee-tracking", "Employee tracking"), ("global-history", "Global history"), ("checking", "Checking dashboard"), ("registers", "Registers"),
-          *r_family.GROUPS, *r_more.GROUPS]
+GROUPS = [("current-status", "Current Status"), ("total-party-dues", "Total Party Dues"), ("company-insights", "Company Insights"), ("universal-report", "Universal Report"),
+          ("books", "Books"), ("ledgers", "Individual ledgers"), ("p2", "P2 reports"), ("pc", "PC reports"), ("subcontract", "Subcontract"), ("work-programme", "Work Programme"),
+          ("govt-money", "Government money"), ("employee-tracking", "Employee tracking"), ("global-history", "Global history"), ("checking", "Checking dashboard"), ("registers", "Registers"), *r_family.GROUPS, *r_more.GROUPS]
 MODULES = (r_status, r_dues, r_insights, universal, r_books, r_ledgers, r_p2, r_pc, r_subcontract, r_wp, r_govt, r_tracking, r_history, r_checking, r_registers, r_registers2, r_family, r_more)
 REPORTS = {spec["id"]: spec for module in MODULES for spec in module.REPORTS}
 REPORTS.update({spec["id"]: spec for spec in planned.REPORTS if spec["id"] not in REPORTS})   # not built yet: in the guide, not in the app
+for _id in {*first50.NEW_25, *(v for forms in first50.DIKHAO.values() for v in forms)}:   # W-28: the Naye 25 and every दिखाओ form have Excel / PDF too
+    REPORTS[_id]["files"] = REPORTS[_id].get("files") or ["excel", "pdf"]
 PHASE = {"current-status": 1, "total-party-dues": 1}   # every other group is Phase 2
 CHECKS = {key: fn for module in MODULES for key, fn in getattr(module, "CHECKS", {}).items()}
 
@@ -30,7 +31,7 @@ def allowed(user, spec):
 def public(spec, user):
     return {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of"), "about": spec["meaning"],
             "website": spec["website"], "levels": spec["levels"], "available": bool(spec.get("read")) and allowed(user, spec),
-            "built": bool(spec.get("read")), "door": spec.get("door") or "reports", "files": spec.get("files") or [],
+            "built": bool(spec.get("read")), "door": spec.get("door") or "reports", "files": spec.get("files") or [], "either": spec.get("either") or [],
             "filters": [{**{k: f[k] for k in ("key", "label", "kind", "list", "about", "choices", "default", "hidden")}, "required": bool(f.get("required"))}
                         for f in spec["filters"]]}
 
@@ -49,9 +50,8 @@ def forms(report_id: str, user: dict) -> list[dict]:
 
 def alone(user: dict, parents: tuple) -> set:
     """R-BUG-505: a form this person may open while its report is closed to him is shown on its own (no other way in)."""
-    def may(report_id: str) -> bool:
-        return bool(REPORTS[report_id].get("read")) and allowed(user, REPORTS[report_id])
-    return {v for k in parents if not may(k) for v in first50.DIKHAO.get(k, ()) if may(v)}
+    may = {r for r in {*parents, *(v for k in parents for v in first50.DIKHAO.get(k, ()))} if REPORTS[r].get("read") and allowed(user, REPORTS[r])}
+    return {v for k in parents if k not in may for v in first50.DIKHAO.get(k, ()) if v in may}
 
 
 def find(report_id):

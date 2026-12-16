@@ -1,0 +1,43 @@
+{
+ "_note": "5.4: GET /account/close (khuli maang nahi), uske baad POST /account/close ka jawab (staff), aur /version ka company",
+ "none": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "5.4.0",
+  "ask": null,
+  "owner": false,
+  "close_days": 30,
+  "company": {
+   "name": "Wallet Kharch Test Co",
+   "code": "WA2606",
+   "closes_at": null
+  }
+ },
+ "after_ask": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "5.4.0",
+  "ask": {
+   "id": "7b0c…",
+   "company_id": "…",
+   "user_id": "…",
+   "user_name": "WK Checker",
+   "kind": "staff",
+   "status": "waiting",
+   "reason": "Naukri chhod di",
+   "asked_at": "2026-12-17T05:20:11+00:00",
+   "asked_via": "app",
+   "closes_at": null
+  },
+  "owner": false,
+  "close_days": 30,
+  "company": {
+   "name": "Wallet Kharch Test Co",
+   "code": "WA2606",
+   "closes_at": null
+  }
+ },
+ "version_company": {
+  "name": "Wallet Kharch Test Co",
+  "code": "WA2606",
+  "closes_at": null
+ }
+}

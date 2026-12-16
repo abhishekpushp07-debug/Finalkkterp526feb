@@ -79,7 +79,7 @@ export const canPermission = (user, key) => !!user && !!key &&
 
 // Every signed-in person may open these; the page shows only what that person may see
 // (Employee Tracking: own time for everyone, the whole team only with admin.employee_tracking.view).
-const SELF_PAGES = new Set(['/employee-tracking']);
+const SELF_PAGES = new Set(['/employee-tracking', '/settings/account']);   // Account: everyone's own sign out / account closing
 
 export const canVisitPage = (user, path) => {
   if (user && SELF_PAGES.has(path.split(/[?#]/)[0].replace(/\/$/, ''))) return true;

@@ -8777,6 +8777,26 @@
   "endpoint": "routers.owner_app.check_all",
   "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
  },
+ "POST /api/owner-app/v1/jobs/check": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_jobs.job_check",
+  "note": "Guide 5.4 (App Agent: Check everything and Export in the background): the person's own background job for the owner app; the work reads the website's own report addresses inside the server with the person's own sign-in, so each address's own right decides. A job row is seen only by its own person. No new right, no business write."
+ },
+ "POST /api/owner-app/v1/jobs/files/{report_id}/{fmt}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_jobs.job_file",
+  "note": "Guide 5.4 (App Agent: Check everything and Export in the background): the person's own background job for the owner app; the work reads the website's own report addresses inside the server with the person's own sign-in, so each address's own right decides. A job row is seen only by its own person. No new right, no business write."
+ },
+ "GET /api/owner-app/v1/jobs/{job_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_jobs.job_status",
+  "note": "Guide 5.4 (App Agent: Check everything and Export in the background): the person's own background job for the owner app; the work reads the website's own report addresses inside the server with the person's own sign-in, so each address's own right decides. A job row is seen only by its own person. No new right, no business write."
+ },
+ "GET /api/owner-app/v1/jobs/{job_id}/file": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_jobs.job_file_bytes",
+  "note": "Guide 5.4 (App Agent: Check everything and Export in the background): the person's own background job for the owner app; the work reads the website's own report addresses inside the server with the person's own sign-in, so each address's own right decides. A job row is seen only by its own person. No new right, no business write."
+ },
  "GET /api/owner-app/v1/check/{report_id}": {
   "kind": "self",
   "endpoint": "routers.owner_app.check_one",
@@ -10713,5 +10733,65 @@
   "kind": "self",
   "endpoint": "routers.owner_app.master_status",
   "note": "Guide 5.0 App Phase 1 (owner plan 2026-12-12: Masters on the phone). The handler calls the website's own master address inside the server with the person's own sign-in and the app's save key, so that address's own right decides. No new right."
+ },
+ "POST /api/auth/sign-out-all": {
+  "kind": "self",
+  "endpoint": "routers.account.sign_out_everywhere",
+  "note": "Owner 2026-12-17 (Play Store): sign out: every session of this person stops (website + every phone). The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "GET /api/account/close": {
+  "kind": "self",
+  "endpoint": "routers.account.close_state",
+  "note": "Owner 2026-12-17 (Play Store): this person's own open ask to close the account, and the company's closing day. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "POST /api/account/close": {
+  "kind": "self",
+  "endpoint": "routers.account.close_ask",
+  "note": "Owner 2026-12-17 (Play Store): staff ask to close the own account (Owner approves later); the Owner's ask closes the company 30 days later. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "POST /api/account/close/cancel": {
+  "kind": "self",
+  "endpoint": "routers.account.close_cancel",
+  "note": "Owner 2026-12-17 (Play Store): the person takes back the own open ask. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "GET /api/account/close/requests": {
+  "kind": "self",
+  "endpoint": "routers.account.close_requests",
+  "note": "Owner 2026-12-17 (Play Store): the staff asks waiting for the Owner. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "POST /api/account/close/requests/{ask_id}/{verdict}": {
+  "kind": "self",
+  "endpoint": "routers.account.close_decide",
+  "note": "Owner 2026-12-17 (Play Store): the Owner approves or declines a staff ask. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "POST /api/owner-app/v1/sign-out": {
+  "kind": "self",
+  "endpoint": "routers.account.app_sign_out",
+  "note": "Owner 2026-12-17 (Play Store): app: sign out, every session of this person stops. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "GET /api/owner-app/v1/account/close": {
+  "kind": "self",
+  "endpoint": "routers.account.app_close_state",
+  "note": "Owner 2026-12-17 (Play Store): app: the own open ask and the company's closing day. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "POST /api/owner-app/v1/account/close": {
+  "kind": "self",
+  "endpoint": "routers.account.app_close_ask",
+  "note": "Owner 2026-12-17 (Play Store): app: ask to close the own account / the Owner's company. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "POST /api/owner-app/v1/account/close/cancel": {
+  "kind": "self",
+  "endpoint": "routers.account.app_close_cancel",
+  "note": "Owner 2026-12-17 (Play Store): app: take back the own open ask. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "GET /api/owner-app/v1/account/close/requests": {
+  "kind": "self",
+  "endpoint": "routers.account.app_close_requests",
+  "note": "Owner 2026-12-17 (Play Store): app: the staff asks waiting for the Owner. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "POST /api/owner-app/v1/account/close/requests/{ask_id}/{verdict}": {
+  "kind": "self",
+  "endpoint": "routers.account.app_close_decide",
+  "note": "Owner 2026-12-17 (Play Store): app: the Owner approves or declines a staff ask. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
  }
 }
