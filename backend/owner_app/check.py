@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from fastapi import HTTPException
 
-from . import kit, lists, registry
+from . import first50, kit, lists, registry
 from .inner import Reader
 
 EITHER = {"quick.people.transactions": "party_types"}   # the website asks for a party type or parties: a sample check picks a party type
@@ -92,7 +92,9 @@ async def sample(reader: Reader, spec: dict) -> dict[str, str] | None:
 
 
 async def every(reader: Reader, user: dict) -> dict:
-    ids = [rid for rid, spec in registry.REPORTS.items() if spec.get("read") and not spec.get("child_of") and registry.allowed(user, spec)]
+    """The phone's first 50 and their other forms (first50.py); each report's levels are checked inside it."""
+    wanted = (*first50.FIRST_50, *(v for k in first50.FIRST_50 for v in first50.DIKHAO.get(k, ())))
+    ids = [rid for rid in wanted if (spec := registry.REPORTS.get(rid)) and spec.get("read") and registry.allowed(user, spec)]
     gate = asyncio.Semaphore(4)   # a few reports at a time; the answer keeps the list order
 
     async def checked(report_id: str) -> dict:
@@ -117,6 +119,6 @@ async def every(reader: Reader, user: dict) -> dict:
         raise
     # R-BUG-318: a report with nothing to compare is listed apart; it neither fails the whole check nor counts as an OK
     done = [r for r in rows if not r.get("nothing_to_pick") and (not r.get("nothing_to_compare") or r.get("error"))]
-    return {"ok": bool(done) and all(r["ok"] for r in done), "reports": list(rows),
+    return {"ok": bool(done) and all(r["ok"] for r in done), "reports": list(rows), "nothing_to_check": not rows,   # 5.1: none of the 50 is in this person's rights
             "nothing_to_compare": [r["report"]["id"] for r in rows if r.get("nothing_to_compare") and not r.get("error")],
             "nothing_to_pick": [r["report"]["id"] for r in rows if r.get("nothing_to_pick")]}

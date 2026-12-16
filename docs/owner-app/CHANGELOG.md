@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0 — Phone ko pehli 50 reports (14 Dec 2026)
+
+- Catalog, Aur reports aur Check everything me sirf 50 reports (Home ki 28 + 22), levels ke saath. Baaki 137 ka record `REPORTS-50.md` me (baad me bhejenge).
+- Naya: catalog entry me `dikhao` (ek report ke doosre roop, 12 reports par kul 28). App me "दिखाओ" chunaav. Poora: `14-CHANGES-5.1.md`.
+- Koi number, jawab ya pata nahi badla.
+
 ## Report check, 14 Dec 2026 (sirf juda, koi jawab nahi badla)
 
 - Website catalog wali reports (Expense, Inventory, Site to Site, FD & BG, Roznamcha, Full, Salary, Quick, WP): har table ki **pehli line, phir har teesri

@@ -125,3 +125,7 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   Kharch heads / Tax Offices / Tax Payment exist before any form; R-BUG-479 no start-up role seeding; R-BUG-475 sign-up = full default payment types.
   Open (iteration_27): 477 owner rule (an owner's own 'Payment' head is adopted as individual-only), row-check depth 484/486/487/488/492/497,
   466 (400 + empty picker), 485, 489, 493, 494, 496, 498, 499, 465.
+- 2026-12-16 Phone first-50 pipeline (guide 5.1.0): owner_app/first50.py = FIRST_50 (Home 28 + 22) + DIKHAO forms (12 reports, 28 forms);
+  /catalog, `more` and /check carry only these (levels included; `dikhao` nested in each entry); 137 built reports recorded as LATER in
+  docs/owner-app/REPORTS-50.md (addresses still answer, not in catalog). Catalog ~800 KB -> ~205 KB; Check everything ST7301 owner 78 reports,
+  23,006 lines, all OK, 21 s (was 37 s). New: 14-CHANGES-5.1.md, `nothing_to_check`. Tests: tests/test_owner_first50.py (3 passed).

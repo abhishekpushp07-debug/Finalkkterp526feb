@@ -1,0 +1,203 @@
+# REPORTS-50 — phone ki pehli 50 reports (aur baaki ka record)
+
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.1.0 · 16 Dec 2026.
+
+Owner 14 Dec 2026: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge." `GET /catalog` me sirf yeh 50 (aur unke levels);
+har report ke doosre roop `dikhao` me (50 me nahi gine). Check everything bhi sirf yahi 50 aur unke roop.
+
+| # | Report | id | Kahan | दिखाओ (doosre roop) |
+|---:|---|---|---|---|
+| 1 | Current Status | `current-status` | Home | — |
+| 2 | Company Insights | `company-insights` | Home | — |
+| 3 | Total Party Dues | `total-party-dues` | Home | — |
+| 4 | Bills Register | `register.bills` | Home | — |
+| 5 | Payments Register | `register.payments` | Home | — |
+| 6 | Govt Receipts (RA) Register | `register.govt-receipts` | Home | — |
+| 7 | Daily Kharch Register | `register.daily-kharch` | Home | — |
+| 8 | Other Income Register | `register.other-income` | Home | — |
+| 9 | Supplier Challan Register | `register.challans` | Home | `full.operations.mismatch-report` (Challan-Bill Mismatch) |
+| 10 | Site Transfer Register | `register.site-transfers` | Home | — |
+| 11 | Salary Register | `register.salary` | Home | — |
+| 12 | Labour Register | `register.labour` | Home | — |
+| 13 | Kiraya Register | `register.kiraya` | Home | — |
+| 14 | Trip Register | `register.trip` | Home | — |
+| 15 | Fee Register | `register.fee` | Home | — |
+| 16 | TDS Register | `tds-register` | Home | — |
+| 17 | PC Register | `pc.register` | Home | — |
+| 18 | P2 Receipts Register | `p2.receipts` | Home | — |
+| 19 | Real Stock Status | `real-stock-status` | Home | `inventory.valuation` (Stock Valuation) |
+| 20 | Stock Ledger | `stock-ledger` | Home | — |
+| 21 | Site Cost | `site-cost` | Home | — |
+| 22 | Work Programme | `work-programme` | Home | — |
+| 23 | Dues & Advance Book | `dues-advance-book` | Home | — |
+| 24 | Bank Book | `bank-book` | Home | — |
+| 25 | Cash Day Book | `cash-day-book` | Home | — |
+| 26 | Individual ledger (har type) | `ledger` | Home | — |
+| 27 | Universal Report (paanchon books) | `universal-report` | Home | — |
+| 28 | Checking dashboard (sirf dekhna) | `checking` | Home | — |
+| 29 | Company Money Summary | `quick.company.money-summary` | Aur reports | — |
+| 30 | Site Money Snapshot | `quick.sites.money-snapshot` | Aur reports | — |
+| 31 | Site Due Snapshot | `quick.sites.due-snapshot` | Aur reports | — |
+| 32 | Outstanding Payables | `outstanding.payables` | Aur reports | `outstanding.receivables` (Outstanding Receivables) |
+| 33 | Audit (CA) | `audit-book` | Aur reports | — |
+| 34 | Wallet ledger | `wallet-ledger` | Aur reports | — |
+| 35 | Staff ledger | `staff-ledger` | Aur reports | — |
+| 36 | Payments Analysis | `full.financial.payments-analysis` | Aur reports | `quick.payments.summary` (Payment Summary), `quick.payments.by-bank` (Payments by Bank), `quick.payments.by-party-type` (Payments by Party Type), `quick.payments.due-vs-paid` (Due vs Paid), `quick.payments.recent` (Recent Payments), `full.parties.payment-history` (Payment History) |
+| 37 | Bills Analysis | `full.financial.bills-analysis` | Aur reports | — |
+| 38 | Supplier Due Summary | `quick.suppliers.due-summary` | Aur reports | `quick.suppliers.unchecked` (Supplier Unchecked List), `quick.suppliers.transactions` (Supplier Transactions) |
+| 39 | P2 Deal Summary | `p2.deal-summary` | Aur reports | — |
+| 40 | P2 Pending (Outstanding) | `p2.pending` | Aur reports | — |
+| 41 | P2 Party Statement | `p2.party-statement` | Aur reports | — |
+| 42 | P2 Commission Cost | `p2.commission-cost` | Aur reports | — |
+| 43 | Wallet Balances | `roznamcha.wallet-balances` | Aur reports | `roznamcha.transfers-summary` (Transfers Summary) |
+| 44 | Site Cash Spent | `roznamcha.site-expenses` | Aur reports | `roznamcha.staff-expenses` (Staff Cash Spent), `roznamcha.pending-expenses` (Pending Unchecked) |
+| 45 | Subcontract Report | `subcontract.report` | Aur reports | `subcontract.cards` (Subcontract cards), `quick.people.labour-subcontract` (Labour / Subcontract Summary) |
+| 46 | Cashflow Simple | `quick.company.cashflow` | Aur reports | `full.financial.cash-flow` (Cash Flow Statement) |
+| 47 | Where Money Went | `quick.company.where-money-went` | Aur reports | — |
+| 48 | Total Expense Summary | `expense.summary` | Aur reports | `expense.by-site` (Site-wise Comparison), `expense.by-category` (Category Breakdown), `expense.monthly-trend` (Monthly Trend), `expense.cash-vs-accrual` (Cash vs Accrual Split), `expense.top-expenses` (Top Expenses), `expense.by-party` (Party-wise Expense), `expense.checking-status` (Verification Status), `expense.daily` (Daily Report) |
+| 49 | Approval Workflow | `full.operations.approval-workflow` | Aur reports | `full.operations.document-aging` (Document Aging), `full.operations.exception-report` (Exception Report) |
+| 50 | Owner Alerts | `owner-alerts` | Aur reports | `full.operations.kpi-dashboard` (KPI Dashboard) |
+
+## Baad me (137 reports, pipeline bani hai, phone ko abhi nahi bheji)
+
+In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app inhe na dikhaye. Owner ke kehne par yahin se agla batch.
+
+| Report | id | group |
+|---|---|---|
+| Loan & Interest | `loan-interest` | books |
+| Lender Statements (monthly) | `lender-statements` | ledgers |
+| Site-wise PC | `pc.site-wise` | pc |
+| Officer-wise PC | `pc.officer-wise` | pc |
+| PC Summary | `pc.summary` | pc |
+| Salary TDS — Govt ko dena baaki | `salary-tds-pending` | govt-money |
+| Tax Summary (GST + TDS) | `tax-summary` | govt-money |
+| Employee Tracking · Roz ki report | `employee-tracking` | employee-tracking |
+| Employee Tracking · Sab employees | `employee-tracking.team` | employee-tracking |
+| Employee Tracking · Monday report | `employee-tracking.weekly` | employee-tracking |
+| Employee Tracking · Mera samay | `employee-tracking.me` | employee-tracking |
+| Employee Tracking · Mahine ka score | `employee-tracking.score` | employee-tracking |
+| Global history | `global-history` | global-history |
+| Stock Movement | `inventory.movement` | inventory-reports |
+| Low Stock Alert | `inventory.low-stock` | inventory-reports |
+| Item-wise Summary | `inventory.by-item` | inventory-reports |
+| Site-wise Distribution | `inventory.by-site` | inventory-reports |
+| Rate History | `inventory.rate-history` | inventory-reports |
+| Supplier Purchase | `inventory.supplier-purchase` | inventory-reports |
+| Consumption Analysis | `inventory.consumption` | inventory-reports |
+| Dead Stock | `inventory.dead-stock` | inventory-reports |
+| Transfer Summary | `inventory.transfers` | inventory-reports |
+| Transfer Summary | `transfer.summary` | site-transfer-reports |
+| In Transit | `transfer.in-transit` | site-transfer-reports |
+| By Source Site | `transfer.by-source` | site-transfer-reports |
+| By Destination Site | `transfer.by-destination` | site-transfer-reports |
+| Item-wise Transfers | `transfer.by-item` | site-transfer-reports |
+| Transfer Register | `transfer.register` | site-transfer-reports |
+| Value Impact | `transfer.value-impact` | site-transfer-reports |
+| Warehouse Movement | `transfer.warehouse-movement` | site-transfer-reports |
+| Delayed Receipts | `transfer.delayed-receipts` | site-transfer-reports |
+| Exceptions | `transfer.exceptions` | site-transfer-reports |
+| FD Summary | `fdbg.fd-summary` | fd-bg-reports |
+| FD Maturity Calendar | `fdbg.fd-maturity` | fd-bg-reports |
+| FD Ledger (In/Out) | `fdbg.fd-ledger` | fd-bg-reports |
+| BG Summary | `fdbg.bg-summary` | fd-bg-reports |
+| BG Charges Register | `fdbg.bg-charges` | fd-bg-reports |
+| FD Linked to BG | `fdbg.fd-bg-linked` | fd-bg-reports |
+| Financial Summary Dashboard | `full.financial.summary` | full-reports |
+| Govt Receipts Analysis | `full.financial.receipts-analysis` | full-reports |
+| Expenses Analysis | `full.financial.expenses-analysis` | full-reports |
+| Profitability Analysis | `full.financial.profitability` | full-reports |
+| Tax Summary | `full.financial.tax-summary` | full-reports |
+| Bank Reconciliation | `full.financial.bank-reconciliation` | full-reports |
+| Outstanding Payables | `full.financial.outstanding-payables` | full-reports |
+| Outstanding Receivables | `full.financial.outstanding-receivables` | full-reports |
+| Stock Summary | `full.inventory.stock-summary` | full-reports |
+| Stock Movement | `full.inventory.movement-summary` | full-reports |
+| GRN Register | `full.inventory.grn-register` | full-reports |
+| Consumption Analysis | `full.inventory.consumption-analysis` | full-reports |
+| Transfer Register | `full.inventory.transfer-register` | full-reports |
+| Reorder Analysis | `full.inventory.reorder-analysis` | full-reports |
+| ABC Analysis | `full.inventory.abc-analysis` | full-reports |
+| Dead Stock | `full.inventory.dead-stock` | full-reports |
+| Rate Variance | `full.inventory.rate-variance` | full-reports |
+| Supplier-wise Purchase | `full.inventory.supplier-wise-purchase` | full-reports |
+| Site-wise Stock | `full.inventory.site-wise-stock` | full-reports |
+| Expiry Tracking | `full.inventory.expiry-tracking` | full-reports |
+| Project Overview | `full.projects.overview` | full-reports |
+| Site Performance | `full.projects.site-performance` | full-reports |
+| Cost Analysis | `full.projects.cost-analysis` | full-reports |
+| Progress Tracking | `full.projects.progress-tracking` | full-reports |
+| Resource Utilization | `full.projects.resource-utilization` | full-reports |
+| Material vs Budget | `full.projects.material-consumption-vs-budget` | full-reports |
+| Labour Analysis | `full.projects.labour-analysis` | full-reports |
+| Equipment Utilization | `full.projects.equipment-utilization` | full-reports |
+| Subcontractor Performance | `full.projects.subcontractor-performance` | full-reports |
+| Daily Progress | `full.projects.daily-progress` | full-reports |
+| Weekly Summary | `full.projects.weekly-summary` | full-reports |
+| Monthly Review | `full.projects.monthly-review` | full-reports |
+| Supplier Analysis | `full.parties.supplier-analysis` | full-reports |
+| Party Ledger | `full.parties.ledger.party` | full-reports |
+| Subcontractor Analysis | `full.parties.subcontractor-analysis` | full-reports |
+| Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | full-reports |
+| Outstanding Summary | `full.parties.outstanding-summary` | full-reports |
+| Credit Analysis | `full.parties.credit-analysis` | full-reports |
+| New Parties | `full.parties.new-parties` | full-reports |
+| Inactive Parties | `full.parties.inactive-parties` | full-reports |
+| Rate Comparison | `full.parties.rate-comparison` | full-reports |
+| Compliance Status | `full.parties.compliance-status` | full-reports |
+| Transaction Summary | `full.parties.transaction-summary` | full-reports |
+| Challan Register | `full.operations.challan-register` | full-reports |
+| Checking Status | `full.operations.checking-status` | full-reports |
+| Audit Trail | `full.operations.audit-trail` | full-reports |
+| User Activity | `full.operations.user-activity` | full-reports |
+| Data Quality | `full.operations.data-quality` | full-reports |
+| Compliance Checklist | `full.operations.compliance-checklist` | full-reports |
+| Operations Summary | `full.operations.summary-dashboard` | full-reports |
+| Salary Register | `salary.salary-register` | salary-reports |
+| Site-wise Salary Cost | `salary.site-cost-summary` | salary-reports |
+| Staff Salary Ledger | `salary.staff-ledger-summary` | salary-reports |
+| Payment Status | `salary.payment-status` | salary-reports |
+| Components Breakdown | `salary.components-breakdown` | salary-reports |
+| Designation Summary | `salary.designation-summary` | salary-reports |
+| Total Report | `salary.total-report` | salary-reports |
+| Site-wise CTC | `salary.ctc-site-wise` | salary-reports |
+| Month-wise CTC | `salary.ctc-month-wise` | salary-reports |
+| Period-wise CTC | `salary.ctc-period-wise` | salary-reports |
+| Supplier Item Spend | `quick.suppliers.item-spend` | quick-reports |
+| Supplier Rate Compare | `quick.suppliers.rate-compare` | quick-reports |
+| Site Cost Split | `quick.sites.cost-split` | quick-reports |
+| Site Material Summary | `quick.sites.material-summary` | quick-reports |
+| Site Unchecked Control | `quick.sites.unchecked-control` | quick-reports |
+| Party Summary | `quick.people.party-summary` | quick-reports |
+| Party Transactions | `quick.people.transactions` | quick-reports |
+| Staff Salary & Advance | `quick.people.staff-advance` | quick-reports |
+| Lender & Interest | `quick.people.lender-interest` | quick-reports |
+| Simple Gross Profit | `quick.company.gross-profit` | quick-reports |
+| Simple Net Profit | `quick.company.net-profit` | quick-reports |
+| Detailed Company Analysis | `quick.company.detailed-analysis` | quick-reports |
+| Stock vs Planned Requirement | `wp.S1-stock-vs-planned` | wp-reports |
+| Next 30/60/90 Day Need vs Stock | `wp.S2-upcoming-need` | wp-reports |
+| Stage-wise Material Availability Risk | `wp.S3-availability-risk` | wp-reports |
+| Stock Movement vs Plan Variance (Monthly) | `wp.S4-movement-variance` | wp-reports |
+| Excess / Dead Stock vs Plan | `wp.S5-excess-stock` | wp-reports |
+| Planned% vs Achieved% (Stage-Month) | `wp.T1-planned-vs-achieved` | wp-reports |
+| Slippage & Critical Stages | `wp.T2-slippage` | wp-reports |
+| Stage-wise Target vs Executed | `wp.M1-target-vs-executed` | wp-reports |
+| Material-wise Consumption by Stage (Pivot) | `wp.M2-material-by-stage` | wp-reports |
+| Monthly Consumption Trend vs Target | `wp.M3-monthly-trend` | wp-reports |
+| Stage-wise Stock Summary | `wp.R1-stage-stock-summary` | wp-reports |
+| Stage-wise Material Inflow | `wp.R2-stage-material-inflow` | wp-reports |
+| Stage-wise Consumption vs WP Target | `wp.R3-stage-consumption-vs-target` | wp-reports |
+| Category Kharch Report | `category-kharch` | outstanding |
+| Audit Trail | `audit-trail` | outstanding |
+| Rate Intelligence | `market-rates` | outstanding |
+| Material Rates | `insights.material-rates` | outstanding |
+| Low Stock Alert | `insights.low-stock` | outstanding |
+| Stock Table | `insights.stock-table` | outstanding |
+| Reports Hub | `reports-hub` | outstanding |
+| Other Expenses (Total Expense) | `register.other-expenses` | registers |
+| Roznamcha Register | `register.roznamcha` | registers |
+| Salary Payments Register | `register.salary-payments` | registers |
+| P2 Deals Register | `register.p2-deals` | registers |
+| Loans Register | `register.loans` | registers |
+| FD & BG Register | `register.fd-bg` | registers |
+| Inventory Transactions Register | `register.inventory-transactions` | registers |

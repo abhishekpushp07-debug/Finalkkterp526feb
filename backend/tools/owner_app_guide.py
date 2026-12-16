@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from owner_app import GUIDE_VERSION, PIPELINE, create, forms, home, lists, registry  # noqa: F401 (forms registers the 13 Create forms)
+from owner_app import GUIDE_VERSION, PIPELINE, create, first50, forms, home, lists, registry  # noqa: F401 (forms registers the 13 Create forms)
 
 OUT = ROOT.parent / "docs" / "owner-app"
 DOOR = "/api/owner-app/v1"
@@ -29,10 +29,6 @@ SCRUB = [(re.compile(r"(?<!\d)[6-9]\d{9}(?!\d)"), "0000000000"), (re.compile(r"\
 
 def today():
     return datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y")
-
-
-def group_name(key):
-    return dict(registry.GROUPS)[key]
 
 
 def filter_rows(spec):
@@ -61,7 +57,7 @@ def report_md(spec, results):
     built = bool(spec.get("read"))
     phase = registry.PHASE.get(spec["group"], 2)
     proof = results.get(spec["id"]) or results.get(spec.get("child_of") or "") or []
-    lines = [f"### {spec['name']}", "", f"`{spec['id']}` · group: {group_name(spec['group'])} · Phase {phase}" + (f" · level of `{spec['child_of']}`" if spec.get("child_of") else ""), "",
+    lines = [f"### {spec['name']}", "", f"`{spec['id']}` · group: {dict(registry.GROUPS)[spec['group']]} · Phase {phase} · phone: {first50.place(registry.REPORTS, spec['id'])}" + (f" · level of `{spec['child_of']}`" if spec.get("child_of") else ""), "",
              f"1. **Naam:** {spec['name']}",
              f"2. **Pata:** website par: {spec['website']}. Pipeline: `GET {DOOR}/reports/{spec['id']}`"
              + (f" (pehla panna) aur book ke liye `{DOOR}/universal/...` (dekho `01-PIPELINE.md`)" if spec.get("door") == "universal" else "")
@@ -87,12 +83,12 @@ def reports_md(results):
     lines = ["# 02 — Poori report list (har report ke 10 point)", "",
              f"> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `{PIPELINE}` · guide {GUIDE_VERSION} · {today()}.", "",
              f"Kul {len(registry.REPORTS)} report / level: {len(built)} ki pipeline bani hai, {len(registry.REPORTS) - len(built)} abhi baaki.", "", "## Suchi", "",
-             "| Group | Report | id | Phase | Pipeline |", "|---|---|---|---|---|"]
+             "| Group | Report | id | Phase | Pipeline | Phone (5.1: pehli 50, `REPORTS-50.md`) |", "|---|---|---|---|---|---|"]
     lines[-3:-3] = home_md()
     for key, name in registry.GROUPS:
         for spec in registry.REPORTS.values():
             if spec["group"] == key:
-                lines.append(f"| {name} | {spec['name']} | `{spec['id']}` | {registry.PHASE.get(key, 2)} | {'bani hai' if spec.get('read') else 'abhi baaki'} |")
+                lines.append(f"| {name} | {spec['name']} | `{spec['id']}` | {registry.PHASE.get(key, 2)} | {'bani hai' if spec.get('read') else 'abhi baaki'} | {first50.place(registry.REPORTS, spec['id'])} |")
     lines.append("")
     for key, name in registry.GROUPS:
         specs = [s for s in registry.REPORTS.values() if s["group"] == key]
@@ -307,6 +303,7 @@ def main():
     (OUT / "02-REPORTS.md").write_text(reports_md(results))
     (OUT / "03-GLOBAL-LISTS.md").write_text(lists_md())
     (OUT / "07-CREATE.md").write_text(create_md())
+    (OUT / "REPORTS-50.md").write_text(first50.record_md(registry.REPORTS, f"Pipeline `{PIPELINE}` · guide {GUIDE_VERSION} · {today()}"))
     print("guide written:", OUT, "| reports:", len(registry.REPORTS), "| built:", sum(1 for s in registry.REPORTS.values() if s.get("read")))
 
 

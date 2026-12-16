@@ -1,6 +1,6 @@
 """Pipeline v4 Pocket 1: the app's Home = the owner's 35 big reports in 4 groups and his order; every other built report stays under "Aur reports".
 Each line opens a report of the registry (with a starting filter for some); a line whose report is not built yet, or not in this person's rights, says so."""
-from . import registry
+from . import first50, registry
 
 
 def line(report, name, query=None, also=None):
@@ -80,7 +80,7 @@ def home(user):
 
 
 def more(user):
-    """Every other built top-level report this person may open, by its own group ('Aur reports'): nothing is taken away."""
-    rows = [registry.public(spec, user) for spec in registry.REPORTS.values() if spec["id"] not in ON_HOME and not spec.get("child_of")]
+    """The rest of the phone's first 50 (first50.py) this person may open, by its own group ('Aur reports'); the later ones are not sent yet."""
+    rows = [registry.public(spec, user) for spec in registry.REPORTS.values() if spec["id"] not in ON_HOME and spec["id"] in first50.FIRST_50]
     return [{"key": key, "name": name, "reports": found} for key, name in registry.GROUPS
             if (found := [r for r in rows if r["group"] == key and r["built"] and r["available"]])]

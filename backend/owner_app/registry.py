@@ -1,27 +1,8 @@
 """The single list of the pipeline's reports. The app's catalog and the App Agent guide (docs/owner-app/REPORTS.md) are both made from it."""
 from fastapi import HTTPException
 
-from . import (
-    planned,
-    r_books,
-    r_checking,
-    r_dues,
-    r_family,
-    r_govt,
-    r_history,
-    r_insights,
-    r_more,
-    r_ledgers,
-    r_p2,
-    r_pc,
-    r_registers,
-    r_registers2,
-    r_status,
-    r_subcontract,
-    r_tracking,
-    r_wp,
-    universal,
-)
+from . import (first50, planned, r_books, r_checking, r_dues, r_family, r_govt, r_history, r_insights, r_more, r_ledgers, r_p2, r_pc, r_registers,
+               r_registers2, r_status, r_subcontract, r_tracking, r_wp, universal)
 from .kit import Ask
 
 GROUPS = [("current-status", "Current Status"), ("total-party-dues", "Total Party Dues"), ("company-insights", "Company Insights"),
@@ -55,8 +36,14 @@ def public(spec, user):
 
 
 def catalog(user):
-    rows = [public(spec, user) for spec in REPORTS.values()]
+    """The phone's first 50 (first50.py) with their levels; each one's other forms ride along under `dikhao` (not counted in the 50)."""
+    rows = [{**public(spec, user), "dikhao": forms(spec["id"], user)} for spec in REPORTS.values() if first50.sent(REPORTS, spec["id"])]
     return [{"key": key, "name": name, "reports": [r for r in rows if r["group"] == key and r["built"] and r["available"]]} for key, name in GROUPS]
+
+
+def forms(report_id: str, user: dict) -> list[dict]:
+    """"दिखाओ": the other built forms of one report that this person may open, in the owner's order."""
+    return [public(REPORTS[v], user) for v in first50.DIKHAO.get(report_id, ()) if (REPORTS.get(v) or {}).get("read") and allowed(user, REPORTS[v])]
 
 
 def find(report_id):

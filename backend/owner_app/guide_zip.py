@@ -26,6 +26,7 @@ Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App
 0b. Phase gate: sirf Phase 0 aur Phase 1 abhi banao. Agla phase tab, jab Owner pichhla Accept kare aur nayi guide aaye.
 0c. 5.0.1: website ki 19 bachi reports ab pipeline me (Phase 0 poora); har page par **App look** tasveer (`guide-5/looks/<page>.jpg`) — app me woh
    page aisa dikhna chahiye. Website ke screenshot sirf batate hain website par kahan hai; app ka roop App look aur `10-LOOK.md` se. Poora: `13-CHANGES-5.0.1.md`.
+0d. 5.1.0: phone ko ab **pehli 50 reports** (catalog, Aur reports, Check everything); doosre roop `dikhao` me ("दिखाओ"). Suchi + baaki ka record: `REPORTS-50.md`; app me kya badle: `14-CHANGES-5.1.md`.
 
 ## Purane pages (4.2.1 tak, ab bhi sahi)
 
@@ -49,7 +50,6 @@ Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App
 ## Is version ki khaas baat
 
 - 5.0: tasveer wali book (`guide-5/`), App Phase 1 Masters ka pipeline (`12-CHANGES-5.0.md`), 2 filter parity. Purana kuch nahi badla.
-
 - Create 13 entry (naye: Site Transfer, Labour, Trip, Kiraya, Fee, Other Income): pehle Jaanch, phir Save; save key dobara = wahi ek entry. Photo 10 tak.
 - Draft: 20 tak, 7 din, Keystore se band; kholne par Jaanch dobara, wahi save key. Jaanch ka `mode` (Owner ka "sirf checks" switch).
 - Light / Dark roop (frosted glass), Settings me switch Unlink ke bagal me. Checking card par `can_decide`; entry me `read_only`.
@@ -66,7 +66,7 @@ GUIDE5 = ["guide-5/DHARM-GUIDE-5.0.pdf", "guide-5/GUIDE-5.0.md", "guide-5/data/r
           "guide-5/data/inventory.json", "guide-5/data/scorecard.json"]
 PARTS = ["## 1. Kahan hai", "## 2. Mission", "## 3. Intention", "## 4. Screenshots", "## 5. Definitions", "## 6. Example", "## 7. Rules", "## 8. Checklist"]
 DOCS = ["README.md", "01-PIPELINE.md", "02-REPORTS.md", "03-GLOBAL-LISTS.md", "04-MILAAN.md", "05-APP-RULES.md", "06-FINDINGS.md", "07-CREATE.md",
-        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "12-CHANGES-5.0.md", "13-CHANGES-5.0.1.md", "CHANGELOG.md", "look/design-4.2.json"]
+        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "12-CHANGES-5.0.md", "13-CHANGES-5.0.1.md", "14-CHANGES-5.1.md", "REPORTS-50.md", "CHANGELOG.md", "look/design-4.2.json"]
 LOOKS = 10
 
 
