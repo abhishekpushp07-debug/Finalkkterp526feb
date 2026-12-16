@@ -147,3 +147,13 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Next: Phase 2 honest check (Mila/Fail/Band/Kuch nahi), Phase 3 background check (then add the 25 to Check everything).
 - iteration_29 fixes: R-BUG-512 (virtual Tax Offices only on the last parties page, after paging), R-BUG-477/518 (first-save adoption keeps an owner-made Payment head's own settings), R-BUG-515 (samples/catalog.json + version.json regenerated at 5.2.0). R-BUG-513/514 checked: website itself is single-site / tax-summary ignores site_id (parity kept).
 - Open from iteration_29: R-BUG-511 Excel/PDF for family reports (new 25 and first-50 family reports have files []), 510 per-report worked answers in book, 516 loan filter carry to Loans Register, 517 guide check pointer, 519 gzip at app server.
+
+## 2026-12-16 — Backdate window (72 ghante) + Wallet naam/narration — Phase 1 built in Preview (plan /app/plan/plan.md)
+- Server rule `backend/entry_window.py` in `command_handler`: non-owner entry day = today..3 days back (IST); Owner/Super Admin any day; edit refused only when the day moves out; phone saves covered. `GET /api/auth/entry-window`.
+- Website: `<Input type="date" entry>` (ui/entry-date.jsx) on ~45 entry forms: min day, Aaj/Kal/Parson/3 din pehle chips, hint, calm note; old entry's own day kept in edits; window cached per sign-in.
+- Wallet ledger: `payee` (wallet_payee.py, read-only; Daily Kharch paid_to + remarks) bold above narration (PayeeNarration.jsx).
+- Exception list (non-entry dates left alone): /app/memory/t8/BACKDATE_WINDOW.md.
+- iteration_30 (FAIL, 14 findings): fixed R-BUG-528 (edit guard matched created_at), R-BUG-521 (old edit blocked by min), R-BUG-522 (window cache across sign-ins), R-BUG-523 (Daily Kharch payee/remarks).
+  Disputed: R-BUG-520 (plan explicitly lists challan/labour in the window). Open: R-BUG-527 phone Jaanch passes before Save refuses; R-BUG-530/531 backdated stock costing (pre-existing stock valuation model);
+  R-BUG-524 no ledger Excel/PDF; R-BUG-525 midnight refresh of open form; R-BUG-526 cash-spent reports narration; R-BUG-529 PC/payment remarks; R-BUG-532 wallet spend link; R-BUG-533 transfer return dialog.
+- Next: Phase 1 remaining open points above, then Phase 2 (late-entry Checking tag, phone forms/wallet, guide 5.3).

@@ -202,7 +202,7 @@ const RoznamchaLedgerPage = () => {
                   <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{formatDate(e.entry_date)}</td>
                   <td className="py-2.5 px-3 font-mono text-xs text-slate-500">{e.entry_no}</td>
                   <td className="py-2.5 px-3 text-slate-700 max-w-[280px]">
-                    <PayeeNarration payee={e.payee} narration={e.narration} onOpen={sourceLink(e) && (() => navigate(sourceLink(e)))} openTestId={`ledger-source-link-${i}`} testId={`ledger-line-${i}`}>
+                    <PayeeNarration payee={e.payee} narration={e.remarks || e.narration} onOpen={sourceLink(e) && (() => navigate(sourceLink(e)))} openTestId={`ledger-source-link-${i}`} testId={`ledger-line-${i}`}>
                       {e.is_expense && e.entry_type === 'DEBIT' && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">EXPENSE</span>}</PayeeNarration>
                   </td>
                   <td className="py-2.5 px-3">

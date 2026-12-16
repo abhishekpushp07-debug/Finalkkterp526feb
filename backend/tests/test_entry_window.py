@@ -44,13 +44,17 @@ def test_new_entry_days() -> None:
 
 
 def test_edit_only_a_moved_day() -> None:
-    old = [{"collection": "challans", "before": {"id": "c1", "challan_date": DAY(20)}}]
+    old = [{"collection": "challans", "before": {"id": "c1", "challan_date": DAY(20), "created_at": DAY(19) + "T09:00:00+00:00"}}]
     W.check_changed(ADMIN, *EDIT, {"req": {"challan_date": DAY(20)}}, old)   # an old entry edited, its day kept
     W.check_changed(ADMIN, *EDIT, {"req": {"challan_date": DAY(2)}}, old)    # moved into the window
     for moved in (DAY(19), DAY(5)):
         with pytest.raises(Exception):
             W.check_changed(ADMIN, *EDIT, {"req": {"challan_date": moved}}, old)
     W.check_changed(OWNER, *EDIT, {"req": {"challan_date": DAY(300)}}, old)
+    other = [{"collection": "loan_payments", "before": {"id": "p1", "payment_date": DAY(30), "created_at": DAY(40)}}]
+    W.check_changed(ADMIN, "PUT", "/api/loans-v2/{loan_id}/payments/{payment_id}", {"req": {"date": DAY(30)}}, other)   # day saved under its own name
+    with pytest.raises(Exception):
+        W.check_changed(ADMIN, "PUT", "/api/loans-v2/{loan_id}/payments/{payment_id}", {"req": {"date": DAY(40)}}, other)
 
 
 async def company() -> tuple[dict, dict]:

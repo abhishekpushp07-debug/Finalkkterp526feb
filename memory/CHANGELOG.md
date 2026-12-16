@@ -1581,3 +1581,6 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Next: Phase 2 honest check (Mila/Fail/Band/Kuch nahi), Phase 3 background check (then add the 25 to Check everything).
 - iteration_29 fixes: R-BUG-512 (virtual Tax Offices only on the last parties page, after paging), R-BUG-477/518 (first-save adoption keeps an owner-made Payment head's own settings), R-BUG-515 (samples/catalog.json + version.json regenerated at 5.2.0). R-BUG-513/514 checked: website itself is single-site / tax-summary ignores site_id (parity kept).
 - Open from iteration_29: R-BUG-511 Excel/PDF for family reports (new 25 and first-50 family reports have files []), 510 per-report worked answers in book, 516 loan filter carry to Loans Register, 517 guide check pointer, 519 gzip at app server.
+
+## 2026-12-16 Backdate window + wallet payee (Phase 1)
+- entry_window.py, wallet_payee.py, ui/entry-date.jsx, wallet/PayeeNarration.jsx; iteration_30 fixes 528/521/522/523.

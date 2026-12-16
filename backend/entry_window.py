@@ -99,6 +99,7 @@ def check_changed(user: dict, method: str, path: str, payload: dict, steps: list
     if method == "POST":
         return
     befores = [s["before"] for s in steps if s.get("before")]
-    for _field, day in too_old(user, method, path, payload):
-        if befores and not any(str(v)[:10] == day for b in befores for v in b.values()):
+    for field, day in too_old(user, method, path, payload):
+        had = [b[field] for b in befores if b.get(field)] or [v for b in befores for k, v in b.items() if not k.endswith("_at")]
+        if befores and day not in {str(v)[:10] for v in had}:   # the record's own day; never its created / updated time
             raise refusal()
