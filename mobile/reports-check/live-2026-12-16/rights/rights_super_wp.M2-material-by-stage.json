@@ -1,0 +1,17 @@
+{
+ "role": "super",
+ "in_catalog": false,
+ "live": "2026-12-16",
+ "api_side": true,
+ "phase": 20,
+ "forced": [
+  403,
+  "This report is not in your access."
+ ],
+ "ok": true,
+ "app": [
+  403,
+  "line",
+  "This report is not in your access."
+ ]
+}

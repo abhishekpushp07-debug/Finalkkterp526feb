@@ -1,0 +1,20 @@
+{
+ "role": "checker",
+ "in_catalog": true,
+ "live": "2026-12-16",
+ "api_side": true,
+ "phase": 13,
+ "forced": [
+  403,
+  "Sirf apna samay dekh sakte hain"
+ ],
+ "same_shape_as_owner": false,
+ "same_values_as_owner": false,
+ "ok": true,
+ "app": [
+  403,
+  "line",
+  ""
+ ],
+ "why": "another person's day: website refuses (Sirf apna samay), the app shows the line"
+}

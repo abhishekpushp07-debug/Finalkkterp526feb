@@ -198,7 +198,7 @@ TEST_OPEN_CODE_WA2606: `8203914657`
 ## धर्म app — Preview test website (owner-given 2026-12-13; app testing ONLY here)
 
 App server during development and testing (TEST data, random figures — judge filters / features / logic, never the numbers):
-`https://kkt-construction-erp--0j3lwram.preview.emergentagent.com` → pipeline `/api/owner-app/v1` (guide 5.0.1 confirmed 2026-12-13, CORS `*`).
+`https://construction-books-5--6d50sbnr.preview.emergentagent.com` → pipeline `/api/owner-app/v1` (guide 5.0.1 confirmed 2026-12-13, CORS `*`).
 Release build (Play Store) server = Live `https://sitepe.app` (same deployment as ceo-auth-refactor.emergent.host). These test logins do NOT exist on Live; never use any real company.
 
 Website sign-in = `POST /api/auth/login {"company_code","phone","pin"}` → `token`. Same PIN for all: `4643`. Never guess a PIN (5 wrong = 15 min lock). 10 sign-ins / minute / machine, then 5 min lockout.
@@ -209,6 +209,8 @@ Website sign-in = `POST /api/auth/login {"company_code","phone","pin"}` → `tok
 | Site Supervisor "S1 Site Supervisor" (one site only) | ST7301 | 9111107302 | 4643 | db7d6974-9a0d-41b8-aa99-6fad071fb972 |
 | Checker "Step Checker" | ST7301 | 9111107303 | 4643 | 1bffb689-df9d-447e-a2f1-3b4a88bfcec1 |
 | Owner (second company, cross-company check) | WA2606 | 9111102606 | 4643 | — |
+| Owner "TEST APP Owner" (Phase 26 app sign-up, empty new company; made 2026-12-14 from the app's New company tab) | TE3200 "TEST APP Co 1955" | 7494850876 | same PIN | — |
+| Join "TEST APP Join 1955" (Phase 26 app join request into ST7301, 2026-12-14; REJECTED by the ST7301 Owner via POST /api/users/{id}/reject → sign-in answers 403 "Your account has been rejected") | ST7301 | 7150160437 | same PIN | 33908e0d-f568-4403-9ac0-0147db4472b5 |
 
 Phone link for the app (Owner only): website token → `POST /api/owner-app-links {"user_id": "<who>"}` → `code` (8 digits, 10 min, single use; max 5 phones per company) → app keypad (8 digits) or `POST /api/owner-app/v1/phone/link {"code","device_name"}` → `device_key` → `POST /api/owner-app/v1/phone/open {"device_key","pin":"4643"}` → token (8 h).
 List / unlink: `GET /api/owner-app-links` (`phones[]`), `POST /api/owner-app-links/{link_id}/unlink`, `POST /api/owner-app-links/unlink-all`. Always unlink test phones at the end (0 phones linked on 2026-12-13).

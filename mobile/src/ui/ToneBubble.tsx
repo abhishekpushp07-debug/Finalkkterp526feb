@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import type { LucideIcon } from "lucide-react-native";
+import type { LucideIcon } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { type Tone, useTheme } from "@/src/theme";

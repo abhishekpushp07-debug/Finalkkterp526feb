@@ -74,7 +74,9 @@ Current release = Guide Phase 0 (all reports & books) + Guide Phase 1 (masters).
 26. Phase 26 — Sign in like the website (Sign in · New company · Join company; quick PIN; brand file) — runs right after Phase 27 → `phase26/`
 27. Phase 27 — Liquid Glass 2.0 (look + motion only, toggle-reference material app-wide, per-tab silk) → `phase27/`
 
-Status (14 Dec 2026): Phases 1–10 DONE + tested · Phase 11 DONE (24/24, 0 FAIL) · Phase 27 DONE, independent check 19/19 (iteration_7), contrast pocket 24 in build · Phase 26 next · then Phases 12–25.
+28. Phase 28 — Flux: iridescent liquid glass at the owner's video level (Liquid Switch, Lens Tabs, elastic pull, Darshan hold liquid) → `phase28/`
+
+Status (14 Dec 2026): Phases 1–10 DONE + tested · Phase 11 DONE (24/24, 0 FAIL) · Phase 27 DONE (19/19, iteration_7) + contrast pocket 24 DONE · Phase 26 DONE (15/15, iteration_8) · Phase 28 BUILT; independent check 18/19 (iteration_9), last item fixed (F-28f, amber token); full regression pending website wake-up · Phase 12 DONE (24/24, 26,121 values, 0 differ) · Phase 29 Website snapshot DONE (2,134 answers) · Master plan: `master-plan.md` (1,000 pockets / 40 phases). Preview test website moved to https://construction-books-5--6d50sbnr.preview.emergentagent.com.
 
 Roadmap after the owner Accepts Guide Phase 0 + 1 (each phase ≤ 25 pockets, written when it starts):
 11–12 Create foundation (13 entry forms, Jaanch → Save, save key, photos, Drafts) · 13–17 Guide Phase 2 Challan & Bill + stock · 18–22 Guide Phase 3 Payment · 23–27 Guide Phase 4 Wallet · 28–32 Guide Phase 5 P2 · 33–37 Guide Phase 6 Government · 38–43 Guide Phase 7 Contract (Labour contractor) + Work Programme · 44–48 Guide Phase 8 Salary · 49 Company / staff sign-up · 50 Play Store pack + launch hardening.
@@ -109,3 +111,6 @@ Roadmap after the owner Accepts Guide Phase 0 + 1 (each phase ≤ 25 pockets, wr
 
 ## Seed Data
 None. The app creates no data and ships no sample data. Testing uses only the owner-provided TEST companies ST7301 / WA2606 on the Preview test website (never Live, never a real company). Logins live in `/app/memory/test_credentials.md` (section "धर्म app — Preview test website"); no PIN / code is ever written into the app or the guide.
+
+
+Status (16 Dec 2026, clean pause): Phases 12–23 (reports 240 + 25 new/6 views; separation, rights, parity) DONE · 29–34 DONE (snapshot, offline suite 70/0, 98 unit tests, a11y, speed −34 % release size, security audit) · 37 (guide 5.1) + 38 (guide 5.2) DONE, independent 15/15 (iteration_13) · Website now on guide 5.3.0 → next: adapt (Phase 39 slot) · Owner decisions pending: FLAG_SECURE (S-3), sign-out ends website session (S-5, needs website logout).

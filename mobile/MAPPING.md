@@ -41,3 +41,65 @@ Code: `src/content.ts` → `STORIES`, `storyReports()`.
   - `parent_id`: the same master
 - Items: `category` (the name) is sent with the picked `category_id`, as the website's own rows keep both.
 - Party bank add form = the website's PartyBank model (banking_name, bank_name, account_no required; ifsc, branch, is_main).
+
+## Phase 37: guide 5.1.0 (the first 50 reports + दिखाओ)
+
+The catalog's `groups` now carry the 50 reports (+ their levels); each may list other views in `dikhao`. The app already builds every story, grid tile, other book and Bill / Payment tab from the catalog (`reportIndex`), so a mapped report that is not in the catalog is hidden silently (D-33), no fallback. Audit (`scripts/verify/mapping_audit.py`, ST7301 Owner, 5.1.0 recording):
+
+```
+targets 68, shown 45, hidden 23
+story wallet | register.roznamcha | not in the 50
+story p2 | register.p2-deals | not in the 50
+story labour | subcontract.cards | view of subcontract.report
+story salary | register.salary-payments | not in the 50
+story salary | salary-tds-pending | not in the 50
+story pc | pc.site-wise | not in the 50
+story pc | pc.officer-wise | not in the 50
+story pc | pc.summary | not in the 50
+story govt | tax-summary | not in the 50
+story govt | register.fd-bg | not in the 50
+story expenses | register.other-expenses | not in the 50
+story expenses | category-kharch | not in the 50
+story employees | employee-tracking | not in the 50
+story employees | employee-tracking.team | not in the 50
+story employees | employee-tracking.weekly | not in the 50
+story employees | employee-tracking.me | not in the 50
+story employees | employee-tracking.score | not in the 50
+story history | global-history | not in the 50
+story history | audit-trail | not in the 50
+story quick | reports-hub | not in the 50
+grid | loan-interest | not in the 50
+other books | loan-interest | not in the 50
+payment tab | outstanding.receivables | view of outstanding.payables
+```
+
+A target that is now a दिखाओ view (`subcontract.cards`, `outstanding.receivables`) is reached through its report's chooser. Stories left with no report disappear (Employees). Nothing in `content.ts` changed: the lists still name the old targets so they come back by themselves when the website sends them again.
+
+## Phase 38: guide 5.2.0 (75 reports + Naye reports + Important story)
+
+Same rule (D-40): a tile / story report shows only when its id is in this person's catalog. Re-run of `scripts/verify/mapping_audit.py` on the 5.2.0 recording (ST7301 Owner):
+
+```
+targets 68, shown 49, hidden 19
+story wallet | register.roznamcha | not in the catalog
+story p2 | register.p2-deals | not in the catalog
+story labour | subcontract.cards | view of subcontract.report
+story salary | register.salary-payments | view of salary.payment-status
+story pc | pc.site-wise | not in the catalog
+story pc | pc.officer-wise | not in the catalog
+story pc | pc.summary | not in the catalog
+story govt | register.fd-bg | not in the catalog
+story expenses | register.other-expenses | not in the catalog
+story expenses | category-kharch | not in the catalog
+story employees | employee-tracking | not in the catalog
+story employees | employee-tracking.team | not in the catalog
+story employees | employee-tracking.weekly | not in the catalog
+story employees | employee-tracking.me | not in the catalog
+story employees | employee-tracking.score | not in the catalog
+story history | global-history | not in the catalog
+story history | audit-trail | not in the catalog
+story quick | reports-hub | not in the catalog
+payment tab | outstanding.receivables | view of outstanding.payables
+```
+
+**Back under 5.2.0** (hidden under 5.1.0): `loan-interest` (Home grid tile + Other books), `salary-tds-pending` (Salary story), `tax-summary` (Government story). `register.salary-payments` is now a दिखाओ view of Salary Payment Status (reached through its chooser). New on Home: the "Naye reports" section and the Important story (2nd), both from `naye` only.

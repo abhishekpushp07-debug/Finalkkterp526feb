@@ -1,4 +1,4 @@
-import { ChevronRight, Lock } from "lucide-react-native";
+import { ChevronRight, Lock } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { show } from "@/src/format";

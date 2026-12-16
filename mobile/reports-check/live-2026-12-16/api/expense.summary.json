@@ -1,0 +1,68 @@
+{
+ "id": "expense.summary",
+ "phase": 14,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "PASS",
+  "R-5": "N/A",
+  "R-7": "PASS",
+  "R-8": "N/A"
+ },
+ "notes": {
+  "R-4": "9 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "6 next pages, 699 rows, repeated 0",
+  "R-5": "0 level asks",
+  "R-7": "/check 200: ok=True, lines 36"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "sites",
+   200,
+   null
+  ],
+  [
+   "categories",
+   200,
+   null
+  ],
+  [
+   "party",
+   200,
+   null
+  ],
+  [
+   "checked_status=checked",
+   200,
+   null
+  ],
+  [
+   "checked_status=unchecked",
+   200,
+   null
+  ],
+  [
+   "amount_min",
+   200,
+   null
+  ],
+  [
+   "amount_max",
+   200,
+   null
+  ],
+  [
+   "keyword",
+   200,
+   null
+  ]
+ ],
+ "seconds": 6
+}

@@ -1,0 +1,71 @@
+{
+ "storageAtHome": {
+  "session": {
+   "sign_in": "{\"code\":\"ST7301\",\"phone\":\"9111107301\"}"
+  },
+  "local": {},
+  "cookies": "",
+  "indexedDB": [],
+  "cacheStorage": []
+ },
+ "storageAfterUse": {
+  "session": {
+   "sign_in": "{\"code\":\"ST7301\",\"phone\":\"9111107301\"}"
+  },
+  "local": {
+   "theme": "\"light\""
+  },
+  "cookies": "",
+  "indexedDB": [],
+  "cacheStorage": []
+ },
+ "tokenInStorage": false,
+ "tokenInDom": false,
+ "coverWhileAway": true,
+ "shortAway": {
+  "cover": 0,
+  "home": true
+ },
+ "longAway": {
+  "darshan": true,
+  "home": 0,
+  "requestsWithTokenAfter": []
+ },
+ "after401": {
+  "darshan": true,
+  "requestsWithTokenAfter": [],
+  "storage": {
+   "session": {
+    "sign_in": "{\"code\":\"ST7301\",\"phone\":\"9111107301\"}"
+   },
+   "local": {
+    "theme": "\"light\""
+   },
+   "cookies": "",
+   "indexedDB": [],
+   "cacheStorage": []
+  }
+ },
+ "afterSignOut": {
+  "session": {},
+  "local": {
+   "theme": "\"light\""
+  },
+  "cookies": "",
+  "indexedDB": [],
+  "cacheStorage": []
+ },
+ "consoleLines": [
+  "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+ ],
+ "consoleLeaks": [],
+ "requests": {
+  "total": 17,
+  "withToken": 14,
+  "hosts": [
+   "/api/auth",
+   "/api/owner-app"
+  ]
+ },
+ "escaped": []
+}

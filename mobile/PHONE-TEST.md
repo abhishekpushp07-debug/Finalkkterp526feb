@@ -1,0 +1,46 @@
+# धर्म — Phone test (Android)
+
+APK install karne ke baad yeh list ek-ek karke chalaiye. Har line ke aage **OK** ya **Not OK** par ✔ lagaiye.
+Kuch galat lage to neeche "Screen recording kaise bhejein" dekhiye.
+
+Phone: ____________  Android version: ____  Date: ________
+
+## A. Shuru
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 1 | APK file par tap karke **install** kijiye (phone "unknown apps" ki permission maange to us baar ke liye de dijiye) | धर्म ka diya wala icon home screen par aa jata hai | ☐ | ☐ |
+| 2 | धर्म kholiye | 1–2 second me **Darshan** (shaant photo) dikhti hai; koi number ya naam nahi | ☐ | ☐ |
+| 3 | Photo par ungli **dabaye rakhiye** (lagbhag 2 second) | Neeche se halka **liquid** bharta hai, phir **Welcome** sheet khulti hai | ☐ | ☐ |
+| 4 | **Sign in**: apni asli company ka code, phone aur PIN (wahi jo **sitepe.app** par chalta hai) | **Home** khulta hai: aapka naam, company, stories, reports | ☐ | ☐ |
+
+## B. Naya look
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 5 | Profile (upar daaye gola) → **Light / Dark switch** dabaiye | Knob moti jaisa phisalta hai, suraj ↔ chaand badalta hai, poora app Dark / Light ho jata hai | ☐ | ☐ |
+| 6 | Neeche ke **tabs** (Home, Bill, Payment, Checking) ek-ek karke dabaiye | Kaanch ka gol **lens** phisal kar theek usi tab ke neeche rukta hai | ☐ | ☐ |
+| 7 | Beech ka **"+"** dabaiye | "+" thoda dabta hai, **Naya jodo** sheet khulti hai; bahar tap karne par band | ☐ | ☐ |
+| 8 | Home par list ko **neeche kheenchiye** (pull) | Upar ek chamakti **dori** jhukti hai aur chhodne par wapas jhatke se seedhi hoti hai; data dobara aata hai | ☐ | ☐ |
+| 9 | App band karke dobara kholiye, photo dabaye rakhiye | Darshan **liquid** dobara bharta hai, phir **PIN** keypad | ☐ | ☐ |
+| 10 | Kaanch (blur) aur chalna dekhiye: scroll, tabs, sheets | Sab saaf aur **smooth**; atakna ya jhatke nahi | ☐ | ☐ |
+
+## C. Phone ki cheezein
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 11 | Har screen par phone ka **Back** button (ya Back gesture): report, book, Checking entry, sheet, Settings | Ek kadam peeche jata hai; khuli sheet pehle band hoti hai; Home par Back = app band | ☐ | ☐ |
+| 12 | **Recent apps** (chaukor button / upar swipe) kholiye | धर्म ki jagah **Darshan** dikhti hai, koi number nahi | ☐ | ☐ |
+| 13 | Koi report kholiye → **PDF** aur **Excel** share kijiye (WhatsApp ya Gmail) | Share box khulta hai, file theek jaati hai aur khulti hai | ☐ | ☐ |
+| 14 | App ko **2 minute se zyada** chhod dijiye (doosra app kholiye), phir wapas aaiye | Darshan dikhti hai; photo dabane par **PIN** maangta hai | ☐ | ☐ |
+| 15 | Settings → **Sign out** → Yes | Darshan par wapas; photo dabane par **Welcome** sheet aati hai aur poora sign in (code, phone, PIN) dobara chahiye | ☐ | ☐ |
+| 16 | Phone ki Settings → Accessibility → **Remove animations** ON kijiye, app kholiye | Lens, switch, liquid sab **bina animation** turant badalte hain; sab kaam karta hai. (Test ke baad OFF kar dijiye) | ☐ | ☐ |
+
+## Screen recording kaise bhejein (agar kuch Not OK ho)
+
+1. Upar se do baar neeche swipe kijiye → **Screen record** tile dabaiye (na dikhe to ✏️ edit dabakar tile jodiye).
+2. Recording shuru karke wahi kaam dobara kijiye jo galat hua.
+3. Upar se swipe karke recording **stop** kijiye. Video **Photos / Gallery** me milega.
+4. WhatsApp par bhejiye, saath me **line number** (jaise "11 Not OK") aur ek line me kya galat dikha.
+
+Shukriya!

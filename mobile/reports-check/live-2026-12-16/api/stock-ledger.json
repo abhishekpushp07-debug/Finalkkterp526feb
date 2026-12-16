@@ -1,0 +1,69 @@
+{
+ "id": "stock-ledger",
+ "phase": 14,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "PASS",
+  "R-5": "PASS",
+  "R-7": "PASS",
+  "R-8": "PASS"
+ },
+ "notes": {
+  "R-4": "9 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "5 next pages, 677 rows, repeated 0",
+  "R-5": "3 level asks",
+  "R-7": "/check 200: ok=True, lines 20",
+  "R-8": "[('excel', 200, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 31797), ('pdf', 200, 'application/pdf', 88649)]"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "items",
+   200,
+   null
+  ],
+  [
+   "sites",
+   200,
+   null
+  ],
+  [
+   "type=grn_receive",
+   200,
+   null
+  ],
+  [
+   "type=bill_receive",
+   200,
+   null
+  ],
+  [
+   "type=consumption",
+   200,
+   null
+  ],
+  [
+   "type=issue",
+   200,
+   null
+  ],
+  [
+   "type=transfer_in",
+   200,
+   null
+  ],
+  [
+   "type=transfer_out",
+   200,
+   null
+  ]
+ ],
+ "seconds": 5
+}

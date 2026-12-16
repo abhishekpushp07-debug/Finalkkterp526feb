@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Flag, ShieldCheck } from "lucide-react-native";
+import { Flag, ShieldCheck } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { lookOf } from "@/src/checking/look";

@@ -257,3 +257,389 @@ Material built once in `src/ui/glass/` — `Silk.tsx` (M-5 per-tab silk + veil, 
 | 21 | Perf / size / low-end | — | Home scroll 60.2 fps, tab switch 107.9, "+" 162.3, story swipe 52.2 (web perf); release JS 5,544,106 → 5,552,600 (+8.5 KB incl. Phase 11 fixes), assets +49.9 KB → +58 KB total (≤ 1.5 MB); Android 9–11 lens without refraction copy |
 | 22 | Before / after 12 screens + Settings toggle, Light + Dark | `look/v2/` (index.md) | DONE |
 | 23 | Regression Phase 1–10 + Phase 11 fixes | — | see testing report |
+| 24 | Contrast tokens (muted text, badge) | `src/theme.ts` (muted L #5F7887→#4F6878, D #8AA3B2→#9BB3C1; new badge #C2185B / onBadge #FFFFFF), `src/ui/BottomBar.tsx` + `src/filters/FilterPill.tsx` (badges read tokens) | DONE: muted Light 5.03–5.64:1, Dark 5.34–8.69:1 over panes on every silk (worst 1% pixel + mean, veil + pane); Checking tab badge and Filters pill badge white on #C2185B 5.87:1 (were 3.08 Light) |
+
+---
+
+## Phase 26 — Sign in like the website, PART 1 (pockets 1–8)
+
+Spec: `/app/memory/product/phase26/requirement.md` (D-15…D-23, REQ-250…263). Built only from the Phase 27 material (Sheet/GlassBar, `Pane`, `Segmented` track + travelling lens, `LiquidFill` pill, `Press` rose glow). Shots: `look/v2/phase26/`.
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| 1 | Brand file: name, darshan on, release server https://sitepe.app, signUpVisible, welcome words, icon set; door's Live base, Home wordmark and Welcome words read it | `src/brand.ts`, `src/door.ts` (`LIVE_BASE` = brand server + `/api/owner-app/v1`, same value), `app/(shell)/(tabs)/home.tsx`, `app/index.tsx`, `scripts/release_check.sh` (greps server + path) | DONE |
+| 2 | Auth client: login / signupCompany / signupEmployee → `<host>/api/auth/*` (host = pipeline base minus `/api/owner-app/v1`); website lines read like its own `authErrorMessage`; token in memory only → door session Bearer | `src/auth/client.ts`, `src/door.ts` (`HOST`) | DONE (bodies = auth.py field names; Bearer checked) |
+| 3 | Welcome sheet: frosted Sheet over Darshan (photo clear above), Segmented liquid tabs Sign in · New company · Join company, faint rose rim/glow on the form pane, "I have a link code" row | `src/auth/Welcome.tsx`, `src/auth/Field.tsx` | DONE: Light / Dark / 360×640 / reduce-motion shots |
+| 4 | Sign in form: code (6, auto-uppercase), phone (10), PIN (4, hidden), glossy pill (silent until complete); website line as given; 451 → Darshan | `src/auth/SignInForm.tsx` | DONE (401 / 403 / 429 / 503 / pin_step lines intercepted) |
+| 5 | New company form + "Your company code: XX1234" card with copy → Open Home | `src/auth/NewCompanyForm.tsx` (expo-clipboard) | DONE (intercepted; no real company made in PART 1) |
+| 6 | Join company form → "Request sent — the Owner approves it on the website" → back to Darshan | `src/auth/JoinForm.tsx` | DONE (intercepted; no real join request in PART 1) |
+| 7 | Remember sign-in (code + phone only; SecureStore / web sessionStorage); quick PIN keypad = 4th digit → website login, refusal silent | `src/keystore.ts`, `src/keystore.web.ts`, `src/Keypad.tsx` (`signIn` prop), `app/index.tsx` (D-15 door order) | DONE (storage audit: only `sign_in` {code, phone}; no PIN / token) |
+| 8 | "I have a link code" → the existing 8-digit link keypad, unchanged | `app/index.tsx`, `src/auth/Welcome.tsx` | DONE (link → open → Home, intercepted; live pending, see below) |
+
+Live check of pocket 4/7 and the link-code path: the old preview answered `404 page not found` on every `/api` path during the first run; the website moved to the new preview test website `https://construction-books-5--6d50sbnr.preview.emergentagent.com` (`.env` EXPO_PUBLIC_API_BASE, `scripts/verify/core.py`, `.emergent/scripts/checks/*.mjs` hosts switched; release bundle: only https://sitepe.app, neither preview host).
+
+### PART 1 live results (new preview, 2026-12-14)
+
+| Journey | Result |
+|---|---|
+| JRN-260 fresh hold → Welcome sheet (3 tabs + link-code row) | PASS live |
+| JRN-261 Sign in ST7301 Owner on the sheet | PASS live: Home "Step1 Owner · Step One Test Co", 7 tiles, 26 stories, Checking 4,455 (same as the link-code Home); storage = `sign_in` {code, phone} only, no PIN / token |
+| JRN-262 cold start → hold → quick keypad → PIN | PASS live: keypad (no sheet), Home |
+| JRN-263 wrong quick PIN (login intercepted 401) | PASS: nothing visible, keypad stays |
+| JRN-269 "I have a link code" → minted code → PIN → Home, then unlink | PASS live: /phone/link 200, /phone/open 200, Home; Settings shows Unlink; Unlink → /phone/unlink 200 → Darshan |
+| Link-code regression: device key kept → cold start → hold → old PIN keypad → Home | PASS live. Note: the saved `.emergent/scripts/checks` that seed an old-preview `device_key` or expect a fresh hold to open the keypad need their setup updated (fresh hold now opens the Welcome sheet, D-15; old device keys are not on the new website) — hosts only were changed, as asked |
+
+## Phase 26 — PART 2 (pockets 9–18)
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| 9 | Session rules for website tokens: 401 → Darshan (code + phone kept), 451 → Darshan, > 2 min away → Darshan + quick PIN, cold start → Darshan; `/alive` kept (pipeline answers 200 for a website token) | `src/door.ts` (Session `code`), `app/_layout.tsx` / `app/(shell)/_layout.tsx` unchanged | DONE: 451 / 401 intercepted on a live signed-in session → Darshan, quick PIN live → Home again; 1 min away = Home, 3 min away = Darshan → quick keypad → Home |
+| 10 | Settings: signed-in phone = "Sign out" (confirm No / Yes) → forget code + phone, memory wiped, Darshan; link-code phone keeps "Unlink"; "Company code ST7301" under the person | `app/(shell)/profile.tsx`, `src/auth/client.ts` | DONE live (shots `settings_signout_{light,dark}.jpeg`, `settings_signout_confirm_light.jpeg`) |
+| 11 | Switch account: Sign out → hold → Welcome sheet | — | DONE live (a phone that also keeps an old device key opens the old keypad, by D-15) |
+| 12 | Rate / lock lines only on the visible sheet; quick PIN silent | `src/auth/*`, `src/Keypad.tsx` | DONE (intercepted 429 "Wrong PIN 5 times…": sheet shows it, quick keypad shows nothing) |
+| 13 | Keyboard-safe (KeyboardAwareScrollView in the sheet), 360×640, Light / Dark, reduce-motion | `src/auth/Welcome.tsx` | DONE on web (real keyboard = human check on a phone) |
+| 14 | Privacy re-audit | — | DONE: session/local storage = `sign_in` {code, phone} + `theme`; IndexedDB empty; no token (eyJ) / PIN in storage, cookies or console; no app logging of inputs |
+| 15 | Release: auth + pipeline base https://sitepe.app; preview host only in dev | `scripts/release_check.sh` | DONE: OK Live base present, both preview hosts absent |
+| 16 | Regression on the link-code path | — | DONE live (link, open, old keypad, Settings Unlink); saved check scripts: see note above |
+| 17 | Live test on the new preview | — | DONE: Owner / Supervisor / Checker sign in (JRN-268: Owner 7 tiles + Books + Checking; Supervisor only All reports, 2 stories, no Checking strip — pipeline refuses him `workflow.checking.view`; Checker All reports, 12 stories, Checking 4,454); new company "TEST APP Co 1955" → code TE3200 card + copy → Home (Checking 0) → same code + phone + PIN signs in on the website API and /version; join "TEST APP Join 1955" into ST7301 → "Request sent", pending in /api/users/pending, app sign-in shows "Your account is pending approval by admin", then rejected by the Owner (website now answers "Your account has been rejected"); JRN-270 451 / 401 intercepted |
+| 18 | W-26 in `/app/memory/product/pending.md` (in-app account deletion request before public listing) | `/app/memory/product/pending.md` | DONE |
+
+Phones linked at the end: `GET /api/owner-app-links` → `phones: []`.
+
+---
+
+## Phase 28 — Flux, PART 1 (pockets 1–9)
+
+Spec: `/app/memory/product/phase28/requirement.md` (D-24…D-29). Technique: react-native-svg + Reanimated (UI thread), Phase 27 image-copy magnify; no new native library. Shots: `look/v3/` (before: `look/v2/after/`). Bundle: JS 5,556,552 → 5,590,801 bytes (+34.2 KB), no new assets (budget ≤ 1.0 MB).
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| 1 | Iridescent rim primitive: layered SVG linear gradients on a stroke (amber → #96E0FF → #A570F0 → #F075FF → amber), white top-left sheen, a hot spot that travels with a shared value (two nested windows over a brighter copy), Light (deeper hues) / Dark tuning, `soft` for panes | `src/ui/flux/Iris.tsx` | DONE |
+| 2 | Pearl knob: milky radial #F4F2FA → lilac edge, inner glow, specular, iridescent edge ring, shadow | `src/ui/flux/Pearl.tsx` | DONE |
+| 3 | Lens v2: `iris` rim on the lens; oversize lens (taller than its track, `round` circle option); icon magnify 1.15× on the selected bar icon; silk image-copy magnify kept | `src/ui/glass/Lens.tsx`, `src/ui/Bubble.tsx` (`SlidingBubble`) | DONE |
+| 4 | Liquid Switch: clear capsule + hair-thin iris rim brightest at the knob, glow halo following it, pearl knob, droplet stretch + one overshoot (LIQUID spring), sun ↔ moon morph inside the pearl; same props / behaviour / testIDs | `src/ui/Toggle.tsx` | DONE: shots `settings_toggle_off_light.jpeg`, `settings_toggle_on_dark.jpeg`; web 60–61 fps |
+| 5 | Lens Tabs on the bottom bar: oversize round lens bulging 8 px above the bar, per-tab tint, iris rim, icon magnify; Checking badge (badge/onBadge) and all testIDs kept | `src/ui/BottomBar.tsx` | DONE: `bar_{home,bill,payment,checking}_{light,dark}.jpeg`; tab travel 45–60 fps on web (includes the screen mount) |
+| 6 | Lens Tabs on every segmented control (Checking, Bill, Books, Welcome): track iris rim, oversize lens 48 px on a 42 px track (bulges 3 px above + below), chip-row lens 42 px | `src/ui/Bubble.tsx` | DONE: `segmented_checking_{light,dark}.jpeg`; 60 fps |
+| 7 | "+" bubble: pearl-clear lens (radial pearl body, clear lens), full iris rim, liquid squish on press-in / spring back; same sheet, testID, labels | `src/ui/PlusBubble.tsx`, `src/ui/Press.tsx` (optional onPressIn / onPressOut pass-through) | DONE: `plus_pressed_{light,dark}.jpeg` |
+| 8 | Elastic string pull: iridescent string between pearl anchors under the header, bends under a glass droplet, snaps back with one overshoot; Home (follows the overscroll where the platform reports it, rests bent while the re-read is out) and Checking (dips + snaps when a pull refreshes). RefreshControl, trigger distance and request unchanged | `src/ui/flux/ElasticString.tsx`, `src/ui/Frame.tsx` (lint count unchanged: 1 known), `app/(shell)/(tabs)/checking.tsx` | DONE: `pull_midway_{light,dark}.jpeg`, `pull_checking_{light,dark}.jpeg`, `pull_snapback_overshoot_*.jpeg` (web has no pull gesture: a `__DEV__`-only hook sets a pull for the shots); 60 fps |
+| 9 | Darshan hold liquid (D-25): nothing before 300 ms; glass basin at the bottom of the frame with iris rim, liquid rising with a wavy glowing surface (static wave moved by transforms, UI thread), a pearl droplet running once around the rim, early release drains, soft ripple at 2 s, then the same door; no icon, no text; reduce-motion = nothing until 2 s, no wave / orbit; Android 9–11 = flat surface | `src/ui/flux/HoldLiquid.tsx`, `app/index.tsx` | DONE: `darshan_hold_{0ms,200ms,800ms,1800ms,2s_ripple}_{light,dark}.jpeg`, `darshan_release_early_*.jpeg`; 60 fps |
+
+Open: on Android the native RefreshControl does not report the pull distance, so the string there appears from the moment the pull counts (not live during the drag); iOS follows the finger. The 2 s ripple is very soft (the sheet / keypad covers it at once). The flat "Flux Dark" ground (#05060A) is a later pocket (13); Dark shots still show the Phase 27 silk.
+
+### Phase 28 — PART 2 (review + pockets 10–21)
+
+Preview test website down (404) for the whole of PART 2: screens use the guide's sample answers routed test-side (writes blocked), see `look/v3/index.md`.
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| R | CTO review of PART 1: switch 64×36 / knob 30, rim 1.8 dp, knob-side halo (10 dp, ~30 %), pearl specular dot + edge ring, Light rims deeper with a dark under-edge; bar lens rim 1.8 + strong specular arc + chromatic halo; "+" rim 2.2 + halo; hold basin = bottom 18 % strip, ~60 % translucent liquid, glow surface 2.4 + 10 dp glow, droplet 16 dp with glow; string 2 dp + glow, droplet 22 dp + specular dot | `src/ui/flux/{Iris,Pearl,HoldLiquid,ElasticString}.tsx`, `src/ui/Toggle.tsx`, `src/ui/glass/Lens.tsx`, `src/ui/Bubble.tsx`, `src/ui/PlusBubble.tsx` | DONE (`look/v3/compare/*`) |
+| 10 | Chips: selected = small lens with iris rim (oversize lens); others clear pane chips (paneFill + rim) | `src/ui/Bubble.tsx` | DONE (Checking type row, Books chips; filter-list choice rows untouched) |
+| 11 | Pills: every LiquidFill pill (Sign in, Apply, Save, Check, Prepare, Prepare again, Open book, Try again) gets the iris rim; squish on press for Sign in, Apply, Save, Prepare, Prepare again; Reject / Sign out stay rose | `src/ui/Liquid.tsx`, `src/ui/Press.tsx` (`squish`), `src/auth/Field.tsx`, `src/filters/FilterPanel.tsx`, `app/(shell)/master/[key]/form.tsx`, `app/(shell)/book/make.tsx`, `app/(shell)/book/[id]/index.tsx` | DONE (Check is a plain Pressable in DecisionBar: rim yes, squish not added) |
+| 12 | Sheets: hairline iridescent top edge; form panes a very faint rim; list / register / Checking cards untouched (REQ-311) | `src/ui/Sheet.tsx`, `src/ui/flux/Iris.tsx` (`IrisEdge`), `src/auth/Field.tsx` | DONE |
+| 13 | Flux Dark: ground #05060A (`surface`), the tab's own silk at 12 % + a near-black veil (measured ground ≈ rgb 18,21,29), rims glow; dark silk images no longer bundled; text tokens on the ground / panes ≥ 5.9:1 (muted 6.07, roseInk 6.74, onSurface 11.86) | `src/theme.ts`, `src/ui/glass/Silk.tsx`, `src/ui/glass/Lens.tsx` (copy follows the faint ground) | DONE |
+| 14 | Light tuning: deeper rim hues at 0.92, dark under-edge, pearl specular | `src/ui/flux/Iris.tsx`, `src/ui/flux/Pearl.tsx` | DONE |
+| 15 | Reduce-motion pass: switch jumps (useLiquid.still), magnify jumps, "+" / pill squish off, string no spring, hold: nothing until 2 s, no wave / orbit | flux pieces | DONE (Part 1 check: basin opacity 0 at 1 s, Welcome at 2 s) |
+| 16 | Low-end (Android 9–11, `REFRACT` false): no magnify copy (Lens), flat liquid surface (HoldLiquid) | `src/ui/glass/Lens.tsx`, `src/ui/flux/HoldLiquid.tsx` | DONE in code (device check = human) |
+| 17 | D-29a: company code placeholder "AB1234" (Sign in + Join) | `src/auth/SignInForm.tsx`, `src/auth/JoinForm.tsx` | DONE |
+| 18 | D-29b: 429 → website `detail` when present, else "Too many attempts. Please wait before trying again." | `src/auth/client.ts` (already so) | DONE (intercepted both) |
+| 19 | Performance (web, 3 runs each, Light + Dark): switch 60/60/60; pull 60/60/60 + snap 60/60/60; hold 60/60/60; tab travel 36–61 (median ≈ 50; includes mounting the next screen). Release: JS +35.5 KB vs Phase 27, assets −19.7 KB (dark silks dropped) → net ≈ +15.9 KB | — | DONE |
+| 20 | Before / after: 12 screens Light + Dark + toggle, "+", pull, Darshan hold; `look/v3/compare/` side by side with f_05; `look/v3/index.md` | `look/v3/` | DONE (sample answers) |
+| 21 | Regression of the saved checks | — | 71 of 72 need the website (they sign in) → not run (website 404). `p26-fresh-hold-welcome-sheet` (no server) replayed: PASS |
+
+### Phase 28 — fix round (independent check)
+
+| # | Fix | Files | State |
+|---|---|---|---|
+| F-28a | Light contrast (tokens only; Dark untouched): tone teal #13857A → #0A6A61, tone rose #C2415B → #AD304B, muted #4F6878 → #465E6E. Measured against the brightest pixel behind the text in screenshots: Checking card type label 4.00 → 5.74, register amounts 4.32 → 6.21, Settings "Sign out" 4.95 → 6.30, Home Checking summary line 4.91 → 5.70 (rendered text pixels 5.70 / 6.30) | `src/theme.ts` | DONE (`look/v3/fixes/`) |
+| F-28b | Plus sheet close: Escape on the web now closes every Sheet (document keydown), like Android Back and a scrim tap | `src/ui/Sheet.tsx` | DONE: live replay of `p27-plus-bubble-sheet` (Escape closes, Bill visible) and the scrim step of `settings-dark-theme-persists` (195,80 → closed); sample run: Escape, scrim (195,60), (195,80) all close |
+| F-28c | No `transformOrigin` style any more: Sheet grows from its bottom centre and the wordmark shrinks from its left edge by translate compensation (same look) | `src/ui/Sheet.tsx`, `src/ui/Frame.tsx` (lint count unchanged: 1 known) | DONE: no transform-origin warning anywhere, Finance book Prepare clear (`fixes/finance-book-dark.png`) |
+| F-28d | Bottom-bar lens: the lens spring kept wobbling ±40 px for ~2 s on the web, so mid-wobble readings were off; it now travels on a fixed 420 ms ease-out-back curve (one small overshoot) and ends exactly on the tab; `testID="tab-lens"` added | `src/ui/Bubble.tsx`, `src/ui/BottomBar.tsx` | DONE: 390 and 360 wide, every tab, fast round, Back, theme switch → lens centre within 0.8 px of the tab centre at ~0.5 s |
+| F-28e | The "unique key" warning on the Finance book screen came only from the trimmed sample answers (their chapter list ends in a "… 11 more" placeholder with no key); on the website's real answers every Maker list is already keyed by `key` and no key warning appears. What broke `p56-light-dark-shots`: on a book chapter, the donut's `<G rotation origin>` made react-native-svg web emit an invalid `transform-origin` DOM prop; that warning's toast stayed and covered Prepare in the Dark pass. Now `transform="rotate(-90 64 64)"` (same picture) | `src/report/Charts.tsx` | DONE: live walk (Light + Dark: Home, Finance book, Prepare→progress, monthly outline, Dues chapter, Bill register, Checking, Settings): 0 React warnings, 0 console errors (only Metro's own "Disconnected from Metro" dev socket message once); `fixes/f28e-*.png` |
+| F-28f | Light amber (tone gold, the Bills Register "Unchecked" figure): #9A6A12 → #895E10 (hue 38.8° → 38.7°, only darker; Dark untouched). Brightest pixel behind it: register figure 4.63 → 5.61 (pure white 4.73 → 5.72); same token elsewhere: Checking card type label (Expense / Roznamcha / Loan) 4.40 → 5.32 over its brightest pixel, 4.04 → 4.86 over its darkest; ToneBubble icons (Labour, Quick & Full, Real Stock, masters) on their own pastel ≥ 4.3 | `src/theme.ts` | DONE: `fixes/f28f-{register,checking,home}-light.png` (sample answers) |
+| F-28g | Light green (tone green: Checking "Payment" / "Other Income" type labels, Footer "checked" line, Report check title, green report figures, party / site master icons): #1B7F4B → #187243 (hue 148.8° → 148.7°, only darker; Dark untouched). Checking "Payment" label: over its card's brightest pixel 4.62 → 5.45 (darkest pixel 4.22 → 4.98); the offline check's mean-of-box reading was 4.37–4.39. Register "Payable now" figure 4.89 → 5.80; pure white 5.02 → 5.95; ToneBubble icon on its own pastel ≥ 4.45 | `src/theme.ts` | DONE: `fixes/f28g-{checking,register,home}-light.png` (sample answers, no website, saved checks not run) |
+Phones: `GET /api/owner-app-links` listed 1 phone (linked 21:27 by another session) → unlinked → `phones: []`.
+
+## Offline batch (preview test website down; sample / recorded answers only)
+
+| # | Pocket | Files | State |
+|---|---|---|---|
+| O-1 | "Functions are not valid as a React child" toast: **test sample only**. The guide's `samples/register.bills.json` is cut short (`blocks[1].items[6] = "... 5 more"`). `TileCard` (`src/report/Tiles.tsx`) got that string as a tile, and `tile.sub` on a string is `String.prototype.sub` (a function, truthy), rendered as `{tile.sub}`; React printed `<%s>{%s}</%s> … sub`, and the toast stayed into the Checking shot. A real answer cannot carry it: JSON has no functions, and the recorded live Bills Register answer has 11 tile objects and no placeholder (the F-28e live walk of the register: 0 errors). Fix = the test: `scripts/offline-checks/samples.mjs` (and the scratch sample helper) drop `"... N more"` strings; rerun: 0 console errors, no toast (`look/v3/fixes/f28f-register-light.png` retaken) | `scripts/offline-checks/samples.mjs` (test-side) | DONE |
+| O-2 | The 8 React-compiler lint errors: **all advisory, none fixed** (no app file changed): see the list below | — | DONE (8 left, justified) |
+| O-3 | Store / privacy docs for Phase 26 + 28: accounts (sign in, new company, join company); kept on the phone = company code + phone in the keystore (+ a link-code phone's device key, the theme), never the PIN or token; Data safety = Name + Phone number, sent to the website, not shared, encrypted in transit, account creation yes; deletion **pending W-26, needed before public listing**; 46 new app-made words (Welcome sheet, forms, Sign out) in WORDS.md | `STORE.md`, `HANDOVER.md`, `WORDS.md` | DONE |
+| O-4 | `PHONE-TEST.md`: 16 numbered Hinglish steps with "kya dikhna chahiye" and OK / Not OK boxes + how to send a screen recording | `PHONE-TEST.md` | DONE |
+| O-5 | Release readiness (no build, no publish): see below | — | DONE |
+| O-6 | Offline regression of the saved checks: 81 checks, **42 PASS**, 30 fail on sample data, 9 need the website (list below). Runner: `node scripts/offline-checks/run.mjs [names]` | `scripts/offline-checks/run.mjs`, `samples.mjs`, `recorded/` | DONE |
+
+### O-2: the 8 lint errors (React-compiler rules)
+- `app/(shell)/master/[key]/form.tsx:112` and `:118` (react-hooks/immutability, `held.stale = true`): advisory. This sets a module-level flag (`src/masters/held.ts`) in the async save handler after the answer arrives, never during render; the list reads it in its focus effect.
+- `app/(shell)/master/[key]/index.tsx:79` (set-state-in-effect, `setGot(busy)`): advisory. It marks the list busy just before its read starts: one extra render, no stale value (the answer is applied behind the `live` guard).
+- `app/(shell)/master/[key]/index.tsx:98` ×3 (preserve-manual-memoization, the `useFocusEffect` callback): advisory. The compiler skips memoising because the callback reads the module-level `held`; it uses only stable setters, so `[]` is right and there is no stale closure.
+- `src/checking/EntrySheet.tsx:45` (set-state-in-effect, `void open()`): advisory. `open()` is async, so its setState runs after the `/open` answer, not synchronously. `open` is stable (its deps are module, id, session and the stable `start` from `useCountdown`), so it runs once per sheet.
+- `src/ui/Frame.tsx:79` (set-state-in-effect, `if (!busy) setPulled(false)`): advisory. It resets the pull state when the re-read ends (one extra render). Rewriting it as derived state could change the tested pull / snap timing, so it is not surely behaviour-neutral and is left.
+- Related saved checks (baseline, no code changed): Frame pull `p28-elastic-pull` PASS in 2 of 4 offline runs (see O-6, timing flake); masters `p8-unit-only-name-rose-rims` PASS; the masters 409 / resend checks and the decision-ring checks need the website's rows / a decidable entry (O-6).
+
+### Release readiness
+- `scripts/release_check.sh`: exit 0, "OK Live base present" (`https://sitepe.app` + `/api/owner-app/v1`), "OK preview host absent"; JS 5.4 MB, assets 5.3 MB (export only, no build).
+- `app.json`: version **1.0.0**, Android `versionCode` **1**, package **`com.dharm.darshan`**, `allowBackup: false` in place (`android.allowBackup`). The `ios.bundleIdentifier` is still the template's `com.emergent.dharmapp.hg0xd8` (Android-only release; change it before any iOS build).
+- Icons: `icon.png` 1024², `adaptive-icon.png` 1024² on `#E3F6F7`, `monochrome-icon.png` 1024² (diya alpha inside 334–728 px, within the safe zone). Notes: the adaptive foreground is opaque, with a slightly lighter inner square whose edges (162 / 862 px) sit just outside the 66 % safe zone; on square / squircle masks a faint edge may show, so look at it on the phone (PHONE-TEST 1). The splash is **400 px drawn at 200 dp = 2×**, so on 3× / 4× phones it is upscaled and may look soft; an 800 px splash would be crisp (not changed: look only, and nothing was asked).
+- Permissions (merged from the libraries): **INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE** only. Blocked in `app.json`: CAMERA, RECORD_AUDIO, ACCESS_FINE / COARSE_LOCATION, READ_CONTACTS, SYSTEM_ALERT_WINDOW, VIBRATE, READ / WRITE_EXTERNAL_STORAGE (those last two come from expo-file-system / expo-image and are removed).
+- Not built, not published.
+
+### O-6: offline regression (sample + recorded answers; nothing sent anywhere)
+- **PASS (42):** books-bar-plus-profile, darshan-hidden-keypad, door-503-offline-lines, door-alive-451-hosts, home-header-stories-grid, p23-bill-tab-paging-recent-files, p23-drilldown-breadcrumb-back, p23-register-row-entry-read-only, p26-fresh-hold-welcome-sheet, p26-new-company-ui-and-te3200, p26-refusals-401-429, p26-signin-quickpin-signout, p27-bottombar-lens-silk-tabs, p27-phase11-fixes-fdbg-scroll-wrap, p27-plus-bubble-sheet, p27-readability-light-dark, p27-reduce-motion-tabs-toggle, p27-segmented-chips-toggles-apply, p27-settings-theme-toggle-morph, p28-darshan-hold-liquid, p28-fixes-placeholder-429, p28-lens-centre-on-tab, p28-lens-tabs-plus, p28-liquid-switch-apply, p28-reduce-motion, p28-sheets-close-escape-scrim, p4-choice-flag-chip-jump, p4-parity-reports-1-5, p4-parity-reports-6-10, p4-parity-reports-11-15, p5-all-reports-search, p5-rings-reset-after-darshan, p5-story-viewer, p56-light-dark-shots, p6-book-maker-estimate, p6-custom-compare-blocks, p6-monthly-pages-404, p6-other-books-render, p6-prepare-429-and-again, p7-checker-no-master-rights, p8-unit-only-name-rose-rims, settings-dark-theme-persists.
+- **Need the live website: they call it directly (9), not run:** door-open-errors-and-away, link-and-open-pin, p26-linkcode-path-session-rules, p27-darshan-glass-keypad-link, p7-item-409-then-status-fresh, p7-item-add-resend-change-409-band, p8-keypad-link-privacy-fontscale, settings-unlink-no-yes, website-unlink-returns-darshan.
+- **Need the website's own data (28), fail on samples:**
+  - specific live rows / entries / ids: p23-checking-decision-intercepts-offline-photos, p23-checking-ring-check-flag-own, p23-dark-theme-shots, p8-smoke-checking-filter-404 (a decidable non-own entry), p4-checking-filters-owner-checker, p4-company-panel-multi-sites, p4-dark-filter-shots, p4-memory-cleared-after-away (site id), p4-party-dues-reset-concurrent-choices, p23-payment-bankbook-gate-paging (lists), p6-subcontract-file-block, p23-home-company-report, p23-report-check-errors-unknown-block (report answers), p7-dark-confirm-shot, p7-item-band-chalu, p7-masters-home-items-list, p7-offline-451-dark-shots, p7-party-bank-account-add, p7-plus-unit-add-nostatus-delete, p8-409-back-fresh-stamp (master rows);
+  - paging cursors (the samples are one page): p23-checking-list-switch-chips-paging, p23-global-history-cursor-paging;
+  - the website's own refusals / jobs: p4-dates-400-and-drill-params, p6-prepare-outline-chapter-files, p26-join-intercepted-pending-rejected;
+  - role answers (supervisor / checker): p23-supervisor-only-his-reports, p26-roles-via-sheet, p56-supervisor-stories-no-books.
+- **App findings (2), not fixed here (no pocket):**
+  - `p28-chips-calm-contrast`: in Light, the Checking card type label **"Payment"** (tone green `#1B7F4B`) measures **4.37–4.39:1** over its card (< 4.5). Suggested next pocket F-28g: deepen the Light green tone like F-28a / F-28f.
+  - `p28-elastic-pull`: the "idle" probe on Checking sometimes catches the string still fading (opacity 0.045 → over 0.05) right after the dev pull hook ran on Home; PASS in 2 of 4 runs. Web dev hook only, a timing flake, not a phone behaviour.
+- **Side effect, repaired where possible:** the first offline runs let the checks save their screenshots to `/app/e1_test_reports/` as they do live, so 59 real-data shots were overwritten with sample-data ones. 43 tracked files were restored from git (`git checkout HEAD`). The 16 untracked `phase28_shots/*.png` (from the Dec 14 independent check, including `light-register.png`) cannot be restored: re-take them on the next live run. The runner now sends every check screenshot to `/tmp/offline-shots/` (checked: 0 files written under `e1_test_reports`).
+
+## Phase 12 — report-by-report verification, part 2 of 10 (24 reports)
+
+| # | Item | State |
+|---|---|---|
+| 1–24 | All 24 reports run on the preview test website (ST7301): **0 FAIL**. Every R-line is PASS or N/A with a reason; **26,121 values compared, 0 differ**. Rows in `REPORTS-CHECK.md` → Phase 12, screenshots in `reports-check/<id>.png` | DONE |
+| 25 | Wrap-up: no app bug found, so no F-12 fixes; no website finding (every `/check` line OK, so `pending.md` is unchanged); R-9 Supervisor: none of the 24 in his catalog (forced 403 + the app line). R-9 Checker: 3 in his catalog (lender-statements, lender-statements.loan, salary-tds-pending → drawn), 21 not (403 + the line) | DONE |
+
+Harness changes (test-side only, `scripts/verify/`):
+- `core.py`: signs in like the app (a remembered sign-in, Darshan hold, the quick PIN; credentials read at run time), so no phone link. Direct reads now go through curl (Cloudflare 1010 refuses urllib). Signs out at the end of each role.
+- `harness.py`:
+  - "more" groups now carry report objects, not ids (Phase 11 shape), so the All-reports "more" lines are found again.
+  - A file block's `about` is read from its own `-about` testID.
+  - The story page gets 2.5 s to slide in before a card is tapped.
+  - A required value kept from the first place counts as opening the report.
+  - A level with no parent row can be opened directly (`VERIFY_DIRECT`, R-1 N/A).
+  - A fresh report screen is used for a direct level.
+  - REPORTS-CHECK.md rows are written after every report.
+- Data notes:
+  - **Cash Day Book:** the default day (16 Dec) has no cash entries, so the site level was opened from Cash Day Book with 01–15 Dec.
+  - **PC reports:** ST7301 has no PC entries at all, so they compare their empty answers, and `pc.group` was opened directly with kind=site-wise + a site.
+  - **Subcontractor:** its statement PDF file block was tapped in the app and downloaded (R-8 PASS).
+- Phones: `GET /api/owner-app-links` → `phones: []`; Owner, Supervisor and Checker signed out. No writes (every non-GET is answered by the harness; blocked writes: none asked).
+
+## Phase 29 — Website snapshot (offline copy of the preview's READ answers)
+
+| Item | State |
+|---|---|
+| `.snapshot/` in `.gitignore` (`git check-ignore` confirms) and in the Metro `blockList` (`metro.config.js`: the default list plus `/[\/\\]\.snapshot[\/\\].*/`); Metro restarted, app loads | DONE |
+| Recorder `scripts/offline-checks/record.py` (GET only + `/api/auth/login` for tokens, reused; curl; written as it goes; stops at the first sleeping answers) and `SNAPSHOT.md` (layout, refresh, test data only) | DONE |
+| Recorded ~21:55–22:20 UTC (about 25 min, until the preview fell asleep): **2,134 answers, 42 MB**. ST7301 Owner 1,805 (catalog, 17 lists, every report default 215 + /check, levels to depth 3 with 3 rows per open target + up to 5 next pages: 1,057 report answers, 428 /check; Checking 158 incl. every type tab × 2 pages × both views, 10 entries + photos lists; masters 60 incl. rows and bank accounts; 80 entry pages; error answers 400 / 404). ST7301 Checker 204, Site Supervisor 19 (both with catalog, their reports, Checking, 3 forced 403). WA2606 Owner 63 (catalog, 20 report defaults + /check). TE3200 Owner 43 (catalog, 10 report defaults + /check, the empty-state answers) | DONE |
+| Offline runner reads the snapshot first: the exact `path?query` per company + role from the mocked sign-in, then the guide samples. POST `/checking/…/open` is built from the recorded entry plus a recorded review clock (never recorded). Snapshot answers get a 250 ms network-like delay so a check's `waitForResponse` after a click is not missed. **Offline suite: 55 of 81 PASS (was 42), 0 lost**, 17 fail, 9 call the website directly | DONE |
+| Not recorded (site asleep at 22:20): master rows beyond the first 50 (cursor pages, so the 6 masters checks that use a row id past them fail), binaries (no files by order), universal book outlines (no monthly books in options). Data changed since some checks were written (KR00063, the `kiraya_register` chip, the totals the paging check compares), so those checks fail on any fresh data | NOTE |
+
+## Phase 13 — report-by-report verification, part 3 (24 reports) — SNAPSHOT run
+
+Preview asleep (`POST /api/auth/login {}` → 404), so all 24 reports were run on the Phase 29 recording (`.snapshot/ST7301`). Results are labelled `S` (passed on the recording) or `live pending` in `REPORTS-CHECK.md` → Phase 13; nothing is a live result yet.
+
+| Item | State |
+|---|---|
+| Harness snapshot mode (`VERIFY_SNAPSHOT=1`, `scripts/verify/core.py`): the app's GETs and the harness's direct reads are answered from `.snapshot/<company>/<role>`; sign-in answered test-side; anything else to the website aborted. An unrecorded address answers 404 and is noted per R-step. `snap_labels` in `harness.py`: PASS → `S`; a step that needed an unrecorded answer → `live pending` (R-2 / R-3 keep their result when only later pages are missing); the raw results are kept in each result file (`R_raw`) | DONE |
+| 24 reports: **73,908 values compared, 0 differ**; **no real FAIL** (every raw FAIL was a step with an unrecorded answer); 0 page errors; 0 writes asked. R-1 / R-2 / R-3 / R-7 `S` on 23 (Activity: no recorded day opens it → all `live pending`). Checks opened from the recorded 14 Dec day (the default 16 Dec day has no Checks open) | DONE (snapshot) |
+| No app bug found → no F-13 fixes; no website finding → `pending.md` unchanged | DONE |
+| **Live pending** (run live when the preview is awake): R-4 on 21 (the filter tries ask addresses that were not recorded; N/A on day and checks); R-8 on all 12 registers (files are binaries, not recorded); R-9 on 20 (forced answers for Checker / Supervisor were recorded for only 3 reports; `S` on employee-tracking.me, employee-tracking.score, checking); R-6 on 11 (later pages past those recorded); R-5 on team, govt-receipts, trip; R-7 on checking, payments, labour (one address each); everything on employee-tracking.activity | PENDING (live) |
+| Phones: no live call and no sign-in were made in this run (the snapshot answered everything), so nothing to unlink; the last live check (Phase 29) left `phones: []` | — |
+
+## Phase 14 — report-by-report verification, part 4 (24 reports) — SNAPSHOT run
+
+Preview asleep (`POST /api/auth/login {}` → 404); method as Phase 13 (`VERIFY_SNAPSHOT=1`, `S` / `live pending`), rows in `REPORTS-CHECK.md` → Phase 14. Three harness lanes in parallel (rows rewritten at the end).
+
+| Item | State |
+|---|---|
+| 24 reports: **151,231 values compared, 0 differ**; 0 page errors; 0 writes. R-1 / R-2 / R-3 / R-10 `S` 24 / 24; R-6 `S` 6, LP 15, N/A 3; R-7 `S` 11, LP 13; R-5 `S` 1, LP 1, N/A 22; R-8 LP 8, N/A 16; R-4 LP 24; R-9 LP 24 | DONE (snapshot) |
+| Harness fix (test-side): the page-duplicate check counted identical rows with no id as duplicates. Register · Loans has 69 repeated payment / reversal rows with no id, two of them on page 2. Only rows with an open / id now count; Loans re-run → R-6 `S` | DONE |
+| No app bug → no F-14 fixes; no website finding | DONE |
+
+## Phase 15 — report-by-report verification, part 5 (24 reports) — SNAPSHOT run
+
+Preview asleep; same method (`S` / `live pending`), rows in `REPORTS-CHECK.md` → Phase 15.
+
+| Item | State |
+|---|---|
+| 24 reports: **70,871 values compared, 0 differ**; 0 page errors; 0 writes. R-1 / R-2 / R-3 / R-7 `S` 24 / 24; R-10 `S` 23, N/A 1; R-6 `S` 14, LP 1, N/A 9; R-5 N/A 24; R-8 N/A 24; R-4 LP 24; R-9 LP 24 | DONE (snapshot) |
+| The first lanes ran before the page-duplicate fix (Phase 14), so 11 reports showed id-less repeated "sources" rows as duplicates (transfer.register: 49 identical rows, no id; wallet-balances: 117). Re-run with the fix → R-6 `S` on all 11 | DONE |
+| No app bug → no F-15 fixes; no website finding | DONE |
+
+## Phase 16 — report-by-report verification, part 6 (24 reports) — SNAPSHOT run
+
+Preview asleep; same method, rows in `REPORTS-CHECK.md` → Phase 16.
+
+| Item | State |
+|---|---|
+| 24 reports: **71,429 values compared, 0 differ**; 0 page errors; 0 writes. R-1 / R-2 / R-3 `S` 24 / 24; R-10 `S` 23, N/A 1; R-7 `S` 19, LP 5; R-6 `S` 9, LP 5, N/A 10; R-5 N/A 24; R-8 N/A 24; R-4 LP 24; R-9 LP 24 | DONE (snapshot) |
+| Harness fix (test-side): R-3 placed each block where it was first seen. In GRN Register the 58-row "By Supplier" table was still growing when "By Site" was first seen, so the harness reported "By Site" after "Monthly Trend". The app's DOM order is right (checked). The harness now keeps the latest place; re-run → R-3 `S` | DONE |
+| No app bug → no F-16 fixes; no website finding | DONE |
+
+## Phase 17 — report-by-report verification, part 7 (24 reports) — SNAPSHOT run
+
+Preview asleep at the start (`POST /api/auth/login {}` → 404); method as Phases 13–16 (`S` / `live pending`), rows in `REPORTS-CHECK.md` → Phase 17.
+
+| Item | State |
+|---|---|
+| 24 reports: **75,605 values compared, 0 differ**; 0 page errors; 0 writes. R-1 / R-2 / R-3 `S` 24; R-10 `S` 20, N/A 4; R-7 `S` 17, LP 7; R-6 `S` 7, LP 6, N/A 11; R-5 / R-8 N/A 24; R-4 LP 24; R-9 LP 24 | DONE (snapshot) |
+| No app bug → no F-17 fixes; no website finding | DONE |
+
+## Phase 18 — report-by-report verification, part 8 (24 reports) — SNAPSHOT run
+
+Preview asleep at the start (404); same method, rows in `REPORTS-CHECK.md` → Phase 18.
+
+| Item | State |
+|---|---|
+| 24 reports: **144,593 values compared, 0 differ**; 0 page errors; 0 writes. R-1 / R-2 / R-3 / R-10 `S` 24; R-7 `S` 14, LP 10; R-6 `S` 5, LP 13, N/A 6; R-5 / R-8 N/A 24; R-4 LP 24; R-9 LP 24 | DONE (snapshot) |
+| No app bug → no F-18 fixes; no website finding | DONE |
+
+## Phase 19 — report-by-report verification, part 9 (24 reports) — SNAPSHOT run
+
+Preview asleep at the start (404); same method, rows in `REPORTS-CHECK.md` → Phase 19.
+
+| Item | State |
+|---|---|
+| 24 reports: **127,092 values compared, 0 differ**; 0 page errors; 0 writes. R-1 `S` 24; R-2 `S` 23, LP 1; R-3 `S` 23, LP 1; R-10 `S` 22, LP 1, N/A 1; R-7 `S` 9, LP 15; R-6 `S` 3, LP 15, N/A 6; R-5 / R-8 N/A 23, LP 1; R-4 LP 24; R-9 LP 24 | DONE (snapshot) |
+| Party Transactions (`quick.people.transactions`): the default ask is the website's own **400** "Select a party type or up to 200 parties…", though the catalog marks no filter required. The app shows the line as sent (correct by the rules) → website finding **W-27**; its R-2…R-10 are `live pending` (no recorded answer with a party type) | W-27 |
+| No app bug → no F-19 fixes | DONE |
+
+## Phase 20 — report-by-report verification, part 10 (24 reports) + levels sweep — SNAPSHOT run
+
+Preview asleep at the start (404); same method, rows in `REPORTS-CHECK.md` → Phase 20.
+
+| Item | State |
+|---|---|
+| 24 reports: **40,085 values compared, 0 differ**; 0 page errors; 0 writes. R-1 / R-2 / R-3 `S` 24; R-10 `S` 14, N/A 10; R-7 `S` 22, LP 2; R-6 `S` 5, LP 4, N/A 15; R-5 `S` 3, LP 1, N/A 20; R-8 N/A 24; R-4 LP 23, N/A 1; R-9 LP 24 | DONE (snapshot) |
+| Harness (test-side): Reports Hub has 100 open targets. The R-5 walk of all of them ran for more than an hour and was stopped, so R-5 now walks a sample of the first 15 targets and says so in the notes (`VERIFY_MAX_WALKS`). Hub re-run in 12 min (R-5 `live pending`: one of the 15 walks reaches an unrecorded level) | DONE |
+| **Levels sweep** (`scripts/verify/sweep.py`): 240 report ids in the recorded ST7301 catalogs (Owner 240, Checker 31, Supervisor 4; the last two are subsets). 176 ids are reached through `open` in the recorded answers, all of them catalog ids (0 level-only ids). **240 / 240 have a REPORTS-CHECK row in Phases 11–20; 0 not covered** | DONE |
+| No app bug → no F-20 fixes; no website finding | DONE |
+
+## Phase 30 — Offline suite (test-side only)
+
+| Pocket | Item | State |
+|---|---|---|
+| 1–3 | The 26 not-passing checks (Phase 29: 55 PASS, 17 FAIL, 9 call the website) classified: 9 call the website themselves, 4 assert website answers to writes, 9 need unrecorded answers (masters past page 1, list searches, `/open`, KR00063, site-filtered asks, `/check` with filters, the 400 line), 2 job / binary, 1 live totals, 1 timing (`p28-elastic-pull`) | DONE |
+| 4–8 | The 9 that call the website directly (`request` fixture: link codes, unlink, row stamps) cannot be re-pointed without changing what they prove → `live only` with that reason | DONE (`live only`) |
+| 9–13 | Data selection by `fixture` instead of check edits: master lists from the recorded pages with search, status and cursors, plus the 3 rows the checks name by id (labelled `_fixture`); list searches from the recorded list | DONE |
+| 14–17 | Refusal fixture: the rejected join → 403 "Your account has been rejected" (seen live 2026-12-14). 400 dates / 409 stamps / write answers have no recorded or guide-verbatim answer → `live only` | DONE |
+| 18–20 | Masters past 50 → fixture (above); book-preparation job → `live only` (never recorded; the guide gives no progress sequence verbatim) | DONE |
+| 21–22 | `p28-elastic-pull` timing-safe: the idle probe looks once more after 1.5 s (same assertion) — the only check edit | DONE |
+| 23 | Whole suite 3×: **59 PASS / 0 FAIL / 22 `live only`, identical in all 3 runs → flake 0** | DONE |
+| 24 | `scripts/offline-checks/OFFLINE-SUITE.md` (how to run, every fixture and its source, the `live only` list) | DONE |
+| 25 | **Before → after: 55 → 59 PASS; 17 → 0 FAIL; Q-700 Offline.Pass = 59 / 59 = 100 % (excluding `live only`); Q-701 flake = 0** | DONE |
+
+## Phase 31: unit tests (dev-only)
+Runner: `npx jest` / `npx jest --coverage` (`jest.config.js`, `tests/unit/`). Dev dependencies only (`jest-expo ~58.0.16`, `jest ^29`, `@types/jest ^29`, `@react-native/jest-preset ~0.88.2`); nothing under `tests/` is imported by the app, so **release bundle growth = 0** (no file under `app/` or `src/` changed in this phase).
+
+| Pocket | What | Evidence | Status |
+|---|---|---|---|
+| 1-2 | Runner + config, `@/` alias, test base URL in `setup.js` | 5 suites run | DONE |
+| 3-6 | `door.ts`: calls, refusal lines (401/403/404/409/422/423/429/451/5xx/offline), quiet 401 sign-out, share-in-flight reads | `door.test.ts` | DONE |
+| 7-10 | `format.ts` against the harness `fmt.py` cases (generated from fmt.py, all kinds) + lakh grouping/negatives | `format.test.ts` | DONE |
+| 11-13 | `filters/model.ts` (defaults, current, changed count, ids, keep/forget) and `masters/held.ts` (row + stale flag) | `filters-masters.test.ts` | DONE |
+| 14-15 | `checking/decide.ts` body shapes; `useDecision`: same Idempotency-Key on Retry, busy double-tap ignored, ok:false errors, missing errors list, wait seconds, quiet/gone | `decision.test.ts` | DONE |
+| 16-19 | `auth/client.ts`: sign-in body, only `{code, phone}` kept (never PIN/token), refusal details, sign-out | `auth.test.ts` | DONE |
+| 20 | Bug fixes proven by a test | none: no test proved an app bug, so **no F-31 fix** | DONE |
+| 21 | npm audit | `yarn audit`: 133 (125 moderate, 8 high), all transitive in tooling: `ws` ×7 (via `expo` / `react-native` dev server: pong-flood DoS), `zod` ×1 (via `eslint-config-expo`). None reaches the release bundle's runtime path; no forced resolutions (they would change Expo-pinned versions) | DONE (recorded) |
+| 22 | Lint advisories | the same 8 React-compiler advisories as O-2 (form.tsx 112/118, master index 79/98×3, EntrySheet 45, Frame 79): kept, justified there; `held.ts` behaviour is now proved by unit tests. Test files: `import/first` disabled (jest.mock must precede imports), one `react-hooks/globals` disable on the test slot store | DONE |
+
+**77 tests, 5 suites, all pass.** Line coverage: door 86.2 %, format 86.2 %, auth/client 97.3 %, filters/model 100 %, masters/held 100 %, brand 100 %, checking/decide 100 %, checking/useDecision 100 % (all files 92.1 %). tsc 0.
+
+## Phase 37: guide 5.1.0 (the first 50 reports + दिखाओ)
+Preview awake at the start (401): the snapshot was refreshed under 5.1.0 first (pocket 13), then the live journeys ran. Phones `[]` at the end.
+
+| Pocket | What | Evidence | Status |
+|---|---|---|---|
+| 1 | `GUIDE = "5.1.0"` (`src/pipeline.ts`); Settings line | JRN-379 live: website 5.1.0, app "Guide 5.1.0 · owner-app/v1" | DONE |
+| 2 | `Report.dikhao` + tolerant `viewsOf`, `specIndex` (`src/content.ts`) | `tests/unit/dikhao.test.ts` | DONE |
+| 3 | All Reports / Aur reports only from catalog reports (`all-reports.tsx`) | JRN-370 live: 0 outside the catalog, Aur reports 23, search works | DONE |
+| 4 | MAPPING audit (`scripts/verify/mapping_audit.py`), MAPPING.md section | 68 targets, 45 shown, 23 hidden (2 are now views) | DONE |
+| 5 | दिखाओ chip row (`src/report/Dikhao.tsx`, Flux LiquidTabs, tablist + tab/selected, 44 pt targets) | shots `reports-check/dikhao-{light,dark}-{360,390}*.png` | DONE |
+| 6 | View switch in place (`app/(shell)/report/[id].tsx`, `key={view}`) | JRN-371/372 live | DONE |
+| 7 | Filter carry D-31 (`src/report/views.ts` `carry`), per-view panel (view's own filters via `specIndex`) | JRN-372 live: date range + site carried, 63/63 values = pipeline | DONE |
+| 8 | Levels inside a view, Back keeps the view | live: no view answer has a level (0 / 28); offline `fixture` check `p37-dikhao-chooser` (Back keeps the chosen chip) | DONE (live N/A by data) |
+| 9 | Files per view | follows `id` = view; no view lists files (W-28) | DONE |
+| 10 | Report check per view | JRN-374 live: `/check/quick.payments.summary` | DONE |
+| 11 | Check everything (`src/report/CheckAllSheet.tsx`, entry at the end of All Reports) + `nothing_to_check` | JRN-377 live: Owner 78 / 78 drawn; Supervisor real `nothing_to_check` + intercepted → "Aapke liye abhi koi report nahi" | DONE |
+| 12 | Rights | JRN-376 live: Checker 7 reports, chooser = its views; Supervisor 0; forced hidden → 403 line | DONE |
+| 13 | Snapshot under 5.1.0 (`record.py` FORCE=1 + views + `/check`) | Owner / Checker / Supervisor / WA2606 / TE3200 | DONE |
+| 14 | Offline fixtures + suite for the smaller catalog | `p37-dikhao-chooser` (labelled `fixture`) | DONE |
+| 15 | Saved checks that assumed the old catalog | `p6-other-books-render` (Loan & Interest hidden), `p23-global-history-cursor-paging` (now: not offered) | DONE |
+| 16 | Unit tests | 84 (7 new) | DONE |
+| 17 | Live JRN-370…379 | `reports-check/p37-live37-run.log`, `p37-live37.json`, `p37-*.png` | DONE (373 N/A by data) |
+| 18 | Look shots | 8 shots | DONE |
+| 19 | Contrast / a11y of the chooser | label muted 6.6:1 / 9.27:1; chips tab + selected | DONE |
+| 20 | Offline suite + unit tests | offline 60 PASS / 0 FAIL / 22 live only (82 checks); unit 84; tsc 0; lint = the 8 known advisories | DONE |
+| 21 | Live regression | JRN-378: grid 6 (none outside), stories, Checking, masters, Universal | DONE |
+| 22 | release_check.sh | exit 0, Live base only | DONE |
+| 23 | PROGRESS / MAPPING / WORDS | this section | DONE |
+| 24 | Website findings | W-28, W-29 (info) | DONE |
+| 25 | Wrap-up | phones `[]` | DONE |
+
+## Phase 38: guide 5.2.0 (75 reports, Naye reports, Important story, form_of)
+Preview awake: the snapshot was refreshed under 5.2.0 first (pocket 9), then the live journeys and the Phase 38 harness run. Phones `[]` at the end.
+
+| Pocket | What | Evidence | Status |
+|---|---|---|---|
+| 1 | `GUIDE = "5.2.0"`; D-41 `newerMinor`; Settings shows the website's guide + info dot (`settings-guide-newer`) if newer, warning only for another pipeline | JRN-386 live (5.2.0, no dot; intercepted 5.3.0 → dot, app works) | DONE |
+| 2 | `Catalog.naye` types + tolerant `nayeOf` (`src/content.ts`, `src/pipeline.ts`) | `tests/unit/naye.test.ts` | DONE |
+| 3 | Home "Naye reports" (`src/home/Naye.tsx`: glass Track + Pane + flux Iris rim cards, plain lines) | JRN-380 live: 7 groups in order, 8 cards, 17 lines, 0 outside the catalog | DONE |
+| 4 | Important story at `naye.story.place` (`shownStories`) | JRN-381 live: row wallet, important, p2…; 8 reports in order | DONE |
+| 5 | `form_of` line opens `/reports/{report}` alone | JRN-384 live (intercepted naye; no live form_of line, W-30) | DONE |
+| 6 | `more` दिखाओ | JRN-383 live: Subcontract Report → Subcontract cards, Labour / Subcontract Summary | DONE |
+| 7 | Grid / stories follow the catalog; MAPPING.md | loan-interest, salary-tds-pending, tax-summary back; 19 hidden | DONE |
+| 8 | D-42 All Reports "Aapke liye abhi koi report nahi" | JRN-385 live (Supervisor) | DONE |
+| 9 | Snapshot under 5.2.0 (Owner, Checker, Supervisor, WA2606, TE3200; 75 + views + /check) | `.snapshot/` | DONE |
+| 10 | Offline fixtures: naye empty / Important only / form_of (`p38-naye-fixtures`, labelled `fixture`) | offline PASS | DONE |
+| 11 | Unit tests | 90 (6 new) | DONE |
+| 12 | Live JRN-380…387 | all PASS (`reports-check/p38-live-run2.log`, `p38-live38.json`) | DONE |
+| 13 | Shots | `reports-check/naye-{light,dark}-{360,390}.png`, `naye-important-*.png`, `important-story-*.png` | DONE |
+| 14 | Contrast + a11y | card text onSurface 14.99 / 18.13:1, group labels muted 6.6 / 9.27:1; cards 92 pt, lines 52 pt, buttons with labels | DONE |
+| 15 | Offline suite + unit tests | offline 67 PASS / 0 FAIL / 25 live only (92 checks; `home-header-stories-grid` now opens P2 by id, Important is 2nd); unit 90; tsc 0; lint = the 8 known advisories | DONE |
+| 16 | Live regression | JRN-387: Home lines 35, grid 7 (loan-interest back), Checking, masters, Universal | DONE |
+| 17 | release_check.sh | exit 0 | DONE |
+| 18 | PROGRESS / MAPPING / WORDS | here | DONE |
+| 19 | Findings | W-30, W-29 update | DONE |
+| 20–24 | The 25 new reports + 6 views, harness live | REPORTS-CHECK "Phase 38": 31 rows, 0 FAIL; 100,986 values, 0 differ; R-9 62 / 62 | DONE |
+| 25 | Wrap-up | phones `[]` | DONE |
+
+Saved checks the tester flagged, changed to follow the catalog / the website's version (checks only): `p37-live-grid-catalog-tiles` (live PASS: catalog 5.2.0, 0 tiles outside), `p37-live-settings-guide-version` (live PASS: Guide 5.2.0 = website). Three `p37-live-*` checks call the website themselves → listed `live only` in the offline runner.
+
+## Phase 33: Speed and weight. Pocket 1 done, then stopped (preview awake)
+- The 2026-12-16 check (`POST /api/auth/login {}`) answered 401, so the preview is awake. As instructed, the work stopped after pocket 1 and no live work was started.
+- Pocket 1, baseline (SPEED.md): `scripts/speed/measure.mjs` on snapshot answers; nothing escaped to the website.
+  - prod web export, CPU 1×: cold → Darshan 828 ms, PIN → Home ready 412 ms, Home → report 638 ms, Bank Book first row 292 ms, scroll 60 fps with 0 long frames, heap 20.9 → 25.4 MB.
+  - CPU 4×: cold 1,663 ms, Home ready 924 ms, report 899 ms, scroll still 60 fps.
+  - Release (Android export): JS 5,600,884 B (1,005,352 B gzip), assets 5,330,576 B, 59 files.
+- No app code changed. tsc is clean and the unit tests pass. Pockets 2–25 of Phase 33 and all of Phase 34 are not started.
+
+## Phase 33: Speed and weight, pockets 2–25 (offline, snapshot) — DONE
+- 3 fixes (SPEED.md):
+  - **F-33-1:** icons are imported from their own lucide files (`src/icons.ts`; 43 importers). JS −2.26 MB, heap −5.1 MB.
+  - **F-33-2:** the Latin Noto fonts are cut to Latin + symbols. Assets −1.45 MB.
+  - **F-33-3:** the book maker asks for its first estimate at once (548 → 69 ms, still 1 request).
+- Measured, before → after (prod web, CPU 4×):
+  - cold start → Darshan 1,668 → 1,247 ms
+  - PIN → Home 920 → 905 ms
+  - Home → report 892 → 888 ms
+  - scroll 60 fps (unchanged)
+  - heap 20.8 → 15.7 MB
+- Release: 10,931,460 → 7,218,287 B (−34 %); only https://sitepe.app is called; the preview host is absent.
+- 16 screens, Light and Dark, are pixel-identical (0.000 %).
+- Offline suite 67 / 0 / 25 live only of 92 after every fix; unit tests 90 / 90; tsc clean; lint = the 8 known O-2 advisories.
+- Left for a real phone: cold start and memory PSS on a low-end Android.
+
+## Phase 34: Security and privacy audit, pockets 1–25 (offline, snapshot) — DONE
+- SECURITY.md: 7 findings, 0 critical / 0 high / 0 open.
+  - **S-1 (medium), fixed (F-34-1):** NetInfo's iPhone internet check would call clients3.google.com; it is now off (`src/checking/online.ts`).
+  - **S-2 (low), fixed (F-34-2):** an export file name from the website could act as a path; it is now a name only (`src/report/files.ts`).
+  - **S-3:** FLAG_SECURE, written up as an owner decision; not changed.
+  - **S-4 / S-5 / S-6 / S-7:** info or low; no change.
+- Audit run (`scripts/security/audit.mjs` → `audit-run.json`):
+  - The token is in no storage and not in the DOM.
+  - Storage holds `sign_in {code, phone}` plus `theme`; sign-out leaves `theme` only.
+  - The cover is up while away; 2-min away → Darshan; a 401 → Darshan; no token requests after a lock.
+  - Console: no leaks.
+- Manifest: only `INTERNET`, `allowBackup=false`, `dharm` scheme only, no cleartext, not debuggable.
+- Licences: 57 MIT + 3 ISC in the bundle; fonts OFL.
+- Unit tests 93 / 93 (+3 in `security.test.ts`); offline suite 67 / 0 / 25 live only of 92; tsc clean; lint = the 8 known O-2 advisories.
+- Release: JS 3,339,058 B, assets 3,879,480 B (+251 B for the fixes). Live base present, preview host absent.
+- 16 screens, Light and Dark, are still pixel-identical.

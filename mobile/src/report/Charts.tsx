@@ -57,7 +57,7 @@ export function Donut({ block, testID }: Of<"donut">) {
       {block.title ? <Txt v="label">{block.title}</Txt> : null}
       <View style={s.donutRow}>
         <Svg width={128} height={128}>
-          <G rotation={-90} origin="64,64">
+          <G transform="rotate(-90 64 64)">
             <Circle cx={64} cy={64} r={R} stroke={colors.border} strokeWidth={14} fill="none" />
             {block.slices.map((x, i) => (
               <Circle key={`${x.label}-${i}`} cx={64} cy={64} r={R} stroke={colour(x.tone, i)} strokeWidth={14} fill="none" strokeDasharray={`${parts[i]} ${C - parts[i]}`} strokeDashoffset={-starts[i]} />

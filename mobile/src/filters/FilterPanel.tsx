@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { CalendarDays, ChevronRight, SlidersHorizontal, X } from "lucide-react-native";
+import { CalendarDays, ChevronRight, SlidersHorizontal, X } from "@/src/icons";
 import { type ComponentRef, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from "react-native";
 
@@ -168,7 +168,7 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
               <ClearGlass />
               <Txt v="label">Cancel</Txt>
             </Press>
-            <Press testID="filter-apply" onPress={busy ? undefined : () => void apply()} style={[s.apply, { borderColor: colors.rim, boxShadow: `0 6px 18px ${colors.bubbleSheenB}, 0 0 14px ${colors.bubbleGlow}` }]}>
+            <Press testID="filter-apply" squish onPress={busy ? undefined : () => void apply()} style={[s.apply, { borderColor: colors.rim, boxShadow: `0 6px 18px ${colors.bubbleSheenB}, 0 0 14px ${colors.bubbleGlow}` }]}>
               <LiquidFill round={25} />
               {busy ? <ActivityIndicator color={colors.ink} /> : <SlidersHorizontal size={16} color={colors.ink} />}
               <Txt v="card" color={colors.ink}>

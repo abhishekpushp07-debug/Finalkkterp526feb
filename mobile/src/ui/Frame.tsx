@@ -2,13 +2,14 @@ import MaskedView from "@react-native-masked-view/masked-view";
 import { BlurTargetView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
-import { ChevronLeft } from "lucide-react-native";
+import { ChevronLeft } from "@/src/icons";
 import { type ComponentRef, type ComponentType, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Platform, RefreshControl, StyleSheet, type TextStyle, View } from "react-native";
-import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useScrollOffset } from "react-native-reanimated";
+import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useDerivedValue, useScrollOffset, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hindi, space, useTheme } from "@/src/theme";
+import { ElasticString } from "@/src/ui/flux/ElasticString";
 import { GlassBar } from "@/src/ui/Glass";
 import { Silk } from "@/src/ui/glass/Silk";
 import { Press } from "@/src/ui/Press";
@@ -64,13 +65,27 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
   const offset = useScrollOffset(fold ? scroller : null);
   const small = insets.top + 56;
   const bar = useAnimatedStyle(() => (fold ? { height: interpolate(offset.value, [0, FOLD], [head, small], Extrapolation.CLAMP) } : {}));
-  const mark = useAnimatedStyle(() => (fold ? { transform: [{ scale: interpolate(offset.value, [0, FOLD], [1, 0.8], Extrapolation.CLAMP) }] } : {}));
+  // The wordmark shrinks from its left edge: scale about the middle, shifted left by half the width × (1 − scale) (no transformOrigin, F-28c).
+  const markW = useSharedValue(0);
+  const mark = useAnimatedStyle(() => {
+    if (!fold) return {};
+    const k = interpolate(offset.value, [0, FOLD], [1, 0.8], Extrapolation.CLAMP);
+    return { transform: [{ translateX: -(markW.value / 2) * (1 - k) }, { scale: k }] };
+  });
   const fade = useAnimatedStyle(() => (fold ? { opacity: interpolate(offset.value, [0, FOLD * 0.6], [1, 0], Extrapolation.CLAMP), height: interpolate(offset.value, [0, FOLD], [30, 0], Extrapolation.CLAMP) } : {}));
   // Pull to refresh: the teal spinner stays while the re-read calls are out (REQ-207).
   const [pulled, setPulled] = useState(false);
   useEffect(() => {
     if (!busy) setPulled(false);
   }, [busy]);
+  // Phase 28 elastic string: follows the overscroll where the platform gives it (iOS), rests bent while the re-read is out,
+  // snaps back when it ends. Draw only — RefreshControl still decides when a pull counts.
+  const rest = useSharedValue(0);
+  const refreshing = pulled && !!busy;
+  useEffect(() => {
+    rest.set(refreshing ? withSpring(46, { damping: 15, stiffness: 240 }) : 0);
+  }, [refreshing, rest]);
+  const pull = useDerivedValue(() => Math.max(fold ? -offset.value : 0, rest.value));
   const spot = useRef(0);
   const focused = useRef(true);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -122,6 +137,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
         </Animated.ScrollView>
         )}
       </BlurTargetView>
+      {onRefresh && !fixed ? <ElasticString pull={pull} top={head} /> : null}
       <Animated.View style={[s.head, { height: head + (below ? belowHeight : 0) }, bar]}>
       <GlassBar kind="bar" target={target} style={[s.fill, { paddingTop: insets.top, borderBottomColor: colors.rim }]}>
         <View pointerEvents="none" style={[s.shine, { top: insets.top }]}>
@@ -135,7 +151,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
           )}
           <View style={s.titles}>
             {brand ? (
-              <Animated.View style={[s.markBox, mark]}>
+              <Animated.View onLayout={(e) => markW.set(e.nativeEvent.layout.width)} style={[s.markBox, mark]}>
                 <Wordmark title={title} testID={`${testID}-title`} />
               </Animated.View>
             ) : (
@@ -166,7 +182,7 @@ const s = StyleSheet.create({
   head: { position: "absolute", top: 0, left: 0, right: 0 },
   fill: { flex: 1, borderBottomWidth: StyleSheet.hairlineWidth },
   shine: { position: "absolute", left: 0, right: 0, height: 24 },
-  markBox: { alignSelf: "flex-start", transformOrigin: "left center" },
+  markBox: { alignSelf: "flex-start" },
   subBox: { overflow: "hidden" },
   hidden: { opacity: 0 },
   compactRow: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: 52 },

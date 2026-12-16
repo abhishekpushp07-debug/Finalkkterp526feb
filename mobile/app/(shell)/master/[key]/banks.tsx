@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { Landmark, Save } from "lucide-react-native";
+import { Landmark, Save } from "@/src/icons";
 import { useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";

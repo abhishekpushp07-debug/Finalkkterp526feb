@@ -1,0 +1,69 @@
+{
+ "id": "register.labour",
+ "phase": 13,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "PASS",
+  "R-5": "PASS",
+  "R-7": "PASS",
+  "R-8": "PASS"
+ },
+ "notes": {
+  "R-4": "9 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "6 next pages, 605 rows, repeated 0",
+  "R-5": "1 level asks",
+  "R-7": "/check 200: ok=True, lines 12",
+  "R-8": "[('excel', 200, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 30763), ('pdf', 200, 'application/pdf', 87027)]"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "sites",
+   200,
+   null
+  ],
+  [
+   "party",
+   200,
+   null
+  ],
+  [
+   "billed=false",
+   200,
+   null
+  ],
+  [
+   "billed=true",
+   200,
+   null
+  ],
+  [
+   "checked=unchecked",
+   200,
+   null
+  ],
+  [
+   "checked=checked",
+   200,
+   null
+  ],
+  [
+   "checked=flagged",
+   200,
+   null
+  ],
+  [
+   "checked=rejected",
+   200,
+   null
+  ]
+ ],
+ "seconds": 5
+}

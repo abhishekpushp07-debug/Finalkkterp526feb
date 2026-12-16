@@ -1,0 +1,18 @@
+{
+ "role": "checker",
+ "in_catalog": true,
+ "forced": [
+  200,
+  null
+ ],
+ "app": [
+  200,
+  "list",
+  ""
+ ],
+ "applied": [
+  "Salary month: Sab mahine"
+ ],
+ "same_as_owner": false,
+ "ok": true
+}

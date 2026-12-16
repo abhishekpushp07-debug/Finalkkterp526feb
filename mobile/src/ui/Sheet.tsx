@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect } from "react";
-import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { BackHandler, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +7,7 @@ import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller
 import { scheduleOnRN } from "react-native-worklets";
 
 import { motion, radius, space, useTheme } from "@/src/theme";
+import { IrisEdge } from "@/src/ui/flux/Iris";
 import { GlassBar, type Target } from "@/src/ui/Glass";
 import { Txt } from "@/src/ui/Txt";
 
@@ -53,10 +54,20 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
     return () => sub.remove();
   }, [y, grow, rise, still, shut, height, time, onClose]);
 
+  const tallness = useSharedValue(0);
   const close = () => {
     if (rise && !still) grow.set(withTiming(0, { duration: motion.base }, () => scheduleOnRN(onClose)));
     else y.set(withTiming(height, { duration: time }, () => scheduleOnRN(onClose)));
   };
+  // F-28b: on the web, Escape closes the sheet like Android Back and a scrim tap.
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  });
 
   const pan = usePanGesture({
     onUpdate: (e) => {
@@ -70,7 +81,8 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
 
   const slide = useAnimatedStyle(() => ({
     opacity: Math.min(1, grow.value * 1.4),
-    transform: [{ translateY: y.value + (1 - grow.value) * 70 }, { scale: 0.2 + 0.8 * grow.value }],
+    // Grows from its bottom centre: the scale is about the middle, so shift down by half the height × (1 − scale) (no transformOrigin, F-28c).
+    transform: [{ translateY: y.value + (1 - grow.value) * 70 + (tallness.value / 2) * (1 - (0.2 + 0.8 * grow.value)) }, { scale: 0.2 + 0.8 * grow.value }],
   }));
   const raise = useAnimatedStyle(() => ({ paddingBottom: Math.abs(keyboard.height.value) }));
   const dim = useAnimatedStyle(() => ({ opacity: Math.min(1, grow.value) * (1 - Math.min(1, y.value / 400)) }));
@@ -80,8 +92,9 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, dim]}>
         <Pressable testID={`${testID}-scrim`} style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" />
       </Animated.View>
-      <Animated.View style={[s.wrap, tall && s.tall, lift !== undefined && { bottom: lift }, slide]}>
+      <Animated.View onLayout={(e) => tallness.set(e.nativeEvent.layout.height)} style={[s.wrap, tall && s.tall, lift !== undefined && { bottom: lift }, slide]}>
         <GlassBar kind="sheet" target={target} style={[s.panel, tall && s.fill, lift !== undefined && [s.floating, { backgroundColor: colors.sheet }], { borderColor: colors.rim, paddingBottom: lift !== undefined ? space.lg : insets.bottom + space.lg }]}>
+          <IrisEdge />
           <GestureDetector gesture={pan}>
             <View style={s.grab} testID={`${testID}-handle`}>
               <View style={[s.handle, { backgroundColor: colors.borderStrong }]} />
@@ -96,7 +109,7 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
 }
 
 const s = StyleSheet.create({
-  wrap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", transformOrigin: "50% 100%" },
+  wrap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%" },
   floating: { marginHorizontal: space.sm, borderRadius: radius.lg + 4, borderBottomWidth: 1 },
   panel: { borderTopLeftRadius: radius.lg + 4, borderTopRightRadius: radius.lg + 4, borderWidth: 1, borderBottomWidth: 0 },
   grab: { paddingTop: space.sm, paddingBottom: space.md, paddingHorizontal: space.xl, gap: space.md },

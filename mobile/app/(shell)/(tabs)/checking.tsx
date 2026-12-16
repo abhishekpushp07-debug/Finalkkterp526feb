@@ -1,11 +1,13 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { LinearGradient } from "expo-linear-gradient";
-import { Search, X } from "lucide-react-native";
+import { Search, X } from "@/src/icons";
 import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, StyleSheet, TextInput, View } from "react-native";
+import { useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EntryCard } from "@/src/checking/EntryCard";
+import { ElasticString } from "@/src/ui/flux/ElasticString";
 import { reportIndex } from "@/src/content";
 import { FilterPanel } from "@/src/filters/FilterPanel";
 import { FilterPill } from "@/src/filters/FilterPill";
@@ -73,7 +75,10 @@ export default function Checking() {
   const chips = [{ key: "all", label: "All" }, ...types.map((t) => ({ key: t.key, label: t.name, count: indian(t.count) }))];
   const shown = VIEWS.find((v) => v.key === view) ?? VIEWS[0];
 
+  // Phase 28: the elastic string dips and snaps back with one overshoot when a pull refreshes (draw only).
+  const kick = useSharedValue(0);
   const refresh = () => {
+    kick.set(withSequence(withTiming(46, { duration: 160 }), withSpring(0, { damping: 15, stiffness: 240 })));
     list.refresh();
     recount();
     recountPending();
@@ -205,6 +210,7 @@ export default function Checking() {
           contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: BAR_HEIGHT + insets.bottom + space.xl, paddingHorizontal: space.lg }}
         />
       )}
+      <ElasticString pull={kick} top={head + BELOW} />
     </Frame>
   );
 }

@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react-native";
+import { Check, X } from "@/src/icons";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from "react-native";
 

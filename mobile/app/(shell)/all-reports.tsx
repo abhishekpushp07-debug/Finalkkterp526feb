@@ -1,16 +1,18 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import { ChevronRight, Search, SearchX, X } from "lucide-react-native";
+import { ChevronRight, CircleCheck, Search, SearchX, X } from "@/src/icons";
 import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { needsOf, reportIndex } from "@/src/content";
 import type { Catalog } from "@/src/pipeline";
+import { CheckAllSheet } from "@/src/report/CheckAllSheet";
 import type { Params } from "@/src/report/types";
 import { useShell } from "@/src/shell";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
+import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Empty } from "@/src/ui/Empty";
 import { Press } from "@/src/ui/Press";
 import { useKeptPlace } from "@/src/ui/keptPlace";
@@ -37,13 +39,14 @@ function lines(catalog: Catalog): Line[] {
   });
   const home = catalog.home.flatMap((g) => {
     const group = { key: `home-${g.key}`, name: g.name };
+    // D-33: a Home line opens only a report the catalog lists (a book line has no report id)
     return g.reports
-      .filter((r) => r.available)
+      .filter((r) => r.available && (r.report === null || index.has(r.report)))
       .flatMap((r) => [line(`${group.key}-${r.n}`, r.report, `${r.n}. ${r.name}`, group, r.query), ...r.also.map((a, i) => line(`${group.key}-${r.n}-also-${i}`, r.report, a.name, group, a.query))]);
   });
   const more = catalog.more.flatMap((g) => {
     const group = { key: `more-${g.key}`, name: g.name };
-    return g.reports.filter((r) => r.available).map((r) => line(`${group.key}-${r.id}`, r.id, r.name, group));
+    return g.reports.filter((r) => r.available && index.has(r.id)).map((r) => line(`${group.key}-${r.id}`, r.id, r.name, group));
   });
   return [...home, ...more];
 }
@@ -102,7 +105,7 @@ export default function AllReports() {
       </View>
       <ScrollView ref={chipRow} horizontal showsHorizontalScrollIndicator={false} style={s.chipRow} contentContainerStyle={s.chips} keyboardShouldPersistTaps="handled">
         {groups.map((g) => (
-          <Press key={g.key} testID={`all-reports-chip-${g.key}`} onPress={() => jump(g.key)} style={[s.chip, { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 10px ${colors.bubbleGlow}` }]}>
+          <Press key={g.key} testID={`all-reports-chip-${g.key}`} slop={{ top: 4, bottom: 4 }} onPress={() => jump(g.key)} style={[s.chip, { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 10px ${colors.bubbleGlow}` }]}>
             <Txt v="label" lines={1}>
               {g.name}
             </Txt>
@@ -128,9 +131,22 @@ export default function AllReports() {
         keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: insets.bottom + space.xl, paddingHorizontal: space.lg }}
+        ListFooterComponent={
+          catalog.kind === "ok" && !word.trim() ? (
+            <Press testID="all-reports-check-all" squish onPress={() => showOverlay(<CheckAllSheet onClose={hideOverlay} />)} style={[s.checkAll, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}>
+              <CircleCheck size={16} color={colors.ink} />
+              <Txt v="label">Check everything</Txt>
+            </Press>
+          ) : null
+        }
         ListEmptyComponent={
           catalog.kind === "ok" ? (
-            <Empty testID="all-reports-empty" icon={SearchX} line="Koi report nahi mili" style={s.empty} />
+            // D-42: a person with no report at all gets the calm role line, not the search-miss line
+            reportIndex(catalog.data).size === 0 ? (
+              <Empty testID="all-reports-none" icon={SearchX} line="Aapke liye abhi koi report nahi" style={s.empty} />
+            ) : (
+              <Empty testID="all-reports-empty" icon={SearchX} line="Koi report nahi mili" style={s.empty} />
+            )
           ) : null
         }
         renderItem={({ item }) =>
@@ -170,6 +186,7 @@ export default function AllReports() {
 }
 
 const s = StyleSheet.create({
+  checkAll: { minHeight: 48, marginTop: space.lg, paddingHorizontal: space.lg, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, borderRadius: 24, borderWidth: 1 },
   below: { height: BELOW },
   search: { height: 44, marginHorizontal: space.lg, marginTop: space.xs, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   input: { flex: 1, height: 44, fontSize: 15, outlineWidth: 0, outlineStyle: "none" as never },

@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { type StyleProp, Text, type TextStyle } from "react-native";
+import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { Platform, type StyleProp, StyleSheet, Text, type TextStyle } from "react-native";
 
 import { font, useTheme } from "@/src/theme";
 
@@ -27,15 +27,37 @@ type Props = {
   children: ReactNode;
 };
 
+/** F-23-1: react-native-web ignores adjustsFontSizeToFit, so a long tile figure showed "₹1,37,44,957...." at 360
+ * wide. On web the font shrinks (down to the same 0.6 floor) until the whole figure fits; phones keep the native fit. */
+function useWebFit(on: boolean, style: StyleProp<TextStyle>, text: ReactNode) {
+  const ref = useRef<ComponentRef<typeof Text>>(null);
+  const [scale, setScale] = useState(1);
+  const [seen, setSeen] = useState(text);
+  if (seen !== text) {
+    setSeen(text);
+    setScale(1);
+  }
+  useLayoutEffect(() => {
+    const el = ref.current as unknown as HTMLElement | null;
+    if (!on || !el?.clientWidth || el.scrollWidth <= el.clientWidth + 1 || scale <= 0.6) return;
+    setScale(Math.max(0.6, (scale * el.clientWidth) / el.scrollWidth - 0.01));
+  }, [on, scale, text]);
+  const size = StyleSheet.flatten(style)?.fontSize;
+  return { ref, shrink: on && scale < 1 && size ? { fontSize: size * scale } : null };
+}
+
 export function Txt({ v = "body", color, muted, lines, fit, style, testID, children }: Props) {
   const { colors } = useTheme();
+  const look = [VARIANTS[v], { color: color ?? (muted ? colors.muted : colors.onSurface), fontVariant: ["tabular-nums"] as TextStyle["fontVariant"] }, style];
+  const { ref, shrink } = useWebFit(!!fit && Platform.OS === "web", look, children);
   return (
     <Text
+      ref={ref}
       testID={testID}
       numberOfLines={fit ? 1 : lines}
       adjustsFontSizeToFit={fit}
       minimumFontScale={fit ? 0.6 : undefined}
-      style={[VARIANTS[v], { color: color ?? (muted ? colors.muted : colors.onSurface), fontVariant: ["tabular-nums"] }, style]}
+      style={[look, shrink]}
     >
       {children}
     </Text>

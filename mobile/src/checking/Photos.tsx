@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { Images, X } from "lucide-react-native";
+import { Images, X } from "@/src/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, FlatList, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";

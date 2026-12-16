@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { LucideIcon } from "lucide-react-native";
+import type { LucideIcon } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 

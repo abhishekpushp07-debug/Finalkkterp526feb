@@ -38,3 +38,6 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+
+# Phase 29: recorded test-website answers (test data, never committed)
+.snapshot/

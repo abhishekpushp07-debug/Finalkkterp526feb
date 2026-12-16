@@ -10,7 +10,13 @@ export const fileName = (res: Response) => {
   return (/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(head)?.[1] ?? "report").trim();
 };
 
-const read = async (res: Response): Promise<Got> => ({ name: decodeURIComponent(fileName(res)), bytes: await res.arrayBuffer() });
+/** Phase 34 (F-34-2): the website's file name is only ever a name inside the exports folder, never a path ("../x" → "x"). */
+export const safeName = (name: string) => {
+  const last = name.split(/[\\/]/).pop() ?? "";
+  return last && last !== "." && last !== ".." ? last : "report";
+};
+
+const read = async (res: Response): Promise<Got> => ({ name: safeName(decodeURIComponent(fileName(res))), bytes: await res.arrayBuffer() });
 
 const folder = () => new Directory(Paths.cache, "exports");
 

@@ -16,12 +16,13 @@ import {
   Receipt,
   ShieldCheck,
   Sparkles,
+  Star,
   Users,
   Wallet,
   Zap,
-} from "lucide-react-native";
+} from "@/src/icons";
 
-import type { Catalog, Report } from "@/src/pipeline";
+import type { Catalog, Naye, NayeLine, Report } from "@/src/pipeline";
 import type { Tone } from "@/src/theme";
 
 /** `tone` tints the story viewer's mesh backdrop and icon. */
@@ -87,6 +88,17 @@ export function reportIndex(catalog: Catalog): Map<string, Report> {
   return new Map(catalog.groups.flatMap((g) => g.reports.filter((r) => r.available).map((r) => [r.id, r] as const)));
 }
 
+/** A report's other views (5.1.0 `dikhao`): tolerant, a missing or odd list is none. */
+export const viewsOf = (report: Report | undefined): Report[] =>
+  Array.isArray(report?.dikhao) ? report.dikhao.filter((v): v is Report => !!v && typeof v.id === "string" && v.available !== false) : [];
+
+/** Every report the app may open: the catalog's reports and their views (filters, files and names for the report screen). */
+export function specIndex(catalog: Catalog): Map<string, Report> {
+  const index = reportIndex(catalog);
+  for (const r of [...index.values()]) for (const v of viewsOf(r)) if (!index.has(v.id)) index.set(v.id, v);
+  return index;
+}
+
 export function storyReports(story: Story, catalog: Catalog, index: Map<string, Report>): Report[] {
   const fromGroups = catalog.groups.filter((g) => story.groups.includes(g.key)).flatMap((g) => g.reports.filter((r) => r.available && !r.level_of));
   const all = [...story.ids.flatMap((id) => index.get(id) ?? []), ...fromGroups];
@@ -95,10 +107,32 @@ export function storyReports(story: Story, catalog: Catalog, index: Map<string, 
 
 export type ShownStory = { story: Story; reports: Report[] };
 
+/** 5.2.0 `naye` (tolerant): only groups with at least one line this person can open (a line's id is in the catalog). */
+export function nayeOf(catalog: Catalog): { name: string; story: Naye["story"]; groups: { key: string; name: string; lines: (NayeLine & { spec: Report })[] }[] } | null {
+  const n = catalog.naye;
+  if (!n || !Array.isArray(n.groups)) return null;
+  const index = specIndex(catalog);
+  const groups = n.groups
+    .filter((g) => g && typeof g.key === "string" && Array.isArray(g.reports))
+    .map((g) => ({ key: g.key, name: g.name, lines: g.reports.flatMap((l) => (l && index.get(l.report) ? [{ ...l, spec: index.get(l.report) as Report }] : [])) }))
+    .filter((g) => g.lines.length > 0);
+  if (!groups.length) return null;
+  const story = n.story && typeof n.story.place === "number" && groups.some((g) => g.key === n.story?.group) ? n.story : null;
+  return { name: n.name || "Naye reports", story, groups };
+}
+
 /** The stories row and viewer: decided order, only stories with at least one available report (REQ-34, REQ-35). */
 export function shownStories(catalog: Catalog): ShownStory[] {
   const index = reportIndex(catalog);
-  return STORIES.map((story) => ({ story, reports: storyReports(story, catalog, index) })).filter((s) => s.reports.length > 0);
+  const shown = STORIES.map((story) => ({ story, reports: storyReports(story, catalog, index) })).filter((s) => s.reports.length > 0);
+  // D-37: the website's Important story at `naye.story.place` (1 = first; the first story stays first when place ≥ 2)
+  const naye = nayeOf(catalog);
+  const group = naye?.story ? naye.groups.find((g) => g.key === naye.story?.group) : undefined;
+  if (naye?.story && group) {
+    const story: Story = { key: "important", name: naye.story.name || "Important", icon: Star, tone: "gold", ids: [], groups: [] };
+    shown.splice(Math.min(Math.max(1, naye.story.place) - 1, shown.length), 0, { story, reports: group.lines.map((l) => l.spec) });
+  }
+  return shown;
 }
 
 /** Labels of the shown filters a report cannot open without (not already given by the line's own query). */

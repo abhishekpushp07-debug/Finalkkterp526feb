@@ -1,0 +1,58 @@
+{
+ "id": "checking",
+ "phase": 13,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "PASS",
+  "R-5": "PASS",
+  "R-7": "PASS",
+  "R-8": "N/A"
+ },
+ "notes": {
+  "R-4": "7 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "6 next pages, 379 rows, repeated 174",
+  "R-5": "3 level asks",
+  "R-7": "/check 200: ok=True, lines 8"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "view=all",
+   200,
+   null
+  ],
+  [
+   "view=flagged",
+   200,
+   null
+  ],
+  [
+   "module",
+   200,
+   null
+  ],
+  [
+   "sites",
+   200,
+   null
+  ],
+  [
+   "legacy=1",
+   200,
+   null
+  ],
+  [
+   "legacy=0",
+   200,
+   null
+  ]
+ ],
+ "seconds": 6
+}

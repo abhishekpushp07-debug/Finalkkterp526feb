@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "lucide-react-native";
+import { SlidersHorizontal } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { radius, space, useTheme } from "@/src/theme";
@@ -19,8 +19,8 @@ export function FilterPill({ count, onPress, testID }: { count: number; onPress:
       <SlidersHorizontal size={15} color={colors.onSurface} />
       <Txt v="label">Filters</Txt>
       {count > 0 ? (
-        <View testID={`${testID}-badge`} style={[s.badge, { backgroundColor: colors.rose }]}>
-          <Txt v="caption" color={colors.onBrand}>
+        <View testID={`${testID}-badge`} style={[s.badge, { backgroundColor: colors.badge }]}>
+          <Txt v="caption" color={colors.onBadge}>
             {String(count)}
           </Txt>
         </View>

@@ -27,24 +27,39 @@ Your business at a glance: reports, books, checking and masters, all in one plac
 • See, search, add and change units, items, parties, sites and the other masters, with exactly the rights your office gives you.
 
 **Private by design**
-• Opens with Darshan: a calm photo. A long press and your 4-digit PIN open the app.
-• Nothing about your business is stored on the phone. Figures stay in memory only and are gone when the app closes or goes back to Darshan.
+• Opens with Darshan: a calm photo. A long press opens the Welcome sheet: sign in with the same company code, phone and PIN as your SitePe website, start a new company, or ask to join one. After that, a long press and your 4-digit PIN open the app.
+• Nothing about your business is stored on the phone. Figures stay in memory only and are gone when the app closes or goes back to Darshan. After more than 2 minutes away the app asks for the PIN again.
 • No tracking, no analytics, no ads, no crash reporting.
-• Works only after you link the phone from your own office website (Settings → Android app). You can unlink it from there at any time.
+• Sign out from Settings at any time. A phone linked the older way (a link code from Settings → Android app on your website) can be unlinked there at any time.
 
 Light and dark looks, large text and reduce-motion are supported.
 
 ## Privacy statement (for the Data safety form and the privacy policy page)
-- **Data collected: none.** The app keeps only two things on the phone: the device key made when the phone is linked (in the phone's secure storage), and the light / dark choice.
-- **Data shared: none.** The app talks only to the owner's own business website (`sitepe.app`) over HTTPS, to show what that website already shows the signed-in person.
+Updated for Phase 26 (sign in / new company / join company) and Phase 28 (look only, nothing new stored).
+
+- **Accounts.** The app can create an account on the owner's website: **New company** (company name, owner name, phone, 4 digits for the company code, PIN) and **Join company** (company code, name, phone, PIN; the Owner approves it on the website). **Sign in** sends the company code, phone and PIN to the website.
+- **Sent to the website only** (`sitepe.app`, HTTPS): the name and phone (personal info) and the PIN, for signing in and making the account. Nothing goes to anyone else.
+- **Kept on the phone** (the phone's secure keystore): the **company code and phone**, so the next sign-in only needs the PIN; for a phone linked the older way, its **device key**. Plus the light / dark choice. **Never the PIN and never the session token**: the token lives in memory only and is gone when the app closes, goes back to Darshan, or the person signs out.
 - No business figures, PINs, link codes or tokens are written to storage or logs. Report and book files are shared through the system share box and deleted from the app's cache right after.
 - No analytics, advertising, crash-reporting or tracking SDK is included.
-- Unlinking the phone on the website ends its access at once.
+- **Sign out** (Settings) forgets the kept company code and phone at once; unlinking a link-code phone on the website ends its access at once.
+- **Account deletion: pending on the website (W-26).** Google Play requires an app that creates accounts to offer an account deletion request (inside the app and on a web page). The website does not offer it yet, so the app has no delete-account entry. **Public listing needs W-26 first**; internal / closed testing can go ahead.
 
-Data safety answers: *Does your app collect or share any of the required user data types?* **No.** *Is all of the user data collected by your app encrypted in transit?* **Yes (HTTPS).** *Do you provide a way for users to request that their data is deleted?* **Yes**: unlink the phone on the website, or uninstall the app.
+### Data safety answers
+| Question | Answer |
+|---|---|
+| Does your app collect or share any of the required user data types? | **Yes, collects** (sent to the developer's own website); **not shared** with third parties |
+| Data types | **Personal info → Name**, **Personal info → Phone number** |
+| Collected for | App functionality, Account management |
+| Processed ephemerally? | No (the website keeps the account) |
+| Required or optional? | Required to use the app |
+| Is all data encrypted in transit? | **Yes** (HTTPS) |
+| Does the app let users create an account? | **Yes**: phone + PIN (New company, Join company); also sign-in with an existing website account |
+| Can users request that their data is deleted? | **Pending W-26**: answer *Yes* only once the website's deletion request exists, and give its web address in the form |
+| Financial info, location, contacts, photos, files, app activity, device IDs | Not collected |
 
 ## Permissions
-Internet only. No camera, microphone, location, contacts or storage permission.
+Internet, plus the network / Wi-Fi state check that lets the app say "Internet nahi hai" (ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE; added by the network-status and image libraries). Nothing else. No camera, microphone, location, contacts or storage permission (they are blocked in `app.json`). See PROGRESS.md → Release readiness for the checked list.
 
 ## Screenshots
 `/app/mobile/store/`, 1080 × 1920, Light and Dark:

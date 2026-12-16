@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { type Insets, Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
 import { motion, useTheme } from "@/src/theme";
@@ -11,18 +11,25 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   label?: string;
-  slop?: number;
+  slop?: number | Insets;
   /** The card's corner radius: pressing shows a soft rose-rim glow with the liquid squish. */
   glow?: number;
+  /** Extra press-in / press-out hooks (e.g. the "+" squish); the press itself is unchanged. */
+  onPressIn?: () => void;
+  onPressOut?: () => void;
+  /** Pills: a liquid squish (wider + flatter) instead of the plain shrink while pressed. */
+  squish?: boolean;
+  /** Announced state: a chip that is on (selected) or a button that does nothing right now (disabled). */
+  state?: { selected?: boolean; disabled?: boolean };
   children: ReactNode;
 };
 
-export function Press({ onPress, style, testID, label, slop, glow, children }: Props) {
+export function Press({ onPress, style, testID, label, slop, glow, onPressIn, onPressOut, squish, state, children }: Props) {
   const { colors } = useTheme();
   const still = useReducedMotion();
   const scale = useSharedValue(1);
   const lit = useSharedValue(0);
-  const look = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const look = useAnimatedStyle(() => (squish ? { transform: [{ scaleX: 2 - scale.value * 0.5 - 0.5 }, { scaleY: scale.value * 2 - 1 }] } : { transform: [{ scale: scale.value }] }));
   const rim = useAnimatedStyle(() => ({ opacity: lit.value }));
   const to = (v: number) => {
     scale.set(still ? v : withSpring(v, motion.spring));
@@ -33,10 +40,19 @@ export function Press({ onPress, style, testID, label, slop, glow, children }: P
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={state}
+      aria-pressed={state?.selected}
+      aria-disabled={state?.disabled}
       hitSlop={slop}
       onPress={onPress}
-      onPressIn={() => to(motion.press)}
-      onPressOut={() => to(1)}
+      onPressIn={() => {
+        to(motion.press);
+        onPressIn?.();
+      }}
+      onPressOut={() => {
+        to(1);
+        onPressOut?.();
+      }}
       style={[style, look]}
     >
       {children}

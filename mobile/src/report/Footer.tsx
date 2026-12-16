@@ -1,4 +1,4 @@
-import { FileDown, FileText, ShieldCheck } from "lucide-react-native";
+import { FileDown, FileText, ShieldCheck } from "@/src/icons";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 

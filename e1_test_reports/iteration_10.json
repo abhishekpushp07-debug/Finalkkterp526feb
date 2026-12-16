@@ -1,0 +1,565 @@
+{
+ "iteration": 10,
+ "passed": 71,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "environment_blocked",
+   "severity": "medium",
+   "detail": "The preview website went to sleep at about 09:48 UTC (health 502, then 404). 4 checks were not finished: p7-offline-451-dark-shots, p8-409-back-fresh-stamp, p8-keypad-link-privacy-fontscale, settings-dark-theme-persists. Re-run them by name once the website is awake."
+  },
+  {
+   "type": "not_run_writes_data",
+   "severity": "low",
+   "detail": "7 saved checks were not run because they write real data (real Checking decisions or saving/deleting masters). The briefing says no data writes: p23-checking-ring-check-flag-own, p7-item-409-then-status-fresh, p7-item-add-resend-change-409-band, p7-item-band-chalu, p7-party-bank-account-add, p7-plus-unit-add-nostatus-delete, p8-unit-only-name-rose-rims"
+  },
+  {
+   "type": "check_side_note",
+   "severity": "low",
+   "detail": "The dark-theme measurements logged by p27-readability-light-dark are wrong: the check uses the wrong backdrop for the dark glass, so its dark numbers are not real. The check only logs and still passes. Real dark contrast is covered by p28-chips-calm-contrast."
+  },
+  {
+   "type": "human_check",
+   "severity": "low",
+   "detail": "Two things need a person on a real phone: how the app feels, and the owner's verdict on whether it is at the 'same level'."
+  }
+ ],
+ "skipped_write_checks": [
+  "p23-checking-ring-check-flag-own",
+  "p7-item-409-then-status-fresh",
+  "p7-item-add-resend-change-409-band",
+  "p7-item-band-chalu",
+  "p7-party-bank-account-add",
+  "p7-plus-unit-add-nostatus-delete",
+  "p8-unit-only-name-rose-rims"
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "F-28f/g Light contrast",
+   "name": "p28-chips-calm-contrast",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Light min: home 5.19, register 4.93, checking 4.58 (cardStops=2), settings 5.64; Dark min: home 4.67, register 5.42, checking 4.74, settings 4.99; nbad=0 everywhere"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "website-unlink-returns-darshan",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "WEB_UNLINK=200; Darshan after 60s, key=null"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "settings-unlink-no-yes",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "UNLINK_CALL=200 /phone/unlink; PHONES=[]"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p8-smoke-checking-filter-404",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "filter-sites apply -> /reports/current-status?sites=...; own entry no ring; 404 empty state shown"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "books-bar-plus-profile",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "darshan-hidden-keypad",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "door-503-offline-lines",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "door-alive-451-hosts",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "door-open-errors-and-away",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "home-header-stories-grid",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "link-and-open-pin",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-bill-tab-paging-recent-files",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-checking-decision-intercepts-offline-photos",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-checking-list-switch-chips-paging",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-dark-theme-shots",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-drilldown-breadcrumb-back",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-global-history-cursor-paging",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-home-company-report",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-payment-bankbook-gate-paging",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-register-row-entry-read-only",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-report-check-errors-unknown-block",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p23-supervisor-only-his-reports",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p26-fresh-hold-welcome-sheet",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p26-join-intercepted-pending-rejected",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p26-linkcode-path-session-rules",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p26-new-company-ui-and-te3200",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p26-refusals-401-429",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p26-roles-via-sheet",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p26-signin-quickpin-signout",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-bottombar-lens-silk-tabs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-darshan-glass-keypad-link",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-phase11-fixes-fdbg-scroll-wrap",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-plus-bubble-sheet",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-readability-light-dark",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Light all pages 0 texts <4.5. Dark numbers in the log (1.00 etc.) are a measuring problem in the check (it uses the wrong backdrop for the dark glass); the dark screenshot reads fine and p28-chips-calm-contrast measures Dark min \u22654.67"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-reduce-motion-tabs-toggle",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-segmented-chips-toggles-apply",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p27-settings-theme-toggle-morph",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-darshan-hold-liquid",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-elastic-pull",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-fixes-placeholder-429",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-lens-centre-on-tab",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-lens-tabs-plus",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-liquid-switch-apply",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-reduce-motion",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p28-sheets-close-escape-scrim",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-checking-filters-owner-checker",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-choice-flag-chip-jump",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-company-panel-multi-sites",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-dark-filter-shots",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-dates-400-and-drill-params",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-memory-cleared-after-away",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-parity-reports-1-5",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-parity-reports-11-15",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-parity-reports-6-10",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p4-party-dues-reset-concurrent-choices",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p5-all-reports-search",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p5-rings-reset-after-darshan",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p5-story-viewer",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p56-light-dark-shots",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p56-supervisor-stories-no-books",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p6-book-maker-estimate",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p6-custom-compare-blocks",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p6-monthly-pages-404",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p6-other-books-render",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p6-prepare-429-and-again",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p6-prepare-outline-chapter-files",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p6-subcontract-file-block",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p7-checker-no-master-rights",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p7-dark-confirm-shot",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p7-masters-home-items-list",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed live on the Owner app against the awake website"
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p7-offline-451-dark-shots",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "The preview website went to sleep in the middle of the run (09:48 UTC): /api/health went 200 -> 502 -> 404. p7-offline-451-dark-shots stopped at the keypad because sign-in got 502 (screenshot). The other 3 were not run yet."
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p8-409-back-fresh-stamp",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "The preview website went to sleep in the middle of the run (09:48 UTC): /api/health went 200 -> 502 -> 404. p7-offline-451-dark-shots stopped at the keypad because sign-in got 502 (screenshot). The other 3 were not run yet."
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "p8-keypad-link-privacy-fontscale",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "The preview website went to sleep in the middle of the run (09:48 UTC): /api/health went 200 -> 502 -> 404. p7-offline-451-dark-shots stopped at the keypad because sign-in got 502 (screenshot). The other 3 were not run yet."
+  },
+  {
+   "criterion": "JRN-315 Full live read-only regression",
+   "name": "settings-dark-theme-persists",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "The preview website went to sleep in the middle of the run (09:48 UTC): /api/health went 200 -> 502 -> 404. p7-offline-451-dark-shots stopped at the keypad because sign-in got 502 (screenshot). The other 3 were not run yet."
+  },
+  {
+   "criterion": "Cleanup",
+   "name": "owner-app-links-phones-empty",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "settings-unlink-no-yes: PHONES=[] after unlink. Every link check (link-and-open-pin, p27-darshan-glass-keypad-link, door-open-errors-and-away) unlinked with CLEANUP_UNLINK=200. The app is signed out (p26-signin-quickpin-signout AFTER storage={}). The final GET after the run could not be repeated because the website is asleep."
+  }
+ ]
+}

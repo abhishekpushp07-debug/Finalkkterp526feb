@@ -1,11 +1,13 @@
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BRAND } from "@/src/brand";
 import { useSession } from "@/src/door";
 import { day } from "@/src/format";
 import { Books } from "@/src/home/Books";
 import { CheckingStrip } from "@/src/home/CheckingStrip";
 import { Grid } from "@/src/home/Grid";
+import { Naye } from "@/src/home/Naye";
 import { ProfileBubble } from "@/src/home/ProfileBubble";
 import { Stories } from "@/src/home/Stories";
 import { useShell } from "@/src/shell";
@@ -25,7 +27,7 @@ export default function Home() {
   const busy = [version, catalog, checking, options].some((l) => l.kind === "ok" && l.busy);
   const failed = [version, catalog].find((l) => l.kind === "line" || l.kind === "refused");
   return (
-    <Frame testID="home" title="धर्म" brand tall sub={sub} right={<ProfileBubble name={name} />} busy={busy} onRefresh={reload} bottom={BAR_HEIGHT + insets.bottom}>
+    <Frame testID="home" title={BRAND.name} brand tall sub={sub} right={<ProfileBubble name={name} />} busy={busy} onRefresh={reload} bottom={BAR_HEIGHT + insets.bottom}>
       {catalog.kind === "ok" ? <Stories catalog={catalog.data} /> : null}
       <CheckingStrip />
       {failed && (failed.kind === "line" || failed.kind === "refused") ? <Problem testID="home-error" line={failed.line} onAgain={reload} /> : null}
@@ -34,6 +36,7 @@ export default function Home() {
         <>
           <Grid catalog={catalog.data} />
           <Books catalog={catalog.data} options={options} onAgain={reload} />
+          <Naye catalog={catalog.data} />
         </>
       ) : null}
     </Frame>

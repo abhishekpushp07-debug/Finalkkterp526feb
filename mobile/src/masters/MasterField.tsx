@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronDown, X } from "lucide-react-native";
+import { CalendarDays, ChevronDown, X } from "@/src/icons";
 import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
@@ -124,6 +124,7 @@ export function MasterField({ master, field, value, names, errors, missing, onCh
       {head}
       <TextInput
         testID={test}
+        accessibilityLabel={field.about || field.key}
         value={text(value)}
         onChangeText={(t) => onChange(t)}
         onFocus={() => setFocus(true)}

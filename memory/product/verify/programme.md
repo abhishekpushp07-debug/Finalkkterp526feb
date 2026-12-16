@@ -28,6 +28,7 @@ Result per report: one row in `/app/mobile/REPORTS-CHECK.md` (id, name, R-1…R-
 
 ## Progress
 - Phase 11 DONE (14 Dec 2026): 24/24 reports PASS or N/A-with-reason, 0 FAIL; 45,175 values compared, 0 differ. App fixes F-1 (tiles block open/role/note), F-2 (scroll spot kept on fast Back), F-3 (long tile sub wraps). Website findings W-23, W-24, W-25 in pending.md. Evidence: /app/mobile/REPORTS-CHECK.md, /app/mobile/reports-check/. Order after this: Phase 27 → Phase 26 → Phase 12.
+- Phase 12 DONE (15 Dec 2026): 24/24 PASS or N/A, 0 FAIL; 26,121 values, 0 differ; no app fixes; no website findings. Harness now signs in via website login + curl. Snapshot mode (Phase 29) allowed for R-1…R-3, R-5, R-7 when preview sleeps; live-only lines marked 'live pending'.
 
 ## Rules for the builder in these phases
 - Never edit /app/backend, /app/frontend, /app/docs; never run a website copy; never sign in on Live.

@@ -1,0 +1,64 @@
+{
+ "id": "register.salary",
+ "phase": 13,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "PASS",
+  "R-5": "PASS",
+  "R-7": "PASS",
+  "R-8": "PASS"
+ },
+ "notes": {
+  "R-4": "8 asks, 0 bad []; 4xx lines [('month', 400, 'This report could not be read: Month must be YYYY-MM')]; no list []",
+  "R-6": "6 next pages, 200 rows, repeated 1200",
+  "R-5": "1 level asks",
+  "R-7": "/check 200: ok=True, lines 23",
+  "R-8": "[('excel', 200, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 56733), ('pdf', 200, 'application/pdf', 205370)]"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "month",
+   400,
+   "This report could not be read: Month must be YYYY-MM"
+  ],
+  [
+   "site",
+   200,
+   null
+  ],
+  [
+   "designation",
+   200,
+   null
+  ],
+  [
+   "payment_status=paid",
+   200,
+   null
+  ],
+  [
+   "payment_status=partial",
+   200,
+   null
+  ],
+  [
+   "payment_status=unpaid",
+   200,
+   null
+  ],
+  [
+   "search",
+   200,
+   null
+  ]
+ ],
+ "seconds": 7
+}

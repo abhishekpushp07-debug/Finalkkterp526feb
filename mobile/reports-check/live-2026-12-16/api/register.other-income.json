@@ -1,0 +1,54 @@
+{
+ "id": "register.other-income",
+ "phase": 13,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "N/A",
+  "R-5": "PASS",
+  "R-7": "PASS",
+  "R-8": "PASS"
+ },
+ "notes": {
+  "R-4": "6 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "0 next pages, 76 rows, repeated 0",
+  "R-5": "1 level asks",
+  "R-7": "/check 200: ok=True, lines 28",
+  "R-8": "[('excel', 200, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 9808), ('pdf', 200, 'application/pdf', 34015)]"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "sites",
+   200,
+   null
+  ],
+  [
+   "income_sources",
+   200,
+   null
+  ],
+  [
+   "keyword",
+   200,
+   null
+  ],
+  [
+   "amount_min",
+   200,
+   null
+  ],
+  [
+   "amount_max",
+   200,
+   null
+  ]
+ ],
+ "seconds": 2
+}

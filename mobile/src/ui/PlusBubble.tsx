@@ -1,64 +1,66 @@
-import { LinearGradient } from "expo-linear-gradient";
-import { Plus } from "lucide-react-native";
+import { Plus } from "@/src/icons";
 import { useEffect, useId } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Defs, Stop, LinearGradient as SvgGradient } from "react-native-svg";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
+import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
 import { motion, useTheme } from "@/src/theme";
-import { Press } from "@/src/ui/Press";
+import { IrisRim, svgId } from "@/src/ui/flux/Iris";
 import { Lens } from "@/src/ui/glass/Lens";
+import { LIQUID } from "@/src/ui/glass/Material";
+import { Press } from "@/src/ui/Press";
 
 const SIZE = 64;
-// Brand-free prism hues, kept the same in Light and Dark (only their opacity changes).
-const RAINBOW = ["#FF9AA8", "#FFD59A", "#C9F2A8", "#9FE6E0", "#A9CBFF", "#D9B8FF"];
 
-/** The "+" bubble: lucid frosted body, a very fading rainbow rim that slowly turns (8 s, still with reduce-motion); the plus turns into × while the sheet is open. */
+/** Pocket 7: the "+" = a big pearl-clear lens with the full iridescent rim and a liquid squish on press; the plus turns into × while the sheet is open. */
 export function PlusBubble({ onPress, open }: { onPress: () => void; open: boolean }) {
   const { colors, scheme } = useTheme();
-  const gid = `g${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const id = svgId(useId());
   const still = useReducedMotion();
-  const spin = useSharedValue(0);
   const turn = useSharedValue(open ? 1 : 0);
-  useEffect(() => {
-    if (still) return;
-    spin.set(withRepeat(withTiming(1, { duration: 8000, easing: Easing.linear }), -1, false));
-    return () => cancelAnimation(spin);
-  }, [still, spin]);
+  const sx = useSharedValue(1);
+  const sy = useSharedValue(1);
   useEffect(() => {
     turn.set(still ? (open ? 1 : 0) : withSpring(open ? 1 : 0, motion.spring));
   }, [open, still, turn]);
-  const rim = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value * 360}deg` }] }));
+  const squish = (down: boolean) => {
+    if (still) return;
+    sx.set(withSpring(down ? 1.1 : 1, LIQUID));
+    sy.set(withSpring(down ? 0.9 : 1, LIQUID));
+  };
+  const body = useAnimatedStyle(() => ({ transform: [{ scaleX: sx.value }, { scaleY: sy.value }] }));
   const mark = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 45}deg` }] }));
   const dark = scheme === "dark";
-  const glass: [string, string] = dark ? ["rgba(255,255,255,0.24)", "rgba(255,255,255,0.07)"] : ["rgba(255,255,255,0.96)", "rgba(255,255,255,0.55)"];
+  const r = SIZE / 2;
   return (
     <Press
       testID="tab-plus"
       label={open ? "Close" : "Naya"}
       onPress={onPress}
-      style={[s.ball, { boxShadow: `0 10px 24px ${dark ? "rgba(0,0,0,0.5)" : "rgba(15,39,51,0.15)"}, 0 2px 6px ${dark ? "rgba(0,0,0,0.35)" : "rgba(15,39,51,0.08)"}, 0 0 18px ${colors.bubbleGlow}` }]}
+      onPressIn={() => squish(true)}
+      onPressOut={() => squish(false)}
+      style={[s.ball, { boxShadow: `0 10px 24px ${dark ? "rgba(0,0,0,0.55)" : "rgba(15,39,51,0.16)"}, 0 0 10px 3px ${dark ? "rgba(165,112,240,0.32)" : "rgba(143,92,230,0.26)"}, 0 0 18px ${dark ? "rgba(150,224,255,0.22)" : "rgba(63,179,230,0.2)"}` }]}
     >
-      <LinearGradient colors={glass} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, s.round]} />
-      <LinearGradient colors={[colors.bubbleSheenA, "transparent", colors.bubbleSheenB]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, s.round]} />
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, rim]}>
-        <Svg width={SIZE} height={SIZE}>
+      <Animated.View style={[StyleSheet.absoluteFill, s.round, body]}>
+        {/* Pearl-clear body: almost clear in Dark, milky in Light, a soft inner glow from the top-left. */}
+        <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
           <Defs>
-            <SvgGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-              {RAINBOW.map((c, i) => (
-                <Stop key={c} offset={i / (RAINBOW.length - 1)} stopColor={c} stopOpacity={dark ? 0.5 : 0.6} />
-              ))}
-            </SvgGradient>
+            <RadialGradient id={`${id}b`} cx="40%" cy="35%" r="70%">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity={dark ? 0.28 : 0.98} />
+              <Stop offset="0.7" stopColor={dark ? "#C9B8F0" : "#F4F2FA"} stopOpacity={dark ? 0.08 : 0.75} />
+              <Stop offset="1" stopColor={dark ? "#A570F0" : "#DCD3EE"} stopOpacity={dark ? 0.16 : 0.7} />
+            </RadialGradient>
           </Defs>
-          <Circle cx={SIZE / 2} cy={SIZE / 2} r={SIZE / 2 - 1.25} stroke={`url(#${gid})`} strokeWidth={1.8} fill="none" />
+          <Circle cx={r} cy={r} r={r} fill={`url(#${id}b)`} />
         </Svg>
+        <Lens width={SIZE} height={SIZE} clear />
+        <IrisRim width={SIZE} height={SIZE} radius={r} stroke={2.2} />
+        <View style={s.center}>
+          <Animated.View style={mark}>
+            <Plus size={27} color={colors.onSurface} strokeWidth={2.2} />
+          </Animated.View>
+        </View>
       </Animated.View>
-      <Lens width={SIZE} height={SIZE} />
-      <View style={s.center}>
-        <Animated.View style={mark}>
-          <Plus size={27} color={colors.onSurface} strokeWidth={2.2} />
-        </Animated.View>
-      </View>
     </Press>
   );
 }

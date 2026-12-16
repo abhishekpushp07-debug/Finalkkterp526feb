@@ -1,0 +1,19 @@
+{
+ "role": "checker",
+ "in_catalog": true,
+ "forced": [
+  200,
+  null
+ ],
+ "app": [
+  200,
+  "list",
+  ""
+ ],
+ "applied": [
+  "Site: Sab",
+  "Payment status: Sab"
+ ],
+ "same_as_owner": false,
+ "ok": true
+}

@@ -205,7 +205,7 @@ function Top({ answer, state, header, embedded, again, filters }: { answer: Repo
         <View style={s.bleed}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
             {answer.applied.filters.map((f) => (
-              <Press key={f.key} testID={`report-filter-${f.key}`} onPress={() => filters.open(f.key)} style={[s.chip, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+              <Press key={f.key} testID={`report-filter-${f.key}`} slop={{ top: 6, bottom: 6 }} onPress={() => filters.open(f.key)} style={[s.chip, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
                 <Txt v="caption">{`${f.label}: ${f.text}`}</Txt>
               </Press>
             ))}

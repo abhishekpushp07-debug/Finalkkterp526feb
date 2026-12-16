@@ -1,14 +1,19 @@
 import { useSyncExternalStore } from "react";
 
+import { BRAND } from "@/src/brand";
 import { forgetKey } from "@/src/keystore";
 
-/** The one Live server every release build uses (D-11); no picker, nothing on the phone can change it. */
-export const LIVE_BASE = "https://sitepe.app/api/owner-app/v1";
+const PIPELINE_PATH = "/api/owner-app/v1";
+/** The one Live server every release build uses (D-11, read from the brand file, D-22); no picker, nothing on the phone can change it. */
+export const LIVE_BASE = `${BRAND.server}${PIPELINE_PATH}`;
 // Development / Expo preview (`__DEV__`) reads the owner's preview test website from EXPO_PUBLIC_API_BASE; a release build never does.
 const BASE = __DEV__ ? process.env.EXPO_PUBLIC_API_BASE : LIVE_BASE;
+/** The website host of that same base: website sign-in calls go to `${HOST}/api/auth/*`. */
+export const HOST = (BASE ?? "").replace(/\/api\/owner-app\/v1\/?$/, "");
 
 export type Person = { name: string; owner: boolean };
-export type Session = { token: string; person: Person };
+/** `code`: the company code of a website sign-in (Phase 26); a link-code session has none. */
+export type Session = { token: string; person: Person; code?: string };
 export type Answer<T> =
   | { kind: "ok"; data: T }
   | { kind: "line"; line: string; again: boolean; dropped?: boolean; status?: number; detail?: string }

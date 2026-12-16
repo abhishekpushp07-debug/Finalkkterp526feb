@@ -14,9 +14,6 @@ const LIGHT: Record<Place, number> = {
   checking: require("@/assets/silk/silk_checking_lavender.webp"),
   other: require("@/assets/silk/silk_pearl_neutral.webp"),
 };
-const NAVY = require("@/assets/silk/silk_dark_navy.webp");
-const CHAMPAGNE = require("@/assets/silk/silk_dark_champagne.webp");
-const DARK: Record<Place, number> = { home: NAVY, bill: NAVY, payment: NAVY, checking: CHAMPAGNE, other: CHAMPAGNE };
 
 const TABS = ["home", "bill", "payment", "checking"] as const;
 
@@ -32,20 +29,24 @@ export function tintOf(colors: ThemeColors, place: Place | string): string {
   return colors.tintHome;
 }
 
-export function useSilk(): { image: number; place: Place } {
+/** D-27 Flux Dark: the near-black ground (#05060A, `surface`) with the tab's own silk as a faint tint (12 %). */
+export const DARK_TINT = 0.12;
+
+export function useSilk(): { image: number; place: Place; faint: number } {
   const { scheme } = useTheme();
   const place = placeOf(usePathname());
-  return { image: (scheme === "dark" ? DARK : LIGHT)[place], place };
+  return { image: LIGHT[place], place, faint: scheme === "dark" ? DARK_TINT : 1 };
 }
 
 /** The screen's silk, with a veil so text on it keeps 4.5:1. */
 export function Silk() {
   const { colors } = useTheme();
-  const { image } = useSilk();
+  const { image, faint } = useSilk();
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}>
-      <Image source={image} contentFit="cover" style={StyleSheet.absoluteFill} transition={250} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.silkVeil }]} />
+      <Image source={image} contentFit="cover" style={[StyleSheet.absoluteFill, { opacity: faint }]} transition={250} />
+      {/* Light: the veil keeps text at 4.5:1. Flux Dark: a near-black veil keeps the faint tint close to #05060A. */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: faint === 1 ? colors.silkVeil : "rgba(5,6,10,0.35)" }]} />
     </View>
   );
 }

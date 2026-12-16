@@ -1,0 +1,113 @@
+[
+ {
+  "name": "p7-item-409-then-status-fresh",
+  "result": "not run",
+  "why": "real PUT to a master row (request fixture), not intercepted"
+ },
+ {
+  "name": "p7-item-add-resend-change-409-band",
+  "result": "not run",
+  "why": "real PUT to a master row (request fixture), not intercepted"
+ },
+ {
+  "name": "p7-item-band-chalu",
+  "result": "not run",
+  "why": "real status changes on a master row"
+ },
+ {
+  "name": "p7-plus-unit-add-nostatus-delete",
+  "result": "not run",
+  "why": "real add + delete of a unit"
+ },
+ {
+  "name": "p7-party-bank-account-add",
+  "result": "not run",
+  "why": "real add of a bank account"
+ },
+ {
+  "name": "p23-checking-ring-check-flag-own",
+  "result": "not run",
+  "why": "real Check / Flag decisions on Kiraya entries"
+ },
+ {
+  "name": "p6-prepare-outline-chapter-files",
+  "result": "not run",
+  "why": "starts a real book job (POST /universal/prepare)"
+ },
+ {
+  "name": "door-open-errors-and-away",
+  "result": "PASS",
+  "ms": 38723
+ },
+ {
+  "name": "link-and-open-pin",
+  "result": "PASS",
+  "ms": 6079
+ },
+ {
+  "name": "p26-linkcode-path-session-rules",
+  "result": "PASS",
+  "ms": 18276
+ },
+ {
+  "name": "p27-darshan-glass-keypad-link",
+  "result": "PASS",
+  "ms": 5964
+ },
+ {
+  "name": "p8-keypad-link-privacy-fontscale",
+  "result": "PASS",
+  "ms": 9098
+ },
+ {
+  "name": "settings-unlink-no-yes",
+  "result": "PASS",
+  "ms": 7415
+ },
+ {
+  "name": "website-unlink-returns-darshan",
+  "result": "PASS",
+  "ms": 66152
+ },
+ {
+  "name": "p8-409-back-fresh-stamp",
+  "result": "PASS",
+  "ms": 9455
+ },
+ {
+  "name": "p23-checking-decision-intercepts-offline-photos",
+  "result": "PASS",
+  "ms": 55723
+ },
+ {
+  "name": "p23-checking-list-switch-chips-paging",
+  "result": "PASS",
+  "ms": 19257
+ },
+ {
+  "name": "p23-report-check-errors-unknown-block",
+  "result": "PASS",
+  "ms": 11063
+ },
+ {
+  "name": "p4-dates-400-and-drill-params",
+  "result": "PASS",
+  "ms": 9585
+ },
+ {
+  "name": "p4-memory-cleared-after-away",
+  "result": "PASS",
+  "ms": 19344
+ },
+ {
+  "name": "p4-party-dues-reset-concurrent-choices",
+  "result": "FAIL",
+  "ms": 45599,
+  "error": "expect(locator).toBeVisible() failed |  | Locator: locator('[data-testid^=\"multi-picker-item-\"]').first() | Expected: visible"
+ },
+ {
+  "name": "p6-subcontract-file-block",
+  "result": "PASS",
+  "ms": 13245
+ }
+]

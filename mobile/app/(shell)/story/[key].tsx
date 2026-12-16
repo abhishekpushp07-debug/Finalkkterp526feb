@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { X } from "lucide-react-native";
+import { X } from "@/src/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, Pressable, useCompetingGestures, usePanGesture } from "react-native-gesture-handler";

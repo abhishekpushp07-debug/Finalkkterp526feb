@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { BookOpen } from "lucide-react-native";
+import { BookOpen } from "@/src/icons";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 

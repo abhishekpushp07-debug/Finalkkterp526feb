@@ -7,10 +7,24 @@ export type Version = {
   person: { name: string; owner: boolean; super_admin: boolean };
 };
 
-export type Report = { id: string; name: string; group: string; level_of: string | null; about: string; available: boolean; filters: Filter[]; files: string[] };
+export type Report = {
+  id: string;
+  name: string;
+  group: string;
+  level_of: string | null;
+  about: string;
+  available: boolean;
+  filters: Filter[];
+  files: string[];
+  /** 5.1.0: this report's other views ("दिखाओ"), each a full report entry; only the ones this person may see. */
+  dikhao?: Report[];
+};
 export type Group = { key: string; name: string; reports: Report[] };
 export type HomeLine = { n: number; report: string | null; name: string; available: boolean; query: Params; also: { name: string; query: Params }[] };
-export type Catalog = { groups: Group[]; home: { key: string; name: string; reports: HomeLine[] }[]; more: Group[] };
+/** 5.2.0 `naye` line: like a Home line; `form_of` = a view shown alone (this person may see the view, not its report). */
+export type NayeLine = { report: string; name: string; form_of?: string | null };
+export type Naye = { name: string; story?: { place: number; name: string; group: string } | null; groups: { key: string; name: string; reports: NayeLine[] }[] };
+export type Catalog = { groups: Group[]; home: { key: string; name: string; reports: HomeLine[] }[]; more: Group[]; naye?: Naye | null };
 
 export type CheckingCount = { total: number; types: { key: string; name: string; count: number }[] };
 
@@ -37,5 +51,13 @@ export type Masters = { order: string[]; masters: Master[] };
 export type Open = { token: string; person: { name: string; owner: boolean } };
 export type Linked = { device_key: string };
 
-export const GUIDE = "5.0.1";
+export const GUIDE = "5.2.0";
+
+/** D-41: `a` is a newer minor / patch of `b` with the same major (e.g. 5.3.0 over 5.2.0). */
+export function newerMinor(a: string, b: string): boolean {
+  const [x, y] = [a, b].map((v) => v.split(".").map((n) => Number(n) || 0));
+  if (x[0] !== y[0]) return false;
+  for (let i = 1; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
 export const PIPELINE = "owner-app/v1";

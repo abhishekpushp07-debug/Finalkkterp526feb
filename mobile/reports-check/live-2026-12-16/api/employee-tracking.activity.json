@@ -1,0 +1,19 @@
+{
+ "id": "employee-tracking.activity",
+ "phase": 13,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "N/A",
+  "R-7": "PASS",
+  "R-8": "N/A"
+ },
+ "notes": {
+  "default": "400 This report could not be read: Field required; Field required",
+  "R-4": "0 asks, 0 bad []; 4xx lines []; no list []",
+  "R-7": "/check 200: ok=False, lines 0, nothing to compare"
+ },
+ "default": 400,
+ "tries": [],
+ "seconds": 0
+}

@@ -1,0 +1,23 @@
+// usage: node scripts/a11y/naye-shot.mjs [--dark] [--w=360] → reports-check/naye-<mode>.png + important-story-<mode>.png (snapshot data)
+import { open } from "./rig.mjs";
+const dark = process.argv.includes("--dark");
+const w = Number(process.argv.find((a) => a.startsWith("--w="))?.split("=")[1] ?? 390);
+const tag = `${dark ? "dark" : "light"}-${w}`;
+const { browser, page } = await open({ dark, viewport: { width: w, height: 844 } });
+await page.waitForTimeout(2500);
+await page.getByTestId("naye").scrollIntoViewIfNeeded();
+await page.mouse.move(w / 2, 500);
+await page.mouse.wheel(0, 250);
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `/app/mobile/reports-check/naye-${tag}.png` });
+await page.getByTestId("naye-group-important").scrollIntoViewIfNeeded();
+await page.waitForTimeout(800);
+await page.screenshot({ path: `/app/mobile/reports-check/naye-important-${tag}.png` });
+const sizes = await page.evaluate(() => [...document.querySelectorAll('[data-testid^="naye-card-"],[data-testid^="naye-line-"]')].map((e) => Math.round(e.getBoundingClientRect().height)));
+await page.mouse.wheel(0, -20000);
+await page.waitForTimeout(800);
+await page.getByTestId("story-important").click();
+await page.waitForTimeout(3000);
+await page.screenshot({ path: `/app/mobile/reports-check/important-story-${tag}.png` });
+console.log(tag, "card/line heights", JSON.stringify(sizes));
+await browser.close();

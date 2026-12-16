@@ -1,4 +1,4 @@
-import { CircleCheck } from "lucide-react-native";
+import { CircleCheck } from "@/src/icons";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 
 import { indian, show } from "@/src/format";

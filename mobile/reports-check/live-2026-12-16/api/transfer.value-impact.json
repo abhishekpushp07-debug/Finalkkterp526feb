@@ -1,0 +1,58 @@
+{
+ "id": "transfer.value-impact",
+ "phase": 15,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "PASS",
+  "R-5": "N/A",
+  "R-7": "PASS",
+  "R-8": "N/A"
+ },
+ "notes": {
+  "R-4": "7 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "1 next pages, 276 rows, repeated 0",
+  "R-5": "0 level asks",
+  "R-7": "/check 200: ok=True, lines 28"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "sites",
+   200,
+   null
+  ],
+  [
+   "checked_status=pending",
+   200,
+   null
+  ],
+  [
+   "checked_status=in_transit",
+   200,
+   null
+  ],
+  [
+   "checked_status=received",
+   200,
+   null
+  ],
+  [
+   "checked_status=cancelled",
+   200,
+   null
+  ],
+  [
+   "keyword",
+   200,
+   null
+  ]
+ ],
+ "seconds": 2
+}

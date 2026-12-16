@@ -1,0 +1,17 @@
+{
+ "id": "reports-hub",
+ "phase": 20,
+ "live": "2026-12-16",
+ "in_owner_catalog": false,
+ "R": {
+  "R-6": "PASS",
+  "R-5": "PASS"
+ },
+ "notes": {
+  "default": "200 None",
+  "R-6": "1 next pages, 157 rows, repeated 9",
+  "R-5": "4 level asks"
+ },
+ "default": 200,
+ "seconds": 2
+}

@@ -2,13 +2,18 @@ import { useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { reportIndex } from "@/src/content";
+import { specIndex, viewsOf } from "@/src/content";
 import { keepFilters, recallFilters } from "@/src/filters/model";
+import { Dikhao } from "@/src/report/Dikhao";
 import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
+import { carry } from "@/src/report/views";
 import { useShell } from "@/src/shell";
 import { space } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
+
+/** The "दिखाओ" view chosen per opened report, kept while the app is open (like the filters). */
+const chosen = new Map<string, string>();
 
 export default function ReportRoute() {
   const { id, p, d } = useLocalSearchParams<{ id: string; p?: string; d?: string }>();
@@ -18,20 +23,37 @@ export default function ReportRoute() {
   // The params this report was opened with (open.params as given); filters chosen here are kept while the app is open.
   const [memory] = useState(() => `${id}|${d ?? "0"}|${p ?? ""}`);
   const [opened] = useState<Params>(() => (p ? (JSON.parse(p) as Params) : {}));
-  const [params, setParams] = useState<Params>(() => recallFilters(memory) ?? opened);
+  const index = catalog.kind === "ok" ? specIndex(catalog.data) : null;
+  const views = viewsOf(index?.get(id));
+  // D-30: a chosen view replaces the report in place (no new Back step); the opened report is always the first chip
+  const [view, setView] = useState(() => (views.length ? (chosen.get(memory) ?? id) : id));
+  const at = view === id ? memory : `${memory}|${view}`;
+  const [params, setParams] = useState<Params>(() => recallFilters(at) ?? (view === id ? opened : {}));
   const [title, setTitle] = useState<{ title: string; period: string } | null>(null);
   const onTitle = useCallback((t: string, period: string) => setTitle({ title: t, period }), []);
   const onParams = useCallback(
     (next: Params) => {
-      keepFilters(memory, next);
+      keepFilters(at, next);
       setParams(next);
     },
-    [memory],
+    [at],
   );
-  const name = catalog.kind === "ok" ? reportIndex(catalog.data).get(id)?.name : undefined;
+  const choose = (next: string) => {
+    if (next === view || !index) return;
+    // D-31: same-key filter values go along; the rest take the new view's defaults
+    const moved = carry(index.get(view), index.get(next), params);
+    chosen.set(memory, next);
+    keepFilters(next === id ? memory : `${memory}|${next}`, moved);
+    setTitle(null);
+    setParams(moved);
+    setView(next);
+  };
+  const base = index?.get(id);
+  const name = index?.get(view)?.name;
+  const header = base && views.length ? <Dikhao report={base} views={views} value={view} onChange={choose} /> : undefined;
   return (
     <Frame testID="report" title={title?.title ?? name ?? id} sub={title?.period} back fixed>
-      <ReportScreen id={id} params={params} opened={opened} depth={Number(d ?? 0)} onParams={onParams} onTitle={onTitle} top={head + space.md} bottom={insets.bottom + space.xxl} />
+      <ReportScreen key={view} id={view} params={params} opened={view === id ? opened : {}} depth={Number(d ?? 0)} onParams={onParams} onTitle={onTitle} header={header} top={head + space.md} bottom={insets.bottom + space.xxl} />
     </Frame>
   );
 }

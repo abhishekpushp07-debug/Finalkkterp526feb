@@ -1,12 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { usePathname, useRouter } from "expo-router";
-import { Banknote, House, ListChecks, type LucideIcon, ReceiptText } from "lucide-react-native";
-import { useState } from "react";
+import { Banknote, House, ListChecks, type LucideIcon, ReceiptText } from "@/src/icons";
+import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { indian } from "@/src/format";
-import { font, space, useTheme } from "@/src/theme";
+import { font, motion, space, useTheme } from "@/src/theme";
 import { type Frame, SlidingBubble } from "@/src/ui/Bubble";
 import { tintOf } from "@/src/ui/glass/Silk";
 import { GlassBar, type Target } from "@/src/ui/Glass";
@@ -27,6 +28,17 @@ const RIGHT: Tab[] = [
 export const BAR_HEIGHT = 64;
 
 type Props = { badge: number; open: boolean; onPlus: () => void; target: Target };
+
+/** Lens Tabs: the selected icon magnifies (1.15×) as the lens arrives; reduce-motion = it jumps. */
+function Magnify({ on, children }: { on: boolean; children: ReactNode }) {
+  const still = useReducedMotion();
+  const k = useSharedValue(on ? 1.15 : 1);
+  useEffect(() => {
+    k.set(still ? (on ? 1.15 : 1) : withSpring(on ? 1.15 : 1, motion.spring));
+  }, [on, still, k]);
+  const look = useAnimatedStyle(() => ({ transform: [{ scale: k.value }] }));
+  return <Animated.View style={look}>{children}</Animated.View>;
+}
 
 export function BottomBar({ badge, open, onPlus, target }: Props) {
   const { colors } = useTheme();
@@ -56,10 +68,12 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
         style={s.tab}
       >
         <View>
-          <Icon size={22} color={on ? colors.onSurface : colors.muted} strokeWidth={on ? 2.2 : 1.8} />
+          <Magnify on={on}>
+            <Icon size={22} color={on ? colors.onSurface : colors.muted} strokeWidth={on ? 2.2 : 1.8} />
+          </Magnify>
           {key === "checking" && badge > 0 ? (
-            <View testID="tab-checking-badge" style={[s.badge, { backgroundColor: colors.rose, borderColor: colors.surface }]}>
-              <Txt v="micro" color="#FFFFFF" style={s.badgeText}>
+            <View testID="tab-checking-badge" style={[s.badge, { backgroundColor: colors.badge, borderColor: colors.surface }]}>
+              <Txt v="micro" color={colors.onBadge} style={s.badgeText}>
                 {indian(badge)}
               </Txt>
             </View>
@@ -76,11 +90,11 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
   const raw = frames[current];
   return (
     <View style={s.wrap} pointerEvents="box-none">
-      <GlassBar kind="bar" target={target} style={[s.bar, { paddingBottom: insets.bottom, borderTopColor: colors.rim }]}>
+      <GlassBar kind="bar" target={target} style={[s.bar, s.open, { paddingBottom: insets.bottom, borderTopColor: colors.rim }]}>
         <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} style={s.shine} />
         <View pointerEvents="none" style={[s.hairline, { backgroundColor: colors.gloss }]} />
         <View style={s.row}>
-          <SlidingBubble frame={raw && { x: raw.x + (RIGHT.some((t) => t.key === current) ? half.right : half.left), w: raw.w }} top={6} height={BAR_HEIGHT - 12} tint={tintOf(colors, current)} />
+          <SlidingBubble frame={raw && { x: raw.x + (RIGHT.some((t) => t.key === current) ? half.right : half.left), w: raw.w }} top={-8} height={BAR_HEIGHT - 2} tint={tintOf(colors, current)} round testID="tab-lens" />
           <View style={s.side} onLayout={(e) => setHalf((h) => ({ ...h, left: e.nativeEvent.layout.x }))}>
             {LEFT.map(tab)}
           </View>
@@ -100,6 +114,8 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
 const s = StyleSheet.create({
   wrap: { position: "absolute", left: 0, right: 0, bottom: 0 },
   bar: { borderTopWidth: StyleSheet.hairlineWidth },
+  // The oversize lens bulges above the bar's top edge (Phase 28 Lens Tabs).
+  open: { overflow: "visible" },
   shine: { position: "absolute", top: 0, left: 0, right: 0, height: 18 },
   hairline: { position: "absolute", top: 0, left: 0, right: 0, height: StyleSheet.hairlineWidth, opacity: 0.8 },
   row: { height: BAR_HEIGHT, flexDirection: "row", paddingHorizontal: space.sm },

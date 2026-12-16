@@ -8,6 +8,7 @@ Results: /tmp/verify/res/<id>.json (+ rights_<id>.json); screenshot /app/mobile/
 Hand-checked notes: /app/mobile/reports-check/notes.json {id: {"R-3": "...", ...}} are merged into the row.
 """
 import asyncio
+import glob
 import json
 import os
 import re
@@ -15,7 +16,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(__file__))
-from core import Session  # noqa: E402
+from core import SNAP, Session  # noqa: E402
 from fmt import num, show  # noqa: E402
 from playwright.async_api import async_playwright  # noqa: E402
 
@@ -43,7 +44,13 @@ def content():
 
 
 def index(cat):
-    return {r["id"]: r for g in cat["groups"] for r in g["reports"] if r.get("available")}
+    out = {r["id"]: r for g in cat["groups"] for r in g["reports"] if r.get("available")}
+    # guide 5.1.0+: a report's दिखाओ views are full report entries too (opened through the chooser or alone)
+    for r in list(out.values()):
+        for v in r.get("dikhao") or []:
+            if v.get("available") and v["id"] not in out:
+                out[v["id"]] = v
+    return out
 
 
 def places(rid, cat):
@@ -70,7 +77,7 @@ def places(rid, cat):
                 for i, a in enumerate(r.get("also") or []):
                     out.append(("all-reports", f"all-reports-line-home-{g['key']}-{r['n']}-also-{i}", a.get("query") or {}))
     for g in cat["more"]:
-        if rid in g["reports"]:
+        if rid in [x if isinstance(x, str) else x.get("id") for x in g["reports"]]:  # ids (Phase 11) or report objects (now)
             out.append(("all-reports", f"all-reports-line-more-{g['key']}-{rid}", {}))
     return out
 
@@ -166,7 +173,9 @@ def expect(blocks, prefix):
             for x in b["series"]:
                 s += [x["name"], " · ".join(show(v, b.get("kind")) for v in x["values"])]
         elif t == "file":
-            s = [b["title"]] + ([b["about"]] if b.get("about") else [])
+            s = [b["title"]]
+            if b.get("about"):  # drawn under the button with its own testID (FileButton)
+                ex[f"{tid}-about"] = b["about"]
         out.append((tid, [x for x in s if x != ""], ex, fl))
     return out, skipped
 
@@ -267,7 +276,7 @@ HARVEST = """async (steps) => {
     if (/^(block|table|row|total)-|^report-(name|period|tagline|entities)$|^entity-/.test(t)) {
       got[t] = e.innerText;
       const r = e.getBoundingClientRect();
-      if (!(t in pos) && r.height > 0) pos[t] = r.top + (sc ? sc.scrollTop : 0);
+      if (r.height > 0) pos[t] = r.top + (sc ? sc.scrollTop : 0);  // the latest place: a table above may still grow after first sight
     }
   });
   const texts = [];
@@ -357,24 +366,38 @@ async def owner_report(s, rid, cat, parents, saved):
         return res
     level_of = rep.get("level_of")
 
+    s.block = "R-1"
     # R-1 places (top level) / from the parent (level)
     tried = []
     if level_of:
         par = saved.get(level_of)
         cand = [o for o in opens(par["answer"]) if o[0] == rid] if par else []
-        if not cand:
+        direct = json.loads(os.environ.get("VERIFY_DIRECT", "{}")).get(rid)
+        if not cand and not direct:
             R["R-1"] = "FAIL"
             N["R-1"] = f"no open to {rid} found in {level_of}'s answer"
             return res
+        if not cand:
+            # The parent has no row to open from (no data in the company): the level is opened by its address with the
+            # params its parent would send (VERIFY_DIRECT), so R-2…R-10 still run; R-1 is N/A with this reason.
+            cand = [(rid, direct, None)]
+            N["R-1"] = f"{level_of} has no row to open {rid} from (no data in the company); opened directly with {direct}"
         params = cand[0][1]
         st, body, state = await open_at(s, par["path"], ask(level_of, par["params"]))
         ok = False
-        if await reveal(s, cand[0][2]):
+        if cand[0][2] is None:
+            await s.nav("/home", 1500)  # a fresh report screen (the same route would keep the parent's params)
+            mark = len(s.got)
+            await s.nav(f"/report/{rid}?p={json.dumps(params, separators=(',', ':'))}&d={par['depth'] + 1}", 1500)
+            st, body = await s.answer(ask(rid, params), mark)
+            ok = None
+        elif await reveal(s, cand[0][2]):
             mark = len(s.got)
             await s.page.locator(f'[data-testid="{cand[0][2]}"]:visible').first.click(force=True)
             st, body = await s.answer(ask(rid, params), mark)
             ok = st == 200 and f"/report/{rid}" in s.page.url
-        tried.append((f"from {level_of} ({cand[0][2]})", ok))
+        if ok is not None:
+            tried.append((f"from {level_of} ({cand[0][2]})", ok))
         res["path"] = f"/report/{rid}?p={json.dumps(params, separators=(',', ':'))}&d={par['depth'] + 1}"
         res["depth"] = par["depth"] + 1
     else:
@@ -394,7 +417,7 @@ async def owner_report(s, rid, cat, parents, saved):
             try:
                 if kind == "story":
                     await s.tap(f"story-{tid}")
-                    await s.page.wait_for_timeout(1500)
+                    await s.page.wait_for_timeout(2500)  # the story page slides in; a tap during the slide lands on its neighbour
                     await s.tap(f"story-card-{rid}", 6000)
                 elif kind in ("bill-tab", "payment-tab"):
                     await s.tap("tab-bill" if kind == "bill-tab" else "tab-payment")
@@ -420,6 +443,12 @@ async def owner_report(s, rid, cat, parents, saved):
                 if need:
                     # a report that cannot open without a filter shows its gate; pick the first item there
                     ok = await s.vis("required-gate", 15000)
+                    if not ok and kind != places(rid, cat)[0][0]:
+                        # the required value picked at the first place is kept while the app is open: the report then
+                        # opens straight away, asking with it
+                        ok = any(x[0].startswith(f"/reports/{rid}?") and x[1] == 200 for x in s.got[mark:])
+                        if ok:
+                            N["R-1 kept"] = f"{kind}: opened with the kept required value, no gate"
                     if ok and kind == places(rid, cat)[0][0]:
                         ok = False
                         await s.tap("required-gate-pick")
@@ -446,7 +475,7 @@ async def owner_report(s, rid, cat, parents, saved):
                 N.setdefault("R-1 errors", []).append(f"{kind} {tid}: {str(e)[:120]}")
             tried.append((f"{kind} {tid}", ok))
     res["places"] = tried
-    R["R-1"] = "PASS" if tried and all(ok for _, ok in tried) else "FAIL"
+    R["R-1"] = ("PASS" if all(ok for _, ok in tried) else "FAIL") if tried else ("N/A" if level_of else "FAIL")
     if not level_of:
         st, body, state = await open_at(s, res["path"], ask(rid, params))
     res["params"] = params
@@ -461,6 +490,7 @@ async def owner_report(s, rid, cat, parents, saved):
     saved[rid] = {"answer": answer, "path": res["path"], "params": params, "depth": res["depth"]}
     await s.page.screenshot(path=f"{SHOTS}/{rid}.png")
 
+    s.block = "R-2"
     # R-2 / R-3 / R-6: draw everything, let the list page as it pages on scroll, compare
     mark = len(s.got)
     main_ask = ask(rid, params)
@@ -495,7 +525,9 @@ async def owner_report(s, rid, cat, parents, saved):
             if nxt is None:
                 page_bad.append(f"page table not found in {p}")
                 continue
-            dup = sum(1 for r in nxt["rows"] if r in before)
+            # a repeat only counts when the row can be told apart (an open / id); rows with no id may legitimately be
+            # identical (e.g. the same payment + reversal pair on one day), so equal content alone is no duplicate
+            dup = sum(1 for r in nxt["rows"] if r in before and (r.get("_open") or r.get("open") or r.get("id")))
             if dup:
                 page_bad.append(f"{dup} duplicate rows in {p}")
             paged.append(p)
@@ -584,6 +616,7 @@ async def owner_more(s, res, rid, cat):
     rep = index(cat)[rid]
     R, N, params, answer = res["R"], res["notes"], res["params"], res["answer"]
     st0, chk, _ = s.api(f"/check/{rid}" + ("?" + query(params) if params else ""))
+    s.block = "R-7"
     # R-7 the app's Report check equals GET /check
     await open_at(s, res["path"], ask(rid, params))
     ok7, why7 = False, ""
@@ -627,6 +660,7 @@ async def owner_more(s, res, rid, cat):
         why7 = "Report check button not found"
     R["R-7"] = "PASS" if ok7 else "FAIL"
     N["R-7"] = why7
+    s.block = "R-10"
     # R-10 /check lines pipeline = website
     if isinstance(chk, dict) and st0 == 200:
         badl = [c for c in chk.get("checks") or [] if not c.get("ok")]
@@ -639,6 +673,7 @@ async def owner_more(s, res, rid, cat):
         R["R-10"], N["R-10"] = "FAIL", f"/check {st0}"
     res["check"] = chk
 
+    s.block = "R-8"
     # R-8 files
     files = rep.get("files") or []
     if not files:
@@ -660,6 +695,7 @@ async def owner_more(s, res, rid, cat):
         R["R-8"] = "PASS" if all(o[1] != "ERROR" and o[2] > 0 for o in outs) else "FAIL"
         N["R-8"] = str(outs)
 
+    s.block = "R-4"
     # R-4 filters
     shown = [f for f in rep["filters"] if not f["hidden"]]
     await open_at(s, res["path"], ask(rid, params))
@@ -768,6 +804,7 @@ async def owner_more(s, res, rid, cat):
         R["R-4"] = "PASS" if not fails and not hidden_shown and not missing_rows and not reset.startswith("FAIL") else "FAIL"
         N["R-4"] = f"{len(tries)} tries, {len(fails)} fail {fails[:4]}; panel rows {panel}; reset {reset}" + (f"; hidden shown {hidden_shown}" if hidden_shown else "") + (f"; rows missing {missing_rows}" if missing_rows else "")
 
+    s.block = "R-5"
     # R-5 levels: follow one open per target to the deepest level, then Back level by level to the same spot
     targets = {}
     for o in opens(answer):
@@ -776,6 +813,10 @@ async def owner_more(s, res, rid, cat):
         R["R-5"], N["R-5"] = "N/A", "no open / _open in the answer"
     else:
         walks = []
+        cap = int(os.environ.get("VERIFY_MAX_WALKS", "15"))  # a hub with ~100 targets: walk a sample, say so
+        if len(targets) > cap:
+            N["R-5 sample"] = f"walked the first {cap} of {len(targets)} open targets"
+            targets = dict(list(targets.items())[:cap])
         for tgt, o in targets.items():
             await open_at(s, res["path"], ask(rid, params))
             chain, okw = [], True
@@ -862,21 +903,55 @@ async def rights(phase, ids):
                     out["ok"] = sta == 200 and st2 == 200 and state == "list"
                 else:
                     out["ok"] = sta in (403, 404) and state == "line" and (out["forced"][1] is None or norm(out["forced"][1]) in line or True)
+                if SNAP:
+                    out["snapshot"] = True
+                    out["missing"] = sorted({pq for _, pq in s.missing})[:3]
+                    s.missing.clear()
                 json.dump(out, open(f"{RES}/rights_{role}_{rid}.json", "w"), indent=1, default=str)
                 print(role, rid, out["ok"], out["in_catalog"], out["forced"], out["app"][:2], out.get("same_as_owner"), flush=True)
+            write_rows(phase)
+            await s.sign_out()
             await s.stop()
     write_rows(phase)
+
+
+def snap_labels(res, missing):
+    """Snapshot mode: a PASS is `S` (on the recording, not live); a FAIL whose step asked an unrecorded address is
+    `live pending`; N/A stays; a FAIL with everything recorded stays FAIL (a real difference)."""
+    miss = {}
+    for blk, pq in missing:
+        miss.setdefault(blk, []).append(pq)
+    res["snapshot"] = True
+    res["R_raw"] = dict(res.get("R", {}))
+    res["snapshot_missing"] = {k: sorted(set(v)) for k, v in miss.items()}
+    notes = res.setdefault("notes", {})
+    for k, v in list(res.get("R", {}).items()):
+        blk = "R-2" if k in ("R-3", "R-6") else k
+        # R-2 / R-3 judge the drawn first answer, so they keep their result when only later pages were not recorded;
+        # every other step with an unrecorded answer has no result either way
+        if (v == "FAIL" or k not in ("R-2", "R-3")) and v in ("PASS", "FAIL") and miss.get(blk):
+            res["R"][k] = "live pending"
+            notes[k + " not recorded"] = f"{len(set(miss[blk]))}: " + ", ".join(sorted(set(miss[blk]))[:3])
+        elif v == "PASS":
+            res["R"][k] = "S"
 
 
 # ---------------- REPORTS-CHECK.md ----------------
 def write_rows(phase):
     md = f"{MOBILE}/REPORTS-CHECK.md"
     pockets = open("/app/memory/product/verify/pockets.md", encoding="utf-8").read()
-    sec = pockets.split(f"## Phase {phase}\n", 1)[1].split("\n## ", 1)[0]
-    ids = re.findall(r"^\| \d+ \| `([^`]+)` \|", sec, re.M)
+    if os.environ.get("IDS_FILE"):
+        ids = open(os.environ["IDS_FILE"]).read().split()
+    else:
+        sec = pockets.split(f"## Phase {phase}\n", 1)[1].split("\n## ", 1)[0]
+        ids = re.findall(r"^\| \d+ \| `([^`]+)` \|", sec, re.M)
     notesf = f"{SHOTS}/notes.json"
     hand = json.load(open(notesf)) if os.path.exists(notesf) else {}
-    lines = [f"## Phase {phase}", "", "| # | Report id | Name | R-1 | R-2 | R-3 | R-4 | R-5 | R-6 | R-7 | R-8 | R-9 | R-10 | Notes | Screenshot |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    legend = ["**Snapshot run** (website asleep): `S` = passed on the recorded pipeline answers (`.snapshot/`, Phase 29), "
+              "not a live result; `live pending` = the recording lacks an answer this line needs; run it live when the "
+              "preview is awake.", ""] if any(json.load(open(f)).get("snapshot") for f in glob.glob(f"{RES}/*.json")
+                                                if os.path.basename(f)[:-5] in ids) else []
+    lines = [f"## Phase {phase}", "", *legend, "| # | Report id | Name | R-1 | R-2 | R-3 | R-4 | R-5 | R-6 | R-7 | R-8 | R-9 | R-10 | Notes | Screenshot |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, rid in enumerate(ids, 1):
         p = f"{RES}/{rid}.json"
         if not os.path.exists(p):
@@ -893,6 +968,8 @@ def write_rows(phase):
                 rs.append(x)
         if rs:
             R["R-9"] = "PASS" if all(x["ok"] for x in rs) else "FAIL"
+            if any(x.get("snapshot") for x in rs):
+                R["R-9"] = "S" if all(x["ok"] for x in rs) else ("live pending" if any(x.get("missing") for x in rs) else "FAIL")
             notes["R-9"] = "; ".join(f"{x['role']}: {'in catalog' if x['in_catalog'] else 'not in catalog'}, forced {x['forced'][0]}, app {x['app'][1]}" + (f" ({x['app'][2][:60]})" if x['app'][2] else "") + (f", applied {x.get('applied')}" if x.get("applied") else "") for x in rs)
         for k, v in (hand.get(rid) or {}).items():
             if k.startswith("R-") and k in R and isinstance(v, dict):
@@ -929,6 +1006,10 @@ async def owner(phase, ids):
                 x = json.load(open(f"{RES}/{f}"))
                 if x.get("answer"):
                     saved[x["id"]] = {"answer": x["answer"], "path": x["path"], "params": x.get("params") or {}, "depth": x.get("depth", 0)}
+        # A parent opened with chosen params for its levels (e.g. a date range when the default day has no rows)
+        for f in glob.glob("/tmp/verify/parent_*.json"):
+            x = json.load(open(f))
+            saved[x["id"]] = x
         for n, rid in enumerate(ids):
             t0 = time.time()
             if n:
@@ -940,11 +1021,16 @@ async def owner(phase, ids):
                     res = await owner_more(s, res, rid, cat)
             except Exception as e:  # noqa: BLE001
                 res = {"id": rid, "name": rid, "R": {"R-1": "FAIL"}, "notes": {"error": str(e)[:300]}}
+            if SNAP:
+                snap_labels(res, s.missing)
+                s.missing.clear()
             res["seconds"] = round(time.time() - t0)
             res["blocked_writes"] = list(s.blocked)
             res["page_errors"] = s.errors[-5:]
             json.dump(res, open(f"{RES}/{rid}.json", "w"), indent=1, default=str)
             print(rid, res["R"], res.get("seconds"), "s", flush=True)
+            write_rows(phase)  # saved as we go: the preview may sleep
+        await s.sign_out()
         await s.stop()
     write_rows(phase)
 

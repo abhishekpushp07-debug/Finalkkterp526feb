@@ -1,4 +1,4 @@
-import { FileDown, FileText } from "lucide-react-native";
+import { FileDown, FileText } from "@/src/icons";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 

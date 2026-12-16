@@ -1,0 +1,20 @@
+{
+ "role": "super",
+ "in_catalog": true,
+ "live": "2026-12-16",
+ "api_side": true,
+ "phase": 13,
+ "forced": [
+  400,
+  "This report could not be read: Field required; Field required"
+ ],
+ "same_shape_as_owner": true,
+ "same_values_as_owner": true,
+ "ok": true,
+ "app": [
+  400,
+  "line",
+  ""
+ ],
+ "why": "same 400 as the Owner for the default ask (needs a person/day): same line"
+}

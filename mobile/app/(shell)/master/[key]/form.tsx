@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Save } from "lucide-react-native";
+import { Save } from "@/src/icons";
 import { useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -149,7 +149,7 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
             Internet nahi hai
           </Txt>
         ) : null}
-        <Press
+        <Press squish
           testID="master-form-save"
           onPress={!online || busy ? undefined : () => void save()}
           style={[s.save, { backgroundColor: colors.border, borderColor: colors.rim, boxShadow: online ? `0 8px 22px ${colors.bubbleGlow}` : undefined }]}

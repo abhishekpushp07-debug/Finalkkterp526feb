@@ -15,7 +15,7 @@ const light = {
   onSurfaceTertiary: "#4A6372",
   surfaceInverse: "#0F2733",
   onSurfaceInverse: "#F8FCFF",
-  muted: "#5F7887",
+  muted: "#465E6E",
 
   brand: "#3BB8AC",
   onBrand: "#FFFFFF",
@@ -103,12 +103,16 @@ const light = {
   tintBill: "rgba(90,170,240,0.22)",
   tintPayment: "rgba(70,200,150,0.20)",
   tintChecking: "rgba(170,140,230,0.22)",
+  // Phase 27 pocket 24: count badge (Checking tab) — deep rose fill, white text, ≥ 4.5:1.
+  badge: "#C2185B",
+  onBadge: "#FFFFFF",
 };
 
 export type ThemeColors = typeof light;
 
 const dark: ThemeColors = {
-  surface: "#071423",
+  // D-27 Flux Dark ground.
+  surface: "#05060A",
   onSurface: "#EAF4F8",
   surfaceSecondary: "rgba(22,40,62,0.58)",
   onSurfaceSecondary: "#C9DAE3",
@@ -116,7 +120,7 @@ const dark: ThemeColors = {
   onSurfaceTertiary: "#A9BFCB",
   surfaceInverse: "#EAF4F8",
   onSurfaceInverse: "#071423",
-  muted: "#8AA3B2",
+  muted: "#9BB3C1",
 
   brand: "#5FD3C6",
   onBrand: "#071423",
@@ -203,10 +207,12 @@ const dark: ThemeColors = {
   tintBill: "rgba(90,170,240,0.22)",
   tintPayment: "rgba(70,200,150,0.20)",
   tintChecking: "rgba(200,170,120,0.22)",
+  badge: "#C2185B",
+  onBadge: "#FFFFFF",
 };
 
 export const tones: Record<ColorScheme, Record<Tone, string>> = {
-  light: { navy: "#1E3A5F", teal: "#13857A", blue: "#1D6FB8", green: "#1B7F4B", purple: "#6D4BB3", rose: "#C2415B", gold: "#9A6A12", slate: "#4A5D6B" },
+  light: { navy: "#1E3A5F", teal: "#0A6A61", blue: "#1D6FB8", green: "#187243", purple: "#6D4BB3", rose: "#AD304B", gold: "#895E10", slate: "#4A5D6B" },
   dark: { navy: "#9DB8DE", teal: "#5FD3C6", blue: "#7CC4F5", green: "#6EDB9C", purple: "#B9A2F0", rose: "#FF8A9C", gold: "#F2C46B", slate: "#A9BFCB" },
 };
 

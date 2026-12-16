@@ -22,5 +22,101 @@
    "result": "PASS",
    "note": "Final run (server day 14 Dec): the default day has no cash entries ('Is samay mein koi cash entry nahi hai.'), so no row opens. Run 3 (server day 13 Dec): site rows opened cash-day-book.site with their params and Back returned to the same spot — PASS."
   }
+ },
+ "subcontract.contractor": {
+  "R-8": {
+   "result": "PASS",
+   "note": "The catalog lists no report files, but the answer has a file block (Subcontractor Statement PDF): tapped in the app → GET /files/subcontract-statement/{party}?date_to=2026-12-16 200, PDF downloaded (30,417 bytes, %PDF), no error line."
+  }
+ },
+ "cash-day-book.site": {
+  "R-1": {
+   "result": "PASS",
+   "note": "The default day (server day 16 Dec) has no cash entries, so Cash Day Book has no site row; opened from Cash Day Book with From 01 Dec – To 15 Dec 2026 (6 site opens), tapped the first site row: /reports/cash-day-book.site with its params, 200."
+  }
+ },
+ "pc.group": {
+  "R-1": {
+   "result": "N/A",
+   "note": "No PC entries in ST7301 at all (pc.site-wise / pc.register empty from 2020 to today), so Site-wise PC has no row to open from. Opened directly at depth 1 with the params a site row sends (kind=site-wise, group=<site id>): 200, 'Is period me koi PC entry nahi.' drawn; R-2…R-10 run on that answer."
+  }
+ },
+ "employee-tracking.activity": {
+  "R-1": {
+   "result": "live pending",
+   "note": "Not on the recording: no recorded Day answer opens Activity (the snapshot has only the default activity address, no day with activity rows), so nothing to open or compare offline."
+  },
+  "R-2": {
+   "result": "live pending",
+   "note": "see R-1"
+  },
+  "R-3": {
+   "result": "live pending",
+   "note": "see R-1"
+  },
+  "R-4": {
+   "result": "live pending",
+   "note": "see R-1"
+  },
+  "R-5": {
+   "result": "live pending",
+   "note": "see R-1"
+  },
+  "R-6": {
+   "result": "live pending",
+   "note": "see R-1"
+  },
+  "R-7": {
+   "result": "live pending",
+   "note": "see R-1"
+  },
+  "R-8": {
+   "result": "live pending",
+   "note": "see R-1"
+  },
+  "R-10": {
+   "result": "live pending",
+   "note": "see R-1"
+  }
+ },
+ "employee-tracking.checks": {
+  "R-1": {
+   "result": "S",
+   "note": "Opened from the recorded Day answer of 14 Dec (user 1bffb689…), the only recorded day with a Checks open; the default Day (16 Dec) has none."
+  }
+ },
+ "quick.people.transactions": {
+  "R-2": {
+   "result": "live pending",
+   "note": "The default answer is the website's own 400 \"Select a party type or up to 200 parties for one register\" (catalog marks no filter required: W-27). The app shows that line as sent (correct by the rules); no recorded answer with a party type, so the drawn compare needs live."
+  },
+  "R-3": {
+   "result": "live pending",
+   "note": "see R-2 (W-27)"
+  },
+  "R-4": {
+   "result": "live pending",
+   "note": "see R-2 (W-27)"
+  },
+  "R-5": {
+   "result": "live pending",
+   "note": "see R-2 (W-27)"
+  },
+  "R-6": {
+   "result": "live pending",
+   "note": "see R-2 (W-27)"
+  },
+  "R-7": {
+   "result": "live pending",
+   "note": "see R-2 (W-27)"
+  },
+  "R-8": {
+   "result": "live pending",
+   "note": "see R-2 (W-27)"
+  },
+  "R-10": {
+   "result": "live pending",
+   "note": "see R-2 (W-27)"
+  }
  }
 }

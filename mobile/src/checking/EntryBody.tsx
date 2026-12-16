@@ -1,4 +1,4 @@
-import { PencilLine } from "lucide-react-native";
+import { PencilLine } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import type { Detail, Edit } from "@/src/checking/types";

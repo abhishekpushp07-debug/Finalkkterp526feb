@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { indian } from "@/src/format";

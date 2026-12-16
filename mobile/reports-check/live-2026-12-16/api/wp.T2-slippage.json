@@ -1,0 +1,33 @@
+{
+ "id": "wp.T2-slippage",
+ "phase": 20,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "N/A",
+  "R-5": "N/A",
+  "R-7": "PASS",
+  "R-8": "N/A"
+ },
+ "notes": {
+  "R-4": "2 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "0 next pages, 0 rows, repeated 0",
+  "R-5": "0 level asks",
+  "R-7": "/check 200: ok=False, lines 13, nothing to compare"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "sites",
+   200,
+   null
+  ],
+  [
+   "as_of",
+   200,
+   null
+  ]
+ ],
+ "seconds": 1
+}

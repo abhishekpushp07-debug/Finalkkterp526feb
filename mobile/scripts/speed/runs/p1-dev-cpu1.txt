@@ -1,0 +1,13 @@
+{"darshan":2321,"pinToShell":157.5999999642372,"pinToReady":616.5999999642372,"tile":"grid-current-status","homeToReport":563.1999999880791,"homeToBankBook":438,"fps":{"frames":300,"fps":60,"p95ms":16.8,"maxms":16.8,"long":0,"scrolled":12040,"rowsDrawn":36,"pagesAsked":0},"jsAtHome":{"bytes":13642357,"files":2,"pages":0},"mHome":{"heapMB":42.2,"nodes":1397,"listeners":832},"mEnd":{"heapMB":49.7,"nodes":1740,"listeners":1220},"escaped":1}
+ESCAPED [
+  'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092'
+]
+{"darshan":1629.800000011921,"pinToShell":159.0999999642372,"pinToReady":618.1999999880791,"tile":"grid-current-status","homeToReport":575.6999999880791,"homeToBankBook":438.5,"fps":{"frames":300,"fps":60,"p95ms":16.7,"maxms":16.8,"long":0,"scrolled":12040,"rowsDrawn":36,"pagesAsked":0},"jsAtHome":{"bytes":13642941,"files":2,"pages":0},"mHome":{"heapMB":42.2,"nodes":1397,"listeners":832},"mEnd":{"heapMB":49.8,"nodes":1729,"listeners":1209},"escaped":1}
+ESCAPED [
+  'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092'
+]
+{"darshan":1942.800000011921,"pinToShell":156.30000001192093,"pinToReady":704.6000000238419,"tile":"grid-current-status","homeToReport":563.2999999523163,"homeToBankBook":438.30000001192093,"fps":{"frames":300,"fps":60,"p95ms":16.8,"maxms":16.8,"long":0,"scrolled":12040,"rowsDrawn":36,"pagesAsked":0},"jsAtHome":{"bytes":13647018,"files":2,"pages":0},"mHome":{"heapMB":42.1,"nodes":1398,"listeners":832},"mEnd":{"heapMB":49.8,"nodes":1741,"listeners":1214},"escaped":1}
+ESCAPED [
+  'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092'
+]
+SUMMARY {"mode":"dev","cpu":1,"trials":3,"coldToDarshanMs":1943,"pinToHomeShellMs":158,"pinToHomeReadyMs":618,"homeToReportMs":563,"homeToBankBookMs":438,"scrollFps":60,"scrollP95ms":17,"scrollLongFrames":0,"rowsDrawn":36,"jsBytesAtHome":13642941,"jsFilesAtHome":2,"heapHomeMB":42.2,"heapEndMB":49.8,"nodesEnd":1740,"escaped":3}

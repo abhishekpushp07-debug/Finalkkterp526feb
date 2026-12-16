@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 // The gesture-aware Pressable: a story swipe cancels the press, so a card never opens at the end of a swipe.
 import { Pressable } from "react-native-gesture-handler";

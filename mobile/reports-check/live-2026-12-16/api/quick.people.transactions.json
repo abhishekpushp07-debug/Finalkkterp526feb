@@ -1,0 +1,40 @@
+{
+ "id": "quick.people.transactions",
+ "phase": 19,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-7": "PASS",
+  "R-8": "N/A"
+ },
+ "notes": {
+  "default": "400 This report could not be read: Select a party type or up to 200 parties for one register",
+  "R-4": "4 asks, 0 bad []; 4xx lines [('date range', 400, 'This report could not be read: Select a party type or up to 200 parties for one register'), ('sites', 400, 'This report could not be read: Select a party type or up to 200 parties for one register')]; no list []",
+  "R-7": "/check 200: ok=False, lines 0"
+ },
+ "default": 400,
+ "tries": [
+  [
+   "date range",
+   400,
+   "This report could not be read: Select a party type or up to 200 parties for one register"
+  ],
+  [
+   "sites",
+   400,
+   "This report could not be read: Select a party type or up to 200 parties for one register"
+  ],
+  [
+   "party_types",
+   200,
+   null
+  ],
+  [
+   "parties",
+   200,
+   null
+  ]
+ ],
+ "seconds": 2
+}

@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { ChevronRight, LayoutList } from "lucide-react-native";
+import { ChevronRight, LayoutList } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { GRID, reportIndex } from "@/src/content";

@@ -19,6 +19,10 @@ config.cacheStores = [
 // // Alternative: use a more aggressive exclusion pattern
 // config.resolver.blacklistRE = /node_modules\/.*\/(android|ios|windows|macos|__tests__|\.git|.*\.android\.js|.*\.ios\.js)$/;
 
+// Phase 29: the recorded test-website answers are never bundled or watched
+const existing = config.resolver.blockList;
+config.resolver.blockList = [...(Array.isArray(existing) ? existing : existing ? [existing] : []), /[\/\\]\.snapshot[\/\\].*/];
+
 // Reduce the number of workers to decrease resource usage
 config.maxWorkers = 2;
 

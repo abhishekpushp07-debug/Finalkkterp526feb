@@ -1,13 +1,14 @@
 import * as Device from "expo-device";
 import { LinearGradient } from "expo-linear-gradient";
-import { ChevronDown } from "lucide-react-native";
+import { ChevronDown } from "@/src/icons";
 import { useEffect, useRef } from "react";
 import { BackHandler, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { quickLogin } from "@/src/auth/client";
 import { call, openSession } from "@/src/door";
-import { keepKey, readKey } from "@/src/keystore";
+import { keepKey, readKey, type SignIn } from "@/src/keystore";
 import type { Linked, Open } from "@/src/pipeline";
 import { BlurView } from "expo-blur";
 
@@ -60,7 +61,8 @@ async function send(digits: string, key: string | null) {
   if (a.kind === "ok") openSession({ token: a.data.token, person: a.data.person });
 }
 
-export function Keypad({ onClose }: { onClose: () => void }) {
+/** `signIn`: a remembered website sign-in (D-17): 4 digits = its PIN, sent to the website login; a refusal shows nothing. */
+export function Keypad({ onClose, signIn }: { onClose: () => void; signIn?: SignIn | null }) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const panel = Math.round(height * PANEL);
@@ -93,11 +95,11 @@ export function Keypad({ onClose }: { onClose: () => void }) {
     clearTimeout(idle.current);
     idle.current = setTimeout(() => (digits.current = ""), IDLE_MS);
     digits.current += d;
-    if (digits.current.length < (key.current ? 4 : 8)) return;
+    if (digits.current.length < (signIn || key.current ? 4 : 8)) return;
     const typed = digits.current;
     digits.current = "";
     busy.current = true;
-    void send(typed, key.current)
+    void (signIn ? quickLogin(signIn, typed) : send(typed, key.current))
       .then(readKey)
       .then((k) => {
         key.current = k;
@@ -121,7 +123,6 @@ export function Keypad({ onClose }: { onClose: () => void }) {
                 key={k}
                 testID="keypad-back"
                 android_disableSound
-                accessibilityLabel="Back"
                 onPress={() => {
                   digits.current = "";
                   onClose();

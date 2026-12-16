@@ -1,0 +1,78 @@
+{
+ "passed": 0,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "environment_blocked",
+   "severity": "high",
+   "detail": "Website preview (construction-books-5--6d50sbnr) is asleep: owner-app API returns 404 and site serves static placeholder. Wake the website (owner opens it) and request retest immediately; all Phase 38 live checks need sign-in. No data written, no sign-in completed."
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "Re-run iteration_11 failures under 5.2.0 (grid tiles)",
+   "name": "p37-live-grid-catalog-tiles",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "Re-run iteration_11 failures under 5.2.0 (Settings version)",
+   "name": "p37-live-settings-guide-version",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "JRN-384/385 form_of + empty + Important-only fixtures",
+   "name": "p38-naye-fixtures",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "JRN-380 Naye reports section",
+   "name": "not-run",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "JRN-381 Important story",
+   "name": "not-run",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "JRN-382/383 dikhao on new + Aur reports",
+   "name": "not-run",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "JRN-386 Guide tolerance",
+   "name": "not-run",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "JRN-387 + Phase 37 regression",
+   "name": "not-run",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  },
+  {
+   "criterion": "Cleanup owner-app-links",
+   "name": "not-run",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview asleep at test time: GET https://construction-books-5--6d50sbnr.preview.emergentagent.com/api/owner-app/v1/version -> 404 'page not found'; / serves emergent-preview-state=static placeholder. App stuck on PIN keypad after PIN (grid-all-reports never appears)."
+  }
+ ]
+}

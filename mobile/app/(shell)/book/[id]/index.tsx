@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ChevronRight, RefreshCw } from "lucide-react-native";
+import { ChevronRight, RefreshCw } from "@/src/icons";
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -59,7 +59,7 @@ export default function BookScreen() {
           <Problem testID="book-gone" line={look.line} />
           {made || options.kind === "ok" ? (
             <Press
-              testID="book-prepare-again"
+              testID="book-prepare-again" squish
               onPress={() => (made ? void redo() : router.replace({ pathname: "/book/make", params: { book: options.kind === "ok" ? (options.data.books[0]?.key ?? "") : "" } }))} style={[s.again, { borderColor: colors.rim }]}>
               <LiquidFill round={25} />
               <RefreshCw size={16} color={colors.ink} />

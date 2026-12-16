@@ -1,0 +1,20 @@
+{
+ "role": "checker",
+ "in_catalog": true,
+ "forced": [
+  200,
+  null
+ ],
+ "app": [
+  200,
+  "list",
+  ""
+ ],
+ "applied": [
+  "All Pending / 2nd Opinion: All Pending",
+  "Module: All Modules",
+  "Sites: All Sites"
+ ],
+ "same_as_owner": false,
+ "ok": true
+}

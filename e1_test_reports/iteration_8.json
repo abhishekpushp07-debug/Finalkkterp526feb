@@ -1,0 +1,32 @@
+{
+  "iteration": 8,
+  "phase": "26",
+  "passed": 15,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "When the website answers 429 on the Sign in tab, the app shows its own line 'Too many attempts. Please wait before trying again.' (client.ts lineOf) and not the website's detail text. 401 does show the website's 'Invalid credentials'. Decide whether 429 should also pass the website's line through."},
+    {"type": "note", "severity": "low", "detail": "Saved checks updated, app code not touched: 58 regression checks that set an old (now unlinked) device_key now set sessionStorage sign_in {code, phone} for the Owner, Supervisor or Checker, then use quick PIN. books-bar-plus-profile now closes the plus sheet with its scrim testid. The old link-and-open-pin check still expects a fresh hold to open the keypad, so it is superseded by p26-linkcode-path-session-rules and was not re-run."},
+    {"type": "human_check", "severity": "low", "detail": "Real Android keyboard behaviour and SecureStore on a real device still need a person to check. Readability of the Welcome sheet in Light and Dark at 360x640 was judged from screenshots, not measured with a contrast tool."},
+    {"type": "coverage", "severity": "low", "detail": "Regression was a sample of 7 of the 65 saved Phase 1-27 checks, all passed. The other 58 were not re-run this iteration."}
+  ],
+  "checks": [
+    {"criterion": "JRN-266/267/269 website auth facts (read-only)", "name": "test_tscheck_p26_website_auth.py", "lane": "backend", "status": "passed", "evidence": "POST /api/auth/login TE3200 -> 200 and token accepted by GET /api/owner-app/v1/version -> 200; rejected join user 7150160437 -> 403 'rejected'; GET /api/owner-app-links -> 200 phones[]"},
+    {"criterion": "JRN-260 Fresh hold -> Welcome sheet", "name": "p26-fresh-hold-welcome-sheet", "lane": "browser", "status": "passed", "evidence": "At 360x640 a 2 s hold opens the welcome sheet over the Darshan photo, no keypad. Tabs signin/new/join and the 'I have a link code' row are visible. Light and Dark shots are readable."},
+    {"criterion": "JRN-261/262/264 Sign in, quick PIN, Sign out", "name": "p26-signin-quickpin-signout", "lane": "browser", "status": "passed", "evidence": "login 200 -> Home with checking-total. Storage = {sign_in:{code:ST7301,phone:9111107301}}, no eyJ and no PIN in storage, cookies or console. After reload a hold opens the keypad, PIN -> Home. Settings shows Company code ST7301 and Sign out, no Unlink. Sign out -> Darshan, storage {}, the next hold opens the welcome sheet."},
+    {"criterion": "JRN-263/265 Refusals", "name": "p26-refusals-401-429", "lane": "browser", "status": "passed", "evidence": "Quick keypad with login stubbed 401: nothing shown, no Home. Sign in tab: 'Invalid credentials' shown on two tries, 429 line shown, sessionStorage {}."},
+    {"criterion": "JRN-266 New company (read-only)", "name": "p26-new-company-ui-and-te3200", "lane": "browser", "status": "passed", "evidence": "Stubbed signup: success card 'Your company code: TS9999' with Copy; request sent company_name/owner_name/owner_digits_4/pin/confirm_pin. Real TE3200 sign-in -> Home, Checking 0, then signed out."},
+    {"criterion": "JRN-267 Join company (intercepted only)", "name": "p26-join-intercepted-pending-rejected", "lane": "browser", "status": "passed", "evidence": "'Request sent — the Owner approves it on the website' -> Done -> back to Darshan. Stubbed pending 403 line shown. Real rejected user -> 403 'Your account has been rejected' shown, nothing remembered."},
+    {"criterion": "JRN-268 Roles via sheet sign-in", "name": "p26-roles-via-sheet", "lane": "browser", "status": "passed", "evidence": "Supervisor: no checking strip, home shows S1 Site Supervisor. Checker: checking strip present. Both signed out."},
+    {"criterion": "JRN-269/270 Link-code path + session rules", "name": "p26-linkcode-path-session-rules", "lane": "browser", "status": "passed", "evidence": "Owner token minted a code -> welcome-link-code -> keypad -> PIN -> Home. Settings shows Unlink; Unlink -> Darshan, GET owner-app-links phones=0. Signed-in 451 -> Darshan with sign_in kept. 401 -> Darshan, quick PIN -> Home. Signed out."},
+    {"criterion": "JRN-271 Release bundle hosts", "name": "scripts/release_check.sh", "lane": "backend", "status": "passed", "evidence": "OK Live base present; OK preview host absent; android bundle: sitepe.app x1, construction-books-5/dharm-app-1 x0, no *emergent* URLs"},
+    {"criterion": "JRN-271 Regression", "name": "home-header-stories-grid", "lane": "browser", "status": "passed", "evidence": "Stories, grid and checking total 4,455 match the badge."},
+    {"criterion": "JRN-271 Regression", "name": "p23-supervisor-only-his-reports", "lane": "browser", "status": "passed", "evidence": "Supervisor grid shows all-reports only. The website refuses workflow.checking.view and the app shows that refusal line."},
+    {"criterion": "JRN-271 Regression", "name": "p7-checker-no-master-rights", "lane": "browser", "status": "passed", "evidence": "Line 'Aapke right me koi master nahi hai'"},
+    {"criterion": "JRN-271 Regression", "name": "p23-home-company-report", "lane": "browser", "status": "passed", "evidence": "Report check OK, pipeline = website"},
+    {"criterion": "JRN-271 Regression", "name": "p4-parity-reports-1-5", "lane": "browser", "status": "passed", "evidence": "DIFFS=0"},
+    {"criterion": "JRN-271 Regression", "name": "p23-checking-list-switch-chips-paging", "lane": "browser", "status": "passed", "evidence": "Totals match the API, 3 pages, 75 ids, 0 duplicates."},
+    {"criterion": "JRN-271 Regression", "name": "books-bar-plus-profile", "lane": "browser", "status": "passed", "evidence": "Failed the first time because the check's own scrim click missed. Fixed the check, then it passed: Profile shows Company code ST7301 and Sign out."}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+ "role": "checker",
+ "in_catalog": true,
+ "forced": [
+  200,
+  null
+ ],
+ "app": [
+  200,
+  "list",
+  ""
+ ],
+ "applied": [
+  "Month: November 2026"
+ ],
+ "same_as_owner": true,
+ "ok": true
+}

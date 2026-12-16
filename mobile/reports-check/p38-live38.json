@@ -1,0 +1,37 @@
+{
+ "JRN-381": {
+  "result": "PASS",
+  "note": "row ['story-wallet', 'story-important', 'story-p2', 'story-labour']; story cards ['full.projects.site-performance', 'quick.company.gross-profit', 'quick.company.net-profit', 'full.financial.profitability', 'loan-interest', 'tax-summary', 'fdbg.fd-maturity', 'inventory.low-stock'] want ['full.projects.site-performance', 'quick.company.gross-profit', 'quick.company.net-profit', 'full.financial.profitability', 'loan-interest', 'tax-summary', 'fdbg.fd-maturity', 'inventory.low-stock']",
+  "at": "07:28:26"
+ },
+ "JRN-380": {
+  "result": "PASS",
+  "note": "groups ['important', 'paisa', 'site', 'loan-fd-tax', 'party', 'stock', 'salary']; cards 8/8; lines 17/17; outside catalog []",
+  "at": "07:28:28"
+ },
+ "JRN-382": {
+  "result": "PASS",
+  "note": "chips ['Site Performance', 'Project Overview']; full.projects.overview values 53/53 []",
+  "at": "07:28:35"
+ },
+ "JRN-383": {
+  "result": "PASS",
+  "note": "subcontract.report chips ['Subcontract Report', 'Subcontract cards', 'Labour / Subcontract Summary']",
+  "at": "07:28:40"
+ },
+ "JRN-386": {
+  "result": "PASS",
+  "note": "'Guide 5.2.0 \u00b7 owner-app/v1' dot 0; newer: 'Guide 5.3.0 \u00b7 owner-app/v1' dot 1; Home works True",
+  "at": "07:29:01"
+ },
+ "JRN-384": {
+  "result": "PASS",
+  "note": "opened ew.emergentagent.com/report/full.projects.overview; asked /reports/full.projects.overview; chooser []",
+  "at": "07:29:20"
+ },
+ "JRN-387": {
+  "result": "PASS",
+  "note": "grid ['all-reports', 'audit-book', 'company-insights', 'current-status', 'loan-interest', 'real-stock-status', 'register.payments']; outside []; Home lines 35; checking True; masters True; universal True",
+  "at": "07:29:46"
+ }
+}

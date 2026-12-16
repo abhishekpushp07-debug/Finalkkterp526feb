@@ -1,0 +1,14 @@
+{
+ "role": "checker",
+ "in_catalog": false,
+ "forced": [
+  403,
+  "This report is not in your access."
+ ],
+ "app": [
+  403,
+  "line",
+  "This report is not in your access."
+ ],
+ "ok": true
+}

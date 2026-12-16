@@ -1,4 +1,4 @@
-import { ArrowDownUp, ChevronRight } from "lucide-react-native";
+import { ArrowDownUp, ChevronRight } from "@/src/icons";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, TextInput, View } from "react-native";
 

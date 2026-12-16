@@ -1,12 +1,12 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { ChevronRight, Library } from "lucide-react-native";
+import { ChevronRight, Library } from "@/src/icons";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { call, closeSession, useSession } from "@/src/door";
-import { forgetKey, readKey } from "@/src/keystore";
-import { GUIDE, PIPELINE } from "@/src/pipeline";
+import { forgetKey, forgetSignIn, readKey } from "@/src/keystore";
+import { GUIDE, newerMinor, PIPELINE } from "@/src/pipeline";
 import { Avatar } from "@/src/home/ProfileBubble";
 import { useShell } from "@/src/shell";
 import { chooseTheme, radius, space, useTheme } from "@/src/theme";
@@ -25,6 +25,12 @@ async function unlink() {
   closeSession();
 }
 
+/** D-19 / REQ-260: a website sign-in forgets code + phone; closing the session wipes memory and shows Darshan. */
+async function signOut() {
+  await forgetSignIn();
+  closeSession();
+}
+
 export default function Profile() {
   const router = useRouter();
   const { colors, scheme, tone } = useTheme();
@@ -36,7 +42,12 @@ export default function Profile() {
   const role = person?.super_admin && !person.owner ? "Super Admin" : person?.owner ? "Owner" : "";
   const company = options.kind === "ok" ? options.data.company : "";
   const server = version.kind === "ok" ? version.data.guide_version : "";
-  const differs = server !== "" && server !== GUIDE;
+  // D-41: the website's guide is shown; a newer minor on the same pipeline keeps working (an info dot), only another pipeline is a warning
+  const otherPipe = version.kind === "ok" && version.data.pipeline !== PIPELINE;
+  const newer = server !== "" && newerMinor(server, GUIDE);
+  // A website sign-in gets "Sign out"; a link-code phone keeps "Unlink" (D-19).
+  const signedIn = Boolean(session?.code);
+  const leave = signedIn ? "Sign out" : "Unlink";
   return (
     <View style={s.root}>
       <Frame testID="profile" title="Profile" back>
@@ -49,6 +60,11 @@ export default function Profile() {
             <Txt v="small" muted testID="profile-company">
               {[company, role].filter(Boolean).join(" · ")}
             </Txt>
+            {session?.code ? (
+              <Txt v="small" muted testID="profile-code">
+                {`Company code ${session.code}`}
+              </Txt>
+            ) : null}
           </View>
         </GlassCard>
 
@@ -63,18 +79,19 @@ export default function Profile() {
             <Toggle morph testID="settings-theme-switch" label="Light / Dark" on={scheme === "dark"} onChange={(on) => chooseTheme(on ? "dark" : "light")} />
           </View>
           <View style={[s.group, { borderTopColor: colors.divider }]}>
-            <Press testID="settings-unlink" glow={radius.pill} onPress={() => setAsking(true)} style={[s.unlink, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+            <Press testID={signedIn ? "settings-signout" : "settings-unlink"} glow={radius.pill} onPress={() => setAsking(true)} style={[s.unlink, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
               <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.8 }} style={[StyleSheet.absoluteFill, s.pill]} />
               <Txt v="label" color={tone.rose}>
-                Unlink
+                {leave}
               </Txt>
             </Press>
           </View>
           <View style={[s.versions, { borderTopColor: colors.divider }]}>
             <Txt v="label" style={s.grow} testID="settings-guide">
-              {`Guide ${GUIDE} · ${PIPELINE}`}
+              {`Guide ${server || GUIDE} · ${PIPELINE}`}
             </Txt>
-            <Txt v="label" color={differs ? colors.warning : colors.muted} testID="settings-server-version">
+            {newer ? <View testID="settings-guide-newer" accessibilityLabel={`App ${GUIDE}`} style={[s.dot, { backgroundColor: colors.teal }]} /> : null}
+            <Txt v="label" color={otherPipe ? colors.warning : colors.muted} testID="settings-server-version">
               {server ? `Server ${server}` : ""}
             </Txt>
           </View>
@@ -91,12 +108,12 @@ export default function Profile() {
         </Press>
       </Frame>
       {asking ? (
-        <Sheet testID="unlink-sheet" title="Unlink this phone?" onClose={close}>
+        <Sheet testID={signedIn ? "signout-sheet" : "unlink-sheet"} title={signedIn ? "Sign out of this phone?" : "Unlink this phone?"} onClose={close}>
           <View style={s.answers}>
-            <Press testID="unlink-no" onPress={close} style={[s.answer, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
+            <Press testID={signedIn ? "signout-no" : "unlink-no"} onPress={close} style={[s.answer, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
               <Txt v="card">No</Txt>
             </Press>
-            <Press testID="unlink-yes" onPress={() => void unlink()} style={[s.answer, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+            <Press testID={signedIn ? "signout-yes" : "unlink-yes"} onPress={() => void (signedIn ? signOut() : unlink())} style={[s.answer, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
               <Txt v="card" color={tone.rose}>
                 Yes
               </Txt>
@@ -109,6 +126,7 @@ export default function Profile() {
 }
 
 const s = StyleSheet.create({
+  dot: { width: 8, height: 8, borderRadius: 4 },
   root: { flex: 1 },
   card: { padding: space.lg, gap: space.xs },
   person: { flexDirection: "row", alignItems: "center", gap: space.lg },

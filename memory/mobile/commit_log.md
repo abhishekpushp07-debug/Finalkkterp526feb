@@ -1,0 +1,129 @@
+## Iteration — Phase 27 pocket 24: contrast tokens
+- **Commit**: base 8e1da1ab760597a41d9fd825a20c8b8234a86bc1 (changes on top, auto-commit)
+- **Date**: 2026-12
+- **Changes**: theme muted Light #5F7887→#4F6878, Dark #8AA3B2→#9BB3C1; new tokens badge #C2185B / onBadge #FFFFFF (both themes); BottomBar Checking badge uses them. Ratios: muted L ≥5.03, D ≥5.34, badge 5.87.
+- **Files modified**: mobile/src/theme.ts, mobile/src/ui/BottomBar.tsx, mobile/PROGRESS.md
+- **Web files referenced**: none (look-only token pocket)
+## Iteration — Phase 27 pocket 24 follow-up: FilterPill badge
+- **Commit**: base 8e1da1ab760597a41d9fd825a20c8b8234a86bc1 (auto-commit)
+- **Changes**: FilterPill badge rose/onBrand → badge/onBadge. No other solid-rose + white surfaces exist (rest are roseGlass + roseInk). PROGRESS row 24 updated.
+- **Lint note**: `yarn lint` = `expo lint` (eslint 9.25 + eslint.config.js → eslint-config-expo/flat, eslint-plugin-react-hooks 7.1.1 compiler rules) reports 8 errors; agent lint_javascript tool reports clean on the same files (different config).
+- **Files modified**: mobile/src/filters/FilterPill.tsx, mobile/PROGRESS.md
+## Iteration — Phase 26 PART 1 (pockets 1–8): sign in like the website
+- **Commit**: base 8e1da1ab760597a41d9fd825a20c8b8234a86bc1 (auto-commit after)
+- **Date**: 2026-12-14
+- **Changes**: src/brand.ts (D-22); door LIVE_BASE from brand + exported HOST; auth client (login / signup company / signup employee → HOST/api/auth/*, website lines like authErrorMessage, token memory-only via openSession); Welcome sheet (Sheet + Segmented + Pane form + LiquidFill pill + link-code row); Sign in / New company (code card + copy) / Join forms; keystore sign_in {code, phone}; Keypad signIn prop = quick PIN (silent refusal); Darshan door order D-15; release_check greps server + path; expo-clipboard ~58.0.4.
+- **Files modified**: mobile/src/brand.ts, mobile/src/auth/{client,Field,SignInForm,NewCompanyForm,JoinForm,Welcome}.ts(x), mobile/src/door.ts, mobile/src/keystore(.web).ts, mobile/src/Keypad.tsx, mobile/app/index.tsx, mobile/app/(shell)/(tabs)/home.tsx, mobile/scripts/release_check.sh, mobile/package.json, mobile/PROGRESS.md, mobile/look/v2/phase26/*
+- **Web files referenced**: /app/backend/routers/auth.py (read only), frontend/src/context/AuthContext.js, frontend/src/pages/LoginPage.js, frontend/src/utils/authForm.js
+- **Not done live**: preview test website /api answered 404 for the whole run → ST7301 live sign-in + live link-code still to run.
+## Iteration — Phase 26 PART 1 live + PART 2 (pockets 9–18)
+- **Commit**: base 8e1da1ab760597a41d9fd825a20c8b8234a86bc1
+- **Date**: 2026-12-14
+- **Changes**: new preview host (mobile/.env, scripts/verify/core.py, .emergent/scripts/checks/*.mjs, test_credentials host line); Session.code marks a website sign-in; Settings Sign out (confirm) vs Unlink, "Company code" line; W-26 in pending.md; PROGRESS Phase 26 live table + PART 2 rows; look/v2/phase26 settings + live shots.
+- **Live seeds**: new company TE3200 "TEST APP Co 1955" (owner TEST APP Owner; phone in test_credentials.md); join "TEST APP Join 1955" into ST7301, rejected. phones: [] at the end.
+- **Files modified**: mobile/app/(shell)/profile.tsx, mobile/src/door.ts, mobile/src/auth/client.ts, mobile/.env, mobile/scripts/verify/core.py, mobile/PROGRESS.md
+## Iteration — Phase 28 Flux PART 1 (pockets 1–9)
+- **Commit**: base 8e1da1ab760597a41d9fd825a20c8b8234a86bc1
+- **Changes**: src/ui/flux/{Iris,Pearl,ElasticString,HoldLiquid}.tsx; Lens iris; SlidingBubble oversize/round + Segmented track rim; Toggle Liquid Switch; BottomBar Lens Tabs + Magnify; PlusBubble pearl lens + squish (Press onPressIn/Out); Frame + Checking elastic string; Darshan hold liquid. Web: animated SVG 'd' does not update → liquid uses transforms; string uses JS copy on web only.
+- **Bundle**: +34,249 bytes JS.
+## Iteration — Phase 28 Flux PART 2 (review + pockets 10–21)
+- **Changes**: review tuning (switch 64×36, rims 1.8–2.2, halos, pearl specular, hold 18 % strip, string 2 dp / droplet 22); chips pane; LiquidFill iris rim + Press squish on main pills; Sheet IrisEdge; FormPane faint rim; Flux Dark (#05060A surface, light silk at 12 % + near-black veil, dark silk images dropped); AB1234 placeholder; 429 lines verified.
+- **Evidence**: look/v3/*-sample.png (guide samples routed test-side, website 404), look/v3/compare/*, look/v3/index.md. Mock: /tmp/mock28.py, shots: /tmp/shots28.py.
+- **Size**: JS 5,592,087 (+35.5 KB vs Phase 27), assets −19.7 KB.
+## Iteration — Phase 28 fix round (F-28a…d)
+- theme light tone teal #0A6A61, rose #AD304B, muted #465E6E; Sheet Escape (web) + bottom-centre grow via translate; Frame wordmark shrink via translate (no transformOrigin); SlidingBubble travel = 420 ms ease-out-back timing (spring wobbled on web), testID tab-lens. phones [] after unlink-all.
+
+## Phase 28 F-28e — chapter donut transform-origin warning
+- **Commit**: 8e1da1ab760597a41d9fd825a20c8b8234a86bc1 (working tree)
+- **Date**: 2026-12-14T21:55:17Z
+- **Changes**: Charts.tsx donut G uses transform="rotate(-90 64 64)" instead of rotation/origin (react-native-svg web emitted transform-origin DOM prop). Maker key warning was a sample-data artifact; no Maker change.
+- **Files modified**: mobile/src/report/Charts.tsx, mobile/PROGRESS.md
+
+## Phase 28 F-28f — Light gold token
+- **Commit**: 8e1da1ab760597a41d9fd825a20c8b8234a86bc1 (working tree)
+- **Date**: 2026-12-14T22:23:01Z
+- **Changes**: tones.light.gold #9A6A12 → #895E10 (register Unchecked figure 5.61:1; Checking gold labels ≥ 4.86:1)
+- **Files modified**: mobile/src/theme.ts, mobile/PROGRESS.md
+
+## Offline batch O-1..O-6
+- **Commit**: 8e1da1ab760597a41d9fd825a20c8b8234a86bc1 (working tree)
+- **Date**: 2026-12-15T09:20:09Z
+- **Changes**: O-1 sample-only toast (String.prototype.sub via "... N more" tile) fixed test-side; O-2 8 lint errors all advisory (no code change); O-3 STORE/HANDOVER/WORDS for Phase 26/28 (Data safety, W-26); O-4 PHONE-TEST.md; O-5 release readiness in PROGRESS; O-6 offline runner scripts/offline-checks (42 PASS / 30 data / 9 need website). Findings: Light tone.green Payment label 4.37–4.39 (F-28g suggested); p28-elastic-pull timing flake.
+- **Files modified**: mobile/STORE.md, HANDOVER.md, WORDS.md, PHONE-TEST.md (new), PROGRESS.md, scripts/offline-checks/* (new), look/v3/fixes/f28f-*.png
+
+## Phase 28 F-28g — Light green token
+- **Date**: 2026-12-15T09:26:03Z
+- **Changes**: tones.light.green #1B7F4B → #187243 (Checking Payment label 5.45 brightest / 4.98 darkest)
+- **Files modified**: mobile/src/theme.ts, mobile/PROGRESS.md
+
+## Phase 12 verification part 2
+- **Date**: 2026-12-15T21:56:21Z
+- **Changes**: 24 reports verified (0 FAIL, 26,121 values, 0 differ); harness sign-in via app quick PIN + curl; harness fixes (more-groups shape, file about, story settle, kept required value, direct level).
+- **Files modified**: mobile/scripts/verify/core.py, harness.py, REPORTS-CHECK.md, reports-check/*, PROGRESS.md
+
+## Phase 29 website snapshot
+- **Date**: 2026-12-15T22:39:41Z
+- **Changes**: .snapshot/ (gitignored, Metro blockList) with 2,134 recorded GET answers (42 MB); record.py + SNAPSHOT.md; run.mjs/samples.mjs read snapshot first. Offline suite 55/81 (was 42).
+- **Files modified**: mobile/.gitignore, metro.config.js, scripts/offline-checks/{record.py,SNAPSHOT.md,run.mjs,samples.mjs}, PROGRESS.md
+
+## Phase 13 verification part 3 (snapshot)
+- **Date**: 2026-12-16T00:15:44Z
+- **Changes**: harness snapshot mode (core.py snap(), harness.py snap_labels, legend); 24 reports S/live pending; 73,908 values 0 differ; no app changes.
+- **Files modified**: mobile/scripts/verify/core.py, harness.py, REPORTS-CHECK.md, reports-check/*, PROGRESS.md
+
+## Phases 14–16 verification parts 4–6 (snapshot)
+- **Date**: 2026-12-16T01:21:55Z
+- **Changes**: 72 reports on the snapshot (S/LP); 293,531 values, 0 differ; harness fixes: id-less identical rows are not page duplicates; R-3 uses latest drawn position. No app changes.
+- **Files modified**: mobile/scripts/verify/harness.py, REPORTS-CHECK.md, reports-check/*, PROGRESS.md
+
+## Phases 17–20 verification parts 7–10 (snapshot) + levels sweep
+- **Date**: 2026-12-16T03:19:50Z
+- **Changes**: 96 reports on the snapshot; 387,375 values, 0 differ; W-27 (quick.people.transactions default 400); harness R-5 walk cap; sweep.py 240/240 covered. No app changes.
+- **Files modified**: mobile/scripts/verify/harness.py, sweep.py, REPORTS-CHECK.md, reports-check/*, PROGRESS.md; memory/product/pending.md (W-27)
+
+## Iteration (Phases 30–31) — Phases 30 (offline suite) + 31 (unit tests)
+- **Commit**: 8e1da1ab
+- **Date**: 2026-12-16T04:09:08Z
+- **Changes**: offline runner masters/lists search fixtures + rejected-join auth fixture (all labelled `fixture` with source), `live only` classification with reasons (22), p28-elastic-pull idle wait made timing-safe; jest-expo unit tests (77 tests, 5 suites), dev-only deps
+- **Files modified**: scripts/offline-checks/run.mjs, scripts/offline-checks/OFFLINE-SUITE.md, /app/.emergent/scripts/checks/p28-elastic-pull.mjs, jest.config.js, tests/unit/*, package.json (yarn add -D), PROGRESS.md
+- **Web files referenced**: none (app code unchanged)
+
+## Iteration (Phase 37) — guide 5.1.0: first 50 reports + दिखाओ
+- **Commit**: 8e1da1ab
+- **Date**: 2026-12-16T07:06:42Z
+- **Changes**: GUIDE 5.1.0; dikhao types/parser + specIndex; All Reports from catalog only; दिखाओ chooser (in-place view switch, filter carry); Check everything sheet with nothing_to_check; snapshot refreshed under 5.1.0; live JRN-370…379; 2 saved checks updated, 1 new offline check; 7 unit tests
+- **Files modified**: src/pipeline.ts, src/content.ts, src/report/{ReportScreen.tsx,Dikhao.tsx,views.ts,CheckAllSheet.tsx}, app/(shell)/report/[id].tsx, app/(shell)/all-reports.tsx, tests/unit/dikhao.test.ts, scripts/verify/{live37.py,mapping_audit.py}, scripts/offline-checks/record.py, MAPPING.md, WORDS.md, PROGRESS.md
+
+## Iteration (Phase 38) — guide 5.2.0: 75 reports, Naye reports, Important story, form_of
+- **Commit**: 8e1da1ab
+- **Date**: 2026-12-16T08:42:37Z
+- **Changes**: GUIDE 5.2.0 + newerMinor tolerance + Settings info dot; naye parser; Home Naye section (glass/flux); Important story at place 2; form_of lines; All Reports none-line; snapshot under 5.2.0; live JRN-380…387; harness Phase 38 (31 rows, 100,986 values, 0 differ); 3 saved checks updated, 1 new offline check; 6 unit tests
+- **Files modified**: src/pipeline.ts, src/content.ts, src/home/Naye.tsx, app/(shell)/(tabs)/home.tsx, app/(shell)/profile.tsx, app/(shell)/all-reports.tsx, tests/unit/naye.test.ts, scripts/verify/{harness.py,live37.py,live38.py,views_r1.py,rights_api.py,mapping_audit.py}, scripts/offline-checks/run.mjs, scripts/a11y/naye-shot.mjs, MAPPING.md, WORDS.md, PROGRESS.md, REPORTS-CHECK.md
+
+## Iteration (Phase 33 pocket 1) — speed baseline, stopped (preview awake)
+- **Commit**: 8e1da1ab
+- **Date**: 2026-12-16T09:17:09Z
+- **Changes**: test-side measuring script + baseline numbers; SPEED.md; no app code change
+- **Files modified**: scripts/speed/measure.mjs, scripts/speed/runs/p1-*.txt, SPEED.md, PROGRESS.md
+- **Web files referenced**: none
+
+## Iteration (Phase 33 pockets 2–25) — speed and weight
+- **Commit**: 8e1da1ab
+- **Date**: 2026-12-16T10:42:59Z
+- **Changes**: F-33-1 per-file lucide icons (src/icons.ts); F-33-2 Latin Noto subset; F-33-3 first book estimate at once; measuring scripts; SPEED.md
+- **Files modified**: src/icons.ts (new), 43 icon importers (src/**, app/**), assets/fonts/NotoSans-*.ttf, app/(shell)/book/make.tsx, jest.config.js, scripts/speed/*, SPEED.md, PROGRESS.md
+- **Web files referenced**: none
+
+## Iteration (Phase 34) — security and privacy audit
+- **Commit**: 8e1da1ab
+- **Date**: 2026-12-16T10:57:49Z
+- **Changes**: F-34-1 NetInfo reachability check off; F-34-2 safe export file names; audit script + run; SECURITY.md; 3 unit tests
+- **Files modified**: src/checking/online.ts, src/report/files.ts, tests/unit/security.test.ts, scripts/security/{audit.mjs,audit-run.json}, SECURITY.md, PROGRESS.md
+- **Web files referenced**: none
+
+## Iteration (Phases 21–23) — company separation, roles and rights, parity (live window)
+- **Commit**: 8e1da1ab760597a41d9fd825a20c8b8234a86bc1 (base; work uncommitted at time of writing)
+- **Date**: 2026-12-16
+- **Changes**: F-23-1 web fit for long tile figures (src/ui/Txt.tsx); unit tests tests/unit/parity.test.ts; verify scripts separation*.py, rights_more.py, rights_app.py, parity_api.py, parity_app.py; core.py login_row for WA2606/TE3200 owners; SEPARATION.md, RIGHTS.md, PARITY.md; pending W-31, W-32
+- **Files modified**: mobile/src/ui/Txt.tsx, mobile/tests/unit/parity.test.ts, mobile/scripts/verify/*, mobile/SEPARATION.md, mobile/RIGHTS.md, mobile/PARITY.md
+- **Web files referenced**: none (external website pipeline via owner-app/v1)

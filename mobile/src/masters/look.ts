@@ -17,7 +17,7 @@ import {
   Users,
   Wallet,
   Wrench,
-} from "lucide-react-native";
+} from "@/src/icons";
 
 import type { Tone } from "@/src/theme";
 

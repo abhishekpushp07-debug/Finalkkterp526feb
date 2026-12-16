@@ -1,0 +1,20 @@
+{
+ "role": "checker",
+ "in_catalog": true,
+ "live": "2026-12-16",
+ "api_side": true,
+ "phase": 20,
+ "forced": [
+  400,
+  "Wallet: yeh wallet aapki list me nahi hai. Dobara chuniye."
+ ],
+ "same_shape_as_owner": false,
+ "same_values_as_owner": false,
+ "ok": true,
+ "app": [
+  400,
+  "line",
+  ""
+ ],
+ "why": "the Owner's wallet is not in this person's list: the website refuses with a line, the app shows it"
+}

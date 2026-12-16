@@ -12,20 +12,25 @@ An Android app called **धर्म** (package `com.dharm.darshan`, version 1.0
 The package name `com.dharm.darshan` is permanent once the app is on the Play Store. Please don't change it.
 
 ## First time on your phone
-1. Install धर्म from the Play Store (or the internal-testing link).
-2. On your website (Live), go to **Settings → Android app** and make a link code for yourself (or for a team member).
-3. Open धर्म. Darshan (a calm photo) shows. Long-press the photo, type the **8-digit link code**, then set a **4-digit PIN**.
-4. Next time: long-press the photo and type your PIN.
+1. Install धर्म from the Play Store (or the internal-testing link / APK).
+2. Open धर्म. Darshan (a calm photo) shows. **Long-press** the photo: the **Welcome** sheet opens.
+3. **Sign in** with the same **company code, phone and PIN** as your SitePe website. (Or **New company** to start a company, or **Join company** to ask to join one; the Owner approves a join on the website.)
+4. Next time: long-press the photo and type your **4-digit PIN**. After more than 2 minutes away, the app asks for the PIN again.
+5. **Sign out**: Settings → Sign out. The phone then forgets the company code and phone.
 
-To take a phone away, **Unlink** it on the same website page; it stops at once. The website's Emergency Lock closes every phone until you lift it.
+The older way still works: on your website go to **Settings → Android app**, make a link code, and on the Welcome sheet tap **"I have a link code"**. Such a phone is taken away with **Unlink** on the same website page; it stops at once. The website's Emergency Lock closes every phone until you lift it.
 
 ## Good to know
-- Nothing about your business is kept on the phone, and there is no tracking or analytics. The phone keeps only its link key and the light / dark choice.
+- Nothing about your business is kept on the phone, and there is no tracking or analytics. The phone keeps only the company code and phone (secure keystore), a link-code phone's device key, and the light / dark choice. **Never the PIN, never the session token.**
 - Every person sees exactly what the website allows them (the same rights).
 - A book or report file goes straight to the share box and is deleted from the phone after sharing.
 - Problems and website-side items found during testing are listed in `/app/memory/product/pending.md`.
 
+## Before a public listing (needs the website)
+- **W-26 account deletion.** The app can now create accounts (New company, Join company), so Google Play requires an account deletion request inside the app and on a web page. The website does not have it yet; until it does, keep the app on internal / closed testing. The Data safety answers are ready in `STORE.md` (personal info: name and phone, sent to your website; account creation: yes).
+
 ## Before you publish, please check (on a real phone)
+- Follow `PHONE-TEST.md` (a short numbered checklist with OK / Not OK boxes).
 - Opening time: Darshan should show in under 1.5 s. On the web preview, Home came about 0.8 s after the PIN.
 - Large text (Settings → Display → Font size) and reduce motion: nothing cut off.
 - The app icon (diya) on your home screen, including the themed (monochrome) icon on Android 13+.

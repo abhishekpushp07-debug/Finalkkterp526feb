@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { reportIndex } from "@/src/content";
+import { specIndex } from "@/src/content";
 import { call } from "@/src/door";
 import { FilterPanel } from "@/src/filters/FilterPanel";
 import { changedCount, shownFilters } from "@/src/filters/model";
@@ -35,7 +35,7 @@ const partyRow = (filters: Filter[]) => shownFilters(filters).find((f) => f.list
 
 export function ReportScreen(props: Props) {
   const { catalog } = useShell();
-  const spec = catalog.kind === "ok" ? reportIndex(catalog.data).get(props.id) : undefined;
+  const spec = catalog.kind === "ok" ? specIndex(catalog.data).get(props.id) : undefined;
   const filters = spec?.filters ?? [];
   const missing = filters.filter((f) => f.required && (props.params[f.key] === undefined || props.params[f.key] === ""));
   const drill = useMakeDrill(props.depth);

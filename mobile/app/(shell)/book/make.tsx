@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowDown, ArrowUp, BookOpen, Check, RotateCcw } from "lucide-react-native";
+import { ArrowDown, ArrowUp, BookOpen, Check, RotateCcw } from "@/src/icons";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -62,16 +62,20 @@ function Maker({ book, options, filters }: { book: string; options: UniversalOpt
   const asked = JSON.stringify(state);
   const custom = params.compare === "custom" && !(params.compare_from && params.compare_to);
 
-  // The estimate follows every change of the state (debounced, REQ-162).
+  // The estimate follows every change of the state (debounced, REQ-162). The opening state is asked at once (Phase 33:
+  // the first estimate came 0.5 s late for nothing); only the changes after it wait out the debounce.
+  const opened = useRef(false);
   useEffect(() => {
     let live = true;
     // A half-chosen comparison is not asked: the maker shows its own line until both dates are there.
     if (custom) return;
+    const wait = opened.current ? 500 : 0;
+    opened.current = true;
     const t = setTimeout(() => {
       void call<Estimate>("/universal/estimate", JSON.parse(asked) as object, undefined, 0).then((a) => {
         if (live) setEstimate(a.kind === "ok" ? a.data : { line: a.kind === "line" ? a.line : "" });
       });
-    }, 500);
+    }, wait);
     return () => {
       live = false;
       clearTimeout(t);
@@ -147,7 +151,7 @@ function Maker({ book, options, filters }: { book: string; options: UniversalOpt
       {arranged.length > 1 ? (
         <GlassCard testID="book-order" style={s.card}>
           <View style={s.headRow}>
-            <Press testID="book-order-toggle" onPress={() => setArranging((a) => !a)} style={s.grow}>
+            <Press testID="book-order-toggle" slop={{ top: 5, bottom: 5 }} onPress={() => setArranging((a) => !a)} style={s.grow}>
               <Txt v="card">Order</Txt>
               <Txt v="caption" muted lines={1}>
                 {arranging ? "Move a chapter earlier or later" : arranged.map((k) => byKey.get(k)?.title ?? k).join(" → ")}
@@ -219,7 +223,7 @@ function Maker({ book, options, filters }: { book: string; options: UniversalOpt
       </View>
 
       {line ? <Problem testID="book-prepare-error" line={line} onAgain={go} /> : null}
-      <Press testID="book-prepare" onPress={busy || custom || sections.length === 0 ? undefined : () => void go()} style={[s.prepare, { backgroundColor: colors.border, borderColor: colors.rim }]}>
+      <Press testID="book-prepare" squish onPress={busy || custom || sections.length === 0 ? undefined : () => void go()} style={[s.prepare, { backgroundColor: colors.border, borderColor: colors.rim }]}>
         {custom || sections.length === 0 ? null : <LiquidFill round={27} />}
         {busy ? <ActivityIndicator color={colors.ink} /> : <BookOpen size={18} color={colors.ink} />}
         <Txt v="card" color={colors.ink}>
@@ -236,6 +240,8 @@ function ChapterChip({ chapter, on, onPress }: { chapter: Chapter; on: boolean; 
     <Press
       testID={`book-chapter-${chapter.key}${on ? "-on" : ""}`}
       label={chapter.title}
+      state={{ selected: on }}
+      slop={{ top: 4, bottom: 4 }}
       onPress={onPress}
       style={[s.chip, on ? { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 14px ${colors.bubbleGlow}` } : { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}
     >

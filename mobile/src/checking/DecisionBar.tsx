@@ -1,4 +1,4 @@
-import { Check, Flag, RotateCw, WifiOff, X } from "lucide-react-native";
+import { Check, Flag, RotateCw, WifiOff, X } from "@/src/icons";
 import { useEffect, useState } from "react";
 import { BackHandler, Pressable, StyleSheet, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
@@ -84,13 +84,13 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
             Check
           </Txt>
         </Pressable>
-        <Press testID="decision-flag" onPress={shut ? undefined : onFlag} style={[s.side, { backgroundColor: colors.amberGlass, borderColor: colors.amberRim }, shut && s.dim]}>
+        <Press testID="decision-flag" state={{ disabled: shut }} onPress={shut ? undefined : onFlag} style={[s.side, { backgroundColor: colors.amberGlass, borderColor: colors.amberRim }, shut && s.dim]}>
           <Flag size={16} color={colors.amberInk} strokeWidth={2.2} />
           <Txt v="label" color={colors.amberInk}>
             Flag
           </Txt>
         </Press>
-        <Press testID="decision-reject" onPress={shut ? undefined : onReject} style={[s.side, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }, shut && s.dim]}>
+        <Press testID="decision-reject" state={{ disabled: shut }} onPress={shut ? undefined : onReject} style={[s.side, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }, shut && s.dim]}>
           <X size={16} color={colors.roseInk} strokeWidth={2.4} />
           <Txt v="label" color={colors.roseInk}>
             Reject

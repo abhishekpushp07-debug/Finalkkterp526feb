@@ -1,0 +1,73 @@
+{
+ "id": "employee-tracking.me",
+ "phase": 13,
+ "live": "2026-12-16",
+ "in_owner_catalog": true,
+ "R": {
+  "R-4": "PASS",
+  "R-6": "N/A",
+  "R-5": "N/A",
+  "R-7": "PASS",
+  "R-8": "N/A"
+ },
+ "notes": {
+  "R-4": "10 asks, 0 bad []; 4xx lines []; no list []",
+  "R-6": "0 next pages, 0 rows, repeated 0",
+  "R-5": "0 level asks",
+  "R-7": "/check 200: ok=True, lines 1"
+ },
+ "default": 200,
+ "tries": [
+  [
+   "date range",
+   200,
+   null
+  ],
+  [
+   "preset=today",
+   200,
+   null
+  ],
+  [
+   "preset=yesterday",
+   200,
+   null
+  ],
+  [
+   "preset=week",
+   200,
+   null
+  ],
+  [
+   "preset=last7",
+   200,
+   null
+  ],
+  [
+   "preset=month",
+   200,
+   null
+  ],
+  [
+   "preset=lastMonth",
+   200,
+   null
+  ],
+  [
+   "group=day",
+   200,
+   null
+  ],
+  [
+   "group=week",
+   200,
+   null
+  ],
+  [
+   "group=month",
+   200,
+   null
+  ]
+ ],
+ "seconds": 2
+}

@@ -1,0 +1,19 @@
+{
+ "role": "checker",
+ "in_catalog": true,
+ "live": "2026-12-16",
+ "api_side": true,
+ "phase": 18,
+ "forced": [
+  200,
+  null
+ ],
+ "same_shape_as_owner": true,
+ "same_values_as_owner": true,
+ "ok": true,
+ "app": [
+  200,
+  "list",
+  ""
+ ]
+}

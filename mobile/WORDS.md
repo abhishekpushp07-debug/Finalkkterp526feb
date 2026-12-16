@@ -140,3 +140,72 @@ Navigation / state words and the few lines accepted in earlier phases (e.g. "Thi
 | Band karo | `src/masters/MasterDetail.tsx` |
 | Chuniye | `src/masters/MasterField.tsx` |
 | This change could not be saved | `src/masters/held.ts` |
+
+## Phase 26 / 28: Welcome sheet, sign-in forms and Sign out (app-made, 46)
+
+Phase 28 added no words (look only). Field labels and refusal lines follow the website's own sign-in page where it has them (`utils/authForm.js`); a website `detail` is always shown as sent.
+
+| Line | Where |
+|---|---|
+| Welcome | `src/brand.ts` (Welcome sheet title) |
+| Same company code, phone and PIN as the SitePe website | `src/brand.ts` (Welcome line) |
+| I have a link code | `src/brand.ts` (Welcome link-code row) |
+| Sign in | `src/auth/Welcome.tsx`, `src/auth/SignInForm.tsx` |
+| New company | `src/auth/Welcome.tsx` |
+| Join company | `src/auth/Welcome.tsx` |
+| Company code | `src/auth/SignInForm.tsx`, `src/auth/JoinForm.tsx` |
+| AB1234 (placeholder) | `src/auth/SignInForm.tsx`, `src/auth/JoinForm.tsx` |
+| Phone | `src/auth/SignInForm.tsx`, `src/auth/JoinForm.tsx`, `src/auth/NewCompanyForm.tsx` |
+| 10 digits | same three forms |
+| PIN | same three forms |
+| 4 digits | same three forms |
+| Signing in... | `src/auth/SignInForm.tsx` |
+| Your name | `src/auth/JoinForm.tsx` |
+| Confirm PIN | `src/auth/JoinForm.tsx`, `src/auth/NewCompanyForm.tsx` |
+| 4 digits again | `src/auth/JoinForm.tsx`, `src/auth/NewCompanyForm.tsx` |
+| Sending... | `src/auth/JoinForm.tsx` |
+| Send request | `src/auth/JoinForm.tsx` |
+| Request sent — the Owner approves it on the website | `src/auth/JoinForm.tsx` |
+| Back to Darshan | `src/auth/JoinForm.tsx` |
+| Company name | `src/auth/NewCompanyForm.tsx` |
+| Owner name | `src/auth/NewCompanyForm.tsx` |
+| 4 digits for the company code | `src/auth/NewCompanyForm.tsx` |
+| e.g. 5524 (hint) | `src/auth/NewCompanyForm.tsx` |
+| Creating... | `src/auth/NewCompanyForm.tsx` |
+| Create company | `src/auth/NewCompanyForm.tsx` |
+| Your company code: | `src/auth/NewCompanyForm.tsx` |
+| Sign in with this code, your phone and PIN on the website and in the app. | `src/auth/NewCompanyForm.tsx` |
+| Copy company code (accessibility label) | `src/auth/NewCompanyForm.tsx` |
+| Copy | `src/auth/NewCompanyForm.tsx` |
+| Copied | `src/auth/NewCompanyForm.tsx` |
+| Open Home | `src/auth/NewCompanyForm.tsx` |
+| Enter your 4-digit PIN to sign in | `src/auth/client.ts` |
+| Set your 4-digit PIN on the website first, then sign in here. | `src/auth/client.ts` |
+| Too many attempts. Please wait before trying again. | `src/auth/client.ts` (429 with no `detail`) |
+| Service temporarily unavailable. Please try again shortly. | `src/auth/client.ts` (5xx with no `detail`) |
+| Unable to continue. Please try again. | `src/auth/client.ts` (other refusal with no `detail`) |
+| Internet nahi hai | `src/auth/client.ts` (no answer) |
+| Sign out | `app/(shell)/profile.tsx` (Settings) |
+| Sign out of this phone? | `app/(shell)/profile.tsx` |
+| No | `app/(shell)/profile.tsx` |
+| Yes | `app/(shell)/profile.tsx` |
+| Unlink | `app/(shell)/profile.tsx` (a link-code phone keeps it, D-19) |
+| Unlink this phone? | `app/(shell)/profile.tsx` |
+| Light / Dark | `app/(shell)/profile.tsx` |
+| Profile | `app/(shell)/profile.tsx` |
+
+## Phase 37 (guide 5.1.0)
+
+| Line | Where | Source |
+|---|---|---|
+| दिखाओ | `src/report/Dikhao.tsx` | guide 5.1.0 `14-CHANGES-5.1.md` §2 |
+| Check everything | `app/(shell)/all-reports.tsx`, `src/report/CheckAllSheet.tsx` | guide `01-PIPELINE` (`GET /check`), Phase 37 D-34 |
+| Aapke liye abhi koi report nahi | `src/report/CheckAllSheet.tsx` | guide 5.1.0 §3 / D-34 |
+| OK / Milane ko kuch nahi / OK nahi | `src/report/CheckAllSheet.tsx` | the Report check words (CheckSheet), per report |
+
+## Phase 38 (guide 5.2.0)
+
+| Line | Where | Source |
+|---|---|---|
+| Naye reports (the section title = `naye.name`), group names, Important (story name) | `src/home/Naye.tsx`, `src/content.ts` | the website's `naye` (15-CHANGES-5.2 §2) |
+| Aapke liye abhi koi report nahi (All Reports, nobody's reports) | `app/(shell)/all-reports.tsx` | D-42 (same line as Check everything) |

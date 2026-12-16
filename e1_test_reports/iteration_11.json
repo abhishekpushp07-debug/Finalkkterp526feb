@@ -1,0 +1,143 @@
+{
+ "iteration": 11,
+ "phase": "37",
+ "note": "Briefing named iteration_10.json but that file already holds an earlier phase's report; written to the next unused number (11) to keep history.",
+ "passed": 11,
+ "failed": 2,
+ "bugs": [
+  {
+   "severity": "high",
+   "criterion": "JRN-370 Only catalog reports",
+   "title": "Hidden report 'loan-interest' is on the Owner Home grid (tile 'All Loans')",
+   "evidence": "Live Owner ST7301: GRID=grid-current-status,grid-company-insights,grid-audit-book,grid-real-stock-status,grid-register.payments,grid-loan-interest,grid-all-reports. Live GET /catalog now answers guide_version=5.2.0 and lists non-50 ids (groups[4].reports[4].id=loan-interest, lender-statements, salary-tds-pending, tax-summary, fdbg.fd-summary; new 'naye' block). Grid.tsx keeps GRID tiles whose id is anywhere in reportIndex(catalog), so it follows the bigger 5.2.0 catalog. All Reports / Aur reports are still limited correctly (59 lines, 23 Aur, 0 outside the 50).",
+   "root_cause_hint": "The website moved from guide 5.1.0 to 5.2.0 after the builder's run. Either adapt to 5.2.0 or limit Home grid/stories to the REPORTS-50 set."
+  },
+  {
+   "severity": "medium",
+   "criterion": "JRN-379 version",
+   "title": "Settings shows 'Guide 5.1.0' but website /version is 5.2.0",
+   "evidence": "GET /api/owner-app/v1/version → {guide_version:'5.2.0', pipeline:'owner-app/v1'}; app Settings line 'Guide 5.1.0 · owner-app/v1'. Report answers carry guide_version 5.2.0 too. Environment drift (website upgraded), the app has not been adapted yet."
+  }
+ ],
+ "action_items": [
+  {
+   "type": "spec_drift",
+   "severity": "high",
+   "detail": "Preview website is on guide 5.2.0 now (catalog has a 'naye' block + extra groups). Download the 5.2.0 guide and plan an adaptation phase; re-run p37-live-grid-catalog-tiles and p37-live-settings-guide-version after."
+  },
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "JRN-373 level inside a view: no view answer has a level live (builder 0/28) → not testable live; covered only by the offline fixture check p37-dikhao-chooser. Chip switch is in place (no new Back step, D-30); Back→re-open returns to defaults, as D-30 allows."
+  },
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "Checker's live catalog contains hidden ids (fdbg.*, lender-statements, salary-tds-pending) from 5.2.0; All Reports shows 7 lines only. Opening fdbg.fd-summary by direct URL works (200, website grants it) - not a list path."
+  },
+  {
+   "type": "improvement",
+   "severity": "low",
+   "detail": "Supervisor (0 reports) All Reports shows the search-miss line 'Koi report nahi mili'; a role-specific calm line might read better. No crash."
+  },
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "Universal Report options were not re-run separately this iteration (home/stories/checking/masters were)."
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "JRN-370 Only catalog reports",
+   "name": "p37-live-catalog-only",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Owner All Reports: 59 lines, Aur reports 23, ids outside the 50 = none; search 'Loan & Interest'/'Employee Tracking' → empty; 'payment' → Payments Register|Payments Analysis"
+  },
+  {
+   "criterion": "JRN-370 Only catalog reports (grid tiles)",
+   "name": "p37-live-grid-catalog-tiles",
+   "lane": "browser",
+   "status": "failed",
+   "evidence": "grid-loan-interest present; /catalog guide_version 5.2.0 includes loan-interest"
+  },
+  {
+   "criterion": "JRN-371/372 दिखाओ chooser + filter carry + JRN-374 check/files",
+   "name": "p37-live-dikhao-carry-check",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "chips Payments Analysis|Payment Summary|Payments by Bank|Payments by Party Type|Due vs Paid|Recent Payments|Payment History; view ask /reports/full.parties.payment-history?date_from=2026-12-01&date_to=2026-12-16&site=d4ba400d… 200; values 44 matched on screen (14 unmatched are internal table keys); files [] → 0 Excel/PDF buttons (W-28); Report Check → /check/full.parties.payment-history?…same filters 200"
+  },
+  {
+   "criterion": "JRN-375 No chooser where no views",
+   "name": "p37-live-no-chooser-bankbook",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Bank Book (bank account gate as before) and Bills Analysis (200): 0 dikhao chips"
+  },
+  {
+   "criterion": "JRN-376 Roles (Checker)",
+   "name": "p37-live-roles-checker",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "7 lines; FD Summary chips = own + its 2 views; forced /reports/register.bills 403 + 'This report is not in your access.' on screen"
+  },
+  {
+   "criterion": "JRN-376/377 Roles + Check everything (Supervisor)",
+   "name": "p37-live-roles-supervisor",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "0 lines, no crash; Check everything real nothing_to_check=true → 'Aapke liye abhi koi report nahi', no 'OK nahi'; forced register.bills 403 line"
+  },
+  {
+   "criterion": "JRN-377 Check everything (Owner)",
+   "name": "p37-live-check-everything-owner",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "GET /check 200, 78 reports in answer, 78 drawn"
+  },
+  {
+   "criterion": "JRN-378 Unchanged: home/stories/grid",
+   "name": "home-header-stories-grid",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "12 stories, grid 7 tiles, All Reports chips OK (grid content issue reported separately)"
+  },
+  {
+   "criterion": "JRN-378 Unchanged: story viewer",
+   "name": "p5-story-viewer",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "12 stories, edge tap, card p2.deal-summary, back returns"
+  },
+  {
+   "criterion": "JRN-378 Unchanged: Checking",
+   "name": "p23-checking-list-switch-chips-paging",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "badge 4,455, list 3,362 = API, 3 pages 75 ids 0 dup"
+  },
+  {
+   "criterion": "JRN-378 Unchanged: masters",
+   "name": "p7-masters-home-items-list",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "17 master cards, 28 rows unique, cursor paging"
+  },
+  {
+   "criterion": "JRN-379 version",
+   "name": "p37-live-settings-guide-version",
+   "lane": "browser",
+   "status": "failed",
+   "evidence": "website 5.2.0 vs app 'Guide 5.1.0 · owner-app/v1'"
+  },
+  {
+   "criterion": "Cleanup",
+   "name": "p37-live-cleanup-links",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "GET /api/owner-app-links 200 phones: []; no writes made; every check runs in a throwaway browser context"
+  }
+ ]
+}
