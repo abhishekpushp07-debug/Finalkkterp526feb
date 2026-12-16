@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "3.1.0",
+ "guide_version": "5.2.0",
  "groups": [
   {
    "key": "current-status",
@@ -22,6 +22,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "sites",
@@ -56,7 +57,8 @@
        "hidden": false,
        "required": false
       }
-     ]
+     ],
+     "dikhao": []
     },
     {
      "id": "current-status.entries",
@@ -71,6 +73,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "field",
@@ -91,7 +94,7 @@
          "id": "non_supplier_cost",
          "name": "non supplier cost"
         },
-        "... 16 more"
+        "... 17 more"
        ],
        "default": "bill_value",
        "hidden": true,
@@ -120,7 +123,8 @@
        "required": false
       },
       "... 4 more"
-     ]
+     ],
+     "dikhao": []
     },
     {
      "id": "current-status.fdbg",
@@ -135,6 +139,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "site",
@@ -147,7 +152,8 @@
        "hidden": true,
        "required": false
       }
-     ]
+     ],
+     "dikhao": []
     }
    ]
   },
@@ -171,6 +177,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "party_types",
@@ -205,7 +212,8 @@
        "hidden": false,
        "required": false
       }
-     ]
+     ],
+     "dikhao": []
     },
     {
      "id": "total-party-dues.type",
@@ -221,6 +229,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "type",
@@ -256,7 +265,8 @@
        "required": false
       },
       "... 2 more"
-     ]
+     ],
+     "dikhao": []
     },
     {
      "id": "total-party-dues.party",
@@ -272,6 +282,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "type",
@@ -306,7 +317,8 @@
        "hidden": false,
        "required": false
       }
-     ]
+     ],
+     "dikhao": []
     }
    ]
   },
@@ -330,6 +342,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "date_from",
@@ -353,7 +366,8 @@
        "hidden": false,
        "required": false
       }
-     ]
+     ],
+     "dikhao": []
     },
     {
      "id": "company-insights.kpi",
@@ -369,6 +383,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "no",
@@ -403,7 +418,8 @@
        "hidden": true,
        "required": false
       }
-     ]
+     ],
+     "dikhao": []
     },
     {
      "id": "company-insights.drill",
@@ -420,6 +436,7 @@
      "available": true,
      "built": true,
      "door": "reports",
+     "files": [],
      "filters": [
       {
        "key": "type",
@@ -469,12 +486,13 @@
        "required": false
       },
       "... 7 more"
-     ]
+     ],
+     "dikhao": []
     },
     "... 6 more"
    ]
   },
-  "... 9 more"
+  "... 22 more"
  ],
  "lists": [
   {
@@ -497,6 +515,557 @@
    ],
    "search": true
   },
-  "... 11 more"
- ]
+  "... 13 more"
+ ],
+ "home": [
+  {
+   "key": "company",
+   "name": "Company Report aur Current Insights",
+   "reports": [
+    {
+     "n": 1,
+     "report": "current-status",
+     "name": "Company Report (Current Status)",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    {
+     "n": 2,
+     "report": "company-insights",
+     "name": "Company Insights",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    {
+     "n": 3,
+     "report": "company-insights.drill",
+     "name": "Profit (Gross aur Net)",
+     "query": {
+      "type": "profit_net"
+     },
+     "also": [
+      {
+       "name": "Gross Profit",
+       "query": {
+        "type": "profit_gross"
+       }
+      }
+     ],
+     "built": true,
+     "available": true
+    },
+    "... 7 more"
+   ]
+  },
+  {
+   "key": "registers",
+   "name": "Saare Register",
+   "reports": [
+    {
+     "n": 11,
+     "report": "register.bills",
+     "name": "Bills Register",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    {
+     "n": 12,
+     "report": "register.payments",
+     "name": "Payments Register",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    {
+     "n": 13,
+     "report": "register.govt-receipts",
+     "name": "Govt Receipts (RA) Register",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    "... 12 more"
+   ]
+  },
+  {
+   "key": "stock",
+   "name": "Stock aur kaam",
+   "reports": [
+    {
+     "n": 26,
+     "report": "real-stock-status",
+     "name": "Real Stock Status",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    {
+     "n": 27,
+     "report": "stock-ledger",
+     "name": "Stock Ledger",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    {
+     "n": 28,
+     "report": "site-cost",
+     "name": "Site Cost",
+     "query": {},
+     "also": [],
+     "built": true,
+     "available": true
+    },
+    "... 1 more"
+   ]
+  },
+  "... 1 more"
+ ],
+ "more": [
+  {
+   "key": "books",
+   "name": "Books",
+   "reports": [
+    {
+     "id": "audit-book",
+     "name": "Audit (CA)",
+     "group": "books",
+     "level_of": null,
+     "about": "Sirf wahi jo sarkar ko dikhaya jaata hai: GST wale bills, bank se diya paisa, aaya paisa — section-wise; aur Bank Book se milaan.",
+     "website": "/audit-book",
+     "levels": [
+      "Company",
+      "Section",
+      "Entry"
+     ],
+     "available": true,
+     "built": true,
+     "door": "reports",
+     "files": [],
+     "filters": [
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = is financial year ki 1 April ('Is saal').",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "sites",
+       "label": "Sites",
+       "kind": "multi",
+       "list": "sites",
+       "about": "Koi site na chuno = sab sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      }
+     ],
+     "dikhao": []
+    }
+   ]
+  },
+  {
+   "key": "p2",
+   "name": "P2 reports",
+   "reports": [
+    {
+     "id": "p2.deal-summary",
+     "name": "P2 Deal Summary",
+     "group": "p2",
+     "level_of": null,
+     "about": "Har P2 deal: bill, commission, net receivable, kitna mila, kitna baaki.",
+     "website": "/reports/p2 → P2 Deal Summary",
+     "levels": [
+      "Company",
+      "Deal / receipt (100 per page)"
+     ],
+     "available": true,
+     "built": true,
+     "door": "reports",
+     "files": [],
+     "filters": [
+      {
+       "key": "party",
+       "label": "Supplier / Party",
+       "kind": "one",
+       "list": "parties",
+       "about": "Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = shuru se.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      "... 2 more"
+     ],
+     "dikhao": []
+    },
+    {
+     "id": "p2.pending",
+     "name": "P2 Pending (Outstanding)",
+     "group": "p2",
+     "level_of": null,
+     "about": "Jin deals ka paisa aana baaki hai: baaki rakam, kitne din purana; aur period ka bridge (opening → closing).",
+     "website": "/reports/p2 → P2 Pending (Outstanding)",
+     "levels": [
+      "Company",
+      "Deal / receipt (100 per page)"
+     ],
+     "available": true,
+     "built": true,
+     "door": "reports",
+     "files": [],
+     "filters": [
+      {
+       "key": "party",
+       "label": "Supplier / Party",
+       "kind": "one",
+       "list": "parties",
+       "about": "Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = shuru se.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      "... 2 more"
+     ],
+     "dikhao": []
+    },
+    {
+     "id": "p2.commission-cost",
+     "name": "P2 Commission Cost",
+     "group": "p2",
+     "level_of": null,
+     "about": "Commission ka kharcha: period me, is financial year me, aur har deal ki commission entry.",
+     "website": "/reports/p2 → P2 Commission Cost",
+     "levels": [
+      "Company",
+      "Deal / receipt (100 per page)"
+     ],
+     "available": true,
+     "built": true,
+     "door": "reports",
+     "files": [],
+     "filters": [
+      {
+       "key": "party",
+       "label": "Supplier / Party",
+       "kind": "one",
+       "list": "parties",
+       "about": "Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = shuru se.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      "... 2 more"
+     ],
+     "dikhao": []
+    },
+    "... 1 more"
+   ]
+  },
+  {
+   "key": "subcontract",
+   "name": "Subcontract",
+   "reports": [
+    {
+     "id": "subcontract.report",
+     "name": "Subcontract Report",
+     "group": "subcontract",
+     "level_of": null,
+     "about": "Har subcontractor: ledger (bills, paid, retention roka, payable now, advance, balance) aur uske subcontracts ki kimat, bill, katauti, baaki.",
+     "website": "/labour-register/subcontract-report",
+     "levels": [
+      "Company",
+      "Subcontractor",
+      "Subcontract"
+     ],
+     "available": true,
+     "built": true,
+     "door": "reports",
+     "files": [],
+     "filters": [
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = shuru se.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      {
+       "key": "sites",
+       "label": "Sites",
+       "kind": "multi",
+       "list": "sites",
+       "about": "Koi site na chuno = sab sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "required": false
+      },
+      "... 6 more"
+     ],
+     "dikhao": [
+      {
+       "id": "subcontract.cards",
+       "name": "Subcontract cards",
+       "group": "subcontract",
+       "level_of": null,
+       "about": "Ek site ke Works aur har subcontract ka card: subcontractor, rates (aaj ka rate, kab se), ab tak kaam / haazri, plan %; rakam dekhne walon ko Fixed, kimat aur bills bhi.",
+       "website": "/labour-register?tab=subcontract",
+       "levels": [
+        "Site",
+        "Subcontract"
+       ],
+       "available": true,
+       "built": true,
+       "door": "reports",
+       "files": [],
+       "filters": [
+        {
+         "key": "site",
+         "label": "Site",
+         "kind": "one",
+         "list": "sites",
+         "about": "Zaroori. Website par bhi pehle site chunte hain.",
+         "choices": null,
+         "default": null,
+         "hidden": false,
+         "required": true
+        }
+       ]
+      },
+      {
+       "id": "quick.people.labour-subcontract",
+       "name": "Labour / Subcontract Summary",
+       "group": "quick-reports",
+       "level_of": null,
+       "about": "Labour / Subcontract Summary — website ki 'Quick Reports' report, wahi figures.",
+       "website": "/reports → People / Individuals → Labour / Subcontract Summary",
+       "levels": [
+        "Report",
+        "Tables (100 rows per page)"
+       ],
+       "available": true,
+       "built": true,
+       "door": "reports",
+       "files": [],
+       "filters": [
+        {
+         "key": "date_from",
+         "label": "From",
+         "kind": "date",
+         "list": null,
+         "about": "Khaali = website ka apna shuru.",
+         "choices": null,
+         "default": null,
+         "hidden": false,
+         "required": false
+        },
+        {
+         "key": "date_to",
+         "label": "To",
+         "kind": "date",
+         "list": null,
+         "about": "Khaali = aaj.",
+         "choices": null,
+         "default": null,
+         "hidden": false,
+         "required": false
+        },
+        {
+         "key": "sites",
+         "label": "Sites",
+         "kind": "multi",
+         "list": "sites",
+         "about": "Khaali = har site.",
+         "choices": null,
+         "default": null,
+         "hidden": false,
+         "required": false
+        },
+        "... 6 more"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "... 6 more"
+ ],
+ "naye": {
+  "name": "Naye reports",
+  "story": {
+   "place": 2,
+   "name": "Important",
+   "group": "important"
+  },
+  "groups": [
+   {
+    "key": "important",
+    "name": "Important",
+    "reports": [
+     {
+      "report": "full.projects.site-performance",
+      "name": "Site Performance"
+     },
+     {
+      "report": "quick.company.gross-profit",
+      "name": "Simple Gross Profit"
+     },
+     {
+      "report": "quick.company.net-profit",
+      "name": "Simple Net Profit"
+     },
+     "... 5 more"
+    ]
+   },
+   {
+    "key": "paisa",
+    "name": "Paisa / Profit",
+    "reports": [
+     {
+      "report": "full.financial.receipts-analysis",
+      "name": "Govt Receipts Analysis"
+     },
+     {
+      "report": "quick.company.detailed-analysis",
+      "name": "Detailed Company Analysis"
+     },
+     {
+      "report": "full.financial.bank-reconciliation",
+      "name": "Bank Reconciliation"
+     }
+    ]
+   },
+   {
+    "key": "site",
+    "name": "Site",
+    "reports": [
+     {
+      "report": "full.projects.cost-analysis",
+      "name": "Cost Analysis"
+     },
+     {
+      "report": "full.projects.material-consumption-vs-budget",
+      "name": "Material vs Budget"
+     },
+     {
+      "report": "quick.sites.cost-split",
+      "name": "Site Cost Split"
+     },
+     "... 1 more"
+    ]
+   },
+   "... 4 more"
+  ]
+ }
 }

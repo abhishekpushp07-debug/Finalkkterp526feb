@@ -39,10 +39,10 @@ async def ensure_defaults(cid):
     """Owner choice: every company starts with these seven in the Kharch master; more can be added, none is ever deleted."""
     if await db.expense_categories.count_documents({"company_id": cid, "kharch_default": True}, limit=len(DEFAULTS)) >= len(DEFAULTS):
         return
-    from kharch_defaults import only, unmade_defaults
+    from kharch_defaults import unmade_defaults
     adopt, make = await unmade_defaults(cid)
-    for found in adopt:   # an owner-made head with the same name becomes the default
-        await db.expense_categories.update_one({"company_id": cid, "id": found["id"]}, {"$set": {"kharch_default": True, **only(found["name"])}})
+    for found in adopt:   # an owner-made head with the same name becomes the default; its own settings stay as he made them (R-BUG-477/518)
+        await db.expense_categories.update_one({"company_id": cid, "id": found["id"]}, {"$set": {"kharch_default": True}})
     for doc in make:
         await db.expense_categories.update_one({"company_id": cid, "id": doc["id"]}, {"$setOnInsert": doc}, upsert=True)
 

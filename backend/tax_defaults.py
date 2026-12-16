@@ -48,9 +48,9 @@ async def unmade_payment(cid: str) -> list[dict]:
     return [] if await db.payment_types.find_one({"company_id": cid, "code": "tax_payment"}, {"_id": 1}) else [payment_doc(cid)]
 
 
-async def shown_offices(cid: str, filters: dict, cursor: str | None) -> list[dict]:
-    """The unmade offices an Individuals list would show on its first page with these filters (type, status, search, client tag)."""
+async def shown_offices(cid: str, filters: dict, more: bool) -> list[dict]:
+    """The unmade offices an Individuals list shows with these filters (type, status, search, client tag), only on its last page (R-BUG-512)."""
     search = (filters.get("name_lower") or {}).get("$regex")
-    if cursor or filters.get("party_type") not in (None, TYPE) or filters.get("status") not in (None, "active") or "client_company_id" in filters:
+    if more or filters.get("party_type") not in (None, TYPE) or filters.get("status") not in (None, "active") or "client_company_id" in filters:
         return []
     return [o for o in await unmade_offices(cid) if not search or re.search(search, o["name_lower"], re.IGNORECASE)]

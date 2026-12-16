@@ -422,10 +422,10 @@ async def get_parties(
     _qcount += 2
     _db_total += (_t.perf_counter() - _db_start)
 
-    from tax_defaults import shown_offices   # R-BUG-495: an older company's two Tax Offices, shown (not saved) until its first save makes them
-    rows += await shown_offices(user["company_id"], filters, cursor)
-    resp_bytes = len(_json.dumps(rows, default=str).encode())
     page_obj = build_page_response(rows, total, limit, sort_by, sort_dir, fh)
+    from tax_defaults import shown_offices   # R-BUG-495/512: an older company's two Tax Offices, shown (not saved) on the last page, after its paging is set
+    rows += await shown_offices(user["company_id"], filters, page_obj["has_more"])
+    resp_bytes = len(_json.dumps(rows, default=str).encode())
     meta = build_meta(
         request.headers.get("x-request-id", str(uuid.uuid4())[:8]),
         _start, _db_total * 1000, _qcount, resp_bytes,
