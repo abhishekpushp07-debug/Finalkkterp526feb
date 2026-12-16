@@ -60,3 +60,10 @@ Card ke number nahi badle; sirf report me batana ki woh number kahan se bana.
 - Galat PIN = `403` (website / app ko sign out nahi karta). Ek vyakti ki ek hi khuli maang (dobara bhejo = wahi maang).
 - Band account ka sign in: `403` "Aapka account band ho chuka hai". Company ka din aa gaya: har raste par `403` "Yeh company … ko band ho chuki hai".
 - Kuch mitaya nahi jaata: entries, hisaab, history company ke records me rehte hain. Play Store ke liye bina sign-in wala page: `/delete-account`. Namoona: `samples/account.close.json`.
+
+## 7. Chhote sudhaar (review ke baad)
+
+- Wallet ledger: **Rejected** line (`_note` "Rejected: ₹… cash wapas (ginti me nahi)") par ab `credit` / `debit` khaali — website jaisa, woh rakam ginti me nahi.
+- Excel / PDF me ab report ke note (jaise Tax Summary ka "Needs review …"), facts aur Subcontract ke har card ki tables bhi.
+- `GET /alive` (website `/api/auth/alive` bhi) ab sign out / naya PIN / band account par `401` deta hai: doosre khule screen minute bhar me sign in par aa jate hain.
+- Band (closed) account ko Users screen se dobara approve / badla nahi ja sakta (`409`).

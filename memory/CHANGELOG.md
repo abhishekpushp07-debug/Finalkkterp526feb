@@ -1587,3 +1587,6 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 
 ## 2026-12-16 Phase 2 dates/wallet/checking + guide 5.3
 - late_entry.py, entry_days.py, LateTag.jsx, ledgerExport.js, entry-window.js, guide 5.3; iteration_31 fixes 534/535/537/543.
+
+## 2026-12-17 Guide 5.4: background jobs, exports everywhere, account closing + sign out everywhere
+- owner_app/jobs.py, routers/owner_app_jobs.py, owner_app/empty.py, owner_app/file_blocks.py, account_close.py, routers/account.py, pages/AccountPage.jsx, pages/DeleteAccountPage.jsx, components/account/*, services/signOut.js; docs 17-CHANGES-5.4.md, book guide-5/DHARM-GUIDE-5.4.pdf; iteration_32 fixes 537/560/562+566/569.

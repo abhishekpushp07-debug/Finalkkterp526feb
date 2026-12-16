@@ -9,6 +9,7 @@ logger = logging.getLogger("erp")
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, auth_cache_invalidate
 from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
+from account_close import keep_closed, refuse_closed   # Owner 2026-12-17: closed accounts / companies
 
 router = APIRouter(prefix="/api", tags=["Auth"])
 
@@ -210,7 +211,6 @@ async def login_person(company_code: str, phone: str):
                "closed": "Aapka account band ho chuka hai (Owner ne manzoori di). Aapka purana hisaab company ke paas surakshit hai."}   # closed: account_close.py
     if user["status"] in refused:
         raise HTTPException(status_code=403, detail=refused[user["status"]])
-    from account_close import refuse_closed
     await refuse_closed(company["id"])   # Owner 2026-12-17: the company's closing day has come
     return company, user
 
@@ -447,6 +447,7 @@ async def approve_user(request: ApproveUserRequest, user: dict = Depends(require
     target = await db.users.find_one({"id": request.user_id, "company_id": user["company_id"]}, {"_id": 0})
     if not target:
         raise HTTPException(status_code=404, detail="User not found")
+    keep_closed(target)
     designation = await db.designations.find_one({"id": request.designation_id, "company_id": user["company_id"]}, {"_id": 0})
     if not designation:
         raise HTTPException(status_code=404, detail="Designation not found")
@@ -479,6 +480,7 @@ async def reject_user(user_id: str, user: dict = Depends(require_permission("use
     require_super(user)
     target = await db.users.find_one({"id": user_id, "company_id": user["company_id"]}, {"_id": 0})
     if not target: raise HTTPException(404, "User not found")
+    keep_closed(target)
     await protect_user(db, target, user)
     result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": {"status": "rejected", "updated_at": datetime.now(timezone.utc).isoformat()}})
     if result.modified_count == 0:
@@ -492,22 +494,19 @@ async def update_user(user_id: str, designation_id: Optional[str] = None, assign
     require_super(user)
     target = await db.users.find_one({"id": user_id, "company_id": user["company_id"]}, {"_id": 0})
     if not target: raise HTTPException(404, "User not found")
+    keep_closed(target)
     await protect_user(db, target, user)
     if designation_id:
         selected = await db.designations.find_one({"id": designation_id, "company_id": user["company_id"]}, {"_id": 0})
         if not selected: raise HTTPException(400, "Designation is outside this company")
         if selected.get("is_admin") or selected.get("name", "").lower() == "super admin":
             raise HTTPException(409, "Assign privileged roles through Access Control")
-    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
-    if designation_id:
-        update_data["designation_id"] = designation_id
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat(), **({"designation_id": designation_id} if designation_id else {}), **({"status": status} if status else {})}
     if assigned_site_ids is not None:
         assigned_site_ids = list(dict.fromkeys(assigned_site_ids))
         if assigned_site_ids and await db.sites.count_documents({"company_id": user["company_id"], "id": {"$in": assigned_site_ids}}) != len(assigned_site_ids):
             raise HTTPException(400, "A site is outside this company")
         update_data["assigned_site_ids"] = assigned_site_ids
-    if status:
-        update_data["status"] = status
     result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": update_data})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found")

@@ -98,6 +98,21 @@ def verdict(word: str) -> bool:
     return word == "approve"
 
 
+def keep_closed(target: dict) -> None:
+    """R-BUG-560: an account closed with the Owner's approval stays closed (user management cannot approve / reject / change it)."""
+    if target.get("status") == "closed":
+        raise HTTPException(409, "Yeh account band ho chuka hai (Owner ki manzoori se); ise badla ya dobara khola nahi ja sakta.")
+
+
+async def session_current(payload: dict) -> None:
+    """R-BUG-569: the minute heartbeat also stops a session ended by Sign out everywhere, a new PIN or a closed account."""
+    if payload.get("cps"):
+        return
+    user = await raw_db.users.find_one({"company_id": payload.get("company_id"), "id": payload.get("user_id")}, {"_id": 0, "pin_version": 1, "status": 1})
+    if not user or user.get("status") != "approved" or int(payload.get("pv") or 0) != int(user.get("pin_version") or 0):
+        raise HTTPException(401, "Aap sign out ho chuke hain ya PIN badla hai. Dobara sign in kijiye.")
+
+
 def owner_only(user: dict) -> dict:
     if not user.get("is_owner"):
         raise HTTPException(403, "Sirf Owner staff ke account band karne ki maang dekh aur manzoor kar sakte hain.")

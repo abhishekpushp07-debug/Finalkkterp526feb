@@ -186,7 +186,9 @@ async def alive(request):
     if not payload:
         raise HTTPException(401, "Not authenticated")
     if not payload.get("is_ceo"):
+        from account_close import session_current
         await session_gate(payload, request_context.get())
+        await session_current(payload)
     return {"ok": True}
 
 

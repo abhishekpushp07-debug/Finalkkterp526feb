@@ -12,7 +12,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from universal_book.blocks import fmt
 from universal_book.pdf import BOLD, REG
 
-from . import registry
+from . import file_blocks, registry
 
 MOST_ROWS = 10_000   # the website's own export limit
 RIGHT = "reports.export.export"
@@ -30,11 +30,10 @@ async def whole(reader: object, user: dict, report_id: str, query: dict) -> tupl
             more = {**query, "after": page["after"]} if "after" in page else {   # a report with several paged tables pages each by its name
                 **query, "offset": page["offset"] + page["limit"], "limit": 200, **({"table": page.get("table") or block["name"]} if "table" in keys else {})}
             nxt = next(x for x in (await registry.run(reader, user, report_id, more))[0]["blocks"] if x.get("name") == block.get("name"))
-            block["rows"] += nxt["rows"]
-            page = nxt["page"]
+            block["rows"], page = block["rows"] + nxt["rows"], nxt["page"]
         if page["more"]:
             raise HTTPException(409, f"Is export me {MOST_ROWS:,} se zyada entries hain. Tareekh ya site chhoti karke dobara Excel / PDF banaiye.")
-    return section, ask
+    return file_blocks.plain(section), ask   # R-BUG-562 / 566: notes, facts and entity cards too
 
 
 def text(value: object, kind: str) -> str:
@@ -82,7 +81,7 @@ def pdf(section: dict, ask: object) -> bytes:
                        ("GRID", (0, 0), (-1, -1), 0.25, "#C9CED6"), ("VALIGN", (0, 0), (-1, -1), "TOP")])
     for block in section["blocks"]:
         if block.get("type") == "tiles" and block.get("items"):
-            story += [Spacer(1, 6), Table([[t["label"], text(t["value"], t.get("kind", ""))] for t in block["items"]], style=grid, hAlign="LEFT")]
+            story += [Spacer(1, 6), Table([[Paragraph(str(t["label"]), small), text(t["value"], t.get("kind", ""))] for t in block["items"]], colWidths=[WIDE * 0.62, WIDE * 0.2], style=grid, hAlign="LEFT")]
         if block.get("type") == "table" and (cols := block["columns"]):   # W-28: every column fits the page width (long tables wrap in their cells)
             lines = [[Paragraph(c["label"], bold) for c in cols], *[[Paragraph(text(r.get(c["key"]), c["kind"]), small) for c in cols] for r in [*block["rows"], *([block["total"]] if block.get("total") else [])]]]
             story += [Spacer(1, 8), Paragraph(block["title"], ParagraphStyle("t", fontName=BOLD, fontSize=8)), Table(lines, colWidths=[WIDE / len(cols)] * len(cols), style=grid, repeatRows=1)]
