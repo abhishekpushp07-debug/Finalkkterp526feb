@@ -31,7 +31,7 @@ Ek wallet ka har aaya-gaya aur running balance.
 
 ## 6. Example
 > Test company ST7301 · period report ka apna period · Wallet: TEST P9 Office Cash
-> Owner Home → 'Wallet ledger' kholta hai (pipeline `GET /api/owner-app/v1/reports/wallet-ledger`?wallet=construction-books-5--6d50sbnr).
+> Owner Home → 'Wallet ledger' kholta hai (pipeline `GET /api/owner-app/v1/reports/wallet-ledger`?wallet=6a1cab7b-4948-4cc7-8121-d01a2a8f6c70).
 > Screen par: Opening = ₹0.00 · Aaya (credit) = ₹21,310.00 · Gaya (debit) = ₹21,247.00 · Kharcha = ₹267.00 · Closing balance = ₹63.00
 > Table 'Entries (192)' ki pehli line: Date 2026-11-28, Entry no. RZ00001/2026-27, Kya P2 COLLECTION, Narration P2 collection P2R00003/2026-27, Aaya (credit) ₹5,000.00
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).

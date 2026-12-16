@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from . import GUIDE_VERSION, PIPELINE
 
 GUIDE = Path(__file__).resolve().parents[2] / "docs" / "owner-app"
-FOLDER = f"dharm-app-guide-{GUIDE_VERSION}"
+FOLDER, BOOK = f"dharm-app-guide-{GUIDE_VERSION}", GUIDE_VERSION.rsplit(".", 1)[0]   # BOOK: guide-5/DHARM-GUIDE-<BOOK>.pdf
 
 START_HERE = f"""# START HERE — "धर्म" owner app ka guide
 
@@ -17,16 +17,16 @@ Pipeline: `{PIPELINE}` · Guide version: **{GUIDE_VERSION}**
 
 Yeh zip us App Agent ke liye hai jo Android app **"धर्म"** banayega. App reports padhta hai, aur website ke apne save se 13 entry (photo ke saath) aur Checking karta hai.
 
-## 5.0: pehle yeh
+## 5.2: pehle yeh
 
-0. `guide-5/DHARM-GUIDE-5.0.pdf` — poori tasveer wali book: Start here, 20 parameters, Inventory (har website screen), Shabdkosh, Rights,
+0. `guide-5/DHARM-GUIDE-{BOOK}.pdf` — poori tasveer wali book: Start here, Phone ki reports (5.2), 20 parameters, Inventory (har website screen), Shabdkosh, Rights,
    Universal Filters, Phase 0 (har report / book, har filter, har level), Phase 1 (har master), Phase 2–8 ke mission. Har page ke 8 hisse:
    Kahan hai · Mission · Intention · Screenshots · Definitions · Example · Rules · Checklist.
-0a. `guide-5/GUIDE-5.0.md` + `guide-5/pages/*.md` — wahi book text me (App Agent ke liye); `guide-5/data/*.json` — wahi facts machine ke liye.
+0a. `guide-5/GUIDE-{BOOK}.md` + `guide-5/pages/*.md` — wahi book text me (App Agent ke liye); `guide-5/data/*.json` — wahi facts machine ke liye.
 0b. Phase gate: sirf Phase 0 aur Phase 1 abhi banao. Agla phase tab, jab Owner pichhla Accept kare aur nayi guide aaye.
 0c. 5.0.1: website ki 19 bachi reports ab pipeline me (Phase 0 poora); har page par **App look** tasveer (`guide-5/looks/<page>.jpg`) — app me woh
    page aisa dikhna chahiye. Website ke screenshot sirf batate hain website par kahan hai; app ka roop App look aur `10-LOOK.md` se. Poora: `13-CHANGES-5.0.1.md`.
-0d. 5.1.0: phone ko ab **pehli 50 reports** (catalog, Aur reports, Check everything); doosre roop `dikhao` me ("दिखाओ"). Suchi + baaki ka record: `REPORTS-50.md`; app me kya badle: `14-CHANGES-5.1.md`.
+0d. 5.1.0: phone ko **pehli 50 reports**, doosre roop `dikhao` me ("दिखाओ") (`14-CHANGES-5.1.md`). **5.2.0: Naye 25 reports** — Home ka naya khaana `naye`, upar Important (app ki 2nd story); `more` me bhi `dikhao`; poora: `15-CHANGES-5.2.md`. Suchi + baaki ka record: `REPORTS-50.md`.
 
 ## Purane pages (4.2.1 tak, ab bhi sahi)
 
@@ -62,11 +62,11 @@ Is guide me koi PIN, code, phone number ya asli company ka data nahi hai.
 
 
 FORMS = ["challan", "bill", "payment", "daily-kharch", "govt-receipt", "p2-deal", "p2-receipt", "site-transfer", "labour", "trip", "kiraya", "fee", "other-income"]
-GUIDE5 = ["guide-5/DHARM-GUIDE-5.0.pdf", "guide-5/GUIDE-5.0.md", "guide-5/data/reports.json", "guide-5/data/masters.json",
+GUIDE5 = [f"guide-5/DHARM-GUIDE-{BOOK}.pdf", f"guide-5/GUIDE-{BOOK}.md", "guide-5/data/reports.json", "guide-5/data/masters.json",
           "guide-5/data/inventory.json", "guide-5/data/scorecard.json"]
 PARTS = ["## 1. Kahan hai", "## 2. Mission", "## 3. Intention", "## 4. Screenshots", "## 5. Definitions", "## 6. Example", "## 7. Rules", "## 8. Checklist"]
 DOCS = ["README.md", "01-PIPELINE.md", "02-REPORTS.md", "03-GLOBAL-LISTS.md", "04-MILAAN.md", "05-APP-RULES.md", "06-FINDINGS.md", "07-CREATE.md",
-        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "12-CHANGES-5.0.md", "13-CHANGES-5.0.1.md", "14-CHANGES-5.1.md", "REPORTS-50.md", "CHANGELOG.md", "look/design-4.2.json"]
+        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "12-CHANGES-5.0.md", "13-CHANGES-5.0.1.md", "14-CHANGES-5.1.md", "15-CHANGES-5.2.md", "REPORTS-50.md", "CHANGELOG.md", "look/design-4.2.json"]
 LOOKS = 10
 
 
@@ -79,9 +79,9 @@ def missing() -> list[str]:
 
 
 def missing5() -> list[str]:
-    """5.0: the book, its facts, every page listed in GUIDE-5.0.md with all 8 parts, each page's phone + laptop screenshot and its app-look picture."""
+    """5.0: the book, its facts, every page listed in GUIDE-<BOOK>.md with all 8 parts, each page's phone + laptop screenshot and its app-look picture."""
     gone = [name for name in GUIDE5 if not (GUIDE / name).is_file()]
-    index = GUIDE / "guide-5" / "GUIDE-5.0.md"
+    index = GUIDE / "guide-5" / f"GUIDE-{BOOK}.md"
     pages = re.findall(r"\]\((pages/[^)]+\.md)\)", index.read_text()) if index.is_file() else []
     for rel in pages:
         page = GUIDE / "guide-5" / rel
@@ -96,7 +96,7 @@ def missing5() -> list[str]:
         gone += [f"guide-5/{s}" for s in shots if not (GUIDE / "guide-5" / s).is_file()]
         looks = re.findall(r"\]\(\.\./(looks/[^)]+)\)", text)   # 5.0.1: the page's app-look picture (how it should look on the phone)
         gone += [f"guide-5/{rel} (app look picture)"] if not looks else [f"guide-5/{s}" for s in looks if not (GUIDE / "guide-5" / s).is_file()]
-    return gone + ([] if pages or not index.is_file() else ["guide-5/GUIDE-5.0.md (no pages)"])
+    return gone + ([] if pages or not index.is_file() else [f"guide-5/GUIDE-{BOOK}.md (no pages)"])
 
 
 def guide_zip():

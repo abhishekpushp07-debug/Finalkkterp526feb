@@ -1,5 +1,4 @@
-"""Pipeline v4 Pocket 1: the app's Home = the owner's 35 big reports in 4 groups and his order; every other built report stays under "Aur reports".
-Each line opens a report of the registry (with a starting filter for some); a line whose report is not built yet, or not in this person's rights, says so."""
+"""Pipeline v4 Pocket 1: the app's Home = the owner's 35 big reports in 4 groups and his order (5.2: + the "Naye reports" box, naye.py); the rest of the first 50 under "Aur reports". Each line opens a report of the registry (with a starting filter for some); a line whose report is not built yet, or not in this person's rights, says so."""
 from . import first50, registry
 
 
@@ -7,8 +6,7 @@ def line(report, name, query=None, also=None):
     return {"report": report, "name": name, "query": query or {}, "also": also or []}
 
 
-# Checking on Home opens the app's own Checking flow (list -> open -> Check / Flag / Reject); counts by type = GET /checking `types`.
-# Its rights are the website Checking list's, the same as the old read-only Checking report (now under "Aur reports").
+# Checking on Home opens the app's own Checking flow (list -> open -> Check / Flag / Reject); counts by type = GET /checking `types`; rights = the website Checking list's.
 CHECKING = {"report": None, "flow": "checking", "open": "/checking", "counts": "/checking", "name": "Checking", "query": {}, "also": [], "rights_of": "checking"}
 
 
@@ -80,7 +78,9 @@ def home(user):
 
 
 def more(user):
-    """The rest of the phone's first 50 (first50.py) this person may open, by its own group ('Aur reports'); the later ones are not sent yet."""
-    rows = [registry.public(spec, user) for spec in registry.REPORTS.values() if spec["id"] not in ON_HOME and spec["id"] in first50.FIRST_50]
+    """The rest of the first 50 this person may open, by group ('Aur reports'), each with its `dikhao` (R-BUG-507); a form alone if its report is closed (R-BUG-505)."""
+    lone = registry.alone(user, first50.FIRST_50)
+    rows = [{**registry.public(spec, user), "dikhao": registry.forms(spec["id"], user)} for spec in registry.REPORTS.values()
+            if (spec["id"] not in ON_HOME and spec["id"] in first50.FIRST_50) or spec["id"] in lone]
     return [{"key": key, "name": name, "reports": found} for key, name in registry.GROUPS
             if (found := [r for r in rows if r["group"] == key and r["built"] and r["available"]])]

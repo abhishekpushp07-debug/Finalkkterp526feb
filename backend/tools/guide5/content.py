@@ -1,7 +1,7 @@
 """Guide 5.0 words that are not in the code: the front pages, the phase missions, the masters' own pages, the Master Map and the scorecard.
 Short Hinglish lines, the website's exact words. Every figure in the book comes from the test company ST7301 at build time, never from here."""
 
-VERSION = "5.0.1"
+VERSION, BOOK = "5.2.0", "5.2"   # BOOK names the files: DHARM-GUIDE-<BOOK>.pdf, GUIDE-<BOOK>.md
 TITLE = "धर्म — App Guide Book"
 
 START = {

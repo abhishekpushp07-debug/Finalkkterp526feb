@@ -36,14 +36,22 @@ def public(spec, user):
 
 
 def catalog(user):
-    """The phone's first 50 (first50.py) with their levels; each one's other forms ride along under `dikhao` (not counted in the 50)."""
-    rows = [{**public(spec, user), "dikhao": forms(spec["id"], user)} for spec in REPORTS.values() if first50.sent(REPORTS, spec["id"])]
+    """The phone's 75 (first50.py) with their levels; each one's other forms ride along under `dikhao` (not counted in the 75)."""
+    lone = alone(user, first50.PHONE)
+    rows = [{**public(spec, user), "dikhao": forms(spec["id"], user)} for spec in REPORTS.values() if first50.sent(REPORTS, spec["id"]) or spec["id"] in lone]
     return [{"key": key, "name": name, "reports": [r for r in rows if r["group"] == key and r["built"] and r["available"]]} for key, name in GROUPS]
 
 
 def forms(report_id: str, user: dict) -> list[dict]:
     """"दिखाओ": the other built forms of one report that this person may open, in the owner's order."""
     return [public(REPORTS[v], user) for v in first50.DIKHAO.get(report_id, ()) if (REPORTS.get(v) or {}).get("read") and allowed(user, REPORTS[v])]
+
+
+def alone(user: dict, parents: tuple) -> set:
+    """R-BUG-505: a form this person may open while its report is closed to him is shown on its own (no other way in)."""
+    def may(report_id: str) -> bool:
+        return bool(REPORTS[report_id].get("read")) and allowed(user, REPORTS[report_id])
+    return {v for k in parents if not may(k) for v in first50.DIKHAO.get(k, ()) if may(v)}
 
 
 def find(report_id):

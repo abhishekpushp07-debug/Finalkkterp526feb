@@ -1571,3 +1571,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - R-BUG-495: Tax Office type, its 2 offices (fixed ids) and Tax Payment type shown (not saved) via tax_defaults.py in party-types, parties and payment-types lists.
 - Self-check: TE2520/NI0901 lists show them, DB counts unchanged; scratch tests 2 passed; first50 tests 3 passed.
 - Open (iteration_28): R-BUG-466 all-clear on empty/forbidden picker, R-BUG-501 ZIP still packs 5.0 PDF, R-BUG-500/505/507 first-50 reach, 496/499 checking dates/counters, 506/508 background jobs, 502/503/509 guide extras, 465 rename history, 477 first-save adoption of same-name Payment head.
+
+## 2026-12-16 — Phone 5.2: Naye 25 reports (Phase 1 of the 25-report plan)
+- owner_app/first50.py: NAYE (7 groups: Important 8 + 17), NEW_25, PHONE = 75; 6 new दिखाओ forms; later = 106. Check everything stays FIRST_50 (by owner choice until background check).
+- owner_app/naye.py: catalog `naye` = {name, story {place 2, Important}, groups [{key,name,reports [{report,name,form_of?}]}]}; story place 2 (owner: Insta-like stories, 1st or 2nd).
+- registry.alone(): R-BUG-505 forms shown alone when parent closed; home.more now carries dikhao (R-BUG-507).
+- Guide 5.2.0: 15-CHANGES-5.2.md, book DHARM-GUIDE-5.2.pdf + GUIDE-5.2.md (tools/guide5/phone.py front page); old 5.0 book moved to docs/owner-app-history/guide-5.0 (not in zip).
+- Verified: catalog 75 tops / home 35 / more 23 / naye 25 (owner ST7301, WA2606); limited roles naye empty; one-time website match of 25+6 forms: 0 bad checks (rest nothing to compare); check_g5_guide BAD 0; tests 6 passed.
+- Next: Phase 2 honest check (Mila/Fail/Band/Kuch nahi), Phase 3 background check (then add the 25 to Check everything).

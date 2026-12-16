@@ -1,5 +1,5 @@
 """Guide 5.0 (in-process, reads only): the book is whole, every page has its 8 parts in order with a phone + laptop screenshot, the zip carries it,
-a missing screenshot or app-look picture stops the download, no phone / account number is in it, and /version says 5.0.1. Run: python check_g5_guide.py"""
+a missing screenshot or app-look picture stops the download, no phone / account number is in it, and /version says 5.2.0 (book 5.2). Run: python check_g5_guide.py"""
 import io
 import json
 import re
@@ -20,9 +20,9 @@ def ok(cond, label, *info):
         BAD.append(label)
 
 
-ok(GUIDE_VERSION == "5.0.1", "guide version 5.0.1", GUIDE_VERSION)
+ok(GUIDE_VERSION == "5.2.0" and guide_zip.BOOK == "5.2", "guide version 5.2.0, book 5.2", GUIDE_VERSION)
 ok(guide_zip.missing() == [], "the whole guide is on the server", guide_zip.missing()[:5])
-pages = re.findall(r"\]\((pages/[^)]+\.md)\)", (ROOT / "GUIDE-5.0.md").read_text())
+pages = re.findall(r"\]\((pages/[^)]+\.md)\)", (ROOT / f"GUIDE-{guide_zip.BOOK}.md").read_text())
 ok(len(pages) >= 90, "book lists every report / book / master page", len(pages))
 order = ["## 1. Kahan hai", "## 2. Mission", "## 3. Intention", "## 4. Screenshots", "## 5. Definitions", "## 6. Example", "## 7. Rules", "## 8. Checklist"]
 wrong = [p for p in pages if [m for m in order if m in (ROOT / p).read_text()] != order or
@@ -41,17 +41,17 @@ score = json.loads((ROOT / "data" / "scorecard.json").read_text())
 ok(len(score) == 20 and all({"parameter", "target", "today", "evidence"} <= set(s) for s in score), "20 parameters with today's score and evidence")
 text = "\n".join((ROOT / p).read_text() for p in pages) + (ROOT / "data" / "reports.json").read_text() + (ROOT / "data" / "masters.json").read_text()
 ok(not re.search(r"(?<![\w-])[6-9]\d{9}(?![\w-])", text), "no phone number in the book", re.findall(r"(?<![\w-])[6-9]\d{9}(?![\w-])", text)[:3])
-pdf = (ROOT / "DHARM-GUIDE-5.0.pdf").read_bytes()
+pdf = (ROOT / f"DHARM-GUIDE-{guide_zip.BOOK}.pdf").read_bytes()
 ok(pdf[:5] == b"%PDF-" and len(re.findall(rb"/Type\s*/Page[^s]", pdf)) >= 100, "illustrated PDF with every page", len(re.findall(rb"/Type\s*/Page[^s]", pdf)))
 
 data = guide_zip.guide_zip()
 names = zipfile.ZipFile(io.BytesIO(data)).namelist()
 root = f"dharm-app-guide-{GUIDE_VERSION}/"
-ok(f"{root}guide-5/DHARM-GUIDE-5.0.pdf" in names and f"{root}12-CHANGES-5.0.md" in names and f"{root}13-CHANGES-5.0.1.md" in names
-   and all(f"{root}guide-5/{p}" in names for p in pages), "zip carries the PDF, the 5.0 + 5.0.1 changes and every page")
+ok(f"{root}guide-5/DHARM-GUIDE-5.2.pdf" in names and f"{root}15-CHANGES-5.2.md" in names and not [n for n in names if "GUIDE-5.0." in n]
+   and all(f"{root}guide-5/{p}" in names for p in pages), "zip carries the 5.2 PDF (not the old 5.0 book), the 5.2 changes and every page")
 ok(len([n for n in names if "/guide-5/looks/" in n]) == len(pages), "zip carries one app-look picture per page", len([n for n in names if "/guide-5/looks/" in n]), len(pages))
 start = zipfile.ZipFile(io.BytesIO(data)).read(f"{root}START-HERE.md").decode()
-ok("DHARM-GUIDE-5.0.pdf" in start and "Phase gate" in start, "START-HERE opens with the 5.0 book and the phase gate")
+ok("DHARM-GUIDE-5.2.pdf" in start and "Phase gate" in start and "15-CHANGES-5.2.md" in start, "START-HERE opens with the 5.2 book and the phase gate")
 
 shot = next((ROOT / "shots").glob("master-unit-phone.jpg"))
 hidden = shot.with_suffix(".hold")

@@ -83,7 +83,7 @@ def reports_md(results):
     lines = ["# 02 — Poori report list (har report ke 10 point)", "",
              f"> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `{PIPELINE}` · guide {GUIDE_VERSION} · {today()}.", "",
              f"Kul {len(registry.REPORTS)} report / level: {len(built)} ki pipeline bani hai, {len(registry.REPORTS) - len(built)} abhi baaki.", "", "## Suchi", "",
-             "| Group | Report | id | Phase | Pipeline | Phone (5.1: pehli 50, `REPORTS-50.md`) |", "|---|---|---|---|---|---|"]
+             "| Group | Report | id | Phase | Pipeline | Phone (5.2: pehli 50 + Naye 25, `REPORTS-50.md`) |", "|---|---|---|---|---|---|"]
     lines[-3:-3] = home_md()
     for key, name in registry.GROUPS:
         for spec in registry.REPORTS.values():
@@ -111,7 +111,8 @@ def home_md():
             start = ", ".join(f"`{k}={v}`" for k, v in row["query"].items()) or "—"
             extra = "".join(f" · aur: {a['name']}" for a in row["also"])
             out.append(f"| {n} | {group} | {row['name']}{extra} | `{row['report']}` | {start} |")
-    return [*out, ""]
+    naye = "; ".join(f"{name}: " + ", ".join(f"`{r}`" for r in ids) for _, name, ids in first50.NAYE)
+    return [*out, "", f"5.2: `naye` = Home ka khaana \"Naye reports\" (25, upar Important = app ki 2nd story; `15-CHANGES-5.2.md`). {naye}.", ""]
 
 
 FIELD_KIND = {"text": "likha hua", "money": "rupees (2 decimal tak)", "number": "number", "date": "tareekh YYYY-MM-DD", "choice": "diye gaye me se ek",

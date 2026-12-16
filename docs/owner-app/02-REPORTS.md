@@ -1,6 +1,6 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.1.0 · 16 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.2.0 · 16 Dec 2026.
 
 Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
@@ -47,8 +47,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | 34 | Books aur hisaab | Universal Report | `universal-report` | — |
 | 35 | Books aur hisaab | Checking | `None` | — |
 
+5.2: `naye` = Home ka khaana "Naye reports" (25, upar Important = app ki 2nd story; `15-CHANGES-5.2.md`). Important: `full.projects.site-performance`, `quick.company.gross-profit`, `quick.company.net-profit`, `full.financial.profitability`, `loan-interest`, `tax-summary`, `fdbg.fd-maturity`, `inventory.low-stock`; Paisa / Profit: `full.financial.receipts-analysis`, `quick.company.detailed-analysis`, `full.financial.bank-reconciliation`; Site: `full.projects.cost-analysis`, `full.projects.material-consumption-vs-budget`, `quick.sites.cost-split`, `wp.S2-upcoming-need`; Loan, FD/BG, Tax: `lender-statements`, `fdbg.fd-summary`, `fdbg.bg-summary`, `salary-tds-pending`; Party / Supplier: `quick.people.party-summary`, `full.parties.supplier-analysis`, `quick.suppliers.rate-compare`; Stock: `transfer.in-transit`; Salary: `salary.payment-status`, `salary.site-cost-summary`.
 
-| Group | Report | id | Phase | Pipeline | Phone (5.1: pehli 50, `REPORTS-50.md`) |
+
+| Group | Report | id | Phase | Pipeline | Phone (5.2: pehli 50 + Naye 25, `REPORTS-50.md`) |
 |---|---|---|---|---|---|
 | Current Status | Current Status | `current-status` | 1 | bani hai | pehli 50 (#1) |
 | Current Status | Current Status · entries behind a tab | `current-status.entries` | 1 | bani hai | level |
@@ -70,7 +72,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Books | Dues & Advance Book · one Individual type | `dues-advance-book.type` | 2 | bani hai | level |
 | Books | Dues & Advance Book · one Individual | `dues-advance-book.party` | 2 | bani hai | level |
 | Books | Bank Book | `bank-book` | 2 | bani hai | pehli 50 (#24) |
-| Books | Loan & Interest | `loan-interest` | 2 | bani hai | baad me |
+| Books | Loan & Interest | `loan-interest` | 2 | bani hai | Naye reports (#55, Important) |
 | Books | Site Cost | `site-cost` | 2 | bani hai | pehli 50 (#21) |
 | Books | Cash Day Book | `cash-day-book` | 2 | bani hai | pehli 50 (#25) |
 | Books | Cash Day Book · one site | `cash-day-book.site` | 2 | bani hai | level |
@@ -78,8 +80,8 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Books | Audit (CA) · one section | `audit-book.section` | 2 | bani hai | level |
 | Books | CA Master Book | `audit-book.master` | 2 | bani hai | level |
 | Individual ledgers | Individual ledger (har type) | `ledger` | 2 | bani hai | pehli 50 (#26) |
-| Individual ledgers | Lender Statements (monthly) | `lender-statements` | 2 | bani hai | baad me |
-| Individual ledgers | Lender Statement · one loan | `lender-statements.loan` | 2 | bani hai | baad me |
+| Individual ledgers | Lender Statements (monthly) | `lender-statements` | 2 | bani hai | Naye reports (#66) |
+| Individual ledgers | Lender Statement · one loan | `lender-statements.loan` | 2 | bani hai | level |
 | P2 reports | P2 Deal Summary | `p2.deal-summary` | 2 | bani hai | pehli 50 (#39) |
 | P2 reports | P2 Pending (Outstanding) | `p2.pending` | 2 | bani hai | pehli 50 (#40) |
 | P2 reports | P2 Receipts Register | `p2.receipts` | 2 | bani hai | pehli 50 (#18) |
@@ -96,8 +98,8 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Work Programme | Real Stock Status | `real-stock-status` | 2 | bani hai | pehli 50 (#19) |
 | Work Programme | Work Programme | `work-programme` | 2 | bani hai | pehli 50 (#22) |
 | Government money | TDS Register | `tds-register` | 2 | bani hai | pehli 50 (#16) |
-| Government money | Salary TDS — Govt ko dena baaki | `salary-tds-pending` | 2 | bani hai | baad me |
-| Government money | Tax Summary (GST + TDS) | `tax-summary` | 2 | bani hai | baad me |
+| Government money | Salary TDS — Govt ko dena baaki | `salary-tds-pending` | 2 | bani hai | Naye reports (#69) |
+| Government money | Tax Summary (GST + TDS) | `tax-summary` | 2 | bani hai | Naye reports (#56, Important) |
 | Employee tracking | Employee Tracking · Roz ki report | `employee-tracking` | 2 | bani hai | baad me |
 | Employee tracking | Employee Tracking · one employee (Roz ki report) | `employee-tracking.person` | 2 | bani hai | baad me |
 | Employee tracking | Employee Tracking · Sab employees | `employee-tracking.team` | 2 | bani hai | baad me |
@@ -125,9 +127,9 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Registers | Stock Ledger | `stock-ledger` | 2 | bani hai | pehli 50 (#20) |
 | Registers | Other Expenses (Total Expense) | `register.other-expenses` | 2 | bani hai | baad me |
 | Registers | Roznamcha Register | `register.roznamcha` | 2 | bani hai | baad me |
-| Registers | Salary Payments Register | `register.salary-payments` | 2 | bani hai | baad me |
+| Registers | Salary Payments Register | `register.salary-payments` | 2 | bani hai | दिखाओ: `salary.payment-status` |
 | Registers | P2 Deals Register | `register.p2-deals` | 2 | bani hai | baad me |
-| Registers | Loans Register | `register.loans` | 2 | bani hai | baad me |
+| Registers | Loans Register | `register.loans` | 2 | bani hai | दिखाओ: `loan-interest` |
 | Registers | FD & BG Register | `register.fd-bg` | 2 | bani hai | baad me |
 | Registers | Inventory Transactions Register | `register.inventory-transactions` | 2 | bani hai | baad me |
 | Expense Reports | Total Expense Summary | `expense.summary` | 2 | bani hai | pehli 50 (#48) |
@@ -141,7 +143,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Expense Reports | Daily Report | `expense.daily` | 2 | bani hai | दिखाओ: `expense.summary` |
 | Inventory Reports | Stock Valuation | `inventory.valuation` | 2 | bani hai | दिखाओ: `real-stock-status` |
 | Inventory Reports | Stock Movement | `inventory.movement` | 2 | bani hai | baad me |
-| Inventory Reports | Low Stock Alert | `inventory.low-stock` | 2 | bani hai | baad me |
+| Inventory Reports | Low Stock Alert | `inventory.low-stock` | 2 | bani hai | Naye reports (#58, Important) |
 | Inventory Reports | Item-wise Summary | `inventory.by-item` | 2 | bani hai | baad me |
 | Inventory Reports | Site-wise Distribution | `inventory.by-site` | 2 | bani hai | baad me |
 | Inventory Reports | Rate History | `inventory.rate-history` | 2 | bani hai | baad me |
@@ -150,7 +152,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Inventory Reports | Dead Stock | `inventory.dead-stock` | 2 | bani hai | baad me |
 | Inventory Reports | Transfer Summary | `inventory.transfers` | 2 | bani hai | baad me |
 | Site to Site Reports | Transfer Summary | `transfer.summary` | 2 | bani hai | baad me |
-| Site to Site Reports | In Transit | `transfer.in-transit` | 2 | bani hai | baad me |
+| Site to Site Reports | In Transit | `transfer.in-transit` | 2 | bani hai | Naye reports (#73) |
 | Site to Site Reports | By Source Site | `transfer.by-source` | 2 | bani hai | baad me |
 | Site to Site Reports | By Destination Site | `transfer.by-destination` | 2 | bani hai | baad me |
 | Site to Site Reports | Item-wise Transfers | `transfer.by-item` | 2 | bani hai | baad me |
@@ -159,12 +161,12 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Site to Site Reports | Warehouse Movement | `transfer.warehouse-movement` | 2 | bani hai | baad me |
 | Site to Site Reports | Delayed Receipts | `transfer.delayed-receipts` | 2 | bani hai | baad me |
 | Site to Site Reports | Exceptions | `transfer.exceptions` | 2 | bani hai | baad me |
-| FD & BG Reports | FD Summary | `fdbg.fd-summary` | 2 | bani hai | baad me |
-| FD & BG Reports | FD Maturity Calendar | `fdbg.fd-maturity` | 2 | bani hai | baad me |
-| FD & BG Reports | FD Ledger (In/Out) | `fdbg.fd-ledger` | 2 | bani hai | baad me |
-| FD & BG Reports | BG Summary | `fdbg.bg-summary` | 2 | bani hai | baad me |
-| FD & BG Reports | BG Charges Register | `fdbg.bg-charges` | 2 | bani hai | baad me |
-| FD & BG Reports | FD Linked to BG | `fdbg.fd-bg-linked` | 2 | bani hai | baad me |
+| FD & BG Reports | FD Summary | `fdbg.fd-summary` | 2 | bani hai | Naye reports (#67) |
+| FD & BG Reports | FD Maturity Calendar | `fdbg.fd-maturity` | 2 | bani hai | Naye reports (#57, Important) |
+| FD & BG Reports | FD Ledger (In/Out) | `fdbg.fd-ledger` | 2 | bani hai | दिखाओ: `fdbg.fd-summary` |
+| FD & BG Reports | BG Summary | `fdbg.bg-summary` | 2 | bani hai | Naye reports (#68) |
+| FD & BG Reports | BG Charges Register | `fdbg.bg-charges` | 2 | bani hai | दिखाओ: `fdbg.bg-summary` |
+| FD & BG Reports | FD Linked to BG | `fdbg.fd-bg-linked` | 2 | bani hai | दिखाओ: `fdbg.fd-summary` |
 | Roznamcha Reports | Wallet Balances | `roznamcha.wallet-balances` | 2 | bani hai | pehli 50 (#43) |
 | Roznamcha Reports | Transfers Summary | `roznamcha.transfers-summary` | 2 | bani hai | दिखाओ: `roznamcha.wallet-balances` |
 | Roznamcha Reports | Site Cash Spent | `roznamcha.site-expenses` | 2 | bani hai | pehli 50 (#44) |
@@ -173,12 +175,12 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Financial Summary Dashboard | `full.financial.summary` | 2 | bani hai | baad me |
 | Full Reports | Bills Analysis | `full.financial.bills-analysis` | 2 | bani hai | pehli 50 (#37) |
 | Full Reports | Payments Analysis | `full.financial.payments-analysis` | 2 | bani hai | pehli 50 (#36) |
-| Full Reports | Govt Receipts Analysis | `full.financial.receipts-analysis` | 2 | bani hai | baad me |
+| Full Reports | Govt Receipts Analysis | `full.financial.receipts-analysis` | 2 | bani hai | Naye reports (#59) |
 | Full Reports | Expenses Analysis | `full.financial.expenses-analysis` | 2 | bani hai | baad me |
 | Full Reports | Cash Flow Statement | `full.financial.cash-flow` | 2 | bani hai | दिखाओ: `quick.company.cashflow` |
-| Full Reports | Profitability Analysis | `full.financial.profitability` | 2 | bani hai | baad me |
+| Full Reports | Profitability Analysis | `full.financial.profitability` | 2 | bani hai | Naye reports (#54, Important) |
 | Full Reports | Tax Summary | `full.financial.tax-summary` | 2 | bani hai | baad me |
-| Full Reports | Bank Reconciliation | `full.financial.bank-reconciliation` | 2 | bani hai | baad me |
+| Full Reports | Bank Reconciliation | `full.financial.bank-reconciliation` | 2 | bani hai | Naye reports (#61) |
 | Full Reports | Outstanding Payables | `full.financial.outstanding-payables` | 2 | bani hai | baad me |
 | Full Reports | Outstanding Receivables | `full.financial.outstanding-receivables` | 2 | bani hai | baad me |
 | Full Reports | Stock Summary | `full.inventory.stock-summary` | 2 | bani hai | baad me |
@@ -193,19 +195,19 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Supplier-wise Purchase | `full.inventory.supplier-wise-purchase` | 2 | bani hai | baad me |
 | Full Reports | Site-wise Stock | `full.inventory.site-wise-stock` | 2 | bani hai | baad me |
 | Full Reports | Expiry Tracking | `full.inventory.expiry-tracking` | 2 | bani hai | baad me |
-| Full Reports | Project Overview | `full.projects.overview` | 2 | bani hai | baad me |
-| Full Reports | Site Performance | `full.projects.site-performance` | 2 | bani hai | baad me |
-| Full Reports | Cost Analysis | `full.projects.cost-analysis` | 2 | bani hai | baad me |
+| Full Reports | Project Overview | `full.projects.overview` | 2 | bani hai | दिखाओ: `full.projects.site-performance` |
+| Full Reports | Site Performance | `full.projects.site-performance` | 2 | bani hai | Naye reports (#51, Important) |
+| Full Reports | Cost Analysis | `full.projects.cost-analysis` | 2 | bani hai | Naye reports (#62) |
 | Full Reports | Progress Tracking | `full.projects.progress-tracking` | 2 | bani hai | baad me |
 | Full Reports | Resource Utilization | `full.projects.resource-utilization` | 2 | bani hai | baad me |
-| Full Reports | Material vs Budget | `full.projects.material-consumption-vs-budget` | 2 | bani hai | baad me |
+| Full Reports | Material vs Budget | `full.projects.material-consumption-vs-budget` | 2 | bani hai | Naye reports (#63) |
 | Full Reports | Labour Analysis | `full.projects.labour-analysis` | 2 | bani hai | baad me |
 | Full Reports | Equipment Utilization | `full.projects.equipment-utilization` | 2 | bani hai | baad me |
 | Full Reports | Subcontractor Performance | `full.projects.subcontractor-performance` | 2 | bani hai | baad me |
 | Full Reports | Daily Progress | `full.projects.daily-progress` | 2 | bani hai | baad me |
 | Full Reports | Weekly Summary | `full.projects.weekly-summary` | 2 | bani hai | baad me |
 | Full Reports | Monthly Review | `full.projects.monthly-review` | 2 | bani hai | baad me |
-| Full Reports | Supplier Analysis | `full.parties.supplier-analysis` | 2 | bani hai | baad me |
+| Full Reports | Supplier Analysis | `full.parties.supplier-analysis` | 2 | bani hai | Naye reports (#71) |
 | Full Reports | Party Ledger | `full.parties.ledger.party` | 2 | bani hai | baad me |
 | Full Reports | Subcontractor Analysis | `full.parties.subcontractor-analysis` | 2 | bani hai | baad me |
 | Full Reports | Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | 2 | bani hai | baad me |
@@ -230,9 +232,9 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Challan-Bill Mismatch | `full.operations.mismatch-report` | 2 | bani hai | दिखाओ: `register.challans` |
 | Full Reports | Operations Summary | `full.operations.summary-dashboard` | 2 | bani hai | baad me |
 | Salary Reports | Salary Register | `salary.salary-register` | 2 | bani hai | baad me |
-| Salary Reports | Site-wise Salary Cost | `salary.site-cost-summary` | 2 | bani hai | baad me |
+| Salary Reports | Site-wise Salary Cost | `salary.site-cost-summary` | 2 | bani hai | Naye reports (#75) |
 | Salary Reports | Staff Salary Ledger | `salary.staff-ledger-summary` | 2 | bani hai | baad me |
-| Salary Reports | Payment Status | `salary.payment-status` | 2 | bani hai | baad me |
+| Salary Reports | Payment Status | `salary.payment-status` | 2 | bani hai | Naye reports (#74) |
 | Salary Reports | Components Breakdown | `salary.components-breakdown` | 2 | bani hai | baad me |
 | Salary Reports | Designation Summary | `salary.designation-summary` | 2 | bani hai | baad me |
 | Salary Reports | Total Report | `salary.total-report` | 2 | bani hai | baad me |
@@ -242,31 +244,31 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Quick Reports | Supplier Due Summary | `quick.suppliers.due-summary` | 2 | bani hai | pehli 50 (#38) |
 | Quick Reports | Supplier Transactions | `quick.suppliers.transactions` | 2 | bani hai | दिखाओ: `quick.suppliers.due-summary` |
 | Quick Reports | Supplier Item Spend | `quick.suppliers.item-spend` | 2 | bani hai | baad me |
-| Quick Reports | Supplier Rate Compare | `quick.suppliers.rate-compare` | 2 | bani hai | baad me |
+| Quick Reports | Supplier Rate Compare | `quick.suppliers.rate-compare` | 2 | bani hai | Naye reports (#72) |
 | Quick Reports | Supplier Unchecked List | `quick.suppliers.unchecked` | 2 | bani hai | दिखाओ: `quick.suppliers.due-summary` |
 | Quick Reports | Site Money Snapshot | `quick.sites.money-snapshot` | 2 | bani hai | pehli 50 (#30) |
-| Quick Reports | Site Cost Split | `quick.sites.cost-split` | 2 | bani hai | baad me |
+| Quick Reports | Site Cost Split | `quick.sites.cost-split` | 2 | bani hai | Naye reports (#64) |
 | Quick Reports | Site Material Summary | `quick.sites.material-summary` | 2 | bani hai | baad me |
 | Quick Reports | Site Due Snapshot | `quick.sites.due-snapshot` | 2 | bani hai | pehli 50 (#31) |
 | Quick Reports | Site Unchecked Control | `quick.sites.unchecked-control` | 2 | bani hai | baad me |
-| Quick Reports | Party Summary | `quick.people.party-summary` | 2 | bani hai | baad me |
+| Quick Reports | Party Summary | `quick.people.party-summary` | 2 | bani hai | Naye reports (#70) |
 | Quick Reports | Party Transactions | `quick.people.transactions` | 2 | bani hai | baad me |
 | Quick Reports | Staff Salary & Advance | `quick.people.staff-advance` | 2 | bani hai | baad me |
 | Quick Reports | Labour / Subcontract Summary | `quick.people.labour-subcontract` | 2 | bani hai | दिखाओ: `subcontract.report` |
 | Quick Reports | Lender & Interest | `quick.people.lender-interest` | 2 | bani hai | baad me |
 | Quick Reports | Company Money Summary | `quick.company.money-summary` | 2 | bani hai | pehli 50 (#29) |
-| Quick Reports | Simple Gross Profit | `quick.company.gross-profit` | 2 | bani hai | baad me |
-| Quick Reports | Simple Net Profit | `quick.company.net-profit` | 2 | bani hai | baad me |
+| Quick Reports | Simple Gross Profit | `quick.company.gross-profit` | 2 | bani hai | Naye reports (#52, Important) |
+| Quick Reports | Simple Net Profit | `quick.company.net-profit` | 2 | bani hai | Naye reports (#53, Important) |
 | Quick Reports | Where Money Went | `quick.company.where-money-went` | 2 | bani hai | pehli 50 (#47) |
 | Quick Reports | Cashflow Simple | `quick.company.cashflow` | 2 | bani hai | pehli 50 (#46) |
-| Quick Reports | Detailed Company Analysis | `quick.company.detailed-analysis` | 2 | bani hai | baad me |
+| Quick Reports | Detailed Company Analysis | `quick.company.detailed-analysis` | 2 | bani hai | Naye reports (#60) |
 | Quick Reports | Payment Summary | `quick.payments.summary` | 2 | bani hai | दिखाओ: `full.financial.payments-analysis` |
 | Quick Reports | Payments by Bank | `quick.payments.by-bank` | 2 | bani hai | दिखाओ: `full.financial.payments-analysis` |
 | Quick Reports | Payments by Party Type | `quick.payments.by-party-type` | 2 | bani hai | दिखाओ: `full.financial.payments-analysis` |
 | Quick Reports | Due vs Paid | `quick.payments.due-vs-paid` | 2 | bani hai | दिखाओ: `full.financial.payments-analysis` |
 | Quick Reports | Recent Payments | `quick.payments.recent` | 2 | bani hai | दिखाओ: `full.financial.payments-analysis` |
 | WP Reports | Stock vs Planned Requirement | `wp.S1-stock-vs-planned` | 2 | bani hai | baad me |
-| WP Reports | Next 30/60/90 Day Need vs Stock | `wp.S2-upcoming-need` | 2 | bani hai | baad me |
+| WP Reports | Next 30/60/90 Day Need vs Stock | `wp.S2-upcoming-need` | 2 | bani hai | Naye reports (#65) |
 | WP Reports | Stage-wise Material Availability Risk | `wp.S3-availability-risk` | 2 | bani hai | baad me |
 | WP Reports | Stock Movement vs Plan Variance (Monthly) | `wp.S4-movement-variance` | 2 | bani hai | baad me |
 | WP Reports | Excess / Dead Stock vs Plan | `wp.S5-excess-stock` | 2 | bani hai | baad me |
@@ -844,7 +846,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Loan & Interest
 
-`loan-interest` · group: Books · Phase 2 · phone: baad me
+`loan-interest` · group: Books · Phase 2 · phone: Naye reports (#55, Important)
 
 1. **Naam:** Loan & Interest
 2. **Pata:** website par: /reports/loan-interest. Pipeline: `GET /api/owner-app/v1/reports/loan-interest`. Website ka apna address (jahan se number aata hai): `/api/source-reports/loan-interest`, `/api/source-reports/loan-interest/options`.
@@ -1050,7 +1052,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Lender Statements (monthly)
 
-`lender-statements` · group: Individual ledgers · Phase 2 · phone: baad me
+`lender-statements` · group: Individual ledgers · Phase 2 · phone: Naye reports (#66)
 
 1. **Naam:** Lender Statements (monthly)
 2. **Pata:** website par: /loans/statements. Pipeline: `GET /api/owner-app/v1/reports/lender-statements`. Website ka apna address (jahan se number aata hai): `/api/lender-statements/months`, `/api/lender-statements/{month}`.
@@ -1071,7 +1073,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Lender Statement · one loan
 
-`lender-statements.loan` · group: Individual ledgers · Phase 2 · phone: baad me · level of `lender-statements`
+`lender-statements.loan` · group: Individual ledgers · Phase 2 · phone: level · level of `lender-statements`
 
 1. **Naam:** Lender Statement · one loan
 2. **Pata:** website par: /loans/statements. Pipeline: `GET /api/owner-app/v1/reports/lender-statements.loan`. Website ka apna address (jahan se number aata hai): `/api/lender-statements/{month}`.
@@ -1523,7 +1525,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Salary TDS — Govt ko dena baaki
 
-`salary-tds-pending` · group: Government money · Phase 2 · phone: baad me
+`salary-tds-pending` · group: Government money · Phase 2 · phone: Naye reports (#69)
 
 1. **Naam:** Salary TDS — Govt ko dena baaki
 2. **Pata:** website par: /reports/tds-register → Salary TDS → Deposit Salary TDS (list). Pipeline: `GET /api/owner-app/v1/reports/salary-tds-pending`. Website ka apna address (jahan se number aata hai): `/api/salary-tds/pending`.
@@ -1547,7 +1549,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Tax Summary (GST + TDS)
 
-`tax-summary` · group: Government money · Phase 2 · phone: baad me
+`tax-summary` · group: Government money · Phase 2 · phone: Naye reports (#56, Important)
 
 1. **Naam:** Tax Summary (GST + TDS)
 2. **Pata:** website par: /reports/advanced → Financial → Tax Summary. Pipeline: `GET /api/owner-app/v1/reports/tax-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/tax-summary`.
@@ -2343,7 +2345,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Salary Payments Register
 
-`register.salary-payments` · group: Registers · Phase 2 · phone: baad me
+`register.salary-payments` · group: Registers · Phase 2 · phone: दिखाओ: `salary.payment-status`
 
 1. **Naam:** Salary Payments Register
 2. **Pata:** website par: /reports/detailed → Salary Payments. Pipeline: `GET /api/owner-app/v1/reports/register.salary-payments`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/salary-payments`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.salary-payments/files/excel` / `.../files/pdf`.
@@ -2409,7 +2411,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Loans Register
 
-`register.loans` · group: Registers · Phase 2 · phone: baad me
+`register.loans` · group: Registers · Phase 2 · phone: दिखाओ: `loan-interest`
 
 1. **Naam:** Loans Register
 2. **Pata:** website par: /reports/detailed → Loans. Pipeline: `GET /api/owner-app/v1/reports/register.loans`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/loans`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.loans/files/excel` / `.../files/pdf`.
@@ -2879,7 +2881,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Low Stock Alert
 
-`inventory.low-stock` · group: Inventory Reports · Phase 2 · phone: baad me
+`inventory.low-stock` · group: Inventory Reports · Phase 2 · phone: Naye reports (#58, Important)
 
 1. **Naam:** Low Stock Alert
 2. **Pata:** website par: /reports/inventory → Low Stock Alert. Pipeline: `GET /api/owner-app/v1/reports/inventory.low-stock`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/low-stock`.
@@ -3175,7 +3177,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### In Transit
 
-`transfer.in-transit` · group: Site to Site Reports · Phase 2 · phone: baad me
+`transfer.in-transit` · group: Site to Site Reports · Phase 2 · phone: Naye reports (#73)
 
 1. **Naam:** In Transit
 2. **Pata:** website par: /reports/site-transfers → In Transit. Pipeline: `GET /api/owner-app/v1/reports/transfer.in-transit`. Website ka apna address (jahan se number aata hai): `/api/site-transfer-reports/in-transit`.
@@ -3447,7 +3449,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### FD Summary
 
-`fdbg.fd-summary` · group: FD & BG Reports · Phase 2 · phone: baad me
+`fdbg.fd-summary` · group: FD & BG Reports · Phase 2 · phone: Naye reports (#67)
 
 1. **Naam:** FD Summary
 2. **Pata:** website par: /reports/fd-bg → FD Summary. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-summary`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-summary`.
@@ -3476,7 +3478,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### FD Maturity Calendar
 
-`fdbg.fd-maturity` · group: FD & BG Reports · Phase 2 · phone: baad me
+`fdbg.fd-maturity` · group: FD & BG Reports · Phase 2 · phone: Naye reports (#57, Important)
 
 1. **Naam:** FD Maturity Calendar
 2. **Pata:** website par: /reports/fd-bg → FD Maturity Calendar. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-maturity`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-maturity`.
@@ -3505,7 +3507,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### FD Ledger (In/Out)
 
-`fdbg.fd-ledger` · group: FD & BG Reports · Phase 2 · phone: baad me
+`fdbg.fd-ledger` · group: FD & BG Reports · Phase 2 · phone: दिखाओ: `fdbg.fd-summary`
 
 1. **Naam:** FD Ledger (In/Out)
 2. **Pata:** website par: /reports/fd-bg → FD Ledger (In/Out). Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-ledger`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-ledger`.
@@ -3534,7 +3536,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### BG Summary
 
-`fdbg.bg-summary` · group: FD & BG Reports · Phase 2 · phone: baad me
+`fdbg.bg-summary` · group: FD & BG Reports · Phase 2 · phone: Naye reports (#68)
 
 1. **Naam:** BG Summary
 2. **Pata:** website par: /reports/fd-bg → BG Summary. Pipeline: `GET /api/owner-app/v1/reports/fdbg.bg-summary`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/bg-summary`.
@@ -3565,7 +3567,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### BG Charges Register
 
-`fdbg.bg-charges` · group: FD & BG Reports · Phase 2 · phone: baad me
+`fdbg.bg-charges` · group: FD & BG Reports · Phase 2 · phone: दिखाओ: `fdbg.bg-summary`
 
 1. **Naam:** BG Charges Register
 2. **Pata:** website par: /reports/fd-bg → BG Charges Register. Pipeline: `GET /api/owner-app/v1/reports/fdbg.bg-charges`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/bg-charges`.
@@ -3596,7 +3598,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### FD Linked to BG
 
-`fdbg.fd-bg-linked` · group: FD & BG Reports · Phase 2 · phone: baad me
+`fdbg.fd-bg-linked` · group: FD & BG Reports · Phase 2 · phone: दिखाओ: `fdbg.fd-summary`
 
 1. **Naam:** FD Linked to BG
 2. **Pata:** website par: /reports/fd-bg → FD Linked to BG. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-bg-linked`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-bg-linked`.
@@ -3859,7 +3861,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Govt Receipts Analysis
 
-`full.financial.receipts-analysis` · group: Full Reports · Phase 2 · phone: baad me
+`full.financial.receipts-analysis` · group: Full Reports · Phase 2 · phone: Naye reports (#59)
 
 1. **Naam:** Govt Receipts Analysis
 2. **Pata:** website par: /reports/advanced → Financial Reports → Govt Receipts Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.financial.receipts-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/receipts-analysis`.
@@ -3940,7 +3942,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Profitability Analysis
 
-`full.financial.profitability` · group: Full Reports · Phase 2 · phone: baad me
+`full.financial.profitability` · group: Full Reports · Phase 2 · phone: Naye reports (#54, Important)
 
 1. **Naam:** Profitability Analysis
 2. **Pata:** website par: /reports/advanced → Financial Reports → Profitability Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.financial.profitability`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/profitability`.
@@ -3994,7 +3996,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Bank Reconciliation
 
-`full.financial.bank-reconciliation` · group: Full Reports · Phase 2 · phone: baad me
+`full.financial.bank-reconciliation` · group: Full Reports · Phase 2 · phone: Naye reports (#61)
 
 1. **Naam:** Bank Reconciliation
 2. **Pata:** website par: /reports/advanced → Financial Reports → Bank Reconciliation. Pipeline: `GET /api/owner-app/v1/reports/full.financial.bank-reconciliation`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/bank-reconciliation`.
@@ -4399,7 +4401,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Project Overview
 
-`full.projects.overview` · group: Full Reports · Phase 2 · phone: baad me
+`full.projects.overview` · group: Full Reports · Phase 2 · phone: दिखाओ: `full.projects.site-performance`
 
 1. **Naam:** Project Overview
 2. **Pata:** website par: /reports/advanced → Project & Site Reports → Project Overview. Pipeline: `GET /api/owner-app/v1/reports/full.projects.overview`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/overview`.
@@ -4426,7 +4428,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site Performance
 
-`full.projects.site-performance` · group: Full Reports · Phase 2 · phone: baad me
+`full.projects.site-performance` · group: Full Reports · Phase 2 · phone: Naye reports (#51, Important)
 
 1. **Naam:** Site Performance
 2. **Pata:** website par: /reports/advanced → Project & Site Reports → Site Performance. Pipeline: `GET /api/owner-app/v1/reports/full.projects.site-performance`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/site-performance`.
@@ -4453,7 +4455,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Cost Analysis
 
-`full.projects.cost-analysis` · group: Full Reports · Phase 2 · phone: baad me
+`full.projects.cost-analysis` · group: Full Reports · Phase 2 · phone: Naye reports (#62)
 
 1. **Naam:** Cost Analysis
 2. **Pata:** website par: /reports/advanced → Project & Site Reports → Cost Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.projects.cost-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/cost-analysis`.
@@ -4534,7 +4536,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Material vs Budget
 
-`full.projects.material-consumption-vs-budget` · group: Full Reports · Phase 2 · phone: baad me
+`full.projects.material-consumption-vs-budget` · group: Full Reports · Phase 2 · phone: Naye reports (#63)
 
 1. **Naam:** Material vs Budget
 2. **Pata:** website par: /reports/advanced → Project & Site Reports → Material vs Budget. Pipeline: `GET /api/owner-app/v1/reports/full.projects.material-consumption-vs-budget`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/material-consumption-vs-budget`.
@@ -4723,7 +4725,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Supplier Analysis
 
-`full.parties.supplier-analysis` · group: Full Reports · Phase 2 · phone: baad me
+`full.parties.supplier-analysis` · group: Full Reports · Phase 2 · phone: Naye reports (#71)
 
 1. **Naam:** Supplier Analysis
 2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Supplier Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.supplier-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/supplier-analysis`.
@@ -5411,7 +5413,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site-wise Salary Cost
 
-`salary.site-cost-summary` · group: Salary Reports · Phase 2 · phone: baad me
+`salary.site-cost-summary` · group: Salary Reports · Phase 2 · phone: Naye reports (#75)
 
 1. **Naam:** Site-wise Salary Cost
 2. **Pata:** website par: /salary/reports → Site-wise Salary Cost. Pipeline: `GET /api/owner-app/v1/reports/salary.site-cost-summary`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/site-cost-summary`.
@@ -5470,7 +5472,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Payment Status
 
-`salary.payment-status` · group: Salary Reports · Phase 2 · phone: baad me
+`salary.payment-status` · group: Salary Reports · Phase 2 · phone: Naye reports (#74)
 
 1. **Naam:** Payment Status
 2. **Pata:** website par: /salary/reports → Payment Status. Pipeline: `GET /api/owner-app/v1/reports/salary.payment-status`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/payment-status`.
@@ -5768,7 +5770,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Supplier Rate Compare
 
-`quick.suppliers.rate-compare` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.suppliers.rate-compare` · group: Quick Reports · Phase 2 · phone: Naye reports (#72)
 
 1. **Naam:** Supplier Rate Compare
 2. **Pata:** website par: /reports → Suppliers → Supplier Rate Compare. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.rate-compare`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/rate-compare`.
@@ -5853,7 +5855,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site Cost Split
 
-`quick.sites.cost-split` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.sites.cost-split` · group: Quick Reports · Phase 2 · phone: Naye reports (#64)
 
 1. **Naam:** Site Cost Split
 2. **Pata:** website par: /reports → Sites / Projects → Site Cost Split. Pipeline: `GET /api/owner-app/v1/reports/quick.sites.cost-split`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/sites/cost-split`.
@@ -5968,7 +5970,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Party Summary
 
-`quick.people.party-summary` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.people.party-summary` · group: Quick Reports · Phase 2 · phone: Naye reports (#70)
 
 1. **Naam:** Party Summary
 2. **Pata:** website par: /reports → People / Individuals → Party Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.people.party-summary`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/party-summary`.
@@ -6144,7 +6146,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Simple Gross Profit
 
-`quick.company.gross-profit` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.company.gross-profit` · group: Quick Reports · Phase 2 · phone: Naye reports (#52, Important)
 
 1. **Naam:** Simple Gross Profit
 2. **Pata:** website par: /reports → Company Profit & Summary → Simple Gross Profit. Pipeline: `GET /api/owner-app/v1/reports/quick.company.gross-profit`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/gross-profit`.
@@ -6170,7 +6172,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Simple Net Profit
 
-`quick.company.net-profit` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.company.net-profit` · group: Quick Reports · Phase 2 · phone: Naye reports (#53, Important)
 
 1. **Naam:** Simple Net Profit
 2. **Pata:** website par: /reports → Company Profit & Summary → Simple Net Profit. Pipeline: `GET /api/owner-app/v1/reports/quick.company.net-profit`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/net-profit`.
@@ -6248,7 +6250,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Detailed Company Analysis
 
-`quick.company.detailed-analysis` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.company.detailed-analysis` · group: Quick Reports · Phase 2 · phone: Naye reports (#60)
 
 1. **Naam:** Detailed Company Analysis
 2. **Pata:** website par: /reports → Company Profit & Summary → Detailed Company Analysis. Pipeline: `GET /api/owner-app/v1/reports/quick.company.detailed-analysis`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/detailed-analysis`.
@@ -6477,7 +6479,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Next 30/60/90 Day Need vs Stock
 
-`wp.S2-upcoming-need` · group: WP Reports · Phase 2 · phone: baad me
+`wp.S2-upcoming-need` · group: WP Reports · Phase 2 · phone: Naye reports (#65)
 
 1. **Naam:** Next 30/60/90 Day Need vs Stock
 2. **Pata:** website par: /work-programme/reports → Stock vs Work Programme → Next 30/60/90 Day Need vs Stock. Pipeline: `GET /api/owner-app/v1/reports/wp.S2-upcoming-need`. Website ka apna address (jahan se number aata hai): `/api/wp-reports/S2-upcoming-need`.

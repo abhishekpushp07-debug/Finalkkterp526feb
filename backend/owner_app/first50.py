@@ -1,5 +1,6 @@
-"""The phone's first 50 reports (owner 2026-12-14: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge").
-The catalog, "Aur reports" and Check everything carry only these 50 (with their levels, and their other forms under "दिखाओ").
+"""The phone's reports: the first 50 (owner 2026-12-14: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge") and,
+5.2 (owner 2026-12-16), the next 25 in Home's own box "Naye reports" (8 Important first). The catalog carries these 75 (with their levels, and
+their other forms under "दिखाओ"); "Aur reports" and Check everything stay the first 50 (the 25 join Check everything with the background check).
 Every other built report is LATER: it keeps working at its own address, but is not sent to the phone yet (record: docs/owner-app/REPORTS-50.md)."""
 
 HOME_28 = ("current-status", "company-insights", "total-party-dues",
@@ -12,6 +13,18 @@ NEXT_22 = ("quick.company.money-summary", "quick.sites.money-snapshot", "quick.s
            "p2.party-statement", "p2.commission-cost", "roznamcha.wallet-balances", "roznamcha.site-expenses", "subcontract.report", "quick.company.cashflow",
            "quick.company.where-money-went", "expense.summary", "full.operations.approval-workflow", "owner-alerts")
 FIRST_50 = HOME_28 + NEXT_22
+
+# 5.2 "Naye reports": Home's new box, in this order; Important = its top part and the app's 2nd story
+NAYE = (("important", "Important", ("full.projects.site-performance", "quick.company.gross-profit", "quick.company.net-profit", "full.financial.profitability",
+                                    "loan-interest", "tax-summary", "fdbg.fd-maturity", "inventory.low-stock")),
+        ("paisa", "Paisa / Profit", ("full.financial.receipts-analysis", "quick.company.detailed-analysis", "full.financial.bank-reconciliation")),
+        ("site", "Site", ("full.projects.cost-analysis", "full.projects.material-consumption-vs-budget", "quick.sites.cost-split", "wp.S2-upcoming-need")),
+        ("loan-fd-tax", "Loan, FD/BG, Tax", ("lender-statements", "fdbg.fd-summary", "fdbg.bg-summary", "salary-tds-pending")),
+        ("party", "Party / Supplier", ("quick.people.party-summary", "full.parties.supplier-analysis", "quick.suppliers.rate-compare")),
+        ("stock", "Stock", ("transfer.in-transit",)),
+        ("salary", "Salary", ("salary.payment-status", "salary.site-cost-summary")))
+NEW_25 = tuple(rid for _, _, ids in NAYE for rid in ids)
+PHONE = FIRST_50 + NEW_25
 
 # "दिखाओ": the other forms of one report (same money, another view); not counted in the 50, opened at their own report id
 DIKHAO = {
@@ -29,6 +42,11 @@ DIKHAO = {
     "owner-alerts": ("full.operations.kpi-dashboard",),
     "register.challans": ("full.operations.mismatch-report",),
     "real-stock-status": ("inventory.valuation",),
+    "full.projects.site-performance": ("full.projects.overview",),   # 5.2: the forms of the new 25
+    "loan-interest": ("register.loans",),
+    "fdbg.fd-summary": ("fdbg.fd-ledger", "fdbg.fd-bg-linked"),
+    "fdbg.bg-summary": ("fdbg.bg-charges",),
+    "salary.payment-status": ("register.salary-payments",),
 }
 FORMS = {v for forms in DIKHAO.values() for v in forms}
 
@@ -41,19 +59,20 @@ def root(reports: dict, report_id: str) -> str:
 
 
 def sent(reports: dict, report_id: str) -> bool:
-    """In the phone's catalog: one of the 50, or a level of one of them."""
-    return root(reports, report_id) in FIRST_50
+    """In the phone's catalog: one of the 75 (50 + Naye 25), or a level of one of them."""
+    return root(reports, report_id) in PHONE
 
 
 def later(reports: dict) -> list[str]:
-    """Built top reports not sent to the phone yet (neither one of the 50 nor one of their forms)."""
-    return [k for k, s in reports.items() if s.get("read") and not s.get("child_of") and k not in FIRST_50 and k not in FORMS]
+    """Built top reports not sent to the phone yet (neither one of the 75 nor one of their forms)."""
+    return [k for k, s in reports.items() if s.get("read") and not s.get("child_of") and k not in PHONE and k not in FORMS]
 
 
 def place(reports: dict, report_id: str) -> str:
     """Where a report stands for the phone (guide words)."""
-    if report_id in FIRST_50:
-        return f"pehli 50 (#{FIRST_50.index(report_id) + 1})"
+    if report_id in PHONE:
+        n = PHONE.index(report_id) + 1
+        return f"pehli 50 (#{n})" if n <= 50 else f"Naye reports (#{n}{', Important' if report_id in NAYE[0][2] else ''})"
     if report_id in FORMS:
         return "दिखाओ: " + next(f"`{k}`" for k, forms in DIKHAO.items() if report_id in forms)
     if sent(reports, report_id) and (reports.get(report_id) or {}).get("child_of"):
@@ -62,18 +81,23 @@ def place(reports: dict, report_id: str) -> str:
 
 
 def record_md(reports: dict, stamp: str) -> str:
-    """docs/owner-app/REPORTS-50.md: the record of the 50, their forms, and every report kept for later."""
-    def row(n: int, k: str) -> str:
-        s = reports[k]
+    """docs/owner-app/REPORTS-50.md: the record of the 50, the Naye 25, their forms, and every report kept for later."""
+    def row(n: int, k: str, where: str) -> str:
         forms = ", ".join(f"`{v}` ({reports[v]['name']})" for v in DIKHAO.get(k, ()))
-        return f"| {n} | {s['name']} | `{k}` | {'Home' if k in HOME_28 else 'Aur reports'} | {forms or '—'} |"
+        return f"| {n} | {reports[k]['name']} | `{k}` | {where} | {forms or '—'} |"
     held = later(reports)
+    head = ["| # | Report | id | Kahan | दिखाओ (doosre roop) |", "|---:|---|---|---|---|"]
+    naye = [row(n, k, f"Naye reports · {name}") for n, (k, name) in enumerate(((k, name) for _, name, ids in NAYE for k in ids), 51)]
     return "\n".join([
-        "# REPORTS-50 — phone ki pehli 50 reports (aur baaki ka record)", "",
+        "# REPORTS-50 — phone ki reports: pehli 50 + Naye 25 (aur baaki ka record)", "",
         f"> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. {stamp}.", "",
-        "Owner 14 Dec 2026: \"Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge.\" `GET /catalog` me sirf yeh 50 (aur unke levels);",
-        "har report ke doosre roop `dikhao` me (50 me nahi gine). Check everything bhi sirf yahi 50 aur unke roop.", "",
-        "| # | Report | id | Kahan | दिखाओ (doosre roop) |", "|---:|---|---|---|---|", *[row(n, k) for n, k in enumerate(FIRST_50, 1)], "",
+        "Owner 14 Dec 2026: \"Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge.\" Har report ke doosre roop `dikhao` me",
+        "(ginti me nahi). Check everything abhi sirf pehli 50 aur unke roop.", "",
+        "## Pehli 50", "", *head, *[row(n, k, "Home" if k in HOME_28 else "Aur reports") for n, k in enumerate(FIRST_50, 1)], "",
+        "## Naye reports (5.2, 25 reports)", "",
+        "Owner 16 Dec 2026: 25 nayi reports, Home ke apne khaane **\"Naye reports\"** me (`GET /catalog` ka `naye`); upar **Important** (8), jo app ki",
+        "2nd story bhi hai. Yeh `groups` (All reports) me bhi hain, `more` me nahi. Check everything me background check ke baad judengi.", "",
+        *head, *naye, "",
         f"## Baad me ({len(held)} reports, pipeline bani hai, phone ko abhi nahi bheji)", "",
         "In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app inhe na dikhaye. Owner ke kehne par yahin se agla batch.", "",
         "| Report | id | group |", "|---|---|---|", *[f"| {reports[k]['name']} | `{k}` | {reports[k]['group']} |" for k in held], ""])

@@ -9,7 +9,7 @@ Har number website ke apne address se, usi sign-in ke haq se, usi pal padha jaat
 | Pata | Kya deta hai |
 |---|---|
 | `GET /version` | Pipeline ka naam, guide ka version, server ka aaj ka din (IST), user ka naam |
-| `GET /catalog` | Is user ko jo reports dikhti hain: group, naam, matlab, filters, levels; global lists ki suchi; `home` (Home ki 35 line, 4 group) aur `more` ("Aur reports") |
+| `GET /catalog` | Is user ko jo reports dikhti hain: group, naam, matlab, filters, levels; global lists ki suchi; `home` (Home ki 35 line, 4 group), `more` ("Aur reports") aur `naye` (5.2: "Naye reports" khaana, `15-CHANGES-5.2.md`) |
 | `GET /lists` | Global lists ki suchi |
 | `GET /lists/{key}?search=&limit=50&after=` | Ek global list, 50-50 karke, search ke saath |
 | `GET /reports/{id}?<filters>` | Ek report (ya uska neeche ka level) |

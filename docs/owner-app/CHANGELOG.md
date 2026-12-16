@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.2.0 — Naye 25 reports phone par (16 Dec 2026)
+
+- Catalog me ab 75 reports (pehli 50 + Naye 25), levels aur `dikhao` ke saath. Naya: `naye` = Home ka khaana "Naye reports" — upar Important (8), phir 6 group.
+  Important = app ki 2nd story (`naye.story.place`). Poora: `15-CHANGES-5.2.md`.
+- `more` ki har report me ab `dikhao` bhi (R-BUG-507). Jis roop ki report is vyakti ke haq me nahi par roop hai, woh roop akela dikhta hai (R-BUG-505).
+- Book ab `guide-5/DHARM-GUIDE-5.2.pdf` (+ `GUIDE-5.2.md`); 5.0 ki purani book zip me nahi.
+- Check everything abhi bhi pehli 50 aur unke roop. Koi number, jawab ya pata nahi badla.
+
 ## 5.1.0 — Phone ko pehli 50 reports (14 Dec 2026)
 
 - Catalog, Aur reports aur Check everything me sirf 50 reports (Home ki 28 + 22), levels ke saath. Baaki 137 ka record `REPORTS-50.md` me (baad me bhejenge).

@@ -1,19 +1,19 @@
 """Guide 5.0 book: one page per report / book / master, 8 parts each, from the live ST7301 facts (data/*.json), the screenshots and
-content.py. Writes pages/*.md (for the App Agent), guide.html and DHARM-GUIDE-5.0.pdf (illustrated). Run: python -m guide5.render"""
+content.py. Writes pages/*.md (for the App Agent), guide.html and DHARM-GUIDE-<book>.pdf (illustrated; 5.2: + Phone ki reports). Run: python -m guide5.render"""
 import asyncio
 import html
 import json
 import re
 from pathlib import Path
 
-from . import content as C
+from . import content as C, phone
 from .inventory import PHASE_NAMES
 
 ROOT = Path("/app/docs/owner-app/guide-5")
 DATA, SHOTS, PAGES, LOOKS = ROOT / "data", ROOT / "shots", ROOT / "pages", ROOT / "looks"
 LOOK_WORDS = "App look — design target: aisa banana hai (test company ke asli pipeline jawab se bana namoona; bana hua app nahi)"
 FRONT_SRC = Path("/app/frontend/src")
-PDF = ROOT / "DHARM-GUIDE-5.0.pdf"
+PDF = ROOT / f"DHARM-GUIDE-{C.BOOK}.pdf"
 PENDING = []   # 5.0.1: all 19 website reports that were missing are in the pipeline now (pocket 0b done)
 
 
@@ -421,7 +421,7 @@ async def to_pdf(html_path):
         await page.wait_for_timeout(1500)
         await page.pdf(path=str(PDF), format="A4", print_background=True, margin={"top": "13mm", "bottom": "14mm", "left": "12mm", "right": "12mm"},
                        display_header_footer=True, header_template="<span></span>",
-                       footer_template='<div style="font-size:7px;width:100%;text-align:center;color:#78716c">Dharm App Guide Book 5.0 · '
+                       footer_template=f'<div style="font-size:7px;width:100%;text-align:center;color:#78716c">Dharm App Guide Book {C.VERSION} · '
                                        '<span class="pageNumber"></span> / <span class="totalPages"></span></div>')
         await browser.close()
 
@@ -442,15 +442,15 @@ def main():
     scores = score(pages, len(masters["owner"]["masters"]), inventory)
     birth = naya_jodo()
     colors = {p["n"]: p["color"] for p in C.PHASES}
-    body = front_html(scores, inventory, birth, pages) + "".join(html_page(pg, colors[pg["phase"]]) for pg in pages)
+    body = front_html(scores, inventory, birth, pages) + phone.page() + "".join(html_page(pg, colors[pg["phase"]]) for pg in pages)
     doc = f"<!doctype html><html lang='hi'><head><meta charset='utf-8'><title>{esc(C.TITLE)} {C.VERSION}</title><style>{CSS}</style></head><body>{body}</body></html>"
     (ROOT / "guide.html").write_text(doc)
-    index = ["# धर्म — App Guide Book 5.0", "", C.START["mission"], "", "## 20 parameters (target 95)", "| # | Parameter | Aaj | Saboot |", "|---|---|---|---|",
+    index = [f"# धर्म — App Guide Book {C.VERSION}", "", C.START["mission"], "", "## 20 parameters (target 95)", "| # | Parameter | Aaj | Saboot |", "|---|---|---|---|",
              *[f"| {i} | {n} | {v} | {e} |" for i, (n, a, v, e) in enumerate(scores, 1)], "", "## Pages",
              *[f"- [{pg['title']}](pages/{i:03d}-{pg['slug']}.md) — {PHASE_NAMES[pg['phase']]} · {pg['check']}" for i, pg in enumerate(pages, 1)],
              "", "## Phase missions", *[f"### Phase {p['n']} — {p['name']}\n- Mission: {p['mission']}\n- Intention: {p['intention']}\n- Results: " + "; ".join(p["results"]) for p in C.PHASES],
-             "", "## Website only", *[f"- {x}" for x in C.WEBSITE_ONLY], "", C.SIGNUP, ""]
-    (ROOT / "GUIDE-5.0.md").write_text("\n".join(index))
+             *phone.md(), "", "## Website only", *[f"- {x}" for x in C.WEBSITE_ONLY], "", C.SIGNUP, ""]
+    (ROOT / f"GUIDE-{C.BOOK}.md").write_text("\n".join(index))
     (DATA / "scorecard.json").write_text(json.dumps([{"parameter": n, "about": a, "target": 95, "today": v, "evidence": e} for n, a, v, e in scores], ensure_ascii=False, indent=1))
     asyncio.run(to_pdf(ROOT / "guide.html"))
     print("pages", len(pages), "pdf", PDF.stat().st_size)

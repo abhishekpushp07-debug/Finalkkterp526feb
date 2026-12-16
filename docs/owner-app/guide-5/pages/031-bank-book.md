@@ -36,7 +36,7 @@ Bank ka balance aur us tak pahunchne wali har entry dekhna.
 
 ## 6. Example
 > Test company ST7301 · period 01 Jan 2026 to 13 Dec 2026 · Bank account: S4T19358 Bank
-> Owner Home → 'Bank Book' kholta hai (pipeline `GET /api/owner-app/v1/reports/bank-book`?bank=construction-books-5--6d50sbnr).
+> Owner Home → 'Bank Book' kholta hai (pipeline `GET /api/owner-app/v1/reports/bank-book`?bank=655a7ef4-1c96-4f8e-9ea6-37d462d5d757).
 > Screen par: Closing balance = −₹78,51,606.68 · Opening balance = ₹0.00 · Opening added in period = ₹0.00 · Money in = ₹65,67,847.50 · Money out = ₹1,44,19,454.18 · Entries = 2,185
 > Table 'Bank book — every entry with running balance (minus rows = reversals / refunds) (2185)' ki pehli line: Date 2026-09-10, Bank S4T19358 Bank, Entry Payment, Ref / doc no. PAY01441/2026-27, Party TEST A3 rec fe7dd
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).

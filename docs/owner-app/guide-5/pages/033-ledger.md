@@ -37,7 +37,7 @@ Kisi ek party ka poora len-den aur aaj ka baaki dekhna.
 
 ## 6. Example
 > Test company ST7301 · period 01 Apr 2026 to 13 Dec 2026 · Party: GST; Sites: All Sites
-> Owner Home → 'Individual Ledger' kholta hai (pipeline `GET /api/owner-app/v1/reports/ledger`?party=construction-books-5--6d50sbnr).
+> Owner Home → 'Individual Ledger' kholta hai (pipeline `GET /api/owner-app/v1/reports/ledger`?party=39a40383-46c5-53c6-94ce-cf231ce1865b).
 > Screen par: Advance Paid = ₹300.00 · Opening Balance = ₹0.00 · Debits (Dr) = ₹0.00 · Credits (Cr) = ₹300.00 · Net cash paid = ₹300.00 · Held retention = ₹0.00
 > Table 'Transactions (1)' ki pehli line: Date 2026-12-09, Reference PAY01230/2026-27, Type Payment, Site S1 Site 230741, Source / event Party bank payment
 > Kisi tile / row par tap = agla level, wahi filters saath (`open`).

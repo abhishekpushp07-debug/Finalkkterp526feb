@@ -1,9 +1,11 @@
-# REPORTS-50 — phone ki pehli 50 reports (aur baaki ka record)
+# REPORTS-50 — phone ki reports: pehli 50 + Naye 25 (aur baaki ka record)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.1.0 · 16 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.2.0 · 16 Dec 2026.
 
-Owner 14 Dec 2026: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge." `GET /catalog` me sirf yeh 50 (aur unke levels);
-har report ke doosre roop `dikhao` me (50 me nahi gine). Check everything bhi sirf yahi 50 aur unke roop.
+Owner 14 Dec 2026: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge." Har report ke doosre roop `dikhao` me
+(ginti me nahi). Check everything abhi sirf pehli 50 aur unke roop.
+
+## Pehli 50
 
 | # | Report | id | Kahan | दिखाओ (doosre roop) |
 |---:|---|---|---|---|
@@ -58,19 +60,48 @@ har report ke doosre roop `dikhao` me (50 me nahi gine). Check everything bhi si
 | 49 | Approval Workflow | `full.operations.approval-workflow` | Aur reports | `full.operations.document-aging` (Document Aging), `full.operations.exception-report` (Exception Report) |
 | 50 | Owner Alerts | `owner-alerts` | Aur reports | `full.operations.kpi-dashboard` (KPI Dashboard) |
 
-## Baad me (137 reports, pipeline bani hai, phone ko abhi nahi bheji)
+## Naye reports (5.2, 25 reports)
+
+Owner 16 Dec 2026: 25 nayi reports, Home ke apne khaane **"Naye reports"** me (`GET /catalog` ka `naye`); upar **Important** (8), jo app ki
+2nd story bhi hai. Yeh `groups` (All reports) me bhi hain, `more` me nahi. Check everything me background check ke baad judengi.
+
+| # | Report | id | Kahan | दिखाओ (doosre roop) |
+|---:|---|---|---|---|
+| 51 | Site Performance | `full.projects.site-performance` | Naye reports · Important | `full.projects.overview` (Project Overview) |
+| 52 | Simple Gross Profit | `quick.company.gross-profit` | Naye reports · Important | — |
+| 53 | Simple Net Profit | `quick.company.net-profit` | Naye reports · Important | — |
+| 54 | Profitability Analysis | `full.financial.profitability` | Naye reports · Important | — |
+| 55 | Loan & Interest | `loan-interest` | Naye reports · Important | `register.loans` (Loans Register) |
+| 56 | Tax Summary (GST + TDS) | `tax-summary` | Naye reports · Important | — |
+| 57 | FD Maturity Calendar | `fdbg.fd-maturity` | Naye reports · Important | — |
+| 58 | Low Stock Alert | `inventory.low-stock` | Naye reports · Important | — |
+| 59 | Govt Receipts Analysis | `full.financial.receipts-analysis` | Naye reports · Paisa / Profit | — |
+| 60 | Detailed Company Analysis | `quick.company.detailed-analysis` | Naye reports · Paisa / Profit | — |
+| 61 | Bank Reconciliation | `full.financial.bank-reconciliation` | Naye reports · Paisa / Profit | — |
+| 62 | Cost Analysis | `full.projects.cost-analysis` | Naye reports · Site | — |
+| 63 | Material vs Budget | `full.projects.material-consumption-vs-budget` | Naye reports · Site | — |
+| 64 | Site Cost Split | `quick.sites.cost-split` | Naye reports · Site | — |
+| 65 | Next 30/60/90 Day Need vs Stock | `wp.S2-upcoming-need` | Naye reports · Site | — |
+| 66 | Lender Statements (monthly) | `lender-statements` | Naye reports · Loan, FD/BG, Tax | — |
+| 67 | FD Summary | `fdbg.fd-summary` | Naye reports · Loan, FD/BG, Tax | `fdbg.fd-ledger` (FD Ledger (In/Out)), `fdbg.fd-bg-linked` (FD Linked to BG) |
+| 68 | BG Summary | `fdbg.bg-summary` | Naye reports · Loan, FD/BG, Tax | `fdbg.bg-charges` (BG Charges Register) |
+| 69 | Salary TDS — Govt ko dena baaki | `salary-tds-pending` | Naye reports · Loan, FD/BG, Tax | — |
+| 70 | Party Summary | `quick.people.party-summary` | Naye reports · Party / Supplier | — |
+| 71 | Supplier Analysis | `full.parties.supplier-analysis` | Naye reports · Party / Supplier | — |
+| 72 | Supplier Rate Compare | `quick.suppliers.rate-compare` | Naye reports · Party / Supplier | — |
+| 73 | In Transit | `transfer.in-transit` | Naye reports · Stock | — |
+| 74 | Payment Status | `salary.payment-status` | Naye reports · Salary | `register.salary-payments` (Salary Payments Register) |
+| 75 | Site-wise Salary Cost | `salary.site-cost-summary` | Naye reports · Salary | — |
+
+## Baad me (106 reports, pipeline bani hai, phone ko abhi nahi bheji)
 
 In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app inhe na dikhaye. Owner ke kehne par yahin se agla batch.
 
 | Report | id | group |
 |---|---|---|
-| Loan & Interest | `loan-interest` | books |
-| Lender Statements (monthly) | `lender-statements` | ledgers |
 | Site-wise PC | `pc.site-wise` | pc |
 | Officer-wise PC | `pc.officer-wise` | pc |
 | PC Summary | `pc.summary` | pc |
-| Salary TDS — Govt ko dena baaki | `salary-tds-pending` | govt-money |
-| Tax Summary (GST + TDS) | `tax-summary` | govt-money |
 | Employee Tracking · Roz ki report | `employee-tracking` | employee-tracking |
 | Employee Tracking · Sab employees | `employee-tracking.team` | employee-tracking |
 | Employee Tracking · Monday report | `employee-tracking.weekly` | employee-tracking |
@@ -78,7 +109,6 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Employee Tracking · Mahine ka score | `employee-tracking.score` | employee-tracking |
 | Global history | `global-history` | global-history |
 | Stock Movement | `inventory.movement` | inventory-reports |
-| Low Stock Alert | `inventory.low-stock` | inventory-reports |
 | Item-wise Summary | `inventory.by-item` | inventory-reports |
 | Site-wise Distribution | `inventory.by-site` | inventory-reports |
 | Rate History | `inventory.rate-history` | inventory-reports |
@@ -87,7 +117,6 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Dead Stock | `inventory.dead-stock` | inventory-reports |
 | Transfer Summary | `inventory.transfers` | inventory-reports |
 | Transfer Summary | `transfer.summary` | site-transfer-reports |
-| In Transit | `transfer.in-transit` | site-transfer-reports |
 | By Source Site | `transfer.by-source` | site-transfer-reports |
 | By Destination Site | `transfer.by-destination` | site-transfer-reports |
 | Item-wise Transfers | `transfer.by-item` | site-transfer-reports |
@@ -96,18 +125,9 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Warehouse Movement | `transfer.warehouse-movement` | site-transfer-reports |
 | Delayed Receipts | `transfer.delayed-receipts` | site-transfer-reports |
 | Exceptions | `transfer.exceptions` | site-transfer-reports |
-| FD Summary | `fdbg.fd-summary` | fd-bg-reports |
-| FD Maturity Calendar | `fdbg.fd-maturity` | fd-bg-reports |
-| FD Ledger (In/Out) | `fdbg.fd-ledger` | fd-bg-reports |
-| BG Summary | `fdbg.bg-summary` | fd-bg-reports |
-| BG Charges Register | `fdbg.bg-charges` | fd-bg-reports |
-| FD Linked to BG | `fdbg.fd-bg-linked` | fd-bg-reports |
 | Financial Summary Dashboard | `full.financial.summary` | full-reports |
-| Govt Receipts Analysis | `full.financial.receipts-analysis` | full-reports |
 | Expenses Analysis | `full.financial.expenses-analysis` | full-reports |
-| Profitability Analysis | `full.financial.profitability` | full-reports |
 | Tax Summary | `full.financial.tax-summary` | full-reports |
-| Bank Reconciliation | `full.financial.bank-reconciliation` | full-reports |
 | Outstanding Payables | `full.financial.outstanding-payables` | full-reports |
 | Outstanding Receivables | `full.financial.outstanding-receivables` | full-reports |
 | Stock Summary | `full.inventory.stock-summary` | full-reports |
@@ -122,19 +142,14 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Supplier-wise Purchase | `full.inventory.supplier-wise-purchase` | full-reports |
 | Site-wise Stock | `full.inventory.site-wise-stock` | full-reports |
 | Expiry Tracking | `full.inventory.expiry-tracking` | full-reports |
-| Project Overview | `full.projects.overview` | full-reports |
-| Site Performance | `full.projects.site-performance` | full-reports |
-| Cost Analysis | `full.projects.cost-analysis` | full-reports |
 | Progress Tracking | `full.projects.progress-tracking` | full-reports |
 | Resource Utilization | `full.projects.resource-utilization` | full-reports |
-| Material vs Budget | `full.projects.material-consumption-vs-budget` | full-reports |
 | Labour Analysis | `full.projects.labour-analysis` | full-reports |
 | Equipment Utilization | `full.projects.equipment-utilization` | full-reports |
 | Subcontractor Performance | `full.projects.subcontractor-performance` | full-reports |
 | Daily Progress | `full.projects.daily-progress` | full-reports |
 | Weekly Summary | `full.projects.weekly-summary` | full-reports |
 | Monthly Review | `full.projects.monthly-review` | full-reports |
-| Supplier Analysis | `full.parties.supplier-analysis` | full-reports |
 | Party Ledger | `full.parties.ledger.party` | full-reports |
 | Subcontractor Analysis | `full.parties.subcontractor-analysis` | full-reports |
 | Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | full-reports |
@@ -153,9 +168,7 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Compliance Checklist | `full.operations.compliance-checklist` | full-reports |
 | Operations Summary | `full.operations.summary-dashboard` | full-reports |
 | Salary Register | `salary.salary-register` | salary-reports |
-| Site-wise Salary Cost | `salary.site-cost-summary` | salary-reports |
 | Staff Salary Ledger | `salary.staff-ledger-summary` | salary-reports |
-| Payment Status | `salary.payment-status` | salary-reports |
 | Components Breakdown | `salary.components-breakdown` | salary-reports |
 | Designation Summary | `salary.designation-summary` | salary-reports |
 | Total Report | `salary.total-report` | salary-reports |
@@ -163,19 +176,12 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Month-wise CTC | `salary.ctc-month-wise` | salary-reports |
 | Period-wise CTC | `salary.ctc-period-wise` | salary-reports |
 | Supplier Item Spend | `quick.suppliers.item-spend` | quick-reports |
-| Supplier Rate Compare | `quick.suppliers.rate-compare` | quick-reports |
-| Site Cost Split | `quick.sites.cost-split` | quick-reports |
 | Site Material Summary | `quick.sites.material-summary` | quick-reports |
 | Site Unchecked Control | `quick.sites.unchecked-control` | quick-reports |
-| Party Summary | `quick.people.party-summary` | quick-reports |
 | Party Transactions | `quick.people.transactions` | quick-reports |
 | Staff Salary & Advance | `quick.people.staff-advance` | quick-reports |
 | Lender & Interest | `quick.people.lender-interest` | quick-reports |
-| Simple Gross Profit | `quick.company.gross-profit` | quick-reports |
-| Simple Net Profit | `quick.company.net-profit` | quick-reports |
-| Detailed Company Analysis | `quick.company.detailed-analysis` | quick-reports |
 | Stock vs Planned Requirement | `wp.S1-stock-vs-planned` | wp-reports |
-| Next 30/60/90 Day Need vs Stock | `wp.S2-upcoming-need` | wp-reports |
 | Stage-wise Material Availability Risk | `wp.S3-availability-risk` | wp-reports |
 | Stock Movement vs Plan Variance (Monthly) | `wp.S4-movement-variance` | wp-reports |
 | Excess / Dead Stock vs Plan | `wp.S5-excess-stock` | wp-reports |
@@ -196,8 +202,6 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Reports Hub | `reports-hub` | outstanding |
 | Other Expenses (Total Expense) | `register.other-expenses` | registers |
 | Roznamcha Register | `register.roznamcha` | registers |
-| Salary Payments Register | `register.salary-payments` | registers |
 | P2 Deals Register | `register.p2-deals` | registers |
-| Loans Register | `register.loans` | registers |
 | FD & BG Register | `register.fd-bg` | registers |
 | Inventory Transactions Register | `register.inventory-transactions` | registers |

@@ -7,7 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 
 from deps import get_current_user
-from owner_app import GUIDE_VERSION, PIPELINE, check, create, files, forms, home, lists, masters, photos, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
+from owner_app import GUIDE_VERSION, PIPELINE, check, create, files, forms, home, lists, masters, naye, photos, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
 from owner_app.inner import Reader
 
 router = APIRouter(prefix="/api/owner-app/v1", tags=["Owner app"])
@@ -32,8 +32,8 @@ async def version(user: dict = Depends(person)):
 
 @router.get("/catalog")
 async def report_catalog(user: dict = Depends(person)):
-    """Every report this person may open, by group, with its filters and levels; `home` = the 35 big reports, `more` = 'Aur reports'."""
-    return {**stamp(), "groups": registry.catalog(user), "lists": lists.index(), "home": home.home(user), "more": home.more(user)}
+    """Every report this person may open, by group, with its filters and levels; `home` = the 35 big reports, `more` = 'Aur reports', `naye` = 5.2 box."""
+    return {**stamp(), "groups": registry.catalog(user), "lists": lists.index(), "home": home.home(user), "more": home.more(user), "naye": naye.naye(user)}
 
 
 @router.get("/lists")
