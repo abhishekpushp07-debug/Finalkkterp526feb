@@ -157,3 +157,15 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   Disputed: R-BUG-520 (plan explicitly lists challan/labour in the window). Open: R-BUG-527 phone Jaanch passes before Save refuses; R-BUG-530/531 backdated stock costing (pre-existing stock valuation model);
   R-BUG-524 no ledger Excel/PDF; R-BUG-525 midnight refresh of open form; R-BUG-526 cash-spent reports narration; R-BUG-529 PC/payment remarks; R-BUG-532 wallet spend link; R-BUG-533 transfer return dialog.
 - Next: Phase 1 remaining open points above, then Phase 2 (late-entry Checking tag, phone forms/wallet, guide 5.3).
+
+## 2026-12-16 — Phase 2 (plan /app/plan/plan.md): late tag, phone date box / wallet / Checking, guide 5.3 (Preview)
+- Checking: `late_entry.py` mark_late in /api/checking/pending (late_days, written_at; not salary slips / openings / FD-BG start / rate events / Drive);
+  website LateTag (CheckingPage list + popup); phone card `late`.
+- Phone: `entry_days.py` with_days -> Create form entry-day box `days` {today, earliest, chips, hint, outside}; Jaanch refuses an old day (refused);
+  wallet-ledger column `name` with `above: narration`, narration = source remarks; rejected lines noted.
+- Leftovers fixed: TransferMovementDialog default today + entry box; receive route in window; bodyless receive / Complete both sites checked (checked_day);
+  midnight refresh (ui/entry-window.js); PC / payment remarks (wallet_payee.py); cash-spent Purpose = remarks; Wallet ledger Excel/PDF (ledgerExport.js, rejected lines no amount).
+- Guide 5.3.0: docs/owner-app/16-CHANGES-5.3.md, tools/guide5/dates.py page, book guide-5/DHARM-GUIDE-5.3.pdf; 5.2 book -> docs/owner-app-history/guide-5.2. check_g5_guide.py all PASS.
+- iteration_31 (FAIL, 14): fixed 534, 537, 543, 535. Open: 541 (phone screens are built by the App Agent from guide 5.3 — by design), 536 phone report-check of a date-filtered
+  wallet ledger compares unfiltered, 538 individual spend w/o remarks shows generated label, 539 renamed party shows new name, 540 edit of old spend: calendar allows days between old day and window,
+  510 per-report worked answers for Naye 25, 525 up-to-60s midnight lag, 542 Devanagari in PDF export, 544 P2 / loan drawdown remarks, 545 late-only filter.

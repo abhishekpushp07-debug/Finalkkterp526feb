@@ -1584,3 +1584,6 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 
 ## 2026-12-16 Backdate window + wallet payee (Phase 1)
 - entry_window.py, wallet_payee.py, ui/entry-date.jsx, wallet/PayeeNarration.jsx; iteration_30 fixes 528/521/522/523.
+
+## 2026-12-16 Phase 2 dates/wallet/checking + guide 5.3
+- late_entry.py, entry_days.py, LateTag.jsx, ledgerExport.js, entry-window.js, guide 5.3; iteration_31 fixes 534/535/537/543.

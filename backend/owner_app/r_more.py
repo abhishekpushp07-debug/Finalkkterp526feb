@@ -181,7 +181,7 @@ async def wallet_ledger(ask):
              "name": e.get("payee"), "narration": e.get("remarks") or e.get("narration"),   # guide 5.3: the app writes the name over the narration
              "credit": e["amount"] if e.get("entry_type") == "CREDIT" else None, "debit": e["amount"] if e.get("entry_type") == "DEBIT" else None,
              "balance": None if hidden else e.get("running_balance"), "checking": STATUS.get(e.get("checked_status"), e.get("checked_status") or ""),
-             **({"_note": "Reverse hui entry"} if e.get("reversed") else {})} for e in data["entries"]]
+             **({"_note": "Rejected: cash wapas"} if e.get("source_rejected") else {"_note": "Reverse hui entry"} if e.get("reversed") else {})} for e in data["entries"]]
     cols = kit.cols(("date", "Date", "date"), ("entry_no", "Entry no."), ("what", "Kya"), {**b.col("name", "Kisko / kisse"), "above": "narration"},
                     ("narration", "Narration"), ("credit", "Aaya (credit)", M), ("debit", "Gaya (debit)", M), *([] if hidden else [("balance", "Balance", M)]), ("checking", "Checking"))
     block = b.table(f"Entries ({data['total']})", cols, rows)

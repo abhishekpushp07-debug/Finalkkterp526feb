@@ -4,12 +4,12 @@ import api from '../services/managedAxios';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { daysAgoIST, todayIST } from '../utils/istDate';
+import { todayIST } from '../utils/istDate';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
 
 export const TransferMovementDialog = ({ transfer, returning, onClose, onSaved }) => {
-  const [date, setDate] = useState(() => (transfer.transfer_date >= daysAgoIST(3) ? transfer.transfer_date : todayIST()));   // an old transfer: today
+  const [date, setDate] = useState(() => (transfer.transfer_date > todayIST() ? transfer.transfer_date : todayIST()));   // the cargo moves today
   const [lines, setLines] = useState(() => transfer.line_items.map((line, line_index) => ({ line_index,
     quantity: returning ? 0 : line.pending_quantity, disputed_quantity: 0 })));
   const [reason, setReason] = useState('');

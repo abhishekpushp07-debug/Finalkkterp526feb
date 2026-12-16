@@ -7,8 +7,8 @@ from fastapi import HTTPException
 from deps import db, get_next_number, create_audit_log
 from material_movements import valid_site, carrying_lines, move_lines, record_movement, validate_stages
 from supplier_settlement import money
-from transaction_queries import assert_site_access
-from transaction_queries import site_scope
+from entry_days import checked_day
+from transaction_queries import assert_site_access, site_scope
 
 
 def now():
@@ -109,7 +109,7 @@ async def receive_or_return(transfer_id, request, user, *, returning=False):
         raise HTTPException(409, "Legacy dispatched cargo needs a verified carrying-value review before receipt")
     if len(t.get("receipts", [])) + len(t.get("returns", [])) >= 100:
         raise HTTPException(409, "Transfer movement limit reached; operator review required")
-    date = request.receipt_date if request else t["transfer_date"]
+    date = request.receipt_date if request else checked_day(user, f"/api/site-transfers/{{transfer_id}}/{'return' if returning else 'receive'}", t["transfer_date"])
     if date < t["transfer_date"]:
         raise HTTPException(400, "Receipt/return cannot precede dispatch date")
     wanted = ([i.model_dump() for i in request.items] if request else

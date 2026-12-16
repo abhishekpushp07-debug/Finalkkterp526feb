@@ -4,7 +4,7 @@ import { exportSummaryDetail } from '../reports/rangeExportKit';
 export { ExportButtons } from '../reports/rangeExportKit';
 import { payeeParts } from './PayeeNarration';
 
-const kind = e => (e.sub_type || e.entry_type || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase());
+const kind = (e, k = (e.sub_type || e.entry_type || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase())) => (e.source_rejected ? `${k} · Rejected: cash wapas (Rs ${e.amount} total me nahi)` : k);
 
 const allLines = async (walletId, filters) => {
   const lines = [];
@@ -18,8 +18,8 @@ const allLines = async (walletId, filters) => {
   return { body, lines };
 };
 
-const lineRow = (e, hidden) => [e.entry_date, e.entry_no || '', payeeParts(e.payee, e.remarks || e.narration).filter(Boolean).join('\n'), kind(e),
-  e.entry_type === 'CREDIT' ? e.amount : '', e.entry_type === 'DEBIT' ? e.amount : '', ...(hidden ? [] : [e.running_balance ?? ''])];
+const lineRow = (e, hidden, off = e.source_rejected) => [e.entry_date, e.entry_no || '', payeeParts(e.payee, e.remarks || e.narration).filter(Boolean).join('\n'),
+  kind(e), e.entry_type === 'CREDIT' && !off ? e.amount : '', e.entry_type === 'DEBIT' && !off ? e.amount : '', ...(hidden ? [] : [e.running_balance ?? ''])];
 
 const periodOf = ({ date_from: from, date_to: to }) => ({ words: from || to ? `${from || 'Shuru se'} se ${to || 'aaj'}` : 'Shuru se aaj tak',
   file: `${from || 'start'}_${to || 'today'}` });
