@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
+from account_close import company_closed, session_current
 from deps import raw_db
 
 BLANK = 451   # the blank answer: no words, the screen turns white (the app shows only Darshan)
@@ -48,9 +49,11 @@ async def is_locked(company_id):
     return bool(company_id) and bool(await box.find_one({"_id": company_id, "locked": True}, {"_id": 1}))
 
 
-async def refuse_if_locked(company_id):
-    if await is_locked(company_id):
+async def refuse_if_locked(company_id):   # sign-in, phone link / open, CA link: blank when locked; refused past the Owner's closing day (R-BUG-552 / 570)
+    row = await box.find_one({"_id": company_id}, {"_id": 0, "locked": 1, "closes_at": 1}) if company_id else None
+    if row and row.get("locked"):
         raise blank()
+    company_closed(row)
 
 
 async def locked_ids():
@@ -70,7 +73,6 @@ async def session_gate(payload, context, row=UNREAD):
     """Every signed-in request: blank when the company is closed; sign in again when the session is older than the last lock.
     `row` = this company's lock row already read in the same round trip as the user (ONE_TRIP_ACCESS_V1)."""
     cid = payload.get("company_id")
-    from account_close import company_closed   # not at the top: account_close needs the sign-in module, which needs the server's secret
     if row is UNREAD:
         row = await box.find_one({"_id": cid}, {"_id": 0, "locked": 1, "epoch": 1, "closes_at": 1}) if cid else None
     if row and row.get("locked"):
@@ -105,7 +107,6 @@ def guard_key(request):
 
 
 # ── the sign-in screen ──
-
 async def by_sign_in(pin, request):
     """A Lock or Open code typed in the sign-in PIN box. "lock" / "open" when the code was taken; None and the sign-in carries on as always."""
     kind = {size: name for name, size in SIZES.items()}.get(len(pin)) if pin.isascii() and pin.isdigit() else None
@@ -186,7 +187,6 @@ async def alive(request):
     if not payload:
         raise HTTPException(401, "Not authenticated")
     if not payload.get("is_ceo"):
-        from account_close import session_current
         await session_gate(payload, request_context.get())
         await session_current(payload)
     return {"ok": True}

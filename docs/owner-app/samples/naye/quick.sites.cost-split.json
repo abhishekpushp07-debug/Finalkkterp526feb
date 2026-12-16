@@ -1,0 +1,395 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.sites.cost-split (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "quick.sites.cost-split",
+  "name": "Site Cost Split",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-17",
+   "text": "All recorded history → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.sites.cost-split",
+ "title": "Site Cost Split",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Recognised cost per site in the period, the same source population as Site Money Snapshot and Site-wise Comparison: material = supplier challans / bills; labour / subcontract = payments to those parties; salary, interest and other cost (daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt receipt deductions, FD principal loss). Kharcha: supplier = challan on its date + the bill's difference; supplier advance is information only; every other individual = what was paid (payment + TDS); their bill is a dues record; salary = salary paid + Salary TDS jama (earned salary is only the staff's baaki); staff advance = given minus refund; loan interest = byaaj diya only; principal never. Paid out / cash in otherwise are cash movements. Columns add to total."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "material",
+     "value": 7790016.09,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "labour",
+     "value": 745777.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "subcontract",
+     "value": 411.5,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "other bills",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "salary",
+     "value": 1214646.08,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "interest",
+     "value": 928.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "other",
+     "value": 146628.6,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total",
+     "value": 9898407.27,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Sites (7)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "material",
+     "label": "material",
+     "kind": "money2"
+    },
+    {
+     "key": "labour",
+     "label": "labour",
+     "kind": "money2"
+    },
+    {
+     "key": "subcontract",
+     "label": "subcontract",
+     "kind": "money2"
+    },
+    {
+     "key": "other_bills",
+     "label": "other bills",
+     "kind": "money2"
+    },
+    {
+     "key": "salary",
+     "label": "salary",
+     "kind": "money2"
+    },
+    {
+     "key": "interest",
+     "label": "interest",
+     "kind": "money2"
+    },
+    {
+     "key": "other",
+     "label": "other",
+     "kind": "money2"
+    },
+    {
+     "key": "total",
+     "label": "total",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "site": "S1 Site",
+     "material": 7761492.09,
+     "labour": 745777.0,
+     "subcontract": 411.5,
+     "other_bills": 0.0,
+     "salary": 1213161.64,
+     "interest": 200.0,
+     "other": 120583.6,
+     "total": 9841625.83
+    },
+    {
+     "site": "S1 Site 230741",
+     "material": 20724.0,
+     "labour": 0.0,
+     "subcontract": 0.0,
+     "other_bills": 0.0,
+     "salary": 1484.44,
+     "interest": 0.0,
+     "other": 5600.0,
+     "total": 27808.44
+    },
+    {
+     "site": "OFFICE",
+     "material": 0.0,
+     "labour": 0.0,
+     "subcontract": 0.0,
+     "other_bills": 0.0,
+     "salary": 0.0,
+     "interest": 728.0,
+     "other": 14545.0,
+     "total": 15273.0
+    }
+   ],
+   "total": {
+    "material": 7790016.09,
+    "labour": 745777.0,
+    "subcontract": 411.5,
+    "other_bills": 0.0,
+    "salary": 1214646.08,
+    "interest": 928.0,
+    "other": 146628.6,
+    "total": 9898407.27,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "sites",
+   "page": {
+    "table": "sites",
+    "offset": 0,
+    "limit": 100,
+    "total": 7,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Other Cost Breakdown (5)",
+   "columns": [
+    {
+     "key": "kind",
+     "label": "kind",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "BG charges",
+     "amount": 14488.6
+    },
+    {
+     "kind": "Govt receipt deductions",
+     "amount": 8130.0
+    },
+    {
+     "kind": "Non-supplier payments",
+     "amount": 51320.0
+    }
+   ],
+   "total": {
+    "amount": 146628.6,
+    "kind": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "other_cost_breakdown",
+   "page": {
+    "table": "other_cost_breakdown",
+    "offset": 0,
+    "limit": 100,
+    "total": 5,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Cost Sources (1963)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "party",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "ref",
+     "label": "ref",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    },
+    {
+     "key": "family",
+     "label": "family",
+     "kind": "text"
+    },
+    {
+     "key": "category",
+     "label": "category",
+     "kind": "text"
+    },
+    {
+     "key": "checked_status",
+     "label": "checked status",
+     "kind": "text"
+    },
+    {
+     "key": "cost_kind",
+     "label": "cost kind",
+     "kind": "text"
+    },
+    {
+     "key": "basis",
+     "label": "basis",
+     "kind": "text"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "site": "TEST P14 Archive Site",
+     "party": "TEST P10 TDS Supplier",
+     "date": "2026-07-21",
+     "source_type": "Challan",
+     "ref": "CH00125/2026-27",
+     "amount": 100.0,
+     "family": "Supplier bills",
+     "category": "Supplier challan",
+     "checked_status": "Unchecked",
+     "cost_kind": "Material",
+     "basis": "Not available",
+     "source": "Not available"
+    },
+    {
+     "site": "TEST P14 Archive Site",
+     "party": "TEST P10 TDS Supplier",
+     "date": "2026-07-21",
+     "source_type": "Challan",
+     "ref": "CH00124/2026-27",
+     "amount": 100.0,
+     "family": "Supplier bills",
+     "category": "Supplier challan",
+     "checked_status": "Unchecked",
+     "cost_kind": "Material",
+     "basis": "Not available",
+     "source": "Not available"
+    },
+    {
+     "site": "TEST P14 Archive Site",
+     "party": "TEST P10 TDS Supplier",
+     "date": "2026-07-21",
+     "source_type": "Challan",
+     "ref": "CH00156/2026-27",
+     "amount": 100.0,
+     "family": "Supplier bills",
+     "category": "Supplier challan",
+     "checked_status": "Unchecked",
+     "cost_kind": "Material",
+     "basis": "Not available",
+     "source": "Not available"
+    }
+   ],
+   "total": {
+    "amount": 9898407.27,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "cost_sources",
+   "page": {
+    "table": "cost_sources",
+    "offset": 0,
+    "limit": 100,
+    "total": 1963,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

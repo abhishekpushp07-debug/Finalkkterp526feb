@@ -9,7 +9,7 @@ logger = logging.getLogger("erp")
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, auth_cache_invalidate
 from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
-from account_close import keep_closed, refuse_closed   # Owner 2026-12-17: closed accounts / companies
+from account_close import ceo_version, keep_closed   # Owner 2026-12-17: a closed account stays closed; CEO sign out
 
 router = APIRouter(prefix="/api", tags=["Auth"])
 
@@ -197,7 +197,7 @@ async def login_person(company_code: str, phone: str):
     if not company:
         raise HTTPException(status_code=401, detail="Invalid credentials")
     import emergency_lock
-    await emergency_lock.refuse_if_locked(company["id"])   # Emergency Lock: a closed company answers blank, right PIN or wrong
+    await emergency_lock.refuse_if_locked(company["id"])   # Emergency Lock: blank, right PIN or wrong; a company past its closing day: refused
 
     try:
         user = await db.users.find_one({"company_id": company["id"], "phone": phone}, {"_id": 0})
@@ -211,7 +211,6 @@ async def login_person(company_code: str, phone: str):
                "closed": "Aapka account band ho chuka hai (Owner ne manzoori di). Aapka purana hisaab company ke paas surakshit hai."}   # closed: account_close.py
     if user["status"] in refused:
         raise HTTPException(status_code=403, detail=refused[user["status"]])
-    await refuse_closed(company["id"])   # Owner 2026-12-17: the company's closing day has come
     return company, user
 
 
@@ -266,6 +265,7 @@ async def login(request: LoginRequest, req: Request):
             "name":       "SitePe CEO",
             "role":       "ceo",
             "is_ceo":     True,
+            "cv":         await ceo_version(),   # R-BUG-554: stops when the CEO signs out everywhere
         })
         return {
             "token": ceo_token,

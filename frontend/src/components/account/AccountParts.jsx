@@ -5,7 +5,7 @@ import { Loader2, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/managedAxios';
-import { signOutAll } from '../../services/signOut';
+import { signOutAll, NOT_EVERYWHERE } from '../../services/signOut';
 import { Button } from '../ui/button';
 import { PinField } from '../auth/PinField';
 import { apiWords, when } from '../ownerApp/PhoneParts';
@@ -25,7 +25,11 @@ export const SignOutCard = () => {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const everywhere = async () => { setBusy(true); await signOutAll(); logout(); navigate('/login'); };
+  const everywhere = async () => {   // R-BUG-547: when the server cannot be reached, this browser stays signed in and says so
+    setBusy(true);
+    if (await signOutAll()) { logout(); navigate('/login'); return; }
+    setBusy(false); toast.error(NOT_EVERYWHERE.split('. ')[0] + '. Thodi der baad dobara dabaiye.');
+  };
   return (
     <Card title="Sab jagah se sign out" words="Aapke saare session band: yeh browser, doosre computer aur har phone. Dobara aane ke liye apne PIN se sign in kijiye." testId="account-sign-out">
       <Button variant="outline" disabled={busy} onClick={everywhere} data-testid="account-sign-out-all">

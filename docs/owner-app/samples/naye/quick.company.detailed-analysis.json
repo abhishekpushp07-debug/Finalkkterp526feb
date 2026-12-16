@@ -1,0 +1,360 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.company.detailed-analysis (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "quick.company.detailed-analysis",
+  "name": "Detailed Company Analysis",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-17",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.company.detailed-analysis",
+ "title": "Detailed Company Analysis",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Owner's rule everywhere (2026-12-07): supplier kharcha = challan / bill; every other individual = what was paid (salary paid + Salary TDS deposited, staff advance given minus refund); interest = byaaj diya; govt income = gross − retention, deductions are kharcha that day, retention / refund is income when it comes. Each line shows the Insights card figure and the source-profit figure; they normally match. The lines add up exactly to any difference."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Insights net profit",
+     "value": -9614560.32,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Source net profit",
+     "value": -9614560.32,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Difference (source − Insights)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Lines that differ",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Insights total expense",
+     "value": 9898407.27,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Source total cost",
+     "value": 9898407.27,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Insights income",
+     "value": 283846.95,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Source income",
+     "value": 283846.95,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Insights vs source profit, line by line (same rule; any line that differs is highlighted amber) (17)",
+   "columns": [
+    {
+     "key": "line",
+     "label": "Line",
+     "kind": "text"
+    },
+    {
+     "key": "insights",
+     "label": "In Insights",
+     "kind": "money2"
+    },
+    {
+     "key": "source",
+     "label": "In source profit",
+     "kind": "money2"
+    },
+    {
+     "key": "effect",
+     "label": "Effect on profit",
+     "kind": "money2"
+    },
+    {
+     "key": "entry",
+     "label": "Result",
+     "kind": "text"
+    },
+    {
+     "key": "why",
+     "label": "Why",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "line": "Govt income",
+     "insights": 247990.0,
+     "source": 247990.0,
+     "effect": 0.0,
+     "entry": "Same",
+     "why": "Gross − retention on the receipt date; retention / refund counts on the day it comes."
+    },
+    {
+     "line": "Other income + FD interest",
+     "insights": 35856.95,
+     "source": 35856.95,
+     "effect": 0.0,
+     "entry": "Same",
+     "why": "On its own date; actual FD interest included."
+    },
+    {
+     "line": "Site transfer income",
+     "insights": 0.0,
+     "source": 0.0,
+     "effect": 0.0,
+     "entry": "Same",
+     "why": "Sent more to a site outside the selection than received from it."
+    }
+   ],
+   "total": {
+    "effect": 0.0,
+    "line": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "bridge",
+   "page": {
+    "table": "bridge",
+    "offset": 0,
+    "limit": 100,
+    "total": 17,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Company Insights cards (67)",
+   "columns": [
+    {
+     "key": "group",
+     "label": "Group",
+     "kind": "text"
+    },
+    {
+     "key": "label",
+     "label": "Card",
+     "kind": "text"
+    },
+    {
+     "key": "value",
+     "label": "Value",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "group": "Revenue",
+     "label": "Gross Govt Receipt",
+     "value": "₹2,51,450.00"
+    },
+    {
+     "group": "Revenue",
+     "label": "Retention Held (not income yet)",
+     "value": "₹3,810.00"
+    },
+    {
+     "group": "Revenue",
+     "label": "Net Govt Receipt",
+     "value": "₹2,39,860.00"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "cards",
+   "page": {
+    "table": "cards",
+    "offset": 0,
+    "limit": 100,
+    "total": 67,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Insights site summary (profit = revenue + other income + site transfers − total expense; last row = kharcha on no site) (7)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "revenue",
+     "label": "Revenue",
+     "kind": "money2"
+    },
+    {
+     "key": "other_income",
+     "label": "Other income",
+     "kind": "money2"
+    },
+    {
+     "key": "bills",
+     "label": "Bills",
+     "kind": "money2"
+    },
+    {
+     "key": "payments",
+     "label": "Payments",
+     "kind": "money2"
+    },
+    {
+     "key": "other_cost",
+     "label": "Other cost",
+     "kind": "money2"
+    },
+    {
+     "key": "total_expense",
+     "label": "Total expense",
+     "kind": "money2"
+    },
+    {
+     "key": "transfers",
+     "label": "Site transfers (net)",
+     "kind": "money2"
+    },
+    {
+     "key": "status_value",
+     "label": "Profit / loss",
+     "kind": "money2"
+    },
+    {
+     "key": "status",
+     "label": "Result",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "site": "Lock Test Site",
+     "revenue": 67750.0,
+     "other_income": 18724.0,
+     "bills": 0.0,
+     "payments": 0.0,
+     "other_cost": 5900.0,
+     "total_expense": 6015.42,
+     "transfers": -115.42,
+     "status_value": 80458.58,
+     "status": "Surplus"
+    },
+    {
+     "site": "S1 Site",
+     "revenue": 18290.0,
+     "other_income": 15512.0,
+     "bills": 7761492.09,
+     "payments": 857553.5,
+     "other_cost": 1222580.24,
+     "total_expense": 9841785.73,
+     "transfers": -159.9,
+     "status_value": -9807983.73,
+     "status": "Deficit"
+    },
+    {
+     "site": "S1 Site 230741",
+     "revenue": 14250.0,
+     "other_income": 613.5,
+     "bills": 20724.0,
+     "payments": 5300.0,
+     "other_cost": 1784.44,
+     "total_expense": 27808.44,
+     "transfers": 275.32,
+     "status_value": -12669.62,
+     "status": "Deficit"
+    }
+   ],
+   "total": {
+    "revenue": 247990.0,
+    "other_income": 34849.5,
+    "bills": 7790016.09,
+    "payments": 862908.5,
+    "other_cost": 1245482.68,
+    "total_expense": 9898682.59,
+    "transfers": 0.0,
+    "status_value": -9615567.77,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "sites",
+   "page": {
+    "table": "sites",
+    "offset": 0,
+    "limit": 100,
+    "total": 7,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

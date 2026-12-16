@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.4.1 — Review ke baad (17 Dec 2026)
+
+- `GET /jobs/latest/{kind}`; wahi kaam = wahi job; queue heartbeat; company-wise baari; aaj ke haq se jawab / file.
+- Owner close me `company_code`; cancel dobara = `200`; report jawab me `either` / `files`; band company par phone / CA link bhi band. Poora: `17-CHANGES-5.4.md` §8.
+
 ## 5.4.0 — Background kaam, sabki Excel / PDF, saaf jawab (17 Dec 2026)
 
 - Check everything (ab 75 + roop) aur Excel / PDF background me: `POST /jobs/check`, `POST /jobs/files/{report}/{fmt}`, `GET /jobs/{id}`, `GET /jobs/{id}/file`.

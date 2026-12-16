@@ -1,6 +1,7 @@
 """Pipeline 4.1 Pocket 5: Excel / PDF of a register with the filters on the person's screen, like the website's Detailed Reports
 export: every row of every table (all pages, not just the one on screen; at most 10,000 rows like the website), its tiles and footers.
 Only drawing: every figure is the report's own (the website address's), written as it is."""
+import asyncio
 import io
 
 import xlsxwriter
@@ -27,9 +28,8 @@ async def whole(reader: object, user: dict, report_id: str, query: dict) -> tupl
     for block in [x for x in section["blocks"] if x.get("page")]:
         page = block["page"]
         while page["more"] and len(block["rows"]) < MOST_ROWS:
-            more = {**query, "after": page["after"]} if "after" in page else {   # a report with several paged tables pages each by its name
-                **query, "offset": page["offset"] + page["limit"], "limit": 200, **({"table": page.get("table") or block["name"]} if "table" in keys else {})}
-            nxt = next(x for x in (await registry.run(reader, user, report_id, more))[0]["blocks"] if x.get("name") == block.get("name"))
+            more = {**query, "after": page["after"]} if "after" in page else {**query, "offset": page["offset"] + page["limit"], "limit": 200, **({"table": page.get("table") or block["name"]} if "table" in keys else {})}
+            nxt = next(x for x in (await registry.run(reader, user, report_id, more))[0]["blocks"] if x and x.get("type") == "table" and x.get("name") == block.get("name"))   # R-BUG-561: tables only
             block["rows"], page = block["rows"] + nxt["rows"], nxt["page"]
         if page["more"]:
             raise HTTPException(409, f"Is export me {MOST_ROWS:,} se zyada entries hain. Tareekh ya site chhoti karke dobara Excel / PDF banaiye.")
@@ -97,5 +97,5 @@ async def make(reader: object, user: dict, report_id: str, fmt_name: str, query:
         raise HTTPException(403, "Excel / PDF ka haq (Reports export) aapke paas website par nahi hai.")
     section, ask = await whole(reader, user, report_id, query)
     if fmt_name == "excel":
-        return excel(section, ask), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", f'attachment; filename="{report_id.replace(".", "_")}.xlsx"'
-    return pdf(section, ask), "application/pdf", f'attachment; filename="{report_id.replace(".", "_")}.pdf"'
+        return await asyncio.to_thread(excel, section, ask), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", f'attachment; filename="{report_id.replace(".", "_")}.xlsx"'
+    return await asyncio.to_thread(pdf, section, ask), "application/pdf"   # R-BUG-572: drawn off the server's main loop, f'attachment; filename="{report_id.replace(".", "_")}.pdf"'

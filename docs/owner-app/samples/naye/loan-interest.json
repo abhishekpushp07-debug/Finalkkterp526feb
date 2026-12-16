@@ -1,0 +1,207 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/loan-interest (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "loan-interest",
+  "name": "Loan & Interest",
+  "group": "books",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "loan",
+    "label": "Loan",
+    "value": null,
+    "text": "All loans"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-01-01",
+   "to": "2026-12-17",
+   "text": "01 Jan 2026 to 17 Dec 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Loans (25 per page)"
+ ],
+ "key": "loan-interest",
+ "title": "Earned loan interest",
+ "tagline": "Dated source contracts; totals on this page only",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Interest earned (cost)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Interest cash paid",
+     "value": 878.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Closing principal",
+     "value": 8000.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Prepaid",
+     "value": 918.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Accrued unpaid",
+     "value": 850.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Legacy loans not included",
+     "value": 0,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Loans on this page (25)",
+   "columns": [
+    {
+     "key": "loan_name",
+     "label": "Loan",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "kind": "text"
+    },
+    {
+     "key": "opening_principal",
+     "label": "Opening principal",
+     "kind": "money2"
+    },
+    {
+     "key": "closing_principal",
+     "label": "Closing principal",
+     "kind": "money2"
+    },
+    {
+     "key": "period_interest_cost",
+     "label": "Interest earned (cost)",
+     "kind": "money2"
+    },
+    {
+     "key": "period_interest_cash",
+     "label": "Interest cash paid",
+     "kind": "money2"
+    },
+    {
+     "key": "closing_prepaid",
+     "label": "Prepaid",
+     "kind": "money2"
+    },
+    {
+     "key": "closing_accrued_unpaid",
+     "label": "Accrued unpaid",
+     "kind": "money2"
+    },
+    {
+     "key": "closing_due",
+     "label": "Due now",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "loan_name": "TEST T3968A69C Rate Loan",
+     "status": "active",
+     "opening_principal": 0.0,
+     "closing_principal": 0.0,
+     "period_interest_cost": 0.0,
+     "period_interest_cash": 0.0,
+     "closing_prepaid": 0.0,
+     "closing_accrued_unpaid": 0.0,
+     "closing_due": 0.0
+    },
+    {
+     "loan_name": "TEST T2T24B21 LoanDraw",
+     "status": "active",
+     "opening_principal": 0.0,
+     "closing_principal": 0.0,
+     "period_interest_cost": 0.0,
+     "period_interest_cash": 0.0,
+     "closing_prepaid": 0.0,
+     "closing_accrued_unpaid": 0.0,
+     "closing_due": 0.0
+    },
+    {
+     "loan_name": "TEST T396F0E4F Rate Loan",
+     "status": "active",
+     "opening_principal": 0.0,
+     "closing_principal": 0.0,
+     "period_interest_cost": 0.0,
+     "period_interest_cash": 0.0,
+     "closing_prepaid": 0.0,
+     "closing_accrued_unpaid": 0.0,
+     "closing_due": 0.0
+    }
+   ],
+   "total": {
+    "opening_principal": 0.0,
+    "closing_principal": 8000.0,
+    "period_interest_cost": 0.0,
+    "period_interest_cash": 878.0,
+    "closing_prepaid": 918.0,
+    "closing_accrued_unpaid": 850.0,
+    "closing_due": 850.0,
+    "loan_name": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "rows",
+   "page": {
+    "after": "da32c037-4d43-4fc8-8b94-e7d27d24df71",
+    "more": true,
+    "limit": 25
+   }
+  },
+  {
+   "type": "note",
+   "text": "Dated source contracts; totals on this page only"
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

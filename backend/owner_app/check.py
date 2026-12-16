@@ -104,7 +104,7 @@ async def every(reader: Reader, user: dict, reports: tuple = first50.FIRST_50, t
             except HTTPException as error:   # a pick list closed to this person: nothing to pick; R-BUG-466: a broken one fails the check
                 if error.status_code in (401, 423):
                     raise
-                return {**row, "nothing_to_pick": True} if error.status_code == 403 else {**row, "error": f"{row['error']} · pick list: {error.detail}"}
+                return {**row, "nothing_to_pick": True, "pick_closed": True} if error.status_code == 403 else {**row, "error": f"{row['error']} · pick list: {error.detail}"}
             if picks:
                 return {**await one(reader, user, report_id, picks), "picked": picks}
             return {**row, "nothing_to_pick": True} if picks is None else row

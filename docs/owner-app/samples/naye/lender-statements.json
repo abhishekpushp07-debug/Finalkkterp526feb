@@ -1,0 +1,220 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/lender-statements (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "lender-statements",
+  "name": "Lender Statements (monthly)",
+  "group": "ledgers",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "month",
+    "label": "Month",
+    "value": "2026-11",
+    "text": "November 2026"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-11-01",
+   "to": "2026-11-30",
+   "text": "01 Nov 2026 to 30 Nov 2026"
+  },
+  "choices": {
+   "month": [
+    {
+     "id": "2026-12",
+     "name": "December 2026 · running"
+    },
+    {
+     "id": "2026-11",
+     "name": "November 2026"
+    }
+   ]
+  }
+ },
+ "levels": [
+  "Month",
+  "Loan"
+ ],
+ "key": "lender-statements",
+ "title": "Monthly Lender Statements",
+ "tagline": "November 2026 · every loan’s money in, money out and day-wise interest",
+ "used": "",
+ "blocks": [
+  {
+   "type": "facts",
+   "title": "",
+   "items": [
+    [
+     "Up to date ✓",
+     "Made automatically on the 1st · 2026-11-30 · v1 · copy saved off-server."
+    ]
+   ]
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Loans",
+     "value": 1,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "1/1 tie to paise",
+     "was": null
+    },
+    {
+     "label": "Opening owed",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Money received",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Principal repaid",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Interest this month",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Interest paid",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Closing owed",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Loans",
+   "columns": [
+    {
+     "key": "who",
+     "label": "Lender",
+     "kind": "text"
+    },
+    {
+     "key": "loan",
+     "label": "Loan",
+     "kind": "text"
+    },
+    {
+     "key": "rate",
+     "label": "Rate",
+     "kind": "text"
+    },
+    {
+     "key": "opening",
+     "label": "Opening owed",
+     "kind": "money2"
+    },
+    {
+     "key": "received",
+     "label": "Received",
+     "kind": "money2"
+    },
+    {
+     "key": "repaid",
+     "label": "Repaid",
+     "kind": "money2"
+    },
+    {
+     "key": "interest",
+     "label": "Interest",
+     "kind": "money2"
+    },
+    {
+     "key": "interest_paid",
+     "label": "Interest paid",
+     "kind": "money2"
+    },
+    {
+     "key": "closing",
+     "label": "Closing owed",
+     "kind": "money2"
+    },
+    {
+     "key": "check",
+     "label": "Check",
+     "kind": "text"
+    },
+    {
+     "key": "note",
+     "label": "Note",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "who": "TEST281 Ramesh Kumar",
+     "loan": "LOAN00001/2026-27 · TEST282 no-wallet cash loan · OFFICE",
+     "rate": "12.0%",
+     "opening": 0.0,
+     "received": 0.0,
+     "repaid": 0,
+     "interest": 0.0,
+     "interest_paid": 0,
+     "closing": 0.0,
+     "check": "Ties",
+     "note": "",
+     "_open": {
+      "report": "lender-statements.loan",
+      "params": {
+       "month": "2026-11",
+       "loan": "5486805c-fd8c-46f2-9789-f9874e6a9669"
+      },
+      "title": "TEST281 Ramesh Kumar"
+     }
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": []
+  },
+  {
+   "type": "note",
+   "text": "Minus = paid off (reduces what you owe). Owed = principal + unpaid interest − prepaid interest credit."
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

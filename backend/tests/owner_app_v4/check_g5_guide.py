@@ -1,5 +1,5 @@
 """Guide 5.0 (in-process, reads only): the book is whole, every page has its 8 parts in order with a phone + laptop screenshot, the zip carries it,
-a missing screenshot or app-look picture stops the download, no phone / account number is in it, and /version says 5.4.0 (book 5.4). Run: python check_g5_guide.py"""
+a missing screenshot or app-look picture stops the download, no phone / account number is in it, and /version says 5.4.1 (book 5.4). Run: python check_g5_guide.py"""
 import io
 import json
 import re
@@ -20,7 +20,7 @@ def ok(cond, label, *info):
         BAD.append(label)
 
 
-ok(GUIDE_VERSION == "5.4.0" and guide_zip.BOOK == "5.4", "guide version 5.4.0, book 5.4", GUIDE_VERSION)
+ok(GUIDE_VERSION == "5.4.1" and guide_zip.BOOK == "5.4", "guide version 5.4.1, book 5.4", GUIDE_VERSION)
 ok(guide_zip.missing() == [], "the whole guide is on the server", guide_zip.missing()[:5])
 pages = re.findall(r"\]\((pages/[^)]+\.md)\)", (ROOT / f"GUIDE-{guide_zip.BOOK}.md").read_text())
 ok(len(pages) >= 90, "book lists every report / book / master page", len(pages))

@@ -1,0 +1,2 @@
+- 2026-12-17: backend/owner_app/guide_zip.py START-HERE text is an f-string: any `{x}` in it must be written `{{x}}`, else the whole backend fails to import (it did, for ~2 min).
+- 2026-12-17: account_close must not import user_pin at module top (emergency_lock imports account_close; user_pin -> auth needs JWT_SECRET_KEY, which tools like the guide renderer do not have).

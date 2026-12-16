@@ -1,0 +1,178 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/salary-tds-pending (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "salary-tds-pending",
+  "name": "Salary TDS — Govt ko dena baaki",
+  "group": "govt-money",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "month",
+    "label": "Salary month",
+    "value": null,
+    "text": "Sab mahine"
+   }
+  ],
+  "period": {
+   "kind": "as_of",
+   "from": null,
+   "to": "2026-12-17",
+   "text": "Aaj tak (17 Dec 2026)"
+  },
+  "choices": {
+   "month": [
+    {
+     "id": "2026-11",
+     "name": "Nov 2026"
+    },
+    {
+     "id": "2026-10",
+     "name": "Oct 2026"
+    },
+    {
+     "id": "2026-09",
+     "name": "Sep 2026"
+    }
+   ]
+  }
+ },
+ "levels": [
+  "Company",
+  "Slip"
+ ],
+ "key": "salary-tds-pending",
+ "title": "Salary TDS — Govt ko dena baaki",
+ "tagline": "Har slip jiska Salary TDS aaj tak jama nahi hua.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Salary TDS to deposit",
+     "value": 126921.23,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Slips",
+     "value": 159,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "78 abhi jama ho sakti hain",
+     "was": null
+    },
+    {
+     "label": "Mahine",
+     "value": 3,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "159 slips",
+   "columns": [
+    {
+     "key": "staff",
+     "label": "Staff",
+     "kind": "text"
+    },
+    {
+     "key": "month",
+     "label": "Salary month",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "designation",
+     "label": "Designation",
+     "kind": "text"
+    },
+    {
+     "key": "cut_on",
+     "label": "Cut on",
+     "kind": "date"
+    },
+    {
+     "key": "amount",
+     "label": "Salary TDS to deposit",
+     "kind": "money2"
+    },
+    {
+     "key": "status",
+     "label": "Haal",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "staff": "TEST T1 A fixed 05003953",
+     "month": "Sep 2026",
+     "site": "S1 Site",
+     "designation": "Supervisor",
+     "cut_on": "2026-09-30",
+     "amount": 1500.0,
+     "status": "Jama ho sakta hai"
+    },
+    {
+     "staff": "TEST T1 A fixed 05010823",
+     "month": "Sep 2026",
+     "site": "S1 Site",
+     "designation": "Supervisor",
+     "cut_on": "2026-09-30",
+     "amount": 1500.0,
+     "status": "Jama ho sakta hai"
+    },
+    {
+     "staff": "TEST T1 A fixed 05050255",
+     "month": "Sep 2026",
+     "site": "S1 Site",
+     "designation": "Supervisor",
+     "cut_on": "2026-09-30",
+     "amount": 1500.0,
+     "status": "Jama ho sakta hai"
+    }
+   ],
+   "total": {
+    "staff": "Total · 159",
+    "amount": 126921.23
+   },
+   "note": "",
+   "heat": [],
+   "page": {
+    "offset": 0,
+    "limit": 100,
+    "total": 159,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "note",
+   "text": "'Slip is waiting in Checking' = slip pehle check ho, tab jama hoga. 'Partly deposited' = kuch hissa jama ho chuka. Jama karna website se hota hai; app sirf dikhata hai."
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

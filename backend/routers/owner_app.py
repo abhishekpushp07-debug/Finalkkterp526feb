@@ -51,7 +51,7 @@ async def one_report(report_id: str, request: Request, user: dict = Depends(pers
     reader = Reader(request)
     section, ask = await registry.run(reader, user, report_id, dict(request.query_params))
     spec = ask.spec
-    out = {**stamp(), "report": {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of")},
+    out = {**stamp(), "report": {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of"), "either": spec.get("either") or [], "files": spec.get("files") or []},
            "applied": {"filters": ask.words, "period": ask.period, "choices": ask.choices}, "levels": spec["levels"], **section}
     if ask.raw:   # for the milaan proof only: the website addresses this answer was read from
         out["sources"] = reader.sources

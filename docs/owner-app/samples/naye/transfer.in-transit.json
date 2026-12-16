@@ -1,0 +1,280 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/transfer.in-transit (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "transfer.in-transit",
+  "name": "In Transit",
+  "group": "site-transfer-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-17",
+   "text": "All recorded history → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "transfer.in-transit",
+ "title": "In Transit",
+ "tagline": "Goods dispatched but not yet received",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Dated carrying-value movements. Dispatch − receipt − return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "total transfers",
+     "value": 0,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "known dispatched value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period dispatched value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "known in transit value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "in transit value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period received value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period returned value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "company profit impact",
+     "value": 0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Breakdown (0)",
+   "columns": [],
+   "rows": [],
+   "total": null,
+   "note": "No sources in this scope.",
+   "heat": [],
+   "name": "breakdown",
+   "page": {
+    "table": "breakdown",
+    "offset": 0,
+    "limit": 100,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Positions (0)",
+   "columns": [],
+   "rows": [],
+   "total": null,
+   "note": "No sources in this scope.",
+   "heat": [],
+   "name": "positions",
+   "page": {
+    "table": "positions",
+    "offset": 0,
+    "limit": 100,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Item Lines (0)",
+   "columns": [],
+   "rows": [],
+   "total": null,
+   "note": "No sources in this scope.",
+   "heat": [],
+   "name": "item_lines",
+   "page": {
+    "table": "item_lines",
+    "offset": 0,
+    "limit": 100,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Sources (0)",
+   "columns": [],
+   "rows": [],
+   "total": null,
+   "note": "No sources in this scope.",
+   "heat": [],
+   "name": "sources",
+   "page": {
+    "table": "sources",
+    "offset": 0,
+    "limit": 100,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Reconciliation (1)",
+   "columns": [
+    {
+     "key": "label",
+     "label": "label",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "opening",
+     "label": "opening",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_introduced",
+     "label": "opening introduced",
+     "kind": "money2"
+    },
+    {
+     "key": "increases",
+     "label": "increases",
+     "kind": "money2"
+    },
+    {
+     "key": "decreases",
+     "label": "decreases",
+     "kind": "money2"
+    },
+    {
+     "key": "closing",
+     "label": "closing",
+     "kind": "money2"
+    },
+    {
+     "key": "calculated_closing",
+     "label": "calculated closing",
+     "kind": "money2"
+    },
+    {
+     "key": "difference",
+     "label": "difference",
+     "kind": "money2"
+    },
+    {
+     "key": "status",
+     "label": "status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "label": "Selected goods in transit",
+     "unit": "INR",
+     "opening": 0.0,
+     "opening_introduced": 0.0,
+     "increases": 0.0,
+     "decreases": 0.0,
+     "closing": 0.0,
+     "calculated_closing": 0.0,
+     "difference": 0.0,
+     "status": "Matched"
+    }
+   ],
+   "total": {
+    "opening": 0.0,
+    "opening_introduced": 0.0,
+    "increases": 0.0,
+    "decreases": 0.0,
+    "closing": 0.0,
+    "calculated_closing": 0.0,
+    "difference": 0.0,
+    "label": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "reconciliation",
+   "page": {
+    "table": "reconciliation",
+    "offset": 0,
+    "limit": 100,
+    "total": 1,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

@@ -453,7 +453,7 @@ def page_check(rid):
         if rid == "market-rates":
             return [ch("Items: pipeline = website", block(section, "items")["page"]["total"], w["total"])]
         if rid == "wallet-ledger":
-            w = await reader.get(f"/api/roznamcha/ledger/{run.asks[rid]['wallet']}", {"page": 1, "limit": 1})
+            w = await reader.get(f"/api/roznamcha/ledger/{run.asks[rid]['wallet']}", {"page": 1, "limit": 1, **{k: run.asks[rid][k] for k in ("date_from", "date_to")}})   # R-BUG-536: screen dates
             return [ch("Closing balance: pipeline = website", tile(section, "Closing balance"), w["summary"]["closing_balance"]),
                     ch("Entries: pipeline = website", block(section, "entries")["page"]["total"], w["total"])]
         if rid == "staff-ledger":

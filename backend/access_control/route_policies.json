@@ -10793,5 +10793,10 @@
   "kind": "self",
   "endpoint": "routers.account.app_close_decide",
   "note": "Owner 2026-12-17 (Play Store): app: the Owner approves or declines a staff ask. The person's own account only (account_close.py); staff asks are approved only by the Owner (the handler refuses anyone else) with the Owner's own PIN. Nothing is deleted; no existing right is given or changed."
+ },
+ "GET /api/owner-app/v1/jobs/latest/{kind}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_jobs.job_latest",
+  "note": "Guide 5.4 (App Agent: Check everything and Export in the background): the person's own background job for the owner app; the work reads the website's own report addresses inside the server with the person's own sign-in, so each address's own right decides. A job row is seen only by its own person. No new right, no business write. R-BUG-555: the person's own last job of one kind."
  }
 }

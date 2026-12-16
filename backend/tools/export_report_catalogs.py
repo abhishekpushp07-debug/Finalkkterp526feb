@@ -11,7 +11,7 @@ import probe  # noqa: E402
 
 OUT = Path("/app/backend/owner_app/website_catalogs.json")
 FAMILIES = ["expense-reports", "inventory-reports", "site-transfer-reports", "fd-bg-reports", "roznamcha-reports", "reports", "salary-v2/reports", "simple-reports", "wp-reports"]
-KEEP = ("id", "code", "name", "endpoint", "description", "requires_party", "party_optional", "filters", "api_path", "hidden_filters")
+KEEP = ("id", "code", "name", "endpoint", "description", "requires_party", "party_optional", "filters", "api_path", "hidden_filters", "pick_one")   # pick_one: W-27
 
 
 def flat(family, data):

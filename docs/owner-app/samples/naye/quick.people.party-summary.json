@@ -1,0 +1,449 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.people.party-summary (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "quick.people.party-summary",
+  "name": "Party Summary",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-17",
+   "text": "All recorded history → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.people.party-summary",
+ "title": "Party Summary",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "missing history count",
+     "value": 0,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "verified gross payables",
+     "value": 23502248.57,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "verified gross receivables",
+     "value": 6054646.14,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "verified deferred claims",
+     "value": 4010.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "receivable count",
+     "value": 141,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "deferred claim count",
+     "value": 12,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "supplier unapplied advance amount",
+     "value": 5822341.5,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "salary overpayment amount",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Payables (797)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "party",
+     "kind": "text"
+    },
+    {
+     "key": "family",
+     "label": "family",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "family_label",
+     "label": "family label",
+     "kind": "text"
+    },
+    {
+     "key": "name",
+     "label": "name",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "site": "S1 Site",
+     "party": "TEST Kiraya p2492212",
+     "family": "Supplier current",
+     "amount": 936920.0,
+     "source_type": "Party",
+     "family_label": "Supplier payable now",
+     "name": "TEST Kiraya p2492212"
+    },
+    {
+     "site": "S1 Site",
+     "party": "TEST Kiraya p2491876",
+     "family": "Supplier current",
+     "amount": 710360.0,
+     "source_type": "Party",
+     "family_label": "Supplier payable now",
+     "name": "TEST Kiraya p2491876"
+    },
+    {
+     "site": "S1 Site",
+     "party": "TEST Architect p2595290",
+     "family": "Supplier current",
+     "amount": 416080.0,
+     "source_type": "Party",
+     "family_label": "Supplier payable now",
+     "name": "TEST Architect p2595290"
+    }
+   ],
+   "total": {
+    "amount": 23502248.57,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "payables",
+   "page": {
+    "table": "payables",
+    "offset": 0,
+    "limit": 100,
+    "total": 797,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Receivables (141)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "party",
+     "kind": "text"
+    },
+    {
+     "key": "family",
+     "label": "family",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "family_label",
+     "label": "family label",
+     "kind": "text"
+    },
+    {
+     "key": "name",
+     "label": "name",
+     "kind": "text"
+    },
+    {
+     "key": "loan_no",
+     "label": "loan no",
+     "kind": "text"
+    },
+    {
+     "key": "reference",
+     "label": "reference",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "site": "S1 Site",
+     "party": "TEST Kiraya p2492212",
+     "family": "Supplier unapplied advance",
+     "amount": 119.0,
+     "source_type": "Party",
+     "family_label": "Advance paid to party (not yet adjusted)",
+     "name": "TEST Kiraya p2492212",
+     "loan_no": "Not available",
+     "reference": "Not available"
+    },
+    {
+     "site": "S1 Site",
+     "party": "TEST P19 Bechin 174053",
+     "family": "Supplier unapplied advance",
+     "amount": 201000.0,
+     "source_type": "Party",
+     "family_label": "Advance paid to party (not yet adjusted)",
+     "name": "TEST P19 Bechin 174053",
+     "loan_no": "Not available",
+     "reference": "Not available"
+    },
+    {
+     "site": "S1 Site",
+     "party": "TEST P19 Bechin 142122",
+     "family": "Supplier unapplied advance",
+     "amount": 201000.0,
+     "source_type": "Party",
+     "family_label": "Advance paid to party (not yet adjusted)",
+     "name": "TEST P19 Bechin 142122",
+     "loan_no": "Not available",
+     "reference": "Not available"
+    }
+   ],
+   "total": {
+    "amount": 6054646.14,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "receivables",
+   "page": {
+    "table": "receivables",
+    "offset": 0,
+    "limit": 100,
+    "total": 141,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "By Family (5)",
+   "columns": [
+    {
+     "key": "family",
+     "label": "family",
+     "kind": "text"
+    },
+    {
+     "key": "family_label",
+     "label": "family label",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "count",
+     "kind": "count"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "family": "Supplier unapplied advance",
+     "family_label": "Advance paid to party (not yet adjusted)",
+     "count": 66,
+     "amount": 5822341.5
+    },
+    {
+     "family": "P2 net receivable",
+     "family_label": "P2 deal receivable",
+     "count": 48,
+     "amount": 190190.0
+    },
+    {
+     "family": "Staff advance",
+     "family_label": "Staff advance outstanding",
+     "count": 23,
+     "amount": 41096.64
+    }
+   ],
+   "total": {
+    "amount": 6054646.14,
+    "family": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_family",
+   "page": {
+    "table": "by_family",
+    "offset": 0,
+    "limit": 100,
+    "total": 5,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Deferred Claims (12)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "family",
+     "label": "family",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "reference",
+     "label": "reference",
+     "kind": "text"
+    },
+    {
+     "key": "family_label",
+     "label": "family label",
+     "kind": "text"
+    },
+    {
+     "key": "name",
+     "label": "name",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "site": "OFFICE",
+     "family": "Deferred retention claim",
+     "amount": 2500.0,
+     "source_type": "Receipt",
+     "reference": "REC00044/2026-27",
+     "family_label": "Retention claim (deferred)",
+     "name": "REC00044/2026-27"
+    },
+    {
+     "site": "S1 Site",
+     "family": "Deferred retention claim",
+     "amount": 500.0,
+     "source_type": "Receipt",
+     "reference": "REC00001/2026-27 · TEST P8 RA 235950",
+     "family_label": "Retention claim (deferred)",
+     "name": "REC00001/2026-27 · TEST P8 RA 235950"
+    },
+    {
+     "site": "S1 Site 230741",
+     "family": "Deferred retention claim",
+     "amount": 250.0,
+     "source_type": "Receipt",
+     "reference": "REC00009/2026-27 · TEST P8 RA live 235950",
+     "family_label": "Retention claim (deferred)",
+     "name": "REC00009/2026-27 · TEST P8 RA live 235950"
+    }
+   ],
+   "total": {
+    "amount": 4010.0,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "deferred_claims",
+   "page": {
+    "table": "deferred_claims",
+    "offset": 0,
+    "limit": 100,
+    "total": 12,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

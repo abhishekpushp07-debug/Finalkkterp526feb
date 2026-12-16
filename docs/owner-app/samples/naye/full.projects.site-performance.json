@@ -1,0 +1,268 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/full.projects.site-performance (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "full.projects.site-performance",
+  "name": "Site Performance",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-17",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.projects.site-performance",
+ "title": "Site Performance",
+ "tagline": "Site-wise KPIs and metrics",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  {
+   "type": "tiles",
+   "title": "SUMMARY",
+   "items": [
+    {
+     "label": "total sites",
+     "value": 7,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "best site",
+     "value": "OFFICE",
+     "kind": "text",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "BY SITE (7)",
+   "columns": [
+    {
+     "key": "name",
+     "label": "name",
+     "kind": "text"
+    },
+    {
+     "key": "revenue",
+     "label": "revenue",
+     "kind": "money2"
+    },
+    {
+     "key": "net_receipts",
+     "label": "net receipts",
+     "kind": "money2"
+    },
+    {
+     "key": "recognized_revenue",
+     "label": "recognized revenue",
+     "kind": "money2"
+    },
+    {
+     "key": "other_income",
+     "label": "other income",
+     "kind": "money2"
+    },
+    {
+     "key": "total_revenue",
+     "label": "total revenue",
+     "kind": "money2"
+    },
+    {
+     "key": "supplier_bills",
+     "label": "supplier bills",
+     "kind": "money2"
+    },
+    {
+     "key": "non_supplier_payments",
+     "label": "non supplier payments",
+     "kind": "money2"
+    },
+    {
+     "key": "daily_kharch",
+     "label": "daily kharch",
+     "kind": "money2"
+    },
+    {
+     "key": "salary",
+     "label": "salary",
+     "kind": "money2"
+    },
+    {
+     "key": "roznamcha",
+     "label": "roznamcha",
+     "kind": "money2"
+    },
+    {
+     "key": "p2_commission",
+     "label": "p2 commission",
+     "kind": "money2"
+    },
+    {
+     "key": "bg_charges",
+     "label": "bg charges",
+     "kind": "money2"
+    },
+    {
+     "key": "govt_expense",
+     "label": "govt expense",
+     "kind": "money2"
+    },
+    {
+     "key": "fd_principal_loss",
+     "label": "fd principal loss",
+     "kind": "money2"
+    },
+    {
+     "key": "interest",
+     "label": "interest",
+     "kind": "money2"
+    },
+    {
+     "key": "total_expense",
+     "label": "total expense",
+     "kind": "money2"
+    },
+    {
+     "key": "gross_profit",
+     "label": "gross profit",
+     "kind": "money2"
+    },
+    {
+     "key": "net_profit",
+     "label": "net profit",
+     "kind": "money2"
+    },
+    {
+     "key": "margin",
+     "label": "margin",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "name": "OFFICE",
+     "revenue": 147700.0,
+     "net_receipts": 140500.0,
+     "recognized_revenue": 147700.0,
+     "other_income": 0,
+     "total_revenue": 147700.0,
+     "supplier_bills": 0.0,
+     "non_supplier_payments": 55.0,
+     "daily_kharch": 0,
+     "salary": 0,
+     "roznamcha": 0,
+     "p2_commission": 7290.0,
+     "bg_charges": 0,
+     "govt_expense": 7200.0,
+     "fd_principal_loss": 0,
+     "interest": 728.0,
+     "total_expense": 15273.0,
+     "gross_profit": 133155.0,
+     "net_profit": 132427.0,
+     "margin": "89.7%"
+    },
+    {
+     "name": "Lock Test Site",
+     "revenue": 67750.0,
+     "net_receipts": 67750.0,
+     "recognized_revenue": 67750.0,
+     "other_income": 22546.89,
+     "total_revenue": 90296.89,
+     "supplier_bills": 0.0,
+     "non_supplier_payments": 0.0,
+     "daily_kharch": 0,
+     "salary": 0,
+     "roznamcha": 0,
+     "p2_commission": 0,
+     "bg_charges": 5900.0,
+     "govt_expense": 0.0,
+     "fd_principal_loss": 0,
+     "interest": 0,
+     "total_expense": 5900.0,
+     "gross_profit": 61850.0,
+     "net_profit": 84396.89,
+     "margin": "93.5%"
+    },
+    {
+     "name": "TEST P14 Screen Site",
+     "revenue": 0,
+     "net_receipts": 0,
+     "recognized_revenue": 0,
+     "other_income": 0,
+     "total_revenue": 0,
+     "supplier_bills": 100.0,
+     "non_supplier_payments": 0.0,
+     "daily_kharch": 0,
+     "salary": 0,
+     "roznamcha": 0,
+     "p2_commission": 0,
+     "bg_charges": 0,
+     "govt_expense": 0,
+     "fd_principal_loss": 0,
+     "interest": 0,
+     "total_expense": 100.0,
+     "gross_profit": -100.0,
+     "net_profit": -100.0,
+     "margin": "0%"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "by_site",
+   "page": {
+    "table": "by_site",
+    "offset": 0,
+    "limit": 100,
+    "total": 7,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "note",
+   "text": "note: Revenue = recognised client revenue (gross receipts − retention held). Total revenue = revenue + other income. Total expense = the Current Status card's kharcha (supplier bill value + payments to others + daily kharch + salary paid + Salary TDS jama + wallet + P2 commission + BG charges + govt receipt deductions + PC + byaaj diya) + FD principal loss. Gross profit = revenue − total expense before byaaj; net profit = total revenue − total expense. Internal site transfers excluded. Challans are not cost."
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "7 sites analyzed with corrected profit calculation"
+   ]
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

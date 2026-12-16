@@ -1,0 +1,409 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/full.financial.receipts-analysis (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "full.financial.receipts-analysis",
+  "name": "Govt Receipts Analysis",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-17",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.financial.receipts-analysis",
+ "title": "Govt Receipts Analysis",
+ "tagline": "Receipt tracking with TDS, GST TDS, and retention analysis",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Original classified receipt plus dated settlement/reversal; mirror receipts excluded. Known amounts and missing classifications remain separate."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Cash received (period)",
+     "value": 239860.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Gross certified (net of reversals)",
+     "value": 251450.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Revenue recognised",
+     "value": 247990.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Deductions expensed",
+     "value": 8130.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Recoverable now (= Retention due)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Govt recoverable incl. opening b/f",
+     "value": 100.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "TDS to recover",
+     "value": 100.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "GST to recover",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Receipt positions as of the end date (48)",
+   "columns": [
+    {
+     "key": "receipt_no",
+     "label": "Receipt no.",
+     "kind": "text"
+    },
+    {
+     "key": "ra_bill_no",
+     "label": "RA bill",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "recorded_gross",
+     "label": "Gross",
+     "kind": "money2"
+    },
+    {
+     "key": "recorded_deductions",
+     "label": "Deductions",
+     "kind": "money2"
+    },
+    {
+     "key": "recorded_net",
+     "label": "Net cheque",
+     "kind": "money2"
+    },
+    {
+     "key": "period_cash_received",
+     "label": "Cash in period",
+     "kind": "money2"
+    },
+    {
+     "key": "recoverable_tds",
+     "label": "TDS to recover",
+     "kind": "money2"
+    },
+    {
+     "key": "recoverable_gst",
+     "label": "GST to recover",
+     "kind": "money2"
+    },
+    {
+     "key": "recoverable_other",
+     "label": "Other to recover",
+     "kind": "money2"
+    },
+    {
+     "key": "earned_retention",
+     "label": "Retention due",
+     "kind": "money2"
+    },
+    {
+     "key": "deferred_retention",
+     "label": "Retention deferred",
+     "kind": "money2"
+    },
+    {
+     "key": "retention_due_on",
+     "label": "Retention date",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "Position",
+     "kind": "text"
+    },
+    {
+     "key": "checked",
+     "label": "Checking",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "receipt_no": "REC00040/2026-27",
+     "ra_bill_no": "—",
+     "date": "2026-12-09",
+     "site": "OFFICE",
+     "recorded_gross": 100000.0,
+     "recorded_deductions": 8000.0,
+     "recorded_net": 92000.0,
+     "period_cash_received": 0.0,
+     "recoverable_tds": 0.0,
+     "recoverable_gst": 0.0,
+     "recoverable_other": 0.0,
+     "earned_retention": 0,
+     "deferred_retention": 0.0,
+     "retention_due_on": "—",
+     "status": "Reversed",
+     "checked": "Checked"
+    },
+    {
+     "receipt_no": "REC00044/2026-27",
+     "ra_bill_no": "—",
+     "date": "2026-12-09",
+     "site": "OFFICE",
+     "recorded_gross": 50000.0,
+     "recorded_deductions": 4200.0,
+     "recorded_net": 45800.0,
+     "period_cash_received": 45800.0,
+     "recoverable_tds": 0.0,
+     "recoverable_gst": 0.0,
+     "recoverable_other": 0.0,
+     "earned_retention": 0,
+     "deferred_retention": 2500.0,
+     "retention_due_on": "—",
+     "status": "Open",
+     "checked": "Checked"
+    },
+    {
+     "receipt_no": "REC00046/2026-27",
+     "ra_bill_no": "—",
+     "date": "2026-12-09",
+     "site": "OFFICE",
+     "recorded_gross": 20000.0,
+     "recorded_deductions": 1900.0,
+     "recorded_net": 18100.0,
+     "period_cash_received": 0.0,
+     "recoverable_tds": 0.0,
+     "recoverable_gst": 0.0,
+     "recoverable_other": 0.0,
+     "earned_retention": 0,
+     "deferred_retention": 0.0,
+     "retention_due_on": "—",
+     "status": "Reversed",
+     "checked": "Checked"
+    }
+   ],
+   "total": {
+    "recorded_gross": 871450.0,
+    "recorded_deductions": 64190.0,
+    "recorded_net": 807710.0,
+    "period_cash_received": 239860.0,
+    "recoverable_tds": 100.0,
+    "recoverable_gst": 0.0,
+    "recoverable_other": 0.0,
+    "earned_retention": 0.0,
+    "deferred_retention": 4010.0,
+    "receipt_no": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "positions",
+   "page": {
+    "table": "positions",
+    "offset": 0,
+    "limit": 100,
+    "total": 48,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Receipts, settlements & reversals in the period (minus rows = reversals) (99)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "receipt_no",
+     "label": "Receipt no.",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Event",
+     "kind": "text"
+    },
+    {
+     "key": "component",
+     "label": "Part",
+     "kind": "text"
+    },
+    {
+     "key": "reference",
+     "label": "Reference",
+     "kind": "text"
+    },
+    {
+     "key": "gross",
+     "label": "Gross",
+     "kind": "money2"
+    },
+    {
+     "key": "cash",
+     "label": "Cash",
+     "kind": "money2"
+    },
+    {
+     "key": "revenue",
+     "label": "Revenue",
+     "kind": "money2"
+    },
+    {
+     "key": "deduction_expense",
+     "label": "Expensed",
+     "kind": "money2"
+    },
+    {
+     "key": "entry",
+     "label": "Entry",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-11-01",
+     "receipt_no": "REC00088/2026-27",
+     "site": "Lock Test Site",
+     "type": "Original receipt",
+     "component": "—",
+     "reference": "—",
+     "gross": 10750.0,
+     "cash": 10750.0,
+     "revenue": 10750.0,
+     "deduction_expense": 0.0,
+     "entry": "Receipt"
+    },
+    {
+     "date": "2026-11-01",
+     "receipt_no": "REC00090/2026-27",
+     "site": "Lock Test Site",
+     "type": "Original receipt",
+     "component": "—",
+     "reference": "—",
+     "gross": 10750.0,
+     "cash": 10750.0,
+     "revenue": 10750.0,
+     "deduction_expense": 0.0,
+     "entry": "Receipt"
+    },
+    {
+     "date": "2026-11-01",
+     "receipt_no": "REC00092/2026-27",
+     "site": "Lock Test Site",
+     "type": "Original receipt",
+     "component": "—",
+     "reference": "—",
+     "gross": 10750.0,
+     "cash": 10750.0,
+     "revenue": 10750.0,
+     "deduction_expense": 0.0,
+     "entry": "Receipt"
+    }
+   ],
+   "total": {
+    "gross": 251450.0,
+    "cash": 239860.0,
+    "revenue": 247990.0,
+    "deduction_expense": 8130.0,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "period_movements",
+   "page": {
+    "table": "period_movements",
+    "offset": 0,
+    "limit": 100,
+    "total": 99,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

@@ -54,6 +54,10 @@ async def test_sign_out_everywhere() -> None:
         r = await c.post("/api/owner-app/v1/sign-out", headers=head(cid, owner, 1))
         assert r.json()["signed_out"] and r.json()["pipeline"] == "owner-app/v1"
         assert (await c.get("/api/auth/me", headers=head(cid, owner, 1))).status_code == 401
+        ceo = {"Authorization": f"Bearer {create_access_token({'user_id': 'ceo-sitepe-system', 'company_id': 'sitepe-platform', 'is_ceo': True, 'cv': 0})}"}
+        await raw_db.ceo_sessions.delete_many({})   # the throwaway database only
+        assert (await c.post("/api/auth/sign-out-all", headers=ceo)).json() == {"signed_out": True}
+        assert (await c.post("/api/auth/sign-out-all", headers=ceo)).status_code == 401   # R-BUG-554: the CEO's older sessions stop too
 
 
 @pytest.mark.asyncio(loop_scope="module")
@@ -76,7 +80,11 @@ async def test_staff_closed_only_after_owner_approves() -> None:
         assert (await c.get("/api/auth/me", headers=s)).status_code == 200   # declined: nothing changed
         second = (await c.post("/api/account/close", headers=s, json={"pin": PIN})).json()["ask"]
         assert second["id"] != first["id"]
+        await raw_db.account_closures.update_one({"id": second["id"]}, {"$set": {"status": "approving"}})   # R-BUG-558: an approval stopped half way
+        assert [a["id"] for a in (await c.get("/api/account/close/requests", headers=o)).json()["asks"]] == [second["id"]]
         assert (await c.post(f"/api/account/close/requests/{second['id']}/approve", headers=o, json={"pin": PIN})).json()["asks"] == []
+        log = await raw_db.audit_logs.find_one({"entity_id": second["id"], "action": "approve"}, {"_id": 0})
+        assert log["before_data"]["account"] == "approved" and log["after_data"]["account"] == "closed"   # R-BUG-571
         assert (await c.get("/api/auth/me", headers=s)).status_code in (401, 403)
         assert (await raw_db.users.find_one({"id": staff}))["status"] == "closed"
         with pytest.raises(Exception) as refused:
@@ -91,14 +99,18 @@ async def test_company_closes_30_days_after_the_owner_asks() -> None:
     o, s = head(cid, owner), head(cid, staff)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t", timeout=120) as c:
         assert (await c.get("/api/owner-app/v1/version", headers=s)).json()["company"] == {"name": "TEST Account Close Co", "code": code, "closes_at": None}
-        got = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "reason": "Kaam band"})).json()
+        assert (await c.post("/api/account/close", headers=o, json={"pin": PIN, "company_code": "XX0000"})).status_code == 400   # R-BUG-546
+        got = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "reason": "Kaam band", "company_code": code.lower()})).json()
         day = datetime.fromisoformat(got["ask"]["closes_at"])
         assert got["ask"]["status"] == "closing" and timedelta(days=29, hours=23) < day - datetime.now(UTC) <= timedelta(days=30)
         assert (await c.get("/api/owner-app/v1/version", headers=s)).json()["company"]["closes_at"] == got["ask"]["closes_at"]
         assert (await c.get("/api/auth/me", headers=s)).status_code == 200   # the 30 days: everything works
         assert (await c.post("/api/account/close/cancel", headers=o)).json()["company"]["closes_at"] is None
-        assert (await c.post("/api/account/close/cancel", headers=o)).status_code == 404
-        await c.post("/api/owner-app/v1/account/close", headers=o, json={"pin": PIN})
+        again = await c.post("/api/account/close/cancel", headers=o)   # R-BUG-550: taking back twice gives the same answer
+        assert again.status_code == 200 and again.json()["ask"] is None
+        await c.post("/api/owner-app/v1/account/close", headers=o, json={"pin": PIN, "company_code": code})
+        await raw_db.company_emergency.update_one({"_id": cid}, {"$unset": {"closes_at": ""}})   # R-BUG-559: the lock-row write was lost
+        assert (await c.get("/api/account/close", headers=o)).json()["company"]["closes_at"]   # the next look puts it back
         past = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
         await raw_db.company_emergency.update_one({"_id": cid}, {"$set": {"closes_at": past}})   # the 30th day has come
         for h in (o, s):
@@ -109,3 +121,7 @@ async def test_company_closes_30_days_after_the_owner_asks() -> None:
             await login_person(code, phone)
         assert refused.value.status_code == 403 and "band ho chuki" in refused.value.detail
         assert await raw_db.users.count_documents({"company_id": cid, "status": "approved"}) == 2   # nothing deleted
+        import emergency_lock
+        with pytest.raises(Exception) as phone:   # phone link / open and the CA link use this gate (R-BUG-552 / 570)
+            await emergency_lock.refuse_if_locked(cid)
+        assert phone.value.status_code == 403

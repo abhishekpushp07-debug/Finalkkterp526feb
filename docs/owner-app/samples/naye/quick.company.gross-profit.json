@@ -1,0 +1,218 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.company.gross-profit (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "quick.company.gross-profit",
+  "name": "Simple Gross Profit",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-17",
+   "text": "All recorded history → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.company.gross-profit",
+ "title": "Simple Gross Profit",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Gross = recognised govt revenue − non-interest source cost (other income and loan interest are in Net Profit). Kharcha: supplier = challan on its date + the bill's difference; supplier advance is information only; every other individual = what was paid (payment + TDS); their bill is a dues record; salary = salary paid + Salary TDS jama (earned salary is only the staff's baaki); staff advance = given minus refund; loan interest = byaaj diya only; principal never. Paid out / cash in otherwise are cash movements. Site transfer per counterpart site: received more = kharcha, sent more = Site transfer income; transfers between the chosen sites cancel. Govt income = gross − retention; TDS / GST / other deducted are kharcha that day; retention or a refund is income on the day it comes. Also daily kharch, wallet spend, P2 commission, BG charges, FD loss. Loan / FD principal and wallet transfers are money movements, not cost. Company-only / unallocated items are their own row."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Gross profit",
+     "value": -9649489.27,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Recognised revenue",
+     "value": 247990.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Cost (excl. interest)",
+     "value": 9897479.27,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Gross margin",
+     "value": "-3891.08%",
+     "kind": "text",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "By original site (company-only items are their own row) (8)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "recognised_revenue",
+     "label": "Revenue",
+     "kind": "money2"
+    },
+    {
+     "key": "non_interest_cost",
+     "label": "Cost (excl. interest)",
+     "kind": "money2"
+    },
+    {
+     "key": "gross_profit",
+     "label": "Gross profit",
+     "kind": "money2"
+    },
+    {
+     "key": "gross_margin_pct",
+     "label": "Margin",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "site": "OFFICE",
+     "recognised_revenue": 147700.0,
+     "non_interest_cost": 14545.0,
+     "gross_profit": 133155.0,
+     "gross_margin_pct": "90.15%"
+    },
+    {
+     "site": "Lock Test Site",
+     "recognised_revenue": 67750.0,
+     "non_interest_cost": 5900.0,
+     "gross_profit": 61850.0,
+     "gross_margin_pct": "91.29%"
+    },
+    {
+     "site": "TEST P14 Screen Site",
+     "recognised_revenue": 0.0,
+     "non_interest_cost": 100.0,
+     "gross_profit": -100.0,
+     "gross_margin_pct": "No revenue"
+    }
+   ],
+   "total": {
+    "recognised_revenue": 247990.0,
+    "non_interest_cost": 9897479.27,
+    "gross_profit": -9649489.27,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_site",
+   "page": {
+    "table": "by_site",
+    "offset": 0,
+    "limit": 100,
+    "total": 8,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Cost by type (7)",
+   "columns": [
+    {
+     "key": "family",
+     "label": "Cost type",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "family": "Supplier challans / bills",
+     "count": 698,
+     "amount": 7790016.09
+    },
+    {
+     "family": "Salary (paid + TDS jama)",
+     "count": 602,
+     "amount": 1214646.08
+    },
+    {
+     "family": "Payments to other individuals",
+     "count": 377,
+     "amount": 797508.5
+    }
+   ],
+   "total": {
+    "count": 1877,
+    "amount": 9897479.27,
+    "family": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "cost_families",
+   "page": {
+    "table": "cost_families",
+    "offset": 0,
+    "limit": 100,
+    "total": 7,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

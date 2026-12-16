@@ -13,7 +13,8 @@ JOB = {"id": "8c1f…", "kind": "check", "status": "running", "done": 41, "total
 STEPS = [("POST /jobs/check", "Check everything shuru (75 + unke दिखाओ roop, jo is vyakti ke haq me hain)"),
          ("POST /jobs/files/{report}/{excel|pdf}?filters", "Ek report ki Excel / PDF shuru (wahi filters jo screen par)"),
          ("GET /jobs/{id}", "Haal: status queued / running / done / failed, done / total, error; check ka poora jawab `result` me"),
-         ("GET /jobs/{id}/file", "Bani hui file (bytes) — share box se bhejo, phone par mat rakho")]
+         ("GET /jobs/{id}/file", "Bani hui file (bytes) — share box se bhejo, phone par mat rakho"),
+         ("GET /jobs/latest/{check|excel|pdf}", "5.4.1: aakhri kaam (app dobara khule to); wahi kaam dobara shuru = wahi job")]
 
 
 def page() -> str:

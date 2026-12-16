@@ -14,6 +14,7 @@ APP = "/owner-app/v1"
 class CloseAsk(BaseModel):
     pin: str = Field(max_length=4)
     reason: str = Field("", max_length=300)
+    company_code: str = Field("", max_length=12)   # the Owner's ask only: the company's own code, typed to confirm (R-BUG-546)
 
 
 class OwnerPin(BaseModel):
@@ -32,7 +33,7 @@ async def close_state(user: dict = Depends(person)) -> dict:
 
 @router.post("/account/close")
 async def close_ask(body: CloseAsk, user: dict = Depends(person)) -> dict:
-    return await account_close.ask(user, body.pin, body.reason, "website")
+    return await account_close.ask(user, body.pin, body.reason, "website", body.company_code)
 
 
 @router.post("/account/close/cancel")
@@ -62,7 +63,7 @@ async def app_close_state(user: dict = Depends(person)) -> dict:
 
 @router.post(f"{APP}/account/close")
 async def app_close_ask(body: CloseAsk, user: dict = Depends(person)) -> dict:
-    return {**stamp(), **await account_close.ask(user, body.pin, body.reason, "app")}
+    return {**stamp(), **await account_close.ask(user, body.pin, body.reason, "app", body.company_code)}
 
 
 @router.post(f"{APP}/account/close/cancel")

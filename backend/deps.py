@@ -140,6 +140,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
     # ── CEO Fast-lane: skip DB lookup for CEO token ───────────────────────
     if payload.get("is_ceo") and user_id == "ceo-sitepe-system":
+        from account_close import ceo_current
+        await ceo_current(payload)   # R-BUG-554: Sign out everywhere stops the CEO's older sessions too
         ceo_user = {
             "id": "ceo-sitepe-system", "name": "SitePe CEO",
             "company_id": "sitepe-platform", "is_owner": False,
@@ -215,14 +217,11 @@ def get_financial_year() -> str:
     today = datetime.now(timezone.utc)
     if today.month >= 4:
         return f"{today.year}-{str(today.year + 1)[-2:]}"
-    else:
-        return f"{today.year - 1}-{str(today.year)[-2:]}"
+    return f"{today.year - 1}-{str(today.year)[-2:]}"
 
 
 async def require_not_ceo(user: dict = Depends(get_current_user)) -> dict:
-    """Blocks CEO from any regular company endpoint (403).
-    Must be defined AFTER get_current_user to avoid NameError.
-    """
+    """Blocks CEO from any regular company endpoint (403). Must be defined AFTER get_current_user to avoid NameError."""
     if user.get("is_ceo"):
         raise HTTPException(status_code=403, detail="CEO account cannot access company modules.")
     return user

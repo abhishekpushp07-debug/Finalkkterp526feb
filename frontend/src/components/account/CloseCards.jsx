@@ -30,7 +30,7 @@ export const CloseCompany = ({ state, onDone }) => {
       {closes
         ? <TakeBack text={`Company ${day(closes)} ko band hogi. ${askedText(state.ask || {})}`} testId="account-close-company-closing" onDone={onDone} />
         : <AskForm label={`${state.close_days} din baad company band karo`} testId="account-close-company-form" ready={typed.trim().toUpperCase() === code}
-            send={body => post(body, onDone)}>
+            send={body => post({ ...body, company_code: typed.trim().toUpperCase() }, onDone)}>
           <label className="block text-[11px] font-bold text-slate-500" htmlFor="account-company-code">Pakka karne ke liye company code likhiye: <b className="text-slate-900">{code}</b></label>
           <input id="account-company-code" value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off"
             className="w-48 rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm uppercase focus:border-rose-600 focus:outline-none" data-testid="account-close-company-code" />

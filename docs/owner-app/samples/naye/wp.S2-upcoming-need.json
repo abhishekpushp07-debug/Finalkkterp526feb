@@ -1,0 +1,159 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/wp.S2-upcoming-need (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "wp.S2-upcoming-need",
+  "name": "Next 30/60/90 Day Need vs Stock",
+  "group": "wp-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-12-17",
+   "to": "2027-03-16",
+   "text": "2026-12-17 → 2027-03-16"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "wp.S2-upcoming-need",
+ "title": "Next 30/60/90 Day Need vs Stock",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-12-17 → 2027-03-16"
+  },
+  {
+   "type": "note",
+   "text": "Need = stage item target × planned % of each programme month, for the days of that month inside the window (part months pro-rata by days). Windows are cumulative from the start date (90 includes 30 and 60). On hand = usable stock now; orders not yet received are not counted."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Items",
+     "value": 0,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Short in 30 days",
+     "value": 0,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Short in 90 days",
+     "value": 0,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Planned need in the next 30 / 60 / 90 days (cumulative) vs stock on hand (0)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "item_name",
+     "label": "Item",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "Unit",
+     "kind": "text"
+    },
+    {
+     "key": "need_30",
+     "label": "Need 30 d",
+     "kind": "text"
+    },
+    {
+     "key": "need_60",
+     "label": "Need 60 d",
+     "kind": "text"
+    },
+    {
+     "key": "need_90",
+     "label": "Need 90 d",
+     "kind": "text"
+    },
+    {
+     "key": "on_hand",
+     "label": "On hand now",
+     "kind": "text"
+    },
+    {
+     "key": "short_30",
+     "label": "Short 30 d",
+     "kind": "text"
+    },
+    {
+     "key": "short_60",
+     "label": "Short 60 d",
+     "kind": "text"
+    },
+    {
+     "key": "short_90",
+     "label": "Short 90 d",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "kind": "text"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "need_30": "0",
+    "need_60": "0",
+    "need_90": "0",
+    "short_30": "0",
+    "short_60": "0",
+    "short_90": "0",
+    "site": "Total"
+   },
+   "note": "No entries in this scope.",
+   "heat": [],
+   "name": "items",
+   "page": {
+    "table": "items",
+    "offset": 0,
+    "limit": 100,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

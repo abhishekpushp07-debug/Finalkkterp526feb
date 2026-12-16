@@ -1,0 +1,387 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/fdbg.fd-summary (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "fdbg.fd-summary",
+  "name": "FD Summary",
+  "group": "fd-bg-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-17",
+   "text": "All recorded history → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "fdbg.fd-summary",
+ "title": "FD Summary",
+ "tagline": "Funded principal and dated collateral",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "FD principal (funded)",
+     "value": 1320150.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Under BG lien",
+     "value": 210700.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Free to withdraw",
+     "value": 1109750.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Opening",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Funded in period",
+     "value": 1323550.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Principal released",
+     "value": 4600.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Cash received",
+     "value": 4662.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Interest received",
+     "value": 62.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Positions as of the end date (128)",
+   "columns": [
+    {
+     "key": "fd_no",
+     "label": "FD no.",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "bank",
+     "label": "Bank",
+     "kind": "text"
+    },
+    {
+     "key": "start_date",
+     "label": "Start",
+     "kind": "text"
+    },
+    {
+     "key": "maturity_date",
+     "label": "Maturity",
+     "kind": "text"
+    },
+    {
+     "key": "days_to_maturity",
+     "label": "Days left",
+     "kind": "count"
+    },
+    {
+     "key": "funding_basis",
+     "label": "Basis",
+     "kind": "text"
+    },
+    {
+     "key": "recorded_principal",
+     "label": "Principal",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_funded_principal",
+     "label": "Opening",
+     "kind": "money2"
+    },
+    {
+     "key": "period_funding",
+     "label": "Funded",
+     "kind": "money2"
+    },
+    {
+     "key": "period_principal_released",
+     "label": "Released",
+     "kind": "money2"
+    },
+    {
+     "key": "funded_principal_remaining",
+     "label": "Remaining",
+     "kind": "money2"
+    },
+    {
+     "key": "held_lien",
+     "label": "Under lien",
+     "kind": "money2"
+    },
+    {
+     "key": "withdrawable_principal",
+     "label": "Free",
+     "kind": "money2"
+    },
+    {
+     "key": "period_cash_received",
+     "label": "Cash back",
+     "kind": "money2"
+    },
+    {
+     "key": "period_interest_received",
+     "label": "Interest",
+     "kind": "money2"
+    },
+    {
+     "key": "period_principal_loss",
+     "label": "Loss",
+     "kind": "money2"
+    },
+    {
+     "key": "status_as_of",
+     "label": "Status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "fd_no": "S4T19358-FD",
+     "site": "S1 Site",
+     "bank": "S4T19358 Bank",
+     "start_date": "2026-11-21",
+     "maturity_date": "2027-11-21",
+     "days_to_maturity": 339,
+     "funding_basis": "Funded",
+     "recorded_principal": 100000.0,
+     "opening_funded_principal": 0,
+     "period_funding": 100000.0,
+     "period_principal_released": 0.0,
+     "funded_principal_remaining": 100000.0,
+     "held_lien": 0.0,
+     "withdrawable_principal": 100000.0,
+     "period_cash_received": 0.0,
+     "period_interest_received": 0.0,
+     "period_principal_loss": 0.0,
+     "status_as_of": "OPEN"
+    },
+    {
+     "fd_no": "S4T19478-FD",
+     "site": "S1 Site",
+     "bank": "S4T19358 Bank",
+     "start_date": "2026-11-21",
+     "maturity_date": "2027-11-21",
+     "days_to_maturity": 339,
+     "funding_basis": "Funded",
+     "recorded_principal": 100000.0,
+     "opening_funded_principal": 0,
+     "period_funding": 100000.0,
+     "period_principal_released": 0.0,
+     "funded_principal_remaining": 100000.0,
+     "held_lien": 0.0,
+     "withdrawable_principal": 100000.0,
+     "period_cash_received": 0.0,
+     "period_interest_received": 0.0,
+     "period_principal_loss": 0.0,
+     "status_as_of": "OPEN"
+    },
+    {
+     "fd_no": "S4T47004-FD",
+     "site": "S1 Site",
+     "bank": "S4T19358 Bank",
+     "start_date": "2026-11-22",
+     "maturity_date": "2027-11-22",
+     "days_to_maturity": 340,
+     "funding_basis": "Funded",
+     "recorded_principal": 100000.0,
+     "opening_funded_principal": 0,
+     "period_funding": 100000.0,
+     "period_principal_released": 0.0,
+     "funded_principal_remaining": 100000.0,
+     "held_lien": 50000.0,
+     "withdrawable_principal": 50000.0,
+     "period_cash_received": 0.0,
+     "period_interest_received": 0.0,
+     "period_principal_loss": 0.0,
+     "status_as_of": "OPEN"
+    }
+   ],
+   "total": {
+    "recorded_principal": 1534050.0,
+    "opening_funded_principal": 0.0,
+    "period_funding": 1323550.0,
+    "period_principal_released": 4600.0,
+    "funded_principal_remaining": 1320150.0,
+    "held_lien": 210700.0,
+    "withdrawable_principal": 1109750.0,
+    "period_cash_received": 4662.0,
+    "period_interest_received": 62.0,
+    "period_principal_loss": 0.0,
+    "fd_no": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "positions",
+   "page": {
+    "table": "positions",
+    "offset": 0,
+    "limit": 100,
+    "total": 128,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "FD releases / closures in the period (minus rows = reversals) (26)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "fd_no",
+     "label": "FD no.",
+     "kind": "text"
+    },
+    {
+     "key": "principal_released",
+     "label": "Principal released",
+     "kind": "money2"
+    },
+    {
+     "key": "interest",
+     "label": "Interest",
+     "kind": "money2"
+    },
+    {
+     "key": "principal_loss",
+     "label": "Loss",
+     "kind": "money2"
+    },
+    {
+     "key": "cash_received",
+     "label": "Cash received",
+     "kind": "money2"
+    },
+    {
+     "key": "entry",
+     "label": "Entry",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-12-05",
+     "fd_no": "T2T28C48K",
+     "principal_released": 100.0,
+     "interest": 2.0,
+     "principal_loss": 0,
+     "cash_received": 102.0,
+     "entry": "Release"
+    },
+    {
+     "date": "2026-12-05",
+     "fd_no": "T2T28C48K",
+     "principal_released": 100.0,
+     "interest": 2.0,
+     "principal_loss": 0,
+     "cash_received": 102.0,
+     "entry": "Release"
+    },
+    {
+     "date": "2026-12-05",
+     "fd_no": "T2T28C48K",
+     "principal_released": 300.0,
+     "interest": 6.0,
+     "principal_loss": 0,
+     "cash_received": 306.0,
+     "entry": "Release"
+    }
+   ],
+   "total": {
+    "principal_released": 4600.0,
+    "interest": 62.0,
+    "principal_loss": 0.0,
+    "cash_received": 4662.0,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "period_cash_movements",
+   "page": {
+    "table": "period_cash_movements",
+    "offset": 0,
+    "limit": 100,
+    "total": 26,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

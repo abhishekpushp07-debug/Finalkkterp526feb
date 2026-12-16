@@ -22,6 +22,12 @@ async def job_file(report_id: str, fmt: str, request: Request, user: dict = Depe
     return {**stamp(), "job": await jobs.status(user, await jobs.start_file(Reader(request), user, report_id, fmt, dict(request.query_params)))}
 
 
+@router.get("/latest/{kind}")
+async def job_latest(kind: str, user: dict = Depends(person)) -> dict:
+    """The person's last background job of this kind (check / excel / pdf): the app finds it again after it was closed."""
+    return {**stamp(), "job": await jobs.latest(user, kind)}
+
+
 @router.get("/{job_id}")
 async def job_status(job_id: str, user: dict = Depends(person)) -> dict:
     return {**stamp(), "job": await jobs.status(user, job_id)}

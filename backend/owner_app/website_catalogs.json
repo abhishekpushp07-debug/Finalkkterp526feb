@@ -932,6 +932,10 @@
    "hidden_filters": [
     "checked"
    ],
+   "pick_one": [
+    "party_types",
+    "parties"
+   ],
    "section": "People / Individuals",
    "section_id": "people"
   },

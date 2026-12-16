@@ -21760,5 +21760,12 @@
     "owner": "StaffAsks",
     "line": 45,
     "code": "onChange={setPin}"
+  },
+  "components/CeoLayout.js:Sidebar:button:dc8de9291bf7": {
+    "action": "explicit",
+    "file": "components/CeoLayout.js",
+    "owner": "Sidebar",
+    "line": 101,
+    "code": "onClick={() => signOutAll().finally(() => { logout(); navigate('/login'); })}"
   }
 }

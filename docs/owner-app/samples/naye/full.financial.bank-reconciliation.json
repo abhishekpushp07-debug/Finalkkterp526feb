@@ -1,0 +1,293 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/full.financial.bank-reconciliation (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "full.financial.bank-reconciliation",
+  "name": "Bank Reconciliation",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-17",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.financial.bank-reconciliation",
+ "title": "Bank Reconciliation",
+ "tagline": "Bank-wise transaction reconciliation",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Internal actual-source bank book; not external statement certification"
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Closing balance (all banks)",
+     "value": -8056005.68,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Opening",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Opening added",
+     "value": 46300.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Money in",
+     "value": 7179074.5,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Money out",
+     "value": 15281380.18,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Banks",
+     "value": 33,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Inactive with balance",
+     "value": 0,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Bank-wise reconciliation (opening + in − out = closing) (33)",
+   "columns": [
+    {
+     "key": "bank_name",
+     "label": "Bank",
+     "kind": "text"
+    },
+    {
+     "key": "account_no",
+     "label": "A/c no.",
+     "kind": "text"
+    },
+    {
+     "key": "opening",
+     "label": "Opening",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_introduced",
+     "label": "Opening added",
+     "kind": "money2"
+    },
+    {
+     "key": "credits",
+     "label": "Money in",
+     "kind": "money2"
+    },
+    {
+     "key": "debits",
+     "label": "Money out",
+     "kind": "money2"
+    },
+    {
+     "key": "balance",
+     "label": "Closing",
+     "kind": "money2"
+    },
+    {
+     "key": "transactions",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "balance_history_status",
+     "label": "History",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "bank_name": "S4T19358 Bank",
+     "account_no": "XXXXXXXXXX",
+     "opening": 0.0,
+     "opening_introduced": 0.0,
+     "credits": 7178324.5,
+     "debits": 15075660.18,
+     "balance": -7897335.68,
+     "transactions": 1920,
+     "balance_history_status": "Posted sources"
+    },
+    {
+     "bank_name": "TEST T396175D4 Bank",
+     "account_no": "XXXXXXXXXXX",
+     "opening": 0.0,
+     "opening_introduced": 0.0,
+     "credits": 0,
+     "debits": 0,
+     "balance": 0.0,
+     "transactions": 0,
+     "balance_history_status": "Posted sources"
+    },
+    {
+     "bank_name": "TEST T3964B78B Bank",
+     "account_no": "XXXXXXXXXXX",
+     "opening": 0.0,
+     "opening_introduced": 1200.0,
+     "credits": 0,
+     "debits": 0,
+     "balance": 1200.0,
+     "transactions": 0,
+     "balance_history_status": "Posted sources"
+    }
+   ],
+   "total": {
+    "opening": 0.0,
+    "opening_introduced": 46300.0,
+    "credits": 7179074.5,
+    "debits": 15281380.18,
+    "balance": -8056005.68,
+    "transactions": 1950,
+    "bank_name": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_bank",
+   "page": {
+    "table": "by_bank",
+    "offset": 0,
+    "limit": 100,
+    "total": 33,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Entries by source (31)",
+   "columns": [
+    {
+     "key": "bank",
+     "label": "Bank",
+     "kind": "text"
+    },
+    {
+     "key": "source",
+     "label": "Source",
+     "kind": "text"
+    },
+    {
+     "key": "credit",
+     "label": "Money in",
+     "kind": "money2"
+    },
+    {
+     "key": "debit",
+     "label": "Money out",
+     "kind": "money2"
+    },
+    {
+     "key": "transactions",
+     "label": "Entries",
+     "kind": "count"
+    }
+   ],
+   "rows": [
+    {
+     "bank": "S4T19358 Bank",
+     "source": "Payments",
+     "credit": 6157183.0,
+     "debit": 13030222.58,
+     "transactions": 1360
+    },
+    {
+     "bank": "S4T19358 Bank",
+     "source": "Govt receipts",
+     "credit": 814561.0,
+     "debit": 574851.0,
+     "transactions": 86
+    },
+    {
+     "bank": "S4T19358 Bank",
+     "source": "Loan disbursements v2",
+     "credit": 1390.0,
+     "debit": null,
+     "transactions": 17
+    }
+   ],
+   "total": {
+    "credit": null,
+    "debit": null,
+    "transactions": 1950,
+    "bank": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "source_movements",
+   "page": {
+    "table": "source_movements",
+    "offset": 0,
+    "limit": 100,
+    "total": 31,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

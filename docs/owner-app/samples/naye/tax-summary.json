@@ -1,0 +1,405 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/tax-summary (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "tax-summary",
+  "name": "Tax Summary (GST + TDS)",
+  "group": "govt-money",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-17",
+   "text": "01 Apr 2026 to 17 Dec 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company (tiles)",
+  "Purchase bill / tax event / Govt receipt event"
+ ],
+ "key": "tax-summary",
+ "title": "Tax Summary (GST + TDS)",
+ "tagline": "Purchase documentary tax, supplier withholding liability and government recoverable assets/permanent deductions are separate; not statutory eligibility or filing certification.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "GST on purchases",
+     "value": 388968.07,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Taxable purchases",
+     "value": 10763671.82,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Purchase bills",
+     "value": 568,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Individual TDS withheld on bills",
+     "value": 3521.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Individual TDS deposited",
+     "value": 2348.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Individual TDS still to deposit",
+     "value": 1173.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Opening Individual TDS due",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Salary TDS cut on slips",
+     "value": 153651.23,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "GST on purchase bills (568)",
+   "columns": [
+    {
+     "key": "bill_no",
+     "label": "Bill no.",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "document_subtotal",
+     "label": "Taxable",
+     "kind": "money2"
+    },
+    {
+     "key": "document_tax",
+     "label": "GST",
+     "kind": "money2"
+    },
+    {
+     "key": "document_total",
+     "label": "Bill total",
+     "kind": "money2"
+    },
+    {
+     "key": "tax_basis",
+     "label": "Basis",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "bill_no": "BILL00586/2026-27",
+     "date": "2026-12-13",
+     "party": "S1 Supplier",
+     "site": "S1 Site",
+     "document_subtotal": 864.15,
+     "document_tax": 149.05,
+     "document_total": 1043.2,
+     "tax_basis": "Recorded GST / tax alias, counted once"
+    },
+    {
+     "bill_no": "BILL00585/2026-27",
+     "date": "2026-12-13",
+     "party": "Thekedar rb82450",
+     "site": "Lock Test Site",
+     "document_subtotal": 600.0,
+     "document_tax": 0.0,
+     "document_total": 600.0,
+     "tax_basis": "Recorded GST / tax alias, counted once"
+    },
+    {
+     "bill_no": "BILL00583/2026-27",
+     "date": "2026-12-13",
+     "party": "Thekedar rb82382",
+     "site": "Lock Test Site",
+     "document_subtotal": 600.0,
+     "document_tax": 0.0,
+     "document_total": 600.0,
+     "tax_basis": "Recorded GST / tax alias, counted once"
+    }
+   ],
+   "total": {
+    "document_subtotal": 10763671.82,
+    "document_tax": 388968.07,
+    "document_total": 11097445.93,
+    "bill_no": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "purchase_documents",
+   "page": {
+    "table": "purchase_documents",
+    "offset": 0,
+    "limit": 100,
+    "total": 568,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Party withholding / remittance / retention events (53)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "bill_no",
+     "label": "Bill no.",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Event",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "cash_effect",
+     "label": "Cash effect",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-11-28",
+     "bill_no": "BILL00129/2026-27",
+     "type": "Withholding remittance",
+     "amount": 50.0,
+     "cash_effect": -50.0
+    },
+    {
+     "date": "2026-11-28",
+     "bill_no": "BILL00132/2026-27",
+     "type": "Withholding remittance",
+     "amount": 120.0,
+     "cash_effect": -120.0
+    },
+    {
+     "date": "2026-11-28",
+     "bill_no": "BILL00191/2026-27",
+     "type": "Withholding remittance",
+     "amount": 120.0,
+     "cash_effect": -120.0
+    }
+   ],
+   "total": {
+    "amount": 2643.0,
+    "cash_effect": -2348.0,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "supplier_tax_events",
+   "page": {
+    "table": "supplier_tax_events",
+    "offset": 0,
+    "limit": 100,
+    "total": 53,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Govt receipt deductions & settlements (99)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "receipt_no",
+     "label": "Receipt no.",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Event",
+     "kind": "text"
+    },
+    {
+     "key": "component",
+     "label": "Part",
+     "kind": "text"
+    },
+    {
+     "key": "reference",
+     "label": "Reference",
+     "kind": "text"
+    },
+    {
+     "key": "gross",
+     "label": "Gross",
+     "kind": "money2"
+    },
+    {
+     "key": "cash",
+     "label": "Cash",
+     "kind": "money2"
+    },
+    {
+     "key": "revenue",
+     "label": "Revenue",
+     "kind": "money2"
+    },
+    {
+     "key": "deduction_expense",
+     "label": "Expensed",
+     "kind": "money2"
+    },
+    {
+     "key": "entry",
+     "label": "Entry",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-11-01",
+     "receipt_no": "REC00088/2026-27",
+     "site": "Lock Test Site",
+     "type": "Original receipt",
+     "component": null,
+     "reference": null,
+     "gross": 10750.0,
+     "cash": 10750.0,
+     "revenue": 10750.0,
+     "deduction_expense": 0.0,
+     "entry": "receipt"
+    },
+    {
+     "date": "2026-11-01",
+     "receipt_no": "REC00090/2026-27",
+     "site": "Lock Test Site",
+     "type": "Original receipt",
+     "component": null,
+     "reference": null,
+     "gross": 10750.0,
+     "cash": 10750.0,
+     "revenue": 10750.0,
+     "deduction_expense": 0.0,
+     "entry": "receipt"
+    },
+    {
+     "date": "2026-11-01",
+     "receipt_no": "REC00092/2026-27",
+     "site": "Lock Test Site",
+     "type": "Original receipt",
+     "component": null,
+     "reference": null,
+     "gross": 10750.0,
+     "cash": 10750.0,
+     "revenue": 10750.0,
+     "deduction_expense": 0.0,
+     "entry": "receipt"
+    }
+   ],
+   "total": {
+    "gross": 251450.0,
+    "cash": 239860.0,
+    "revenue": 247990.0,
+    "deduction_expense": 8130.0,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "receipt_tax_events",
+   "page": {
+    "table": "receipt_tax_events",
+    "offset": 0,
+    "limit": 100,
+    "total": 99,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "note",
+   "text": "Purchase documentary tax, supplier withholding liability and government recoverable assets/permanent deductions are separate; not statutory eligibility or filing certification."
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

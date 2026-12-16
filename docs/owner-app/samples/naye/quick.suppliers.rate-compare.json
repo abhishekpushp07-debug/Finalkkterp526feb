@@ -1,0 +1,533 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.suppliers.rate-compare (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "quick.suppliers.rate-compare",
+  "name": "Supplier Rate Compare",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-17",
+   "text": "All recorded history → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.suppliers.rate-compare",
+ "title": "Supplier Rate Compare",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "External billed line values only. Unbilled receipts separate. Different items/units/rate bases not pooled; weighted rate uses compatible quantity. Header bridge covers full invoices, not an arbitrary allocation to filtered items."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "verified selected line value",
+     "value": 10763671.82,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "invoice count",
+     "value": 568,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unbilled receipt count",
+     "value": 195,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "missing history count",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "By Supplier Item (268)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "rate_basis",
+     "label": "rate basis",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "verified_line_value",
+     "label": "verified line value",
+     "kind": "money2"
+    },
+    {
+     "key": "weighted_rate",
+     "label": "weighted rate",
+     "kind": "text"
+    },
+    {
+     "key": "min_rate",
+     "label": "min rate",
+     "kind": "text"
+    },
+    {
+     "key": "max_rate",
+     "label": "max rate",
+     "kind": "text"
+    },
+    {
+     "key": "latest_rate",
+     "label": "latest rate",
+     "kind": "text"
+    },
+    {
+     "key": "latest_date",
+     "label": "latest date",
+     "kind": "text"
+    },
+    {
+     "key": "source_count",
+     "label": "source count",
+     "kind": "count"
+    },
+    {
+     "key": "incomplete_lines",
+     "label": "incomplete lines",
+     "kind": "count"
+    }
+   ],
+   "rows": [
+    {
+     "item": "TEST P10 Cement",
+     "supplier": "TEST P10 TDS Supplier",
+     "unit": "bag",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "1,685 bag",
+     "verified_line_value": 166242.47,
+     "weighted_rate": "₹98.66022",
+     "min_rate": "₹8.49",
+     "max_rate": "₹100",
+     "latest_rate": "₹10",
+     "latest_date": "2026-12-07",
+     "source_count": 57,
+     "incomplete_lines": 0
+    },
+    {
+     "item": "Mistri hz88250 · Poora din",
+     "supplier": "Suresh hz88250",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "2 din",
+     "verified_line_value": 1600.0,
+     "weighted_rate": "₹800",
+     "min_rate": "₹800",
+     "max_rate": "₹800",
+     "latest_rate": "₹800",
+     "latest_date": "2026-11-27",
+     "source_count": 1,
+     "incomplete_lines": 0
+    },
+    {
+     "item": "Beldar rb82382 · Poora din",
+     "supplier": "Thekedar rb82382",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "9 din",
+     "verified_line_value": 5400.0,
+     "weighted_rate": "₹600",
+     "min_rate": "₹600",
+     "max_rate": "₹600",
+     "latest_rate": "₹600",
+     "latest_date": "2026-12-13",
+     "source_count": 2,
+     "incomplete_lines": 0
+    }
+   ],
+   "total": {
+    "verified_line_value": 10763671.82,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_supplier_item",
+   "page": {
+    "table": "by_supplier_item",
+    "offset": 0,
+    "limit": 100,
+    "total": 268,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Billed Line Sources (727)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "line",
+     "label": "line",
+     "kind": "money2"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "line_value",
+     "label": "line value",
+     "kind": "money2"
+    },
+    {
+     "key": "rate_basis",
+     "label": "rate basis",
+     "kind": "text"
+    },
+    {
+     "key": "recorded_rate",
+     "label": "recorded rate",
+     "kind": "text"
+    },
+    {
+     "key": "effective_unit_rate",
+     "label": "effective unit rate",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "item": "TEST P10 Cement",
+     "supplier": "TEST P10 TDS Supplier",
+     "date": "2026-11-29",
+     "source_type": "Bill",
+     "line": 1,
+     "unit": "bag",
+     "quantity": "100 bag",
+     "line_value": 10000.0,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹100",
+     "effective_unit_rate": "₹100"
+    },
+    {
+     "item": "TEST P10 Cement",
+     "supplier": "TEST P10 TDS Supplier",
+     "date": "2026-11-29",
+     "source_type": "Bill",
+     "line": 1,
+     "unit": "bag",
+     "quantity": "50 bag",
+     "line_value": 5000.0,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹100",
+     "effective_unit_rate": "₹100"
+    },
+    {
+     "item": "TEST P10 Cement",
+     "supplier": "TEST P10 TDS Supplier",
+     "date": "2026-11-28",
+     "source_type": "Bill",
+     "line": 1,
+     "unit": "bag",
+     "quantity": "100 bag",
+     "line_value": 10000.0,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹100",
+     "effective_unit_rate": "₹100"
+    }
+   ],
+   "total": {
+    "line": 981.0,
+    "line_value": 10763671.82,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "billed_line_sources",
+   "page": {
+    "table": "billed_line_sources",
+    "offset": 0,
+    "limit": 100,
+    "total": 727,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Invoice Header Bridge (568)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "bill_no",
+     "label": "bill no",
+     "kind": "text"
+    },
+    {
+     "key": "invoice_face",
+     "label": "invoice face",
+     "kind": "money2"
+    },
+    {
+     "key": "verified_all_line_value",
+     "label": "verified all line value",
+     "kind": "money2"
+    },
+    {
+     "key": "header_or_unallocated_difference",
+     "label": "header or unallocated difference",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-11-29",
+     "source_type": "Bill",
+     "bill_no": "BILL00214/2026-27",
+     "invoice_face": 10000.0,
+     "verified_all_line_value": 10000.0,
+     "header_or_unallocated_difference": 0.0
+    },
+    {
+     "date": "2026-11-29",
+     "source_type": "Bill",
+     "bill_no": "BILL00215/2026-27",
+     "invoice_face": 5000.0,
+     "verified_all_line_value": 5000.0,
+     "header_or_unallocated_difference": 0.0
+    },
+    {
+     "date": "2026-11-28",
+     "source_type": "Bill",
+     "bill_no": "BILL00128/2026-27",
+     "invoice_face": 10000.0,
+     "verified_all_line_value": 10000.0,
+     "header_or_unallocated_difference": 0.0
+    }
+   ],
+   "total": {
+    "invoice_face": 11097445.93,
+    "verified_all_line_value": 10763671.82,
+    "header_or_unallocated_difference": 333774.11,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "invoice_header_bridge",
+   "page": {
+    "table": "invoice_header_bridge",
+    "offset": 0,
+    "limit": 100,
+    "total": 568,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Unbilled Receipt Lines (195)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "line",
+     "label": "line",
+     "kind": "money2"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "line_value",
+     "label": "line value",
+     "kind": "money2"
+    },
+    {
+     "key": "rate_basis",
+     "label": "rate basis",
+     "kind": "text"
+    },
+    {
+     "key": "recorded_rate",
+     "label": "recorded rate",
+     "kind": "text"
+    },
+    {
+     "key": "effective_unit_rate",
+     "label": "effective unit rate",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "item": "S1 Cement 53 230741",
+     "supplier": "S1 Supplier 230741",
+     "date": "2026-12-08",
+     "source_type": "Challan",
+     "line": 1,
+     "unit": "bag230741",
+     "quantity": "1 bag230741",
+     "line_value": 1.0,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹1",
+     "effective_unit_rate": "₹1"
+    },
+    {
+     "item": "TEST RJ stock item",
+     "supplier": "S1 Supplier 230741",
+     "date": "2026-12-08",
+     "source_type": "Challan",
+     "line": 1,
+     "unit": "bag230741",
+     "quantity": "3 bag230741",
+     "line_value": 3.0,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹1",
+     "effective_unit_rate": "₹1"
+    },
+    {
+     "item": "TEST P10 Cement",
+     "supplier": "Unavailable party",
+     "date": "2026-12-08",
+     "source_type": "Challan",
+     "line": 1,
+     "unit": "bag",
+     "quantity": "2 bag",
+     "line_value": 572.89,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹286.445",
+     "effective_unit_rate": "₹286.445"
+    }
+   ],
+   "total": {
+    "line": 195.0,
+    "line_value": 58486.69,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "unbilled_receipt_lines",
+   "page": {
+    "table": "unbilled_receipt_lines",
+    "offset": 0,
+    "limit": 100,
+    "total": 195,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

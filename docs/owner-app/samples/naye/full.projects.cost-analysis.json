@@ -1,0 +1,290 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/full.projects.cost-analysis (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "full.projects.cost-analysis",
+  "name": "Cost Analysis",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-17",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.projects.cost-analysis",
+ "title": "Cost Analysis",
+ "tagline": "Cost breakdown by project",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-17"
+  },
+  {
+   "type": "tiles",
+   "title": "SUMMARY",
+   "items": [
+    {
+     "label": "total bills",
+     "value": 8536204.59,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total expenses",
+     "value": 1362202.68,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total cost",
+     "value": 9898407.27,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "salary",
+     "value": 1214646.08,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "interest",
+     "value": 928.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "other cost",
+     "value": 146628.6,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "BY BILL TYPE (1)",
+   "columns": [
+    {
+     "key": "type",
+     "label": "type",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "count",
+     "kind": "count"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "type": "material",
+     "count": 698,
+     "amount": 7790016.09
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "by_bill_type",
+   "page": {
+    "table": "by_bill_type",
+    "offset": 0,
+    "limit": 100,
+    "total": 1,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "BY COST KIND (7)",
+   "columns": [
+    {
+     "key": "kind",
+     "label": "kind",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "Salary (paid + TDS jama)",
+     "amount": 1214646.08
+    },
+    {
+     "kind": "Loan byaaj (diya)",
+     "amount": 928.0
+    },
+    {
+     "kind": "BG charges",
+     "amount": 14488.6
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "by_cost_kind",
+   "page": {
+    "table": "by_cost_kind",
+    "offset": 0,
+    "limit": 100,
+    "total": 7,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "BY SITE (7)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "material",
+     "label": "material",
+     "kind": "money2"
+    },
+    {
+     "key": "labour",
+     "label": "labour",
+     "kind": "money2"
+    },
+    {
+     "key": "subcontract",
+     "label": "subcontract",
+     "kind": "money2"
+    },
+    {
+     "key": "other_bills",
+     "label": "other bills",
+     "kind": "money2"
+    },
+    {
+     "key": "salary",
+     "label": "salary",
+     "kind": "money2"
+    },
+    {
+     "key": "interest",
+     "label": "interest",
+     "kind": "money2"
+    },
+    {
+     "key": "other",
+     "label": "other",
+     "kind": "money2"
+    },
+    {
+     "key": "total",
+     "label": "total",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "site": "S1 Site",
+     "material": 7761492.09,
+     "labour": 745777.0,
+     "subcontract": 411.5,
+     "other_bills": 0.0,
+     "salary": 1213161.64,
+     "interest": 200.0,
+     "other": 120583.6,
+     "total": 9841625.83
+    },
+    {
+     "site": "S1 Site 230741",
+     "material": 20724.0,
+     "labour": 0.0,
+     "subcontract": 0.0,
+     "other_bills": 0.0,
+     "salary": 1484.44,
+     "interest": 0.0,
+     "other": 5600.0,
+     "total": 27808.44
+    },
+    {
+     "site": "OFFICE",
+     "material": 0.0,
+     "labour": 0.0,
+     "subcontract": 0.0,
+     "other_bills": 0.0,
+     "salary": 0.0,
+     "interest": 728.0,
+     "other": 14545.0,
+     "total": 15273.0
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "by_site",
+   "page": {
+    "table": "by_site",
+    "offset": 0,
+    "limit": 100,
+    "total": 7,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "Total recognised cost: ₹9,898,407.27 = bills ₹8,536,204.59 + salary ₹1,214,646.08 + interest ₹928.00 + other ₹146,628.60 (site transfers excluded; supplier payments are settlements, not extra cost)"
+   ]
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

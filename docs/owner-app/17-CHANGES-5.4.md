@@ -51,7 +51,7 @@ Card ke number nahi badle; sirf report me batana ki woh number kahan se bana.
 | `GET /version` | ab `company: {name, code, closes_at}` bhi (screen ke upar company ka naam; `closes_at` ho to "Company <din> ko band hogi") |
 | `POST /sign-out` | Is vyakti ke **saare** session band: website, doosre computer, har phone. Phone ka jod bana rehta hai; PIN se dobara khulega |
 | `GET /account/close` | `ask` (khuli maang ya `null`), `owner`, `close_days` (30), `company` |
-| `POST /account/close` `{"pin", "reason"}` | Staff: account band karne ki maang (Owner ki manzoori ke baad band). Owner: **30 din baad poori company band** |
+| `POST /account/close` `{"pin", "reason", "company_code"}` | Staff: account band karne ki maang (Owner ki manzoori ke baad band). Owner: **30 din baad poori company band** — Owner ko `company_code` (apni company ka code) bhi likhna hota hai |
 | `POST /account/close/cancel` | Apni khuli maang wapas (Owner: company band hona ruk jata hai) |
 | `GET /account/close/requests` | Sirf Owner: staff ki khuli maang |
 | `POST /account/close/requests/{id}/approve` ya `/decline` `{"pin"}` | Sirf Owner, apne PIN se. Approve = us vyakti ka account abhi band: sign in nahi, har session aur juda phone band, PIN mit jata hai |
@@ -67,3 +67,15 @@ Card ke number nahi badle; sirf report me batana ki woh number kahan se bana.
 - Excel / PDF me ab report ke note (jaise Tax Summary ka "Needs review …"), facts aur Subcontract ke har card ki tables bhi.
 - `GET /alive` (website `/api/auth/alive` bhi) ab sign out / naya PIN / band account par `401` deta hai: doosre khule screen minute bhar me sign in par aa jate hain.
 - Band (closed) account ko Users screen se dobara approve / badla nahi ja sakta (`409`).
+
+## 8. 5.4.1 (17 Dec 2026, review ke baad)
+
+- `GET /jobs/latest/{check|excel|pdf}` = is vyakti ka aakhri kaam us kind ka (app band karke kholne par wahi kaam dobara milta hai). `404` = koi nahi.
+- Wahi kaam chal raha ho (check; ya wahi report + wahi filters) to `POST /jobs/...` **wahi job** lauta deta hai (naya nahi). Khatam / ruka hua ho to naya.
+- Queue me khada kaam ab 3 minute baad "ruk gaya" nahi kehlata; ek company ka ek kaam ek waqt (doosri company ki baari nahi rukti). `done` sirf badhta hai.
+- Rakha hua jawab / file aaj ke haq se: haq hat gaya to us report ki line nahi dikhti, file `403`.
+- Check ki report line par `pick_closed: true` = chunne ki list is vyakti ke haq me nahi (`nothing_to_pick` ke saath); bina iske `nothing_to_pick` = list khaali.
+- `GET /reports/{id}` ke `report` me ab `either` aur `files` bhi (Party Transactions jaisi report catalog me na ho tab bhi pata chale).
+- Owner ka company band: `POST /account/close` me **`company_code`** bhi bhejo (galat = `400`). Maang wapas lena dobara = wahi jawab (`200`, `ask: null`).
+- Band company (din aa gaya): phone open / link aur CA link bhi `403`.
+- Naye 25 ke worked answers: `samples/naye/<report>.json` (har report ka bina-filter jawab, test company; har table ki pehli 3 lines). Banane ka tool: `backend/tools/naye_samples.py`.

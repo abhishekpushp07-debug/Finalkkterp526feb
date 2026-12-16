@@ -1,0 +1,306 @@
+{
+ "_note": "5.4.1: GET /api/owner-app/v1/reports/fdbg.bg-summary (bina filter), test company, har table ki pehli 3 lines",
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.4.1",
+ "report": {
+  "id": "fdbg.bg-summary",
+  "name": "BG Summary",
+  "group": "fd-bg-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-17",
+   "text": "All recorded history → 2026-12-17"
+  },
+  "choices": {
+   "purposes": [
+    {
+     "id": "13089868-6f0f-4909-92b9-0631b4d6c94b",
+     "name": "Tender"
+    },
+    {
+     "id": "1e508911-d908-4eef-85f0-11a79159c86f",
+     "name": "Performance Guarantee"
+    },
+    {
+     "id": "a6d79926-ffab-4ba5-b7d1-bb2076c57422",
+     "name": "APG"
+    },
+    {
+     "id": "12e10a97-f7f8-43ee-ac20-7bbefa954595",
+     "name": "Material Advance"
+    },
+    {
+     "id": "ae48ac29-0975-4dc0-a3f8-d6e64ad557dd",
+     "name": "Retention Swap"
+    },
+    {
+     "id": "40d9ae6c-77b5-4bf6-9058-ca4c4e42a02a",
+     "name": "Others"
+    },
+    {
+     "id": "none",
+     "name": "No purpose (old BG)"
+    }
+   ]
+  }
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "fdbg.bg-summary",
+ "title": "BG Summary",
+ "tagline": "Dated guarantee exposure",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-17"
+  },
+  {
+   "type": "note",
+   "text": "Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Active BG exposure",
+     "value": 206910.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Charges (with GST)",
+     "value": 14488.6,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Commission",
+     "value": 12270.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Other charges",
+     "value": 10.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "GST on charges",
+     "value": 2208.6,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Positions as of the end date (90)",
+   "columns": [
+    {
+     "key": "bg_no",
+     "label": "BG no.",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "issue_date",
+     "label": "Issued",
+     "kind": "text"
+    },
+    {
+     "key": "expiry_date",
+     "label": "Expiry",
+     "kind": "text"
+    },
+    {
+     "key": "recorded_amount",
+     "label": "BG amount",
+     "kind": "money2"
+    },
+    {
+     "key": "active_exposure",
+     "label": "Active exposure",
+     "kind": "money2"
+    },
+    {
+     "key": "held_lien",
+     "label": "FD lien",
+     "kind": "money2"
+    },
+    {
+     "key": "status_as_of",
+     "label": "Status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "bg_no": "S4T19358-BG",
+     "site": "S1 Site",
+     "issue_date": "2026-11-21",
+     "expiry_date": "2027-05-20",
+     "recorded_amount": 50000.0,
+     "active_exposure": 0,
+     "held_lien": 0,
+     "status_as_of": "CLOSED"
+    },
+    {
+     "bg_no": "S4T19478-BG",
+     "site": "S1 Site",
+     "issue_date": "2026-11-21",
+     "expiry_date": "2027-05-20",
+     "recorded_amount": 50000.0,
+     "active_exposure": 0,
+     "held_lien": 0,
+     "status_as_of": "CLOSED"
+    },
+    {
+     "bg_no": "S4T19478-BG2",
+     "site": "S1 Site",
+     "issue_date": "2026-11-21",
+     "expiry_date": "2027-05-20",
+     "recorded_amount": 20000.0,
+     "active_exposure": 0,
+     "held_lien": 0,
+     "status_as_of": "CLOSED"
+    }
+   ],
+   "total": {
+    "recorded_amount": 825610.0,
+    "active_exposure": 206910.0,
+    "held_lien": 210700.0,
+    "bg_no": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "positions",
+   "page": {
+    "table": "positions",
+    "offset": 0,
+    "limit": 100,
+    "total": 90,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "BG charges in the period (20)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "bg_no",
+     "label": "BG no.",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Charge",
+     "kind": "text"
+    },
+    {
+     "key": "charge_amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "gst_amount",
+     "label": "GST",
+     "kind": "money2"
+    },
+    {
+     "key": "total_amount",
+     "label": "Total",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-11-21",
+     "bg_no": "S4T19358-BG",
+     "type": "COMMISSION",
+     "charge_amount": 1000.0,
+     "gst_amount": 180.0,
+     "total_amount": 1180.0
+    },
+    {
+     "date": "2026-11-21",
+     "bg_no": "S4T19478-BG",
+     "type": "COMMISSION",
+     "charge_amount": 1000.0,
+     "gst_amount": 180.0,
+     "total_amount": 1180.0
+    },
+    {
+     "date": "2026-11-22",
+     "bg_no": "S4T47004-BG",
+     "type": "COMMISSION",
+     "charge_amount": 1000.0,
+     "gst_amount": 180.0,
+     "total_amount": 1180.0
+    }
+   ],
+   "total": {
+    "charge_amount": 12280.0,
+    "gst_amount": 2208.6,
+    "total_amount": 14488.6,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "period_charges",
+   "page": {
+    "table": "period_charges",
+    "offset": 0,
+    "limit": 100,
+    "total": 20,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}
