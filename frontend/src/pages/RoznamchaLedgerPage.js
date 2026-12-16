@@ -18,6 +18,7 @@ import { ReverseKharchDialog, ReverseButton } from '../components/wallet/Reverse
 import { WalletSpendEditDialog } from '../components/wallet/WalletSpendEditDialog';
 import { AdjustmentEditDialog } from '../components/wallet/AdjustmentEditDialog';
 import { PayeeNarration } from '../components/wallet/PayeeNarration';
+import { ExportButtons, exportLedger } from '../components/wallet/ledgerExport';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
 import { useRecentFirst } from '../hooks/useRecentFirst';
@@ -77,7 +78,6 @@ const RoznamchaLedgerPage = () => {
     finally { setLoading(false); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletId, pagination.page, filters, newest]);
- // eslint-disable-next-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -171,7 +171,7 @@ const RoznamchaLedgerPage = () => {
         <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
         <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
         <Button size="sm" className="h-9" onClick={() => { setPagination(p => ({ ...p, page: 1 })); load(); }} data-testid="apply-filter-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
-        <div className="ml-auto"><RecentFirstButton on={newest} onToggle={() => { setPagination(p => ({ ...p, page: 1 })); toggleNewest(); }} testId="roznamcha-ledger-recent-first" /></div>
+        <div className="ml-auto flex flex-wrap items-center gap-2"><ExportButtons onExport={f => exportLedger(f, walletId, filters).catch(() => toast.error('Download nahi hua, dobara try kijiye'))} disabled={!wallet} testId="ledger-export" /><RecentFirstButton on={newest} onToggle={() => { setPagination(p => ({ ...p, page: 1 })); toggleNewest(); }} testId="roznamcha-ledger-recent-first" /></div>
       </div>
 
       {focus && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" data-testid="ledger-focus-banner">

@@ -11,6 +11,7 @@ from fastapi import HTTPException
 from fastapi.routing import APIRoute
 
 from business_commands.context import dry_runs
+from entry_days import refused as old_day, with_days
 
 from .inner import fail, reason
 from .kit import today
@@ -42,9 +43,7 @@ def field(key, label, kind="text", required=False, lst=None, option=None, about=
     when = {"field": key, "in": [values]} or {"field": key, "not_in": [values]} (or a list of these, all must hold): the box shows
     (and counts) only then; a hidden box is never sent. lines: `columns` = the boxes of one line."""
     out = {"key": key, "label": label, "kind": kind, "required": required, "about": about, "default": default}
-    for name, value in (("list", lst), ("option", option), ("when", when), ("choices", choices), ("columns", columns), ("most", most)):
-        if value is not None:
-            out[name] = value
+    out.update({n: v for n, v in (("list", lst), ("option", option), ("when", when), ("choices", choices), ("columns", columns), ("most", most)) if v is not None})
     return out
 
 
@@ -74,7 +73,7 @@ def find(user, key):
 
 def public(form, user):
     return {"key": form["key"], "name": form["name"], "about": form["about"], "website": form["website"], "available": may(user, form),
-            "photos": {"most": 10, "module": form["module"]}, "fields": form["fields"]}
+            "photos": {"most": 10, "module": form["module"]}, "fields": with_days(user, form["path"], form["fields"])}
 
 
 def option_names(form):
@@ -163,7 +162,8 @@ async def prepare(reader, user, form, values):
     if errors:
         return None, errors, values
     try:
-        return await form["build"](reader, user, values), [], values
+        body = await form["build"](reader, user, values)   # Owner 2026-12-16: an entry day before the window is refused here too (Jaanch = Save)
+        return body, old_day(user, form["path"], body), values
     except Refuse as refused:
         return None, [str(refused)], values
 

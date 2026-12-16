@@ -1,9 +1,9 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "5.2.0",
+ "guide_version": "5.3.0",
  "server_day": "2026-12-16",
  "person": {
-  "name": "Step1 Owner",
+  "name": "WK Owner",
   "owner": true,
   "super_admin": true
  },

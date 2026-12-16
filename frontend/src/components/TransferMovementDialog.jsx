@@ -4,11 +4,12 @@ import api from '../services/managedAxios';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import { daysAgoIST, todayIST } from '../utils/istDate';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
 
 export const TransferMovementDialog = ({ transfer, returning, onClose, onSaved }) => {
-  const [date, setDate] = useState(transfer.transfer_date);
+  const [date, setDate] = useState(() => (transfer.transfer_date >= daysAgoIST(3) ? transfer.transfer_date : todayIST()));   // an old transfer: today
   const [lines, setLines] = useState(() => transfer.line_items.map((line, line_index) => ({ line_index,
     quantity: returning ? 0 : line.pending_quantity, disputed_quantity: 0 })));
   const [reason, setReason] = useState('');
@@ -36,8 +37,7 @@ export const TransferMovementDialog = ({ transfer, returning, onClose, onSaved }
         <DialogDescription data-testid="transfer-movement-reference">{transfer.transfer_no}</DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} className="space-y-5" data-testid="transfer-movement-form">
-        <div><label htmlFor="cargo-date" className="mb-2 block text-sm">Movement date</label>
-          <Input id="cargo-date" data-testid="transfer-movement-date" type="date" min={transfer.transfer_date} value={date} onChange={e => setDate(e.target.value)} required disabled={busy} /></div>
+        <div><label htmlFor="cargo-date" className="mb-2 block text-sm">Movement date</label><Input id="cargo-date" data-testid="transfer-movement-date" type="date" entry min={transfer.transfer_date} value={date} onChange={e => setDate(e.target.value)} required disabled={busy} /></div>
         {transfer.line_items.map((line, index) => line.pending_quantity > 0 && <div key={index} className="space-y-3 border-y border-slate-200 py-3">
           <p className="break-words text-sm font-medium" data-testid={`cargo-line-${index}`}>{line.item_name} · Pending {line.pending_quantity} {line.unit}</p>
           <div className="grid grid-cols-2 gap-3">

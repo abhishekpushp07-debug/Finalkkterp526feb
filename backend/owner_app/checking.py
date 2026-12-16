@@ -3,9 +3,9 @@ filters (type, site, Pending / 2nd Opinion, date, search), the same 30-second re
 Check / Flag / Reject rules (a reason for Flag and Reject, the confirm box for Check, nobody checks his own entry, a second opinion where the
 website asks for one). The detail shows the whole saved entry the website's checker window shows. Every result goes to the website's history."""
 from fastapi import HTTPException
-
 import maker_checker
 import second_opinion
+from late_entry import late_tag
 from party_banks import payee_text
 
 from .create import KEY, can
@@ -66,7 +66,7 @@ def card(row: dict, user: dict) -> dict:
             "date": first(row, DATE) or (row.get("created_at") or "")[:10], "site": row.get("site_name"), "site_id": row.get("_site_id") or row.get("site_id"),
             "party": first(row, PARTY), "amount": first(row, AMOUNT), "remarks": row.get("remarks"), "by": row.get("operator_name"), "at": row.get("created_at"),
             "status": row.get("checked_status"), "flag_reason": row.get("flag_reason"), "flagged_by": row.get("flagged_by_name"),
-            "own": user["id"] in maker_checker.makers(row), "can_decide": may_decide(user, row)}
+            "own": user["id"] in maker_checker.makers(row), "can_decide": may_decide(user, row), "late": late_tag(row)}
 
 
 def may_decide(user: dict, entry: dict) -> bool:

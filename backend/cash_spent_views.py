@@ -68,7 +68,7 @@ async def cash_spent_view(view, user, filters):
             "entry_no": entries.get(x.get("roznamcha_entry_id"), {}).get("entry_no"),
             "site": x.get("site_name") or "Unallocated", "wallet": w.get("name") if visible else "Outside custody scope",
             "wallet_type": w.get("wallet_type"), "staff": w.get("owner_name") if w.get("wallet_type") == "STAFF" else None,
-            "category": x.get("category"), "paid_to": x.get("paid_to"), "purpose": x.get("purpose"), "bill_ref": x.get("bill_ref"),
+            "category": x.get("category"), "paid_to": x.get("paid_to"), "purpose": x.get("purpose") or x.get("remarks"), "bill_ref": x.get("bill_ref"),
             "kind": "Reversal" if x.get("reverses_expense_id") else "Expense",
             "reverses": entries.get(original.get("roznamcha_entry_id"), {}).get("entry_no") if original else None,
             "reversed_on": x.get("reversal_date"), "amount": money(x["amount"]), "checked_status": x.get("checked_status") or "unchecked",

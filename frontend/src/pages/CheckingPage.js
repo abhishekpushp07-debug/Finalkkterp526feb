@@ -27,6 +27,7 @@ import { PHOTO_MODULES } from '../services/documentPipeline';
 import { DriveFilePeek } from '../components/drive/DriveFilePeek';
 import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker } from '../services/makerChecker';
 import { FirstOpinion } from '../components/checking/FirstOpinion';
+import { LateTag } from '../components/checking/LateTag';
 import { billSourceUrl } from '../components/trips/BillSourceCard';
 import { taxPeriodLabel } from '../components/tax/taxPeriod';
 import { SlipLines } from '../components/salary/SlipLines';
@@ -259,10 +260,9 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
             <div style={{ flex:1,minWidth:0 }}>
               <div style={{ display:'flex',alignItems:'center',gap:7,flexWrap:'wrap' }}>
                 <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
-                <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,
-                  background:'rgba(245,158,11,0.1)',color:'#d97706',textTransform:'uppercase' }}>
+                <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'rgba(245,158,11,0.1)',color:'#d97706',textTransform:'uppercase' }}>
                   {waiting ? '2nd Opinion' : 'Pending Verification'}
-                </span>
+                </span><LateTag entry={entry} testId="popup-late-tag" />
               </div>
               <h2 style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:'2px 0 0' }} data-testid="popup-entry-no">{entryNo}</h2>
             </div>
@@ -459,7 +459,7 @@ const EntryCardView = ({ entry, user, canCheck, onVerify }) => {
                             background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.1)',
                             color: '#d97706' }}>
                             {entry.checked_status==='flagged' ? '⚑ 2nd Opinion Needed' : 'Unchecked'}
-                          </span>
+                          </span><LateTag entry={entry} testId={`entry-late-${entry.id}`} />
                         </div>
                         <p style={{ fontSize:14,fontWeight:800,color:'#0f172a',margin:0 }}>{getEntryNo(entry)}</p>
                         {(entry.company_challan_no || entry.company_challan_nos) && <p data-testid={`entry-company-challan-${entry.id}`} style={{ fontSize:11,color:'#475569',margin:'1px 0 0',wordBreak:'break-all' }}>Company Challan No: <b>{entry.company_challan_no || entry.company_challan_nos}</b>{(entry.vehicle_no || entry.vehicle_nos) ? ` · Vehicle ${entry.vehicle_no || entry.vehicle_nos}` : ''}</p>}

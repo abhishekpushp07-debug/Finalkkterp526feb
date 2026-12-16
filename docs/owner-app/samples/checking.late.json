@@ -1,0 +1,97 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.3.0",
+ "total": 675,
+ "page": 1,
+ "limit": 100,
+ "next": 2,
+ "can_decide": true,
+ "types": [
+  {
+   "key": "challans",
+   "name": "Challan",
+   "count": 27
+  },
+  {
+   "key": "bills",
+   "name": "Bill",
+   "count": 110
+  },
+  {
+   "key": "payments",
+   "name": "Payment",
+   "count": 153
+  },
+  "... 29 more"
+ ],
+ "entries": [
+  {
+   "module": "bills",
+   "id": "21ce3555-efe1-433d-972e-982ca8af2932",
+   "type": "Bill",
+   "number": "BILL00110/2026-27",
+   "date": "2026-11-20",
+   "site": "WK Site A",
+   "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
+   "party": "TEST PB Supplier",
+   "amount": 10.0,
+   "remarks": null,
+   "by": "WK Owner",
+   "at": "2026-12-13T18:01:33.111412+00:00",
+   "status": "unchecked",
+   "flag_reason": null,
+   "flagged_by": null,
+   "own": true,
+   "can_decide": false,
+   "late": {
+    "days": 23,
+    "text": "23 din baad likhi",
+    "written_at": "2026-12-13T18:01:33.111412+00:00"
+   }
+  },
+  {
+   "module": "bills",
+   "id": "d47201f9-b75a-4b45-b4f8-61c8c9b91247",
+   "type": "Bill",
+   "number": "BILL00109/2026-27",
+   "date": "2026-11-20",
+   "site": "WK Site A",
+   "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
+   "party": "TEST PB Supplier",
+   "amount": 10.0,
+   "remarks": null,
+   "by": "WK Owner",
+   "at": "2026-12-13T18:01:33.025532+00:00",
+   "status": "unchecked",
+   "flag_reason": null,
+   "flagged_by": null,
+   "own": true,
+   "can_decide": false,
+   "late": {
+    "days": 23,
+    "text": "23 din baad likhi",
+    "written_at": "2026-12-13T18:01:33.025532+00:00"
+   }
+  },
+  {
+   "module": "pc_entries",
+   "id": "ff5e49d5-c36a-4edd-825c-b4f10892979f",
+   "type": "PC",
+   "number": "PCR00220/2026-27",
+   "date": "2026-12-13",
+   "site": "OFFICE",
+   "site_id": "79fa5aac-684c-4e17-8ede-cd0a0629ecde",
+   "party": "TEST owner-app Officer B",
+   "amount": -100.0,
+   "remarks": "Reverse of PC00217/2026-27: TEST_iter263 cleanup",
+   "by": "WK Owner",
+   "at": "2026-12-13T17:22:47.510149+00:00",
+   "status": "unchecked",
+   "flag_reason": null,
+   "flagged_by": null,
+   "own": true,
+   "can_decide": false,
+   "late": null
+  }
+ ]
+}

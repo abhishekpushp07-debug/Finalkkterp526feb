@@ -35,6 +35,7 @@ from supplier_settlement import PaymentAllocation, resolve_allocations, guard_al
 from material_movements import validate_stages
 from access_control.service import _none
 from challan_numbers import BillChallanRef, prepare_challan, prepare_bill_refs, attach_bill_refs, search_filter
+from late_entry import mark_late
 
 
 async def _empty():
@@ -1180,7 +1181,7 @@ PENDING_LIGHT_KEYS = frozenset((
     "receipt_no", "advance_no", "reference_no", "ra_bill_no", "cheque_no", "supplier_invoice_no", "company_challan_no", "vehicle_no",
     "company_challan_nos", "system_challan_nos", "vehicle_nos", "grand_total", "total_amount", "amount", "net_amount", "bill_date", "challan_date",
     "payment_date", "payment_kind", "tds_amount", "source", "agreement_id", "agreement_model", "_date", "expense_date", "receipt_date", "advance_date", "salary_date",
-    "staff_name", "month", "net_salary"))
+    "late_days", "written_at", "staff_name", "month", "net_salary"))
 
 
 def _light_entry(e):
@@ -1215,12 +1216,11 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
     if module: modules_to_check = [module] if module in modules_to_check else []
     if include_legacy: modules_to_check = []
 
-    import asyncio as _asyncio
     # The Step-4 entry types are read while the older modules below are read; both are joined exactly as before.
-    (entries, labels, capped), (extra, legacy_total) = await _asyncio.gather(
+    (entries, labels, capped), (extra, legacy_total) = await asyncio.gather(
         _pending_module_entries(user, company_id, modules_to_check, (search or "").strip(), newest),
         checking_types.pending(user, [module] if module else None, include_legacy))
-    entries.extend(extra)
+    entries = mark_late(entries + extra)   # Owner 2026-12-16 Phase 2: "2 din baad likhi"
     entries.sort(key=lambda x: x.get("created_at") or "", reverse=True)
     counts = {}
     for e in entries:

@@ -1,0 +1,25 @@
+{
+ "values": {
+  "challan_date": "2026-12-10",
+  "site_id": "3015d68c-bc67-494b-92a5-a0541a1fcf35",
+  "party_id": "effa4e18-685c-44e6-97c0-aaf7b0ea38a3",
+  "company_challan_no": "SAMPLE-01",
+  "line_items": [
+   {
+    "item_id": "78252ccd-d321-421a-8701-8d05a8c12ca8",
+    "unit": "bag",
+    "quantity": 1,
+    "rate": 10
+   }
+  ]
+ },
+ "answer": {
+  "pipeline": "owner-app/v1",
+  "guide_version": "5.3.0",
+  "ok": false,
+  "errors": [
+   "Sirf aaj aur pichhle 3 din (13–16 Dec) ki entry ho sakti hai. Isse purani entry Owner kar sakte hain."
+  ],
+  "preview": []
+ }
+}

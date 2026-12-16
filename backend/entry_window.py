@@ -39,7 +39,7 @@ ENTRY_DATES = {
     ("POST", "/api/inventory/consumptions/{consumption_id}/return"): ("return_date",), ("POST", "/api/inventory/adjustment"): ("adjustment_date",),
     ("POST", "/api/inventory/transfer"): ("transfer_date",), ("PUT", "/api/inventory/transactions/{transaction_id}"): ("txn_date",),
     ("POST", "/api/site-transfers"): ("transfer_date",), ("PUT", "/api/site-transfers/{transfer_id}"): ("transfer_date",),
-    ("POST", "/api/site-transfers/{transfer_id}/return"): ("receipt_date",),
+    ("POST", "/api/site-transfers/{transfer_id}/receive"): ("receipt_date",), ("POST", "/api/site-transfers/{transfer_id}/return"): ("receipt_date",),
     ("POST", "/api/stock-count/sessions"): ("count_date",), ("PUT", "/api/stock-count/sessions/{session_id}"): ("count_date",),
     ("POST", "/api/staff-advances"): ("advance_date",), ("POST", "/api/staff-advances/{advance_id}/settle"): ("settlement_date",),
     ("POST", "/api/loans-v2/{loan_id}/disbursements"): ("date",), ("POST", "/api/loans-v2/{loan_id}/payments"): ("date",),

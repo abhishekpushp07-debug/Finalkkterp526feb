@@ -1,0 +1,65 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.3.0",
+ "key": "challan",
+ "name": "Supplier Challan",
+ "about": "Supplier se aaya maal (stock me aata hai).",
+ "website": "/challans/new",
+ "available": true,
+ "photos": {
+  "most": 10,
+  "module": "challans"
+ },
+ "fields": [
+  {
+   "key": "challan_date",
+   "label": "Challan date",
+   "kind": "date",
+   "required": true,
+   "about": "",
+   "default": "today",
+   "days": {
+    "today": "2026-12-16",
+    "earliest": "2026-12-13",
+    "days": 3,
+    "unlimited": false,
+    "chips": [
+     {
+      "label": "Aaj",
+      "day": "2026-12-16"
+     },
+     {
+      "label": "Kal",
+      "day": "2026-12-15"
+     },
+     {
+      "label": "Parson",
+      "day": "2026-12-14"
+     },
+     "... 1 more"
+    ],
+    "hint": "Yeh entry {n} din purani tareekh par jayegi",
+    "outside": "Sirf aaj aur pichhle 3 din (13–16 Dec) ki entry ho sakti hai. Isse purani entry Owner kar sakte hain."
+   }
+  },
+  {
+   "key": "site_id",
+   "label": "Site",
+   "kind": "list",
+   "required": true,
+   "about": "",
+   "default": null,
+   "list": "sites"
+  },
+  {
+   "key": "party_id",
+   "label": "Supplier",
+   "kind": "list",
+   "required": true,
+   "about": "parties list, filter type = supplier",
+   "default": null,
+   "list": "parties"
+  },
+  "... 14 more"
+ ]
+}

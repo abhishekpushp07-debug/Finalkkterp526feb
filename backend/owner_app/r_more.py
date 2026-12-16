@@ -11,8 +11,7 @@ from .views import c, count, money, table
 M = "money2"
 SITES = F("sites", "Sites", "multi", "sites", "Khaali = har site.")
 DATES = [F("date_from", "From", "date", about="Khaali = website ka apna shuru."), F("date_to", "To", "date", about="Khaali = aaj.")]
-right = r_family.right
-ids = r_family.ids
+right, ids = r_family.right, r_family.ids
 
 
 def note_if_empty(rows, text="Is filter me kuch nahi."):
@@ -178,12 +177,13 @@ async def wallet_ledger(ask):
     data = await ask.reader.get(f"/api/roznamcha/ledger/{ask['wallet']}", {"page": number, "limit": limit, "date_from": ask["date_from"], "date_to": ask["date_to"],
                                                                            "newest_first": "true" if ask["newest"] else None})
     s, hidden = data["summary"], data.get("balance_hidden")
-    rows = [{"date": e.get("entry_date"), "entry_no": e.get("entry_no"), "what": kit.human(e.get("sub_type") or e.get("entry_type")), "narration": e.get("narration"),
+    rows = [{"date": e.get("entry_date"), "entry_no": e.get("entry_no"), "what": kit.human(e.get("sub_type") or e.get("entry_type")),
+             "name": e.get("payee"), "narration": e.get("remarks") or e.get("narration"),   # guide 5.3: the app writes the name over the narration
              "credit": e["amount"] if e.get("entry_type") == "CREDIT" else None, "debit": e["amount"] if e.get("entry_type") == "DEBIT" else None,
              "balance": None if hidden else e.get("running_balance"), "checking": STATUS.get(e.get("checked_status"), e.get("checked_status") or ""),
              **({"_note": "Reverse hui entry"} if e.get("reversed") else {})} for e in data["entries"]]
-    cols = kit.cols(("date", "Date", "date"), ("entry_no", "Entry no."), ("what", "Kya"), ("narration", "Narration"), ("credit", "Aaya (credit)", M),
-                    ("debit", "Gaya (debit)", M), *([] if hidden else [("balance", "Balance", M)]), ("checking", "Checking"))
+    cols = kit.cols(("date", "Date", "date"), ("entry_no", "Entry no."), ("what", "Kya"), {**b.col("name", "Kisko / kisse"), "above": "narration"},
+                    ("narration", "Narration"), ("credit", "Aaya (credit)", M), ("debit", "Gaya (debit)", M), *([] if hidden else [("balance", "Balance", M)]), ("checking", "Checking"))
     block = b.table(f"Entries ({data['total']})", cols, rows)
     block["name"], block["page"] = "entries", {"offset": (number - 1) * limit, "limit": limit, "total": data["total"], "more": number < data["pages"], "search": ""}
     tiles = [b.tile("Opening", s.get("opening_balance"), M), b.tile("Aaya (credit)", s.get("total_credit"), M, "green"), b.tile("Gaya (debit)", s.get("total_debit"), M, "rose"),

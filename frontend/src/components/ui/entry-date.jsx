@@ -1,31 +1,15 @@
 // Owner 2026-12-16 ("72 ghante"): an entry's day box. Only today and the 3 days before open (the Owner / Super Admin: any day), with one-tap
 // Aaj · Kal · Parson · 3 din pehle and a quiet line under a back-dated day. The server checks the same rule at save (backend/entry_window.py).
 // Used through <Input type="date" entry ... />: same value / onChange as a plain date box, so a form changes by one word.
-import React, { useEffect, useRef, useState } from 'react';
-import axios from '../../services/managedAxios';
+import React, { useRef } from 'react';
 import { todayIST } from '../../utils/istDate';
+import { useEntryWindow } from './entry-window';
 
 const CHIPS = [['Aaj', 0], ['Kal', 1], ['Parson', 2], ['3 din pehle', 3]];
 const DAY_MS = 86400000;
-let known = null;
 
 export const shiftDay = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * DAY_MS).toISOString().slice(0, 10);
 const daysBack = (today, day) => Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / DAY_MS);
-
-// kept per sign-in: another person on the same browser asks again (an Owner never gets a staff member's window)
-const mine = () => (known && known.token === localStorage.getItem('token') && known.today === todayIST() ? known : null);
-
-export function useEntryWindow() {
-  const [win, setWin] = useState(mine);
-  useEffect(() => {
-    if (mine()) return undefined;
-    let live = true;
-    const token = localStorage.getItem('token');
-    axios.get('/api/auth/entry-window').then(r => { known = { ...r.data, token }; if (live) setWin(known); }).catch(() => {});
-    return () => { live = false; };
-  }, []);
-  return win;
-}
 
 function Chips({ today, value, pick, testId }) {
   return (

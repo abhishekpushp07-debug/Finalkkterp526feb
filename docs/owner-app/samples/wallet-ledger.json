@@ -1,0 +1,177 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.3.0",
+ "report": {
+  "id": "wallet-ledger",
+  "name": "Wallet ledger",
+  "group": "outstanding",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "wallet",
+    "label": "Wallet",
+    "value": "e564d7fc-0fb3-4c86-bcc2-7d1b76e7d019",
+    "text": "WK Staff Wallet"
+   }
+  ],
+  "period": null,
+  "choices": {}
+ },
+ "levels": [
+  "Entry"
+ ],
+ "key": "wallet-ledger",
+ "title": "Wallet ledger · WK Staff Wallet",
+ "tagline": "Wallet ka har aaya-gaya, running balance ke saath (website jaisa).",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Opening",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Aaya (credit)",
+     "value": 20302.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Gaya (debit)",
+     "value": 5551.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Kharcha",
+     "value": 5031.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Closing balance",
+     "value": 14751.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Entries (140)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "entry_no",
+     "label": "Entry no.",
+     "kind": "text"
+    },
+    {
+     "key": "what",
+     "label": "Kya",
+     "kind": "text"
+    },
+    {
+     "key": "name",
+     "label": "Kisko / kisse",
+     "kind": "text",
+     "above": "narration"
+    },
+    {
+     "key": "narration",
+     "label": "Narration",
+     "kind": "text"
+    },
+    {
+     "key": "credit",
+     "label": "Aaya (credit)",
+     "kind": "money2"
+    },
+    {
+     "key": "debit",
+     "label": "Gaya (debit)",
+     "kind": "money2"
+    },
+    {
+     "key": "balance",
+     "label": "Balance",
+     "kind": "money2"
+    },
+    {
+     "key": "checking",
+     "label": "Checking",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-11-02",
+     "entry_no": "RZ00001/2026-27",
+     "what": "OFFICE TO STAFF",
+     "name": "WK Factory Cash",
+     "narration": "Received from WK Factory Cash",
+     "credit": 20000.0,
+     "debit": null,
+     "balance": 20000.0,
+     "checking": "Unchecked"
+    },
+    {
+     "date": "2026-11-05",
+     "entry_no": "RZ00003/2026-27",
+     "what": "EXPENSE",
+     "name": "WK Supplier",
+     "narration": "old sup",
+     "credit": null,
+     "debit": 3000.0,
+     "balance": 17000.0,
+     "checking": "Checked"
+    },
+    {
+     "date": "2026-11-05",
+     "entry_no": "RZ00004/2026-27",
+     "what": "EXPENSE",
+     "name": "WK Subcon",
+     "narration": "old sub",
+     "credit": null,
+     "debit": 2000.0,
+     "balance": 15000.0,
+     "checking": "Checked"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "entries",
+   "page": {
+    "offset": 0,
+    "limit": 3,
+    "total": 140,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.3.0 — Tareekh ki khidki, Wallet naam, Checking tag (16 Dec 2026)
+
+- Create: entry-din box par `days` (aaj + pichhle 3 din, India time; Owner / Super Admin koi bhi din), chips Aaj / Kal / Parson / 3 din pehle, `hint`, `outside`.
+- Jaanch bhi ab khidki se pehle ka din mana karti hai (Save jaisi line), "sirf checks" switch me bhi.
+- Wallet ledger: column `name` par `above: narration` = ek khaane me naam upar, narration neeche; narration me likhne wale ke apne remarks.
+- Checking card: `late` ("2 din baad likhi" + likhne ka samay). Book ab `guide-5/DHARM-GUIDE-5.3.pdf`. Poora: `16-CHANGES-5.3.md`.
+
 ## 5.2.0 — Naye 25 reports phone par (16 Dec 2026)
 
 - Catalog me ab 75 reports (pehli 50 + Naye 25), levels aur `dikhao` ke saath. Naya: `naye` = Home ka khaana "Naye reports" — upar Important (8), phir 6 group.
