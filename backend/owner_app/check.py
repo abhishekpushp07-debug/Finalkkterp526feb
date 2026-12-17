@@ -117,8 +117,13 @@ async def every(reader: Reader, user: dict, reports: tuple = first50.FIRST_50, t
         for task in tasks:
             task.cancel()
         raise
-    # R-BUG-318: a report with nothing to compare is listed apart; it neither fails the whole check nor counts as an OK
+    return summary(list(rows))
+
+
+def summary(rows: list) -> dict:
+    """R-BUG-318: a report with nothing to compare is listed apart (neither fails the whole nor counts as an OK); R-BUG-579: made again from
+    the rows a kept answer still shows."""
     done = [r for r in rows if not r.get("nothing_to_pick") and (not r.get("nothing_to_compare") or r.get("error"))]
-    return {"ok": bool(done) and all(r["ok"] for r in done), "reports": list(rows), "nothing_to_check": not rows,   # 5.1: none of the 50 is in this person's rights
+    return {"ok": bool(done) and all(r["ok"] for r in done), "reports": rows, "nothing_to_check": not rows,   # 5.1: none of the 50 is in this person's rights
             "nothing_to_compare": [r["report"]["id"] for r in rows if r.get("nothing_to_compare") and not r.get("error")],
             "nothing_to_pick": [r["report"]["id"] for r in rows if r.get("nothing_to_pick")]}

@@ -1,22 +1,17 @@
 """5.4 (App Agent: "Check everything aur Export background me"): a long Check everything (all 75 phone reports and their forms) or a big
 Excel / PDF runs on the server after the phone's request has returned; the phone asks how far it is and takes the answer or file when done.
-One job per person per kind (check / excel / pdf): a start while the same work still runs gives that job back (R-BUG-548); otherwise it replaces
-the person's last one, so answers and files never pile up. GET /jobs/latest/{kind} finds it again after the app was closed (R-BUG-555).
+One job per person per kind (check / excel / pdf): a start while the same work still runs gives that job back (R-BUG-548), other work still
+running is refused (R-BUG-580); otherwise it replaces the person's last one, so answers and files never pile up. GET /jobs/latest/{kind} finds it again after the app was closed (R-BUG-555).
 Nothing touches the company's books: a job row lives in its own collection (owner_app_jobs), readable only by the person who started it."""
 import asyncio
-import uuid
 from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime, timedelta
 
 from bson import Binary
 from fastapi import HTTPException
 
-from deps import raw_db
-
 from . import check, file_reach, files, first50, registry
+from .job_slot import JOBS, active, claim, slot, stamp
 
-JOBS = raw_db.owner_app_jobs
-STALE = timedelta(minutes=3)   # a job not heard from for this long stopped with its server: the phone starts it again
 BEAT = 20                      # seconds between "still working" marks
 MOST_BYTES = 15_000_000        # a file larger than this is not kept (the phone is asked to narrow the dates)
 GATE = asyncio.Semaphore(2)    # at most two background jobs at a time on one server; the rest wait their turn (status "queued")
@@ -25,35 +20,8 @@ RUNNING: set = set()           # keeps each running job alive until it ends
 HIDE = {"_id": 0, "file.bytes": 0}
 
 
-def stamp() -> str:
-    return datetime.now(UTC).isoformat()
-
-
-def slot(user: dict, kind: str) -> dict:
-    return {"company_id": user["company_id"], "user_id": user["id"], "kind": kind}
-
-
 async def note(job_id: str, **fields: object) -> None:
     await JOBS.update_one({"id": job_id}, {"$set": {**fields, "seen_at": stamp()}})
-
-
-def active(doc: dict | None) -> bool:
-    return bool(doc) and doc["status"] in ("queued", "running") and datetime.fromisoformat(doc["seen_at"]) >= datetime.now(UTC) - STALE
-
-
-async def running_same(user: dict, kind: str, what: dict) -> str | None:
-    """R-BUG-548: the same work already queued / running for this person: its id (a second tap never throws the first away)."""
-    doc = await JOBS.find_one({**slot(user, kind), "what": what}, {"_id": 0, "id": 1, "status": 1, "seen_at": 1})
-    return doc["id"] if active(doc) else None
-
-
-async def begin(user: dict, kind: str, what: dict) -> str:
-    """A fresh row for this person and kind, replacing the last one (finished, stopped or other work); an old task writes to an id that is gone."""
-    job_id = str(uuid.uuid4())
-    await JOBS.create_index([("company_id", 1), ("user_id", 1), ("kind", 1)], unique=True)
-    await JOBS.replace_one(slot(user, kind), {**slot(user, kind), "id": job_id, "what": what, "reach": await file_reach.of(user), "status": "queued", "done": 0, "total": 0, "result": None,
-                                              "file": None, "error": None, "started_at": stamp(), "finished_at": None, "seen_at": stamp()}, upsert=True)
-    return job_id
 
 
 async def beat(job_id: str) -> None:
@@ -82,9 +50,9 @@ def launch(job_id: str, company_id: str, work: Callable[[], Awaitable[dict]]) ->
 
 async def start_check(reader: object, user: dict) -> str:
     """Check everything: the 75 (first 50 + Naye 25) and their forms that this person may open; `done` / `total` = reports checked."""
-    if job_id := await running_same(user, "check", {"reports": "phone"}):
+    job_id, fresh = await claim(user, "check", {"reports": "phone"})
+    if not fresh:
         return job_id
-    job_id = await begin(user, "check", {"reports": "phone"})
     wanted = (*first50.PHONE, *(v for k in first50.PHONE for v in first50.DIKHAO.get(k, ())))
     await note(job_id, total=sum(1 for r in wanted if (s := registry.REPORTS.get(r)) and s.get("read") and registry.allowed(user, s)))
     count = [0]
@@ -93,23 +61,26 @@ async def start_check(reader: object, user: dict) -> str:
         count[0] += 1
         asyncio.ensure_future(JOBS.update_one({"id": job_id}, {"$max": {"done": count[0]}, "$set": {"seen_at": stamp()}}))
 
-    async def work() -> dict:
-        return {"result": await check.every(reader, user, first50.PHONE, tick)}
+    async def work() -> dict:   # R-BUG-573: the finished row says every report checked, whatever the counter writes still in flight
+        result = await check.every(reader, user, first50.PHONE, tick)
+        return {"result": result, "done": len(result["reports"])}
     launch(job_id, user["company_id"], work)
     return job_id
 
 
 async def start_file(reader: object, user: dict, report_id: str, fmt: str, query: dict) -> str:
     """One report's Excel / PDF with the filters on screen (files.py: every row, its tiles and footers)."""
-    if job_id := await running_same(user, fmt, {"report": report_id, "query": query}):
+    job_id, fresh = await claim(user, fmt, {"report": report_id, "query": query})
+    if not fresh:
         return job_id
-    job_id = await begin(user, fmt, {"report": report_id, "query": query})
 
     async def work() -> dict:
         content, media, name = await files.make(reader, user, report_id, fmt, query)
         if len(content) > MOST_BYTES:
             raise HTTPException(409, "File bahut badi ban rahi hai. Tareekh ya site chhoti karke dobara banaiye.")
-        return {"file": {"bytes": Binary(content), "media": media, "name": name, "size": len(content)}}
+        queued = (await JOBS.find_one({"id": job_id}, {"_id": 0, "reach": 1}) or {}).get("reach")
+        return {"file": {"bytes": Binary(content), "media": media, "name": name, "size": len(content)},
+                "reach": file_reach.widest(queued, await file_reach.live(reader)) if queued else None}   # R-BUG-594
     launch(job_id, user["company_id"], work)
     return job_id
 
@@ -121,8 +92,8 @@ def may_open(user: dict, report_id: str) -> bool:
 
 def rights_now(user: dict, doc: dict) -> dict:
     """R-BUG-567: a kept answer or file shows only what this person may open today (rights taken away since: not shown)."""
-    if doc["kind"] == "check" and doc.get("result"):
-        doc["result"]["reports"] = [r for r in doc["result"].get("reports") or [] if may_open(user, r["report"]["id"])]
+    if doc["kind"] == "check" and doc.get("result"):   # R-BUG-579: the whole answer is made again from the rows still shown
+        doc["result"] = check.summary([r for r in doc["result"].get("reports") or [] if may_open(user, r["report"]["id"])])
     elif doc["kind"] != "check" and not (may_open(user, doc["what"]["report"]) and (user.get("is_owner") or user.get("is_super_admin")
                                                                                     or files.RIGHT in user.get("permission_keys", []))):
         raise HTTPException(403, "Is report ya uski Excel / PDF ka haq ab aapke paas nahi hai.")

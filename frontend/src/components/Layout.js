@@ -14,8 +14,7 @@ import { OwnerAlertBanner } from './alerts/OwnerAlertBanner';
 import { AlertSlot } from './alerts/AlertSlot';
 import { NavSearch } from './nav/NavSearch';
 import { LayoutDashboard, FileText, Receipt, CreditCard, Wallet, CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X, Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck, Shield, ClipboardList, Copy, Warehouse, IndianRupee, BadgeIndianRupee, Table2, Power, Timer, PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole, Globe2, Truck, Forklift, PencilRuler, ScrollText, UserX } from 'lucide-react';
-import { signOutAll, NOT_EVERYWHERE } from '../services/signOut';
-import { toast } from 'sonner';
+import { signOutHere } from '../services/signOut';
 import { Button } from '../components/ui/button';
 import {
   DropdownMenu,
@@ -59,7 +58,7 @@ const Layout = () => {
   // Employee working time: counted for everyone except the owner (owner rule 2026-11-20).
   useActivityTracker(Boolean(user) && !user.is_owner && !user.is_ceo);
 
-  const handleLogout = async () => { if (!(await signOutAll())) toast.error(NOT_EVERYWHERE, { duration: 12000 }); logout(); navigate('/login'); };   // every session of this person
+  const handleLogout = () => signOutHere(logout, navigate);   // every session of this person
 
   const menuItems = [
     { 

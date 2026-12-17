@@ -32,14 +32,20 @@ async def row(user: dict, kind: str, what: dict, status: str = "running", minute
 
 @pytest.mark.asyncio(loop_scope="module")
 async def test_same_work_is_given_back_and_found_again() -> None:
+    import asyncio
     first = await row(OWNER, "check", {"reports": "phone"})
-    assert await jobs.running_same(OWNER, "check", {"reports": "phone"}) == first   # a second tap keeps the running check
+    assert await jobs.claim(OWNER, "check", {"reports": "phone"}) == (first, False)   # a second tap keeps the running check
     assert (await jobs.latest(OWNER, "check"))["id"] == first
     await row(OWNER, "check", {"reports": "phone"}, minutes=5)   # stopped with its server: a new start is allowed
-    assert await jobs.running_same(OWNER, "check", {"reports": "phone"}) is None
     assert (await jobs.latest(OWNER, "check"))["status"] == "failed"
-    await row(OWNER, "excel", {"report": REPORT, "query": {"month": "2026-11"}})
-    assert await jobs.running_same(OWNER, "excel", {"report": REPORT, "query": {"month": "2026-12"}}) is None   # other filters = other work
+    assert (await jobs.claim(OWNER, "check", {"reports": "phone"}))[1] is True
+    running = await row(OWNER, "excel", {"report": REPORT, "query": {"month": "2026-11"}})
+    with pytest.raises(HTTPException) as busy:   # R-BUG-580: other filters while one runs: refused, the running one stays
+        await jobs.claim(OWNER, "excel", {"report": REPORT, "query": {"month": "2026-12"}})
+    assert busy.value.status_code == 409 and (await jobs.latest(OWNER, "excel"))["id"] == running
+    await row(OWNER, "pdf", {"report": REPORT, "query": {}}, status="done")
+    both = await asyncio.gather(*(jobs.claim(OWNER, "pdf", {"report": REPORT, "query": {"x": 1}}) for _ in range(5)))   # R-BUG-548: five taps at once
+    assert len({job_id for job_id, _ in both}) == 1 and sum(fresh for _, fresh in both) == 1
     with pytest.raises(HTTPException) as nope:
         await jobs.latest(OWNER, "zip")
     assert nope.value.status_code == 404
@@ -50,7 +56,8 @@ async def test_a_kept_answer_follows_todays_rights() -> None:
     assert registry.allowed(OWNER, registry.REPORTS[REPORT]) and not registry.allowed(STAFF, registry.REPORTS[REPORT])
     result = {"ok": True, "reports": [{"report": {"id": REPORT}, "ok": True}]}
     await row(STAFF, "check", {"reports": "phone"}, status="done", result=result)
-    assert (await jobs.latest(STAFF, "check"))["result"]["reports"] == []   # the right was taken away: that report is not shown
+    kept = (await jobs.latest(STAFF, "check"))["result"]   # the right was taken away: that report is not shown, and the whole is made again (R-BUG-579)
+    assert kept["reports"] == [] and kept["ok"] is False and kept["nothing_to_check"] is True
     await row(OWNER, "check", {"reports": "phone"}, status="done", result=result)
     assert len((await jobs.latest(OWNER, "check"))["result"]["reports"]) == 1
     file_id = await row(STAFF, "pdf", {"report": REPORT, "query": {}}, status="done", file={"bytes": b"x", "media": "application/pdf", "name": "a"})

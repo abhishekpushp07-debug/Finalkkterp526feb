@@ -53,7 +53,7 @@ def line(e):
     remarks = e.get("remarks") or ""
     return {"type": e.get("_label") or LABELS.get(e.get("_module"), e.get("_module")), "status": "2nd Opinion Needed" if e.get("checked_status") == "flagged" else "Unchecked", "ref": ref(e),
             "challan": f"{extra}{' · Vehicle ' + str(vehicle) if vehicle else ''}" if extra else "", "party": e.get("party_name") or "", "site": e.get("site_name") or "",
-            "by": e.get("operator_name") or "", "date": (e.get("created_at") or "")[:10] or None, "amount": amount(e), "tds": tds_text(e),
+            "by": e.get("operator_name") or "", "date": dated(e) or None, "amount": amount(e), "tds": tds_text(e),
             "note": (first_text(e) + e["flag_reason"]) if e.get("flag_reason") and e.get("checked_status") == "flagged" else e.get("flag_reason") or (f"{remarks[:60]}{'…' if len(remarks) > 60 else ''}" if remarks else "")}
 
 
@@ -81,14 +81,16 @@ async def checking(ask):
     await ask.say("sites", "All Sites", own=sites)
     if legacy:
         ask.words.append({"key": "legacy", "label": "Purani: check nahi hui", "value": True, "text": "Haan"})
+    if ask["late"]:
+        ask.words.append({"key": "late", "label": "Sirf late", "value": True, "text": "Haan"})
     view = ask["view"]
-    rows = sorted(listed, key=lambda e: e.get("created_at") or "")   # the oldest waiting entry first
-    rows = [e for e in rows if e.get("checked_status") == ("flagged" if view == "flagged" else "unchecked")]
-    rows = [e for e in rows if (not ask["sites"] or (e.get("_site_id") or e.get("site_id")) in ask["sites"]) and (not word or found(e, word.lower()))
-            and (not ask["date_from"] or dated(e) >= ask["date_from"]) and (not ask["date_to"] or dated(e) <= ask["date_to"])]
+    narrowed = [e for e in sorted(listed, key=lambda e: e.get("created_at") or "") if (not ask["sites"] or (e.get("_site_id") or e.get("site_id")) in ask["sites"])
+                and (not word or found(e, word.lower())) and (not ask["date_from"] or dated(e) >= ask["date_from"]) and (not ask["date_to"] or dated(e) <= ask["date_to"])
+                and (not ask["late"] or int(e.get("late_days") or 0) > 0)]   # the oldest waiting entry first; R-BUG-545: late only
+    rows = [e for e in narrowed if e.get("checked_status") == ("flagged" if view == "flagged" else "unchecked")]
     shown, page = ask.rows([line(e) for e in rows])
     carry = {k: v for k, v in ask.carry().items() if k not in ("view", "module", "q")}
-    pending, flagged = sum(1 for e in entries if e.get("checked_status") == "unchecked"), sum(1 for e in entries if e.get("checked_status") == "flagged")
+    pending, flagged = sum(1 for e in narrowed if e.get("checked_status") == "unchecked"), sum(1 for e in narrowed if e.get("checked_status") == "flagged")   # R-BUG-499
     table = b.table(f"{len(rows)} entries · sabse purani pehle", cols(("type", "Type"), ("status", "Status"), ("ref", "Ref no"), ("challan", "Company Challan No"), ("party", "Party"),
                                                                     ("site", "Site"), ("by", "By"), ("date", "Date", "date"), ("amount", "Amount", W), ("tds", "TDS"),
                                                                     ("note", "2nd Opinion reason / remarks")), shown)
@@ -117,11 +119,12 @@ REPORTS = [
                    web="aapki sites + jin sites ki entry waiting hai"),
                  F("q", "Search ref no, party...", "text", about="Ref no, challan / vehicle no, party, site, remarks, 2nd Opinion reason."), F("date_from", "From", "date"), F("date_to", "To", "date"),
                  F("legacy", "Purani: check nahi hui", "flag", about="Purani entries jo checking ka niyam aane se pehle ki hain."),
+                 F("late", "Sirf late", "flag", about="Sirf wo entries jo apne din ke baad likhi gayi (har line par 'X din baad likhi'). All Pending / 2nd Opinion ginti bhi isi filter ki."),
                  F("offset", "Rows to skip", "number", hidden=True), F("limit", "Rows per page (50)", "number", default=50.0, hidden=True)],
      "levels": ["Company (ginti)", "Module", "Entry (list)"],
      "meaning": "Kitni entries check hona baaki hain: kul ginti, 'All Pending' (unchecked) aur '2nd Opinion' (flagged) alag, type-wise ginti, aur list — sabse purani pehle.",
      "intent": "Checking ka bojh dekhna: kya atka hai, kab se, kis site aur kis type ka.",
-     "understand": "'All Pending' me sirf unchecked; pehla Reject ya Flag hui entries sirf '2nd Opinion' me (doosra checker faisla karta hai). Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. "
+     "understand": "'All Pending' me sirf unchecked; pehla Reject ya Flag hui entries sirf '2nd Opinion' me (doosra checker faisla karta hai). Site / search / tareekh / late filter lagao to All Pending aur 2nd Opinion ki ginti bhi usi filter ki (website jaisi); Date = entry ka apna din. Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. "
                    "List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.",
      "errors": "Kuch na ho to 'No unchecked entries pending verification.' / 'No entries need 2nd opinion right now.' Report check: Unchecked ki ginti, All Pending, 2nd Opinion aur type-wise ginti = website."},
 ]

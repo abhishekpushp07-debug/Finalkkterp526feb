@@ -1609,3 +1609,12 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 ## 2026-12-18 — Fuller Samples (user ask)
 - tools/naye_samples.py: tiles / facts no longer cut at 8 (R-BUG-598); totals kept. tools/guide5/samples.py: every tile, every fact, each table's whole Total line by column label; cursor report (loan-interest) marked "sirf is page ke lines ka"; no 8-block cap.
 - Verified: all 25 samples' tile counts and table-total presence = live ST7301 API; book re-rendered (238 PDF pages, samples on 8 pages, 130 Total lines); check_g5_guide BAD 0.
+
+## 2026-12-18 — Phase 2 + Phase 3 (plan /app/plan/plan.md)
+- Company closing: company_closing.py (lock row carries closes_at + close_ask + close_set_at; day written before the ask; reconcile at sign-in / phone open / CA link / Account page / when a session meets a due day) — 559, 575, 591, 595. account_close.py now uses it; ask() pre-checks open ask; cancel clears only its own day. account_staff: audit once via `logged` claim (592); waiting() clears decided marks and lists only waiting (599); id indexes (596).
+- Jobs: owner_app/job_slot.py claim() atomic slot (548), other work running → 409 (580), id index (581); check done = len(reports) (573); kept check answer summary rebuilt from shown rows via check.summary (579); file reach = widest(start, end via /api/auth/me) (594); file_reach reads wallet_access fresh.
+- Sign-out: signOut.js 8s timeout, only r.ok counts (576/588); signOutHere for Layout + CEO (578); manifest key for CEO button updated.
+- Android page shows guide version (583) via GET /api/owner-app-links stamp.
+- Hindi in every server PDF: backend/pdf_hindi.py installed in server.py (Canvas draw*String + Paragraph init, only Hindi lines; English byte-identical; salary slip verified).
+- Phase 3: Checking late filter + filtered counts (website checkingFilters.js + phone r_checking `late` flag), entry day shown (496); entry-window midnight timer + visibilitychange (525); entry-date keeps own day or window only (540); wallet ledger remarks for P2 cash receipts + cash loan drawdowns (544). 477 verified fixed; ₹120 by design; 465/440 no id-less lines in preview.
+- Not done by decision: 597 (reach over-strict, safe), 582 (Create menu in /version: waits for mobile entry forms), browser-made jsPDF exports Hindi (jsPDF cannot shape).

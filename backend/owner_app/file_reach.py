@@ -7,11 +7,30 @@ AGAIN = " Nayi file banaiye (ab jo haq hai usi ke hisaab se banegi)."
 
 
 async def of(user: dict) -> dict:
-    from wallet_access import grant
+    """Read fresh (not the request's wallet memo): a background job reads it again when its work ends."""
+    from deps import raw_db
     boss = bool(user.get("is_owner") or user.get("is_super_admin"))
-    sites, wallets = user.get("assigned_site_ids") or [], None if boss else await grant(user)
+    row = {} if boss else await raw_db.wallet_access.find_one({"company_id": user["company_id"], "user_id": user["id"]}, {"_id": 0}) or {}
+    use = set(row.get("wallet_ids") or [])
+    sites, wallets = user.get("assigned_site_ids") or [], None if boss else {"use": use, "balance": use & set(row.get("balance_wallet_ids") or [])}
     return {"boss": boss, "keys": sorted(set(user.get("permission_keys") or [])), "sites": None if boss or user.get("is_admin") or not sites else sorted(set(sites)),
             "wallets": None if wallets is None else {k: sorted(v) for k, v in wallets.items()}}
+
+
+async def live(reader: object) -> dict:
+    """R-BUG-594: the reach as it is when the work ends (the person's rights read again, as the report's own reads did)."""
+    me = await reader.get("/api/auth/me")
+    return await of({**me["user"], "company_id": me["company"]["id"]})
+
+
+def join(a: list | None, b: list | None) -> list | None:
+    return None if a is None or b is None else sorted(set(a) | set(b))
+
+
+def widest(a: dict, b: dict) -> dict:
+    """The wider of the reach at the start and at the end of the work: a right that was there for either stays needed for the file."""
+    wallets = None if a["wallets"] is None or b["wallets"] is None else {k: join(a["wallets"][k], b["wallets"][k]) for k in ("use", "balance")}
+    return {"boss": a["boss"] or b["boss"], "keys": join(a["keys"], b["keys"]), "sites": join(a["sites"], b["sites"]), "wallets": wallets}
 
 
 def fewer(then: dict | None, now: dict | None) -> bool:

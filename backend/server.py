@@ -8,7 +8,9 @@ from starlette.responses import JSONResponse
 from datetime import datetime, timezone
 import os, time, logging, asyncio
 import fast_json
+import pdf_hindi
 fast_json.install()
+pdf_hindi.install()   # Hindi words in every PDF (only lines with Hindi letters are touched)
 
 perf_logger = logging.getLogger("perf")
 perf_logger.setLevel(logging.INFO)
@@ -20,9 +22,7 @@ if not perf_logger.handlers:
 # STEP 9E: Boot timestamp for uptime metric
 _BOOT_TS = time.time()
 
-from deps import (
-    db, client, get_current_user, SERVICE_ROLE
-)
+from deps import db, client, get_current_user, SERVICE_ROLE
 
 # Create the main app
 app = FastAPI(title="Site Pe API")

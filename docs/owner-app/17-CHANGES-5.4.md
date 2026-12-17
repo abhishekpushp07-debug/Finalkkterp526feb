@@ -91,3 +91,21 @@ Card ke number nahi badle; sirf report me batana ki woh number kahan se bana.
 - Account band: staff ki maang ka ek hi faisla — Owner ne manzoori shuru kar di to staff ka "wapas lo" `409` ("Owner aapki maang manzoor kar chuke hain"); staff ne pehle wapas li to Owner ka approve / decline `404`. Beech me ruki manzoori Owner ki agli list par poori hoti hai (phone link aur PIN bhi band).
 - Owner ka company band: wapas lene ke baad koi purana kaam band ka din wapas nahi la sakta; band ka din lock row tak na pahuncha ho to company ke agle sign-in / phone open par pahunch jaata hai.
 - Band account ko Users screen ka koi saath-saath chala kaam dobara chalu nahi kar sakta (`409`).
+
+## 10. 5.4.2 badlav, Phase 2 (sign out, background kaam, Hindi har PDF me, company band)
+
+- `POST /jobs/files/{report}/{fmt}`: isi format ki doosri file (doosre filter) abhi ban rahi ho to **`409`** ("Aapki ek Excel abhi ban rahi hai…"); chalti file kabhi nahi mitti. Wahi kaam dobara = wahi job (ek saath 5 tap par bhi ek hi job).
+- Check everything: khatam hone par `done` = `total` hamesha; haq badle to `result.ok`, `nothing_to_compare`, `nothing_to_pick` bhi bachi hui reports se dobara bante hain.
+- Bani file ka haq: kaam ke shuru aur khatam dono waqt ka haq yaad rehta hai; dono me se jo bada tha usme se kuch hata to file `403`.
+- Website **Logout / Sab jagah se sign out**: sirf server ki "haan" par hi "sab jagah" maana jaata hai (purane token ka 401 nahi); 8 second me jawab na aaye to bhi yeh browser sign out ho jaata hai aur chetavni dikhti hai. CEO Logout par bhi wahi chetavni.
+- Server ki **har PDF** (ledger, statement, salary slip, books, reports): Hindi naam / narration jude hue sahi akshar me. Sirf Hindi wali line badalti hai; English PDF byte-for-byte wahi. (Browser me banne wali kuch Excel/PDF downloads abhi purane tareeke se.)
+- Owner ka company band karna: lock row par band ka din + us maang ka id; har beech me ruka kaam (band karna, wapas lena, dobara maangna) sign-in, phone open, Account page, ya band ke din pahunchne par khud theek ho jaata hai. Wapas li hui maang kabhi company band nahi karti.
+- Settings → Android app: "Download guide" ke saath guide version dikhta hai.
+
+## 11. 5.4.2 badlav, Phase 3 (Checking aur purane khule hisaab)
+
+- `GET /reports/checking`: naya filter **`late`** (flag) = sirf wo entries jo apne din ke baad likhi gayi. Site / search / tareekh / late filter lagao to **All Pending** aur **2nd Opinion** tiles ki ginti bhi usi filter ki (website ke tabs jaisi). Upar "Unchecked" headline kul ginti hi rehti hai. Har line ki `date` ab entry ka apna din (pehle banne ka din).
+- Website Checking: "Sirf late (N)" button; tabs ki ginti filter ke hisaab se; upar "· N filter me"; list me entry ka apna din.
+- Entry ki tareekh: India ki aadhi raat par turant naya "Aaj" (pehle 60 second tak purana din); purani entry badalte waqt sirf uska apna din ya pichhle 3 din (beech ke din nahi).
+- Wallet ledger: P2 cash receipt aur cash loan drawdown ki line par ab bharne wale ki apni remarks (pehle bani hui line jaise "P2 collection …").
+- Jaanch ke baad band: Daily Kharch ki Payment category pehli save par nahi khoti (code me theek); Opening TDS ka ₹120 = 3 × ₹40 Opening-TDS jama (sahi hisaab); naam badle item ki purani khareed item id se judi rehti hai (preview me har stock line par item id hai).

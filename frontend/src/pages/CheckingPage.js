@@ -28,6 +28,7 @@ import { DriveFilePeek } from '../components/drive/DriveFilePeek';
 import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker } from '../services/makerChecker';
 import { FirstOpinion } from '../components/checking/FirstOpinion';
 import { LateTag } from '../components/checking/LateTag';
+import { entryDay, inTab, isLate, narrow } from '../components/checking/checkingFilters';
 import { billSourceUrl } from '../components/trips/BillSourceCard';
 import { taxPeriodLabel } from '../components/tax/taxPeriod';
 import { SlipLines } from '../components/salary/SlipLines';
@@ -467,7 +468,7 @@ const EntryCardView = ({ entry, user, canCheck, onVerify }) => {
                           {entry.party_name && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><User style={{ width:10,height:10 }} />{entry.party_name}</span>}
                           {entry.site_name  && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><MapPin style={{ width:10,height:10 }} />{entry.site_name}</span>}
                           {entry.operator_name && <span style={{ fontSize:11,color:'#94a3b8',display:'flex',alignItems:'center',gap:3 }}><Building2 style={{ width:10,height:10 }} />By: {entry.operator_name}</span>}
-                          <span style={{ fontSize:11,color:'#94a3b8' }}>{formatDate(entry.created_at)}</span>
+                          <span style={{ fontSize:11,color:'#94a3b8' }} data-testid={`entry-day-${entry.id}`}>{formatDate(entryDay(entry))}</span>
                         </div>
                         {/* 1st opinion — prominent in 2nd Opinion view */}
                         {entry.checked_status==='flagged' && <FirstOpinion entry={entry} testId={`entry-first-opinion-${entry.id}`} />}
@@ -569,6 +570,7 @@ const CheckingPage = () => {
   const [loadTick,        setLoadTick]         = useState(0);
   const [dateFrom,        setDateFrom]         = useState('');
   const [dateTo,          setDateTo]           = useState('');
+  const [lateOnly,        setLateOnly]         = useState(false);
   const [showAdvanced,    setShowAdvanced]     = useState(false);
   const [activeEntry,     setActiveEntry]      = useState(null);
   const [viewMode,        setViewMode]         = useState(() => new URLSearchParams(window.location.search).get('view') === 'flagged' ? 'flagged' : 'all'); // 'all' | 'flagged' (owner banner opens 2nd Opinion)
@@ -615,33 +617,14 @@ const CheckingPage = () => {
   const listSites = useDeferredValue(siteFilter);
   const listQuery = useDeferredValue(searchQuery);
 
-  const filteredEntries = useMemo(() => {
-    let r = ordered;
-    // View mode filter — strict separation
-    if (listView === 'flagged') r = r.filter(e => e.checked_status === 'flagged');
-    else r = r.filter(e => e.checked_status === 'unchecked'); // All Pending = strictly unchecked only
-    // Other filters
-    if (listSites.length) r = r.filter(e => listSites.includes(e._site_id || e.site_id));
-    if (listQuery) {
-      const q = listQuery.toLowerCase();
-      r = r.filter(e =>
-        (e._ref||e.bill_no||e.challan_no||e.payment_no||e.expense_no||'').toLowerCase().includes(q) ||
-        [e.company_challan_no, e.vehicle_no, e.company_challan_nos, e.system_challan_nos, e.vehicle_nos,
-         e.reference_no, e.receipt_no, e.ra_bill_no, e.cheque_no, e.supplier_invoice_no, e.advance_no].some(v => String(v||'').toLowerCase().includes(q)) ||
-        (e.party_name||'').toLowerCase().includes(q) ||
-        (e.site_name||'').toLowerCase().includes(q) ||
-        (e.remarks||'').toLowerCase().includes(q) ||
-        (e.flag_reason||'').toLowerCase().includes(q)
-      );
-    }
-    const entryDay = e => (e.bill_date||e.challan_date||e.payment_date||e._date||e.advance_date||e.expense_date||e.receipt_date||e.salary_date||e.created_at||'').slice(0, 10);   // R-BUG-480
-    if (dateFrom) r = r.filter(e => entryDay(e) >= dateFrom);
-    if (dateTo)   r = r.filter(e => entryDay(e) <= dateTo);
-    return r;
-  }, [ordered, listSites, listQuery, dateFrom, dateTo, listView]);
+  const base = useMemo(() => narrow(ordered, { sites: listSites, query: listQuery, from: dateFrom, to: dateTo }), [ordered, listSites, listQuery, dateFrom, dateTo]);
+  const narrowed = useMemo(() => (lateOnly ? base.filter(isLate) : base), [base, lateOnly]);   // R-BUG-545
+  const filteredEntries = useMemo(() => narrowed.filter(inTab(listView)), [narrowed, listView]);
+  const filtersOn = Boolean(siteFilter.length || searchQuery || dateFrom || dateTo || lateOnly);   // R-BUG-499: the counts follow the filters
+  const lateCount = base.filter(e => isLate(e) && inTab(viewMode)(e)).length;
 
   // The first 50 of the filtered list; any change of tab, module or filter starts again at 50.
-  const moreKey = [viewMode, moduleFilter, showLegacy, siteFilter.join(','), searchQuery, dateFrom, dateTo].join('|');
+  const moreKey = [viewMode, moduleFilter, showLegacy, siteFilter.join(','), searchQuery, dateFrom, dateTo, lateOnly].join('|');
   if (more.key !== moreKey) setMore({ key: moreKey, count: PAGE_SIZE });
   const shownCount = more.key === moreKey ? more.count : PAGE_SIZE;
   const listCount = useDeferredValue(shownCount);
@@ -692,6 +675,7 @@ const CheckingPage = () => {
               <span style={{ fontSize:18,fontWeight:900,color:'#0f172a' }} data-testid="pending-count">{entries.length + notShown}</span>
               <span style={{ fontSize:11,color:'#94a3b8',fontWeight:600 }}>Unchecked</span>
               {notShown > 0 && <span style={{ fontSize:11,color:'#94a3b8',fontWeight:600 }} data-testid="pending-count-shown">· {entries.length} on screen</span>}
+              {filtersOn && <span style={{ fontSize:11,color:'#be123c',fontWeight:700 }} data-testid="pending-count-filtered">· {narrowed.filter(inTab('all')).length} filter me</span>}
             </div>
           </div>
         </FloatCard>
@@ -711,10 +695,10 @@ const CheckingPage = () => {
         <div style={{ display:'flex', gap:0, background:'#fff', borderRadius:14, border:'1px solid #e2e8f0', overflow:'hidden', boxShadow:'0 2px 8px rgba(0,0,0,0.04)' }}>
           {[
             { key:'all',     label:'All Pending',
-              count: entries.filter(e => e.checked_status === 'unchecked').length,
+              count: narrowed.filter(inTab('all')).length,
               color:'#e11d48', bg:'#fff1f2' },
             { key:'flagged', label:'2nd Opinion',
-              count: entries.filter(e => e.checked_status === 'flagged').length,
+              count: narrowed.filter(inTab('flagged')).length,
               color:'#d97706', bg:'#fffbeb', icon: Flag },
           ].map(tab => {
             const active = viewMode === tab.key;
@@ -768,6 +752,7 @@ const CheckingPage = () => {
             <Button variant={newestFirst ? 'default' : 'outline'} style={{ height:36 }} onClick={() => setNewestFirst(v => !v)} data-testid="checking-order-toggle">
               <ArrowUpDown style={{ width:14,height:14,marginRight:4 }} />{newestFirst ? 'Purani pehle' : 'Nayi pehle'}
             </Button>
+            <Button variant={lateOnly ? 'default' : 'outline'} style={{ height:36 }} onClick={() => setLateOnly(v => !v)} data-testid="filter-late-only">Sirf late ({lateCount})</Button>
             {(legacyTotal > 0 || showLegacy) && (
               <Button variant={showLegacy ? 'default' : 'outline'} style={{ height:36 }} onClick={() => setShowLegacy(v => !v)} data-testid="filter-legacy">
                 Purani: check nahi hui ({legacyTotal})
@@ -778,7 +763,7 @@ const CheckingPage = () => {
             <div style={{ display:'flex',flexWrap:'wrap',gap:12,marginTop:12,paddingTop:12,borderTop:'1px solid #f1f5f9' }}>
               <div><p style={{ fontSize:10,color:'#94a3b8',margin:'0 0 3px',fontWeight:700 }}>From</p><Input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{ height:36,width:140 }} /></div>
               <div><p style={{ fontSize:10,color:'#94a3b8',margin:'0 0 3px',fontWeight:700 }}>To</p><Input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{ height:36,width:140 }} /></div>
-              <Button variant="ghost" style={{ alignSelf:'flex-end',height:36 }} onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); }}>Clear</Button>
+              <Button variant="ghost" style={{ alignSelf:'flex-end',height:36 }} onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setLateOnly(false); }}>Clear</Button>
             </div>
           )}
         </div>

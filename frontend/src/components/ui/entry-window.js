@@ -8,10 +8,19 @@ let known = null;
 // kept per sign-in: another person on the same browser asks again (an Owner never gets a staff member's window)
 const mine = () => (known && known.token === localStorage.getItem('token') && known.today === todayIST() ? known : null);
 
-// a form left open past midnight (India time) asks again, so "Aaj" is the new day
+// India midnight (UTC+5:30) comes in this many ms (a little after, so the new day is surely there)
+const toMidnight = () => 86400000 - ((Date.now() + 19800000) % 86400000) + 500;
+
+// a form left open past midnight (India time) asks again, so "Aaj" is the new day: at midnight itself (R-BUG-525), every minute,
+// and when the tab comes back (a sleeping tab's timers wait)
 function useIndiaDay() {
   const [day, setDay] = useState(todayIST);
-  useEffect(() => { const timer = setInterval(() => setDay(todayIST()), 60000); return () => clearInterval(timer); }, []);
+  useEffect(() => {
+    const tick = () => setDay(todayIST());
+    const timer = setInterval(tick, 60000), midnight = setTimeout(tick, toMidnight());
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(timer); clearTimeout(midnight); document.removeEventListener('visibilitychange', tick); };
+  }, [day]);
   return day;
 }
 

@@ -1,7 +1,7 @@
 // Owner 2026-12-16 ("72 ghante"): an entry's day box. Only today and the 3 days before open (the Owner / Super Admin: any day), with one-tap
 // Aaj · Kal · Parson · 3 din pehle and a quiet line under a back-dated day. The server checks the same rule at save (backend/entry_window.py).
 // Used through <Input type="date" entry ... />: same value / onChange as a plain date box, so a form changes by one word.
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { todayIST } from '../../utils/istDate';
 import { useEntryWindow } from './entry-window';
 
@@ -50,12 +50,15 @@ export function EntryDate({ value, onChange, disabled, readOnly, inputRef, min, 
   const earliest = win ? win.earliest : shiftDay(today, 3);
   const testId = props['data-testid'] || 'entry-date';
   const kept = useKeptDay(value, earliest);
-  const floor = [kept || earliest, min].filter(Boolean).sort().pop();
+  const [tried, setTried] = useState('');
+  const floor = [kept ? null : earliest, min].filter(Boolean).sort().pop();   // an older entry's own day must stay valid in the box
+  // R-BUG-540: an edit of an older entry keeps its own day or takes one inside the window, never a day in between
+  const change = e => { const day = (e.target.value || '').slice(0, 10); const ok = !kept || !day || day >= earliest || day === kept; setTried(ok ? '' : day); if (ok) onChange?.(e); };
   const open = !disabled && !readOnly;
   return (
     <span className="block">
-      <input {...props} type="date" ref={inputRef} min={floor} value={value} onChange={onChange} disabled={disabled} readOnly={readOnly} />
-      {open && <Chips today={today} value={value} pick={day => onChange?.({ target: { value: day } })} testId={testId} />}
-      {open && <Note value={value} today={today} earliest={earliest} kept={kept} testId={testId} />}
+      <input {...props} type="date" ref={inputRef} min={floor} value={value} onChange={change} disabled={disabled} readOnly={readOnly} />
+      {open && <Chips today={today} value={value} pick={day => change({ target: { value: day } })} testId={testId} />}
+      {open && <Note value={tried || value} today={today} earliest={earliest} kept={kept} testId={testId} />}
     </span>);
 }

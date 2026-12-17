@@ -11,7 +11,7 @@ from owner_app import first50, jobs  # noqa: E402
 JOB = {"id": "8c1f…", "kind": "check", "status": "running", "done": 41, "total": 109, "error": None, "result": None, "file": None,
        "started_at": "2026-12-17T05:10:02+00:00", "finished_at": None, "seen_at": "2026-12-17T05:10:31+00:00"}
 STEPS = [("POST /jobs/check", "Check everything shuru (75 + unke दिखाओ roop, jo is vyakti ke haq me hain)"),
-         ("POST /jobs/files/{report}/{excel|pdf}?filters", "Ek report ki Excel / PDF shuru (wahi filters jo screen par)"),
+         ("POST /jobs/files/{report}/{excel|pdf}?filters", "Ek report ki Excel / PDF shuru (wahi filters jo screen par). Doosri Excel / PDF abhi ban rahi ho to 409: uske baad"),
          ("GET /jobs/{id}", "Haal: status queued / running / done / failed, done / total, error; check ka poora jawab `result` me"),
          ("GET /jobs/{id}/file", "Bani hui file (bytes) — share box se bhejo, phone par mat rakho. 5.4.2: 403 = banne ke baad haq / site kam hue, wajah dikhao, nayi file banao"),
          ("GET /jobs/latest/{check|excel|pdf}", "5.4.1: aakhri kaam (app dobara khule to); wahi kaam dobara shuru = wahi job")]

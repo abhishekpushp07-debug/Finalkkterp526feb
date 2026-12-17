@@ -12,14 +12,14 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
-from account_close import ceo_current, closing_kept, company_closed, session_current
+from account_close import ceo_current, session_current
+from company_closing import closing_due, closing_kept
 from deps import raw_db
 
 BLANK = 451   # the blank answer: no words, the screen turns white (the app shows only Darshan)
 SIZES = {"lock": 6, "open": 10}
 ROUNDS = 200_000
-TRIES, FIRST_WAIT_MINUTES, LONGEST_WAIT_MINUTES = 5, 15, 24 * 60
-CLASHES_A_DAY, KEEP_EVENTS = 3, 50
+TRIES, FIRST_WAIT_MINUTES, LONGEST_WAIT_MINUTES, CLASHES_A_DAY, KEEP_EVENTS = 5, 15, 24 * 60, 3, 50
 box, guard = raw_db.company_emergency, raw_db.security_code_guard
 
 
@@ -77,7 +77,7 @@ async def session_gate(payload, context, row=UNREAD):
         row = await box.find_one({"_id": cid}, {"_id": 0, "locked": 1, "epoch": 1, "closes_at": 1}) if cid else None
     if row and row.get("locked"):
         raise blank()
-    company_closed(row)   # Owner 2026-12-17: the Owner asked the company to close and its day has come
+    await closing_due(cid, row)   # Owner 2026-12-17: the Owner asked the company to close and its day has come (checked against the ask)
     if row and int(payload.get("ce") or 0) != int(row.get("epoch") or 0):
         raise HTTPException(401, "Please sign in again.")
     if payload.get("oal"):

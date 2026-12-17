@@ -27,6 +27,7 @@ export default function AndroidAppPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [guideError, setGuideError] = useState('');
+  const [guide, setGuide] = useState('');   // R-BUG-583: the guide version the download carries
   const [busy, setBusy] = useState('');
   const [personId, setPersonId] = useState('');
   const [shown, setShown] = useState(null);
@@ -35,7 +36,7 @@ export default function AndroidAppPage() {
   const load = useCallback(async () => {
     if (!owner) return;
     setBusy(b => b || 'load'); setError('');
-    try { setData((await api.get('/api/owner-app-links')).data); }
+    try { const got = (await api.get('/api/owner-app-links')).data; setData(got); setGuide(got.guide_version || ''); }
     catch (e) { setError(apiWords(e, 'Phones could not be loaded.')); } finally { setBusy(b => (b === 'load' ? '' : b)); }
   }, [owner]);
   useEffect(() => { load(); }, [load]);
@@ -99,7 +100,7 @@ export default function AndroidAppPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={downloadGuide} disabled={!!busy} data-testid="android-app-guide-download">
-            {busy === 'guide' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}Download guide (.zip)
+            {busy === 'guide' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}Download guide{guide && <span className="ml-1 font-mono text-xs text-slate-500" data-testid="android-app-guide-version">v{guide}</span>} (.zip)
           </Button>
           <Button variant="outline" onClick={load} disabled={!!busy} data-testid="android-app-refresh"><RefreshCw className={`mr-2 h-4 w-4 ${busy === 'load' ? 'animate-spin' : ''}`} />Refresh</Button>
         </div>

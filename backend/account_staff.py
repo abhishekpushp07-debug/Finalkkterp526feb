@@ -49,18 +49,21 @@ async def close_person(cid: str, uid: str, by: str) -> str:
 async def finish(row: dict, owner: dict) -> None:
     """The approval after the ask was taken: the account closes, then the ask is marked approved (a stop between is finished the next time)."""
     before = await close_person(row["company_id"], row["user_id"], row.get("decided_by") or owner["id"])
+    if await asks.find_one_and_update({"id": row["id"], "logged": {"$ne": True}}, {"$set": {"logged": True}}):   # R-BUG-592: logged once, before the ask closes
+        await create_audit_log(row["company_id"], "account_close", row["id"], "approve", owner["id"], owner.get("name", ""),
+                               before_data={"ask": row["status"], "account": before},
+                               after_data={"event": f"{row['user_name']} ka account band kiya (maang manzoor)", "ask": "approved", "account": "closed"})
     await asks.update_one({"id": row["id"]}, {"$set": {"status": "approved"}, "$unset": {"open": ""}})
-    await create_audit_log(row["company_id"], "account_close", row["id"], "approve", owner["id"], owner.get("name", ""),
-                           before_data={"ask": row["status"], "account": before},
-                           after_data={"event": f"{row['user_name']} ka account band kiya (maang manzoor)", "ask": "approved", "account": "closed"})
 
 
 async def waiting(user: dict) -> dict:
     """The staff asks waiting for this Owner, oldest first; an approval that stopped half way is finished first (R-BUG-558)."""
     cid = owner_only(user)["company_id"]
-    for row in await asks.find({"company_id": cid, "kind": "staff", "open": True, "status": "approving"}, {"_id": 0}).to_list(50):
+    mark = {"company_id": cid, "kind": "staff", "open": True}
+    await asks.update_many({**mark, "status": {"$in": ["cancelled", "declined", "approved"]}}, {"$unset": {"open": ""}})   # R-BUG-599: decided, mark stayed
+    for row in await asks.find({**mark, "status": "approving"}, {"_id": 0}).to_list(50):
         await finish(row, user)
-    return {"asks": await asks.find({"company_id": cid, "kind": "staff", "open": True}, HIDE).sort("asked_at", 1).to_list(200)}
+    return {"asks": await asks.find({**mark, "status": "waiting"}, HIDE).sort("asked_at", 1).to_list(200)}
 
 
 async def decide(user: dict, ask_id: str, approve: bool, pin: str) -> dict:

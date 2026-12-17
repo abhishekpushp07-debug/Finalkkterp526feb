@@ -9138,12 +9138,12 @@
     "line": 66,
     "code": "onClick={() => setMobileOpen(false)}"
   },
-  "components/CeoLayout.js:Sidebar:button:473c6b05bf51": {
+  "components/CeoLayout.js:Sidebar:button:394d6d7b7d02": {
     "action": "local",
     "file": "components/CeoLayout.js",
     "owner": "Sidebar",
     "line": 100,
-    "code": "onClick={() => { logout(); navigate('/login'); }}"
+    "code": "onClick={() => signOutHere(logout, navigate)}"
   },
   "components/CeoLayout.js:CeoLayout:div:943fa196eff1": {
     "action": "local",
@@ -17340,12 +17340,18 @@
     "line": 711,
     "code": "onChange={e => setSearchText(e.target.value)}"
   },
-  "pages/CheckingPage.js:CheckingPage:Button:e60426cca4e0": {
+  "pages/CheckingPage.js:CheckingPage:Button:63d968bde06c": {
     "action": "local",
     "file": "pages/CheckingPage.js",
     "owner": "CheckingPage",
     "line": 728,
-    "code": "onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); }}"
+    "code": "onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setLateOnly(false); }}"
+  },
+  "pages/CheckingPage.js:CheckingPage:Button:4d389e94bf0b": {
+    "action": "local",
+    "file": "pages/CheckingPage.js",
+    "owner": "CheckingPage",
+    "code": "onClick={() => setLateOnly(v => !v)}"
   },
   "pages/AndroidAppPage.jsx:AndroidAppPage:JaanchSwitch:0447b86adf65": {
     "action": "explicit",

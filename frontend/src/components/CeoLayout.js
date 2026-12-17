@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { signOutAll } from '../services/signOut';
+import { signOutHere } from '../services/signOut';
 import { LayoutDashboard, Building2, Bell, LogOut, Shield, Menu, Megaphone, MessageSquare, BarChart3 } from 'lucide-react';
 
 /* ── CEO Design Tokens ────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ const CeoLayout = () => {
             <p style={{ fontSize:9,color:C.textMuted,margin:0 }}>Platform Admin</p>
           </div>
         </div>
-        <button onClick={() => signOutAll().finally(() => { logout(); navigate('/login'); })}
+        <button onClick={() => signOutHere(logout, navigate)}
           style={{ width:'100%',display:'flex',alignItems:'center',gap:6,padding:'7px 10px',borderRadius:7,
             border:`1px solid ${C.border}`,background:'transparent',
             fontSize:11,fontWeight:600,color:C.textMuted,cursor:'pointer',transition:'all 0.12s' }}

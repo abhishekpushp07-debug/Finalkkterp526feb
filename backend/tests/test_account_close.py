@@ -118,7 +118,8 @@ async def test_company_closes_30_days_after_the_owner_asks() -> None:
         await raw_db.company_emergency.update_one({"_id": cid}, {"$unset": {"closes_at": ""}})   # R-BUG-559: the lock-row write was lost
         assert (await c.get("/api/account/close", headers=o)).json()["company"]["closes_at"]   # the next look puts it back
         past = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
-        await raw_db.company_emergency.update_one({"_id": cid}, {"$set": {"closes_at": past}})   # the 30th day has come
+        await raw_db.company_emergency.update_one({"_id": cid}, {"$set": {"closes_at": past}})   # the 30th day has come (row and ask agree)
+        await raw_db.account_closures.update_one({"company_id": cid, "kind": "company", "open": True}, {"$set": {"closes_at": past}})
         for h in (o, s):
             r = await c.get("/api/auth/me", headers=h)
             assert r.status_code == 403 and "band ho chuki" in r.json()["detail"], r.text
@@ -135,7 +136,7 @@ async def test_company_closes_30_days_after_the_owner_asks() -> None:
 
 @pytest.mark.asyncio(loop_scope="module")
 async def test_one_winner_and_no_stale_closing_day() -> None:
-    import account_close
+    import company_closing
     import emergency_lock
     from account_staff import NOT_CLOSED, stays_closed
     cid, code, owner, staff, _ = await company()
@@ -146,9 +147,10 @@ async def test_one_winner_and_no_stale_closing_day() -> None:
         assert (await c.post(f"/api/account/close/requests/{ask['id']}/approve", headers=o, json={"pin": PIN})).status_code == 404
         assert (await c.get("/api/auth/me", headers=s)).status_code == 200
         got = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "company_code": code})).json()["ask"]
-        stale = await raw_db.account_closures.find_one({"id": got["id"]}, {"_id": 0})   # a look that read the ask just before the take-back
+        assert (await raw_db.company_emergency.find_one({"_id": cid}))["close_ask"] == got["id"]   # the day carries its ask
         assert (await c.post("/api/account/close/cancel", headers=o)).json()["company"]["closes_at"] is None
-        await account_close.settle(stale)   # R-BUG-575: its late write does not bring the day back
+        await company_closing.set_day(cid, {**got, "closes_at": got["closes_at"]})   # R-BUG-575: a stale recovery wrote the withdrawn day back
+        await emergency_lock.refuse_if_locked(cid)   # the next sign-in puts it right
         assert not (await raw_db.company_emergency.find_one({"_id": cid}) or {}).get("closes_at")
         again = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "company_code": code})).json()["ask"]
         await raw_db.company_emergency.update_one({"_id": cid}, {"$unset": {"closes_at": ""}})   # R-BUG-559: the lock-row write was lost
@@ -159,3 +161,26 @@ async def test_one_winner_and_no_stale_closing_day() -> None:
     with pytest.raises(Exception) as kept:
         stays_closed(await raw_db.users.update_one({"id": staff, "company_id": cid, **NOT_CLOSED}, {"$set": {"status": "approved"}}))
     assert kept.value.status_code == 409 and (await raw_db.users.find_one({"id": staff}))["status"] == "closed"
+
+
+@pytest.mark.asyncio(loop_scope="module")
+async def test_a_take_back_that_stopped_half_way_never_locks_anyone_out() -> None:
+    import company_closing
+    cid, code, owner, staff, _ = await company()
+    o, s = head(cid, owner), head(cid, staff)
+    past = "2020-01-01T00:00:00+00:00"
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t", timeout=120) as c:
+        a = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "company_code": code})).json()["ask"]
+        await raw_db.account_closures.update_one({"id": a["id"]}, {"$set": {"status": "cancelling", "closes_at": past}})   # R-BUG-591: stopped before the day was cleared
+        await raw_db.company_emergency.update_one({"_id": cid}, {"$set": {"closes_at": past}})   # ... and the day has come
+        assert (await c.get("/api/auth/me", headers=s)).status_code == 200   # the session meets the day, the ask says taken back: open
+        assert not (await raw_db.company_emergency.find_one({"_id": cid})).get("closes_at")
+        b = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "company_code": code})).json()["ask"]
+        await company_closing.clear_day(cid, a["id"])   # R-BUG-595: a late clear for the old ask leaves the new day alone
+        assert (await raw_db.company_emergency.find_one({"_id": cid}))["close_ask"] == b["id"]
+        await raw_db.account_closures.update_one({"id": b["id"]}, {"$set": {"closes_at": past}})
+        await raw_db.company_emergency.update_one({"_id": cid}, {"$set": {"closes_at": past}})
+        assert (await c.get("/api/auth/me", headers=s)).status_code == 403   # a real closing day: every session stops
+        await raw_db.account_closures.update_one({"id": b["id"]}, {"$set": {"status": "cancelling"}})   # clean up: taken back
+        await company_closing.reconcile(cid)
+        assert (await raw_db.account_closures.find_one({"id": b["id"]}))["status"] == "cancelled"

@@ -50,7 +50,7 @@ def stamp():
 
 @router.get("/owner-app-links")
 async def linked_phones(user: dict = Depends(get_current_user)):
-    return await phone.overview(user)
+    return {**stamp(), **await phone.overview(user)}   # R-BUG-583: Settings -> Android app shows the guide version
 
 
 @router.post("/owner-app-links")

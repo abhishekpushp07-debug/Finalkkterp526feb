@@ -1,8 +1,8 @@
 """Owner 2026-12-17 (Play Store): closing an account, and signing out everywhere. Nothing is deleted: entries, books and history stay.
 Staff: asks with own PIN -> the Owner approves with the Owner's PIN -> the account is closed (no sign-in; every session and linked phone stops).
 Owner: asks with own PIN + company code -> the whole company closes CLOSE_DAYS days later (sign-in and every session refused); the Owner can
-take it back till then. No timer runs: the closing day sits on the company's lock row, which every signed-in request already reads.
-Each change goes in steps that can be done again (R-BUG-558 / 559): a half-done step is finished by the next look (`settle`) or the next tap.
+take it back till then. No timer runs: the closing day sits on the company's lock row, which every signed-in request already reads
+(company_closing.py: the day first, then the ask; `reconcile` puts right any step that stopped half way).
 The staff side (the Owner's approval, a closed account staying closed) is account_staff.py."""
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -10,23 +10,12 @@ from datetime import UTC, datetime, timedelta
 from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
+from company_closing import asks, box, clear_day, now, reconcile, set_day
 from deps import create_audit_log, raw_db
 
 CLOSE_DAYS = 30
-asks, box = raw_db.account_closures, raw_db.company_emergency
 HIDE = {"_id": 0, "open": 0}
 made = []
-
-
-def now() -> str:
-    return datetime.now(UTC).isoformat()
-
-
-def company_closed(row: dict | None) -> None:
-    """The company's closing day has come (row = its lock row): no sign-in, no session."""
-    if row and row.get("closes_at") and row["closes_at"] <= now():
-        raise HTTPException(403, f"Yeh company {row['closes_at'][:10]} ko band ho chuki hai (Owner ne band karne ko kaha tha). "
-                                 "Hisaab surakshit hai; dobara kholne ke liye SitePe se baat karein.")
 
 
 async def company_card(company_id: str) -> dict:
@@ -65,37 +54,21 @@ async def indexes() -> None:
     if not made:
         await asks.create_index([("company_id", 1), ("user_id", 1)], unique=True, partialFilterExpression={"open": True}, name="one_open_close_ask")
         await asks.create_index([("company_id", 1), ("kind", 1), ("open", 1), ("asked_at", 1)], name="close_asks_waiting")   # R-BUG-568
+        await asks.create_index("id", name="close_ask_id")   # R-BUG-596
         made.append(True)
 
 
 async def settle(own: dict | None) -> None:
-    """Finishes a step that stopped half way: a decided ask is closed; a company's closing ask has its day on the lock row; a take-back clears it."""
-    if own and own["status"] in ("cancelled", "declined", "approved"):   # decided, but its "open" mark stayed
+    """A decided ask whose "open" mark stayed is closed (the company's day is company_closing.reconcile)."""
+    if own and own["status"] in ("cancelled", "declined", "approved"):
         await asks.update_one({"id": own["id"]}, {"$unset": {"open": ""}})
-    if not own or own["kind"] != "company":
-        return
-    if own["status"] == "closing":
-        await box.update_one({"_id": own["company_id"]}, {"$set": {"closes_at": own["closes_at"]}}, upsert=True)
-        if not await asks.find_one({"id": own["id"], "status": "closing"}, {"_id": 1}):   # R-BUG-575: taken back meanwhile, so its day goes again
-            await box.update_one({"_id": own["company_id"], "closes_at": own["closes_at"]}, {"$unset": {"closes_at": ""}})
-    elif own["status"] == "cancelling":
-        await box.update_one({"_id": own["company_id"], "closes_at": own["closes_at"]}, {"$unset": {"closes_at": ""}})
-        await asks.update_one({"id": own["id"], "open": True}, {"$set": {"status": "cancelled"}, "$unset": {"open": ""}})
-
-
-async def closing_kept(cid: str | None, row: dict | None) -> None:
-    """Sign-in, phone link / open, CA link (R-BUG-559): an Owner's closing ask whose day never reached the lock row gets it now; then the day is checked."""
-    if cid and not (row or {}).get("closes_at"):
-        own = await asks.find_one({"company_id": cid, "kind": "company", "open": True, "status": {"$in": ["closing", "cancelling"]}}, {"_id": 0})
-        await settle(own)
-        row = await box.find_one({"_id": cid}, {"_id": 0, "closes_at": 1}) if own else row
-    company_closed(row)
 
 
 async def mine(user: dict) -> dict:
     """This person's open ask (if any), and the company with its closing day."""
     query = {"company_id": user["company_id"], "user_id": user["id"], "open": True}
     await settle(await asks.find_one(query, {"_id": 0}))
+    await reconcile(user["company_id"])
     own = await asks.find_one(query, HIDE)
     return {"ask": own, "owner": bool(user.get("is_owner")), "close_days": CLOSE_DAYS, "company": await company_card(user["company_id"])}
 
@@ -108,15 +81,20 @@ async def ask(user: dict, pin: str, reason: str, via: str, code: str = "") -> di
     cid, owner = user["company_id"], bool(user.get("is_owner"))
     if owner and (code or "").strip().upper() != (await company_card(cid))["code"].upper():
         raise HTTPException(400, "Company code galat hai. Pakka karne ke liye apni company ka code likhiye.")
+    if await asks.find_one({"company_id": cid, "user_id": user["id"], "open": True}, {"_id": 1}):   # asking again keeps the one open ask
+        return await mine(user)
     closes = (datetime.now(UTC) + timedelta(days=CLOSE_DAYS)).isoformat() if owner else None
     row = {"id": str(uuid.uuid4()), "company_id": cid, "user_id": user["id"], "user_name": user.get("name", ""), "kind": "company" if owner else "staff",
            "status": "closing" if owner else "waiting", "reason": " ".join((reason or "").split())[:300], "asked_at": now(), "asked_via": via,
            "closes_at": closes, "open": True}
+    if owner:
+        await set_day(cid, row)   # R-BUG-559: the day first, so no ask is ever without it
     try:
         await asks.insert_one(dict(row))
-    except DuplicateKeyError:
+    except DuplicateKeyError:   # a second tap at the same moment: its day goes, the first ask stands
+        if owner:
+            await clear_day(cid, row["id"])
         return await mine(user)
-    await settle(row)   # the Owner's: the closing day on the lock row
     event = f"Company band karne ko kaha: {closes[:10]} ko band hogi" if owner else "Account band karne ki maang (Owner ki manzoori ke liye)"
     await create_audit_log(cid, "account_close", row["id"], "ask", user["id"], user.get("name", ""), before_data={"status": None},
                            after_data={"event": event, "via": via, "status": row["status"], "closes_at": closes})
@@ -134,8 +112,9 @@ async def cancel(user: dict) -> dict:
         raise HTTPException(409, "Owner aapki maang manzoor kar chuke hain, account band ho raha hai; ab ise wapas nahi liya ja sakta.")
     if row and row["kind"] != "company":
         await asks.update_one({"id": row["id"]}, {"$unset": {"open": ""}})
-    elif row:
-        await settle({**row, "status": "cancelling"})
+    elif row:   # the company's: its own day goes, then the ask closes (a stop between: company_closing.reconcile)
+        await clear_day(cid, row["id"])
+        await asks.update_one({"id": row["id"], "open": True}, {"$set": {"status": "cancelled"}, "$unset": {"open": ""}})
     if row:
         await create_audit_log(cid, "account_close", row["id"], "cancel", user["id"], user.get("name", ""), before_data={"status": row["status"]},
                                after_data={"event": "Band karne ki maang wapas li", "status": "cancelled"})
