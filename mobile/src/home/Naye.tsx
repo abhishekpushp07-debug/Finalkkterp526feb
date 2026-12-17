@@ -29,6 +29,11 @@ export function Naye({ catalog }: { catalog: Catalog }) {
       </Txt>
       {naye.groups.map((g, gi) => (
         <View key={g.key} testID={`naye-group-${g.key}`} style={s.gap}>
+          {boxStarts(naye.groups, gi, naye.name) ? (
+            <Txt v="title" testID={`naye-box-${g.key}`} style={s.box}>
+              {g.box}
+            </Txt>
+          ) : null}
           <Txt v="micro" muted>
             {g.name}
           </Txt>
@@ -56,6 +61,14 @@ export function Naye({ catalog }: { catalog: Catalog }) {
   );
 }
 
+/** 5.5 §1: a new heading where the website's `box` changes (the first box is the section's own title). */
+const boxStarts = (groups: { box: string | null }[], at: number, title: string) => {
+  const box = groups[at].box;
+  if (!box) return false;
+  const before = at === 0 ? title : groups[at - 1].box ?? title;
+  return box !== before;
+};
+
 /** One raised Important card: thick glass with the iris rim, bigger than a line. */
 function Card({ id, name, onPress }: { id: string; name: string; onPress: () => void }) {
   const { colors } = useTheme();
@@ -75,6 +88,7 @@ function Card({ id, name, onPress }: { id: string; name: string; onPress: () => 
 
 const s = StyleSheet.create({
   gap: { gap: space.sm },
+  box: { marginTop: space.lg },
   cards: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   card: { width: "48%", flexGrow: 1, minHeight: 92, padding: space.lg, borderRadius: radius.lg, justifyContent: "flex-end", overflow: "hidden" },
   lines: { borderRadius: radius.lg, borderWidth: 1, overflow: "hidden" },

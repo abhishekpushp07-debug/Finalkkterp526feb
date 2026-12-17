@@ -862,3 +862,27 @@ The website was awake at the start (guide 5.4.1). It slept 07:44–08:08 UTC (W-
   - `release_check` EXIT 0: Live base present, preview host absent; Android bundle 3,366,772 bytes.
   - `expo lint`: the 8 known errors (master form / index, older files), none in Phase 25 files.
   - phones `[]` for ST7301, WA2606 and TE3200 (read at the end).
+
+## Phase 57: the next 30 reports (guide 5.5.0), 2026-12-17
+
+The preview answered guide **5.5.0** from the first catalog read: the 30 were already listed. So the work went straight from recordings to a **live** R-1…R-10 run, plus the offline pockets on the recordings. The app's guide is now 5.5.0 (`GUIDE`); 5.6.0 is the "newer minor" in the tests.
+
+| # | Pocket | Evidence | State |
+|---|---|---|---|
+| 1 | Recordings | `scripts/verify/batch30.py` → `.snapshot/batch30/` (outside git): Owner 154 answers (30 + 8 roop: default, Party Transactions 400 / `party_types` / `parties`, `/check`, 2 next pages per paged table, lists), Checker 39, Supervisor 39, catalog 5.5.0; guide 5.5.0 zip from `/api/owner-app-links/guide` → `.snapshot/guide/5.5.0/` | DONE |
+| 2 | Block-kind inventory | `scripts/verify/inventory30.py` → `.snapshot/batch30/inventory.json`: 202 blocks (table 100, note 62, tiles 40); kinds money2 / count / text / date; no chart, no `above`, no tile open; 96 paged tables (91 with `table`). Nothing the renderer does not know, except one undocumented open (path-only `_open`, W-44) | DONE |
+| 3–8 | Renderer pockets | D-57a `box` heading (Home); D-57b direct 409 line; D-57c All Reports lists the naye groups; F-57-3 path-only `_open` = plain row | DONE |
+| 9 | Offline render of the 38 | harness `VERIFY_SNAPSHOT=1` + Q-570 scan (no raw JSON / NaN / undefined / null / [object Object]); Light shots `reports-check/<id>.png` | see READY-30.md |
+| 10 | Values | live: 216,143 values, **0 differ** (REPORTS-CHECK.md "Phase 57") | DONE |
+| 11 | `either` rehearsal | real data, live: Quick story + Naye line → panel → Supplier → `party_types=supplier` 200 → 6,819 values equal; offline `p57 either` | DONE |
+| 12 | Naye with 30 lines | `p57 naye30` (Light / Dark): 30 lines, 6 groups, one "Aur kaam ki reports" heading, every line ≥ 44 px, a labelled button; last line opens | DONE |
+| 13 | Search 75 + 30 | `p57 search`: all 30 found by name; Home redraw (Profile → Home) 190 ms | DONE |
+| 14 | Check everything 105+ | live 3 / 3: 147 / 147 in 43–50 s; offline fixture 111 / 143 on one line | DONE |
+| 15 | Files | live app 8 / 8 (Roznamcha, Stock Movement, Credit Analysis, PC Summary roop); API 74 / 76 + Audit Trail 409 by design; offline 409 → the line, no job | DONE |
+| 16 | Harness config | `scripts/verify/batch30.json` | DONE |
+| 17 | tsc / unit / offline suite | see the run line below | DONE |
+| 18 | Findings | W-44 … W-46 in `pending.md` + a note in `website-batch-30.md` | DONE |
+| 19–24 | Fixes | F-57-1 not-listed address; F-57-2 report waits for the catalog; F-57-3 path-only open; F-57-4 either panel on a real tap | DONE |
+| 25 | READY-30.md | | DONE |
+
+**Phase 57 final checks (17 Dec 2026):** TSC clean · unit 14 suites / 129 tests · offline suite 70 pass / 0 fail (42 live-only) after updating 3 checks to the new D-33 address rule (F-57-1) and 5.5 catalog (Loan & Interest etc. are now listed) · p57 26/26 · d43 green with GUIDE 5.5.0 · live: 38 rows, 216,143 values, 0 differ, 0 R-line FAIL · offline render 38/38 clean, 188,079 values, 0 differ · Check everything live 147/147 ×3 · phones: no link call this phase; live re-read pending (website asleep 19:58 UTC).

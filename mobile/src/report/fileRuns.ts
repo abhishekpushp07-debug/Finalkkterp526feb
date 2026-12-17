@@ -26,8 +26,12 @@ const subscribe = (f: () => void) => {
 
 export const useRun = (key: string) => useSyncExternalStore(subscribe, () => runs.get(key) ?? IDLE);
 
-/** D-47: a direct file that answers 409 / 413 / 504 or runs past the read time goes the background route instead. */
-const BIG = new Set([409, 413, 504]);
+/**
+ * D-47: a direct file that answers 413 / 504 or runs past the read time goes the background route instead.
+ * 5.5 §3 (D-57): a direct `409` is "Is export me 10,000 se zyada entries hain. Tareekh ya site chhoti karke dobara…":
+ * the app shows that line as it is (the background job would only fail with the same line).
+ */
+const BIG = new Set([413, 504]);
 const tooBig = (r: Shared) => !!r && (r.dropped || (r.status !== undefined && BIG.has(r.status)));
 
 /** POST /jobs/files/… → poll every 3 s (paused in the background) → GET /jobs/{id}/file → share. */

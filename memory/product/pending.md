@@ -121,3 +121,20 @@ Live ST7301 Owner, default period 01 Apr–16 Dec 2026. The website now answers 
 
 ## W-43 (Phase 25, 2026-12-17, info): answers switch between guide 5.4.1 and 5.4.2
 - Between 08:41 and 08:44 UTC, 26 Owner answers (and 3 of Checker / Supervisor) carried `guide_version: "5.4.2"`, while `/version` and the other answers kept saying 5.4.1 (08:47). Two website builds seem to be answering at once. The app takes both as same-major newer patches (it works; Settings shows the small dot). Please send the 5.4.1 / 5.4.2 notes if anything changed for the phone.
+
+## W-44 (Phase 57, 2026-12-17, live, guide 5.5.0): Category Kharch rows open a website page, not a phone level
+- `GET /reports/category-kharch`, table "Payment (wallet se individual ko; total me nahi)" (66 rows): every row has `_open: {"path": "/roznamcha/ledger/<wallet>?entry=<id>&date=…", "title": "RZ00267/2026-27"}`, with no `entry` and no `report`. On the phone pipeline that path answers 404.
+- 01-PIPELINE §3 knows two opens: `report` + `params` (a level) or `entry` + `path` (an entry card). App fix F-57-3: such a row stays a plain row (no tap into an error). Please send `entry: {module, id}` with the phone's `/entries/…` path, or no `_open`.
+
+## W-45 (Phase 57, 2026-12-17, info): the 30 come in the website's own order, not website-batch-30.md's
+- `naye.groups` (box "Aur kaam ki reports") puts Inventory Transactions Register (#7 in the list) in the Stock group (#97), so Staff Salary Ledger / Staff Salary & Advance move up by one. The app follows `naye.groups` as sent. Nothing to fix unless the list order was wanted.
+
+## W-46 (Phase 57, 2026-12-17, live, check): what matched in the 5.5.0 release
+- Catalog 125 entries with 105 top reports; all 30 + 8 दिखाओ roop answer 200 (Party Transactions after `party_types` / `parties`, 400 before, as documented).
+- `/check`: 33 OK and 5 with nothing to compare (pc.site-wise, pc.officer-wise, pc.summary, Progress Tracking, Daily Progress) = 18-CHANGES-5.5 §4. Files: 74 / 76 made; Audit Trail Excel / PDF = 409 by design.
+- Checker: 4 in his catalog (Staff Salary Ledger, Site-wise CTC + its 2 roop), 200; 34 others 403. Site Supervisor: empty catalog, 38 × 403.
+- Check everything: 147 / 147 (109 + 38), 43–50 s, 3 runs. W-20 (Category Kharch 404) is fixed.
+
+## W-47 (Phase 57, 2026-12-17, live, guide 5.5.0): four new दिखाओ roop have the same name as their report
+- Stock Movement → `full.inventory.movement-summary` "Stock Movement"; Consumption Analysis → `full.inventory.consumption-analysis` "Consumption Analysis"; Dead Stock → `full.inventory.dead-stock` "Dead Stock"; Audit Trail → `full.operations.audit-trail` "Audit Trail".
+- The दिखाओ row then shows two equal chips (screenshot `reports-check/inventory.dead-stock.png`). The app takes names from the website only. Please give the roop its own name (for example "Dead Stock (Full)" / "Audit Trail · Full Reports").

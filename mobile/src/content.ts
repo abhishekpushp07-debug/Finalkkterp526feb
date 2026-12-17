@@ -108,13 +108,13 @@ export function storyReports(story: Story, catalog: Catalog, index: Map<string, 
 export type ShownStory = { story: Story; reports: Report[] };
 
 /** 5.2.0 `naye` (tolerant): only groups with at least one line this person can open (a line's id is in the catalog). */
-export function nayeOf(catalog: Catalog): { name: string; story: Naye["story"]; groups: { key: string; name: string; lines: (NayeLine & { spec: Report })[] }[] } | null {
+export function nayeOf(catalog: Catalog): { name: string; story: Naye["story"]; groups: { key: string; name: string; box: string | null; lines: (NayeLine & { spec: Report })[] }[] } | null {
   const n = catalog.naye;
   if (!n || !Array.isArray(n.groups)) return null;
   const index = specIndex(catalog);
   const groups = n.groups
     .filter((g) => g && typeof g.key === "string" && Array.isArray(g.reports))
-    .map((g) => ({ key: g.key, name: g.name, lines: g.reports.flatMap((l) => (l && index.get(l.report) ? [{ ...l, spec: index.get(l.report) as Report }] : [])) }))
+    .map((g) => ({ key: g.key, name: g.name, box: typeof g.box === "string" && g.box ? g.box : null, lines: g.reports.flatMap((l) => (l && index.get(l.report) ? [{ ...l, spec: index.get(l.report) as Report }] : [])) }))
     .filter((g) => g.lines.length > 0);
   if (!groups.length) return null;
   const story = n.story && typeof n.story.place === "number" && groups.some((g) => g.key === n.story?.group) ? n.story : null;

@@ -1,0 +1,114 @@
+{
+ "label": "test-side config for the live R-1…R-10 run on guide 5.5.0 (Phase 57); fixtures elsewhere are labelled `fixture`",
+ "guide": "5.5.0",
+ "company": "ST7301",
+ "reports": [
+  "quick.people.transactions",
+  "register.roznamcha",
+  "category-kharch",
+  "register.other-expenses",
+  "register.p2-deals",
+  "register.fd-bg",
+  "register.inventory-transactions",
+  "salary.staff-ledger-summary",
+  "quick.people.staff-advance",
+  "salary.ctc-site-wise",
+  "pc.site-wise",
+  "quick.sites.unchecked-control",
+  "quick.sites.material-summary",
+  "full.operations.checking-status",
+  "audit-trail",
+  "full.operations.user-activity",
+  "quick.suppliers.item-spend",
+  "full.parties.rate-comparison",
+  "market-rates",
+  "full.parties.credit-analysis",
+  "full.parties.subcontractor-analysis",
+  "full.parties.labour-contractor-analysis",
+  "inventory.movement",
+  "inventory.by-site",
+  "inventory.rate-history",
+  "inventory.consumption",
+  "inventory.dead-stock",
+  "transfer.delayed-receipts",
+  "full.projects.progress-tracking",
+  "full.projects.daily-progress"
+ ],
+ "views": {
+  "salary.ctc-site-wise": [
+   "salary.ctc-month-wise",
+   "salary.ctc-period-wise"
+  ],
+  "pc.site-wise": [
+   "pc.officer-wise",
+   "pc.summary"
+  ],
+  "audit-trail": [
+   "full.operations.audit-trail"
+  ],
+  "inventory.movement": [
+   "full.inventory.movement-summary"
+  ],
+  "inventory.consumption": [
+   "full.inventory.consumption-analysis"
+  ],
+  "inventory.dead-stock": [
+   "full.inventory.dead-stock"
+  ]
+ },
+ "either": {
+  "quick.people.transactions": {
+   "keys": [
+    "party_types",
+    "parties"
+   ],
+   "pick": {
+    "party_types": "supplier"
+   }
+  }
+ },
+ "files": {
+  "all": [
+   "excel",
+   "pdf"
+  ],
+  "by_design_409": [
+   "audit-trail"
+  ]
+ },
+ "nothing_to_compare": [
+  "pc.site-wise",
+  "full.projects.progress-tracking",
+  "full.projects.daily-progress",
+  "pc.officer-wise",
+  "pc.summary"
+ ],
+ "roles": {
+  "checker_in_catalog": [
+   "salary.staff-ledger-summary",
+   "salary.ctc-site-wise",
+   "salary.ctc-month-wise",
+   "salary.ctc-period-wise"
+  ],
+  "supervisor_in_catalog": []
+ },
+ "naye": {
+  "box": "Aur kaam ki reports",
+  "groups": [
+   "aur-paisa",
+   "aur-staff",
+   "aur-site",
+   "aur-supplier",
+   "aur-stock",
+   "aur-kaam"
+  ]
+ },
+ "run": {
+  "app": "IDS_FILE=<30+8> VERIFY_QUICK=1 python3 scripts/verify/harness.py owner 57 <ids>  (R-1/R-2/R-3/R-6 + Q-570)",
+  "views_r1": "IDS_FILE=<8 views> python3 scripts/verify/views_r1.py",
+  "api": "IDS_FILE=<30+8> LIVE_OUT=/tmp/p57/live python3 scripts/verify/live_record.py  (R-4/5/6/7/8/10)",
+  "roles": "IDS_FILE=<30+8> python3 scripts/verify/rights_api.py  (R-9)",
+  "table": "TOP=… VIEWS=… LEVELS= LIVE_DIR=/tmp/p57/live PHASE=57 python3 scripts/verify/final25.py",
+  "record": "python3 scripts/verify/batch30.py [--force]  → .snapshot/batch30/"
+ }
+}

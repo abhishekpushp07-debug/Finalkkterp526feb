@@ -5,7 +5,7 @@ import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useSta
 import { Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { needsOf, reportIndex } from "@/src/content";
+import { nayeOf, needsOf, reportIndex } from "@/src/content";
 import type { Catalog } from "@/src/pipeline";
 import { CheckAllSheet } from "@/src/report/CheckAllSheet";
 import type { Params } from "@/src/report/types";
@@ -48,7 +48,14 @@ function lines(catalog: Catalog): Line[] {
     const group = { key: `more-${g.key}`, name: g.name };
     return g.reports.filter((r) => r.available && index.has(r.id)).map((r) => line(`${group.key}-${r.id}`, r.id, r.name, group));
   });
-  return [...home, ...more];
+  // D-57c (5.5 §1 / §5): the `naye` groups are All Reports too, after home + more, so search finds the new reports
+  // (75 + 30). A report already listed above is not listed twice; today's lines stay as they were.
+  const seen = new Set([...home, ...more].map((l) => l.id));
+  const naye = (nayeOf(catalog)?.groups ?? []).flatMap((g) => {
+    const group = { key: `naye-${g.key}`, name: g.name };
+    return g.lines.filter((l) => !seen.has(l.report)).map((l) => ({ ...line(`${group.key}-${l.report}`, l.report, l.name, group), needs: needsOf(l.spec, {}) }));
+  });
+  return [...home, ...more, ...naye];
 }
 
 /** Local search over the loaded catalog (REQ-155): report and group names, no server call. */

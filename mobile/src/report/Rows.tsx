@@ -73,11 +73,18 @@ export function TableHead({ table, testID, reversed, onFlip, q, onSearch }: Head
   );
 }
 
+/**
+ * F-57-3 (01-PIPELINE §3): a row opens a report (`report`) or an entry (`entry` + `path`). A `_open` with only a website
+ * page `path` (Category Kharch: "/roznamcha/ledger/…", 404 on the phone pipeline) is not a phone level: the row stays a
+ * plain row instead of opening an error.
+ */
+const drillable = (o: Row["_open"]) => (o && ("report" in o || ("entry" in o && "path" in o)) ? o : null);
+
 export function RowCard({ table, row, testID, total, alt }: { table: TableBlock; row: Row; testID: string; total?: boolean; alt?: boolean }) {
   const { colors } = useTheme();
   const drill = useDrill();
   const { main, amount, rest } = split(table.columns);
-  const open = row._open ?? null;
+  const open = drillable(row._open);
   const shownRest = rest.filter((c) => (row[c.key] !== undefined && row[c.key] !== "") || (c.above && row[c.above] !== undefined && row[c.above] !== ""));
   const top = main ? stacked(row, main, table.columns) : null;
   return (

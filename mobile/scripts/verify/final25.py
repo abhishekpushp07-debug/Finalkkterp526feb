@@ -9,10 +9,12 @@ import json
 import os
 import re
 
-RES, LIVE, MD = "/tmp/verify/res", "/tmp/p25/live", "/app/mobile/REPORTS-CHECK.md"
-top = open("/tmp/p25/top.txt").read().split()
-levels = open("/tmp/p25/levels.txt").read().split()
-views = open("/tmp/p25/views.txt").read().split()
+E = os.environ.get
+RES, LIVE, MD = "/tmp/verify/res", E("LIVE_DIR", "/tmp/p25/live"), "/app/mobile/REPORTS-CHECK.md"
+PH, OUT = E("PHASE", "25"), E("SUMMARY", "/tmp/p25/summary.json")
+top = open(E("TOP", "/tmp/p25/top.txt")).read().split()
+levels = open(E("LEVELS", "/tmp/p25/levels.txt")).read().split() if E("LEVELS", "x") else []
+views = open(E("VIEWS", "/tmp/p25/views.txt")).read().split()
 load = lambda p: json.load(open(p)) if os.path.exists(p) else None  # noqa: E731
 S = {"rows": 0, "values": 0, "differ": 0, "rows_drawn": 0, "lines": {}, "fails": [], "pending": []}
 
@@ -40,7 +42,7 @@ def r9(rid):
 
 
 LIVE_DAY = __import__("time").strftime("%Y-%m-%d")
-lines = ["## Phase 25", "", "Final live pass (guide 5.4.1, ST7301 Owner, preview website): app side R-1/R-2/R-3/R-6 by the harness on the live answers; R-4/R-5/R-6/R-7/R-8/R-10 API side; R-9 API side for Checker + the challan-only Site Supervisor. Kind: T = top report (75), L = level, V = दिखाओ view.", "",
+lines = [f"## Phase {PH}", "", E("INTRO", "Final live pass (guide 5.4.1, ST7301 Owner, preview website):") + " app side R-1/R-2/R-3/R-6 by the harness on the live answers; R-4/R-5/R-6/R-7/R-8/R-10 API side; R-9 API side for Checker + the challan-only Site Supervisor. Kind: T = top report (75), L = level, V = दिखाओ view.", "",
          "| # | Report id | Kind | R-1 | R-2 | R-3 | R-4 | R-5 | R-6 | R-7 | R-8 | R-9 | R-10 | Notes |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for i, rid in enumerate(top + levels + views, 1):
     kind = "T" if rid in top else ("L" if rid in levels else "V")
@@ -75,13 +77,13 @@ for i, rid in enumerate(top + levels + views, 1):
     lines.append(f"| {i} | `{rid}` | {kind} | " + " | ".join(R[f"R-{k}"] for k in range(1, 11)) + " | " + "<br>".join(x.replace("|", "/") for x in note if x) + " |")
 block = "\n".join(lines) + "\n"
 body = open(MD, encoding="utf-8").read()
-if "## Phase 25\n" in body:
-    pre, rest = body.split("## Phase 25\n", 1)
+if f"## Phase {PH}\n" in body:
+    pre, rest = body.split(f"## Phase {PH}\n", 1)
     post = rest.split("\n## ", 1)[1] if "\n## " in rest else ""
     body = pre.rstrip() + "\n\n" + block + (("\n## " + post) if post else "")
 else:
     body = body.rstrip() + "\n\n" + block
 open(MD, "w", encoding="utf-8").write(body)
-json.dump(S, open("/tmp/p25/summary.json", "w"), indent=1)
+json.dump(S, open(OUT, "w"), indent=1)
 print(json.dumps({k: v for k, v in S.items() if k not in ("pending",)}, indent=0)[:3000])
 print("pending", len(S["pending"]), S["pending"][:12])

@@ -239,7 +239,7 @@ function Entities({ label, entities, value, onChange, picked }: { label: string;
   );
 }
 
-function Skeleton() {
+export function Skeleton() {
   return (
     <View style={s.top} testID="report-skeleton">
       <SlowLine testID="report-skeleton-slow" />

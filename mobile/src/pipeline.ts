@@ -27,7 +27,8 @@ export type Group = { key: string; name: string; reports: Report[] };
 export type HomeLine = { n: number; report: string | null; name: string; available: boolean; query: Params; also: { name: string; query: Params }[] };
 /** 5.2.0 `naye` line: like a Home line; `form_of` = a view shown alone (this person may see the view, not its report). */
 export type NayeLine = { report: string; name: string; form_of?: string | null };
-export type Naye = { name: string; story?: { place: number; name: string; group: string } | null; groups: { key: string; name: string; reports: NayeLine[] }[] };
+/** 5.5 §1: a group's `box` = the Home heading it sits under ("Naye reports" for the first 7, "Aur kaam ki reports" for the 30). */
+export type Naye = { name: string; story?: { place: number; name: string; group: string } | null; groups: { key: string; name: string; box?: string | null; reports: NayeLine[] }[] };
 /** 5.4 §4 (D-49): the person's role may see no report at all: the website's two lines for the calm empty state. */
 export type CatalogEmpty = { text: string; fix?: string | null };
 export type Catalog = { groups: Group[]; home: { key: string; name: string; reports: HomeLine[] }[]; more: Group[]; naye?: Naye | null; empty?: CatalogEmpty | null };
@@ -57,7 +58,7 @@ export type Masters = { order: string[]; masters: Master[] };
 export type Open = { token: string; person: { name: string; owner: boolean } };
 export type Linked = { device_key: string };
 
-export const GUIDE = "5.4.0";
+export const GUIDE = "5.5.0";
 
 /** D-41: `a` is a newer minor / patch of `b` with the same major (e.g. 5.3.0 over 5.2.0). */
 export function newerMinor(a: string, b: string): boolean {

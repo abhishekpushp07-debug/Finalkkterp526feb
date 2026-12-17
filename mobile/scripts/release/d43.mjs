@@ -14,9 +14,9 @@ const rec = fromSnapshot("ST7301", "owner", "/version").body;
 fs.mkdirSync("/app/mobile/reports-check/p39", { recursive: true });
 
 const CASES = [
-  ["5.4.0 (the app's guide)", { ...rec, guide_version: "5.4.0" }, "works"],
-  ["5.3.0 (older minor)", { ...rec, guide_version: "5.3.0" }, "works"],
-  ["5.5.0 (newer minor)", { ...rec, guide_version: "5.5.0" }, "dot"],
+  ["5.5.0 (the app's guide, Phase 57)", { ...rec, guide_version: "5.5.0" }, "works"],
+  ["5.4.0 (older minor)", { ...rec, guide_version: "5.4.0" }, "works"],
+  ["5.6.0 (newer minor)", { ...rec, guide_version: "5.6.0" }, "dot"],
   ["5.9.0 (newer minor)", { ...rec, guide_version: "5.9.0" }, "dot"],
   ["6.0.0 (different major)", { ...rec, guide_version: "6.0.0" }, "stop"],
   ["4.9.0 (older major)", { ...rec, guide_version: "4.9.0" }, "stop"],
@@ -57,7 +57,7 @@ for (const dark of [false, true]) {
       if (!dark && name.startsWith("6.0.0 (")) {
         const asks = [];
         page.on("request", (r) => r.url().endsWith("/version") && asks.push(1));
-        answer = { ...rec, guide_version: "5.4.0" };
+        answer = { ...rec, guide_version: "5.5.0" };
         await page.getByTestId("new-app-again").click();
         await expect(page.getByTestId("new-app")).toHaveCount(0, { timeout: 15000 });
         await expect(page.locator('[data-testid^="block-"]:visible').first()).toBeVisible({ timeout: 20000 });

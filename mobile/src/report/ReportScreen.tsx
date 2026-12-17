@@ -2,11 +2,12 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { specIndex } from "@/src/content";
+import { Empty } from "@/src/ui/Empty";
 import { call } from "@/src/door";
 import { FilterPanel } from "@/src/filters/FilterPanel";
 import { changedCount, eitherLine, eitherMet, shownFilters } from "@/src/filters/model";
 import { DrillProvider, useMakeDrill } from "@/src/report/drill";
-import { ReportBody } from "@/src/report/ReportBody";
+import { ReportBody, Skeleton } from "@/src/report/ReportBody";
 import type { Filter, Params, ReportAnswer } from "@/src/report/types";
 import { query, useReport } from "@/src/report/useReport";
 import { useShell } from "@/src/shell";
@@ -40,6 +41,24 @@ export function ReportScreen(props: Props) {
   const missing = filters.filter((f) => f.required && (props.params[f.key] === undefined || props.params[f.key] === ""));
   const either = spec?.either ?? [];
   const drill = useMakeDrill(props.depth);
+  // F-57-1 (D-33, REQ-570): an address the catalog does not list (a report the website has not given this phone yet,
+  // reached by a link) asks nothing and draws nothing; it opens by itself the day the catalog lists it
+  // F-57-2: while the catalog is still on its way (a cold start on a report address), ask nothing yet: without the
+  // catalog the app cannot know the report's gate (`required` / `either`) and would ask it bare (400)
+  if (catalog.kind === "loading")
+    return (
+      <View style={[s.wrap, { paddingTop: props.top }]}>
+        {props.header}
+        <Skeleton />
+      </View>
+    );
+  if (catalog.kind === "ok" && !spec)
+    return (
+      <View style={[s.wrap, { paddingTop: props.top }]}>
+        {props.header}
+        <Empty testID="report-not-listed" line="Yeh report abhi aapki list me nahi hai" fix="Website ki list me aate hi yahin khulegi." />
+      </View>
+    );
   return (
     <DrillProvider value={drill}>
       {missing.length > 0 ? (
@@ -73,9 +92,14 @@ function EitherGate({ params, onParams, header, top, filters, either }: Props & 
     });
   const opened = useRef(false);
   useEffect(() => {
-    if (opened.current) return;
-    opened.current = true;
-    pick();
+    // F-57-4: after this commit, so the overlay host's "new screen → close layers" (same commit) does not close it again
+    // (a real tap from Home / a story opened the gate card but not the panel)
+    const t = setTimeout(() => {
+      if (opened.current) return;
+      opened.current = true;
+      pick();
+    }, 0);
+    return () => clearTimeout(t);
     // opened once, on arrival
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

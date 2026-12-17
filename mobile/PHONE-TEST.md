@@ -53,6 +53,15 @@ Phone: ____________  Android version: ____  Date: ________
 | 19 | **Payments Register** kholiye, list ke bilkul ant tak scroll kijiye, phir **PDF** dabaiye aur list ko upar-neeche kijiye | "Ban raha hai..." (badi file ho to "Badi file · ban rahi hai…"), phir share box khulta hai; list hilane se kaam nahi rukta | ☐ | ☐ |
 | 20 | **Salary Register** me neeche "Salary payments" table ke ant tak jaiye | Wahi rows baar-baar nahi aati; ant me saaf line "Website ne aage ki rows nahi bheji: … dikh rahi hain." (jab tak website W-38 theek na kare) | ☐ | ☐ |
 
+## F. Phase 57: Aur kaam ki reports (30)
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 21 | Home par neeche tak scroll kijiye | "Naye reports" ke baad naya sirlekh **"Aur kaam ki reports"**, 6 group, 30 line; har line aaram se dabti hai | ☐ | ☐ |
+| 22 | **Party Transactions** kholiye | Pehle "Party type ya Party chuniye"; Supplier chunne par report khulti hai | ☐ | ☐ |
+| 23 | All Reports me "Dead Stock" khojiye, kholiye | Report khulti hai; दिखाओ me do chip ek hi naam ke (website W-47 tak) | ☐ | ☐ |
+| 24 | **Audit Trail** me Excel dabaiye (bina tareekh) | Saaf line "Is export me 10,000 se zyada entries hain…" | ☐ | ☐ |
+
 ## Screen recording kaise bhejein (agar kuch Not OK ho)
 
 1. Upar se do baar neeche swipe kijiye → **Screen record** tile dabaiye (na dikhe to ✏️ edit dabakar tile jodiye).

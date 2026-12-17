@@ -79,6 +79,10 @@ def places(rid, cat):
     for g in cat["more"]:
         if rid in [x if isinstance(x, str) else x.get("id") for x in g["reports"]]:  # ids (Phase 11) or report objects (now)
             out.append(("all-reports", f"all-reports-line-more-{g['key']}-{rid}", {}))
+    # 5.2 / 5.5: Home's Naye reports section (Important = cards, the other groups = lines, incl. the 30 under "Aur kaam ki reports")
+    for gi, g in enumerate((cat.get("naye") or {}).get("groups") or []):
+        if any(x.get("report") == rid for x in g.get("reports") or []):
+            out.append(("naye", f"naye-card-{rid}" if gi == 0 and g.get("key") == "important" else f"naye-line-{rid}", {}))
     return out
 
 
@@ -273,7 +277,7 @@ def opens(answer):
             if b.get("type") == "table":
                 for r, row in enumerate(b["rows"]):
                     o = row.get("_open")
-                    if o:
+                    if o and ("report" in o or "entry" in o):  # F-57-3: a website-page-only path is no phone level
                         out.append(("entry" if "path" in o else o["report"], o.get("params") or {"path": o.get("path")}, f"row-{bid}-r{r}", False))
 
     walk(answer.get("blocks", []), "b")
@@ -421,6 +425,11 @@ async def owner_report(s, rid, cat, parents, saved):
     else:
         params = {}
         need = [f for f in rep["filters"] if f["required"]]
+        # D-48 / 5.5 §3 `either`: the app opens the filter panel first ("Party type ya Party chuniye"); pick the first
+        # item of the first either filter, like the owner would
+        either = bool(rep.get("either")) and not need
+        if either:
+            need = [f for f in rep["filters"] if f["key"] == rep["either"][0]]
         for f in need:
             st_l, lst, _ = s.api(f"/lists/{f['list']}?search=&limit=50") if f.get("list") else (0, {}, {})
             items = (lst.get("items") or []) if isinstance(lst, dict) else []
@@ -460,7 +469,7 @@ async def owner_report(s, rid, cat, parents, saved):
                     await s.tap(tid, 6000)
                 if need:
                     # a report that cannot open without a filter shows its gate; pick the first item there
-                    ok = await s.vis("required-gate", 15000)
+                    ok = await s.vis("filter-panel-either" if either else "required-gate", 15000)
                     if not ok and kind != places(rid, cat)[0][0]:
                         # the required value picked at the first place is kept while the app is open: the report then
                         # opens straight away, asking with it
@@ -469,8 +478,9 @@ async def owner_report(s, rid, cat, parents, saved):
                             N["R-1 kept"] = f"{kind}: opened with the kept required value, no gate"
                     if ok and kind == places(rid, cat)[0][0]:
                         ok = False
-                        await s.tap("required-gate-pick")
-                        await s.page.wait_for_timeout(1500)
+                        if not either:
+                            await s.tap("required-gate-pick")
+                            await s.page.wait_for_timeout(1500)
                         await s.tap(f"filter-{need[0]['key']}")
                         await s.page.wait_for_timeout(2500)
                         it = s.page.locator('[data-testid^="filter-picker-item-"]:visible, [data-testid^="multi-picker-item-"]:visible').first
@@ -514,6 +524,11 @@ async def owner_report(s, rid, cat, parents, saved):
     main_ask = ask(rid, params)
     is_page = lambda x: x[0].startswith(f"/reports/{rid}?") and x[0] != main_ask  # noqa: E731
     h = await s.page.evaluate(HARVEST, 300)
+    # Q-570 (Phase 57): nothing drawn as raw JSON, NaN, undefined or [object Object]
+    txt = (h.get("got") or {}).get("__text", "") + " " + (h.get("got") or {}).get("report-title", "")
+    raw = sorted(set(re.findall(r"\bNaN\b|\bundefined\b|\[object Object\]|\{\"[a-z_]+\":|\bnull\b", txt)))
+    R["Q-570"] = "FAIL" if raw else "PASS"
+    N["Q-570"] = f"raw text on screen: {raw}" if raw else f"clean ({len(txt)} characters read)"
     seen = 0
     for _ in range(3):
         await s.page.wait_for_timeout(2500)

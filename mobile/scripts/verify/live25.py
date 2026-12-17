@@ -22,6 +22,8 @@ os.makedirs(L.SHOTS, exist_ok=True)
 FILES = ["register.bills", "register.payments", "register.challans", "stock-ledger", "register.salary",
          "loan-interest", "quick.company.net-profit", "full.projects.cost-analysis",  # new 25
          "expense.by-site", "fdbg.fd-ledger"]  # दिखाओ views
+if os.environ.get("FILES_LIST"):
+    FILES = os.environ["FILES_LIST"].split(",")
 RIDS = {"loan-interest", "quick.company.net-profit", "full.projects.cost-analysis"}
 
 
