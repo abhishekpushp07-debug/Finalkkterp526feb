@@ -14,6 +14,8 @@ CATALOGS = json.loads(Path(__file__).with_name("website_catalogs.json").read_tex
 POLICIES = json.loads((Path(__file__).parent.parent / "access_control" / "route_policies.json").read_text())
 SITES = F("sites", "Sites", "multi", "sites", "Khaali = har site.")
 DATES = [F("date_from", "From", "date", about="Khaali = website ka apna shuru."), F("date_to", "To", "date", about="Khaali = aaj.")]
+TAKES = {"/parties/credit-analysis": ("site", "date_to"), "/projects/progress-tracking": ("date_to",), "/projects/daily-progress": ("date_to",),   # 5.5: only boxes the website report uses
+         "/parties/subcontractor-analysis": ("period", "date_from", "date_to"), "/parties/labour-contractor-analysis": ("period", "date_from", "date_to")}
 AMOUNT = [F("amount_min", "Amount Min", "number"), F("amount_max", "Amount Max", "number")]
 KEYWORD = F("keyword", "Keyword", "text", about="Website ka Keyword dabba (server par dhoondhta hai).")
 PURPOSES = F("purposes", "BG purpose", "multi", about="Website ki BG purpose list (`/api/fd-bg/purposes`) + 'No purpose (old BG)' = `none`.")
@@ -62,10 +64,10 @@ FAMILIES = {
                           "filters": lambda r: [*DATES, SITES, *([STAFF] if r.get("code") == "Z04" else []), *AMOUNT, KEYWORD],
                           "params": lambda a, r: {**common(a), "site_ids": ids(a["sites"]), "staff_ids": a.chosen.get("staff")}},
     "reports": {"short": "full", "group": "full-reports", "page": "/reports/advanced", "title": "Full Reports",
-                "filters": lambda r: [PERIOD, F("site", "Site", "one", "sites", "Khaali = All sites."), *DATES,
-                                      *([kit.need(PARTY)] if r.get("requires_party") or "{party_id}" in r["endpoint"] else [PARTY] if r.get("party_optional") else [])],
-                "params": lambda a, r: {"period": None if a["date_from"] or a["date_to"] else a["period"], "site_id": a["site"], "from_date": a["date_from"],
-                                        "to_date": a["date_to"], **({"party_id": a.chosen.get("party")} if "{party_id}" not in r["endpoint"] else {})}},
+                "filters": lambda r: [f for f in [PERIOD, F("site", "Site", "one", "sites", "Khaali = All sites."), *DATES] if f["key"] in TAKES.get(r["endpoint"], (f["key"],))] + (
+                                      [kit.need(PARTY)] if r.get("requires_party") or "{party_id}" in r["endpoint"] else [PARTY] if r.get("party_optional") else []),
+                "params": lambda a, r: {"period": None if a.chosen.get("date_from") or a.chosen.get("date_to") else a.chosen.get("period"), "site_id": a.chosen.get("site"),
+                                        "from_date": a.chosen.get("date_from"), "to_date": a.chosen.get("date_to"), **({"party_id": a.chosen.get("party")} if "{party_id}" not in r["endpoint"] else {})}},
 }
 def salary_label(code, key):
     """The website's own words for the Salary Reports date filters (salaryReportConfig.filterLabels)."""

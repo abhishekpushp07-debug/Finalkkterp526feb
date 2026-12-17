@@ -73,7 +73,7 @@
     },
     {
      "label": "Logins",
-     "value": 4260,
+     "value": 4280,
      "kind": "count",
      "tone": "blue",
      "sub": "",
@@ -189,8 +189,8 @@
      "role": "Owner",
      "phone": "XXXXXXXXXX",
      "sites": "All sites",
-     "logins": 3035,
-     "last_login": "2026-12-18 00:26",
+     "logins": 3055,
+     "last_login": "2026-12-18 00:41",
      "created": 8851,
      "edited": 4955,
      "deleted": 303,
@@ -231,7 +231,7 @@
     }
    ],
    "total": {
-    "logins": 4260,
+    "logins": 4280,
     "created": 8939,
     "edited": 5284,
     "deleted": 304,

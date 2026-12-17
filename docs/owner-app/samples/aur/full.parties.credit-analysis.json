@@ -18,14 +18,7 @@
   ]
  },
  "applied": {
-  "filters": [
-   {
-    "key": "period",
-    "label": "Period",
-    "value": "fy",
-    "text": "Financial Year"
-   }
-  ],
+  "filters": [],
   "period": {
    "kind": "range",
    "from": "All recorded history",

@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import HTTPException
 
 from . import GUIDE_VERSION, PIPELINE
+from .first50 import NEW_30
 
 GUIDE = Path(__file__).resolve().parents[2] / "docs" / "owner-app"
 FOLDER, BOOK = f"dharm-app-guide-{GUIDE_VERSION}", GUIDE_VERSION.rsplit(".", 1)[0]   # BOOK: guide-5/DHARM-GUIDE-<BOOK>.pdf
@@ -72,7 +73,7 @@ LOOKS = 10
 
 def missing() -> list[str]:
     """4.2.1: what a whole guide must hold — every page, the 10 look pictures, and each of the 13 forms' shape and Jaanch example."""
-    need = [*DOCS, *(f"samples/create.{k}.json" for k in FORMS), *(f"samples/create.{k}.jaanch.json" for k in FORMS)]
+    need = [*DOCS, *(f"samples/create.{k}.json" for k in FORMS), *(f"samples/create.{k}.jaanch.json" for k in FORMS), *(f"samples/aur/{k}.json" for k in NEW_30)]
     gone = [name for name in need if not (GUIDE / name).is_file()]
     looks = len(list((GUIDE / "look").glob("*.jpg"))) if (GUIDE / "look").is_dir() else 0
     return gone + ([f"look/*.jpg ({looks} of {LOOKS})"] if looks < LOOKS else []) + missing5()

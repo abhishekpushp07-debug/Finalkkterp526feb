@@ -193,3 +193,5 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 ### 2026-12-18 Phase 2 + Phase 3 done
 - Company closing self-repair (company_closing.py), atomic job slot + 409 for a second running file, sign-out timeout/warnings, guide version on Android page, Hindi in every server PDF (pdf_hindi.py), Checking late filter + filtered counts + entry day, midnight-exact Aaj, old-entry date keeps own day, P2/loan wallet remarks.
 - Review 35 fixed: 601, 602, 586, 510. Open: 595/605 closing interleavings, 594, 592, 603, 604, 606, 607; by decision 597, 582 (waits for mobile entry forms), browser jsPDF Hindi.
+
+## 5.5.0 (2026-12): phone has 105 main reports (75 + Aur kaam ki reports 30), guide DHARM-GUIDE-5.5. Details + open points: CHANGELOG.md last section.

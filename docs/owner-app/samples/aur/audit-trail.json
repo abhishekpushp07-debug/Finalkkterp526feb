@@ -327,7 +327,7 @@
    "items": [
     {
      "label": "Lines",
-     "value": 51821,
+     "value": 51841,
      "kind": "count",
      "tone": "navy",
      "sub": "",
@@ -337,7 +337,7 @@
   },
   {
    "type": "table",
-   "title": "Audit Trail (51821)",
+   "title": "Audit Trail (51841)",
    "columns": [
     {
      "key": "created_at",
@@ -372,7 +372,7 @@
    ],
    "rows": [
     {
-     "created_at": "2026-12-17T18:56:51.058357+00:00",
+     "created_at": "2026-12-17T19:11:34.588615+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -380,7 +380,7 @@
      "where": "Website"
     },
     {
-     "created_at": "2026-12-17T18:53:53.016937+00:00",
+     "created_at": "2026-12-17T19:11:17.252755+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -388,8 +388,8 @@
      "where": "Website"
     },
     {
-     "created_at": "2026-12-17T18:53:06.152457+00:00",
-     "user_name": "S1 Site Supervisor",
+     "created_at": "2026-12-17T19:11:10.651241+00:00",
+     "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
      "record": "",
@@ -403,7 +403,7 @@
    "page": {
     "offset": 0,
     "limit": 3,
-    "total": 51821,
+    "total": 51841,
     "more": true,
     "search": ""
    }

@@ -236,20 +236,16 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Project Overview | Site | `sites` | haan | haan |
 | Site Performance | Site | `sites` | haan | haan |
 | Cost Analysis | Site | `sites` | haan | haan |
-| Progress Tracking | Site | `sites` | haan | haan |
 | Resource Utilization | Site | `sites` | haan | haan |
 | Material vs Budget | Site | `sites` | haan | haan |
 | Labour Analysis | Site | `sites` | haan | haan |
 | Equipment Utilization | Site | `sites` | haan | haan |
 | Subcontractor Performance | Site | `sites` | haan | haan |
-| Daily Progress | Site | `sites` | haan | haan |
 | Weekly Summary | Site | `sites` | haan | haan |
 | Monthly Review | Site | `sites` | haan | haan |
 | Supplier Analysis | Site | `sites` | haan | haan |
 | Party Ledger | Site | `sites` | haan | haan |
 | Party Ledger | Party | `parties` | haan | haan |
-| Subcontractor Analysis | Site | `sites` | haan | haan |
-| Labour Contractor Analysis | Site | `sites` | haan | haan |
 | Outstanding Summary | Site | `sites` | haan | haan |
 | Payment History | Site | `sites` | haan | haan |
 | Payment History | Party | `parties` | haan | haan |
@@ -524,19 +520,19 @@ Jahan website ki report me koi zaroori global list filter me nahi hai, woh `06-F
 | Project Overview | haan | nahi | nahi | nahi | nahi |
 | Site Performance | haan | nahi | nahi | nahi | nahi |
 | Cost Analysis | haan | nahi | nahi | nahi | nahi |
-| Progress Tracking | haan | nahi | nahi | nahi | nahi |
+| Progress Tracking | nahi | nahi | nahi | nahi | nahi |
 | Resource Utilization | haan | nahi | nahi | nahi | nahi |
 | Material vs Budget | haan | nahi | nahi | nahi | nahi |
 | Labour Analysis | haan | nahi | nahi | nahi | nahi |
 | Equipment Utilization | haan | nahi | nahi | nahi | nahi |
 | Subcontractor Performance | haan | nahi | nahi | nahi | nahi |
-| Daily Progress | haan | nahi | nahi | nahi | nahi |
+| Daily Progress | nahi | nahi | nahi | nahi | nahi |
 | Weekly Summary | haan | nahi | nahi | nahi | nahi |
 | Monthly Review | haan | nahi | nahi | nahi | nahi |
 | Supplier Analysis | haan | nahi | nahi | nahi | nahi |
 | Party Ledger | haan | nahi | haan | nahi | nahi |
-| Subcontractor Analysis | haan | nahi | nahi | nahi | nahi |
-| Labour Contractor Analysis | haan | nahi | nahi | nahi | nahi |
+| Subcontractor Analysis | nahi | nahi | nahi | nahi | nahi |
+| Labour Contractor Analysis | nahi | nahi | nahi | nahi | nahi |
 | Outstanding Summary | haan | nahi | nahi | nahi | nahi |
 | Payment History | haan | nahi | haan | nahi | nahi |
 | Credit Analysis | haan | nahi | nahi | nahi | nahi |
