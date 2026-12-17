@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
-from account_close import ceo_current, company_closed, session_current
+from account_close import ceo_current, closing_kept, company_closed, session_current
 from deps import raw_db
 
 BLANK = 451   # the blank answer: no words, the screen turns white (the app shows only Darshan)
@@ -53,7 +53,7 @@ async def refuse_if_locked(company_id):   # sign-in, phone link / open, CA link:
     row = await box.find_one({"_id": company_id}, {"_id": 0, "locked": 1, "closes_at": 1}) if company_id else None
     if row and row.get("locked"):
         raise blank()
-    company_closed(row)
+    await closing_kept(company_id, row)   # R-BUG-559: an Owner's closing ask that stopped half way gets its day here too
 
 
 async def locked_ids():

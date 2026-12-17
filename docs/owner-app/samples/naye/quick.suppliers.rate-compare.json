@@ -1,8 +1,11 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.suppliers.rate-compare (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/quick.suppliers.rate-compare?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "quick.suppliers.rate-compare",
   "name": "Supplier Rate Compare",
@@ -151,36 +154,6 @@
    ],
    "rows": [
     {
-     "item": "TEST P10 Cement",
-     "supplier": "TEST P10 TDS Supplier",
-     "unit": "bag",
-     "rate_basis": "recorded invoice line value / quantity",
-     "quantity": "1,685 bag",
-     "verified_line_value": 166242.47,
-     "weighted_rate": "₹98.66022",
-     "min_rate": "₹8.49",
-     "max_rate": "₹100",
-     "latest_rate": "₹10",
-     "latest_date": "2026-12-07",
-     "source_count": 57,
-     "incomplete_lines": 0
-    },
-    {
-     "item": "Mistri hz88250 · Poora din",
-     "supplier": "Suresh hz88250",
-     "unit": "din",
-     "rate_basis": "recorded invoice line value / quantity",
-     "quantity": "2 din",
-     "verified_line_value": 1600.0,
-     "weighted_rate": "₹800",
-     "min_rate": "₹800",
-     "max_rate": "₹800",
-     "latest_rate": "₹800",
-     "latest_date": "2026-11-27",
-     "source_count": 1,
-     "incomplete_lines": 0
-    },
-    {
      "item": "Beldar rb82382 · Poora din",
      "supplier": "Thekedar rb82382",
      "unit": "din",
@@ -194,6 +167,36 @@
      "latest_date": "2026-12-13",
      "source_count": 2,
      "incomplete_lines": 0
+    },
+    {
+     "item": "Beldar rb82450 · Poora din",
+     "supplier": "Thekedar rb82450",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "9 din",
+     "verified_line_value": 5400.0,
+     "weighted_rate": "₹600",
+     "min_rate": "₹600",
+     "max_rate": "₹600",
+     "latest_rate": "₹600",
+     "latest_date": "2026-12-13",
+     "source_count": 2,
+     "incomplete_lines": 0
+    },
+    {
+     "item": "S1 Cement 53",
+     "supplier": "S1 Supplier",
+     "unit": "bag",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "38 bag",
+     "verified_line_value": 4456.6,
+     "weighted_rate": "₹117.278947",
+     "min_rate": "₹100",
+     "max_rate": "₹123.45",
+     "latest_rate": "₹123.45",
+     "latest_date": "2026-12-13",
+     "source_count": 5,
+     "incomplete_lines": 0
     }
    ],
    "total": {
@@ -206,7 +209,7 @@
    "page": {
     "table": "by_supplier_item",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 268,
     "more": true,
     "search": ""
@@ -274,43 +277,43 @@
    ],
    "rows": [
     {
-     "item": "TEST P10 Cement",
-     "supplier": "TEST P10 TDS Supplier",
-     "date": "2026-11-29",
+     "item": "Beldar rb82382 · Poora din",
+     "supplier": "Thekedar rb82382",
+     "date": "2026-12-13",
      "source_type": "Bill",
      "line": 1,
-     "unit": "bag",
-     "quantity": "100 bag",
-     "line_value": 10000.0,
+     "unit": "din",
+     "quantity": "1 din",
+     "line_value": 600.0,
      "rate_basis": "recorded invoice line value / quantity",
-     "recorded_rate": "₹100",
-     "effective_unit_rate": "₹100"
+     "recorded_rate": "₹600",
+     "effective_unit_rate": "₹600"
     },
     {
-     "item": "TEST P10 Cement",
-     "supplier": "TEST P10 TDS Supplier",
-     "date": "2026-11-29",
+     "item": "Beldar rb82450 · Poora din",
+     "supplier": "Thekedar rb82450",
+     "date": "2026-12-13",
      "source_type": "Bill",
      "line": 1,
-     "unit": "bag",
-     "quantity": "50 bag",
-     "line_value": 5000.0,
+     "unit": "din",
+     "quantity": "1 din",
+     "line_value": 600.0,
      "rate_basis": "recorded invoice line value / quantity",
-     "recorded_rate": "₹100",
-     "effective_unit_rate": "₹100"
+     "recorded_rate": "₹600",
+     "effective_unit_rate": "₹600"
     },
     {
-     "item": "TEST P10 Cement",
-     "supplier": "TEST P10 TDS Supplier",
-     "date": "2026-11-28",
+     "item": "S1 Cement 53",
+     "supplier": "S1 Supplier",
+     "date": "2026-12-13",
      "source_type": "Bill",
      "line": 1,
      "unit": "bag",
-     "quantity": "100 bag",
-     "line_value": 10000.0,
+     "quantity": "7 bag",
+     "line_value": 864.15,
      "rate_basis": "recorded invoice line value / quantity",
-     "recorded_rate": "₹100",
-     "effective_unit_rate": "₹100"
+     "recorded_rate": "₹123.45",
+     "effective_unit_rate": "₹123.45"
     }
    ],
    "total": {
@@ -324,7 +327,7 @@
    "page": {
     "table": "billed_line_sources",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 727,
     "more": true,
     "search": ""
@@ -367,28 +370,28 @@
    ],
    "rows": [
     {
-     "date": "2026-11-29",
+     "date": "2026-12-13",
      "source_type": "Bill",
-     "bill_no": "BILL00214/2026-27",
-     "invoice_face": 10000.0,
-     "verified_all_line_value": 10000.0,
+     "bill_no": "BILL00583/2026-27",
+     "invoice_face": 600.0,
+     "verified_all_line_value": 600.0,
      "header_or_unallocated_difference": 0.0
     },
     {
-     "date": "2026-11-29",
+     "date": "2026-12-13",
      "source_type": "Bill",
-     "bill_no": "BILL00215/2026-27",
-     "invoice_face": 5000.0,
-     "verified_all_line_value": 5000.0,
+     "bill_no": "BILL00585/2026-27",
+     "invoice_face": 600.0,
+     "verified_all_line_value": 600.0,
      "header_or_unallocated_difference": 0.0
     },
     {
-     "date": "2026-11-28",
+     "date": "2026-12-13",
      "source_type": "Bill",
-     "bill_no": "BILL00128/2026-27",
-     "invoice_face": 10000.0,
-     "verified_all_line_value": 10000.0,
-     "header_or_unallocated_difference": 0.0
+     "bill_no": "BILL00586/2026-27",
+     "invoice_face": 1043.2,
+     "verified_all_line_value": 864.15,
+     "header_or_unallocated_difference": 179.05
     }
    ],
    "total": {
@@ -403,7 +406,7 @@
    "page": {
     "table": "invoice_header_bridge",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 568,
     "more": true,
     "search": ""
@@ -471,43 +474,43 @@
    ],
    "rows": [
     {
-     "item": "S1 Cement 53 230741",
-     "supplier": "S1 Supplier 230741",
-     "date": "2026-12-08",
-     "source_type": "Challan",
-     "line": 1,
-     "unit": "bag230741",
-     "quantity": "1 bag230741",
-     "line_value": 1.0,
-     "rate_basis": "recorded invoice line value / quantity",
-     "recorded_rate": "₹1",
-     "effective_unit_rate": "₹1"
-    },
-    {
-     "item": "TEST RJ stock item",
-     "supplier": "S1 Supplier 230741",
-     "date": "2026-12-08",
-     "source_type": "Challan",
-     "line": 1,
-     "unit": "bag230741",
-     "quantity": "3 bag230741",
-     "line_value": 3.0,
-     "rate_basis": "recorded invoice line value / quantity",
-     "recorded_rate": "₹1",
-     "effective_unit_rate": "₹1"
-    },
-    {
-     "item": "TEST P10 Cement",
-     "supplier": "Unavailable party",
-     "date": "2026-12-08",
+     "item": "S1 Cement 53",
+     "supplier": "S1 Supplier",
+     "date": "2026-12-13",
      "source_type": "Challan",
      "line": 1,
      "unit": "bag",
-     "quantity": "2 bag",
-     "line_value": 572.89,
+     "quantity": "10 bag",
+     "line_value": 1000.0,
      "rate_basis": "recorded invoice line value / quantity",
-     "recorded_rate": "₹286.445",
-     "effective_unit_rate": "₹286.445"
+     "recorded_rate": "₹100",
+     "effective_unit_rate": "₹100"
+    },
+    {
+     "item": "S1 Cement 53",
+     "supplier": "S1 Supplier",
+     "date": "2026-12-13",
+     "source_type": "Challan",
+     "line": 1,
+     "unit": "bag",
+     "quantity": "3 bag",
+     "line_value": 333.0,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹111",
+     "effective_unit_rate": "₹111"
+    },
+    {
+     "item": "S1 Cement 53",
+     "supplier": "S1 Supplier",
+     "date": "2026-12-13",
+     "source_type": "Challan",
+     "line": 1,
+     "unit": "bag",
+     "quantity": "5 bag",
+     "line_value": 500.0,
+     "rate_basis": "recorded invoice line value / quantity",
+     "recorded_rate": "₹100",
+     "effective_unit_rate": "₹100"
     }
    ],
    "total": {
@@ -521,7 +524,7 @@
    "page": {
     "table": "unbilled_receipt_lines",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 195,
     "more": true,
     "search": ""

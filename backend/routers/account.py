@@ -1,9 +1,9 @@
-"""Owner 2026-12-17 (Play Store): Sign out everywhere, and closing an account, the same on the website and in the app (account_close.py).
-Website: /api/auth/sign-out-all and /api/account/close... ; app ("धर्म"): /api/owner-app/v1/sign-out and /api/owner-app/v1/account/close... ."""
+"""Owner 2026-12-17 (Play Store): Sign out everywhere and closing an account, the same on website (/api/auth/sign-out-all, /api/account/close...) and app (/api/owner-app/v1/sign-out, .../account/close...)."""
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 import account_close
+import account_staff
 from deps import get_current_user
 from routers.owner_app import person, stamp
 
@@ -43,12 +43,12 @@ async def close_cancel(user: dict = Depends(person)) -> dict:
 
 @router.get("/account/close/requests")
 async def close_requests(user: dict = Depends(person)) -> dict:
-    return await account_close.waiting(user)
+    return await account_staff.waiting(user)
 
 
 @router.post("/account/close/requests/{ask_id}/{verdict}")
 async def close_decide(ask_id: str, verdict: str, body: OwnerPin, user: dict = Depends(person)) -> dict:
-    return await account_close.decide(user, ask_id, account_close.verdict(verdict), body.pin)
+    return await account_staff.decide(user, ask_id, account_staff.verdict(verdict), body.pin)
 
 
 @router.post(f"{APP}/sign-out")
@@ -73,9 +73,9 @@ async def app_close_cancel(user: dict = Depends(person)) -> dict:
 
 @router.get(f"{APP}/account/close/requests")
 async def app_close_requests(user: dict = Depends(person)) -> dict:
-    return {**stamp(), **await account_close.waiting(user)}
+    return {**stamp(), **await account_staff.waiting(user)}
 
 
 @router.post(f"{APP}/account/close/requests/{{ask_id}}/{{verdict}}")
 async def app_close_decide(ask_id: str, verdict: str, body: OwnerPin, user: dict = Depends(person)) -> dict:
-    return {**stamp(), **await account_close.decide(user, ask_id, account_close.verdict(verdict), body.pin)}
+    return {**stamp(), **await account_staff.decide(user, ask_id, account_staff.verdict(verdict), body.pin)}

@@ -1,8 +1,9 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/lender-statements (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/lender-statements (baaki bina filter), test company ST7301",
+ "request": {},
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "lender-statements",
   "name": "Lender Statements (monthly)",

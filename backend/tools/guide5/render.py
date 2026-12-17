@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from . import content as C, dates, jobs, phone
+from . import content as C, dates, jobs, phone, samples
 from .inventory import PHASE_NAMES
 
 ROOT = Path("/app/docs/owner-app/guide-5")
@@ -442,14 +442,14 @@ def main():
     scores = score(pages, len(masters["owner"]["masters"]), inventory)
     birth = naya_jodo()
     colors = {p["n"]: p["color"] for p in C.PHASES}
-    body = front_html(scores, inventory, birth, pages) + phone.page() + dates.page() + jobs.page() + "".join(html_page(pg, colors[pg["phase"]]) for pg in pages)
+    body = front_html(scores, inventory, birth, pages) + phone.page() + dates.page() + jobs.page() + samples.page() + "".join(html_page(pg, colors[pg["phase"]]) for pg in pages)
     doc = f"<!doctype html><html lang='hi'><head><meta charset='utf-8'><title>{esc(C.TITLE)} {C.VERSION}</title><style>{CSS}</style></head><body>{body}</body></html>"
     (ROOT / "guide.html").write_text(doc)
     index = [f"# धर्म — App Guide Book {C.VERSION}", "", C.START["mission"], "", "## 20 parameters (target 95)", "| # | Parameter | Aaj | Saboot |", "|---|---|---|---|",
              *[f"| {i} | {n} | {v} | {e} |" for i, (n, a, v, e) in enumerate(scores, 1)], "", "## Pages",
              *[f"- [{pg['title']}](pages/{i:03d}-{pg['slug']}.md) — {PHASE_NAMES[pg['phase']]} · {pg['check']}" for i, pg in enumerate(pages, 1)],
              "", "## Phase missions", *[f"### Phase {p['n']} — {p['name']}\n- Mission: {p['mission']}\n- Intention: {p['intention']}\n- Results: " + "; ".join(p["results"]) for p in C.PHASES],
-             *phone.md(), *dates.md(), *jobs.md(), "", "## Website only", *[f"- {x}" for x in C.WEBSITE_ONLY], "", C.SIGNUP, ""]
+             *phone.md(), *dates.md(), *jobs.md(), *samples.md(), "", "## Website only", *[f"- {x}" for x in C.WEBSITE_ONLY], "", C.SIGNUP, ""]
     (ROOT / f"GUIDE-{C.BOOK}.md").write_text("\n".join(index))
     (DATA / "scorecard.json").write_text(json.dumps([{"parameter": n, "about": a, "target": 95, "today": v, "evidence": e} for n, a, v, e in scores], ensure_ascii=False, indent=1))
     asyncio.run(to_pdf(ROOT / "guide.html"))

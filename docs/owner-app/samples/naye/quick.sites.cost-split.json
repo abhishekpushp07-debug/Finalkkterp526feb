@@ -1,8 +1,11 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.sites.cost-split (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/quick.sites.cost-split?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "quick.sites.cost-split",
   "name": "Site Cost Split",
@@ -213,9 +216,9 @@
    "page": {
     "table": "sites",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 7,
-    "more": false,
+    "more": true,
     "search": ""
    }
   },
@@ -258,9 +261,9 @@
    "page": {
     "table": "other_cost_breakdown",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 5,
-    "more": false,
+    "more": true,
     "search": ""
    }
   },
@@ -383,7 +386,7 @@
    "page": {
     "table": "cost_sources",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 1963,
     "more": true,
     "search": ""

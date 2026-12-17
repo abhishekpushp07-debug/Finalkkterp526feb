@@ -1,4 +1,4 @@
-# धर्म — App Guide Book 5.4.1
+# धर्म — App Guide Book 5.4.2
 
 "धर्म" ek company app hai: construction company ka Owner aur uske chune hue log phone par wahi dekhein aur wahi karein jo SitePe website par karte hain — har report, har book, har master, aur phase-dar-phase har entry. Phone kabhi paisa khud nahi ginta: har number aur har save website ka apna hai.
 
@@ -186,6 +186,9 @@
 - Naye 25 + har दिखाओ roop: `files`. Report `either` = do me se ek pick pehle. Catalog `empty` = koi report nahi, kyun.
 - Company Insights ke 3 card ab apni report se milte hain. Account: `/sign-out`, `/account/close` (staff: Owner manzoori; Owner: 30 din), `/version` me `company`.
 - Poora: `17-CHANGES-5.4.md`.
+
+## Sample answers (5.4.2)
+- Naye 25 reports ka ek-ek asli jawab: `samples/naye/<report>.json` (pages wali table `limit=3`, `page` sahi).
 
 ## Website only
 - Users aur Rights (/settings/users, /admin/access-control)

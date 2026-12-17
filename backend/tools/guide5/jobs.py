@@ -13,7 +13,7 @@ JOB = {"id": "8c1f…", "kind": "check", "status": "running", "done": 41, "total
 STEPS = [("POST /jobs/check", "Check everything shuru (75 + unke दिखाओ roop, jo is vyakti ke haq me hain)"),
          ("POST /jobs/files/{report}/{excel|pdf}?filters", "Ek report ki Excel / PDF shuru (wahi filters jo screen par)"),
          ("GET /jobs/{id}", "Haal: status queued / running / done / failed, done / total, error; check ka poora jawab `result` me"),
-         ("GET /jobs/{id}/file", "Bani hui file (bytes) — share box se bhejo, phone par mat rakho"),
+         ("GET /jobs/{id}/file", "Bani hui file (bytes) — share box se bhejo, phone par mat rakho. 5.4.2: 403 = banne ke baad haq / site kam hue, wajah dikhao, nayi file banao"),
          ("GET /jobs/latest/{check|excel|pdf}", "5.4.1: aakhri kaam (app dobara khule to); wahi kaam dobara shuru = wahi job")]
 
 
@@ -30,7 +30,7 @@ naya shuru karne par purana hat jaata hai (404 = dobara shuru karo).</li>
 <pre>{html.escape(json.dumps({"job": JOB}, ensure_ascii=False, indent=1))}</pre>
 <h2>2. Excel / PDF</h2>
 <ul><li>Naye 25 aur har दिखाओ roop ke catalog me ab <code>files: ["excel", "pdf"]</code>. Haq: website ka Reports export (Owner / Super Admin hamesha).</li>
-<li>Har table ki har line (saare panne, 10,000 tak), tiles aur footer. Chhoti report seedha <code>GET /reports/{{id}}/files/{{fmt}}</code>; badi ke liye background.</li></ul>
+<li>Har table ki har line (saare panne, 10,000 tak), tiles aur footer; PDF me Hindi naam sahi jude hue (5.4.2). Chhoti report seedha <code>GET /reports/{{id}}/files/{{fmt}}</code>; badi ke liye background.</li></ul>
 <h2>3. Saaf jawab</h2>
 <ul><li>Report par <code>either</code> (jaise Party Transactions: <code>["party_types", "parties"]</code>): in me se ek chune bina report na kholo, pehle chunne ko kaho.</li>
 <li>Catalog me <code>empty</code>: jab is vyakti ke role me ek bhi report nahi (jaise sirf challan wala Site Supervisor) — <code>empty.text</code> aur <code>empty.fix</code> dikhao.</li>

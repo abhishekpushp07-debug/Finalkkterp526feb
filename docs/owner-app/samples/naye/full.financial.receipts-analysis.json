@@ -1,8 +1,11 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/full.financial.receipts-analysis (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/full.financial.receipts-analysis?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "full.financial.receipts-analysis",
   "name": "Govt Receipts Analysis",
@@ -277,9 +280,9 @@
    "page": {
     "table": "positions",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 48,
-    "more": false,
+    "more": true,
     "search": ""
    }
   },
@@ -397,9 +400,9 @@
    "page": {
     "table": "period_movements",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 99,
-    "more": false,
+    "more": true,
     "search": ""
    }
   }

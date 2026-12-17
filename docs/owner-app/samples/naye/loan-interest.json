@@ -1,8 +1,9 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/loan-interest (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/loan-interest (baaki bina filter), test company ST7301",
+ "request": {},
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "loan-interest",
   "name": "Loan & Interest",
@@ -195,7 +196,8 @@
     "after": "da32c037-4d43-4fc8-8b94-e7d27d24df71",
     "more": true,
     "limit": 25
-   }
+   },
+   "_sample": "Namoone me pehli 3 lines; asli jawab me 25 lines thi"
   },
   {
    "type": "note",

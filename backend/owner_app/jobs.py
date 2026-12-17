@@ -13,7 +13,7 @@ from fastapi import HTTPException
 
 from deps import raw_db
 
-from . import check, files, first50, registry
+from . import check, file_reach, files, first50, registry
 
 JOBS = raw_db.owner_app_jobs
 STALE = timedelta(minutes=3)   # a job not heard from for this long stopped with its server: the phone starts it again
@@ -51,7 +51,7 @@ async def begin(user: dict, kind: str, what: dict) -> str:
     """A fresh row for this person and kind, replacing the last one (finished, stopped or other work); an old task writes to an id that is gone."""
     job_id = str(uuid.uuid4())
     await JOBS.create_index([("company_id", 1), ("user_id", 1), ("kind", 1)], unique=True)
-    await JOBS.replace_one(slot(user, kind), {**slot(user, kind), "id": job_id, "what": what, "status": "queued", "done": 0, "total": 0, "result": None,
+    await JOBS.replace_one(slot(user, kind), {**slot(user, kind), "id": job_id, "what": what, "reach": file_reach.of(user), "status": "queued", "done": 0, "total": 0, "result": None,
                                               "file": None, "error": None, "started_at": stamp(), "finished_at": None, "seen_at": stamp()}, upsert=True)
     return job_id
 
@@ -152,7 +152,7 @@ async def file(user: dict, job_id: str) -> tuple[bytes, str, str]:
     doc = await JOBS.find_one({"id": job_id, "company_id": user["company_id"], "user_id": user["id"], "kind": {"$in": ["excel", "pdf"]}}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Yeh file nahi mili. Dobara banaiye.")
-    rights_now(user, doc)
+    file_reach.still(user, rights_now(user, doc))   # R-BUG-567 / 584: every right and site the file was made with
     if doc["status"] != "done" or not doc.get("file"):
         raise HTTPException(409, "File abhi taiyaar nahi hui." if doc["status"] in ("queued", "running") else doc.get("error") or "File nahi bani.")
     return bytes(doc["file"]["bytes"]), doc["file"]["media"], doc["file"]["name"]

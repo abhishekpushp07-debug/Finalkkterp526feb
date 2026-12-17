@@ -2,7 +2,8 @@
 Staff: asks with own PIN -> the Owner approves with the Owner's PIN -> the account is closed (no sign-in; every session and linked phone stops).
 Owner: asks with own PIN + company code -> the whole company closes CLOSE_DAYS days later (sign-in and every session refused); the Owner can
 take it back till then. No timer runs: the closing day sits on the company's lock row, which every signed-in request already reads.
-Each change goes in steps that can be done again (R-BUG-558 / 559): a half-done step is finished by the next look (`settle`) or the next tap."""
+Each change goes in steps that can be done again (R-BUG-558 / 559): a half-done step is finished by the next look (`settle`) or the next tap.
+The staff side (the Owner's approval, a closed account staying closed) is account_staff.py."""
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -75,9 +76,20 @@ async def settle(own: dict | None) -> None:
         return
     if own["status"] == "closing":
         await box.update_one({"_id": own["company_id"]}, {"$set": {"closes_at": own["closes_at"]}}, upsert=True)
+        if not await asks.find_one({"id": own["id"], "status": "closing"}, {"_id": 1}):   # R-BUG-575: taken back meanwhile, so its day goes again
+            await box.update_one({"_id": own["company_id"], "closes_at": own["closes_at"]}, {"$unset": {"closes_at": ""}})
     elif own["status"] == "cancelling":
         await box.update_one({"_id": own["company_id"], "closes_at": own["closes_at"]}, {"$unset": {"closes_at": ""}})
         await asks.update_one({"id": own["id"], "open": True}, {"$set": {"status": "cancelled"}, "$unset": {"open": ""}})
+
+
+async def closing_kept(cid: str | None, row: dict | None) -> None:
+    """Sign-in, phone link / open, CA link (R-BUG-559): an Owner's closing ask whose day never reached the lock row gets it now; then the day is checked."""
+    if cid and not (row or {}).get("closes_at"):
+        own = await asks.find_one({"company_id": cid, "kind": "company", "open": True, "status": {"$in": ["closing", "cancelling"]}}, {"_id": 0})
+        await settle(own)
+        row = await box.find_one({"_id": cid}, {"_id": 0, "closes_at": 1}) if own else row
+    company_closed(row)
 
 
 async def mine(user: dict) -> dict:
@@ -112,11 +124,14 @@ async def ask(user: dict, pin: str, reason: str, via: str, code: str = "") -> di
 
 
 async def cancel(user: dict) -> dict:
-    """The person takes back the own open ask; the Owner's also takes back the company's closing day. Nothing open: the same answer (R-BUG-550)."""
-    cid = user["company_id"]
-    row = await asks.find_one_and_update({"company_id": cid, "user_id": user["id"], "open": True}, {"$set": {
-        "status": "cancelling" if user.get("is_owner") else "cancelled", "decided_at": now(), "decided_by": user["id"]}},
-        projection={"_id": 0})
+    """The person takes back the own open ask; the Owner's also takes back the company's closing day. Nothing open: the same answer (R-BUG-550).
+    A staff ask goes back only while it waits (R-BUG-587): once the Owner has started approving it, the approval wins and this says so."""
+    cid, owner = user["company_id"], bool(user.get("is_owner"))
+    mark = {"company_id": cid, "user_id": user["id"], "open": True}
+    row = await asks.find_one_and_update({**mark, "status": {"$in": ["closing", "cancelling"]} if owner else "waiting"}, {"$set": {
+        "status": "cancelling" if owner else "cancelled", "decided_at": now(), "decided_by": user["id"]}}, projection={"_id": 0})
+    if not row and not owner and await asks.find_one({**mark, "status": "approving"}, {"_id": 1}):
+        raise HTTPException(409, "Owner aapki maang manzoor kar chuke hain, account band ho raha hai; ab ise wapas nahi liya ja sakta.")
     if row and row["kind"] != "company":
         await asks.update_one({"id": row["id"]}, {"$unset": {"open": ""}})
     elif row:
@@ -127,18 +142,6 @@ async def cancel(user: dict) -> dict:
     return await mine(user)
 
 
-def verdict(word: str) -> bool:
-    if word not in ("approve", "decline"):
-        raise HTTPException(404, "Not Found")
-    return word == "approve"
-
-
-def keep_closed(target: dict) -> None:
-    """R-BUG-560: an account closed with the Owner's approval stays closed (user management cannot approve / reject / change it)."""
-    if target.get("status") == "closed":
-        raise HTTPException(409, "Yeh account band ho chuka hai (Owner ki manzoori se); ise badla ya dobara khola nahi ja sakta.")
-
-
 async def session_current(payload: dict) -> None:
     """R-BUG-569: the minute heartbeat also stops a session ended by Sign out everywhere, a new PIN or a closed account."""
     if payload.get("cps"):
@@ -146,45 +149,3 @@ async def session_current(payload: dict) -> None:
     user = await raw_db.users.find_one({"company_id": payload.get("company_id"), "id": payload.get("user_id")}, {"_id": 0, "pin_version": 1, "status": 1})
     if not user or user.get("status") != "approved" or int(payload.get("pv") or 0) != int(user.get("pin_version") or 0):
         raise HTTPException(401, "Aap sign out ho chuke hain ya PIN badla hai. Dobara sign in kijiye.")
-
-
-def owner_only(user: dict) -> dict:
-    if not user.get("is_owner"):
-        raise HTTPException(403, "Sirf Owner staff ke account band karne ki maang dekh aur manzoor kar sakte hain.")
-    return user
-
-
-async def waiting(user: dict) -> dict:
-    """The staff asks waiting for this Owner, oldest first (one stopped half way while being approved too: approving again finishes it)."""
-    rows = await asks.find({"company_id": owner_only(user)["company_id"], "kind": "staff", "open": True}, HIDE).sort("asked_at", 1).to_list(200)
-    return {"asks": rows}
-
-
-async def close_person(cid: str, uid: str, owner: dict) -> str:
-    """The account closes (each write can be done again): no sign-in, every session and linked phone stops, the PIN goes. Returns its old status."""
-    before = await raw_db.users.find_one_and_update({"company_id": cid, "id": uid, "is_owner": {"$ne": True}},
-                                                    {"$set": {"status": "closed", "closed_at": now(), "closed_by": owner["id"]}, "$inc": {"pin_version": 1}},
-                                                    projection={"_id": 0, "status": 1})
-    await raw_db.owner_app_links.update_many({"company_id": cid, "user_id": uid, "status": {"$in": ["waiting", "linked"]}}, {"$set": {
-        "status": "unlinked", "unlinked_at": now(), "unlinked_via": "account_closed", "code_print": None, "device_print": None}})
-    await raw_db.user_pins.update_one({"company_id": cid, "user_id": uid}, {"$set": {"pin_hash": None, "closed_at": now()}})
-    return (before or {}).get("status") or ""
-
-
-async def decide(user: dict, ask_id: str, approve: bool, pin: str) -> dict:
-    """The Owner (own PIN) approves: the account closes first, then the ask is marked (a stop half way is finished by approving again). Or declines."""
-    cid = owner_only(user)["company_id"]
-    import user_pin
-    await user_pin.check(user, pin, wrong=403)
-    row = await asks.find_one_and_update({"company_id": cid, "id": ask_id, "kind": "staff", "open": True},
-                                         {"$set": {"status": "approving" if approve else "declined", "decided_at": now(), "decided_by": user["id"]}},
-                                         projection={"_id": 0})
-    if not row:
-        raise HTTPException(404, "Yeh maang ab khuli nahi hai.")
-    before = await close_person(cid, row["user_id"], user) if approve else None
-    await asks.update_one({"id": row["id"]}, {"$set": {"status": "approved" if approve else "declined"}, "$unset": {"open": ""}})
-    event = f"{row['user_name']} ka account band kiya (maang manzoor)" if approve else f"{row['user_name']} ki account band karne ki maang mana ki"
-    await create_audit_log(cid, "account_close", row["id"], "approve" if approve else "decline", user["id"], user.get("name", ""),
-                           before_data={"ask": row["status"], **({"account": before} if approve else {})},
-                           after_data={"event": event, "ask": "approved" if approve else "declined", **({"account": "closed"} if approve else {})})
-    return await waiting(user)

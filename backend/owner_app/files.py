@@ -8,12 +8,12 @@ import xlsxwriter
 from fastapi import HTTPException
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Spacer, Table, TableStyle
 
 from universal_book.blocks import fmt
 from universal_book.pdf import BOLD, REG
 
-from . import file_blocks, registry
+from . import file_blocks, pdf_text, registry
 
 MOST_ROWS = 10_000   # the website's own export limit
 RIGHT = "reports.export.export"
@@ -76,15 +76,15 @@ def excel(section: dict, ask: object) -> bytes:
 
 def pdf(section: dict, ask: object) -> bytes:
     out, small, bold = io.BytesIO(), ParagraphStyle("s", fontName=REG, fontSize=7, leading=8.5), ParagraphStyle("b", fontName=BOLD, fontSize=7, leading=8.5)
-    story = [Paragraph(line, ParagraphStyle("h", fontName=BOLD, fontSize=11 if i == 0 else 8, leading=13)) for i, line in enumerate(head(section, ask)) if line]
+    story = [pdf_text.para(line, ParagraphStyle("h", fontName=BOLD, fontSize=11 if i == 0 else 8, leading=13)) for i, line in enumerate(head(section, ask)) if line]
     grid = TableStyle([("FONTNAME", (0, 0), (-1, -1), REG), ("FONTSIZE", (0, 0), (-1, -1), 7), ("FONTNAME", (0, 0), (-1, 0), BOLD),
                        ("GRID", (0, 0), (-1, -1), 0.25, "#C9CED6"), ("VALIGN", (0, 0), (-1, -1), "TOP")])
     for block in section["blocks"]:
         if block.get("type") == "tiles" and block.get("items"):
-            story += [Spacer(1, 6), Table([[Paragraph(str(t["label"]), small), text(t["value"], t.get("kind", ""))] for t in block["items"]], colWidths=[WIDE * 0.62, WIDE * 0.2], style=grid, hAlign="LEFT")]
+            story += [Spacer(1, 6), Table([[pdf_text.para(str(t["label"]), small), text(t["value"], t.get("kind", ""))] for t in block["items"]], colWidths=[WIDE * 0.62, WIDE * 0.2], style=grid, hAlign="LEFT")]
         if block.get("type") == "table" and (cols := block["columns"]):   # W-28: every column fits the page width (long tables wrap in their cells)
-            lines = [[Paragraph(c["label"], bold) for c in cols], *[[Paragraph(text(r.get(c["key"]), c["kind"]), small) for c in cols] for r in [*block["rows"], *([block["total"]] if block.get("total") else [])]]]
-            story += [Spacer(1, 8), Paragraph(block["title"], ParagraphStyle("t", fontName=BOLD, fontSize=8)), Table(lines, colWidths=[WIDE / len(cols)] * len(cols), style=grid, repeatRows=1)]
+            lines = [[pdf_text.para(c["label"], bold) for c in cols], *[[pdf_text.para(text(r.get(c["key"]), c["kind"]), small) for c in cols] for r in [*block["rows"], *([block["total"]] if block.get("total") else [])]]]
+            story += [Spacer(1, 8), pdf_text.para(block["title"], ParagraphStyle("t", fontName=BOLD, fontSize=8)), Table(lines, colWidths=[WIDE / len(cols)] * len(cols), style=grid, repeatRows=1)]
     SimpleDocTemplate(out, pagesize=landscape(A4), leftMargin=18, rightMargin=18, topMargin=18, bottomMargin=18).build(story)
     return out.getvalue()
 

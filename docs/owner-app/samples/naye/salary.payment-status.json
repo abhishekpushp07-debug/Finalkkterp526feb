@@ -1,8 +1,11 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/salary.payment-status (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/salary.payment-status?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "salary.payment-status",
   "name": "Payment Status",
@@ -771,7 +774,7 @@
    "page": {
     "table": "salary_slips",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 575,
     "more": true,
     "search": ""
@@ -850,9 +853,9 @@
    "page": {
     "table": "opening_arrears",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 7,
-    "more": false,
+    "more": true,
     "search": ""
    }
   }

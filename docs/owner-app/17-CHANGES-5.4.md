@@ -79,3 +79,12 @@ Card ke number nahi badle; sirf report me batana ki woh number kahan se bana.
 - Owner ka company band: `POST /account/close` me **`company_code`** bhi bhejo (galat = `400`). Maang wapas lena dobara = wahi jawab (`200`, `ask: null`).
 - Band company (din aa gaya): phone open / link aur CA link bhi `403`.
 - Naye 25 ke worked answers: `samples/naye/<report>.json` (har report ka bina-filter jawab, test company; har table ki pehli 3 lines). Banane ka tool: `backend/tools/naye_samples.py`.
+
+## 9. 5.4.2 (Phase 1: files, Hindi PDF, sample answers, account band suraksha)
+
+- `GET /jobs/{id}/file`: file banne ke baad is vyakti ka koi haq hata, role badla, ya kisi site ka haq gaya to **`403`** + wajah ("… Nayi file banaiye"). Haq badhne par file milti rahti hai. Owner / Super Admin ko hamesha. App: wajah dikhao, "Nayi file banao" button.
+- PDF (seedha aur background): Hindi (Devanagari) naam / narration ab jude hue sahi akshar me (मात्रा, आधा अक्षर, श्री). English lines bilkul pehle jaisi; rows / totals wahi.
+- Guide book me naya front page **Sample answers**: Naye 25 ka ek-ek asli jawab. `samples/naye/<report>.json` ab pages wali table ko `limit=3` se maangta hai, isliye `page.total` / `page.more` asli; doosri table kati ho to `_sample` batata hai kitni lines thi.
+- Account band: staff ki maang ka ek hi faisla — Owner ne manzoori shuru kar di to staff ka "wapas lo" `409` ("Owner aapki maang manzoor kar chuke hain"); staff ne pehle wapas li to Owner ka approve / decline `404`. Beech me ruki manzoori Owner ki agli list par poori hoti hai (phone link aur PIN bhi band).
+- Owner ka company band: wapas lene ke baad koi purana kaam band ka din wapas nahi la sakta; band ka din lock row tak na pahuncha ho to company ke agle sign-in / phone open par pahunch jaata hai.
+- Band account ko Users screen ka koi saath-saath chala kaam dobara chalu nahi kar sakta (`409`).

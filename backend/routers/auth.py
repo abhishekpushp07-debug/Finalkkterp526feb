@@ -9,7 +9,8 @@ logger = logging.getLogger("erp")
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, auth_cache_invalidate
 from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
-from account_close import ceo_version, keep_closed   # Owner 2026-12-17: a closed account stays closed; CEO sign out
+from account_close import ceo_version   # Owner 2026-12-17: CEO sign out
+from account_staff import NOT_CLOSED, keep_closed, stays_closed   # a closed account stays closed (R-BUG-560)
 
 router = APIRouter(prefix="/api", tags=["Auth"])
 
@@ -466,11 +467,10 @@ async def approve_user(request: ApproveUserRequest, user: dict = Depends(require
     if role_ids:
         await db.user_has_roles.update_one({"company_id": cid, "user_id": request.user_id}, {"$set": {
             "id": f"{cid}:{request.user_id}:roles", "role_ids": role_ids, "updated_by": user["id"], "updated_at": now}}, upsert=True)
-    await db.users.update_one({"id": request.user_id, "company_id": cid}, {"$set": {
-        "status": "approved", "designation_id": request.designation_id,
-        "assigned_site_ids": site_ids, "approved_by": user["id"],
+    stays_closed(await db.users.update_one({"id": request.user_id, "company_id": cid, **NOT_CLOSED}, {"$set": {
+        "status": "approved", "designation_id": request.designation_id, "assigned_site_ids": site_ids, "approved_by": user["id"],
         "approved_at": now, "updated_at": now
-    }, "$inc": {"access_revision": 1 if role_ids else 0}})
+    }, "$inc": {"access_revision": 1 if role_ids else 0}}))
     auth_cache_invalidate(request.user_id)
     return {"message": "User approved successfully"}
 
@@ -482,7 +482,7 @@ async def reject_user(user_id: str, user: dict = Depends(require_permission("use
     if not target: raise HTTPException(404, "User not found")
     keep_closed(target)
     await protect_user(db, target, user)
-    result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": {"status": "rejected", "updated_at": datetime.now(timezone.utc).isoformat()}})
+    result = stays_closed(await db.users.update_one({"id": user_id, "company_id": user["company_id"], **NOT_CLOSED}, {"$set": {"status": "rejected", "updated_at": datetime.now(timezone.utc).isoformat()}}))
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
     auth_cache_invalidate(user_id)
@@ -507,7 +507,7 @@ async def update_user(user_id: str, designation_id: Optional[str] = None, assign
         if assigned_site_ids and await db.sites.count_documents({"company_id": user["company_id"], "id": {"$in": assigned_site_ids}}) != len(assigned_site_ids):
             raise HTTPException(400, "A site is outside this company")
         update_data["assigned_site_ids"] = assigned_site_ids
-    result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": update_data})
+    result = stays_closed(await db.users.update_one({"id": user_id, "company_id": user["company_id"], **NOT_CLOSED}, {"$set": update_data}))
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
     auth_cache_invalidate(user_id)

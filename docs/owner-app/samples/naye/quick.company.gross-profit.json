@@ -1,8 +1,11 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/quick.company.gross-profit (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/quick.company.gross-profit?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "quick.company.gross-profit",
   "name": "Simple Gross Profit",
@@ -152,9 +155,9 @@
    "page": {
     "table": "by_site",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 8,
-    "more": false,
+    "more": true,
     "search": ""
    }
   },
@@ -206,9 +209,9 @@
    "page": {
     "table": "cost_families",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 7,
-    "more": false,
+    "more": true,
     "search": ""
    }
   }

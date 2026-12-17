@@ -80,9 +80,15 @@ async def test_staff_closed_only_after_owner_approves() -> None:
         assert (await c.get("/api/auth/me", headers=s)).status_code == 200   # declined: nothing changed
         second = (await c.post("/api/account/close", headers=s, json={"pin": PIN})).json()["ask"]
         assert second["id"] != first["id"]
-        await raw_db.account_closures.update_one({"id": second["id"]}, {"$set": {"status": "approving"}})   # R-BUG-558: an approval stopped half way
-        assert [a["id"] for a in (await c.get("/api/account/close/requests", headers=o)).json()["asks"]] == [second["id"]]
-        assert (await c.post(f"/api/account/close/requests/{second['id']}/approve", headers=o, json={"pin": PIN})).json()["asks"] == []
+        await raw_db.account_closures.update_one({"id": second["id"]}, {"$set": {"status": "approving", "decided_by": owner}})   # R-BUG-558: stopped half way
+        await raw_db.owner_app_links.insert_one({"id": str(uuid.uuid4()), "company_id": cid, "user_id": staff, "status": "linked"})
+        r = await c.post("/api/account/close/cancel", headers=s)   # R-BUG-587: the approval started first, so it wins
+        assert r.status_code == 409 and "manzoor" in r.json()["detail"]
+        assert (await c.post(f"/api/account/close/requests/{second['id']}/decline", headers=o, json={"pin": PIN})).status_code == 404
+        assert (await c.get("/api/account/close/requests", headers=o)).json()["asks"] == []   # the Owner's next look finishes it
+        assert (await raw_db.user_pins.find_one({"user_id": staff}))["pin_hash"] is None
+        assert (await raw_db.owner_app_links.find_one({"user_id": staff}))["status"] == "unlinked"
+        assert (await c.post(f"/api/account/close/requests/{second['id']}/approve", headers=o, json={"pin": PIN})).status_code == 404   # decided once
         log = await raw_db.audit_logs.find_one({"entity_id": second["id"], "action": "approve"}, {"_id": 0})
         assert log["before_data"]["account"] == "approved" and log["after_data"]["account"] == "closed"   # R-BUG-571
         assert (await c.get("/api/auth/me", headers=s)).status_code in (401, 403)
@@ -125,3 +131,31 @@ async def test_company_closes_30_days_after_the_owner_asks() -> None:
         with pytest.raises(Exception) as phone:   # phone link / open and the CA link use this gate (R-BUG-552 / 570)
             await emergency_lock.refuse_if_locked(cid)
         assert phone.value.status_code == 403
+
+
+@pytest.mark.asyncio(loop_scope="module")
+async def test_one_winner_and_no_stale_closing_day() -> None:
+    import account_close
+    import emergency_lock
+    from account_staff import NOT_CLOSED, stays_closed
+    cid, code, owner, staff, _ = await company()
+    o, s = head(cid, owner), head(cid, staff)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t", timeout=120) as c:
+        ask = (await c.post("/api/account/close", headers=s, json={"pin": PIN})).json()["ask"]
+        assert (await c.post("/api/account/close/cancel", headers=s)).json()["ask"] is None   # waiting: the staff takes it back
+        assert (await c.post(f"/api/account/close/requests/{ask['id']}/approve", headers=o, json={"pin": PIN})).status_code == 404
+        assert (await c.get("/api/auth/me", headers=s)).status_code == 200
+        got = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "company_code": code})).json()["ask"]
+        stale = await raw_db.account_closures.find_one({"id": got["id"]}, {"_id": 0})   # a look that read the ask just before the take-back
+        assert (await c.post("/api/account/close/cancel", headers=o)).json()["company"]["closes_at"] is None
+        await account_close.settle(stale)   # R-BUG-575: its late write does not bring the day back
+        assert not (await raw_db.company_emergency.find_one({"_id": cid}) or {}).get("closes_at")
+        again = (await c.post("/api/account/close", headers=o, json={"pin": PIN, "company_code": code})).json()["ask"]
+        await raw_db.company_emergency.update_one({"_id": cid}, {"$unset": {"closes_at": ""}})   # R-BUG-559: the lock-row write was lost
+        await emergency_lock.refuse_if_locked(cid)   # any sign-in / phone open of the company puts it back
+        assert (await raw_db.company_emergency.find_one({"_id": cid}))["closes_at"] == again["closes_at"]
+        await c.post("/api/account/close/cancel", headers=o)
+    await raw_db.users.update_one({"id": staff}, {"$set": {"status": "closed"}})   # R-BUG-560: closed after the Users screen read it
+    with pytest.raises(Exception) as kept:
+        stays_closed(await raw_db.users.update_one({"id": staff, "company_id": cid, **NOT_CLOSED}, {"$set": {"status": "approved"}}))
+    assert kept.value.status_code == 409 and (await raw_db.users.find_one({"id": staff}))["status"] == "closed"

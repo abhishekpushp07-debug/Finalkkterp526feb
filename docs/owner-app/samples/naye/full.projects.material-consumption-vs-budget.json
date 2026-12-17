@@ -1,8 +1,11 @@
 {
- "_note": "5.4.1: GET /api/owner-app/v1/reports/full.projects.material-consumption-vs-budget (bina filter), test company, har table ki pehli 3 lines",
+ "_note": "5.4.2: GET /api/owner-app/v1/reports/full.projects.material-consumption-vs-budget?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.4.2",
  "report": {
   "id": "full.projects.material-consumption-vs-budget",
   "name": "Material vs Budget",
@@ -174,7 +177,7 @@
    "page": {
     "table": "sites",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 0,
     "more": false,
     "search": ""
@@ -298,7 +301,7 @@
    "page": {
     "table": "items",
     "offset": 0,
-    "limit": 100,
+    "limit": 3,
     "total": 0,
     "more": false,
     "search": ""
