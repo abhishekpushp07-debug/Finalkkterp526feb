@@ -182,3 +182,9 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 ### 2026-12 iteration_33 follow-up
 - Fixed: phone PDF export (574), CEO sign-out everywhere on /ceo/* and /alive (554, 577), hidden-balance wallet check (585).
 - Open (review 33): closure/approval races on interruption (558, 559, 575, 587, 560); old stored export files after a right or site is removed (567, 584); sign-out client edge cases (576, 578, 588); job race/index items (573, 548, 579, 580, 581); guide extras (582, 583, 510, 586).
+
+
+### 2026-12-18 Phase 1 done (plan /app/plan/plan.md)
+- Kept file reach check (rights, role, sites, wallets); Hindi in phone PDFs; guide Sample answers page; account-closing one-winner safety. Version stays 5.4.1 (changes note 5.4.2).
+- Review 34 fixed: 600, 590, 593, 589. Open: company-closing recovery edges (559, 575, 591, 595), 594, 597, 592, 599, 596, samples completeness (510, 598, 586).
+- Next: Phase 2 (sign-out client edges 576/578/588, job races 573/548/579/580/581, website PDFs Hindi, Android settings guide version 583), then Phase 3 old accounting issues.

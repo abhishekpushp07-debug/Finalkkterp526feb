@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.4.2 — Phase 1: files, Hindi PDF, sample answers, account band suraksha (18 Dec 2026)
+## 5.4.2 badlav (version 5.4.1 hi) — Phase 1: files, Hindi PDF, sample answers, account band suraksha (18 Dec 2026)
 
 - Bani hui file par haq / site dobara (`403` + wajah); PDF me Hindi sahi; guide me Sample answers (`page` sahi); staff maang ka ek faisla, band ka din pakka. Poora: `17-CHANGES-5.4.md` §9.
 

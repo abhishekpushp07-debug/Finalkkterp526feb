@@ -1597,3 +1597,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - R-BUG-577: /alive for a CEO token checks the CEO session number — emergency_lock.py.
 - R-BUG-585: wallet-ledger Check skips the closing-balance comparison when the website hides the balance — r_more.py.
 - Open from iteration_33 (not fixed this turn): 558/559/575/587/560 interrupted/concurrent closure races, 567/584 old stored files after right/site removal, 576/578/588 sign-out client edge cases, 573/548/579/580/581 job races/index, 582/583/510/586 guide/contract extras.
+
+## 2026-12-18 — Phase 1 (plan /app/plan/plan.md) + review iteration_34 (4 fixes)
+- Pocket 1: kept Excel/PDF refused (403 + reason) when rights/role/sites/wallets shrank since it was made — owner_app/file_reach.py (reach stored in jobs.begin, checked in jobs.file). Wallet grants added after review (R-BUG-590).
+- Pocket 2: Hindi shaping in phone report PDFs — owner_app/pdf_text.py (para + cell), uharfbuzz==0.57.0 in requirements; only Hindi lines shaped; sweep memory/t9/pdf_hindi_sweep.py ST7301: 77 SAME / 0 differ. Card facts + tile values too (R-BUG-593).
+- Pocket 3: samples/naye regenerated (paged tables limit=3, cut tables carry _sample); guide front page tools/guide5/samples.py ("Sample answers").
+- Pocket 4: account_staff.py (staff side split out); one winner for staff ask (cancel only from waiting → 409; decide only waiting/approving); waiting() finishes 'approving'; settle re-checks after writing closes_at; emergency_lock.refuse_if_locked → closing_kept; Users screen writes NOT_CLOSED + stays_closed.
+- Review 34 fixes: 600 loan-interest export tiles/footer now sum every cursor page (file_blocks.next_table; ST7301 31 loans, 9200 = rows = footer); 590 wallets in reach; 593 Hindi in value cells; 589 version back to 5.4.1 per plan (changes noted as "5.4.2", 17-CHANGES-5.4.md §9).
+- Open from review 34: 559/575/591/595 interrupted/concurrent company-closing recovery edges (existing sessions read only the lock row; cancelling with date still present); 594 queued job reach snapshot vs later grant; 597 reach over-strict (any removed key blocks); 592/599/596 audit duplicate / stuck decided ask / id index; 510/598/586 samples page totals, tile cut at 8, loan cursor sample.

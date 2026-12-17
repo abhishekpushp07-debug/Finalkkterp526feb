@@ -63,7 +63,7 @@ async def test_a_kept_answer_follows_todays_rights() -> None:
 async def test_a_kept_file_needs_every_right_and_site_it_was_made_with() -> None:
     keys = ["finance.salary.view", "reports.export.export", "finance.bill.create"]
     maker = {**STAFF, "id": "s2", "permission_keys": keys, "assigned_site_ids": ["A", "B"]}
-    made = jobs.file_reach.of(maker)
+    made = await jobs.file_reach.of(maker)
     file_id = await row(maker, "excel", {"report": REPORT, "query": {}}, status="done", reach=made, file={"bytes": b"x", "media": "m", "name": "n"})
     assert (await jobs.file(maker, file_id))[0] == b"x"
     assert (await jobs.file({**maker, "permission_keys": [*keys, "more.right"], "assigned_site_ids": ["A", "B", "C"]}, file_id))[0] == b"x"   # wider: still fine
@@ -72,10 +72,19 @@ async def test_a_kept_file_needs_every_right_and_site_it_was_made_with() -> None
             await jobs.file(now, file_id)
         assert narrower.value.status_code == 403 and "Nayi file" in narrower.value.detail
     wide = {**maker, "id": "s3", "assigned_site_ids": []}   # all sites when made; one site now = narrower
-    wide_id = await row(wide, "pdf", {"report": REPORT, "query": {}}, status="done", reach=jobs.file_reach.of(wide), file={"bytes": b"y", "media": "m", "name": "n"})
+    wide_id = await row(wide, "pdf", {"report": REPORT, "query": {}}, status="done", reach=await jobs.file_reach.of(wide), file={"bytes": b"y", "media": "m", "name": "n"})
     with pytest.raises(HTTPException):
         await jobs.file({**wide, "assigned_site_ids": ["A"]}, wide_id)
     old_id = await row(maker, "pdf", {"report": REPORT, "query": {}}, status="done", file={"bytes": b"z", "media": "m", "name": "n"})   # made before reach was kept
     with pytest.raises(HTTPException):
         await jobs.file(maker, old_id)
     assert (await jobs.file({**OWNER, "id": "s2", "company_id": "c1"}, old_id))[0] == b"z"   # the Owner sees everything anyway
+    from deps import raw_db
+    await raw_db.wallet_access.update_one({"company_id": "c1", "user_id": "s4"}, {"$set": {"wallet_ids": ["w1", "w2"], "balance_wallet_ids": ["w1"]}}, upsert=True)
+    cash = {**maker, "id": "s4"}
+    cash_id = await row(cash, "excel", {"report": REPORT, "query": {}}, status="done", reach=await jobs.file_reach.of(cash), file={"bytes": b"w", "media": "m", "name": "n"})
+    assert (await jobs.file(cash, cash_id))[0] == b"w"
+    await raw_db.wallet_access.update_one({"company_id": "c1", "user_id": "s4"}, {"$set": {"balance_wallet_ids": []}})   # R-BUG-590: balance taken away
+    with pytest.raises(HTTPException) as wallet:
+        await jobs.file(cash, cash_id)
+    assert "wallet" in wallet.value.detail

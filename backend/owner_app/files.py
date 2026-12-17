@@ -29,7 +29,7 @@ async def whole(reader: object, user: dict, report_id: str, query: dict) -> tupl
         page = block["page"]
         while page["more"] and len(block["rows"]) < MOST_ROWS:
             more = {**query, "after": page["after"]} if "after" in page else {**query, "offset": page["offset"] + page["limit"], "limit": 200, **({"table": page.get("table") or block["name"]} if "table" in keys else {})}
-            nxt = next(x for x in (await registry.run(reader, user, report_id, more))[0]["blocks"] if x and x.get("type") == "table" and x.get("name") == block.get("name"))   # R-BUG-561: tables only
+            nxt = file_blocks.next_table((await registry.run(reader, user, report_id, more))[0], section, block, "after" in more)   # R-BUG-561 / 600
             block["rows"], page = block["rows"] + nxt["rows"], nxt["page"]
         if page["more"]:
             raise HTTPException(409, f"Is export me {MOST_ROWS:,} se zyada entries hain. Tareekh ya site chhoti karke dobara Excel / PDF banaiye.")
@@ -81,7 +81,7 @@ def pdf(section: dict, ask: object) -> bytes:
                        ("GRID", (0, 0), (-1, -1), 0.25, "#C9CED6"), ("VALIGN", (0, 0), (-1, -1), "TOP")])
     for block in section["blocks"]:
         if block.get("type") == "tiles" and block.get("items"):
-            story += [Spacer(1, 6), Table([[pdf_text.para(str(t["label"]), small), text(t["value"], t.get("kind", ""))] for t in block["items"]], colWidths=[WIDE * 0.62, WIDE * 0.2], style=grid, hAlign="LEFT")]
+            story += [Spacer(1, 6), Table([[pdf_text.para(str(t["label"]), small), pdf_text.cell(text(t["value"], t.get("kind", "")), small)] for t in block["items"]], colWidths=[WIDE * 0.62, WIDE * 0.2], style=grid, hAlign="LEFT")]
         if block.get("type") == "table" and (cols := block["columns"]):   # W-28: every column fits the page width (long tables wrap in their cells)
             lines = [[pdf_text.para(c["label"], bold) for c in cols], *[[pdf_text.para(text(r.get(c["key"]), c["kind"]), small) for c in cols] for r in [*block["rows"], *([block["total"]] if block.get("total") else [])]]]
             story += [Spacer(1, 8), pdf_text.para(block["title"], ParagraphStyle("t", fontName=BOLD, fontSize=8)), Table(lines, colWidths=[WIDE / len(cols)] * len(cols), style=grid, repeatRows=1)]

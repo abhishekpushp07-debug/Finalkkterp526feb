@@ -15,3 +15,8 @@ def para(text: str, style: object) -> Paragraph:
     if key not in SHAPED:
         SHAPED[key] = style.clone(f"{style.name}-hi", shaping=1)
     return Paragraph(text, SHAPED[key])
+
+
+def cell(text: str, style: object) -> object:
+    """R-BUG-593: a plain value cell (a card's fact, a tile's value) stays a plain string unless it has Hindi letters, then a shaped line."""
+    return para(text, style) if HINDI.search(text) else text
