@@ -195,3 +195,4 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Review 35 fixed: 601, 602, 586, 510. Open: 595/605 closing interleavings, 594, 592, 603, 604, 606, 607; by decision 597, 582 (waits for mobile entry forms), browser jsPDF Hindi.
 
 ## 5.5.0 (2026-12): phone has 105 main reports (75 + Aur kaam ki reports 30), guide DHARM-GUIDE-5.5. Details + open points: CHANGELOG.md last section.
+## 5.5.1 (2026-12-18): W-44 Category Kharch links, W-47 form names, form_of, honest Full Reports boxes, wallet rule in Category Kharch. Details: CHANGELOG.md last section.

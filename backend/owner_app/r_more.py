@@ -176,10 +176,10 @@ async def market_rates(ask):
 async def wallet_ledger(ask):
     if not ask["wallet"]:
         raise HTTPException(400, "Wallet: pehle ek wallet chuniye.")
-    names = await ask.names("cash-wallets")
+    names = {w["id"]: w["name"] for w in (await ask.reader.get("/api/roznamcha/wallets", {"include_inactive": "true"}))["wallets"]}   # R-BUG-613: closed wallets too
     if ask["wallet"] not in names:
         raise HTTPException(400, "Wallet: yeh wallet aapki list me nahi hai. Dobara chuniye.")
-    await ask.say("wallet")
+    await ask.say("wallet", own=names)
     limit = max(1, min(int(ask.chosen.get("limit") or 50), rk.MOST))
     number = max(0, int(ask.chosen.get("offset") or 0)) // limit + 1
     data = await ask.reader.get(f"/api/roznamcha/ledger/{ask['wallet']}", {"page": number, "limit": limit, "date_from": ask["date_from"], "date_to": ask["date_to"],

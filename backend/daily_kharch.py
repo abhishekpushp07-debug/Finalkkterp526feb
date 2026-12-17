@@ -238,11 +238,15 @@ async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, cat
     from transaction_queries import site_scope
     from ledger_periods import validate_period
     from wallet_sources import visible_wallet_query
+    from wallet_access import report_scope
     validate_period(date_from, date_to)
     cid = user["company_id"]
     scope = site_scope(user, ",".join(site_ids) if site_ids else None)
     when = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}
     by_wallet = {"wallet_id": {"$in": wallet_ids}} if wallet_ids else {}
+    limit = await report_scope(user)   # R-BUG-614: Wallet Spend only from the person's ticked wallets (never Factory Cash), like Roznamcha Reports
+    mine = None if limit is None else [w["id"] async for w in db.roznamcha_wallets.find({"company_id": cid, "id": {"$in": sorted(limit["use"])}, "is_factory_cash": {"$ne": True}}, {"_id": 0, "id": 1})]
+    spend_wallets = by_wallet if mine is None else {"wallet_id": {"$in": [w for w in wallet_ids if w in mine] if wallet_ids else mine}}
     cats = {c["id"]: c for c in await list_categories(cid, include_inactive=True)}
     by_name = {name_key(c["name"]): c for c in cats.values()}
     rows = []
@@ -259,7 +263,7 @@ async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, cat
                          "reversal": bool(e.get("reverses_expense_id")), "individual": False,
                          "link": f"/expenses/{e.get('reverses_expense_id') or e['id']}"})
     if can(user, "finance.roznamcha.view"):
-        q = {"company_id": cid, **scope, **by_wallet, **({"expense_date": when} if when else {})}
+        q = {"company_id": cid, **scope, **spend_wallets, **({"expense_date": when} if when else {})}
         for e in await db.roznamcha_expenses.find(counting(q), {"_id": 0, "id": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
                                                       "amount": 1, "site_id": 1, "paid_to": 1, "wallet_name": 1, "wallet_id": 1, "remarks": 1,
                                                       "checked_status": 1, "reverses_expense_id": 1, "spend_type": 1, "party_id": 1,

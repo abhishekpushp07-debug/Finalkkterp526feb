@@ -119,4 +119,7 @@ Har report: khuli (`200`), apni Report check (`GET /check/{id}`), aur ST7301 par
 5. **Check everything ka jawab** (R-BUG-602): kaam ke ant par bhi vyakti ka haq padha jaata hai; jawab tabhi dikhta hai jab dono waqt ke haq (wallet / balance samet) ab bhi hon,
    warna `status: "failed"` + wajah ("… Check everything dobara chalaiye").
 
+6. **Category Kharch me wallet ka haq** (R-BUG-614, website aur phone dono): staff ko Wallet Spend sirf apne diye hue wallets ka dikhta hai (Factory Cash kabhi nahi),
+   jaise Roznamcha Reports me. Owner / Super Admin ke aankde wahi. **Band (inactive) wallet** ki purani line bhi ab `wallet-ledger` me khulti hai (R-BUG-613).
+
 App Agent ke liye jaanch: Category Kharch ki line dabao (entry / wallet ledger khule); upar ke 4 roop ke chip ab alag naam; 13 reports me hata box nahi dikhta aur aankde pehle jaise.
