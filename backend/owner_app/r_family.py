@@ -14,8 +14,7 @@ CATALOGS = json.loads(Path(__file__).with_name("website_catalogs.json").read_tex
 POLICIES = json.loads((Path(__file__).parent.parent / "access_control" / "route_policies.json").read_text())
 SITES = F("sites", "Sites", "multi", "sites", "Khaali = har site.")
 DATES = [F("date_from", "From", "date", about="Khaali = website ka apna shuru."), F("date_to", "To", "date", about="Khaali = aaj.")]
-TAKES = {"/parties/credit-analysis": ("site", "date_to"), "/projects/progress-tracking": ("date_to",), "/projects/daily-progress": ("date_to",),   # 5.5: only boxes the website report uses
-         "/parties/subcontractor-analysis": ("period", "date_from", "date_to"), "/parties/labour-contractor-analysis": ("period", "date_from", "date_to")}
+BOX = {"period": "period", "site": "site_id", "date_from": "from_date", "date_to": "to_date"}   # 5.5.1: Full Report box -> the website query it fills
 AMOUNT = [F("amount_min", "Amount Min", "number"), F("amount_max", "Amount Max", "number")]
 KEYWORD = F("keyword", "Keyword", "text", about="Website ka Keyword dabba (server par dhoondhta hai).")
 PURPOSES = F("purposes", "BG purpose", "multi", about="Website ki BG purpose list (`/api/fd-bg/purposes`) + 'No purpose (old BG)' = `none`.")
@@ -64,7 +63,8 @@ FAMILIES = {
                           "filters": lambda r: [*DATES, SITES, *([STAFF] if r.get("code") == "Z04" else []), *AMOUNT, KEYWORD],
                           "params": lambda a, r: {**common(a), "site_ids": ids(a["sites"]), "staff_ids": a.chosen.get("staff")}},
     "reports": {"short": "full", "group": "full-reports", "page": "/reports/advanced", "title": "Full Reports",
-                "filters": lambda r: [f for f in [PERIOD, F("site", "Site", "one", "sites", "Khaali = All sites."), *DATES] if f["key"] in TAKES.get(r["endpoint"], (f["key"],))] + (
+                "filters": lambda r: [f for f in [PERIOD, F("site", "Site", "one", "sites", "Khaali = All sites."), *DATES]   # R-BUG-611 / 612: only what the website report reads
+                                      if BOX[f["key"]] in r["takes"] and not (f["key"] == "date_from" and r.get("as_of"))] + (
                                       [kit.need(PARTY)] if r.get("requires_party") or "{party_id}" in r["endpoint"] else [PARTY] if r.get("party_optional") else []),
                 "params": lambda a, r: {"period": None if a.chosen.get("date_from") or a.chosen.get("date_to") else a.chosen.get("period"), "site_id": a.chosen.get("site"),
                                         "from_date": a.chosen.get("date_from"), "to_date": a.chosen.get("date_to"), **({"party_id": a.chosen.get("party")} if "{party_id}" not in r["endpoint"] else {})}},
@@ -224,7 +224,8 @@ def spec(family, report):
     path = address(family, report, report["endpoint"])
     where = f"{conf['page']} → {report.get('section') + ' → ' if report.get('section') else ''}{report['name']}"
     return {"id": report_id(family, report), "group": conf["group"], "name": report["name"], "website": where, "rights": right(path), "read": reader_for(family, report),
-            "source": [path], "filters": [*conf["filters"](report), *kit.TABLE], "levels": ["Report", "Tables (100 rows per page)"],
+            "source": [path], "filters": (boxes := [*conf["filters"](report), *kit.TABLE]), "levels": ["Report", "Tables (100 rows per page)"],
+            "quiet": [k for k in BOX if family == "reports" and k not in {f["key"] for f in boxes}],   # 5.5.1: a box taken off (R-BUG-611 / 612), still sent by an old link: left out, no 400
             "meaning": f"{report.get('description') or report['name']} — website ki '{conf['title']}' report, wahi figures.",
             "intent": f"Website ki {report['name']} phone par: wahi tiles, wahi tables, wahi jod.",
             "understand": "Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa "

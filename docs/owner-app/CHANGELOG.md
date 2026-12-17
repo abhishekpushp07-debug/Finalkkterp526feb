@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.5.1 — App Agent ki W-44 / W-47 aur review ke baad (18 Dec 2026)
+
+- Category Kharch ki har line ab phone par khulti hai: Daily Kharch = `GET /entries/expenses/{id}`, Wallet Spend = `wallet-ledger` (wahi wallet, wahi din). Website ka page-pata ab nahi aata (W-44).
+- दिखाओ roop ka naam report jaisa ho to saath me website ka khaana: "Audit Trail (Full Reports)", "Stock Movement (Full Reports)", "Consumption Analysis (Full Reports)", "Dead Stock (Full Reports)" (W-47). Har दिखाओ roop par naya `form_of` (kis report ka roop).
+- Full Reports: sirf wahi filter box jo website report sach me padhti hai (Site / Period / From hata, jahan website unhe nahi padhti); "as on" report me sirf To. 13 reports, list `18-CHANGES-5.5.md` §6. Aankde nahi badle.
+- Check everything ka jawab: kaam ke ant ka haq bhi yaad (R-BUG-602), wallet ka haq hat jaaye to purana jawab nahi dikhta.
+
 ## 5.5.0 — Aur kaam ki reports (17 Dec 2026)
 
 - 30 nayi reports phone ko: `naye.groups` me 6 group aur (`box: "Aur kaam ki reports"`), catalog me 105, 8 naye दिखाओ roop, sab par Excel / PDF, Check everything me; Party Transactions `either`; namoone `samples/aur/`. Pehli 75 aur Home ki 35 lines wahi. Poora: `18-CHANGES-5.5.md`.

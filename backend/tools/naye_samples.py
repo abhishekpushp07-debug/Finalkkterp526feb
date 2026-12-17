@@ -45,7 +45,7 @@ def trimmed(value: object) -> object:
 def main() -> None:
     session = login_session("ST7301", "9111107301")
     made = {}
-    for ids, out, version in ((first50.NEW_25, OUT, "5.4.2"), (first50.NEW_30, OUT.parent / "aur", "5.5.0")):   # 5.5: the Aur kaam 30 in samples/aur
+    for ids, out, version in ((first50.NEW_25, OUT, "5.4.2"), (first50.NEW_30, OUT.parent / "aur", "5.5.1")):   # 5.5: the Aur kaam 30 in samples/aur
         out.mkdir(parents=True, exist_ok=True)
         for report_id in ids:
             ask = {**PICK.get(report_id, {}), **({"limit": 3} if any(f["key"] == "limit" for f in registry.find(report_id)["filters"]) else {})}

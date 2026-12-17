@@ -11,8 +11,10 @@ GROUPS = [("current-status", "Current Status"), ("total-party-dues", "Total Part
 MODULES = (r_status, r_dues, r_insights, universal, r_books, r_ledgers, r_p2, r_pc, r_subcontract, r_wp, r_govt, r_tracking, r_history, r_checking, r_registers, r_registers2, r_family, r_more)
 REPORTS = {spec["id"]: spec for module in MODULES for spec in module.REPORTS}
 REPORTS.update({spec["id"]: spec for spec in planned.REPORTS if spec["id"] not in REPORTS})   # not built yet: in the guide, not in the app
-for _id in {*first50.NEW_25, *first50.NEW_30, *(v for forms in first50.DIKHAO.values() for v in forms)}:   # W-28 / 5.5: the Naye 25, the 30 and every दिखाओ form: Excel / PDF
+for _id in {*first50.NEW_25, *first50.NEW_30, *first50.FORMS}:   # W-28 / 5.5: the Naye 25, the 30 and every दिखाओ form: Excel / PDF
     REPORTS[_id]["files"] = REPORTS[_id].get("files") or ["excel", "pdf"]
+for _id, _of in first50.FORM_OF.items():   # W-47: a form named like its report also says the website box it is in ("Audit Trail (Full Reports)")
+    REPORTS[_id] = {**REPORTS[_id], "name": f"{REPORTS[_id]['name']} ({r_family.FAMILIES[REPORTS[_id]['family']]['title']})"} if REPORTS[_id]["name"] == REPORTS[_of]["name"] else REPORTS[_id]
 PHASE = {"current-status": 1, "total-party-dues": 1}   # every other group is Phase 2
 CHECKS = {key: fn for module in MODULES for key, fn in getattr(module, "CHECKS", {}).items()}
 
@@ -32,6 +34,7 @@ def public(spec, user):
     return {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of"), "about": spec["meaning"],
             "website": spec["website"], "levels": spec["levels"], "available": bool(spec.get("read")) and allowed(user, spec),
             "built": bool(spec.get("read")), "door": spec.get("door") or "reports", "files": spec.get("files") or [], "either": spec.get("either") or [],
+            **({"form_of": first50.FORM_OF[spec["id"]]} if spec["id"] in first50.FORM_OF else {}),   # 5.5.1 (R-BUG-610): a दिखाओ form names its report
             "filters": [{**{k: f[k] for k in ("key", "label", "kind", "list", "about", "choices", "default", "hidden")}, "required": bool(f.get("required"))}
                         for f in spec["filters"]]}
 

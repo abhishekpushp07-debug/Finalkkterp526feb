@@ -1,11 +1,11 @@
 {
- "_note": "5.5.0: GET /api/owner-app/v1/reports/audit-trail?limit=3 (baaki bina filter), test company ST7301",
+ "_note": "5.5.1: GET /api/owner-app/v1/reports/audit-trail?limit=3 (baaki bina filter), test company ST7301",
  "request": {
   "limit": 3
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.0",
+ "guide_version": "5.5.1",
  "report": {
   "id": "audit-trail",
   "name": "Audit Trail",
@@ -327,7 +327,7 @@
    "items": [
     {
      "label": "Lines",
-     "value": 51841,
+     "value": 51901,
      "kind": "count",
      "tone": "navy",
      "sub": "",
@@ -337,7 +337,7 @@
   },
   {
    "type": "table",
-   "title": "Audit Trail (51841)",
+   "title": "Audit Trail (51901)",
    "columns": [
     {
      "key": "created_at",
@@ -372,7 +372,7 @@
    ],
    "rows": [
     {
-     "created_at": "2026-12-17T19:11:34.588615+00:00",
+     "created_at": "2026-12-17T23:00:24.578014+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -380,7 +380,7 @@
      "where": "Website"
     },
     {
-     "created_at": "2026-12-17T19:11:17.252755+00:00",
+     "created_at": "2026-12-17T23:00:24.003907+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -388,7 +388,7 @@
      "where": "Website"
     },
     {
-     "created_at": "2026-12-17T19:11:10.651241+00:00",
+     "created_at": "2026-12-17T22:55:34.102884+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -403,7 +403,7 @@
    "page": {
     "offset": 0,
     "limit": 3,
-    "total": 51841,
+    "total": 51901,
     "more": true,
     "search": ""
    }

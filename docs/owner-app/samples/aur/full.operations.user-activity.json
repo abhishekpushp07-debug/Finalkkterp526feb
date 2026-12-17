@@ -1,11 +1,11 @@
 {
- "_note": "5.5.0: GET /api/owner-app/v1/reports/full.operations.user-activity?limit=3 (baaki bina filter), test company ST7301",
+ "_note": "5.5.1: GET /api/owner-app/v1/reports/full.operations.user-activity?limit=3 (baaki bina filter), test company ST7301",
  "request": {
   "limit": 3
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.0",
+ "guide_version": "5.5.1",
  "report": {
   "id": "full.operations.user-activity",
   "name": "User Activity",
@@ -73,7 +73,7 @@
     },
     {
      "label": "Logins",
-     "value": 4280,
+     "value": 4338,
      "kind": "count",
      "tone": "blue",
      "sub": "",
@@ -189,8 +189,8 @@
      "role": "Owner",
      "phone": "XXXXXXXXXX",
      "sites": "All sites",
-     "logins": 3055,
-     "last_login": "2026-12-18 00:41",
+     "logins": 3111,
+     "last_login": "2026-12-18 04:30",
      "created": 8851,
      "edited": 4955,
      "deleted": 303,
@@ -219,8 +219,8 @@
      "role": "No designation",
      "phone": "XXXXXXXXXX",
      "sites": "All sites",
-     "logins": 692,
-     "last_login": "2026-12-18 00:23",
+     "logins": 693,
+     "last_login": "2026-12-18 04:14",
      "created": 1,
      "edited": 53,
      "deleted": 0,
@@ -231,7 +231,7 @@
     }
    ],
    "total": {
-    "logins": 4280,
+    "logins": 4338,
     "created": 8939,
     "edited": 5284,
     "deleted": 304,

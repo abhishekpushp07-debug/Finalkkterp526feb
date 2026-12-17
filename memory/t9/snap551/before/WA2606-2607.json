@@ -1,0 +1,1195 @@
+{
+ "empty": null,
+ "groups": [
+  {
+   "key": "current-status",
+   "name": "Current Status",
+   "reports": []
+  },
+  {
+   "key": "total-party-dues",
+   "name": "Total Party Dues",
+   "reports": []
+  },
+  {
+   "key": "company-insights",
+   "name": "Company Insights",
+   "reports": []
+  },
+  {
+   "key": "universal-report",
+   "name": "Universal Report",
+   "reports": []
+  },
+  {
+   "key": "books",
+   "name": "Books",
+   "reports": []
+  },
+  {
+   "key": "ledgers",
+   "name": "Individual ledgers",
+   "reports": []
+  },
+  {
+   "key": "p2",
+   "name": "P2 reports",
+   "reports": []
+  },
+  {
+   "key": "pc",
+   "name": "PC reports",
+   "reports": []
+  },
+  {
+   "key": "subcontract",
+   "name": "Subcontract",
+   "reports": []
+  },
+  {
+   "key": "work-programme",
+   "name": "Work Programme",
+   "reports": []
+  },
+  {
+   "key": "govt-money",
+   "name": "Government money",
+   "reports": []
+  },
+  {
+   "key": "employee-tracking",
+   "name": "Employee tracking",
+   "reports": []
+  },
+  {
+   "key": "global-history",
+   "name": "Global history",
+   "reports": []
+  },
+  {
+   "key": "checking",
+   "name": "Checking dashboard",
+   "reports": [
+    {
+     "about": "Kitni entries check hona baaki hain: kul ginti, 'All Pending' (unchecked) aur '2nd Opinion' (flagged) alag, type-wise ginti, aur list — sabse purani pehle.",
+     "available": true,
+     "built": true,
+     "dikhao": [],
+     "door": "reports",
+     "either": [],
+     "files": [],
+     "filters": [
+      {
+       "about": "",
+       "choices": [
+        {
+         "id": "all",
+         "name": "All Pending"
+        },
+        {
+         "id": "flagged",
+         "name": "2nd Opinion"
+        }
+       ],
+       "default": "all",
+       "hidden": false,
+       "key": "view",
+       "kind": "choice",
+       "label": "All Pending / 2nd Opinion",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Khaali = All Modules. Jawab ke `applied.choices.module` me har type ke saath uski ginti bhi hai.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "module",
+       "kind": "one",
+       "label": "Module",
+       "list": "modules",
+       "required": false
+      },
+      {
+       "about": "Khaali = All Sites. Chunne ke liye `applied.choices.sites`: aapki sites + waiting entries ki sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "sites",
+       "kind": "multi",
+       "label": "Sites",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Ref no, challan / vehicle no, party, site, remarks, 2nd Opinion reason.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "q",
+       "kind": "text",
+       "label": "Search ref no, party...",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_from",
+       "kind": "date",
+       "label": "From",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_to",
+       "kind": "date",
+       "label": "To",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Purani entries jo checking ka niyam aane se pehle ki hain.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "legacy",
+       "kind": "flag",
+       "label": "Purani: check nahi hui",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Sirf wo entries jo apne din ke baad likhi gayi (har line par 'X din baad likhi'). All Pending / 2nd Opinion ginti bhi isi filter ki.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "late",
+       "kind": "flag",
+       "label": "Sirf late",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "offset",
+       "kind": "number",
+       "label": "Rows to skip",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": 50.0,
+       "hidden": true,
+       "key": "limit",
+       "kind": "number",
+       "label": "Rows per page (50)",
+       "list": null,
+       "required": false
+      }
+     ],
+     "group": "checking",
+     "id": "checking",
+     "level_of": null,
+     "levels": [
+      "Company (ginti)",
+      "Module",
+      "Entry (list)"
+     ],
+     "name": "Checking dashboard (sirf dekhna)",
+     "website": "/checking"
+    }
+   ]
+  },
+  {
+   "key": "registers",
+   "name": "Registers",
+   "reports": []
+  },
+  {
+   "key": "expense-reports",
+   "name": "Expense Reports",
+   "reports": []
+  },
+  {
+   "key": "inventory-reports",
+   "name": "Inventory Reports",
+   "reports": []
+  },
+  {
+   "key": "site-transfer-reports",
+   "name": "Site to Site Reports",
+   "reports": []
+  },
+  {
+   "key": "fd-bg-reports",
+   "name": "FD & BG Reports",
+   "reports": []
+  },
+  {
+   "key": "roznamcha-reports",
+   "name": "Roznamcha Reports",
+   "reports": []
+  },
+  {
+   "key": "full-reports",
+   "name": "Full Reports",
+   "reports": []
+  },
+  {
+   "key": "salary-reports",
+   "name": "Salary Reports",
+   "reports": []
+  },
+  {
+   "key": "quick-reports",
+   "name": "Quick Reports",
+   "reports": []
+  },
+  {
+   "key": "wp-reports",
+   "name": "WP Reports",
+   "reports": []
+  },
+  {
+   "key": "outstanding",
+   "name": "Outstanding, alerts & rates",
+   "reports": [
+    {
+     "about": "Daily Kharch + Wallet Spend category-wise, har entry ke saath.",
+     "available": true,
+     "built": true,
+     "dikhao": [],
+     "door": "reports",
+     "either": [],
+     "files": [
+      "excel",
+      "pdf"
+     ],
+     "filters": [
+      {
+       "about": "Khaali = is mahine ki 1 taarikh (website jaisa).",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_from",
+       "kind": "date",
+       "label": "From",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_to",
+       "kind": "date",
+       "label": "To",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Khaali = har site.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "sites",
+       "kind": "multi",
+       "label": "Sites",
+       "list": "sites",
+       "required": false
+      },
+      {
+       "about": "Khaali = sab.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "wallets",
+       "kind": "multi",
+       "label": "Wallets",
+       "list": "cash-wallets",
+       "required": false
+      },
+      {
+       "about": "Report ke jawab ki category list.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "categories",
+       "kind": "multi",
+       "label": "Categories",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "table",
+       "kind": "text",
+       "label": "Table to page",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "offset",
+       "kind": "number",
+       "label": "Rows to skip",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "limit",
+       "kind": "number",
+       "label": "Rows per page (100)",
+       "list": null,
+       "required": false
+      }
+     ],
+     "group": "outstanding",
+     "id": "category-kharch",
+     "level_of": null,
+     "levels": [
+      "Company (tiles)",
+      "Category",
+      "Entry"
+     ],
+     "name": "Category Kharch Report",
+     "website": "/category-kharch-report"
+    },
+    {
+     "about": "Ek wallet ka har aaya-gaya aur running balance.",
+     "available": true,
+     "built": true,
+     "dikhao": [],
+     "door": "reports",
+     "either": [],
+     "files": [],
+     "filters": [
+      {
+       "about": "Zaroori: ek wallet (website: Roznamcha → Wallets → wallet kholo).",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "wallet",
+       "kind": "one",
+       "label": "Wallet",
+       "list": "cash-wallets",
+       "required": true
+      },
+      {
+       "about": "Khaali = website ka apna shuru.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_from",
+       "kind": "date",
+       "label": "From",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_to",
+       "kind": "date",
+       "label": "To",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": [
+        {
+         "id": "yes",
+         "name": "Haan"
+        }
+       ],
+       "default": null,
+       "hidden": false,
+       "key": "newest",
+       "kind": "choice",
+       "label": "Nayi pehle",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "offset",
+       "kind": "number",
+       "label": "Rows to skip",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "limit",
+       "kind": "number",
+       "label": "Rows per page",
+       "list": null,
+       "required": false
+      }
+     ],
+     "group": "outstanding",
+     "id": "wallet-ledger",
+     "level_of": null,
+     "levels": [
+      "Entry"
+     ],
+     "name": "Wallet ledger",
+     "website": "/roznamcha/ledger/:walletId"
+    }
+   ]
+  }
+ ],
+ "guide_version": "5.5.0",
+ "home": [
+  {
+   "key": "company",
+   "name": "Company Report aur Current Insights",
+   "reports": [
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 1,
+     "name": "Company Report (Current Status)",
+     "query": {},
+     "report": "current-status"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 2,
+     "name": "Company Insights",
+     "query": {},
+     "report": "company-insights"
+    },
+    {
+     "also": [
+      {
+       "name": "Gross Profit",
+       "query": {
+        "type": "profit_gross"
+       }
+      }
+     ],
+     "available": false,
+     "built": true,
+     "n": 3,
+     "name": "Profit (Gross aur Net)",
+     "query": {
+      "type": "profit_net"
+     },
+     "report": "company-insights.drill"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 4,
+     "name": "Total Party Dues",
+     "query": {},
+     "report": "total-party-dues"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 5,
+     "name": "Concurrent Supplier Report",
+     "query": {},
+     "report": "company-insights.suppliers"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 6,
+     "name": "Concurrent Party (Except Suppliers)",
+     "query": {},
+     "report": "company-insights.parties"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 7,
+     "name": "Concurrent Site Report",
+     "query": {},
+     "report": "company-insights.site-suppliers"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 8,
+     "name": "Concurrent Party Report (Site-wise)",
+     "query": {},
+     "report": "company-insights.site-parties"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 9,
+     "name": "Loan Aggregate Report",
+     "query": {},
+     "report": "company-insights.loans"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 10,
+     "name": "Aggregate All Expense",
+     "query": {},
+     "report": "company-insights.expenses"
+    }
+   ]
+  },
+  {
+   "key": "registers",
+   "name": "Saare Register",
+   "reports": [
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 11,
+     "name": "Bills Register",
+     "query": {},
+     "report": "register.bills"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 12,
+     "name": "Payments Register",
+     "query": {},
+     "report": "register.payments"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 13,
+     "name": "Govt Receipts (RA) Register",
+     "query": {},
+     "report": "register.govt-receipts"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 14,
+     "name": "Daily Kharch Register",
+     "query": {},
+     "report": "register.daily-kharch"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 15,
+     "name": "Other Income Register",
+     "query": {},
+     "report": "register.other-income"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 16,
+     "name": "Supplier Challan Register",
+     "query": {},
+     "report": "register.challans"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 17,
+     "name": "Site Transfer Register",
+     "query": {},
+     "report": "register.site-transfers"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 18,
+     "name": "Salary Register",
+     "query": {},
+     "report": "register.salary"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 19,
+     "name": "Labour Register",
+     "query": {},
+     "report": "register.labour"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 20,
+     "name": "Kiraya Register",
+     "query": {},
+     "report": "register.kiraya"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 21,
+     "name": "Trip Register",
+     "query": {},
+     "report": "register.trip"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 22,
+     "name": "Fee Register",
+     "query": {},
+     "report": "register.fee"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 23,
+     "name": "TDS Register",
+     "query": {},
+     "report": "tds-register"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 24,
+     "name": "PC Register",
+     "query": {},
+     "report": "pc.register"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 25,
+     "name": "P2 Receipts Register",
+     "query": {},
+     "report": "p2.receipts"
+    }
+   ]
+  },
+  {
+   "key": "stock",
+   "name": "Stock aur kaam",
+   "reports": [
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 26,
+     "name": "Real Stock Status",
+     "query": {},
+     "report": "real-stock-status"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 27,
+     "name": "Stock Ledger",
+     "query": {},
+     "report": "stock-ledger"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 28,
+     "name": "Site Cost",
+     "query": {},
+     "report": "site-cost"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 29,
+     "name": "Work Programme",
+     "query": {},
+     "report": "work-programme"
+    }
+   ]
+  },
+  {
+   "key": "books",
+   "name": "Books aur hisaab",
+   "reports": [
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 30,
+     "name": "Dues & Advance Book",
+     "query": {},
+     "report": "dues-advance-book"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 31,
+     "name": "Bank Book",
+     "query": {},
+     "report": "bank-book"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 32,
+     "name": "Cash Day Book",
+     "query": {},
+     "report": "cash-day-book"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 33,
+     "name": "Individual Ledger",
+     "query": {},
+     "report": "ledger"
+    },
+    {
+     "also": [],
+     "available": false,
+     "built": true,
+     "n": 34,
+     "name": "Universal Report",
+     "query": {},
+     "report": "universal-report"
+    },
+    {
+     "also": [],
+     "available": true,
+     "built": true,
+     "counts": "/checking",
+     "flow": "checking",
+     "n": 35,
+     "name": "Checking",
+     "open": "/checking",
+     "query": {},
+     "report": null,
+     "rights_of": "checking"
+    }
+   ]
+  }
+ ],
+ "lists": [
+  {
+   "filters": [],
+   "key": "sites",
+   "name": "Sites",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "party-types",
+   "name": "Individual types",
+   "search": true
+  },
+  {
+   "filters": [
+    "type"
+   ],
+   "key": "parties",
+   "name": "Individuals",
+   "search": true
+  },
+  {
+   "filters": [
+    "category_id"
+   ],
+   "key": "items",
+   "name": "Items",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "item-categories",
+   "name": "Item categories",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "budget-heads",
+   "name": "Budget heads",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "bank-accounts",
+   "name": "Bank accounts",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "cash-wallets",
+   "name": "Cash wallets",
+   "search": true
+  },
+  {
+   "filters": [
+    "site"
+   ],
+   "key": "salary-staff",
+   "name": "Salary staff",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "users",
+   "name": "Staff / users",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "bank-book-banks",
+   "name": "Bank accounts (Bank Book)",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "loan-interest-loans",
+   "name": "Loans (Loan & Interest)",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "site-cost-sites",
+   "name": "Sites (Site Cost)",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "pc-officers",
+   "name": "Govt officers (PC)",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "income-sources",
+   "name": "Other income sources",
+   "search": true
+  },
+  {
+   "filters": [],
+   "key": "modules",
+   "name": "Modules (entry types)",
+   "search": true
+  }
+ ],
+ "more": [
+  {
+   "key": "checking",
+   "name": "Checking dashboard",
+   "reports": [
+    {
+     "about": "Kitni entries check hona baaki hain: kul ginti, 'All Pending' (unchecked) aur '2nd Opinion' (flagged) alag, type-wise ginti, aur list — sabse purani pehle.",
+     "available": true,
+     "built": true,
+     "dikhao": [],
+     "door": "reports",
+     "either": [],
+     "files": [],
+     "filters": [
+      {
+       "about": "",
+       "choices": [
+        {
+         "id": "all",
+         "name": "All Pending"
+        },
+        {
+         "id": "flagged",
+         "name": "2nd Opinion"
+        }
+       ],
+       "default": "all",
+       "hidden": false,
+       "key": "view",
+       "kind": "choice",
+       "label": "All Pending / 2nd Opinion",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Khaali = All Modules. Jawab ke `applied.choices.module` me har type ke saath uski ginti bhi hai.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "module",
+       "kind": "one",
+       "label": "Module",
+       "list": "modules",
+       "required": false
+      },
+      {
+       "about": "Khaali = All Sites. Chunne ke liye `applied.choices.sites`: aapki sites + waiting entries ki sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "sites",
+       "kind": "multi",
+       "label": "Sites",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Ref no, challan / vehicle no, party, site, remarks, 2nd Opinion reason.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "q",
+       "kind": "text",
+       "label": "Search ref no, party...",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_from",
+       "kind": "date",
+       "label": "From",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_to",
+       "kind": "date",
+       "label": "To",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Purani entries jo checking ka niyam aane se pehle ki hain.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "legacy",
+       "kind": "flag",
+       "label": "Purani: check nahi hui",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Sirf wo entries jo apne din ke baad likhi gayi (har line par 'X din baad likhi'). All Pending / 2nd Opinion ginti bhi isi filter ki.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "late",
+       "kind": "flag",
+       "label": "Sirf late",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "offset",
+       "kind": "number",
+       "label": "Rows to skip",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": 50.0,
+       "hidden": true,
+       "key": "limit",
+       "kind": "number",
+       "label": "Rows per page (50)",
+       "list": null,
+       "required": false
+      }
+     ],
+     "group": "checking",
+     "id": "checking",
+     "level_of": null,
+     "levels": [
+      "Company (ginti)",
+      "Module",
+      "Entry (list)"
+     ],
+     "name": "Checking dashboard (sirf dekhna)",
+     "website": "/checking"
+    }
+   ]
+  },
+  {
+   "key": "outstanding",
+   "name": "Outstanding, alerts & rates",
+   "reports": [
+    {
+     "about": "Ek wallet ka har aaya-gaya aur running balance.",
+     "available": true,
+     "built": true,
+     "dikhao": [],
+     "door": "reports",
+     "either": [],
+     "files": [],
+     "filters": [
+      {
+       "about": "Zaroori: ek wallet (website: Roznamcha → Wallets → wallet kholo).",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "wallet",
+       "kind": "one",
+       "label": "Wallet",
+       "list": "cash-wallets",
+       "required": true
+      },
+      {
+       "about": "Khaali = website ka apna shuru.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_from",
+       "kind": "date",
+       "label": "From",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false,
+       "key": "date_to",
+       "kind": "date",
+       "label": "To",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": [
+        {
+         "id": "yes",
+         "name": "Haan"
+        }
+       ],
+       "default": null,
+       "hidden": false,
+       "key": "newest",
+       "kind": "choice",
+       "label": "Nayi pehle",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "offset",
+       "kind": "number",
+       "label": "Rows to skip",
+       "list": null,
+       "required": false
+      },
+      {
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true,
+       "key": "limit",
+       "kind": "number",
+       "label": "Rows per page",
+       "list": null,
+       "required": false
+      }
+     ],
+     "group": "outstanding",
+     "id": "wallet-ledger",
+     "level_of": null,
+     "levels": [
+      "Entry"
+     ],
+     "name": "Wallet ledger",
+     "website": "/roznamcha/ledger/:walletId"
+    }
+   ]
+  }
+ ],
+ "naye": {
+  "groups": [
+   {
+    "box": "Aur kaam ki reports",
+    "key": "aur-paisa",
+    "name": "Party aur paisa",
+    "reports": [
+     {
+      "name": "Category Kharch Report",
+      "report": "category-kharch"
+     }
+    ]
+   }
+  ],
+  "name": "Naye reports",
+  "story": null
+ },
+ "pipeline": "owner-app/v1"
+}

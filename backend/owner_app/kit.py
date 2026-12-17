@@ -64,7 +64,7 @@ class Ask:
         self.reader, self.user, self.spec = reader, user, spec
         self.period, self.words, self._names, self.choices = None, [], {}, {}
         known = {f["key"]: f for f in spec["filters"]}
-        unknown = set(query) - set(known) - {"raw"}
+        unknown = set(query) - set(known) - {"raw", *spec.get("quiet", ())}
         if unknown:
             raise HTTPException(400, f"Unknown filter for this report: {', '.join(sorted(unknown))}")
         self.raw = query.get("raw") == "1"

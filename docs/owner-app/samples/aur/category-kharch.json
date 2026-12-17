@@ -1,11 +1,11 @@
 {
- "_note": "5.5.0: GET /api/owner-app/v1/reports/category-kharch?limit=3 (baaki bina filter), test company ST7301",
+ "_note": "5.5.1: GET /api/owner-app/v1/reports/category-kharch?limit=3 (baaki bina filter), test company ST7301",
  "request": {
   "limit": 3
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.0",
+ "guide_version": "5.5.1",
  "report": {
   "id": "category-kharch",
   "name": "Category Kharch Report",
@@ -275,8 +275,13 @@
      "remarks": "TEST spend edit cleanup",
      "checking": "Unchecked",
      "_open": {
-      "path": "/roznamcha/ledger/6a1cab7b-4948-4cc7-8121-d01a2a8f6c70?entry=b4960480-3c1f-47de-9f14-2b046947ad61&date=2026-12-13",
-      "title": "RZ00267/2026-27"
+      "report": "wallet-ledger",
+      "params": {
+       "wallet": "6a1cab7b-4948-4cc7-8121-d01a2a8f6c70",
+       "date_from": "2026-12-13",
+       "date_to": "2026-12-13"
+      },
+      "title": "TEST P9 Office Cash"
      }
     },
     {
@@ -291,8 +296,13 @@
      "remarks": "TEST spend edit",
      "checking": "Unchecked",
      "_open": {
-      "path": "/roznamcha/ledger/6a1cab7b-4948-4cc7-8121-d01a2a8f6c70?entry=b4960480-3c1f-47de-9f14-2b046947ad61&date=2026-12-13",
-      "title": "RZ00266/2026-27"
+      "report": "wallet-ledger",
+      "params": {
+       "wallet": "6a1cab7b-4948-4cc7-8121-d01a2a8f6c70",
+       "date_from": "2026-12-13",
+       "date_to": "2026-12-13"
+      },
+      "title": "TEST P9 Office Cash"
      }
     },
     {
@@ -307,8 +317,13 @@
      "remarks": "TEST E1 khatam",
      "checking": "Unchecked",
      "_open": {
-      "path": "/roznamcha/ledger/6a1cab7b-4948-4cc7-8121-d01a2a8f6c70?entry=06b76395-5b4c-41a1-a294-03fcb34410cf&date=2026-12-08",
-      "title": "RZ00230/2026-27"
+      "report": "wallet-ledger",
+      "params": {
+       "wallet": "6a1cab7b-4948-4cc7-8121-d01a2a8f6c70",
+       "date_from": "2026-12-08",
+       "date_to": "2026-12-08"
+      },
+      "title": "TEST P9 Office Cash"
      }
     }
    ],

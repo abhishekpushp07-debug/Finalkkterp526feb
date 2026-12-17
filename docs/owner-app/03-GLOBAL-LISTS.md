@@ -1,6 +1,6 @@
 # 03 — Global lists aur "Global list check"
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.0 · 18 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.1 · 18 Dec 2026.
 
 ## Global lists
 
@@ -217,36 +217,20 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Expenses Analysis | Site | `sites` | haan | haan |
 | Cash Flow Statement | Site | `sites` | haan | haan |
 | Profitability Analysis | Site | `sites` | haan | haan |
-| Tax Summary | Site | `sites` | haan | haan |
-| Bank Reconciliation | Site | `sites` | haan | haan |
-| Outstanding Payables | Site | `sites` | haan | haan |
-| Outstanding Receivables | Site | `sites` | haan | haan |
 | Stock Summary | Site | `sites` | haan | haan |
-| Stock Movement | Site | `sites` | haan | haan |
+| Stock Movement (Full Reports) | Site | `sites` | haan | haan |
 | GRN Register | Site | `sites` | haan | haan |
-| Consumption Analysis | Site | `sites` | haan | haan |
+| Consumption Analysis (Full Reports) | Site | `sites` | haan | haan |
 | Transfer Register | Site | `sites` | haan | haan |
 | Reorder Analysis | Site | `sites` | haan | haan |
 | ABC Analysis | Site | `sites` | haan | haan |
-| Dead Stock | Site | `sites` | haan | haan |
+| Dead Stock (Full Reports) | Site | `sites` | haan | haan |
 | Rate Variance | Site | `sites` | haan | haan |
 | Supplier-wise Purchase | Site | `sites` | haan | haan |
 | Site-wise Stock | Site | `sites` | haan | haan |
 | Expiry Tracking | Site | `sites` | haan | haan |
-| Project Overview | Site | `sites` | haan | haan |
-| Site Performance | Site | `sites` | haan | haan |
-| Cost Analysis | Site | `sites` | haan | haan |
-| Resource Utilization | Site | `sites` | haan | haan |
-| Material vs Budget | Site | `sites` | haan | haan |
-| Labour Analysis | Site | `sites` | haan | haan |
-| Equipment Utilization | Site | `sites` | haan | haan |
-| Subcontractor Performance | Site | `sites` | haan | haan |
-| Weekly Summary | Site | `sites` | haan | haan |
-| Monthly Review | Site | `sites` | haan | haan |
-| Supplier Analysis | Site | `sites` | haan | haan |
 | Party Ledger | Site | `sites` | haan | haan |
 | Party Ledger | Party | `parties` | haan | haan |
-| Outstanding Summary | Site | `sites` | haan | haan |
 | Payment History | Site | `sites` | haan | haan |
 | Payment History | Party | `parties` | haan | haan |
 | Credit Analysis | Site | `sites` | haan | haan |
@@ -254,12 +238,11 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Inactive Parties | Site | `sites` | haan | haan |
 | Rate Comparison | Site | `sites` | haan | haan |
 | Compliance Status | Site | `sites` | haan | haan |
-| Transaction Summary | Site | `sites` | haan | haan |
 | Transaction Summary | Party | `parties` | haan | haan |
 | Challan Register | Site | `sites` | haan | haan |
 | Checking Status | Site | `sites` | haan | haan |
 | Approval Workflow | Site | `sites` | haan | haan |
-| Audit Trail | Site | `sites` | haan | haan |
+| Audit Trail (Full Reports) | Site | `sites` | haan | haan |
 | User Activity | Site | `sites` | haan | haan |
 | Data Quality | Site | `sites` | haan | haan |
 | Document Aging | Site | `sites` | haan | haan |
@@ -501,50 +484,50 @@ Jahan website ki report me koi zaroori global list filter me nahi hai, woh `06-F
 | Expenses Analysis | haan | nahi | nahi | nahi | nahi |
 | Cash Flow Statement | haan | nahi | nahi | nahi | nahi |
 | Profitability Analysis | haan | nahi | nahi | nahi | nahi |
-| Tax Summary | haan | nahi | nahi | nahi | nahi |
-| Bank Reconciliation | haan | nahi | nahi | nahi | nahi |
-| Outstanding Payables | haan | nahi | nahi | nahi | nahi |
-| Outstanding Receivables | haan | nahi | nahi | nahi | nahi |
+| Tax Summary | nahi | nahi | nahi | nahi | nahi |
+| Bank Reconciliation | nahi | nahi | nahi | nahi | nahi |
+| Outstanding Payables | nahi | nahi | nahi | nahi | nahi |
+| Outstanding Receivables | nahi | nahi | nahi | nahi | nahi |
 | Stock Summary | haan | nahi | nahi | nahi | nahi |
-| Stock Movement | haan | nahi | nahi | nahi | nahi |
+| Stock Movement (Full Reports) | haan | nahi | nahi | nahi | nahi |
 | GRN Register | haan | nahi | nahi | nahi | nahi |
-| Consumption Analysis | haan | nahi | nahi | nahi | nahi |
+| Consumption Analysis (Full Reports) | haan | nahi | nahi | nahi | nahi |
 | Transfer Register | haan | nahi | nahi | nahi | nahi |
 | Reorder Analysis | haan | nahi | nahi | nahi | nahi |
 | ABC Analysis | haan | nahi | nahi | nahi | nahi |
-| Dead Stock | haan | nahi | nahi | nahi | nahi |
+| Dead Stock (Full Reports) | haan | nahi | nahi | nahi | nahi |
 | Rate Variance | haan | nahi | nahi | nahi | nahi |
 | Supplier-wise Purchase | haan | nahi | nahi | nahi | nahi |
 | Site-wise Stock | haan | nahi | nahi | nahi | nahi |
 | Expiry Tracking | haan | nahi | nahi | nahi | nahi |
-| Project Overview | haan | nahi | nahi | nahi | nahi |
-| Site Performance | haan | nahi | nahi | nahi | nahi |
-| Cost Analysis | haan | nahi | nahi | nahi | nahi |
+| Project Overview | nahi | nahi | nahi | nahi | nahi |
+| Site Performance | nahi | nahi | nahi | nahi | nahi |
+| Cost Analysis | nahi | nahi | nahi | nahi | nahi |
 | Progress Tracking | nahi | nahi | nahi | nahi | nahi |
-| Resource Utilization | haan | nahi | nahi | nahi | nahi |
-| Material vs Budget | haan | nahi | nahi | nahi | nahi |
-| Labour Analysis | haan | nahi | nahi | nahi | nahi |
-| Equipment Utilization | haan | nahi | nahi | nahi | nahi |
-| Subcontractor Performance | haan | nahi | nahi | nahi | nahi |
+| Resource Utilization | nahi | nahi | nahi | nahi | nahi |
+| Material vs Budget | nahi | nahi | nahi | nahi | nahi |
+| Labour Analysis | nahi | nahi | nahi | nahi | nahi |
+| Equipment Utilization | nahi | nahi | nahi | nahi | nahi |
+| Subcontractor Performance | nahi | nahi | nahi | nahi | nahi |
 | Daily Progress | nahi | nahi | nahi | nahi | nahi |
-| Weekly Summary | haan | nahi | nahi | nahi | nahi |
-| Monthly Review | haan | nahi | nahi | nahi | nahi |
-| Supplier Analysis | haan | nahi | nahi | nahi | nahi |
+| Weekly Summary | nahi | nahi | nahi | nahi | nahi |
+| Monthly Review | nahi | nahi | nahi | nahi | nahi |
+| Supplier Analysis | nahi | nahi | nahi | nahi | nahi |
 | Party Ledger | haan | nahi | haan | nahi | nahi |
 | Subcontractor Analysis | nahi | nahi | nahi | nahi | nahi |
 | Labour Contractor Analysis | nahi | nahi | nahi | nahi | nahi |
-| Outstanding Summary | haan | nahi | nahi | nahi | nahi |
+| Outstanding Summary | nahi | nahi | nahi | nahi | nahi |
 | Payment History | haan | nahi | haan | nahi | nahi |
 | Credit Analysis | haan | nahi | nahi | nahi | nahi |
 | New Parties | haan | nahi | nahi | nahi | nahi |
 | Inactive Parties | haan | nahi | nahi | nahi | nahi |
 | Rate Comparison | haan | nahi | nahi | nahi | nahi |
 | Compliance Status | haan | nahi | nahi | nahi | nahi |
-| Transaction Summary | haan | nahi | haan | nahi | nahi |
+| Transaction Summary | nahi | nahi | haan | nahi | nahi |
 | Challan Register | haan | nahi | nahi | nahi | nahi |
 | Checking Status | haan | nahi | nahi | nahi | nahi |
 | Approval Workflow | haan | nahi | nahi | nahi | nahi |
-| Audit Trail | haan | nahi | nahi | nahi | nahi |
+| Audit Trail (Full Reports) | haan | nahi | nahi | nahi | nahi |
 | User Activity | haan | nahi | nahi | nahi | nahi |
 | Data Quality | haan | nahi | nahi | nahi | nahi |
 | Document Aging | haan | nahi | nahi | nahi | nahi |

@@ -67,7 +67,8 @@ DIKHAO = {
     "inventory.consumption": ("full.inventory.consumption-analysis",),
     "inventory.dead-stock": ("full.inventory.dead-stock",),
 }
-FORMS = {v for forms in DIKHAO.values() for v in forms}
+FORM_OF = {v: k for k, forms in DIKHAO.items() for v in forms}   # 5.5.1: each दिखाओ form -> its report
+FORMS = FORM_OF.keys()
 
 
 def root(reports: dict, report_id: str) -> str:
@@ -93,7 +94,7 @@ def place(reports: dict, report_id: str) -> str:
         n = PHONE.index(report_id) + 1
         return f"pehli 50 (#{n})" if n <= 50 else f"Naye reports (#{n}{', Important' if report_id in NAYE[0][2] else ''})" if n <= 75 else f"Aur kaam ki reports (#{n})"
     if report_id in FORMS:
-        return "दिखाओ: " + next(f"`{k}`" for k, forms in DIKHAO.items() if report_id in forms)
+        return f"दिखाओ: `{FORM_OF[report_id]}`"
     if sent(reports, report_id) and (reports.get(report_id) or {}).get("child_of"):
         return "level"
     return "baad me" if (reports.get(report_id) or {}).get("read") else "abhi baaki"

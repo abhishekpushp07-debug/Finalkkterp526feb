@@ -86,6 +86,15 @@ def kharch_dates(ask):
     return out
 
 
+def kharch_open(row: dict) -> dict | None:
+    """W-44: the website's row link as the phone's own place: the Daily Kharch entry, or that wallet's ledger on that day."""
+    link = (row.get("link") or "").partition("?")
+    where, day = link[0].strip("/").split("/"), next((p[5:] for p in link[2].split("&") if p.startswith("date=")), None)
+    if where[0] == "expenses":
+        return rk.entry_link("expenses", where[-1], row.get("ref") or "")
+    return kit.open_link("wallet-ledger", row.get("wallet") or "", wallet=where[-1], date_from=day, date_to=day) if where[:2] == ["roznamcha", "ledger"] else None
+
+
 async def category_kharch(ask):
     date_from, date_to = kharch_dates(ask)
     data = await ask.reader.get("/api/daily-kharch/report", {"date_from": date_from, "date_to": date_to, "site_ids": ids(ask["sites"]),
@@ -94,16 +103,15 @@ async def category_kharch(ask):
     await say_lists(ask, ["sites", "wallets", "categories"])
     t, pay = data["totals"], data.get("payments") or {"rows": [], "entries": 0, "total": 0}
     entries = [kharch_line(cat["category"], r) for cat in data["categories"] for r in cat.get("rows") or []]
-    link = lambda r: {"path": r["link"], "title": r.get("ref") or ""} if r.get("link") else None  # noqa: E731
     return b.section("category-kharch", "Category Kharch Report", "Daily Kharch + Wallet Spend, category-wise; har entry apni category me.", [
         b.tiles([b.tile("Kharch total", t["total"], M, "gold", f"{date_from} se {date_to}"), b.tile("Daily Kharch", t["daily_kharch"], M),
                  b.tile("Wallet Spend", t["wallet_spend"], M, "teal"), b.tile("Entries", t["entries"], "count"),
                  *([b.tile("Payment (wallet se individual ko; total me nahi)", pay["total"], M)] if pay.get("entries") else [])]),
         table(ask, "categories", "Categories", [c("category", "Category"), money("daily_kharch", "Daily Kharch"), money("wallet_spend", "Wallet Spend"),
                                                 money("total", "Total"), count("entries", "Entries")], data["categories"]),
-        table(ask, "entries", "Har entry", ENTRY, entries, link=link),
+        table(ask, "entries", "Har entry", ENTRY, entries, link=kharch_open),
         table(ask, "payments", "Payment (wallet se individual ko; total me nahi)", ENTRY, [kharch_line("Payment (total me nahi)", r) for r in pay["rows"]],
-              link=link) if pay.get("rows") else None,
+              link=kharch_open) if pay.get("rows") else None,
         note_if_empty(entries, "Is period me koi kharcha nahi."), b.note(data["basis"]) if data.get("basis") and not ask.chosen.get("table") else None])
 
 

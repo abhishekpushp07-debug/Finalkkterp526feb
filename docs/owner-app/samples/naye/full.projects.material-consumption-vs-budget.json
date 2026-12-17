@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.0",
+ "guide_version": "5.5.1",
  "report": {
   "id": "full.projects.material-consumption-vs-budget",
   "name": "Material vs Budget",
@@ -18,14 +18,7 @@
   ]
  },
  "applied": {
-  "filters": [
-   {
-    "key": "period",
-    "label": "Period",
-    "value": "fy",
-    "text": "Financial Year"
-   }
-  ],
+  "filters": [],
   "period": {
    "kind": "range",
    "from": "All recorded history",

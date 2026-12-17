@@ -6,18 +6,20 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/app/backend/tests/owner_app_v4")
+sys.path[:0] = ["/app/backend/tests/owner_app_v4", "/app/backend"]
 import probe  # noqa: E402
+from routers.reports_comprehensive import router  # noqa: E402
 
 OUT = Path("/app/backend/owner_app/website_catalogs.json")
 FAMILIES = ["expense-reports", "inventory-reports", "site-transfer-reports", "fd-bg-reports", "roznamcha-reports", "reports", "salary-v2/reports", "simple-reports", "wp-reports"]
-KEEP = ("id", "code", "name", "endpoint", "description", "requires_party", "party_optional", "filters", "api_path", "hidden_filters", "pick_one")   # pick_one: W-27
+KEEP = ("id", "code", "name", "endpoint", "description", "requires_party", "party_optional", "filters", "api_path", "hidden_filters", "pick_one", "as_of")   # pick_one: W-27
+TAKES = {r.path.removeprefix(router.prefix): sorted(p.name for p in r.dependant.query_params) for r in router.routes}   # 5.5.1: a Full Report's own query boxes
 
 
 def flat(family, data):
     if "sections" not in data:
         return [{k: r[k] for k in KEEP if k in r} for r in data["reports"]]
-    return [{**{k: r[k] for k in KEEP if k in r}, "section": s["name"], **({"section_id": s["id"]} if family != "reports" else {})}
+    return [{**{k: r[k] for k in KEEP if k in r}, "section": s["name"], **({"section_id": s["id"]} if family != "reports" else {"takes": TAKES[r["endpoint"]]})}
             for s in data["sections"] for r in s["reports"]]
 
 

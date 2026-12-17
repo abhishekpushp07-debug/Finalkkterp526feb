@@ -63,9 +63,15 @@ async def start_check(reader: object, user: dict) -> str:
 
     async def work() -> dict:   # R-BUG-573: the finished row says every report checked, whatever the counter writes still in flight
         result = await check.every(reader, user, first50.PHONE, tick)
-        return {"result": result, "done": len(result["reports"])}
+        return {"result": result, "done": len(result["reports"]), "reach": await reach_at_end(job_id, reader)}   # R-BUG-602
     launch(job_id, user["company_id"], work)
     return job_id
+
+
+async def reach_at_end(job_id: str, reader: object) -> dict | None:
+    """R-BUG-594 / 602: the wider of the reach when queued and when the work ends; a right the work used stays needed to see its answer."""
+    queued = (await JOBS.find_one({"id": job_id}, {"_id": 0, "reach": 1}) or {}).get("reach")
+    return file_reach.widest(queued, await file_reach.live(reader)) if queued else None
 
 
 async def start_file(reader: object, user: dict, report_id: str, fmt: str, query: dict) -> str:
@@ -78,9 +84,7 @@ async def start_file(reader: object, user: dict, report_id: str, fmt: str, query
         content, media, name = await files.make(reader, user, report_id, fmt, query)
         if len(content) > MOST_BYTES:
             raise HTTPException(409, "File bahut badi ban rahi hai. Tareekh ya site chhoti karke dobara banaiye.")
-        queued = (await JOBS.find_one({"id": job_id}, {"_id": 0, "reach": 1}) or {}).get("reach")
-        return {"file": {"bytes": Binary(content), "media": media, "name": name, "size": len(content)},
-                "reach": file_reach.widest(queued, await file_reach.live(reader)) if queued else None}   # R-BUG-594
+        return {"file": {"bytes": Binary(content), "media": media, "name": name, "size": len(content)}, "reach": await reach_at_end(job_id, reader)}
     launch(job_id, user["company_id"], work)
     return job_id
 

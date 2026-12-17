@@ -270,252 +270,439 @@
    "name": "Financial Summary Dashboard",
    "endpoint": "/financial/summary",
    "description": "Complete financial overview with P&L, cash flow, and key ratios",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 2,
    "name": "Bills Analysis",
    "endpoint": "/financial/bills-analysis",
    "description": "Detailed analysis of all bills by type, party, and payment status",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 3,
    "name": "Payments Analysis",
    "endpoint": "/financial/payments-analysis",
    "description": "Payment trends, modes, and party-wise breakdown",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 4,
    "name": "Govt Receipts Analysis",
    "endpoint": "/financial/receipts-analysis",
    "description": "Receipt tracking with TDS, GST TDS, and retention analysis",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 5,
    "name": "Expenses Analysis",
    "endpoint": "/financial/expenses-analysis",
    "description": "Category-wise expense breakdown and trends",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 6,
    "name": "Cash Flow Statement",
    "endpoint": "/financial/cash-flow",
    "description": "Inflows, outflows, and net cash position",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 7,
    "name": "Profitability Analysis",
    "endpoint": "/financial/profitability",
    "description": "Profit margins by site, project, and period",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 9,
    "name": "Tax Summary",
    "endpoint": "/financial/tax-summary",
    "description": "GST and TDS summary",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 10,
    "name": "Bank Reconciliation",
    "endpoint": "/financial/bank-reconciliation",
    "description": "Bank-wise transaction reconciliation",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 11,
    "name": "Outstanding Payables",
    "endpoint": "/financial/outstanding-payables",
    "description": "Pending payments with aging analysis",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "to_date"
+   ]
   },
   {
    "id": 12,
    "name": "Outstanding Receivables",
    "endpoint": "/financial/outstanding-receivables",
    "description": "Pending receipts and retention money",
-   "section": "Financial Reports"
+   "section": "Financial Reports",
+   "takes": [
+    "from_date",
+    "to_date"
+   ]
   },
   {
    "id": 13,
    "name": "Stock Summary",
    "endpoint": "/inventory/stock-summary",
    "description": "Current stock levels and values",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 14,
    "name": "Stock Movement",
    "endpoint": "/inventory/movement-summary",
    "description": "Inward and outward movement analysis",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 15,
    "name": "GRN Register",
    "endpoint": "/inventory/grn-register",
    "description": "Goods received notes register",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 16,
    "name": "Consumption Analysis",
    "endpoint": "/inventory/consumption-analysis",
    "description": "Material consumption patterns",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 17,
    "name": "Transfer Register",
    "endpoint": "/inventory/transfer-register",
    "description": "Inter-site transfer tracking",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 18,
    "name": "Reorder Analysis",
    "endpoint": "/inventory/reorder-analysis",
    "description": "Items requiring reorder",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 19,
    "name": "ABC Analysis",
    "endpoint": "/inventory/abc-analysis",
    "description": "Inventory categorization by value",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 20,
    "name": "Dead Stock",
    "endpoint": "/inventory/dead-stock",
    "description": "Non-moving inventory identification",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "days",
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 21,
    "name": "Rate Variance",
    "endpoint": "/inventory/rate-variance",
    "description": "Purchase rate fluctuations",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 22,
    "name": "Supplier-wise Purchase",
    "endpoint": "/inventory/supplier-wise-purchase",
    "description": "Purchase breakdown by supplier",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 23,
    "name": "Site-wise Stock",
    "endpoint": "/inventory/site-wise-stock",
    "description": "Stock distribution across sites",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 24,
    "name": "Expiry Tracking",
    "endpoint": "/inventory/expiry-tracking",
    "description": "Expiring material alerts",
-   "section": "Inventory Reports"
+   "section": "Inventory Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 25,
    "name": "Project Overview",
    "endpoint": "/projects/overview",
    "description": "All projects with budgets and status",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": []
   },
   {
    "id": 26,
    "name": "Site Performance",
    "endpoint": "/projects/site-performance",
    "description": "Site-wise KPIs and metrics",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 27,
    "name": "Cost Analysis",
    "endpoint": "/projects/cost-analysis",
    "description": "Cost breakdown by project",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "project_id",
+    "to_date"
+   ]
   },
   {
    "id": 28,
    "name": "Progress Tracking",
    "endpoint": "/projects/progress-tracking",
    "description": "Work done (WP) beside govt billing %",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "to_date"
+   ]
   },
   {
    "id": 29,
    "name": "Resource Utilization",
    "endpoint": "/projects/resource-utilization",
    "description": "Kharcha, paid and due by resource type",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 30,
    "name": "Material vs Budget",
    "endpoint": "/projects/material-consumption-vs-budget",
    "description": "WP target vs WP executed vs stock used",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "to_date"
+   ]
   },
   {
    "id": 31,
    "name": "Labour Analysis",
    "endpoint": "/projects/labour-analysis",
    "description": "Labour contractors: billed, paid, due",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 32,
    "name": "Equipment Utilization",
    "endpoint": "/projects/equipment-utilization",
    "description": "Equipment charges and assignment history",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 33,
    "name": "Subcontractor Performance",
    "endpoint": "/projects/subcontractor-performance",
    "description": "Subcontractors: billed, paid, retention, due",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 34,
    "name": "Daily Progress",
    "endpoint": "/projects/daily-progress",
    "description": "One day (end date): kharcha, income, cash, material",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "date",
+    "to_date"
+   ]
   },
   {
    "id": 35,
    "name": "Weekly Summary",
    "endpoint": "/projects/weekly-summary",
    "description": "Seven days ending on the end date",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "to_date"
+   ]
   },
   {
    "id": 36,
    "name": "Monthly Review",
    "endpoint": "/projects/monthly-review",
    "description": "Month of the end date vs previous month",
-   "section": "Project & Site Reports"
+   "section": "Project & Site Reports",
+   "takes": [
+    "month",
+    "to_date"
+   ]
   },
   {
    "id": 37,
    "name": "Supplier Analysis",
    "endpoint": "/parties/supplier-analysis",
    "description": "Supplier performance and purchase analysis",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 38,
@@ -523,28 +710,49 @@
    "endpoint": "/parties/ledger/{party_id}",
    "description": "Party-wise transaction history",
    "requires_party": true,
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "site_ids",
+    "to_date"
+   ]
   },
   {
    "id": 39,
    "name": "Subcontractor Analysis",
    "endpoint": "/parties/subcontractor-analysis",
    "description": "Subcontractor work and payments",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 40,
    "name": "Labour Contractor Analysis",
    "endpoint": "/parties/labour-contractor-analysis",
    "description": "Labour contractor performance",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 41,
    "name": "Outstanding Summary",
    "endpoint": "/parties/outstanding-summary",
    "description": "All outstanding balances",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "to_date"
+   ]
   },
   {
    "id": 42,
@@ -552,42 +760,79 @@
    "endpoint": "/parties/payment-history",
    "description": "Every payment by month, bank, party and site — pick a party or see all",
    "party_optional": true,
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "party_id",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 43,
    "name": "Credit Analysis",
    "endpoint": "/parties/credit-analysis",
    "description": "What we owe each party and what they owe us, with idle-party risk (on the To date)",
-   "section": "Party & Vendor Reports"
+   "as_of": true,
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 44,
    "name": "New Parties",
    "endpoint": "/parties/new-parties",
    "description": "Parties added in the period: in use yet, GSTIN / PAN, billed and paid",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 45,
    "name": "Inactive Parties",
    "endpoint": "/parties/inactive-parties",
    "description": "No entry for 1800+ days or never used, with money still open",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 46,
    "name": "Rate Comparison",
    "endpoint": "/parties/rate-comparison",
    "description": "Compare rates across suppliers",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "item_name",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 47,
    "name": "Compliance Status",
    "endpoint": "/parties/compliance-status",
    "description": "GSTIN / PAN format and match, phone, bank, GST charged without GSTIN",
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 48,
@@ -595,91 +840,168 @@
    "endpoint": "/parties/transaction-summary",
    "description": "Party transaction overview",
    "requires_party": true,
-   "section": "Party & Vendor Reports"
+   "section": "Party & Vendor Reports",
+   "takes": [
+    "from_date",
+    "party_id",
+    "period",
+    "to_date"
+   ]
   },
   {
    "id": 49,
    "name": "Challan Register",
    "endpoint": "/operations/challan-register",
    "description": "Complete challan register",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 50,
    "name": "Checking Status",
    "endpoint": "/operations/checking-status",
    "description": "Checked, unchecked, 2nd opinion and rejected by module, site, checker and month",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 51,
    "name": "Approval Workflow",
    "endpoint": "/operations/approval-workflow",
    "description": "Everything waiting for a decision, oldest first (on the To date)",
-   "section": "Operations & Compliance"
+   "as_of": true,
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 52,
    "name": "Audit Trail",
    "endpoint": "/operations/audit-trail",
    "description": "Who changed what and when: every saved change",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 53,
    "name": "User Activity",
    "endpoint": "/operations/user-activity",
    "description": "Logins, entries and checking decisions per user",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 54,
    "name": "Data Quality",
    "endpoint": "/operations/data-quality",
    "description": "Missing or wrong details in parties, items and entries",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 55,
    "name": "Document Aging",
    "endpoint": "/operations/document-aging",
    "description": "Entries waiting for checking, by days waiting (on the To date)",
-   "section": "Operations & Compliance"
+   "as_of": true,
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 56,
    "name": "Exception Report",
    "endpoint": "/operations/exception-report",
    "description": "Late, duplicate, biggest 5%, rejected, reversed and deleted entries",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 57,
    "name": "Compliance Checklist",
    "endpoint": "/operations/compliance-checklist",
    "description": "GST / TDS duties and internal controls needing action",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 58,
    "name": "KPI Dashboard",
    "endpoint": "/operations/kpi-dashboard",
    "description": "Profit, cash and checking KPIs by month and site",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 59,
    "name": "Challan-Bill Mismatch",
    "endpoint": "/operations/mismatch-report",
    "description": "Discrepancy identification",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   },
   {
    "id": 60,
    "name": "Operations Summary",
    "endpoint": "/operations/summary-dashboard",
    "description": "Module-wise entries, approvals, exceptions and alerts",
-   "section": "Operations & Compliance"
+   "section": "Operations & Compliance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ]
   }
  ],
  "salary-v2/reports": [

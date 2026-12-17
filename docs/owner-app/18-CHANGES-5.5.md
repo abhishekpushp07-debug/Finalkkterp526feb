@@ -82,3 +82,41 @@ Har report: khuli (`200`), apni Report check (`GET /check/{id}`), aur ST7301 par
 1. Kuch zaroori nahi: `naye.groups` jaisa hai waisa dikhao to 30 apne-aap aa jaati hain (Home ke Naye reports khaane, All reports, Check everything).
 2. Achha ho: `box` badalne par naya sirlekh "Aur kaam ki reports"; Party Transactions par pehle Party type / Party chunne ka box.
 3. Har report ki jaanch: aankde (Report check), filter, page, files, aur teeno role (Owner, staff, site-limited).
+
+## 6. 5.5.1 badlav (18 Dec 2026: App Agent ki W-44 / W-47, review ke baad)
+
+`GET /version` → `guide_version: "5.5.1"`; book wahi `guide-5/DHARM-GUIDE-5.5.pdf`. **App me code badalna zaroori nahi** — sab catalog / report jawab se aata hai.
+
+1. **W-44 · Category Kharch ki lines** (`category-kharch`, tables `entries` aur `payments`): har line ka `_open` ab phone ki apni jagah hai, website ka page-pata nahi.
+   - Daily Kharch line: `{"entry": {"module": "expenses", "id": …}, "path": "/entries/expenses/{id}"}` — poori entry (jaise baaki registers).
+   - Wallet Spend / Payment line: `{"report": "wallet-ledger", "params": {"wallet": …, "date_from": din, "date_to": din}}` — wahi wallet ka ledger, us din ka (website bhi wahi kholti hai).
+   - App ne jo lines "dabti nahi" ki thin, unhe ab phir dabne do: `_open` me `entry` ya `report` hai to khol do.
+2. **W-47 · Ek jaise do chip:** jis दिखाओ roop ka naam report jaisa hi tha, uske naam ke saath website ka khaana: `full.operations.audit-trail` = **"Audit Trail (Full Reports)"**,
+   `full.inventory.movement-summary` = "Stock Movement (Full Reports)", `full.inventory.consumption-analysis` = "Consumption Analysis (Full Reports)",
+   `full.inventory.dead-stock` = "Dead Stock (Full Reports)". Roop hataya nahi (website par yeh alag page hai, alag aankde).
+3. **`form_of`** (R-BUG-610): har दिखाओ roop ki line (catalog `groups`, `more`, `dikhao`) par naya field `form_of` = kis report ka roop. Akela dikhe (report ka haq nahi) tab bhi app bata sake "… ka roop".
+4. **Full Reports ke filter** (R-BUG-611 / 612): ab sirf wahi box aata hai jo website report sach me padhti hai. Pehle Site / From / Period bhi aate the, par website unhe chhod deti thi
+   (Site chuno to bhi poori company ke aankde) — ab woh box hi nahi. Website ke **"as on"** report (`as_of`) sirf To padhte hain. **Aankde kisi ke nahi badle.**
+
+| id | Report | Kahan | Ab box | Hata |
+|---|---|---|---|---|
+| `full.operations.approval-workflow` | Approval Workflow | #49 | Site, To | Period, From |
+| `full.operations.document-aging` | Document Aging | दिखाओ of `full.operations.approval-workflow` | Site, To | Period, From |
+| `full.projects.site-performance` | Site Performance | #51 | Period, From, To | Site |
+| `full.projects.overview` | Project Overview | दिखाओ of `full.projects.site-performance` | — (koi nahi) | Period, Site, From, To |
+| `full.financial.bank-reconciliation` | Bank Reconciliation | #61 | Period, From, To | Site |
+| `full.projects.cost-analysis` | Cost Analysis | #62 | Period, From, To | Site |
+| `full.projects.material-consumption-vs-budget` | Material vs Budget | #63 | To | Period, Site, From |
+| `full.parties.supplier-analysis` | Supplier Analysis | #71 | Period, From, To | Site |
+| `full.parties.credit-analysis` | Credit Analysis | #94 | Site, To | Period, From |
+| `full.parties.subcontractor-analysis` | Subcontractor Analysis | #95 | Period, From, To | Site |
+| `full.parties.labour-contractor-analysis` | Labour Contractor Analysis | #96 | Period, From, To | Site |
+| `full.projects.progress-tracking` | Progress Tracking | #104 | To | Period, Site, From |
+| `full.projects.daily-progress` | Daily Progress | #105 | To | Period, Site, From |
+
+   Aakhri 5 (#94-#105) 5.5.0 ki aakhri build me hi theek ho gaye the; baaki 8 pehli 75 me hain (sirf box hata, report wahi). Purana link jisme hata hua box ho:
+   woh box chup-chaap chhoda jaata hai (report wahi khulti hai).
+5. **Check everything ka jawab** (R-BUG-602): kaam ke ant par bhi vyakti ka haq padha jaata hai; jawab tabhi dikhta hai jab dono waqt ke haq (wallet / balance samet) ab bhi hon,
+   warna `status: "failed"` + wajah ("… Check everything dobara chalaiye").
+
+App Agent ke liye jaanch: Category Kharch ki line dabao (entry / wallet ledger khule); upar ke 4 roop ke chip ab alag naam; 13 reports me hata box nahi dikhta aur aankde pehle jaise.

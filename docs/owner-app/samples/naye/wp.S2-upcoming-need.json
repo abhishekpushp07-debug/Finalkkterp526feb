@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.0",
+ "guide_version": "5.5.1",
  "report": {
   "id": "wp.S2-upcoming-need",
   "name": "Next 30/60/90 Day Need vs Stock",

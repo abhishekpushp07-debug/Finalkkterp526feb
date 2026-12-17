@@ -1,6 +1,6 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.0 · 18 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.1 · 18 Dec 2026.
 
 Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
@@ -184,13 +184,13 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Outstanding Payables | `full.financial.outstanding-payables` | 2 | bani hai | baad me |
 | Full Reports | Outstanding Receivables | `full.financial.outstanding-receivables` | 2 | bani hai | baad me |
 | Full Reports | Stock Summary | `full.inventory.stock-summary` | 2 | bani hai | baad me |
-| Full Reports | Stock Movement | `full.inventory.movement-summary` | 2 | bani hai | दिखाओ: `inventory.movement` |
+| Full Reports | Stock Movement (Full Reports) | `full.inventory.movement-summary` | 2 | bani hai | दिखाओ: `inventory.movement` |
 | Full Reports | GRN Register | `full.inventory.grn-register` | 2 | bani hai | baad me |
-| Full Reports | Consumption Analysis | `full.inventory.consumption-analysis` | 2 | bani hai | दिखाओ: `inventory.consumption` |
+| Full Reports | Consumption Analysis (Full Reports) | `full.inventory.consumption-analysis` | 2 | bani hai | दिखाओ: `inventory.consumption` |
 | Full Reports | Transfer Register | `full.inventory.transfer-register` | 2 | bani hai | baad me |
 | Full Reports | Reorder Analysis | `full.inventory.reorder-analysis` | 2 | bani hai | baad me |
 | Full Reports | ABC Analysis | `full.inventory.abc-analysis` | 2 | bani hai | baad me |
-| Full Reports | Dead Stock | `full.inventory.dead-stock` | 2 | bani hai | दिखाओ: `inventory.dead-stock` |
+| Full Reports | Dead Stock (Full Reports) | `full.inventory.dead-stock` | 2 | bani hai | दिखाओ: `inventory.dead-stock` |
 | Full Reports | Rate Variance | `full.inventory.rate-variance` | 2 | bani hai | baad me |
 | Full Reports | Supplier-wise Purchase | `full.inventory.supplier-wise-purchase` | 2 | bani hai | baad me |
 | Full Reports | Site-wise Stock | `full.inventory.site-wise-stock` | 2 | bani hai | baad me |
@@ -222,7 +222,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Challan Register | `full.operations.challan-register` | 2 | bani hai | baad me |
 | Full Reports | Checking Status | `full.operations.checking-status` | 2 | bani hai | Aur kaam ki reports (#88) |
 | Full Reports | Approval Workflow | `full.operations.approval-workflow` | 2 | bani hai | pehli 50 (#49) |
-| Full Reports | Audit Trail | `full.operations.audit-trail` | 2 | bani hai | दिखाओ: `audit-trail` |
+| Full Reports | Audit Trail (Full Reports) | `full.operations.audit-trail` | 2 | bani hai | दिखाओ: `audit-trail` |
 | Full Reports | User Activity | `full.operations.user-activity` | 2 | bani hai | Aur kaam ki reports (#90) |
 | Full Reports | Data Quality | `full.operations.data-quality` | 2 | bani hai | baad me |
 | Full Reports | Document Aging | `full.operations.document-aging` | 2 | bani hai | दिखाओ: `full.operations.approval-workflow` |
@@ -3982,7 +3982,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -3991,7 +3990,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4009,7 +4008,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4018,7 +4016,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4035,8 +4033,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4045,7 +4041,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4062,8 +4058,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4072,7 +4066,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4103,11 +4097,11 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
-### Stock Movement
+### Stock Movement (Full Reports)
 
 `full.inventory.movement-summary` · group: Full Reports · Phase 2 · phone: दिखाओ: `inventory.movement`
 
-1. **Naam:** Stock Movement
+1. **Naam:** Stock Movement (Full Reports)
 2. **Pata:** website par: /reports/advanced → Inventory Reports → Stock Movement. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.movement-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/movement-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.inventory.movement-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Inward and outward movement analysis — website ki 'Full Reports' report, wahi figures.
@@ -4157,11 +4151,11 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
-### Consumption Analysis
+### Consumption Analysis (Full Reports)
 
 `full.inventory.consumption-analysis` · group: Full Reports · Phase 2 · phone: दिखाओ: `inventory.consumption`
 
-1. **Naam:** Consumption Analysis
+1. **Naam:** Consumption Analysis (Full Reports)
 2. **Pata:** website par: /reports/advanced → Inventory Reports → Consumption Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.consumption-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/consumption-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.inventory.consumption-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Material consumption patterns — website ki 'Full Reports' report, wahi figures.
@@ -4265,11 +4259,11 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
-### Dead Stock
+### Dead Stock (Full Reports)
 
 `full.inventory.dead-stock` · group: Full Reports · Phase 2 · phone: दिखाओ: `inventory.dead-stock`
 
-1. **Naam:** Dead Stock
+1. **Naam:** Dead Stock (Full Reports)
 2. **Pata:** website par: /reports/advanced → Inventory Reports → Dead Stock. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.dead-stock`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/dead-stock`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.inventory.dead-stock/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Non-moving inventory identification — website ki 'Full Reports' report, wahi figures.
@@ -4413,17 +4407,13 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
    | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4441,7 +4431,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4450,7 +4439,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4468,7 +4457,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4477,7 +4465,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4519,7 +4507,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4528,7 +4515,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4545,9 +4532,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
@@ -4555,7 +4539,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4573,7 +4557,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4582,7 +4565,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4600,7 +4583,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4609,7 +4591,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4627,7 +4609,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4636,7 +4617,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4677,9 +4658,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
@@ -4687,7 +4665,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4704,9 +4682,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
@@ -4714,7 +4689,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4732,7 +4707,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4741,7 +4715,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4839,8 +4813,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
@@ -4849,7 +4821,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - Is report me chunne wali koi list nahi.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
@@ -4947,7 +4919,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
    | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
@@ -5029,7 +5000,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
    | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `party` | Party | ek chunna hai | global list `parties` | owner chunta hai |  |
@@ -5039,7 +5009,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 7. **Kya samajhna hai:** Upar tiles = poori filter ki hui report (panne ka nahi). Har table apne naam aur ginti ke saath; footer 'Total' website ke footer jaisa (rakam paise tak jodi; alag unit ki quantity kabhi nahi jodi). Kai tables ho to agla panna `table` + `offset` se.
 8. **Global lists aur levels:** levels: Report → Tables (100 rows per page).
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `party` (Party): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
@@ -5111,9 +5080,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
    | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
@@ -5125,11 +5092,11 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
 10. **Error check:** Kuch na mile to table me 'No entries in this scope.' / 'No sources in this scope.'. Party chahiye wali report bina party = 400 (filter zaroori). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
-### Audit Trail
+### Audit Trail (Full Reports)
 
 `full.operations.audit-trail` · group: Full Reports · Phase 2 · phone: दिखाओ: `audit-trail`
 
-1. **Naam:** Audit Trail
+1. **Naam:** Audit Trail (Full Reports)
 2. **Pata:** website par: /reports/advanced → Operations & Compliance → Audit Trail. Pipeline: `GET /api/owner-app/v1/reports/full.operations.audit-trail`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/audit-trail`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.audit-trail/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Who changed what and when: every saved change — website ki 'Full Reports' report, wahi figures.
@@ -5192,7 +5159,6 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
    | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
@@ -5219,9 +5185,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | From / To bharne par Period nahi bheja jata (website jaisa). |
    | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai | Khaali = All sites. |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = website ka apna shuru. |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
    | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |

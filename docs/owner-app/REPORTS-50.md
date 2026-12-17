@@ -1,6 +1,6 @@
 # REPORTS-50 — phone ki reports: pehli 50 + Naye 25 + Aur kaam 30 (aur baaki ka record)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.0 · 18 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.1 · 18 Dec 2026.
 
 Owner 14 Dec 2026: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge." Har report ke doosre roop `dikhao` me
 (ginti me nahi). Check everything abhi sirf pehli 50 aur unke roop.
@@ -112,7 +112,7 @@ Owner 17 Dec 2026 (App Agent ki pasand, "Baad me" se): `naye` ke groups me, har 
 | 86 | Site Unchecked Control | `quick.sites.unchecked-control` | Aur kaam ki reports · Site aur Checking | — |
 | 87 | Site Material Summary | `quick.sites.material-summary` | Aur kaam ki reports · Site aur Checking | — |
 | 88 | Checking Status | `full.operations.checking-status` | Aur kaam ki reports · Site aur Checking | — |
-| 89 | Audit Trail | `audit-trail` | Aur kaam ki reports · Site aur Checking | `full.operations.audit-trail` (Audit Trail) |
+| 89 | Audit Trail | `audit-trail` | Aur kaam ki reports · Site aur Checking | `full.operations.audit-trail` (Audit Trail (Full Reports)) |
 | 90 | User Activity | `full.operations.user-activity` | Aur kaam ki reports · Site aur Checking | — |
 | 91 | Supplier Item Spend | `quick.suppliers.item-spend` | Aur kaam ki reports · Supplier aur rate | — |
 | 92 | Rate Comparison | `full.parties.rate-comparison` | Aur kaam ki reports · Supplier aur rate | — |
@@ -121,11 +121,11 @@ Owner 17 Dec 2026 (App Agent ki pasand, "Baad me" se): `naye` ke groups me, har 
 | 95 | Subcontractor Analysis | `full.parties.subcontractor-analysis` | Aur kaam ki reports · Supplier aur rate | — |
 | 96 | Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | Aur kaam ki reports · Supplier aur rate | — |
 | 97 | Inventory Transactions Register | `register.inventory-transactions` | Aur kaam ki reports · Stock | — |
-| 98 | Stock Movement | `inventory.movement` | Aur kaam ki reports · Stock | `full.inventory.movement-summary` (Stock Movement) |
+| 98 | Stock Movement | `inventory.movement` | Aur kaam ki reports · Stock | `full.inventory.movement-summary` (Stock Movement (Full Reports)) |
 | 99 | Site-wise Distribution | `inventory.by-site` | Aur kaam ki reports · Stock | — |
 | 100 | Rate History | `inventory.rate-history` | Aur kaam ki reports · Stock | — |
-| 101 | Consumption Analysis | `inventory.consumption` | Aur kaam ki reports · Stock | `full.inventory.consumption-analysis` (Consumption Analysis) |
-| 102 | Dead Stock | `inventory.dead-stock` | Aur kaam ki reports · Stock | `full.inventory.dead-stock` (Dead Stock) |
+| 101 | Consumption Analysis | `inventory.consumption` | Aur kaam ki reports · Stock | `full.inventory.consumption-analysis` (Consumption Analysis (Full Reports)) |
+| 102 | Dead Stock | `inventory.dead-stock` | Aur kaam ki reports · Stock | `full.inventory.dead-stock` (Dead Stock (Full Reports)) |
 | 103 | Delayed Receipts | `transfer.delayed-receipts` | Aur kaam ki reports · Stock | — |
 | 104 | Progress Tracking | `full.projects.progress-tracking` | Aur kaam ki reports · Kaam ki pragati | — |
 | 105 | Daily Progress | `full.projects.daily-progress` | Aur kaam ki reports · Kaam ki pragati | — |
