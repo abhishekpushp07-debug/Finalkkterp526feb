@@ -90,8 +90,10 @@ def may_open(user: dict, report_id: str) -> bool:
     return bool(spec) and registry.allowed(user, spec)
 
 
-def rights_now(user: dict, doc: dict) -> dict:
+async def rights_now(user: dict, doc: dict) -> dict:
     """R-BUG-567: a kept answer or file shows only what this person may open today (rights taken away since: not shown)."""
+    if doc["kind"] == "check" and doc.get("result") and (reason := file_reach.lost(await file_reach.of(user), doc.get("reach"))):
+        doc.update(status="failed", result=None, error=f"{reason} Check everything dobara chalaiye.")   # R-BUG-602: wallet / balance figures inside
     if doc["kind"] == "check" and doc.get("result"):   # R-BUG-579: the whole answer is made again from the rows still shown
         doc["result"] = check.summary([r for r in doc["result"].get("reports") or [] if may_open(user, r["report"]["id"])])
     elif doc["kind"] != "check" and not (may_open(user, doc["what"]["report"]) and (user.get("is_owner") or user.get("is_super_admin")
@@ -100,30 +102,30 @@ def rights_now(user: dict, doc: dict) -> dict:
     return doc
 
 
-def shown(user: dict, doc: dict | None) -> dict:
+async def shown(user: dict, doc: dict | None) -> dict:
     if not doc:
         raise HTTPException(404, "Yeh kaam nahi mila (naya kaam shuru hone par purana hat jaata hai). Dobara shuru kijiye.")
     if doc["status"] in ("queued", "running") and not active(doc):
         doc.update(status="failed", error="Server beech me ruk gaya, kaam poora nahi hua. Dobara shuru kijiye.")
-    return rights_now(user, doc)
+    return await rights_now(user, doc)
 
 
 async def status(user: dict, job_id: str) -> dict:
-    return shown(user, await JOBS.find_one({"id": job_id, "company_id": user["company_id"], "user_id": user["id"]}, HIDE))
+    return await shown(user, await JOBS.find_one({"id": job_id, "company_id": user["company_id"], "user_id": user["id"]}, HIDE))
 
 
 async def latest(user: dict, kind: str) -> dict:
     """R-BUG-555: this person's last job of this kind (check / excel / pdf), to pick up after the app was closed."""
     if kind not in ("check", "excel", "pdf"):
         raise HTTPException(404, "Not Found")
-    return shown(user, await JOBS.find_one(slot(user, kind), HIDE))
+    return await shown(user, await JOBS.find_one(slot(user, kind), HIDE))
 
 
 async def file(user: dict, job_id: str) -> tuple[bytes, str, str]:
     doc = await JOBS.find_one({"id": job_id, "company_id": user["company_id"], "user_id": user["id"], "kind": {"$in": ["excel", "pdf"]}}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Yeh file nahi mili. Dobara banaiye.")
-    await file_reach.still(user, rights_now(user, doc))   # R-BUG-567 / 584: every right and site the file was made with
+    await file_reach.still(user, await rights_now(user, doc))   # R-BUG-567 / 584: every right and site the file was made with
     if doc["status"] != "done" or not doc.get("file"):
         raise HTTPException(409, "File abhi taiyaar nahi hui." if doc["status"] in ("queued", "running") else doc.get("error") or "File nahi bani.")
     return bytes(doc["file"]["bytes"]), doc["file"]["media"], doc["file"]["name"]

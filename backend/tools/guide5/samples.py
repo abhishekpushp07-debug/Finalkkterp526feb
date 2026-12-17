@@ -40,9 +40,10 @@ def block_rows(sample: dict) -> str:
         elif b.get("type") == "table":
             page = f"<br>page {short(b['page'])}" if b.get("page") else ""
             cut = f"<br><i>{html.escape(b['_sample'])}</i>" if b.get("_sample") else ""
-            first = short(b["rows"][0]) if b.get("rows") else "(koi line nahi)"
+            first = "<br>".join(f"line {i} {short(r, 10**6)}" for i, r in enumerate((b.get("rows") or [])[:3], 1)) or "(koi line nahi)"   # R-BUG-510: each sample line whole
+            first += f"<br><i>+{len(b['rows']) - 3} aur lines JSON me</i>" if len(b.get("rows") or []) > 3 else ""
             out.append(f"<tr><td>table · {html.escape(b.get('title') or '')}</td><td>columns {short([c['key'] for c in b.get('columns') or []])}"
-                       f"<br>pehli line {first}{page}{cut}{total(b)}</td></tr>")
+                       f"<br>{first}{page}{cut}{total(b)}</td></tr>")
         elif b.get("type") == "note" and b.get("text"):
             out.append(f"<tr><td>note</td><td>{html.escape(b['text'][:200])}</td></tr>")
     return "".join(out)

@@ -55,9 +55,13 @@ async def test_same_work_is_given_back_and_found_again() -> None:
 async def test_a_kept_answer_follows_todays_rights() -> None:
     assert registry.allowed(OWNER, registry.REPORTS[REPORT]) and not registry.allowed(STAFF, registry.REPORTS[REPORT])
     result = {"ok": True, "reports": [{"report": {"id": REPORT}, "ok": True}]}
-    await row(STAFF, "check", {"reports": "phone"}, status="done", result=result)
+    await row(STAFF, "check", {"reports": "phone"}, status="done", result=result, reach=await jobs.file_reach.of(STAFF))
     kept = (await jobs.latest(STAFF, "check"))["result"]   # the right was taken away: that report is not shown, and the whole is made again (R-BUG-579)
     assert kept["reports"] == [] and kept["ok"] is False and kept["nothing_to_check"] is True
+    narrower = {**STAFF, "id": "s9", "permission_keys": ["finance.salary.view"]}   # R-BUG-602: a right taken away since: the kept answer is not shown at all
+    await row(narrower, "check", {"reports": "phone"}, status="done", result=result, reach=await jobs.file_reach.of(narrower))
+    gone = await jobs.latest({**narrower, "permission_keys": []}, "check")
+    assert gone["result"] is None and gone["status"] == "failed" and "dobara" in gone["error"]
     await row(OWNER, "check", {"reports": "phone"}, status="done", result=result)
     assert len((await jobs.latest(OWNER, "check"))["result"]["reports"]) == 1
     file_id = await row(STAFF, "pdf", {"report": REPORT, "query": {}}, status="done", file={"bytes": b"x", "media": "application/pdf", "name": "a"})

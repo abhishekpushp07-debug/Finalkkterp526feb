@@ -32,7 +32,7 @@ def trimmed(value: object) -> object:
     if not isinstance(value, dict):
         return value
     out = {k: trimmed(v) for k, v in value.items()}
-    if out.get("type") == "table" and len(out.get("rows") or []) > 3:   # R-BUG-586: a cut table says so; a paged one was asked with limit=3
+    if out.get("type") == "table" and len(out.get("rows") or []) > 3 and "after" not in (out.get("page") or {}):   # R-BUG-586: a cut table says so; limit=3 paged; a cursor page stays whole
         out["rows"], out["_sample"] = out["rows"][:3], f"Namoone me pehli 3 lines; asli jawab me {len(out['rows'])} lines thi"
     for key, most in (("entities", 2), ("options", 5)):   # R-BUG-598: tiles / facts stay whole
         if isinstance(out.get(key), list):

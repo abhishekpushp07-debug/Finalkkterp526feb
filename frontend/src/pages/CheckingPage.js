@@ -675,7 +675,7 @@ const CheckingPage = () => {
               <span style={{ fontSize:18,fontWeight:900,color:'#0f172a' }} data-testid="pending-count">{entries.length + notShown}</span>
               <span style={{ fontSize:11,color:'#94a3b8',fontWeight:600 }}>Unchecked</span>
               {notShown > 0 && <span style={{ fontSize:11,color:'#94a3b8',fontWeight:600 }} data-testid="pending-count-shown">· {entries.length} on screen</span>}
-              {filtersOn && <span style={{ fontSize:11,color:'#be123c',fontWeight:700 }} data-testid="pending-count-filtered">· {narrowed.filter(inTab('all')).length} filter me</span>}
+              {filtersOn && <span style={{ fontSize:11,color:'#be123c',fontWeight:700 }} data-testid="pending-count-filtered">· {narrowed.filter(inTab(viewMode)).length} filter me</span>}
             </div>
           </div>
         </FloatCard>

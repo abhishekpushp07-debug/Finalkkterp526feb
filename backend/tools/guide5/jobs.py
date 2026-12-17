@@ -6,7 +6,7 @@ import json
 import sys
 
 sys.path.insert(0, "/app/backend")
-from owner_app import first50, jobs  # noqa: E402
+from owner_app import first50, job_slot, jobs  # noqa: E402
 
 JOB = {"id": "8c1f…", "kind": "check", "status": "running", "done": 41, "total": 109, "error": None, "result": None, "file": None,
        "started_at": "2026-12-17T05:10:02+00:00", "finished_at": None, "seen_at": "2026-12-17T05:10:31+00:00"}
@@ -25,7 +25,7 @@ def page() -> str:
 <table><tr><th>Raasta (/api/owner-app/v1)</th><th>Kya</th></tr>{rows}</table>
 <ul><li>Shuru karte hi phone aage badh sakta hai; har 3 second par <code>GET /jobs/{{id}}</code>. Ek vyakti ka ek kind (check / excel / pdf) ek hi kaam:
 naya shuru karne par purana hat jaata hai (404 = dobara shuru karo).</li>
-<li>Server par ek saath {jobs.GATE._value} kaam; baaki <code>queued</code>. {int(jobs.STALE.total_seconds() // 60)} minute tak koi khabar nahi = <code>failed</code> ("Server beech me ruk gaya").</li>
+<li>Server par ek saath {jobs.GATE._value} kaam; baaki <code>queued</code>. {int(job_slot.STALE.total_seconds() // 60)} minute tak koi khabar nahi = <code>failed</code> ("Server beech me ruk gaya").</li>
 <li>Background Check everything me ab Naye 25 bhi ({len(first50.PHONE)} reports + unke roop). Purana <code>GET /check</code> waisa hi (pehle 50).</li></ul>
 <pre>{html.escape(json.dumps({"job": JOB}, ensure_ascii=False, indent=1))}</pre>
 <h2>2. Excel / PDF</h2>
