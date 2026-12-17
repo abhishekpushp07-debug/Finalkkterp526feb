@@ -4,7 +4,7 @@ import { type ComponentRef, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from "react-native";
 
 import { MultiPicker } from "@/src/filters/MultiPicker";
-import { currentOf, idsOf, listExtra, put, resetAll, shownFilters } from "@/src/filters/model";
+import { currentOf, eitherMet, idsOf, listExtra, put, resetAll, shownFilters } from "@/src/filters/model";
 import { WheelDate } from "@/src/filters/WheelDate";
 import { day } from "@/src/format";
 import { type Choice, Picker } from "@/src/Picker";
@@ -29,13 +29,15 @@ type Props = {
   /** null = done (the caller closes the panel); a line = the pipeline's refusal, shown under the panel. */
   onApply: (next: Params) => Promise<string | null>;
   onClose: () => void;
+  /** D-48 `either`: the line shown on top, and the filters of which one must be set before anything is asked. */
+  either?: { line: string; keys: string[] };
 };
 
 type Sub = { f: Filter; kind: "multi" | "one" | "date" } | null;
 
 const MANY = 3;
 
-export function FilterPanel({ filters, params, applied, waiting, focus, today, onApply, onClose }: Props) {
+export function FilterPanel({ filters, params, applied, waiting, focus, today, onApply, onClose, either }: Props) {
   const { colors } = useTheme();
   const [draft, setDraft] = useState<Params>(params);
   const [names, setNames] = useState<Record<string, string>>({});
@@ -67,6 +69,8 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
   };
 
   const apply = async () => {
+    // D-48: no request until one of the `either` filters is set
+    if (either && !eitherMet(either.keys, draft)) return setLine(either.line);
     setBusy(true);
     setLine(null);
     const refused = await onApply(draft);
@@ -134,6 +138,11 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
       <Sheet testID="filter-panel" title="Filters" onClose={onClose} tall>
         <View style={s.fill}>
           <ScrollView ref={scroll} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+            {either ? (
+              <View testID="filter-panel-either" style={[s.ask, { backgroundColor: colors.brandTertiary, borderColor: colors.bubbleRim }]}>
+                <Txt v="label">{either.line}</Txt>
+              </View>
+            ) : null}
             {rows.map((f) => (
               <View
                 key={f.key}
@@ -243,6 +252,7 @@ const s = StyleSheet.create({
   pickRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   pick: { flex: 1, height: 44, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   clear: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  ask: { borderRadius: radius.md, borderWidth: 1, padding: space.md },
   line: { marginHorizontal: space.lg, marginTop: space.sm, borderRadius: radius.sm, borderWidth: 1, padding: space.md },
   foot: { flexDirection: "row", gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.md },
   side: { flex: 1, height: 50, borderRadius: 25, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },

@@ -26,6 +26,9 @@ TOK = "/tmp/snapshot_tokens.json"
 WHO = {("ST7301", "owner"): "Step1 Owner", ("ST7301", "supervisor"): "S1 Site Supervisor", ("ST7301", "checker"): "Step Checker",
        ("WA2606", "owner"): "WA2606", ("TE3200", "owner"): "TE3200"}
 FORCE = os.environ.get("FORCE") == "1"
+# Phase 56: with FORCE, an answer already recorded at or after SINCE (e.g. "2026-12-16T20:38") counts as fresh (a resumed run)
+SINCE = os.environ.get("SINCE", "")
+LANES = int(os.environ.get("LANES", "4"))
 KEEP = ("etag", "content-type", "retry-after", "cache-control")
 
 
@@ -81,7 +84,8 @@ class Rec:
 
     def get(self, path, force=False):
         # FORCE=1 (a new guide): every address is asked again once in this run
-        if not force and path in self.manifest["answers"] and (not FORCE or path in self.fresh):
+        old = self.manifest["answers"].get(path)
+        if not force and old and (not FORCE or path in self.fresh or (SINCE and old.get("at", "") >= SINCE)):
             return self.load(path)
         self.fresh.add(path)
         out = subprocess.run(["curl", "-s", "-m", "90", "-A", UA, "-H", f"Authorization: Bearer {self.tok}", "-D", "-", API + path],
@@ -94,7 +98,10 @@ class Rec:
             status = None
         if status in (None, 404, 502, 503) and (status is None or b"<html" in data[:200].lower() or b"page not found" in data[:300].lower()):
             self.fails += 1
-            if self.fails >= 3:
+            if status == 502 and self.fails < 6:
+                time.sleep(15)  # a busy gateway (heavy /check): wait and ask once more
+                return self.get(path, True)
+            if self.fails >= 6:
                 raise Down(f"site not answering at {path} (status {status})")
             return status, None
         self.fails = 0
@@ -121,7 +128,7 @@ class Rec:
         self.manifest["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
         json.dump(self.manifest, open(f"{self.dir}/manifest.json", "w"), ensure_ascii=False, indent=0)
 
-    def many(self, paths, lanes=4):
+    def many(self, paths, lanes=LANES):
         out = {}
         with ThreadPoolExecutor(lanes) as ex:
             for p, r in zip(paths, ex.map(self.get, paths)):

@@ -5,6 +5,7 @@ import { ConfirmBox, DecisionBar, ReasonSheet } from "@/src/checking/DecisionBar
 import { freshKey } from "@/src/checking/decide";
 import { EntryBody } from "@/src/checking/EntryBody";
 import { StatusBadge } from "@/src/checking/EntryCard";
+import { LateTag } from "@/src/checking/LateTag";
 import { PhotoStrip, PhotoViewer } from "@/src/checking/Photos";
 import { useOnline } from "@/src/checking/online";
 import { useCountdown } from "@/src/checking/Ring";
@@ -79,6 +80,11 @@ export function EntrySheet({ card, onClose, onDecided }: Props) {
                 {show(card.amount, "money2")}
               </Txt>
             </View>
+            {card.late ? (
+              <View style={s.late}>
+                <LateTag late={card.late} testID="entry-sheet-late" />
+              </View>
+            ) : null}
             {opened.kind === "loading" ? <GlassCard testID="entry-sheet-loading" style={s.bone} /> : null}
             {opened.kind === "line" ? <Problem testID="entry-sheet-error" line={opened.line} onAgain={() => void open()} /> : null}
             {opened.kind === "refused" ? <Problem testID="entry-sheet-error" line={opened.line} /> : null}
@@ -126,6 +132,7 @@ export function EntrySheet({ card, onClose, onDecided }: Props) {
 }
 
 const s = StyleSheet.create({
+  late: { flexDirection: "row", marginTop: -space.xs },
   fill: { flex: 1 },
   body: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.md },
   status: { flexDirection: "row", alignItems: "center", gap: space.sm },

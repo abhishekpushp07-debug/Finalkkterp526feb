@@ -20,7 +20,8 @@ export type Tile = {
   on?: boolean;
 };
 
-export type Column = { key: string; label: string; kind: Kind };
+/** 5.3 §3 `above`: this column draws the named column under its own value (D-45). */
+export type Column = { key: string; label: string; kind: Kind; above?: string | null };
 export type Row = Record<string, unknown> & { _open?: RowOpen | null };
 export type Page = {
   offset?: number;

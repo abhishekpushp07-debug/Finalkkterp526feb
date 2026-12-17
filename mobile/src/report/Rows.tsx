@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, TextInput, View } from "react-native";
 
 import { show } from "@/src/format";
+import { stacked, underKeys } from "@/src/report/above";
 import { useDrill } from "@/src/report/drill";
 import type { Column, Row, TableBlock } from "@/src/report/types";
 import { font, radius, space, useTheme } from "@/src/theme";
@@ -11,7 +12,10 @@ import { Txt } from "@/src/ui/Txt";
 
 const MONEY = new Set(["money2", "money"]);
 
-function split(columns: Column[]) {
+function split(all: Column[]) {
+  // D-45: a column another column draws under itself is not drawn on its own
+  const under = underKeys(all);
+  const columns = all.filter((c) => !under.has(c.key));
   const main = columns.find((c) => c.kind === "text") ?? columns[0];
   const amount = columns.find((c) => MONEY.has(c.kind) && c !== main);
   return { main, amount, rest: columns.filter((c) => c !== main && c !== amount) };
@@ -74,7 +78,8 @@ export function RowCard({ table, row, testID, total, alt }: { table: TableBlock;
   const drill = useDrill();
   const { main, amount, rest } = split(table.columns);
   const open = row._open ?? null;
-  const shownRest = rest.filter((c) => row[c.key] !== undefined && row[c.key] !== "");
+  const shownRest = rest.filter((c) => (row[c.key] !== undefined && row[c.key] !== "") || (c.above && row[c.above] !== undefined && row[c.above] !== ""));
+  const top = main ? stacked(row, main, table.columns) : null;
   return (
     <Press
       testID={testID}
@@ -84,9 +89,16 @@ export function RowCard({ table, row, testID, total, alt }: { table: TableBlock;
     >
       {alt && !total ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.round, { backgroundColor: colors.tileSky }]} /> : null}
       <View style={s.headRow}>
-        <Txt v="label" style={[s.grow, s.bold]} lines={2}>
-          {cell(row, main)}
-        </Txt>
+        <View style={s.grow}>
+          <Txt v="label" style={s.bold} lines={2}>
+            {top ? top.top : cell(row, main)}
+          </Txt>
+          {top?.below ? (
+            <Txt v="caption" muted lines={3} testID={`${testID}-below`}>
+              {top.below}
+            </Txt>
+          ) : null}
+        </View>
         {amount ? (
           <Txt v="label" style={[s.bold, s.money]} testID={`${testID}-amount`}>
             {cell(row, amount)}
@@ -96,14 +108,34 @@ export function RowCard({ table, row, testID, total, alt }: { table: TableBlock;
       </View>
       {shownRest.length > 0 ? (
         <View style={s.rest}>
-          {shownRest.map((c) => (
+          {shownRest.map((c) => (c.above ? <Above key={c.key} row={row} column={c} columns={table.columns} testID={`${testID}-${c.key}`} /> : (
             <Txt key={c.key} v="caption" muted>
               {`${c.label}: ${cell(row, c)}`}
             </Txt>
-          ))}
+          )))}
         </View>
       ) : null}
     </Press>
+  );
+}
+
+/** D-45: an `above` cell in the row's details: label, the value bold, the target column's value small and muted below. */
+function Above({ row, column, columns, testID }: { row: Row; column: Column; columns: Column[]; testID: string }) {
+  const { top, below } = stacked(row, column, columns);
+  return (
+    <View style={s.above} testID={testID}>
+      <Txt v="caption" muted>
+        {`${column.label}: `}
+        <Txt v="caption" style={s.bold}>
+          {top}
+        </Txt>
+      </Txt>
+      {below ? (
+        <Txt v="caption" muted lines={3} testID={`${testID}-below`}>
+          {below}
+        </Txt>
+      ) : null}
+    </View>
   );
 }
 
@@ -143,6 +175,7 @@ const s = StyleSheet.create({
   row: { borderRadius: 16, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md, gap: 4 },
   round: { borderRadius: 16 },
   money: { textAlign: "right", fontVariant: ["tabular-nums"] },
+  above: { flexBasis: "100%", gap: 1 },
   rest: { flexDirection: "row", flexWrap: "wrap", columnGap: space.md, rowGap: 2 },
   foot: { gap: space.sm, alignItems: "flex-start" },
   more: { height: 40, paddingHorizontal: space.xl, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },

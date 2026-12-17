@@ -76,3 +76,48 @@ Live ST7301 Owner, default period 01 Apr–16 Dec 2026. The website now answers 
 - `GET /checking/other_income/{id}`: every fact comes with `kind: "text"`, including dates ("Income date" 2026-12-13), amounts ("Cash amount" 150) and timestamps ("Created at" 2026-12-13T18:32:11.979555+00:00).
 - Bills send `date` / `money2` / `datetime` for the same kinds of fact.
 - The app shows each fact exactly as sent, so the Other income sheet reads raw. Please send the real kinds for this module.
+
+## W-34 (Phase 56, 2026-12-16, info): no phone report carries `either`; Party Transactions is not in the phone catalog
+- 17-CHANGES-5.4 §3 names Party Transactions (`quick.people.transactions`) with `either: ["party_types", "parties"]`. In the live 5.4.x `/catalog` (ST7301 Owner) every entry has `either: []` and `quick.people.transactions` is not listed (02-REPORTS marks it "phone: baad me").
+- `GET /reports/quick.people.transactions` answers 400 "Party Type ya Parties: choose first (…)" without a party and 200 with one, so the rule itself is live.
+- The app's `either` gate (D-48) is built and checked on a labelled fixture; JRN-564 stays **live pending** until a phone report carries `either`.
+
+## W-35 (Phase 56, 2026-12-16, seen once): first Check everything job stalled at 9 / 109, then `failed`
+- The first `POST /jobs/check` of the window (ST7301 Owner, from the app) stayed at `done` 9 of 109 for about a minute and then answered `failed` with "Server beech me ruk gaya, kaam poora nahi hua. Dobara shuru kijiye." The app drew that line with Try again (as it should).
+- Every later run (app and curl) finished `done` 109 / 109 in about 27 s. Worth a look at what stops the first job after a quiet period.
+
+## W-36 (Phase 56, 2026-12-16): Owner company close needs `company_code`, not in the guide
+- 17-CHANGES-5.4 §6 documents `POST /account/close` as `{"pin", "reason"}`. For an Owner the website refuses that body: "Company code galat hai. Pakka karne ke liye apni company ka code likhiye." Its own Settings → Account page sends `company_code` too (typed by the Owner, must equal the company code).
+- The app now does the same (a "Pakka karne ke liye company code likhiye" box on the Owner form). Please add `company_code` to the guide.
+
+## W-37 (Phase 56, 2026-12-16, info): website answers guide 5.4.1 with no 5.4.1 notes
+- From about 20:45 UTC the website answers `guide_version` 5.4.1; the downloaded guide is 5.4.0 (no 18-CHANGES or CHANGELOG line for 5.4.1). The app treats it as a same-major newer patch (works; Settings info dot). Please send the 5.4.1 notes if anything changed for the phone.
+
+## W-38 (Phase 25, 2026-12-17, live): Salary Register's second table pages back to offset 0
+- `GET /reports/register.salary` has two tables. "Every payslip (575)" carries `page.table: "salary_slips"` and pages fine. "Salary payments (352)" has a `page` **without `table`** (`offset 0, limit 100, more: true`).
+- The only ask that page allows, `?offset=100`, answers the whole report again with both tables at offset 0. So rows 101–352 of Salary payments cannot be reached on the phone. Before the fix the app repeated the same 100 rows 20 times while scrolling.
+- App fix F-25-1: a page that does not move forward is not appended; the table stops and says "Website ne aage ki rows nahi bheji: 100 of 352 dikh rahi hain." Please send `page.table` (for example `salary_payments`) for the second table, like the first.
+
+## W-39 (Phase 25, 2026-12-17, live): Checking "All Pending" per type stops at 500
+- `GET /checking?type=bills&status=unchecked` answers `total: 500` and page 21 is empty, while the chip count (`types[].count`) and `?type=bills` say **547** (0 flagged). Payments: 1,473 by count, 500 unchecked + 4 flagged by status. Bills 501–547 cannot be reached with the type chip on.
+- Info: `page=0` and `limit=500` now answer 200; the guide (08-CHANGES-4.1) says 400. The app only sends page ≥ 1 and limit 25, so nothing changes for the phone.
+
+## W-40 (Phase 25, 2026-12-17, live, info): Salary slip / Salary TDS deposit entries give a photos address that refuses
+- `GET /checking/salary_slips/{id}` and `/checking/salary_tds_deposits/{id}` send `photos: "/checking/…/photos"`, which answers 400 "Photos cannot be attached to this kind of entry". The app hides the photo strip on that answer (calm). Please send `photos: null` for kinds that cannot have photos.
+
+## W-32 update (Phase 25, 2026-12-17, live): 3 Company Insights cards still differ from the report they open
+- Still open under 5.4.1: "Concurrent Supplier Report (133 suppliers)" opens a report of 87 suppliers; "Concurrent Party (Except Suppliers) (824 parties)" opens 605 individuals; "Total Supplier Bills (excl. Transfer)" ₹77,90,016.09 does not appear in the report it opens. The other 21 drill tiles match. 185 shared view labels: 165 equal, 20 different scopes as before.
+
+## W-35 update (Phase 25, 2026-12-17, live): Check everything ×3, no stall
+- Three app runs: each ended done 109 / 109 in 41–47 s. The first run had 10 s in the background with no poll while away.
+
+## W-41 (Phase 25, 2026-12-17, info): the preview went to sleep at about 07:44 UTC during the live window
+- `/api/owner-app/v1/version` answered the plain "404 page not found" (preview asleep), although the window was meant to stay awake. What was not finished live is marked `live pending` in SIGN-OFF.md.
+
+## W-42 (Phase 25, 2026-12-17, live, seen once): a file job stayed `running` 0 / 0, then `failed` after 3 minutes
+- `POST /jobs/files/register.payments/pdf` at 08:33:18 UTC stayed `running` (done 0, total 0, `seen_at` not moving) and ended `failed` with "Server beech me ruk gaya, kaam poora nahi hua. Dobara shuru kijiye." The app kept polling every 3 s and would show that line.
+- The same job finished in about 3 s before and after (158,624-byte PDF). Like W-35, worth a look at what stops a job now and then.
+- Info: every `job` answer also carries `reach` with the person's full permission key list (270 keys for the Owner). The app does not use it; please leave it out of the phone answer.
+
+## W-43 (Phase 25, 2026-12-17, info): answers switch between guide 5.4.1 and 5.4.2
+- Between 08:41 and 08:44 UTC, 26 Owner answers (and 3 of Checker / Supervisor) carried `guide_version: "5.4.2"`, while `/version` and the other answers kept saying 5.4.1 (08:47). Two website builds seem to be answering at once. The app takes both as same-major newer patches (it works; Settings shows the small dot). Please send the 5.4.1 / 5.4.2 notes if anything changed for the phone.

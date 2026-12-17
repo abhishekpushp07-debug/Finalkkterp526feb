@@ -1,10 +1,10 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { specIndex } from "@/src/content";
 import { call } from "@/src/door";
 import { FilterPanel } from "@/src/filters/FilterPanel";
-import { changedCount, shownFilters } from "@/src/filters/model";
+import { changedCount, eitherLine, eitherMet, shownFilters } from "@/src/filters/model";
 import { DrillProvider, useMakeDrill } from "@/src/report/drill";
 import { ReportBody } from "@/src/report/ReportBody";
 import type { Filter, Params, ReportAnswer } from "@/src/report/types";
@@ -38,19 +38,60 @@ export function ReportScreen(props: Props) {
   const spec = catalog.kind === "ok" ? specIndex(catalog.data).get(props.id) : undefined;
   const filters = spec?.filters ?? [];
   const missing = filters.filter((f) => f.required && (props.params[f.key] === undefined || props.params[f.key] === ""));
+  const either = spec?.either ?? [];
   const drill = useMakeDrill(props.depth);
   return (
     <DrillProvider value={drill}>
-      {missing.length > 0 ? <Gate {...props} filters={filters} need={missing[0]} /> : <Loaded key={props.id} {...props} filters={filters} files={spec?.files ?? []} />}
+      {missing.length > 0 ? (
+        <Gate {...props} filters={filters} need={missing[0]} />
+      ) : !eitherMet(either, props.params) ? (
+        <EitherGate {...props} filters={filters} either={either} />
+      ) : (
+        <Loaded key={props.id} {...props} filters={filters} files={spec?.files ?? []} />
+      )}
     </DrillProvider>
   );
 }
 
-function usePanel(filters: Filter[], params: Params) {
+function usePanel(filters: Filter[], params: Params, either?: { line: string; keys: string[] }) {
   const { version } = useShell();
   const today = version.kind === "ok" ? version.data.server_day : undefined;
   return (focus: string | undefined, applied: ReportAnswer["applied"] | undefined, onApply: (next: Params) => Promise<string | null>) =>
-    showOverlay(<FilterPanel filters={filters} params={params} applied={applied} focus={focus} today={today} onApply={onApply} onClose={hideOverlay} />);
+    showOverlay(<FilterPanel filters={filters} params={params} applied={applied} focus={focus} today={today} onApply={onApply} onClose={hideOverlay} either={either} />);
+}
+
+/** D-48 (5.4 §3): the report is not asked until one of its `either` filters is set; its filter panel opens first with the line. */
+function EitherGate({ params, onParams, header, top, filters, either }: Props & { filters: Filter[]; either: string[] }) {
+  const { colors } = useTheme();
+  const ask = eitherLine(either, filters);
+  const panel = usePanel(filters, params, { line: ask, keys: either });
+  const pick = () =>
+    panel(either[0], undefined, async (next) => {
+      hideOverlay();
+      onParams(next);
+      return null;
+    });
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    pick();
+    // opened once, on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <View style={[s.wrap, { paddingTop: top }]}>
+      {header}
+      <GlassCard testID="either-gate" style={s.card}>
+        <Txt v="label" testID="either-gate-line">
+          {ask}
+        </Txt>
+        <Press testID="either-gate-pick" onPress={pick} style={[s.button, { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 14px ${colors.bubbleGlow}` }]}>
+          <Txt v="label">Filters</Txt>
+        </Press>
+      </GlassCard>
+    </View>
+  );
 }
 
 function Loaded({ id, params, opened, depth, header, embedded, top, bottom, files, filters, onTitle, onParams }: Props & { files: string[]; filters: Filter[] }) {

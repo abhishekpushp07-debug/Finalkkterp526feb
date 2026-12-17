@@ -11,7 +11,9 @@ const { browser, page } = await open({ dark });
 const wait = (ms) => page.waitForTimeout(ms);
 const go = async (p, ms = 3000) => { await page.evaluate((p) => { history.pushState({}, "", p); dispatchEvent(new PopStateEvent("popstate", { state: history.state })); }, p); await wait(ms); };
 const SCREENS = [["home", null], ["checking", "/checking"], ["bill", "/bill"], ["payment", "/payment"], ["profile", "/profile"], ["all-reports", "/all-reports"],
-  ["report", "/report/register.payments"], ["master-list", "/master/item"], ["master-form", "/master/item/form"], ["book-maker", "/book/make"], ["story", "/story/wallet"], ["banks", "/master/party/banks"]];
+  ["report", "/report/register.payments"], ["master-list", "/master/item"], ["master-form", "/master/item/form"], ["book-maker", "/book/make"], ["story", "/story/wallet"], ["banks", "/master/party/banks"],
+  // Phase 56 pocket 21: the account screen and the wallet ledger's `above` cells (late tags are on the Checking screen)
+  ["account", "/account"], ["wallet-ledger", "/report/wallet-ledger?p=" + encodeURIComponent(JSON.stringify({ wallet: "6a1cab7b-4948-4cc7-8121-d01a2a8f6c70" }))]];
 
 const texts = () => page.evaluate(() => {
   const onTop = (e) => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= innerHeight) return false; const h = document.elementFromPoint(Math.min(r.left + r.width / 2, innerWidth - 1), Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 1)); return !!h && (e.contains(h) || h.contains(e)); };

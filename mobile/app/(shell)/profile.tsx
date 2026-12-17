@@ -1,12 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { ChevronRight, Library } from "@/src/icons";
+import { ChevronRight, Library, UserX } from "@/src/icons";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { call, closeSession, useSession } from "@/src/door";
 import { forgetKey, forgetSignIn, readKey } from "@/src/keystore";
 import { GUIDE, newerMinor, PIPELINE } from "@/src/pipeline";
+import { signOutEverywhere, WORDS } from "@/src/account/close";
 import { Avatar } from "@/src/home/ProfileBubble";
 import { useShell } from "@/src/shell";
 import { chooseTheme, radius, space, useTheme } from "@/src/theme";
@@ -25,8 +26,10 @@ async function unlink() {
   closeSession();
 }
 
-/** D-19 / REQ-260: a website sign-in forgets code + phone; closing the session wipes memory and shows Darshan. */
+/** D-19 / REQ-260 + D-51 (5.4 §6): POST /sign-out first (ends every session of this person: website, other computers,
+ * phones); offline or refused it stays silent. Then code + phone are forgotten and the closed session shows Darshan. */
 async function signOut() {
+  await signOutEverywhere();
   await forgetSignIn();
   closeSession();
 }
@@ -40,7 +43,7 @@ export default function Profile() {
   const close = useCallback(() => setAsking(false), []);
   const person = version.kind === "ok" ? version.data.person : null;
   const role = person?.super_admin && !person.owner ? "Super Admin" : person?.owner ? "Owner" : "";
-  const company = options.kind === "ok" ? options.data.company : "";
+  const company = (version.kind === "ok" && version.data.company?.name) || (options.kind === "ok" ? options.data.company : "");
   const server = version.kind === "ok" ? version.data.guide_version : "";
   // D-41: the website's guide is shown; a newer minor on the same pipeline keeps working (an info dot), only another pipeline is a warning
   const otherPipe = version.kind === "ok" && version.data.pipeline !== PIPELINE;
@@ -106,9 +109,24 @@ export default function Profile() {
             <ChevronRight size={18} color={colors.muted} />
           </GlassCard>
         </Press>
+
+        <Press testID="profile-account" glow={radius.md} onPress={() => router.push("/account")}>
+          <GlassCard style={[s.card, s.controls]}>
+            <ToneBubble icon={UserX} tone="rose" size={36} shadow={false} />
+            <Txt v="card" style={s.grow}>
+              Account band karo
+            </Txt>
+            <ChevronRight size={18} color={colors.muted} />
+          </GlassCard>
+        </Press>
       </Frame>
       {asking ? (
         <Sheet testID={signedIn ? "signout-sheet" : "unlink-sheet"} title={signedIn ? "Sign out of this phone?" : "Unlink this phone?"} onClose={close}>
+          {signedIn ? (
+            <Txt v="small" muted style={s.words} testID="signout-words">
+              {WORDS.signOut}
+            </Txt>
+          ) : null}
           <View style={s.answers}>
             <Press testID={signedIn ? "signout-no" : "unlink-no"} onPress={close} style={[s.answer, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
               <Txt v="card">No</Txt>
@@ -137,6 +155,7 @@ const s = StyleSheet.create({
   grow: { flex: 1 },
   unlink: { height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", alignItems: "center", overflow: "hidden" },
   versions: { flexDirection: "row", alignItems: "center", gap: space.md, marginTop: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
+  words: { paddingHorizontal: space.xl, paddingBottom: space.md },
   answers: { flexDirection: "row", gap: space.md, paddingHorizontal: space.xl },
   answer: { flex: 1, height: 52, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });

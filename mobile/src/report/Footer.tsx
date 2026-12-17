@@ -1,9 +1,10 @@
 import { FileDown, FileText, ShieldCheck } from "@/src/icons";
-import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 
+import { LiquidProgress } from "@/src/books/LiquidProgress";
+import { indian } from "@/src/format";
 import { CheckSheet } from "@/src/report/CheckSheet";
-import { shareFile } from "@/src/report/files";
+import { type FileJob, runFile, useRun } from "@/src/report/fileRuns";
 import type { Params } from "@/src/report/types";
 import { query } from "@/src/report/useReport";
 import { radius, space, useTheme } from "@/src/theme";
@@ -35,25 +36,25 @@ export function Levels({ levels, depth }: { levels: string[]; depth: number }) {
   );
 }
 
-export function FileButton({ title, about, path, testID, icon }: { title: string; about?: string; path: string; testID: string; icon: "pdf" | "excel" }) {
+export function FileButton({ title, about, path, testID, icon, job }: { title: string; about?: string; path: string; testID: string; icon: "pdf" | "excel"; job?: FileJob }) {
   const { colors } = useTheme();
-  const [busy, setBusy] = useState(false);
-  const [line, setLine] = useState<string | null>(null);
+  const { busy, behind, count, line } = useRun(path);
   const Icon = icon === "pdf" ? FileText : FileDown;
-  const go = () => {
-    setBusy(true);
-    setLine(null);
-    void shareFile(path).then((l) => {
-      setBusy(false);
-      setLine(l);
-    });
-  };
+  const go = () => void runFile(path, job);
   return (
     <View style={s.fileWrap}>
       <Press testID={testID} onPress={busy ? undefined : go} style={[s.pill, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
         {busy ? <ActivityIndicator size="small" color={colors.teal} /> : <Icon size={15} color={colors.onSurface} />}
         <Txt v="label">{busy ? "Ban raha hai..." : title}</Txt>
       </Press>
+      {behind ? (
+        <View style={s.job} testID={`${testID}-job`}>
+          <LiquidProgress testID={`${testID}-job-bar`} done={false} part={count && count.total > 0 ? count.done / count.total : null} />
+          <Txt v="caption" muted testID={`${testID}-job-count`}>
+            {count && count.total > 0 ? `${indian(count.done)} / ${indian(count.total)}` : "Badi file · ban rahi hai…"}
+          </Txt>
+        </View>
+      ) : null}
       {about ? (
         <Txt v="caption" muted testID={`${testID}-about`}>
           {about}
@@ -80,7 +81,7 @@ export function Footer({ id, params, files }: { id: string; params: Params; file
         {files
           .filter((f): f is keyof typeof FORMAT => f in FORMAT)
           .map((f) => (
-            <FileButton key={f} testID={`report-file-${f}`} title={FORMAT[f]} icon={f} path={`/reports/${id}/files/${f}${tail}`} />
+            <FileButton key={f} testID={`report-file-${f}`} title={FORMAT[f]} icon={f} path={`/reports/${id}/files/${f}${tail}`} job={{ report: id, fmt: f, tail }} />
           ))}
         <Press testID="report-check" onPress={() => showOverlay(<CheckSheet path={`/check/${id}${tail}`} onClose={hideOverlay} />)} style={[s.pill, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
           <ShieldCheck size={15} color={tone.green} />
@@ -100,5 +101,6 @@ const s = StyleSheet.create({
   footer: { gap: space.sm },
   footRow: { gap: space.sm, alignItems: "flex-start" },
   fileWrap: { gap: 4 },
+  job: { gap: 4, width: 160 },
   pill: { height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 6 },
 });

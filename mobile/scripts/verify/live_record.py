@@ -22,11 +22,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "offline-checks
 import record as R  # noqa: E402
 from harness import RES, ask, index, next_page, opens, query  # noqa: E402
 
-OUT = "/tmp/verify/live"
+OUT = os.environ.get("LIVE_OUT", "/tmp/verify/live")
 os.makedirs(OUT, exist_ok=True)
 phases = [int(x) for x in sys.argv[1:]] or list(range(13, 21))
 pockets = open("/app/memory/product/verify/pockets.md", encoding="utf-8").read()
-ids = [(ph, rid) for ph in phases for rid in re.findall(r"^\| \d+ \| `([^`]+)` \|", pockets.split(f"## Phase {ph}\n", 1)[1].split("\n## ", 1)[0], re.M)]
+ids = [(25, x) for x in open(os.environ["IDS_FILE"]).read().split()] if os.environ.get("IDS_FILE") else [(ph, rid) for ph in phases for rid in re.findall(r"^\| \d+ \| `([^`]+)` \|", pockets.split(f"## Phase {ph}\n", 1)[1].split("\n## ", 1)[0], re.M)]
 rec = R.Rec("ST7301", "owner")
 _, ver = rec.get("/version", force=True)
 today = ver.get("server_day")

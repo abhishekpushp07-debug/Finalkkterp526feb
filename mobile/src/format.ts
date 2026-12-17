@@ -44,6 +44,16 @@ export function moment(iso: string): string {
   return `${pad(at.getDate())} ${MONTHS[at.getMonth()]} ${at.getFullYear()}, ${pad(at.getHours())}:${pad(at.getMinutes())}`;
 }
 
+/** D-46: a website time in India time (UTC+5:30, whatever the phone's zone): "16 Dec, 10:42 am". */
+export function indiaTime(iso: string): string {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return iso;
+  const ist = new Date(at.getTime() + 330 * 60_000);
+  const h = ist.getUTCHours();
+  const m = String(ist.getUTCMinutes()).padStart(2, "0");
+  return `${ist.getUTCDate()} ${MONTHS[ist.getUTCMonth()]}, ${h % 12 || 12}:${m} ${h < 12 ? "am" : "pm"}`;
+}
+
 export function show(value: Value | undefined, kind: Kind | undefined): string {
   if (value === null || value === undefined) return "—";
   if (kind === "date") return day(String(value));

@@ -22,6 +22,8 @@ export type Card = {
   flagged_by: string | null;
   own: boolean;
   can_decide: boolean;
+  /** 5.3 §4: written after its own day ("2 din baad likhi"); null otherwise. */
+  late?: { days: number; text: string; written_at: string } | null;
 };
 
 export type Waiting = { total: number; page: number; limit: number; next: number | null; can_decide: boolean; types: TypeCount[]; entries: Card[] };

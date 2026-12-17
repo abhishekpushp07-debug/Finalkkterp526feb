@@ -113,8 +113,21 @@ def cell(row, c):
 
 def row_strings(table, row):
     main, amount, rest = split(table["columns"])
+    under = {c["above"] for c in table["columns"] if c.get("above")}  # D-45: drawn under their `above` column, no label
     out = [cell(row, main)] + ([cell(row, amount)] if amount else [])
-    out += [f"{c['label']}: {cell(row, c)}" for c in rest if c["key"] in row and row[c["key"]] != ""]
+    for c in rest:
+        if c["key"] in under or c["key"] not in row or row[c["key"]] == "":
+            continue
+        tgt = next((x for x in table["columns"] if x["key"] == c.get("above")), None)
+        if not tgt:
+            out.append(f"{c['label']}: {cell(row, c)}")
+            continue
+        # mirrors src/report/above.ts stacked(): only one written → that one on top; both the same → once
+        own = cell(row, c) if row.get(c["key"]) not in (None, "") else ""
+        below = cell(row, tgt) if row.get(tgt["key"]) not in (None, "") else ""
+        out.append(f"{c['label']}: {own or below or cell(row, c)}")
+        if own and below and below.strip().lower() != own.strip().lower():
+            out.append(below)
     return out
 
 
@@ -223,6 +236,11 @@ def grow(answer, page_answer, at):
     nxt = next((t for t in tables if t.get("page", {}).get("table") == table.get("page", {}).get("table")), None) if table.get("page", {}).get("table") else (tables[nth] if nth < len(tables) else None)
     if not nxt:
         return None
+    was, now = table.get("page") or {}, nxt.get("page") or {}
+    moved = (json.dumps(now.get("after")) != json.dumps(was.get("after"))) if was.get("after") is not None else (now.get("offset") or 0) > (was.get("offset") or 0)
+    if not moved:  # F-25-1: the app keeps its rows, stops the table (more: false) and says the website sent no more
+        blocks[at] = {**table, "page": {**was, "more": False}, "_stuck": True}
+        return {"rows": [], "stuck": True}
     blocks[at] = {**table, "rows": table["rows"] + nxt["rows"], "page": nxt.get("page")}
     return nxt
 
@@ -524,6 +542,10 @@ async def owner_report(s, rid, cat, parents, saved):
             nxt = grow(answer, b, at)
             if nxt is None:
                 page_bad.append(f"page table not found in {p}")
+                continue
+            if nxt.get("stuck"):
+                N.setdefault("R-6 website", []).append(f"{p.split('?')[-1]} answered the same page again (W-38): the app stopped this table")
+                paged.append(p)
                 continue
             # a repeat only counts when the row can be told apart (an open / id); rows with no id may legitimately be
             # identical (e.g. the same payment + reversal pair on one day), so equal content alone is no duplicate
@@ -1010,14 +1032,17 @@ async def owner(phase, ids):
         for f in glob.glob("/tmp/verify/parent_*.json"):
             x = json.load(open(f))
             saved[x["id"]] = x
+        last = time.time()
         for n, rid in enumerate(ids):
             t0 = time.time()
             if n:
                 s.got.clear(); s.sent.clear()
+                await asyncio.sleep(max(0, 7 - (time.time() - last)))  # each enter is one quick-PIN sign-in: stay under ~10 a minute
+                last = time.time()
                 await s.enter()
             try:
                 res = await owner_report(s, rid, cat, None, saved)
-                if res.get("answer"):
+                if res.get("answer") and os.environ.get("VERIFY_QUICK") != "1":  # Phase 25: R-4/5/7/8 run API-side
                     res = await owner_more(s, res, rid, cat)
             except Exception as e:  # noqa: BLE001
                 res = {"id": rid, "name": rid, "R": {"R-1": "FAIL"}, "notes": {"error": str(e)[:300]}}

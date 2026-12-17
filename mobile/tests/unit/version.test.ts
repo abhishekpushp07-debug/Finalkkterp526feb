@@ -12,7 +12,10 @@ describe("guide version rule (D-41 + D-43)", () => {
   it("same major: keeps working (a newer minor only gets the dot)", () => {
     for (const v of ["5.2.0", "5.3.0", "5.9.0", "5.0.1"]) expect(needsNewApp({ pipeline: PIPELINE, guide_version: v })).toBe(false);
     expect(newerMinor("5.9.0", GUIDE)).toBe(true);
-    expect(newerMinor("5.2.0", GUIDE)).toBe(false);
+    expect(newerMinor("5.4.0", GUIDE)).toBe(false);
+    expect(newerMinor("5.3.0", GUIDE)).toBe(false);
+    expect(newerMinor("5.4.1", GUIDE)).toBe(true);
+    expect(GUIDE).toBe("5.4.0");
   });
   it("different major or pipeline: Naya app chahiye", () => {
     expect(needsNewApp({ pipeline: PIPELINE, guide_version: "6.0.0" })).toBe(true);

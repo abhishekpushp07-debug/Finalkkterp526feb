@@ -209,3 +209,23 @@ Phase 28 added no words (look only). Field labels and refusal lines follow the w
 |---|---|---|
 | Naye reports (the section title = `naye.name`), group names, Important (story name) | `src/home/Naye.tsx`, `src/content.ts` | the website's `naye` (15-CHANGES-5.2 §2) |
 | Aapke liye abhi koi report nahi (All Reports, nobody's reports) | `app/(shell)/all-reports.tsx` | D-42 (same line as Check everything) |
+
+## Phase 56 (guides 5.3.0 + 5.4.0)
+
+| Line | Where | Source |
+|---|---|---|
+| `late.text` · "16 Dec, 10:42 am" | Checking card, entry sheet | website `late` + D-46 time format |
+| "1 / 109" (done / total), "Shuru ho raha hai…" | Check everything sheet | job `done` / `total`; app line while total is 0 |
+| "Dobara shuru karo" | Check everything (job 404), file button | D-47 |
+| job `error` (e.g. "Server beech me ruk gaya, kaam poora nahi hua. Dobara shuru kijiye.") | Check everything, file button | website |
+| "Badi file · ban rahi hai…" | file button while a file job has no count yet | app (D-47) |
+| "Party type ya Party chuniye" | filter panel + gate card of an `either` report | D-48 |
+| `empty.text`, `empty.fix` | Home, All Reports | website catalog |
+| "Company <din> ko band hogi" | Home, Account (Owner) | D-50 / website `closes_at` |
+| "Account band karo" | Settings row, Account screen title | D-52 |
+| "Maang bheji gayi · Owner manzoor karenge" | Account (staff, open request) | D-52 |
+| "30 din baad poori company band hogi" (`close_days`) | Account (Owner) warning title | D-52 |
+| "Owner ki manzoori ke baad aapka account band hoga: …", "Owner ka account = poori company. Maang ke 30 din baad …", "Manzoor karte hi us vyakti ka account band: …", "Aapke saare session band: …" | Account (staff / Owner / Approve), Sign out sheet | the website's Settings → Account page (/settings/account), word for word |
+| "Pakka karne ke liye company code likhiye: <code>" | Account (Owner) | the website's own form (W-36) |
+| "Staff ki maang", "Koi maang nahi", "Approve", "Decline", "Cancel", "Maang bhejo", "Kyun? (reason)", "Aapka PIN" | Account | D-52 / app |
+| 403 lines ("PIN galat …", "Aapka account band ho chuka hai …", "Yeh company … band ho chuki hai") | Account forms, sign-in sheet (quick PIN silent) | website |

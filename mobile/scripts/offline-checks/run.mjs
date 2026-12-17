@@ -22,6 +22,7 @@ const READ_POSTS = new Set(["/universal/estimate"]);
 const NEEDS_SITE = /\brequest\.(get|post|put|delete|fetch)\(|construction-books/;
 // REQ-702: checks that need an answer that is neither recorded nor fixture-able from the guide → `live only` (not run).
 const W = "calls the website itself (request fixture: link codes, unlink, row stamps)";
+const P24 = "Phase 24 sync journey: opens the website itself and writes test data (live window only)";
 const LIVE_ONLY = {
   "p37-live-cleanup-links": "calls the website itself (GET /api/owner-app-links + unlink) to clean up phones",
   "p37-live-dikhao-carry-check": "calls the website itself (request fixture) to compare a view's answer",
@@ -42,6 +43,24 @@ const LIVE_ONLY = {
   "p7-plus-unit-add-nostatus-delete": "asserts the website's answers to a master add / delete",
   "p7-party-bank-account-add": "asserts the website's answer to a bank-account add",
   "p8-409-back-fresh-stamp": "asserts the website's 409 on a stale row stamp and its fresh row",
+  // Phase 24 website ↔ app sync journeys: the website's own pages + real writes on test data, so never offline (Phase 25)
+  "jrn240-app-signin-web-company": P24,
+  "jrn240-web-signup-company": P24,
+  "jrn241-web-login-app-company": P24,
+  "jrn242-app-join-web-company": P24,
+  "jrn242-app-signin-approved-join": P24,
+  "jrn242-web-approve-join": P24,
+  "jrn243-app-flag-web-sees": P24,
+  "jrn243-app-sees-web-decision": P24,
+  "jrn243-web-decide-app-sees": P24,
+  "jrn244-app-master-add": P24,
+  "jrn244-app-sees-edit-bands": P24,
+  "jrn244-web-sees-edits-party": P24,
+  "jrn245-app-signout-web-asks-login": P24,
+  "jrn245-web-logout-app-darshan": P24,
+  "jrn246-app-closed-signin-refused": P24,
+  "jrn246-app-join-asks-close": P24,
+  "jrn246-web-approve-close": P24,
 };
 const MINE = /\/api\/(auth|owner-app\/v1)\//;
 
@@ -155,6 +174,14 @@ export async function install(context, seen, who) {
     const j = (o, status = 200) => route.fulfill({ status, headers: H, contentType: "application/json", body: JSON.stringify(o) });
     if (path === "/phone/link") return j({ device_key: "sample-device-key" });
     if (path === "/phone/open") return j({ token: "sample.token", person: { name: who.persona === "owner" ? "Step1 Owner" : "Sample Person", owner: who.persona === "owner" } });
+    // Phase 56 (5.4 §1): Check everything is a job that only reads: answered at once as a done job whose `result` is
+    // this person's recorded GET /check answer (the same lines the website's job gives back).
+    if (path === "/jobs/check" || path === "/jobs/sample-check") {
+      const rec = fromSnapshot(who.company ?? "ST7301", who.persona, "/check");
+      const result = rec?.status === 200 ? rec.body : { ok: true, nothing_to_check: true, reports: [] };
+      const n = Array.isArray(result.reports) ? result.reports.length : 0;
+      return j({ job: { id: "sample-check", kind: "check", status: "done", done: n, total: n, result, file: null, error: null, _sample: "Phase 56: recorded /check as a done job" } });
+    }
     // Opening a Checking entry is a POST that only reads (starts the review clock): answered from the sample.
     if (req.method() !== "GET" && !READ_POSTS.has(path) && !/^\/checking\/[^/]+\/[^/]+\/open$/.test(path)) return j({ detail: "Sample mode: not sent" }, 403);
     if (req.method() === "GET") {

@@ -5,6 +5,8 @@ export type Version = {
   guide_version: string;
   server_day: string;
   person: { name: string; owner: boolean; super_admin: boolean };
+  /** 5.4 §6 (D-50): the company this person is signed in to; `closes_at` = the day it closes (an Owner's close request). */
+  company?: { name: string; code: string; closes_at: string | null } | null;
 };
 
 export type Report = {
@@ -16,6 +18,8 @@ export type Report = {
   available: boolean;
   filters: Filter[];
   files: string[];
+  /** 5.4 §3 (D-48): one of these filters must be set before the report is asked (Party Transactions: party_types / parties). */
+  either?: string[];
   /** 5.1.0: this report's other views ("दिखाओ"), each a full report entry; only the ones this person may see. */
   dikhao?: Report[];
 };
@@ -24,7 +28,9 @@ export type HomeLine = { n: number; report: string | null; name: string; availab
 /** 5.2.0 `naye` line: like a Home line; `form_of` = a view shown alone (this person may see the view, not its report). */
 export type NayeLine = { report: string; name: string; form_of?: string | null };
 export type Naye = { name: string; story?: { place: number; name: string; group: string } | null; groups: { key: string; name: string; reports: NayeLine[] }[] };
-export type Catalog = { groups: Group[]; home: { key: string; name: string; reports: HomeLine[] }[]; more: Group[]; naye?: Naye | null };
+/** 5.4 §4 (D-49): the person's role may see no report at all: the website's two lines for the calm empty state. */
+export type CatalogEmpty = { text: string; fix?: string | null };
+export type Catalog = { groups: Group[]; home: { key: string; name: string; reports: HomeLine[] }[]; more: Group[]; naye?: Naye | null; empty?: CatalogEmpty | null };
 
 export type CheckingCount = { total: number; types: { key: string; name: string; count: number }[] };
 
@@ -51,7 +57,7 @@ export type Masters = { order: string[]; masters: Master[] };
 export type Open = { token: string; person: { name: string; owner: boolean } };
 export type Linked = { device_key: string };
 
-export const GUIDE = "5.2.0";
+export const GUIDE = "5.4.0";
 
 /** D-41: `a` is a newer minor / patch of `b` with the same major (e.g. 5.3.0 over 5.2.0). */
 export function newerMinor(a: string, b: string): boolean {

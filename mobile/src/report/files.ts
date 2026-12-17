@@ -25,9 +25,16 @@ export function clearExports() {
   if (dir.exists) dir.delete();
 }
 
+/** The file's answer: null = shared; else the line, with the HTTP status (409 / 413 → the background route, D-47). */
+export type Shared = { line: string; status?: number; dropped?: boolean } | null;
+
 export async function shareFile(path: string): Promise<string | null> {
+  return (await fetchShare(path))?.line ?? null;
+}
+
+export async function fetchShare(path: string): Promise<Shared> {
   const a = await call<Got>(path, undefined, read);
-  if (a.kind !== "ok") return a.kind === "line" ? a.line : null;
+  if (a.kind !== "ok") return a.kind === "line" ? { line: a.line, status: a.status, dropped: a.dropped } : null;
   const dir = folder();
   if (!dir.exists) dir.create();
   const file = new File(dir, a.data.name);

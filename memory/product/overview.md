@@ -114,3 +114,5 @@ None. The app creates no data and ships no sample data. Testing uses only the ow
 
 
 Status (16 Dec 2026, clean pause): Phases 12–23 (reports 240 + 25 new/6 views; separation, rights, parity) DONE · 29–34 DONE (snapshot, offline suite 70/0, 98 unit tests, a11y, speed −34 % release size, security audit) · 37 (guide 5.1) + 38 (guide 5.2) DONE, independent 15/15 (iteration_13) · Website now on guide 5.3.0 → next: adapt (Phase 39 slot) · Owner decisions pending: FLAG_SECURE (S-3), sign-out ends website session (S-5, needs website logout).
+
+Status (17 Dec 2026): Phase 56 (guides 5.3/5.4: account close, sign-out, company name, jobs, files, late tag, above columns) DONE (offline 9/9 iteration_14 + live builder) · Phase 24 app ↔ website sync DONE (7 + 11 checks, iterations 15–16, 0 fails) · Phase 25 final verification DONE live: 75 reports + 19 levels + 34 views, 616,858 values, 0 differ; Checking 38/38; Check everything 3×109; files 20/20; fixes F-25-1..3; SIGN-OFF.md written. Waiting on owner: SIGN-OFF review, phone test (PHONE-TEST.md), Accept for entry forms.

@@ -1,0 +1,16 @@
+- 2026-12-16 21:19:34 JRN-568 start: create ONE staff user 'TEST APP Staff 0249' phone 911156xxxx in ST7301 (join flow)
+- 2026-12-16 21:19:35 created (join) 'TEST APP Staff 0249': 200 {'message': 'Registration successful. Please wait for admin approval.', 'user_id': 'f565d7b5-7855-4e9f-80f9-e11da6040a86
+- 2026-12-16 21:19:36 Owner approved the join of 'TEST APP Staff 0249' (user f565d7b5…, designation Accounts Manager, no roles): 200
+- 2026-12-16 21:19:51 'TEST APP Staff 0249' asked to close (app, POST /account/close): open request shown
+- 2026-12-16 21:19:51 'TEST APP Staff 0249' cancelled the request (app, POST /account/close/cancel): Owner list without it = True
+- 2026-12-16 21:19:55 'TEST APP Staff 0249' asked again (request 3ca86a13…)
+- 2026-12-16 21:20:15 Owner APPROVED the close of 'TEST APP Staff 0249' only (app, POST /account/close/requests/3ca86a13…/approve): this TEST user is closed (cleanup)
+- 2026-12-16 21:22:28 sign in of the closed TEST user (phone 911156xxxx) answered on the sheet: 'Aapka account band ho chuka hai (Owner ne manzoori di). Aapka purana hisaab company ke paas surakshit hai.'
+- 2026-12-16 21:23:28 JRN-569 TE3200 (TEST company 'TEST APP Co 1955') Owner: company close REQUESTED (app, POST /account/close) — cancel follows at once
+- 2026-12-16 21:25:53 JRN-569 TE3200 (TEST company 'TEST APP Co 1955') Owner: company close REQUESTED (app, POST /account/close) — cancel follows at once
+- 2026-12-16 21:29:21 JRN-569 TE3200 (TEST company 'TEST APP Co 1955') Owner: company close REQUESTED (app, POST /account/close) — cancel follows at once
+- 2026-12-16 21:29:22 JRN-569 TE3200 company close CANCELLED (app, POST /account/close/cancel) at 21:29:22
+- 2026-12-16 21:29:23 after cancel: /account/close ask=None /version closes_at=None /home 404
+- 2026-12-16 21:29:28 JRN-567 TE3200 Owner signed out from the app (POST /sign-out: every session of this TEST person ends)
+- 2026-12-16 21:30:59 JRN-569 check: fresh TE3200 Owner sign-in works, /catalog 200, ask null, closes_at null (the company still opens); that session then signed out (POST /sign-out)
+- 2026-12-16 21:30:59 note: the two REQUESTED lines at 21:23:28 and 21:25:53 were refused by the website (Owner close needs company_code, W-36): no request was opened (GET /account/close ask=null at 21:24 and 21:26)

@@ -69,6 +69,7 @@ class Session:
         self.errors = []
         self.block = "R-1"  # the R-step running now (snapshot mode notes what was not recorded per step)
         self.missing = []  # (R-step, path?query) not in the snapshot
+        self.allow = []  # Phase 56: regexes of write paths a journey lets through (jobs, sign-out, account close on TEST people)
 
     # ---------- browser ----------
     async def start(self, pw):
@@ -104,7 +105,7 @@ class Session:
         async def guard(route):
             rq = route.request
             path = rq.url.split("/v1", 1)[-1].split("?")[0]
-            if rq.method not in ("GET", "OPTIONS") and path != "/universal/estimate":
+            if rq.method not in ("GET", "OPTIONS") and path != "/universal/estimate" and not any(re.fullmatch(a, path) for a in self.allow):
                 self.blocked.append((rq.method, path))
                 return await route.fulfill(status=409, json={"detail": "verify: write blocked"})
             if SNAP:

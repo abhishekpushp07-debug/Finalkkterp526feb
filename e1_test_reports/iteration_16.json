@@ -1,0 +1,24 @@
+{
+ "passed": 11,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "detail": "JRN-244 'website shows band' checked through the website's own API (GET /api/parties/8de7a648 -> status inactive), not through the website UI list."},
+  {"type": "do_not_rerun", "severity": "medium", "detail": "These are one-shot: jrn243-web-decide-app-sees (CH00382 is now flagged), jrn246-* (join user 0622 is closed), jrn244-* (party already renamed and banded). The jrn240/242 sign-up checks also stay one-shot."},
+  {"type": "note", "severity": "low", "detail": "An ST7301 Owner session opened by curl only to read phones was not signed out everywhere, so other users are not kicked. It will expire after 8h."}
+ ],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "JRN-243 website half", "name": "jrn243-web-decide-app-sees", "lane": "browser", "status": "passed", "evidence": "Website Step Checker Tag for Review -> Confirm Flag: POST /api/checking/challans/634c7784.../verify 200 checked_status flagged 'Flag 2nd Opinion me gaya'"},
+  {"criterion": "JRN-243 website half", "name": "jrn243-app-sees-web-decision", "lane": "browser", "status": "passed", "evidence": "App Step Checker, Checking 2nd Opinion tab, search CH00382: card 'CH00382/2026-27 | FLAGGED | ... TEST E2E p24 web flag | Step Checker'; entry sheet 'FLAGGED'"},
+  {"criterion": "JRN-244 Masters both ways (TE0620)", "name": "jrn244-app-master-add", "lane": "browser", "status": "passed", "evidence": "App POST /masters/party 200 ok:true party 8de7a648 'TEST E2E 0658' supplier"},
+  {"criterion": "JRN-244 Masters both ways (TE0620)", "name": "jrn244-web-sees-edits-party", "lane": "browser", "status": "passed", "evidence": "Website /settings/parties shows 'TEST E2E 0658'; edit dialog PUT /parties/8de7a648 200 name 'TEST E2E 0658 WEB'"},
+  {"criterion": "JRN-244 Masters both ways (TE0620)", "name": "jrn244-app-sees-edit-bands", "lane": "browser", "status": "passed", "evidence": "App row 'TEST E2E 0658 WEB | Chalu'; Band -> status POST 200 'inactive', row status Band; website GET /api/parties/8de7a648 status inactive"},
+  {"criterion": "JRN-245 Sign out both ways", "name": "jrn245-app-signout-web-asks-login", "lane": "browser", "status": "passed", "evidence": "Website TE0620 on /dashboard; app Sign out POST /sign-out 200 signed_out:true; website reload -> /login"},
+  {"criterion": "JRN-245 Sign out both ways", "name": "jrn245-web-logout-app-darshan", "lane": "browser", "status": "passed", "evidence": "App TE3200 home; website logout-btn -> /login; app reached Darshan after 38s (401)"},
+  {"criterion": "JRN-246 Account close sync", "name": "jrn246-app-join-asks-close", "lane": "browser", "status": "passed", "evidence": "Join 0622 POST /account/close 200 ask fc81f784 status waiting; 'Maang bheji gayi · Owner manzoor karenge'"},
+  {"criterion": "JRN-246 Account close sync", "name": "jrn246-web-approve-close", "lane": "browser", "status": "passed", "evidence": "Website Settings->Account (TE0620 Owner) lists 'TEST APP Join 0622 ... app se \"TEST E2E p24 close ask\"'; approve with owner PIN POST /account/close/requests/fc81f784/approve 200 {asks:[]}"},
+  {"criterion": "JRN-246 Account close sync", "name": "jrn246-app-closed-signin-refused", "lane": "browser", "status": "passed", "evidence": "App sign-in 403 'Aapka account band ho chuka hai (Owner ne manzoori di)...' shown on screen"},
+  {"criterion": "Cleanup", "name": "p24-sync-log", "lane": "browser", "status": "passed", "evidence": "owner-app-links phones [] for ST7301 and TE3200; /sign-out everywhere for TE3200 Owner, Step Checker, TE0620 Owner (/auth/me 401); p24-sync-log.md updated"}
+ ]
+}

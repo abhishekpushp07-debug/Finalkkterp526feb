@@ -4,17 +4,23 @@ import { ChevronRight } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { indian } from "@/src/format";
+import type { Catalog } from "@/src/pipeline";
 import { useShell } from "@/src/shell";
 import { radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { Txt } from "@/src/ui/Txt";
 
+const hasChecking = (c: Catalog) => c.groups.some((g) => g.reports.some((r) => r.id === "checking" && r.available !== false));
+
 export function CheckingStrip() {
   const { colors, scheme } = useTheme();
   const router = useRouter();
-  const { checking, reload } = useShell();
+  const { checking, catalog, reload } = useShell();
   if (checking.kind === "refused") return null;
+  // F-25-3: while the count is on its way, draw the strip only for someone whose catalog has Checking (a Site Supervisor
+  // without Checking saw an empty strip until the website's 403 came)
+  if (checking.kind === "loading" && !(catalog.kind === "ok" && hasChecking(catalog.data))) return null;
   if (checking.kind === "line") return <Problem testID="checking-strip-error" line={checking.line} onAgain={reload} />;
   const ink = colors.onSurface;
   const top = checking.kind === "ok" ? checking.data.types.filter((t) => t.count > 0).slice(0, 3) : [];

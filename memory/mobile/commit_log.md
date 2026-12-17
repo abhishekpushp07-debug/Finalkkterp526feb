@@ -141,3 +141,17 @@
 - **Changes**: D-43 needsNewApp + NewAppNeeded + VersionGate; scripts/release/d43.mjs; STORE/PHONE-TEST/HANDOVER updates; brands/ (dharm, contractpe placeholder art), app.config.js dev switch writing src/brand.active.ts; non-darshan front; wordmark from brand; scripts/brand/*; BRAND.md; unit tests version + brand
 - **Files modified**: src/pipeline.ts, src/shell.tsx, app/(shell)/_layout.tsx, src/ui/NewAppNeeded.tsx (new), src/brand.ts, src/brand.active.ts (new, generated), src/darshan.ts, app/index.tsx, app/_layout.tsx, src/auth/JoinForm.tsx, src/ui/Frame.tsx, brands/** (new), app.config.js (new), tests/unit/{version,brand}.test.ts
 - **Web files referenced**: none
+
+## Iteration (Phase 56) — guides 5.3.0 + 5.4.0: reports, Checking, account (live window)
+- **Commit**: 549db69cf7971066dcb11172980ed9c5645f7173 (base; work uncommitted at time of writing)
+- **Date**: 2026-12-16T22:18:42Z
+- **Changes**: GUIDE 5.4.0; D-45 above cells; D-46 late tag (India time); D-47 jobs (Check everything + big files, Poller 3 s, pause/resume); D-48 either gate; D-49 empty catalog; D-50 company name + closes_at; D-51 POST /sign-out; D-52 Account band karo (staff / Owner + company code / Staff ki maang); snapshot refresh 5.4; live56.py + p56.mjs; contrast screens; STORE delete-account link; MAPPING/WORDS/PROGRESS; W-34…W-37
+- **Files modified**: src/pipeline.ts, src/format.ts, src/icons.ts, src/report/{above.ts,jobs.ts,Rows.tsx,Footer.tsx,CheckAllSheet.tsx,ReportScreen.tsx,types.ts,files.ts,files.web.ts}, src/books/LiquidProgress.tsx, src/checking/{LateTag.tsx,EntryCard.tsx,EntrySheet.tsx,types.ts}, src/filters/{FilterPanel.tsx,model.ts}, src/ui/Empty.tsx, src/account/{close.ts,PinForm.tsx}, app/(shell)/{account.tsx,profile.tsx,all-reports.tsx,(tabs)/home.tsx}, tests/unit/{p56,version}.test.ts, scripts/{offline-checks/record.py,offline-checks/run.mjs,verify/core.py,verify/live56.py,p56/p56.mjs,a11y/contrast.mjs,states/states.mjs,release/d43.mjs}
+- **Web files referenced**: none (website guide 5.4.0 copy in .snapshot/guide/5.3.0/g/, the website's own /settings/account bundle for words + company_code)
+
+## Iteration (Phase 25) — final verification: 75 reports + 19 levels + 34 दिखाओ views + Checking (live window)
+- **Commit**: 549db69cf7971066dcb11172980ed9c5645f7173 (base; work uncommitted at time of writing)
+- **Date**: 2026-12-17T08:55:40Z
+- **Changes**: F-25-3 Home Checking strip waits for the count unless the catalog has Checking (src/home/CheckingStrip.tsx, scripts/verify/strip25.py); F-25-1 page that does not move forward is not appended (table stops with a line; W-38); F-25-2 file runs held outside the button (src/report/fileRuns.ts) so a footer redrawn by paging keeps the background job; unit tests/unit/p25.test.ts; verify scripts final25.py, checking25.py, live25.py, look25.py; harness above/stuck mirrors, views_r1 gate + S, rights_app none-line, live_record IDS_FILE/LIVE_OUT; offline runner P24 checks live-only; SIGN-OFF.md; PHONE-TEST E; CHECKING/PROGRESS/REPORTS-CHECK Phase 25; pending W-38…W-43 + W-32/W-35 updates
+- **Files modified**: src/home/CheckingStrip.tsx, src/report/useReport.ts, src/report/Footer.tsx, src/report/fileRuns.ts (new), scripts/verify/strip25.py (new), tests/unit/p25.test.ts (new), scripts/verify/{harness,live_record,views_r1,rights_app}.py, scripts/verify/{final25,checking25,live25,look25}.py (new), scripts/offline-checks/run.mjs, SIGN-OFF.md (new), PHONE-TEST.md, CHECKING.md, PROGRESS.md, REPORTS-CHECK.md, look/p25/**
+- **Web files referenced**: none (website guide 5.4.x via owner-app/v1)

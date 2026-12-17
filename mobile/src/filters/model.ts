@@ -52,3 +52,12 @@ const kept = new Map<string, Params>();
 export const recallFilters = (key: string) => kept.get(key);
 export const keepFilters = (key: string, params: Params) => kept.set(key, params);
 export const forgetFilters = () => kept.clear();
+
+/** D-48 (5.4 §3): a report with `either` opens only once one of those filters has a value. */
+export const eitherMet = (either: string[] | undefined, params: Params) => !either?.length || either.some((k) => params[k] !== undefined && String(params[k]) !== "");
+
+/** D-48: the line on the panel: the CTO's words for Party type / Party, else the filters' own labels joined with "ya". */
+export function eitherLine(either: string[], filters: Filter[]): string {
+  if (either.includes("party_types") && either.includes("parties") && either.length === 2) return "Party type ya Party chuniye";
+  return `${either.map((k) => filters.find((f) => f.key === k)?.label ?? k).join(" ya ")} chuniye`;
+}

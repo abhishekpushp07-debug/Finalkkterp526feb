@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Flag, ShieldCheck } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
+import { LateTag } from "@/src/checking/LateTag";
 import { lookOf } from "@/src/checking/look";
 import type { Card } from "@/src/checking/types";
 import { moment, show } from "@/src/format";
@@ -62,6 +63,12 @@ export function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: () => 
           <StatusBadge status={card.status} testID={`${testID}-status`} />
         </View>
       </View>
+      {/* D-46: right under the status badge, on its own line so the number column keeps its width */}
+      {card.late ? (
+        <View style={s.late}>
+          <LateTag late={card.late} testID={`${testID}-late`} />
+        </View>
+      ) : null}
       <View style={s.meta}>
         {card.party && card.number ? (
           <Txt v="label" lines={1} testID={`${testID}-party`}>
@@ -112,6 +119,7 @@ const s = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: space.md },
   grow: { flex: 1 },
   right: { alignItems: "flex-end", gap: 4 },
+  late: { alignItems: "flex-end", marginTop: -space.xs },
   amount: { fontFamily: font("Bold"), textAlign: "right", fontVariant: ["tabular-nums"] },
   meta: { gap: 2, paddingLeft: 52 },
   foot: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: 2 },

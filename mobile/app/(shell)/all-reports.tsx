@@ -142,8 +142,9 @@ export default function AllReports() {
         ListEmptyComponent={
           catalog.kind === "ok" ? (
             // D-42: a person with no report at all gets the calm role line, not the search-miss line
+            // D-49: the website's own empty lines (text + fix) replace the app's line when the catalog sends them
             reportIndex(catalog.data).size === 0 ? (
-              <Empty testID="all-reports-none" icon={SearchX} line="Aapke liye abhi koi report nahi" style={s.empty} />
+              <Empty testID="all-reports-none" icon={SearchX} line={catalog.data.empty?.text || "Aapke liye abhi koi report nahi"} fix={catalog.data.empty?.text ? catalog.data.empty.fix : null} style={s.empty} />
             ) : (
               <Empty testID="all-reports-empty" icon={SearchX} line="Koi report nahi mili" style={s.empty} />
             )

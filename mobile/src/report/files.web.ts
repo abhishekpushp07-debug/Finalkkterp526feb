@@ -10,9 +10,15 @@ const read = async (res: Response): Promise<Got> => {
 
 export function clearExports() {}
 
+export type Shared = { line: string; status?: number; dropped?: boolean } | null;
+
 export async function shareFile(path: string): Promise<string | null> {
+  return (await fetchShare(path))?.line ?? null;
+}
+
+export async function fetchShare(path: string): Promise<Shared> {
   const a = await call<Got>(path, undefined, read);
-  if (a.kind !== "ok") return a.kind === "line" ? a.line : null;
+  if (a.kind !== "ok") return a.kind === "line" ? { line: a.line, status: a.status, dropped: a.dropped } : null;
   const url = URL.createObjectURL(a.data.blob);
   const link = document.createElement("a");
   link.href = url;

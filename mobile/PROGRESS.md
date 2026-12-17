@@ -767,3 +767,98 @@ Nothing was built or published. Only the config and files were checked.
 - **R-2:** accepted. REQ-392 reads "INTERNET + network state (no prompt)" (Phase 39 row 7, STORE.md).
 - **R-3:** R8 stays off until the owner's first phone test passes (Phase 39 row 9).
 - **HANDOVER.md:** the Play Store build gives an APK (install on the phone directly) and an AAB (Play Store only).
+
+## Phase 56: guides 5.3.0 + 5.4.0 (reports, Checking, account) — live window
+
+Website awake at the start (guide 5.4.0, later 5.4.1 — W-37): the snapshot was refreshed first (pocket 17), then each part was built and its live journey run straight away. The website went to sleep near the end (after the live journeys); the wrap-up checks ran on the snapshot / fixtures. Entry forms stay locked: the 5.3 Create `days` box and the Jaanch old-day line are only noted in MAPPING ("for entry phase").
+
+| # | Pocket | Evidence | State |
+|---|---|---|---|
+| 1 | `GUIDE = "5.4.0"`; same-major tolerance kept (5.4.1 on the website → info dot only) | unit `version`, `p56`; d43 17/17 | DONE |
+| 2 | `above` columns (D-45) | `src/report/above.ts`, `Rows.tsx`; unit 5; JRN-560 live | DONE |
+| 3 | Checking `late` tag (D-46), India time | `LateTag.tsx`, `indiaTime`; unit; JRN-561 live | DONE |
+| 4 | Company name + `closes_at` (D-50) | Home sub + rose line, Profile; JRN-566 live (Owner, Checker); `closes_at` fixture | DONE |
+| 5 | `either` gate (D-48) | `EitherGate`, panel line, no request until chosen; fixture 4 checks | DONE (fixture) · JRN-564 **live pending** (W-34) |
+| 6 | `empty` catalog (D-49) | Home + All Reports text + fix; JRN-565 live (challan-only Site Supervisor) | DONE |
+| 7 | Jobs client (start, 3 s poll, pause / resume, 404 / failed / 423) | `src/report/jobs.ts` `Poller`; unit 6 | DONE |
+| 8 | Check everything via jobs + liquid progress (D-47) | JRN-562 live: progress moved 0 → 109 / 109, no poll while hidden 10 s, resumed, 109 drawn; fixtures done / failed / 404 / 423 | DONE |
+| 9 | Files via jobs for big files (D-47) | 409 / 413 / 504 / too slow → `POST /jobs/files/…` → `GET /jobs/{id}/file` → share; live (direct answer forced 413) + curl (409 before done, old id 404 after a new start) | DONE |
+| 10 | Files on the new 25 + views | live: register.bills + Simple Gross Profit Excel and PDF made and shared | DONE |
+| 11 | Sign out → `POST /sign-out` (D-51) | JRN-567 live (TE3200): sent, Darshan, sign-in forgotten, other session 401 at once; offline: failing call still signs out quietly | DONE |
+| 12 | Account close — staff (D-52) | JRN-568 live with ONE TEST user (ask → Cancel → ask → Owner approve) | DONE |
+| 13 | Account close — Owner + Staff ki maang (D-52) | JRN-569 live (TE3200, request + Cancel in the same second); approve from the Owner app (JRN-568); company code box (W-36) | DONE |
+| 14 | Closed account / company 403 lines; quick PIN silent | live: quick PIN on the closed TEST user silent; fresh phone sign-in sheet shows "Aapka account band ho chuka hai (Owner ne manzoori di). …" | DONE |
+| 15 | Wallet ledger rejected rows (D-53) | live + snapshot: credit / debit `null` drawn "—" | DONE |
+| 16 | `/alive` 401 (D-54) | live: 2nd app at Darshan 48 s after sign-out; closed TEST user's app 32 s after approve | DONE |
+| 17 | Snapshot refresh under 5.4.0 + samples as fixtures | `record.py` (FORCE + SINCE + LANES + 502 wait) for ST7301 Owner / Checker / Supervisor, WA2606, TE3200; + `/account/close`, `/account/close/requests`, `/alive`, `/version` | DONE |
+| 18 | Offline fixtures + checks | `scripts/p56/p56.mjs` 49 checks | DONE |
+| 19 | Live journeys JRN-560 … 569 | `scripts/verify/live56.py` (owner, checker, supervisor, api, staff, closedsheet, te3200, regress) | DONE (JRN-564 live pending) |
+| 20 | Look shots Light / Dark | `look/p56/{light,dark}/`, live shots `look/p56/live/` | DONE |
+| 21 | Contrast + a11y | `scripts/a11y/contrast.mjs` + account + wallet ledger: 0 flags Light / Dark on the new screens (disabled send no longer faded); late tag and progress bar have labels / values | DONE |
+| 22 | Offline suite + unit + live regression | see the run line below; live spot: grid 7, Checking 12 cards (total 4,455), 5 reports open 200 with their first tile | DONE |
+| 23 | release_check; STORE delete-account link; MAPPING / WORDS | STORE.md: https://sitepe.app/delete-account; MAPPING + WORDS Phase 56 | DONE |
+| 24 | Website findings | W-34 … W-37 in `pending.md` | DONE |
+| 25 | Wrap-up | phones `[]` ST7301 + WA2606 (live); TE3200 and the TEST user signed out with `POST /sign-out` / closed | DONE |
+
+- Account test log (Q-561 = 0 real closes): `/tmp/p56/account-test-log.md`, copied into the report. Only "TEST APP Staff 0249" (ST7301, made for this run) was closed, by the Owner's approve, as its clean-up. TE3200 (TEST company) close was requested and cancelled in the same second; the company still opens. No close of ST7301, WA2606 or any of their Owners was asked or approved.
+- POST `/sign-out` was only sent for TE3200's Owner and the closed TEST user (it ends every session of that person). ST7301 / WA2606 people were signed out in the app only (the guard kept their `/sign-out` from the website), so their website sessions were not cut.
+- Run line (end of phase, offline): tsc 0 · unit 123 / 123 (12 suites) · lint = the 8 known advisories (none in Phase 56 files) · offline suite **70 PASS / 0 FAIL / 25 live-only** (of 95) · `scripts/p56/p56.mjs` 49 / 0 · d43 17 / 0 · Checking deep 74 / 0 · states (empty, version re-run) green · contrast 0 new flags Light / Dark · `release_check.sh` exit 0 (Live base present, preview host absent; Android JS 3,365,828 B, +21.8 KB for the account screen, jobs and gates).
+- Checks brought to 5.4 (Check everything is a job now; app guide 5.4.0): checks folder `p37-dikhao-chooser`, `p37-live-check-everything-owner`, `p37-live-roles-supervisor`, `p38-live-version530-visual-supervisor` (newer minor = 5.5.0); `scripts/states/states.mjs` P9 (website `empty.text`) and P16 (5.5.0 dot; 6.0.0 → D-43 screen); `scripts/release/d43.mjs` (5.4.0 / 5.3.0 / 5.5.0 cases). The offline runner answers `POST /jobs/check` as a done job holding the recorded `/check`.
+
+## Phase 25: final verification, 75 reports + दिखाओ views + Checking (live window, 2026-12-17)
+
+The website was awake at the start (guide 5.4.1). It slept 07:44–08:08 UTC (W-41); the work went on on the snapshot and was redone live after it woke. At the end every one of the 128 rows was judged on live answers. Some answers said 5.4.2 (W-43).
+
+| # | Pocket | Evidence | State |
+|---|---|---|---|
+| 1 | Snapshot refresh (5.4.1) | `record.py` FORCE + SINCE: ST7301 Owner 1,869 answers fresh, Checker 308, Supervisor 159, WA2606 46, TE3200 33 | DONE |
+| 2–16 | 75 reports, R-1…R-10 | REPORTS-CHECK.md "Phase 25" (`scripts/verify/final25.py`) | DONE |
+| 17–19 | 19 levels + 34 दिखाओ views | same table. Views R-1 = reached through their report's chip (`views_r1.py`, live) | DONE |
+| 20 | R-9 roles | `rights_api.py` 256 asks, all right (Checker 19 in his catalog, 237 forced 403 with the line). `rights_app.py` Owner / Checker / challan-only Supervisor: Home, All Reports, Masters and plus sheet all inside their catalog | DONE |
+| 21 | Checking dashboard live | CHECKING.md "Phase 25": API 33 / 33, app 5 / 5 | DONE |
+| 22 | Check everything ×3 | `live25.py jobs`: 3 / 3 ended 109 / 109 in 41–47 s; no poll while hidden 10 s | DONE |
+| 23 | Files on 10 reports | `live25.py files`: 20 / 20. Reports: Bills, Payments, Challans, Stock ledger, Salary, Loan & Interest, Net Profit, Cost Analysis, Expense by site (view), FD ledger (view). Big-file route 2 / 2 after **F-25-2**. API side: 144 / 144 catalog files | DONE |
+| 24 | SIGN-OFF.md | owner summary in Hinglish | DONE |
+| 25 | Wrap-up | phones `[]` ST7301 / WA2606 / TE3200; no `POST /sign-out` sent (it would end the owner's own website sessions) | DONE |
+
+**Totals (live), by R-line (PASS / N/A, 128 rows):**
+
+| R-line | PASS | N/A | Notes |
+|---|---|---|---|
+| R-1 | 128 | — | |
+| R-2 | 128 | — | 616,858 values, 0 differ; 58,479 rows drawn |
+| R-3 | 128 | — | |
+| R-4 | 123 | 5 | 681 filter asks |
+| R-5 | 31 | 97 | 57 level asks |
+| R-6 | 73 | 55 | 264 next pages API side, plus scroll paging in the app |
+| R-7 | 128 | — | |
+| R-8 | 72 | 56 | |
+| R-9 | 128 | — | |
+| R-10 | 106 | 22 | N/A = nothing to compare |
+
+0 FAIL on every line.
+
+**Phase 21–23 spot (live):**
+- **Separation:** 466 cross-company asks, 0 leaks.
+- **Parity:** drill 21 / 24 match, 3 differ on the website (W-32 still open); 185 view labels, 165 equal.
+
+**Fixes:**
+- **F-25-1** (`src/report/useReport.ts`): a page that does not move forward is not appended. The table stops with "Website ne aage ki rows nahi bheji: N of T dikh rahi hain." Salary Register's second table had repeated 100 rows ×20 (W-38).
+- **F-25-2** (`src/report/fileRuns.ts`, `Footer.tsx`): an Excel / PDF run lives outside its button. On a long report the footer is redrawn while rows keep paging; before, that stopped the background job (Payments PDF never shared).
+- **F-25-3** (`src/home/CheckingStrip.tsx`): while `/checking?limit=1` is on its way, the Home strip is drawn only for someone whose catalog has Checking. The challan-only Site Supervisor briefly saw an empty "Checking me baaki" strip until the website's 403 came; the full offline suite caught it once under load (`p26-roles-via-sheet`). `scripts/verify/strip25.py` (6 s slow count): Supervisor 0 strips, Owner / Checker the strip, then 4,455 / 4,454.
+- Unit tests: `tests/unit/p25.test.ts`.
+
+**Test-side updates:**
+- Harness `row_strings` follows D-45 `above` (wallet-ledger) and `grow` follows F-25-1.
+- `rights_app.py` ignores `masters-none-line`.
+- `views_r1.py`: a view with a gate counts as reached; snapshot results are marked S.
+- Offline runner: the 17 Phase 24 web-sync checks are `live-only`.
+
+**Findings:** W-38 … W-43, plus updates to W-32 and W-35 (`pending.md`).
+- **Run line (end of phase):**
+  - tsc 0.
+  - Unit tests 127 / 127 (13 suites).
+  - Offline suite **70 PASS / 0 FAIL / 42 live-only** (of 112). The 25 known live-only checks are joined by the 17 Phase 24 web-sync checks.
+  - `release_check` EXIT 0: Live base present, preview host absent; Android bundle 3,366,772 bytes.
+  - `expo lint`: the 8 known errors (master form / index, older files), none in Phase 25 files.
+  - phones `[]` for ST7301, WA2606 and TE3200 (read at the end).

@@ -102,3 +102,25 @@ Shots (snapshot data): `reports-check/p55/checking-{light,dark}-{360,390}.png` a
 - The site / date filtered answers and page 3+ (not recorded).
 - The saved checks already listed as live-only: `p23-checking-decision-intercepts-offline-photos`,
   `p23-checking-ring-check-flag-own`, `p23-checking-list-switch-chips-paging`.
+
+## Phase 25: the live items, on the preview website (2026-12-17, guide 5.4.1)
+
+Only reads from here. No Check / Flag / Reject reached the website: the one decision check answers its own POSTs, and the decision itself stays a Phase 24 item. Opening an entry in the app starts the website's own 30-second review clock (`POST …/open`), as the app always does; that is no entry data.
+
+- **API side:** `scripts/verify/checking25.py` → `/tmp/p25/checking25.json`. 33 / 33 PASS.
+  - **Header:** the strip / badge source `/checking?limit=1` is 4,455, the sum of `types[]`. All Pending (unchecked) is 3,360 and 2nd Opinion (flagged) 79.
+  - **Type chips:** 32 chip counts, each equal to its own type total. All Pending per type stops at 500 for Bills and Payments (website, **W-39**).
+  - **Filters:** 7 sites, each with rows inside the site. Date range 01 Apr – 17 Dec: 3,358 rows, dates inside. Site + range: 165.
+  - **Search:** "L4786713" answers 1,675.
+  - **Paging:** pages 1–5 (page 3+ was live pending in Phase 55), 125 entries, 0 repeated, `next` always forward.
+  - **Entry sheet:** 12 modules, read by `GET /checking/{module}/{id}`. Every fact has a label and a kind.
+  - **Photos:** the photos list answers 200, or 400 for salary slips / salary TDS deposits, which the app hides (website, **W-40**). One real photo on a Kiraya entry.
+  - **Roles:** the Checker sees 3,359 entries and can decide 25 of 25 on page 1. The Owner can decide 0 (his own entries). The Site Supervisor gets 403 with the website's line, so the strip is hidden.
+  - **Errors:** `status=x` → 400 with the line. `page=0` and `limit=500` now answer 200 (info, W-39); the app never sends them.
+- **App side, live:** `scripts/offline-checks/live.mjs` → `/tmp/p25/chk_live2.json`. 5 / 5 PASS.
+  - `p23-checking-list-switch-chips-paging`: badge = strip = list total; 2nd Opinion; chips; paging.
+  - `p4-checking-filters-owner-checker`.
+  - `p8-smoke-checking-filter-404`.
+  - `p37-live-roles-checker`.
+  - `p23-checking-decision-intercepts-offline-photos`: `ok:false`, `wait`, no answer → same key, offline shut, photo strip. Every decision POST was answered by the check itself.
+- **Still live pending:** none of the Phase 55 list except the real decision round trip, which Phase 24 already did. Real photos were seen live: 1 on a Kiraya entry.

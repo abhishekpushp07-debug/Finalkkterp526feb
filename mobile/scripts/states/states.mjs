@@ -222,7 +222,9 @@ const groups = {
       await shot(page, "supervisor-home");
       await nav(page, "/all-reports");
       await page.waitForTimeout(2000);
-      note(9, "Supervisor All Reports: 'Aapke liye abhi koi report nahi'", nReports > 0 || (await text(page, "all-reports-none-line")) === "Aapke liye abhi koi report nahi", String(await text(page, "all-reports-none-line")));
+      // Phase 56 (D-49): the catalog's own `empty.text` replaces the app's line when the website sends it (5.4 §4)
+      const said = fromSnapshot("ST7301", "supervisor", "/catalog")?.body?.empty?.text || "Aapke liye abhi koi report nahi";
+      note(9, "Supervisor All Reports: the website's empty line (else 'Aapke liye abhi koi report nahi')", nReports > 0 || (await text(page, "all-reports-none-line")) === said, String(await text(page, "all-reports-none-line")));
       await close();
     }
     {
@@ -278,8 +280,10 @@ const groups = {
 
   // pocket 16: version
   async version() {
-    for (const v of ["5.3.0", "6.0.0"]) {
+    // Phase 56: the app speaks 5.4.0, so 5.5.0 is the newer minor; a different major is D-43 ("Naya app chahiye", Phase 39)
+    for (const v of ["5.5.0", "6.0.0"]) {
       const { page, close } = await open({
+        until: v === "6.0.0" ? "new-app" : "home",
         prep: (pg) => pg.route(/\/version$/, (route) => {
           const b = fromSnapshot("ST7301", "owner", "/version").body;
           return route.fulfill(J({ ...b, guide_version: v, _fixture: "Phase 36" }));
@@ -290,7 +294,7 @@ const groups = {
       const dot = (await page.locator('[data-testid="settings-guide-newer"]').count()) > 0;
       const guideLine = await page.evaluate(() => (document.body.innerText.match(/Guide [^\n]*/) ?? [""])[0]);
       console.log("GUIDE", v, guideLine, page.url());
-      note(16, `website guide ${v}: ${v === "5.3.0" ? "Settings dot (newer minor, D-41)" : "different major: no dot, app keeps working"}`, v === "5.3.0" ? dot : !dot && (await page.locator('[data-testid="profile"], [data-testid="settings"]').count()) >= 0);
+      note(16, `website guide ${v}: ${v === "5.5.0" ? "Settings dot (newer minor, D-41)" : "different major: 'Naya app chahiye' (D-43), no dot"}`, v === "5.5.0" ? dot : !dot && (await page.getByTestId("new-app").count()) === 1);
       await close();
     }
   },

@@ -1,0 +1,114 @@
+{
+ "passed": 7,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "environment_blocked",
+   "severity": "high",
+   "detail": "Wake the website preview (construction-books-5--6d50sbnr) and rerun: jrn243-web-decide-app-sees (CH00382 634c7784...), jrn244-app-master-add, then write JRN-245/246 checks + cleanup."
+  },
+  {
+   "type": "cleanup_owed",
+   "severity": "medium",
+   "detail": "Sign out TE0620 Owner, TEST APP Join 0622, TE3200 Owner, ST7301 Step Checker; confirm phones [] for ST7301 and TE3200. See sync log."
+  },
+  {
+   "type": "do_not_rerun",
+   "severity": "medium",
+   "detail": "jrn240-web-signup-company and jrn242-app-join-web-company create a company/user \u2014 do not rerun (one-company-per-run rule). jrn243-app-flag-web-sees is one-shot (CH00383 already flagged)."
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "JRN-240 Website-made company -> app",
+   "name": "jrn240-web-signup-company",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Website UI signup POST /api/auth/signup/company 200 company_code TE0620 'TEST WEB Co 0620' (DO NOT rerun: creates a company)"
+  },
+  {
+   "criterion": "JRN-240 Website-made company -> app",
+   "name": "jrn240-app-signin-web-company",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "App sign-in TE0620/7494850620 login 200; Home contains 'TEST WEB Co 0620'; profile-code TE0620"
+  },
+  {
+   "criterion": "JRN-241 App-made company -> website",
+   "name": "jrn241-web-login-app-company",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Website login TE3200 200 -> /dashboard shows 'TEST APP Co 1955' Code: TE3200"
+  },
+  {
+   "criterion": "JRN-242 Join from app, approve on website",
+   "name": "jrn242-app-join-web-company",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "App join TE0620 POST /api/auth/signup/employee 200 status pending user 19fbda55...; sign-in 403 'pending'"
+  },
+  {
+   "criterion": "JRN-242 Join from app, approve on website",
+   "name": "jrn242-web-approve-join",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Website Settings\u2192Users shows Pending Approvals(1) TEST APP Join 0622; approved via dialog (designation Accounts Manager; dialog says no roles exist yet so no report right can be given) \u2192 row 'Approved'"
+  },
+  {
+   "criterion": "JRN-242 Join from app, approve on website",
+   "name": "jrn242-app-signin-approved-join",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "App sign-in 200; Home shows only empty-state 'Aapke role (aapka role) me website par koi report dekhne ka haq nahi hai...' + All reports"
+  },
+  {
+   "criterion": "JRN-243 Checking both ways",
+   "name": "jrn243-app-flag-web-sees",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "App as Step Checker flagged CH00383/2026-27 (82cee7a3...) \u2192 POST 200 status flagged 'Flag 2nd Opinion me gaya'. Website Checking (Step Checker) 2nd Opinion tab shows CH00383 '\u2691 2nd Opinion Needed \u00b7 1ST OPINION: FLAG \u00b7 STEP CHECKER \u00b7 TEST E2E p24 app flag'. One-shot (entry now flagged)."
+  },
+  {
+   "criterion": "JRN-243 Checking both ways",
+   "name": "jrn243-web-decide-app-sees",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website Verify dialog for CH00382 opened (30s timer, Tag for Review/Reject/Verify) but the run then hit the sleeping website ('Not found'). Website preview backend went to sleep at ~06:27 UTC (502, then static page; /api/* \u2192 '404 page not found'; still down 06:40). App uses EXPO_PUBLIC_API_BASE on that host, so no app or website step can run."
+  },
+  {
+   "criterion": "JRN-244 Masters both ways",
+   "name": "jrn244-app-master-add",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "1st try: app Masters\u2192Party add without party type \u2192 POST /masters/party 200 {ok:false, errors:['Field required']} shown as form line (nothing created). Fixed script to pick party type; rerun blocked: Website preview backend went to sleep at ~06:27 UTC (502, then static page; /api/* \u2192 '404 page not found'; still down 06:40). App uses EXPO_PUBLIC_API_BASE on that host, so no app or website step can run."
+  },
+  {
+   "criterion": "JRN-245 Sign out both ways",
+   "name": "jrn245-signout-sync",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview backend went to sleep at ~06:27 UTC (502, then static page; /api/* \u2192 '404 page not found'; still down 06:40). App uses EXPO_PUBLIC_API_BASE on that host, so no app or website step can run."
+  },
+  {
+   "criterion": "JRN-246 Account close sync",
+   "name": "jrn246-account-close-sync",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Website preview backend went to sleep at ~06:27 UTC (502, then static page; /api/* \u2192 '404 page not found'; still down 06:40). App uses EXPO_PUBLIC_API_BASE on that host, so no app or website step can run."
+  },
+  {
+   "criterion": "Cleanup + log",
+   "name": "p24-sync-log",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Sync log written at /app/mobile/reports-check/p24-sync-log.md; phones [] check and sign-out of all sessions not possible: Website preview backend went to sleep at ~06:27 UTC (502, then static page; /api/* \u2192 '404 page not found'; still down 06:40). App uses EXPO_PUBLIC_API_BASE on that host, so no app or website step can run."
+  }
+ ],
+ "notes": [
+  "Empty-state line on app Home for a no-role user reads 'Aapke role (aapka role) me...' \u2014 '(aapka role)' looks like a placeholder where no role name exists (note, not a bug).",
+  "Website approve dialog for TE0620 offers no role ('Abhi koi role nahi bana'), so JRN-242 'give one report right' could not be done; user approved with designation Accounts Manager only.",
+  "Backend lane skipped: API host was asleep for most of the run; one environment item logged instead."
+ ]
+}

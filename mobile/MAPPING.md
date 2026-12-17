@@ -103,3 +103,23 @@ payment tab | outstanding.receivables | view of outstanding.payables
 ```
 
 **Back under 5.2.0** (hidden under 5.1.0): `loan-interest` (Home grid tile + Other books), `salary-tds-pending` (Salary story), `tax-summary` (Government story). `register.salary-payments` is now a दिखाओ view of Salary Payment Status (reached through its chooser). New on Home: the "Naye reports" section and the Important story (2nd), both from `naye` only.
+
+## Phase 56: guides 5.3.0 + 5.4.0 (reports, Checking, account)
+
+| Website (guide) | App | Where |
+|---|---|---|
+| 5.3 §1 Create form `days` (Aaj / Kal / Parson / 3 din pehle, `earliest`, `hint`, `outside`) | **for entry phase** (entry forms locked by the owner; not built) | — |
+| 5.3 §2 Jaanch = Save old-day line (`errors[0]`) | **for entry phase** (not built) | — |
+| 5.3 §3 `above` column (Wallet ledger `name` over `narration`) | D-45: value bold, target small and muted below; the target is not drawn alone; one only → that one; equal → once | `src/report/above.ts`, `src/report/Rows.tsx` |
+| 5.3 §4 Checking `late` | D-46: calm tag `late.text · <India time>` under the status badge; same tag in the entry sheet | `src/checking/LateTag.tsx`, `EntryCard.tsx`, `EntrySheet.tsx`, `src/format.ts` `indiaTime` |
+| 5.4 §1 `POST /jobs/check`, `GET /jobs/{id}` | D-47: Check everything = a job, polled every 3 s, paused in the background, done/total liquid bar, result drawn as the old /check; failed → website line; 404 → "Dobara shuru karo"; 423 → failed line | `src/report/jobs.ts`, `src/report/CheckAllSheet.tsx`, `src/books/LiquidProgress.tsx` (`part`) |
+| 5.4 §1 `POST /jobs/files/{report}/{fmt}?<filters>`, `GET /jobs/{id}/file` | D-47: direct file first; 409 / 413 / 504 / too slow → the job with the screen's filters → progress → file → share. No catalog field says "use the background route" (none in 5.4.x), so the switch is the direct call's answer | `src/report/Footer.tsx` (`FileButton` `job`), `src/report/files*.ts` (`fetchShare`) |
+| 5.4 §2 `files` on the new 25 + every दिखाओ view | buttons appear from each entry's own `files` (no app change; checked live) | `src/report/Footer.tsx` |
+| 5.4 §3 `either` | D-48: filter panel first with "Party type ya Party chuniye"; Apply without one → that line, no request; closed → gate card | `src/report/ReportScreen.tsx` (`EitherGate`), `src/filters/FilterPanel.tsx`, `src/filters/model.ts` |
+| 5.4 §4 catalog `empty` | D-49: Home + All Reports show `empty.text` + `empty.fix` | `app/(shell)/(tabs)/home.tsx`, `app/(shell)/all-reports.tsx`, `src/ui/Empty.tsx` (`fix`) |
+| 5.4 §5 Company Insights cards ↔ reports | nothing to do in the app (figures are the website's) | — |
+| 5.4 §6 `/version.company` | D-50: company name on Home (everyone) and Profile; `closes_at` → rose "Company <din> ko band hogi" | `home.tsx`, `profile.tsx`, `src/pipeline.ts` |
+| 5.4 §6 `POST /sign-out` | D-51: Sign out sends it first (8 s), then forgets code + phone; offline / refused stays silent; link-code phones keep Unlink | `app/(shell)/profile.tsx`, `src/account/close.ts` |
+| 5.4 §6 `/account/close` (+ `/cancel`, `/requests`, `/approve`, `/decline`) | D-52: Settings → Account band karo; staff ask + Cancel; Owner warning + company code (W-36) + PIN + reason, open line + Cancel; Staff ki maang Approve / Decline with PIN; 403 lines as sent; website's own words | `app/(shell)/account.tsx`, `src/account/*` |
+| 5.4 §7 Wallet ledger Rejected rows | D-53: credit / debit `null` drawn as the app's empty mark "—" (no app logic). The row's `_note` ("Rejected: ₹… cash wapas") is not a column and is not drawn (no guide rule for `_note`) | `src/report/Rows.tsx` |
+| 5.4 §7 `/alive` 401 | D-54: the existing 60 s `/alive` → 401 → Darshan (verified live after sign-out and after a closed account) | `app/(shell)/_layout.tsx` |

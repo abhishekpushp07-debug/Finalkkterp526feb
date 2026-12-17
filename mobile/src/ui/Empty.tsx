@@ -6,7 +6,7 @@ import { GlassCard } from "@/src/ui/Glass";
 import { Txt } from "@/src/ui/Txt";
 
 /** A calm empty state: a small line-art icon and the website's / guide's own words, centred. */
-export function Empty({ line, icon: Icon = Inbox, testID, style }: { line: string; icon?: LucideIcon; testID: string; style?: StyleProp<ViewStyle> }) {
+export function Empty({ line, fix, icon: Icon = Inbox, testID, style }: { line: string; fix?: string | null; icon?: LucideIcon; testID: string; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
   return (
     <GlassCard testID={testID} style={[s.card, style]}>
@@ -16,6 +16,11 @@ export function Empty({ line, icon: Icon = Inbox, testID, style }: { line: strin
       <Txt v="label" muted style={s.text} testID={`${testID}-line`}>
         {line}
       </Txt>
+      {fix ? (
+        <Txt v="small" muted style={s.text} testID={`${testID}-fix`}>
+          {fix}
+        </Txt>
+      ) : null}
     </GlassCard>
   );
 }

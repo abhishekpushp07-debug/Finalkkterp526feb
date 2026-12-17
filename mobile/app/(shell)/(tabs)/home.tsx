@@ -11,28 +11,34 @@ import { Naye } from "@/src/home/Naye";
 import { ProfileBubble } from "@/src/home/ProfileBubble";
 import { Stories } from "@/src/home/Stories";
 import { useShell } from "@/src/shell";
-import { radius, space } from "@/src/theme";
+import { radius, space, useTheme } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { Frame } from "@/src/ui/Frame";
+import { Empty } from "@/src/ui/Empty";
 import { Problem } from "@/src/ui/Problem";
 import { Bone } from "@/src/ui/Shimmer";
 import { SlowLine } from "@/src/ui/SlowLine";
+import { Txt } from "@/src/ui/Txt";
 
 export default function Home() {
   const insets = useSafeAreaInsets();
   const session = useSession();
   const { version, catalog, checking, options, reload } = useShell();
   const name = session?.person.name ?? "";
-  const company = options.kind === "ok" ? options.data.company : "";
+  // D-50 (5.4 §6): the company name from /version for everyone (a Checker has no /universal/options); the older source stays the fallback
+  const told = version.kind === "ok" ? version.data.company : null;
+  const company = told?.name || (options.kind === "ok" ? options.data.company : "");
   const sub = [[name, company].filter(Boolean).join(" · "), version.kind === "ok" ? day(version.data.server_day) : ""].filter(Boolean).join("\n");
   const busy = [version, catalog, checking, options].some((l) => l.kind === "ok" && l.busy);
   const failed = [version, catalog].find((l) => l.kind === "line" || l.kind === "refused");
   return (
     <Frame testID="home" title={BRAND.name} brand tall sub={sub} right={<ProfileBubble name={name} />} busy={busy} onRefresh={reload} bottom={BAR_HEIGHT + insets.bottom}>
+      {told?.closes_at ? <Closing day={told.closes_at} /> : null}
       {catalog.kind === "ok" ? <Stories catalog={catalog.data} /> : null}
       <CheckingStrip />
       {failed && (failed.kind === "line" || failed.kind === "refused") ? <Problem testID="home-error" line={failed.line} onAgain={reload} /> : null}
       {catalog.kind === "loading" ? <Skeleton /> : null}
+      {catalog.kind === "ok" && catalog.data.empty?.text ? <Empty testID="home-empty" line={catalog.data.empty.text} fix={catalog.data.empty.fix} /> : null}
       {catalog.kind === "ok" ? (
         <>
           <Grid catalog={catalog.data} />
@@ -41,6 +47,16 @@ export default function Home() {
         </>
       ) : null}
     </Frame>
+  );
+}
+
+/** D-50: the Owner asked to close the company → one calm rose line with the website's day. */
+function Closing({ day: at }: { day: string }) {
+  const { colors } = useTheme();
+  return (
+    <View testID="home-closes" style={[s.closes, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+      <Txt v="small" color={colors.roseInk}>{`Company ${day(at)} ko band hogi`}</Txt>
+    </View>
   );
 }
 
@@ -67,6 +83,7 @@ function Skeleton() {
 
 const s = StyleSheet.create({
   gap: { gap: space.md },
+  closes: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md },
   row: { flexDirection: "row", gap: space.md },
   story: { width: 64, height: 64, borderRadius: radius.pill },
   tile: { flex: 1, height: 100 },

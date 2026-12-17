@@ -46,6 +46,13 @@ Phone: ____________  Android version: ____  Date: ________
 | 17 | All Reports → **Check everything** dabaiye | Har report ek-ek karke jaanchi jaati hai; ant me "sab theek" ya kaunsi report me farq hai | ☐ | ☐ |
 | 18 | Profile me neeche **Guide** line dekhiye | "Guide 5.x · owner-app/v1"; website naya 5.x ho to chhota **dot**. **Naya app chahiye** wali screen sirf tab aati hai jab website bilkul naye (6.x) guide par chali jaaye | ☐ | ☐ |
 
+## E. Phase 25 ki do cheezein
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 19 | **Payments Register** kholiye, list ke bilkul ant tak scroll kijiye, phir **PDF** dabaiye aur list ko upar-neeche kijiye | "Ban raha hai..." (badi file ho to "Badi file · ban rahi hai…"), phir share box khulta hai; list hilane se kaam nahi rukta | ☐ | ☐ |
+| 20 | **Salary Register** me neeche "Salary payments" table ke ant tak jaiye | Wahi rows baar-baar nahi aati; ant me saaf line "Website ne aage ki rows nahi bheji: … dikh rahi hain." (jab tak website W-38 theek na kare) | ☐ | ☐ |
+
 ## Screen recording kaise bhejein (agar kuch Not OK ho)
 
 1. Upar se do baar neeche swipe kijiye → **Screen record** tile dabaiye (na dikhe to ✏️ edit dabakar tile jodiye).

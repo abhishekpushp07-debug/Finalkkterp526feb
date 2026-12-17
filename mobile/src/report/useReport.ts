@@ -41,18 +41,26 @@ function nextPage(page: Page): Params {
   return { offset: (page.offset ?? 0) + page.limit };
 }
 
-function grow(
+/** F-25-1: the next page must move forward (offset up, or a new cursor); a page that comes back the same is not appended. */
+const forward = (was: Page, now: Page | undefined) =>
+  !!now &&
+  (was.after !== undefined && was.after !== null
+    ? JSON.stringify(now.after) !== JSON.stringify(was.after)
+    : (now.offset ?? 0) > (was.offset ?? 0));
+
+/** The table's next rows from the fresh answer; null when the website sent the same page again (nothing new to add). */
+export function grow(
   old: ReportAnswer,
   fresh: ReportAnswer,
   at: number,
-): ReportAnswer {
+): ReportAnswer | null {
   const table = old.blocks[at] as TableBlock;
   const tables = fresh.blocks.filter(isTable);
   const nth = old.blocks.slice(0, at).filter(isTable).length;
   const next = table.page?.table
     ? tables.find((t) => t.page?.table === table.page?.table)
     : tables[nth];
-  if (!next) return old;
+  if (!next || !table.page || !forward(table.page, next.page)) return null;
   return {
     ...old,
     blocks: old.blocks.map((b, i) =>
@@ -60,6 +68,16 @@ function grow(
         ? { ...table, rows: [...table.rows, ...next.rows], page: next.page }
         : b,
     ),
+  };
+}
+
+/** The table stops asking (more: false) and says why, in place of rows repeated without end. */
+export function stuck(old: ReportAnswer, at: number): { answer: ReportAnswer; line: string } {
+  const table = old.blocks[at] as TableBlock;
+  const total = table.page?.total;
+  return {
+    answer: { ...old, blocks: old.blocks.map((b, i) => (i === at && table.page ? { ...table, page: { ...table.page, more: false } } : b)) },
+    line: `Website ne aage ki rows nahi bheji: ${table.rows.length}${typeof total === "number" ? ` of ${total}` : ""} dikh rahi hain.`,
   };
 }
 
@@ -139,8 +157,12 @@ export function useReport(id: string, params: Params, path = `/reports/${id}`) {
     void call<ReportAnswer>(`${path}?${ask}`).then((a) => {
       setState((s) => {
         if (s.kind !== "ok") return s;
-        if (a.kind === "ok")
-          return { ...s, answer: grow(s.answer, a.data, at), paging: null };
+        if (a.kind === "ok") {
+          const grown = grow(s.answer, a.data, at);
+          if (grown) return { ...s, answer: grown, paging: null };
+          const { answer, line } = stuck(s.answer, at);
+          return { ...s, answer, paging: { at, line } };
+        }
         return {
           ...s,
           paging: a.kind === "line" ? { at, line: a.line } : null,

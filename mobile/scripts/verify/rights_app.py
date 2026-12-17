@@ -39,7 +39,7 @@ async def run(pw, role, key):
     out["naye_ok"] = out["naye_shown"] == (w["naye_lines"] > 0)
     out["books_open_ok"] = (await s.page.locator('[data-testid="books-open"]').count() > 0) == (w["universal"] == 200)
     await s.nav("/masters", 3000)
-    shown = {t[len("masters-"):] for t in await ids(s, "masters-") if not t.endswith("-icon") and t not in ("masters-error", "masters-none", "masters-sub", "masters-title")}
+    shown = {t[len("masters-"):] for t in await ids(s, "masters-") if not t.endswith("-icon") and not t.startswith("masters-none") and t not in ("masters-error", "masters-sub", "masters-title")}
     see = {k for k, v in w["masters_can"].items() if "s" in v}
     out["masters_list_ok"] = shown == see
     out["masters_diff"] = [sorted(shown - see)[:6], sorted(see - shown)[:6]]

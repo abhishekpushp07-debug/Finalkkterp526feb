@@ -1,0 +1,22 @@
+{
+ "iteration": 14, "phase": "56", "mode": "offline (website /api/version 404 at start)",
+ "passed": 9, "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type":"blocked","severity":"medium","item":"25 live-only offline checks plus live JRN-560..569 (including JRN-564 either live, W-34) need the website awake. Re-run live when the preview wakes."},
+  {"type":"note","severity":"low","item":"The p56 suite output has no explicit assertion for: (a) staff Cancel sending POST /account/close/cancel, (b) the closed-account 403 line on the visible sheet and the silent quick PIN, (c) Excel/PDF on a dikhao view. The builder says live covered them; this offline run did not check them independently."}
+ ],
+ "retest_needed": true,
+ "checks": [
+  {"criterion":"JRN-560 above + rejected row","name":"p56.mjs above/rejected (light+dark)","lane":"browser","status":"passed","evidence":"Kisko / kisse: TEST P9 P2 Supplier | P2 collection P2R00003; no Narration line; rejected credit/debit empty"},
+  {"criterion":"JRN-561 late tag","name":"p56.mjs late tag","lane":"browser","status":"passed","evidence":"'1 din baad likhi · 14 Dec, 12:02 am'; sheet = card; a11y label"},
+  {"criterion":"JRN-562 Check everything jobs","name":"p56.mjs jobs","lane":"browser","status":"passed","evidence":"progress 1/2; poll gaps 3010,7595,3006 ms; hidden during=0 after=1; failed->error+Try again; 404->Dobara shuru karo; 423 handled"},
+  {"criterion":"JRN-563 files","name":"p56.mjs files","lane":"browser","status":"passed","evidence":"413 -> POST /jobs/files/register.bills/excel -> progress -> register_bills.xlsx (dikhao view not asserted separately)"},
+  {"criterion":"JRN-564/565 either + empty","name":"p56.mjs either/empty","lane":"browser","status":"passed","evidence":"panel first 'Party type ya Party chuniye', no request until chosen, then ?party_types=supplier; empty text+fix on Home and All Reports"},
+  {"criterion":"JRN-566/567 company name + sign out","name":"p56.mjs company/sign-out","lane":"browser","status":"passed","evidence":"'Company 15 Jan 2027 ko band hogi'; POST /sign-out sent, Darshan, remembered sign-in cleared, also when the call fails"},
+  {"criterion":"JRN-568/569 account close","name":"p56.mjs account","lane":"browser","status":"passed","evidence":"staff PIN+reason, wrong PIN 403 line, 'Maang bheji gayi · Owner manzoor karenge'+Cancel; Owner 30-din warning, code box gate, Staff ki maang Approve/Decline with PIN"},
+  {"criterion":"Regression offline","name":"offline-checks/run.mjs","lane":"browser","status":"passed","evidence":"PASS 70 FAIL 0 live-only 25 of 95"},
+  {"criterion":"Regression release_check","name":"scripts/release_check.sh","lane":"browser","status":"passed","evidence":"exit 0; Live base present; preview host absent; android JS 3.3M"},
+  {"criterion":"Live journeys","name":"live JRN-560..569","lane":"browser","status":"blocked","evidence":"website /api/version -> 404 page not found"}
+ ]
+}
