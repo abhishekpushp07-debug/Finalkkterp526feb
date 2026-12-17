@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.5.0 — Aur kaam ki reports (17 Dec 2026)
+
+- 30 nayi reports phone ko: `naye.groups` me 6 group aur (`box: "Aur kaam ki reports"`), catalog me 105, 8 naye दिखाओ roop, sab par Excel / PDF, Check everything me; Party Transactions `either`; namoone `samples/aur/`. Pehli 75 aur Home ki 35 lines wahi. Poora: `18-CHANGES-5.5.md`.
+
 ## 5.4.2 badlav (version 5.4.1 hi) — Phase 1: files, Hindi PDF, sample answers, account band suraksha (18 Dec 2026)
 
 - Bani hui file par haq / site dobara (`403` + wajah); PDF me Hindi sahi; guide me Sample answers (`page` sahi); staff maang ka ek faisla, band ka din pakka. Poora: `17-CHANGES-5.4.md` §9.

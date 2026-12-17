@@ -1,0 +1,726 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/full.operations.checking-status?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "full.operations.checking-status",
+  "name": "Checking Status",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.operations.checking-status",
+ "title": "Checking Status",
+ "tagline": "Checked, unchecked, 2nd opinion and rejected by module, site, checker and month",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Entries covered: challans (a challan that became a bill is checked on its bill), bills, payments, other expenses, govt receipts, staff advances, salary slips, Roznamcha, and (from the day they were switched on) P2, salary payments, loan drawdowns / repayments / rate changes, FD, BG, other income, site transfers, stock entries, wallet top-ups / transfers and opening balances — the same entries the Checking screen shows. Checked = passed by the checker; 2nd opinion = a first checker rejected or flagged it, another checker decides; rejected = rejected after the 2nd opinion, back with the operator; unchecked = not looked at yet. Entries are taken by their own date inside the period. Time spent comes from the checking log (30-second minimum review); 'blocked' = a pass tried before 30 seconds."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Checked",
+     "value": "8.59%",
+     "kind": "text",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Entries",
+     "value": 5667,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Passed",
+     "value": 487,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Unchecked",
+     "value": 4641,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "2nd opinion",
+     "value": 79,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Rejected",
+     "value": 460,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Value of entries",
+     "value": 39077572.55,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Passed value",
+     "value": 5118165.21,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Waiting value",
+     "value": 32892025.89,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Entry types",
+     "value": 30,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Sites",
+     "value": 9,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Checkers",
+     "value": 4,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Avg check time (sec)",
+     "value": 31.7,
+     "kind": "text",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Too-fast passes blocked",
+     "value": 35,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "By entry type (41)",
+   "columns": [
+    {
+     "key": "kind",
+     "label": "Type",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "checked",
+     "label": "Passed",
+     "kind": "count"
+    },
+    {
+     "key": "unchecked",
+     "label": "Unchecked",
+     "kind": "count"
+    },
+    {
+     "key": "flagged",
+     "label": "2nd opinion",
+     "kind": "count"
+    },
+    {
+     "key": "rejected",
+     "label": "Rejected",
+     "kind": "count"
+    },
+    {
+     "key": "checked_pct",
+     "label": "Checked %",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Value",
+     "kind": "money2"
+    },
+    {
+     "key": "checked_amount",
+     "label": "Passed value",
+     "kind": "money2"
+    },
+    {
+     "key": "pending_amount",
+     "label": "Waiting value",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "Payment",
+     "count": 1569,
+     "checked": 3,
+     "unchecked": 1469,
+     "flagged": 4,
+     "rejected": 93,
+     "checked_pct": "0.19%",
+     "amount": 7304113.58,
+     "checked_amount": 12000.0,
+     "pending_amount": 7068025.58
+    },
+    {
+     "kind": "Salary slip",
+     "count": 617,
+     "checked": 159,
+     "unchecked": 415,
+     "flagged": 1,
+     "rejected": 42,
+     "checked_pct": "25.77%",
+     "amount": 14196583.85,
+     "checked_amount": 3618160.0,
+     "pending_amount": 9858973.85
+    },
+    {
+     "kind": "Bill",
+     "count": 586,
+     "checked": 21,
+     "unchecked": 547,
+     "flagged": 0,
+     "rejected": 18,
+     "checked_pct": "3.58%",
+     "amount": 11112546.23,
+     "checked_amount": 126600.0,
+     "pending_amount": 10970845.93
+    }
+   ],
+   "total": {
+    "count": 5667,
+    "checked": 487,
+    "unchecked": 4641,
+    "flagged": 79,
+    "rejected": 460,
+    "amount": 39077572.55,
+    "checked_amount": 5118165.21,
+    "pending_amount": 32892025.89,
+    "kind": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_module",
+   "page": {
+    "table": "by_module",
+    "offset": 0,
+    "limit": 3,
+    "total": 41,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "By site (9)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "checked",
+     "label": "Passed",
+     "kind": "count"
+    },
+    {
+     "key": "unchecked",
+     "label": "Unchecked",
+     "kind": "count"
+    },
+    {
+     "key": "flagged",
+     "label": "2nd opinion",
+     "kind": "count"
+    },
+    {
+     "key": "rejected",
+     "label": "Rejected",
+     "kind": "count"
+    },
+    {
+     "key": "checked_pct",
+     "label": "Checked %",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Value",
+     "kind": "money2"
+    },
+    {
+     "key": "checked_amount",
+     "label": "Passed value",
+     "kind": "money2"
+    },
+    {
+     "key": "pending_amount",
+     "label": "Waiting value",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "site": "S1 Site",
+     "count": 3686,
+     "checked": 281,
+     "unchecked": 3087,
+     "flagged": 43,
+     "rejected": 275,
+     "checked_pct": "7.62%",
+     "amount": 35365684.03,
+     "checked_amount": 3827383.22,
+     "pending_amount": 30504560.59
+    },
+    {
+     "site": "Company",
+     "count": 476,
+     "checked": 15,
+     "unchecked": 353,
+     "flagged": 30,
+     "rejected": 78,
+     "checked_pct": "3.15%",
+     "amount": 91512.0,
+     "checked_amount": 56400.0,
+     "pending_amount": 32538.0
+    },
+    {
+     "site": "OFFICE",
+     "count": 438,
+     "checked": 159,
+     "unchecked": 216,
+     "flagged": 0,
+     "rejected": 63,
+     "checked_pct": "36.30%",
+     "amount": 885957.0,
+     "checked_amount": 1212000.0,
+     "pending_amount": -338677.0
+    }
+   ],
+   "total": {
+    "count": 5667,
+    "checked": 487,
+    "unchecked": 4641,
+    "flagged": 79,
+    "rejected": 460,
+    "amount": 39077572.55,
+    "checked_amount": 5118165.21,
+    "pending_amount": 32892025.89,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_site",
+   "page": {
+    "table": "by_site",
+    "offset": 0,
+    "limit": 3,
+    "total": 9,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Checkers — decisions and time spent (4)",
+   "columns": [
+    {
+     "key": "checker",
+     "label": "Checker",
+     "kind": "text"
+    },
+    {
+     "key": "decisions",
+     "label": "Decisions",
+     "kind": "count"
+    },
+    {
+     "key": "checked",
+     "label": "Passed",
+     "kind": "count"
+    },
+    {
+     "key": "rejected",
+     "label": "Rejected",
+     "kind": "count"
+    },
+    {
+     "key": "flagged",
+     "label": "2nd opinion",
+     "kind": "count"
+    },
+    {
+     "key": "blocked",
+     "label": "Blocked (too fast)",
+     "kind": "count"
+    },
+    {
+     "key": "avg_seconds",
+     "label": "Avg seconds",
+     "kind": "text"
+    },
+    {
+     "key": "last_check",
+     "label": "Last check",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "checker": "Step Checker",
+     "decisions": 1199,
+     "checked": 467,
+     "rejected": 713,
+     "flagged": 19,
+     "blocked": 28,
+     "avg_seconds": "31.2",
+     "last_check": "2026-12-17 12:26"
+    },
+    {
+     "checker": "Step Checker Two",
+     "decisions": 671,
+     "checked": 149,
+     "rejected": 522,
+     "flagged": 0,
+     "blocked": 7,
+     "avg_seconds": "32.8",
+     "last_check": "2026-12-13 23:10"
+    },
+    {
+     "checker": "Step1 Owner",
+     "decisions": 25,
+     "checked": 14,
+     "rejected": 7,
+     "flagged": 4,
+     "blocked": 0,
+     "avg_seconds": "28.7",
+     "last_check": "2026-12-13 11:12"
+    }
+   ],
+   "total": {
+    "decisions": 1898,
+    "checked": 630,
+    "rejected": 1242,
+    "flagged": 26,
+    "blocked": 35,
+    "checker": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_checker",
+   "page": {
+    "table": "by_checker",
+    "offset": 0,
+    "limit": 3,
+    "total": 4,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Month by month (8)",
+   "columns": [
+    {
+     "key": "month",
+     "label": "Month",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "checked",
+     "label": "Passed",
+     "kind": "count"
+    },
+    {
+     "key": "unchecked",
+     "label": "Unchecked",
+     "kind": "count"
+    },
+    {
+     "key": "flagged",
+     "label": "2nd opinion",
+     "kind": "count"
+    },
+    {
+     "key": "rejected",
+     "label": "Rejected",
+     "kind": "count"
+    },
+    {
+     "key": "checked_pct",
+     "label": "Checked %",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Value",
+     "kind": "money2"
+    },
+    {
+     "key": "checked_amount",
+     "label": "Passed value",
+     "kind": "money2"
+    },
+    {
+     "key": "pending_amount",
+     "label": "Waiting value",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "month": "2026-05",
+     "count": 1,
+     "checked": 0,
+     "unchecked": 1,
+     "flagged": 0,
+     "rejected": 0,
+     "checked_pct": "0.00%",
+     "amount": 12000.0,
+     "checked_amount": 0.0,
+     "pending_amount": 12000.0
+    },
+    {
+     "month": "2026-06",
+     "count": 1,
+     "checked": 0,
+     "unchecked": 1,
+     "flagged": 0,
+     "rejected": 0,
+     "checked_pct": "0.00%",
+     "amount": 12750.0,
+     "checked_amount": 0.0,
+     "pending_amount": 12750.0
+    },
+    {
+     "month": "2026-07",
+     "count": 62,
+     "checked": 0,
+     "unchecked": 50,
+     "flagged": 1,
+     "rejected": 11,
+     "checked_pct": "0.00%",
+     "amount": 352650.0,
+     "checked_amount": 0.0,
+     "pending_amount": 270000.0
+    }
+   ],
+   "total": {
+    "count": 5667,
+    "checked": 487,
+    "unchecked": 4641,
+    "flagged": 79,
+    "rejected": 460,
+    "amount": 39077572.55,
+    "checked_amount": 5118165.21,
+    "pending_amount": 32892025.89,
+    "month": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_month",
+   "page": {
+    "table": "by_month",
+    "offset": 0,
+    "limit": 3,
+    "total": 8,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Latest checking decisions — tap to open the entry (500)",
+   "columns": [
+    {
+     "key": "ref",
+     "label": "Ref",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "when",
+     "label": "When",
+     "kind": "text"
+    },
+    {
+     "key": "checker",
+     "label": "Checker",
+     "kind": "text"
+    },
+    {
+     "key": "kind",
+     "label": "Type",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "seconds",
+     "label": "Seconds",
+     "kind": "text"
+    },
+    {
+     "key": "comment",
+     "label": "Comment",
+     "kind": "text"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "ref": "CH00382/2026-27",
+     "party": "S1 Supplier",
+     "when": "2026-12-17 12:26",
+     "checker": "Step Checker",
+     "kind": "Challan",
+     "site": "S1 Site",
+     "amount": 1043.2,
+     "seconds": "3.3",
+     "comment": "TEST E2E p24 web flag",
+     "result": "2nd Opinion"
+    },
+    {
+     "ref": "CH00383/2026-27",
+     "party": "S1 Supplier",
+     "when": "2026-12-17 11:55",
+     "checker": "Step Checker",
+     "kind": "Challan",
+     "site": "S1 Site",
+     "amount": 950.0,
+     "seconds": "0.7",
+     "comment": "TEST E2E p24 app flag",
+     "result": "2nd Opinion"
+    },
+    {
+     "ref": "OI00078/2026-27",
+     "party": "L4786713 test",
+     "when": "2026-12-14 00:02",
+     "checker": "Step Checker",
+     "kind": "Other income",
+     "site": "S1 Site",
+     "amount": 150.0,
+     "seconds": "31.1",
+     "comment": "—",
+     "result": "Checked"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "recent_checks",
+   "page": {
+    "table": "recent_checks",
+    "offset": 0,
+    "limit": 3,
+    "total": 500,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

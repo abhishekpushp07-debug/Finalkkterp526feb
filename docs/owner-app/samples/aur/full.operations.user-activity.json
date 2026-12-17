@@ -1,0 +1,309 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/full.operations.user-activity?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "full.operations.user-activity",
+  "name": "User Activity",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.operations.user-activity",
+ "title": "User Activity",
+ "tagline": "Logins, entries and checking decisions per user",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Per user for the period (IST): logins, entries created / edited / deleted (from the change history, automatic writes excluded) and checking decisions. Site users see only colleagues on their sites and only changes tagged to their sites. People = signed-in users; automatic system writes are not a person's action."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Users",
+     "value": 8,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Active",
+     "value": 6,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Logins",
+     "value": 4260,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Changes",
+     "value": 14527,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Checking decisions",
+     "value": 955,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "No activity",
+     "value": 1,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Waiting for access",
+     "value": 0,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Per user — logins, entries and checking (8)",
+   "columns": [
+    {
+     "key": "user",
+     "label": "User",
+     "kind": "text"
+    },
+    {
+     "key": "role",
+     "label": "Role",
+     "kind": "text"
+    },
+    {
+     "key": "phone",
+     "label": "Phone",
+     "kind": "text"
+    },
+    {
+     "key": "sites",
+     "label": "Sites",
+     "kind": "text"
+    },
+    {
+     "key": "logins",
+     "label": "Logins",
+     "kind": "count"
+    },
+    {
+     "key": "last_login",
+     "label": "Last login",
+     "kind": "text"
+    },
+    {
+     "key": "created",
+     "label": "Created",
+     "kind": "count"
+    },
+    {
+     "key": "edited",
+     "label": "Edited",
+     "kind": "count"
+    },
+    {
+     "key": "deleted",
+     "label": "Deleted",
+     "kind": "count"
+    },
+    {
+     "key": "checks",
+     "label": "Checks",
+     "kind": "count"
+    },
+    {
+     "key": "last_action",
+     "label": "Last action",
+     "kind": "text"
+    },
+    {
+     "key": "activity",
+     "label": "Activity",
+     "kind": "text"
+    },
+    {
+     "key": "access",
+     "label": "Access",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "user": "Step1 Owner",
+     "role": "Owner",
+     "phone": "XXXXXXXXXX",
+     "sites": "All sites",
+     "logins": 3035,
+     "last_login": "2026-12-18 00:26",
+     "created": 8851,
+     "edited": 4955,
+     "deleted": 303,
+     "checks": 34,
+     "last_action": "2026-12-17 13:41",
+     "activity": "Active",
+     "access": "Approved"
+    },
+    {
+     "user": "Step Checker Two",
+     "role": "No designation",
+     "phone": "XXXXXXXXXX",
+     "sites": "All sites",
+     "logins": 190,
+     "last_login": "2026-12-13 23:10",
+     "created": 0,
+     "edited": 276,
+     "deleted": 0,
+     "checks": 487,
+     "last_action": "2026-12-13 23:10",
+     "activity": "Active",
+     "access": "Approved"
+    },
+    {
+     "user": "Step Checker",
+     "role": "No designation",
+     "phone": "XXXXXXXXXX",
+     "sites": "All sites",
+     "logins": 692,
+     "last_login": "2026-12-18 00:23",
+     "created": 1,
+     "edited": 53,
+     "deleted": 0,
+     "checks": 434,
+     "last_action": "2026-12-17 12:27",
+     "activity": "Active",
+     "access": "Approved"
+    }
+   ],
+   "total": {
+    "logins": 4260,
+    "created": 8939,
+    "edited": 5284,
+    "deleted": 304,
+    "checks": 955,
+    "user": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "users",
+   "page": {
+    "table": "users",
+    "offset": 0,
+    "limit": 3,
+    "total": 8,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Day by day (27)",
+   "columns": [
+    {
+     "key": "day",
+     "label": "Day",
+     "kind": "text"
+    },
+    {
+     "key": "changes",
+     "label": "Changes",
+     "kind": "count"
+    },
+    {
+     "key": "active_users",
+     "label": "Active users",
+     "kind": "count"
+    }
+   ],
+   "rows": [
+    {
+     "day": "2026-12-17",
+     "changes": 11,
+     "active_users": 3
+    },
+    {
+     "day": "2026-12-16",
+     "changes": 1,
+     "active_users": 1
+    },
+    {
+     "day": "2026-12-15",
+     "changes": 8,
+     "active_users": 2
+    }
+   ],
+   "total": {
+    "changes": 16811,
+    "day": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_day",
+   "page": {
+    "table": "by_day",
+    "offset": 0,
+    "limit": 3,
+    "total": 27,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

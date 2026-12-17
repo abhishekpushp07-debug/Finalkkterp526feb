@@ -1,0 +1,342 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/category-kharch?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "category-kharch",
+  "name": "Category Kharch Report",
+  "group": "outstanding",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-12-01",
+   "to": "2026-12-18",
+   "text": "01 Dec 2026 to 18 Dec 2026"
+  },
+  "choices": {
+   "categories": []
+  }
+ },
+ "levels": [
+  "Company (tiles)",
+  "Category",
+  "Entry"
+ ],
+ "key": "category-kharch",
+ "title": "Category Kharch Report",
+ "tagline": "Daily Kharch + Wallet Spend, category-wise; har entry apni category me.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Kharch total",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "2026-12-01 se 2026-12-18",
+     "was": null
+    },
+    {
+     "label": "Daily Kharch",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Wallet Spend",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Entries",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Payment (wallet se individual ko; total me nahi)",
+     "value": 281.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Categories (0)",
+   "columns": [
+    {
+     "key": "category",
+     "label": "Category",
+     "kind": "text"
+    },
+    {
+     "key": "daily_kharch",
+     "label": "Daily Kharch",
+     "kind": "money2"
+    },
+    {
+     "key": "wallet_spend",
+     "label": "Wallet Spend",
+     "kind": "money2"
+    },
+    {
+     "key": "total",
+     "label": "Total",
+     "kind": "money2"
+    },
+    {
+     "key": "entries",
+     "label": "Entries",
+     "kind": "count"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "daily_kharch": 0.0,
+    "wallet_spend": 0.0,
+    "total": 0.0,
+    "entries": 0,
+    "category": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "categories",
+   "page": {
+    "table": "categories",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Har entry (0)",
+   "columns": [
+    {
+     "key": "category",
+     "label": "Category",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "source",
+     "label": "Kahan se",
+     "kind": "text"
+    },
+    {
+     "key": "ref",
+     "label": "Ref",
+     "kind": "text"
+    },
+    {
+     "key": "wallet",
+     "label": "Wallet",
+     "kind": "text"
+    },
+    {
+     "key": "paid_to",
+     "label": "Naam",
+     "kind": "text"
+    },
+    {
+     "key": "site_name",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "remarks",
+     "label": "Remarks",
+     "kind": "text"
+    },
+    {
+     "key": "checking",
+     "label": "Checking",
+     "kind": "text"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "amount": 0.0,
+    "category": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "entries",
+   "page": {
+    "table": "entries",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Payment (wallet se individual ko; total me nahi) (66)",
+   "columns": [
+    {
+     "key": "category",
+     "label": "Category",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "source",
+     "label": "Kahan se",
+     "kind": "text"
+    },
+    {
+     "key": "ref",
+     "label": "Ref",
+     "kind": "text"
+    },
+    {
+     "key": "wallet",
+     "label": "Wallet",
+     "kind": "text"
+    },
+    {
+     "key": "paid_to",
+     "label": "Naam",
+     "kind": "text"
+    },
+    {
+     "key": "site_name",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "remarks",
+     "label": "Remarks",
+     "kind": "text"
+    },
+    {
+     "key": "checking",
+     "label": "Checking",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "category": "Payment (total me nahi)",
+     "date": "2026-12-13",
+     "source": "Wallet Spend",
+     "ref": "RZ00267/2026-27",
+     "wallet": "TEST P9 Office Cash",
+     "paid_to": "S1 Supplier 230741",
+     "site_name": "S1 Site 230741",
+     "amount": -70.0,
+     "remarks": "TEST spend edit cleanup",
+     "checking": "Unchecked",
+     "_open": {
+      "path": "/roznamcha/ledger/6a1cab7b-4948-4cc7-8121-d01a2a8f6c70?entry=b4960480-3c1f-47de-9f14-2b046947ad61&date=2026-12-13",
+      "title": "RZ00267/2026-27"
+     }
+    },
+    {
+     "category": "Payment (total me nahi)",
+     "date": "2026-12-13",
+     "source": "Wallet Spend",
+     "ref": "RZ00266/2026-27",
+     "wallet": "TEST P9 Office Cash",
+     "paid_to": "S1 Supplier 230741",
+     "site_name": "S1 Site 230741",
+     "amount": 70.0,
+     "remarks": "TEST spend edit",
+     "checking": "Unchecked",
+     "_open": {
+      "path": "/roznamcha/ledger/6a1cab7b-4948-4cc7-8121-d01a2a8f6c70?entry=b4960480-3c1f-47de-9f14-2b046947ad61&date=2026-12-13",
+      "title": "RZ00266/2026-27"
+     }
+    },
+    {
+     "category": "Payment (total me nahi)",
+     "date": "2026-12-08",
+     "source": "Wallet Spend",
+     "ref": "RZ00230/2026-27",
+     "wallet": "TEST P9 Office Cash",
+     "paid_to": "Ramesh hz24270",
+     "site_name": "TEST P13 Photo Site",
+     "amount": -6.0,
+     "remarks": "TEST E1 khatam",
+     "checking": "Unchecked",
+     "_open": {
+      "path": "/roznamcha/ledger/6a1cab7b-4948-4cc7-8121-d01a2a8f6c70?entry=06b76395-5b4c-41a1-a294-03fcb34410cf&date=2026-12-08",
+      "title": "RZ00230/2026-27"
+     }
+    }
+   ],
+   "total": {
+    "amount": 281.0,
+    "category": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "payments",
+   "page": {
+    "table": "payments",
+    "offset": 0,
+    "limit": 3,
+    "total": 66,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "note",
+   "text": "Is period me koi kharcha nahi."
+  },
+  {
+   "type": "note",
+   "text": "Daily Kharch + Wallet Spend, dono ek hi Kharch Category list se. Reverse wali entry minus me dikhti hai."
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

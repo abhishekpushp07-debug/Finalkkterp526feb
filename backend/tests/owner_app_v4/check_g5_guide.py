@@ -1,5 +1,5 @@
 """Guide 5.0 (in-process, reads only): the book is whole, every page has its 8 parts in order with a phone + laptop screenshot, the zip carries it,
-a missing screenshot or app-look picture stops the download, no phone / account number is in it, and /version says 5.4.1 (book 5.4). Run: python check_g5_guide.py"""
+a missing screenshot or app-look picture stops the download, no phone / account number is in it, and /version says 5.5.0 (book 5.5). Run: python check_g5_guide.py"""
 import io
 import json
 import re
@@ -20,7 +20,7 @@ def ok(cond, label, *info):
         BAD.append(label)
 
 
-ok(GUIDE_VERSION == "5.4.1" and guide_zip.BOOK == "5.4", "guide version 5.4.1, book 5.4", GUIDE_VERSION)
+ok(GUIDE_VERSION == "5.5.0" and guide_zip.BOOK == "5.5", "guide version 5.5.0, book 5.5", GUIDE_VERSION)
 ok(guide_zip.missing() == [], "the whole guide is on the server", guide_zip.missing()[:5])
 pages = re.findall(r"\]\((pages/[^)]+\.md)\)", (ROOT / f"GUIDE-{guide_zip.BOOK}.md").read_text())
 ok(len(pages) >= 90, "book lists every report / book / master page", len(pages))
@@ -47,11 +47,12 @@ ok(pdf[:5] == b"%PDF-" and len(re.findall(rb"/Type\s*/Page[^s]", pdf)) >= 100, "
 data = guide_zip.guide_zip()
 names = zipfile.ZipFile(io.BytesIO(data)).namelist()
 root = f"dharm-app-guide-{GUIDE_VERSION}/"
-ok(f"{root}guide-5/DHARM-GUIDE-5.4.pdf" in names and f"{root}17-CHANGES-5.4.md" in names and not [n for n in names if "GUIDE-5.0." in n or "GUIDE-5.2." in n or "GUIDE-5.3." in n]
-   and all(f"{root}guide-5/{p}" in names for p in pages), "zip carries the 5.4 PDF (not the old 5.0 / 5.2 / 5.3 books), the 5.4 changes and every page")
+ok(f"{root}guide-5/DHARM-GUIDE-5.5.pdf" in names and f"{root}18-CHANGES-5.5.md" in names and not [n for n in names if re.search(r"GUIDE-5\.[0-4]\.", n)]
+   and all(f"{root}guide-5/{p}" in names for p in pages), "zip carries the 5.5 PDF (not an old 5.0-5.4 book), the 5.5 changes and every page")
+ok(len([n for n in names if n.startswith(f"{root}samples/aur/") and n.endswith(".json")]) == 30, "zip carries the 30 Aur kaam samples")
 ok(len([n for n in names if "/guide-5/looks/" in n]) == len(pages), "zip carries one app-look picture per page", len([n for n in names if "/guide-5/looks/" in n]), len(pages))
 start = zipfile.ZipFile(io.BytesIO(data)).read(f"{root}START-HERE.md").decode()
-ok("DHARM-GUIDE-5.4.pdf" in start and "Phase gate" in start and "17-CHANGES-5.4.md" in start, "START-HERE opens with the 5.4 book and the phase gate")
+ok("DHARM-GUIDE-5.5.pdf" in start and "Phase gate" in start and "18-CHANGES-5.5.md" in start, "START-HERE opens with the 5.5 book and the phase gate")
 
 shot = next((ROOT / "shots").glob("master-unit-phone.jpg"))
 hidden = shot.with_suffix(".hold")

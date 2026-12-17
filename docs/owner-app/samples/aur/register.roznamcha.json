@@ -1,0 +1,148 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/register.roznamcha?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "register.roznamcha",
+  "name": "Roznamcha Register",
+  "group": "registers",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "01 Apr 2026 to 18 Dec 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company (tiles)",
+  "Entry"
+ ],
+ "key": "register.roznamcha",
+ "title": "Roznamcha Register",
+ "tagline": "Website ki Detailed Reports → Roznamcha: har entry ka card.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Count",
+     "value": 66,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Total Amount",
+     "value": 281.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Roznamcha Register (66)",
+   "columns": [
+    {
+     "key": "ref",
+     "label": "Number",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Type",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "checking",
+     "label": "Checking",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "ref": "RZ00266/2026-27",
+     "date": "2026-12-13",
+     "amount": 70.0,
+     "party": "S1 Supplier 230741",
+     "site": "S1 Site 230741",
+     "type": "",
+     "bank": "",
+     "checking": "Unchecked"
+    },
+    {
+     "ref": "RZ00267/2026-27",
+     "date": "2026-12-13",
+     "amount": -70.0,
+     "party": "S1 Supplier 230741",
+     "site": "S1 Site 230741",
+     "type": "reversal",
+     "bank": "",
+     "checking": "Unchecked"
+    },
+    {
+     "ref": "RZ00204/2026-27",
+     "date": "2026-12-08",
+     "amount": 70.0,
+     "party": "S1 Supplier 230741",
+     "site": "S1 Site 230741",
+     "type": "",
+     "bank": "",
+     "checking": "Unchecked"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "entries",
+   "page": {
+    "offset": 0,
+    "limit": 3,
+    "total": 66,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

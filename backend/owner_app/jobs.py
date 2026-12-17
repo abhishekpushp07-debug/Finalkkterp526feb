@@ -1,4 +1,4 @@
-"""5.4 (App Agent: "Check everything aur Export background me"): a long Check everything (all 75 phone reports and their forms) or a big
+"""5.4 (App Agent: "Check everything aur Export background me"): a long Check everything (all 105 phone reports and their forms) or a big
 Excel / PDF runs on the server after the phone's request has returned; the phone asks how far it is and takes the answer or file when done.
 One job per person per kind (check / excel / pdf): a start while the same work still runs gives that job back (R-BUG-548), other work still
 running is refused (R-BUG-580); otherwise it replaces the person's last one, so answers and files never pile up. GET /jobs/latest/{kind} finds it again after the app was closed (R-BUG-555).
@@ -49,7 +49,7 @@ def launch(job_id: str, company_id: str, work: Callable[[], Awaitable[dict]]) ->
 
 
 async def start_check(reader: object, user: dict) -> str:
-    """Check everything: the 75 (first 50 + Naye 25) and their forms that this person may open; `done` / `total` = reports checked."""
+    """Check everything: the 105 (first 50 + Naye 25 + Aur kaam 30) and their forms this person may open; `done` / `total` = reports checked."""
     job_id, fresh = await claim(user, "check", {"reports": "phone"})
     if not fresh:
         return job_id

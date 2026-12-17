@@ -1,6 +1,7 @@
-"""The phone's reports: the first 50 (owner 2026-12-14: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge") and,
-5.2 (owner 2026-12-16), the next 25 in Home's own box "Naye reports" (8 Important first). The catalog carries these 75 (with their levels, and
-their other forms under "दिखाओ"); "Aur reports" and Check everything stay the first 50 (the 25 join Check everything with the background check).
+"""The phone's reports: the first 50 (owner 2026-12-14: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge"),
+5.2 (owner 2026-12-16) the next 25 in Home's own box "Naye reports" (8 Important first) and, 5.5, 30 more as its second part "Aur kaam ki reports".
+The catalog carries these 105 (with their levels, and their other forms under "दिखाओ"); "Aur reports" stays the first 50; the background
+Check everything takes all 105.
 Every other built report is LATER: it keeps working at its own address, but is not sent to the phone yet (record: docs/owner-app/REPORTS-50.md)."""
 
 HOME_28 = ("current-status", "company-insights", "total-party-dues",
@@ -24,7 +25,19 @@ NAYE = (("important", "Important", ("full.projects.site-performance", "quick.com
         ("stock", "Stock", ("transfer.in-transit",)),
         ("salary", "Salary", ("salary.payment-status", "salary.site-cost-summary")))
 NEW_25 = tuple(rid for _, _, ids in NAYE for rid in ids)
-PHONE = FIRST_50 + NEW_25
+# 5.5 (owner 2026-12-17, the App Agent's pick of 30 from "Baad me"): "Aur kaam ki reports", the second part of the Naye reports box
+AUR = (("aur-paisa", "Party aur paisa", ("quick.people.transactions", "register.roznamcha", "category-kharch", "register.other-expenses", "register.p2-deals",
+                                         "register.fd-bg")),
+       ("aur-staff", "Staff aur salary", ("salary.staff-ledger-summary", "quick.people.staff-advance", "salary.ctc-site-wise", "pc.site-wise")),
+       ("aur-site", "Site aur Checking", ("quick.sites.unchecked-control", "quick.sites.material-summary", "full.operations.checking-status", "audit-trail",
+                                          "full.operations.user-activity")),
+       ("aur-supplier", "Supplier aur rate", ("quick.suppliers.item-spend", "full.parties.rate-comparison", "market-rates", "full.parties.credit-analysis",
+                                              "full.parties.subcontractor-analysis", "full.parties.labour-contractor-analysis")),
+       ("aur-stock", "Stock", ("register.inventory-transactions", "inventory.movement", "inventory.by-site", "inventory.rate-history", "inventory.consumption",
+                               "inventory.dead-stock", "transfer.delayed-receipts")),
+       ("aur-kaam", "Kaam ki pragati", ("full.projects.progress-tracking", "full.projects.daily-progress")))
+NEW_30 = tuple(rid for _, _, ids in AUR for rid in ids)
+PHONE = FIRST_50 + NEW_25 + NEW_30
 
 # "दिखाओ": the other forms of one report (same money, another view); not counted in the 50, opened at their own report id
 DIKHAO = {
@@ -47,6 +60,12 @@ DIKHAO = {
     "fdbg.fd-summary": ("fdbg.fd-ledger", "fdbg.fd-bg-linked"),
     "fdbg.bg-summary": ("fdbg.bg-charges",),
     "salary.payment-status": ("register.salary-payments",),
+    "salary.ctc-site-wise": ("salary.ctc-month-wise", "salary.ctc-period-wise"),   # 5.5: the forms of the 30
+    "pc.site-wise": ("pc.officer-wise", "pc.summary"),
+    "audit-trail": ("full.operations.audit-trail",),
+    "inventory.movement": ("full.inventory.movement-summary",),
+    "inventory.consumption": ("full.inventory.consumption-analysis",),
+    "inventory.dead-stock": ("full.inventory.dead-stock",),
 }
 FORMS = {v for forms in DIKHAO.values() for v in forms}
 
@@ -59,12 +78,12 @@ def root(reports: dict, report_id: str) -> str:
 
 
 def sent(reports: dict, report_id: str) -> bool:
-    """In the phone's catalog: one of the 75 (50 + Naye 25), or a level of one of them."""
+    """In the phone's catalog: one of the 105 (50 + Naye 25 + Aur kaam 30), or a level of one of them."""
     return root(reports, report_id) in PHONE
 
 
 def later(reports: dict) -> list[str]:
-    """Built top reports not sent to the phone yet (neither one of the 75 nor one of their forms)."""
+    """Built top reports not sent to the phone yet (neither one of the 105 nor one of their forms)."""
     return [k for k, s in reports.items() if s.get("read") and not s.get("child_of") and k not in PHONE and k not in FORMS]
 
 
@@ -72,7 +91,7 @@ def place(reports: dict, report_id: str) -> str:
     """Where a report stands for the phone (guide words)."""
     if report_id in PHONE:
         n = PHONE.index(report_id) + 1
-        return f"pehli 50 (#{n})" if n <= 50 else f"Naye reports (#{n}{', Important' if report_id in NAYE[0][2] else ''})"
+        return f"pehli 50 (#{n})" if n <= 50 else f"Naye reports (#{n}{', Important' if report_id in NAYE[0][2] else ''})" if n <= 75 else f"Aur kaam ki reports (#{n})"
     if report_id in FORMS:
         return "दिखाओ: " + next(f"`{k}`" for k, forms in DIKHAO.items() if report_id in forms)
     if sent(reports, report_id) and (reports.get(report_id) or {}).get("child_of"):
@@ -81,15 +100,16 @@ def place(reports: dict, report_id: str) -> str:
 
 
 def record_md(reports: dict, stamp: str) -> str:
-    """docs/owner-app/REPORTS-50.md: the record of the 50, the Naye 25, their forms, and every report kept for later."""
+    """docs/owner-app/REPORTS-50.md: the record of the 50, the Naye 25, the Aur kaam 30, their forms, and every report kept for later."""
     def row(n: int, k: str, where: str) -> str:
         forms = ", ".join(f"`{v}` ({reports[v]['name']})" for v in DIKHAO.get(k, ()))
         return f"| {n} | {reports[k]['name']} | `{k}` | {where} | {forms or '—'} |"
     held = later(reports)
     head = ["| # | Report | id | Kahan | दिखाओ (doosre roop) |", "|---:|---|---|---|---|"]
     naye = [row(n, k, f"Naye reports · {name}") for n, (k, name) in enumerate(((k, name) for _, name, ids in NAYE for k in ids), 51)]
+    aur = [row(n, k, f"Aur kaam ki reports · {name}") for n, (k, name) in enumerate(((k, name) for _, name, ids in AUR for k in ids), 76)]
     return "\n".join([
-        "# REPORTS-50 — phone ki reports: pehli 50 + Naye 25 (aur baaki ka record)", "",
+        "# REPORTS-50 — phone ki reports: pehli 50 + Naye 25 + Aur kaam 30 (aur baaki ka record)", "",
         f"> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. {stamp}.", "",
         "Owner 14 Dec 2026: \"Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge.\" Har report ke doosre roop `dikhao` me",
         "(ginti me nahi). Check everything abhi sirf pehli 50 aur unke roop.", "",
@@ -98,6 +118,9 @@ def record_md(reports: dict, stamp: str) -> str:
         "Owner 16 Dec 2026: 25 nayi reports, Home ke apne khaane **\"Naye reports\"** me (`GET /catalog` ka `naye`); upar **Important** (8), jo app ki",
         "2nd story bhi hai. Yeh `groups` (All reports) me bhi hain, `more` me nahi. Check everything me background check ke baad judengi.", "",
         *head, *naye, "",
+        "## Aur kaam ki reports (5.5, 30 reports)", "",
+        "Owner 17 Dec 2026 (App Agent ki pasand, \"Baad me\" se): `naye` ke groups me, har group par `box: \"Aur kaam ki reports\"`; `groups` (All reports) me bhi.", "",
+        *head, *aur, "",
         f"## Baad me ({len(held)} reports, pipeline bani hai, phone ko abhi nahi bheji)", "",
         "In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app inhe na dikhaye. Owner ke kehne par yahin se agla batch.", "",
         "| Report | id | group |", "|---|---|---|", *[f"| {reports[k]['name']} | `{k}` | {reports[k]['group']} |" for k in held], ""])

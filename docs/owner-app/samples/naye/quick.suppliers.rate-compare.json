@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.5.0",
  "report": {
   "id": "quick.suppliers.rate-compare",
   "name": "Supplier Rate Compare",
@@ -22,8 +22,8 @@
   "period": {
    "kind": "range",
    "from": "All recorded history",
-   "to": "2026-12-17",
-   "text": "All recorded history → 2026-12-17"
+   "to": "2026-12-18",
+   "text": "All recorded history → 2026-12-18"
   },
   "choices": {}
  },
@@ -38,7 +38,7 @@
  "blocks": [
   {
    "type": "note",
-   "text": "All recorded history → 2026-12-17"
+   "text": "All recorded history → 2026-12-18"
   },
   {
    "type": "note",

@@ -1,0 +1,408 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/full.parties.credit-analysis?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "full.parties.credit-analysis",
+  "name": "Credit Analysis",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-18",
+   "text": "All recorded history → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.parties.credit-analysis",
+ "title": "Credit Analysis",
+ "tagline": "What we owe each party and what they owe us, with idle-party risk (on the To date)",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Gross positions on the date from each party's own source (same as Native Outstanding Positions): 'we owe' = payable now, retention held, TDS held, salary / loan due; 'they owe us' = advances not yet adjusted, overpaid salary, prepaid interest, govt recoverables, P2 receivable. No netting across parties or sites. Risk: high = money with a party that has had no entry for 90+ days; watch = any money with them. Deferred retention claims are not receivables yet."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "They owe us",
+     "value": 6054646.14,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "We owe",
+     "value": 23502248.57,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Net (they owe − we owe)",
+     "value": -17447602.43,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Advances not adjusted",
+     "value": 5863438.14,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Deferred retention claims",
+     "value": 4010.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Largest single exposure",
+     "value": 201511.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Parties holding our money",
+     "value": 88,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "High risk",
+     "value": 9,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Parties",
+     "value": 684,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Per party on the date — biggest exposure first (684)",
+   "columns": [
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Type",
+     "kind": "text"
+    },
+    {
+     "key": "we_owe",
+     "label": "We owe",
+     "kind": "money2"
+    },
+    {
+     "key": "retention_held",
+     "label": "of which retention",
+     "kind": "money2"
+    },
+    {
+     "key": "tds_held",
+     "label": "of which Individual TDS",
+     "kind": "money2"
+    },
+    {
+     "key": "they_owe",
+     "label": "They owe us",
+     "kind": "money2"
+    },
+    {
+     "key": "advance",
+     "label": "of which advance",
+     "kind": "money2"
+    },
+    {
+     "key": "net",
+     "label": "Net",
+     "kind": "money2"
+    },
+    {
+     "key": "last_activity",
+     "label": "Last entry",
+     "kind": "text"
+    },
+    {
+     "key": "idle_days",
+     "label": "Idle (days)",
+     "kind": "count"
+    },
+    {
+     "key": "risk",
+     "label": "Risk",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "party": "TEST P15 TDS Supplier",
+     "type": "Supplier",
+     "we_owe": 15000.0,
+     "retention_held": 0.0,
+     "tds_held": 0.0,
+     "they_owe": 201511.0,
+     "advance": 201511.0,
+     "net": 186511.0,
+     "last_activity": "2026-12-13",
+     "idle_days": 5,
+     "risk": "Watch"
+    },
+    {
+     "party": "TEST P19 Bechin 174053",
+     "type": "Supplier",
+     "we_owe": 300000.0,
+     "retention_held": 0.0,
+     "tds_held": 0.0,
+     "they_owe": 201000.0,
+     "advance": 201000.0,
+     "net": -99000.0,
+     "last_activity": "2026-12-07",
+     "idle_days": 11,
+     "risk": "Watch"
+    },
+    {
+     "party": "TEST P19 Bechin 142122",
+     "type": "Supplier",
+     "we_owe": 300000.0,
+     "retention_held": 0.0,
+     "tds_held": 0.0,
+     "they_owe": 201000.0,
+     "advance": 201000.0,
+     "net": -99000.0,
+     "last_activity": "2026-11-28",
+     "idle_days": 20,
+     "risk": "Watch"
+    }
+   ],
+   "total": {
+    "we_owe": 23502248.57,
+    "retention_held": 7388.86,
+    "tds_held": 1173.0,
+    "they_owe": 6054646.14,
+    "advance": 5863438.14,
+    "net": -17447602.43,
+    "party": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "parties",
+   "page": {
+    "table": "parties",
+    "offset": 0,
+    "limit": 3,
+    "total": 684,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "By position type (13)",
+   "columns": [
+    {
+     "key": "family",
+     "label": "Position",
+     "kind": "text"
+    },
+    {
+     "key": "side",
+     "label": "Side",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "Rows",
+     "kind": "count"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "family": "Salary payable",
+     "side": "we owe",
+     "count": 571,
+     "amount": 12265814.41
+    },
+    {
+     "family": "Supplier payable now",
+     "side": "we owe",
+     "count": 191,
+     "amount": 11090451.07
+    },
+    {
+     "family": "Advance paid to party (not yet adjusted)",
+     "side": "they owe us",
+     "count": 66,
+     "amount": 5822341.5
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "families",
+   "page": {
+    "table": "families",
+    "offset": 0,
+    "limit": 3,
+    "total": 13,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Source entries behind these figures · Deferred Claims (12)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "family",
+     "label": "family",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "reference",
+     "label": "reference",
+     "kind": "text"
+    },
+    {
+     "key": "family_label",
+     "label": "family label",
+     "kind": "text"
+    },
+    {
+     "key": "name",
+     "label": "name",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "site": "OFFICE",
+     "family": "Deferred retention claim",
+     "amount": 2500.0,
+     "source_type": "Receipt",
+     "reference": "REC00044/2026-27",
+     "family_label": "Retention claim (deferred)",
+     "name": "REC00044/2026-27"
+    },
+    {
+     "site": "S1 Site",
+     "family": "Deferred retention claim",
+     "amount": 500.0,
+     "source_type": "Receipt",
+     "reference": "REC00001/2026-27 · TEST P8 RA 235950",
+     "family_label": "Retention claim (deferred)",
+     "name": "REC00001/2026-27 · TEST P8 RA 235950"
+    },
+    {
+     "site": "S1 Site 230741",
+     "family": "Deferred retention claim",
+     "amount": 250.0,
+     "source_type": "Receipt",
+     "reference": "REC00009/2026-27 · TEST P8 RA live 235950",
+     "family_label": "Retention claim (deferred)",
+     "name": "REC00009/2026-27 · TEST P8 RA live 235950"
+    }
+   ],
+   "total": {
+    "amount": 4010.0,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "deferred_claims",
+   "page": {
+    "table": "deferred_claims",
+    "offset": 0,
+    "limit": 3,
+    "total": 12,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

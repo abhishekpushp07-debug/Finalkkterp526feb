@@ -1,0 +1,525 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/full.parties.rate-comparison?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "full.parties.rate-comparison",
+  "name": "Rate Comparison",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.parties.rate-comparison",
+ "title": "Rate Comparison",
+ "tagline": "Compare rates across suppliers",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Materials = billed lines linked to an item master record; ranked by weighted rate (billed line value / quantity) per supplier, item and unit (same aggregates as Q04). Fees, charges and services are listed separately and never ranked against materials. Different units or rate bases are never pooled; unbilled receipts are excluded."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "items compared",
+     "value": 106,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "items with multiple suppliers",
+     "value": 23,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "supplier item pairs",
+     "value": 155,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "paid above best rate",
+     "value": "₹74,25,117.47",
+     "kind": "text",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "fee and charge lines",
+     "value": 113,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "invoice count",
+     "value": 568,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Comparisons (106)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "rate_basis",
+     "label": "rate basis",
+     "kind": "text"
+    },
+    {
+     "key": "group",
+     "label": "group",
+     "kind": "text"
+    },
+    {
+     "key": "suppliers_compared",
+     "label": "suppliers compared",
+     "kind": "count"
+    },
+    {
+     "key": "best_supplier",
+     "label": "best supplier",
+     "kind": "text"
+    },
+    {
+     "key": "best_rate",
+     "label": "best rate",
+     "kind": "text"
+    },
+    {
+     "key": "highest_rate",
+     "label": "highest rate",
+     "kind": "text"
+    },
+    {
+     "key": "spread_pct",
+     "label": "spread pct",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "item": "Beldar T4030A387 · Poora din",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "group": "Material",
+     "suppliers_compared": 1,
+     "best_supplier": "TEST Thekedar T4030A387",
+     "best_rate": "₹600",
+     "highest_rate": "₹600",
+     "spread_pct": "Not available"
+    },
+    {
+     "item": "Beldar T40338EAD · Poora din",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "group": "Material",
+     "suppliers_compared": 1,
+     "best_supplier": "TEST Thekedar T40338EAD",
+     "best_rate": "₹600",
+     "highest_rate": "₹600",
+     "spread_pct": "Not available"
+    },
+    {
+     "item": "Beldar T40351377 · Poora din",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "group": "Material",
+     "suppliers_compared": 1,
+     "best_supplier": "TEST Thekedar T40351377",
+     "best_rate": "₹600",
+     "highest_rate": "₹600",
+     "spread_pct": "Not available"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "comparisons",
+   "page": {
+    "table": "comparisons",
+    "offset": 0,
+    "limit": 3,
+    "total": 106,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Supplier Rates (155)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "rate_basis",
+     "label": "rate basis",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "verified_line_value",
+     "label": "verified line value",
+     "kind": "money2"
+    },
+    {
+     "key": "weighted_rate",
+     "label": "weighted rate",
+     "kind": "text"
+    },
+    {
+     "key": "min_rate",
+     "label": "min rate",
+     "kind": "text"
+    },
+    {
+     "key": "max_rate",
+     "label": "max rate",
+     "kind": "text"
+    },
+    {
+     "key": "latest_rate",
+     "label": "latest rate",
+     "kind": "text"
+    },
+    {
+     "key": "latest_date",
+     "label": "latest date",
+     "kind": "text"
+    },
+    {
+     "key": "source_count",
+     "label": "source count",
+     "kind": "count"
+    },
+    {
+     "key": "group",
+     "label": "group",
+     "kind": "text"
+    },
+    {
+     "key": "rank",
+     "label": "rank",
+     "kind": "count"
+    },
+    {
+     "key": "above_best_pct",
+     "label": "above best pct",
+     "kind": "text"
+    },
+    {
+     "key": "paid_above_best",
+     "label": "paid above best",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "item": "Beldar T4030A387 · Poora din",
+     "supplier": "TEST Thekedar T4030A387",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "4 din",
+     "verified_line_value": 2400.0,
+     "weighted_rate": "₹600",
+     "min_rate": "₹600",
+     "max_rate": "₹600",
+     "latest_rate": "₹600",
+     "latest_date": "2026-12-06",
+     "source_count": 2,
+     "group": "Material",
+     "rank": 1,
+     "above_best_pct": "0%",
+     "paid_above_best": 0.0
+    },
+    {
+     "item": "Beldar T40338EAD · Poora din",
+     "supplier": "TEST Thekedar T40338EAD",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "4 din",
+     "verified_line_value": 2400.0,
+     "weighted_rate": "₹600",
+     "min_rate": "₹600",
+     "max_rate": "₹600",
+     "latest_rate": "₹600",
+     "latest_date": "2026-12-03",
+     "source_count": 2,
+     "group": "Material",
+     "rank": 1,
+     "above_best_pct": "0%",
+     "paid_above_best": 0.0
+    },
+    {
+     "item": "Beldar T40351377 · Poora din",
+     "supplier": "TEST Thekedar T40351377",
+     "unit": "din",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "4 din",
+     "verified_line_value": 2400.0,
+     "weighted_rate": "₹600",
+     "min_rate": "₹600",
+     "max_rate": "₹600",
+     "latest_rate": "₹600",
+     "latest_date": "2026-12-03",
+     "source_count": 2,
+     "group": "Material",
+     "rank": 1,
+     "above_best_pct": "0%",
+     "paid_above_best": 0.0
+    }
+   ],
+   "total": {
+    "verified_line_value": 8490691.07,
+    "paid_above_best": 7425117.47,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "supplier_rates",
+   "page": {
+    "table": "supplier_rates",
+    "offset": 0,
+    "limit": 3,
+    "total": 155,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Fees And Charges (113)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "rate_basis",
+     "label": "rate basis",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "verified_line_value",
+     "label": "verified line value",
+     "kind": "money2"
+    },
+    {
+     "key": "weighted_rate",
+     "label": "weighted rate",
+     "kind": "text"
+    },
+    {
+     "key": "min_rate",
+     "label": "min rate",
+     "kind": "text"
+    },
+    {
+     "key": "max_rate",
+     "label": "max rate",
+     "kind": "text"
+    },
+    {
+     "key": "latest_rate",
+     "label": "latest rate",
+     "kind": "text"
+    },
+    {
+     "key": "latest_date",
+     "label": "latest date",
+     "kind": "text"
+    },
+    {
+     "key": "source_count",
+     "label": "source count",
+     "kind": "count"
+    },
+    {
+     "key": "group",
+     "label": "group",
+     "kind": "text"
+    },
+    {
+     "key": "rank",
+     "label": "rank",
+     "kind": "count"
+    },
+    {
+     "key": "above_best_pct",
+     "label": "above best pct",
+     "kind": "text"
+    },
+    {
+     "key": "paid_above_best",
+     "label": "paid above best",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "item": "Doosra · TEST tree cutting · LC/27132",
+     "supplier": "TEST Khanij Vibhag p2696922",
+     "unit": "demand",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "1 demand",
+     "verified_line_value": 777.0,
+     "weighted_rate": "₹777",
+     "min_rate": "₹777",
+     "max_rate": "₹777",
+     "latest_rate": "₹777",
+     "latest_date": "2026-12-05",
+     "source_count": 1,
+     "group": "Fee or charge",
+     "rank": 1,
+     "above_best_pct": "0%",
+     "paid_above_best": 0.0
+    },
+    {
+     "item": "Doosra · TEST tree cutting · LC/29412",
+     "supplier": "TEST Khanij Vibhag p2696922",
+     "unit": "demand",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "1 demand",
+     "verified_line_value": 777.0,
+     "weighted_rate": "₹777",
+     "min_rate": "₹777",
+     "max_rate": "₹777",
+     "latest_rate": "₹777",
+     "latest_date": "2026-12-05",
+     "source_count": 1,
+     "group": "Fee or charge",
+     "rank": 1,
+     "above_best_pct": "0%",
+     "paid_above_best": 0.0
+    },
+    {
+     "item": "Doosra · TEST tree cutting · LC/97396",
+     "supplier": "TEST Khanij Vibhag p2696922",
+     "unit": "demand",
+     "rate_basis": "recorded invoice line value / quantity",
+     "quantity": "1 demand",
+     "verified_line_value": 777.0,
+     "weighted_rate": "₹777",
+     "min_rate": "₹777",
+     "max_rate": "₹777",
+     "latest_rate": "₹777",
+     "latest_date": "2026-12-05",
+     "source_count": 1,
+     "group": "Fee or charge",
+     "rank": 1,
+     "above_best_pct": "0%",
+     "paid_above_best": 0.0
+    }
+   ],
+   "total": {
+    "verified_line_value": 2272980.75,
+    "paid_above_best": 0.0,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "fees_and_charges",
+   "page": {
+    "table": "fees_and_charges",
+    "offset": 0,
+    "limit": 3,
+    "total": 113,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

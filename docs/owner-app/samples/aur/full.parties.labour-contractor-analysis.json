@@ -1,0 +1,861 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/full.parties.labour-contractor-analysis?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "full.parties.labour-contractor-analysis",
+  "name": "Labour Contractor Analysis",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.parties.labour-contractor-analysis",
+ "title": "Labour Contractor Analysis",
+ "tagline": "Labour contractor performance",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "supplier-settlement-v164"
+  },
+  {
+   "type": "tiles",
+   "title": "SUMMARY",
+   "items": [
+    {
+     "label": "opening supplier liability",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "opening held retention",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "opening tax due",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "opening advance",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "opening net position",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period invoice face",
+     "value": 419844.66,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period opening liability",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period opening withholding",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period party opening",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period withholding",
+     "value": 16.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period cash paid",
+     "value": 745777.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period allocations net",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period retention released net",
+     "value": 145.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period tax remitted",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "payable now",
+     "value": 413389.8,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "held retention",
+     "value": 6438.86,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "supplier liability",
+     "value": 419828.66,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "tax due",
+     "value": 16.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unapplied advance",
+     "value": 745777.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "net position",
+     "value": -325948.34,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "legacy unclassified cash",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unchecked invoice face",
+     "value": 418244.66,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "tiles",
+   "title": "COVERAGE",
+   "items": [
+    {
+     "label": "population",
+     "value": "External invoices and source-linked settlements; inactive parties retained",
+     "kind": "text",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "opening basis",
+     "value": "Recorded company opening, attributed only to its assigned site; no inferred invoice allocation",
+     "kind": "text",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "date basis",
+     "value": "Balances at cutoff; period movements include older invoices. Allocations use recorded effective dates.",
+     "kind": "text",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "invoice filter",
+     "value": "All eligible invoices",
+     "kind": "text",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "legacy retained invoice count",
+     "value": 0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "missing payable due date count",
+     "value": 0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unclassified cash basis",
+     "value": "Legacy contractor cash without invoice allocation is not assumed to be an advance",
+     "kind": "text",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "source history limit",
+     "value": "Past overwritten allocation terms cannot be reconstructed from current records",
+     "kind": "text",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "complete row set",
+     "value": "True",
+     "kind": "text",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "BY SUPPLIER SITE (112)",
+   "columns": [
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "type",
+     "kind": "text"
+    },
+    {
+     "key": "opening_supplier_liability",
+     "label": "opening supplier liability",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_held_retention",
+     "label": "opening held retention",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_tax_due",
+     "label": "opening tax due",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_advance",
+     "label": "opening advance",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_net_position",
+     "label": "opening net position",
+     "kind": "money2"
+    },
+    {
+     "key": "period_invoice_face",
+     "label": "period invoice face",
+     "kind": "money2"
+    },
+    {
+     "key": "period_opening_liability",
+     "label": "period opening liability",
+     "kind": "money2"
+    },
+    {
+     "key": "period_opening_withholding",
+     "label": "period opening withholding",
+     "kind": "money2"
+    },
+    {
+     "key": "period_party_opening",
+     "label": "period party opening",
+     "kind": "money2"
+    },
+    {
+     "key": "period_withholding",
+     "label": "period withholding",
+     "kind": "money2"
+    },
+    {
+     "key": "period_cash_paid",
+     "label": "period cash paid",
+     "kind": "money2"
+    },
+    {
+     "key": "period_allocations_net",
+     "label": "period allocations net",
+     "kind": "money2"
+    },
+    {
+     "key": "period_retention_released_net",
+     "label": "period retention released net",
+     "kind": "money2"
+    },
+    {
+     "key": "period_tax_remitted",
+     "label": "period tax remitted",
+     "kind": "money2"
+    },
+    {
+     "key": "payable_now",
+     "label": "payable now",
+     "kind": "money2"
+    },
+    {
+     "key": "held_retention",
+     "label": "held retention",
+     "kind": "money2"
+    },
+    {
+     "key": "supplier_liability",
+     "label": "supplier liability",
+     "kind": "money2"
+    },
+    {
+     "key": "tax_due",
+     "label": "tax due",
+     "kind": "money2"
+    },
+    {
+     "key": "unapplied_advance",
+     "label": "unapplied advance",
+     "kind": "money2"
+    },
+    {
+     "key": "net_position",
+     "label": "net position",
+     "kind": "money2"
+    },
+    {
+     "key": "legacy_unclassified_cash",
+     "label": "legacy unclassified cash",
+     "kind": "money2"
+    },
+    {
+     "key": "unchecked_invoice_face",
+     "label": "unchecked invoice face",
+     "kind": "money2"
+    },
+    {
+     "key": "oldest_payable_due_date",
+     "label": "oldest payable due date",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "supplier": "Ramesh hz24270",
+     "site": "TEST P13 Photo Site",
+     "type": "labour_contractor",
+     "opening_supplier_liability": 0,
+     "opening_held_retention": 0,
+     "opening_tax_due": 0,
+     "opening_advance": 0,
+     "opening_net_position": 0,
+     "period_invoice_face": 102424.66,
+     "period_opening_liability": 0.0,
+     "period_opening_withholding": 0.0,
+     "period_party_opening": 0.0,
+     "period_withholding": 0.0,
+     "period_cash_paid": 0.0,
+     "period_allocations_net": 0.0,
+     "period_retention_released_net": 145.0,
+     "period_tax_remitted": 0.0,
+     "payable_now": 95985.8,
+     "held_retention": 6438.86,
+     "supplier_liability": 102424.66,
+     "tax_due": 0.0,
+     "unapplied_advance": 0.0,
+     "net_position": 102424.66,
+     "legacy_unclassified_cash": 0.0,
+     "unchecked_invoice_face": 102424.66,
+     "oldest_payable_due_date": "2026-12-02"
+    },
+    {
+     "supplier": "Ramesh hz24802",
+     "site": "Lock Test Site",
+     "type": "labour_contractor",
+     "opening_supplier_liability": 0,
+     "opening_held_retention": 0,
+     "opening_tax_due": 0,
+     "opening_advance": 0,
+     "opening_net_position": 0,
+     "period_invoice_face": 7300.0,
+     "period_opening_liability": 0.0,
+     "period_opening_withholding": 0.0,
+     "period_party_opening": 0.0,
+     "period_withholding": 0.0,
+     "period_cash_paid": 0.0,
+     "period_allocations_net": 0.0,
+     "period_retention_released_net": 0.0,
+     "period_tax_remitted": 0.0,
+     "payable_now": 7300.0,
+     "held_retention": 0.0,
+     "supplier_liability": 7300.0,
+     "tax_due": 0.0,
+     "unapplied_advance": 0.0,
+     "net_position": 7300.0,
+     "legacy_unclassified_cash": 0.0,
+     "unchecked_invoice_face": 7300.0,
+     "oldest_payable_due_date": "2026-11-27"
+    },
+    {
+     "supplier": "Ramesh hz51751",
+     "site": "Lock Test Site",
+     "type": "labour_contractor",
+     "opening_supplier_liability": 0,
+     "opening_held_retention": 0,
+     "opening_tax_due": 0,
+     "opening_advance": 0,
+     "opening_net_position": 0,
+     "period_invoice_face": 7300.0,
+     "period_opening_liability": 0.0,
+     "period_opening_withholding": 0.0,
+     "period_party_opening": 0.0,
+     "period_withholding": 0.0,
+     "period_cash_paid": 0.0,
+     "period_allocations_net": 0.0,
+     "period_retention_released_net": 0.0,
+     "period_tax_remitted": 0.0,
+     "payable_now": 7300.0,
+     "held_retention": 0.0,
+     "supplier_liability": 7300.0,
+     "tax_due": 0.0,
+     "unapplied_advance": 0.0,
+     "net_position": 7300.0,
+     "legacy_unclassified_cash": 0.0,
+     "unchecked_invoice_face": 7300.0,
+     "oldest_payable_due_date": "2026-11-27"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "by_supplier_site",
+   "page": {
+    "table": "by_supplier_site",
+    "offset": 0,
+    "limit": 3,
+    "total": 112,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "INVOICE POSITIONS (182)",
+   "columns": [
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "bill_no",
+     "label": "bill no",
+     "kind": "text"
+    },
+    {
+     "key": "bill_date",
+     "label": "bill date",
+     "kind": "text"
+    },
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "invoice_amount",
+     "label": "invoice amount",
+     "kind": "money2"
+    },
+    {
+     "key": "withholding_amount",
+     "label": "withholding amount",
+     "kind": "money2"
+    },
+    {
+     "key": "retention_amount",
+     "label": "retention amount",
+     "kind": "money2"
+    },
+    {
+     "key": "allocated_amount",
+     "label": "allocated amount",
+     "kind": "money2"
+    },
+    {
+     "key": "payable_now",
+     "label": "payable now",
+     "kind": "money2"
+    },
+    {
+     "key": "retention_held",
+     "label": "retention held",
+     "kind": "money2"
+    },
+    {
+     "key": "outstanding_amount",
+     "label": "outstanding amount",
+     "kind": "money2"
+    },
+    {
+     "key": "retention_released",
+     "label": "retention released",
+     "kind": "money2"
+    },
+    {
+     "key": "withholding_remitted",
+     "label": "withholding remitted",
+     "kind": "money2"
+    },
+    {
+     "key": "withholding_due",
+     "label": "withholding due",
+     "kind": "money2"
+    },
+    {
+     "key": "checked",
+     "label": "checked",
+     "kind": "text"
+    },
+    {
+     "key": "settlement_basis",
+     "label": "settlement basis",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "source_type": "bill",
+     "bill_no": "BILL00583/2026-27",
+     "bill_date": "2026-12-13",
+     "supplier": "Thekedar rb82382",
+     "site": "Lock Test Site",
+     "invoice_amount": 600.0,
+     "withholding_amount": 0.0,
+     "retention_amount": 0.0,
+     "allocated_amount": 0,
+     "payable_now": 600.0,
+     "retention_held": 0.0,
+     "outstanding_amount": 600.0,
+     "retention_released": 0,
+     "withholding_remitted": 0,
+     "withholding_due": 0.0,
+     "checked": "unchecked",
+     "settlement_basis": "Recorded invoice and dated settlements"
+    },
+    {
+     "source_type": "bill",
+     "bill_no": "BILL00585/2026-27",
+     "bill_date": "2026-12-13",
+     "supplier": "Thekedar rb82450",
+     "site": "Lock Test Site",
+     "invoice_amount": 600.0,
+     "withholding_amount": 0.0,
+     "retention_amount": 0.0,
+     "allocated_amount": 0,
+     "payable_now": 600.0,
+     "retention_held": 0.0,
+     "outstanding_amount": 600.0,
+     "retention_released": 0,
+     "withholding_remitted": 0,
+     "withholding_due": 0.0,
+     "checked": "unchecked",
+     "settlement_basis": "Recorded invoice and dated settlements"
+    },
+    {
+     "source_type": "bill",
+     "bill_no": "BILL00582/2026-27",
+     "bill_date": "2026-12-11",
+     "supplier": "Thekedar rb82382",
+     "site": "Lock Test Site",
+     "invoice_amount": 5040.0,
+     "withholding_amount": 0.0,
+     "retention_amount": 0.0,
+     "allocated_amount": 0,
+     "payable_now": 5040.0,
+     "retention_held": 0.0,
+     "outstanding_amount": 5040.0,
+     "retention_released": 0,
+     "withholding_remitted": 0,
+     "withholding_due": 0.0,
+     "checked": "unchecked",
+     "settlement_basis": "Recorded invoice and dated settlements"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "invoice_positions",
+   "page": {
+    "table": "invoice_positions",
+    "offset": 0,
+    "limit": 3,
+    "total": 182,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "PAYMENT SOURCES (129)",
+   "columns": [
+    {
+     "key": "payment_no",
+     "label": "payment no",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "supplier",
+     "label": "supplier",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "cash_amount",
+     "label": "cash amount",
+     "kind": "money2"
+    },
+    {
+     "key": "in_period",
+     "label": "in period",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "payment_no": "PAY01138/2026-27",
+     "date": "2026-12-08",
+     "supplier": "TEST P19 Labour 024506",
+     "site": "S1 Site",
+     "cash_amount": 20000.0,
+     "in_period": "True"
+    },
+    {
+     "payment_no": "PAY01137/2026-27",
+     "date": "2026-12-08",
+     "supplier": "TEST P19 Labour 024506",
+     "site": "S1 Site",
+     "cash_amount": 10000.0,
+     "in_period": "True"
+    },
+    {
+     "payment_no": "PAY00350/2026-27",
+     "date": "2026-11-28",
+     "supplier": "TEST P19 Labour 155905",
+     "site": "S1 Site",
+     "cash_amount": 20000.0,
+     "in_period": "True"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "payment_sources",
+   "page": {
+    "table": "payment_sources",
+    "offset": 0,
+    "limit": 3,
+    "total": 129,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "SETTLEMENT EVENTS (15)",
+   "columns": [
+    {
+     "key": "bill_no",
+     "label": "bill no",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "type",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "amount",
+     "kind": "money2"
+    },
+    {
+     "key": "cash_effect",
+     "label": "cash effect",
+     "kind": "money2"
+    },
+    {
+     "key": "cost_effect",
+     "label": "cost effect",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "bill_no": "BILL00244/2026-27",
+     "date": "2026-12-02",
+     "type": "release",
+     "amount": 5.0,
+     "cash_effect": 0,
+     "cost_effect": 0
+    },
+    {
+     "bill_no": "BILL00240/2026-27",
+     "date": "2026-12-02",
+     "type": "release",
+     "amount": 10.0,
+     "cash_effect": 0,
+     "cost_effect": 0
+    },
+    {
+     "bill_no": "BILL00255/2026-27",
+     "date": "2026-12-02",
+     "type": "release",
+     "amount": 10.0,
+     "cash_effect": 0,
+     "cost_effect": 0
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "settlement_events",
+   "page": {
+    "table": "settlement_events",
+    "offset": 0,
+    "limit": 3,
+    "total": 15,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

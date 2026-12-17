@@ -1,0 +1,161 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/quick.sites.unchecked-control?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "quick.sites.unchecked-control",
+  "name": "Site Unchecked Control",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": null,
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.sites.unchecked-control",
+ "title": "Site Unchecked Control",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "— → —"
+  },
+  {
+   "type": "table",
+   "title": "TABLE (7)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "challans",
+     "label": "challans",
+     "kind": "count"
+    },
+    {
+     "key": "bills",
+     "label": "bills",
+     "kind": "money2"
+    },
+    {
+     "key": "payments",
+     "label": "payments",
+     "kind": "money2"
+    },
+    {
+     "key": "inventory",
+     "label": "inventory",
+     "kind": "count"
+    },
+    {
+     "key": "total",
+     "label": "total",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "site": "S1 Site",
+     "challans": 159,
+     "bills": 260,
+     "payments": 1359,
+     "inventory": 425,
+     "total": 2203
+    },
+    {
+     "site": "S1 Site 230741",
+     "challans": 107,
+     "bills": 49,
+     "payments": 28,
+     "inventory": 160,
+     "total": 344
+    },
+    {
+     "site": "TEST P13 Photo Site",
+     "challans": 18,
+     "bills": 130,
+     "payments": 46,
+     "inventory": 18,
+     "total": 212
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "table",
+   "page": {
+    "table": "table",
+    "offset": 0,
+    "limit": 3,
+    "total": 7,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "tiles",
+   "title": "TILES",
+   "items": [
+    {
+     "label": "unchecked challans count",
+     "value": 345,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unchecked bills count",
+     "value": 565,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unchecked payments count",
+     "value": 1566,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unchecked inventory count",
+     "value": 664,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unchecked total count",
+     "value": 3140,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    }
+   ]
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

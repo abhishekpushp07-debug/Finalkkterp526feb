@@ -1,0 +1,459 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/inventory.consumption?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "inventory.consumption",
+  "name": "Consumption Analysis",
+  "group": "inventory-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-18",
+   "text": "All recorded history → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "inventory.consumption",
+ "title": "Consumption Analysis",
+ "tagline": "Material issued, returned unused and net used per site/item",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate invoice expense. No cached future balance or silent row truncation."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "total positions",
+     "value": 128,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "known value",
+     "value": 7825528.33,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total value",
+     "value": 7825528.33,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "missing history count",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "issue transactions",
+     "value": 19,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "return transactions",
+     "value": 0,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "issued value",
+     "value": 986.09,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "returned value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "consumed value",
+     "value": 986.09,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Breakdown (2)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "issued_quantity",
+     "label": "issued quantity",
+     "kind": "text"
+    },
+    {
+     "key": "returned_quantity",
+     "label": "returned quantity",
+     "kind": "text"
+    },
+    {
+     "key": "net_quantity",
+     "label": "net quantity",
+     "kind": "text"
+    },
+    {
+     "key": "issued_value",
+     "label": "issued value",
+     "kind": "money2"
+    },
+    {
+     "key": "returned_value",
+     "label": "returned value",
+     "kind": "money2"
+    },
+    {
+     "key": "net_value",
+     "label": "net value",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "item": "S1 Cement 53 230741",
+     "site": "S1 Site 230741",
+     "unit": "bag230741",
+     "issued_quantity": "17 bag230741",
+     "returned_quantity": "0 bag230741",
+     "net_quantity": "17 bag230741",
+     "issued_value": 963.09,
+     "returned_value": 0.0,
+     "net_value": 963.09
+    },
+    {
+     "item": "TEST RJ stock item",
+     "site": "S1 Site 230741",
+     "unit": "bag230741",
+     "issued_quantity": "23 bag230741",
+     "returned_quantity": "0 bag230741",
+     "net_quantity": "23 bag230741",
+     "issued_value": 23.0,
+     "returned_value": 0.0,
+     "net_value": 23.0
+    }
+   ],
+   "total": {
+    "issued_quantity": "40 bag230741",
+    "returned_quantity": "0 bag230741",
+    "net_quantity": "40 bag230741",
+    "issued_value": 986.09,
+    "returned_value": 0.0,
+    "net_value": 986.09,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "breakdown",
+   "page": {
+    "table": "breakdown",
+    "offset": 0,
+    "limit": 3,
+    "total": 2,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Sources (19)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "txn_no",
+     "label": "txn no",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "txn_type",
+     "label": "txn type",
+     "kind": "text"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "value",
+     "label": "value",
+     "kind": "money2"
+    },
+    {
+     "key": "direction",
+     "label": "direction",
+     "kind": "money2"
+    },
+    {
+     "key": "is_opening",
+     "label": "is opening",
+     "kind": "text"
+    },
+    {
+     "key": "remarks",
+     "label": "remarks",
+     "kind": "text"
+    },
+    {
+     "key": "checked_status",
+     "label": "checked status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "item": "S1 Cement 53 230741",
+     "site": "S1 Site 230741",
+     "txn_no": "STK00001/2026-27",
+     "date": "2026-12-05",
+     "txn_type": "Consumption",
+     "source_type": "Stock movement",
+     "unit": "bag230741",
+     "quantity": "1 bag230741",
+     "value": 67.49,
+     "direction": -1,
+     "is_opening": "No",
+     "remarks": "TEST RJ stock: later use of challan B",
+     "checked_status": "Unchecked"
+    },
+    {
+     "item": "TEST RJ stock item",
+     "site": "S1 Site 230741",
+     "txn_no": "STK00002/2026-27",
+     "date": "2026-12-05",
+     "txn_type": "Consumption",
+     "source_type": "Stock movement",
+     "unit": "bag230741",
+     "quantity": "2 bag230741",
+     "value": 2.0,
+     "direction": -1,
+     "is_opening": "No",
+     "remarks": "TEST RJ stock: later use of challan B",
+     "checked_status": "Unchecked"
+    },
+    {
+     "item": "TEST RJ stock item",
+     "site": "S1 Site 230741",
+     "txn_no": "STK00003/2026-27",
+     "date": "2026-12-05",
+     "txn_type": "Consumption",
+     "source_type": "Stock movement",
+     "unit": "bag230741",
+     "quantity": "3 bag230741",
+     "value": 3.0,
+     "direction": -1,
+     "is_opening": "No",
+     "remarks": "TEST RJ stock: later use of challan B",
+     "checked_status": "Unchecked"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "sources",
+   "page": {
+    "table": "sources",
+    "offset": 0,
+    "limit": 3,
+    "total": 19,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Reconciliation (257)",
+   "columns": [
+    {
+     "key": "label",
+     "label": "label",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "opening",
+     "label": "opening",
+     "kind": "text"
+    },
+    {
+     "key": "opening_introduced",
+     "label": "opening introduced",
+     "kind": "text"
+    },
+    {
+     "key": "increases",
+     "label": "increases",
+     "kind": "text"
+    },
+    {
+     "key": "decreases",
+     "label": "decreases",
+     "kind": "text"
+    },
+    {
+     "key": "closing",
+     "label": "closing",
+     "kind": "text"
+    },
+    {
+     "key": "calculated_closing",
+     "label": "calculated closing",
+     "kind": "text"
+    },
+    {
+     "key": "difference",
+     "label": "difference",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "label": "Selected stock value",
+     "unit": "INR",
+     "opening": 0.0,
+     "opening_introduced": 35700.0,
+     "increases": 7815450.76,
+     "decreases": 25622.43,
+     "closing": 7825528.33,
+     "calculated_closing": 7825528.33,
+     "difference": 0.0,
+     "status": "Matched"
+    },
+    {
+     "label": "TEST P10 Cement · TEST P14 Archive Site",
+     "unit": "bag",
+     "opening": "0 bag",
+     "opening_introduced": "0 bag",
+     "increases": "239 bag",
+     "decreases": "0 bag",
+     "closing": "239 bag",
+     "calculated_closing": "239 bag",
+     "difference": "0 bag",
+     "status": "Matched"
+    },
+    {
+     "label": "TEST P10 Cement · TEST P14 Archive Site",
+     "unit": "INR",
+     "opening": 0.0,
+     "opening_introduced": 0.0,
+     "increases": 5900.0,
+     "decreases": -0.0,
+     "closing": 5900.0,
+     "calculated_closing": 5900.0,
+     "difference": 0.0,
+     "status": "Matched"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "reconciliation",
+   "page": {
+    "table": "reconciliation",
+    "offset": 0,
+    "limit": 3,
+    "total": 257,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

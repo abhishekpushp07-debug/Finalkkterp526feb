@@ -1,0 +1,404 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/quick.people.staff-advance?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "quick.people.staff-advance",
+  "name": "Staff Salary & Advance",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": null,
+   "to": "2026-12-18",
+   "text": "— → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.people.staff-advance",
+ "title": "Staff Salary & Advance",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "— → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Per staff and site: opening salary due + entitlement in period − recovered from salary − paid in period = closing salary due (overpayment shown separately); opening advance + given − settled = advance outstanding. Earned is the staff's baaki only; salary kharcha = salary paid + Salary TDS jama (Kharcha Pocket 4). Salary paid / advance given (compatibility) are totals up to the end date."
+  },
+  {
+   "type": "table",
+   "title": "TABLE (481)",
+   "columns": [
+    {
+     "key": "staff",
+     "label": "staff",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "salary_earned",
+     "label": "salary earned",
+     "kind": "money2"
+    },
+    {
+     "key": "salary_entitlement",
+     "label": "salary entitlement",
+     "kind": "money2"
+    },
+    {
+     "key": "salary_recovered",
+     "label": "salary recovered",
+     "kind": "money2"
+    },
+    {
+     "key": "salary_paid",
+     "label": "salary paid",
+     "kind": "money2"
+    },
+    {
+     "key": "salary_due",
+     "label": "salary due",
+     "kind": "money2"
+    },
+    {
+     "key": "salary_overpayment",
+     "label": "salary overpayment",
+     "kind": "money2"
+    },
+    {
+     "key": "advance_given",
+     "label": "advance given",
+     "kind": "money2"
+    },
+    {
+     "key": "advance_pending",
+     "label": "advance pending",
+     "kind": "money2"
+    },
+    {
+     "key": "source_ids",
+     "label": "source ids",
+     "kind": "text"
+    },
+    {
+     "key": "opening_salary_net",
+     "label": "opening salary net",
+     "kind": "money2"
+    },
+    {
+     "key": "period_entitlement",
+     "label": "period entitlement",
+     "kind": "count"
+    },
+    {
+     "key": "period_recovered",
+     "label": "period recovered",
+     "kind": "count"
+    },
+    {
+     "key": "period_paid",
+     "label": "period paid",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_advance",
+     "label": "opening advance",
+     "kind": "money2"
+    },
+    {
+     "key": "period_advance_given",
+     "label": "period advance given",
+     "kind": "money2"
+    },
+    {
+     "key": "period_advance_settled",
+     "label": "period advance settled",
+     "kind": "money2"
+    },
+    {
+     "key": "combined_net",
+     "label": "combined net",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "staff": "TEST A1 2391ce",
+     "site": "S1 Site",
+     "salary_earned": 30000.0,
+     "salary_entitlement": 30000.0,
+     "salary_recovered": 0.0,
+     "salary_paid": 0.0,
+     "salary_due": 30000.0,
+     "salary_overpayment": 0.0,
+     "advance_given": 0.0,
+     "advance_pending": 0.0,
+     "source_ids": "['7f34bef2-89ee-4694-a875-ddcc03dbd5ee']",
+     "opening_salary_net": 0.0,
+     "period_entitlement": 30000.0,
+     "period_recovered": 0.0,
+     "period_paid": 0.0,
+     "opening_advance": 0.0,
+     "period_advance_given": 0.0,
+     "period_advance_settled": 0.0,
+     "combined_net": 30000.0
+    },
+    {
+     "staff": "TEST A1 a680f7",
+     "site": "S1 Site",
+     "salary_earned": 30000.0,
+     "salary_entitlement": 30000.0,
+     "salary_recovered": 0.0,
+     "salary_paid": 0.0,
+     "salary_due": 30000.0,
+     "salary_overpayment": 0.0,
+     "advance_given": 0.0,
+     "advance_pending": 0.0,
+     "source_ids": "['613f5146-da00-4f1c-858c-8e46e6e69d57']",
+     "opening_salary_net": 0.0,
+     "period_entitlement": 30000.0,
+     "period_recovered": 0.0,
+     "period_paid": 0.0,
+     "opening_advance": 0.0,
+     "period_advance_given": 0.0,
+     "period_advance_settled": 0.0,
+     "combined_net": 30000.0
+    },
+    {
+     "staff": "TEST A1 ff2302",
+     "site": "S1 Site",
+     "salary_earned": 30000.0,
+     "salary_entitlement": 30000.0,
+     "salary_recovered": 0.0,
+     "salary_paid": 0.0,
+     "salary_due": 30000.0,
+     "salary_overpayment": 0.0,
+     "advance_given": 0.0,
+     "advance_pending": 0.0,
+     "source_ids": "['9b12f397-1ffa-44b5-ad3a-09494a366611']",
+     "opening_salary_net": 0.0,
+     "period_entitlement": 30000.0,
+     "period_recovered": 0.0,
+     "period_paid": 0.0,
+     "opening_advance": 0.0,
+     "period_advance_given": 0.0,
+     "period_advance_settled": 0.0,
+     "combined_net": 30000.0
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "table",
+   "page": {
+    "table": "table",
+    "offset": 0,
+    "limit": 3,
+    "total": 481,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "SOURCES (621)",
+   "columns": [
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "source_type": "salary_slip",
+     "date": "2026-11-30"
+    },
+    {
+     "source_type": "salary_slip",
+     "date": "2026-11-30"
+    },
+    {
+     "source_type": "salary_slip",
+     "date": "2026-10-31"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "sources",
+   "page": {
+    "table": "sources",
+    "offset": 0,
+    "limit": 3,
+    "total": 621,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "tiles",
+   "title": "TILES",
+   "items": [
+    {
+     "label": "staff count",
+     "value": 471,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total salary",
+     "value": 1187916.08,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total salary earned",
+     "value": 13744957.58,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total salary entitlement",
+     "value": 13479233.85,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total salary due",
+     "value": 12265814.41,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total advance given",
+     "value": 66900.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total advance pending",
+     "value": 41096.64,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "combined net",
+     "value": 12224717.77,
+     "kind": "count",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total salary overpayment",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total opening salary net",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total period entitlement",
+     "value": 13479233.85,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total period recovered",
+     "value": 25503.36,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total period paid",
+     "value": 1187916.08,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total opening advance",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total period advance given",
+     "value": 66900.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total period advance settled",
+     "value": 25803.36,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

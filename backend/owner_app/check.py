@@ -90,7 +90,7 @@ async def sample(reader: Reader, spec: dict) -> dict[str, str] | None:   # the f
 
 
 async def every(reader: Reader, user: dict, reports: tuple = first50.FIRST_50, tick: Callable | None = None) -> dict:
-    """The phone's first 50 (5.4 background: all 75, jobs.py) and their other forms; each report's levels inside it. `tick(task)`: one report done."""
+    """The phone's first 50 (5.4 background: all of PHONE, 105 in 5.5, jobs.py) and their other forms; each report's levels inside it. `tick(task)`: one report done."""
     wanted = (*reports, *(v for k in reports for v in first50.DIKHAO.get(k, ())))
     ids = [rid for rid in wanted if (spec := registry.REPORTS.get(rid)) and spec.get("read") and registry.allowed(user, spec)]
     gate = asyncio.Semaphore(4)   # a few reports at a time; the answer keeps the list order

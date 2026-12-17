@@ -1,0 +1,452 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/register.other-expenses?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "register.other-expenses",
+  "name": "Other Expenses (Total Expense)",
+  "group": "registers",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company (tiles)",
+  "Entry"
+ ],
+ "key": "register.other-expenses",
+ "title": "Other Expenses (Total Expense)",
+ "tagline": "Website ki Detailed Reports → Other Expenses.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Owner's rule (2026-12-07): supplier challan on its date + bill difference, payments to every other individual (Payment + TDS in full), salary paid + Salary TDS deposited, interest paid (byaaj diya), daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), FD loss, staff advance given (refund minus), and site-transfer kharcha from sites outside the selection. Supplier payments, contractor bills, earned salary, loan / FD principal and wallet transfers are not cost; a supplier advance is information only. Minus rows = reversals / corrections; known amounts only where history is incomplete."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Total cost",
+     "value": 9898407.27,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Bills",
+     "value": 7790016.09,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Independent payments",
+     "value": 797508.5,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Salary (earned)",
+     "value": 1214646.08,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "P2 commission",
+     "value": 7290.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "BG charges",
+     "value": 14488.6,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Govt deductions",
+     "value": 8130.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Loan interest",
+     "value": 928.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Cost entries",
+     "value": 1963,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Minus rows (corrections)",
+     "value": -7972280.27,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Not yet checked",
+     "value": 9693094.27,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Every cost entry (minus rows = reversals / corrections) (1963)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "ref",
+     "label": "Ref / doc no.",
+     "kind": "text"
+    },
+    {
+     "key": "family_label",
+     "label": "Cost type",
+     "kind": "text"
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "checked_status",
+     "label": "Checking",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-07-21",
+     "ref": "CH00118/2026-27",
+     "family_label": "Supplier challans / bills",
+     "category": "Supplier challan",
+     "party": "TEST P10 TDS Supplier",
+     "site": "TEST P14 Archive Site",
+     "amount": 100.0,
+     "checked_status": "Unchecked"
+    },
+    {
+     "date": "2026-07-21",
+     "ref": "CH00121/2026-27",
+     "family_label": "Supplier challans / bills",
+     "category": "Supplier challan",
+     "party": "TEST P10 TDS Supplier",
+     "site": "TEST P14 Archive Site",
+     "amount": 100.0,
+     "checked_status": "Unchecked"
+    },
+    {
+     "date": "2026-07-21",
+     "ref": "CH00124/2026-27",
+     "family_label": "Supplier challans / bills",
+     "category": "Supplier challan",
+     "party": "TEST P10 TDS Supplier",
+     "site": "TEST P14 Archive Site",
+     "amount": 100.0,
+     "checked_status": "Unchecked"
+    }
+   ],
+   "total": {
+    "amount": 9898407.27,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "sources",
+   "page": {
+    "table": "sources",
+    "offset": 0,
+    "limit": 3,
+    "total": 1963,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "By cost type (8)",
+   "columns": [
+    {
+     "key": "family_label",
+     "label": "Cost type",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "corrections",
+     "label": "Minus rows",
+     "kind": "money2"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "family_label": "Supplier challans / bills",
+     "count": 698,
+     "corrections": -7752925.27,
+     "amount": 7790016.09
+    },
+    {
+     "family_label": "Payments to other individuals",
+     "count": 377,
+     "corrections": -51150.5,
+     "amount": 797508.5
+    },
+    {
+     "family_label": "Salary (paid + TDS jama)",
+     "count": 602,
+     "corrections": -142777.5,
+     "amount": 1214646.08
+    }
+   ],
+   "total": {
+    "count": 1963,
+    "corrections": -7972280.27,
+    "amount": 9898407.27,
+    "family_label": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_family",
+   "page": {
+    "table": "by_family",
+    "offset": 0,
+    "limit": 3,
+    "total": 8,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "By site (original site) (7)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "supplier_bills",
+     "label": "Bills",
+     "kind": "money2"
+    },
+    {
+     "key": "payments",
+     "label": "Independent payments",
+     "kind": "money2"
+    },
+    {
+     "key": "daily_kharch",
+     "label": "Daily kharch",
+     "kind": "money2"
+    },
+    {
+     "key": "salary",
+     "label": "Salary (earned)",
+     "kind": "money2"
+    },
+    {
+     "key": "wallet",
+     "label": "Wallet spend",
+     "kind": "money2"
+    },
+    {
+     "key": "commission",
+     "label": "P2 commission",
+     "kind": "money2"
+    },
+    {
+     "key": "bg_charges",
+     "label": "BG charges",
+     "kind": "money2"
+    },
+    {
+     "key": "government",
+     "label": "Govt deductions",
+     "kind": "money2"
+    },
+    {
+     "key": "fd_loss",
+     "label": "FD loss",
+     "kind": "money2"
+    },
+    {
+     "key": "interest",
+     "label": "Loan interest",
+     "kind": "money2"
+    },
+    {
+     "key": "count",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "total",
+     "label": "Total",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "site": "S1 Site",
+     "supplier_bills": 7761492.09,
+     "payments": 792153.5,
+     "daily_kharch": 0.0,
+     "salary": 1213161.64,
+     "wallet": 0.0,
+     "commission": 0.0,
+     "bg_charges": 8588.6,
+     "government": 630.0,
+     "fd_loss": 0.0,
+     "interest": 200.0,
+     "count": 1386,
+     "total": 9841625.83
+    },
+    {
+     "site": "S1 Site 230741",
+     "supplier_bills": 20724.0,
+     "payments": 5300.0,
+     "daily_kharch": 0.0,
+     "salary": 1484.44,
+     "wallet": 0.0,
+     "commission": 0.0,
+     "bg_charges": 0.0,
+     "government": 300.0,
+     "fd_loss": 0.0,
+     "interest": 0.0,
+     "count": 146,
+     "total": 27808.44
+    },
+    {
+     "site": "OFFICE",
+     "supplier_bills": 0.0,
+     "payments": 55.0,
+     "daily_kharch": 0.0,
+     "salary": 0.0,
+     "wallet": 0.0,
+     "commission": 7290.0,
+     "bg_charges": 0.0,
+     "government": 7200.0,
+     "fd_loss": 0.0,
+     "interest": 728.0,
+     "count": 222,
+     "total": 15273.0
+    }
+   ],
+   "total": {
+    "supplier_bills": 7790016.09,
+    "payments": 797508.5,
+    "daily_kharch": 0.0,
+    "salary": 1214646.08,
+    "wallet": 0.0,
+    "commission": 7290.0,
+    "bg_charges": 14488.6,
+    "government": 8130.0,
+    "fd_loss": 0.0,
+    "interest": 928.0,
+    "count": 1963,
+    "total": 9898407.27,
+    "site": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "by_site",
+   "page": {
+    "table": "by_site",
+    "offset": 0,
+    "limit": 3,
+    "total": 7,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

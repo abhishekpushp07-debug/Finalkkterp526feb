@@ -1,0 +1,460 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/inventory.by-site?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "inventory.by-site",
+  "name": "Site-wise Distribution",
+  "group": "inventory-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-18",
+   "text": "All recorded history → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "inventory.by-site",
+ "title": "Site-wise Distribution",
+ "tagline": "Stock value held at each site, with transit in/out",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate invoice expense. No cached future balance or silent row truncation."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "total positions",
+     "value": 128,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "known value",
+     "value": 7825528.33,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total value",
+     "value": 7825528.33,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "missing history count",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "in transit value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "distinct items",
+     "value": 100,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Breakdown (6)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "identity",
+     "label": "identity",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "position_count",
+     "label": "position count",
+     "kind": "count"
+    },
+    {
+     "key": "known_value",
+     "label": "known value",
+     "kind": "money2"
+    },
+    {
+     "key": "value",
+     "label": "value",
+     "kind": "money2"
+    },
+    {
+     "key": "distinct_items",
+     "label": "distinct items",
+     "kind": "count"
+    },
+    {
+     "key": "in_transit_out_value",
+     "label": "in transit out value",
+     "kind": "money2"
+    },
+    {
+     "key": "in_transit_in_value",
+     "label": "in transit in value",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "item": null,
+     "site": "TEST P14 Archive Site",
+     "identity": "cc158b4b-126b-4a6c-8e70-dcdd6d9596b9",
+     "unit": null,
+     "quantity": null,
+     "position_count": 1,
+     "known_value": 5900.0,
+     "value": 5900.0,
+     "distinct_items": 1,
+     "in_transit_out_value": 0.0,
+     "in_transit_in_value": 0.0
+    },
+    {
+     "item": null,
+     "site": "TEST P14 Screen Site",
+     "identity": "3015d68c-bc67-494b-92a5-a0541a1fcf35",
+     "unit": null,
+     "quantity": null,
+     "position_count": 1,
+     "known_value": 100.0,
+     "value": 100.0,
+     "distinct_items": 1,
+     "in_transit_out_value": 0.0,
+     "in_transit_in_value": 0.0
+    },
+    {
+     "item": null,
+     "site": "S1 Site 230741",
+     "identity": "4784f552-7518-428b-9b16-f7ef423f3cf7",
+     "unit": null,
+     "quantity": null,
+     "position_count": 24,
+     "known_value": 19687.59,
+     "value": 19687.59,
+     "distinct_items": 20,
+     "in_transit_out_value": 0.0,
+     "in_transit_in_value": 0.0
+    }
+   ],
+   "total": {
+    "known_value": 7825528.33,
+    "value": 7825528.33,
+    "in_transit_out_value": 0.0,
+    "in_transit_in_value": 0.0,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "breakdown",
+   "page": {
+    "table": "breakdown",
+    "offset": 0,
+    "limit": 3,
+    "total": 6,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Sources (577)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "txn_no",
+     "label": "txn no",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "txn_type",
+     "label": "txn type",
+     "kind": "text"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "quantity",
+     "label": "quantity",
+     "kind": "text"
+    },
+    {
+     "key": "value",
+     "label": "value",
+     "kind": "money2"
+    },
+    {
+     "key": "direction",
+     "label": "direction",
+     "kind": "money2"
+    },
+    {
+     "key": "is_opening",
+     "label": "is opening",
+     "kind": "text"
+    },
+    {
+     "key": "remarks",
+     "label": "remarks",
+     "kind": "text"
+    },
+    {
+     "key": "checked_status",
+     "label": "checked status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "item": "TEST P10 Cement",
+     "site": "TEST P14 Archive Site",
+     "txn_no": "CH00118/2026-27",
+     "date": "2026-07-21",
+     "txn_type": "Grn receive",
+     "source_type": "Stock movement",
+     "unit": "bag",
+     "quantity": "1 bag",
+     "value": 100.0,
+     "direction": 1,
+     "is_opening": "No",
+     "remarks": "Auto from Challan CH00118/2026-27",
+     "checked_status": "Unchecked"
+    },
+    {
+     "item": "TEST P10 Cement",
+     "site": "TEST P14 Archive Site",
+     "txn_no": "CH00121/2026-27",
+     "date": "2026-07-21",
+     "txn_type": "Grn receive",
+     "source_type": "Stock movement",
+     "unit": "bag",
+     "quantity": "1 bag",
+     "value": 100.0,
+     "direction": 1,
+     "is_opening": "No",
+     "remarks": "Auto from Challan CH00121/2026-27",
+     "checked_status": "Unchecked"
+    },
+    {
+     "item": "TEST P10 Cement",
+     "site": "TEST P14 Archive Site",
+     "txn_no": "CH00124/2026-27",
+     "date": "2026-07-21",
+     "txn_type": "Grn receive",
+     "source_type": "Stock movement",
+     "unit": "bag",
+     "quantity": "1 bag",
+     "value": 100.0,
+     "direction": 1,
+     "is_opening": "No",
+     "remarks": "Auto from Challan CH00124/2026-27",
+     "checked_status": "Unchecked"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "sources",
+   "page": {
+    "table": "sources",
+    "offset": 0,
+    "limit": 3,
+    "total": 577,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Reconciliation (257)",
+   "columns": [
+    {
+     "key": "label",
+     "label": "label",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "opening",
+     "label": "opening",
+     "kind": "text"
+    },
+    {
+     "key": "opening_introduced",
+     "label": "opening introduced",
+     "kind": "text"
+    },
+    {
+     "key": "increases",
+     "label": "increases",
+     "kind": "text"
+    },
+    {
+     "key": "decreases",
+     "label": "decreases",
+     "kind": "text"
+    },
+    {
+     "key": "closing",
+     "label": "closing",
+     "kind": "text"
+    },
+    {
+     "key": "calculated_closing",
+     "label": "calculated closing",
+     "kind": "text"
+    },
+    {
+     "key": "difference",
+     "label": "difference",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "label": "Selected stock value",
+     "unit": "INR",
+     "opening": 0.0,
+     "opening_introduced": 35700.0,
+     "increases": 7815450.76,
+     "decreases": 25622.43,
+     "closing": 7825528.33,
+     "calculated_closing": 7825528.33,
+     "difference": 0.0,
+     "status": "Matched"
+    },
+    {
+     "label": "TEST P10 Cement · TEST P14 Archive Site",
+     "unit": "bag",
+     "opening": "0 bag",
+     "opening_introduced": "0 bag",
+     "increases": "239 bag",
+     "decreases": "0 bag",
+     "closing": "239 bag",
+     "calculated_closing": "239 bag",
+     "difference": "0 bag",
+     "status": "Matched"
+    },
+    {
+     "label": "TEST P10 Cement · TEST P14 Archive Site",
+     "unit": "INR",
+     "opening": 0.0,
+     "opening_introduced": 0.0,
+     "increases": 5900.0,
+     "decreases": -0.0,
+     "closing": 5900.0,
+     "calculated_closing": 5900.0,
+     "difference": 0.0,
+     "status": "Matched"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "reconciliation",
+   "page": {
+    "table": "reconciliation",
+    "offset": 0,
+    "limit": 3,
+    "total": 257,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

@@ -1,0 +1,97 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/pc.site-wise (baaki bina filter), test company ST7301",
+ "request": {},
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "pc.site-wise",
+  "name": "Site-wise PC",
+  "group": "pc",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "Sab sites"
+   },
+   {
+    "key": "officer",
+    "label": "Govt officer",
+    "value": null,
+    "text": "Sab officers"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "01 Apr 2026 to 18 Dec 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company",
+  "Site",
+  "Officer",
+  "Entry"
+ ],
+ "key": "pc.site-wise",
+ "title": "Site-wise PC",
+ "tagline": "Site kholiye → us site ke officers → unki entries.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "PC total",
+     "value": 0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Cash",
+     "value": 0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Cash nahi",
+     "value": 0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Entries",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Is period me koi PC entry nahi."
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

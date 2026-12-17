@@ -1,0 +1,332 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/quick.people.transactions?party_types=supplier&limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "party_types": "supplier",
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "quick.people.transactions",
+  "name": "Party Transactions",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [
+   "party_types",
+   "parties"
+  ],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "party_types",
+    "label": "Party Type",
+    "value": [
+     "supplier"
+    ],
+    "text": "Supplier"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "Latest recorded",
+   "text": "All recorded history → Latest recorded"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.people.transactions",
+ "title": "Party Transactions",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → Latest recorded"
+  },
+  {
+   "type": "note",
+   "text": "Each row is the party's own ledger row (same as Ledgers screen). Positive balance = company owes the party; negative = party owes the company. Openings carry their own dates."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "opening balance",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total debit",
+     "value": 13829292.09,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "total credit",
+     "value": 11068999.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "closing balance",
+     "value": 2760293.09,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "party count",
+     "value": 87,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "transaction count",
+     "value": 1343,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Parties (87)",
+   "columns": [
+    {
+     "key": "label",
+     "label": "label",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "party",
+     "kind": "text"
+    },
+    {
+     "key": "party_type",
+     "label": "party type",
+     "kind": "text"
+    },
+    {
+     "key": "opening_balance",
+     "label": "opening balance",
+     "kind": "money2"
+    },
+    {
+     "key": "total_debit",
+     "label": "total debit",
+     "kind": "money2"
+    },
+    {
+     "key": "total_credit",
+     "label": "total credit",
+     "kind": "money2"
+    },
+    {
+     "key": "closing_balance",
+     "label": "closing balance",
+     "kind": "money2"
+    },
+    {
+     "key": "transaction_count",
+     "label": "transaction count",
+     "kind": "count"
+    }
+   ],
+   "rows": [
+    {
+     "label": "Ramesh Supplier p2s10306 · supplier",
+     "party": "Ramesh Supplier p2s10306",
+     "party_type": "Supplier",
+     "opening_balance": 0.0,
+     "total_debit": 82.0,
+     "total_credit": 274.0,
+     "closing_balance": -192.0,
+     "transaction_count": 16
+    },
+    {
+     "label": "S1 Supplier · supplier",
+     "party": "S1 Supplier",
+     "party_type": "Supplier",
+     "opening_balance": 0.0,
+     "total_debit": 33799.62,
+     "total_credit": 500.0,
+     "closing_balance": 33299.62,
+     "transaction_count": 42
+    },
+    {
+     "label": "S1 Supplier 230741 · supplier",
+     "party": "S1 Supplier 230741",
+     "party_type": "Supplier",
+     "opening_balance": 0.0,
+     "total_debit": 5198.0,
+     "total_credit": 814.0,
+     "closing_balance": 4384.0,
+     "transaction_count": 75
+    }
+   ],
+   "total": {
+    "opening_balance": 0.0,
+    "total_debit": 13829292.09,
+    "total_credit": 11068999.0,
+    "closing_balance": 2760293.09,
+    "label": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "parties",
+   "page": {
+    "table": "parties",
+    "offset": 0,
+    "limit": 3,
+    "total": 87,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Transactions (1343)",
+   "columns": [
+    {
+     "key": "label",
+     "label": "label",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "party",
+     "kind": "text"
+    },
+    {
+     "key": "date",
+     "label": "date",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "type",
+     "kind": "text"
+    },
+    {
+     "key": "party_type",
+     "label": "party type",
+     "kind": "text"
+    },
+    {
+     "key": "site_name",
+     "label": "site name",
+     "kind": "text"
+    },
+    {
+     "key": "ref_no",
+     "label": "ref no",
+     "kind": "text"
+    },
+    {
+     "key": "debit",
+     "label": "debit",
+     "kind": "money2"
+    },
+    {
+     "key": "credit",
+     "label": "credit",
+     "kind": "money2"
+    },
+    {
+     "key": "party_balance",
+     "label": "party balance",
+     "kind": "money2"
+    },
+    {
+     "key": "source_type",
+     "label": "source type",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "label": "TEST P10 TDS Supplier · Challan, bill abhi nahi bana (baaki mein)",
+     "party": "TEST P10 TDS Supplier",
+     "date": "2026-07-21",
+     "type": "Challan unbilled",
+     "party_type": "Supplier",
+     "site_name": "TEST P14 Archive Site",
+     "ref_no": "CH00118/2026-27",
+     "debit": 100.0,
+     "credit": 0,
+     "party_balance": 100.0,
+     "source_type": "Challan"
+    },
+    {
+     "label": "TEST P10 TDS Supplier · Challan, bill abhi nahi bana (baaki mein)",
+     "party": "TEST P10 TDS Supplier",
+     "date": "2026-07-21",
+     "type": "Challan unbilled",
+     "party_type": "Supplier",
+     "site_name": "TEST P14 Archive Site",
+     "ref_no": "CH00121/2026-27",
+     "debit": 100.0,
+     "credit": 0,
+     "party_balance": 200.0,
+     "source_type": "Challan"
+    },
+    {
+     "label": "TEST P10 TDS Supplier · Challan, bill abhi nahi bana (baaki mein)",
+     "party": "TEST P10 TDS Supplier",
+     "date": "2026-07-21",
+     "type": "Challan unbilled",
+     "party_type": "Supplier",
+     "site_name": "TEST P14 Archive Site",
+     "ref_no": "CH00124/2026-27",
+     "debit": 100.0,
+     "credit": 0,
+     "party_balance": 300.0,
+     "source_type": "Challan"
+    }
+   ],
+   "total": {
+    "debit": 13829292.09,
+    "credit": 11068999.0,
+    "party_balance": -152875956.8,
+    "label": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "transactions",
+   "page": {
+    "table": "transactions",
+    "offset": 0,
+    "limit": 3,
+    "total": 1343,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

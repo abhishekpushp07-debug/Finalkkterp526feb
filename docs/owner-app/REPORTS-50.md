@@ -1,6 +1,6 @@
-# REPORTS-50 — phone ki reports: pehli 50 + Naye 25 (aur baaki ka record)
+# REPORTS-50 — phone ki reports: pehli 50 + Naye 25 + Aur kaam 30 (aur baaki ka record)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.2.0 · 16 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.0 · 18 Dec 2026.
 
 Owner 14 Dec 2026: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge." Har report ke doosre roop `dikhao` me
 (ginti me nahi). Check everything abhi sirf pehli 50 aur unke roop.
@@ -93,28 +93,57 @@ Owner 16 Dec 2026: 25 nayi reports, Home ke apne khaane **"Naye reports"** me (`
 | 74 | Payment Status | `salary.payment-status` | Naye reports · Salary | `register.salary-payments` (Salary Payments Register) |
 | 75 | Site-wise Salary Cost | `salary.site-cost-summary` | Naye reports · Salary | — |
 
-## Baad me (106 reports, pipeline bani hai, phone ko abhi nahi bheji)
+## Aur kaam ki reports (5.5, 30 reports)
+
+Owner 17 Dec 2026 (App Agent ki pasand, "Baad me" se): `naye` ke groups me, har group par `box: "Aur kaam ki reports"`; `groups` (All reports) me bhi.
+
+| # | Report | id | Kahan | दिखाओ (doosre roop) |
+|---:|---|---|---|---|
+| 76 | Party Transactions | `quick.people.transactions` | Aur kaam ki reports · Party aur paisa | — |
+| 77 | Roznamcha Register | `register.roznamcha` | Aur kaam ki reports · Party aur paisa | — |
+| 78 | Category Kharch Report | `category-kharch` | Aur kaam ki reports · Party aur paisa | — |
+| 79 | Other Expenses (Total Expense) | `register.other-expenses` | Aur kaam ki reports · Party aur paisa | — |
+| 80 | P2 Deals Register | `register.p2-deals` | Aur kaam ki reports · Party aur paisa | — |
+| 81 | FD & BG Register | `register.fd-bg` | Aur kaam ki reports · Party aur paisa | — |
+| 82 | Staff Salary Ledger | `salary.staff-ledger-summary` | Aur kaam ki reports · Staff aur salary | — |
+| 83 | Staff Salary & Advance | `quick.people.staff-advance` | Aur kaam ki reports · Staff aur salary | — |
+| 84 | Site-wise CTC | `salary.ctc-site-wise` | Aur kaam ki reports · Staff aur salary | `salary.ctc-month-wise` (Month-wise CTC), `salary.ctc-period-wise` (Period-wise CTC) |
+| 85 | Site-wise PC | `pc.site-wise` | Aur kaam ki reports · Staff aur salary | `pc.officer-wise` (Officer-wise PC), `pc.summary` (PC Summary) |
+| 86 | Site Unchecked Control | `quick.sites.unchecked-control` | Aur kaam ki reports · Site aur Checking | — |
+| 87 | Site Material Summary | `quick.sites.material-summary` | Aur kaam ki reports · Site aur Checking | — |
+| 88 | Checking Status | `full.operations.checking-status` | Aur kaam ki reports · Site aur Checking | — |
+| 89 | Audit Trail | `audit-trail` | Aur kaam ki reports · Site aur Checking | `full.operations.audit-trail` (Audit Trail) |
+| 90 | User Activity | `full.operations.user-activity` | Aur kaam ki reports · Site aur Checking | — |
+| 91 | Supplier Item Spend | `quick.suppliers.item-spend` | Aur kaam ki reports · Supplier aur rate | — |
+| 92 | Rate Comparison | `full.parties.rate-comparison` | Aur kaam ki reports · Supplier aur rate | — |
+| 93 | Rate Intelligence | `market-rates` | Aur kaam ki reports · Supplier aur rate | — |
+| 94 | Credit Analysis | `full.parties.credit-analysis` | Aur kaam ki reports · Supplier aur rate | — |
+| 95 | Subcontractor Analysis | `full.parties.subcontractor-analysis` | Aur kaam ki reports · Supplier aur rate | — |
+| 96 | Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | Aur kaam ki reports · Supplier aur rate | — |
+| 97 | Inventory Transactions Register | `register.inventory-transactions` | Aur kaam ki reports · Stock | — |
+| 98 | Stock Movement | `inventory.movement` | Aur kaam ki reports · Stock | `full.inventory.movement-summary` (Stock Movement) |
+| 99 | Site-wise Distribution | `inventory.by-site` | Aur kaam ki reports · Stock | — |
+| 100 | Rate History | `inventory.rate-history` | Aur kaam ki reports · Stock | — |
+| 101 | Consumption Analysis | `inventory.consumption` | Aur kaam ki reports · Stock | `full.inventory.consumption-analysis` (Consumption Analysis) |
+| 102 | Dead Stock | `inventory.dead-stock` | Aur kaam ki reports · Stock | `full.inventory.dead-stock` (Dead Stock) |
+| 103 | Delayed Receipts | `transfer.delayed-receipts` | Aur kaam ki reports · Stock | — |
+| 104 | Progress Tracking | `full.projects.progress-tracking` | Aur kaam ki reports · Kaam ki pragati | — |
+| 105 | Daily Progress | `full.projects.daily-progress` | Aur kaam ki reports · Kaam ki pragati | — |
+
+## Baad me (68 reports, pipeline bani hai, phone ko abhi nahi bheji)
 
 In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app inhe na dikhaye. Owner ke kehne par yahin se agla batch.
 
 | Report | id | group |
 |---|---|---|
-| Site-wise PC | `pc.site-wise` | pc |
-| Officer-wise PC | `pc.officer-wise` | pc |
-| PC Summary | `pc.summary` | pc |
 | Employee Tracking · Roz ki report | `employee-tracking` | employee-tracking |
 | Employee Tracking · Sab employees | `employee-tracking.team` | employee-tracking |
 | Employee Tracking · Monday report | `employee-tracking.weekly` | employee-tracking |
 | Employee Tracking · Mera samay | `employee-tracking.me` | employee-tracking |
 | Employee Tracking · Mahine ka score | `employee-tracking.score` | employee-tracking |
 | Global history | `global-history` | global-history |
-| Stock Movement | `inventory.movement` | inventory-reports |
 | Item-wise Summary | `inventory.by-item` | inventory-reports |
-| Site-wise Distribution | `inventory.by-site` | inventory-reports |
-| Rate History | `inventory.rate-history` | inventory-reports |
 | Supplier Purchase | `inventory.supplier-purchase` | inventory-reports |
-| Consumption Analysis | `inventory.consumption` | inventory-reports |
-| Dead Stock | `inventory.dead-stock` | inventory-reports |
 | Transfer Summary | `inventory.transfers` | inventory-reports |
 | Transfer Summary | `transfer.summary` | site-transfer-reports |
 | By Source Site | `transfer.by-source` | site-transfer-reports |
@@ -123,7 +152,6 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Transfer Register | `transfer.register` | site-transfer-reports |
 | Value Impact | `transfer.value-impact` | site-transfer-reports |
 | Warehouse Movement | `transfer.warehouse-movement` | site-transfer-reports |
-| Delayed Receipts | `transfer.delayed-receipts` | site-transfer-reports |
 | Exceptions | `transfer.exceptions` | site-transfer-reports |
 | Financial Summary Dashboard | `full.financial.summary` | full-reports |
 | Expenses Analysis | `full.financial.expenses-analysis` | full-reports |
@@ -131,55 +159,34 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Outstanding Payables | `full.financial.outstanding-payables` | full-reports |
 | Outstanding Receivables | `full.financial.outstanding-receivables` | full-reports |
 | Stock Summary | `full.inventory.stock-summary` | full-reports |
-| Stock Movement | `full.inventory.movement-summary` | full-reports |
 | GRN Register | `full.inventory.grn-register` | full-reports |
-| Consumption Analysis | `full.inventory.consumption-analysis` | full-reports |
 | Transfer Register | `full.inventory.transfer-register` | full-reports |
 | Reorder Analysis | `full.inventory.reorder-analysis` | full-reports |
 | ABC Analysis | `full.inventory.abc-analysis` | full-reports |
-| Dead Stock | `full.inventory.dead-stock` | full-reports |
 | Rate Variance | `full.inventory.rate-variance` | full-reports |
 | Supplier-wise Purchase | `full.inventory.supplier-wise-purchase` | full-reports |
 | Site-wise Stock | `full.inventory.site-wise-stock` | full-reports |
 | Expiry Tracking | `full.inventory.expiry-tracking` | full-reports |
-| Progress Tracking | `full.projects.progress-tracking` | full-reports |
 | Resource Utilization | `full.projects.resource-utilization` | full-reports |
 | Labour Analysis | `full.projects.labour-analysis` | full-reports |
 | Equipment Utilization | `full.projects.equipment-utilization` | full-reports |
 | Subcontractor Performance | `full.projects.subcontractor-performance` | full-reports |
-| Daily Progress | `full.projects.daily-progress` | full-reports |
 | Weekly Summary | `full.projects.weekly-summary` | full-reports |
 | Monthly Review | `full.projects.monthly-review` | full-reports |
 | Party Ledger | `full.parties.ledger.party` | full-reports |
-| Subcontractor Analysis | `full.parties.subcontractor-analysis` | full-reports |
-| Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | full-reports |
 | Outstanding Summary | `full.parties.outstanding-summary` | full-reports |
-| Credit Analysis | `full.parties.credit-analysis` | full-reports |
 | New Parties | `full.parties.new-parties` | full-reports |
 | Inactive Parties | `full.parties.inactive-parties` | full-reports |
-| Rate Comparison | `full.parties.rate-comparison` | full-reports |
 | Compliance Status | `full.parties.compliance-status` | full-reports |
 | Transaction Summary | `full.parties.transaction-summary` | full-reports |
 | Challan Register | `full.operations.challan-register` | full-reports |
-| Checking Status | `full.operations.checking-status` | full-reports |
-| Audit Trail | `full.operations.audit-trail` | full-reports |
-| User Activity | `full.operations.user-activity` | full-reports |
 | Data Quality | `full.operations.data-quality` | full-reports |
 | Compliance Checklist | `full.operations.compliance-checklist` | full-reports |
 | Operations Summary | `full.operations.summary-dashboard` | full-reports |
 | Salary Register | `salary.salary-register` | salary-reports |
-| Staff Salary Ledger | `salary.staff-ledger-summary` | salary-reports |
 | Components Breakdown | `salary.components-breakdown` | salary-reports |
 | Designation Summary | `salary.designation-summary` | salary-reports |
 | Total Report | `salary.total-report` | salary-reports |
-| Site-wise CTC | `salary.ctc-site-wise` | salary-reports |
-| Month-wise CTC | `salary.ctc-month-wise` | salary-reports |
-| Period-wise CTC | `salary.ctc-period-wise` | salary-reports |
-| Supplier Item Spend | `quick.suppliers.item-spend` | quick-reports |
-| Site Material Summary | `quick.sites.material-summary` | quick-reports |
-| Site Unchecked Control | `quick.sites.unchecked-control` | quick-reports |
-| Party Transactions | `quick.people.transactions` | quick-reports |
-| Staff Salary & Advance | `quick.people.staff-advance` | quick-reports |
 | Lender & Interest | `quick.people.lender-interest` | quick-reports |
 | Stock vs Planned Requirement | `wp.S1-stock-vs-planned` | wp-reports |
 | Stage-wise Material Availability Risk | `wp.S3-availability-risk` | wp-reports |
@@ -193,15 +200,7 @@ In ka pata (`GET /reports/{id}`) chalta rahega, par catalog me nahi aati; app in
 | Stage-wise Stock Summary | `wp.R1-stage-stock-summary` | wp-reports |
 | Stage-wise Material Inflow | `wp.R2-stage-material-inflow` | wp-reports |
 | Stage-wise Consumption vs WP Target | `wp.R3-stage-consumption-vs-target` | wp-reports |
-| Category Kharch Report | `category-kharch` | outstanding |
-| Audit Trail | `audit-trail` | outstanding |
-| Rate Intelligence | `market-rates` | outstanding |
 | Material Rates | `insights.material-rates` | outstanding |
 | Low Stock Alert | `insights.low-stock` | outstanding |
 | Stock Table | `insights.stock-table` | outstanding |
 | Reports Hub | `reports-hub` | outstanding |
-| Other Expenses (Total Expense) | `register.other-expenses` | registers |
-| Roznamcha Register | `register.roznamcha` | registers |
-| P2 Deals Register | `register.p2-deals` | registers |
-| FD & BG Register | `register.fd-bg` | registers |
-| Inventory Transactions Register | `register.inventory-transactions` | registers |

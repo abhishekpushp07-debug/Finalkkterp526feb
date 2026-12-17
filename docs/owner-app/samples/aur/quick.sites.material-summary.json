@@ -1,0 +1,508 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/quick.sites.material-summary?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "quick.sites.material-summary",
+  "name": "Site Material Summary",
+  "group": "quick-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-18",
+   "text": "All recorded history → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "quick.sites.material-summary",
+ "title": "Site Material Summary",
+ "tagline": "",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Per site, item, unit and stage: opening + received (opening stock, purchases, transfers in, returns, increases) − issued (consumption, transfers out, decreases) = closing, for quantity and carrying value. Quantities of different units are never added. Goods in transit belong to no site until received and are listed separately; disputed quantity is the transfer's current recorded state."
+  },
+  {
+   "type": "tiles",
+   "title": "Summary",
+   "items": [
+    {
+     "label": "positions",
+     "value": 128,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "distinct items",
+     "value": 100,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "opening value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "closing site value",
+     "value": 7825528.33,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "in transit value",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "missing history count",
+     "value": 0,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "purchased value",
+     "value": 7788259.42,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "consumed value",
+     "value": 986.09,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Positions (128)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "item",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "site",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "opening_qty",
+     "label": "opening qty",
+     "kind": "text"
+    },
+    {
+     "key": "opening_value",
+     "label": "opening value",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_introduced_qty",
+     "label": "opening introduced qty",
+     "kind": "text"
+    },
+    {
+     "key": "opening_introduced_value",
+     "label": "opening introduced value",
+     "kind": "money2"
+    },
+    {
+     "key": "purchased_qty",
+     "label": "purchased qty",
+     "kind": "text"
+    },
+    {
+     "key": "purchased_value",
+     "label": "purchased value",
+     "kind": "money2"
+    },
+    {
+     "key": "transfer_received_qty",
+     "label": "transfer received qty",
+     "kind": "text"
+    },
+    {
+     "key": "transfer_received_value",
+     "label": "transfer received value",
+     "kind": "money2"
+    },
+    {
+     "key": "transit_returned_qty",
+     "label": "transit returned qty",
+     "kind": "text"
+    },
+    {
+     "key": "transit_returned_value",
+     "label": "transit returned value",
+     "kind": "money2"
+    },
+    {
+     "key": "consumption_returned_qty",
+     "label": "consumption returned qty",
+     "kind": "text"
+    },
+    {
+     "key": "consumption_returned_value",
+     "label": "consumption returned value",
+     "kind": "money2"
+    },
+    {
+     "key": "adjusted_up_qty",
+     "label": "adjusted up qty",
+     "kind": "text"
+    },
+    {
+     "key": "adjusted_up_value",
+     "label": "adjusted up value",
+     "kind": "money2"
+    },
+    {
+     "key": "consumed_qty",
+     "label": "consumed qty",
+     "kind": "text"
+    },
+    {
+     "key": "consumed_value",
+     "label": "consumed value",
+     "kind": "money2"
+    },
+    {
+     "key": "transfer_dispatched_qty",
+     "label": "transfer dispatched qty",
+     "kind": "text"
+    },
+    {
+     "key": "transfer_dispatched_value",
+     "label": "transfer dispatched value",
+     "kind": "money2"
+    },
+    {
+     "key": "adjusted_down_qty",
+     "label": "adjusted down qty",
+     "kind": "text"
+    },
+    {
+     "key": "adjusted_down_value",
+     "label": "adjusted down value",
+     "kind": "money2"
+    },
+    {
+     "key": "returned_to_supplier_qty",
+     "label": "returned to supplier qty",
+     "kind": "text"
+    },
+    {
+     "key": "returned_to_supplier_value",
+     "label": "returned to supplier value",
+     "kind": "money2"
+    },
+    {
+     "key": "closing_qty",
+     "label": "closing qty",
+     "kind": "text"
+    },
+    {
+     "key": "closing_value",
+     "label": "closing value",
+     "kind": "money2"
+    },
+    {
+     "key": "movement_count",
+     "label": "movement count",
+     "kind": "count"
+    }
+   ],
+   "rows": [
+    {
+     "item": "S1 Cement 53 230741",
+     "site": "Lock Test Site",
+     "unit": "bag230741",
+     "opening_qty": "0 bag230741",
+     "opening_value": 0.0,
+     "opening_introduced_qty": "0 bag230741",
+     "opening_introduced_value": 0.0,
+     "purchased_qty": "0 bag230741",
+     "purchased_value": 0.0,
+     "transfer_received_qty": "2 bag230741",
+     "transfer_received_value": 115.42,
+     "transit_returned_qty": "0 bag230741",
+     "transit_returned_value": 0.0,
+     "consumption_returned_qty": "0 bag230741",
+     "consumption_returned_value": 0.0,
+     "adjusted_up_qty": "0 bag230741",
+     "adjusted_up_value": 0.0,
+     "consumed_qty": "0 bag230741",
+     "consumed_value": 0.0,
+     "transfer_dispatched_qty": "0 bag230741",
+     "transfer_dispatched_value": 0.0,
+     "adjusted_down_qty": "0 bag230741",
+     "adjusted_down_value": 0.0,
+     "returned_to_supplier_qty": "0 bag230741",
+     "returned_to_supplier_value": 0.0,
+     "closing_qty": "2 bag230741",
+     "closing_value": 115.42,
+     "movement_count": 1
+    },
+    {
+     "item": "OPC si52611",
+     "site": "S1 Site",
+     "unit": "bag",
+     "opening_qty": "0 bag",
+     "opening_value": 0.0,
+     "opening_introduced_qty": "0 bag",
+     "opening_introduced_value": 0.0,
+     "purchased_qty": "15 bag",
+     "purchased_value": 4550.0,
+     "transfer_received_qty": "0 bag",
+     "transfer_received_value": 0.0,
+     "transit_returned_qty": "0 bag",
+     "transit_returned_value": 0.0,
+     "consumption_returned_qty": "0 bag",
+     "consumption_returned_value": 0.0,
+     "adjusted_up_qty": "0 bag",
+     "adjusted_up_value": 0.0,
+     "consumed_qty": "0 bag",
+     "consumed_value": 0.0,
+     "transfer_dispatched_qty": "0 bag",
+     "transfer_dispatched_value": 0.0,
+     "adjusted_down_qty": "0 bag",
+     "adjusted_down_value": 0.0,
+     "returned_to_supplier_qty": "0 bag",
+     "returned_to_supplier_value": 0.0,
+     "closing_qty": "15 bag",
+     "closing_value": 4550.0,
+     "movement_count": 2
+    },
+    {
+     "item": "OPC si52632",
+     "site": "S1 Site",
+     "unit": "bag",
+     "opening_qty": "0 bag",
+     "opening_value": 0.0,
+     "opening_introduced_qty": "0 bag",
+     "opening_introduced_value": 0.0,
+     "purchased_qty": "15 bag",
+     "purchased_value": 4550.0,
+     "transfer_received_qty": "0 bag",
+     "transfer_received_value": 0.0,
+     "transit_returned_qty": "0 bag",
+     "transit_returned_value": 0.0,
+     "consumption_returned_qty": "0 bag",
+     "consumption_returned_value": 0.0,
+     "adjusted_up_qty": "0 bag",
+     "adjusted_up_value": 0.0,
+     "consumed_qty": "0 bag",
+     "consumed_value": 0.0,
+     "transfer_dispatched_qty": "0 bag",
+     "transfer_dispatched_value": 0.0,
+     "adjusted_down_qty": "0 bag",
+     "adjusted_down_value": 0.0,
+     "returned_to_supplier_qty": "0 bag",
+     "returned_to_supplier_value": 0.0,
+     "closing_qty": "15 bag",
+     "closing_value": 4550.0,
+     "movement_count": 2
+    }
+   ],
+   "total": {
+    "opening_value": 0.0,
+    "opening_introduced_value": 35700.0,
+    "purchased_value": 7788259.42,
+    "transfer_received_value": 17581.46,
+    "transit_returned_value": 6654.88,
+    "consumption_returned_value": 0.0,
+    "adjusted_up_value": 2955.0,
+    "consumed_value": 986.09,
+    "transfer_dispatched_value": 24236.34,
+    "adjusted_down_value": 400.0,
+    "returned_to_supplier_value": 0.0,
+    "closing_value": 7825528.33,
+    "item": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "positions",
+   "page": {
+    "table": "positions",
+    "offset": 0,
+    "limit": 3,
+    "total": 128,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "In Transit (0)",
+   "columns": [],
+   "rows": [],
+   "total": null,
+   "note": "No sources in this scope.",
+   "heat": [],
+   "name": "in_transit",
+   "page": {
+    "table": "in_transit",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Reconciliation (256)",
+   "columns": [
+    {
+     "key": "label",
+     "label": "label",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "kind": "text"
+    },
+    {
+     "key": "opening",
+     "label": "opening",
+     "kind": "text"
+    },
+    {
+     "key": "opening_introduced",
+     "label": "opening introduced",
+     "kind": "text"
+    },
+    {
+     "key": "increases",
+     "label": "increases",
+     "kind": "text"
+    },
+    {
+     "key": "decreases",
+     "label": "decreases",
+     "kind": "text"
+    },
+    {
+     "key": "closing",
+     "label": "closing",
+     "kind": "text"
+    },
+    {
+     "key": "calculated_closing",
+     "label": "calculated closing",
+     "kind": "text"
+    },
+    {
+     "key": "difference",
+     "label": "difference",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "label": "TEST P10 Cement · TEST P14 Archive Site",
+     "unit": "bag",
+     "opening": "0 bag",
+     "opening_introduced": "0 bag",
+     "increases": "239 bag",
+     "decreases": "0 bag",
+     "closing": "239 bag",
+     "calculated_closing": "239 bag",
+     "difference": "0 bag",
+     "status": "Matched"
+    },
+    {
+     "label": "TEST P10 Cement · TEST P14 Archive Site",
+     "unit": "INR",
+     "opening": 0.0,
+     "opening_introduced": 0.0,
+     "increases": 5900.0,
+     "decreases": -0.0,
+     "closing": 5900.0,
+     "calculated_closing": 5900.0,
+     "difference": 0.0,
+     "status": "Matched"
+    },
+    {
+     "label": "TEST P10 Cement · TEST P14 Screen Site",
+     "unit": "bag",
+     "opening": "0 bag",
+     "opening_introduced": "0 bag",
+     "increases": "1 bag",
+     "decreases": "0 bag",
+     "closing": "1 bag",
+     "calculated_closing": "1 bag",
+     "difference": "0 bag",
+     "status": "Matched"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "reconciliation",
+   "page": {
+    "table": "reconciliation",
+    "offset": 0,
+    "limit": 3,
+    "total": 256,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

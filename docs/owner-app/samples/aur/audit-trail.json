@@ -1,0 +1,414 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/audit-trail?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "audit-trail",
+  "name": "Audit Trail",
+  "group": "outstanding",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": null,
+  "choices": {
+   "entity_type": [
+    {
+     "id": "account_close",
+     "name": "Account close"
+    },
+    {
+     "id": "agreements",
+     "name": "Agreements"
+    },
+    {
+     "id": "audit_book",
+     "name": "Audit book"
+    },
+    {
+     "id": "auth",
+     "name": "Auth"
+    },
+    {
+     "id": "bank_account",
+     "name": "Bank account"
+    },
+    {
+     "id": "bg",
+     "name": "Bg"
+    },
+    {
+     "id": "bg_charge",
+     "name": "Bg charge"
+    },
+    {
+     "id": "bg_purpose",
+     "name": "Bg purpose"
+    },
+    {
+     "id": "bill",
+     "name": "Bill"
+    },
+    {
+     "id": "bill_invoice_group",
+     "name": "Bill invoice group"
+    },
+    {
+     "id": "bill_withholding_remittances",
+     "name": "Bill withholding remittances"
+    },
+    {
+     "id": "ca_share",
+     "name": "Ca share"
+    },
+    {
+     "id": "challan",
+     "name": "Challan"
+    },
+    {
+     "id": "client_companies",
+     "name": "Client companies"
+    },
+    {
+     "id": "client_portal",
+     "name": "Client portal"
+    },
+    {
+     "id": "company",
+     "name": "Company"
+    },
+    {
+     "id": "company_logo",
+     "name": "Company logo"
+    },
+    {
+     "id": "consumption",
+     "name": "Consumption"
+    },
+    {
+     "id": "equipment",
+     "name": "Equipment"
+    },
+    {
+     "id": "fd",
+     "name": "Fd"
+    },
+    {
+     "id": "govt_receipt",
+     "name": "Govt receipt"
+    },
+    {
+     "id": "hsn_code",
+     "name": "Hsn code"
+    },
+    {
+     "id": "inventory_grn",
+     "name": "Inventory grn"
+    },
+    {
+     "id": "item",
+     "name": "Item"
+    },
+    {
+     "id": "item_category",
+     "name": "Item category"
+    },
+    {
+     "id": "item_unit_mappings",
+     "name": "Item unit mappings"
+    },
+    {
+     "id": "kiraya_register",
+     "name": "Kiraya register"
+    },
+    {
+     "id": "labour_category",
+     "name": "Labour category"
+    },
+    {
+     "id": "labour_deal",
+     "name": "Labour deal"
+    },
+    {
+     "id": "labour_register",
+     "name": "Labour register"
+    },
+    {
+     "id": "loan",
+     "name": "Loan"
+    },
+    {
+     "id": "opening_balance",
+     "name": "Opening balance"
+    },
+    {
+     "id": "other_income",
+     "name": "Other income"
+    },
+    {
+     "id": "owner_app_link",
+     "name": "Owner app link"
+    },
+    {
+     "id": "p2_deal",
+     "name": "P2 deal"
+    },
+    {
+     "id": "p2_receipt",
+     "name": "P2 receipt"
+    },
+    {
+     "id": "party",
+     "name": "Party"
+    },
+    {
+     "id": "party_types",
+     "name": "Party types"
+    },
+    {
+     "id": "payment",
+     "name": "Payment"
+    },
+    {
+     "id": "pc_officer",
+     "name": "Pc officer"
+    },
+    {
+     "id": "pc_report",
+     "name": "Pc report"
+    },
+    {
+     "id": "project",
+     "name": "Project"
+    },
+    {
+     "id": "roznamcha_adjustment",
+     "name": "Roznamcha adjustment"
+    },
+    {
+     "id": "roznamcha_cash_payment",
+     "name": "Roznamcha cash payment"
+    },
+    {
+     "id": "roznamcha_entry",
+     "name": "Roznamcha entry"
+    },
+    {
+     "id": "roznamcha_expense",
+     "name": "Roznamcha expense"
+    },
+    {
+     "id": "roznamcha_transfer",
+     "name": "Roznamcha transfer"
+    },
+    {
+     "id": "roznamcha_wallet",
+     "name": "Roznamcha wallet"
+    },
+    {
+     "id": "salary_bank_file",
+     "name": "Salary bank file"
+    },
+    {
+     "id": "salary_export",
+     "name": "Salary export"
+    },
+    {
+     "id": "salary_haazri",
+     "name": "Salary haazri"
+    },
+    {
+     "id": "salary_payment",
+     "name": "Salary payment"
+    },
+    {
+     "id": "salary_slip",
+     "name": "Salary slip"
+    },
+    {
+     "id": "salary_staff",
+     "name": "Salary staff"
+    },
+    {
+     "id": "salary_tds_deposit",
+     "name": "Salary tds deposit"
+    },
+    {
+     "id": "sc_deal",
+     "name": "Sc deal"
+    },
+    {
+     "id": "service_rate",
+     "name": "Service rate"
+    },
+    {
+     "id": "site",
+     "name": "Site"
+    },
+    {
+     "id": "site_haazri_contact",
+     "name": "Site haazri contact"
+    },
+    {
+     "id": "site_transfer",
+     "name": "Site transfer"
+    },
+    {
+     "id": "site_work",
+     "name": "Site work"
+    },
+    {
+     "id": "staff_advance",
+     "name": "Staff advance"
+    },
+    {
+     "id": "stock_adjustment",
+     "name": "Stock adjustment"
+    },
+    {
+     "id": "stock_count",
+     "name": "Stock count"
+    },
+    {
+     "id": "stock_entry",
+     "name": "Stock entry"
+    },
+    {
+     "id": "subcontract",
+     "name": "Subcontract"
+    },
+    {
+     "id": "tax_office",
+     "name": "Tax office"
+    },
+    {
+     "id": "tax_office_year",
+     "name": "Tax office year"
+    },
+    {
+     "id": "trip_register",
+     "name": "Trip register"
+    },
+    {
+     "id": "unit",
+     "name": "Unit"
+    },
+    {
+     "id": "user_pin",
+     "name": "User pin"
+    },
+    {
+     "id": "vehicle",
+     "name": "Vehicle"
+    }
+   ]
+  }
+ },
+ "levels": [
+  "Line"
+ ],
+ "key": "audit-trail",
+ "title": "Audit Trail",
+ "tagline": "Har badlav ki line: kisne, kab, kya, kis module me; phone se hua to 'App se'.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Lines",
+     "value": 51821,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Audit Trail (51821)",
+   "columns": [
+    {
+     "key": "created_at",
+     "label": "Kab",
+     "kind": "date"
+    },
+    {
+     "key": "user_name",
+     "label": "Kisne",
+     "kind": "text"
+    },
+    {
+     "key": "action",
+     "label": "Kya",
+     "kind": "text"
+    },
+    {
+     "key": "module_name",
+     "label": "Module",
+     "kind": "text"
+    },
+    {
+     "key": "record",
+     "label": "Record",
+     "kind": "text"
+    },
+    {
+     "key": "where",
+     "label": "Kahan se",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "created_at": "2026-12-17T18:56:51.058357+00:00",
+     "user_name": "Step1 Owner",
+     "action": "login",
+     "module_name": null,
+     "record": "",
+     "where": "Website"
+    },
+    {
+     "created_at": "2026-12-17T18:53:53.016937+00:00",
+     "user_name": "Step1 Owner",
+     "action": "login",
+     "module_name": null,
+     "record": "",
+     "where": "Website"
+    },
+    {
+     "created_at": "2026-12-17T18:53:06.152457+00:00",
+     "user_name": "S1 Site Supervisor",
+     "action": "login",
+     "module_name": null,
+     "record": "",
+     "where": "Website"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "logs",
+   "page": {
+    "offset": 0,
+    "limit": 3,
+    "total": 51821,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

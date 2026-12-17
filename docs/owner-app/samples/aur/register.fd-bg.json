@@ -1,0 +1,604 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/register.fd-bg?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "register.fd-bg",
+  "name": "FD & BG Register",
+  "group": "registers",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-12-18",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company (tiles)",
+  "Entry"
+ ],
+ "key": "register.fd-bg",
+ "title": "FD & BG Register",
+ "tagline": "Website ki Detailed Reports → FD / BG.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-04-01 → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Funded assets and guarantee exposure remain separate, never added as one financial balance."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "FD principal (funded)",
+     "value": 1320150.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Active BG exposure",
+     "value": 206910.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD under lien",
+     "value": 210700.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD free",
+     "value": 1109750.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD funded",
+     "value": 1323550.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD released",
+     "value": 4600.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD cash back",
+     "value": 4662.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD interest",
+     "value": 62.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD loss",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "BG charges",
+     "value": 14488.6,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "GST on BG charges",
+     "value": 2208.6,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "FD needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "BG needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Fixed deposits (128)",
+   "columns": [
+    {
+     "key": "fd_no",
+     "label": "FD no.",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "bank",
+     "label": "Bank",
+     "kind": "text"
+    },
+    {
+     "key": "start_date",
+     "label": "Start",
+     "kind": "text"
+    },
+    {
+     "key": "maturity_date",
+     "label": "Maturity",
+     "kind": "text"
+    },
+    {
+     "key": "days_to_maturity",
+     "label": "Days left",
+     "kind": "count"
+    },
+    {
+     "key": "funding_basis",
+     "label": "Basis",
+     "kind": "text"
+    },
+    {
+     "key": "recorded_principal",
+     "label": "Principal",
+     "kind": "money2"
+    },
+    {
+     "key": "opening_funded_principal",
+     "label": "Opening",
+     "kind": "money2"
+    },
+    {
+     "key": "period_funding",
+     "label": "Funded",
+     "kind": "money2"
+    },
+    {
+     "key": "period_principal_released",
+     "label": "Released",
+     "kind": "money2"
+    },
+    {
+     "key": "funded_principal_remaining",
+     "label": "Remaining",
+     "kind": "money2"
+    },
+    {
+     "key": "held_lien",
+     "label": "Under lien",
+     "kind": "money2"
+    },
+    {
+     "key": "withdrawable_principal",
+     "label": "Free",
+     "kind": "money2"
+    },
+    {
+     "key": "period_cash_received",
+     "label": "Cash back",
+     "kind": "money2"
+    },
+    {
+     "key": "period_interest_received",
+     "label": "Interest",
+     "kind": "money2"
+    },
+    {
+     "key": "period_principal_loss",
+     "label": "Loss",
+     "kind": "money2"
+    },
+    {
+     "key": "status_as_of",
+     "label": "Status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "fd_no": "S4T19358-FD",
+     "site": "S1 Site",
+     "bank": "S4T19358 Bank",
+     "start_date": "2026-11-21",
+     "maturity_date": "2027-11-21",
+     "days_to_maturity": 338,
+     "funding_basis": "Funded",
+     "recorded_principal": 100000.0,
+     "opening_funded_principal": 0,
+     "period_funding": 100000.0,
+     "period_principal_released": 0.0,
+     "funded_principal_remaining": 100000.0,
+     "held_lien": 0.0,
+     "withdrawable_principal": 100000.0,
+     "period_cash_received": 0.0,
+     "period_interest_received": 0.0,
+     "period_principal_loss": 0.0,
+     "status_as_of": "OPEN"
+    },
+    {
+     "fd_no": "S4T19478-FD",
+     "site": "S1 Site",
+     "bank": "S4T19358 Bank",
+     "start_date": "2026-11-21",
+     "maturity_date": "2027-11-21",
+     "days_to_maturity": 338,
+     "funding_basis": "Funded",
+     "recorded_principal": 100000.0,
+     "opening_funded_principal": 0,
+     "period_funding": 100000.0,
+     "period_principal_released": 0.0,
+     "funded_principal_remaining": 100000.0,
+     "held_lien": 0.0,
+     "withdrawable_principal": 100000.0,
+     "period_cash_received": 0.0,
+     "period_interest_received": 0.0,
+     "period_principal_loss": 0.0,
+     "status_as_of": "OPEN"
+    },
+    {
+     "fd_no": "S4T47004-FD",
+     "site": "S1 Site",
+     "bank": "S4T19358 Bank",
+     "start_date": "2026-11-22",
+     "maturity_date": "2027-11-22",
+     "days_to_maturity": 339,
+     "funding_basis": "Funded",
+     "recorded_principal": 100000.0,
+     "opening_funded_principal": 0,
+     "period_funding": 100000.0,
+     "period_principal_released": 0.0,
+     "funded_principal_remaining": 100000.0,
+     "held_lien": 50000.0,
+     "withdrawable_principal": 50000.0,
+     "period_cash_received": 0.0,
+     "period_interest_received": 0.0,
+     "period_principal_loss": 0.0,
+     "status_as_of": "OPEN"
+    }
+   ],
+   "total": {
+    "recorded_principal": 1534050.0,
+    "opening_funded_principal": 0.0,
+    "period_funding": 1323550.0,
+    "period_principal_released": 4600.0,
+    "funded_principal_remaining": 1320150.0,
+    "held_lien": 210700.0,
+    "withdrawable_principal": 1109750.0,
+    "period_cash_received": 4662.0,
+    "period_interest_received": 62.0,
+    "period_principal_loss": 0.0,
+    "fd_no": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "fd_positions",
+   "page": {
+    "table": "fd_positions",
+    "offset": 0,
+    "limit": 3,
+    "total": 128,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Bank guarantees (90)",
+   "columns": [
+    {
+     "key": "bg_no",
+     "label": "BG no.",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "issue_date",
+     "label": "Issued",
+     "kind": "text"
+    },
+    {
+     "key": "expiry_date",
+     "label": "Expiry",
+     "kind": "text"
+    },
+    {
+     "key": "recorded_amount",
+     "label": "BG amount",
+     "kind": "money2"
+    },
+    {
+     "key": "active_exposure",
+     "label": "Active exposure",
+     "kind": "money2"
+    },
+    {
+     "key": "held_lien",
+     "label": "FD lien",
+     "kind": "money2"
+    },
+    {
+     "key": "status_as_of",
+     "label": "Status",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "bg_no": "S4T19358-BG",
+     "site": "S1 Site",
+     "issue_date": "2026-11-21",
+     "expiry_date": "2027-05-20",
+     "recorded_amount": 50000.0,
+     "active_exposure": 0,
+     "held_lien": 0,
+     "status_as_of": "CLOSED"
+    },
+    {
+     "bg_no": "S4T19478-BG",
+     "site": "S1 Site",
+     "issue_date": "2026-11-21",
+     "expiry_date": "2027-05-20",
+     "recorded_amount": 50000.0,
+     "active_exposure": 0,
+     "held_lien": 0,
+     "status_as_of": "CLOSED"
+    },
+    {
+     "bg_no": "S4T19478-BG2",
+     "site": "S1 Site",
+     "issue_date": "2026-11-21",
+     "expiry_date": "2027-05-20",
+     "recorded_amount": 20000.0,
+     "active_exposure": 0,
+     "held_lien": 0,
+     "status_as_of": "CLOSED"
+    }
+   ],
+   "total": {
+    "recorded_amount": 825610.0,
+    "active_exposure": 206910.0,
+    "held_lien": 210700.0,
+    "bg_no": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "bg_positions",
+   "page": {
+    "table": "bg_positions",
+    "offset": 0,
+    "limit": 3,
+    "total": 90,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "FD releases / closures in the period (minus rows = reversals) (26)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "fd_no",
+     "label": "FD no.",
+     "kind": "text"
+    },
+    {
+     "key": "principal_released",
+     "label": "Principal released",
+     "kind": "money2"
+    },
+    {
+     "key": "interest",
+     "label": "Interest",
+     "kind": "money2"
+    },
+    {
+     "key": "principal_loss",
+     "label": "Loss",
+     "kind": "money2"
+    },
+    {
+     "key": "cash_received",
+     "label": "Cash received",
+     "kind": "money2"
+    },
+    {
+     "key": "entry",
+     "label": "Entry",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-12-05",
+     "fd_no": "T2T28C48K",
+     "principal_released": 100.0,
+     "interest": 2.0,
+     "principal_loss": 0,
+     "cash_received": 102.0,
+     "entry": "Release"
+    },
+    {
+     "date": "2026-12-05",
+     "fd_no": "T2T28C48K",
+     "principal_released": 100.0,
+     "interest": 2.0,
+     "principal_loss": 0,
+     "cash_received": 102.0,
+     "entry": "Release"
+    },
+    {
+     "date": "2026-12-05",
+     "fd_no": "T2T28C48K",
+     "principal_released": 300.0,
+     "interest": 6.0,
+     "principal_loss": 0,
+     "cash_received": 306.0,
+     "entry": "Release"
+    }
+   ],
+   "total": {
+    "principal_released": 4600.0,
+    "interest": 62.0,
+    "principal_loss": 0.0,
+    "cash_received": 4662.0,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "period_cash_movements",
+   "page": {
+    "table": "period_cash_movements",
+    "offset": 0,
+    "limit": 3,
+    "total": 26,
+    "more": true,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "BG charges in the period (20)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "bg_no",
+     "label": "BG no.",
+     "kind": "text"
+    },
+    {
+     "key": "type",
+     "label": "Charge",
+     "kind": "text"
+    },
+    {
+     "key": "charge_amount",
+     "label": "Amount",
+     "kind": "money2"
+    },
+    {
+     "key": "gst_amount",
+     "label": "GST",
+     "kind": "money2"
+    },
+    {
+     "key": "total_amount",
+     "label": "Total",
+     "kind": "money2"
+    }
+   ],
+   "rows": [
+    {
+     "date": "2026-11-21",
+     "bg_no": "S4T19358-BG",
+     "type": "COMMISSION",
+     "charge_amount": 1000.0,
+     "gst_amount": 180.0,
+     "total_amount": 1180.0
+    },
+    {
+     "date": "2026-11-21",
+     "bg_no": "S4T19478-BG",
+     "type": "COMMISSION",
+     "charge_amount": 1000.0,
+     "gst_amount": 180.0,
+     "total_amount": 1180.0
+    },
+    {
+     "date": "2026-11-22",
+     "bg_no": "S4T47004-BG",
+     "type": "COMMISSION",
+     "charge_amount": 1000.0,
+     "gst_amount": 180.0,
+     "total_amount": 1180.0
+    }
+   ],
+   "total": {
+    "charge_amount": 12280.0,
+    "gst_amount": 2208.6,
+    "total_amount": 14488.6,
+    "date": "Total"
+   },
+   "note": "",
+   "heat": [],
+   "name": "period_charges",
+   "page": {
+    "table": "period_charges",
+    "offset": 0,
+    "limit": 3,
+    "total": 20,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.5.0",
  "report": {
   "id": "tax-summary",
   "name": "Tax Summary (GST + TDS)",
@@ -29,8 +29,8 @@
   "period": {
    "kind": "range",
    "from": "2026-04-01",
-   "to": "2026-12-17",
-   "text": "01 Apr 2026 to 17 Dec 2026"
+   "to": "2026-12-18",
+   "text": "01 Apr 2026 to 18 Dec 2026"
   },
   "choices": {}
  },

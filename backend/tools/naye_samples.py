@@ -1,4 +1,5 @@
-"""R-BUG-510: one worked answer for each of the Naye 25 reports (5.2), for the App Agent: docs/owner-app/samples/naye/<report>.json.
+"""R-BUG-510: one worked answer for each of the Naye 25 reports (5.2) and the Aur kaam 30 (5.5), for the App Agent:
+docs/owner-app/samples/naye/<report>.json and samples/aur/<report>.json.
 Read only, from the test company ST7301 as its Owner; a paged table is asked with limit=3 (its page stays true), any other keeps 3 rows, and anything that looks like a phone or account
 number is masked (the guide carries no phone / account number). Run: cd /app/backend && python3 tools/naye_samples.py"""
 import json
@@ -15,6 +16,7 @@ from owner_app import first50, registry
 OUT = Path("/app/docs/owner-app/samples/naye")
 API = next(line.split("=", 1)[1].strip() for line in Path("/app/frontend/.env").read_text().splitlines() if line.startswith("REACT_APP_BACKEND_URL"))
 LONG = re.compile(r"\d{9,18}")
+PICK = {"quick.people.transactions": {"party_types": "supplier"}}   # the website asks for a party type or parties first (`either`)
 
 
 def masked(value: object) -> object:
@@ -42,15 +44,19 @@ def trimmed(value: object) -> object:
 
 def main() -> None:
     session = login_session("ST7301", "9111107301")
-    OUT.mkdir(parents=True, exist_ok=True)
     made = {}
-    for report_id in first50.NEW_25:
-        reply = session.get(f"{API}/api/owner-app/v1/reports/{report_id}", params=(ask := {"limit": 3} if any(f["key"] == "limit" for f in registry.find(report_id)["filters"]) else {}), timeout=120)
-        body = reply.json() if reply.headers.get("content-type", "").startswith("application/json") else {"detail": reply.text[:200]}
-        sample = {"_note": f"5.4.2: GET /api/owner-app/v1/reports/{report_id}{'?limit=3' if ask else ''} (baaki bina filter), test company ST7301", "request": ask, "status": reply.status_code, **masked(trimmed(body))}
-        (OUT / f"{report_id}.json").write_text(json.dumps(sample, ensure_ascii=False, indent=1) + "\n")
-        made[report_id] = reply.status_code
-    print(len(made), made)
+    for ids, out, version in ((first50.NEW_25, OUT, "5.4.2"), (first50.NEW_30, OUT.parent / "aur", "5.5.0")):   # 5.5: the Aur kaam 30 in samples/aur
+        out.mkdir(parents=True, exist_ok=True)
+        for report_id in ids:
+            ask = {**PICK.get(report_id, {}), **({"limit": 3} if any(f["key"] == "limit" for f in registry.find(report_id)["filters"]) else {})}
+            reply = session.get(f"{API}/api/owner-app/v1/reports/{report_id}", params=ask, timeout=120)
+            body = reply.json() if reply.headers.get("content-type", "").startswith("application/json") else {"detail": reply.text[:200]}
+            asked = "&".join(f"{k}={v}" for k, v in ask.items())
+            sample = {"_note": f"{version}: GET /api/owner-app/v1/reports/{report_id}{'?' + asked if asked else ''} (baaki bina filter), test company ST7301", "request": ask,
+                      "status": reply.status_code, **masked(trimmed(body))}
+            (out / f"{report_id}.json").write_text(json.dumps(sample, ensure_ascii=False, indent=1) + "\n")
+            made[report_id] = reply.status_code
+    print(len(made), {k: v for k, v in made.items() if v != 200} or "all 200")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
-"""Guide 5.4.2 front page "Sample answers" (R-BUG-510): one real answer of each of the Naye 25 reports, from the test company,
-read from docs/owner-app/samples/naye/<report>.json (tools/naye_samples.py), so the book shows what the phone really gets."""
+"""Guide front pages "Sample answers" (R-BUG-510): one real answer of each of the Naye 25 (5.4.2) and the Aur kaam 30 (5.5), from the test
+company, read from docs/owner-app/samples/naye|aur/<report>.json (tools/naye_samples.py), so the book shows what the phone really gets."""
 import html
 import json
 import sys
@@ -49,23 +49,34 @@ def block_rows(sample: dict) -> str:
     return "".join(out)
 
 
-def one(n: int, rid: str) -> str:
-    sample = json.loads((SAMPLES / f"{rid}.json").read_text())
-    ask = "?limit=3" if sample.get("request", {}).get("limit") else ""
+def one(n: int, rid: str, folder: Path) -> str:
+    sample = json.loads((folder / f"{rid}.json").read_text())
+    ask = "&".join(f"{k}={v}" for k, v in (sample.get("request") or {}).items())
     sent = ", ".join(f"{w.get('label')}: {w.get('text')}" for w in (sample.get("applied") or {}).get("filters") or [] if isinstance(w, dict)) or "—"
-    return (f"<h3>{n}. {html.escape(registry.REPORTS[rid]['name'])} <code>{rid}</code></h3><p><code>GET /reports/{rid}{ask}</code> · {sample.get('status')}"
+    return (f"<h3>{n}. {html.escape(registry.REPORTS[rid]['name'])} <code>{rid}</code></h3><p><code>GET /reports/{rid}{'?' + html.escape(ask) if ask else ''}</code> · {sample.get('status')}"
             f" · filters: {html.escape(sent)} · entities {len(sample.get('entities') or [])}</p><table>{block_rows(sample)}</table>")
 
 
+INTRO = """<li>Pages wali table <code>limit=3</code> se maangi gayi: <code>page.total</code> asli ginti, <code>page.more</code> = aage aur lines. Baaki table me 3 se zyada lines hon to
+<code>_sample</code> batata hai kitni thi. Phone / account number chhupaye gaye.</li>
+<li>Har report ke <b>saare tiles</b> aur har table ka <b>poora Total</b> (column ke naam se) yahan hai. Loan interest jaisi cursor (<code>after</code>) wali report me tiles aur Total us page ke hain.</li>"""
+
+
 def page() -> str:
-    body = "".join(one(n, rid) for n, rid in enumerate(first50.NEW_25, 51))
+    """Two front pages: the Naye 25 (5.2) and the Aur kaam 30 (5.5)."""
+    naye = "".join(one(n, rid, SAMPLES) for n, rid in enumerate(first50.NEW_25, 51))
+    aur = "".join(one(n, rid, SAMPLES.parent / "aur") for n, rid in enumerate(first50.NEW_30, 76))
     return f"""<section class="page"><div class="band"><span>Front pages</span><span>Sample answers · 5.4.2</span></div>
 <h1>Sample answers: Naye 25 reports</h1>
 <ul><li>Har report ka ek asli jawab (test company ST7301, Owner). Poora JSON: <code>samples/naye/&lt;report&gt;.json</code>.</li>
-<li>Pages wali table <code>limit=3</code> se maangi gayi: <code>page.total</code> asli ginti, <code>page.more</code> = aage aur lines. Baaki table me 3 se zyada lines hon to
-<code>_sample</code> batata hai kitni thi. Phone / account number chhupaye gaye.</li>
-<li>Har report ke <b>saare tiles</b> aur har table ka <b>poora Total</b> (column ke naam se) yahan hai. Loan interest jaisi cursor (<code>after</code>) wali report me tiles aur Total us page ke hain.</li></ul>{body}</section>"""
+{INTRO}</ul>{naye}</section>
+<section class="page"><div class="band"><span>Front pages</span><span>Sample answers · 5.5</span></div>
+<h1>Sample answers: Aur kaam ki reports (30)</h1>
+<ul><li>5.5 ki 30 reports ka ek-ek asli jawab (test company ST7301, Owner). Poora JSON: <code>samples/aur/&lt;report&gt;.json</code>. Party Transactions
+<code>party_types=supplier</code> ke saath (website pehle Party type ya Party maangti hai: <code>either</code>).</li>
+{INTRO}</ul>{aur}</section>"""
 
 
 def md() -> list[str]:
-    return ["", "## Sample answers (5.4.2)", "- Naye 25 reports ka ek-ek asli jawab: `samples/naye/<report>.json` (pages wali table `limit=3`, `page` sahi; saare tiles aur har table ka poora Total)."]
+    return ["", "## Sample answers (5.4.2, 5.5)", ("- Naye 25 reports ka ek-ek asli jawab: `samples/naye/<report>.json`; Aur kaam 30: `samples/aur/<report>.json` "
+                                                "(pages wali table `limit=3`, `page` sahi; saare tiles aur har table ka poora Total).")]

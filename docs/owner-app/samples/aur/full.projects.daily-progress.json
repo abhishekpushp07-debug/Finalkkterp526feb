@@ -1,0 +1,256 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/full.projects.daily-progress?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "full.projects.daily-progress",
+  "name": "Daily Progress",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-12-18",
+   "to": "2026-12-18",
+   "text": "2026-12-18 → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.projects.daily-progress",
+ "title": "Daily Progress",
+ "tagline": "One day (end date): kharcha, income, cash, material",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "2026-12-18 → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Everything recorded for this one day on its own date. Kharcha: supplier = challan on its date + the bill's difference; supplier advance is information only; every other individual = what was paid (payment + TDS); their bill is a dues record; salary = salary paid + Salary TDS jama (earned salary is only the staff's baaki); staff advance = given minus refund; loan interest = byaaj diya only; principal never. Paid out / cash in otherwise are cash movements. Same population as Q18 and Q21; due = what is payable now. Monthly salary / interest stay on their own dates — never spread into days. Physical progress is kept month-wise in the work programme (see Planned vs Achieved)."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Profit effect (income − kharcha)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Income",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Kharcha",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Paid out",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Govt money in",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Material used",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "The day at a glance (0)",
+   "columns": [
+    {
+     "key": "group",
+     "label": "Group",
+     "kind": "text"
+    },
+    {
+     "key": "line",
+     "label": "Line",
+     "kind": "text"
+    },
+    {
+     "key": "entries",
+     "label": "Entries",
+     "kind": "count"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "money2"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "entries": 0,
+    "group": "Total"
+   },
+   "note": "No entries in this scope.",
+   "heat": [],
+   "name": "activity",
+   "page": {
+    "table": "activity",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Every kharcha entry of the day (0)",
+   "columns": [
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "text"
+    },
+    {
+     "key": "family",
+     "label": "Kharcha type",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "ref",
+     "label": "Ref",
+     "kind": "text"
+    },
+    {
+     "key": "amount",
+     "label": "Kharcha",
+     "kind": "money2"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "amount": 0.0,
+    "date": "Total"
+   },
+   "note": "No entries in this scope.",
+   "heat": [],
+   "name": "entries",
+   "page": {
+    "table": "entries",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Material used (0)",
+   "columns": [
+    {
+     "key": "item_name",
+     "label": "Item",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "Unit",
+     "kind": "text"
+    },
+    {
+     "key": "qty",
+     "label": "Qty used",
+     "kind": "text"
+    },
+    {
+     "key": "value",
+     "label": "Value",
+     "kind": "money2"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "qty": "0",
+    "value": 0.0,
+    "item_name": "Total"
+   },
+   "note": "No entries in this scope.",
+   "heat": [],
+   "name": "material",
+   "page": {
+    "table": "material",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

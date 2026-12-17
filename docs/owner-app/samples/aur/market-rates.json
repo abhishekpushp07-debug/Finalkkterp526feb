@@ -1,0 +1,133 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/market-rates?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "market-rates",
+  "name": "Rate Intelligence",
+  "group": "outstanding",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [],
+  "period": null,
+  "choices": {}
+ },
+ "levels": [
+  "Item"
+ ],
+ "key": "market-rates",
+ "title": "Rate Intelligence",
+ "tagline": "Har item ka aakhri khareed rate, pichhla rate aur trend (bill se).",
+ "used": "",
+ "blocks": [
+  {
+   "type": "table",
+   "title": "Items (276)",
+   "columns": [
+    {
+     "key": "item",
+     "label": "Item",
+     "kind": "text"
+    },
+    {
+     "key": "unit",
+     "label": "Unit",
+     "kind": "text"
+    },
+    {
+     "key": "rate",
+     "label": "Latest rate",
+     "kind": "money2"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "kind": "date"
+    },
+    {
+     "key": "supplier",
+     "label": "Supplier",
+     "kind": "text"
+    },
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "previous",
+     "label": "Previous rate",
+     "kind": "money2"
+    },
+    {
+     "key": "trend",
+     "label": "Trend",
+     "kind": "text"
+    },
+    {
+     "key": "entries",
+     "label": "Entries",
+     "kind": "count"
+    }
+   ],
+   "rows": [
+    {
+     "item": "Beldar T4030A387 · Poora din",
+     "unit": "din",
+     "rate": 600.0,
+     "date": "2026-12-06",
+     "supplier": "TEST Thekedar T4030A387",
+     "site": "S1 Site",
+     "previous": 600.0,
+     "trend": "SAME",
+     "entries": 2
+    },
+    {
+     "item": "Beldar T40338EAD · Poora din",
+     "unit": "din",
+     "rate": 600.0,
+     "date": "2026-12-03",
+     "supplier": "TEST Thekedar T40338EAD",
+     "site": "S1 Site",
+     "previous": 600.0,
+     "trend": "SAME",
+     "entries": 2
+    },
+    {
+     "item": "Beldar T40351377 · Poora din",
+     "unit": "din",
+     "rate": 600.0,
+     "date": "2026-12-03",
+     "supplier": "TEST Thekedar T40351377",
+     "site": "S1 Site",
+     "previous": 600.0,
+     "trend": "SAME",
+     "entries": 2
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "name": "items",
+   "page": {
+    "offset": 0,
+    "limit": 3,
+    "total": 276,
+    "more": true,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

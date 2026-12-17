@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.1",
+ "guide_version": "5.5.0",
  "report": {
   "id": "fdbg.fd-summary",
   "name": "FD Summary",
@@ -22,8 +22,8 @@
   "period": {
    "kind": "range",
    "from": "All recorded history",
-   "to": "2026-12-17",
-   "text": "All recorded history → 2026-12-17"
+   "to": "2026-12-18",
+   "text": "All recorded history → 2026-12-18"
   },
   "choices": {}
  },
@@ -38,7 +38,7 @@
  "blocks": [
   {
    "type": "note",
-   "text": "All recorded history → 2026-12-17"
+   "text": "All recorded history → 2026-12-18"
   },
   {
    "type": "note",
@@ -240,7 +240,7 @@
      "bank": "S4T19358 Bank",
      "start_date": "2026-11-21",
      "maturity_date": "2027-11-21",
-     "days_to_maturity": 339,
+     "days_to_maturity": 338,
      "funding_basis": "Funded",
      "recorded_principal": 100000.0,
      "opening_funded_principal": 0,
@@ -260,7 +260,7 @@
      "bank": "S4T19358 Bank",
      "start_date": "2026-11-21",
      "maturity_date": "2027-11-21",
-     "days_to_maturity": 339,
+     "days_to_maturity": 338,
      "funding_basis": "Funded",
      "recorded_principal": 100000.0,
      "opening_funded_principal": 0,
@@ -280,7 +280,7 @@
      "bank": "S4T19358 Bank",
      "start_date": "2026-11-22",
      "maturity_date": "2027-11-22",
-     "days_to_maturity": 340,
+     "days_to_maturity": 339,
      "funding_basis": "Funded",
      "recorded_principal": 100000.0,
      "opening_funded_principal": 0,

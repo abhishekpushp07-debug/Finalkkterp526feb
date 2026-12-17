@@ -1,6 +1,6 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.2.0 · 16 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.0 · 18 Dec 2026.
 
 Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
@@ -88,10 +88,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | P2 reports | P2 Commission Cost | `p2.commission-cost` | 2 | bani hai | pehli 50 (#42) |
 | P2 reports | P2 Party Statement | `p2.party-statement` | 2 | bani hai | pehli 50 (#41) |
 | PC reports | PC Register | `pc.register` | 2 | bani hai | pehli 50 (#17) |
-| PC reports | Site-wise PC | `pc.site-wise` | 2 | bani hai | baad me |
-| PC reports | Officer-wise PC | `pc.officer-wise` | 2 | bani hai | baad me |
-| PC reports | PC Summary | `pc.summary` | 2 | bani hai | baad me |
-| PC reports | PC · one site / officer | `pc.group` | 2 | bani hai | baad me |
+| PC reports | Site-wise PC | `pc.site-wise` | 2 | bani hai | Aur kaam ki reports (#85) |
+| PC reports | Officer-wise PC | `pc.officer-wise` | 2 | bani hai | दिखाओ: `pc.site-wise` |
+| PC reports | PC Summary | `pc.summary` | 2 | bani hai | दिखाओ: `pc.site-wise` |
+| PC reports | PC · one site / officer | `pc.group` | 2 | bani hai | level |
 | Subcontract | Subcontract Report | `subcontract.report` | 2 | bani hai | pehli 50 (#45) |
 | Subcontract | Subcontract Report · one subcontractor | `subcontract.contractor` | 2 | bani hai | level |
 | Subcontract | Subcontract cards | `subcontract.cards` | 2 | bani hai | दिखाओ: `subcontract.report` |
@@ -125,13 +125,13 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Registers | Kiraya Register | `register.kiraya` | 2 | bani hai | pehli 50 (#13) |
 | Registers | Trip Register | `register.trip` | 2 | bani hai | pehli 50 (#14) |
 | Registers | Stock Ledger | `stock-ledger` | 2 | bani hai | pehli 50 (#20) |
-| Registers | Other Expenses (Total Expense) | `register.other-expenses` | 2 | bani hai | baad me |
-| Registers | Roznamcha Register | `register.roznamcha` | 2 | bani hai | baad me |
+| Registers | Other Expenses (Total Expense) | `register.other-expenses` | 2 | bani hai | Aur kaam ki reports (#79) |
+| Registers | Roznamcha Register | `register.roznamcha` | 2 | bani hai | Aur kaam ki reports (#77) |
 | Registers | Salary Payments Register | `register.salary-payments` | 2 | bani hai | दिखाओ: `salary.payment-status` |
-| Registers | P2 Deals Register | `register.p2-deals` | 2 | bani hai | baad me |
+| Registers | P2 Deals Register | `register.p2-deals` | 2 | bani hai | Aur kaam ki reports (#80) |
 | Registers | Loans Register | `register.loans` | 2 | bani hai | दिखाओ: `loan-interest` |
-| Registers | FD & BG Register | `register.fd-bg` | 2 | bani hai | baad me |
-| Registers | Inventory Transactions Register | `register.inventory-transactions` | 2 | bani hai | baad me |
+| Registers | FD & BG Register | `register.fd-bg` | 2 | bani hai | Aur kaam ki reports (#81) |
+| Registers | Inventory Transactions Register | `register.inventory-transactions` | 2 | bani hai | Aur kaam ki reports (#97) |
 | Expense Reports | Total Expense Summary | `expense.summary` | 2 | bani hai | pehli 50 (#48) |
 | Expense Reports | Site-wise Comparison | `expense.by-site` | 2 | bani hai | दिखाओ: `expense.summary` |
 | Expense Reports | Category Breakdown | `expense.by-category` | 2 | bani hai | दिखाओ: `expense.summary` |
@@ -142,14 +142,14 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Expense Reports | Verification Status | `expense.checking-status` | 2 | bani hai | दिखाओ: `expense.summary` |
 | Expense Reports | Daily Report | `expense.daily` | 2 | bani hai | दिखाओ: `expense.summary` |
 | Inventory Reports | Stock Valuation | `inventory.valuation` | 2 | bani hai | दिखाओ: `real-stock-status` |
-| Inventory Reports | Stock Movement | `inventory.movement` | 2 | bani hai | baad me |
+| Inventory Reports | Stock Movement | `inventory.movement` | 2 | bani hai | Aur kaam ki reports (#98) |
 | Inventory Reports | Low Stock Alert | `inventory.low-stock` | 2 | bani hai | Naye reports (#58, Important) |
 | Inventory Reports | Item-wise Summary | `inventory.by-item` | 2 | bani hai | baad me |
-| Inventory Reports | Site-wise Distribution | `inventory.by-site` | 2 | bani hai | baad me |
-| Inventory Reports | Rate History | `inventory.rate-history` | 2 | bani hai | baad me |
+| Inventory Reports | Site-wise Distribution | `inventory.by-site` | 2 | bani hai | Aur kaam ki reports (#99) |
+| Inventory Reports | Rate History | `inventory.rate-history` | 2 | bani hai | Aur kaam ki reports (#100) |
 | Inventory Reports | Supplier Purchase | `inventory.supplier-purchase` | 2 | bani hai | baad me |
-| Inventory Reports | Consumption Analysis | `inventory.consumption` | 2 | bani hai | baad me |
-| Inventory Reports | Dead Stock | `inventory.dead-stock` | 2 | bani hai | baad me |
+| Inventory Reports | Consumption Analysis | `inventory.consumption` | 2 | bani hai | Aur kaam ki reports (#101) |
+| Inventory Reports | Dead Stock | `inventory.dead-stock` | 2 | bani hai | Aur kaam ki reports (#102) |
 | Inventory Reports | Transfer Summary | `inventory.transfers` | 2 | bani hai | baad me |
 | Site to Site Reports | Transfer Summary | `transfer.summary` | 2 | bani hai | baad me |
 | Site to Site Reports | In Transit | `transfer.in-transit` | 2 | bani hai | Naye reports (#73) |
@@ -159,7 +159,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Site to Site Reports | Transfer Register | `transfer.register` | 2 | bani hai | baad me |
 | Site to Site Reports | Value Impact | `transfer.value-impact` | 2 | bani hai | baad me |
 | Site to Site Reports | Warehouse Movement | `transfer.warehouse-movement` | 2 | bani hai | baad me |
-| Site to Site Reports | Delayed Receipts | `transfer.delayed-receipts` | 2 | bani hai | baad me |
+| Site to Site Reports | Delayed Receipts | `transfer.delayed-receipts` | 2 | bani hai | Aur kaam ki reports (#103) |
 | Site to Site Reports | Exceptions | `transfer.exceptions` | 2 | bani hai | baad me |
 | FD & BG Reports | FD Summary | `fdbg.fd-summary` | 2 | bani hai | Naye reports (#67) |
 | FD & BG Reports | FD Maturity Calendar | `fdbg.fd-maturity` | 2 | bani hai | Naye reports (#57, Important) |
@@ -184,13 +184,13 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Outstanding Payables | `full.financial.outstanding-payables` | 2 | bani hai | baad me |
 | Full Reports | Outstanding Receivables | `full.financial.outstanding-receivables` | 2 | bani hai | baad me |
 | Full Reports | Stock Summary | `full.inventory.stock-summary` | 2 | bani hai | baad me |
-| Full Reports | Stock Movement | `full.inventory.movement-summary` | 2 | bani hai | baad me |
+| Full Reports | Stock Movement | `full.inventory.movement-summary` | 2 | bani hai | दिखाओ: `inventory.movement` |
 | Full Reports | GRN Register | `full.inventory.grn-register` | 2 | bani hai | baad me |
-| Full Reports | Consumption Analysis | `full.inventory.consumption-analysis` | 2 | bani hai | baad me |
+| Full Reports | Consumption Analysis | `full.inventory.consumption-analysis` | 2 | bani hai | दिखाओ: `inventory.consumption` |
 | Full Reports | Transfer Register | `full.inventory.transfer-register` | 2 | bani hai | baad me |
 | Full Reports | Reorder Analysis | `full.inventory.reorder-analysis` | 2 | bani hai | baad me |
 | Full Reports | ABC Analysis | `full.inventory.abc-analysis` | 2 | bani hai | baad me |
-| Full Reports | Dead Stock | `full.inventory.dead-stock` | 2 | bani hai | baad me |
+| Full Reports | Dead Stock | `full.inventory.dead-stock` | 2 | bani hai | दिखाओ: `inventory.dead-stock` |
 | Full Reports | Rate Variance | `full.inventory.rate-variance` | 2 | bani hai | baad me |
 | Full Reports | Supplier-wise Purchase | `full.inventory.supplier-wise-purchase` | 2 | bani hai | baad me |
 | Full Reports | Site-wise Stock | `full.inventory.site-wise-stock` | 2 | bani hai | baad me |
@@ -198,32 +198,32 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Project Overview | `full.projects.overview` | 2 | bani hai | दिखाओ: `full.projects.site-performance` |
 | Full Reports | Site Performance | `full.projects.site-performance` | 2 | bani hai | Naye reports (#51, Important) |
 | Full Reports | Cost Analysis | `full.projects.cost-analysis` | 2 | bani hai | Naye reports (#62) |
-| Full Reports | Progress Tracking | `full.projects.progress-tracking` | 2 | bani hai | baad me |
+| Full Reports | Progress Tracking | `full.projects.progress-tracking` | 2 | bani hai | Aur kaam ki reports (#104) |
 | Full Reports | Resource Utilization | `full.projects.resource-utilization` | 2 | bani hai | baad me |
 | Full Reports | Material vs Budget | `full.projects.material-consumption-vs-budget` | 2 | bani hai | Naye reports (#63) |
 | Full Reports | Labour Analysis | `full.projects.labour-analysis` | 2 | bani hai | baad me |
 | Full Reports | Equipment Utilization | `full.projects.equipment-utilization` | 2 | bani hai | baad me |
 | Full Reports | Subcontractor Performance | `full.projects.subcontractor-performance` | 2 | bani hai | baad me |
-| Full Reports | Daily Progress | `full.projects.daily-progress` | 2 | bani hai | baad me |
+| Full Reports | Daily Progress | `full.projects.daily-progress` | 2 | bani hai | Aur kaam ki reports (#105) |
 | Full Reports | Weekly Summary | `full.projects.weekly-summary` | 2 | bani hai | baad me |
 | Full Reports | Monthly Review | `full.projects.monthly-review` | 2 | bani hai | baad me |
 | Full Reports | Supplier Analysis | `full.parties.supplier-analysis` | 2 | bani hai | Naye reports (#71) |
 | Full Reports | Party Ledger | `full.parties.ledger.party` | 2 | bani hai | baad me |
-| Full Reports | Subcontractor Analysis | `full.parties.subcontractor-analysis` | 2 | bani hai | baad me |
-| Full Reports | Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | 2 | bani hai | baad me |
+| Full Reports | Subcontractor Analysis | `full.parties.subcontractor-analysis` | 2 | bani hai | Aur kaam ki reports (#95) |
+| Full Reports | Labour Contractor Analysis | `full.parties.labour-contractor-analysis` | 2 | bani hai | Aur kaam ki reports (#96) |
 | Full Reports | Outstanding Summary | `full.parties.outstanding-summary` | 2 | bani hai | baad me |
 | Full Reports | Payment History | `full.parties.payment-history` | 2 | bani hai | दिखाओ: `full.financial.payments-analysis` |
-| Full Reports | Credit Analysis | `full.parties.credit-analysis` | 2 | bani hai | baad me |
+| Full Reports | Credit Analysis | `full.parties.credit-analysis` | 2 | bani hai | Aur kaam ki reports (#94) |
 | Full Reports | New Parties | `full.parties.new-parties` | 2 | bani hai | baad me |
 | Full Reports | Inactive Parties | `full.parties.inactive-parties` | 2 | bani hai | baad me |
-| Full Reports | Rate Comparison | `full.parties.rate-comparison` | 2 | bani hai | baad me |
+| Full Reports | Rate Comparison | `full.parties.rate-comparison` | 2 | bani hai | Aur kaam ki reports (#92) |
 | Full Reports | Compliance Status | `full.parties.compliance-status` | 2 | bani hai | baad me |
 | Full Reports | Transaction Summary | `full.parties.transaction-summary` | 2 | bani hai | baad me |
 | Full Reports | Challan Register | `full.operations.challan-register` | 2 | bani hai | baad me |
-| Full Reports | Checking Status | `full.operations.checking-status` | 2 | bani hai | baad me |
+| Full Reports | Checking Status | `full.operations.checking-status` | 2 | bani hai | Aur kaam ki reports (#88) |
 | Full Reports | Approval Workflow | `full.operations.approval-workflow` | 2 | bani hai | pehli 50 (#49) |
-| Full Reports | Audit Trail | `full.operations.audit-trail` | 2 | bani hai | baad me |
-| Full Reports | User Activity | `full.operations.user-activity` | 2 | bani hai | baad me |
+| Full Reports | Audit Trail | `full.operations.audit-trail` | 2 | bani hai | दिखाओ: `audit-trail` |
+| Full Reports | User Activity | `full.operations.user-activity` | 2 | bani hai | Aur kaam ki reports (#90) |
 | Full Reports | Data Quality | `full.operations.data-quality` | 2 | bani hai | baad me |
 | Full Reports | Document Aging | `full.operations.document-aging` | 2 | bani hai | दिखाओ: `full.operations.approval-workflow` |
 | Full Reports | Exception Report | `full.operations.exception-report` | 2 | bani hai | दिखाओ: `full.operations.approval-workflow` |
@@ -233,27 +233,27 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | Full Reports | Operations Summary | `full.operations.summary-dashboard` | 2 | bani hai | baad me |
 | Salary Reports | Salary Register | `salary.salary-register` | 2 | bani hai | baad me |
 | Salary Reports | Site-wise Salary Cost | `salary.site-cost-summary` | 2 | bani hai | Naye reports (#75) |
-| Salary Reports | Staff Salary Ledger | `salary.staff-ledger-summary` | 2 | bani hai | baad me |
+| Salary Reports | Staff Salary Ledger | `salary.staff-ledger-summary` | 2 | bani hai | Aur kaam ki reports (#82) |
 | Salary Reports | Payment Status | `salary.payment-status` | 2 | bani hai | Naye reports (#74) |
 | Salary Reports | Components Breakdown | `salary.components-breakdown` | 2 | bani hai | baad me |
 | Salary Reports | Designation Summary | `salary.designation-summary` | 2 | bani hai | baad me |
 | Salary Reports | Total Report | `salary.total-report` | 2 | bani hai | baad me |
-| Salary Reports | Site-wise CTC | `salary.ctc-site-wise` | 2 | bani hai | baad me |
-| Salary Reports | Month-wise CTC | `salary.ctc-month-wise` | 2 | bani hai | baad me |
-| Salary Reports | Period-wise CTC | `salary.ctc-period-wise` | 2 | bani hai | baad me |
+| Salary Reports | Site-wise CTC | `salary.ctc-site-wise` | 2 | bani hai | Aur kaam ki reports (#84) |
+| Salary Reports | Month-wise CTC | `salary.ctc-month-wise` | 2 | bani hai | दिखाओ: `salary.ctc-site-wise` |
+| Salary Reports | Period-wise CTC | `salary.ctc-period-wise` | 2 | bani hai | दिखाओ: `salary.ctc-site-wise` |
 | Quick Reports | Supplier Due Summary | `quick.suppliers.due-summary` | 2 | bani hai | pehli 50 (#38) |
 | Quick Reports | Supplier Transactions | `quick.suppliers.transactions` | 2 | bani hai | दिखाओ: `quick.suppliers.due-summary` |
-| Quick Reports | Supplier Item Spend | `quick.suppliers.item-spend` | 2 | bani hai | baad me |
+| Quick Reports | Supplier Item Spend | `quick.suppliers.item-spend` | 2 | bani hai | Aur kaam ki reports (#91) |
 | Quick Reports | Supplier Rate Compare | `quick.suppliers.rate-compare` | 2 | bani hai | Naye reports (#72) |
 | Quick Reports | Supplier Unchecked List | `quick.suppliers.unchecked` | 2 | bani hai | दिखाओ: `quick.suppliers.due-summary` |
 | Quick Reports | Site Money Snapshot | `quick.sites.money-snapshot` | 2 | bani hai | pehli 50 (#30) |
 | Quick Reports | Site Cost Split | `quick.sites.cost-split` | 2 | bani hai | Naye reports (#64) |
-| Quick Reports | Site Material Summary | `quick.sites.material-summary` | 2 | bani hai | baad me |
+| Quick Reports | Site Material Summary | `quick.sites.material-summary` | 2 | bani hai | Aur kaam ki reports (#87) |
 | Quick Reports | Site Due Snapshot | `quick.sites.due-snapshot` | 2 | bani hai | pehli 50 (#31) |
-| Quick Reports | Site Unchecked Control | `quick.sites.unchecked-control` | 2 | bani hai | baad me |
+| Quick Reports | Site Unchecked Control | `quick.sites.unchecked-control` | 2 | bani hai | Aur kaam ki reports (#86) |
 | Quick Reports | Party Summary | `quick.people.party-summary` | 2 | bani hai | Naye reports (#70) |
-| Quick Reports | Party Transactions | `quick.people.transactions` | 2 | bani hai | baad me |
-| Quick Reports | Staff Salary & Advance | `quick.people.staff-advance` | 2 | bani hai | baad me |
+| Quick Reports | Party Transactions | `quick.people.transactions` | 2 | bani hai | Aur kaam ki reports (#76) |
+| Quick Reports | Staff Salary & Advance | `quick.people.staff-advance` | 2 | bani hai | Aur kaam ki reports (#83) |
 | Quick Reports | Labour / Subcontract Summary | `quick.people.labour-subcontract` | 2 | bani hai | दिखाओ: `subcontract.report` |
 | Quick Reports | Lender & Interest | `quick.people.lender-interest` | 2 | bani hai | baad me |
 | Quick Reports | Company Money Summary | `quick.company.money-summary` | 2 | bani hai | pehli 50 (#29) |
@@ -282,10 +282,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 | WP Reports | Stage-wise Consumption vs WP Target | `wp.R3-stage-consumption-vs-target` | 2 | bani hai | baad me |
 | Outstanding, alerts & rates | Outstanding Payables | `outstanding.payables` | 2 | bani hai | pehli 50 (#32) |
 | Outstanding, alerts & rates | Outstanding Receivables | `outstanding.receivables` | 2 | bani hai | दिखाओ: `outstanding.payables` |
-| Outstanding, alerts & rates | Category Kharch Report | `category-kharch` | 2 | bani hai | baad me |
+| Outstanding, alerts & rates | Category Kharch Report | `category-kharch` | 2 | bani hai | Aur kaam ki reports (#78) |
 | Outstanding, alerts & rates | Owner Alerts | `owner-alerts` | 2 | bani hai | pehli 50 (#50) |
-| Outstanding, alerts & rates | Audit Trail | `audit-trail` | 2 | bani hai | baad me |
-| Outstanding, alerts & rates | Rate Intelligence | `market-rates` | 2 | bani hai | baad me |
+| Outstanding, alerts & rates | Audit Trail | `audit-trail` | 2 | bani hai | Aur kaam ki reports (#89) |
+| Outstanding, alerts & rates | Rate Intelligence | `market-rates` | 2 | bani hai | Aur kaam ki reports (#93) |
 | Outstanding, alerts & rates | Wallet ledger | `wallet-ledger` | 2 | bani hai | pehli 50 (#34) |
 | Outstanding, alerts & rates | Staff ledger | `staff-ledger` | 2 | bani hai | pehli 50 (#35) |
 | Outstanding, alerts & rates | Material Rates | `insights.material-rates` | 2 | bani hai | baad me |
@@ -849,7 +849,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `loan-interest` · group: Books · Phase 2 · phone: Naye reports (#55, Important)
 
 1. **Naam:** Loan & Interest
-2. **Pata:** website par: /reports/loan-interest. Pipeline: `GET /api/owner-app/v1/reports/loan-interest`. Website ka apna address (jahan se number aata hai): `/api/source-reports/loan-interest`, `/api/source-reports/loan-interest/options`.
+2. **Pata:** website par: /reports/loan-interest. Pipeline: `GET /api/owner-app/v1/reports/loan-interest`. Website ka apna address (jahan se number aata hai): `/api/source-reports/loan-interest`, `/api/source-reports/loan-interest/options`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/loan-interest/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har loan ka opening aur closing principal, is period me bana byaaj (cost), diya gaya byaaj (cash), prepaid, accrued unpaid aur abhi due.
 5. **Iraada:** Loan ka byaaj kitna bana aur kitna diya gaya.
@@ -1055,7 +1055,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `lender-statements` · group: Individual ledgers · Phase 2 · phone: Naye reports (#66)
 
 1. **Naam:** Lender Statements (monthly)
-2. **Pata:** website par: /loans/statements. Pipeline: `GET /api/owner-app/v1/reports/lender-statements`. Website ka apna address (jahan se number aata hai): `/api/lender-statements/months`, `/api/lender-statements/{month}`.
+2. **Pata:** website par: /loans/statements. Pipeline: `GET /api/owner-app/v1/reports/lender-statements`. Website ka apna address (jahan se number aata hai): `/api/lender-statements/months`, `/api/lender-statements/{month}`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/lender-statements/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har mahine ka lender statement: har loan ka opening owed, mila paisa, lautaya principal, mahine ka byaaj, diya byaaj, closing owed.
 5. **Iraada:** Lender ko dene wala mahine ka hisaab; aur yeh ki har loan paise-paise mil raha hai.
@@ -1252,10 +1252,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site-wise PC
 
-`pc.site-wise` · group: PC reports · Phase 2 · phone: baad me
+`pc.site-wise` · group: PC reports · Phase 2 · phone: Aur kaam ki reports (#85)
 
 1. **Naam:** Site-wise PC
-2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.site-wise`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/site-wise`.
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.site-wise`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/site-wise`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/pc.site-wise/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Site ke hisaab se PC: har site ka total, cash, cash nahi; phir us site ke officers.
 5. **Iraada:** Kis site par kitna PC gaya.
@@ -1277,10 +1277,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Officer-wise PC
 
-`pc.officer-wise` · group: PC reports · Phase 2 · phone: baad me
+`pc.officer-wise` · group: PC reports · Phase 2 · phone: दिखाओ: `pc.site-wise`
 
 1. **Naam:** Officer-wise PC
-2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.officer-wise`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/officer-wise`.
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.officer-wise`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/officer-wise`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/pc.officer-wise/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Officer ke hisaab se PC: har officer ka total; phir site-wise bantwara.
 5. **Iraada:** Kis officer ko kitna PC gaya.
@@ -1302,10 +1302,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### PC Summary
 
-`pc.summary` · group: PC reports · Phase 2 · phone: baad me
+`pc.summary` · group: PC reports · Phase 2 · phone: दिखाओ: `pc.site-wise`
 
 1. **Naam:** PC Summary
-2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.summary`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/summary`.
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.summary`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/pc.summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Site × mahina ki table, sabse zyada rakam wale officers, Cash vs Cash nahi, Given by, Checked vs Unchecked.
 5. **Iraada:** PC ka poora saar ek panne par.
@@ -1327,7 +1327,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### PC · one site / officer
 
-`pc.group` · group: PC reports · Phase 2 · phone: baad me · level of `pc.site-wise`
+`pc.group` · group: PC reports · Phase 2 · phone: level · level of `pc.site-wise`
 
 1. **Naam:** PC · one site / officer
 2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.group`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/site-wise`, `/api/pc/reports/officer-wise`.
@@ -1423,7 +1423,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `subcontract.cards` · group: Subcontract · Phase 2 · phone: दिखाओ: `subcontract.report`
 
 1. **Naam:** Subcontract cards
-2. **Pata:** website par: /labour-register?tab=subcontract. Pipeline: `GET /api/owner-app/v1/reports/subcontract.cards`. Website ka apna address (jahan se number aata hai): `/api/labour-register/subcontracts/site/{site_id}`.
+2. **Pata:** website par: /labour-register?tab=subcontract. Pipeline: `GET /api/owner-app/v1/reports/subcontract.cards`. Website ka apna address (jahan se number aata hai): `/api/labour-register/subcontracts/site/{site_id}`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/subcontract.cards/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Ek site ke Works aur har subcontract ka card: subcontractor, rates (aaj ka rate, kab se), ab tak kaam / haazri, plan %; rakam dekhne walon ko Fixed, kimat aur bills bhi.
 5. **Iraada:** Kis Work par kaun kis rate par kaam kar raha hai.
@@ -1528,7 +1528,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `salary-tds-pending` · group: Government money · Phase 2 · phone: Naye reports (#69)
 
 1. **Naam:** Salary TDS — Govt ko dena baaki
-2. **Pata:** website par: /reports/tds-register → Salary TDS → Deposit Salary TDS (list). Pipeline: `GET /api/owner-app/v1/reports/salary-tds-pending`. Website ka apna address (jahan se number aata hai): `/api/salary-tds/pending`.
+2. **Pata:** website par: /reports/tds-register → Salary TDS → Deposit Salary TDS (list). Pipeline: `GET /api/owner-app/v1/reports/salary-tds-pending`. Website ka apna address (jahan se number aata hai): `/api/salary-tds/pending`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/salary-tds-pending/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har salary slip jiska Salary TDS aaj tak Govt ko jama nahi hua: staff, mahina, site, rakam, aur jama kyun nahi ho sakta (agar ruka hai).
 5. **Iraada:** Salary TDS jama karne se pehle dekhna ki kitna aur kis-kis ka baaki hai.
@@ -1552,7 +1552,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `tax-summary` · group: Government money · Phase 2 · phone: Naye reports (#56, Important)
 
 1. **Naam:** Tax Summary (GST + TDS)
-2. **Pata:** website par: /reports/advanced → Financial → Tax Summary. Pipeline: `GET /api/owner-app/v1/reports/tax-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/tax-summary`.
+2. **Pata:** website par: /reports/advanced → Financial → Tax Summary. Pipeline: `GET /api/owner-app/v1/reports/tax-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/tax-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/tax-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Kharid par GST (bill-wise), party ke bill par kata / jama / baaki Individual TDS, Salary TDS (kata / jama / baaki), aur Govt receipt par kate TDS / GST / other jo wapas lene hain.
 5. **Iraada:** GST aur TDS ka poora haal ek panne par.
@@ -1869,10 +1869,11 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `legacy` | Purani: check nahi hui | haan / nahi (1 / 0) | — | owner chunta hai | Purani entries jo checking ka niyam aane se pehle ki hain. |
+   | `late` | Sirf late | haan / nahi (1 / 0) | — | owner chunta hai | Sirf wo entries jo apne din ke baad likhi gayi (har line par 'X din baad likhi'). All Pending / 2nd Opinion ginti bhi isi filter ki. |
    | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
    | `limit` | Rows per page (50) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** 'All Pending' me sirf unchecked; pehla Reject ya Flag hui entries sirf '2nd Opinion' me (doosra checker faisla karta hai). Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.
+7. **Kya samajhna hai:** 'All Pending' me sirf unchecked; pehla Reject ya Flag hui entries sirf '2nd Opinion' me (doosra checker faisla karta hai). Site / search / tareekh / late filter lagao to All Pending aur 2nd Opinion ki ginti bhi usi filter ki (website jaisi); Date = entry ka apna din. Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.
 8. **Global lists aur levels:** levels: Company (ginti) → Module → Entry (list).
    - `module` (Module): global list `modules` — website par poori: **haan — har entry type, ginti ke saath**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): report ki apni list — website par: **aapki sites + jin sites ki entry waiting hai**; pipeline me: **wahi naam** (`applied.choices`).
@@ -2283,7 +2284,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Other Expenses (Total Expense)
 
-`register.other-expenses` · group: Registers · Phase 2 · phone: baad me
+`register.other-expenses` · group: Registers · Phase 2 · phone: Aur kaam ki reports (#79)
 
 1. **Naam:** Other Expenses (Total Expense)
 2. **Pata:** website par: /reports/detailed → Other Expenses. Pipeline: `GET /api/owner-app/v1/reports/register.other-expenses`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/total-expense`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.other-expenses/files/excel` / `.../files/pdf`.
@@ -2314,7 +2315,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Roznamcha Register
 
-`register.roznamcha` · group: Registers · Phase 2 · phone: baad me
+`register.roznamcha` · group: Registers · Phase 2 · phone: Aur kaam ki reports (#77)
 
 1. **Naam:** Roznamcha Register
 2. **Pata:** website par: /reports/detailed → Roznamcha. Pipeline: `GET /api/owner-app/v1/reports/register.roznamcha`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/roznamcha`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.roznamcha/files/excel` / `.../files/pdf`.
@@ -2378,7 +2379,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### P2 Deals Register
 
-`register.p2-deals` · group: Registers · Phase 2 · phone: baad me
+`register.p2-deals` · group: Registers · Phase 2 · phone: Aur kaam ki reports (#80)
 
 1. **Naam:** P2 Deals Register
 2. **Pata:** website par: /reports/detailed → P2 Deals. Pipeline: `GET /api/owner-app/v1/reports/register.p2-deals`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/p2-deals`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.p2-deals/files/excel` / `.../files/pdf`.
@@ -2442,7 +2443,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### FD & BG Register
 
-`register.fd-bg` · group: Registers · Phase 2 · phone: baad me
+`register.fd-bg` · group: Registers · Phase 2 · phone: Aur kaam ki reports (#81)
 
 1. **Naam:** FD & BG Register
 2. **Pata:** website par: /reports/detailed → FD / BG. Pipeline: `GET /api/owner-app/v1/reports/register.fd-bg`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/fd-bg`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.fd-bg/files/excel` / `.../files/pdf`.
@@ -2473,7 +2474,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Inventory Transactions Register
 
-`register.inventory-transactions` · group: Registers · Phase 2 · phone: baad me
+`register.inventory-transactions` · group: Registers · Phase 2 · phone: Aur kaam ki reports (#97)
 
 1. **Naam:** Inventory Transactions Register
 2. **Pata:** website par: /reports/detailed → Inventory Transactions. Pipeline: `GET /api/owner-app/v1/reports/register.inventory-transactions`. Website ka apna address (jahan se number aata hai): `/api/detailed-reports/inventory-transactions`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/register.inventory-transactions/files/excel` / `.../files/pdf`.
@@ -2544,7 +2545,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.by-site` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Site-wise Comparison
-2. **Pata:** website par: /reports/expenses → Site-wise Comparison. Pipeline: `GET /api/owner-app/v1/reports/expense.by-site`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/by-site`.
+2. **Pata:** website par: /reports/expenses → Site-wise Comparison. Pipeline: `GET /api/owner-app/v1/reports/expense.by-site`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/by-site`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.by-site/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Site-wise Comparison phone par: wahi tiles, wahi tables, wahi jod.
@@ -2578,7 +2579,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.by-category` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Category Breakdown
-2. **Pata:** website par: /reports/expenses → Category Breakdown. Pipeline: `GET /api/owner-app/v1/reports/expense.by-category`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/by-category`.
+2. **Pata:** website par: /reports/expenses → Category Breakdown. Pipeline: `GET /api/owner-app/v1/reports/expense.by-category`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/by-category`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.by-category/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Category Breakdown phone par: wahi tiles, wahi tables, wahi jod.
@@ -2612,7 +2613,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.monthly-trend` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Monthly Trend
-2. **Pata:** website par: /reports/expenses → Monthly Trend. Pipeline: `GET /api/owner-app/v1/reports/expense.monthly-trend`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/monthly-trend`.
+2. **Pata:** website par: /reports/expenses → Monthly Trend. Pipeline: `GET /api/owner-app/v1/reports/expense.monthly-trend`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/monthly-trend`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.monthly-trend/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Monthly Trend phone par: wahi tiles, wahi tables, wahi jod.
@@ -2646,7 +2647,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.cash-vs-accrual` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Cash vs Accrual Split
-2. **Pata:** website par: /reports/expenses → Cash vs Accrual Split. Pipeline: `GET /api/owner-app/v1/reports/expense.cash-vs-accrual`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/cash-vs-accrual`.
+2. **Pata:** website par: /reports/expenses → Cash vs Accrual Split. Pipeline: `GET /api/owner-app/v1/reports/expense.cash-vs-accrual`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/cash-vs-accrual`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.cash-vs-accrual/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Cash vs Accrual Split phone par: wahi tiles, wahi tables, wahi jod.
@@ -2680,7 +2681,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.top-expenses` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Top Expenses
-2. **Pata:** website par: /reports/expenses → Top Expenses. Pipeline: `GET /api/owner-app/v1/reports/expense.top-expenses`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/top-expenses`.
+2. **Pata:** website par: /reports/expenses → Top Expenses. Pipeline: `GET /api/owner-app/v1/reports/expense.top-expenses`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/top-expenses`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.top-expenses/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Top Expenses phone par: wahi tiles, wahi tables, wahi jod.
@@ -2714,7 +2715,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.by-party` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Party-wise Expense
-2. **Pata:** website par: /reports/expenses → Party-wise Expense. Pipeline: `GET /api/owner-app/v1/reports/expense.by-party`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/by-party`.
+2. **Pata:** website par: /reports/expenses → Party-wise Expense. Pipeline: `GET /api/owner-app/v1/reports/expense.by-party`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/by-party`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.by-party/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Party-wise Expense phone par: wahi tiles, wahi tables, wahi jod.
@@ -2748,7 +2749,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.checking-status` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Verification Status
-2. **Pata:** website par: /reports/expenses → Verification Status. Pipeline: `GET /api/owner-app/v1/reports/expense.checking-status`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/checking-status`.
+2. **Pata:** website par: /reports/expenses → Verification Status. Pipeline: `GET /api/owner-app/v1/reports/expense.checking-status`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/checking-status`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.checking-status/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Verification Status phone par: wahi tiles, wahi tables, wahi jod.
@@ -2782,7 +2783,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `expense.daily` · group: Expense Reports · Phase 2 · phone: दिखाओ: `expense.summary`
 
 1. **Naam:** Daily Report
-2. **Pata:** website par: /reports/expenses → Daily Report. Pipeline: `GET /api/owner-app/v1/reports/expense.daily`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/daily`.
+2. **Pata:** website par: /reports/expenses → Daily Report. Pipeline: `GET /api/owner-app/v1/reports/expense.daily`. Website ka apna address (jahan se number aata hai): `/api/expense-reports/daily`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/expense.daily/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated source cost · cash movements separate — website ki 'Expense Reports' report, wahi figures.
 5. **Iraada:** Website ki Daily Report phone par: wahi tiles, wahi tables, wahi jod.
@@ -2818,7 +2819,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `inventory.valuation` · group: Inventory Reports · Phase 2 · phone: दिखाओ: `real-stock-status`
 
 1. **Naam:** Stock Valuation
-2. **Pata:** website par: /reports/inventory → Stock Valuation. Pipeline: `GET /api/owner-app/v1/reports/inventory.valuation`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/valuation`.
+2. **Pata:** website par: /reports/inventory → Stock Valuation. Pipeline: `GET /api/owner-app/v1/reports/inventory.valuation`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/valuation`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/inventory.valuation/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Quantity and carrying value of every site/item position as of the end date — website ki 'Inventory Reports' report, wahi figures.
 5. **Iraada:** Website ki Stock Valuation phone par: wahi tiles, wahi tables, wahi jod.
@@ -2848,10 +2849,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Stock Movement
 
-`inventory.movement` · group: Inventory Reports · Phase 2 · phone: baad me
+`inventory.movement` · group: Inventory Reports · Phase 2 · phone: Aur kaam ki reports (#98)
 
 1. **Naam:** Stock Movement
-2. **Pata:** website par: /reports/inventory → Stock Movement. Pipeline: `GET /api/owner-app/v1/reports/inventory.movement`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/movement`.
+2. **Pata:** website par: /reports/inventory → Stock Movement. Pipeline: `GET /api/owner-app/v1/reports/inventory.movement`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/movement`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/inventory.movement/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Every dated stock document in the period: receipts, issues, transfers, adjustments — website ki 'Inventory Reports' report, wahi figures.
 5. **Iraada:** Website ki Stock Movement phone par: wahi tiles, wahi tables, wahi jod.
@@ -2884,7 +2885,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `inventory.low-stock` · group: Inventory Reports · Phase 2 · phone: Naye reports (#58, Important)
 
 1. **Naam:** Low Stock Alert
-2. **Pata:** website par: /reports/inventory → Low Stock Alert. Pipeline: `GET /api/owner-app/v1/reports/inventory.low-stock`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/low-stock`.
+2. **Pata:** website par: /reports/inventory → Low Stock Alert. Pipeline: `GET /api/owner-app/v1/reports/inventory.low-stock`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/low-stock`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/inventory.low-stock/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Positions at zero, below reorder level, or negative — website ki 'Inventory Reports' report, wahi figures.
 5. **Iraada:** Website ki Low Stock Alert phone par: wahi tiles, wahi tables, wahi jod.
@@ -2947,10 +2948,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site-wise Distribution
 
-`inventory.by-site` · group: Inventory Reports · Phase 2 · phone: baad me
+`inventory.by-site` · group: Inventory Reports · Phase 2 · phone: Aur kaam ki reports (#99)
 
 1. **Naam:** Site-wise Distribution
-2. **Pata:** website par: /reports/inventory → Site-wise Distribution. Pipeline: `GET /api/owner-app/v1/reports/inventory.by-site`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/by-site`.
+2. **Pata:** website par: /reports/inventory → Site-wise Distribution. Pipeline: `GET /api/owner-app/v1/reports/inventory.by-site`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/by-site`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/inventory.by-site/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Stock value held at each site, with transit in/out — website ki 'Inventory Reports' report, wahi figures.
 5. **Iraada:** Website ki Site-wise Distribution phone par: wahi tiles, wahi tables, wahi jod.
@@ -2980,10 +2981,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Rate History
 
-`inventory.rate-history` · group: Inventory Reports · Phase 2 · phone: baad me
+`inventory.rate-history` · group: Inventory Reports · Phase 2 · phone: Aur kaam ki reports (#100)
 
 1. **Naam:** Rate History
-2. **Pata:** website par: /reports/inventory → Rate History. Pipeline: `GET /api/owner-app/v1/reports/inventory.rate-history`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/rate-history`.
+2. **Pata:** website par: /reports/inventory → Rate History. Pipeline: `GET /api/owner-app/v1/reports/inventory.rate-history`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/rate-history`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/inventory.rate-history/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Supplier receipt rates per item: lowest, highest, weighted and latest — website ki 'Inventory Reports' report, wahi figures.
 5. **Iraada:** Website ki Rate History phone par: wahi tiles, wahi tables, wahi jod.
@@ -3046,10 +3047,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Consumption Analysis
 
-`inventory.consumption` · group: Inventory Reports · Phase 2 · phone: baad me
+`inventory.consumption` · group: Inventory Reports · Phase 2 · phone: Aur kaam ki reports (#101)
 
 1. **Naam:** Consumption Analysis
-2. **Pata:** website par: /reports/inventory → Consumption Analysis. Pipeline: `GET /api/owner-app/v1/reports/inventory.consumption`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/consumption`.
+2. **Pata:** website par: /reports/inventory → Consumption Analysis. Pipeline: `GET /api/owner-app/v1/reports/inventory.consumption`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/consumption`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/inventory.consumption/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Material issued, returned unused and net used per site/item — website ki 'Inventory Reports' report, wahi figures.
 5. **Iraada:** Website ki Consumption Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -3079,10 +3080,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Dead Stock
 
-`inventory.dead-stock` · group: Inventory Reports · Phase 2 · phone: baad me
+`inventory.dead-stock` · group: Inventory Reports · Phase 2 · phone: Aur kaam ki reports (#102)
 
 1. **Naam:** Dead Stock
-2. **Pata:** website par: /reports/inventory → Dead Stock. Pipeline: `GET /api/owner-app/v1/reports/inventory.dead-stock`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/dead-stock`.
+2. **Pata:** website par: /reports/inventory → Dead Stock. Pipeline: `GET /api/owner-app/v1/reports/inventory.dead-stock`. Website ka apna address (jahan se number aata hai): `/api/inventory-reports/dead-stock`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/inventory.dead-stock/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Stock in hand with no movement for the chosen days — website ki 'Inventory Reports' report, wahi figures.
 5. **Iraada:** Website ki Dead Stock phone par: wahi tiles, wahi tables, wahi jod.
@@ -3180,7 +3181,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `transfer.in-transit` · group: Site to Site Reports · Phase 2 · phone: Naye reports (#73)
 
 1. **Naam:** In Transit
-2. **Pata:** website par: /reports/site-transfers → In Transit. Pipeline: `GET /api/owner-app/v1/reports/transfer.in-transit`. Website ka apna address (jahan se number aata hai): `/api/site-transfer-reports/in-transit`.
+2. **Pata:** website par: /reports/site-transfers → In Transit. Pipeline: `GET /api/owner-app/v1/reports/transfer.in-transit`. Website ka apna address (jahan se number aata hai): `/api/site-transfer-reports/in-transit`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/transfer.in-transit/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Goods dispatched but not yet received — website ki 'Site to Site Reports' report, wahi figures.
 5. **Iraada:** Website ki In Transit phone par: wahi tiles, wahi tables, wahi jod.
@@ -3387,10 +3388,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Delayed Receipts
 
-`transfer.delayed-receipts` · group: Site to Site Reports · Phase 2 · phone: baad me
+`transfer.delayed-receipts` · group: Site to Site Reports · Phase 2 · phone: Aur kaam ki reports (#103)
 
 1. **Naam:** Delayed Receipts
-2. **Pata:** website par: /reports/site-transfers → Delayed Receipts. Pipeline: `GET /api/owner-app/v1/reports/transfer.delayed-receipts`. Website ka apna address (jahan se number aata hai): `/api/site-transfer-reports/delayed-receipts`.
+2. **Pata:** website par: /reports/site-transfers → Delayed Receipts. Pipeline: `GET /api/owner-app/v1/reports/transfer.delayed-receipts`. Website ka apna address (jahan se number aata hai): `/api/site-transfer-reports/delayed-receipts`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/transfer.delayed-receipts/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** On the road for 3 days or more — website ki 'Site to Site Reports' report, wahi figures.
 5. **Iraada:** Website ki Delayed Receipts phone par: wahi tiles, wahi tables, wahi jod.
@@ -3452,7 +3453,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `fdbg.fd-summary` · group: FD & BG Reports · Phase 2 · phone: Naye reports (#67)
 
 1. **Naam:** FD Summary
-2. **Pata:** website par: /reports/fd-bg → FD Summary. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-summary`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-summary`.
+2. **Pata:** website par: /reports/fd-bg → FD Summary. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-summary`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/fdbg.fd-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Funded principal and dated collateral — website ki 'FD & BG Reports' report, wahi figures.
 5. **Iraada:** Website ki FD Summary phone par: wahi tiles, wahi tables, wahi jod.
@@ -3481,7 +3482,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `fdbg.fd-maturity` · group: FD & BG Reports · Phase 2 · phone: Naye reports (#57, Important)
 
 1. **Naam:** FD Maturity Calendar
-2. **Pata:** website par: /reports/fd-bg → FD Maturity Calendar. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-maturity`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-maturity`.
+2. **Pata:** website par: /reports/fd-bg → FD Maturity Calendar. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-maturity`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-maturity`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/fdbg.fd-maturity/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Maturity at selected cutoff — website ki 'FD & BG Reports' report, wahi figures.
 5. **Iraada:** Website ki FD Maturity Calendar phone par: wahi tiles, wahi tables, wahi jod.
@@ -3510,7 +3511,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `fdbg.fd-ledger` · group: FD & BG Reports · Phase 2 · phone: दिखाओ: `fdbg.fd-summary`
 
 1. **Naam:** FD Ledger (In/Out)
-2. **Pata:** website par: /reports/fd-bg → FD Ledger (In/Out). Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-ledger`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-ledger`.
+2. **Pata:** website par: /reports/fd-bg → FD Ledger (In/Out). Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-ledger`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-ledger`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/fdbg.fd-ledger/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Principal, actual cash, interest and loss — website ki 'FD & BG Reports' report, wahi figures.
 5. **Iraada:** Website ki FD Ledger (In/Out) phone par: wahi tiles, wahi tables, wahi jod.
@@ -3539,7 +3540,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `fdbg.bg-summary` · group: FD & BG Reports · Phase 2 · phone: Naye reports (#68)
 
 1. **Naam:** BG Summary
-2. **Pata:** website par: /reports/fd-bg → BG Summary. Pipeline: `GET /api/owner-app/v1/reports/fdbg.bg-summary`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/bg-summary`.
+2. **Pata:** website par: /reports/fd-bg → BG Summary. Pipeline: `GET /api/owner-app/v1/reports/fdbg.bg-summary`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/bg-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/fdbg.bg-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Dated guarantee exposure — website ki 'FD & BG Reports' report, wahi figures.
 5. **Iraada:** Website ki BG Summary phone par: wahi tiles, wahi tables, wahi jod.
@@ -3570,7 +3571,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `fdbg.bg-charges` · group: FD & BG Reports · Phase 2 · phone: दिखाओ: `fdbg.bg-summary`
 
 1. **Naam:** BG Charges Register
-2. **Pata:** website par: /reports/fd-bg → BG Charges Register. Pipeline: `GET /api/owner-app/v1/reports/fdbg.bg-charges`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/bg-charges`.
+2. **Pata:** website par: /reports/fd-bg → BG Charges Register. Pipeline: `GET /api/owner-app/v1/reports/fdbg.bg-charges`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/bg-charges`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/fdbg.bg-charges/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Commission, GST and other charges once — website ki 'FD & BG Reports' report, wahi figures.
 5. **Iraada:** Website ki BG Charges Register phone par: wahi tiles, wahi tables, wahi jod.
@@ -3601,7 +3602,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `fdbg.fd-bg-linked` · group: FD & BG Reports · Phase 2 · phone: दिखाओ: `fdbg.fd-summary`
 
 1. **Naam:** FD Linked to BG
-2. **Pata:** website par: /reports/fd-bg → FD Linked to BG. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-bg-linked`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-bg-linked`.
+2. **Pata:** website par: /reports/fd-bg → FD Linked to BG. Pipeline: `GET /api/owner-app/v1/reports/fdbg.fd-bg-linked`. Website ka apna address (jahan se number aata hai): `/api/fd-bg-reports/fd-bg-linked`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/fdbg.fd-bg-linked/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Unique funded collateral and source coverage — website ki 'FD & BG Reports' report, wahi figures.
 5. **Iraada:** Website ki FD Linked to BG phone par: wahi tiles, wahi tables, wahi jod.
@@ -3663,7 +3664,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `roznamcha.transfers-summary` · group: Roznamcha Reports · Phase 2 · phone: दिखाओ: `roznamcha.wallet-balances`
 
 1. **Naam:** Transfers Summary
-2. **Pata:** website par: /reports/roznamcha → Transfers Summary. Pipeline: `GET /api/owner-app/v1/reports/roznamcha.transfers-summary`. Website ka apna address (jahan se number aata hai): `/api/roznamcha-reports/transfers-summary`.
+2. **Pata:** website par: /reports/roznamcha → Transfers Summary. Pipeline: `GET /api/owner-app/v1/reports/roznamcha.transfers-summary`. Website ka apna address (jahan se number aata hai): `/api/roznamcha-reports/transfers-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/roznamcha.transfers-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Cash moved between wallets — custody only, never an expense — website ki 'Roznamcha Reports' report, wahi figures.
 5. **Iraada:** Website ki Transfers Summary phone par: wahi tiles, wahi tables, wahi jod.
@@ -3721,7 +3722,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `roznamcha.staff-expenses` · group: Roznamcha Reports · Phase 2 · phone: दिखाओ: `roznamcha.site-expenses`
 
 1. **Naam:** Staff Cash Spent
-2. **Pata:** website par: /reports/roznamcha → Staff Cash Spent. Pipeline: `GET /api/owner-app/v1/reports/roznamcha.staff-expenses`. Website ka apna address (jahan se number aata hai): `/api/roznamcha-reports/staff-expenses`.
+2. **Pata:** website par: /reports/roznamcha → Staff Cash Spent. Pipeline: `GET /api/owner-app/v1/reports/roznamcha.staff-expenses`. Website ka apna address (jahan se number aata hai): `/api/roznamcha-reports/staff-expenses`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/roznamcha.staff-expenses/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Cash each staff member spent from their own wallet — website ki 'Roznamcha Reports' report, wahi figures.
 5. **Iraada:** Website ki Staff Cash Spent phone par: wahi tiles, wahi tables, wahi jod.
@@ -3752,7 +3753,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `roznamcha.pending-expenses` · group: Roznamcha Reports · Phase 2 · phone: दिखाओ: `roznamcha.site-expenses`
 
 1. **Naam:** Pending Unchecked
-2. **Pata:** website par: /reports/roznamcha → Pending Unchecked. Pipeline: `GET /api/owner-app/v1/reports/roznamcha.pending-expenses`. Website ka apna address (jahan se number aata hai): `/api/roznamcha-reports/pending-expenses`.
+2. **Pata:** website par: /reports/roznamcha → Pending Unchecked. Pipeline: `GET /api/owner-app/v1/reports/roznamcha.pending-expenses`. Website ka apna address (jahan se number aata hai): `/api/roznamcha-reports/pending-expenses`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/roznamcha.pending-expenses/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Wallet expenses still waiting to be checked — website ki 'Roznamcha Reports' report, wahi figures.
 5. **Iraada:** Website ki Pending Unchecked phone par: wahi tiles, wahi tables, wahi jod.
@@ -3864,7 +3865,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.financial.receipts-analysis` · group: Full Reports · Phase 2 · phone: Naye reports (#59)
 
 1. **Naam:** Govt Receipts Analysis
-2. **Pata:** website par: /reports/advanced → Financial Reports → Govt Receipts Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.financial.receipts-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/receipts-analysis`.
+2. **Pata:** website par: /reports/advanced → Financial Reports → Govt Receipts Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.financial.receipts-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/receipts-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.financial.receipts-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Receipt tracking with TDS, GST TDS, and retention analysis — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Govt Receipts Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -3918,7 +3919,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.financial.cash-flow` · group: Full Reports · Phase 2 · phone: दिखाओ: `quick.company.cashflow`
 
 1. **Naam:** Cash Flow Statement
-2. **Pata:** website par: /reports/advanced → Financial Reports → Cash Flow Statement. Pipeline: `GET /api/owner-app/v1/reports/full.financial.cash-flow`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/cash-flow`.
+2. **Pata:** website par: /reports/advanced → Financial Reports → Cash Flow Statement. Pipeline: `GET /api/owner-app/v1/reports/full.financial.cash-flow`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/cash-flow`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.financial.cash-flow/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Inflows, outflows, and net cash position — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Cash Flow Statement phone par: wahi tiles, wahi tables, wahi jod.
@@ -3945,7 +3946,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.financial.profitability` · group: Full Reports · Phase 2 · phone: Naye reports (#54, Important)
 
 1. **Naam:** Profitability Analysis
-2. **Pata:** website par: /reports/advanced → Financial Reports → Profitability Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.financial.profitability`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/profitability`.
+2. **Pata:** website par: /reports/advanced → Financial Reports → Profitability Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.financial.profitability`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/profitability`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.financial.profitability/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Profit margins by site, project, and period — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Profitability Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -3999,7 +4000,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.financial.bank-reconciliation` · group: Full Reports · Phase 2 · phone: Naye reports (#61)
 
 1. **Naam:** Bank Reconciliation
-2. **Pata:** website par: /reports/advanced → Financial Reports → Bank Reconciliation. Pipeline: `GET /api/owner-app/v1/reports/full.financial.bank-reconciliation`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/bank-reconciliation`.
+2. **Pata:** website par: /reports/advanced → Financial Reports → Bank Reconciliation. Pipeline: `GET /api/owner-app/v1/reports/full.financial.bank-reconciliation`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/bank-reconciliation`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.financial.bank-reconciliation/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Bank-wise transaction reconciliation — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Bank Reconciliation phone par: wahi tiles, wahi tables, wahi jod.
@@ -4104,10 +4105,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Stock Movement
 
-`full.inventory.movement-summary` · group: Full Reports · Phase 2 · phone: baad me
+`full.inventory.movement-summary` · group: Full Reports · Phase 2 · phone: दिखाओ: `inventory.movement`
 
 1. **Naam:** Stock Movement
-2. **Pata:** website par: /reports/advanced → Inventory Reports → Stock Movement. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.movement-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/movement-summary`.
+2. **Pata:** website par: /reports/advanced → Inventory Reports → Stock Movement. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.movement-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/movement-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.inventory.movement-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Inward and outward movement analysis — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Stock Movement phone par: wahi tiles, wahi tables, wahi jod.
@@ -4158,10 +4159,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Consumption Analysis
 
-`full.inventory.consumption-analysis` · group: Full Reports · Phase 2 · phone: baad me
+`full.inventory.consumption-analysis` · group: Full Reports · Phase 2 · phone: दिखाओ: `inventory.consumption`
 
 1. **Naam:** Consumption Analysis
-2. **Pata:** website par: /reports/advanced → Inventory Reports → Consumption Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.consumption-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/consumption-analysis`.
+2. **Pata:** website par: /reports/advanced → Inventory Reports → Consumption Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.consumption-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/consumption-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.inventory.consumption-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Material consumption patterns — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Consumption Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -4266,10 +4267,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Dead Stock
 
-`full.inventory.dead-stock` · group: Full Reports · Phase 2 · phone: baad me
+`full.inventory.dead-stock` · group: Full Reports · Phase 2 · phone: दिखाओ: `inventory.dead-stock`
 
 1. **Naam:** Dead Stock
-2. **Pata:** website par: /reports/advanced → Inventory Reports → Dead Stock. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.dead-stock`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/dead-stock`.
+2. **Pata:** website par: /reports/advanced → Inventory Reports → Dead Stock. Pipeline: `GET /api/owner-app/v1/reports/full.inventory.dead-stock`. Website ka apna address (jahan se number aata hai): `/api/reports/inventory/dead-stock`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.inventory.dead-stock/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Non-moving inventory identification — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Dead Stock phone par: wahi tiles, wahi tables, wahi jod.
@@ -4404,7 +4405,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.projects.overview` · group: Full Reports · Phase 2 · phone: दिखाओ: `full.projects.site-performance`
 
 1. **Naam:** Project Overview
-2. **Pata:** website par: /reports/advanced → Project & Site Reports → Project Overview. Pipeline: `GET /api/owner-app/v1/reports/full.projects.overview`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/overview`.
+2. **Pata:** website par: /reports/advanced → Project & Site Reports → Project Overview. Pipeline: `GET /api/owner-app/v1/reports/full.projects.overview`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/overview`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.projects.overview/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** All projects with budgets and status — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Project Overview phone par: wahi tiles, wahi tables, wahi jod.
@@ -4431,7 +4432,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.projects.site-performance` · group: Full Reports · Phase 2 · phone: Naye reports (#51, Important)
 
 1. **Naam:** Site Performance
-2. **Pata:** website par: /reports/advanced → Project & Site Reports → Site Performance. Pipeline: `GET /api/owner-app/v1/reports/full.projects.site-performance`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/site-performance`.
+2. **Pata:** website par: /reports/advanced → Project & Site Reports → Site Performance. Pipeline: `GET /api/owner-app/v1/reports/full.projects.site-performance`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/site-performance`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.projects.site-performance/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Site-wise KPIs and metrics — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Site Performance phone par: wahi tiles, wahi tables, wahi jod.
@@ -4458,7 +4459,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.projects.cost-analysis` · group: Full Reports · Phase 2 · phone: Naye reports (#62)
 
 1. **Naam:** Cost Analysis
-2. **Pata:** website par: /reports/advanced → Project & Site Reports → Cost Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.projects.cost-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/cost-analysis`.
+2. **Pata:** website par: /reports/advanced → Project & Site Reports → Cost Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.projects.cost-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/cost-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.projects.cost-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Cost breakdown by project — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Cost Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -4482,10 +4483,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Progress Tracking
 
-`full.projects.progress-tracking` · group: Full Reports · Phase 2 · phone: baad me
+`full.projects.progress-tracking` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#104)
 
 1. **Naam:** Progress Tracking
-2. **Pata:** website par: /reports/advanced → Project & Site Reports → Progress Tracking. Pipeline: `GET /api/owner-app/v1/reports/full.projects.progress-tracking`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/progress-tracking`.
+2. **Pata:** website par: /reports/advanced → Project & Site Reports → Progress Tracking. Pipeline: `GET /api/owner-app/v1/reports/full.projects.progress-tracking`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/progress-tracking`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.projects.progress-tracking/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Work done (WP) beside govt billing % — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Progress Tracking phone par: wahi tiles, wahi tables, wahi jod.
@@ -4539,7 +4540,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.projects.material-consumption-vs-budget` · group: Full Reports · Phase 2 · phone: Naye reports (#63)
 
 1. **Naam:** Material vs Budget
-2. **Pata:** website par: /reports/advanced → Project & Site Reports → Material vs Budget. Pipeline: `GET /api/owner-app/v1/reports/full.projects.material-consumption-vs-budget`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/material-consumption-vs-budget`.
+2. **Pata:** website par: /reports/advanced → Project & Site Reports → Material vs Budget. Pipeline: `GET /api/owner-app/v1/reports/full.projects.material-consumption-vs-budget`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/material-consumption-vs-budget`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.projects.material-consumption-vs-budget/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** WP target vs WP executed vs stock used — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Material vs Budget phone par: wahi tiles, wahi tables, wahi jod.
@@ -4644,10 +4645,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Daily Progress
 
-`full.projects.daily-progress` · group: Full Reports · Phase 2 · phone: baad me
+`full.projects.daily-progress` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#105)
 
 1. **Naam:** Daily Progress
-2. **Pata:** website par: /reports/advanced → Project & Site Reports → Daily Progress. Pipeline: `GET /api/owner-app/v1/reports/full.projects.daily-progress`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/daily-progress`.
+2. **Pata:** website par: /reports/advanced → Project & Site Reports → Daily Progress. Pipeline: `GET /api/owner-app/v1/reports/full.projects.daily-progress`. Website ka apna address (jahan se number aata hai): `/api/reports/projects/daily-progress`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.projects.daily-progress/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** One day (end date): kharcha, income, cash, material — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Daily Progress phone par: wahi tiles, wahi tables, wahi jod.
@@ -4728,7 +4729,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.parties.supplier-analysis` · group: Full Reports · Phase 2 · phone: Naye reports (#71)
 
 1. **Naam:** Supplier Analysis
-2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Supplier Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.supplier-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/supplier-analysis`.
+2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Supplier Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.supplier-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/supplier-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.parties.supplier-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Supplier performance and purchase analysis — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Supplier Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -4781,10 +4782,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Subcontractor Analysis
 
-`full.parties.subcontractor-analysis` · group: Full Reports · Phase 2 · phone: baad me
+`full.parties.subcontractor-analysis` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#95)
 
 1. **Naam:** Subcontractor Analysis
-2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Subcontractor Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.subcontractor-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/subcontractor-analysis`.
+2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Subcontractor Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.subcontractor-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/subcontractor-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.parties.subcontractor-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Subcontractor work and payments — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Subcontractor Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -4808,10 +4809,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Labour Contractor Analysis
 
-`full.parties.labour-contractor-analysis` · group: Full Reports · Phase 2 · phone: baad me
+`full.parties.labour-contractor-analysis` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#96)
 
 1. **Naam:** Labour Contractor Analysis
-2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Labour Contractor Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.labour-contractor-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/labour-contractor-analysis`.
+2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Labour Contractor Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.labour-contractor-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/labour-contractor-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.parties.labour-contractor-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Labour contractor performance — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Labour Contractor Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -4865,7 +4866,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.parties.payment-history` · group: Full Reports · Phase 2 · phone: दिखाओ: `full.financial.payments-analysis`
 
 1. **Naam:** Payment History
-2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Payment History. Pipeline: `GET /api/owner-app/v1/reports/full.parties.payment-history`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/payment-history`.
+2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Payment History. Pipeline: `GET /api/owner-app/v1/reports/full.parties.payment-history`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/payment-history`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.parties.payment-history/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Every payment by month, bank, party and site — pick a party or see all — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Payment History phone par: wahi tiles, wahi tables, wahi jod.
@@ -4891,10 +4892,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Credit Analysis
 
-`full.parties.credit-analysis` · group: Full Reports · Phase 2 · phone: baad me
+`full.parties.credit-analysis` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#94)
 
 1. **Naam:** Credit Analysis
-2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Credit Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.credit-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/credit-analysis`.
+2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Credit Analysis. Pipeline: `GET /api/owner-app/v1/reports/full.parties.credit-analysis`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/credit-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.parties.credit-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** What we owe each party and what they owe us, with idle-party risk (on the To date) — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Credit Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -4972,10 +4973,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Rate Comparison
 
-`full.parties.rate-comparison` · group: Full Reports · Phase 2 · phone: baad me
+`full.parties.rate-comparison` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#92)
 
 1. **Naam:** Rate Comparison
-2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Rate Comparison. Pipeline: `GET /api/owner-app/v1/reports/full.parties.rate-comparison`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/rate-comparison`.
+2. **Pata:** website par: /reports/advanced → Party & Vendor Reports → Rate Comparison. Pipeline: `GET /api/owner-app/v1/reports/full.parties.rate-comparison`. Website ka apna address (jahan se number aata hai): `/api/reports/parties/rate-comparison`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.parties.rate-comparison/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Compare rates across suppliers — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Rate Comparison phone par: wahi tiles, wahi tables, wahi jod.
@@ -5082,10 +5083,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Checking Status
 
-`full.operations.checking-status` · group: Full Reports · Phase 2 · phone: baad me
+`full.operations.checking-status` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#88)
 
 1. **Naam:** Checking Status
-2. **Pata:** website par: /reports/advanced → Operations & Compliance → Checking Status. Pipeline: `GET /api/owner-app/v1/reports/full.operations.checking-status`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/checking-status`.
+2. **Pata:** website par: /reports/advanced → Operations & Compliance → Checking Status. Pipeline: `GET /api/owner-app/v1/reports/full.operations.checking-status`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/checking-status`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.checking-status/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Checked, unchecked, 2nd opinion and rejected by module, site, checker and month — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Checking Status phone par: wahi tiles, wahi tables, wahi jod.
@@ -5136,10 +5137,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Audit Trail
 
-`full.operations.audit-trail` · group: Full Reports · Phase 2 · phone: baad me
+`full.operations.audit-trail` · group: Full Reports · Phase 2 · phone: दिखाओ: `audit-trail`
 
 1. **Naam:** Audit Trail
-2. **Pata:** website par: /reports/advanced → Operations & Compliance → Audit Trail. Pipeline: `GET /api/owner-app/v1/reports/full.operations.audit-trail`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/audit-trail`.
+2. **Pata:** website par: /reports/advanced → Operations & Compliance → Audit Trail. Pipeline: `GET /api/owner-app/v1/reports/full.operations.audit-trail`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/audit-trail`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.audit-trail/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Who changed what and when: every saved change — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Audit Trail phone par: wahi tiles, wahi tables, wahi jod.
@@ -5163,10 +5164,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### User Activity
 
-`full.operations.user-activity` · group: Full Reports · Phase 2 · phone: baad me
+`full.operations.user-activity` · group: Full Reports · Phase 2 · phone: Aur kaam ki reports (#90)
 
 1. **Naam:** User Activity
-2. **Pata:** website par: /reports/advanced → Operations & Compliance → User Activity. Pipeline: `GET /api/owner-app/v1/reports/full.operations.user-activity`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/user-activity`.
+2. **Pata:** website par: /reports/advanced → Operations & Compliance → User Activity. Pipeline: `GET /api/owner-app/v1/reports/full.operations.user-activity`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/user-activity`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.user-activity/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Logins, entries and checking decisions per user — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki User Activity phone par: wahi tiles, wahi tables, wahi jod.
@@ -5220,7 +5221,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.operations.document-aging` · group: Full Reports · Phase 2 · phone: दिखाओ: `full.operations.approval-workflow`
 
 1. **Naam:** Document Aging
-2. **Pata:** website par: /reports/advanced → Operations & Compliance → Document Aging. Pipeline: `GET /api/owner-app/v1/reports/full.operations.document-aging`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/document-aging`.
+2. **Pata:** website par: /reports/advanced → Operations & Compliance → Document Aging. Pipeline: `GET /api/owner-app/v1/reports/full.operations.document-aging`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/document-aging`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.document-aging/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Entries waiting for checking, by days waiting (on the To date) — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Document Aging phone par: wahi tiles, wahi tables, wahi jod.
@@ -5247,7 +5248,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.operations.exception-report` · group: Full Reports · Phase 2 · phone: दिखाओ: `full.operations.approval-workflow`
 
 1. **Naam:** Exception Report
-2. **Pata:** website par: /reports/advanced → Operations & Compliance → Exception Report. Pipeline: `GET /api/owner-app/v1/reports/full.operations.exception-report`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/exception-report`.
+2. **Pata:** website par: /reports/advanced → Operations & Compliance → Exception Report. Pipeline: `GET /api/owner-app/v1/reports/full.operations.exception-report`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/exception-report`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.exception-report/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Late, duplicate, biggest 5%, rejected, reversed and deleted entries — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Exception Report phone par: wahi tiles, wahi tables, wahi jod.
@@ -5301,7 +5302,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.operations.kpi-dashboard` · group: Full Reports · Phase 2 · phone: दिखाओ: `owner-alerts`
 
 1. **Naam:** KPI Dashboard
-2. **Pata:** website par: /reports/advanced → Operations & Compliance → KPI Dashboard. Pipeline: `GET /api/owner-app/v1/reports/full.operations.kpi-dashboard`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/kpi-dashboard`.
+2. **Pata:** website par: /reports/advanced → Operations & Compliance → KPI Dashboard. Pipeline: `GET /api/owner-app/v1/reports/full.operations.kpi-dashboard`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/kpi-dashboard`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.kpi-dashboard/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Profit, cash and checking KPIs by month and site — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki KPI Dashboard phone par: wahi tiles, wahi tables, wahi jod.
@@ -5328,7 +5329,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `full.operations.mismatch-report` · group: Full Reports · Phase 2 · phone: दिखाओ: `register.challans`
 
 1. **Naam:** Challan-Bill Mismatch
-2. **Pata:** website par: /reports/advanced → Operations & Compliance → Challan-Bill Mismatch. Pipeline: `GET /api/owner-app/v1/reports/full.operations.mismatch-report`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/mismatch-report`.
+2. **Pata:** website par: /reports/advanced → Operations & Compliance → Challan-Bill Mismatch. Pipeline: `GET /api/owner-app/v1/reports/full.operations.mismatch-report`. Website ka apna address (jahan se number aata hai): `/api/reports/operations/mismatch-report`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/full.operations.mismatch-report/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Discrepancy identification — website ki 'Full Reports' report, wahi figures.
 5. **Iraada:** Website ki Challan-Bill Mismatch phone par: wahi tiles, wahi tables, wahi jod.
@@ -5416,7 +5417,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `salary.site-cost-summary` · group: Salary Reports · Phase 2 · phone: Naye reports (#75)
 
 1. **Naam:** Site-wise Salary Cost
-2. **Pata:** website par: /salary/reports → Site-wise Salary Cost. Pipeline: `GET /api/owner-app/v1/reports/salary.site-cost-summary`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/site-cost-summary`.
+2. **Pata:** website par: /salary/reports → Site-wise Salary Cost. Pipeline: `GET /api/owner-app/v1/reports/salary.site-cost-summary`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/site-cost-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/salary.site-cost-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Salary cost, CTC, paid and due per site from each slip's own split — website ki 'Salary Reports' report, wahi figures.
 5. **Iraada:** Website ki Site-wise Salary Cost phone par: wahi tiles, wahi tables, wahi jod.
@@ -5442,10 +5443,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Staff Salary Ledger
 
-`salary.staff-ledger-summary` · group: Salary Reports · Phase 2 · phone: baad me
+`salary.staff-ledger-summary` · group: Salary Reports · Phase 2 · phone: Aur kaam ki reports (#82)
 
 1. **Naam:** Staff Salary Ledger
-2. **Pata:** website par: /salary/reports → Staff Salary Ledger. Pipeline: `GET /api/owner-app/v1/reports/salary.staff-ledger-summary`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/staff-ledger-summary`.
+2. **Pata:** website par: /salary/reports → Staff Salary Ledger. Pipeline: `GET /api/owner-app/v1/reports/salary.staff-ledger-summary`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/staff-ledger-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/salary.staff-ledger-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Opening, earned, paid and closing due with advance per staff — website ki 'Salary Reports' report, wahi figures.
 5. **Iraada:** Website ki Staff Salary Ledger phone par: wahi tiles, wahi tables, wahi jod.
@@ -5475,7 +5476,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `salary.payment-status` · group: Salary Reports · Phase 2 · phone: Naye reports (#74)
 
 1. **Naam:** Payment Status
-2. **Pata:** website par: /salary/reports → Payment Status. Pipeline: `GET /api/owner-app/v1/reports/salary.payment-status`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/payment-status`.
+2. **Pata:** website par: /salary/reports → Payment Status. Pipeline: `GET /api/owner-app/v1/reports/salary.payment-status`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/reports/payment-status`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/salary.payment-status/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Paid/partial/unpaid as at the end of the month — website ki 'Salary Reports' report, wahi figures.
 5. **Iraada:** Website ki Payment Status phone par: wahi tiles, wahi tables, wahi jod.
@@ -5588,10 +5589,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site-wise CTC
 
-`salary.ctc-site-wise` · group: Salary Reports · Phase 2 · phone: baad me
+`salary.ctc-site-wise` · group: Salary Reports · Phase 2 · phone: Aur kaam ki reports (#84)
 
 1. **Naam:** Site-wise CTC
-2. **Pata:** website par: /salary/reports → Site-wise CTC. Pipeline: `GET /api/owner-app/v1/reports/salary.ctc-site-wise`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/ctc-reports/site-wise`.
+2. **Pata:** website par: /salary/reports → Site-wise CTC. Pipeline: `GET /api/owner-app/v1/reports/salary.ctc-site-wise`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/ctc-reports/site-wise`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/salary.ctc-site-wise/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Gross + employer PF/ESI per site from each slip's own split — website ki 'Salary Reports' report, wahi figures.
 5. **Iraada:** Website ki Site-wise CTC phone par: wahi tiles, wahi tables, wahi jod.
@@ -5618,10 +5619,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Month-wise CTC
 
-`salary.ctc-month-wise` · group: Salary Reports · Phase 2 · phone: baad me
+`salary.ctc-month-wise` · group: Salary Reports · Phase 2 · phone: दिखाओ: `salary.ctc-site-wise`
 
 1. **Naam:** Month-wise CTC
-2. **Pata:** website par: /salary/reports → Month-wise CTC. Pipeline: `GET /api/owner-app/v1/reports/salary.ctc-month-wise`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/ctc-reports/month-wise`.
+2. **Pata:** website par: /salary/reports → Month-wise CTC. Pipeline: `GET /api/owner-app/v1/reports/salary.ctc-month-wise`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/ctc-reports/month-wise`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/salary.ctc-month-wise/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Employer cost by earning month (not payout month) — website ki 'Salary Reports' report, wahi figures.
 5. **Iraada:** Website ki Month-wise CTC phone par: wahi tiles, wahi tables, wahi jod.
@@ -5648,10 +5649,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Period-wise CTC
 
-`salary.ctc-period-wise` · group: Salary Reports · Phase 2 · phone: baad me
+`salary.ctc-period-wise` · group: Salary Reports · Phase 2 · phone: दिखाओ: `salary.ctc-site-wise`
 
 1. **Naam:** Period-wise CTC
-2. **Pata:** website par: /salary/reports → Period-wise CTC. Pipeline: `GET /api/owner-app/v1/reports/salary.ctc-period-wise`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/ctc-reports/period-wise`.
+2. **Pata:** website par: /salary/reports → Period-wise CTC. Pipeline: `GET /api/owner-app/v1/reports/salary.ctc-period-wise`. Website ka apna address (jahan se number aata hai): `/api/salary-v2/ctc-reports/period-wise`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/salary.ctc-period-wise/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Employer cost per staff for the chosen period — website ki 'Salary Reports' report, wahi figures.
 5. **Iraada:** Website ki Period-wise CTC phone par: wahi tiles, wahi tables, wahi jod.
@@ -5714,7 +5715,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.suppliers.transactions` · group: Quick Reports · Phase 2 · phone: दिखाओ: `quick.suppliers.due-summary`
 
 1. **Naam:** Supplier Transactions
-2. **Pata:** website par: /reports → Suppliers → Supplier Transactions. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.transactions`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/transactions`.
+2. **Pata:** website par: /reports → Suppliers → Supplier Transactions. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.transactions`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/transactions`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.suppliers.transactions/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Supplier Transactions — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Supplier Transactions phone par: wahi tiles, wahi tables, wahi jod.
@@ -5739,10 +5740,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Supplier Item Spend
 
-`quick.suppliers.item-spend` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.suppliers.item-spend` · group: Quick Reports · Phase 2 · phone: Aur kaam ki reports (#91)
 
 1. **Naam:** Supplier Item Spend
-2. **Pata:** website par: /reports → Suppliers → Supplier Item Spend. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.item-spend`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/item-spend`.
+2. **Pata:** website par: /reports → Suppliers → Supplier Item Spend. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.item-spend`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/item-spend`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.suppliers.item-spend/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Supplier Item Spend — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Supplier Item Spend phone par: wahi tiles, wahi tables, wahi jod.
@@ -5773,7 +5774,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.suppliers.rate-compare` · group: Quick Reports · Phase 2 · phone: Naye reports (#72)
 
 1. **Naam:** Supplier Rate Compare
-2. **Pata:** website par: /reports → Suppliers → Supplier Rate Compare. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.rate-compare`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/rate-compare`.
+2. **Pata:** website par: /reports → Suppliers → Supplier Rate Compare. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.rate-compare`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/rate-compare`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.suppliers.rate-compare/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Supplier Rate Compare — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Supplier Rate Compare phone par: wahi tiles, wahi tables, wahi jod.
@@ -5804,7 +5805,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.suppliers.unchecked` · group: Quick Reports · Phase 2 · phone: दिखाओ: `quick.suppliers.due-summary`
 
 1. **Naam:** Supplier Unchecked List
-2. **Pata:** website par: /reports → Suppliers → Supplier Unchecked List. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.unchecked`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/unchecked`.
+2. **Pata:** website par: /reports → Suppliers → Supplier Unchecked List. Pipeline: `GET /api/owner-app/v1/reports/quick.suppliers.unchecked`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/suppliers/unchecked`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.suppliers.unchecked/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Challans, bills and payments the checker has not passed yet — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Supplier Unchecked List phone par: wahi tiles, wahi tables, wahi jod.
@@ -5858,7 +5859,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.sites.cost-split` · group: Quick Reports · Phase 2 · phone: Naye reports (#64)
 
 1. **Naam:** Site Cost Split
-2. **Pata:** website par: /reports → Sites / Projects → Site Cost Split. Pipeline: `GET /api/owner-app/v1/reports/quick.sites.cost-split`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/sites/cost-split`.
+2. **Pata:** website par: /reports → Sites / Projects → Site Cost Split. Pipeline: `GET /api/owner-app/v1/reports/quick.sites.cost-split`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/sites/cost-split`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.sites.cost-split/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Site Cost Split — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Site Cost Split phone par: wahi tiles, wahi tables, wahi jod.
@@ -5884,10 +5885,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site Material Summary
 
-`quick.sites.material-summary` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.sites.material-summary` · group: Quick Reports · Phase 2 · phone: Aur kaam ki reports (#87)
 
 1. **Naam:** Site Material Summary
-2. **Pata:** website par: /reports → Sites / Projects → Site Material Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.sites.material-summary`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/sites/material-summary`.
+2. **Pata:** website par: /reports → Sites / Projects → Site Material Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.sites.material-summary`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/sites/material-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.sites.material-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Site Material Summary — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Site Material Summary phone par: wahi tiles, wahi tables, wahi jod.
@@ -5941,10 +5942,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Site Unchecked Control
 
-`quick.sites.unchecked-control` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.sites.unchecked-control` · group: Quick Reports · Phase 2 · phone: Aur kaam ki reports (#86)
 
 1. **Naam:** Site Unchecked Control
-2. **Pata:** website par: /reports → Sites / Projects → Site Unchecked Control. Pipeline: `GET /api/owner-app/v1/reports/quick.sites.unchecked-control`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/sites/unchecked-control`.
+2. **Pata:** website par: /reports → Sites / Projects → Site Unchecked Control. Pipeline: `GET /api/owner-app/v1/reports/quick.sites.unchecked-control`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/sites/unchecked-control`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.sites.unchecked-control/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Site Unchecked Control — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Site Unchecked Control phone par: wahi tiles, wahi tables, wahi jod.
@@ -5973,7 +5974,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.people.party-summary` · group: Quick Reports · Phase 2 · phone: Naye reports (#70)
 
 1. **Naam:** Party Summary
-2. **Pata:** website par: /reports → People / Individuals → Party Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.people.party-summary`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/party-summary`.
+2. **Pata:** website par: /reports → People / Individuals → Party Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.people.party-summary`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/party-summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.people.party-summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Party Summary — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Party Summary phone par: wahi tiles, wahi tables, wahi jod.
@@ -6000,10 +6001,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Party Transactions
 
-`quick.people.transactions` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.people.transactions` · group: Quick Reports · Phase 2 · phone: Aur kaam ki reports (#76)
 
 1. **Naam:** Party Transactions
-2. **Pata:** website par: /reports → People / Individuals → Party Transactions. Pipeline: `GET /api/owner-app/v1/reports/quick.people.transactions`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/transactions`.
+2. **Pata:** website par: /reports → People / Individuals → Party Transactions. Pipeline: `GET /api/owner-app/v1/reports/quick.people.transactions`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/transactions`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.people.transactions/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Party Transactions — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Party Transactions phone par: wahi tiles, wahi tables, wahi jod.
@@ -6030,10 +6031,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Staff Salary & Advance
 
-`quick.people.staff-advance` · group: Quick Reports · Phase 2 · phone: baad me
+`quick.people.staff-advance` · group: Quick Reports · Phase 2 · phone: Aur kaam ki reports (#83)
 
 1. **Naam:** Staff Salary & Advance
-2. **Pata:** website par: /reports → People / Individuals → Staff Salary & Advance. Pipeline: `GET /api/owner-app/v1/reports/quick.people.staff-advance`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/staff-advance`.
+2. **Pata:** website par: /reports → People / Individuals → Staff Salary & Advance. Pipeline: `GET /api/owner-app/v1/reports/quick.people.staff-advance`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/staff-advance`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.people.staff-advance/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Staff Salary & Advance — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Staff Salary & Advance phone par: wahi tiles, wahi tables, wahi jod.
@@ -6061,7 +6062,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.people.labour-subcontract` · group: Quick Reports · Phase 2 · phone: दिखाओ: `subcontract.report`
 
 1. **Naam:** Labour / Subcontract Summary
-2. **Pata:** website par: /reports → People / Individuals → Labour / Subcontract Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.people.labour-subcontract`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/labour-subcontract`.
+2. **Pata:** website par: /reports → People / Individuals → Labour / Subcontract Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.people.labour-subcontract`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/people/labour-subcontract`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.people.labour-subcontract/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Labour / Subcontract Summary — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Labour / Subcontract Summary phone par: wahi tiles, wahi tables, wahi jod.
@@ -6149,7 +6150,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.company.gross-profit` · group: Quick Reports · Phase 2 · phone: Naye reports (#52, Important)
 
 1. **Naam:** Simple Gross Profit
-2. **Pata:** website par: /reports → Company Profit & Summary → Simple Gross Profit. Pipeline: `GET /api/owner-app/v1/reports/quick.company.gross-profit`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/gross-profit`.
+2. **Pata:** website par: /reports → Company Profit & Summary → Simple Gross Profit. Pipeline: `GET /api/owner-app/v1/reports/quick.company.gross-profit`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/gross-profit`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.company.gross-profit/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Simple Gross Profit — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Simple Gross Profit phone par: wahi tiles, wahi tables, wahi jod.
@@ -6175,7 +6176,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.company.net-profit` · group: Quick Reports · Phase 2 · phone: Naye reports (#53, Important)
 
 1. **Naam:** Simple Net Profit
-2. **Pata:** website par: /reports → Company Profit & Summary → Simple Net Profit. Pipeline: `GET /api/owner-app/v1/reports/quick.company.net-profit`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/net-profit`.
+2. **Pata:** website par: /reports → Company Profit & Summary → Simple Net Profit. Pipeline: `GET /api/owner-app/v1/reports/quick.company.net-profit`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/net-profit`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.company.net-profit/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Simple Net Profit — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Simple Net Profit phone par: wahi tiles, wahi tables, wahi jod.
@@ -6253,7 +6254,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.company.detailed-analysis` · group: Quick Reports · Phase 2 · phone: Naye reports (#60)
 
 1. **Naam:** Detailed Company Analysis
-2. **Pata:** website par: /reports → Company Profit & Summary → Detailed Company Analysis. Pipeline: `GET /api/owner-app/v1/reports/quick.company.detailed-analysis`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/detailed-analysis`.
+2. **Pata:** website par: /reports → Company Profit & Summary → Detailed Company Analysis. Pipeline: `GET /api/owner-app/v1/reports/quick.company.detailed-analysis`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/company/detailed-analysis`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.company.detailed-analysis/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Detailed Company Analysis — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Detailed Company Analysis phone par: wahi tiles, wahi tables, wahi jod.
@@ -6279,7 +6280,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.payments.summary` · group: Quick Reports · Phase 2 · phone: दिखाओ: `full.financial.payments-analysis`
 
 1. **Naam:** Payment Summary
-2. **Pata:** website par: /reports → Payments → Payment Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.summary`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/summary`.
+2. **Pata:** website par: /reports → Payments → Payment Summary. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.summary`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/summary`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.payments.summary/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Payment Summary — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Payment Summary phone par: wahi tiles, wahi tables, wahi jod.
@@ -6314,7 +6315,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.payments.by-bank` · group: Quick Reports · Phase 2 · phone: दिखाओ: `full.financial.payments-analysis`
 
 1. **Naam:** Payments by Bank
-2. **Pata:** website par: /reports → Payments → Payments by Bank. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.by-bank`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/by-bank`.
+2. **Pata:** website par: /reports → Payments → Payments by Bank. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.by-bank`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/by-bank`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.payments.by-bank/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Payments by Bank — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Payments by Bank phone par: wahi tiles, wahi tables, wahi jod.
@@ -6349,7 +6350,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.payments.by-party-type` · group: Quick Reports · Phase 2 · phone: दिखाओ: `full.financial.payments-analysis`
 
 1. **Naam:** Payments by Party Type
-2. **Pata:** website par: /reports → Payments → Payments by Party Type. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.by-party-type`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/by-party-type`.
+2. **Pata:** website par: /reports → Payments → Payments by Party Type. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.by-party-type`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/by-party-type`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.payments.by-party-type/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Payments by Party Type — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Payments by Party Type phone par: wahi tiles, wahi tables, wahi jod.
@@ -6384,7 +6385,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.payments.due-vs-paid` · group: Quick Reports · Phase 2 · phone: दिखाओ: `full.financial.payments-analysis`
 
 1. **Naam:** Due vs Paid
-2. **Pata:** website par: /reports → Payments → Due vs Paid. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.due-vs-paid`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/due-vs-paid`.
+2. **Pata:** website par: /reports → Payments → Due vs Paid. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.due-vs-paid`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/due-vs-paid`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.payments.due-vs-paid/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Due vs Paid — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Due vs Paid phone par: wahi tiles, wahi tables, wahi jod.
@@ -6419,7 +6420,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `quick.payments.recent` · group: Quick Reports · Phase 2 · phone: दिखाओ: `full.financial.payments-analysis`
 
 1. **Naam:** Recent Payments
-2. **Pata:** website par: /reports → Payments → Recent Payments. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.recent`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/recent`.
+2. **Pata:** website par: /reports → Payments → Recent Payments. Pipeline: `GET /api/owner-app/v1/reports/quick.payments.recent`. Website ka apna address (jahan se number aata hai): `/api/simple-reports/payments/recent`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/quick.payments.recent/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Recent Payments — website ki 'Quick Reports' report, wahi figures.
 5. **Iraada:** Website ki Recent Payments phone par: wahi tiles, wahi tables, wahi jod.
@@ -6482,7 +6483,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `wp.S2-upcoming-need` · group: WP Reports · Phase 2 · phone: Naye reports (#65)
 
 1. **Naam:** Next 30/60/90 Day Need vs Stock
-2. **Pata:** website par: /work-programme/reports → Stock vs Work Programme → Next 30/60/90 Day Need vs Stock. Pipeline: `GET /api/owner-app/v1/reports/wp.S2-upcoming-need`. Website ka apna address (jahan se number aata hai): `/api/wp-reports/S2-upcoming-need`.
+2. **Pata:** website par: /work-programme/reports → Stock vs Work Programme → Next 30/60/90 Day Need vs Stock. Pipeline: `GET /api/owner-app/v1/reports/wp.S2-upcoming-need`. Website ka apna address (jahan se number aata hai): `/api/wp-reports/S2-upcoming-need`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/wp.S2-upcoming-need/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Next 30/60/90 Day Need vs Stock — website ki 'WP Reports' report, wahi figures.
 5. **Iraada:** Website ki Next 30/60/90 Day Need vs Stock phone par: wahi tiles, wahi tables, wahi jod.
@@ -6811,7 +6812,7 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 `outstanding.receivables` · group: Outstanding, alerts & rates · Phase 2 · phone: दिखाओ: `outstanding.payables`
 
 1. **Naam:** Outstanding Receivables
-2. **Pata:** website par: /outstanding/receivables. Pipeline: `GET /api/owner-app/v1/reports/outstanding.receivables`. Website ka apna address (jahan se number aata hai): `/api/outstanding/receivables`.
+2. **Pata:** website par: /outstanding/receivables. Pipeline: `GET /api/owner-app/v1/reports/outstanding.receivables`. Website ka apna address (jahan se number aata hai): `/api/outstanding/receivables`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/outstanding.receivables/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Kis se kitna aana baaki: P2, party receivables, Govt RA bills.
 5. **Iraada:** Kis se kitna aana baaki: P2, party receivables, Govt RA bills.
@@ -6836,10 +6837,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Category Kharch Report
 
-`category-kharch` · group: Outstanding, alerts & rates · Phase 2 · phone: baad me
+`category-kharch` · group: Outstanding, alerts & rates · Phase 2 · phone: Aur kaam ki reports (#78)
 
 1. **Naam:** Category Kharch Report
-2. **Pata:** website par: /category-kharch-report. Pipeline: `GET /api/owner-app/v1/reports/category-kharch`. Website ka apna address (jahan se number aata hai): `/api/daily-kharch/report`.
+2. **Pata:** website par: /category-kharch-report. Pipeline: `GET /api/owner-app/v1/reports/category-kharch`. Website ka apna address (jahan se number aata hai): `/api/daily-kharch/report`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/category-kharch/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Daily Kharch + Wallet Spend category-wise, har entry ke saath.
 5. **Iraada:** Daily Kharch + Wallet Spend category-wise, har entry ke saath.
@@ -6890,10 +6891,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Audit Trail
 
-`audit-trail` · group: Outstanding, alerts & rates · Phase 2 · phone: baad me
+`audit-trail` · group: Outstanding, alerts & rates · Phase 2 · phone: Aur kaam ki reports (#89)
 
 1. **Naam:** Audit Trail
-2. **Pata:** website par: /audit-trail. Pipeline: `GET /api/owner-app/v1/reports/audit-trail`. Website ka apna address (jahan se number aata hai): `/api/audit-logs`.
+2. **Pata:** website par: /audit-trail. Pipeline: `GET /api/owner-app/v1/reports/audit-trail`. Website ka apna address (jahan se number aata hai): `/api/audit-logs`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/audit-trail/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har badlav ki line: kisne, kab, kya, kis module me; phone se hua to 'App se'.
 5. **Iraada:** Har badlav ki line: kisne, kab, kya, kis module me; phone se hua to 'App se'.
@@ -6917,10 +6918,10 @@ Kul 240 report / level: 240 ki pipeline bani hai, 0 abhi baaki.
 
 ### Rate Intelligence
 
-`market-rates` · group: Outstanding, alerts & rates · Phase 2 · phone: baad me
+`market-rates` · group: Outstanding, alerts & rates · Phase 2 · phone: Aur kaam ki reports (#93)
 
 1. **Naam:** Rate Intelligence
-2. **Pata:** website par: /market-rates. Pipeline: `GET /api/owner-app/v1/reports/market-rates`. Website ka apna address (jahan se number aata hai): `/api/market/item-rates`.
+2. **Pata:** website par: /market-rates. Pipeline: `GET /api/owner-app/v1/reports/market-rates`. Website ka apna address (jahan se number aata hai): `/api/market/item-rates`. Excel / PDF (website jaisa, screen ke filters ke saath, har row): `GET /api/owner-app/v1/reports/market-rates/files/excel` / `.../files/pdf`.
 3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
 4. **Matlab:** Har item ka aakhri rate, pichhla rate aur trend.
 5. **Iraada:** Har item ka aakhri rate, pichhla rate aur trend.

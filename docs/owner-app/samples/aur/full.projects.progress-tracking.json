@@ -1,0 +1,338 @@
+{
+ "_note": "5.5.0: GET /api/owner-app/v1/reports/full.projects.progress-tracking?limit=3 (baaki bina filter), test company ST7301",
+ "request": {
+  "limit": 3
+ },
+ "status": 200,
+ "pipeline": "owner-app/v1",
+ "guide_version": "5.5.0",
+ "report": {
+  "id": "full.projects.progress-tracking",
+  "name": "Progress Tracking",
+  "group": "full-reports",
+  "level_of": null,
+  "either": [],
+  "files": [
+   "excel",
+   "pdf"
+  ]
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "period",
+    "label": "Period",
+    "value": "fy",
+    "text": "Financial Year"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "All recorded history",
+   "to": "2026-12-18",
+   "text": "All recorded history → 2026-12-18"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Report",
+  "Tables (100 rows per page)"
+ ],
+ "key": "full.projects.progress-tracking",
+ "title": "Progress Tracking",
+ "tagline": "Work done (WP) beside govt billing %",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "All recorded history → 2026-12-18"
+  },
+  {
+   "type": "note",
+   "text": "Physical progress = work programme achieved % (stage-month entries up to the as-of month, cumulative); gap = achieved − planned in percentage points. Site overall = plain average of its planned stages. Govt billing % = RA gross billed to date ÷ project work order value — shown beside progress, never used as progress."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Govt billed to date",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Stages",
+     "value": 0,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Behind",
+     "value": 0,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Ahead",
+     "value": 0,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Complete",
+     "value": 0,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Sites",
+     "value": 0,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "No programme date",
+     "value": 0,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Work done (WP) beside govt billing — highlighted where they differ (0)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "project",
+     "label": "Project",
+     "kind": "text"
+    },
+    {
+     "key": "stages",
+     "label": "Stages",
+     "kind": "count"
+    },
+    {
+     "key": "behind",
+     "label": "Behind",
+     "kind": "count"
+    },
+    {
+     "key": "planned_cum",
+     "label": "Planned %",
+     "kind": "text"
+    },
+    {
+     "key": "achieved_cum",
+     "label": "Work done % (WP)",
+     "kind": "text"
+    },
+    {
+     "key": "gap",
+     "label": "Gap (pts)",
+     "kind": "text"
+    },
+    {
+     "key": "work_order",
+     "label": "Work order",
+     "kind": "money2"
+    },
+    {
+     "key": "billed",
+     "label": "Govt billed (gross)",
+     "kind": "money2"
+    },
+    {
+     "key": "billing_pct",
+     "label": "Billed %",
+     "kind": "text"
+    },
+    {
+     "key": "physical_vs_billing",
+     "label": "Work done − billed (pts)",
+     "kind": "text"
+    },
+    {
+     "key": "billing_basis",
+     "label": "Billing basis",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "kind": "text"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "stages": 0,
+    "behind": 0,
+    "work_order": 0.0,
+    "billed": 0.0,
+    "site": "Total"
+   },
+   "note": "No entries in this scope.",
+   "heat": [],
+   "name": "sites",
+   "page": {
+    "table": "sites",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Stages as of the month (0)",
+   "columns": [
+    {
+     "key": "site",
+     "label": "Site",
+     "kind": "text"
+    },
+    {
+     "key": "stage",
+     "label": "Stage",
+     "kind": "text"
+    },
+    {
+     "key": "month",
+     "label": "As-of month",
+     "kind": "text"
+    },
+    {
+     "key": "planned_month",
+     "label": "Planned (month)",
+     "kind": "text"
+    },
+    {
+     "key": "achieved_month",
+     "label": "Achieved (month)",
+     "kind": "text"
+    },
+    {
+     "key": "planned_cum",
+     "label": "Planned (cum.)",
+     "kind": "text"
+    },
+    {
+     "key": "achieved_cum",
+     "label": "Achieved (cum.)",
+     "kind": "text"
+    },
+    {
+     "key": "gap",
+     "label": "Gap (pts)",
+     "kind": "text"
+    },
+    {
+     "key": "remaining",
+     "label": "Left to do",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "kind": "text"
+    }
+   ],
+   "rows": [],
+   "total": null,
+   "note": "No entries in this scope.",
+   "heat": [],
+   "name": "stages",
+   "page": {
+    "table": "stages",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  },
+  {
+   "type": "table",
+   "title": "Project work order and billing (0)",
+   "columns": [
+    {
+     "key": "project",
+     "label": "Project",
+     "kind": "text"
+    },
+    {
+     "key": "work_order",
+     "label": "Work order",
+     "kind": "money2"
+    },
+    {
+     "key": "sites_in_project",
+     "label": "Sites in project",
+     "kind": "count"
+    },
+    {
+     "key": "sites_here",
+     "label": "Sites shown",
+     "kind": "count"
+    },
+    {
+     "key": "billed",
+     "label": "Govt billed (gross)",
+     "kind": "money2"
+    },
+    {
+     "key": "billing_pct",
+     "label": "Billed %",
+     "kind": "text"
+    },
+    {
+     "key": "status",
+     "label": "Basis",
+     "kind": "text"
+    }
+   ],
+   "rows": [],
+   "total": {
+    "work_order": 0.0,
+    "sites_in_project": 0,
+    "sites_here": 0,
+    "billed": 0.0,
+    "project": "Total"
+   },
+   "note": "No entries in this scope.",
+   "heat": [],
+   "name": "projects",
+   "page": {
+    "table": "projects",
+    "offset": 0,
+    "limit": 3,
+    "total": 0,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}
