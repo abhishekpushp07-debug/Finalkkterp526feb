@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "quick.company.detailed-analysis",
   "name": "Detailed Company Analysis",
@@ -109,6 +109,22 @@
      "value": 283846.95,
      "kind": "money2",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Sites",
+     "value": 7,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Insights cards",
+     "value": 67,
+     "kind": "count",
+     "tone": "teal",
      "sub": "",
      "was": null
     }

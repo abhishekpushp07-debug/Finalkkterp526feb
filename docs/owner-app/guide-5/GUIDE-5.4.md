@@ -188,7 +188,7 @@
 - Poora: `17-CHANGES-5.4.md`.
 
 ## Sample answers (5.4.2)
-- Naye 25 reports ka ek-ek asli jawab: `samples/naye/<report>.json` (pages wali table `limit=3`, `page` sahi).
+- Naye 25 reports ka ek-ek asli jawab: `samples/naye/<report>.json` (pages wali table `limit=3`, `page` sahi; saare tiles aur har table ka poora Total).
 
 ## Website only
 - Users aur Rights (/settings/users, /admin/access-control)

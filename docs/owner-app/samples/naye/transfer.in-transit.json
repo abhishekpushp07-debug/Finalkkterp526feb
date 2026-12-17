@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "transfer.in-transit",
   "name": "In Transit",
@@ -109,6 +109,14 @@
      "value": 0,
      "kind": "money2",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "missing history count",
+     "value": 0,
+     "kind": "count",
+     "tone": "navy",
      "sub": "",
      "was": null
     }

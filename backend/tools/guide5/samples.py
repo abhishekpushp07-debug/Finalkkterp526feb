@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, "/app/backend")
-from owner_app import first50, registry  # noqa: E402
+from owner_app import first50, registry
 
 SAMPLES = Path("/app/docs/owner-app/samples/naye")
 
@@ -16,20 +16,36 @@ def short(value: object, most: int = 230) -> str:
     return html.escape(text if len(text) <= most else text[:most] + " …")
 
 
+def pairs(items: list) -> str:
+    """Every tile / fact, whole: label = value (the value as the JSON carries it)."""
+    return " · ".join(f"{html.escape(str(label))} = {short(value, 10**6)}" for label, value in items)
+
+
+def total(b: dict) -> str:
+    """The table's whole Total line, column by column (R-BUG-598); a cursor-paged table's Total is of that page only."""
+    if not b.get("total"):
+        return "<br>Total: (is table ka Total nahi aata)"
+    cells = pairs([(c["label"], b["total"][c["key"]]) for c in b.get("columns") or [] if b["total"].get(c["key"]) not in (None, "")])
+    return f"<br><b>Total</b>{' (sirf is page ke lines ka)' if 'after' in (b.get('page') or {}) else ''}: {cells}"
+
+
 def block_rows(sample: dict) -> str:
     out = []
     for b in [*(sample.get("blocks") or []), *(x for e in sample.get("entities") or [] for x in e.get("blocks") or [])]:
         if b.get("type") == "tiles":
-            out.append(f"<tr><td>tiles</td><td>{short([[t.get('label'), t.get('value')] for t in b.get('items') or []][:6])}</td></tr>")
+            cursor = " (sirf is page ke lines ka)" if any("after" in (x.get("page") or {}) for x in sample.get("blocks") or [] if x) else ""
+            out.append(f"<tr><td>tiles ({len(b.get('items') or [])}){cursor}</td><td>{pairs((t.get('label'), t.get('value')) for t in b.get('items') or [])}</td></tr>")
+        elif b.get("type") == "facts":
+            out.append(f"<tr><td>facts</td><td>{pairs(b.get('items') or [])}</td></tr>")
         elif b.get("type") == "table":
             page = f"<br>page {short(b['page'])}" if b.get("page") else ""
             cut = f"<br><i>{html.escape(b['_sample'])}</i>" if b.get("_sample") else ""
             first = short(b["rows"][0]) if b.get("rows") else "(koi line nahi)"
             out.append(f"<tr><td>table · {html.escape(b.get('title') or '')}</td><td>columns {short([c['key'] for c in b.get('columns') or []])}"
-                       f"<br>pehli line {first}{page}{cut}</td></tr>")
+                       f"<br>pehli line {first}{page}{cut}{total(b)}</td></tr>")
         elif b.get("type") == "note" and b.get("text"):
             out.append(f"<tr><td>note</td><td>{html.escape(b['text'][:200])}</td></tr>")
-    return "".join(out[:8])
+    return "".join(out)
 
 
 def one(n: int, rid: str) -> str:
@@ -46,8 +62,9 @@ def page() -> str:
 <h1>Sample answers: Naye 25 reports</h1>
 <ul><li>Har report ka ek asli jawab (test company ST7301, Owner). Poora JSON: <code>samples/naye/&lt;report&gt;.json</code>.</li>
 <li>Pages wali table <code>limit=3</code> se maangi gayi: <code>page.total</code> asli ginti, <code>page.more</code> = aage aur lines. Baaki table me 3 se zyada lines hon to
-<code>_sample</code> batata hai kitni thi. Phone / account number chhupaye gaye.</li></ul>{body}</section>"""
+<code>_sample</code> batata hai kitni thi. Phone / account number chhupaye gaye.</li>
+<li>Har report ke <b>saare tiles</b> aur har table ka <b>poora Total</b> (column ke naam se) yahan hai. Loan interest jaisi cursor (<code>after</code>) wali report me tiles aur Total us page ke hain.</li></ul>{body}</section>"""
 
 
 def md() -> list[str]:
-    return ["", "## Sample answers (5.4.2)", "- Naye 25 reports ka ek-ek asli jawab: `samples/naye/<report>.json` (pages wali table `limit=3`, `page` sahi)."]
+    return ["", "## Sample answers (5.4.2)", "- Naye 25 reports ka ek-ek asli jawab: `samples/naye/<report>.json` (pages wali table `limit=3`, `page` sahi; saare tiles aur har table ka poora Total)."]

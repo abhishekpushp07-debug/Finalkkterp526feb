@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "quick.people.party-summary",
   "name": "Party Summary",
@@ -109,6 +109,38 @@
      "value": 0.0,
      "kind": "money2",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "staff advance amount",
+     "value": 41096.64,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "prepaid loan interest amount",
+     "value": 918.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "earned receipt recoverables amount",
+     "value": 100.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "p2 net receivable amount",
+     "value": 190190.0,
+     "kind": "money2",
+     "tone": "green",
      "sub": "",
      "was": null
     }

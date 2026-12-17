@@ -188,3 +188,4 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Kept file reach check (rights, role, sites, wallets); Hindi in phone PDFs; guide Sample answers page; account-closing one-winner safety. Version stays 5.4.1 (changes note 5.4.2).
 - Review 34 fixed: 600, 590, 593, 589. Open: company-closing recovery edges (559, 575, 591, 595), 594, 597, 592, 599, 596, samples completeness (510, 598, 586).
 - Next: Phase 2 (sign-out client edges 576/578/588, job races 573/548/579/580/581, website PDFs Hindi, Android settings guide version 583), then Phase 3 old accounting issues.
+- 2026-12-18 Fuller Samples done: guide Sample answers page shows every tile and every table Total for the 25 new reports (598 closed).

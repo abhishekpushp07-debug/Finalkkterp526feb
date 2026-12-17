@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "quick.sites.cost-split",
   "name": "Site Cost Split",
@@ -109,6 +109,22 @@
      "value": 9898407.27,
      "kind": "money2",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "site count",
+     "value": 7,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "missing history count",
+     "value": 0,
+     "kind": "count",
+     "tone": "teal",
      "sub": "",
      "was": null
     }

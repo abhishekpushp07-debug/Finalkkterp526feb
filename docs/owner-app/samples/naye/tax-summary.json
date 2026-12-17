@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "tax-summary",
   "name": "Tax Summary (GST + TDS)",
@@ -107,6 +107,70 @@
      "label": "Salary TDS cut on slips",
      "value": 153651.23,
      "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Salary TDS deposited",
+     "value": 26730.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Salary TDS still to deposit",
+     "value": 126921.23,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Opening Salary TDS due",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Govt TDS to recover",
+     "value": 100.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Govt GST to recover",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Govt other to recover",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Govt deductions expensed",
+     "value": 8130.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
      "tone": "slate",
      "sub": "",
      "was": null

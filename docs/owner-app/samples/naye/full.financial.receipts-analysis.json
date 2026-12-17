@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "full.financial.receipts-analysis",
   "name": "Govt Receipts Analysis",
@@ -116,6 +116,46 @@
      "value": 0.0,
      "kind": "money2",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Other to recover",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Retention due",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Retention deferred",
+     "value": 4010.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Receipts",
+     "value": 48,
+     "kind": "count",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Reversed",
+     "value": 12,
+     "kind": "count",
+     "tone": "purple",
      "sub": "",
      "was": null
     }

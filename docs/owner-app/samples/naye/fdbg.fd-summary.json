@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "fdbg.fd-summary",
   "name": "FD Summary",
@@ -109,6 +109,30 @@
      "value": 62.0,
      "kind": "money2",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Principal loss",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Record-only FDs",
+     "value": 68,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "blue",
      "sub": "",
      "was": null
     }

@@ -26,7 +26,7 @@ def masked(value: object) -> object:
 
 
 def trimmed(value: object) -> object:
-    """Every table: its first 3 rows; entity cards: the first 2; any long pick list: its first 5."""
+    """Every table: its first 3 rows (its Total stays); entity cards: the first 2; any long pick list: its first 5; every tile stays."""
     if isinstance(value, list):
         return [trimmed(v) for v in value]
     if not isinstance(value, dict):
@@ -34,7 +34,7 @@ def trimmed(value: object) -> object:
     out = {k: trimmed(v) for k, v in value.items()}
     if out.get("type") == "table" and len(out.get("rows") or []) > 3:   # R-BUG-586: a cut table says so; a paged one was asked with limit=3
         out["rows"], out["_sample"] = out["rows"][:3], f"Namoone me pehli 3 lines; asli jawab me {len(out['rows'])} lines thi"
-    for key, most in (("entities", 2), ("options", 5), ("items", 8)):
+    for key, most in (("entities", 2), ("options", 5)):   # R-BUG-598: tiles / facts stay whole
         if isinstance(out.get(key), list):
             out[key] = out[key][:most]
     return out

@@ -3,7 +3,7 @@
  "request": {},
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "loan-interest",
   "name": "Loan & Interest",

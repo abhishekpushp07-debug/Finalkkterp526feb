@@ -1605,3 +1605,7 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Pocket 4: account_staff.py (staff side split out); one winner for staff ask (cancel only from waiting → 409; decide only waiting/approving); waiting() finishes 'approving'; settle re-checks after writing closes_at; emergency_lock.refuse_if_locked → closing_kept; Users screen writes NOT_CLOSED + stays_closed.
 - Review 34 fixes: 600 loan-interest export tiles/footer now sum every cursor page (file_blocks.next_table; ST7301 31 loans, 9200 = rows = footer); 590 wallets in reach; 593 Hindi in value cells; 589 version back to 5.4.1 per plan (changes noted as "5.4.2", 17-CHANGES-5.4.md §9).
 - Open from review 34: 559/575/591/595 interrupted/concurrent company-closing recovery edges (existing sessions read only the lock row; cancelling with date still present); 594 queued job reach snapshot vs later grant; 597 reach over-strict (any removed key blocks); 592/599/596 audit duplicate / stuck decided ask / id index; 510/598/586 samples page totals, tile cut at 8, loan cursor sample.
+
+## 2026-12-18 — Fuller Samples (user ask)
+- tools/naye_samples.py: tiles / facts no longer cut at 8 (R-BUG-598); totals kept. tools/guide5/samples.py: every tile, every fact, each table's whole Total line by column label; cursor report (loan-interest) marked "sirf is page ke lines ka"; no 8-block cap.
+- Verified: all 25 samples' tile counts and table-total presence = live ST7301 API; book re-rendered (238 PDF pages, samples on 8 pages, 130 Total lines); check_g5_guide BAD 0.

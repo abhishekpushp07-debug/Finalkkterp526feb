@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "full.parties.supplier-analysis",
   "name": "Supplier Analysis",
@@ -118,6 +118,118 @@
      "tone": "slate",
      "sub": "",
      "was": null
+    },
+    {
+     "label": "period party opening",
+     "value": -1355.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period withholding",
+     "value": 3521.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period cash paid",
+     "value": 5819091.5,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period allocations net",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period retention released net",
+     "value": 295.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "period tax remitted",
+     "value": 2348.0,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "payable now",
+     "value": 11090451.07,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "held retention",
+     "value": 7388.86,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "supplier liability",
+     "value": 11097839.93,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "tax due",
+     "value": 1173.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unapplied advance",
+     "value": 5822341.5,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "net position",
+     "value": 5275498.43,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "legacy unclassified cash",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "unchecked invoice face",
+     "value": 10971965.93,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
     }
    ]
   },
@@ -186,6 +298,14 @@
      "value": "Past overwritten allocation terms cannot be reconstructed from current records",
      "kind": "text",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "complete row set",
+     "value": "True",
+     "kind": "text",
+     "tone": "navy",
      "sub": "",
      "was": null
     }

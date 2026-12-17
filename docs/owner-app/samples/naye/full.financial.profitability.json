@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.4.2",
+ "guide_version": "5.4.1",
  "report": {
   "id": "full.financial.profitability",
   "name": "Profitability Analysis",
@@ -116,6 +116,22 @@
      "value": -9649489.27,
      "kind": "money2",
      "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Net margin",
+     "value": "-3387.23%",
+     "kind": "text",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Needs review",
+     "value": 0,
+     "kind": "count",
+     "tone": "teal",
      "sub": "",
      "was": null
     }
