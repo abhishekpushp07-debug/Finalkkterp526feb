@@ -8,6 +8,7 @@ import { AuthError } from '../components/AuthError';
 import { CreateCompanyCard } from '../components/auth/CreateCompanyCard';
 import { PinField } from '../components/auth/PinField';
 import { CreatePinScreen } from '../components/auth/CreatePinScreen';
+import { LegalLinks } from '../components/LegalLinks';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';
 
 // Fictional preview-only accounts; panel never renders outside preview/localhost hosts.
@@ -323,10 +324,9 @@ const LoginPage = () => {
 
         {/* Footer Trust */}
         <div style={{ marginTop: 24, display: 'flex', alignItems: 'center', gap: 16, position: 'relative', zIndex: 1 }}>
-          {['🔒 Secure', '⚡ Fast', '📊 Powerful'].map((item, i) => (
-            <span key={i} style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{item}</span>
-          ))}
+          {['🔒 Secure', '⚡ Fast', '📊 Powerful'].map((item, i) => <span key={i} style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{item}</span>)}
         </div>
+        <LegalLinks />
         </div>{/* close centering wrapper */}
         </div>{/* close scroll-owner */}
 
@@ -607,11 +607,11 @@ const LoginPage = () => {
           <div style={{ display: 'flex', justifyContent: 'center', gap: 18, marginTop: 16 }}>
             {[{ icon: Shield, l: 'Secure', c: '#0d9488' }, { icon: Zap, l: 'Fast', c: '#7c3aed' }, { icon: BarChart3, l: 'Powerful', c: '#ec4899' }].map(({ icon: Icon, l, c }, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Icon style={{ width: 11, height: 11, color: c, opacity: 0.5 }} />
-                <span style={{ fontSize: 9, color: '#94a3b8', fontWeight: 600 }}>{l}</span>
+                <Icon style={{ width: 11, height: 11, color: c, opacity: 0.5 }} /><span style={{ fontSize: 9, color: '#94a3b8', fontWeight: 600 }}>{l}</span>
               </div>
             ))}
           </div>
+          <LegalLinks />
         </div>
       </div>
 
