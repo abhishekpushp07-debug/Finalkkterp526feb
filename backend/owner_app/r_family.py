@@ -63,8 +63,8 @@ FAMILIES = {
                           "filters": lambda r: [*DATES, SITES, *([STAFF] if r.get("code") == "Z04" else []), *AMOUNT, KEYWORD],
                           "params": lambda a, r: {**common(a), "site_ids": ids(a["sites"]), "staff_ids": a.chosen.get("staff")}},
     "reports": {"short": "full", "group": "full-reports", "page": "/reports/advanced", "title": "Full Reports",
-                "filters": lambda r: [f for f in [PERIOD, F("site", "Site", "one", "sites", "Khaali = All sites."), *DATES]   # R-BUG-611 / 612: only what the website report reads
-                                      if BOX[f["key"]] in r["takes"] and not (f["key"] == "date_from" and r.get("as_of"))] + (
+                "filters": lambda r: [f for f in [PERIOD, F("site", "Site", "one", "sites", "Khaali = All sites."), *DATES]   # R-BUG-612: From / Period only where the website reads them;
+                                      if f["key"] == "site" or (BOX[f["key"]] in r["takes"] and not (f["key"] == "date_from" and r.get("as_of")))] + (   # Site always: the guard narrows every read
                                       [kit.need(PARTY)] if r.get("requires_party") or "{party_id}" in r["endpoint"] else [PARTY] if r.get("party_optional") else []),
                 "params": lambda a, r: {"period": None if a.chosen.get("date_from") or a.chosen.get("date_to") else a.chosen.get("period"), "site_id": a.chosen.get("site"),
                                         "from_date": a.chosen.get("date_from"), "to_date": a.chosen.get("date_to"), **({"party_id": a.chosen.get("party")} if "{party_id}" not in r["endpoint"] else {})}},

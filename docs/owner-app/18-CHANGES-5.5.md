@@ -95,31 +95,26 @@ Har report: khuli (`200`), apni Report check (`GET /check/{id}`), aur ST7301 par
    `full.inventory.movement-summary` = "Stock Movement (Full Reports)", `full.inventory.consumption-analysis` = "Consumption Analysis (Full Reports)",
    `full.inventory.dead-stock` = "Dead Stock (Full Reports)". Roop hataya nahi (website par yeh alag page hai, alag aankde).
 3. **`form_of`** (R-BUG-610): har दिखाओ roop ki line (catalog `groups`, `more`, `dikhao`) par naya field `form_of` = kis report ka roop. Akela dikhe (report ka haq nahi) tab bhi app bata sake "… ka roop".
-4. **Full Reports ke filter** (R-BUG-611 / 612): ab sirf wahi box aata hai jo website report sach me padhti hai. Pehle Site / From / Period bhi aate the, par website unhe chhod deti thi
-   (Site chuno to bhi poori company ke aankde) — ab woh box hi nahi. Website ke **"as on"** report (`as_of`) sirf To padhte hain. **Aankde kisi ke nahi badle.**
+4. **Full Reports ke filter** (R-BUG-612): **From / Period** ab sirf wahan aata hai jahan website report use padhti hai; website ke **"as on"** report (`as_of`) sirf To padhte hain.
+   **Site har Full Report me rehta hai**: website ka report-guard (`access_control/guard.py`) `site_id` / `site_ids` ko har report ki har padhai par lagata hai, report ke apne code me
+   likha ho ya na ho (3 companies par 59 me se 58 reports ke aankde Site se badle; Daily Progress me data hi nahi tha). 5.5.0 ki aakhri build me 5 nayi reports se Site hataya tha —
+   **woh galat tha, Site wapas hai.** Jaanch: JO2026 / ST7301 / FU1750 par har report From / Period badal kar dekhi — neeche ki 7 me aankde kabhi nahi badle. **Aankde kisi ke nahi badle.**
 
 | id | Report | Kahan | Ab box | Hata |
 |---|---|---|---|---|
 | `full.operations.approval-workflow` | Approval Workflow | #49 | Site, To | Period, From |
 | `full.operations.document-aging` | Document Aging | दिखाओ of `full.operations.approval-workflow` | Site, To | Period, From |
-| `full.projects.site-performance` | Site Performance | #51 | Period, From, To | Site |
-| `full.projects.overview` | Project Overview | दिखाओ of `full.projects.site-performance` | — (koi nahi) | Period, Site, From, To |
-| `full.financial.bank-reconciliation` | Bank Reconciliation | #61 | Period, From, To | Site |
-| `full.projects.cost-analysis` | Cost Analysis | #62 | Period, From, To | Site |
-| `full.projects.material-consumption-vs-budget` | Material vs Budget | #63 | To | Period, Site, From |
-| `full.parties.supplier-analysis` | Supplier Analysis | #71 | Period, From, To | Site |
+| `full.projects.overview` | Project Overview | दिखाओ of `full.projects.site-performance` | Site | Period, From, To (To se bhi aankde nahi badalte) |
+| `full.projects.material-consumption-vs-budget` | Material vs Budget | #63 | Site, To | Period, From |
 | `full.parties.credit-analysis` | Credit Analysis | #94 | Site, To | Period, From |
-| `full.parties.subcontractor-analysis` | Subcontractor Analysis | #95 | Period, From, To | Site |
-| `full.parties.labour-contractor-analysis` | Labour Contractor Analysis | #96 | Period, From, To | Site |
-| `full.projects.progress-tracking` | Progress Tracking | #104 | To | Period, Site, From |
-| `full.projects.daily-progress` | Daily Progress | #105 | To | Period, Site, From |
+| `full.projects.progress-tracking` | Progress Tracking | #104 | Site, To | Period, From |
+| `full.projects.daily-progress` | Daily Progress | #105 | Site, To | Period, From |
 
-   Aakhri 5 (#94-#105) 5.5.0 ki aakhri build me hi theek ho gaye the; baaki 8 pehli 75 me hain (sirf box hata, report wahi). Purana link jisme hata hua box ho:
-   woh box chup-chaap chhoda jaata hai (report wahi khulti hai).
+   Purana link jisme hata hua box ho: woh box chup-chaap chhoda jaata hai (report wahi khulti hai). Baaki sab Full Reports me chaaron box (Period, Site, From, To) pehle jaise.
 5. **Check everything ka jawab** (R-BUG-602): kaam ke ant par bhi vyakti ka haq padha jaata hai; jawab tabhi dikhta hai jab dono waqt ke haq (wallet / balance samet) ab bhi hon,
    warna `status: "failed"` + wajah ("… Check everything dobara chalaiye").
 
 6. **Category Kharch me wallet ka haq** (R-BUG-614, website aur phone dono): staff ko Wallet Spend sirf apne diye hue wallets ka dikhta hai (Factory Cash kabhi nahi),
    jaise Roznamcha Reports me. Owner / Super Admin ke aankde wahi. **Band (inactive) wallet** ki purani line bhi ab `wallet-ledger` me khulti hai (R-BUG-613).
 
-App Agent ke liye jaanch: Category Kharch ki line dabao (entry / wallet ledger khule); upar ke 4 roop ke chip ab alag naam; 13 reports me hata box nahi dikhta aur aankde pehle jaise.
+App Agent ke liye jaanch: Category Kharch ki line dabao (entry / wallet ledger khule); upar ke 4 roop ke chip ab alag naam; 7 reports me From / Period nahi dikhta, Site har Full Report me hai, aur aankde pehle jaise.

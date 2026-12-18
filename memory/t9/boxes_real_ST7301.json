@@ -1,0 +1,770 @@
+{
+ "sites": [
+  "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+  "e8ec7440-5346-496d-a6f7-c0041f8aebd3"
+ ],
+ "reports": {
+  "Financial Summary Dashboard": {
+   "endpoint": "/financial/summary",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Bills Analysis": {
+   "endpoint": "/financial/bills-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Payments Analysis": {
+   "endpoint": "/financial/payments-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Govt Receipts Analysis": {
+   "endpoint": "/financial/receipts-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Expenses Analysis": {
+   "endpoint": "/financial/expenses-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Cash Flow Statement": {
+   "endpoint": "/financial/cash-flow",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Profitability Analysis": {
+   "endpoint": "/financial/profitability",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Tax Summary": {
+   "endpoint": "/financial/tax-summary",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Bank Reconciliation": {
+   "endpoint": "/financial/bank-reconciliation",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Outstanding Payables": {
+   "endpoint": "/financial/outstanding-payables",
+   "takes": [
+    "from_date",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": false,
+   "errors": []
+  },
+  "Outstanding Receivables": {
+   "endpoint": "/financial/outstanding-receivables",
+   "takes": [
+    "from_date",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": false,
+   "errors": []
+  },
+  "Stock Summary": {
+   "endpoint": "/inventory/stock-summary",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Stock Movement": {
+   "endpoint": "/inventory/movement-summary",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "GRN Register": {
+   "endpoint": "/inventory/grn-register",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Consumption Analysis": {
+   "endpoint": "/inventory/consumption-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Transfer Register": {
+   "endpoint": "/inventory/transfer-register",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Reorder Analysis": {
+   "endpoint": "/inventory/reorder-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "ABC Analysis": {
+   "endpoint": "/inventory/abc-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Dead Stock": {
+   "endpoint": "/inventory/dead-stock",
+   "takes": [
+    "days",
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Rate Variance": {
+   "endpoint": "/inventory/rate-variance",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Supplier-wise Purchase": {
+   "endpoint": "/inventory/supplier-wise-purchase",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Site-wise Stock": {
+   "endpoint": "/inventory/site-wise-stock",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Expiry Tracking": {
+   "endpoint": "/inventory/expiry-tracking",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Project Overview": {
+   "endpoint": "/projects/overview",
+   "takes": [],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Site Performance": {
+   "endpoint": "/projects/site-performance",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Cost Analysis": {
+   "endpoint": "/projects/cost-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "project_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Progress Tracking": {
+   "endpoint": "/projects/progress-tracking",
+   "takes": [
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Resource Utilization": {
+   "endpoint": "/projects/resource-utilization",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Material vs Budget": {
+   "endpoint": "/projects/material-consumption-vs-budget",
+   "takes": [
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Labour Analysis": {
+   "endpoint": "/projects/labour-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Equipment Utilization": {
+   "endpoint": "/projects/equipment-utilization",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Subcontractor Performance": {
+   "endpoint": "/projects/subcontractor-performance",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Daily Progress": {
+   "endpoint": "/projects/daily-progress",
+   "takes": [
+    "date",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": false,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Weekly Summary": {
+   "endpoint": "/projects/weekly-summary",
+   "takes": [
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Monthly Review": {
+   "endpoint": "/projects/monthly-review",
+   "takes": [
+    "month",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Supplier Analysis": {
+   "endpoint": "/parties/supplier-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Subcontractor Analysis": {
+   "endpoint": "/parties/subcontractor-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Labour Contractor Analysis": {
+   "endpoint": "/parties/labour-contractor-analysis",
+   "takes": [
+    "from_date",
+    "period",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Outstanding Summary": {
+   "endpoint": "/parties/outstanding-summary",
+   "takes": [
+    "from_date",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": false,
+   "errors": []
+  },
+  "Payment History": {
+   "endpoint": "/parties/payment-history",
+   "takes": [
+    "from_date",
+    "party_id",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Credit Analysis": {
+   "endpoint": "/parties/credit-analysis",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": true,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "New Parties": {
+   "endpoint": "/parties/new-parties",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Inactive Parties": {
+   "endpoint": "/parties/inactive-parties",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Rate Comparison": {
+   "endpoint": "/parties/rate-comparison",
+   "takes": [
+    "from_date",
+    "item_name",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Compliance Status": {
+   "endpoint": "/parties/compliance-status",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Challan Register": {
+   "endpoint": "/operations/challan-register",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Checking Status": {
+   "endpoint": "/operations/checking-status",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Approval Workflow": {
+   "endpoint": "/operations/approval-workflow",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": true,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Audit Trail": {
+   "endpoint": "/operations/audit-trail",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "User Activity": {
+   "endpoint": "/operations/user-activity",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Data Quality": {
+   "endpoint": "/operations/data-quality",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Document Aging": {
+   "endpoint": "/operations/document-aging",
+   "takes": [
+    "from_date",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": true,
+   "site_changes": true,
+   "from_changes": false,
+   "period_changes": false,
+   "errors": []
+  },
+  "Exception Report": {
+   "endpoint": "/operations/exception-report",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Compliance Checklist": {
+   "endpoint": "/operations/compliance-checklist",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "KPI Dashboard": {
+   "endpoint": "/operations/kpi-dashboard",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Challan-Bill Mismatch": {
+   "endpoint": "/operations/mismatch-report",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  },
+  "Operations Summary": {
+   "endpoint": "/operations/summary-dashboard",
+   "takes": [
+    "from_date",
+    "period",
+    "site_id",
+    "to_date"
+   ],
+   "as_of": false,
+   "site_changes": true,
+   "from_changes": true,
+   "period_changes": true,
+   "errors": []
+  }
+ }
+}

@@ -9,8 +9,8 @@ Order = safety first, then the biggest user value, then polish. Each pocket = on
 - 1d 619: one index on roznamcha_entries (company_id, expense_id) so Category Kharch stays fast. No data change.
 
 ## Phase 2 — Kai Site Filter (website + phone, biggest)
-59 Full Reports today: 38 read one site, 21 read no site, 1 reads many.
-- 2a Website Full Reports page shows only the boxes the report reads (same as phone 5.5.1).
+Found 18 Dec: the website report guard already applies ?site_id / ?site_ids to every Full Report read (58 of 59 change with Site on real data), and many sites already work there.
+- 2a Website Full Reports page hides From / Period where the report never reads them (same 7 as phone 5.5.1 + Weekly / Monthly / Outstanding period); Site stays everywhere.
 - 2b Shared "many sites" reading (site_ids, old site_id still works) for the 38, in groups (financial / parties / projects / inventory / operations). Proof per report: All = same, 1 site = same as before, 2 sites = A + B.
 - 2c Of the 21: the ones where a site has a meaning start reading sites (Supplier / Subcontractor / Labour Contractor Analysis, Site Performance, Cost Analysis, Material vs Budget, Progress, Daily Progress ...), figures matched to the site-wise registers. Company-only ones (Tax Summary, Bank Reconciliation) stay without a site box, said clearly.
 - 2d Website picker allows many sites; phone box becomes many-sites; guide 5.6.0 + CHANGES; App Agent test.
