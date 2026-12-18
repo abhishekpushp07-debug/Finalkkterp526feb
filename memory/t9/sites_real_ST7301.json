@@ -1,0 +1,424 @@
+{
+ "sites": [
+  "d4ba400d-26f2-4eac-9137-0e13b9629c50",
+  "e8ec7440-5346-496d-a6f7-c0041f8aebd3"
+ ],
+ "reports": {
+  "Financial Summary Dashboard": {
+   "endpoint": "/financial/summary",
+   "same_one_site": true,
+   "adds": 6,
+   "not_added": [],
+   "errors": []
+  },
+  "Bills Analysis": {
+   "endpoint": "/financial/bills-analysis",
+   "same_one_site": true,
+   "adds": 21,
+   "not_added": [],
+   "errors": []
+  },
+  "Payments Analysis": {
+   "endpoint": "/financial/payments-analysis",
+   "same_one_site": true,
+   "adds": 16,
+   "not_added": [],
+   "errors": []
+  },
+  "Govt Receipts Analysis": {
+   "endpoint": "/financial/receipts-analysis",
+   "same_one_site": true,
+   "adds": 6,
+   "not_added": [],
+   "errors": []
+  },
+  "Expenses Analysis": {
+   "endpoint": "/financial/expenses-analysis",
+   "same_one_site": false,
+   "adds": 15,
+   "not_added": [],
+   "errors": []
+  },
+  "Cash Flow Statement": {
+   "endpoint": "/financial/cash-flow",
+   "same_one_site": true,
+   "adds": 0,
+   "not_added": [],
+   "errors": []
+  },
+  "Profitability Analysis": {
+   "endpoint": "/financial/profitability",
+   "same_one_site": true,
+   "adds": 5,
+   "not_added": [],
+   "errors": []
+  },
+  "Tax Summary": {
+   "endpoint": "/financial/tax-summary",
+   "same_one_site": true,
+   "adds": 3,
+   "not_added": [],
+   "errors": []
+  },
+  "Bank Reconciliation": {
+   "endpoint": "/financial/bank-reconciliation",
+   "same_one_site": true,
+   "adds": 0,
+   "not_added": [],
+   "errors": []
+  },
+  "Outstanding Payables": {
+   "endpoint": "/financial/outstanding-payables",
+   "same_one_site": true,
+   "adds": 1,
+   "not_added": [],
+   "errors": []
+  },
+  "Outstanding Receivables": {
+   "endpoint": "/financial/outstanding-receivables",
+   "same_one_site": true,
+   "adds": 9,
+   "not_added": [],
+   "errors": []
+  },
+  "Stock Summary": {
+   "endpoint": "/inventory/stock-summary",
+   "same_one_site": true,
+   "adds": 10,
+   "not_added": [],
+   "errors": []
+  },
+  "Stock Movement": {
+   "endpoint": "/inventory/movement-summary",
+   "same_one_site": true,
+   "adds": 13,
+   "not_added": [],
+   "errors": []
+  },
+  "GRN Register": {
+   "endpoint": "/inventory/grn-register",
+   "same_one_site": true,
+   "adds": 5,
+   "not_added": [],
+   "errors": []
+  },
+  "Consumption Analysis": {
+   "endpoint": "/inventory/consumption-analysis",
+   "same_one_site": true,
+   "adds": 3,
+   "not_added": [],
+   "errors": []
+  },
+  "Transfer Register": {
+   "endpoint": "/inventory/transfer-register",
+   "same_one_site": true,
+   "adds": 16,
+   "not_added": [],
+   "errors": []
+  },
+  "Reorder Analysis": {
+   "endpoint": "/inventory/reorder-analysis",
+   "same_one_site": true,
+   "adds": 1,
+   "not_added": [],
+   "errors": []
+  },
+  "ABC Analysis": {
+   "endpoint": "/inventory/abc-analysis",
+   "same_one_site": true,
+   "adds": 5,
+   "not_added": [],
+   "errors": []
+  },
+  "Dead Stock": {
+   "endpoint": "/inventory/dead-stock",
+   "same_one_site": true,
+   "adds": 2,
+   "not_added": [],
+   "errors": []
+  },
+  "Rate Variance": {
+   "endpoint": "/inventory/rate-variance",
+   "same_one_site": true,
+   "adds": 1,
+   "not_added": [],
+   "errors": []
+  },
+  "Supplier-wise Purchase": {
+   "endpoint": "/inventory/supplier-wise-purchase",
+   "same_one_site": true,
+   "adds": 2,
+   "not_added": [],
+   "errors": []
+  },
+  "Site-wise Stock": {
+   "endpoint": "/inventory/site-wise-stock",
+   "same_one_site": true,
+   "adds": 4,
+   "not_added": [],
+   "errors": []
+  },
+  "Expiry Tracking": {
+   "endpoint": "/inventory/expiry-tracking",
+   "same_one_site": true,
+   "adds": 1,
+   "not_added": [],
+   "errors": []
+  },
+  "Project Overview": {
+   "endpoint": "/projects/overview",
+   "same_one_site": true,
+   "adds": 4,
+   "not_added": [],
+   "errors": []
+  },
+  "Site Performance": {
+   "endpoint": "/projects/site-performance",
+   "same_one_site": true,
+   "adds": 1,
+   "not_added": [],
+   "errors": []
+  },
+  "Cost Analysis": {
+   "endpoint": "/projects/cost-analysis",
+   "same_one_site": true,
+   "adds": 4,
+   "not_added": [],
+   "errors": []
+  },
+  "Progress Tracking": {
+   "endpoint": "/projects/progress-tracking",
+   "same_one_site": true,
+   "adds": 7,
+   "not_added": [],
+   "errors": []
+  },
+  "Resource Utilization": {
+   "endpoint": "/projects/resource-utilization",
+   "same_one_site": true,
+   "adds": 1,
+   "not_added": [],
+   "errors": []
+  },
+  "Material vs Budget": {
+   "endpoint": "/projects/material-consumption-vs-budget",
+   "same_one_site": true,
+   "adds": 6,
+   "not_added": [],
+   "errors": []
+  },
+  "Labour Analysis": {
+   "endpoint": "/projects/labour-analysis",
+   "same_one_site": true,
+   "adds": 3,
+   "not_added": [],
+   "errors": []
+  },
+  "Equipment Utilization": {
+   "endpoint": "/projects/equipment-utilization",
+   "same_one_site": true,
+   "adds": 2,
+   "not_added": [],
+   "errors": []
+  },
+  "Subcontractor Performance": {
+   "endpoint": "/projects/subcontractor-performance",
+   "same_one_site": true,
+   "adds": 3,
+   "not_added": [],
+   "errors": []
+  },
+  "Daily Progress": {
+   "endpoint": "/projects/daily-progress",
+   "same_one_site": true,
+   "adds": 3,
+   "not_added": [],
+   "errors": []
+  },
+  "Weekly Summary": {
+   "endpoint": "/projects/weekly-summary",
+   "same_one_site": true,
+   "adds": 3,
+   "not_added": [],
+   "errors": []
+  },
+  "Monthly Review": {
+   "endpoint": "/projects/monthly-review",
+   "same_one_site": true,
+   "adds": 2,
+   "not_added": [],
+   "errors": []
+  },
+  "Supplier Analysis": {
+   "endpoint": "/parties/supplier-analysis",
+   "same_one_site": true,
+   "adds": 3,
+   "not_added": [],
+   "errors": []
+  },
+  "Subcontractor Analysis": {
+   "endpoint": "/parties/subcontractor-analysis",
+   "same_one_site": true,
+   "adds": 2,
+   "not_added": [],
+   "errors": []
+  },
+  "Labour Contractor Analysis": {
+   "endpoint": "/parties/labour-contractor-analysis",
+   "same_one_site": true,
+   "adds": 2,
+   "not_added": [],
+   "errors": []
+  },
+  "Outstanding Summary": {
+   "endpoint": "/parties/outstanding-summary",
+   "same_one_site": true,
+   "adds": 9,
+   "not_added": [],
+   "errors": []
+  },
+  "Payment History": {
+   "endpoint": "/parties/payment-history",
+   "same_one_site": true,
+   "adds": 16,
+   "not_added": [],
+   "errors": []
+  },
+  "Credit Analysis": {
+   "endpoint": "/parties/credit-analysis",
+   "same_one_site": true,
+   "adds": 9,
+   "not_added": [],
+   "errors": []
+  },
+  "New Parties": {
+   "endpoint": "/parties/new-parties",
+   "same_one_site": true,
+   "adds": 7,
+   "not_added": [],
+   "errors": []
+  },
+  "Inactive Parties": {
+   "endpoint": "/parties/inactive-parties",
+   "same_one_site": true,
+   "adds": 7,
+   "not_added": [],
+   "errors": []
+  },
+  "Rate Comparison": {
+   "endpoint": "/parties/rate-comparison",
+   "same_one_site": true,
+   "adds": 2,
+   "not_added": [],
+   "errors": []
+  },
+  "Compliance Status": {
+   "endpoint": "/parties/compliance-status",
+   "same_one_site": true,
+   "adds": 10,
+   "not_added": [],
+   "errors": []
+  },
+  "Challan Register": {
+   "endpoint": "/operations/challan-register",
+   "same_one_site": true,
+   "adds": 9,
+   "not_added": [],
+   "errors": []
+  },
+  "Checking Status": {
+   "endpoint": "/operations/checking-status",
+   "same_one_site": true,
+   "adds": 12,
+   "not_added": [
+    "sections.summary.module_count",
+    "sections.summary.checker_count"
+   ],
+   "errors": []
+  },
+  "Approval Workflow": {
+   "endpoint": "/operations/approval-workflow",
+   "same_one_site": true,
+   "adds": 11,
+   "not_added": [],
+   "errors": []
+  },
+  "Audit Trail": {
+   "endpoint": "/operations/audit-trail",
+   "same_one_site": true,
+   "adds": 9,
+   "not_added": [
+    "sections.summary.user_count"
+   ],
+   "errors": []
+  },
+  "User Activity": {
+   "endpoint": "/operations/user-activity",
+   "same_one_site": true,
+   "adds": 7,
+   "not_added": [],
+   "errors": []
+  },
+  "Data Quality": {
+   "endpoint": "/operations/data-quality",
+   "same_one_site": true,
+   "adds": 8,
+   "not_added": [
+    "sections.summary.issue_count",
+    "sections.summary.check_count",
+    "sections.summary.clean_count",
+    "sections.summary.medium_count",
+    "sections.summary.low_count"
+   ],
+   "errors": []
+  },
+  "Document Aging": {
+   "endpoint": "/operations/document-aging",
+   "same_one_site": true,
+   "adds": 6,
+   "not_added": [],
+   "errors": []
+  },
+  "Exception Report": {
+   "endpoint": "/operations/exception-report",
+   "same_one_site": true,
+   "adds": 11,
+   "not_added": [],
+   "errors": []
+  },
+  "Compliance Checklist": {
+   "endpoint": "/operations/compliance-checklist",
+   "same_one_site": true,
+   "adds": 8,
+   "not_added": [
+    "sections.summary.check_count",
+    "sections.summary.ok_count",
+    "sections.summary.info_count"
+   ],
+   "errors": []
+  },
+  "KPI Dashboard": {
+   "endpoint": "/operations/kpi-dashboard",
+   "same_one_site": true,
+   "adds": 8,
+   "not_added": [],
+   "errors": []
+  },
+  "Challan-Bill Mismatch": {
+   "endpoint": "/operations/mismatch-report",
+   "same_one_site": true,
+   "adds": 10,
+   "not_added": [],
+   "errors": []
+  },
+  "Operations Summary": {
+   "endpoint": "/operations/summary-dashboard",
+   "same_one_site": true,
+   "adds": 10,
+   "not_added": [
+    "sections.summary.alert_count"
+   ],
+   "errors": []
+  }
+ }
+}

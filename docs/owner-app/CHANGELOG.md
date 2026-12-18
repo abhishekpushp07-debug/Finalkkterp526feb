@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.6.0 — Kai Site Filter, reverse entry, Report Pin (18 Dec 2026)
+
+- Full Reports (59): `site` ab multi (`?site=a,b`); ek site wala purana link wahi jawab; website par bhi kai site; Excel / PDF / Check wahi sites.
+- Category Kharch ki reverse line apni hi entry kholti hai; entry jawab me `original` (asli entry ka pata).
+- Home ke upar Pin: `catalog.pinned`, `GET/PUT /pins`, har vyakti ki apni, 8 tak; haq hate to chhupti hai, mitti nahi. Poora: `19-CHANGES-5.6.md`.
+
 ## 5.5.1 — App Agent ki W-44 / W-47 aur review ke baad (18 Dec 2026)
 
 - Category Kharch ki har line ab phone par khulti hai: Daily Kharch = `GET /entries/expenses/{id}`, Wallet Spend = `wallet-ledger` (wahi wallet, wahi din). Website ka page-pata ab nahi aata (W-44).

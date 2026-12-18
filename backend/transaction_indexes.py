@@ -80,8 +80,7 @@ def transaction_index_specs():
         # Pocket 3 (11 Dec): the night job and the "Abhi banaiye" button never make the same staff member's month twice
         IndexModel([("company_id", 1), ("staff_id", 1), ("auto_month", 1)], name="salary_auto_month_once", unique=True,
                    partialFilterExpression={"auto_month": {"$type": "string"}}),
-        # R-BUG-358: the Salary Register's designation / staff-name filters read only these keys (no slip is opened)
-        IndexModel([("company_id", 1), ("designation", 1), ("id", 1)], name="salary_slip_designation"),
+        IndexModel([("company_id", 1), ("designation", 1), ("id", 1)], name="salary_slip_designation"),   # R-BUG-358: Salary Register filters read only these keys (and the next)
         IndexModel([("company_id", 1), ("staff_name", 1), ("id", 1)], name="salary_slip_staff_name"),
     ]
     specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance"),
@@ -111,6 +110,7 @@ def transaction_index_specs():
                    unique=True, partialFilterExpression={"source_payment_id": {"$type": "string"}}),
         IndexModel([("company_id", 1), ("source_expense_id", 1), ("sub_type", 1)], name="wallet_one_leg_per_expense",
                    unique=True, partialFilterExpression={"source_expense_id": {"$type": "string"}}),
+        IndexModel([("company_id", 1), ("expense_id", 1)], name="wallet_leg_of_spend"),   # R-BUG-619: Category Kharch finds each Wallet Spend's entry number
     ]
     specs["roznamcha_wallets"] = specs.get("roznamcha_wallets", []) + [
         IndexModel([("company_id", 1)], name="one_factory_cash_wallet", unique=True,

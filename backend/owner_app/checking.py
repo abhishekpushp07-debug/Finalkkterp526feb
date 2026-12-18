@@ -10,6 +10,7 @@ from party_banks import payee_text
 
 from .create import KEY, can
 from .inner import fail, reason
+from .regkit import entry_link
 
 NUMBER = ("challan_no", "bill_no", "payment_no", "expense_no", "receipt_no", "advance_no", "deal_no", "entry_no", "slip_no", "_ref")
 DATE = ("challan_date", "bill_date", "payment_date", "expense_date", "receipt_date", "advance_date", "deal_date", "entry_date", "salary_date", "_date", "date")
@@ -23,8 +24,7 @@ RECEIPT_KIND = {"original": "Govt receipt", "receipt_reversal": "Receipt reverse
 GOODS = (("Subtotal", "subtotal", "money2"), ("Discount", "discount_amount", "money2"), ("Transport", "transport_charge", "money2"),
          ("Labour charge", "labour_charge", "money2"), ("Other charge", "other_charge", "money2"), ("GST %", "gst_percent", "number"),
          ("GST", "gst_amount", "money2"), ("Grand total", "grand_total", "money2"))
-# The website checker window's boxes per classic entry type (BillDetail, PaymentDetail + TdsPartsCard, ReceiptCheckDetail, GenericDetail).
-FACTS = {
+FACTS = {   # the website checker window's boxes per classic entry type (BillDetail, PaymentDetail + TdsPartsCard, ReceiptCheckDetail, GenericDetail)
     "challans": (("Challan no", "challan_no", "text"), ("Company challan no", "company_challan_no", "text"), ("Vehicle no", "vehicle_no", "text"),
                  ("Challan date", "challan_date", "date"), ("Site", "site_name", "text"), ("Supplier", "party_name", "text"), *GOODS),
     "bills": (("Bill no", "bill_no", "text"), ("Bill type", "bill_type", "text"), ("Bill date", "bill_date", "date"), ("Site", "site_name", "text"),
@@ -205,7 +205,7 @@ async def detail(reader, user: dict, module: str, entry_id: str, clock: dict | N
     return {"module": module, "id": entry_id, "date": first(entry, DATE), "facts": facts(module, entry, data.get("fields") or []),
             "lines": lines_of(module, entry, data.get("lines") or []), "edits": edits, "own": user["id"] in maker_checker.makers(entry),
             "status": entry.get("checked_status"), "can_decide": not path and may_decide(user, entry), "review": clock, "website": data,
-            "read_only": bool(path), "photos": f"/checking/{module}/{entry_id}/photos"}
+            "read_only": bool(path), "photos": f"/checking/{module}/{entry_id}/photos", "original": entry_link(module, entry.get("reverses_expense_id"), "Asli entry")}   # 5.6: a reverse entry opens its original
 
 
 async def start(reader, module: str, entry_id: str, session_id) -> dict:

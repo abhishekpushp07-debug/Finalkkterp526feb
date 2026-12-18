@@ -11,6 +11,7 @@ from fastapi import HTTPException
 
 from . import check, file_reach, files, first50, registry
 from .job_slot import JOBS, active, claim, slot, stamp
+from .job_watch import watched
 
 BEAT = 20                      # seconds between "still working" marks
 MOST_BYTES = 15_000_000        # a file larger than this is not kept (the phone is asked to narrow the dates)
@@ -30,13 +31,13 @@ async def beat(job_id: str) -> None:
         await note(job_id)
 
 
-def launch(job_id: str, company_id: str, work: Callable[[], Awaitable[dict]]) -> None:
+def launch(job_id: str, company_id: str, work: Callable[[], Awaitable[dict]], reader: object) -> None:
     async def run() -> None:
         alive = asyncio.ensure_future(beat(job_id))   # R-BUG-549: "still here" marks while waiting in the queue too
         try:
             async with COMPANY.setdefault(company_id, asyncio.Semaphore(1)), GATE:
                 await note(job_id, status="running")
-                await note(job_id, status="done", finished_at=stamp(), **await work())
+                await note(job_id, status="done", finished_at=stamp(), **await watched(job_id, reader, work))
         except HTTPException as error:
             await note(job_id, status="failed", finished_at=stamp(), error=str(error.detail), error_status=error.status_code)
         except Exception as error:   # noqa: BLE001  a background job says what failed; it never dies silently
@@ -63,15 +64,9 @@ async def start_check(reader: object, user: dict) -> str:
 
     async def work() -> dict:   # R-BUG-573: the finished row says every report checked, whatever the counter writes still in flight
         result = await check.every(reader, user, first50.PHONE, tick)
-        return {"result": result, "done": len(result["reports"]), "reach": await reach_at_end(job_id, reader)}   # R-BUG-602
-    launch(job_id, user["company_id"], work)
+        return {"result": result, "done": len(result["reports"])}
+    launch(job_id, user["company_id"], work, reader)
     return job_id
-
-
-async def reach_at_end(job_id: str, reader: object) -> dict | None:
-    """R-BUG-594 / 602: the wider of the reach when queued and when the work ends; a right the work used stays needed to see its answer."""
-    queued = (await JOBS.find_one({"id": job_id}, {"_id": 0, "reach": 1}) or {}).get("reach")
-    return file_reach.widest(queued, await file_reach.live(reader)) if queued else None
 
 
 async def start_file(reader: object, user: dict, report_id: str, fmt: str, query: dict) -> str:
@@ -84,8 +79,8 @@ async def start_file(reader: object, user: dict, report_id: str, fmt: str, query
         content, media, name = await files.make(reader, user, report_id, fmt, query)
         if len(content) > MOST_BYTES:
             raise HTTPException(409, "File bahut badi ban rahi hai. Tareekh ya site chhoti karke dobara banaiye.")
-        return {"file": {"bytes": Binary(content), "media": media, "name": name, "size": len(content)}, "reach": await reach_at_end(job_id, reader)}
-    launch(job_id, user["company_id"], work)
+        return {"file": {"bytes": Binary(content), "media": media, "name": name, "size": len(content)}}
+    launch(job_id, user["company_id"], work, reader)
     return job_id
 
 

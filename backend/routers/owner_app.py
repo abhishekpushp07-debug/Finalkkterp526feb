@@ -7,7 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 
 from deps import get_current_user
-from owner_app import GUIDE_VERSION, PIPELINE, check, create, empty, files, forms, home, lists, masters, naye, photos, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
+from owner_app import GUIDE_VERSION, PIPELINE, check, create, empty, files, forms, home, lists, masters, naye, photos, pins, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
 from owner_app.inner import Reader
 from account_close import company_card
 
@@ -33,7 +33,7 @@ async def version(user: dict = Depends(person)):
 @router.get("/catalog")
 async def report_catalog(user: dict = Depends(person)):
     """Every report this person may open, by group, with its filters and levels; `home` = the 35 big reports, `more` = 'Aur reports', `naye` = 5.2 box."""
-    return {**stamp(), "groups": (groups := registry.catalog(user)), "lists": lists.index(), "home": home.home(user), "more": home.more(user), "naye": naye.naye(user), "empty": empty.reason(user, groups)}
+    return {**stamp(), "groups": (groups := registry.catalog(user)), "lists": lists.index(), "home": home.home(user), "more": home.more(user), "naye": naye.naye(user), "empty": empty.reason(user, groups), "pinned": await pins.pinned(user)}
 
 
 @router.get("/lists")

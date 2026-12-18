@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.1",
+ "guide_version": "5.6.0",
  "report": {
   "id": "full.operations.user-activity",
   "name": "User Activity",
@@ -73,7 +73,7 @@
     },
     {
      "label": "Logins",
-     "value": 4364,
+     "value": 4396,
      "kind": "count",
      "tone": "blue",
      "sub": "",
@@ -189,8 +189,8 @@
      "role": "Owner",
      "phone": "XXXXXXXXXX",
      "sites": "All sites",
-     "logins": 3134,
-     "last_login": "2026-12-18 11:57",
+     "logins": 3162,
+     "last_login": "2026-12-18 13:06",
      "created": 8851,
      "edited": 4955,
      "deleted": 303,
@@ -219,8 +219,8 @@
      "role": "No designation",
      "phone": "XXXXXXXXXX",
      "sites": "All sites",
-     "logins": 694,
-     "last_login": "2026-12-18 11:06",
+     "logins": 696,
+     "last_login": "2026-12-18 12:38",
      "created": 1,
      "edited": 53,
      "deleted": 0,
@@ -231,7 +231,7 @@
     }
    ],
    "total": {
-    "logins": 4364,
+    "logins": 4396,
     "created": 8939,
     "edited": 5284,
     "deleted": 304,

@@ -18,8 +18,8 @@ async def of(user: dict) -> dict:
 
 
 async def live(reader: object) -> dict:
-    """R-BUG-594: the reach as it is when the work ends (the person's rights read again, as the report's own reads did)."""
-    me = await reader.get("/api/auth/me")
+    """R-BUG-594 / 602: the reach as it is now (the person's rights read again past the request's memo, as the report's own reads did)."""
+    me = await reader.get("/api/auth/me", fresh=True)
     return await of({**me["user"], "company_id": me["company"]["id"]})
 
 

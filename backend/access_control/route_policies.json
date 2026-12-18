@@ -10798,5 +10798,15 @@
   "kind": "self",
   "endpoint": "routers.owner_app_jobs.job_latest",
   "note": "Guide 5.4 (App Agent: Check everything and Export in the background): the person's own background job for the owner app; the work reads the website's own report addresses inside the server with the person's own sign-in, so each address's own right decides. A job row is seen only by its own person. No new right, no business write. R-BUG-555: the person's own last job of one kind."
+ },
+ "GET /api/owner-app/v1/pins": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_pins.pins_get",
+  "note": "Guide 5.6 (Owner: Report Pin Karna): the person's own pins of phone reports on the owner app's Home. One row per person (owner_app_pins), seen and changed only by that person; a pin is only a report this person's own rights open. No new right, no business write."
+ },
+ "PUT /api/owner-app/v1/pins": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_pins.pins_put",
+  "note": "Guide 5.6 (Owner: Report Pin Karna): the person's own pins of phone reports on the owner app's Home. One row per person (owner_app_pins), seen and changed only by that person; a pin is only a report this person's own rights open. No new right, no business write."
  }
 }

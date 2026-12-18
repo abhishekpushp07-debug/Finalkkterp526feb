@@ -17340,12 +17340,12 @@
     "line": 711,
     "code": "onChange={e => setSearchText(e.target.value)}"
   },
-  "pages/CheckingPage.js:CheckingPage:Button:63d968bde06c": {
+  "pages/CheckingPage.js:CheckingPage:Button:3df2fd80ef4d": {
     "action": "local",
     "file": "pages/CheckingPage.js",
     "owner": "CheckingPage",
-    "line": 728,
-    "code": "onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setLateOnly(false); }}"
+    "line": 766,
+    "code": "onClick={() => { setModuleFilter(''); setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setLateOnly(false); }}"
   },
   "pages/CheckingPage.js:CheckingPage:Button:4d389e94bf0b": {
     "action": "local",

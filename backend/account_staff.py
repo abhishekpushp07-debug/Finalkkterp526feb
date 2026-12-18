@@ -47,9 +47,9 @@ async def close_person(cid: str, uid: str, by: str) -> str:
 
 
 async def finish(row: dict, owner: dict) -> None:
-    """The approval after the ask was taken: the account closes, then the ask is marked approved (a stop between is finished the next time)."""
+    """The approval after the ask was taken: the account closes, it is logged (R-BUG-592: unless already in the history, so a failed write is written again), then the ask is approved."""
     before = await close_person(row["company_id"], row["user_id"], row.get("decided_by") or owner["id"])
-    if await asks.find_one_and_update({"id": row["id"], "logged": {"$ne": True}}, {"$set": {"logged": True}}):   # R-BUG-592: logged once, before the ask closes
+    if not await raw_db.audit_logs.find_one({"company_id": row["company_id"], "entity_type": "account_close", "entity_id": row["id"], "action": "approve"}, {"_id": 1}):
         await create_audit_log(row["company_id"], "account_close", row["id"], "approve", owner["id"], owner.get("name", ""),
                                before_data={"ask": row["status"], "account": before},
                                after_data={"event": f"{row['user_name']} ka account band kiya (maang manzoor)", "ask": "approved", "account": "closed"})

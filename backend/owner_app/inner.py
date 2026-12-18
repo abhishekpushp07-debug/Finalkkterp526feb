@@ -65,8 +65,8 @@ class Reader:
             self._memo[key] = asyncio.ensure_future(self._call(method, path, params, body))
         return await asyncio.shield(self._memo[key])
 
-    async def get(self, path, params=None):
-        response = await self.raw(path, params)
+    async def get(self, path, params=None, *, fresh: bool = False):   # fresh: read again past the memo (a job's reach while it runs, R-BUG-594 / 602)
+        response = await (asyncio.ensure_future(self._call("GET", path, params or {}, None)) if fresh else self.raw(path, params))
         if response.status_code == 200:
             return response.json()
         fail(response)

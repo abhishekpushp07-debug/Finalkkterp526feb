@@ -1,6 +1,6 @@
 # REPORTS-50 — phone ki reports: pehli 50 + Naye 25 + Aur kaam 30 (aur baaki ka record)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.1 · 18 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai (`backend/owner_app/first50.py` se). Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.6.0 · 18 Dec 2026.
 
 Owner 14 Dec 2026: "Phle 50 report ka pipeline bana lo, baaki ka record rakhna, baad me bhejenge." Har report ke doosre roop `dikhao` me
 (ginti me nahi). Check everything abhi sirf pehli 50 aur unke roop.

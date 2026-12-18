@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.1",
+ "guide_version": "5.6.0",
  "report": {
   "id": "salary.staff-ledger-summary",
   "name": "Staff Salary Ledger",

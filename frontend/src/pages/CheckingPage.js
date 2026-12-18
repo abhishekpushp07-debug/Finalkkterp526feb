@@ -715,8 +715,8 @@ const CheckingPage = () => {
                   color: active ? tab.color : '#64748b' }}>
                   {tab.label}
                 </span>
-                {tab.count > 0 && (
-                  <span style={{ fontSize:10, fontWeight:800, padding:'2px 7px', borderRadius:20,
+                {tab.count >= 0 && (   // R-BUG-607: an empty tab says 0
+                  <span data-testid={`tab-count-${tab.key}`} style={{ fontSize:10, fontWeight:800, padding:'2px 7px', borderRadius:20,
                     background: active ? tab.color : '#e2e8f0',
                     color: active ? '#fff' : '#64748b' }}>
                     {tab.count}
@@ -763,7 +763,7 @@ const CheckingPage = () => {
             <div style={{ display:'flex',flexWrap:'wrap',gap:12,marginTop:12,paddingTop:12,borderTop:'1px solid #f1f5f9' }}>
               <div><p style={{ fontSize:10,color:'#94a3b8',margin:'0 0 3px',fontWeight:700 }}>From</p><Input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{ height:36,width:140 }} /></div>
               <div><p style={{ fontSize:10,color:'#94a3b8',margin:'0 0 3px',fontWeight:700 }}>To</p><Input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{ height:36,width:140 }} /></div>
-              <Button variant="ghost" style={{ alignSelf:'flex-end',height:36 }} onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setLateOnly(false); }}>Clear</Button>
+              <Button variant="ghost" style={{ alignSelf:'flex-end',height:36 }} onClick={() => { setModuleFilter(''); setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setLateOnly(false); }} data-testid="filter-clear">Clear</Button>
             </div>
           )}
         </div>

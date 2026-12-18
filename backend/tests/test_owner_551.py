@@ -38,10 +38,10 @@ def test_full_reports_offer_only_what_the_website_reads() -> None:
         assert "site" in keys, spec["id"]   # access_control/guard.py narrows every Full Report read to ?site_id / ?site_ids
         assert all(BOX[k] in row["takes"] for k in keys if k != "site") and not (row.get("as_of") and "date_from" in keys), spec["id"]
     names = {s["id"]: [f["key"] for f in s["filters"] if f["key"] in BOX] for s in r_family.REPORTS}
-    assert names["full.parties.credit-analysis"] == ["site", "date_to"] and names["full.projects.progress-tracking"] == ["site", "date_to"]
-    assert names["full.parties.supplier-analysis"] == ["period", "site", "date_from", "date_to"] and names["full.projects.overview"] == ["site"]
-    assert names["full.financial.payments-analysis"] == ["period", "site", "date_from", "date_to"]
-    old_link = kit.Ask(None, OWNER, registry.REPORTS["full.projects.overview"], {"site": "s1", "period": "year"})   # a box taken off: left out, no 400
-    assert old_link.chosen["site"] == "s1" and "period" not in old_link.chosen
+    assert names["full.parties.credit-analysis"] == ["site", "date_to"] and names["full.projects.progress-tracking"] == ["site", "date_to"] and names["full.projects.overview"] == ["site"]
+    assert names["full.parties.supplier-analysis"] == ["period", "site", "date_from", "date_to"] == names["full.financial.payments-analysis"]
+    spec, params = registry.REPORTS["full.projects.overview"], r_family.FAMILIES["reports"]["params"]   # 5.6 Kai Site Filter: one site as before, many as site_ids
+    old_link, many = (kit.Ask(None, OWNER, spec, q) for q in ({"site": "s1", "period": "year"}, {"site": "s1,s2"}))   # a box taken off: left out, no 400
+    assert old_link.chosen["site"] == ["s1"] and "period" not in old_link.chosen and params(old_link, spec)["site_id"] == "s1" and params(many, spec)["site_ids"] == "s1,s2"
     with pytest.raises(HTTPException):
         kit.Ask(None, OWNER, registry.REPORTS["full.parties.supplier-analysis"], {"bogus": "1"})

@@ -261,7 +261,7 @@ async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, cat
                          "site_id": e.get("site_id"), "paid_to": e.get("paid_to") or e.get("description") or "", "wallet": e.get("wallet_name") or "",
                          "remarks": e.get("remarks") or "", "checked_status": e.get("checked_status") or "unchecked",
                          "reversal": bool(e.get("reverses_expense_id")), "individual": False,
-                         "link": f"/expenses/{e.get('reverses_expense_id') or e['id']}"})
+                         "link": f"/expenses/{e['id']}"})   # 5.6: a reversal opens itself; its page links the original
     if can(user, "finance.roznamcha.view"):
         q = {"company_id": cid, **scope, **spend_wallets, **({"expense_date": when} if when else {})}
         for e in await db.roznamcha_expenses.find(counting(q), {"_id": 0, "id": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
@@ -273,7 +273,7 @@ async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, cat
                          "site_id": e.get("site_id"), "paid_to": e.get("paid_to") or "", "wallet": e.get("wallet_name") or "",
                          "remarks": e.get("remarks") or "", "checked_status": e.get("checked_status") or "unchecked",
                          "reversal": bool(e.get("reverses_expense_id")), "individual": bool(e.get("party_id")),
-                         "link": f"/roznamcha/ledger/{e.get('wallet_id')}?entry={e.get('reverses_expense_id') or e['id']}&date={e['expense_date']}"})
+                         "link": f"/roznamcha/ledger/{e.get('wallet_id')}?entry={e['id']}&date={e['expense_date']}"})
     entry_ids = [r["source_id"] for r in rows if r["source"] == "Wallet Spend"]
     if entry_ids:
         numbers = {x["expense_id"]: x.get("entry_no") async for x in db.roznamcha_entries.find(

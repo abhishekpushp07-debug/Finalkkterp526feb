@@ -5,7 +5,7 @@
  },
  "status": 200,
  "pipeline": "owner-app/v1",
- "guide_version": "5.5.1",
+ "guide_version": "5.6.0",
  "report": {
   "id": "audit-trail",
   "name": "Audit Trail",
@@ -327,7 +327,7 @@
    "items": [
     {
      "label": "Lines",
-     "value": 51928,
+     "value": 51962,
      "kind": "count",
      "tone": "navy",
      "sub": "",
@@ -337,7 +337,7 @@
   },
   {
    "type": "table",
-   "title": "Audit Trail (51928)",
+   "title": "Audit Trail (51962)",
    "columns": [
     {
      "key": "created_at",
@@ -372,7 +372,7 @@
    ],
    "rows": [
     {
-     "created_at": "2026-12-18T06:27:34.040899+00:00",
+     "created_at": "2026-12-18T07:36:04.463968+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -380,7 +380,7 @@
      "where": "Website"
     },
     {
-     "created_at": "2026-12-18T06:26:56.209472+00:00",
+     "created_at": "2026-12-18T07:34:10.916945+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -388,7 +388,7 @@
      "where": "Website"
     },
     {
-     "created_at": "2026-12-18T06:26:12.160950+00:00",
+     "created_at": "2026-12-18T07:33:07.526605+00:00",
      "user_name": "Step1 Owner",
      "action": "login",
      "module_name": null,
@@ -403,7 +403,7 @@
    "page": {
     "offset": 0,
     "limit": 3,
-    "total": 51928,
+    "total": 51962,
     "more": true,
     "search": ""
    }

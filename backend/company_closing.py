@@ -1,20 +1,16 @@
 """Owner 2026-12-17 (Play Store): the company's closing day. The lock row (company_emergency, read by every signed-in request) carries the
 day and the Owner's ask id (`close_ask`); the ask (account_closures) is the record the Owner can take back. The day is written first,
 then the ask; a take-back marks the ask, clears only its own day, then closes the ask. Whatever stops half way is put right by `reconcile`:
-on the Account page, at sign-in / phone open / CA link, and when a session meets a day that has come (R-BUG-559 / 575 / 591 / 595)."""
+on the Account page, at sign-in / phone open / CA link, and when a session meets a day that has come (R-BUG-559 / 575 / 591 / 595 / 605)."""
 from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
 
-from deps import raw_db
+from company_close_day import asks, box, clear_day, now, save_stopped, set_day
 
-asks, box = raw_db.account_closures, raw_db.company_emergency
+__all__ = ["asks", "box", "clear_day", "now", "set_day"]   # account_close takes the row writes from here
 IN_FLIGHT = timedelta(seconds=60)   # a day just written whose ask is still being saved is left alone
-DAY = {"_id": 0, "closes_at": 1, "close_ask": 1, "close_set_at": 1}
-
-
-def now() -> str:
-    return datetime.now(UTC).isoformat()
+DAY = {"_id": 0, "closes_at": 1, "close_ask": 1, "close_set_at": 1, "close_req": 1}
 
 
 def company_closed(row: dict | None) -> None:
@@ -22,15 +18,6 @@ def company_closed(row: dict | None) -> None:
     if row and row.get("closes_at") and row["closes_at"] <= now():
         raise HTTPException(403, f"Yeh company {row['closes_at'][:10]} ko band ho chuki hai (Owner ne band karne ko kaha tha). "
                                  "Hisaab surakshit hai; dobara kholne ke liye SitePe se baat karein.")
-
-
-async def set_day(cid: str, own: dict) -> None:
-    await box.update_one({"_id": cid}, {"$set": {"closes_at": own["closes_at"], "close_ask": own["id"], "close_set_at": now()}}, upsert=True)
-
-
-async def clear_day(cid: str, ask_id: str | None) -> None:
-    """Only this ask's day goes; a newer ask's day stays (R-BUG-595)."""
-    await box.update_one({"_id": cid, "close_ask": {"$in": [ask_id, None]}}, {"$unset": {"closes_at": "", "close_ask": "", "close_set_at": ""}})   # None: a day from before 5.4.2
 
 
 async def reconcile(cid: str) -> dict:
@@ -43,9 +30,10 @@ async def reconcile(cid: str) -> dict:
         await clear_day(cid, own["id"])
         await asks.update_one({"id": own["id"], "open": True}, {"$set": {"status": "cancelled"}, "$unset": {"open": ""}})
     elif own.get("status") == "closing" and (row.get("close_ask"), row.get("closes_at")) != (own["id"], own["closes_at"]):
-        await set_day(cid, own)
-        if not await asks.find_one({"id": own["id"], "status": "closing"}, {"_id": 1}):   # R-BUG-575: taken back meanwhile
-            await clear_day(cid, own["id"])
+        if await set_day(cid, own, row.get("close_ask")) and not await asks.find_one({"id": own["id"], "status": "closing"}, {"_id": 1}):
+            await clear_day(cid, own["id"])   # R-BUG-575: taken back meanwhile
+    elif not own and row.get("close_req") and not await asks.find_one({"id": row["close_ask"]}, {"_id": 1}) and await stale(row):   # R-BUG-605
+        await save_stopped(cid, row["close_req"])
     elif own.get("status") != "closing" and row.get("closes_at") and await stale(row):
         await clear_day(cid, row.get("close_ask"))
     return await box.find_one({"_id": cid}, DAY) or {}

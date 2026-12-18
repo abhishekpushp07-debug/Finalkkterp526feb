@@ -427,7 +427,7 @@ export { formatRate, formatQty } from './reportMoney';
 // Helper function to format date
 export const formatDate = (dateStr) => {
   if (!dateStr) return '-';
-  return new Date(dateStr).toLocaleDateString('en-IN', {
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? `${dateStr}T00:00:00` : dateStr).toLocaleDateString('en-IN', {   // R-BUG-604: a day is that day everywhere (local, not UTC midnight)
     day: '2-digit',
     month: 'short',
     year: 'numeric'

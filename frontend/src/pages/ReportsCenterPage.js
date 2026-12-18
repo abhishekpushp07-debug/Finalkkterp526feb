@@ -48,6 +48,12 @@ const SECTION_BG = {
 
 const api = axios.create({ baseURL: API });
 const needsParty = report => Boolean(report?.requires_party || report?.endpoint?.includes('{party_id}'));
+// 5.6 Kai Site Filter: one site = site_id as before, many = site_ids (the report guard reads both); a box is shown and sent only where the report reads it (R-BUG-469: "as on" = To only)
+const boxes = report => ({ period: report?.takes?.includes('period'), from: report?.takes?.includes('from_date') && !report.as_of, to: report?.takes?.includes('to_date') });
+const filterParams = (report, f) => {
+  const box = boxes(report), dated = f.from_date || f.to_date, ids = f.site_ids;
+  return { period: box.period && !dated ? f.period : undefined, ...(ids.length === 1 ? { site_id: ids[0] } : { site_ids: ids.join(',') || undefined }), from_date: (box.from && f.from_date) || undefined, to_date: (box.to && f.to_date) || undefined };
+};
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -197,7 +203,7 @@ const ReportsCenterPage = () => {
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
-  const [filters, setFilters] = useState({ period: 'fy', site_id: '', from_date: '', to_date: '' });
+  const [filters, setFilters] = useState({ period: 'fy', site_ids: [], from_date: '', to_date: '' });
   const [partyId, setPartyId] = useState('');
 
   useEffect(() => {
@@ -215,11 +221,7 @@ const ReportsCenterPage = () => {
         if (endpoint.includes('{party_id}')) endpoint = endpoint.replace('{party_id}', partyId);
         else params.party_id = partyId;
       } else if (report.party_optional && partyId) params.party_id = partyId;
-      if (filters.period && !filters.from_date && !filters.to_date) params.period = filters.period;
-      if (filters.site_id && filters.site_id !== 'all') params.site_id = filters.site_id;
-      if (filters.from_date && !report.as_of) params.from_date = filters.from_date;  // R-BUG-469: an "as on" report reads the To date only
-      if (filters.to_date) params.to_date = filters.to_date;
-      const res = await api.get(`/api/reports${endpoint}`, { params });
+      const res = await api.get(`/api/reports${endpoint}`, { params: { ...params, ...filterParams(report, filters) } });
       setReportData(res.data);
     } catch (err) {
       const detail = err.response?.data?.detail;
@@ -239,7 +241,7 @@ const ReportsCenterPage = () => {
       }
       const slug = activeReport.endpoint.split('/').pop();
       const res = await api.get(`/api/reports/export/${activeSection.id}/${slug}`, {
-        params: { format, period: filters.period, site_id: (filters.site_id && filters.site_id !== 'all') ? filters.site_id : undefined, from_date: filters.from_date || undefined, to_date: filters.to_date || undefined, party_id: needsParty(activeReport) ? partyId || undefined : undefined },
+        params: { format, ...filterParams(activeReport, filters), party_id: needsParty(activeReport) ? partyId || undefined : undefined },
         responseType: 'blob'
       });
       const url = window.URL.createObjectURL(new Blob([res.data]));
@@ -310,21 +312,18 @@ const ReportsCenterPage = () => {
         {/* ReportFilterPanel — Site + Party (if required) + Date */}
         <ReportFilterPanel
           sites={sites || []}
-          selectedSites={filters.site_id && filters.site_id !== 'all' ? [filters.site_id] : []}
-          onSitesChange={v => { if (v.length > 1) { toast.info('This report shows one site or all sites'); return; } setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : 'all' })); }}
+          selectedSites={filters.site_ids}
+          onSitesChange={v => setFilters(f => ({ ...f, site_ids: v }))}
           showParty={activeReport.requires_party || activeReport.party_optional}
-          selectedParty={partyId}
-          onPartyChange={setPartyId}
-          partyLabel="Party / Supplier"
-          showDate={true} asOf={Boolean(activeReport.as_of)}
-          dateFrom={filters.from_date}
-          dateTo={filters.to_date}
+          selectedParty={partyId} onPartyChange={setPartyId} partyLabel="Party / Supplier"
+          showDate={boxes(activeReport).to} asOf={!boxes(activeReport).from}
+          dateFrom={filters.from_date} dateTo={filters.to_date}
           onDateFromChange={v => setFilters(f => ({ ...f, from_date: v }))}
           onDateToChange={v => setFilters(f => ({ ...f, to_date: v }))}
           onApply={() => loadReport(activeReport)}
           palette={PALETTE[0]}
           testId="reports-center-filter-panel"
-          extraFilters={!activeReport.as_of && (
+          extraFilters={boxes(activeReport).period && (
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>{filters.from_date || filters.to_date ? 'Period (dates set)' : 'Period'}</label>
               <Select value={filters.from_date || filters.to_date ? 'custom' : filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))} disabled={Boolean(filters.from_date || filters.to_date)}>

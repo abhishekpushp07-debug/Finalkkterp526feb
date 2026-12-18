@@ -11,6 +11,7 @@ from collections import defaultdict
 
 from deps import db as raw_db, get_current_user
 from site_status import counted_sites
+from report_boxes import asked_sites, with_takes
 from access_control.report_reader import (ReportDBProxy, ReportCacheProxy, current_report_sites,
     scoped_profit_by_site as calculate_profit_by_site)
 from cache import report_cache as raw_report_cache, cache_key
@@ -92,7 +93,7 @@ async def bills_analysis(period: str = "fy", from_date: str = None, to_date: str
 async def payments_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
     """F03: Payments Analysis — signed payment rows (same population as Q22/L04/D02)."""
     from register_reports import payment_report
-    return await payment_report("Payments Analysis", user, *_span(period, from_date, to_date), site_id, lead="by_payment_type")
+    return await payment_report("Payments Analysis", user, *_span(period, from_date, to_date), asked_sites(site_id), lead="by_payment_type")   # 5.6: many sites
 
 
 @router.get("/financial/receipts-analysis")
@@ -108,7 +109,7 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
     """F05: exclusive recognised cost by family / site / month (same population as E01)."""
     from expense_report_views import expense_view
     start, end = _span(period, from_date, to_date)
-    return await expense_view("analysis", user, {"date_from": start, "date_to": end, "sites": site_id})
+    return await expense_view("analysis", user, {"date_from": start, "date_to": end, "sites": asked_sites(site_id)})   # 5.6: many sites
 
 @router.get("/financial/cash-flow")
 async def cash_flow(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None,
@@ -502,7 +503,7 @@ async def payment_history(party_id: str = None, period: str = "fy", from_date: s
                           user: dict = Depends(get_current_user)):
     """V42: Payment History (optionally one party) — every payment row, not a recent sample."""
     from register_reports import payment_report
-    return await payment_report("Payment History", user, *_span(period, from_date, to_date), site_id, lead="monthly_trend", party_ids=party_id)
+    return await payment_report("Payment History", user, *_span(period, from_date, to_date), asked_sites(site_id), lead="monthly_trend", party_ids=party_id)
 
 
 @router.get("/parties/credit-analysis")
@@ -683,14 +684,12 @@ async def operations_summary(period: str = "fy", from_date: str = None, to_date:
     return await build(user, *_window(period, from_date, to_date), site_id)
 
 
-# ══════════════════════════════════════════════════════════════
-# REPORT CATALOG + EXPORT
-# ══════════════════════════════════════════════════════════════
+# ═══ REPORT CATALOG + EXPORT ═══
 
 @router.get("/catalog")
 async def get_report_catalog(user: dict = Depends(get_current_user)):
-    """Active reports and explicit retired routes; counts match the catalogue."""
-    return {
+    """Active reports and explicit retired routes; counts match the catalogue. Each report says the boxes it reads (`takes`, 5.6)."""
+    return with_takes(router, {
         "total_reports": 59,
         "retired_reports": [{"endpoint": "/financial/budget-variance", "replacement": "/budget", "reason": "Budget vs actual moved to Budget Planner"}],
         "sections": [
@@ -784,7 +783,7 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                 ]
             }
         ]
-    }
+    })
 
 
 @router.get("/export/{section}/{report_slug}")

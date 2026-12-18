@@ -1,6 +1,6 @@
 # 03 — Global lists aur "Global list check"
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.5.1 · 18 Dec 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai. Haath se mat badlo. Pipeline `owner-app/v1` · guide 5.6.0 · 18 Dec 2026.
 
 ## Global lists
 
@@ -210,68 +210,68 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Staff Cash Spent | Sites | `sites` | haan | haan |
 | Staff Cash Spent | Staff | `parties` | haan | haan |
 | Pending Unchecked | Sites | `sites` | haan | haan |
-| Financial Summary Dashboard | Site | `sites` | haan | haan |
-| Bills Analysis | Site | `sites` | haan | haan |
-| Payments Analysis | Site | `sites` | haan | haan |
-| Govt Receipts Analysis | Site | `sites` | haan | haan |
-| Expenses Analysis | Site | `sites` | haan | haan |
-| Cash Flow Statement | Site | `sites` | haan | haan |
-| Profitability Analysis | Site | `sites` | haan | haan |
-| Tax Summary | Site | `sites` | haan | haan |
-| Bank Reconciliation | Site | `sites` | haan | haan |
-| Outstanding Payables | Site | `sites` | haan | haan |
-| Outstanding Receivables | Site | `sites` | haan | haan |
-| Stock Summary | Site | `sites` | haan | haan |
-| Stock Movement (Full Reports) | Site | `sites` | haan | haan |
-| GRN Register | Site | `sites` | haan | haan |
-| Consumption Analysis (Full Reports) | Site | `sites` | haan | haan |
-| Transfer Register | Site | `sites` | haan | haan |
-| Reorder Analysis | Site | `sites` | haan | haan |
-| ABC Analysis | Site | `sites` | haan | haan |
-| Dead Stock (Full Reports) | Site | `sites` | haan | haan |
-| Rate Variance | Site | `sites` | haan | haan |
-| Supplier-wise Purchase | Site | `sites` | haan | haan |
-| Site-wise Stock | Site | `sites` | haan | haan |
-| Expiry Tracking | Site | `sites` | haan | haan |
-| Project Overview | Site | `sites` | haan | haan |
-| Site Performance | Site | `sites` | haan | haan |
-| Cost Analysis | Site | `sites` | haan | haan |
-| Progress Tracking | Site | `sites` | haan | haan |
-| Resource Utilization | Site | `sites` | haan | haan |
-| Material vs Budget | Site | `sites` | haan | haan |
-| Labour Analysis | Site | `sites` | haan | haan |
-| Equipment Utilization | Site | `sites` | haan | haan |
-| Subcontractor Performance | Site | `sites` | haan | haan |
-| Daily Progress | Site | `sites` | haan | haan |
-| Weekly Summary | Site | `sites` | haan | haan |
-| Monthly Review | Site | `sites` | haan | haan |
-| Supplier Analysis | Site | `sites` | haan | haan |
-| Party Ledger | Site | `sites` | haan | haan |
+| Financial Summary Dashboard | Sites | `sites` | haan | haan |
+| Bills Analysis | Sites | `sites` | haan | haan |
+| Payments Analysis | Sites | `sites` | haan | haan |
+| Govt Receipts Analysis | Sites | `sites` | haan | haan |
+| Expenses Analysis | Sites | `sites` | haan | haan |
+| Cash Flow Statement | Sites | `sites` | haan | haan |
+| Profitability Analysis | Sites | `sites` | haan | haan |
+| Tax Summary | Sites | `sites` | haan | haan |
+| Bank Reconciliation | Sites | `sites` | haan | haan |
+| Outstanding Payables | Sites | `sites` | haan | haan |
+| Outstanding Receivables | Sites | `sites` | haan | haan |
+| Stock Summary | Sites | `sites` | haan | haan |
+| Stock Movement (Full Reports) | Sites | `sites` | haan | haan |
+| GRN Register | Sites | `sites` | haan | haan |
+| Consumption Analysis (Full Reports) | Sites | `sites` | haan | haan |
+| Transfer Register | Sites | `sites` | haan | haan |
+| Reorder Analysis | Sites | `sites` | haan | haan |
+| ABC Analysis | Sites | `sites` | haan | haan |
+| Dead Stock (Full Reports) | Sites | `sites` | haan | haan |
+| Rate Variance | Sites | `sites` | haan | haan |
+| Supplier-wise Purchase | Sites | `sites` | haan | haan |
+| Site-wise Stock | Sites | `sites` | haan | haan |
+| Expiry Tracking | Sites | `sites` | haan | haan |
+| Project Overview | Sites | `sites` | haan | haan |
+| Site Performance | Sites | `sites` | haan | haan |
+| Cost Analysis | Sites | `sites` | haan | haan |
+| Progress Tracking | Sites | `sites` | haan | haan |
+| Resource Utilization | Sites | `sites` | haan | haan |
+| Material vs Budget | Sites | `sites` | haan | haan |
+| Labour Analysis | Sites | `sites` | haan | haan |
+| Equipment Utilization | Sites | `sites` | haan | haan |
+| Subcontractor Performance | Sites | `sites` | haan | haan |
+| Daily Progress | Sites | `sites` | haan | haan |
+| Weekly Summary | Sites | `sites` | haan | haan |
+| Monthly Review | Sites | `sites` | haan | haan |
+| Supplier Analysis | Sites | `sites` | haan | haan |
+| Party Ledger | Sites | `sites` | haan | haan |
 | Party Ledger | Party | `parties` | haan | haan |
-| Subcontractor Analysis | Site | `sites` | haan | haan |
-| Labour Contractor Analysis | Site | `sites` | haan | haan |
-| Outstanding Summary | Site | `sites` | haan | haan |
-| Payment History | Site | `sites` | haan | haan |
+| Subcontractor Analysis | Sites | `sites` | haan | haan |
+| Labour Contractor Analysis | Sites | `sites` | haan | haan |
+| Outstanding Summary | Sites | `sites` | haan | haan |
+| Payment History | Sites | `sites` | haan | haan |
 | Payment History | Party | `parties` | haan | haan |
-| Credit Analysis | Site | `sites` | haan | haan |
-| New Parties | Site | `sites` | haan | haan |
-| Inactive Parties | Site | `sites` | haan | haan |
-| Rate Comparison | Site | `sites` | haan | haan |
-| Compliance Status | Site | `sites` | haan | haan |
-| Transaction Summary | Site | `sites` | haan | haan |
+| Credit Analysis | Sites | `sites` | haan | haan |
+| New Parties | Sites | `sites` | haan | haan |
+| Inactive Parties | Sites | `sites` | haan | haan |
+| Rate Comparison | Sites | `sites` | haan | haan |
+| Compliance Status | Sites | `sites` | haan | haan |
+| Transaction Summary | Sites | `sites` | haan | haan |
 | Transaction Summary | Party | `parties` | haan | haan |
-| Challan Register | Site | `sites` | haan | haan |
-| Checking Status | Site | `sites` | haan | haan |
-| Approval Workflow | Site | `sites` | haan | haan |
-| Audit Trail (Full Reports) | Site | `sites` | haan | haan |
-| User Activity | Site | `sites` | haan | haan |
-| Data Quality | Site | `sites` | haan | haan |
-| Document Aging | Site | `sites` | haan | haan |
-| Exception Report | Site | `sites` | haan | haan |
-| Compliance Checklist | Site | `sites` | haan | haan |
-| KPI Dashboard | Site | `sites` | haan | haan |
-| Challan-Bill Mismatch | Site | `sites` | haan | haan |
-| Operations Summary | Site | `sites` | haan | haan |
+| Challan Register | Sites | `sites` | haan | haan |
+| Checking Status | Sites | `sites` | haan | haan |
+| Approval Workflow | Sites | `sites` | haan | haan |
+| Audit Trail (Full Reports) | Sites | `sites` | haan | haan |
+| User Activity | Sites | `sites` | haan | haan |
+| Data Quality | Sites | `sites` | haan | haan |
+| Document Aging | Sites | `sites` | haan | haan |
+| Exception Report | Sites | `sites` | haan | haan |
+| Compliance Checklist | Sites | `sites` | haan | haan |
+| KPI Dashboard | Sites | `sites` | haan | haan |
+| Challan-Bill Mismatch | Sites | `sites` | haan | haan |
+| Operations Summary | Sites | `sites` | haan | haan |
 | Salary Register | Site | `sites` | haan | haan |
 | Salary Register | Staff | report ki apni list | nahi — sirf is report me aaye naam | website jaisa (wahi naam) |
 | Site-wise Salary Cost | Site | `sites` | haan | haan |
@@ -383,7 +383,7 @@ Haq website jaise: jis list ka website par haq nahi, uska jawab 403. Site-limite
 | Rate Intelligence | Site | `sites` | haan | haan |
 | Wallet ledger | Wallet | `cash-wallets` | haan | haan |
 | Staff ledger | Staff | `salary-staff` | haan | haan |
-| Material Rates | Site | `sites` | haan | haan |
+| Material Rates | Sites | `sites` | haan | haan |
 | Low Stock Alert | Sites | `sites` | haan | haan |
 | Low Stock Alert | Items | `items` | haan | haan |
 | Low Stock Alert | Suppliers | `parties` | haan | haan |

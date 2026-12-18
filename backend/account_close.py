@@ -91,8 +91,8 @@ async def ask(user: dict, pin: str, reason: str, via: str, code: str = "") -> di
         await set_day(cid, row)   # R-BUG-559: the day first, so no ask is ever without it
     try:
         await asks.insert_one(dict(row))
-    except DuplicateKeyError:   # a second tap at the same moment: its day goes, the first ask stands
-        if owner:
+    except DuplicateKeyError:   # a second tap at the same moment: its day goes, the first ask stands (unless this very ask was saved by a fix-up)
+        if owner and not await asks.find_one({"id": row["id"]}, {"_id": 1}):
             await clear_day(cid, row["id"])
         return await mine(user)
     event = f"Company band karne ko kaha: {closes[:10]} ko band hogi" if owner else "Account band karne ki maang (Owner ki manzoori ke liye)"

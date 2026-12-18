@@ -11,11 +11,10 @@ const DAY_MS = 86400000;
 export const shiftDay = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * DAY_MS).toISOString().slice(0, 10);
 const daysBack = (today, day) => Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / DAY_MS);
 
-function Chips({ today, value, pick, testId }) {
+function Chips({ today, value, pick, testId, kept }) {
   return (
     <span className="mt-1.5 flex flex-wrap gap-1.5">
-      {CHIPS.map(([label, n]) => {
-        const day = shiftDay(today, n);
+      {[...CHIPS.map(([label, n]) => [label, n, shiftDay(today, n)]), ...(kept ? [[`Apni tareekh · ${kept}`, 'own', kept]] : [])].map(([label, n, day]) => {
         const on = (value || '').slice(0, 10) === day;
         return (
           <button key={n} type="button" onClick={() => pick(day)} data-testid={`${testId}-chip-${n}`} aria-pressed={on}
@@ -41,7 +40,8 @@ function Note({ value, today, earliest, kept, testId }) {
 function useKeptDay(value, earliest) {
   const saved = useRef('');
   if (!saved.current && value) saved.current = value.slice(0, 10);
-  return earliest && saved.current && saved.current < earliest ? saved.current : null;
+  const kept = earliest && saved.current && saved.current < earliest ? saved.current : null;
+  return [kept, Boolean(kept) && (value || '').slice(0, 10) === kept];   // held: that own day is still in the box (shown as it is, changed by a chip)
 }
 
 export function EntryDate({ value, onChange, disabled, readOnly, inputRef, min, ...props }) {
@@ -49,16 +49,16 @@ export function EntryDate({ value, onChange, disabled, readOnly, inputRef, min, 
   const today = win?.today || todayIST();
   const earliest = win ? win.earliest : shiftDay(today, 3);
   const testId = props['data-testid'] || 'entry-date';
-  const kept = useKeptDay(value, earliest);
+  const [kept, held] = useKeptDay(value, earliest);
   const [tried, setTried] = useState('');
-  const floor = [kept ? null : earliest, min].filter(Boolean).sort().pop();   // an older entry's own day must stay valid in the box
+  const floor = [earliest, min].filter(Boolean).sort().pop();   // R-BUG-603: the picker offers only the window (never the days in between)
   // R-BUG-540: an edit of an older entry keeps its own day or takes one inside the window, never a day in between
   const change = e => { const day = (e.target.value || '').slice(0, 10); const ok = !kept || !day || day >= earliest || day === kept; setTried(ok ? '' : day); if (ok) onChange?.(e); };
   const open = !disabled && !readOnly;
   return (
     <span className="block">
-      <input {...props} type="date" ref={inputRef} min={floor} value={value} onChange={change} disabled={disabled} readOnly={readOnly} />
-      {open && <Chips today={today} value={value} pick={day => change({ target: { value: day } })} testId={testId} />}
+      <input {...props} type="date" ref={inputRef} min={floor} value={value} onChange={change} disabled={disabled} readOnly={readOnly || held} />
+      {open && <Chips today={today} value={value} pick={day => change({ target: { value: day } })} testId={testId} kept={kept} />}
       {open && <Note value={tried || value} today={today} earliest={earliest} kept={kept} testId={testId} />}
     </span>);
 }

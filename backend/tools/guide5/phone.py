@@ -24,7 +24,7 @@ def page() -> str:
     new = rows(tuple(enumerate(first50.NEW_25, 51)), lambda rid: f"Naye reports · {group[rid]}")
     part = {rid: name for _, name, ids in first50.AUR for rid in ids}
     aur = rows(tuple(enumerate(first50.NEW_30, 76)), lambda rid: f"Aur kaam ki reports · {part[rid]}")
-    return f"""<section class="page"><div class="band"><span>Front pages</span><span>Phone ki reports · 5.5</span></div>
+    return f"""<section class="page"><div class="band"><span>Front pages</span><span>Phone ki reports · 5.6</span></div>
 <h1>Phone ki reports: pehli 50 + Naye 25 + Aur kaam 30</h1>
 <ul><li>Phone ko {len(first50.PHONE)} reports jaati hain (<code>GET /catalog</code> ka <code>groups</code>), har ek ke levels aur "दिखाओ" ke doosre roop ke saath.</li>
 <li>Home ka khaana <b>"Naye reports"</b> (<code>naye</code>): upar <b>Important</b> (8), phir 6 group. Important app ki
@@ -32,12 +32,12 @@ def page() -> str:
 <li><b>5.5:</b> usi <code>naye.groups</code> me aage 6 group aur, har group par <code>box: "Aur kaam ki reports"</code> (30 reports). Jo app
 <code>groups</code> dikhata hai woh inhe bina badlav dikhata hai; chahe to <code>box</code> badalne par naya sirlekh "Aur kaam ki reports" dikhaye.</li>
 <li>Background Check everything sab {len(first50.PHONE)} aur unke roop jaanchta hai. Pehli 75 aur Home ki 35 lines bilkul wahi.</li>
-<li>Baaki {len(first50.later(registry.REPORTS))} bani reports "baad me" (<code>REPORTS-50.md</code>); website par sab waise hi.</li></ul>
+<li>Baaki {len(first50.later(registry.REPORTS))} bani reports "baad me" (<code>REPORTS-50.md</code>); website par sab waise hi.</li><li><b>5.6:</b> Full Reports me kai site (<code>?site=a,b</code>); Home ke upar <b>Pinned</b> (<code>catalog.pinned</code>, <code>GET/PUT /pins</code>, 8 tak); reverse entry par <code>original</code> (<code>19-CHANGES-5.6.md</code>).</li></ul>
 <h2>Aur kaam ki reports (30, 5.5)</h2><table>{head}{aur}</table>
 <h2>Naye reports (25)</h2><table>{head}{new}</table><h2>Pehli 50</h2><table>{head}{fifty}</table></section>"""
 
 
 def md() -> list[str]:
     return ["", "## Phone ki reports (5.2, 5.5)", (f"- Pehli 50 + Naye 25 + Aur kaam 30 = {len(first50.PHONE)}; Naye reports khaana, Important = app ki {naye.STORY_PLACE}nd story;"
-                                                  " 5.5 ke 30 usi `naye.groups` me `box: \"Aur kaam ki reports\"` ke saath. Suchi: `REPORTS-50.md`."),
+                                                  " 5.5 ke 30 usi `naye.groups` me `box: \"Aur kaam ki reports\"` ke saath. Suchi: `REPORTS-50.md`. 5.6: kai site, Pinned, reverse `original`."),
             *[f"- {name}: " + ", ".join(registry.REPORTS[r]["name"] for r in ids) for _, name, ids in (*first50.NAYE, *first50.AUR)]]
