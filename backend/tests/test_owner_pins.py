@@ -23,11 +23,15 @@ async def test_pins_keep_order_limit_and_hidden_ones(monkeypatch: pytest.MonkeyP
     got = await pins.save(OWNER, ["category-kharch", "full.operations.audit-trail", "category-kharch"])
     assert [r["id"] for r in got["reports"]] == ["category-kharch", "full.operations.audit-trail"] and got["most"] == 8
     for bad in (["no-such"], [f"x{i}" for i in range(9)], "category-kharch"):
-        with pytest.raises(HTTPException):
+        with pytest.raises(HTTPException) as said:
             await pins.save(OWNER, bad)
+        assert said.value.status_code == 400
     gone = registry.allowed
     monkeypatch.setattr(registry, "allowed", lambda user, spec: spec["id"] != "category-kharch" and gone(user, spec))   # the right went
     assert [r["id"] for r in (await pins.pinned(OWNER))["reports"]] == ["full.operations.audit-trail"]
+    with pytest.raises(HTTPException) as said:   # W-53: a phone report without the right = 403
+        await pins.save(OWNER, ["category-kharch"])
+    assert said.value.status_code == 403
     await pins.save(OWNER, ["full.operations.audit-trail"])   # the app saves what it sees
     assert await pins.stored(OWNER) == ["full.operations.audit-trail", "category-kharch"]   # the hidden pin is kept
     monkeypatch.setattr(registry, "allowed", gone)   # the right is back: the pin shows again

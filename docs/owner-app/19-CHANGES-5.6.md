@@ -25,7 +25,7 @@ Category Kharch ki reverse line apni hi entry khole, aur har vyakti apni pasand 
 
 - `GET /catalog` me naya field **`pinned`**: `{"most": 8, "reports": [<report row>, ...]}` — row wahi jo `groups` me hota hai (id, title, filters, levels ...), pin ke kram me.
 - `GET /pins` → wahi `pinned`. `PUT /pins` body `{"pins": ["<report id>", ...]}` → nayi suchi (poori list bhejo, kram = Home ka kram). Khaali list = sab pin hata do.
-- Niyam: har vyakti ki **apni** pins (Owner ki alag, staff ki alag), **zyada se zyada 8**; sirf woh report jo phone par hai aur is vyakti ke haq me — warna `400` + wajah.
+- Niyam: har vyakti ki **apni** pins (Owner ki alag, staff ki alag), **zyada se zyada 8**; sirf woh report jo phone par hai aur is vyakti ke haq me. 9 ya zyada, ya jo report phone par nahi = `400`; phone ki report jiska haq nahi = `403` (W-53a, baaki reports jaisa).
 - Haq hat jaye to pin **chhup jaata hai, mitta nahi**; haq wapas aaye to wapas dikhta hai. App ki `PUT` me chhupi pin nahi aati, website use rakhe rakhti hai.
 - App: Home par sabse upar "Pinned" khaana (khaali ho to nahi dikhana); report page par pin / unpin button. Baaki Home (35 lines) aur Important story wahi.
 
@@ -40,7 +40,7 @@ Category Kharch ki reverse line apni hi entry khole, aur har vyakti apni pasand 
 
 1. `full.*` site box multi (chips), `?site=a,b`; ek site wale purane link chalte rahen.
 2. Reverse entry page par "Asli entry" (`original.path`).
-3. Home upar Pinned + pin / unpin (`GET/PUT /pins`), 8 ki seema ka message website ka `400` text.
+3. Home upar Pinned + pin / unpin (`GET/PUT /pins`), 8 ki seema / galat report = `400`, haq nahi = `403`; message website ka text.
 4. `GET /version` → `5.6.0`.
 
 ## 6. W-48 (App Agent ke baad)
@@ -48,3 +48,20 @@ Category Kharch ki reverse line apni hi entry khole, aur har vyakti apni pasand 
 - `wallet-ledger` ab chune hue din `applied.period` me bhejta hai (pehle `null` tha). Ek din: `{"kind": "range", "from": "2026-11-29", "to": "2026-11-29", "text": "29 Nov 2026 (Sunday)"}`.
   Sirf To = `as_of` ("From the beginning to ..."); koi tareekh nahi = `null` (poora ledger, website jaisa).
 - Har report me jahan From = To, `applied.period.text` ab "29 Nov 2026 (Sunday)" (pehle "29 Nov 2026 to 29 Nov 2026"). `from` / `to` wahi.
+
+## 7. W-49 se W-54 ke jawab (App Agent, 18 Dec 2026)
+
+- **W-49 / W-50 / W-51 / W-52:** band (upar §2, §6; version 5.6.0 sahi hai).
+- **W-53a Pin ka code:** ab haq nahi = `403` ("Is report ka haq aapke paas nahi: <id>"); 9+ pins, khaali / galat list, ya phone par na hone wali report = `400`.
+- **W-53b ek baar 500 / 502:** website ki galti nahi thi. Usi samay preview par website ka code badal kar server dobara chal raha tha (reload); beech wali maang
+  toot gayi. Dobara maangna sahi tha. Production par aisa reload nahi hota. App ek baar dobara maange (jaisa abhi karti hai), bas.
+- **W-53c site ka 403 kaise jaanche:** FU1750 ka **F175 site_a_viewer (9017532602)** — sirf "Full175 Site A" ka haq, Full Reports hain. Iski site ke bahar ki site
+  (jaise "Full175 Office") maango: phone `GET /reports/full.financial.bills-analysis?site=<us site ka id>` = `403` ("You don't have access to this site"); apni + bahar wali dono = bhi `403`;
+  website par bhi wahi `403`. Website ne 18 Dec ko yeh jaancha. FU1750 sirf padhne ke liye (koi likhna nahi).
+- **W-54 sign-out ka rasta:** `POST /api/auth/logout` hai hi nahi. Sahi rasta:
+  - Phone: **`POST /api/owner-app/v1/sign-out`** (Bearer token). Us vyakti ke **saare** session band — website aur har phone (Owner ka niyam). Phone link rehta hai, dobara PIN se khulta hai.
+  - Website: `POST /api/auth/sign-out-all` (wahi kaam).
+  - Test ki safai: har test vyakti ke liye ek baar `POST /api/owner-app/v1/sign-out`. Iske baad uska purana token `401`.
+- **602 (purana):** Check everything / file ke chalte waqt haq har 2 second par dobara padha jaata hai, aakhir me bhi; dikhate waqt aaj ka haq dekha jaata hai (kam hua to `403`).
+  Bacha hai sirf itna: koi haq 2 second ke andar diya aur wapas liya jaye. Yeh bahut kam hota hai; band karne ke liye website ke sign-in ko har padhai par badalna padega, isliye abhi nahi.
+

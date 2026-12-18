@@ -37,8 +37,9 @@ async def save(user: dict, ids: object) -> dict:
     wanted = list(dict.fromkeys(ids))
     if len(wanted) > MOST:
         raise HTTPException(400, f"Zyada se zyada {MOST} reports pin ho sakti hain.")
-    if bad := [r for r in wanted if r not in mine_now(user, wanted)]:
-        raise HTTPException(400, f"Yeh report pin nahi ho sakti (phone par nahi hai ya aapka haq nahi): {bad[0]}")
+    if bad := [r for r in wanted if r not in mine_now(user, wanted)]:   # W-53: no right = 403 (as every report), not a phone report = 400
+        phone = bad[0] in {*first50.PHONE, *first50.FORMS} and registry.REPORTS.get(bad[0], {}).get("read")
+        raise HTTPException(403 if phone else 400, f"Is report ka haq aapke paas nahi: {bad[0]}" if phone else f"Yeh report phone par nahi hai: {bad[0]}")
     old = await stored(user)
     hidden = [r for r in old if r not in wanted and r not in mine_now(user, old)]   # a right that is gone: kept, not shown
     await PINS.update_one({"_id": f"{user['company_id']}:{user['id']}"}, {"$set": {
