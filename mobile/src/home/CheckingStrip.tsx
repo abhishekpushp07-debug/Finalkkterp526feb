@@ -45,7 +45,7 @@ export function CheckingStrip() {
         </Txt>
       </View>
       <View>
-        <ChevronRight size={22} color={ink} strokeWidth={2} />
+        <ChevronRight size={24} color={ink} />
       </View>
     </Press>
   );

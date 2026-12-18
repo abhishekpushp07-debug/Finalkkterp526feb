@@ -1,5 +1,6 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { LinearGradient } from "expo-linear-gradient";
+import { Stagger, useFirstPaint } from "@/src/motion";
 import { Search, X } from "@/src/icons";
 import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, StyleSheet, TextInput, View } from "react-native";
@@ -20,7 +21,7 @@ import type { Card, View as Which, Waiting } from "@/src/checking/types";
 import { useWaiting } from "@/src/checking/useWaiting";
 import { indian } from "@/src/format";
 import { useLoad, useShell } from "@/src/shell";
-import { font, motion, radius, space, useTheme } from "@/src/theme";
+import { font, motion, radius, space, useTheme, gutter } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { LiquidTabs, Segmented } from "@/src/ui/Bubble";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
@@ -42,6 +43,8 @@ const BELOW = 52 + 56;
 const PANEL = ["sites", "date_from", "date_to"];
 
 export default function Checking() {
+  // D-66: the first 8 lines rise in on the list's first paint only
+  const first = useFirstPaint();
   const insets = useSafeAreaInsets();
   const head = useHeadHeight();
   const { colors, scheme } = useTheme();
@@ -178,7 +181,11 @@ export default function Checking() {
           testID="checking-list"
           data={rows}
           keyExtractor={(c) => `${c.module}:${c.id}`}
-          renderItem={({ item, index }) => <EntryCard card={item} testID={`checking-card-${index}`} onOpen={() => open(item)} />}
+          renderItem={({ item, index }) => (
+            <Stagger i={index} on={first}>
+              <EntryCard card={item} testID={`checking-card-${index}`} onOpen={() => open(item)} />
+            </Stagger>
+          )}
           ListHeaderComponent={header}
           ItemSeparatorComponent={Gap}
           ListEmptyComponent={
@@ -209,7 +216,7 @@ export default function Checking() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} progressViewOffset={head + BELOW} tintColor={colors.teal} colors={[colors.teal]} />}
-          contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: BAR_HEIGHT + insets.bottom + space.xl, paddingHorizontal: space.lg }}
+          contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: BAR_HEIGHT + insets.bottom + space.xl, paddingHorizontal: gutter }}
         />
       )}
       <ElasticString pull={kick} top={head + BELOW} />
@@ -236,13 +243,14 @@ function CheckingPanel({ ask, filters, ...rest }: { ask: Promise<Applied | null>
 }
 
 const s = StyleSheet.create({
-  pad: { paddingHorizontal: space.lg },
+  pad: { paddingHorizontal: gutter },
   header: { gap: space.md, paddingBottom: space.md },
   hero: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: 2, overflow: "hidden", minHeight: 112 },
   round: { borderRadius: radius.lg },
   searchRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   search: { flex: 1, height: 46, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
-  input: { flex: 1, height: 46, fontSize: 14, outlineWidth: 0 },
+  // minWidth 0: at Body size the input's own width squeezed the search icon to nothing (F-58-7)
+  input: { flex: 1, minWidth: 0, height: 46, fontSize: 15, outlineWidth: 0 },
   gap: { height: space.md },
   bones: { gap: space.md },
   bone: { height: 128 },

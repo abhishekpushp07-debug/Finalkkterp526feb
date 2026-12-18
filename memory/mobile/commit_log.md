@@ -169,3 +169,75 @@
 - **Changes**: batch30 recordings (owner 154 / checker 39 / supervisor 39, git-ignored); shape inventory (no new block kinds); D-57a Naye box heading, D-57b direct 409 line, D-57c All Reports naye groups; F-57-1 not-listed report by address (no ask), F-57-2 wait for catalog before asking, F-57-3 path-only row open not tappable, F-57-4 either panel auto-open on real tap; GUIDE 5.5.0; READY-30.md; W-44..W-47 findings
 - **Files modified**: app/(shell)/report/[id].tsx, app/(shell)/all-reports.tsx, src/report/ReportScreen.tsx, src/report/ReportBody.tsx, src/report/Rows.tsx, src/home/Naye.tsx, src/content.ts, src/pipeline.ts, tests/unit/p57.test.ts, tests/unit/p56.test.ts, tests/unit/version.test.ts, scripts/p57/p57.mjs, scripts/verify/{batch30,inventory30,final25,harness,live25,batch30.json}, scripts/release/d43.mjs, scripts/states, READY-30.md, PROGRESS.md, MAPPING.md, PHONE-TEST.md, REPORTS-CHECK.md; checks p37-live-catalog-only/roles-checker/roles-supervisor
 - **Web files referenced**: none (website guide 5.5.0 zip + live API)
+
+## Iteration Phase 58 — elegance pass (look only) + 7b title-bar Files
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945 (base; this work is auto-committed after it)
+- **Date**: 2026-12-18
+- **Changes**: D-55 type scale, D-56 ₹ regular weight, D-57 spacing + gutter, D-58 hierarchy (SectionLabel, about fold "aur"), D-59 tables (pinned frosted table name, zebra 2 %, rows ≥ 44, totals hairline, fade hint), D-60 skeleton shapes, D-61 illustration set (BRAND.art), D-62 icon stroke 1.75; 7b Files pill + sheet (same fileAsk / runFile); fixes F-58-1…7; look/v5 before/after + index.md
+- **Files modified**: src/ui/{Txt,Frame,BottomBar,Bubble,Empty,Problem,PlusBubble,ToneBubble,StoryRing,NewAppNeeded,SectionLabel*,HScroll*,Illustration*}.tsx, src/theme.ts, src/icons.ts, src/report/{ReportBody,ReportScreen,Rows,Footer,Tiles,Simple,Dikhao,FilesPill*,fileAsk*}, app/(shell)/report/[id].tsx, src/home/{Naye,Books,Stories,CheckingStrip}.tsx, src/stories/StoryPage.tsx, src/filters/{FilterPanel,MultiPicker}.tsx, src/checking/{DecisionBar,EntryCard,LateTag}.tsx, src/masters/MasterField.tsx, src/auth/Field.tsx, src/Keypad.tsx, src/Hub.tsx, app/(shell)/{profile,account,all-reports,masters}.tsx, app/(shell)/(tabs)/{home,checking}.tsx, app/(shell)/master/[key]/{index,form,banks}.tsx, app/(shell)/book/make.tsx, app/(shell)/story/[key].tsx, brands/*/brand.ts, tests/unit/p58.test.ts, scripts/look/{v5,files7b}.mjs, scripts/a11y/{contrast,audit}.mjs, PROGRESS.md, MAPPING.md, PHONE-TEST.md, look/v5/
+- **Web files referenced**: none (look only)
+
+## Iteration 22 — Phase 59 motion & transitions (look + motion only)
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945 (working tree on top; auto-commit pending)
+- **Date**: 2026-12-18
+- **Changes**: shared motion tokens + reduce-motion/Android 9–11 gates (`src/motion.tsx`); screen enter fade+24 px slide
+  started one frame after mount; tile → title morph (Home grid, Naye) and story zoom from the ring (`src/ui/Morph.tsx`);
+  sheet drag follows the finger with rubber band + scrim; staggered list entrance; press scale/sheen tokens; theme
+  crossfade (`src/ui/ThemeFade.tsx`); same-address double-push guard (`src/openOnce.ts`); fixes F-59-1…5.
+  Figures never tween (D-67). Offline 70/0 (42 live-only, 3 needs-website), unit 138/138, TSC clean, touched-file lint clean,
+  release +9,900 B.
+- **Files modified**: src/motion.tsx, src/ui/{Morph,ThemeFade,Frame,Press,Sheet,StoryRing}.tsx, src/openOnce.ts,
+  src/home/{Grid,Naye,Stories,Books}.tsx, app/(shell)/all-reports.tsx, app/(shell)/story/[key].tsx, app/_layout.tsx,
+  app/(shell)/_layout.tsx, src/auth/Welcome.tsx, tests/unit/p59.test.ts, scripts/look/{v6,fps59,input59}.mjs,
+  look/v6/*, PROGRESS.md, MAPPING.md
+- **Web files referenced**: none (snapshot data / offline runner only)
+
+## Iteration 23 — Phase 60 finishing pockets (offline)
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945 (working tree on top; auto-commit pending)
+- **Date**: 2026-12-19
+- **Changes**: report body waits for the morph landing (`Flying` context), ghost starts a frame after drawing; keypad
+  dark glass + ripple at rest spent, send pill dim 0.85; Light/Dark crossfade removed (unreadable frames) → instant;
+  deep-link cold-start behaviour documented (MAPPING.md); tester check p59-nav-safety in-app + not-listed step;
+  masters `held` writes via markStale/takeStale/holdRow (3 lint errors fixed, 2 left with reasons).
+  Offline 74/0 (119), unit 138, tsc 0, release −509 B.
+- **Files modified**: src/ui/{Morph,Frame}.tsx, src/report/ReportScreen.tsx, src/Keypad.tsx, src/auth/Field.tsx,
+  app/_layout.tsx, src/ui/ThemeFade.tsx (deleted), src/masters/held.ts, app/(shell)/master/[key]/{form,index}.tsx,
+  scripts/look/{fps59,req60,theme60}.mjs, scripts/a11y/contrast.mjs, scripts/checking/masters60.mjs, MAPPING.md,
+  PROGRESS.md, look/v6/*; /app/.emergent/scripts/checks/p59-nav-safety.mjs
+- **Web files referenced**: none
+
+## Iteration 24 — Play Console pack (user's "Phase 41" brief; offline, test-side + docs only)
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945 (working tree on top; auto-commit pending)
+- **Date**: 2026-12-19
+- **Changes**: demo company fixture (.snapshot/demo, gitignored, 455-name mapping, figures identical); 1080×1920 store
+  shots per brand (10 each) from production web exports via the offline answers; feature graphic 1024×500 + icon 512;
+  STORE.md (both brands, EN + Hinglish, Data safety, content rating), PRIVACY.md, PLAY-CHECKLIST.md; leak check 0/20.
+  App bundle unchanged (release JS entry-45515092…, 3,386,515 B). Offline 74/0, unit 138, tsc 0.
+- **Files**: scripts/store/{demo-fixture,shots,graphics}.mjs, store/{contractpe,dharm,old}/, STORE.md, PRIVACY.md,
+  PLAY-CHECKLIST.md, PROGRESS.md
+- **Web files referenced**: none
+
+## Iteration Phase 61 — guide 5.5.1 adaptation (live)
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945
+- **Date**: 2026-12-18T07:35:36Z
+- **Changes**: GUIDE 5.5.1; Category Kharch entry/ledger taps (catalog-listed guard, website-only stays plain); roop caption; snapshot 5.5.1; live61/rec61/checkall61/probe61; p57 pathOnly fixture; p37 carry check reads catalog files
+- **Files modified**: src/pipeline.ts, src/report/Rows.tsx, src/report/Dikhao.tsx, src/report/ReportScreen.tsx, tests/unit/{p56,version}.test.ts, scripts/verify/*61.py, scripts/p57/p57.mjs, PROGRESS.md, MAPPING.md, REPORTS-CHECK.md
+- **Web files referenced**: none (live pipeline + guide 5.5.1)
+
+## Iteration Phase 61b — Site-box correction check (live, test-side only)
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945
+- **Date**: 2026-12-18T08:07:13Z
+- **Changes**: no app code; catalog snapshot refreshed; guide 5.6.0 ZIP saved; live61b.py / values61b.py added; live61.py expectations updated (corrected §6, Settings shows the server's guide)
+- **Files modified**: scripts/verify/{live61,live61b,values61b}.py, PROGRESS.md
+
+## Iteration Phase 62 — guide 5.6.0 (multi-site, reverse entry "Asli entry", pins)
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945
+- **Date**: 2026-12-18T08:44:01Z
+- **Changes**: GUIDE 5.6.0; query keeps plain commas (site=a,b); entry "Asli entry" pill (original.path); pins store + Home "Pinned" + title-bar toggle via PUT /pins (no optimistic flip); p62 offline + units + live harness
+- **Files modified**: src/pipeline.ts, src/report/useReport.ts, src/pins.ts, src/home/Pinned.tsx, src/report/PinToggle.tsx, src/checking/original.ts, src/checking/types.ts, src/icons.ts, app/(shell)/(tabs)/home.tsx, app/(shell)/report/[id].tsx, app/(shell)/entry.tsx, tests/unit/{p62,p56,version}.test.ts, scripts/verify/{live62,rec62}.py, scripts/p62/*
+
+## Iteration F-62-1 — fresh GET /pins before PUT
+- **Commit**: c5162b81b990befb2293d8dd673e8f1e37ad5945
+- **Date**: 2026-12-18T09:44:43Z
+- **Changes**: setPin reads GET /pins, applies one change, PUTs; GET failure → line, no PUT; unit + offline fixture check; runner marks p62-live-ck-reverse-asli-wa2606 live-only
+- **Files modified**: src/pins.ts, tests/unit/p62.test.ts, scripts/p62/p62.mjs, scripts/offline-checks/run.mjs, PROGRESS.md

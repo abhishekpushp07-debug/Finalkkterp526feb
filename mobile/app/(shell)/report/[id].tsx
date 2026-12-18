@@ -1,10 +1,13 @@
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { specIndex, viewsOf } from "@/src/content";
 import { keepFilters, recallFilters } from "@/src/filters/model";
 import { Dikhao } from "@/src/report/Dikhao";
+import { FilesPill } from "@/src/report/FilesPill";
+import { PinToggle } from "@/src/report/PinToggle";
 import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
 import { carry } from "@/src/report/views";
@@ -52,8 +55,15 @@ export default function ReportRoute() {
   const name = index?.get(view)?.name;
   const header = base && views.length ? <Dikhao report={base} views={views} value={view} onChange={choose} /> : undefined;
   return (
-    <Frame testID="report" title={title?.title ?? name ?? id} sub={title?.period} back fixed>
+    <Frame testID="report" title={title?.title ?? name ?? id} sub={title?.period} back fixed right={
+        <View style={s.right}>
+          {Number(d ?? 0) === 0 ? <PinToggle id={view} /> : null}
+          <FilesPill key={view} id={view} params={params} files={index?.get(view)?.files ?? []} />
+        </View>
+      }>
       <ReportScreen key={view} id={view} params={params} opened={view === id ? opened : {}} depth={Number(d ?? 0)} onParams={onParams} onTitle={onTitle} header={header} top={head + space.md} bottom={insets.bottom + space.xxl} />
     </Frame>
   );
 }
+
+const s = StyleSheet.create({ right: { flexDirection: "row", alignItems: "center", gap: space.sm, flexShrink: 0 } });

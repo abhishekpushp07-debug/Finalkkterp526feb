@@ -9,17 +9,19 @@ import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BRAND } from "@/src/brand";
-import { font, hindi, motion, space, useTheme } from "@/src/theme";
+import { useCalm, useEnter } from "@/src/motion";
+import { font, hindi, motion, space, useTheme, gutter } from "@/src/theme";
 import { ElasticString } from "@/src/ui/flux/ElasticString";
 import { GlassBar } from "@/src/ui/Glass";
 import { Silk } from "@/src/ui/glass/Silk";
 import { Press } from "@/src/ui/Press";
+import { Flying, MorphGhost, type Pending, takeMorph } from "@/src/ui/Morph";
 import { Txt } from "@/src/ui/Txt";
 
 /** `compact`: the tab hubs' Instagram-like top bar (title row 52 dp). */
 export const useHeadHeight = (compact?: boolean) => useSafeAreaInsets().top + (compact ? 52 : 64);
 
-type Props = { title: string; sub?: string; testID: string; back?: boolean; brand?: boolean; right?: ReactNode; busy?: boolean; fixed?: boolean; below?: ReactNode; belowHeight?: number; tall?: boolean; compact?: boolean; onRefresh?: () => void; bottom?: number; children: ReactNode };
+type Props = { title: string; sub?: string; testID: string; back?: boolean; brand?: boolean; right?: ReactNode; busy?: boolean; fixed?: boolean; below?: ReactNode; belowHeight?: number; tall?: boolean; compact?: boolean; onRefresh?: () => void; bottom?: number; gap?: number; children: ReactNode };
 
 const FOLD = 64;
 // The package's class typing predates React 19's JSX types.
@@ -53,12 +55,24 @@ function Wordmark({ title, testID }: { title: string; testID: string }) {
   );
 }
 
-export function Frame({ title, sub, testID, back, brand, right, busy, fixed, below, belowHeight = 56, tall, compact, onRefresh, bottom = 0, children }: Props) {
+export function Frame({ title, sub, testID, back, brand, right, busy, fixed, below, belowHeight = 56, tall, compact, onRefresh, bottom = 0, gap = space.md, children }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const target = useRef<ComponentRef<typeof View>>(null);
   const head = useHeadHeight(compact) + (tall ? 18 : 0);
+  // Phase 59 D-65: a pushed screen opened from a Home tile / line: the tile's title flies into this title bar.
+  const calm = useCalm();
+  const [pending] = useState(() => (back && !brand && !calm ? takeMorph() : null));
+  const [fly, setFly] = useState<{ src: NonNullable<Pending["box"]>; to: { x: number; y: number; w: number; h: number } } | null>(null);
+  const [landed, setLanded] = useState(!pending);
+  const enter = useEnter(back ? (pending ? "fade" : "slide") : null);
+  const titleBox = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    if (landed) return;
+    const t = setTimeout(() => setLanded(true), 700);
+    return () => clearTimeout(t);
+  }, [landed]);
   // Back to this screen: the page returns to the spot it was left at (a hidden web screen loses its scroll).
   const scroller = useAnimatedRef<Animated.ScrollView>();
   // Home: the header folds into a frosted top bar as the page scrolls (REQ-206); nothing below it moves.
@@ -76,9 +90,11 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
   const fade = useAnimatedStyle(() => (fold ? { opacity: interpolate(offset.value, [0, FOLD * 0.6], [1, 0], Extrapolation.CLAMP), height: interpolate(offset.value, [0, FOLD], [30, 0], Extrapolation.CLAMP) } : {}));
   // Pull to refresh: the teal spinner stays while the re-read calls are out (REQ-207).
   const [pulled, setPulled] = useState(false);
-  useEffect(() => {
+  const [seen, setSeen] = useState(busy);
+  if (seen !== busy) {
+    setSeen(busy);
     if (!busy) setPulled(false);
-  }, [busy]);
+  }
   // Phase 28 elastic string: follows the overscroll where the platform gives it (iOS), rests bent while the re-read is out,
   // snaps back when it ends. Draw only — RefreshControl still decides when a pull counts.
   const rest = useSharedValue(0);
@@ -103,11 +119,13 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
     }, [scroller]),
   );
   return (
-    <View style={s.root} testID={testID}>
+    <Animated.View style={[s.root, enter]} testID={testID}>
       <Silk />
       <BlurTargetView ref={target} style={s.root}>
         {fixed ? (
-          <View style={s.root}>{children}</View>
+          <View style={s.root}>
+            <Flying.Provider value={!landed}>{children}</Flying.Provider>
+          </View>
         ) : (
         <Animated.ScrollView
           ref={scroller}
@@ -133,8 +151,8 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
               />
             ) : undefined
           }
-          contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: bottom + space.xl, paddingHorizontal: space.lg, gap: space.md }}>
-          {children}
+          contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: bottom + space.xl, paddingHorizontal: gutter, gap }}>
+          <Flying.Provider value={!landed}>{children}</Flying.Provider>
         </Animated.ScrollView>
         )}
       </BlurTargetView>
@@ -147,7 +165,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
         <View style={[s.headRow, below ? (compact ? s.compactRow : s.fixedRow) : null]}>
           {back && (
             <Press testID="back-button" label="Back" slop={4} onPress={() => router.back()} style={[s.back, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
-              <ChevronLeft size={22} color={colors.onSurface} strokeWidth={2.2} />
+              <ChevronLeft size={24} color={colors.onSurface} />
             </Press>
           )}
           <View style={s.titles}>
@@ -156,14 +174,42 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
                 <Wordmark title={title} testID={`${testID}-title`} />
               </Animated.View>
             ) : (
-              <Txt v="title" lines={1} testID={`${testID}-title`} style={compact ? s.compactTitle : undefined}>
-                {title}
-              </Txt>
+              <View
+                ref={titleBox}
+                style={!landed ? s.hidden : undefined}
+                onLayout={() =>
+                  pending &&
+                  !fly &&
+                  titleBox.current?.measureInWindow((x, y, w, h) => {
+                    // the tile's box may still be measuring: look again for up to ~120 ms, else the plain slide
+                    let tries = 0;
+                    const look = () => {
+                      if (pending.box) setFly({ src: pending.box, to: { x, y, w, h } });
+                      else if (tries++ < 8) setTimeout(look, 16);
+                      else setLanded(true);
+                    };
+                    look();
+                  })
+                }
+              >
+                <Txt v="title" lines={1} testID={`${testID}-title`} style={compact ? s.compactTitle : undefined}>
+                  {title}
+                </Txt>
+              </View>
             )}
             {sub ? (
               <Animated.View style={[s.subBox, fade]}>
-                <Txt v="caption" muted lines={tall ? 2 : 1} testID={`${testID}-sub`}>
-                  {sub}
+                <Txt v="caption" muted lines={tall ? 2 : 1} testID={`${testID}-sub`} style={tall ? undefined : s.subSmall}>
+                  {tall && sub.includes("\n") ? (
+                    <>
+                      <Txt v="caption" color={colors.onSurfaceSecondary} style={s.who}>
+                        {sub.slice(0, sub.indexOf("\n"))}
+                      </Txt>
+                      {sub.slice(sub.indexOf("\n"))}
+                    </>
+                  ) : (
+                    sub
+                  )}
                 </Txt>
               </Animated.View>
             ) : null}
@@ -174,7 +220,8 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
         {busy ? <View testID="updating-line" style={[s.busy, { backgroundColor: colors.teal }]} /> : null}
       </GlassBar>
       </Animated.View>
-    </View>
+      {fly && !landed ? <MorphGhost src={fly.src} to={fly.to} size={20} onLanded={() => setLanded(true)} /> : null}
+    </Animated.View>
   );
 }
 
@@ -188,11 +235,14 @@ const s = StyleSheet.create({
   hidden: { opacity: 0 },
   compactRow: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: 52 },
   compactTitle: { fontSize: 22, lineHeight: 28 },
-  headRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg },
+  headRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: gutter },
   back: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   titles: { flex: 1 },
   fixedRow: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: 64 },
   // Phase 43: the wordmark's type comes from the brand (Dharm: Devanagari, unchanged).
-  brand: { fontFamily: BRAND.wordmark === "latin" ? font("Bold") : hindi("Bold"), fontSize: 26, lineHeight: 40 },
+  brand: { fontFamily: BRAND.wordmark === "latin" ? font("Bold") : hindi("Bold"), fontSize: 28, lineHeight: 40 },
+  who: { fontFamily: font("SemiBold") },
+  // a screen's sub line under its Title: Micro size (11 / 14) so title + sub stay inside the 64-high bar at 200 %
+  subSmall: { fontSize: 11, lineHeight: 14 },
   busy: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2, opacity: 0.7 },
 });

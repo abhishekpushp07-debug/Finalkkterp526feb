@@ -57,7 +57,7 @@ export function PlusBubble({ onPress, open }: { onPress: () => void; open: boole
         <IrisRim width={SIZE} height={SIZE} radius={r} stroke={2.2} />
         <View style={s.center}>
           <Animated.View style={mark}>
-            <Plus size={27} color={colors.onSurface} strokeWidth={2.2} />
+            <Plus size={24} color={colors.onSurface} />
           </Animated.View>
         </View>
       </Animated.View>

@@ -1,0 +1,258 @@
+{
+ "_fixture": "recorded live from WA2606 (Owner) on 2026-12-18, guide 5.6.0: REV00040 and its original EXP00039",
+ "reverse": {
+  "path": "/entries/expenses/6c7d14f9-366d-5275-860e-4f86a8bc06e4",
+  "status": 200,
+  "body": {
+   "pipeline": "owner-app/v1",
+   "guide_version": "5.6.0",
+   "module": "expenses",
+   "id": "6c7d14f9-366d-5275-860e-4f86a8bc06e4",
+   "date": "2026-12-08",
+   "facts": [
+    {
+     "label": "Entry no",
+     "value": "REV00040/2026-27",
+     "kind": "text"
+    },
+    {
+     "label": "Date",
+     "value": "2026-12-08",
+     "kind": "date"
+    },
+    {
+     "label": "Site",
+     "value": "WK Site A",
+     "kind": "text"
+    },
+    {
+     "label": "Kisko / kis par",
+     "value": "TEST_Ramu",
+     "kind": "text"
+    },
+    {
+     "label": "Category",
+     "value": "Food",
+     "kind": "text"
+    },
+    {
+     "label": "Wallet",
+     "value": "WK Staff Wallet",
+     "kind": "text"
+    },
+    {
+     "label": "Amount",
+     "value": -7.0,
+     "kind": "money2"
+    },
+    {
+     "label": "Description",
+     "value": "TEST_Ramu",
+     "kind": "text"
+    },
+    {
+     "label": "Remarks",
+     "value": "TEST galat entry",
+     "kind": "text"
+    },
+    {
+     "label": "Banaya",
+     "value": "WK Owner",
+     "kind": "text"
+    },
+    {
+     "label": "Kab",
+     "value": "2026-12-08T03:40:06.197233+00:00",
+     "kind": "datetime"
+    },
+    {
+     "label": "Checking",
+     "value": "unchecked",
+     "kind": "text"
+    }
+   ],
+   "lines": [],
+   "edits": [],
+   "own": true,
+   "status": "unchecked",
+   "can_decide": false,
+   "review": null,
+   "website": {
+    "expense": {
+     "id": "6c7d14f9-366d-5275-860e-4f86a8bc06e4",
+     "company_id": "3a2dec9e-1de3-47d3-9896-1883bf449b78",
+     "expense_no": "REV00040/2026-27",
+     "expense_date": "2026-12-08",
+     "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
+     "project_id": "075bbe76-0f8a-4cf7-a13b-3073c70b8b38",
+     "amount": -7.0,
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "251b6abb-9550-4102-bbd5-9cf504ed682c",
+     "created_by_name": "WK Owner",
+     "created_at": "2026-12-08T03:40:06.197233+00:00",
+     "updated_at": "2026-12-08T03:40:06.197233+00:00",
+     "wallet_kharch": true,
+     "wallet_id": "e564d7fc-0fb3-4c86-bcc2-7d1b76e7d019",
+     "wallet_name": "WK Staff Wallet",
+     "kharch_category_id": "c7520cab-1854-50ad-b827-9b8a82875f7e",
+     "category": "Food",
+     "paid_to": "TEST_Ramu",
+     "description": "TEST_Ramu",
+     "party_id": null,
+     "bank_account_id": null,
+     "is_cash": true,
+     "remarks": "TEST galat entry",
+     "equipment_id": null,
+     "equipment_assignment_id": null,
+     "cash_wallet_id": "e564d7fc-0fb3-4c86-bcc2-7d1b76e7d019",
+     "cash_wallet_entry_id": "f77e61d2-2f3c-580b-9306-b8cea80306ee",
+     "reverses_expense_id": "a67e23f3-c572-4b9b-ad13-404cda584e29",
+     "site_name": "WK Site A",
+     "cash_wallet_name": "WK Staff Wallet"
+    }
+   },
+   "read_only": false,
+   "photos": "/checking/expenses/6c7d14f9-366d-5275-860e-4f86a8bc06e4/photos",
+   "original": {
+    "entry": {
+     "module": "expenses",
+     "id": "a67e23f3-c572-4b9b-ad13-404cda584e29"
+    },
+    "path": "/entries/expenses/a67e23f3-c572-4b9b-ad13-404cda584e29",
+    "title": "Asli entry"
+   }
+  }
+ },
+ "original": {
+  "path": "/entries/expenses/a67e23f3-c572-4b9b-ad13-404cda584e29",
+  "status": 200,
+  "body": {
+   "pipeline": "owner-app/v1",
+   "guide_version": "5.6.0",
+   "module": "expenses",
+   "id": "a67e23f3-c572-4b9b-ad13-404cda584e29",
+   "date": "2026-12-08",
+   "facts": [
+    {
+     "label": "Entry no",
+     "value": "EXP00039/2026-27",
+     "kind": "text"
+    },
+    {
+     "label": "Date",
+     "value": "2026-12-08",
+     "kind": "date"
+    },
+    {
+     "label": "Site",
+     "value": "WK Site A",
+     "kind": "text"
+    },
+    {
+     "label": "Kisko / kis par",
+     "value": "TEST_Ramu",
+     "kind": "text"
+    },
+    {
+     "label": "Category",
+     "value": "Food",
+     "kind": "text"
+    },
+    {
+     "label": "Wallet",
+     "value": "WK Staff Wallet",
+     "kind": "text"
+    },
+    {
+     "label": "Amount",
+     "value": 7.0,
+     "kind": "money2"
+    },
+    {
+     "label": "Description",
+     "value": "TEST_Ramu",
+     "kind": "text"
+    },
+    {
+     "label": "Remarks",
+     "value": "TEST chai",
+     "kind": "text"
+    },
+    {
+     "label": "Banaya",
+     "value": "WK Owner",
+     "kind": "text"
+    },
+    {
+     "label": "Kab",
+     "value": "2026-12-08T03:40:05.490900+00:00",
+     "kind": "datetime"
+    },
+    {
+     "label": "Checking",
+     "value": "unchecked",
+     "kind": "text"
+    }
+   ],
+   "lines": [],
+   "edits": [
+    {
+     "id": "3423bc35-f351-4f2b-a543-b17f928f8a0d",
+     "at": "2026-12-08T03:40:06.226861+00:00",
+     "by": "WK Owner",
+     "fields": [
+      {
+       "field": "reversal_date",
+       "old": null,
+       "new": "2026-12-08"
+      }
+     ]
+    }
+   ],
+   "own": true,
+   "status": "unchecked",
+   "can_decide": false,
+   "review": null,
+   "website": {
+    "expense": {
+     "id": "a67e23f3-c572-4b9b-ad13-404cda584e29",
+     "company_id": "3a2dec9e-1de3-47d3-9896-1883bf449b78",
+     "expense_no": "EXP00039/2026-27",
+     "expense_date": "2026-12-08",
+     "site_id": "776830be-c00a-43b3-818a-ddc1ecca3746",
+     "project_id": "075bbe76-0f8a-4cf7-a13b-3073c70b8b38",
+     "amount": 7.0,
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "251b6abb-9550-4102-bbd5-9cf504ed682c",
+     "created_by_name": "WK Owner",
+     "created_at": "2026-12-08T03:40:05.490900+00:00",
+     "updated_at": "2026-12-08T03:40:06.197233+00:00",
+     "wallet_kharch": true,
+     "wallet_id": "e564d7fc-0fb3-4c86-bcc2-7d1b76e7d019",
+     "wallet_name": "WK Staff Wallet",
+     "kharch_category_id": "c7520cab-1854-50ad-b827-9b8a82875f7e",
+     "category": "Food",
+     "paid_to": "TEST_Ramu",
+     "description": "TEST_Ramu",
+     "party_id": null,
+     "bank_account_id": null,
+     "is_cash": true,
+     "remarks": "TEST chai",
+     "equipment_id": null,
+     "equipment_assignment_id": null,
+     "cash_wallet_id": "e564d7fc-0fb3-4c86-bcc2-7d1b76e7d019",
+     "cash_wallet_entry_id": "b28fe3a0-46fb-4f75-b417-f9e214a98ade",
+     "reversal_date": "2026-12-08",
+     "reversal_id": "6c7d14f9-366d-5275-860e-4f86a8bc06e4",
+     "site_name": "WK Site A",
+     "cash_wallet_name": "WK Staff Wallet"
+    }
+   },
+   "read_only": false,
+   "photos": "/checking/expenses/a67e23f3-c572-4b9b-ad13-404cda584e29/photos",
+   "original": null
+  }
+ }
+}

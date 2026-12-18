@@ -45,7 +45,13 @@ const scan = () => page.evaluate(() => {
   }).map((e) => `${e.closest("[data-testid]")?.getAttribute("data-testid")}: ${e.innerText.slice(0, 30)}`);
   const boxes = texts.map((e) => {
     // the text's own glyph box (a Range), not the element's box
-    const rg = document.createRange(); rg.selectNodeContents(e); const b = rg.getBoundingClientRect();
+    const rg = document.createRange(); rg.selectNodeContents(e); const g = rg.getBoundingClientRect();
+    // Phase 58: a text that clips itself (line clamp / overflow hidden) only shows inside its own box
+    const cs = getComputedStyle(e);
+    if (cs.overflow === "visible") return { e, b: g };
+    const o = e.getBoundingClientRect();
+    const b = { left: Math.max(g.left, o.left), right: Math.min(g.right, o.right), top: Math.max(g.top, o.top), bottom: Math.min(g.bottom, o.bottom) };
+    b.width = Math.max(0, b.right - b.left);
     return { e, b };
   }).filter((t) => t.b.width > 0);
   const overlap = [];
@@ -74,6 +80,11 @@ const STEPS = [
   ["report", async () => go("/report/register.payments", 3500)],
   ["filters", async () => click("report-filters", 2000)],
   ["book-maker", async () => { await esc(); await go("/book/make", 3000); }],
+  // Phase 58: the long report (title-bar Files pill, about line), a tiles report and the account screen
+  ["report-long", async () => { await go("/home", 800); await go("/report/audit-trail", 4000); }],
+  ["files-sheet", async () => { await page.locator('[data-testid="report-files-pill"]:visible').first().click(); await wait(2000); }],
+  ["tiles", async () => { await esc(); await go("/home", 800); await go("/report/current-status", 4000); }],
+  ["account", async () => go("/account", 3000)],
   ["story", async () => go("/story/wallet", 3000)],
   ["home-again", async () => go("/home")],
 ];

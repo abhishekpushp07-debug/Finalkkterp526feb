@@ -1,35 +1,34 @@
-import { useRouter } from "expo-router";
+import { type ComponentRef, useRef } from "react";
+import { useOpenOnce } from "@/src/openOnce";
 import { ChevronRight, LayoutList } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
 import { GRID, reportIndex } from "@/src/content";
+import { Stagger, useFirstPaint } from "@/src/motion";
 import type { Catalog } from "@/src/pipeline";
 import { radius, space, useTheme } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
 import { ToneBubble } from "@/src/ui/ToneBubble";
+import { morphFrom, tapped } from "@/src/ui/Morph";
 import { Txt } from "@/src/ui/Txt";
 
 export function Grid({ catalog }: { catalog: Catalog }) {
-  const router = useRouter();
+  const push = useOpenOnce();
   const { colors, tone, scheme } = useTheme();
   const index = reportIndex(catalog);
   const tiles = GRID.filter((t) => index.has(t.id));
+  const first = useFirstPaint();
   return (
     <View style={s.wrap}>
       <View style={s.grid}>
         {tiles.map((t, i) => (
-          <Press key={t.id} testID={`grid-${t.id}`} glow={radius.md} onPress={() => router.push(`/report/${t.id}`)} style={tiles.length % 2 === 1 && i === tiles.length - 1 ? s.full : s.cell}>
-            <GlassCard style={[s.tile, { backgroundColor: `${tone[t.tone]}${scheme === "light" ? "0D" : "14"}` }]}>
-              <ToneBubble icon={t.icon} tone={t.tone} />
-              <Txt v="card" lines={2}>
-                {t.name}
-              </Txt>
-            </GlassCard>
-          </Press>
+          <Stagger key={t.id} i={i} on={first} style={tiles.length % 2 === 1 && i === tiles.length - 1 ? s.full : s.cell}>
+            <Tile t={t} onOpen={() => push(`/report/${t.id}`)} tint={`${tone[t.tone]}${scheme === "light" ? "0D" : "14"}`} />
+          </Stagger>
         ))}
       </View>
-      <Press testID="grid-all-reports" glow={radius.md} onPress={() => router.push("/all-reports")}>
+      <Press testID="grid-all-reports" glow={radius.md} onPress={() => push("/all-reports")}>
         <GlassCard style={s.all}>
           <ToneBubble icon={LayoutList} tone="teal" />
           <Txt v="card" style={s.grow}>
@@ -39,6 +38,32 @@ export function Grid({ catalog }: { catalog: Catalog }) {
         </GlassCard>
       </Press>
     </View>
+  );
+}
+
+/** One Home tile; its name flies into the report's title bar (D-65). */
+function Tile({ t, onOpen, tint }: { t: (typeof GRID)[number]; onOpen: () => void; tint: string }) {
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const mark = () => morphFrom(box, t.name, 16);
+  return (
+    <Press
+      testID={`grid-${t.id}`}
+      glow={radius.md}
+      onPressIn={mark}
+      onPress={() => {
+        tapped();
+        onOpen();
+      }}
+    >
+      <GlassCard style={[s.tile, { backgroundColor: tint }]}>
+        <ToneBubble icon={t.icon} tone={t.tone} />
+        <View ref={box} collapsable={false}>
+          <Txt v="card" lines={2}>
+            {t.name}
+          </Txt>
+        </View>
+      </GlassCard>
+    </Press>
   );
 }
 

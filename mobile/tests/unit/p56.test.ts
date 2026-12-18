@@ -15,10 +15,12 @@ const COLS: Column[] = [
 ];
 const name = COLS[1];
 
-describe("pocket 1: guide 5.4.0 (now 5.5.0 since Phase 57)", () => {
-  it("speaks 5.5.0; 5.5.1 on the website is a same-major newer patch (dot only)", () => {
-    expect(GUIDE).toBe("5.5.0");
-    expect(newerMinor("5.5.1", GUIDE)).toBe(true);
+describe("pocket 1: guide 5.4.0 (now 5.6.0 since Phase 62)", () => {
+  it("speaks 5.6.0; 5.6.1 on the website is a same-major newer patch (dot only)", () => {
+    expect(GUIDE).toBe("5.6.0");
+    expect(newerMinor("5.6.1", GUIDE)).toBe(true);
+    expect(newerMinor("5.6.0", GUIDE)).toBe(false);
+    expect(newerMinor("5.5.1", GUIDE)).toBe(false);
     expect(newerMinor("5.4.1", GUIDE)).toBe(false);
     expect(newerMinor("5.3.0", GUIDE)).toBe(false);
   });

@@ -62,6 +62,15 @@ Phone: ____________  Android version: ____  Date: ________
 | 23 | All Reports me "Dead Stock" khojiye, kholiye | Report khulti hai; दिखाओ me do chip ek hi naam ke (website W-47 tak) | ☐ | ☐ |
 | 24 | **Audit Trail** me Excel dabaiye (bina tareekh) | Saaf line "Is export me 10,000 se zyada entries hain…" | ☐ | ☐ |
 
+## G. Phase 58: naya roop (sirf dikhawat)
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 25 | **Audit Trail** kholiye, upar title ke saath **Files** dabaiye | Neeche ek sheet: Excel aur PDF; Excel (bina tareekh) par wahi line "Is export me 10,000 se zyada entries hain…" | ☐ | ☐ |
+| 26 | Bills Register kholiye, neeche scroll kijiye | Title ke neeche "Bills Register (568)" ek patti me ruka rehta hai; rows dabane par khulti hain | ☐ | ☐ |
+| 27 | Phone ki setting me font sabse bada kijiye, Home aur ek report dekhiye | Koi likhawat kati hui nahi; lambi line "aur" se khulti hai | ☐ | ☐ |
+| 28 | Dark mode me Home, Checking, ek report | Sab padhne me saaf; paise ke ank seedhi line me (₹ halka) | ☐ | ☐ |
+
 ## Screen recording kaise bhejein (agar kuch Not OK ho)
 
 1. Upar se do baar neeche swipe kijiye → **Screen record** tile dabaiye (na dikhe to ✏️ edit dabakar tile jodiye).

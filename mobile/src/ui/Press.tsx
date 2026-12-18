@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { type Insets, Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
-import { motion, useTheme } from "@/src/theme";
+import { LITE, motion, useTheme } from "@/src/theme";
 
 const Pressing = Animated.createAnimatedComponent(Pressable);
 
@@ -21,19 +21,23 @@ type Props = {
   squish?: boolean;
   /** Announced state: a chip that is on (selected) or a button that does nothing right now (disabled). */
   state?: { selected?: boolean; disabled?: boolean };
+  /** D-70: a light sheen while pressed. On by default for glowing cards; `flat` = none (table rows); `sheen` adds it to a plain line. */
+  flat?: boolean;
+  sheen?: number;
   children: ReactNode;
 };
 
-export function Press({ onPress, style, testID, label, slop, glow, onPressIn, onPressOut, squish, state, children }: Props) {
-  const { colors } = useTheme();
+export function Press({ onPress, style, testID, label, slop, glow, onPressIn, onPressOut, squish, state, flat, sheen, children }: Props) {
+  const { colors, scheme } = useTheme();
   const still = useReducedMotion();
+  const shine = flat || LITE ? undefined : (sheen ?? glow);
   const scale = useSharedValue(1);
   const lit = useSharedValue(0);
   const look = useAnimatedStyle(() => (squish ? { transform: [{ scaleX: 2 - scale.value * 0.5 - 0.5 }, { scaleY: scale.value * 2 - 1 }] } : { transform: [{ scale: scale.value }] }));
   const rim = useAnimatedStyle(() => ({ opacity: lit.value }));
   const to = (v: number) => {
     scale.set(still ? v : withSpring(v, motion.spring));
-    if (glow !== undefined) lit.set(still ? (v < 1 ? 1 : 0) : withTiming(v < 1 ? 1 : 0, { duration: motion.fast }));
+    if (glow !== undefined || shine !== undefined) lit.set(still ? (v < 1 ? 1 : 0) : withTiming(v < 1 ? 1 : 0, { duration: motion.fast }));
   };
   return (
     <Pressing
@@ -59,6 +63,9 @@ export function Press({ onPress, style, testID, label, slop, glow, onPressIn, on
       style={[style, look]}
     >
       {children}
+      {shine !== undefined ? (
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: shine, backgroundColor: scheme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.22)" }, rim]} />
+      ) : null}
       {glow !== undefined ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: glow, borderWidth: 1.5, borderColor: colors.roseRim, boxShadow: `0 0 16px ${colors.bubbleGlow}` }, rim]} />
       ) : null}

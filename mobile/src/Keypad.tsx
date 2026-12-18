@@ -27,7 +27,8 @@ const PANEL = 0.4;
 /** One lucid glass key: a soft ripple on press; silent (no system click sound) and without vibration (REQ-212). */
 function Key({ digit, size, onPress }: { digit: string; size: number; onPress: () => void }) {
   const still = useReducedMotion();
-  const wave = useSharedValue(0);
+  // at rest the ripple is spent (1 = gone): starting at 0 left a 45 % white disc behind every digit (Phase 60 pocket 2)
+  const wave = useSharedValue(1);
   const ripple = useAnimatedStyle(() => ({ opacity: 0.45 * (1 - wave.value), transform: [{ scale: 0.4 + 0.75 * wave.value }] }));
   return (
     <Pressable
@@ -41,7 +42,7 @@ function Key({ digit, size, onPress }: { digit: string; size: number; onPress: (
       onPress={onPress}
       style={({ pressed }) => [s.key, { width: size, height: size, borderRadius: size / 2 }, s.glass, pressed && s.pressed]}
     >
-      <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.3)", "rgba(255,255,255,0.06)"]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]} />
+      <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.1)", "rgba(255,255,255,0)"]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]} />
       <Sheen size={size - 2} />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }, s.ripple, ripple]} />
       <Txt color={glass.keyText} style={s.digit}>
@@ -129,7 +130,7 @@ export function Keypad({ onClose, signIn }: { onClose: () => void; signIn?: Sign
                 }}
                 style={[s.key, { width: size, height: size }]}
               >
-                <ChevronDown size={26} color={glass.keyText} strokeWidth={1.6} />
+                <ChevronDown size={24} color={glass.keyText} />
               </Pressable>
             ) : (
               <Key key={k} digit={k} size={size} onPress={() => press(k)} />
@@ -160,7 +161,8 @@ const s = StyleSheet.create({
   },
   row: { flexDirection: "row" },
   key: { alignItems: "center", justifyContent: "center" },
-  glass: { backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: glass.keyRim, boxShadow: "0 6px 18px rgba(0,0,0,0.2)", overflow: "hidden" },
+  // Phase 60 pocket 2: dark glass (was white 14 %) so the white digits keep ≥ 4.5:1 over the bright Darshan
+  glass: { backgroundColor: "rgba(10,22,38,0.46)", borderWidth: 1, borderColor: glass.keyRim, boxShadow: "0 6px 18px rgba(0,0,0,0.2)", overflow: "hidden" },
   pressed: { backgroundColor: "rgba(255,255,255,0.24)", transform: [{ scale: 0.97 }] },
   ripple: { backgroundColor: "rgba(255,255,255,0.7)" },
   digit: { fontSize: 26, lineHeight: 32, fontFamily: font("Regular"), textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },

@@ -69,7 +69,7 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
       >
         <View>
           <Magnify on={on}>
-            <Icon size={22} color={on ? colors.onSurface : colors.muted} strokeWidth={on ? 2.2 : 1.8} />
+            <Icon size={24} color={colors.onSurface} opacity={on ? 1 : 0.6} />
           </Magnify>
           {key === "checking" && badge > 0 ? (
             <View testID="tab-checking-badge" style={[s.badge, { backgroundColor: colors.badge, borderColor: colors.surface }]}>
@@ -79,7 +79,8 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
             </View>
           ) : null}
         </View>
-        <Txt v="caption" color={on ? colors.onSurface : colors.muted} style={{ fontFamily: font(on ? "SemiBold" : "Medium") }}>
+        {/* Phase 58 pocket 20: at a large font the label shrinks to its tab (one line) instead of running into the next */}
+        <Txt v="caption" fit color={on ? colors.onSurface : colors.inactive} style={[s.label, { fontFamily: font(on ? "SemiBold" : "Medium") }]}>
           {label}
         </Txt>
       </Pressable>
@@ -122,6 +123,7 @@ const s = StyleSheet.create({
   side: { flex: 2, flexDirection: "row" },
   plusSlot: { width: 80 },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
+  label: { alignSelf: "stretch", textAlign: "center" },
   badge: { position: "absolute", top: -9, right: -14, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   badgeText: { letterSpacing: 0 },
   plus: { position: "absolute", top: -24, left: 0, right: 0, alignItems: "center" },

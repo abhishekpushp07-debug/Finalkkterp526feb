@@ -1,0 +1,62 @@
+{
+ "01-welcome-light": {
+  "leaks": [],
+  "texts": 13,
+  "images": 8,
+  "deityImages": 2
+ },
+ "02-home-naye-light": {
+  "leaks": [],
+  "texts": 132,
+  "images": 55,
+  "deityImages": 0
+ },
+ "03-report-dikhao-light": {
+  "leaks": [],
+  "texts": 79,
+  "images": 55,
+  "deityImages": 0
+ },
+ "04-register-sticky-light": {
+  "leaks": [],
+  "texts": 116,
+  "images": 54,
+  "deityImages": 0
+ },
+ "05-checking-light": {
+  "leaks": [],
+  "texts": 277,
+  "images": 95,
+  "deityImages": 0
+ },
+ "06-entry-sheet-light": {
+  "leaks": [],
+  "texts": 338,
+  "images": 99,
+  "deityImages": 0
+ },
+ "07-check-everything-light": {
+  "leaks": [],
+  "texts": 79,
+  "images": 55,
+  "deityImages": 0
+ },
+ "08-settings-light": {
+  "leaks": [],
+  "texts": 13,
+  "images": 61,
+  "deityImages": 0
+ },
+ "02-home-naye-dark": {
+  "leaks": [],
+  "texts": 132,
+  "images": 55,
+  "deityImages": 0
+ },
+ "04-register-sticky-dark": {
+  "leaks": [],
+  "texts": 116,
+  "images": 54,
+  "deityImages": 0
+ }
+}

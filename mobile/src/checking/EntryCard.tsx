@@ -86,7 +86,7 @@ export function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: () => 
           </Txt>
           {card.can_decide ? (
             <View testID={`${testID}-can-decide`} style={[s.mark, { backgroundColor: colors.brandTertiary, borderColor: colors.bubbleRim }]}>
-              <ShieldCheck size={12} color={colors.teal} strokeWidth={2.4} />
+              <ShieldCheck size={12} color={colors.teal} />
               <Txt v="caption" color={colors.teal}>
                 Can decide
               </Txt>
@@ -96,7 +96,7 @@ export function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: () => 
       </View>
       {card.flag_reason ? (
         <View testID={`${testID}-flag`} style={[s.flag, { backgroundColor: colors.amberGlass, borderColor: colors.amberRim }]}>
-          <Flag size={13} color={colors.amberInk} strokeWidth={2.2} />
+          <Flag size={13} color={colors.amberInk} />
           <View style={s.grow}>
             <Txt v="small" color={colors.onSurface} lines={3}>
               {card.flag_reason}

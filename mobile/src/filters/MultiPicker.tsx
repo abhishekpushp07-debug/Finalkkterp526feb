@@ -33,7 +33,7 @@ export function Chip({ choice, on, onPress, testID }: { choice: Choice; on: bool
           : { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim },
       ]}
     >
-      {on ? <Check size={13} color={colors.teal} strokeWidth={3} /> : null}
+      {on ? <Check size={13} color={colors.teal} /> : null}
       <Txt v="label" color={on ? colors.onSurface : colors.onSurfaceTertiary} lines={1}>
         {choice.name}
       </Txt>

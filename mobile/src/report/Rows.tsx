@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, TextInput, View } from "react-native";
 
 import { show } from "@/src/format";
 import { stacked, underKeys } from "@/src/report/above";
-import { useDrill } from "@/src/report/drill";
+import { useDrill, useListed } from "@/src/report/drill";
 import type { Column, Row, TableBlock } from "@/src/report/types";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
@@ -37,7 +37,7 @@ export function TableHead({ table, testID, reversed, onFlip, q, onSearch }: Head
   }, [text, q, onSearch]);
   return (
     <View style={s.head} testID={testID}>
-      <View style={s.headRow}>
+      <View style={[s.headRow, s.wrap]}>
         <Txt v="card" style={s.grow}>
           {table.title}
         </Txt>
@@ -74,27 +74,31 @@ export function TableHead({ table, testID, reversed, onFlip, q, onSearch }: Head
 }
 
 /**
- * F-57-3 (01-PIPELINE §3): a row opens a report (`report`) or an entry (`entry` + `path`). A `_open` with only a website
- * page `path` (Category Kharch: "/roznamcha/ledger/…", 404 on the phone pipeline) is not a phone level: the row stays a
- * plain row instead of opening an error.
+ * F-57-3 → Phase 61 (guide 5.5.1 §6.1, W-44 fixed): a row opens what the phone can open: an entry (`entry` + `path`, the
+ * entry screen) or a report the catalog lists (`report` + `params`, e.g. Category Kharch → `wallet-ledger` of that day).
+ * A `_open` that is only a website page `path` (the 5.5.0 Category Kharch shape), or a report this phone's catalog does
+ * not list, stays a plain row instead of opening an error.
  */
-const drillable = (o: Row["_open"]) => (o && ("report" in o || ("entry" in o && "path" in o)) ? o : null);
+const drillable = (o: Row["_open"], listed: (id: string) => boolean) =>
+  o && (("entry" in o && "path" in o) || ("report" in o && listed(o.report))) ? o : null;
 
 export function RowCard({ table, row, testID, total, alt }: { table: TableBlock; row: Row; testID: string; total?: boolean; alt?: boolean }) {
   const { colors } = useTheme();
   const drill = useDrill();
+  const listed = useListed();
   const { main, amount, rest } = split(table.columns);
-  const open = drillable(row._open);
+  const open = drillable(row._open, listed);
   const shownRest = rest.filter((c) => (row[c.key] !== undefined && row[c.key] !== "") || (c.above && row[c.above] !== undefined && row[c.above] !== ""));
   const top = main ? stacked(row, main, table.columns) : null;
   return (
     <Press
       testID={testID}
       glow={open ? 16 : undefined}
+      flat
       onPress={open ? () => drill(open) : undefined}
       style={[s.row, { backgroundColor: total ? colors.brandTertiary : colors.surfaceSecondary, borderColor: total ? colors.borderStrong : colors.rim }]}
     >
-      {alt && !total ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.round, { backgroundColor: colors.tileSky }]} /> : null}
+      {alt && !total ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.round, { backgroundColor: colors.zebra }]} /> : null}
       <View style={s.headRow}>
         <View style={s.grow}>
           <Txt v="label" style={s.bold} lines={2}>
@@ -176,10 +180,11 @@ const s = StyleSheet.create({
   head: { gap: space.sm, marginTop: space.sm },
   headRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },
+  wrap: { flexWrap: "wrap" },
   bold: { fontFamily: font("SemiBold") },
   pill: { height: 30, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 6 },
-  search: { height: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.lg, fontSize: 14 },
-  row: { borderRadius: 16, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md, gap: 4 },
+  search: { height: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.lg, fontSize: 15 },
+  row: { minHeight: 44, justifyContent: "center", borderRadius: 16, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md, gap: 4 },
   round: { borderRadius: 16 },
   money: { textAlign: "right", fontVariant: ["tabular-nums"] },
   above: { flexBasis: "100%", gap: 1 },

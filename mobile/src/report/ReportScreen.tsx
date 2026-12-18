@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { specIndex } from "@/src/content";
@@ -6,13 +6,14 @@ import { Empty } from "@/src/ui/Empty";
 import { call } from "@/src/door";
 import { FilterPanel } from "@/src/filters/FilterPanel";
 import { changedCount, eitherLine, eitherMet, shownFilters } from "@/src/filters/model";
-import { DrillProvider, useMakeDrill } from "@/src/report/drill";
+import { DrillProvider, ListedProvider, useMakeDrill } from "@/src/report/drill";
 import { ReportBody, Skeleton } from "@/src/report/ReportBody";
 import type { Filter, Params, ReportAnswer } from "@/src/report/types";
 import { query, useReport } from "@/src/report/useReport";
 import { useShell } from "@/src/shell";
-import { space, useTheme } from "@/src/theme";
+import { space, useTheme, gutter } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
+import { Flying } from "@/src/ui/Morph";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
@@ -36,7 +37,10 @@ const partyRow = (filters: Filter[]) => shownFilters(filters).find((f) => f.list
 
 export function ReportScreen(props: Props) {
   const { catalog } = useShell();
-  const spec = catalog.kind === "ok" ? specIndex(catalog.data).get(props.id) : undefined;
+  const index = useMemo(() => (catalog.kind === "ok" ? specIndex(catalog.data) : null), [catalog]);
+  // Phase 61: rows may open only a report this catalog lists (Rows.tsx drillable)
+  const listed = useMemo(() => (id: string) => !index || index.has(id), [index]);
+  const spec = index?.get(props.id);
   const filters = spec?.filters ?? [];
   const missing = filters.filter((f) => f.required && (props.params[f.key] === undefined || props.params[f.key] === ""));
   const either = spec?.either ?? [];
@@ -61,13 +65,15 @@ export function ReportScreen(props: Props) {
     );
   return (
     <DrillProvider value={drill}>
-      {missing.length > 0 ? (
-        <Gate {...props} filters={filters} need={missing[0]} />
-      ) : !eitherMet(either, props.params) ? (
-        <EitherGate {...props} filters={filters} either={either} />
-      ) : (
-        <Loaded key={props.id} {...props} filters={filters} files={spec?.files ?? []} />
-      )}
+      <ListedProvider value={listed}>
+        {missing.length > 0 ? (
+          <Gate {...props} filters={filters} need={missing[0]} />
+        ) : !eitherMet(either, props.params) ? (
+          <EitherGate {...props} filters={filters} either={either} />
+        ) : (
+          <Loaded key={props.id} {...props} filters={filters} files={spec?.files ?? []} />
+        )}
+      </ListedProvider>
     </DrillProvider>
   );
 }
@@ -119,7 +125,10 @@ function EitherGate({ params, onParams, header, top, filters, either }: Props & 
 }
 
 function Loaded({ id, params, opened, depth, header, embedded, top, bottom, files, filters, onTitle, onParams }: Props & { files: string[]; filters: Filter[] }) {
+  // the request leaves here, on mount, exactly as before; only the drawing of the body waits for the flight
   const report = useReport(id, params);
+  // Phase 60 pocket 1: while the tile's title flies into the title bar, only the skeleton draws; the body after it lands
+  const flying = useContext(Flying);
   const answer = report.state.kind === "ok" ? report.state.answer : null;
   const panel = usePanel(filters, params);
   useEffect(() => {
@@ -139,6 +148,13 @@ function Loaded({ id, params, opened, depth, header, embedded, top, bottom, file
     return null;
   };
   const shown = shownFilters(filters).length > 0;
+  if (flying)
+    return (
+      <View style={[s.wrap, { paddingTop: top }]}>
+        {header}
+        <Skeleton />
+      </View>
+    );
   return (
     <ReportBody
       key={id}
@@ -183,7 +199,7 @@ function Gate({ params, onParams, header, need, top, filters }: Props & { need: 
 }
 
 const s = StyleSheet.create({
-  wrap: { paddingHorizontal: space.lg, gap: space.md },
+  wrap: { paddingHorizontal: gutter, gap: space.md },
   card: { padding: space.lg, gap: space.md },
   button: { height: 44, paddingHorizontal: space.xl, borderRadius: 22, justifyContent: "center", alignItems: "center", borderWidth: 1, alignSelf: "flex-start" },
 });

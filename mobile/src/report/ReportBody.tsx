@@ -1,8 +1,11 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { type ReactElement, type ReactNode, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { type ReactElement, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import { StyleSheet, View } from "react-native";
 
 import { FilterPill } from "@/src/filters/FilterPill";
+import { show } from "@/src/format";
+import { fadeTiming, useEnter } from "@/src/motion";
 import { Bars, Columns, Donut } from "@/src/report/Charts";
 import { FileButton, Footer, Levels } from "@/src/report/Footer";
 import { RowCard, TableFoot, TableHead } from "@/src/report/Rows";
@@ -10,8 +13,9 @@ import { Bullets, Facts, Heading, Headline, Note } from "@/src/report/Simple";
 import { Tiles } from "@/src/report/Tiles";
 import type { Block, Entity, Params, ReportAnswer, Row, TableBlock } from "@/src/report/types";
 import { query, type Report, type ReportState } from "@/src/report/useReport";
-import { radius, space, useTheme } from "@/src/theme";
+import { font, radius, space, useTheme, gutter } from "@/src/theme";
 import { LiquidTabs } from "@/src/ui/Bubble";
+import { HScroll } from "@/src/ui/HScroll";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
 import { useKeptPlace } from "@/src/ui/keptPlace";
@@ -82,7 +86,22 @@ type Props = {
 export type Filters = { count: number; shown: boolean; searchable: boolean; open: (focus?: string) => void; refusedAt?: string };
 
 export function ReportBody({ id, params, depth, files, report, header, embedded, top, bottom, filters, bare }: Props) {
+  const { colors } = useTheme();
   const { state, more, again, q, search } = report;
+  // Phase 59 pocket 9 / 11: the answer replaces the skeleton (same shapes, D-60) with a short fade, not a jump; a new
+  // दिखाओ view (a fresh ReportScreen) fades in. Opacity only: nothing waits, taps pass at once.
+  const calm = useReducedMotion();
+  const shown = useSharedValue(1);
+  const was = useRef(state.kind);
+  useEffect(() => {
+    if (was.current === "loading" && state.kind !== "loading" && !calm) {
+      shown.set(0.4);
+      shown.set(withTiming(1, fadeTiming));
+    }
+    was.current = state.kind;
+  }, [state.kind, calm, shown]);
+  const settle = useAnimatedStyle(() => ({ opacity: shown.value }));
+  const enter = useEnter("fade");
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [entity, setEntity] = useState<string | null>(null);
   const answer = state.kind === "ok" ? state.answer : null;
@@ -131,7 +150,13 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
       case "row":
         return <RowCard table={item.table} row={item.row} alt={item.alt} testID={`row-${item.id}`} />;
       case "total":
-        return <RowCard table={item.table} row={item.row} testID={`total-${item.id}`} total />;
+        // D-59: the totals row under a top hairline
+        return (
+          <View style={s.total}>
+            <View style={[s.hair, { backgroundColor: colors.borderStrong }]} />
+            <RowCard table={item.table} row={item.row} testID={`total-${item.id}`} total />
+          </View>
+        );
       case "tfoot":
         return <TableFoot table={item.table} testID={`table-${item.id}`} paging={paging && paging.at === item.at ? paging : null} onMore={() => item.at !== null && more(item.at)} />;
       case "entities":
@@ -146,9 +171,16 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
     }
   };
 
+  // D-59: the table whose rows are on top keeps its name pinned under the title bar on a frosted pane (draw only).
+  const [stuck, setStuck] = useState<TableBlock | null>(null);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { index: number | null; item: Item }[] }) => {
+    const first = viewableItems.filter((v) => v.index !== null).sort((a, b) => (a.index ?? 0) - (b.index ?? 0))[0]?.item;
+    setStuck(first && (first.t === "row" || first.t === "total" || first.t === "tfoot") ? first.table : null);
+  }, []);
   const lastPaged = answer?.blocks.reduce<number | null>((last, b, i) => (b.type === "table" && b.page?.more ? i : last), null) ?? null;
 
   return (
+    <Animated.View style={[s.fill, settle, enter]}>
     <FlashList
       ref={listRef}
       testID="report-list"
@@ -161,9 +193,31 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
       onEndReached={() => lastPaged !== null && !paging && more(lastPaged)}
       onEndReachedThreshold={0.6}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingTop: top, paddingBottom: bottom, paddingHorizontal: space.lg }}
+      contentContainerStyle={{ paddingTop: top, paddingBottom: bottom, paddingHorizontal: gutter }}
       ItemSeparatorComponent={Gap}
+      onViewableItemsChanged={onViewable}
+      viewabilityConfig={VIEW}
     />
+    {stuck ? <Stuck table={stuck} top={top - space.md} /> : null}
+    </Animated.View>
+  );
+}
+
+const VIEW = { itemVisiblePercentThreshold: 10 };
+
+function Stuck({ table, top }: { table: TableBlock; top: number }) {
+  const { colors } = useTheme();
+  return (
+    <View pointerEvents="none" testID="report-sticky-head" style={[s.stuck, { top, backgroundColor: colors.frost, borderBottomColor: colors.borderStrong, backdropFilter: "blur(14px)" } as object]}>
+      <Txt v="caption" lines={1} style={[s.grow, s.stuckName]}>
+        {table.title}
+      </Txt>
+      {table.page?.total !== undefined ? (
+        <Txt v="micro" muted>
+          {show(table.page.total, "count")}
+        </Txt>
+      ) : null}
+    </View>
   );
 }
 
@@ -190,11 +244,7 @@ function Top({ answer, state, header, embedded, again, filters }: { answer: Repo
               ) : null}
             </>
           ) : null}
-          {answer?.tagline && !RAW_PERIOD.test(answer.tagline) ? (
-            <Txt v="small" muted testID="report-tagline" style={embedded && answer ? s.tagline : undefined}>
-              {answer.tagline}
-            </Txt>
-          ) : null}
+          {answer?.tagline && !RAW_PERIOD.test(answer.tagline) ? <About text={answer.tagline} style={embedded && answer ? s.tagline : undefined} /> : null}
         </View>
         {filters.shown ? (
           <View style={embedded && answer ? s.pillOnTitle : undefined}>
@@ -204,13 +254,13 @@ function Top({ answer, state, header, embedded, again, filters }: { answer: Repo
       </View>
       {answer && answer.applied.filters.length > 0 ? (
         <View style={s.bleed}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+          <HScroll contentContainerStyle={s.chips}>
             {answer.applied.filters.map((f) => (
               <Press key={f.key} testID={`report-filter-${f.key}`} slop={{ top: 6, bottom: 6 }} onPress={() => filters.open(f.key)} style={[s.chip, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
                 <Txt v="caption">{`${f.label}: ${f.text}`}</Txt>
               </Press>
             ))}
-          </ScrollView>
+          </HScroll>
         </View>
       ) : null}
       {state.kind === "loading" ? <Skeleton /> : null}
@@ -218,6 +268,31 @@ function Top({ answer, state, header, embedded, again, filters }: { answer: Repo
     </View>
   );
 }
+
+/** D-58: the report's about line: Caption, two lines at most; "aur" opens the rest (the same words). Measured as drawn:
+ * the line is drawn whole first, and only a text taller than two lines is folded. */
+function About({ text, style }: { text: string; style?: object }) {
+  const { colors } = useTheme();
+  const [long, setLong] = useState(false);
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={style} onLayout={(e) => !long && e.nativeEvent.layout.height > 2 * ABOUT_LINE + 2 && setLong(true)}>
+      <Txt v="caption" muted testID="report-tagline" lines={long && !open ? 2 : undefined}>
+        {text}
+      </Txt>
+      {long && !open ? (
+        <Press testID="report-tagline-more" label="aur" onPress={() => setOpen(true)} style={s.aur}>
+          <Txt v="caption" color={colors.onSurfaceSecondary} style={s.aurText}>
+            aur
+          </Txt>
+        </Press>
+      ) : null}
+    </View>
+  );
+}
+
+/** Caption's line height (Txt D-55). */
+const ABOUT_LINE = 17;
 
 function Entities({ label, entities, value, onChange, picked }: { label: string; entities: Entity[]; value: string; onChange: (k: string) => void; picked?: Entity }) {
   return (
@@ -243,19 +318,34 @@ export function Skeleton() {
   return (
     <View style={s.top} testID="report-skeleton">
       <SlowLine testID="report-skeleton-slow" />
-      <Bone style={[s.bone, s.big]} />
+      {/* D-60: the shapes of what comes: the about line, two rows of tiles, a table's name and its first rows */}
+      <Bone style={s.boneLine} />
       <View style={s.pair}>
-        <Bone style={[s.bone, s.flex]} />
-        <Bone style={[s.bone, s.flex]} />
+        <Bone style={[s.boneTile, s.flex]} />
+        <Bone style={[s.boneTile, s.flex]} />
       </View>
-      <Bone style={s.bone} />
-      <Bone style={s.bone} />
+      <View style={s.pair}>
+        <Bone style={[s.boneTile, s.flex]} />
+        <Bone style={[s.boneTile, s.flex]} />
+      </View>
+      <Bone style={s.boneHead} />
+      <Bone style={s.boneRow} />
+      <Bone style={s.boneRow} />
+      <Bone style={s.boneRow} />
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  fill: { flex: 1 },
   gap: { height: space.sm },
+  total: { gap: space.sm },
+  hair: { height: StyleSheet.hairlineWidth, marginHorizontal: space.xs },
+  stuck: { position: "absolute", left: 0, right: 0, height: 36, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: gutter, borderBottomWidth: StyleSheet.hairlineWidth },
+  stuckName: { fontFamily: font("SemiBold") },
+  // "aur" starts right under the folded line; its 44-high tap area hangs below (no overlap with the line at 200 %)
+  aur: { minHeight: 44, minWidth: 44, justifyContent: "flex-start", alignSelf: "flex-start", paddingTop: 2, marginBottom: -20 },
+  aurText: { fontFamily: font("SemiBold"), textDecorationLine: "underline" },
   top: { gap: space.sm },
   // Header rhythm 8 / 4 / 12: 8 above the title, 4 to the period and tagline, 12 below; the pill sits on the title's line.
   topRow: { flexDirection: "row", alignItems: "flex-start", gap: space.sm, paddingTop: space.sm, paddingBottom: space.xs },
@@ -263,12 +353,14 @@ const s = StyleSheet.create({
   tagline: { marginTop: space.xs },
   pillOnTitle: { marginTop: -5 },
   grow: { flex: 1 },
-  bleed: { marginHorizontal: -space.lg },
-  chips: { height: 44, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
+  bleed: { marginHorizontal: -gutter },
+  chips: { height: 44, alignItems: "center", gap: space.sm, paddingHorizontal: gutter },
   chip: { height: 32, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },
   foot: { gap: space.md, marginTop: space.md },
-  bone: { height: 64 },
-  big: { height: 104 },
+  boneLine: { height: 14, width: "70%", borderRadius: 7 },
+  boneTile: { height: 84 },
+  boneHead: { height: 18, width: "45%", borderRadius: 9, marginTop: space.sm },
+  boneRow: { height: 72, borderRadius: 16 },
   pair: { flexDirection: "row", gap: space.sm },
   flex: { flex: 1 },
 });

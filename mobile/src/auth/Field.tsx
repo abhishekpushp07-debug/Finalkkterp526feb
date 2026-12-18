@@ -33,7 +33,7 @@ export function Field({ label, kind, value, onChange, testID, hint }: Props) {
   const glow = focus ? { borderColor: colors.teal, boxShadow: `0 0 0 3px ${colors.bubbleGlow}` } : { borderColor: colors.borderStrong };
   return (
     <View style={s.row}>
-      <Txt v="label">{label}</Txt>
+      <Txt v="caption" color={colors.onSurfaceSecondary}>{label}</Txt>
       <TextInput
         testID={testID}
         accessibilityLabel={label}
@@ -97,6 +97,6 @@ const s = StyleSheet.create({
   box: { minHeight: 48, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg, fontSize: 15, outlineWidth: 0, outlineStyle: "none" as never },
   spaced: { letterSpacing: 2 },
   pill: { height: 50, borderRadius: 25, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, overflow: "hidden", marginTop: space.xs },
-  dim: { opacity: 0.55 },
+  dim: { opacity: 0.85 },
   pane: { marginHorizontal: space.lg, padding: space.lg, gap: space.md, borderRadius: radius.lg, borderWidth: 1 },
 });

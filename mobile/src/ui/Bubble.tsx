@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { radius, space, useTheme } from "@/src/theme";
+import { font, radius, space, useTheme } from "@/src/theme";
 import { Lens } from "@/src/ui/glass/Lens";
 import { Track, useLiquid } from "@/src/ui/glass/Material";
 import { IrisRim } from "@/src/ui/flux/Iris";
@@ -76,7 +76,7 @@ export function LiquidTabs({ items, value, onChange, testPrefix }: TabsProps) {
             onPress={() => onChange(it.key)}
             style={[s.chip, { backgroundColor: on ? "transparent" : colors.paneFill, borderColor: on ? "transparent" : colors.rim }]}
           >
-            <Txt v="label" color={on ? colors.onSurface : colors.muted}>
+            <Txt v="caption" color={on ? colors.onSurface : colors.inactive} style={on ? s.onLabel : undefined}>
               {it.label}
             </Txt>
             {it.count !== undefined ? (
@@ -118,7 +118,7 @@ export function Segmented({ items, value, onChange, testPrefix }: TabsProps) {
               onPress={() => onChange(it.key)}
               style={s.segItem}
             >
-              <Txt v="label" color={on ? colors.onSurface : colors.muted}>
+              <Txt v="caption" color={on ? colors.onSurface : colors.inactive} style={on ? s.onLabel : undefined}>
                 {it.label}
               </Txt>
             </Pressable>
@@ -130,6 +130,8 @@ export function Segmented({ items, value, onChange, testPrefix }: TabsProps) {
 }
 
 const s = StyleSheet.create({
+  // Phase 58: tab / segment words at Caption (they sit in 36 / 52 high pills; Body overflowed them at 200 %)
+  onLabel: { fontFamily: font("SemiBold") },
   bubble: { position: "absolute", left: 0 },
   row: { height: 56, flexGrow: 0 },
   rowInner: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },

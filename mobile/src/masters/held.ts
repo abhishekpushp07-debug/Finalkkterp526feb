@@ -13,6 +13,19 @@ export const lineOf = (a: Refusal) => (a.status !== undefined && a.status < 500 
 
 /** The row a change form opens with (memory only), and "the list must be read again" after a save or a 409 / 404. */
 export const held: { row: Row | null; stale: boolean } = { row: null, stale: false };
+// Phase 60 pocket 5: the screens change `held` only through these (a component may not write module state itself)
+export const markStale = () => {
+  held.stale = true;
+};
+/** "Must the list be read again?" — answered once (it is cleared as it is read). */
+export const takeStale = () => {
+  const was = held.stale;
+  held.stale = false;
+  return was;
+};
+export const holdRow = (row: Row | null) => {
+  held.row = row;
+};
 export const forgetHeld = () => {
   held.row = null;
   held.stale = false;

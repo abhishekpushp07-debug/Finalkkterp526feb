@@ -82,7 +82,7 @@ export function Note({ block, testID }: Of<"note">) {
 
 const s = StyleSheet.create({
   heading: { marginTop: space.sm },
-  headline: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: 2, overflow: "hidden" },
+  headline: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.xs, overflow: "hidden" },
   round: { borderRadius: radius.lg },
   card: { padding: space.lg, gap: space.xs },
   fact: { flexDirection: "row", gap: space.md, paddingVertical: space.sm },

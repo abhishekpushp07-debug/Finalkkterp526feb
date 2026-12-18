@@ -8,6 +8,7 @@ import { Books } from "@/src/home/Books";
 import { CheckingStrip } from "@/src/home/CheckingStrip";
 import { Grid } from "@/src/home/Grid";
 import { Naye } from "@/src/home/Naye";
+import { Pinned } from "@/src/home/Pinned";
 import { ProfileBubble } from "@/src/home/ProfileBubble";
 import { Stories } from "@/src/home/Stories";
 import { useShell } from "@/src/shell";
@@ -32,8 +33,10 @@ export default function Home() {
   const busy = [version, catalog, checking, options].some((l) => l.kind === "ok" && l.busy);
   const failed = [version, catalog].find((l) => l.kind === "line" || l.kind === "refused");
   return (
-    <Frame testID="home" title={BRAND.name} brand tall sub={sub} right={<ProfileBubble name={name} />} busy={busy} onRefresh={reload} bottom={BAR_HEIGHT + insets.bottom}>
+    <Frame testID="home" title={BRAND.name} brand tall sub={sub} right={<ProfileBubble name={name} />} busy={busy} onRefresh={reload} bottom={BAR_HEIGHT + insets.bottom} gap={space.section}>
       {told?.closes_at ? <Closing day={told.closes_at} /> : null}
+      {/* 5.6 §3: this person's pins at the very top (none → nothing) */}
+      {catalog.kind === "ok" ? <Pinned catalog={catalog.data} /> : null}
       {catalog.kind === "ok" ? <Stories catalog={catalog.data} /> : null}
       <CheckingStrip />
       {failed && (failed.kind === "line" || failed.kind === "refused") ? <Problem testID="home-error" line={failed.line} onAgain={reload} /> : null}
@@ -64,11 +67,7 @@ function Skeleton() {
   return (
     <View testID="home-skeleton" style={s.gap}>
       <SlowLine testID="home-skeleton-slow" />
-      <View style={s.row}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Bone key={i} style={s.story} />
-        ))}
-      </View>
+      {/* D-60: the Home shapes: the report grid's tiles (100 high, two a row) */}
       <View style={s.row}>
         <Bone style={s.tile} />
         <Bone style={s.tile} />
@@ -85,6 +84,5 @@ const s = StyleSheet.create({
   gap: { gap: space.md },
   closes: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md },
   row: { flexDirection: "row", gap: space.md },
-  story: { width: 64, height: 64, borderRadius: radius.pill },
   tile: { flex: 1, height: 100 },
 });

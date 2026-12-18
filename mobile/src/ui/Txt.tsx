@@ -3,16 +3,22 @@ import { Platform, type StyleProp, StyleSheet, Text, type TextStyle } from "reac
 
 import { font, useTheme } from "@/src/theme";
 
+/**
+ * Phase 58 D-55: one type scale. Display 28/34 · Title 20/26 · Heading 16/22 semibold · Body 15/21 · Caption 12.5/17 ·
+ * Micro 11/14; letter-spacing −0.2 on Display / Title. The older names map onto it (card = Heading, label = Body medium,
+ * small / caption = Caption, number = Display) so no screen changes words or order.
+ */
 const VARIANTS = {
-  display: { fontSize: 26, lineHeight: 32, fontFamily: font("Bold"), letterSpacing: -0.4 },
-  title: { fontSize: 20, lineHeight: 26, fontFamily: font("Bold"), letterSpacing: -0.3 },
-  card: { fontSize: 15, lineHeight: 20, fontFamily: font("SemiBold"), letterSpacing: -0.15 },
-  body: { fontSize: 13, lineHeight: 19, fontFamily: font("Regular") },
-  label: { fontSize: 13, lineHeight: 18, fontFamily: font("Medium") },
-  small: { fontSize: 12, lineHeight: 17, fontFamily: font("Regular") },
-  caption: { fontSize: 11, lineHeight: 15, fontFamily: font("Medium"), letterSpacing: 0.1 },
-  micro: { fontSize: 10, lineHeight: 13, fontFamily: font("Bold"), letterSpacing: 0.7, textTransform: "uppercase" },
-  number: { fontSize: 30, lineHeight: 36, fontFamily: font("Bold"), letterSpacing: -0.5 },
+  display: { fontSize: 28, lineHeight: 34, fontFamily: font("Bold"), letterSpacing: -0.2 },
+  title: { fontSize: 20, lineHeight: 26, fontFamily: font("Bold"), letterSpacing: -0.2 },
+  card: { fontSize: 16, lineHeight: 22, fontFamily: font("SemiBold") },
+  body: { fontSize: 15, lineHeight: 21, fontFamily: font("Regular") },
+  label: { fontSize: 15, lineHeight: 21, fontFamily: font("Medium") },
+  small: { fontSize: 12.5, lineHeight: 17, fontFamily: font("Regular") },
+  caption: { fontSize: 12.5, lineHeight: 17, fontFamily: font("Medium") },
+  micro: { fontSize: 11, lineHeight: 14, fontFamily: font("Bold"), letterSpacing: 0.6, textTransform: "uppercase" },
+  caps: { fontSize: 12, lineHeight: 16, fontFamily: font("SemiBold"), letterSpacing: 0.8, textTransform: "uppercase" },
+  number: { fontSize: 28, lineHeight: 34, fontFamily: font("Bold"), letterSpacing: -0.2 },
 } satisfies Record<string, TextStyle>;
 
 type Props = {
@@ -46,6 +52,10 @@ function useWebFit(on: boolean, style: StyleProp<TextStyle>, text: ReactNode) {
   return { ref, shrink: on && scale < 1 && size ? { fontSize: size * scale } : null };
 }
 
+/** D-56: "₹" (and a leading minus) in the regular weight; the figure keeps its own weight. The text stays the same string. */
+const RUPEE = /^([−-]?)₹(.+)$/;
+const RUPEE_LOOK = { fontFamily: font("Regular") };
+
 export function Txt({ v = "body", color, muted, lines, fit, style, testID, children }: Props) {
   const { colors } = useTheme();
   const look = [VARIANTS[v], { color: color ?? (muted ? colors.muted : colors.onSurface), fontVariant: ["tabular-nums"] as TextStyle["fontVariant"] }, style];
@@ -59,7 +69,15 @@ export function Txt({ v = "body", color, muted, lines, fit, style, testID, child
       minimumFontScale={fit ? 0.6 : undefined}
       style={[look, shrink]}
     >
-      {children}
+      {typeof children === "string" && RUPEE.test(children) ? (
+        <>
+          {children.replace(RUPEE, "$1")}
+          <Text style={RUPEE_LOOK}>₹</Text>
+          {children.replace(RUPEE, "$2")}
+        </>
+      ) : (
+        children
+      )}
     </Text>
   );
 }

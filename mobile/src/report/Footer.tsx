@@ -1,13 +1,15 @@
 import { FileDown, FileText, ShieldCheck } from "@/src/icons";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { LiquidProgress } from "@/src/books/LiquidProgress";
 import { indian } from "@/src/format";
 import { CheckSheet } from "@/src/report/CheckSheet";
+import { FORMAT, fileAsk } from "@/src/report/fileAsk";
 import { type FileJob, runFile, useRun } from "@/src/report/fileRuns";
 import type { Params } from "@/src/report/types";
 import { query } from "@/src/report/useReport";
 import { radius, space, useTheme } from "@/src/theme";
+import { HScroll } from "@/src/ui/HScroll";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
@@ -69,19 +71,17 @@ export function FileButton({ title, about, path, testID, icon, job }: { title: s
   );
 }
 
-const FORMAT = { excel: "Excel", pdf: "PDF" } as const;
-
 export function Footer({ id, params, files }: { id: string; params: Params; files: string[] }) {
   const { colors, tone } = useTheme();
   const ask = query(params);
   const tail = ask ? `?${ask}` : "";
   return (
     <View style={s.footer}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.footRow}>
+      <HScroll contentContainerStyle={s.footRow}>
         {files
           .filter((f): f is keyof typeof FORMAT => f in FORMAT)
           .map((f) => (
-            <FileButton key={f} testID={`report-file-${f}`} title={FORMAT[f]} icon={f} path={`/reports/${id}/files/${f}${tail}`} job={{ report: id, fmt: f, tail }} />
+            <FileButton key={f} testID={`report-file-${f}`} title={FORMAT[f]} icon={f} {...fileAsk(id, f, params)} />
           ))}
         <Press testID="report-check" onPress={() => showOverlay(<CheckSheet path={`/check/${id}${tail}`} onClose={hideOverlay} />)} style={[s.pill, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
           <ShieldCheck size={15} color={tone.green} />
@@ -89,7 +89,7 @@ export function Footer({ id, params, files }: { id: string; params: Params; file
             Report check
           </Txt>
         </Press>
-      </ScrollView>
+      </HScroll>
     </View>
   );
 }

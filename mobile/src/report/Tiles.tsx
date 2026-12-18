@@ -108,11 +108,11 @@ const s = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm },
   half: { width: "48.6%" },
   full: { width: "100%" },
-  tile: { minHeight: 84, padding: space.md, paddingLeft: space.md + 8, borderRadius: radius.md, borderWidth: 1, gap: 4, overflow: "hidden" },
+  tile: { minHeight: 84, padding: 14, paddingLeft: 14 + 8, borderRadius: radius.md, borderWidth: 1, gap: 4, overflow: "hidden" },
   // Softer tone stripe: 3 dp, 60 % opacity, inset from the edge.
   stripe: { position: "absolute", left: 7, top: 16, bottom: 16, width: 3, borderRadius: 2, opacity: 0.6 },
   label: { fontFamily: font("Medium") },
   top: { flexDirection: "row", alignItems: "flex-start", gap: space.xs },
   grow: { flex: 1 },
-  value: { fontSize: 17, lineHeight: 23, fontFamily: font("Bold"), fontVariant: ["tabular-nums"] },
+  value: { fontSize: 18, lineHeight: 24, fontFamily: font("Bold"), fontVariant: ["tabular-nums"], letterSpacing: -0.2 },
 });

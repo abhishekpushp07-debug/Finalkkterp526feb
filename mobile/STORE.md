@@ -1,90 +1,190 @@
-# धर्म — Play Store listing (final for the private build, Phase 39)
+# Play Store listing pack — धर्म and ContractPe
 
-Package `com.dharm.darshan` · version 1.0.0 (versionCode 1) · category **Business** · content rating: Everyone · price: free · no ads.
+The Play Console pack, made offline. Nothing in this pack was built, uploaded or published. The धर्म listing from
+Phase 39 is kept at `store/old/STORE-phase39.md`.
 
-## App name
-धर्म
+| | धर्म | ContractPe |
+|---|---|---|
+| Package | `com.dharm.darshan` | its own Emergent project (`com.contractpe.app` is only the dev switch here, BRAND.md) |
+| Listing | private / internal testing | public, later, from its own project |
+| Category | **Business** | **Business** |
+| Price / ads | free · no ads | free · no ads |
+| Screenshots (1080 × 1920) | `store/dharm/` | `store/contractpe/` |
+| Feature graphic (1024 × 500) | `store/dharm/feature-graphic.png` | `store/contractpe/feature-graphic.png` |
+| Icon (512 × 512) | `store/dharm/icon-512.png` | `store/contractpe/icon-512.png` |
+| Leak check | `store/dharm/leak-check.json` | `store/contractpe/leak-check.json` |
 
-## Short description (max 80 characters)
-Your business at a glance: reports, books, checking and masters, all in one place.
+The screenshots show the **demo company** (`fixture`, test-side only): "Demo Builders Pvt Ltd", code DEMO01, person
+"Demo Owner". It is recorded test data with every person, party, site, item, bank, loan and company name swapped for a
+neutral demo name (one mapping, `.snapshot/demo/mapping.json`). The figures are the recorded test figures, unchanged.
+The demo data sits in `.snapshot/` (gitignored) and is never in the app bundle.
 
-## Full description
-धर्म is a calm, private window into your own business: for the owner and the team members he lets in.
+---
 
-**See everything at a glance**
-• Home shows today's position: stories by module, the main reports, books and what waits for checking.
-• Open any report the way your office sees it, with the same numbers, the same filters and the same pages.
-• Tap a line to go one level deeper, then come back to exactly where you were.
+## ContractPe
 
-**Books, ready to share**
-• Make the Universal Report book: pick chapters, pick filters, see the page count, prepare it and read it chapter by chapter.
-• Share any report or book as a PDF or Excel file. The file goes to the share box and is deleted from the phone right after.
+**App name:** ContractPe
 
-**Checking**
-• Every entry that waits for checking, with its photos and edits. Check, flag for a second opinion, or reject with a reason.
+**Short description (EN, ≤ 80):**
+Your company's reports, Checking and masters on your phone.
 
-**Masters on the phone**
-• See, search, add and change units, items, parties, sites and the other masters, with exactly the rights your office gives you.
+**Short description (Hinglish, ≤ 80):**
+Company ki reports, Checking aur masters — ab phone par.
 
-**Private by design**
-• Opens with Darshan: a calm photo. A long press opens the Welcome sheet: sign in with the same company code, phone and PIN as your SitePe website, start a new company, or ask to join one. After that, a long press and your 4-digit PIN open the app.
-• Nothing about your business is stored on the phone. Figures stay in memory only and are gone when the app closes or goes back to Darshan. After more than 2 minutes away the app asks for the PIN again.
-• No tracking, no analytics, no ads, no crash reporting.
-• Sign out from Settings at any time. A phone linked the older way (a link code from Settings → Android app on your website) can be unlinked there at any time.
+**Full description (EN):**
+ContractPe puts your company's books on your phone: for the owner and the team members the owner lets in.
 
-Light and dark looks, large text and reduce-motion are supported.
+• **Reports** — open your company's reports with the same numbers, filters and pages as your website. Switch between
+  views of a report with the दिखाओ chooser, tap a line to go one level deeper, and come back to the same place.
+• **Checking** — see every entry that waits for checking, with its details and photos. Check it, ask for a second
+  opinion, or reject it with a reason. Run "Check everything" to compare the reports with the website.
+• **Masters** — see, search, add and change parties, sites, items, units and other masters, with exactly the rights
+  your company gives you.
+• **Your website account** — sign in with the same company code, phone and PIN as your website, start a new company,
+  or ask to join one. After that your 4-digit PIN opens the app.
+• **Files** — share a report as PDF or Excel through the phone's share box.
+• Light and dark looks, large text and reduce-motion are supported.
 
-## Privacy statement (for the Data safety form and the privacy policy page)
-Updated for Phase 26 (sign in / new company / join company) and Phase 28 (look only, nothing new stored).
+The app needs an account on the company's website and an internet connection; it shows the website's data, it does not
+keep its own copy.
 
-- **Accounts.** The app can create an account on the owner's website: **New company** (company name, owner name, phone, 4 digits for the company code, PIN) and **Join company** (company code, name, phone, PIN; the Owner approves it on the website). **Sign in** sends the company code, phone and PIN to the website.
-- **Sent to the website only** (`sitepe.app`, HTTPS): the name and phone (personal info) and the PIN, for signing in and making the account. Nothing goes to anyone else.
-- **Kept on the phone** (the phone's secure keystore): the **company code and phone**, so the next sign-in only needs the PIN; for a phone linked the older way, its **device key**. Plus the light / dark choice. **Never the PIN and never the session token**: the token lives in memory only and is gone when the app closes, goes back to Darshan, or the person signs out.
-- No business figures, PINs, link codes or tokens are written to storage or logs. Report and book files are shared through the system share box and deleted from the app's cache right after.
-- No analytics, advertising, crash-reporting or tracking SDK is included.
-- **Sign out** (Settings) forgets the kept company code and phone at once; unlinking a link-code phone on the website ends its access at once.
-- **Account deletion (Phase 56, D-52; W-26 closed by guide 5.4.0):** inside the app, Settings → **Account band karo** (staff: a close request the Owner approves; Owner: the whole company closes 30 days after the request, Cancel stops it). Web page without sign-in for the store listing: **https://sitepe.app/delete-account**. Nothing is erased: entries and accounts stay in the company's records (the website's words).
+**Full description (Hinglish):**
+ContractPe me aapki company ka hisaab phone par: owner ke liye, aur un logon ke liye jinhe owner jodta hai.
 
-### Data safety answers
+• **Reports** — website wali reports, wahi figures, wahi filters, wahi pages. दिखाओ se report ka doosra roop chuniye,
+  line dabakar andar jaiye, aur wapas wahin aa jaiye.
+• **Checking** — jo entries check hone ke liye baaki hain, unki details aur photos ke saath. Check kariye, 2nd opinion
+  maangiye, ya wajah likhkar reject kariye. "Check everything" se reports ko website se milaiye.
+• **Masters** — party, site, item, unit aur baaki masters dekhiye, dhoondhiye, jodiye aur badaliye — utne hi rights ke
+  saath jitne company deti hai.
+• **Website ka account** — wahi company code, phone aur PIN jo website par hai. Nayi company shuru kariye ya kisi
+  company me judne ki request bhejiye. Uske baad 4-digit PIN se app khulta hai.
+• **Files** — report ko PDF ya Excel me share kariye.
+• Light aur dark look, bade akshar aur kam animation — sab chalte hain.
+
+App ke liye company ki website par account aur internet chahiye; app website ka data dikhata hai, apni copy nahi rakhta.
+
+**Screenshots** (`store/contractpe/`, Light; 2 Dark):
+01 Welcome · 02 Home (Naye reports) · 03 Report with the दिखाओ chooser (Total Expense Summary) · 04 Register with the
+sticky header (Payments Register) · 05 Checking · 06 Entry sheet · 07 Check everything (running) · 08 Settings ·
+Dark: 02 Home, 04 Register. No deity image anywhere in this set (the ContractPe build has no front photos).
+
+---
+
+## धर्म
+
+**App name:** धर्म
+
+**Short description (EN, ≤ 80):**
+Your company's reports, Checking and masters on your phone.
+
+**Short description (Hinglish, ≤ 80):**
+Company ki reports, Checking aur masters — ab phone par.
+
+**Full description (EN):**
+धर्म is a calm, private window into your own company: for the owner and the team members the owner lets in.
+
+• **Reports** — the same numbers, filters and pages as your SitePe website. Switch views with the दिखाओ chooser, tap a
+  line to go deeper, come back to the same place.
+• **Checking** — every entry that waits for checking, with details and photos: check, second opinion, or reject with a
+  reason. "Check everything" compares the reports with the website.
+• **Masters** — parties, sites, items, units and more, with exactly the rights your company gives you.
+• **Sign in with your website account** — the same company code, phone and PIN as your SitePe website (or start a new
+  company / ask to join one). The app opens with a calm Darshan photo; a long press and your 4-digit PIN open it.
+• **Files** — share a report as PDF or Excel through the share box.
+• Light and dark looks, large text and reduce-motion are supported.
+
+Needs a SitePe website account and internet; the app shows the website's data and keeps no copy of it.
+
+**Full description (Hinglish):**
+धर्म aapki company ka shaant, private hisaab hai: owner ke liye, aur un logon ke liye jinhe owner jodta hai.
+
+• **Reports** — SitePe website wali reports, wahi figures, filters aur pages. दिखाओ se doosra roop, line dabakar andar,
+  wapas wahin.
+• **Checking** — baaki entries details aur photos ke saath: check, 2nd opinion, ya wajah ke saath reject.
+  "Check everything" reports ko website se milata hai.
+• **Masters** — party, site, item, unit aur baaki, company ke diye rights ke saath.
+• **Website ke account se sign in** — wahi company code, phone aur PIN. App ek shaant Darshan photo se khulta hai;
+  lamba dabaiye aur 4-digit PIN daliye.
+• **Files** — report PDF ya Excel me share.
+• Light / dark look, bade akshar, kam animation.
+
+SitePe website ka account aur internet chahiye; app website ka data dikhata hai, apni copy nahi rakhta.
+
+**Screenshots** (`store/dharm/`): the same 8 screens (+ 2 Dark) as ContractPe. The Darshan deity screen is **not** in
+the store set; the Welcome shot shows only the sky at the top of the photo, above the sheet.
+
+---
+
+## Data safety answers (both brands)
+
 | Question | Answer |
 |---|---|
-| Does your app collect or share any of the required user data types? | **Yes, collects** (sent to the developer's own website); **not shared** with third parties |
-| Data types | **Personal info → Name**, **Personal info → Phone number** |
-| Collected for | App functionality, Account management |
+| Does the app collect or share user data? | **Collects** — sent only to the company's own website (`sitepe.app`); **not shared** with third parties |
+| Data types | **Personal info → Name**, **Personal info → Phone number** (sign in, new company, join company) |
+| Purpose | App functionality, Account management |
 | Processed ephemerally? | No (the website keeps the account) |
 | Required or optional? | Required to use the app |
-| Is all data encrypted in transit? | **Yes** (HTTPS) |
-| Does the app let users create an account? | **Yes**: phone + PIN (New company, Join company); also sign-in with an existing website account |
-| Can users request that their data is deleted? | **Yes**: in the app (Settings → Account band karo) and on the web page **https://sitepe.app/delete-account** (account closed; the company's business records are kept, as the website says) |
-| Financial info, location, contacts, photos, files, app activity, device IDs | Not collected |
+| Encrypted in transit? | **Yes** — HTTPS only |
+| Can users create an account? | **Yes** (new company, join company) and sign in with an existing website account |
+| Can users ask for deletion? | **Yes** — in the app: Settings → **Account band karo**; on the web: **https://sitepe.app/delete-account** |
+| Financial info, location, contacts, photos, files, app activity, device or other IDs | Not collected |
 
-## Permissions
-Internet, plus the network / Wi-Fi state check that lets the app say "Internet nahi hai" (ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE; added by the network-status and image libraries). Nothing else. No camera, microphone, location, contacts or storage permission (they are blocked in `app.json`). See PROGRESS.md → Release readiness for the checked list.
+What stays on the phone (secure keystore): the **company code and phone**, so the next sign-in only needs the PIN.
+Two small extras, so nothing here claims more than the app keeps: a phone linked the older way (a link code) keeps its
+device key, and the Light / Dark choice is kept. Business figures, PINs and sign-in tokens are never written to the
+phone; figures live in memory and are gone when the app closes. Shared files go through the share box and are deleted
+from the app's cache right after. No analytics, ads, crash reporting or tracking.
 
-## Screenshots
-`/app/mobile/store/`, 1080 × 1920, Light and Dark:
+Permissions: Internet and the network-state check that lets the app say "Internet nahi hai". Camera, microphone,
+location, contacts, storage and vibration are blocked in `app.json`.
 
-| # | Screen | Files |
-|---|---|---|
-| 01 | Darshan | `01-darshan-light.jpg`, `01-darshan-dark.jpg` |
-| 02 | Home | `02-home-*.jpg` |
-| 03 | Story (P2) | `03-story-p2-*.jpg` |
-| 04 | Report (Company Report) | `04-report-current-status-*.jpg` |
-| 05 | Bill | `05-bill-*.jpg` |
-| 06 | Payment | `06-payment-*.jpg` |
-| 07 | Checking | `07-checking-*.jpg` |
-| 08 | Filter panel (Bills Register) | `08-filter-bills-register-*.jpg` |
-| 09 | Book outline | `09-book-outline-*.jpg` |
-| 10 | Masters | `10-masters-*.jpg` |
+## Content rating answers (IARC questionnaire)
 
-Note: these were taken on the preview test company ("Step One Test Co", test data only). For the public listing, choose screens where no real company name or real figures show, or retake them on a demo company.
+Category **Utility, Productivity, Communication or Other** (a business tool).
 
-## Assets
-- Icon: `assets/images/icon.png` (1024 px). Adaptive icon: `adaptive-icon.png` on `#E3F6F7`. Android 13 themed icon: `monochrome-icon.png`.
-- Splash: `assets/images/splash-image.png` on `#E3F6F7`.
-- Feature graphic (1024 × 500): to be made from the icon on the light teal background when the owner wants one.
+| Question | Answer |
+|---|---|
+| Violence, blood, fear | No |
+| Sexuality, nudity | No |
+| Language (swearing, crude humour) | No |
+| Controlled substances (drugs, alcohol, tobacco) | No |
+| Gambling, simulated gambling, real-money games | No |
+| Users can talk to each other / share content with other users | No (Checking reasons and notes go to the company's own website, not to other users of the app) |
+| Shares the user's location | No |
+| Lets users buy digital goods | No |
+| Unrestricted internet / web browser | No |
+| धर्म only: religious imagery | A calm Darshan photo on the front screen; no religious text, no rituals, nothing for sale |
 
-## Status (Phase 39)
-- Final for the **private** धर्म build (owner + people he lets in; no public sign-up).
-- The **ContractPe** listing is kept separate. It will be written for its own project (Phase 43, BRAND.md); no ContractPe words or art are in this listing.
-- Permissions (REQ-392, accepted): **INTERNET + network state (no prompt)**. Network state is used only to say "Internet nahi hai". No camera, location, contacts, storage or microphone.
+Expected rating: **Everyone / 3+**.
+
+## Privacy policy
+
+Draft text for the owner to host (Play needs a public URL): `PRIVACY.md`.
+
+## How the screenshots are made (test-side only, offline)
+
+1. `node scripts/store/demo-fixture.mjs` — writes the demo company `fixture` into `.snapshot/demo/` (gitignored).
+2. Production web builds of both brands: `npx expo export --platform web --output-dir /tmp/p41/web-dharm` and
+   `BRAND=contractpe npx expo export --platform web --output-dir /tmp/p41/web-cp`, then
+   `node -e 'require("./app.config.js")({config:{}})'` to put `src/brand.active.ts` back to धर्म.
+3. `node scripts/store/shots.mjs` — 360 × 640 at 3× (= 1080 × 1920), the runner's offline answers for the demo
+   company, every outside request dropped; writes the PNGs and `leak-check.json` per brand.
+4. `node scripts/store/graphics.mjs` — feature graphic and 512 icon per brand.
+
+## Leak check (pocket 6)
+
+`scripts/store/shots.mjs` reads every visible text (and input value / placeholder) of each screenshot and its images,
+and looks for: the test company code (`ST7301`), its name (`Step One`, `Test Co`), its people (`Step1`, `Step Checker`,
+`S1 Site …`), test tags (`TEST`, `S4T…`, `T2T…`, `L47…`) and any Indian mobile number (`[6-9]` + 9 digits, with or
+without +91). For ContractPe it also fails on any front / Darshan photo.
+
+| Set | Shots | Text leaks | Phone numbers | Deity |
+|---|---|---|---|---|
+| `store/contractpe/` | 10 (8 Light + 2 Dark) | 0 | 0 | 0 images (the ContractPe build has no front photos) |
+| `store/dharm/` | 10 (8 Light + 2 Dark) | 0 | 0 | no Darshan screen in the set; the Welcome shot has the Darshan photo under the sheet, only its sky shows (checked by eye at full size) |
+
+The demo person "Demo Owner", company "Demo Builders Pvt Ltd" and code "DEMO01" are the only names on the Settings
+shot; the sign-in phone (demo number 9000000001) is not shown on any screen. The fixture itself was also scanned:
+0 hits for the test company, its people, test tags or phone numbers in `.snapshot/demo/`, and every JSON number and
+every ₹ / % figure is identical to the recorded answer (21 answers).

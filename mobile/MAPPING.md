@@ -129,3 +129,39 @@ payment tab | outstanding.receivables | view of outstanding.payables
 | 5.5 §3 Party Transactions `either` | D-48 as built, now with the real report; F-57-4: the panel opens after the screen's first commit (a real tap from Home / a story had closed it at once) | `src/report/ReportScreen.tsx` |
 | D-33 / REQ-570 a report address the catalog does not list | F-57-1: "Yeh report abhi aapki list me nahi hai" (nothing asked); F-57-2: while the catalog is on its way the report waits (skeleton) instead of asking bare | `src/report/ReportScreen.tsx` |
 | 01-PIPELINE §3 `_open` = `report` + `params` or `entry` + `path` | F-57-3: an `_open` with a website page path only (Category Kharch, W-44) is not a phone level; the row stays plain | `src/report/Rows.tsx` |
+| Phase 58 D-55 one type scale | `src/ui/Txt.tsx` VARIANTS: display 28/34 · title 20/26 (−0.2) · card = Heading 16/22 semibold · body / label 15/21 · small / caption 12.5/17 · micro 11/14 · number = Display; `caps` 12/16 semibold for section labels | `src/ui/Txt.tsx` |
+| Phase 58 D-56 numbers | tabular figures on every Txt (as before); a leading "₹" (after a minus) drawn in the regular weight inside the same string; table amounts right-aligned | `src/ui/Txt.tsx`, `src/report/Rows.tsx` |
+| Phase 58 D-57 spacing | `space` adds 20 (`xlg`) and `section` 24; `gutter` = 16, or 20 on a phone ≥ 390 wide (every screen's side padding); Home sections 24 apart; tiles / filter rows 14 inside | `src/theme.ts`, Frame, ReportBody, lists |
+| Phase 58 D-58 hierarchy | Home: Display wordmark, person · company Caption semibold over the date Caption; `SectionLabel` (small caps + hairline) for Naye groups, Books, Settings, Account; Naye box headings Heading; report about line Caption, 2 lines, "aur" opens the rest | `src/ui/SectionLabel.tsx`, `src/ui/Frame.tsx`, `src/home/Naye.tsx`, `src/report/ReportBody.tsx` |
+| Phase 58 D-59 tables | the table on top keeps its name pinned under the title bar on a frosted pane (`report-sticky-head`, draw only, taps pass); zebra 2 %; rows ≥ 44; first column semibold; totals under a hairline; right-edge fade on wider chip rows (`HScroll`) | `src/report/ReportBody.tsx`, `src/report/Rows.tsx`, `src/ui/HScroll.tsx` |
+| Phase 58 D-60 skeletons | report skeleton = about line, two rows of tiles, table name, three rows; Home skeleton = the grid's tiles | `src/report/ReportBody.tsx`, `app/(shell)/(tabs)/home.tsx` |
+| Phase 58 D-61 empty / error | one line-art set (Dharm: lotus + diya; ContractPe: neutral shapes, `BRAND.art`), the line as Title, the fix as Body, the action pill as before | `src/ui/Illustration.tsx`, `src/ui/Empty.tsx`, `src/ui/Problem.tsx`, `brands/*/brand.ts` |
+| Phase 58 D-62 icons | every icon at stroke 1.75 (`src/icons.ts` wraps each icon file); tab / back / plus / strip chevrons at 24; inactive tab icons 60 % opacity | `src/icons.ts`, `src/ui/BottomBar.tsx` |
+| Phase 58 pocket 7b long-report files | a "Files" pill in the report title bar opens a sheet with the same FileButtons (same `fileAsk` address, same `runFile` / job path, same lines); footer buttons kept; shown only when the catalog lists files | `src/report/FilesPill.tsx`, `src/report/fileAsk.ts`, `app/(shell)/report/[id].tsx` |
+| Phase 59 D-63 motion system | `motion`: spring A 18 / 220, spring B (`sheet`) 22 / 180, `fade` 180 ms ease-out, `max` 280, `stagger` 20, `press` 0.98; `LITE` = Android API < 31 (9–11) → fades only; `src/motion.tsx` (`useEnter`, `Stagger`, `useCalm`, `fadeTiming`) | `src/theme.ts`, `src/motion.tsx` |
+| Phase 59 D-64 push / pop | router's own: Android + web `fade` 220 ms under the Frame's 24 px slide-in (`useEnter("slide")`), iOS native push kept (edge-swipe Back unchanged), reduce-motion `none`; tabs crossfade 140 ms (`transitionSpec`) | `app/(shell)/_layout.tsx`, `app/(shell)/(tabs)/_layout.tsx`, `src/ui/Frame.tsx` |
+| Phase 59 D-65 open morph | Home tile / Naye line / Important card measured at press-in (`morphFrom`), confirmed on press (`tapped`), the report Frame flies a copy of the title to its own (`MorphGhost`, 260 ms); no fresh measure → slide | `src/ui/Morph.tsx`, `src/home/Grid.tsx`, `src/home/Naye.tsx`, `src/ui/Frame.tsx` |
+| Phase 59 D-66 stagger | first 8 items, 20 ms apart, first 600 ms of a list's life only (Home grid, All reports, Checking cards); animated style, not a layout animation | `src/motion.tsx`, Grid, all-reports, checking |
+| Phase 59 D-67 numbers | no count-up anywhere; only the progress fill glides (spring B), the count words are set as sent | `src/books/LiquidProgress.tsx` |
+| Phase 59 D-68 sheets | open on spring B, follows the finger down, rubber band up (≤ 24 px), scrim fades with the drag, release springs back | `src/ui/Sheet.tsx` |
+| Phase 59 D-70 press | scale 0.98 + a light sheen on glowing cards / lines (`sheen`), none on table rows (`flat`) | `src/ui/Press.tsx`, `src/report/Rows.tsx`, `src/home/Naye.tsx` |
+| Phase 59 pockets 7 / 9–14 | story grows from its ring; skeleton → content fade; toast slide in / out; दिखाओ view fade-in; Welcome tab fade; theme switch: old ground fades over the new (200 ms) | `app/(shell)/story/[key].tsx`, `src/ui/StoryRing.tsx`, `src/report/ReportBody.tsx`, `src/ui/Toast.tsx`, `src/auth/Welcome.tsx`, `src/ui/ThemeFade.tsx` |
+| Phase 59 pocket 18 double tap | a second push of the same address within 500 ms is dropped (tiles, lines, rings, books, All reports) | `src/openOnce.ts` |
+| Phase 60 open flight | while the tile's title flies into the title bar (morph), the report draws only its title bar + skeleton; the body (tables / tiles) mounts when the title lands, or when the answer arrives if later. The request still leaves on the screen's mount (unchanged) | `src/ui/Morph.tsx` (`Flying`), `src/ui/Frame.tsx`, `src/report/ReportScreen.tsx` |
+| Phase 60 theme switch | Light ↔ Dark switches in one frame (the Phase 59 crossfade pane pulled muted lines under 4.5:1 for its first ~100 ms) | `app/_layout.tsx` |
+| Phase 60 keypad glass | PIN / link-code keys: dark glass (navy 46 %), the press ripple rests spent (it left a 45 % white disc behind every digit) | `src/Keypad.tsx` |
+
+### Deep links on a cold start (Phase 60 pocket 4, documented, not changed)
+
+The device token lives in memory only (security rule), so a fresh page load / cold start has no session:
+
+1. A fresh load of `/report/<id>` (or any shell address) meets the `Stack.Protected guard={!!session}` in
+   `app/_layout.tsx`: the shell is not mounted and the router lands on `/` — Darshan. The address asked for is not kept.
+2. Hold → PIN → the session is set, the shell group mounts at its anchor (`(tabs)` `unstable_settings.anchor = "home"`):
+   the app goes to **Home**, not to the deep-linked report. Measured offline: load `/report/register.payments` → `/`
+   (Darshan), after the PIN → `/home`, Home visible, no report screen.
+3. Inside a running, unlocked app the same address opens directly (in-app link / router push), Back returns to where
+   it was opened from; an id the catalog does not list shows "Yeh report abhi aapki list me nahi hai" (F-57-1).
+   Tester check `p59-nav-safety` now opens the deep link in-app and covers the not-listed id.
+| Phase 61 (5.5.1) row opens | a row opens an entry (`entry` + `path` → the entry screen) or a report the phone's catalog lists (`report` + `params`; Category Kharch Wallet Spend → `wallet-ledger` of that day). A website-page-only `path`, or a report not in this catalog, stays a plain row | `src/report/Rows.tsx` (`drillable`), `src/report/drill.ts` (`useListed`), `src/report/ReportScreen.tsx` |
+| Phase 61 roop line | a chosen दिखाओ roop that sends `form_of` gets the small line "<report> ka roop" under the chips | `src/report/Dikhao.tsx`, `src/pipeline.ts` |

@@ -17,6 +17,7 @@ import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
 import { Toggle } from "@/src/ui/Toggle";
 import { ToneBubble } from "@/src/ui/ToneBubble";
+import { SectionLabel } from "@/src/ui/SectionLabel";
 import { Txt } from "@/src/ui/Txt";
 
 async function unlink() {
@@ -71,9 +72,9 @@ export default function Profile() {
           </View>
         </GlassCard>
 
-        <Txt v="micro" muted style={s.section}>
-          Settings
-        </Txt>
+        <View style={s.section}>
+          <SectionLabel text="Settings" />
+        </View>
         <GlassCard testID="settings" style={s.card}>
           <View style={s.controls}>
             <Txt v="label" style={s.grow}>

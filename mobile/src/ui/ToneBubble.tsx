@@ -29,7 +29,7 @@ export function ToneBubble({ icon: Icon, tone: key, size = 44, shadow = true, te
     >
       <LinearGradient colors={[`${tint}${light ? "14" : "42"}`, `${tint}${light ? "33" : "1F"}`]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]} />
       <Sheen size={size} />
-      <Icon size={Math.round(size * 0.46)} color={tint} strokeWidth={2} />
+      <Icon size={Math.round(size * 0.46)} color={tint} />
     </View>
   );
 }

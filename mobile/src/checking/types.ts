@@ -46,6 +46,8 @@ export type Detail = {
   photos?: string;
   remaining_seconds?: number | null;
   min_review_seconds?: number | null;
+  /** 5.6 §2: on a reverse entry, its original entry (the row `_open` shape); else null. */
+  original?: { entry: { module: string; id: string }; path: string; title?: string } | null;
 };
 
 export type Photo = { id: string; name: string | null; thumb: string; original: string; by?: string | null };

@@ -77,7 +77,7 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
             </View>
           ) : (
             <View style={[s.tick, { backgroundColor: ready ? colors.teal : colors.ringTrack }]}>
-              <Check size={16} color={colors.onBrand} strokeWidth={3} />
+              <Check size={16} color={colors.onBrand} />
             </View>
           )}
           <Txt v="card" color={ready ? colors.ink : colors.muted}>
@@ -85,13 +85,13 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
           </Txt>
         </Press>
         <Press testID="decision-flag" state={{ disabled: shut }} onPress={shut ? undefined : onFlag} style={[s.side, { backgroundColor: colors.amberGlass, borderColor: colors.amberRim }, shut && s.dim]}>
-          <Flag size={16} color={colors.amberInk} strokeWidth={2.2} />
+          <Flag size={16} color={colors.amberInk} />
           <Txt v="label" color={colors.amberInk}>
             Flag
           </Txt>
         </Press>
         <Press testID="decision-reject" state={{ disabled: shut }} onPress={shut ? undefined : onReject} style={[s.side, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }, shut && s.dim]}>
-          <X size={16} color={colors.roseInk} strokeWidth={2.4} />
+          <X size={16} color={colors.roseInk} />
           <Txt v="label" color={colors.roseInk}>
             Reject
           </Txt>
@@ -169,7 +169,7 @@ export function ReasonSheet({ verdict, onSend, onClose }: { verdict: "flagged" |
           </Txt>
         ) : null}
         <Press testID="reason-send" onPress={send} style={[s.send, { backgroundColor: flag ? colors.amberGlass : colors.roseGlass, borderColor: flag ? colors.amberRim : colors.roseRim }]}>
-          {flag ? <Flag size={16} color={ink} strokeWidth={2.2} /> : <X size={16} color={ink} strokeWidth={2.4} />}
+          {flag ? <Flag size={16} color={ink} /> : <X size={16} color={ink} />}
           <Txt v="card" color={ink}>
             {flag ? "Flag" : "Reject"}
           </Txt>
@@ -195,6 +195,6 @@ const s = StyleSheet.create({
   box: { width: "100%", maxWidth: 360, borderRadius: radius.lg, borderWidth: 1, padding: space.xl, gap: space.xl },
   answer: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   reason: { paddingHorizontal: space.xl, gap: space.md },
-  input: { minHeight: 96, borderRadius: radius.sm, borderWidth: 1, padding: space.md, fontSize: 14, textAlignVertical: "top", outlineWidth: 0 },
+  input: { minHeight: 96, borderRadius: radius.sm, borderWidth: 1, padding: space.md, fontSize: 15, textAlignVertical: "top", outlineWidth: 0 },
   send: { height: 50, borderRadius: 25, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
 });

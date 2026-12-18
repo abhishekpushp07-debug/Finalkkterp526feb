@@ -38,7 +38,8 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
 
   useEffect(() => {
     if (rise) grow.set(still ? 1 : withSpring(1, motion.spring));
-    else y.set(withTiming(0, { duration: time }));
+    // Phase 59 D-63 / D-68: sheets rise on spring B (reduce-motion: in place at once)
+    else y.set(still ? 0 : withSpring(0, motion.sheet));
   }, [y, grow, rise, still, time]);
 
   useEffect(() => {
@@ -70,12 +71,14 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
   });
 
   const pan = usePanGesture({
+    // D-68: the sheet follows the finger down; up, it gives a little and pulls back (rubber band, ≤ 24 px)
     onUpdate: (e) => {
-      y.set(Math.max(0, e.translationY));
+      const t = e.translationY;
+      y.set(t >= 0 ? t : -Math.min(24, -t * 0.3));
     },
     onDeactivate: (e) => {
       if (e.translationY > 90 || e.velocityY > 800) y.set(withTiming(height, { duration: time }, () => scheduleOnRN(onClose)));
-      else y.set(withTiming(0, { duration: time }));
+      else y.set(still ? 0 : withSpring(0, motion.sheet));
     },
   });
 
@@ -85,7 +88,8 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
     transform: [{ translateY: y.value + (1 - grow.value) * 70 + (tallness.value / 2) * (1 - (0.2 + 0.8 * grow.value)) }, { scale: 0.2 + 0.8 * grow.value }],
   }));
   const raise = useAnimatedStyle(() => ({ paddingBottom: Math.abs(keyboard.height.value) }));
-  const dim = useAnimatedStyle(() => ({ opacity: Math.min(1, grow.value) * (1 - Math.min(1, y.value / 400)) }));
+  // D-68: the scrim fades with the drag (gone when the sheet is all the way down)
+  const dim = useAnimatedStyle(() => ({ opacity: Math.min(1, grow.value) * (1 - Math.min(1, Math.max(0, y.value) / Math.max(tallness.value, 240))) }));
 
   return (
     <View style={StyleSheet.absoluteFill} testID={testID}>

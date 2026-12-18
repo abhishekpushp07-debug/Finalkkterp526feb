@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { motion, radius, space, useTheme } from "@/src/theme";
+import { motion, radius, space, useTheme, gutter } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
 import { Silk } from "@/src/ui/glass/Silk";
 import { LiquidFill } from "@/src/ui/Liquid";
@@ -38,7 +38,7 @@ export function NewAppNeeded({ detail, busy, onAgain }: { detail?: string | null
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.lg },
+  root: { flex: 1, paddingHorizontal: gutter },
   card: { padding: space.xl, gap: space.md, alignItems: "flex-start" },
   again: { height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", overflow: "hidden", marginTop: space.sm },
 });

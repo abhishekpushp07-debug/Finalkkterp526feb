@@ -45,10 +45,10 @@ export function StoryPage({ shown, index, pos, top, current, onTop }: Props) {
           <View style={[s.bubble, { boxShadow: `0 0 28px ${colors.bubbleGlow}, 0 10px 24px ${scheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(15,39,51,0.1)"}` }]}>
             <ToneBubble icon={story.icon} tone={story.tone} size={BUBBLE} shadow={false} />
           </View>
-          <Txt v="title" style={s.name} testID={`story-name-${story.key}`}>
+          <Txt v="display" style={[s.name, { textShadowColor: colors.surface, textShadowRadius: 14 }]} testID={`story-name-${story.key}`}>
             {story.name}
           </Txt>
-          <Txt v="label" muted testID={`story-count-${story.key}`}>
+          <Txt v="caption" muted testID={`story-count-${story.key}`}>
             {reports.length === 1 ? "1 report" : `${reports.length} reports`}
           </Txt>
         </View>
@@ -69,6 +69,6 @@ const s = StyleSheet.create({
   head: { alignItems: "center", gap: space.xs, paddingTop: space.md, paddingBottom: space.lg },
   bubble: { width: BUBBLE, height: BUBBLE, borderRadius: BUBBLE / 2, marginBottom: space.sm },
   wash: { position: "absolute", top: 0, left: 0, right: 0 },
-  name: { fontSize: 26, lineHeight: 32, textAlign: "center" },
+  name: { textAlign: "center" },
   card: { borderRadius: radius.lg },
 });

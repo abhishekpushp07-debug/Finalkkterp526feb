@@ -11,7 +11,7 @@ import { lineOf } from "@/src/masters/held";
 import { MasterField } from "@/src/masters/MasterField";
 import { freshKey, sendChange } from "@/src/save";
 import { useLoad } from "@/src/shell";
-import { radius, space, useTheme } from "@/src/theme";
+import { radius, space, useTheme, gutter } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
@@ -70,7 +70,7 @@ export default function PartyBanks() {
 
   return (
     <Frame testID="party-banks" title="Bank accounts" sub={name} back fixed>
-      <KeyboardAwareScrollView bottomOffset={96} contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: insets.bottom + space.xxl, paddingHorizontal: space.lg, gap: space.md }}>
+      <KeyboardAwareScrollView bottomOffset={96} contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: insets.bottom + space.xxl, paddingHorizontal: gutter, gap: space.md }}>
         {banks.kind === "loading" ? <ActivityIndicator color={colors.teal} /> : null}
         {banks.kind === "line" || banks.kind === "refused" ? <Problem testID="party-banks-error" line={banks.line} onAgain={again} /> : null}
         {banks.kind === "ok" && banks.data.accounts.length === 0 ? (

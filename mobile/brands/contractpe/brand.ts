@@ -16,6 +16,8 @@ export const BRAND = {
   },
   /** Latin wordmark (Noto Sans). */
   wordmark: "latin" as "hindi" | "latin",
+  /** Phase 58 D-61: the empty / error illustration style (neutral shapes for this brand). */
+  art: "shapes" as "lotus" | "shapes",
   words: { backToFront: "Back to sign in" },
   icons: {
     icon: "brands/contractpe/icon.png",

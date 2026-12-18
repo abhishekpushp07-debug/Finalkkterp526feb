@@ -13,7 +13,9 @@ import { useShell } from "@/src/shell";
 import { Segments } from "@/src/stories/Segments";
 import { StoryPage } from "@/src/stories/StoryPage";
 import { markViewed } from "@/src/stories/viewed";
-import { motion, space, useTheme } from "@/src/theme";
+import { LITE, motion, space, useTheme } from "@/src/theme";
+import { ease } from "@/src/motion";
+import { takeZoom } from "@/src/ui/Morph";
 import { Press } from "@/src/ui/Press";
 
 const EDGE = 22;
@@ -27,6 +29,19 @@ export default function StoryViewer() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
+  // Phase 59 pocket 7: open grows out of the tapped ring (reduce-motion / low-end: the router's fade only)
+  const [zoom] = useState(() => (still || LITE ? null : takeZoom()));
+  const opened = useSharedValue(zoom ? 0 : 1);
+  useEffect(() => {
+    if (zoom) opened.set(withTiming(1, { duration: 260, easing: ease }));
+  }, [zoom, opened]);
+  const grow = useAnimatedStyle(() => {
+    const t = zoom ? opened.value : 1;
+    const k = zoom ? Math.max(0.08, zoom.w / width) : 1;
+    const dx = zoom ? zoom.x + zoom.w / 2 - width / 2 : 0;
+    const dy = zoom ? zoom.y + zoom.h / 2 - height / 2 : 0;
+    return { opacity: Math.min(1, t * 1.6), transform: [{ translateX: dx * (1 - t) }, { translateY: dy * (1 - t) }, { scale: k + (1 - k) * t }] };
+  });
   const stories = useMemo(() => (catalog.kind === "ok" ? shownStories(catalog.data) : []), [catalog]);
   // Until the person moves, the viewer sits on the asked module (also when /catalog arrives after a cold open).
   const asked = Math.max(0, stories.findIndex((st) => st.story.key === key));
@@ -118,6 +133,7 @@ export default function StoryViewer() {
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }, behind]} />
       <GestureDetector gesture={gesture}>
+        <Animated.View style={[s.root, grow]}>
         <Animated.View style={[s.root, s.clip, follow]}>
           {stories.map((shown, i) =>
             Math.abs(i - at) <= 1 ? <StoryPage key={shown.story.key} shown={shown} index={i} pos={pos} top={top} current={i === at} onTop={onTop} /> : null,
@@ -126,12 +142,13 @@ export default function StoryViewer() {
             <Segments count={stories.length} at={at} />
             <View style={s.bar} pointerEvents="box-none">
               <Press testID="story-close" label="Close" slop={6} onPress={close} style={[s.close, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
-                <X size={20} color={colors.onSurface} strokeWidth={2.2} />
+                <X size={20} color={colors.onSurface} />
               </Press>
             </View>
           </View>
           <Pressable testID="story-edge-left" accessibilityLabel="Previous" onPress={() => go(-1)} style={[s.edge, s.left, { top }]} />
           <Pressable testID="story-edge-right" accessibilityLabel="Next" onPress={() => go(1)} style={[s.edge, s.right, { top }]} />
+        </Animated.View>
         </Animated.View>
       </GestureDetector>
     </View>

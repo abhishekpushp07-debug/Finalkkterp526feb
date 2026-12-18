@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { type ImageStyle, Platform, StyleSheet, type TextStyle, useColorScheme, type ViewStyle } from "react-native";
+import { Dimensions, type ImageStyle, Platform, StyleSheet, type TextStyle, useColorScheme, type ViewStyle } from "react-native";
 
 import { storage } from "@/src/utils/storage";
 
@@ -106,6 +106,11 @@ const light = {
   // Phase 27 pocket 24: count badge (Checking tab) — deep rose fill, white text, ≥ 4.5:1.
   badge: "#C2185B",
   onBadge: "#FFFFFF",
+  // Phase 58 D-59: table zebra (2 %) and the frosted sticky table head.
+  zebra: "rgba(15,39,51,0.02)",
+  // Phase 58 pocket 21: inactive tab / segment labels on glass (muted measured 2.5–3.0:1 there)
+  inactive: "#33505F",
+  frost: "rgba(248,252,255,0.86)",
 };
 
 export type ThemeColors = typeof light;
@@ -209,6 +214,9 @@ const dark: ThemeColors = {
   tintChecking: "rgba(200,170,120,0.22)",
   badge: "#C2185B",
   onBadge: "#FFFFFF",
+  zebra: "rgba(255,255,255,0.02)",
+  inactive: "#9BB3C1",
+  frost: "rgba(8,14,24,0.86)",
 };
 
 export const tones: Record<ColorScheme, Record<Tone, string>> = {
@@ -218,11 +226,31 @@ export const tones: Record<ColorScheme, Record<Tone, string>> = {
 
 export const themes: Record<ColorScheme, ThemeColors> = { light, dark };
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+/** D-57: the 4-pt spacing scale (4, 8, 12, 16, 20, 24, 32); `section` = the gap between screen sections. */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xlg: 20, xl: 24, xxl: 32, section: 24 } as const;
+/** D-57: every screen's side padding: 16, or 20 on a phone 390 wide or more (read once at start). */
+export const gutter: number = Dimensions.get("window").width >= 390 ? space.xlg : space.lg;
 export const radius = { sm: 12, md: 18, lg: 24, pill: 999 } as const;
 /** One spring everywhere (damping 18, stiffness 220); timings stay within 150–250 ms. */
 /** `snap`: the elastic pull-to-refresh string's one overshoot (Phase 28), shared by Frame and Checking (Phase 35 P20). */
-export const motion = { fast: 150, base: 200, slow: 250, press: 0.97, spring: { damping: 18, stiffness: 220 }, snap: { damping: 15, stiffness: 240 } } as const;
+/**
+ * Phase 59 D-63: one motion system. spring A (UI) 18 / 220, spring B (sheets) 22 / 180, fades 180 ms ease-out; nothing
+ * longer than 280 ms; nothing blocks input. `fast` / `base` / `slow` stay for the older callers (all ≤ 280 ms).
+ */
+export const motion = {
+  fast: 150,
+  base: 200,
+  slow: 250,
+  fade: 180,
+  max: 280,
+  stagger: 20,
+  press: 0.98,
+  spring: { damping: 18, stiffness: 220 },
+  sheet: { damping: 22, stiffness: 180 },
+  snap: { damping: 15, stiffness: 240 },
+} as const;
+/** D-63 low-end: Android 9–11 (API 28–30) gets the simpler motion (fades only: no morph, stagger, sheen or zoom). */
+export const LITE: boolean = Platform.OS === "android" && Number(Platform.Version) < 31;
 
 type Weight = "Regular" | "Medium" | "SemiBold" | "Bold";
 export const fontFiles = {

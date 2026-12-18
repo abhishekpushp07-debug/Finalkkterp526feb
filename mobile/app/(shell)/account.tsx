@@ -10,6 +10,7 @@ import { Frame } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
 import { Problem } from "@/src/ui/Problem";
+import { SectionLabel } from "@/src/ui/SectionLabel";
 import { Txt } from "@/src/ui/Txt";
 
 /** D-52 (5.4 §6, Play Store): Settings → "Account band karo". Everything is the website's: nothing is closed by the app itself. */
@@ -127,9 +128,9 @@ function StaffRequests() {
   const list = got.kind === "ok" ? requestsOf(got.data) : [];
   return (
     <View style={s.gap} testID="account-requests">
-      <Txt v="micro" muted style={s.section}>
-        Staff ki maang
-      </Txt>
+      <View style={s.section}>
+        <SectionLabel text="Staff ki maang" />
+      </View>
       {got.kind === "loading" ? <ActivityIndicator color={colors.teal} /> : null}
       {got.kind === "line" || got.kind === "refused" ? <Problem testID="account-requests-error" line={got.line} onAgain={got.kind === "line" ? again : undefined} /> : null}
       {got.kind === "ok" && list.length === 0 ? (

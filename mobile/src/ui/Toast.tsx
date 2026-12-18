@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
+
+import { ease } from "@/src/motion";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { motion, radius, space, useTheme } from "@/src/theme";
@@ -34,8 +36,9 @@ export function ToastHost() {
     <View pointerEvents="none" style={[s.wrap, { bottom: insets.bottom + BAR_HEIGHT + 44 }]}>
       <Animated.View
         key={line}
-        entering={FadeInDown.duration(220)}
-        exiting={FadeOut.duration(motion.fast)}
+        // Phase 59 pocket 10: slides up in (180 ms ease-out), slides down out (150 ms)
+        entering={FadeInDown.duration(motion.fade).easing(ease)}
+        exiting={FadeOutDown.duration(motion.fast)}
         testID="toast"
         style={[s.card, { backgroundColor: colors.sheet, borderColor: colors.rim, boxShadow: `0 0 18px ${colors.bubbleGlow}, 0 8px 22px ${scheme === "dark" ? "rgba(0,0,0,0.4)" : "rgba(15,39,51,0.12)"}` }]}
       >

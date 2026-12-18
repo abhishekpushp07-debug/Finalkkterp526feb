@@ -32,7 +32,7 @@ export function MasterField({ master, field, value, names, errors, missing, onCh
   const test = `master-field-${field.key}`;
   const head = (
     <View style={s.head}>
-      <Txt v="label">{field.about || field.key}</Txt>
+      <Txt v="caption" color={colors.onSurfaceSecondary}>{field.about || field.key}</Txt>
       {field.required ? (
         <Txt v="caption" color={colors.roseInk} testID={`${test}-required`}>
           zaroori
@@ -154,7 +154,7 @@ function ChoicePicker({ master, field, picked, onDone, testID }: { master: strin
 }
 
 const s = StyleSheet.create({
-  row: { gap: space.xs },
+  row: { gap: 6 },
   flag: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 48 },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },

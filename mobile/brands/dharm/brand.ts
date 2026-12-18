@@ -19,6 +19,8 @@ export const BRAND = {
   },
   /** The Home wordmark's type: Devanagari (Noto Sans Devanagari). */
   wordmark: "hindi" as "hindi" | "latin",
+  /** Phase 58 D-61: the empty / error illustration style (line-art lamp + lotus, or neutral shapes). */
+  art: "lotus" as "lotus" | "shapes",
   /** Words that name the front door. */
   words: { backToFront: "Back to Darshan" },
   /** Icon set (the files app.json points at). */

@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { type ReactNode, useEffect } from "react";
 
 import { call } from "@/src/door";
@@ -12,6 +13,7 @@ export const unstable_settings = { anchor: "(tabs)" };
 const ALIVE_MS = 60_000;
 
 export default function ShellLayout() {
+  const still = useReducedMotion();
   useEffect(() => {
     const timer = setInterval(() => void call("/alive"), ALIVE_MS);
     return () => clearInterval(timer);
@@ -19,7 +21,10 @@ export default function ShellLayout() {
   return (
     <ShellProvider>
       <VersionGate>
-        <Stack screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
+        {/* Phase 59 D-64: the router's own push / pop. Android + web: a 220 ms fade under the Frame's 24 px slide-in
+            (src/motion enterScreen), Back = the mirrored fade. iOS keeps its native push so the edge-swipe Back stays
+            exactly as tested. Reduce-motion → none. */}
+        <Stack screenOptions={{ headerShown: false, animation: still ? "none" : Platform.OS === "ios" ? "default" : "fade", animationDuration: 220 }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="story/[key]" options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack>

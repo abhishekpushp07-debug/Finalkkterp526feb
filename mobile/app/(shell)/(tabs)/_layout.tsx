@@ -2,6 +2,7 @@ import { BlurTargetView } from "expo-blur";
 import { Tabs } from "expo-router";
 import { type ComponentRef, useCallback, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useShell } from "@/src/shell";
@@ -11,6 +12,7 @@ import { PlusSheet, usePlusAsk } from "@/src/PlusSheet";
 export const unstable_settings = { anchor: "home" };
 
 export default function TabsLayout() {
+  const still = useReducedMotion();
   const target = useRef<ComponentRef<typeof View>>(null);
   const insets = useSafeAreaInsets();
   const [plus, setPlus] = useState(false);
@@ -24,7 +26,8 @@ export default function TabsLayout() {
   return (
     <View style={s.root}>
       <BlurTargetView ref={target} style={s.root}>
-        <Tabs backBehavior="initialRoute" tabBar={() => null} screenOptions={{ headerShown: false, animation: "fade" }}>
+        {/* Phase 59 D-64 / pocket 8: tab ↔ tab crossfade 140 ms (the router's own animation); reduce-motion → none */}
+        <Tabs backBehavior="initialRoute" tabBar={() => null} screenOptions={{ headerShown: false, animation: still ? "none" : "fade", transitionSpec: { animation: "timing", config: { duration: 140 } } }}>
           <Tabs.Screen name="home" />
           <Tabs.Screen name="bill" />
           <Tabs.Screen name="payment" />

@@ -23,7 +23,8 @@ type Held = { ask: string; state: ReportState };
 export const query = (params: Params) =>
   Object.entries(params)
     .map(
-      ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`,
+      // 5.6 §1: a multi value goes as `site=<id1>,<id2>`: the comma stays a plain comma (the website's list separator)
+      ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v)).replace(/%2C/g, ",")}`,
     )
     .join("&");
 

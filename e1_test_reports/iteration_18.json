@@ -1,0 +1,8 @@
+{"passed":6,"failed":0,"retest_needed":true,"bugs":[],"action_items":[{"item":"p59-nav-safety test_error: check's tile selection found no visible tile (check bug, not app)","severity":"medium"}],
+"checks":[{"criterion":"Offline suite","name":"offline-suite","lane":"browser","status":"passed","evidence":"70 pass / 0 fail"},
+{"criterion":"Existing flows","name":"flows-unchanged","lane":"browser","status":"passed","evidence":"unchanged pass"},
+{"criterion":"Sheet drag (plus/filter/files)","name":"p59-sheets-drag","lane":"browser","status":"passed","evidence":"plus/filter/files close on long drag, spring back short"},
+{"criterion":"Numbers static","name":"p59-numbers-static","lane":"browser","status":"passed","evidence":"pass"},
+{"criterion":"Contrast/clipping","name":"contrast-clipping","lane":"browser","status":"passed","evidence":"pass"},
+{"criterion":"Reduce motion","name":"reduce-motion","lane":"browser","status":"passed","evidence":"pass"},
+{"criterion":"Scroll restore / double tap / deep link","name":"p59-nav-safety","lane":"browser","status":"test_error","evidence":"tile selection bug in check"}]}

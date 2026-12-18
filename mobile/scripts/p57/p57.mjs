@@ -190,22 +190,52 @@ const CASES = {
     note(`${dark ? "dark " : ""}files: direct 409 → the website's line under the button, no background job`, shown.includes(line) && jobsAsked.length === 0, jobsAsked.join(" "));
     await shot(page, dark, "files-409-audit-trail");
   },
-  // F-57-3: Category Kharch rows carry a website page path only ("/roznamcha/ledger/…"): a plain row, no error screen
+  // F-57-3 → Phase 61 (5.5.1 §6.1): Category Kharch rows open what the phone can open. `fixture` (p61): the recorded 5.5.1
+  // answer with its first 4 Payment rows set to the four shapes: wallet-ledger of that day (as recorded), an entry,
+  // a 5.5.0 website-page path only, a report this catalog does not list. The last two stay plain rows.
   async pathOnly(page) {
-    const rec = fromSnapshot("ST7301", "owner", "/reports/category-kharch").body;
-    const at = rec.blocks.findIndex((b) => b.type === "table" && b.rows.some((r) => r._open && !r._open.entry && !r._open.report));
-    await nav(page, "/report/category-kharch");
-    await expect(V(page, "report-list")).toBeVisible({ timeout: 20000 });
-    for (let i = 0; i < 40 && !(await V(page, `row-b-${at}-r0`).count()); i++) {
-      await page.mouse.move(195, 500);
-      await page.mouse.wheel(0, 900);
-      await page.waitForTimeout(150);
-    }
-    await V(page, `row-b-${at}-r0`).click();
-    await page.waitForTimeout(1500);
-    note("pathOnly: a Category Kharch payment row stays on the report (no 404 entry screen)", page.url().includes("/report/category-kharch") && !page.url().includes("/entry"), page.url());
+    const at = kharch61.blocks.findIndex((b) => b.type === "table" && b.page?.table === "payments");
+    const row = (i) => V(page, `row-b-${at}-r${i}`);
+    const go = async () => {
+      await nav(page, "/report/category-kharch");
+      await expect(V(page, "report-list")).toBeVisible({ timeout: 20000 });
+      for (let i = 0; i < 40 && !(await row(3).count()); i++) {
+        await page.mouse.move(195, 500);
+        await page.mouse.wheel(0, 900);
+        await page.waitForTimeout(150);
+      }
+    };
+    const tap = async (i) => {
+      await go();
+      await row(i).click();
+      await page.waitForTimeout(1800);
+      const url = page.url();
+      if (!url.includes("/report/category-kharch")) {
+        await V(page, "back-button").click();
+        await page.waitForTimeout(900);
+      }
+      return url;
+    };
+    const wallet = await tap(0);
+    note("kharch: a Wallet Spend line opens wallet-ledger of that day", /\/report\/wallet-ledger/.test(wallet) && decodeURIComponent(wallet).includes(`"date_from":"${kharch61.blocks[at].rows[0].date}"`), decodeURIComponent(wallet));
+    const entry = await tap(1);
+    note("kharch: a Daily Kharch line (entry open) opens the entry", entry.includes("/entry") && decodeURIComponent(entry).includes(ENTRY61), decodeURIComponent(entry));
+    const web = await tap(2);
+    note("kharch: a website-page-only line stays a plain row (no 404 entry screen)", web.includes("/report/category-kharch") && !web.includes("/entry"), web);
+    const unlisted = await tap(3);
+    note("kharch: a line opening a report this catalog does not list stays a plain row", unlisted.includes("/report/category-kharch"), unlisted);
   },
 };
+
+const ENTRY61 = "/entries/bills/2d2196ba-55f1-422f-b513-c06f624491d3"; // a recorded ST7301 entry
+const kharch61 = (() => {
+  const rec = structuredClone(fromSnapshot("ST7301", "owner", "/reports/category-kharch").body);
+  const pay = rec.blocks.find((b) => b.type === "table" && b.page?.table === "payments");
+  pay.rows[1]._open = { entry: { module: "bills", id: ENTRY61.split("/").pop() }, path: ENTRY61, title: "Entry (fixture)" };
+  pay.rows[2]._open = { path: "/roznamcha/ledger/fixture", title: "Website page only (5.5.0 shape)" };
+  pay.rows[3]._open = { report: "no.such-report", params: {}, title: "Not in this catalog" };
+  return { ...rec, _fixture: "p61 Category Kharch: four _open shapes on the first 4 Payment rows" };
+})();
 
 const PLAN = [
   ["hidden", "owner", { "/catalog": () => without30 }, true],
@@ -214,7 +244,7 @@ const PLAN = [
   ["either", "owner", {}],
   ["checkAll", "owner", {}],
   ["files", "owner", {}],
-  ["pathOnly", "owner", {}, true],
+  ["pathOnly", "owner", { "/reports/category-kharch": () => kharch61 }, true],
 ];
 
 for (const [name, persona, fx, lightOnly] of PLAN) {

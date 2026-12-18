@@ -1,5 +1,7 @@
+import Animated from "react-native-reanimated";
+import { useEnter } from "@/src/motion";
 import { ChevronRight, KeyRound } from "@/src/icons";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
@@ -32,9 +34,12 @@ export function Welcome({ onClose, onLinkCode }: { onClose: () => void; onLinkCo
           {BRAND.welcome.line}
         </Txt>
         {tabs.length > 1 ? <Segmented testPrefix="welcome-tab" items={tabs} value={tab} onChange={(k) => setTab(k as Tab)} /> : null}
-        {tab === "signin" ? <SignInForm onBlank={onClose} /> : null}
-        {tab === "new" ? <NewCompanyForm onBlank={onClose} /> : null}
-        {tab === "join" ? <JoinForm onDone={onClose} /> : null}
+        {/* Phase 59 pocket 13: the chosen tab's form fades in (180 ms; reduce-motion instant). Same forms, same order. */}
+        <TabFade key={tab} on={tabs.length > 1}>
+          {tab === "signin" ? <SignInForm onBlank={onClose} /> : null}
+          {tab === "new" ? <NewCompanyForm onBlank={onClose} /> : null}
+          {tab === "join" ? <JoinForm onDone={onClose} /> : null}
+        </TabFade>
         {/* Pocket 8: the old 8-digit link-code way (unchanged keypad). */}
         <Press testID="welcome-link-code" label={BRAND.welcome.linkCode} glow={radius.pill} onPress={onLinkCode} style={[s.link, { borderColor: colors.rim }]}>
           <KeyRound size={16} color={colors.muted} />
@@ -56,3 +61,8 @@ const s = StyleSheet.create({
   grow: { flex: 1 },
   end: { height: space.xs },
 });
+
+function TabFade({ on, children }: { on: boolean; children: ReactNode }) {
+  const enter = useEnter(on ? "fade" : null);
+  return <Animated.View style={enter}>{children}</Animated.View>;
+}

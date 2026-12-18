@@ -9,13 +9,13 @@ import { FilterPanel } from "@/src/filters/FilterPanel";
 import { FilterPill } from "@/src/filters/FilterPill";
 import { changedCount } from "@/src/filters/model";
 import { type MasterDef, type MastersAnswer, type Row, type RowsAnswer, isOn, listFilters, rowName, rowSub } from "@/src/masters/data";
-import { held } from "@/src/masters/held";
+import { holdRow, takeStale } from "@/src/masters/held";
 import { MasterDetail } from "@/src/masters/MasterDetail";
 import { call } from "@/src/door";
 import { query } from "@/src/report/useReport";
 import type { Params } from "@/src/report/types";
 import { useLoad, useShell } from "@/src/shell";
-import { font, radius, space, useTheme } from "@/src/theme";
+import { font, radius, space, useTheme, gutter } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Press } from "@/src/ui/Press";
@@ -96,13 +96,13 @@ function List({ def }: { def: MasterDef }) {
   // Back from a save, a 409 or a 404: the list is read again (fresh stamps).
   useFocusEffect(
     useCallback(() => {
-      if (!held.stale) return;
-      held.stale = false;
+      if (!takeStale()) return;
       // The old rows (old stamps) go away at once, so no action can start from a stale stamp while the list is read again.
       setOpen(null);
       setGot((g) => ({ ...g, rows: [], next: null, busy: true }));
       setRound((n) => n + 1);
-    }, []),
+      // state setters never change: listing them keeps the callback the same one (React Compiler can keep it)
+    }, [setOpen, setGot, setRound]),
   );
 
   const more = () => {
@@ -153,7 +153,7 @@ function List({ def }: { def: MasterDef }) {
         onEndReached={more}
         onEndReachedThreshold={0.6}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: insets.bottom + 96, paddingHorizontal: space.lg }}
+        contentContainerStyle={{ paddingTop: head + BELOW + space.sm, paddingBottom: insets.bottom + 96, paddingHorizontal: gutter }}
         ItemSeparatorComponent={() => <View style={s.sep} />}
         ListHeaderComponent={got.line ? <Problem testID="master-rows-error" line={got.line} onAgain={() => setRound((n) => n + 1)} /> : null}
         ListEmptyComponent={got.busy ? <Bones /> : !got.line ? <Empty testID="master-rows-empty" line="Koi row nahi" /> : null}
@@ -182,7 +182,7 @@ function List({ def }: { def: MasterDef }) {
       {def.can.add ? (
         <Press testID="master-add" label={`Naya ${def.name}`} onPress={() => router.push(`/master/${def.key}/form`)} style={[s.fab, { bottom: insets.bottom + space.lg, backgroundColor: colors.brandPrimary, boxShadow: `0 10px 26px ${colors.bubbleGlow}` }]}>
           <Plus size={20} color={colors.onBrandPrimary} />
-          <Txt v="card" color={colors.onBrandPrimary}>
+          <Txt v="label" color={colors.onBrandPrimary} style={s.fabText}>
             Naya jodo
           </Txt>
         </Press>
@@ -197,7 +197,7 @@ function List({ def }: { def: MasterDef }) {
             router.push(`/master/party/banks?id=${open.id}&name=${encodeURIComponent(rowName(open))}`);
           }}
           onChange={() => {
-            held.row = open;
+            holdRow(open);
             setOpen(null);
             router.push(`/master/${def.key}/form?id=${open.id}`);
           }}
@@ -222,9 +222,10 @@ function List({ def }: { def: MasterDef }) {
 }
 
 const s = StyleSheet.create({
-  below: { height: BELOW, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
+  fabText: { fontFamily: font("SemiBold") },
+  below: { height: BELOW, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: gutter },
   search: { flex: 1, height: 44, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
-  input: { flex: 1, height: 44, fontSize: 15, outlineWidth: 0, outlineStyle: "none" as never },
+  input: { flex: 1, minWidth: 0, height: 44, fontSize: 15, outlineWidth: 0, outlineStyle: "none" as never },
   row: { minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.sm, flexDirection: "row", alignItems: "center", gap: space.md, borderRadius: radius.md, borderWidth: 1 },
   grow: { flex: 1, gap: 2 },
   badge: { height: 24, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },
@@ -232,5 +233,5 @@ const s = StyleSheet.create({
   bones: { gap: space.sm },
   bone: { height: 64 },
   foot: { paddingVertical: space.lg },
-  fab: { position: "absolute", right: space.lg, height: 52, paddingHorizontal: space.xl, borderRadius: 26, flexDirection: "row", alignItems: "center", gap: space.sm },
+  fab: { position: "absolute", right: gutter, height: 52, paddingHorizontal: space.xl, borderRadius: 26, flexDirection: "row", alignItems: "center", gap: space.sm },
 });

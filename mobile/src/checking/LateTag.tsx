@@ -13,7 +13,7 @@ export function LateTag({ late, testID }: { late: Card["late"]; testID: string }
   const line = [late.text, late.written_at ? indiaTime(late.written_at) : ""].filter(Boolean).join(" · ");
   return (
     <View testID={testID} accessibilityLabel={line} style={[s.tag, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
-      <Clock size={11} color={colors.muted} strokeWidth={2.2} />
+      <Clock size={11} color={colors.muted} />
       <Txt v="caption" muted lines={1}>
         {line}
       </Txt>

@@ -88,6 +88,7 @@ export default function RootLayout() {
           </Stack>
           {session ? <OverlayHost /> : null}
           {session ? <ToastHost /> : null}
+          {/* Phase 60 pocket 3: Light ↔ Dark switches in one frame (a crossfade pane pulled muted text under 4.5:1). */}
           {covered && DARSHAN[0] ? <Image testID="darshan-cover" source={DARSHAN[0]} contentFit="cover" style={StyleSheet.absoluteFill} /> : null}
           {/* A brand without Darshan photos covers the app switcher with a plain screen (same testID). */}
           {covered && !DARSHAN[0] ? <View testID="darshan-cover" style={[StyleSheet.absoluteFill, { backgroundColor: "#0B1220" }]} /> : null}

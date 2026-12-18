@@ -5,6 +5,7 @@ import { useOnline } from "@/src/checking/online";
 
 import { radius, space, useTheme } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
+import { Illustration } from "@/src/ui/Illustration";
 import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
@@ -24,7 +25,8 @@ export function Problem({ line, onAgain, testID }: { line: string; onAgain?: () 
   }, [online, line, onAgain]);
   return (
     <GlassCard testID={testID} style={s.card}>
-      <Txt v="label" testID={`${testID}-line`}>
+      <Illustration kind="error" size={56} />
+      <Txt v="title" style={s.text} testID={`${testID}-line`}>
         {line}
       </Txt>
       {onAgain ? (
@@ -40,6 +42,8 @@ export function Problem({ line, onAgain, testID }: { line: string; onAgain?: () 
 }
 
 const s = StyleSheet.create({
-  card: { padding: space.lg, gap: space.md, alignItems: "flex-start" },
+  // D-61: illustration, the line as Title, the action pill: one centred set
+  card: { padding: space.lg, gap: space.md, alignItems: "center" },
+  text: { textAlign: "center" },
   again: { height: 40, paddingHorizontal: space.xl, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", overflow: "hidden" },
 });

@@ -8,11 +8,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOnline } from "@/src/checking/online";
 import { type Field, type MasterDef, type MastersAnswer, type Row, type Saved, ordered } from "@/src/masters/data";
 import { MasterField } from "@/src/masters/MasterField";
-import { held, GONE, lineOf, staleOf } from "@/src/masters/held";
+import { held, GONE, lineOf, markStale, staleOf } from "@/src/masters/held";
 import { askPlus } from "@/src/PlusSheet";
 import { freshKey, sendChange } from "@/src/save";
 import { useLoad } from "@/src/shell";
-import { radius, space, useTheme } from "@/src/theme";
+import { radius, space, useTheme, gutter } from "@/src/theme";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
 import { LiquidFill } from "@/src/ui/Liquid";
@@ -109,13 +109,13 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
       setUnsent(!!a.dropped);
       setLines([lineOf(a)]);
       // 409: the row changed elsewhere → back to the list, which reads it again with its fresh stamp; 404: the list is read again.
-      if (staleOf(a)) held.stale = true;
+      if (staleOf(a)) markStale();
       return;
     }
     setUnsent(false);
     setRefused(!a.data.ok);
     if (!a.data.ok) return setLines(a.data.errors ?? []);
-    held.stale = true;
+    markStale();
     toast(a.data.message ?? "");
     router.back();
     if (plus) askPlus();
@@ -126,7 +126,7 @@ function Form({ def, row, plus, needs }: { def: MasterDef; row: Row | null; plus
 
   return (
     <Frame testID="master-form" title={row ? `${def.name} · badlo` : `${def.name} · naya`} sub={def.website_place} back fixed>
-      <KeyboardAwareScrollView bottomOffset={96} contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: insets.bottom + space.xxl, paddingHorizontal: space.lg, gap: space.md }}>
+      <KeyboardAwareScrollView bottomOffset={96} contentContainerStyle={{ paddingTop: head + space.md, paddingBottom: insets.bottom + space.xxl, paddingHorizontal: gutter, gap: space.md }}>
         {needs.length && !row ? (
           <Txt v="small" muted testID="master-form-need">{`Pehle chahiye: ${needs.join(", ")}`}</Txt>
         ) : null}

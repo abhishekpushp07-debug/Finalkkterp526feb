@@ -242,13 +242,13 @@ function ClearGlass() {
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  body: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm },
+  body: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.md },
   bone: { height: 44, borderRadius: radius.pill },
-  row: { borderRadius: radius.md, borderWidth: 1, padding: space.md, gap: space.sm, overflow: "hidden" },
-  bleed: { marginHorizontal: -space.md },
+  row: { borderRadius: radius.md, borderWidth: 1, padding: 14, gap: space.sm, overflow: "hidden" },
+  bleed: { marginHorizontal: -14 },
   grow: { flex: 1 },
   flagRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 36 },
-  input: { height: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.lg, fontSize: 14, outlineWidth: 0 },
+  input: { height: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.lg, fontSize: 15, outlineWidth: 0 },
   pickRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   pick: { flex: 1, height: 44, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   clear: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },

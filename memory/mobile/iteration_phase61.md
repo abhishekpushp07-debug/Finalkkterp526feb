@@ -1,0 +1,10 @@
+## Phase 61 — adapt to guide 5.5.1 (LIVE window, 2026-12-18)
+1. Guide ZIP fetched with the ST7301 Owner token → `.snapshot/guide/5.5.1/` (gitignored); `18-CHANGES-5.5.md §6` read. Snapshot refreshed (`scripts/verify/rec61.py`): version, catalog ×3 roles, 13 Full Reports, Category Kharch — all guide 5.5.1. `/home` is 404 live, and it was 404 in the older recordings too.
+2. W-44 Category Kharch rows: these open `/entry` (Daily Kharch, and a reversal → the original entry) or `wallet-ledger` filtered to the wallet and day. Rows that only have a website page, or point to a report the catalog does not list, stay non-tappable (Rows.tsx `drillable` + a catalog check). Live: WA2606 — EXP00039 opens the entry, REV00040 opens original EXP00039, a Wallet Spend line opens "Wallet ledger · WK Staff Wallet" for that day. p57 `pathOnly` now uses a labelled fixture: 4/4.
+3. W-47: the chips use the website names, and the roop shows the caption `<report> ka roop` (`dikhao-form-of`) from `form_of`. live61: 4/4.
+4. 13 Full Reports: the panels list exactly the catalog's filters, D-31 drops keys the target view does not have, and no stale chips show. live61 24/24 overall.
+5. `GUIDE = "5.5.1"`; Settings shows "Guide 5.5.1 · owner-app/v1".
+6. Harness R-1…R-10 as Owner: 18 ids (Category Kharch, the 13, and the 4 roop), **0 values differ**. The R-1 "FAIL" on the roop is the harness looking for them in stories, but by design you reach them through the chip. R-6 credit-analysis had one website 500 that was 200 on re-ask. R-8 document-aging timed out in the harness, but a probe downloads the xlsx fine (242 KB). R-9: Checker and Supervisor have none of the 18, all 403, and the UI shows "not in your access". Check everything ×1 (Owner): 147/147 done, 0 mismatches.
+7. Saved live checks: 7/7 pass. `p37-live-dikhao-carry-check` now reads the file buttons from the catalog's `files`. Offline suite 74/0, p57 29/29, units 138/138, TSC 0.
+8. Findings W-48…W-51 are in `/app/memory/product/pending.md`. W-51: the preview now answers **5.6.0**.
+Phones (07:35): ST7301 `[]`, WA2606 `[]`, TE3200 `[]`.

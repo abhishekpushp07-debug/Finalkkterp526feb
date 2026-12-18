@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ComponentRef, useRef } from "react";
 import type { LucideIcon } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { space, type Tone, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { ToneBubble } from "@/src/ui/ToneBubble";
+import { zoomFrom } from "@/src/ui/Morph";
 import { Txt } from "@/src/ui/Txt";
 
 const SIZE = 72;
@@ -18,9 +19,18 @@ type Props = { name: string; icon: LucideIcon; tone: Tone; viewed?: boolean; onP
 export function StoryRing({ name, icon, tone, viewed, onPress, testID }: Props) {
   const { colors } = useTheme();
   const gid = `g${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const ringBox = useRef<ComponentRef<typeof View>>(null);
   return (
-    <Press testID={testID} label={name} onPress={onPress} style={s.item}>
-      <View style={s.ring} testID={`${testID}-${viewed ? "viewed" : "new"}`}>
+    <Press
+      testID={testID}
+      label={name}
+      onPress={() => {
+        zoomFrom(ringBox);
+        onPress();
+      }}
+      style={s.item}
+    >
+      <View ref={ringBox} collapsable={false} style={s.ring} testID={`${testID}-${viewed ? "viewed" : "new"}`}>
         <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
@@ -42,7 +52,7 @@ export function StoryRing({ name, icon, tone, viewed, onPress, testID }: Props) 
 }
 
 const s = StyleSheet.create({
-  item: { width: 84, alignItems: "center", gap: space.xs + 2 },
+  item: { width: 84, alignItems: "center", gap: space.sm },
   ring: { width: SIZE, height: SIZE, alignItems: "center", justifyContent: "center" },
   name: { textAlign: "center" },
 });

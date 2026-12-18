@@ -25,3 +25,8 @@ export function useMakeDrill(depth: number): Drill {
 
 export const DrillProvider = DrillContext.Provider;
 export const useDrill = () => useContext(DrillContext);
+
+/** Phase 61: is a report id in this phone's catalog? (a row may only open a report the catalog lists) */
+const ListedContext = createContext<(id: string) => boolean>(() => true);
+export const ListedProvider = ListedContext.Provider;
+export const useListed = () => useContext(ListedContext);

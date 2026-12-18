@@ -886,3 +886,278 @@ The preview answered guide **5.5.0** from the first catalog read: the 30 were al
 | 25 | READY-30.md | | DONE |
 
 **Phase 57 final checks (17 Dec 2026):** TSC clean · unit 14 suites / 129 tests · offline suite 70 pass / 0 fail (42 live-only) after updating 3 checks to the new D-33 address rule (F-57-1) and 5.5 catalog (Loan & Interest etc. are now listed) · p57 26/26 · d43 green with GUIDE 5.5.0 · live: 38 rows, 216,143 values, 0 differ, 0 R-line FAIL · offline render 38/38 clean, 188,079 values, 0 differ · Check everything live 147/147 ×3 · phones: no link call this phase; live re-read pending (website asleep 19:58 UTC).
+
+## Phase 58: elegance pass (look only), 2026-12-18
+
+Mode S (snapshot answers, offline runner; the website was not used). Light + Dark, 360 / 390. LOOK ONLY: no words, figures,
+order, rights, requests or flows changed; every testID kept (new ones only for new things: `report-files-pill`,
+`files-sheet*`, `report-sticky-head`, `report-tagline-more`). Lists and Checking cards stay calm (no lens / rim added).
+
+| # | Pocket | What changed | Files | Status |
+|---|---|---|---|---|
+| 1 | Type scale (D-55) | Display 28/34 · Title 20/26 (−0.2) · Heading 16/22 semibold · Body 15/21 · Caption 12.5/17 · Micro 11/14; old names mapped (card → Heading, label → Body medium, small / caption → Caption, number → Display); largest step +2 px (Body / label 13 → 15), checked at 360 and 200 % | `src/ui/Txt.tsx` | DONE |
+| 2 | Tabular numbers (D-56) | tabular figures on every Txt (kept); a leading "₹" (after a minus) in the regular weight inside the same string; table amounts right-aligned (kept) | `src/ui/Txt.tsx`, `tests/unit/p58.test.ts` | DONE |
+| 3 | Spacing (D-57) | `space.xlg` 20, `space.section` 24; `gutter` 16 / 20 (≥ 390 wide) for every screen's sides; Home sections 24 apart | `src/theme.ts`, `src/ui/Frame.tsx`, `src/report/ReportBody.tsx`, `src/report/ReportScreen.tsx`, `src/report/Dikhao.tsx`, `src/home/Stories.tsx`, `src/home/Books.tsx`, `src/Hub.tsx`, `src/ui/NewAppNeeded.tsx`, `app/(shell)/all-reports.tsx`, `app/(shell)/(tabs)/checking.tsx`, `app/(shell)/(tabs)/home.tsx`, `app/(shell)/master/[key]/{index,form,banks}.tsx` | DONE |
+| 4 | Home header + section labels (D-58) | wordmark at Display 28; person · company Caption semibold over the date Caption; `SectionLabel` = small-caps Caption + hairline (Books, Other books) | `src/ui/Frame.tsx`, `src/ui/SectionLabel.tsx`, `src/ui/Txt.tsx` (`caps`), `src/home/Books.tsx` | DONE |
+| 5 | Naye rhythm | groups 16 apart, box headings ("Aur kaam ki reports") Heading, group names `SectionLabel`, Important cards 96 high | `src/home/Naye.tsx` | DONE |
+| 6 | Story covers | cover title Display with a soft ground halo over the art, count Caption; rings 8 apart | `src/stories/StoryPage.tsx`, `src/ui/StoryRing.tsx`, `src/home/Stories.tsx` | DONE |
+| 7 | Report title bar + about | title bar Title (kept) + period Caption; the about line Caption, folded to 2 lines only when it is taller, "aur" opens the rest | `src/report/ReportBody.tsx` (`About`) | DONE |
+| 7b | Files in the title bar | "Files" pill (44 high) in the report title bar → sheet with the same FileButtons (same `fileAsk` address, same `runFile` / job path and lines); footer buttons kept; shown only when the catalog lists excel / pdf | `src/report/FilesPill.tsx`, `src/report/fileAsk.ts`, `src/report/Footer.tsx`, `app/(shell)/report/[id].tsx`, `scripts/look/files7b.mjs` | DONE |
+| 8 | Tables (D-59) | the table on top keeps its name + count pinned under the title bar on a frosted pane (draw only, taps pass through); zebra 2 %; rows ≥ 44; first column semibold (kept); totals under a top hairline; right-edge fade on wider chip / file rows; table head wraps at large fonts | `src/report/ReportBody.tsx`, `src/report/Rows.tsx`, `src/ui/HScroll.tsx`, `src/theme.ts` (`zebra`, `frost`) | DONE |
+| 9 | Tiles / headline | tiles 14 inside, value 18/24 tabular −0.2; headline gap 4 | `src/report/Tiles.tsx`, `src/report/Simple.tsx` | DONE |
+| 10 | Filter sheet | rows 12 apart, 14 inside, inputs Body 15 | `src/filters/FilterPanel.tsx` | DONE |
+| 11 | Checking list (calm) | typography only: search input Body; tab / segment words Caption (semibold when chosen) | `app/(shell)/(tabs)/checking.tsx`, `src/ui/Bubble.tsx` | DONE |
+| 12 | Entry sheet | decision note Body; icon strokes D-62 | `src/checking/DecisionBar.tsx`, `src/checking/EntryCard.tsx` | DONE |
+| 13 | Masters list + forms | field labels Caption (onSurfaceSecondary), 6 to the box; Naya jodo label semibold Body | `src/masters/MasterField.tsx`, `app/(shell)/master/[key]/index.tsx` | DONE |
+| 14 | Settings + Account | section words as `SectionLabel` | `app/(shell)/profile.tsx`, `app/(shell)/account.tsx` | DONE |
+| 15 | Welcome + lock | sign-in labels Caption; keypad chevron 24 | `src/auth/Field.tsx`, `src/Keypad.tsx` | DONE |
+| 16 | Skeletons (D-60) | report: about line, 2 rows of tiles, table name, 3 rows; Home: the grid's tiles | `src/report/ReportBody.tsx`, `app/(shell)/(tabs)/home.tsx` | DONE |
+| 17 | Empty / error set (D-61) | one line-art set: Dharm lotus (empty) + diya (error), ContractPe neutral shapes (`BRAND.art`); line = Title, fix = Body, action pill as before; 2.0 KB source | `src/ui/Illustration.tsx`, `src/ui/Empty.tsx`, `src/ui/Problem.tsx`, `brands/{dharm,contractpe}/brand.ts` | DONE |
+| 18 | Icon strokes (D-62) | every icon stroke 1.75 (`src/icons.ts` wraps each icon file; heavier overrides removed); tab / back / plus / strip chevron 24; inactive tab icons 60 % | `src/icons.ts`, `src/ui/BottomBar.tsx`, `src/ui/Frame.tsx`, `src/ui/PlusBubble.tsx`, `src/ui/ToneBubble.tsx`, `src/home/CheckingStrip.tsx`, `app/(shell)/story/[key].tsx`, `src/filters/MultiPicker.tsx`, `app/(shell)/book/make.tsx`, `src/checking/{LateTag,EntryCard,DecisionBar}.tsx`, `src/Keypad.tsx` | DONE |
+| 19 | Dark pass | Dark tokens for zebra / frost / inactive; every look/v5 screen shot in Dark; contrast sweep Dark | `src/theme.ts` | DONE |
+| 20 | 200 % font | audit at 360 × 2.0 (Light + Dark): clipped text 0; overlaps 8 → 5 (Light); fixes F-58-3 / F-58-4 / F-58-6 | `src/ui/BottomBar.tsx`, `src/report/Rows.tsx`, `src/report/ReportBody.tsx`, `src/ui/Frame.tsx`, `scripts/a11y/audit.mjs` | DONE |
+| 21 | Contrast ≥ 4.5 | 20 screens × Light / Dark, 461 texts each, 0 below 4.5:1; fixes F-58-2 / F-58-5 | `src/theme.ts` (`inactive`), `src/ui/Bubble.tsx`, `src/ui/BottomBar.tsx`, `app/(shell)/book/make.tsx`, `scripts/a11y/contrast.mjs` | DONE |
+| 22 | look/v5 | 16 screens + 2 extras × Light / Dark, before + after, `look/v5/index.md`; 7b and sticky-head shots | `scripts/look/v5.mjs`, `look/v5/` | DONE |
+| 23 | Suite + size | see the run line below | — | DONE |
+| 24 | Fix pockets | F-58-1 … F-58-6 below | — | DONE |
+| 25 | Wrap-up | this section, MAPPING rows, PHONE-TEST §G, memory | — | DONE |
+
+Fix pockets:
+- F-58-1: the illustration's native-only a11y props reached the DOM on web (React warning toast) → removed (decorative SVG, no text).
+- F-58-2: Dark "Prepare book" before a book is chosen: ink on the bare (unfilled) button measured 1.34:1 → the screen's own text colour until the fill shows.
+- F-58-3: at 200 % the "aur" under a folded about line overlapped its last line → "aur" starts under the line, its 44-high tap area hangs below.
+- F-58-4: at 200 % the bottom bar labels ran into each other ("Payment × Checking") → each label shrinks to its tab on one line.
+- F-58-5: inactive tab / segment words (muted on glass, 2.4–3.0:1) → token `inactive` (#33505F Light, unchanged in Dark).
+- F-58-7: at Body size the Checking search input's own width squeezed its search icon to nothing (the master list's
+  search icon was already squeezed before this phase) → the inputs take `minWidth: 0` (Checking, master list, All reports).
+- F-58-6: at 200 % Body-size tab / segment words overflowed their 36-high pills onto the Checking title, and a screen's sub line pushed past its 64-high bar → tab words at Caption, a screen's sub line at Micro size (11 / 14).
+
+Measuring notes (test-side): `scripts/a11y/contrast.mjs` now samples only the on-screen part of a text box (outside the
+screen `getImageData` returns transparent black: the old 1.33:1 cases), skips a text more than half off the screen (scroll
+content cut by the edge), ignores glyph pixels when finding the background, and prints each screen's minimum.
+`scripts/a11y/audit.mjs` counts a self-clipping text (line clamp) only inside its own box, and adds the long report, the
+Files sheet, a tiles report and the account screen. Left as by design: rows scrolling under the floating "Naya jodo" button
+(master list) and the grid passing under the bottom bar badge (Home).
+
+**Phase 58 run line (2026-12-18, offline):** tsc 0 · unit 135 / 135 (15 suites; +`p58.test.ts` 6) · lint: the 7 known
+React-compiler advisories in `master/[key]/{form,index}.tsx` and `Frame.tsx` (none new; new files clean) · offline suite
+**70 PASS / 0 FAIL / 42 live-only / 3 needs-website** (of 115) after each pocket batch (1–18, 19–21, F-58-6, F-58-7) ·
+`scripts/look/files7b.mjs` 12 / 0 · contrast 20 screens × 462 texts, 0 below 4.5:1, minimum **4.68 Light** (Checking card
+"UNCHECKED") / **4.74 Dark** (Home checking types) · 200 % at 360: clipped 0 (Light + Dark), overlaps 8 → 5 Light (5 Dark;
+the 5 are the floating "Naya jodo" button over rows and the grid under the bar badge) · 100 % at 360: clipped 0, overlaps 0 ·
+release JS 3,367,943 → 3,377,124 B (**+9,181 B ≈ +9.0 KB**, ≤ 40 KB must / ≤ 20 KB plan), assets 3,879,480 B unchanged ·
+live tidy-up: WA2606 and TE3200 `GET /api/owner-app-links` → phones `[]` (read only, nothing unlinked).
+
+## Phase 59: motion & transitions (look + motion only), 2026-12-18
+
+Mode S (snapshot answers, offline runner; the website was not used). No request, flow, order, word or figure changed;
+every testID kept. Reanimated on the UI thread (native); reduce-motion = instant; Android 9–11 (`LITE`) = fades only.
+
+| # | Pocket | What | Files | Status |
+|---|---|---|---|---|
+| 1 | Motion tokens (D-63) | spring A 18/220, spring B 22/180, fade 180 ms ease-out, max 280, stagger 20, press 0.98, `LITE` | `src/theme.ts`, `src/motion.tsx` | DONE |
+| 2 | Screen push / pop (D-64) | router's own animation: Android + web `fade` 220 ms + the Frame's 24 px slide-in (`useEnter`), Back = mirrored fade; iOS native push kept; reduce-motion `none` | `app/(shell)/_layout.tsx`, `src/ui/Frame.tsx`, `src/motion.tsx` | DONE (simpler, see below) |
+| 3 | Open morph (D-65) + fallback | tile / line / card title measured at press-in, confirmed on press, flies into the title bar (260 ms); else the slide | `src/ui/Morph.tsx`, `src/home/Grid.tsx`, `src/home/Naye.tsx`, `src/ui/Frame.tsx` | DONE |
+| 4 | List stagger (D-66) | first 8 items, 20 ms apart, first paint only | `src/motion.tsx` (`Stagger`), `src/home/Grid.tsx`, `app/(shell)/all-reports.tsx`, `app/(shell)/(tabs)/checking.tsx` | DONE |
+| 5 | Sheets drag (D-68) | spring B rise, follows the finger, rubber band up ≤ 24 px, scrim fades with the drag — one `Sheet` for plus, filter, files, entry, picker, … | `src/ui/Sheet.tsx` | DONE |
+| 6 | Press feedback (D-70) | scale 0.98 + light sheen on glowing cards / Naye lines; table rows `flat` | `src/ui/Press.tsx`, `src/report/Rows.tsx`, `src/home/Naye.tsx` | DONE |
+| 7 | Story open from ring | grows from the tapped ring (260 ms); close = the router's fade | `src/ui/StoryRing.tsx`, `src/ui/Morph.tsx`, `app/(shell)/story/[key].tsx` | DONE (close kept simpler) |
+| 8 | Tab crossfade | 140 ms (`transitionSpec`), reduce-motion none | `app/(shell)/(tabs)/_layout.tsx` | DONE |
+| 9 | Skeleton → content | 0.4 → 1 opacity, 180 ms (shapes already match, D-60) | `src/report/ReportBody.tsx` | DONE |
+| 10 | Toast | slides up in 180 ms, down out 150 ms | `src/ui/Toast.tsx` | DONE |
+| 11 | दिखाओ chip change | the new view's body fades in (180 ms) | `src/report/ReportBody.tsx` | DONE |
+| 12 | Check everything progress | the fill glides on spring B between polls; count words never animate (D-67); reduce-motion instant | `src/books/LiquidProgress.tsx` | DONE |
+| 13 | Welcome tab change | the chosen form fades in | `src/auth/Welcome.tsx` | DONE |
+| 14 | Theme switch crossfade | the old ground fades over the new theme (200 ms), taps pass | `src/ui/ThemeFade.tsx`, `app/_layout.tsx` | DONE |
+| 15 | Reduce-motion pass | every new motion checks it (router `none`, no morph / stagger / zoom / pane, sheets in place, fill set) | all of the above, `scripts/look/input59.mjs` | DONE |
+| 16 | Low-end pass | `LITE`: slide → fade; no morph, stagger, sheen, zoom | `src/theme.ts`, `src/motion.tsx`, `src/ui/Press.tsx`, story | DONE |
+| 17 | fps (web perf) | `scripts/look/fps59.mjs` (see the run line) | `scripts/look/fps59.mjs` | DONE |
+| 18 | Input never blocked | double tap = one screen (`useOpenOnce`), taps during push / sheet rise land | `src/openOnce.ts`, `scripts/look/input59.mjs` | DONE |
+| 19 | Back during transition | Back mid-push → Home, pushed screen gone, opens again | `scripts/look/input59.mjs` | DONE |
+| 20 | Suite + unit | see the run line | `tests/unit/p59.test.ts` | DONE |
+| 21 | Size | see the run line | — | DONE |
+| 22 | look/v6 | frames at 0/60/120/200/300/500 ms + a strip per motion, Light + Dark | `scripts/look/v6.mjs`, `look/v6/` | DONE |
+| 23–24 | Fix pockets | F-59-1, F-59-2, F-59-3 below | — | DONE |
+| 25 | Wrap-up | this section, MAPPING rows, memory | — | DONE |
+
+Fix pockets:
+- F-59-1: a layout-animation (`entering`) stagger on Home broke Home's layout after Back on web (a screen the router hides
+  and shows again) → every new motion is a plain animated style played once on mount (`useEnter`, `Stagger`).
+- F-59-2: an animated style that returned `{}` when done left the last frame's opacity (≈ 0.98) on web: whole screens were
+  faintly see-through (dark Settings "Sign out" measured 4.21:1 / 3.69:1 in p28-chips-calm-contrast) → the full style always.
+- F-59-3: a double tap on a Home tile opened the report twice (pre-existing) → a second push of the same address within
+  500 ms is dropped (any other address opens as before: p38-live-naye-section-story).
+
+Kept simpler, and why:
+- Push / pop: the router's own fade (Android + web) under a 24 px slide-in; Back is the mirrored fade, not a 24 px slide out —
+  a JS exit hook on pop would sit in the Back path (gesture, hardware Back, keptPlace scroll restore). iOS keeps its native
+  push so the edge-swipe Back stays exactly as tested.
+- Story close: the router's fade, not a zoom back into the ring (same reason: close runs through `router.back()`).
+- Theme crossfade: a fade of the old ground over the new theme (no screenshot of the old theme is possible in RN).
+- F-59-4: the theme pane started fading in the same frame as the app-wide re-render, so it was gone before it was drawn
+  (pane at 0.016 opacity after 20 ms) → the fade starts one frame after the pane is drawn (1 → 0.43 → 0.07 → 0 over 300 ms).
+- F-59-5: Frame's pull-to-refresh reset was a setState inside an effect (React Compiler lint) → reset while rendering when
+  `busy` changes (same behaviour).
+- Web on-device numbers are JS-thread numbers: on web Reanimated has no UI thread, and this is the dev bundle, so the
+  screen mount shares the thread with the motion. Native runs the same styles on the UI thread. A human phone check
+  (Android 9 phone + a recent iPhone) is still needed for Q-590 on hardware.
+
+Frame rate (scripts/look/fps59.mjs, Chromium, 390×844, median of 3; "window" = 400 ms after the tap incl. the mount,
+"motion" = only frames while the moving screen is between 0 and 1 opacity):
+
+| Motion | 1× window fps / worst | 1× motion fps / worst | 4× window fps / worst | 4× motion |
+|---|---|---|---|---|
+| Push (All reports) | 32.5 / 133 ms | 60 / 17 ms | 15 / 293 ms | done in < 2 frames |
+| Tile → title morph (report) | 50 / 50 ms | 40 / 83 ms | 15 / 295 ms | done in < 2 frames |
+| Sheet drag (filter) | 60 / 17 ms | 60 | 60 / 17 ms | 60 |
+| Story open (zoom) | 50 / 83 ms | n/a | 17.5 / 277 ms | n/a |
+
+Release size: 3,387,024 B vs 3,377,124 B at end of Phase 58 → +9,900 B (≤ 20 KB).
+Look: `look/v6/` (12 strips × 6 frames, Light and Dark: push+morph, back, sheet open, sheet drag, story open, theme switch).
+
+## Phase 60: finishing pockets (offline, snapshot answers), 2026-12-19
+
+No word, figure, flow or right changed; every testID kept (two new: `morph-ghost`; `theme-fade` was added and went
+away with the pane in pocket 3). Offline suite 74 pass / 0 fail (42 live-only, 3 needs-website, 119 checks), unit
+138 / 138 (16 suites), tsc clean, every touched file lint-clean. Release JS 3,386,515 B vs 3,387,024 B → **−509 B**.
+
+| # | Pocket | Result | Files |
+|---|---|---|---|
+| 1 | Morph / open smoothness | the report body waits for the title to land (`Flying` context); the ghost starts one frame after it is drawn | `src/ui/Morph.tsx`, `src/ui/Frame.tsx`, `src/report/ReportScreen.tsx`, `scripts/look/fps59.mjs` (+ flight, request time), `scripts/look/req60.mjs` |
+| 2 | Welcome + lock contrast | 3 lows fixed (tokens / a resting ripple); min now 5.61:1 Light and Dark | `src/Keypad.tsx`, `src/auth/Field.tsx`, `scripts/a11y/contrast.mjs --door` |
+| 3 | Theme-switch frames | 0 in-between figures; the crossfade pane made text unreadable → instant switch | `app/_layout.tsx` (`src/ui/ThemeFade.tsx` removed), `scripts/look/theme60.mjs` |
+| 4 | Deep-link note + tester check | documented in MAPPING.md (cold start → Darshan → PIN → Home); `p59-nav-safety` in-app + not-listed step: PASS | `MAPPING.md`, `/app/.emergent/scripts/checks/p59-nav-safety.mjs` |
+| 5 | Safe lint debt | 3 fixed (form ×2, index memo), 2 left with reasons | `src/masters/held.ts`, `app/(shell)/master/[key]/form.tsx`, `app/(shell)/master/[key]/index.tsx`, `scripts/checking/masters60.mjs` |
+
+### 1. Open smoothness (fps59, Chromium dev bundle, 390×844, median of 3)
+
+"flight" = frames while the flying title (`morph-ghost`) is drawn; "window" = 400 ms after the tap; "motion" = frames
+while anything in the report screen (root + 2 levels) is between 0 and 1 opacity — this includes the skeleton's
+pulse, so it also counts the body's mount right after the landing.
+
+| Tile → title | before (Phase 59 code) | after |
+|---|---|---|
+| normal · flight | 60 fps (worst 17 ms), single runs down to 47 when the body mounted mid-flight | **60 fps (worst 17 ms)** |
+| normal · window | 50 fps (worst 50 ms) | **52.5–55 fps (worst 33–50 ms)** |
+| normal · motion | 40 fps (worst 83 ms) | 43 fps (worst 100 ms) — the body mount after landing, see below |
+| CPU 4× · flight | 40 fps (worst 33 ms) | **48–51 fps (worst 33 ms)** |
+| CPU 4× · window | 15 fps (worst 295 ms) | 17.5–25 fps (worst 229–283 ms) |
+
+Timeline (trace, normal): tap → screen in the DOM at ~70 ms → request leaves at ~105 ms → answer at ~370 ms; the ghost
+flies ~170 → ~455 ms at 60 fps; the body mounts at ~470 ms (before: at ~400 ms, inside the flight: the 50–83 ms frames).
+Goal ≥ 50 fps normal: met for the flight and the 400 ms window. The "motion" figure stays at 43 because it is
+held open by the skeleton pulse until the body mounts (one 50–100 ms dev-bundle frame for register.payments); that frame
+is now after the flight. Making the body mount itself cheaper (chunked rows) would be a renderer change, not done.
+
+Request timing unchanged (`scripts/look/req60.mjs`, page clock / resource timing, 8 opens per rate, median; "before" =
+the same build with the gate and the one-frame defer switched off):
+
+| | tap → request | screen first frame → request | requests per open |
+|---|---|---|---|
+| normal, before | 103 ms | 35 ms | 1 |
+| normal, after | 104 ms | 36 ms | 1 |
+| CPU 4×, before | 338 ms | 217 ms | 1 |
+| CPU 4×, after | 343 ms | 216 ms | 1 |
+
+The request still leaves from `useReport` in `Loaded` on mount (the same effect); only `ReportBody` waits.
+
+### 2. Welcome sheet + lock screen contrast (`node scripts/a11y/contrast.mjs --door [--dark]`)
+
+New `--door` mode: signed out, Welcome (Sign in / New company / Join company), link-code keypad, PIN lock (empty and
+2 digits typed); the background is read from a shot with all text hidden.
+
+| Before (same sampler) | Light | Dark |
+|---|---|---|
+| keypad digits (lock + link code, 10 of 10 keys) | 1.57–2.9:1 (needs 3, large) | 1.57–2.9:1 (the photo, same in both) |
+| Sign in / Send request (not ready yet) | 3.29:1 | 2.26:1 |
+
+Fixes (tokens only): key glass white 14 % → navy `rgba(10,22,38,0.46)`, its highlight gradient 30→6 % → 10→0 %; the
+press ripple now rests spent (`wave` starts at 1 — at 0 it left a 45 % white disc behind every digit, which was most of
+the low reading); a not-ready send pill dims to 85 % (was 55 %). After: **min 5.61:1** in both Light and Dark (keypad digit "2");
+Welcome min 6.19:1 Light ("Same company code…" line) / 6.00:1 Dark ("Send request") — nothing under 4.5.
+
+### 3. Theme-switch frames (`node scripts/look/theme60.mjs`, 30 ms in-page sampling, Home / a report / Settings, both ways)
+
+- Figures: 7 (Home), 46 (register.payments), 4 (Settings) on screen; **0 in-between values** in every sample, with
+  and without the pane.
+- Readability with the Phase 59 crossfade: the pane of the old ground starts at opacity 1 over the new theme, so for
+  the first ~60–100 ms every text is at ~1:1; the highest pane opacity that keeps every text ≥ 4.5:1 is 0.02–0.20
+  (muted lines sit at 4.7–5.0:1). A crossfade that keeps text readable is not possible this way → **the switch is
+  now instant** (as reduce-motion already was): worst text 4.74:1 (Dark Home "Checking me baaki") … 7.29:1 at every
+  sample. Frames: `look/v6/theme60-*.png`; `look/v6/strip-theme-switch-*.png` re-recorded.
+
+### 4. Deep links — see MAPPING.md "Deep links on a cold start". Not changed (security rule): a fresh load of
+`/report/<id>` → `/` Darshan → PIN → **Home**. `p59-nav-safety`: deep link now via in-app navigation + the not-listed
+id ("Yeh report abhi aapki list me nahi hai") → PASS (`NAV … deeplink ok; not-listed ok`).
+
+### 5. Lint debt
+
+Fixed (behaviour-neutral by construction):
+- `form.tsx` 112, 118 "value cannot be modified": `held.stale = true` → `markStale()` (the same assignment, in
+  `src/masters/held.ts`).
+- `index.tsx` 98 memo skipped: `held.stale` read+clear → `takeStale()` (same read, same clear), `held.row = open` →
+  `holdRow(open)`, and the focus callback lists its state setters (React keeps setters identical, so it is the same
+  callback).
+- Proof: `scripts/checking/masters60.mjs` 5 / 5 (change form opens with the row; refused save keeps the form; 409 →
+  line, Back → list read again 1 → 2; good save → toast + list read again 2 → 3; plain Back → not read again 3 → 3).
+  The suite's own masters checks are live-only (they need the website).
+Left:
+- `index.tsx` 79 (setState in effect): the busy flag is set in the same effect that sends the list request and owns its
+  `live` cleanup; moving it changes which frame shows the spinner and the race guard.
+- `EntrySheet.tsx` 46 (setState in effect): `open()` sets state only after its awaited request; any restructure moves
+  when the open request leaves.
+- Not app code: `scripts/cmd-guard/vendor/wildcard-match.js` (vendored), `scripts/p56/p56.mjs` (`Buffer` global).
+
+## Phase 41 brief: Play Console pack (offline, test-side and docs only), 2026-12-19
+
+No app behaviour changed (no file under src/ or app/ touched; `src/brand.active.ts` written back to धर्म after the
+ContractPe web export). Nothing built for release, uploaded or published.
+
+| # | Pocket | Result | Files |
+|---|---|---|---|
+| 1 | Demo company `fixture` | 21 recorded ST7301 Owner answers → `.snapshot/demo/owner/` (gitignored), 455 names via one mapping, test tags swapped, 0 phones found to scramble, figures identical | `scripts/store/demo-fixture.mjs`, `.snapshot/demo/mapping.json` |
+| 2 | Store screenshots 1080×1920 | 10 per brand (8 Light + Home / Register Dark) from production web exports through the offline answers; old test-company shots moved to `store/old/` | `scripts/store/shots.mjs`, `store/contractpe/`, `store/dharm/`, `store/old/` |
+| 3 | Feature graphic 1024×500 + icon 512 | silk ground, lens chips, wordmark, the brand's own Home shot; no deity | `scripts/store/graphics.mjs`, `store/*/feature-graphic.png`, `store/*/icon-512.png` |
+| 4 | Listing text | EN + Hinglish, Business, Data safety, content rating, privacy draft | `STORE.md` (old one → `store/old/STORE-phase39.md`), `PRIVACY.md` |
+| 5 | Owner checklist | Hinglish steps for धर्म internal testing | `PLAY-CHECKLIST.md` |
+| 6 | Leak check | 0 leaks in 20 shots, 0 deity images in the ContractPe set | `store/*/leak-check.json`, `STORE.md` "Leak check" |
+
+## Phase 61 — adapt to guide 5.5.1 (LIVE window, 2026-12-18)
+1. Guide ZIP fetched with the ST7301 Owner token → `.snapshot/guide/5.5.1/` (gitignored); `18-CHANGES-5.5.md §6` read. Snapshot refreshed (`scripts/verify/rec61.py`): version, catalog ×3 roles, 13 Full Reports, Category Kharch — all guide 5.5.1. `/home` is 404 live, and it was 404 in the older recordings too.
+2. W-44 Category Kharch rows: these open `/entry` (Daily Kharch, and a reversal → the original entry) or `wallet-ledger` filtered to the wallet and day. Rows that only have a website page, or point to a report the catalog does not list, stay non-tappable (Rows.tsx `drillable` + a catalog check). Live: WA2606 — EXP00039 opens the entry, REV00040 opens original EXP00039, a Wallet Spend line opens "Wallet ledger · WK Staff Wallet" for that day. p57 `pathOnly` now uses a labelled fixture: 4/4.
+3. W-47: the chips use the website names, and the roop shows the caption `<report> ka roop` (`dikhao-form-of`) from `form_of`. live61: 4/4.
+4. 13 Full Reports: the panels list exactly the catalog's filters, D-31 drops keys the target view does not have, and no stale chips show. live61 24/24 overall.
+5. `GUIDE = "5.5.1"`; Settings shows "Guide 5.5.1 · owner-app/v1".
+6. Harness R-1…R-10 as Owner: 18 ids (Category Kharch, the 13, and the 4 roop), **0 values differ**. The R-1 "FAIL" on the roop is the harness looking for them in stories, but by design you reach them through the chip. R-6 credit-analysis had one website 500 that was 200 on re-ask. R-8 document-aging timed out in the harness, but a probe downloads the xlsx fine (242 KB). R-9: Checker and Supervisor have none of the 18, all 403, and the UI shows "not in your access". Check everything ×1 (Owner): 147/147 done, 0 mismatches.
+7. Saved live checks: 7/7 pass. `p37-live-dikhao-carry-check` now reads the file buttons from the catalog's `files`. Offline suite 74/0, p57 29/29, units 138/138, TSC 0.
+8. Findings W-48…W-51 are in `/app/memory/product/pending.md`. W-51: the preview now answers **5.6.0**.
+Phones (07:35): ST7301 `[]`, WA2606 `[]`, TE3200 `[]`.
+
+### Phase 61b — Site-box correction (LIVE, 2026-12-18)
+- `/version` (Owner, Checker and Supervisor; 07:36 and 08:07) answers **5.6.0**. The guide ZIP was 503 at 07:36 and 200 at 07:54, as `dharm-app-guide-5.6.0`. It is saved in `.snapshot/guide/5.6.0/`, and the same ZIP is in `5.5.1b/`, because the server only serves the current guide. `GUIDE` stays 5.5.1.
+- The corrected §6 matches the website's message. The catalog snapshot is refreshed for all three roles. Compared with the Phase 61 catalog, the only changes are Site added back to 10 Full Reports, a new top-level `pinned` (5.6 §3) and `guide_version`.
+- live61b: 34/34. The panel equals the catalog for all 29 Full Reports. D-31: Site Performance (site + From/To) → Project Overview asks only `site`, and back again asks only `site`.
+- values61b: 7 + 5 reports × (one site, all sites) = **28,933 values, 0 differ**. bank-reconciliation hit one website 502 and was 200 on re-ask.
+- live61 expectations now use the website's corrected list (test-side): 24/24. Offline 74/0, p57 29/29, units 138/138, TSC 0. Phones `[]` ×3 at 08:07.
+
+## Phase 62 — guide 5.6.0 (LIVE, 2026-12-18)
+1. `GUIDE = "5.6.0"`. Settings shows "Guide 5.6.0 · owner-app/v1" and no newer-guide dot (live and offline).
+2. Multi-site: `query()` keeps the comma plain, so the panel's Site picker sends `site=a,b`.
+   - Live, Site Performance with S1 Site + Lock Test Site: total sites 2; chip "Sites: S1 Site, Lock Test Site"; values = the website's (54/0).
+   - D-31 carries `site=a,b` to Project Overview (20/0).
+   - A one-site link asks `site=a` as before (33/0). The drill-down from Current Status with one site is unchanged (167 + 167 / 0).
+3. Reverse line (WA2606 REV00040) opens its own entry, `/entries/expenses/6c7d…`. The "Asli entry" pill (`entry-original`) opens EXP00039 through the same entry route, and has no pill itself. Back returns to the reverse. Live 4/4.
+4. Pins (`src/pins.ts`, `src/home/Pinned.tsx`, `src/report/PinToggle.tsx`):
+   - "Pinned" is the first section on Home, with up to `most` reports; no pins → no section.
+   - The title-bar toggle (`report-pin`, labelled "Pin to Home" / "Unpin from Home", aria-pressed) changes only after the website answers `PUT /pins` with the whole list. Proved with the answer held back 2.5 s.
+   - Website refusals show the website's own line.
+   - Live: ST7301 Owner (pin, Home first, 8-limit line, unpin), ST7301 Checker and TE3200 Owner (pin + unpin). All restored to `[]`.
+5. Snapshot refreshed under 5.6.0 (`scripts/verify/rec62.py`): version / catalog / pins ×3 roles, the multi-site and one-site answers, and the recorded WA2606 reverse/original (`scripts/p62/recorded-wa2606.json`). Offline `scripts/p62/p62.mjs`: 28/28.
+6. Units `tests/unit/p62.test.ts` (pins state, the `site=a,b` ask, the pill rule): 145/145 total.
+7. Saved live checks: 10/10. `p4-party-dues-reset-concurrent-choices` failed once (the suppliers picker was slow) and passed on rerun. `p38-live-version530-visual-supervisor` now expects no dot.
+- Live values: 548 compared, 0 differ. Phones `[]` ×3 and pins `[]` ×3 at 08:43.
+
+### F-62-1 — pin / unpin keeps pins made elsewhere (offline, 2026-12-18)
+- The guide (19-CHANGES-5.6.md §3) has no add-one or remove-one call, only `GET /pins` and the whole-list `PUT /pins`. So `setPin` now reads `GET /pins` fresh, adds or removes only this report id, and then PUTs. If the read fails, its line shows and nothing is sent. The new state still shows only after the website's PUT answer.
+- Units: 148/148, including "another phone pinned x in between → kept", "unpin removes only this id", and "read fails → line, no PUT". Offline p62: 31/31, including the new `freshPins` fixture check. TSC 0. Offline suite: 74 pass / 0 fail; live-only 43, needs-website 7, 124 in all.
+- Runner: the checker's new `p62-live-ck-reverse-asli-wa2606` needs WA2606's live answers, so it is now marked live-only. The same flow runs offline in `scripts/p62` on the recorded WA2606 entries.

@@ -1,9 +1,9 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from "react-native-reanimated";
 
-import { radius, useTheme } from "@/src/theme";
+import { motion, radius, useTheme } from "@/src/theme";
 
 const H = 14;
 
@@ -16,9 +16,13 @@ export function LiquidProgress({ done, testID, part }: { done: boolean; testID: 
   const wave = useSharedValue(0);
   const counted = typeof part === "number" && Number.isFinite(part);
   useEffect(() => {
-    if (counted && !done) fill.set(withTiming(Math.max(0.08, Math.min(1, part as number)), { duration: 600, easing: Easing.out(Easing.cubic) }));
-    else fill.set(withTiming(done ? 1 : 0.9, { duration: done ? 300 : 24000, easing: Easing.out(Easing.cubic) }));
-  }, [done, fill, counted, part]);
+    // Phase 59 pocket 12: a counted job's fill glides to each new count on spring B (liquid, no stop-start between
+    // the 3 s polls); reduce-motion: the fill is set at once. The count words beside it are never animated (D-67).
+    const to = counted && !done ? Math.max(0.08, Math.min(1, part as number)) : done ? 1 : 0.9;
+    if (still) fill.set(to);
+    else if (counted && !done) fill.set(withSpring(to, motion.sheet));
+    else fill.set(withTiming(to, { duration: done ? 300 : 24000, easing: Easing.out(Easing.cubic) }));
+  }, [done, fill, counted, part, still]);
   useEffect(() => {
     if (!still) wave.set(withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [still, wave]);

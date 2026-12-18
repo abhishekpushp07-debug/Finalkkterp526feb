@@ -1,0 +1,11 @@
+# Phase 58 — elegance pass (look only) + pocket 7b
+- Spec: /app/memory/product/phase58/requirement.md (D-55…D-62, pockets 1–25) + 7b (iteration_17: Audit Trail footer files unreachable).
+- Tokens: Txt VARIANTS = D-55 scale (+ `caps`); theme `space.xlg/section`, `gutter` (16 / 20 ≥ 390), colors `zebra`, `frost`, `inactive`.
+- New: src/ui/{SectionLabel,HScroll,Illustration}.tsx, src/report/{FilesPill.tsx,fileAsk.ts}; BRAND.art (lotus | shapes).
+- icons.ts now wraps every lucide icon file with strokeWidth 1.75 (thin()); LucideProvider deep import is not exported (TS2307), so not used.
+- Report: `About` (tagline folds to 2 lines only when measured taller; "aur"), `Stuck` (pinned frosted table name via onViewableItemsChanged; pointerEvents none, testID report-sticky-head), total hairline, skeleton shapes.
+- 7b: Files pill in Frame `right` of report/[id].tsx; sheet FileButtons testIDs files-sheet-excel/pdf; same fileAsk + runFile store as footer.
+- Test-side: scripts/look/v5.mjs (16 + 2 screens), scripts/look/files7b.mjs (12/12), scripts/a11y/contrast.mjs (on-screen clamp, glyph exclusion, min, +6 screens), scripts/a11y/audit.mjs (clamp-aware overlap, +4 screens), tests/unit/p58.test.ts.
+- Rig note: report → report pushState keeps the same route instance (stale title); go via /home first.
+- Known by design at 200 %: rows under the floating "Naya jodo" FAB, grid under the bottom-bar badge.
+- Live tidy-up: WA2606 / TE3200 GET /api/owner-app-links → phones [] (read only).

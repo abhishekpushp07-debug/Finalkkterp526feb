@@ -1,0 +1,29 @@
+{
+ "ST7301/owner": {
+  "status": "200",
+  "body": {
+   "pipeline": "owner-app/v1",
+   "guide_version": "5.6.0",
+   "most": 8,
+   "reports": []
+  }
+ },
+ "ST7301/checker": {
+  "status": "200",
+  "body": {
+   "pipeline": "owner-app/v1",
+   "guide_version": "5.6.0",
+   "most": 8,
+   "reports": []
+  }
+ },
+ "TE3200/owner": {
+  "status": "200",
+  "body": {
+   "pipeline": "owner-app/v1",
+   "guide_version": "5.6.0",
+   "most": 8,
+   "reports": []
+  }
+ }
+}

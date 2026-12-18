@@ -138,3 +138,31 @@ Live ST7301 Owner, default period 01 Apr–16 Dec 2026. The website now answers 
 ## W-47 (Phase 57, 2026-12-17, live, guide 5.5.0): four new दिखाओ roop have the same name as their report
 - Stock Movement → `full.inventory.movement-summary` "Stock Movement"; Consumption Analysis → `full.inventory.consumption-analysis` "Consumption Analysis"; Dead Stock → `full.inventory.dead-stock` "Dead Stock"; Audit Trail → `full.operations.audit-trail` "Audit Trail".
 - The दिखाओ row then shows two equal chips (screenshot `reports-check/inventory.dead-stock.png`). The app takes names from the website only. Please give the roop its own name (for example "Dead Stock (Full)" / "Audit Trail · Full Reports").
+
+## W-48 (Phase 61, 2026-12-18, live, guide 5.5.1): what matched in 5.5.1 (W-44 and W-47 fixed)
+- `GET /version` → `guide_version: "5.5.1"` for Owner, Checker and Site Supervisor. Catalog: same 125 entries; only changes = the 4 roop names (W-47 fixed), `form_of` on all 42 roop, and the 13 Full Reports' filters exactly as 18-CHANGES-5.5 §6.4 (8 lose boxes, 5 were already right). No report added or removed.
+- Category Kharch (W-44 fixed): ST7301 has only Wallet Spend lines (66, all `report: wallet-ledger` + `wallet`, `date_from` = `date_to` = the line's day); WA2606 (Apr 2020 → today) has 42 Daily Kharch lines with `entry: {module: "expenses", id}` + `/entries/expenses/{id}` and 77 Wallet Spend lines. No website-page-only `_open` left. A reversal line (REV00040) opens the original entry (EXP00039), as the website.
+- Check everything (ST7301 Owner): 147 / 147 in 32 s, `ok: true`; the lines with `ok: false` are all `nothing_to_compare` (no data), every check line inside them `ok`.
+
+## W-49 (Phase 61, 2026-12-18, live, guide 5.5.1, small): a day's wallet ledger does not say which day
+- `GET /reports/wallet-ledger?wallet=…&date_from=2026-12-08&date_to=2026-12-08` (the open of a Category Kharch Wallet Spend line) answers only that day's rows (30, all 2026-12-08) but `applied.period` is `null` and `applied.filters` lists only Wallet. The phone therefore shows "Wallet ledger · WK Staff Wallet" with no date line, and the person cannot see that this is one day, not the whole ledger. Please echo the range in `applied.period` (like other dated reports: `{"kind": "range", "from", "to", "text"}`), or add the dates to `applied.filters`.
+
+
+## W-50 (Phase 61, 2026-12-18, live, guide 5.5.1, small): a reversal line's open carries the reversal's title
+- WA2606 Category Kharch, Har entry: `REV00040/2026-27` (−₹7) has `_open: {entry: {module: "expenses", id: a67e23f3…}, path: "/entries/expenses/a67e23f3…", title: "REV00040/2026-27"}`. That entry is the original, **EXP00039/2026-27** (its facts say "Entry no EXP00039/2026-27"; it carries the `reversal_date` edit). The phone shows the title it is given, so the screen reads "REV00040/2026-27" above an entry whose number is EXP00039. Opening the original is right (as the website); please send the original's number as `title` (or "EXP00039/2026-27 · REV00040") so the two match. Screenshot `reports-check/p61-kharch-reversal.png`.
+
+## W-51 (Phase 61, 2026-12-18) — the preview moved to guide 5.6.0 during the live window
+- Asleep ~06:05–06:15 UTC, then (seen 07:35) `/version`, `/owner-app-links` answer `guide_version: "5.6.0"`. The app is on 5.5.1 (Phase 61), so Settings shows the "newer guide" line by design. Harness/live-check results after 06:15 may have been on 5.6.0; nothing differed. Needs: the 5.6.0 guide ZIP and a Phase 62 to adapt.
+- Seen transiently in the same window: one 500 on `/reports/full.parties.credit-analysis?table=parties&offset=500` (200 on re-ask) and one 404 on `/check/full.parties.credit-analysis` (200 on re-ask).
+
+## W-52 (Phase 61b, 2026-12-18): the website says "Version 5.5.1 hi rakha hai", but the live preview answers 5.6.0
+- `/version` at 07:36 and 08:07 UTC, for Owner, Checker and Supervisor: `guide_version: "5.6.0"`. The guide ZIP was 503 at 07:36 ("missing guide-5/DHARM-GUIDE-5.6.pdf") and 200 at 07:54, as `dharm-app-guide-5.6.0`. That ZIP's `18-CHANGES-5.5.md §6` carries the corrected Site/From/Period text, and the live catalog matches it (22 Full Reports have all four boxes; payment-history also has Party; 7 have Site + To; Project Overview has only Site).
+- The 5.6.0 app checklist (`19-CHANGES-5.6.md §5`) is waiting for the owner's decision. The app constant stays 5.5.1.
+- Transient: one 502 on `/reports/full.financial.bank-reconciliation` (both with and without Site); 200 when asked again.
+
+## W-53 (Phase 62, 2026-12-18, guide 5.6.0) — notes from building the 5.6 app items (live)
+- Pins refusals: the website answers **400** for both the 8-limit ("Zyada se zyada 8 reports pin ho sakti hain.") and a report the person may not pin ("Yeh report pin nahi ho sakti (phone par nahi hai ya aapka haq nahi): <id>"). No 403 came back. The app shows whichever line the website sends (400 or 403).
+- `GET /pins` and the `PUT /pins` answer are the bare `{most, reports}`; `catalog.pinned` has the same shape. Fine, as the guide says.
+- Multi-site: `?site=a,b` and `?site=a%2Cb` get the same answer (Site Performance: total sites 2, text "S1 Site, Lock Test Site"). The app sends the plain comma.
+- Full Reports have no row opens with one site, so the one-site drill-down was checked on Current Status (`sites`). Unchanged.
+- Not tested: a site the person has no right to (the guide says 403). The Supervisor has no Full Reports, and the Owner has every site.

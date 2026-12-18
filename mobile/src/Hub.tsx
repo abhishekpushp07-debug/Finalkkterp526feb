@@ -7,7 +7,7 @@ import { keepFilters, recallFilters } from "@/src/filters/model";
 import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
 import { useShell } from "@/src/shell";
-import { space } from "@/src/theme";
+import { space, gutter } from "@/src/theme";
 import { BAR_HEIGHT } from "@/src/ui/BottomBar";
 import { LiquidTabs } from "@/src/ui/Bubble";
 import { Frame, useHeadHeight } from "@/src/ui/Frame";
@@ -66,5 +66,5 @@ export function Hub({ title, testID, tabs }: Props) {
 const EMPTY: Params = {};
 
 const s = StyleSheet.create({
-  pad: { paddingHorizontal: space.lg },
+  pad: { paddingHorizontal: gutter },
 });

@@ -225,8 +225,10 @@ function Maker({ book, options, filters }: { book: string; options: UniversalOpt
       {line ? <Problem testID="book-prepare-error" line={line} onAgain={go} /> : null}
       <Press testID="book-prepare" squish onPress={busy || custom || sections.length === 0 ? undefined : () => void go()} style={[s.prepare, { backgroundColor: colors.border, borderColor: colors.rim }]}>
         {custom || sections.length === 0 ? null : <LiquidFill round={27} />}
-        {busy ? <ActivityIndicator color={colors.ink} /> : <BookOpen size={18} color={colors.ink} />}
-        <Txt v="card" color={colors.ink}>
+        {/* Phase 58 pocket 21: without the fill (not ready yet) the ink is the screen's own text colour (Dark ink on the
+            dark ground measured 1.34:1) */}
+        {busy ? <ActivityIndicator color={colors.ink} /> : <BookOpen size={18} color={custom || sections.length === 0 ? colors.onSurfaceSecondary : colors.ink} />}
+        <Txt v="card" color={custom || sections.length === 0 ? colors.onSurfaceSecondary : colors.ink}>
           Prepare book
         </Txt>
       </Press>
@@ -245,7 +247,7 @@ function ChapterChip({ chapter, on, onPress }: { chapter: Chapter; on: boolean; 
       onPress={onPress}
       style={[s.chip, on ? { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 14px ${colors.bubbleGlow}` } : { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}
     >
-      {on ? <Check size={13} color={colors.teal} strokeWidth={3} /> : null}
+      {on ? <Check size={13} color={colors.teal} /> : null}
       <Txt v="label" color={on ? colors.onSurface : colors.onSurfaceTertiary}>
         {chapter.title}
       </Txt>
