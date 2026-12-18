@@ -12,7 +12,7 @@ Category Kharch ki reverse line apni hi entry khole, aur har vyakti apni pasand 
 - Haq: jo site is vyakti ke haq me nahi, woh maangne par `403` (website ka hi guard). App site list sirf `GET /lists/sites` se banaye.
 - Website ka Full Reports page bhi ab kai site chunta hai; Excel / PDF / Check everything wahi sites lete hain. Do site ka jod = dono site alag-alag ka jod
   (rakam, ginti); "kitne alag log / module / checker" jaise ginti jodte nahi (ek hi aadmi do site par ho sakta hai) — yeh sahi hai.
-- From / Period ka niyam 5.5.1 jaisa (`18-CHANGES-5.5.md` §6): jin 7 reports me website use nahi padhti wahan nahi aate. Website par bhi ab wahi boxes dikhte hain.
+- From / Period ka niyam 5.5.1 jaisa (`18-CHANGES-5.5.md` §6): jin 7 reports me website use nahi padhti wahan nahi aate. Website par bhi ab wahi boxes dikhte hain. Review ke baad: **Inactive Parties** aur **Data Quality** "As on" reports hain (sirf To) — `date_from` ab nahi aata (website use padhti nahi thi).
 
 ## 2. Reverse entry khulna (Category Kharch)
 

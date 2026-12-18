@@ -196,3 +196,4 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 
 ## 5.5.0 (2026-12): phone has 105 main reports (75 + Aur kaam ki reports 30), guide DHARM-GUIDE-5.5. Details + open points: CHANGELOG.md last section.
 ## 5.5.1 (2026-12-18): W-44 Category Kharch links, W-47 form names, form_of, honest Full Reports boxes, wallet rule in Category Kharch. Details: CHANGELOG.md last section.
+## 5.6.0 (2026-12-18): Kai Site Filter (website + phone, 59 Full Reports), reverse entry opens itself (`original`), Report Pin (`/pins`, 8 per person), Checking 603/604/606/607, closure / job-reach / index safety. Details: CHANGELOG.md last section.

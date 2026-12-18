@@ -799,7 +799,8 @@
    "id": 45,
    "name": "Inactive Parties",
    "endpoint": "/parties/inactive-parties",
-   "description": "No entry for 1800+ days or never used, with money still open",
+   "description": "No entry for 1800+ days or never used, with money still open (on the To date)",
+   "as_of": true,
    "takes": [
     "from_date",
     "site_id",
@@ -917,7 +918,8 @@
    "id": 54,
    "name": "Data Quality",
    "endpoint": "/operations/data-quality",
-   "description": "Missing or wrong details in parties, items and entries",
+   "description": "Missing or wrong details in parties, items and entries (on the To date)",
+   "as_of": true,
    "takes": [
     "from_date",
     "site_id",

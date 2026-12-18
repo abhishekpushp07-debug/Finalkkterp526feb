@@ -85,6 +85,7 @@ export const ReportFilterPanel = ({
   dateTo = '',
   onDateFromChange,
   onDateToChange,
+  onPreset,
   // Extra
   extraFilters,
   // Actions
@@ -101,9 +102,8 @@ export const ReportFilterPanel = ({
 
   const handlePreset = useCallback((preset) => {
     const { from, to } = preset.get();
-    if (onDateFromChange) onDateFromChange(from);
-    if (onDateToChange)   onDateToChange(to);
-  }, [onDateFromChange, onDateToChange]);
+    onDateFromChange?.(from); onDateToChange?.(to); onPreset?.(preset.label);   // R-BUG-625: a page may read a preset its own way
+  }, [onDateFromChange, onDateToChange, onPreset]);
 
   return (
     <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139"

@@ -1644,3 +1644,14 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
   7 phone reports that lost them (approval-workflow, document-aging, overview (+To), material-vs-budget, credit-analysis, progress-tracking, daily-progress). R-BUG-611 was a
   wrong finding (static reading); 5.5.0's late fix had removed Site from 5 new reports — undone. Multi-site already works at the reading layer (site_ids=a,b; site-performance
   total_sites 1+1=2) -> Kai Site Filter phase is mostly website picker + phone box + per-report proof.
+
+## 5.6.0 — 2026-12-18 (Preview) — plan /app/plan/plan-5.6.md
+- Phase 1: company_close_day.py (set_day held / clear_day / save_stopped, R-BUG-595/605), account_staff.finish logs unless already in history (592), owner_app/job_watch.py (reach read every 2 s while a job runs, 594/602; Reader.get(fresh=True)), index wallet_leg_of_spend (619).
+- Phase 2: website ReportsCenterPage many sites (site_id for one, site_ids for many), boxes from catalog `takes` (report_boxes.with_takes), All Time preset = from 2000-01-01 (R-BUG-625, ReportFilterPanel onPreset); phone full.* `site` multi; labels via report_boxes.asked_sites; Inactive Parties + Data Quality are as_of (R-BUG-622).
+- Phase 3: Category Kharch reversal row opens its own entry; phone entry `original` link.
+- Phase 4: Checking Clear resets module (606), tabs show 0 (607), formatDate local day (604), EntryDate older day held read-only + "Apni tareekh" chip (603).
+- Phase 5: owner_app/pins.py + routers/owner_app_pins.py (GET/PUT /api/owner-app/v1/pins, catalog.pinned), owner_app_pins collection.
+- R-BUG-628: Category Kharch Wallet Spend for a use-only (no balance) wallet = own spends only, like the wallet ledger.
+- Guide 5.6.0: 19-CHANGES-5.6.md, DHARM-GUIDE-5.6.pdf (254 pages); 5.5 book moved to docs/owner-app-archive. check_g5_guide BAD 0.
+- Verified: all 59 phone Full Reports with 2 sites open + Report check (ST7301 Owner, FU1750 site viewer) bad 0; catalog/home/more/naye same for 9 people apart from the Site box; scratch suites pass (run each file alone).
+- Testing iteration_38: fixed 622, 625, 628 (+ docs). Open: 624 Project Overview with one site of a multi-site project, 602/594 a grant given and taken back inside 2 s, 620 pins over 8 with hidden ones, 626 duplicate approval log on simultaneous approve, 629 stock From (real data shows From does change those reports), 627 phone pin UI = App Agent.

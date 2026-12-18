@@ -50,6 +50,7 @@ const api = axios.create({ baseURL: API });
 const needsParty = report => Boolean(report?.requires_party || report?.endpoint?.includes('{party_id}'));
 // 5.6 Kai Site Filter: one site = site_id as before, many = site_ids (the report guard reads both); a box is shown and sent only where the report reads it (R-BUG-469: "as on" = To only)
 const boxes = report => ({ period: report?.takes?.includes('period'), from: report?.takes?.includes('from_date') && !report.as_of, to: report?.takes?.includes('to_date') });
+const ALL_TIME_FROM = '2000-01-01';   // R-BUG-625: All Time = every day from the first (the server's own start when only To is typed)
 const filterParams = (report, f) => {
   const box = boxes(report), dated = f.from_date || f.to_date, ids = f.site_ids;
   return { period: box.period && !dated ? f.period : undefined, ...(ids.length === 1 ? { site_id: ids[0] } : { site_ids: ids.join(',') || undefined }), from_date: (box.from && f.from_date) || undefined, to_date: (box.to && f.to_date) || undefined };
@@ -318,8 +319,8 @@ const ReportsCenterPage = () => {
           selectedParty={partyId} onPartyChange={setPartyId} partyLabel="Party / Supplier"
           showDate={boxes(activeReport).to} asOf={!boxes(activeReport).from}
           dateFrom={filters.from_date} dateTo={filters.to_date}
-          onDateFromChange={v => setFilters(f => ({ ...f, from_date: v }))}
-          onDateToChange={v => setFilters(f => ({ ...f, to_date: v }))}
+          onDateFromChange={v => setFilters(f => ({ ...f, from_date: v }))} onDateToChange={v => setFilters(f => ({ ...f, to_date: v }))}
+          onPreset={label => label === 'All Time' && setFilters(f => ({ ...f, from_date: ALL_TIME_FROM, to_date: '' }))}
           onApply={() => loadReport(activeReport)}
           palette={PALETTE[0]}
           testId="reports-center-filter-panel"

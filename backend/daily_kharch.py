@@ -242,11 +242,11 @@ async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, cat
     validate_period(date_from, date_to)
     cid = user["company_id"]
     scope = site_scope(user, ",".join(site_ids) if site_ids else None)
-    when = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}
-    by_wallet = {"wallet_id": {"$in": wallet_ids}} if wallet_ids else {}
+    when, by_wallet = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}, {"wallet_id": {"$in": wallet_ids}} if wallet_ids else {}
     limit = await report_scope(user)   # R-BUG-614: Wallet Spend only from the person's ticked wallets (never Factory Cash), like Roznamcha Reports
     mine = None if limit is None else [w["id"] async for w in db.roznamcha_wallets.find({"company_id": cid, "id": {"$in": sorted(limit["use"])}, "is_factory_cash": {"$ne": True}}, {"_id": 0, "id": 1})]
-    spend_wallets = by_wallet if mine is None else {"wallet_id": {"$in": [w for w in wallet_ids if w in mine] if wallet_ids else mine}}
+    shown = [w for w in (wallet_ids or mine or []) if mine is None or w in mine]   # R-BUG-628: a wallet given for use only (no balance) = own spends, like its ledger
+    spend_wallets = by_wallet if mine is None else {"$or": [{"wallet_id": {"$in": [w for w in shown if w in limit["balance"]]}}, {"wallet_id": {"$in": [w for w in shown if w not in limit["balance"]]}, "created_by": user["id"]}]}
     cats = {c["id"]: c for c in await list_categories(cid, include_inactive=True)}
     by_name = {name_key(c["name"]): c for c in cats.values()}
     rows = []
