@@ -50,7 +50,7 @@ def open_link(report, title="", **params):
 
 
 def period_words(start, end):
-    return {"kind": "range", "from": start, "to": end, "text": f"{day_text(start)} to {day_text(end)}"}
+    return {"kind": "range", "from": start, "to": end, "text": f"{day_text(start)} ({date.fromisoformat(start):%A})" if start == end else f"{day_text(start)} to {day_text(end)}"}   # W-48: one day = its date and day name
 
 
 def as_of_words(day, text=None):

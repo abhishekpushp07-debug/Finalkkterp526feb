@@ -42,3 +42,9 @@ Category Kharch ki reverse line apni hi entry khole, aur har vyakti apni pasand 
 2. Reverse entry page par "Asli entry" (`original.path`).
 3. Home upar Pinned + pin / unpin (`GET/PUT /pins`), 8 ki seema ka message website ka `400` text.
 4. `GET /version` → `5.6.0`.
+
+## 6. W-48 (App Agent ke baad)
+
+- `wallet-ledger` ab chune hue din `applied.period` me bhejta hai (pehle `null` tha). Ek din: `{"kind": "range", "from": "2026-11-29", "to": "2026-11-29", "text": "29 Nov 2026 (Sunday)"}`.
+  Sirf To = `as_of` ("From the beginning to ..."); koi tareekh nahi = `null` (poora ledger, website jaisa).
+- Har report me jahan From = To, `applied.period.text` ab "29 Nov 2026 (Sunday)" (pehle "29 Nov 2026 to 29 Nov 2026"). `from` / `to` wahi.

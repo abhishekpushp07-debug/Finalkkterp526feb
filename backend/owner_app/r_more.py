@@ -184,7 +184,7 @@ async def wallet_ledger(ask):
     number = max(0, int(ask.chosen.get("offset") or 0)) // limit + 1
     data = await ask.reader.get(f"/api/roznamcha/ledger/{ask['wallet']}", {"page": number, "limit": limit, "date_from": ask["date_from"], "date_to": ask["date_to"],
                                                                            "newest_first": "true" if ask["newest"] else None})
-    s, hidden = data["summary"], data.get("balance_hidden")
+    s, hidden, ask.period = data["summary"], data.get("balance_hidden"), kit.period_words(ask["date_from"], ask["date_to"] or kit.today().isoformat()) if ask["date_from"] else kit.as_of_words(ask["date_to"]) if ask["date_to"] else None   # W-48: the day(s) on top
     rows = [{"date": e.get("entry_date"), "entry_no": e.get("entry_no"), "what": kit.human(e.get("sub_type") or e.get("entry_type")),
              "name": e.get("payee"), "narration": e.get("remarks") or e.get("narration"),   # guide 5.3: the app writes the name over the narration
              "credit": e["amount"] if e.get("entry_type") == "CREDIT" and not e.get("source_rejected") else None, "debit": e["amount"] if e.get("entry_type") == "DEBIT" and not e.get("source_rejected") else None,
