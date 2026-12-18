@@ -26,7 +26,7 @@ async def stored(user: dict) -> list[str]:
 
 async def pinned(user: dict) -> dict:
     """The catalog's `pinned`: the person's pins as report rows (the same rows as the catalog), and the most allowed."""
-    shown = mine_now(user, await stored(user))
+    shown = mine_now(user, await stored(user))[:MOST]   # R-BUG-620: a hidden pin that comes back never makes it more than MOST
     return {"most": MOST, "reports": [registry.public(registry.REPORTS[r], user) for r in shown]}
 
 

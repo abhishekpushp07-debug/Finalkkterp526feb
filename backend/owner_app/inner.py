@@ -36,7 +36,7 @@ def fail(response, keep=()):
         raise HTTPException(403, f"This report is not in your access: {why}")
     if status == 423:
         raise HTTPException(423, BUSY, headers={"Retry-After": "2"})
-    raise HTTPException(400 if status in (400, 404, 409, 422) else 502, f"{UNREAD}: {why}")
+    raise HTTPException(400 if status in (400, 404, 409, 422) else 502, f"{UNREAD}: {why}" + ("" if status < 500 else ". Thodi der baad dobara kholiye."))
 
 
 class Reader:
@@ -50,7 +50,7 @@ class Reader:
             for wait in (*WAITS, None):
                 data = {"content": bytes(body), "headers": {"Content-Type": "application/octet-stream"}} if isinstance(body, (bytes, bytearray)) else {"json": body}
                 response = await client.request(method, path, params=params, **data)
-                if response.status_code != 423 or wait is None:
+                if wait is None or not (response.status_code == 423 or (method == "GET" and response.status_code >= 500 and wait == WAITS[0])):   # R-BUG-635: a read that broke once is asked again once
                     return response
                 await asyncio.sleep(wait)
 

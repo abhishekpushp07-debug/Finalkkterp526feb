@@ -64,4 +64,6 @@ Category Kharch ki reverse line apni hi entry khole, aur har vyakti apni pasand 
   - Test ki safai: har test vyakti ke liye ek baar `POST /api/owner-app/v1/sign-out`. Iske baad uska purana token `401`.
 - **602 (purana):** Check everything / file ke chalte waqt haq har 2 second par dobara padha jaata hai, aakhir me bhi; dikhate waqt aaj ka haq dekha jaata hai (kam hua to `403`).
   Bacha hai sirf itna: koi haq 2 second ke andar diya aur wapas liya jaye. Yeh bahut kam hota hai; band karne ke liye website ke sign-in ko har padhai par badalna padega, isliye abhi nahi.
-
+- **Review ke baad (18 Dec):** Category Kharch me `categories` ki choices ab bharti hain (pehle khaali list aati thi; id = website ki category key); website ki
+  koi padhai ek baar 500 de to phone ek baar khud dobara maangta hai, phir bhi na bane to `502` ke text me "Thodi der baad dobara kholiye"; Pinned kabhi 8 se zyada nahi dikhte
+  (wapas aaye chhupe pin bhi 8 ke andar).

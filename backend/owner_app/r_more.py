@@ -99,7 +99,7 @@ async def category_kharch(ask):
     date_from, date_to = kharch_dates(ask)
     data = await ask.reader.get("/api/daily-kharch/report", {"date_from": date_from, "date_to": date_to, "site_ids": ids(ask["sites"]),
                                                              "wallet_ids": ids(ask["wallets"]), "category_ids": ids(ask["categories"])})
-    ask.offer("categories", [{"id": o["id"], "name": o["name"]} for o in data.get("category_options") or [] if o.get("id")])
+    ask.offer("categories", [{"id": o["key"], "name": o["name"]} for o in data.get("category_options") or [] if o.get("key")])   # R-BUG-634: the website's own key
     await say_lists(ask, ["sites", "wallets", "categories"])
     t, pay = data["totals"], data.get("payments") or {"rows": [], "entries": 0, "total": 0}
     entries = [kharch_line(cat["category"], r) for cat in data["categories"] for r in cat.get("rows") or []]
