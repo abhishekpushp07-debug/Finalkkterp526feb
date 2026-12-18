@@ -151,7 +151,7 @@ payment tab | outstanding.receivables | view of outstanding.payables
 | Phase 60 theme switch | Light ↔ Dark switches in one frame (the Phase 59 crossfade pane pulled muted lines under 4.5:1 for its first ~100 ms) | `app/_layout.tsx` |
 | Phase 60 keypad glass | PIN / link-code keys: dark glass (navy 46 %), the press ripple rests spent (it left a 45 % white disc behind every digit) | `src/Keypad.tsx` |
 
-### Deep links on a cold start (Phase 60 pocket 4, documented, not changed)
+### Deep links on a cold start (Phase 60 pocket 4; changed in F-62-2: a `/report/<id>` link now opens after the PIN, see PROGRESS.md)
 
 The device token lives in memory only (security rule), so a fresh page load / cold start has no session:
 

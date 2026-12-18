@@ -25,6 +25,7 @@ const W = "calls the website itself (request fixture: link codes, unlink, row st
 const P24 = "Phase 24 sync journey: opens the website itself and writes test data (live window only)";
 const LIVE_ONLY = {
   "p37-live-cleanup-links": "calls the website itself (GET /api/owner-app-links + unlink) to clean up phones",
+  "p62-live-wallet-day-label-wa2606": "signs in to WA2606 and reads its live Category Kharch → wallet ledger of one day; the snapshot is ST7301's",
   "p62-live-ck-reverse-asli-wa2606": "signs in to WA2606 and reads its live Category Kharch (REV00040); the snapshot is ST7301's (the same flow runs offline in scripts/p62 on the recorded WA2606 entries)",
   "p37-live-dikhao-carry-check": "calls the website itself (request fixture) to compare a view's answer",
   "p37-live-settings-guide-version": "reads the website's own /version (request fixture) to compare with Settings",

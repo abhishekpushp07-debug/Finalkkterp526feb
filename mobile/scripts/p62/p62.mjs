@@ -4,7 +4,7 @@
 // entries (recorded-wa2606.json). Shots go to look/p62/{light,dark}/<name>.png.
 // usage: node scripts/p62/p62.mjs [only-substring] → /tmp/p62/offline.json
 import fs from "node:fs";
-import { expect, fromSnapshot, open, V } from "../checking/rig55.mjs";
+import { expect, fromSnapshot, open, URL0, V } from "../checking/rig55.mjs";
 
 const ONLY = process.argv[2] ?? "";
 const R = [];
@@ -134,6 +134,47 @@ const CASES = {
     await expect(V(page, "toast-line")).toBeVisible({ timeout: 8000 });
     note("freshPins: GET fails → its line, no PUT", (await txt(page, "toast-line")) === "Pins abhi nahi padh paaye" && puts.length === 1 && (await pressed(page)) === "false", `${await txt(page, "toast-line")}; PUTs ${puts.length}`);
   },
+  async deepLink(page) {
+    // F-62-2: a cold load of /report/<id> (the session is memory-only) → Darshan → PIN → that report, Back → Home
+    const cold = async (path) => {
+      await page.goto(URL0 + path, { waitUntil: "domcontentloaded", timeout: 90000 });
+      await expect(page.getByTestId("darshan-photo-01")).toBeVisible({ timeout: 60000 });
+      await page.mouse.move(195, 420);
+      await page.mouse.down();
+      await page.waitForTimeout(2300);
+      await page.mouse.up();
+      for (const d of "4643") await page.getByTestId("keypad-key-" + d).click();
+      await expect(V(page, "report")).toBeVisible({ timeout: 40000 });
+      await page.waitForTimeout(1500);
+    };
+    await cold(`/report/${OV}`);
+    note("deepLink: after the PIN the linked report opens", page.url().includes(`/report/${OV}`) && (await txt(page, "report-title")) === "Project Overview", `${page.url()} · ${await txt(page, "report-title")}`);
+    await V(page, "back-button").click();
+    await expect(V(page, "home")).toBeVisible({ timeout: 15000 });
+    note("deepLink: Back returns Home", true);
+    await cold("/report/no.such-report");
+    note("deepLink: an id the catalog does not list → the clean line", (await V(page, "report-not-listed").count()) === 1, await txt(page, "report-not-listed"));
+  },
+  async searchAll(page) {
+    // F-62-2: All Reports search finds every catalog report by its website name (Full Reports' views too). A Home line
+    // keeps its own wording ("3. Universal Report"), and the search reads the catalog name behind it.
+    await nav(page, "/all-reports");
+    await expect(V(page, "all-reports-search")).toBeVisible({ timeout: 15000 });
+    const views = cat.groups.flatMap((g) => g.reports.filter((r) => r.available && !r.level_of).flatMap((r) => [r, ...(r.dikhao ?? []).filter((v) => v.available !== false)]));
+    const miss = [];
+    for (const r of views) {
+      await V(page, "all-reports-search").fill(r.name);
+      await page.waitForTimeout(250);
+      const hit = await page.$$eval('[data-testid^="all-reports-line-"]', (els, [id, n]) => els.some((e) => e.checkVisibility() && (e.innerText.includes(n) || e.dataset.testid.endsWith(id) || e.dataset.testid.includes("-home-"))), [r.id, r.name]);
+      if (!hit) miss.push(r.id);
+    }
+    note("searchAll: every openable catalog report is found by its name", miss.length === 0, `${views.length} names; missed ${miss.join(",")}`);
+    await V(page, "all-reports-search").fill("Project Overview");
+    await page.waitForTimeout(400);
+    await page.locator('[data-testid^="all-reports-line-"]:visible', { hasText: "Project Overview" }).first().click();
+    await expect(V(page, "report")).toBeVisible({ timeout: 15000 });
+    note("searchAll: 'Project Overview' opens it", page.url().includes(`/report/${OV}`), page.url());
+  },
   async multiSite(page, dark) {
     const sent = [];
     page.on("request", (r) => r.url().includes("/reports/full.projects.") && sent.push(r.url().split("/v1")[1]));
@@ -195,6 +236,8 @@ const PLAN = [
   ["pinToggle", {}],
   ["freshPins", { "/catalog": fx({ ...cat, _fixture: "F-62-1 catalog: Home loaded with one pin", pinned: { most: 8, reports: [top[0]] } }) }, true],
   ["multiSite", {}],
+  ["deepLink", {}, true],
+  ["searchAll", {}, true],
   ["original", { [WA.reverse.path]: fx({ ...WA.reverse.body, _fixture: WA._fixture }), [WA.original.path]: fx({ ...WA.original.body, _fixture: WA._fixture }) }],
 ];
 

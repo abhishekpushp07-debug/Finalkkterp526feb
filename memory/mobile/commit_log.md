@@ -241,3 +241,8 @@
 - **Date**: 2026-12-18T09:44:43Z
 - **Changes**: setPin reads GET /pins, applies one change, PUTs; GET failure → line, no PUT; unit + offline fixture check; runner marks p62-live-ck-reverse-asli-wa2606 live-only
 - **Files modified**: src/pins.ts, tests/unit/p62.test.ts, scripts/p62/p62.mjs, scripts/offline-checks/run.mjs, PROGRESS.md
+
+## Iteration F-62-2 — deep link after PIN; All Reports search covers every catalog report
+- **Commit**: f678e1304b3606fc58116b265d1040f5ec0e4a19
+- **Date**: 2026-12-18T15:12:22Z
+- **Files modified**: src/deepLink.ts, app/_layout.tsx, app/(shell)/_layout.tsx, app/(shell)/all-reports.tsx, tests/unit/f622.test.ts, scripts/p62/p62.mjs, PROGRESS.md, MAPPING.md; checks: p62-live-filter-panels-catalog.mjs

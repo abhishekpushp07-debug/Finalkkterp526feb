@@ -166,3 +166,10 @@ Live ST7301 Owner, default period 01 Apr–16 Dec 2026. The website now answers 
 - Multi-site: `?site=a,b` and `?site=a%2Cb` get the same answer (Site Performance: total sites 2, text "S1 Site, Lock Test Site"). The app sends the plain comma.
 - Full Reports have no row opens with one site, so the one-site drill-down was checked on Current Status (`sites`). Unchanged.
 - Not tested: a site the person has no right to (the guide says 403). The Supervisor has no Full Reports, and the Owner has every site.
+
+## Status 2026-12-18 (after website reply; website calls our W-49 "W-48")
+- W-49 FIXED by website: single-day wallet ledger sends applied.period.text ("08 Dec 2026 (Tuesday)"); app shows it (iteration_21 passed).
+- W-50 superseded by 5.6: reversal opens itself + "Asli entry" pill (iteration_20 passed).
+- W-51 / W-52 closed: website confirms 5.6.0 is intended.
+- W-53 open small: 8-limit and not-allowed pin both 400 (guide says 403 for not-allowed?); site without right (403) untested; transient 500/502 on credit-analysis / bank-reconciliation.
+## W-54 (iteration_21, 2026-12-18): POST /api/auth/logout answered 404 from tester; website sessions used by tests were not ended server-side. Please confirm the correct sign-out path in the guide.

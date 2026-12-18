@@ -16,6 +16,7 @@ import { forgetViewed } from "@/src/stories/viewed";
 import { forgetBooks } from "@/src/books/book";
 import { forgetOutlines } from "@/src/books/job";
 import { forgetHeld } from "@/src/masters/held";
+import { keepOpenedWith } from "@/src/deepLink";
 import { closeSession, useSession } from "@/src/door";
 import { clearExports } from "@/src/report/files";
 import { fontFiles, loadTheme, useTheme } from "@/src/theme";
@@ -55,6 +56,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void loadTheme().finally(() => setThemeReady(true));
+    void keepOpenedWith(); // F-62-2: a /report/<id> link opened before sign-in opens after the PIN
   }, []);
   useEffect(() => {
     if (session) return;

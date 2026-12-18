@@ -7,7 +7,7 @@ import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useSta
 import { Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { nayeOf, needsOf, reportIndex } from "@/src/content";
+import { nayeOf, needsOf, reportIndex, viewsOf } from "@/src/content";
 import type { Catalog } from "@/src/pipeline";
 import { CheckAllSheet } from "@/src/report/CheckAllSheet";
 import type { Params } from "@/src/report/types";
@@ -37,7 +37,8 @@ function lines(catalog: Catalog): Line[] {
     group,
     query,
     needs: id ? needsOf(index.get(id), query) : [],
-    find: `${name} ${group.name}`.toLowerCase(),
+    // F-62-2: the catalog's own report name too (a Home line may carry its own wording)
+    find: `${name} ${group.name} ${(id && index.get(id)?.name) || ""}`.toLowerCase(),
   });
   const home = catalog.home.flatMap((g) => {
     const group = { key: `home-${g.key}`, name: g.name };
@@ -57,7 +58,15 @@ function lines(catalog: Catalog): Line[] {
     const group = { key: `naye-${g.key}`, name: g.name };
     return g.lines.filter((l) => !seen.has(l.report)).map((l) => ({ ...line(`${group.key}-${l.report}`, l.report, l.name, group), needs: needsOf(l.spec, {}) }));
   });
-  return [...home, ...more, ...naye];
+  // F-62-2: every other report the catalog lets this person open (a Full Report's views too, e.g. Project Overview),
+  // by its website name under its catalog group, so search finds it. Never a level (it needs a row's values).
+  naye.forEach((l) => seen.add(l.id));
+  const rest = catalog.groups.flatMap((g) => {
+    const group = { key: `cat-${g.key}`, name: g.name };
+    const open = g.reports.filter((r) => r.available && !r.level_of).flatMap((r) => [r, ...viewsOf(r)]);
+    return open.filter((r) => !seen.has(r.id) && seen.add(r.id)).map((r) => ({ ...line(`${group.key}-${r.id}`, r.id, r.name, group), needs: needsOf(r, {}) }));
+  });
+  return [...home, ...more, ...naye, ...rest];
 }
 
 /** Local search over the loaded catalog (REQ-155): report and group names, no server call. */

@@ -1,8 +1,9 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { Platform, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { type ReactNode, useEffect } from "react";
 
+import { takeWanted } from "@/src/deepLink";
 import { call } from "@/src/door";
 import { needsNewApp } from "@/src/pipeline";
 import { ShellProvider, useShell } from "@/src/shell";
@@ -28,9 +29,24 @@ export default function ShellLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="story/[key]" options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack>
+        <OpenWanted />
       </VersionGate>
     </ShellProvider>
   );
+}
+
+/** F-62-2: once the catalog has answered, the report link the app was opened with (before the PIN) opens over Home;
+ * Back returns Home. An id the catalog does not list gets the report screen's clean "not in your list" line. */
+function OpenWanted() {
+  const router = useRouter();
+  const { catalog } = useShell();
+  const settled = catalog.kind !== "loading";
+  useEffect(() => {
+    if (!settled) return;
+    const path = takeWanted();
+    if (path) router.push(path as never);
+  }, [settled, router]);
+  return null;
 }
 
 /** D-43 (REQ-390): a different major guide or pipeline → "Naya app chahiye" and no screen of the shell (no report) opens.
