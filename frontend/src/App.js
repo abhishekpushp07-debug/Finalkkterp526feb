@@ -76,7 +76,7 @@ const AndroidAppPage         = lazyRetry(() => import('./pages/AndroidAppPage'))
 const ClientPortalPage       = lazyRetry(() => import('./pages/ClientPortalPage'));
 const SecurityPage           = lazyRetry(() => import('./pages/SecurityPage'));
 const AccountPage            = lazyRetry(() => import('./pages/AccountPage'));
-const DeleteAccountPage      = lazyRetry(() => import('./pages/DeleteAccountPage'));
+const DeleteAccountPage      = lazyRetry(() => import('./pages/DeleteAccountPage')), PrivacyPage = lazyRetry(() => import('./pages/PrivacyPage'));
 const ItemsPage              = lazyRetry(() => import('./pages/ItemsPage'));
 const BanksPage              = lazyRetry(() => import('./pages/BanksPage'));
 const OpeningBalancesPage = lazyRetry(() => import('./pages/OpeningBalancesPage'));
@@ -325,7 +325,7 @@ function AppRoutes() {
       <Route path="/ca/:token" element={<CaPortalPage />} />{/* A CA's secret link: its own access code, no SitePe sign-in */}
       <Route path="/morning-mail/confirm" element={<MorningMailLinkPage />} />{/* the confirm / stop links inside the morning Control email */}
       <Route path="/morning-mail/stop" element={<MorningMailLinkPage />} />
-      <Route path="/delete-account" element={<DeleteAccountPage />} />
+      <Route path="/delete-account" element={<DeleteAccountPage />} /><Route path="/privacy" element={<PrivacyPage />} />{/* public, for the Play Store listing */}
 
       {/* ── CEO Control Center (isolated namespace) ── */}
       <Route path="/ceo" element={<ProtectedRoute><CeoGuard /></ProtectedRoute>}>
