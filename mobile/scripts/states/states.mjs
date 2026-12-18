@@ -46,7 +46,7 @@ const groups = {
     r = await ask(J({ detail: "Report not found (fixture)" }, 404));
     note(2, "404 with detail → website line + Try again", r.line === "Report not found (fixture)" && r.again, JSON.stringify(r));
     r = await ask(J({}, 404));
-    note(2, "404 without detail → app line + Try again", r.line === "This report could not be read" && r.again, JSON.stringify(r));
+    note(2, "404 without detail → asked once more, then the guide line + Try again (F-62-3)", r.line === "Thodi der baad dobara kholiye" && r.again, JSON.stringify(r));
     r = await ask(J({ detail: "Loan schedule too long (fixture)" }, 409));
     note(2, "409 → website line + Try again", r.line === "Loan schedule too long (fixture)" && r.again, JSON.stringify(r));
     r = await ask(J({ detail: "Report is being updated (fixture)" }, 500));
@@ -280,8 +280,8 @@ const groups = {
 
   // pocket 16: version
   async version() {
-    // Phase 57: the app speaks 5.5.0, so 5.6.0 is the newer minor; a different major is D-43 ("Naya app chahiye", Phase 39)
-    for (const v of ["5.6.0", "6.0.0"]) {
+    // Phase 62: the app speaks 5.6.0, so 5.7.0 is the newer minor; a different major is D-43 ("Naya app chahiye", Phase 39)
+    for (const v of ["5.7.0", "6.0.0"]) {
       const { page, close } = await open({
         until: v === "6.0.0" ? "new-app" : "home",
         prep: (pg) => pg.route(/\/version$/, (route) => {
@@ -294,7 +294,7 @@ const groups = {
       const dot = (await page.locator('[data-testid="settings-guide-newer"]').count()) > 0;
       const guideLine = await page.evaluate(() => (document.body.innerText.match(/Guide [^\n]*/) ?? [""])[0]);
       console.log("GUIDE", v, guideLine, page.url());
-      note(16, `website guide ${v}: ${v === "5.6.0" ? "Settings dot (newer minor, D-41)" : "different major: 'Naya app chahiye' (D-43), no dot"}`, v === "5.6.0" ? dot : !dot && (await page.getByTestId("new-app").count()) === 1);
+      note(16, `website guide ${v}: ${v === "5.7.0" ? "Settings dot (newer minor, D-41)" : "different major: 'Naya app chahiye' (D-43), no dot"}`, v === "5.7.0" ? dot : !dot && (await page.getByTestId("new-app").count()) === 1);
       await close();
     }
   },

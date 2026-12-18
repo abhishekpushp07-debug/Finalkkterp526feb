@@ -29,6 +29,8 @@ describe("pins (5.6 §3)", () => {
   it("Home shows the website's order, at most `most`", () => {
     const ids = "abcdefghij".split("");
     expect(shownPins({ most: 8, reports: ids.map(rep) }).map((r) => r.id)).toEqual(ids.slice(0, 8));
+    expect(shownPins({ most: 12, reports: ids.map(rep) })).toHaveLength(8); // F-62-3: never more than 8 drawn
+    expect(shownPins({ most: 0, reports: ids.map(rep) })).toHaveLength(8);
   });
   it("PUT /pins with the whole list; the website's answer becomes the state (not before)", async () => {
     const c = catalog(["a"]);

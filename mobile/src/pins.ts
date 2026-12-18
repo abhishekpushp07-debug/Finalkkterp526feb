@@ -32,8 +32,8 @@ export const isPinned = (p: Pinned | null, id: string) => pinIds(p).includes(id)
 export const nextPins = (ids: string[], id: string, on: boolean) =>
   on ? (ids.includes(id) ? ids : [...ids, id]) : ids.filter((x) => x !== id);
 
-/** The pins shown on Home: the website's order, never more than its `most`. */
-export const shownPins = (p: Pinned | null) => (p ? p.reports.slice(0, p.most > 0 ? p.most : 8) : []);
+/** The pins shown on Home: the website's order, never more than its `most`, and never more than 8 (5.6 §3, drawn only). */
+export const shownPins = (p: Pinned | null) => (p ? p.reports.slice(0, Math.min(p.most > 0 ? p.most : 8, 8)) : []);
 
 /**
  * Pin or unpin one report. Resolves with the website's refusal line (limit 8, 400 / 403), or null when the new list is in.

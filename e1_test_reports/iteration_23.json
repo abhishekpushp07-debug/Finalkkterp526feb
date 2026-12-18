@@ -1,0 +1,20 @@
+{
+ "iteration": 23, "phase": "62", "mode": "retest",
+ "passed": 7, "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type":"note","severity":"low","item":"requirement_doc and journeys_doc paths in the briefing (/app/memory/product/phase62/) do not exist; acceptance_matrix from the briefing was used as-is."},
+  {"type":"note","severity":"low","item":"Pins 403: the website's 403 line ('Is report ka haq aapke paas nahi: ...') was proven over the API with the ST7301 Checker's token. The app never shows a report without the right to the Checker, so there is no normal UI path to tap pin on one. The UI pin refusal path was proven with the 400 line (8-pin limit), which showed as a toast."},
+  {"type":"note","severity":"low","item":"Site 403: the viewer's real Sites list only has Site A. To make the app ask for Site B, the check added Site B to the list through interception. The 403 line shows inside the open filter panel. On Cancel, the earlier own-site result stays on screen and no Site B rows are drawn. If 'no rows' means the report page itself should be emptied after a refusal, that is a product decision."}
+ ],
+ "retest_needed": false,
+ "checks": [
+  {"criterion":"Regression backend suite","name":"e1_tests","lane":"backend","status":"passed","evidence":"3 passed, 19 skipped in 22.55s; website /version -> 401 (awake)"},
+  {"criterion":"F-62-3 one re-ask on transient failure","name":"p62-live-reask-transient","lane":"browser","status":"passed","evidence":"Intercepted site-performance report read: 500 hits=2, 502 hits=2, 504 hits=2, each shows website text 'TSCHECK down <code>'; 403 hits=1 (not re-asked), shows 'TSCHECK refusal reason'"},
+  {"criterion":"Pins 403/400 and max 8 shown","name":"p62-live-checker-pin-403-cap8","lane":"browser","status":"passed","evidence":"ST7301 Checker PUT /owner-app/v1/pins [full.projects.site-performance] -> 403 'Is report ka haq aapke paas nahi: ...'; GET pins reports=[]; intercepted catalog.pinned + /pins with 10 real reports -> Home drew 8 pinned-line rows"},
+  {"criterion":"Pins 403/400 and max 8 shown","name":"p62-live-pin-limit-8-st7301","lane":"browser","status":"passed","evidence":"PUT8=200, PUT9 -> 400 'Zyada se zyada 8 reports pin ho sakti hain.'; Home showed 8; UI pin tap -> PUT 400, toast shows the same line, aria-pressed=false; restored pins=[]"},
+  {"criterion":"Category Kharch category picker","name":"p62-live-category-kharch-picker-wa2606","lane":"browser","status":"passed","evidence":"From=01 Dec 2016; picker items [Diesel, Food, Labour Work WK, Petty]; picked Diesel+Petty -> GET /reports/category-kharch?date_from=2016-12-01&categories=<2 ids> 200; API Diesel=23, Petty=6, total 29; UI rows Diesel ₹23.00, Petty ₹6.00, total ₹29.00 (with the default this-month dates the picker lists only Diesel, Food, because it takes categories from the report answer)"},
+  {"criterion":"Site 403","name":"p62-live-site-403-fu1750-viewer","lane":"browser","status":"passed","evidence":"FU1750 site_a_viewer: Site Cost Split own scope 200 with rows; ?sites=<Site B> -> 403 'This report is not in your access: You don't have access to this site', shown in the filter panel; no Site B rows; no write calls"},
+  {"criterion":"Cleanup","name":"p62-live-cleanup-pins-links","lane":"browser","status":"passed","evidence":"owner-app-links phones=[] for ST7301, WA2606, TE3200; ST7301 Owner pins reports=[]; ST7301 Checker pins reports=[] (from p62-live-checker-pin-403-cap8)"}
+ ]
+}

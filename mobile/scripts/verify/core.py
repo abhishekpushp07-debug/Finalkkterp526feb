@@ -27,6 +27,10 @@ def login_row(role):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "offline-checks"))
         import record
         return record.creds(role, "owner")
+    if role == "FU1750-viewer":  # F-62-3: read-only, the file's site_a_viewer row + its TEST_LOGIN_PIN line (never guessed)
+        text = open("/app/memory/test_credentials.md", encoding="utf-8").read()
+        row = next(r for r in text.splitlines() if r.startswith("| F175 site_a_viewer | FU1750 |"))
+        return "FU1750", re.sub(r"\D", "", row.split("|")[3]), re.search(r"TEST_LOGIN_PIN: `(\d{4})`", text)[1]
     text = open("/app/memory/test_credentials.md", encoding="utf-8").read().split("Preview test website", 1)[1]
     for row in text.splitlines():
         if row.startswith("| ") and WHO[role] in row and "ST7301" in row:

@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
+import { EntryRows } from "@/src/create/EntryRows";
 import { type MastersAnswer, ordered } from "@/src/masters/data";
 import { masterLook } from "@/src/masters/look";
 import { useLoad } from "@/src/shell";
@@ -36,6 +37,7 @@ export function PlusSheet({ target, onClose, lift, shut }: { target: Target; onC
   return (
     <Sheet title="Naya jodo" onClose={close} target={target} testID="plus-sheet" rise lift={lift} shut={shut}>
       <ScrollView contentContainerStyle={s.list}>
+        <EntryRows close={close} />
         {masters.kind === "loading" ? [0, 1, 2, 3].map((i) => <Bone key={i} style={s.bone} />) : null}
         {masters.kind === "line" ? <Problem testID="plus-sheet-error" line={masters.line} onAgain={again} /> : null}
         {masters.kind === "refused" ? <Problem testID="plus-sheet-error" line={masters.line} /> : null}

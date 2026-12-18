@@ -81,6 +81,14 @@ Status (14 Dec 2026): Phases 1–10 DONE + tested · Phase 11 DONE (24/24, 0 FAI
 Roadmap after the owner Accepts Guide Phase 0 + 1 (each phase ≤ 25 pockets, written when it starts):
 11–12 Create foundation (13 entry forms, Jaanch → Save, save key, photos, Drafts) · 13–17 Guide Phase 2 Challan & Bill + stock · 18–22 Guide Phase 3 Payment · 23–27 Guide Phase 4 Wallet · 28–32 Guide Phase 5 P2 · 33–37 Guide Phase 6 Government · 38–43 Guide Phase 7 Contract (Labour contractor) + Work Programme · 44–48 Guide Phase 8 Salary · 49 Company / staff sign-up · 50 Play Store pack + launch hardening.
 
+### Entry forms + APK (owner ACCEPTED 18 Dec 2026, then PAUSED same day: "stop for a while, APK first". Phases 63–66 ON HOLD until owner + website agree the entry plan; no app code written for them. 602 + Daily Kharch visibility kept as is)
+63. Phase 63 — Create foundation: "+" sheet lists `GET /create` types; one schema-driven form (all kinds, `when`, lines, options lists), Jaanch → Save with save key; first 3 forms live: Daily Kharch, Payment, Individual Bill → F-32 → `phase63/`
+64. Phase 64 — Remaining 10 forms on the same form (Challan, Govt Receipt, P2 Deal, P2 Receipt, Site Transfer, Labour, Trip, Kiraya, Fee, Other Income) + per-form fill rules from 07-CREATE.md → F-32
+65. Phase 65 — Photos after Save (shrink 1600 px JPEG ~80, sha256, chunk upload, up to 10) → F-32
+66. Phase 66 — Drafts (secure store, 20 max, 7 days, same save key, wipe on unlink / 451) → F-32
+67. Phase 67 — APK / AAB: release build via Emergent publish (needs the publish error fixed by Emergent support), phone test → F-31
+All website asks found during 63–67 go into ONE list `WEBSITE-FINAL.md`, sent once at the end (owner: no back-and-forth).
+
 ## UI/UX Rules
 - Beauty first, website numbers always. Owner inspiration: Apple "Liquid Glass" kit (pastel mesh, frosted cards, liquid toggles / segmented control where the selection is a glossy lens-bubble that slides with a spring, glowing multi-select chips, wheel date picker, rounded pill buttons).
 - Palette Light (default): mesh of very light teal (~#E6FAF6) and very light sky blue (~#E7F3FE) on near-white (#F8FCFF); ink navy (~#0F2733); accent teal (~#3BB8AC) and sky (~#5AB4F0) used sparingly. Selection bubble = white glass with teal→sky inner sheen + a very faint red hint (rose rim / glow ~8–12 % opacity). Dark = deep navy with smoky glass, same accents slightly brighter. Exact tokens decided by the builder, documented in the app.

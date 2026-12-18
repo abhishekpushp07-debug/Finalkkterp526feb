@@ -57,14 +57,39 @@ describe("status rules (pockets 3-5)", () => {
   test("409 / 400 / 404 pass the detail through with Try again; an empty detail still gets a line", async () => {
     queue = [{ status: 409, body: { detail: "Kisi ne badal diya" } }];
     expect(await call("/d")).toMatchObject({ kind: "line", line: "Kisi ne badal diya", again: true, status: 409 });
-    queue = [{ status: 404, body: {} }];
-    expect(await call("/e")).toMatchObject({ kind: "line", line: "This report could not be read", status: 404, detail: "" });
+    queue = [{ status: 404, body: { detail: "Report not found" } }];
+    expect(await call("/e")).toMatchObject({ kind: "line", line: "Report not found", status: 404 });
+    expect(seen).toHaveLength(2); // the 409 and the 404: a 404 with the website's reason is a refusal, never asked again
   });
-  test("F-55-2: a 5xx with the website's detail shows that line; a bare 5xx gets the app's line", async () => {
-    queue = [{ status: 500, body: { detail: "Checking is being updated" } }];
-    expect(await call("/e5")).toMatchObject({ kind: "line", line: "Checking is being updated", again: true, status: 500 });
+  test("F-55-2 / F-62-3: a 5xx (or bare 404) read is asked once more; still broken → the website's line, else the guide's", async () => {
+    jest.useFakeTimers();
+    const run = async (path: string) => {
+      const p = call(path);
+      await jest.advanceTimersByTimeAsync(1100);
+      return p;
+    };
+    queue = [{ status: 500, body: { detail: "Checking is being updated" } }, { status: 500, body: { detail: "Checking is being updated" } }];
+    expect(await run("/e5")).toMatchObject({ kind: "line", line: "Checking is being updated", again: true, status: 500 });
+    queue = [{ status: 502, body: {} }, { status: 502, body: {} }];
+    expect(await run("/e6")).toMatchObject({ kind: "line", line: "Thodi der baad dobara kholiye", again: true, status: 502 });
+    queue = [{ status: 404, body: {} }, { status: 404, body: {} }];
+    expect(await run("/e7")).toMatchObject({ kind: "line", line: "Thodi der baad dobara kholiye", status: 404 });
+    seen.length = 0;
+    queue = [{ status: 502, body: {} }, { status: 200, body: { ok: 1 } }];
+    expect(await run("/e8")).toEqual({ kind: "ok", data: { ok: 1 } });
+    expect(seen).toHaveLength(2); // once, then the answer
+    seen.length = 0;
+    queue = [{ status: 504 }, { status: 504 }, { status: 504 }];
+    await run("/e9");
+    expect(seen).toHaveLength(2); // never a loop
+    jest.useRealTimers();
+  });
+  test("F-62-3: a refusal (4xx) and a save are never asked again", async () => {
+    queue = [{ status: 400, body: { detail: "Bad filter" } }];
+    expect(await call("/f1")).toMatchObject({ kind: "line", line: "Bad filter", status: 400 });
     queue = [{ status: 502, body: {} }];
-    expect(await call("/e6")).toMatchObject({ kind: "line", line: "This report could not be read", again: true, status: 502 });
+    expect(await call("/f2", { a: 1 })).toMatchObject({ kind: "line", line: "This report could not be read", status: 502 });
+    expect(seen).toHaveLength(2);
   });
   test("F-36-1: a screen that mounts again while its shared read is being aborted gets a read of its own", async () => {
     queue = [{ status: 200, body: { n: 1 } }, { status: 200, body: { n: 2 } }];

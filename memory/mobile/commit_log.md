@@ -246,3 +246,8 @@
 - **Commit**: f678e1304b3606fc58116b265d1040f5ec0e4a19
 - **Date**: 2026-12-18T15:12:22Z
 - **Files modified**: src/deepLink.ts, app/_layout.tsx, app/(shell)/_layout.tsx, app/(shell)/all-reports.tsx, tests/unit/f622.test.ts, scripts/p62/p62.mjs, PROGRESS.md, MAPPING.md; checks: p62-live-filter-panels-catalog.mjs
+
+## Iteration F-62-3 — one re-ask on passing breaks; pins cap 8; Category Kharch + site 403 verified live
+- **Commit**: a1f31b92b0caf3becfca379e45297f8f5345367d
+- **Date**: 2026-12-18T16:33:35Z
+- **Files modified**: src/door.ts, src/pins.ts, tests/unit/{door,p62}.test.ts, scripts/verify/{live623,core}.py, scripts/states/states.mjs, PROGRESS.md; checks: p8-smoke-checking-filter-404, p23-report-check-errors-unknown-block

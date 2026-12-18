@@ -173,3 +173,8 @@ Live ST7301 Owner, default period 01 Apr–16 Dec 2026. The website now answers 
 - W-51 / W-52 closed: website confirms 5.6.0 is intended.
 - W-53 open small: 8-limit and not-allowed pin both 400 (guide says 403 for not-allowed?); site without right (403) untested; transient 500/502 on credit-analysis / bank-reconciliation.
 ## W-54 (iteration_21, 2026-12-18): POST /api/auth/logout answered 404 from tester; website sessions used by tests were not ended server-side. Please confirm the correct sign-out path in the guide.
+
+## Owner decisions 2026-12-18
+- 602: leave as is (owner: "rhne do").
+- Category Kharch Daily Kharch visibility: keep as is (no "sirf apne").
+- Owner: no more back-and-forth; app collects ALL remaining website asks into one final list (WEBSITE-FINAL.md) sent once at the end.

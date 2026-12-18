@@ -80,7 +80,12 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const json = (res: Response) => res.json();
 
 /** `signal`: the caller's own stop (a newer request for the same screen aborts the older one, REQ-214). */
-type Extra = { headers?: Record<string, string>; timeout?: number; method?: "PUT" | "DELETE"; signal?: AbortSignal };
+type Extra = { headers?: Record<string, string>; timeout?: number; method?: "PUT" | "DELETE"; signal?: AbortSignal; reasked?: boolean };
+
+/** F-62-3 (19-CHANGES-5.6 §7, W-53b): a read that meets a passing break (500 / 502 / 504, or a bare 404 with no detail,
+ * as when the preview restarts) is asked once more by itself; still broken → the website's line, else this one. */
+const BREAK = "Thodi der baad dobara kholiye";
+const passing = (status: number, detail: string) => [500, 502, 504].includes(status) || (status === 404 && !detail);
 
 type Flying = { answer: Promise<Answer<unknown>>; users: number; stop: AbortController };
 const flying = new Map<string, Flying>();
@@ -142,6 +147,11 @@ async function send<T>(path: string, body: object | undefined, read: (res: Respo
     extra.signal?.removeEventListener("abort", drop);
   }
   const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? "");
+  if (!body && !extra.method && passing(res.status, detail)) {
+    if (extra.reasked) return { kind: "line", line: detail || BREAK, again: true, status: res.status, detail };
+    await pause(1000);
+    return extra.signal?.aborted ? QUIET : send<T>(path, body, read, tries, { ...extra, reasked: true });
+  }
   const out = await (RULES[res.status] ?? fallback)(detail, res, address);
   // A refusal also carries its HTTP status and the raw detail, for screens with their own words (masters: any 409, an empty detail).
   if (out !== "retry" && out !== "wait") return out.kind === "line" ? { ...out, status: res.status, detail } : out;
