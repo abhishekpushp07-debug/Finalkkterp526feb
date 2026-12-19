@@ -198,3 +198,9 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 ## 5.5.1 (2026-12-18): W-44 Category Kharch links, W-47 form names, form_of, honest Full Reports boxes, wallet rule in Category Kharch. Details: CHANGELOG.md last section.
 ## 5.6.0 (2026-12-18): Kai Site Filter (website + phone, 59 Full Reports), reverse entry opens itself (`original`), Report Pin (`/pins`, 8 per person), Checking 603/604/606/607, closure / job-reach / index safety. Details: CHANGELOG.md last section.
 - 2026-12-18: Public privacy policy page /privacy for the Play Store listing (contact Abhishek@billpe.com).
+
+## 2026-12-20 App Agent final list (website-final.md) — website ka jawab (version stays 5.6.0)
+- Reply: docs/owner-app/20-JAWAB-5.6.md (in guide zip). No business entry changed.
+- Phone: `as_of` on every report answer; hero marks (owner_app/marks.py + marks.json, 194 marks / 111 reports) and 60 opens (only with right; days only ISO; site kept or open dropped).
+- NC fixes: Loans/FD 'Opening added' column; expense tiles + Staff advance / Site transfer / PC (= Total cost); salary arrears counted once per line (NC-18); 'Advance (Individuals not in Salary)' tile; new staff links an Individual only on same name + phone (NC-19, old links untouched); labels for NC-5/6/7/12/16/22/23, P-16; P-23 counts; P-25 margin null at 0 revenue (cache v3).
+- Checks: 232/240 phone report checks ok (8 need a selector). Testing iteration_40: fixed 647, 637, 638, 636. Open: 643 (old supplier-advance rule tile), 639/640 outside-Salary advance edge cases, 641 cached as_of, 642 Cash Day Book site-titled table hero, 644 index, 645 no company net-profit tile, 646 pins, 635 retry after 423, 602.

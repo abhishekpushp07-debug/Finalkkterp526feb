@@ -7,7 +7,7 @@ from pathlib import Path
 from . import registry
 from .kit import Ask, open_link
 
-MARKS = json.loads(Path(__file__).with_name("marks.json").read_text())
+ISO, MARKS = re.compile(r"\d{4}-\d{2}-\d{2}"), json.loads(Path(__file__).with_name("marks.json").read_text())
 
 
 def norm(text: object) -> str:
@@ -16,14 +16,15 @@ def norm(text: object) -> str:
 
 
 def opener(ask: Ask, target: str) -> dict | None:
-    """The target report with this report's own days (and sites, when it takes sites)."""
+    """The target report with this report's own days and sites; none when the person may not open it or it cannot keep the chosen sites."""
     spec = registry.REPORTS.get(target)
     if not spec or not spec.get("read") or not registry.allowed(ask.user, spec):
         return None
-    takes, period = {f["key"] for f in spec.get("filters", [])}, ask.period or {}
-    days = {"date_from": period.get("from"), "date_to": period.get("to")}
-    site = ask.chosen.get("site") if "site" in takes else None
-    return open_link(target, spec["name"], **{k: v for k, v in days.items() if k in takes}, site=",".join(site) if isinstance(site, list) else site)
+    takes, period, chosen = {f["key"] for f in spec.get("filters", [])}, ask.period or {}, ask.chosen.get("sites") or ask.chosen.get("site")
+    chosen = ",".join(chosen) if isinstance(chosen, list) else chosen
+    places = {"sites": chosen, "site": chosen if chosen and "," not in chosen else None}
+    params = {k: v for k, v in {"date_from": period.get("from"), "date_to": period.get("to"), **places}.items() if k in takes and v and (k in places or ISO.fullmatch(v))}
+    return None if chosen and not ({"site", "sites"} & params.keys()) else open_link(target, spec["name"], **params)
 
 
 def mark_table(block: dict, hero: list, opens: list, ask: Ask) -> None:
@@ -33,8 +34,8 @@ def mark_table(block: dict, hero: list, opens: list, ask: Ask) -> None:
             for col in block["columns"]:
                 col["hero"] = col["key"] == mark["key"] or col.get("hero", False)
     for mark in opens:
-        if mark.get("table") == name and not block.get("open"):
-            block["open"] = opener(ask, mark["report"])
+        if mark.get("table") == name and not block.get("open") and (link := opener(ask, mark["report"])):
+            block["open"] = link
 
 
 def mark_tiles(block: dict, hero: list, opens: list, ask: Ask) -> None:
@@ -43,16 +44,13 @@ def mark_tiles(block: dict, hero: list, opens: list, ask: Ask) -> None:
         if any(m.get("tile") == name for m in hero):
             item["hero"] = True
         target = next((m["report"] for m in opens if m.get("tile") == name), None)
-        if target and not item.get("open"):
-            item["open"] = opener(ask, target)
+        if target and not item.get("open") and (link := opener(ask, target)):
+            item["open"] = link
 
 
 def apply(report_id: str, section: dict, ask: Ask) -> dict:
     hero, opens = MARKS["hero"].get(report_id, []), MARKS["open"].get(report_id, [])
     if hero or opens:
         for block in [*section.get("blocks", []), *(x for e in section.get("entities", []) for x in e.get("blocks", []))]:
-            if block and block.get("type") == "table":
-                mark_table(block, hero, opens, ask)
-            elif block and block.get("type") == "tiles":
-                mark_tiles(block, hero, opens, ask)
+            {"table": mark_table, "tiles": mark_tiles}.get((block or {}).get("type"), lambda *_: None)(block, hero, opens, ask)
     return section
