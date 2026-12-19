@@ -215,9 +215,8 @@ def site_block(s, bill_value, other_bills, sup_adv, pay, pairs):
            "other_cost": money(s["other_cost"]), "pc_cost": money(s.get("pc_cost") or 0)}
     new["total_cost"] = money(new["non_supplier_cost"] + new["other_cost"] + new["pc_cost"])
     new["transfer_kharcha"], new["transfer_income"], new["transfer_net"] = t_kharcha, t_income, 0.0
-    from kharcha_live import advance_in_total   # lazy: kharcha_live imports this module
-    adv = new["advance_to_supplier"] if advance_in_total() else 0.0
-    new["total_expense"] = money(new["bill_value"] + adv + new["total_cost"] + t_kharcha)
+    adv = 0.0   # owner 2026-12-07: Advance to Supplier is only shown, never in Total Expense
+    new["total_expense"] = money(new["bill_value"] + new["total_cost"] + t_kharcha)
     new["status_value"] = money(s["effective_revenue"] + s["income_from_source"] + t_income - new["total_expense"])
     old = {"bill_value": money(s["total_bill_value"]), "advance_to_supplier": money(s.get("advance_to_supplier") or 0),
            "non_supplier_cost": money(s["non_supplier_cost"]), "other_cost": money(s["other_cost"]), "pc_cost": money(s.get("pc_cost") or 0),

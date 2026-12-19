@@ -152,7 +152,6 @@ async def _compute_partb_site_table(
     # Owner rule 2026-11-26 (kharcha_live): supplier challan → bill difference, supplier advance, every other individual's
     # payment and per-counterpart site transfers replace the old bill / payment reads; rule="v25" keeps the old card for the Pehle / Baad sheet.
     live_rule = rule != "v25"
-    adv_in_total = kharcha_live.advance_in_total()
     (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, transfer_moves),
      rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid, live_parts, interest_paid) = await asyncio.gather(
         asyncio.sleep(0, []) if live_rule else db.bills.aggregate([
@@ -346,7 +345,7 @@ async def _compute_partb_site_table(
         if lv is not None:
             # Total Expense = Bill Value + Total expense excl suppl + Site transfer kharcha (Advance to Supplier only shown, owner 2026-12-07);
             # Status = Recognised revenue + Income from Source + Site transfer income − Total Expense.
-            s_total_expense = round(s_bills + (s_sup_advance if adv_in_total else 0) + s_total_cost + s_t_kharcha, 2)
+            s_total_expense = round(s_bills + s_total_cost + s_t_kharcha, 2)
             s_transfer_net = round(s_t_income - s_t_kharcha, 2)
             s_status = round(s_effective_revenue + s_income + s_t_income - s_total_expense, 2)
         elif s_transfer_net >= 0:

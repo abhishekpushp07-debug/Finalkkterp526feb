@@ -2,7 +2,6 @@
 Website: /company-report. Every figure is the website endpoint's own figure; only the two screen sums the website itself adds are added here."""
 from datetime import date
 
-from kharcha_live import advance_in_total
 from . import kit
 from .kit import F, b, cols, open_link
 
@@ -48,7 +47,7 @@ def day(text):
 
 def role_of(field, role):
     """Owner 2026-12-07: Advance to Supplier is information only, like Supplier payment."""
-    return "info" if field == "advance_to_supplier" and not advance_in_total() else role
+    return "info" if field == "advance_to_supplier" else role
 
 
 def card(row, company, span, site_id, can_pc):

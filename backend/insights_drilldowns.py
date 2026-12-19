@@ -2,7 +2,6 @@
 from collections import defaultdict
 
 from deps import db
-from kharcha_live import advance_in_total
 from supplier_settlement import money
 from rejected_rule import counting
 
@@ -59,8 +58,8 @@ async def profit_drilldown(user, df, dt, s_filter, net):
         if r["is_office"] and not net:
             continue
         income = r["income_from_source"] if net else 0
-        adv = r.get("advance_to_supplier", 0) if advance_in_total() else 0.0   # owner 2026-12-07: supplier advance only shown
-        rule = money(adv + r.get("transfer_kharcha", 0) - r.get("transfer_income", 0)) if r.get("transfer_pairs") is not None else 0.0
+        rule = money(r.get("transfer_kharcha", 0)   # owner 2026-12-07: supplier advance only shown, never in profit
+                      - r.get("transfer_income", 0)) if r.get("transfer_pairs") is not None else 0.0
         pc = money(r.get("pc_cost", 0))   # R-BUG-271: the card takes PC off too
         profit = money(r["effective_revenue"] + income - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"] - pc - rule)
         groups.append({"key": r["site_id"], "label": r["site_name"], "subtotals": {"profit": profit, "margin": _margin(profit, r["effective_revenue"] + income)},

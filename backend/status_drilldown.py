@@ -134,9 +134,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
     if field in {"bill_value", "total_expense"} and live:
         await add_supplier_bills()
     if field == "total_expense" and live:
-        if kharcha_live.advance_in_total():
-            await add_supplier_advances()
-        add_pairs("kharcha")
+        add_pairs("kharcha")   # owner 2026-12-07: Advance to Supplier is only shown, never a part of Total Expense
     if field in {"transfer_kharcha", "transfer_income"}:
         add_pairs(field.removeprefix("transfer_"))
     if field == "total_expense" and not live:
@@ -199,7 +197,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
     return {"rows": rows, "count": len(rows), "meta": {"field": field, "label": LABELS.get(field, field.replace("_", " ").title()),
         "site_name": ", ".join(names.values()) or "No active sites", "period": {"from": start, "to": end},
         "total": total, "headline_total": headline, "reconciliation_difference": money(total - headline),
-        "info_only": field == "supplier_payment" or (field == "advance_to_supplier" and (not live or not kharcha_live.advance_in_total())),
+        "info_only": field == "supplier_payment" or field == "advance_to_supplier",
         "formula": FORMULAS.get(field, "Same dated source components as Current Status; original site allocations, no duplicate mirrors or principal income."),
         "columns": (["site", "counterpart", "category", "total_amount", "received", "sent", "entry_count", "basis"] if field in ("transfer_kharcha", "transfer_income")
                     else ["source", "date", "category", "site", "entry_count", "total_amount", "basis", "source_id"])},

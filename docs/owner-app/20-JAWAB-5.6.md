@@ -72,3 +72,9 @@ NC-8, NC-11, NC-21, E-1, E-2, E-3: website ke apne shabd sahi; kuch nahi badla.
 `Baaki (kimat − ab tak gross bill)` · `Entries value (in + out)` · `Closing principal · this page` (Loan & Interest tiles) · `Active Fixed Deposits (N FDs) · recorded principal` ·
 `Paid (payslips)` · `Due (payslips; arrears not here)` · `Advance (Individuals not in Salary)` · `Biggest 5% (entries)` · `Value to bill (bill-correction wale alag)` ·
 naye columns `Opening added` (Loans, FD) · naye kharcha tiles `Staff advance (diya − wapsi)`, `Site transfer kharcha`, `PC`.
+
+## 6. Baad me (Owner, 20 Dec): Supplier advance alag tab me
+
+- `expense.summary` par naya tile **Supplier advance (total me nahi)** (0 ho to nahi dikhta) aur nayi table **Supplier advance — total me nahi (bill aane par kharcha banega)**: har line ek payment (kis supplier ko, kab, kitna bacha), Total = tile.
+- Total cost wahi: supplier advance kabhi kharcha nahi. Purana switch (26 Nov rule, jisse advance kharcha ban jaata tha) website se hata diya — ab koi chalu nahi kar sakta.
+

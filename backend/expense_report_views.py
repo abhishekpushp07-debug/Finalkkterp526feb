@@ -118,7 +118,8 @@ async def cash_bridge(user, filters, rows):
 async def expense_view(view, user, filters):
     source = await expense_sources(user, filters.get("date_from"), filters.get("date_to"), filters.get("sites"), view == "daily")
     rows = select(source, filters)
-    for r in rows:
+    info = select({"rows": source["supplier_advance_info"]}, {**filters, "expense_types": None}) if view == "summary" else []   # shown apart, never in the total
+    for r in rows + info:
         r["family_label"] = FAMILY.get(r["family"], r["family"])
         r["entry"] = "reversal" if r["amount"] < 0 else "cost"
     values = totals(rows)
@@ -126,12 +127,11 @@ async def expense_view(view, user, filters):
                "correction_amount": money(sum(r["amount"] for r in rows if r["amount"] < 0)),
                "known_source_cost": values["total"], "missing_history_count": len(source["missing"]),
                "checked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") == "checked")),
-               "unchecked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") != "checked"))}
-    if source["missing"]:
-        summary["total_expense"] = None
+               "unchecked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") != "checked")), "supplier_advance_info": money(sum(r["amount"] for r in info))}
+    summary["total_expense"] = None if source["missing"] else summary["total_expense"]
     site_data = [{"site_id": r["site_id"], "site": r["site"], **{k: v for k, v in r.items() if k not in ("site_id", "site")}}
                  for r in grouped(rows, "site_id", "site")]
-    sections = {"by_family": families(rows), "by_site": site_data, "sources": rows, "missing_history": source["missing"]}
+    sections = {"by_family": families(rows), "by_site": site_data, "sources": rows, "missing_history": source["missing"], **({"supplier_advance_info": info} if view == "summary" else {})}
     basis = BASIS
     if view == "by-category":
         sections["by_category"] = [{"category": k, "family_label": FAMILY.get(v[0]["family"], ""), "count": len(v), "amount": money(sum(r["amount"] for r in v))}
