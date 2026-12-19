@@ -1,297 +1,255 @@
 {
-  "project_title": "Royal Silk Folder Cards Showcase Specification",
-  "design_vision": {
-    "theme_summary": "Fusion of haute horlogerie / luxury folder craft, Japanese and Indian royal silk textiles, and high-precision financial command center. 4 gateway cards with bespoke folder-tab silhouette, rich silk ribbon art, micro-engraved typography, and jewel-tone aura lighting.",
-    "emotional_archetype": "LUXURY & THE PERFORMANCE PRO (Cinematic Royal Wealth & Construction Power)",
-    "context": "Dashboard Home Showcase (/dashboard). Showcase block sits elegantly between header/filter chips and KPI modules without breaking existing KPI architecture, zero data/API payload, lightweight WebP assets (~22-44KB), responsive from 360px mobile up to 1920px+ monitors."
+  "theme_tokens": {
+    "night": {
+      "aurora_background": "radial-gradient(120% 80% at 15% -10%, rgba(34,211,238,0.12) 0%, transparent 50%), radial-gradient(100% 70% at 85% 5%, rgba(129,140,248,0.14) 0%, transparent 45%), radial-gradient(90% 60% at 50% 100%, rgba(16,185,129,0.08) 0%, transparent 50%), #0B0F17",
+      "glass_depths": {
+        "bar": {
+          "background": "rgba(15, 23, 42, 0.65)",
+          "blur": "12px",
+          "border": "1px solid rgba(255, 255, 255, 0.08)",
+          "top_highlight": "inset 0 1px 0 0 rgba(255, 255, 255, 0.14)",
+          "shadow": "0 8px 24px -4px rgba(0, 0, 0, 0.45)"
+        },
+        "card": {
+          "background": "rgba(17, 24, 39, 0.72)",
+          "blur": "20px",
+          "border": "1px solid rgba(255, 255, 255, 0.10)",
+          "top_highlight": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.22)",
+          "rainbow_rim": "0 0 0 1px rgba(255,255,255,0.08), 0 1px 12px -2px rgba(56,189,248,0.15), inset 0 1px 0 0 rgba(255,255,255,0.25)",
+          "shadow": "0 12px 32px -6px rgba(0, 0, 0, 0.55)"
+        },
+        "popup": {
+          "background": "rgba(15, 23, 42, 0.88)",
+          "blur": "32px",
+          "border": "1px solid rgba(255, 255, 255, 0.16)",
+          "top_highlight": "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.35)",
+          "shadow": "0 24px 60px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.10)"
+        }
+      },
+      "text_colors": {
+        "primary": "#F8FAFC",
+        "soft": "#CBD5E1",
+        "muted": "#64748B"
+      },
+      "number_surface": "#0F172A",
+      "number_surface_border": "1px solid rgba(255, 255, 255, 0.06)"
+    },
+    "day": {
+      "aurora_background": "radial-gradient(120% 80% at 15% -10%, rgba(6,182,212,0.10) 0%, transparent 50%), radial-gradient(100% 70% at 85% 5%, rgba(99,102,241,0.10) 0%, transparent 45%), radial-gradient(90% 60% at 50% 100%, rgba(16,185,129,0.08) 0%, transparent 50%), #F4F7FB",
+      "glass_depths": {
+        "bar": {
+          "background": "rgba(255, 255, 255, 0.72)",
+          "blur": "12px",
+          "border": "1px solid rgba(255, 255, 255, 0.65)",
+          "top_highlight": "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+          "shadow": "0 8px 24px -4px rgba(15, 23, 42, 0.06)"
+        },
+        "card": {
+          "background": "rgba(255, 255, 255, 0.78)",
+          "blur": "20px",
+          "border": "1px solid rgba(255, 255, 255, 0.85)",
+          "top_highlight": "inset 0 1.5px 1px 0 rgba(255, 255, 255, 1)",
+          "rainbow_rim": "0 0 0 1px rgba(255,255,255,0.9), 0 2px 14px -2px rgba(14,165,233,0.18), inset 0 1px 0 0 #FFFFFF",
+          "shadow": "0 12px 30px -6px rgba(15, 23, 42, 0.09)"
+        },
+        "popup": {
+          "background": "rgba(255, 255, 255, 0.92)",
+          "blur": "32px",
+          "border": "1px solid rgba(255, 255, 255, 0.95)",
+          "top_highlight": "inset 0 2px 1px 0 #FFFFFF",
+          "shadow": "0 24px 50px -10px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.05)"
+        }
+      },
+      "text_colors": {
+        "primary": "#0F172A",
+        "soft": "#334155",
+        "muted": "#64748B"
+      },
+      "number_surface": "#FFFFFF",
+      "number_surface_border": "1px solid #E2E8F0"
+    }
+  },
+  "money_kind_colors": {
+    "kamai_revenue": {
+      "name": "Kamai / Revenue (Teal-Cyan)",
+      "night": { "hex": "#22D3EE", "rgb": "34, 211, 238" },
+      "day": { "hex": "#0891B2", "rgb": "8, 145, 178" }
+    },
+    "kharcha": {
+      "name": "Kharcha (Coral-Pink)",
+      "night": { "hex": "#FB7185", "rgb": "251, 113, 133" },
+      "day": { "hex": "#E11D48", "rgb": "225, 29, 72" }
+    },
+    "profit": {
+      "name": "Profit (Emerald)",
+      "night": { "hex": "#34D399", "rgb": "52, 211, 153" },
+      "day": { "hex": "#059669", "rgb": "5, 150, 105" }
+    },
+    "loss": {
+      "name": "Loss (Ruby)",
+      "night": { "hex": "#F43F5E", "rgb": "244, 63, 94" },
+      "day": { "hex": "#BE123C", "rgb": "190, 18, 60" }
+    },
+    "dues_baaki": {
+      "name": "Dues / Baaki (Amber-Gold)",
+      "night": { "hex": "#FBBF24", "rgb": "251, 191, 36" },
+      "day": { "hex": "#D97706", "rgb": "217, 119, 6" }
+    },
+    "bank_cash": {
+      "name": "Bank / Cash (Sky Blue)",
+      "night": { "hex": "#38BDF8", "rgb": "56, 189, 248" },
+      "day": { "hex": "#0284C7", "rgb": "2, 132, 199" }
+    },
+    "salary_staff": {
+      "name": "Salary / Staff (Violet)",
+      "night": { "hex": "#A78BFA", "rgb": "167, 139, 250" },
+      "day": { "hex": "#7C3AED", "rgb": "124, 58, 237" }
+    },
+    "tax_govt": {
+      "name": "Tax / Govt - TDS, GST (Indigo)",
+      "night": { "hex": "#818CF8", "rgb": "129, 140, 248" },
+      "day": { "hex": "#4F46E5", "rgb": "79, 70, 229" }
+    },
+    "stock_maal": {
+      "name": "Stock / Maal (Lime)",
+      "night": { "hex": "#A3E635", "rgb": "163, 230, 53" },
+      "day": { "hex": "#65A30D", "rgb": "101, 163, 13" }
+    },
+    "fd_bg_loan": {
+      "name": "FD / BG / Loan (Rose-Gold)",
+      "night": { "hex": "#F472B6", "rgb": "244, 114, 182" },
+      "day": { "hex": "#DB2777", "rgb": "219, 39, 119" }
+    }
+  },
+  "droplet_recipe": {
+    "background": "linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%)",
+    "inner_highlight": "inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.12)",
+    "rainbow_rim": "0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 12px -1px rgba(168, 85, 247, 0.25), 0 0 8px -1px rgba(34, 211, 238, 0.25)",
+    "shadow": "0 8px 20px -3px rgba(0, 0, 0, 0.32), 0 2px 6px -1px rgba(0, 0, 0, 0.18)",
+    "spring_timing": "420ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+    "magnify_scale": "scale(1.04)",
+    "backdrop_filter": "blur(8px) saturate(140%)"
+  },
+  "component_recipes": {
+    "gel_pills": {
+      "important_red": {
+        "bg": "linear-gradient(180deg, rgba(239, 68, 68, 0.22) 0%, rgba(185, 28, 28, 0.32) 100%)",
+        "border": "1px solid rgba(248, 113, 113, 0.45)",
+        "highlight": "inset 0 1px 0 rgba(255, 255, 255, 0.35)",
+        "text": "#FECDD3",
+        "day_text": "#991B1B"
+      },
+      "ok_paid_green": {
+        "bg": "linear-gradient(180deg, rgba(16, 185, 129, 0.20) 0%, rgba(5, 150, 105, 0.30) 100%)",
+        "border": "1px solid rgba(52, 211, 153, 0.45)",
+        "highlight": "inset 0 1px 0 rgba(255, 255, 255, 0.35)",
+        "text": "#A7F3D0",
+        "day_text": "#065F46"
+      },
+      "pending_amber": {
+        "bg": "linear-gradient(180deg, rgba(245, 158, 11, 0.20) 0%, rgba(217, 119, 6, 0.30) 100%)",
+        "border": "1px solid rgba(251, 191, 36, 0.45)",
+        "highlight": "inset 0 1px 0 rgba(255, 255, 255, 0.35)",
+        "text": "#FDE68A",
+        "day_text": "#92400E"
+      },
+      "info_blue": {
+        "bg": "linear-gradient(180deg, rgba(14, 165, 233, 0.20) 0%, rgba(2, 132, 199, 0.30) 100%)",
+        "border": "1px solid rgba(56, 189, 248, 0.45)",
+        "highlight": "inset 0 1px 0 rgba(255, 255, 255, 0.35)",
+        "text": "#BAE6FD",
+        "day_text": "#075985"
+      }
+    },
+    "bubble_icons": {
+      "shape": "w-11 h-11 rounded-2xl flex items-center justify-center",
+      "background": "linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%)",
+      "border": "1px solid rgba(255, 255, 255, 0.22)",
+      "highlight": "inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.45)",
+      "shadow": "0 6px 16px -2px rgba(0, 0, 0, 0.25)",
+      "hover": "transform: scale(1.08) translateY(-2px); transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1)"
+    },
+    "buttons": {
+      "primary": {
+        "bg": "linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%)",
+        "highlight": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.42)",
+        "border": "1px solid rgba(255, 255, 255, 0.25)",
+        "shadow": "0 4px 14px -2px rgba(14, 165, 233, 0.50), 0 1px 3px rgba(0, 0, 0, 0.15)",
+        "hover": "filter: brightness(1.08); transform: translateY(-1px)"
+      },
+      "clear_glass": {
+        "bg": "linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%)",
+        "highlight": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.28)",
+        "border": "1px solid rgba(255, 255, 255, 0.16)",
+        "shadow": "0 4px 12px -2px rgba(0, 0, 0, 0.20)",
+        "hover": "background: rgba(255, 255, 255, 0.20); border-color: rgba(255, 255, 255, 0.32)"
+      },
+      "danger": {
+        "bg": "linear-gradient(180deg, #F43F5E 0%, #E11D48 100%)",
+        "highlight": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.40)",
+        "border": "1px solid rgba(255, 255, 255, 0.22)",
+        "shadow": "0 4px 14px -2px rgba(225, 29, 72, 0.45)",
+        "hover": "filter: brightness(1.08); transform: translateY(-1px)"
+      }
+    },
+    "inputs": {
+      "base": {
+        "bg": "rgba(15, 23, 42, 0.60)",
+        "border": "1px solid rgba(255, 255, 255, 0.14)",
+        "highlight": "inset 0 1px 1px 0 rgba(0, 0, 0, 0.25)",
+        "text": "#F8FAFC"
+      },
+      "droplet_focus": {
+        "border": "1px solid rgba(56, 189, 248, 0.80)",
+        "glow": "0 0 0 3px rgba(56, 189, 248, 0.28), 0 0 20px -3px rgba(56, 189, 248, 0.35)",
+        "highlight": "inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.35)"
+      },
+      "error_state": {
+        "border": "1px solid rgba(244, 63, 94, 0.90)",
+        "glow": "0 0 0 3px rgba(244, 63, 94, 0.25), 0 0 16px -2px rgba(244, 63, 94, 0.35)",
+        "message_color": "#FB7185"
+      }
+    }
   },
   "typography": {
-    "font_families": {
-      "display_heading": "Plus Jakarta Sans, Manrope, sans-serif",
-      "editorial_accent": "Cormorant Garamond, Noto Serif, Georgia, serif",
-      "kicker_mono": "JetBrains Mono, ui-monospace, monospace",
-      "body_text": "Plus Jakarta Sans, Inter, sans-serif"
-    },
-    "hierarchy": {
-      "section_kicker": {
-        "tag": "span",
-        "font": "Plus Jakarta Sans",
-        "size": "text-xs (11px / 0.6875rem)",
-        "weight": "800",
-        "tracking": "tracking-[0.28em]",
-        "case": "uppercase",
-        "mobile_size": "10px"
-      },
-      "hero_card_title": {
-        "tag": "h2",
-        "font": "Plus Jakarta Sans",
-        "size": "clamp(26px, 3.4vw, 40px)",
-        "weight": "800",
-        "tracking": "tracking-tight (-0.035em)",
-        "line_height": "1.08",
-        "style": "Trailing full stop '.' styled in accent color or glowing silk silver",
-        "mobile_size": "24px"
-      },
-      "hero_card_kicker": {
-        "tag": "span",
-        "font": "JetBrains Mono",
-        "size": "11px",
-        "weight": "700",
-        "tracking": "0.22em",
-        "case": "uppercase"
-      },
-      "small_card_title": {
-        "tag": "h3",
-        "font": "Plus Jakarta Sans",
-        "size": "clamp(20px, 2.2vw, 24px)",
-        "weight": "800",
-        "tracking": "tracking-tight (-0.03em)",
-        "line_height": "1.12",
-        "style": "With distinct colored full stop '.'",
-        "mobile_size": "19px"
-      },
-      "tag_pill": {
-        "font": "Plus Jakarta Sans",
-        "size": "10px",
-        "weight": "700",
-        "tracking": "0.18em",
-        "case": "uppercase"
-      },
-      "tab_folder_label": {
-        "font": "Plus Jakarta Sans",
-        "size": "10.5px",
-        "weight": "700",
-        "tracking": "0.2em",
-        "case": "uppercase"
-      },
-      "meta_subtitle": {
-        "font": "Plus Jakarta Sans",
-        "size": "13px",
-        "weight": "500",
-        "color_dark": "#94A3B8",
-        "color_light": "#64748B",
-        "line_height": "1.4"
-      }
+    "headings": "'Plus Jakarta Sans', sans-serif",
+    "body": "'Manrope', sans-serif",
+    "tabular_numerals": "'JetBrains Mono', 'Manrope', monospace",
+    "numeral_feature_settings": "'tnum' on, 'zero' on",
+    "rules": {
+      "h1": "font-['Plus_Jakarta_Sans'] font-bold tracking-tight text-3xl sm:text-4xl",
+      "h2": "font-['Plus_Jakarta_Sans'] font-semibold tracking-tight text-2xl sm:text-3xl",
+      "h3": "font-['Plus_Jakarta_Sans'] font-semibold text-lg sm:text-xl",
+      "body": "font-['Manrope'] font-normal text-sm sm:text-base leading-relaxed",
+      "numbers": "font-mono font-semibold tabular-nums tracking-normal"
     }
   },
-  "layout_architecture": {
-    "grid_structure": {
-      "mode": "MODE A: TETRIS ASYMMETRIC GATEWAY GRID",
-      "wrapper": "w-full max-w-6xl mx-auto space-y-4 mb-8",
-      "top_hero": "col-span-full w-full (Universal Report hero card)",
-      "bottom_row": "grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 w-full (3 gateway cards: Company Insights, Dues & Advance Book, Cash Day Book)"
+  "radius_and_shadow_scale": {
+    "radius": {
+      "xs": "6px",
+      "sm": "8px",
+      "md": "12px",
+      "lg": "16px",
+      "xl": "20px",
+      "2xl": "24px",
+      "pill": "9999px"
     },
-    "hero_card_internal_layout": {
-      "desktop": "flex flex-row items-center justify-between gap-8 p-6 lg:p-8 min-h-[220px]",
-      "mobile": "flex flex-col-reverse items-stretch gap-5 p-5 min-h-[auto]",
-      "left_column": "flex-1 min-w-0 space-y-4 z-10",
-      "right_column_image": "w-full sm:w-[320px] lg:w-[420px] h-[160px] sm:h-[180px] lg:h-[200px] shrink-0 relative overflow-hidden rounded-2xl"
-    },
-    "small_card_internal_layout": {
-      "all_viewports": "flex flex-col justify-between p-5 lg:p-6 min-h-[340px] relative overflow-hidden",
-      "image_container": "w-full h-[140px] sm:h-[150px] relative rounded-xl overflow-hidden mt-3 mb-4 shrink-0",
-      "bottom_actions": "flex items-center justify-between pt-2 border-t border-white/5"
+    "shadows": {
+      "glass_bar": "0 8px 24px -4px rgba(0, 0, 0, 0.45)",
+      "glass_card": "0 12px 32px -6px rgba(0, 0, 0, 0.55)",
+      "glass_popup": "0 24px 60px -12px rgba(0, 0, 0, 0.75)",
+      "droplet": "0 8px 20px -3px rgba(0, 0, 0, 0.32), 0 2px 6px -1px rgba(0, 0, 0, 0.18)",
+      "subtle_inset": "inset 0 1px 0 0 rgba(255, 255, 255, 0.14)"
     }
   },
-  "silhouette_folder_spec": {
-    "geometry_concept": "Dual tab silhouette (Raised top-right folder tab + anchored bottom-left tab/indicator, identical to inspiration artifacts 1-5)",
-    "implementation_mechanism": "Two-tier visual construction for 100% cross-browser reliability and smooth glow bleed: Container with outer drop-shadow wrapper, inner card shell featuring asymmetric radii (e.g. rounded-tr-3xl rounded-bl-3xl rounded-tl-xl rounded-br-xl) paired with a real physical SVG/div folder bookmark tab docked at top-right (width: 130px, height: 26px, angled left chamfer 12px, tab pill label inside: '— FINANCIALS' / '— AUDIT & OPS' / '— LIVE LEDGER'). This prevents clip-path overflow clipping on glows while faithfully reproducing the screenshot folder aesthetic.",
-    "alternative_svg_clip_formula": "M 0 20 Q 0 0 20 0 L calc(100% - 150px) 0 Q calc(100% - 136px) 0 calc(100% - 130px) 14 L calc(100% - 124px) 24 Q calc(100% - 118px) 30 calc(100% - 104px) 30 L calc(100% - 20px) 30 Q 100% 30 100% 50 L 100% calc(100% - 20px) Q 100% 100% calc(100% - 20px) 100% L 20 100% Q 0 100% 0 calc(100% - 20px) Z",
-    "raised_corner_radii": {
-      "hero_card": "Top-left 22px, Top-right 28px (tab extension), Bottom-right 22px, Bottom-left 28px",
-      "small_cards": "Top-left 20px, Top-right 26px, Bottom-right 20px, Bottom-left 26px"
-    }
-  },
-  "color_palette_by_card": {
-    "card_1_universal": {
-      "id": "universal-report",
-      "theme_name": "Royal Amethyst & Liquid Silver",
-      "route": "/universal-report",
-      "test_id": "royal-card-universal",
-      "access_role": "Owner / Super Admin Only (Gated check via user role)",
-      "colors": {
-        "primary_accent": "#A855F7",
-        "secondary_accent": "#E2E8F0",
-        "glow": "rgba(168, 85, 247, 0.38)",
-        "tab_tag_bg": "rgba(168, 85, 247, 0.16)",
-        "tab_tag_text": "#E9D5FF",
-        "tab_tag_border": "rgba(168, 85, 247, 0.32)",
-        "dark_surface": "linear-gradient(135deg, #13091F 0%, #0C0614 48%, #07030A 100%)",
-        "light_surface": "linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 55%, #EDE9FE 100%)",
-        "border_dark": "rgba(168, 85, 247, 0.24)",
-        "border_light": "rgba(168, 85, 247, 0.35)",
-        "stroke_gradient": "linear-gradient(135deg, rgba(233,213,255,0.4) 0%, rgba(168,85,247,0.3) 50%, rgba(255,255,255,0.06) 100%)",
-        "dots_triad": ["#A855F7", "#C084FC", "#E9D5FF"]
-      },
-      "eyebrow": "MASTER CONSOLIDATION",
-      "tab_kicker": "— REPORT SUITE",
-      "title": "Universal Report.",
-      "sub": "Complete all-company audit, real-time GST reconciliation & executive book",
-      "cta": "Access Master Suite",
-      "image": "/home/silk-universal.webp",
-      "image_alt": "Purple and silver royal silk flowing textile art"
-    },
-    "card_2_insights": {
-      "id": "company-insights",
-      "theme_name": "Imperial Emerald & Champagne Gold",
-      "action": "Open insights drawer (?insights=1)",
-      "test_id": "company-insights-btn",
-      "colors": {
-        "primary_accent": "#10B981",
-        "secondary_accent": "#F59E0B",
-        "glow": "rgba(16, 185, 129, 0.36)",
-        "tab_tag_bg": "rgba(16, 185, 129, 0.16)",
-        "tab_tag_text": "#A7F3D0",
-        "tab_tag_border": "rgba(16, 185, 129, 0.32)",
-        "dark_surface": "linear-gradient(145deg, #061B14 0%, #03100B 55%, #020805 100%)",
-        "light_surface": "linear-gradient(145deg, #F0FDF4 0%, #DCFCE7 60%, #D1FAE5 100%)",
-        "border_dark": "rgba(16, 185, 129, 0.22)",
-        "border_light": "rgba(16, 185, 129, 0.35)",
-        "stroke_gradient": "linear-gradient(135deg, rgba(245,158,11,0.4) 0%, rgba(16,185,129,0.3) 60%, rgba(255,255,255,0.05) 100%)",
-        "dots_triad": ["#10B981", "#34D399", "#F59E0B"]
-      },
-      "eyebrow": "LIVE INTELLIGENCE",
-      "tab_kicker": "— 3 TABS LIVE",
-      "title": "Company Insights.",
-      "sub": "Real-time KPIs · Financials, Status & Ad-Hoc operations drilldown",
-      "cta": "Open insights",
-      "image": "/home/silk-insights.webp",
-      "image_alt": "Champagne gold silk ribbon on deep emerald obsidian background"
-    },
-    "card_3_dues": {
-      "id": "dues-advance-book",
-      "theme_name": "Royal Sapphire & Celestial Silver",
-      "route": "/dues-advance-book",
-      "test_id": "royal-card-dues",
-      "colors": {
-        "primary_accent": "#3B82F6",
-        "secondary_accent": "#93C5FD",
-        "glow": "rgba(59, 130, 246, 0.36)",
-        "tab_tag_bg": "rgba(59, 130, 246, 0.16)",
-        "tab_tag_text": "#BFDBFE",
-        "tab_tag_border": "rgba(59, 130, 246, 0.32)",
-        "dark_surface": "linear-gradient(145deg, #08152D 0%, #050D1D 55%, #02060E 100%)",
-        "light_surface": "linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 60%, #BFDBFE 100%)",
-        "border_dark": "rgba(59, 130, 246, 0.22)",
-        "border_light": "rgba(59, 130, 246, 0.35)",
-        "stroke_gradient": "linear-gradient(135deg, rgba(147,197,253,0.45) 0%, rgba(59,130,246,0.3) 60%, rgba(255,255,255,0.05) 100%)",
-        "dots_triad": ["#3B82F6", "#60A5FA", "#E2E8F0"]
-      },
-      "eyebrow": "LEDGER OUTSTANDING",
-      "tab_kicker": "— SETTLEMENTS",
-      "title": "Dues & Advance.",
-      "sub": "Party-wise dues tracking, security deposits, balances & advance recoveries",
-      "cta": "Inspect Dues Book",
-      "image": "/home/silk-dues.webp",
-      "image_alt": "Sapphire blue and silver-white silk swirls on deep midnight navy"
-    },
-    "card_4_cash": {
-      "id": "cash-day-book",
-      "theme_name": "Burnished Copper & Matte Noir",
-      "route": "/reports/cash-day-book",
-      "test_id": "royal-card-cash",
-      "colors": {
-        "primary_accent": "#F97316",
-        "secondary_accent": "#FDBA74",
-        "glow": "rgba(249, 115, 22, 0.36)",
-        "tab_tag_bg": "rgba(249, 115, 22, 0.16)",
-        "tab_tag_text": "#FED7AA",
-        "tab_tag_border": "rgba(249, 115, 22, 0.32)",
-        "dark_surface": "linear-gradient(145deg, #1C1109 0%, #120B05 55%, #080402 100%)",
-        "light_surface": "linear-gradient(145deg, #FFF7ED 0%, #FFEDD5 60%, #FED7AA 100%)",
-        "border_dark": "rgba(249, 115, 22, 0.22)",
-        "border_light": "rgba(249, 115, 22, 0.35)",
-        "stroke_gradient": "linear-gradient(135deg, rgba(253,186,116,0.45) 0%, rgba(249,115,22,0.3) 60%, rgba(255,255,255,0.05) 100%)",
-        "dots_triad": ["#F97316", "#FB923C", "#FED7AA"]
-      },
-      "eyebrow": "PETTY CASH RUNTIME",
-      "tab_kicker": "— DAILY LOG",
-      "title": "Cash Day Book.",
-      "sub": "Inflow, outflow, site cash-in-hand logs, daily reconciliation vouchers",
-      "cta": "Open Day Book",
-      "image": "/home/silk-cash.webp",
-      "image_alt": "Burnished copper and molten gold silk ribbon on matte black"
-    }
-  },
-  "micro_interactions_and_states": {
-    "hover_effect": {
-      "transform": "translateY(-4px) scale(1.006)",
-      "transition": "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease",
-      "glow_shadow": "0 20px 48px -12px var(--card-glow), 0 0 0 1px var(--card-border-hi), inset 0 1px 1px rgba(255,255,255,0.18)",
-      "image_zoom": "scale(1.04) rotate(0.4deg)",
-      "image_transition": "transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)"
-    },
-    "press_effect": {
-      "transform": "scale(0.985)",
-      "transition": "transform 0.12s ease"
-    },
-    "focus_ring": {
-      "outline": "none",
-      "ring": "2px solid var(--card-primary)",
-      "ring_offset": "3px",
-      "ring_offset_dark": "#07090E",
-      "ring_offset_light": "#F3F5F9"
-    },
-    "dots_interaction": {
-      "description": "Cluster of 3 tiny illuminated dots (4px each) at bottom-left representing status & visual tension. On hover, they sequence-pulse (scale 1.25 with 8px colored blur)."
-    },
-    "light_dark_cohesion": {
-      "dark_mode": {
-        "card_bg": "Deep jewel-tinted obsidian gradient",
-        "text_title": "#F8FAFC",
-        "text_sub": "#94A3B8",
-        "border": "1px solid rgba(255,255,255,0.08)",
-        "image_blend": "mix-blend-mode: normal; opacity: 0.94; mask-image: linear-gradient(to bottom, black 85%, transparent 100%)"
-      },
-      "light_mode": {
-        "card_bg": "Silky crystalline pastel wash with saturated jewel undertone and white highlight reflection",
-        "text_title": "#0F172A",
-        "text_sub": "#475569",
-        "border": "1px solid rgba(15,23,42,0.09)",
-        "image_blend": "mix-blend-mode: multiply; opacity: 0.92;"
-      }
-    }
-  },
-  "section_heading_spec": {
-    "title": "ROYAL COMMAND GATEWAYS",
-    "kicker": "EXECUTIVE SHOWCASE · 04 CHANNELS",
-    "description": "High-priority direct pathways to master consolidated reports, live intelligence, party balances, and cash transactions.",
-    "wrapper_class": "flex items-baseline justify-between gap-4 mb-4 px-1"
-  },
-  "asset_paths": {
-    "universal_hero": "/home/silk-universal.webp",
-    "insights_card": "/home/silk-insights.webp",
-    "dues_card": "/home/silk-dues.webp",
-    "cash_card": "/home/silk-cash.webp"
-  },
-  "component_implementation_contract": {
-    "component_file": "/app/frontend/src/components/home/RoyalShowcaseGateway.jsx",
-    "export_name": "RoyalShowcaseGateway",
-    "integration_file": "/app/frontend/src/pages/DashboardPage.js",
-    "placement": "Rendered directly above the KPI Cards section (<section data-testid='kpi-cards'>) and below the date range filter buttons.",
-    "props": {
-      "mode": "dark | light",
-      "tk": "HOME_TOKENS[mode] object containing canvas, surface, border, text tokens",
-      "navigate": "useNavigate hook instance",
-      "setSearchParams": "useSearchParams setter for opening ?insights=1",
-      "companyName": "company?.name string",
-      "user": "user object to verify admin/owner rights for Universal Report"
-    },
-    "invariants": {
-      "rule_1": "Company Insights card must retain data-testid='company-insights-btn' and trigger setSearchParams({ insights: '1' }).",
-      "rule_2": "Universal Report card must only be visible/clickable for super_admin or owner roles (or fallback gracefully to disabled/discreet notice).",
-      "rule_3": "Do not alter the existing KPI module calculations or APIs.",
-      "rule_4": "Images must use native <img> tags with loading='lazy' and decoding='async'.",
-      "rule_5": "All interactive elements must feature distinct kebab-case data-testid attributes."
-    }
-  },
-  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": {
-    "code_rules": [
-      "Files must use JavaScript (.js / .jsx), never TypeScript (.tsx) in this project structure.",
-      "Never use complete transparent backgrounds for headers, popups, or dropdown panels.",
-      "Never center-align the main app layout. Maintain strong left-weighted editorial balance.",
-      "Ensure all buttons have active and hover state styling with micro-lift and shadow glow.",
-      "Include data-testid on all interactive buttons, cards, images, and full stop accents."
-    ]
-  }
+  "instructions_to_main_agent": [
+    "Use JavaScript (.js / .jsx), NOT TypeScript (.tsx) files.",
+    "Add data-testid attribute in kebab-case to every interactive and key informational element (buttons, tabs, inputs, dropdown triggers, summary cards, pills, modal close).",
+    "Glass scope restriction: ONLY apply glass styling to Login, sidebar, top bar, popups (dialog/menu/dropdown/date picker/sheet/toast/tooltip), and summary/KPI cards of Home, Company Status, Company Insights, and Books.",
+    "Data integrity: Tables, ledger entries, forms, and the remaining ~130 data pages must remain solid and bright with crystal-clear contrast. Numbers must sit on calm near-solid surfaces with strong contrast.",
+    "Default theme is Night mode. Save theme choice to localStorage ('sitepe_theme': 'night' | 'day').",
+    "Performance guardrails: Avoid backdrop-filter inside large scrollable tables. Provide @supports not (backdrop-filter: blur(1px)) fallback with solid background. In @media (prefers-reduced-motion), disable sliding springs and droplet animations.",
+    "Hindi and Hinglish labels must remain intact and unaltered.",
+    "Grand Total card displays multi-colour aurora ring; each Site card gets its designated light tint matching company status."
+  ]
 }

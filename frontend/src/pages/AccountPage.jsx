@@ -6,17 +6,16 @@ import { apiWords } from '../components/ownerApp/PhoneParts';
 import { Alert, SignOutCard } from '../components/account/AccountParts';
 import { CloseCompany, CloseMine } from '../components/account/CloseCards';
 import { StaffAsks } from '../components/account/StaffAsks';
+import { LookCard } from '../components/account/LookCard';
 
 export default function AccountPage() {
   const { user } = useAuth();
   const owner = Boolean(user?.is_owner);
-  const [state, setState] = useState(null);
-  const [error, setError] = useState('');
+  const [state, setState] = useState(null), [error, setError] = useState('');
   const load = useCallback(async () => {
     try { setState((await api.get('/api/account/close')).data); } catch (e) { setError(apiWords(e, 'Account ki jaankari nahi aa saki.')); }
   }, []);
   useEffect(() => { load(); }, [load]);
-
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6" data-testid="account-page">
       <header>
@@ -25,6 +24,7 @@ export default function AccountPage() {
         <p className="mt-1 max-w-2xl text-sm text-slate-500">{user?.name}: website aur धर्म app ka ek hi account. Jo yahan karenge wahi app me, aur app me kiya yahan.</p>
       </header>
       <Alert text={error} testId="account-error" />
+      <LookCard />
       <SignOutCard />
       {state && (owner ? <CloseCompany state={state} onDone={setState} /> : <CloseMine state={state} onDone={setState} />)}
       {owner && <StaffAsks />}

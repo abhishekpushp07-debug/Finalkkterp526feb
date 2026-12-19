@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en">
     <head>
+        <script>
+            // Night / Day look before first paint (this device's choice; Night by default).
+            try { document.documentElement.dataset.look = localStorage.getItem("sp-look") || (localStorage.getItem("sp-home-mode") === "light" ? "day" : "night"); } catch (e) { document.documentElement.dataset.look = "night"; }
+        </script>
         <script src="%PUBLIC_URL%/env-config.js"></script>
         <script>
             // Sign-in is verified while the app's code is still downloading: the same /auth/me call the app would

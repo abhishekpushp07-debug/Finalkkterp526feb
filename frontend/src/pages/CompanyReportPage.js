@@ -52,13 +52,13 @@ const SITE_PALETTE = [
 // ── The elevated card ── rounded corners, light bg, strong 3D float shadow ──
 const FloatCard = ({ children, bg, shadow, className = '', style = {}, onClick }) => (
   <div
-    className={className}
+    className={`lg-float ${className}`}
     data-print-keep=""
     onClick={onClick}
     style={{
       position: 'relative',
       borderRadius: 18,
-      background: bg,
+      background: bg, '--tint': shadow,
       // TOP highlight = bright edge, gives the raised-surface look
       borderTop: '1.5px solid rgba(255,255,255,0.95)',
       borderLeft: '1px solid rgba(255,255,255,0.7)',
@@ -683,7 +683,7 @@ const CompanyReportPage = () => {
   const siteSummaryCards = (showSiteSummary || printing) && (
       <>
                   {/* Grand Total Card */}
-                  <FloatCard
+                  <FloatCard className="lg-grand"
                     bg="linear-gradient(145deg,#ffffff,#f0fdfa)"
                     accent="#0d9488"
                     shadow="20,184,166"
@@ -866,10 +866,9 @@ const CompanyReportPage = () => {
   );
 
   return (
-    // Light neutral page background so light cards contrast and float
+    // Liquid Glass: the shell's aurora shows through; cards are frosted crystal (styles/glass.css)
     <div
       className="min-h-screen min-w-0 max-w-full"
-      style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}
       data-testid="company-report-page"
     >
       {/* Part B Drilldown Modal */}

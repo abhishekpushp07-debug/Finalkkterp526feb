@@ -14,7 +14,7 @@ export const EliteMetalCard = React.memo(({ kpi, theme, value, onCardClick, dela
   const rgb = hexRgb(theme.accent);
   const negative = ['currency', 'percent'].includes(kpi.type) && kpi.value < 0;
   return <article data-testid={`insight-card-${kpi.no}`} role="button" tabIndex={0} onClick={() => onCardClick?.(kpi)} onKeyDown={e => activate(e, () => onCardClick?.(kpi))} {...glow}
-    className="sp-lift sp-rise" style={{
+    className="sp-lift sp-rise lg-card" style={{ backdropFilter: 'blur(20px) saturate(170%)', WebkitBackdropFilter: 'blur(20px) saturate(170%)',
       position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 208, cursor: 'pointer', borderRadius: 24, padding: '20px 22px 18px',
       display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 18, background: brushedMetal(rgb),
       border: `1px solid ${on ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.09)'}`,
@@ -23,7 +23,7 @@ export const EliteMetalCard = React.memo(({ kpi, theme, value, onCardClick, dela
     <Sheen on={on} strength={0.17} />
     <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
       <DotPill color={theme.accent} dark testId={`insight-card-${kpi.no}-group`}>{theme.cat}</DotPill>
-      <span aria-hidden="true" style={{ fontFamily: FONT_SERIF, fontSize: 24, fontWeight: 600, lineHeight: 1, opacity: 0.55, ...CHROME_TEXT }}>{GLYPH[kpi.type] || '·'}</span>
+      <span aria-hidden="true" className="lg-orb" style={{ '--tint': rgb, '--orb': '36px', fontFamily: FONT_SERIF }}><b>{GLYPH[kpi.type] || '·'}</b></span>
     </div>
     <div style={{ position: 'relative', zIndex: 2, minWidth: 0 }}>
       <p data-testid={`insight-card-${kpi.no}-value`} style={{ margin: 0, fontFamily: FONT_SERIF, fontWeight: 600, fontSize: 'clamp(30px, 2.7vw, 40px)', lineHeight: 1.02,
@@ -45,9 +45,9 @@ export const SlateInsightCard = React.memo(({ kpi, theme, value, tk, Icon, onCar
   const dark = tk.mode === 'dark';
   const negative = ['currency', 'percent'].includes(kpi.type) && kpi.value < 0;
   return <article data-testid={`insight-card-${kpi.no}`} role="button" tabIndex={0} onClick={() => onCardClick?.(kpi)} onKeyDown={e => activate(e, () => onCardClick?.(kpi))} {...glow}
-    className="sp-lift sp-rise" style={{
+    className="sp-lift sp-rise lg-card" style={{ backdropFilter: tk.blur, WebkitBackdropFilter: tk.blur,
       position: 'relative', overflow: 'hidden', minWidth: 0, cursor: 'pointer', borderRadius: 22, padding: '18px 18px 16px',
-      background: `linear-gradient(150deg, rgba(${rgb},${dark ? 0.2 : 0.1}) 0%, rgba(${rgb},0) 56%), ${tk.surface}`,
+      background: `radial-gradient(42% 5px at 50% 0, rgba(255,255,255,${dark ? 0.7 : 0.95}), transparent), linear-gradient(150deg, rgba(${rgb},${dark ? 0.2 : 0.1}) 0%, rgba(${rgb},0) 56%), ${tk.surface}`,
       border: `1px solid ${on ? `rgba(${rgb},0.5)` : `rgba(${rgb},${dark ? 0.18 : 0.2})`}`,
       boxShadow: on ? `0 26px 50px -30px rgba(${rgb},0.6), ${tk.shadow}` : tk.shadow,
       transform: on ? 'translateY(-3px)' : 'none', animationDelay: `${delay}ms`, fontFamily: FONT_SANS }}>

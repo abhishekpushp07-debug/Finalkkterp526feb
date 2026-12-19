@@ -24,6 +24,10 @@ import {
   DropdownMenuSeparator,
 } from '../components/ui/dropdown-menu';
 import { ScrollArea } from '../components/ui/scroll-area';
+import { Droplet } from './ui/droplet';
+
+// Pages drawn in Liquid Glass on the aurora; every other page sits on the bright sheet as before.
+const GLASS_PAGES = new Set(['/dashboard', '/company-insights', '/company-report', '/dues-advance-book', '/reports/cash-day-book', '/reports/bank-book', '/audit-book', '/universal-report']);
 
 // Lazy load support widget (company users only)
 const SupportWidget = lazy(() => import('./SupportWidget'));
@@ -380,7 +384,7 @@ const Layout = () => {
       title={rail ? item.label : undefined}
       aria-label={rail ? item.label : undefined}
       className={`sidebar-item ${isActive(item.path) ? 'active' : ''}`}
-      data-testid={`nav-${item.path.replace('/', '')}`}
+      data-testid={`nav-${item.path.replace('/', '')}`} data-drop-on={isActive(item.path) ? 'true' : undefined}
     >
       <item.icon className="w-5 h-5" />
       <span>{item.label}</span>
@@ -388,9 +392,9 @@ const Layout = () => {
   );
 
   return (
-    <div className="app-shell flex flex-col overflow-hidden" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
+    <div className="app-shell lg-aurora flex flex-col overflow-hidden">
       {/* Mobile Header */}
-      <header data-testid="mobile-app-header" className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-slate-200/60 px-4 py-3">
+      <header data-testid="mobile-app-header" className="lg-bar lg-side lg:hidden fixed top-0 left-0 right-0 z-30 border-b px-4 py-3">
         <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 min-w-0">
           <button
             type="button"
@@ -415,8 +419,7 @@ const Layout = () => {
       <aside id="app-sidebar" data-testid="app-sidebar" data-rail={rail ? 'true' : 'false'}
         className={`fixed inset-y-0 left-0 z-40 w-72 overflow-hidden transform transition-[transform,width] duration-300 lg:block lg:translate-x-0 lg:visible ${
           sidebarOpen ? 'block translate-x-0 visible' : 'hidden -translate-x-full invisible'
-        } ${rail ? 'sidebar-rail lg:w-[76px]' : ''}`}
-        style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)', borderRight: '1px solid rgba(13,148,136,0.12)', boxShadow: '4px 0 24px rgba(13,148,136,0.07)' }}
+        } ${rail ? 'sidebar-rail lg:w-[76px]' : ''} lg-bar lg-side border-r`}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
@@ -505,13 +508,9 @@ const Layout = () => {
 
           {/* Navigation */}
           <ScrollArea className="sidebar-nav flex-1 min-h-0 p-4">
-            <nav className="space-y-1">
+            <nav className="space-y-1 lg-drop-host">
               {filteredMenuItems.map((item) => (
-                <NavItem 
-                  key={item.path} 
-                  item={item} 
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {/* Insight Section */}
@@ -521,11 +520,7 @@ const Layout = () => {
                 </span>
               </div>}
               {insightItems.filter(item => canVisitPage(user, item.path)).map((item) => (
-                <NavItem 
-                  key={item.path} 
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {/* Roznamcha Section */}
@@ -535,11 +530,7 @@ const Layout = () => {
                 </span>
               </div>}
               {roznamchaItems.filter(item => canVisitPage(user, item.path)).map((item) => (
-                <NavItem 
-                  key={item.path} 
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {/* PC Section: only for the owner and people given a PC right */}
@@ -549,11 +540,7 @@ const Layout = () => {
                 </span>
               </div>}
               {visible(pcItems).map((item) => (
-                <NavItem
-                  key={item.path}
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {/* Audit (CA): only for the owner and people given the Audit right */}
@@ -563,11 +550,7 @@ const Layout = () => {
                 </span>
               </div>}
               {visible(auditItems).map((item) => (
-                <NavItem
-                  key={item.path}
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {/* Dues & Advance Book: its own right; nobody gets it from an older role */}
@@ -577,11 +560,7 @@ const Layout = () => {
                 </span>
               </div>}
               {visible(duesBookItems).map((item) => (
-                <NavItem
-                  key={item.path}
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {/* P2 Section */}
@@ -591,11 +570,7 @@ const Layout = () => {
                 </span>
               </div>}
               {p2Items.filter(item => canVisitPage(user, item.path)).map((item) => (
-                <NavItem 
-                  key={item.path} 
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {/* FD & BG Section */}
@@ -605,11 +580,7 @@ const Layout = () => {
                 </span>
               </div>}
               {fdBgItems.filter(item => canVisitPage(user, item.path)).map((item) => (
-                <NavItem 
-                  key={item.path} 
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
 
               {filteredSettingsItems.length > 0 && (
@@ -620,11 +591,7 @@ const Layout = () => {
                     </span>
                   </div>
                   {filteredSettingsItems.map((item) => (
-                    <NavItem 
-                      key={item.path} 
-                      item={item}
-                      onClick={() => setSidebarOpen(false)}
-                    />
+                    <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
                   ))}
                 </>
               )}
@@ -636,12 +603,9 @@ const Layout = () => {
                 </span>
               </div>}
               {wpNavItems.filter(item => canVisitPage(user, item.path)).map((item) => (
-                <NavItem 
-                  key={item.path} 
-                  item={item}
-                  onClick={() => setSidebarOpen(false)}
-                />
+                <NavItem key={item.path} item={item} onClick={() => setSidebarOpen(false)} />
               ))}
+              <Droplet active={`${location.pathname}${rail}`} testId="sidebar-droplet" />
             </nav>
           </ScrollArea>
 
@@ -672,13 +636,13 @@ const Layout = () => {
       {/* Overlay */}
       {sidebarOpen && (
         <button type="button" aria-label="Close navigation" data-testid="mobile-menu-overlay"
-          className="fixed inset-0 bg-black/20 z-[35] lg:hidden"
+          className="fixed inset-0 lg-scrim z-[35] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Main Content */}
-      <main ref={mainRef} className={`${rail ? 'lg:ml-[76px]' : 'lg:ml-72'} transition-[margin] duration-300 flex-1 min-w-0 max-w-full pt-16 lg:pt-0 overflow-y-auto scroll-owner`}
+      <main ref={mainRef} className={`${rail ? 'lg:ml-[76px]' : 'lg:ml-72'} ${GLASS_PAGES.has(location.pathname) ? 'lg-glass-page' : 'lg-sheet'} transition-[margin] duration-300 flex-1 min-w-0 max-w-full pt-16 lg:pt-0 overflow-y-auto scroll-owner`}
         data-testid="app-main-content" data-scroll-owner="true">
         <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />

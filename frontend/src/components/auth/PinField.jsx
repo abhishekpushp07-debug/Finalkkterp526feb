@@ -6,10 +6,10 @@ const Box = ({ index, accent, size }) => {
   return (
     <div aria-hidden="true" style={{
       width: size, height: size, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: '#fff', border: `2px solid ${isActive ? accent : char ? `${accent}80` : '#e2e8f0'}`,
+      background: 'var(--pin-bg, #fff)', border: `2px solid ${isActive ? accent : char ? `${accent}80` : 'var(--pin-line, #e2e8f0)'}`,
       boxShadow: isActive ? `0 0 0 3px ${accent}1f` : 'none', transition: 'border-color .15s, box-shadow .15s',
     }}>
-      {char ? <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#0f172a' }} />
+      {char ? <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--pin-ink, #0f172a)' }} />
         : hasFakeCaret && <span style={{ width: 2, height: size * 0.4, background: accent, animation: 'pinCaret 1.1s steps(1) infinite' }} />}
     </div>
   );

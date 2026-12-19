@@ -1,5 +1,6 @@
 @import './styles/theme-tokens.css';
 @import './styles/mobile.css';
+@import './styles/glass.css';
 
 @tailwind base;
 @tailwind components;

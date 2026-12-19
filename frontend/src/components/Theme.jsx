@@ -40,10 +40,10 @@ export const FloatCard = ({ children, bg, accent, shadow, style = {}, onClick, c
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={className}
+      className={`lg-float ${className}`}
       {...rest}
       style={{
-        background: bg || HEADER_CARD.bg,
+        background: bg || HEADER_CARD.bg, '--tint': shadow || HEADER_CARD.shadow,
         borderRadius: 16,
         borderTop: '1.5px solid rgba(255,255,255,0.9)',
         borderLeft: '1px solid rgba(255,255,255,0.7)',

@@ -46,8 +46,8 @@ export const QuickActions = ({ tk, actions, navigate }) => <Panel tk={tk} style=
     {actions.map(({ testId, label, icon: Icon, accent: [hex, rgb], path }) => <button key={testId} type="button" data-testid={testId} onClick={() => navigate(path)}
       className="sp-press sp-qa" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 14, border: `1px solid ${tk.border}`,
         background: tk.inset, cursor: 'pointer', textAlign: 'left', fontFamily: FONT_SANS }}>
-      <span style={{ width: 34, height: 34, borderRadius: 11, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `rgba(${rgb},0.14)`, border: `1px solid rgba(${rgb},0.3)` }}>
-        <Icon style={{ width: 15, height: 15, color: hex }} /></span>
+      <span className="lg-orb" style={{ '--tint': rgb, '--orb': '36px' }} data-accent={hex}>
+        <Icon /></span>
       <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: tk.text }}>{label}</span>
       <ArrowRight style={{ width: 13, height: 13, color: tk.faint }} />
     </button>)}

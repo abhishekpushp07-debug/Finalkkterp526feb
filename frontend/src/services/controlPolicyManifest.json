@@ -21773,5 +21773,26 @@
     "owner": "Sidebar",
     "line": 101,
     "code": "onClick={() => signOutAll().finally(() => { logout(); navigate('/login'); })}"
+  },
+  "components/auth/LoginGlass.jsx:SignInButton:button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/auth/LoginGlass.jsx",
+    "owner": "SignInButton",
+    "line": 64,
+    "code": "SUBMIT"
+  },
+  "components/auth/LoginGlass.jsx:DemoChip:button:c628816196c2": {
+    "action": "local",
+    "file": "components/auth/LoginGlass.jsx",
+    "owner": "DemoChip",
+    "line": 81,
+    "code": "onClick={() => onPick(a)}"
+  },
+  "components/account/LookCard.jsx:LookCard:button:db15bc6b4085": {
+    "action": "local",
+    "file": "components/account/LookCard.jsx",
+    "owner": "LookCard",
+    "line": 28,
+    "code": "onClick={() => setLook(o.id)}"
   }
 }

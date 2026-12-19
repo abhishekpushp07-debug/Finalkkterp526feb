@@ -11,9 +11,9 @@ export const HomeKpiCard = ({ tk, accent, testId, name, index, eyebrow, eyebrowC
   const dark = tk.mode === 'dark';
   const tint = `linear-gradient(${flip ? '330deg' : '150deg'}, rgba(${rgb},${dark ? 0.24 : 0.12}) 0%, rgba(${rgb},${dark ? 0.07 : 0.035}) 30%, rgba(${rgb},0) 58%)`;
   return <article role="button" tabIndex={0} onClick={onClick} onKeyDown={e => activate(e, onClick)} data-testid={testId} {...glow}
-    className="sp-lift sp-rise" style={{
+    className="sp-lift sp-rise lg-card" style={{ backdropFilter: tk.blur, WebkitBackdropFilter: tk.blur,
       position: 'relative', overflow: 'hidden', minWidth: 0, cursor: 'pointer', borderRadius: 26, padding: '22px 22px 20px',
-      background: `${tint}, ${tk.surface}`, border: `1px solid ${on ? `rgba(${rgb},0.45)` : `rgba(${rgb},${dark ? 0.2 : 0.18})`}`,
+      background: `radial-gradient(42% 5px at 50% 0, rgba(255,255,255,${dark ? 0.7 : 0.95}), transparent), ${tint}, ${tk.surface}`, border: `1px solid ${on ? `rgba(${rgb},0.45)` : `rgba(${rgb},${dark ? 0.2 : 0.18})`}`,
       boxShadow: on ? `0 30px 60px -30px rgba(${rgb},0.55), ${tk.shadow}` : tk.shadow,
       transform: on ? 'translateY(-3px)' : 'none', animationDelay: `${delay}ms`, fontFamily: FONT_SANS }}>
     <Sheen on={on} strength={dark ? 0.07 : 0.35} />

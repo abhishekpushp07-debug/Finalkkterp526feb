@@ -1,0 +1,233 @@
+/* SitePe Liquid Glass — one look language, Night (default) and Day. Values: /app/design_guidelines.json */
+
+html[data-look="night"], html:not([data-look]) {
+  --lg-bg: #050816;
+  --lg-aurora: radial-gradient(60% 38% at 18% 42%, rgba(16,185,129,.20), transparent 70%),
+    radial-gradient(48% 44% at 62% 18%, rgba(139,92,246,.24), transparent 70%),
+    radial-gradient(40% 50% at 92% 56%, rgba(34,211,238,.16), transparent 70%),
+    radial-gradient(70% 40% at 40% 100%, rgba(59,130,246,.14), transparent 70%), linear-gradient(180deg, #060A1F, #050816 60%, #04060F);
+  --lg-text: #F8FAFC; --lg-soft: #CBD5E1; --lg-muted: #94A3B8;
+  --lg-bar: rgba(15,23,42,.55); --lg-card: rgba(17,24,39,.62); --lg-solid: #0F172A;
+  --lg-line: rgba(255,255,255,.10); --lg-hi: rgba(255,255,255,.18);
+  --lg-shadow: 0 16px 40px -14px rgba(0,0,0,.65);
+  --lg-drop: rgba(255,255,255,.16); --lg-drop-rim: rgba(255,255,255,.34);
+  --lg-sheet: #F4F7FB; --lg-well: rgba(255,255,255,.06); --lg-bar-strong: rgba(8,12,28,.94);
+  --k-revenue: 34,211,238; --k-expense: 251,113,133; --k-profit: 52,211,153; --k-loss: 244,63,94;
+  --k-dues: 251,191,36; --k-bank: 56,189,248; --k-salary: 167,139,250; --k-tax: 129,140,248;
+  --k-stock: 163,230,53; --k-fd: 251,146,60; --k-site: 45,212,191;
+}
+
+html[data-look="day"] {
+  --lg-bg: #EEF2F7;
+  --lg-aurora: radial-gradient(60% 38% at 18% 42%, rgba(16,185,129,.12), transparent 70%),
+    radial-gradient(48% 44% at 62% 18%, rgba(139,92,246,.12), transparent 70%),
+    radial-gradient(40% 50% at 92% 56%, rgba(34,211,238,.12), transparent 70%), linear-gradient(180deg, #F3F6FB, #EAF0F8);
+  --lg-text: #0F172A; --lg-soft: #334155; --lg-muted: #64748B;
+  --lg-bar: rgba(255,255,255,.62); --lg-card: rgba(255,255,255,.66); --lg-solid: #FFFFFF;
+  --lg-line: rgba(15,23,42,.08); --lg-hi: rgba(255,255,255,.85);
+  --lg-shadow: 0 16px 40px -18px rgba(15,23,42,.28);
+  --lg-drop: rgba(255,255,255,.78); --lg-drop-rim: rgba(255,255,255,.95);
+  --lg-sheet: #F4F7FB; --lg-well: rgba(255,255,255,.72); --lg-bar-strong: rgba(255,255,255,.95);
+  --k-revenue: 8,145,178; --k-expense: 225,29,72; --k-profit: 5,150,105; --k-loss: 190,18,60;
+  --k-dues: 217,119,6; --k-bank: 2,132,199; --k-salary: 124,58,237; --k-tax: 79,70,229;
+  --k-stock: 101,163,13; --k-fd: 194,65,12; --k-site: 13,148,136;
+}
+
+.lg-aurora { background: var(--lg-aurora); background-attachment: fixed; color: var(--lg-text); }
+
+/* Depth 1 — shell: sidebar, top bar */
+.lg-bar {
+  background: var(--lg-bar) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  border-color: var(--lg-line) !important;
+  box-shadow: inset 0 1px 0 var(--lg-hi) !important;
+}
+
+/* Depth 2 — cards, with a thin rainbow rim and a top highlight */
+.lg-card {
+  position: relative; isolation: isolate;
+  background: radial-gradient(42% 5px at 50% 0, rgba(255,255,255,.75), transparent), var(--lg-card);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--lg-line); border-radius: 20px;
+  box-shadow: inset 0 1px 1px var(--lg-hi), var(--lg-shadow);
+  transition: transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease;
+}
+.lg-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: -1;
+  background: linear-gradient(90deg, rgba(56,189,248,.55), rgba(167,139,250,.55), rgba(244,114,182,.5), rgba(251,191,36,.45)) bottom / 100% 34% no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.07) 45%, rgba(255,255,255,.04));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.lg-tint {
+  background: radial-gradient(42% 5px at 50% 0, rgba(255,255,255,.75), transparent), linear-gradient(160deg, rgba(var(--tint),.20), rgba(var(--tint),.05) 58%, transparent), var(--lg-card);
+  box-shadow: inset 0 1px 1px var(--lg-hi), 0 18px 40px -20px rgba(var(--tint),.55), var(--lg-shadow);
+}
+.lg-tint::after {
+  content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(var(--tint),.95), transparent);
+}
+.lg-aurora-card {
+  background: linear-gradient(120deg, rgba(34,211,238,.18), rgba(167,139,250,.16) 35%, rgba(251,113,133,.14) 65%, rgba(52,211,153,.16)), var(--lg-card);
+}
+.k-revenue { --tint: var(--k-revenue); } .k-expense { --tint: var(--k-expense); }
+.k-profit { --tint: var(--k-profit); } .k-loss { --tint: var(--k-loss); }
+.k-dues { --tint: var(--k-dues); } .k-bank { --tint: var(--k-bank); }
+.k-salary { --tint: var(--k-salary); } .k-tax { --tint: var(--k-tax); }
+.k-stock { --tint: var(--k-stock); } .k-fd { --tint: var(--k-fd); } .k-site { --tint: var(--k-site); }
+.lg-ink { color: rgb(var(--tint)); }
+
+/* Depth 3 — popups: light frosted glass in both looks, so forms inside stay as they are */
+.lg-pop {
+  background-color: rgba(255,255,255,.90);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  border-color: rgba(255,255,255,.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 30px 70px -20px rgba(2,6,23,.45), 0 0 0 1px rgba(15,23,42,.06);
+}
+.lg-scrim { background-color: rgba(2,6,23,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* Droplet — the one moving lens that marks the chosen item */
+.lg-drop-host { position: relative; }
+.lg-drop {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 14px; margin: 0 !important;
+  background: radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.55), transparent 55%), var(--lg-drop);
+  border: 1px solid var(--lg-drop-rim);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.7), inset 3px 0 4px -2px rgba(56,189,248,.55), inset -3px 0 4px -2px rgba(244,114,182,.5),
+    inset 0 -3px 5px -2px rgba(129,140,248,.5), 0 8px 22px -10px rgba(0,0,0,.45);
+  transition: transform .42s cubic-bezier(.34,1.56,.64,1), width .32s ease, height .32s ease;
+}
+.lg-drop-host > :not(.lg-drop) { position: relative; z-index: 1; }
+.lg-round > .lg-drop { border-radius: 999px; }
+
+/* Gel pills, bubble icons, buttons, fields */
+.lg-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: rgba(var(--tint),.16); color: rgb(var(--tint)); border: 1px solid rgba(var(--tint),.32);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+}
+.lg-bubble {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+  background: radial-gradient(100% 100% at 30% 20%, rgba(255,255,255,.45), rgba(var(--tint, 148,163,184),.22) 60%);
+  border: 1px solid rgba(255,255,255,.35); color: rgb(var(--tint, 148,163,184));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 4px 12px -4px rgba(var(--tint, 15,23,42),.5);
+}
+.lg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; font-weight: 800; cursor: pointer;
+  border: 1px solid var(--lg-line); background: var(--lg-card); color: var(--lg-text);
+  box-shadow: inset 0 1px 0 var(--lg-hi);
+  transition: transform .16s ease, box-shadow .2s ease, background-color .2s ease, opacity .2s ease;
+}
+.lg-btn:active { transform: scale(.97); }
+.lg-btn:disabled { opacity: .55; cursor: wait; }
+.lg-btn-primary {
+  color: #fff; border: 1px solid rgba(255,255,255,.35);
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 55%), linear-gradient(135deg, #0D9488, #0891B2);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 12px 28px -10px rgba(8,145,178,.7);
+}
+.lg-btn-primary:hover { box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 16px 34px -10px rgba(8,145,178,.85); }
+.lg-field {
+  width: 100%; border-radius: 14px; outline: none; color: #0F172A;
+  background: rgba(255,255,255,.78) !important; border: 1.5px solid rgba(148,163,184,.35) !important;
+  box-shadow: inset 0 1px 2px rgba(15,23,42,.06);
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.lg-field:focus, .lg-field:focus-visible {
+  background: #fff !important; border-color: rgba(8,145,178,.7) !important;
+  box-shadow: 0 0 0 4px rgba(34,211,238,.18), inset 0 1px 2px rgba(15,23,42,.04) !important;
+}
+.lg-field::placeholder { color: #94A3B8; }
+.lg-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.lg-solid { background: var(--lg-solid); }
+.lg-text { color: var(--lg-text); } .lg-soft { color: var(--lg-soft); } .lg-muted { color: var(--lg-muted); }
+.lg-sheet { background: var(--lg-sheet); color: #0F172A; color-scheme: light; }
+:where(.lg-card, .lg-btn, .lg-field, .lg-pill, a, button):focus-visible { outline: 2px solid rgba(34,211,238,.85); outline-offset: 2px; }
+
+/* Gel pill — glossy filled capsule for warnings and chosen states */
+.lg-gel {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff;
+  background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 52%), rgb(var(--tint, 225,29,72));
+  border: 1px solid rgba(255,255,255,.35); text-shadow: 0 1px 1px rgba(0,0,0,.25);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.6), inset 0 -2px 4px rgba(0,0,0,.18), 0 6px 16px -6px rgba(var(--tint, 225,29,72),.8);
+}
+
+/* Liquid orb — glass sphere with coloured liquid (decoration only, never a measure) */
+.lg-orb {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; border-radius: 50%;
+  width: var(--orb, 44px); height: var(--orb, 44px); color: #fff;
+  background: radial-gradient(70% 70% at 50% 40%, rgba(255,255,255,.08), rgba(var(--tint, 148,163,184),.18));
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.45), inset 0 -4px 10px rgba(var(--tint, 148,163,184),.45), 0 6px 18px -6px rgba(var(--tint, 15,23,42),.75);
+}
+.lg-orb::before {
+  content: ""; position: absolute; width: 220%; height: 220%; left: -60%; top: 52%; border-radius: 42%;
+  background: linear-gradient(180deg, rgba(var(--tint, 148,163,184),.95), rgba(var(--tint, 148,163,184),.65));
+  animation: lg-slosh 9s linear infinite;
+}
+.lg-orb::after {
+  content: ""; position: absolute; left: 22%; top: 12%; width: 34%; height: 20%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.85), transparent); transform: rotate(-24deg);
+}
+.lg-orb > svg { position: relative; z-index: 1; width: 46%; height: 46%; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.lg-orb > b { position: relative; z-index: 1; font-size: 16px; font-weight: 700; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+@keyframes lg-slosh { to { transform: rotate(360deg); } }
+
+@keyframes lg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.lg-rise { animation: lg-rise .5s cubic-bezier(.22,1,.36,1) both; }
+
+/* Shell — sidebar and mobile top bar (Phase 2). Data pages keep their bright sheet. */
+.lg-side { color: var(--lg-text); }
+.lg-side.border-r, .lg-side.border-b, .lg-side :is(.sidebar-head, .sidebar-site, .sidebar-user) { border-color: var(--lg-line) !important; }
+:is(header.lg-side, .lg-side .sidebar-head, .lg-side .sidebar-user) :is(.text-slate-800, .text-slate-700) { color: var(--lg-text) !important; }
+:is(header.lg-side, .lg-side .sidebar-head, .lg-side .sidebar-user) .text-slate-600 { color: var(--lg-soft) !important; }
+:is(header.lg-side, .lg-side .sidebar-head, .lg-side .sidebar-user, .lg-side .sidebar-site) :is(.text-slate-500, .text-slate-400) { color: var(--lg-muted) !important; }
+.lg-side :is(.hover\:bg-slate-100, .hover\:bg-teal-50):hover { background-color: var(--lg-well) !important; }
+.lg-side [data-testid="site-selector"] { background: var(--lg-well) !important; border-color: var(--lg-line) !important; color: var(--lg-text) !important; box-shadow: inset 0 1px 0 var(--lg-hi); }
+.lg-side [data-testid="site-selector"]:hover { border-color: rgba(var(--k-bank), .55) !important; }
+.lg-side .sidebar-search input { background: var(--lg-well) !important; border-color: var(--lg-line) !important; color: var(--lg-text) !important; }
+.lg-side .sidebar-search kbd { background: transparent !important; border-color: var(--lg-line) !important; }
+.lg-side .sidebar-item { color: var(--lg-soft); transition: color .2s ease, background-color .2s ease; }
+.lg-side .sidebar-item:hover { background: var(--lg-well); color: var(--lg-text); }
+.lg-side .sidebar-item.active { background: transparent; color: var(--lg-text); border-left: 0; padding-left: 16px; box-shadow: none; font-weight: 800; }
+.lg-side .sidebar-item svg { transition: transform .3s cubic-bezier(.34,1.56,.64,1), color .2s ease; }
+.lg-side .sidebar-item.active svg { color: rgb(var(--k-site)); transform: scale(1.1); }
+.lg-side .lg-drop { border-radius: 12px; }
+.lg-side.sidebar-rail .sidebar-heading::after { border-color: var(--lg-line); }
+.lg-side [data-testid="logout-btn"]:not(:hover) { color: var(--lg-soft); }
+@media (max-width: 1023px) { #app-sidebar.lg-side { background: var(--lg-bar-strong) !important; } }
+
+/* Glass pages (Home, Insights, Company Status, Books): aurora behind, report cards as frosted crystal. Screen only: print keeps the old cards. */
+@media screen {
+.lg-glass-page .lg-float {
+  background: radial-gradient(42% 5px at 50% 0, #fff, transparent), linear-gradient(160deg, rgba(var(--tint),.18), rgba(var(--tint),0) 55%), rgba(255,255,255,.84) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  border-color: rgba(255,255,255,.7) !important; color: #0F172A;
+  box-shadow: inset 0 1px 1px #fff, 0 18px 40px -20px rgba(var(--tint),.65), 0 2px 10px rgba(2,6,23,.18) !important;
+}
+.lg-glass-page .min-h-screen[style*="linear-gradient(160deg"] {
+  background: rgba(244,247,251,.92) !important; color: #0F172A; border-radius: 28px;
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 1px #fff, 0 30px 60px -30px rgba(2,6,23,.6);
+}
+.lg-glass-page :is(.rounded-xl, .rounded-2xl, .rounded-3xl).bg-white {
+  background-color: rgba(255,255,255,.86) !important; color: #0F172A;
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  border-color: rgba(255,255,255,.7) !important; box-shadow: inset 0 1px 1px #fff, 0 18px 40px -22px rgba(2,6,23,.55);
+}
+.lg-glass-page .lg-float.lg-grand {
+  background: radial-gradient(42% 5px at 50% 0, #fff, transparent), linear-gradient(120deg, rgba(34,211,238,.20), rgba(167,139,250,.18) 35%, rgba(251,113,133,.14) 65%, rgba(52,211,153,.18)), rgba(255,255,255,.86) !important;
+  box-shadow: inset 0 1px 1px #fff, 0 0 0 1px rgba(167,139,250,.35), 0 22px 50px -22px rgba(124,58,237,.6), 0 2px 10px rgba(2,6,23,.18) !important;
+}
+}
+
+/* Old browsers without blur: solid, readable surfaces */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-look="night"], html:not([data-look]) { --lg-bar: rgba(15,23,42,.96); --lg-card: rgba(17,24,39,.97); }
+  html[data-look="day"] { --lg-bar: rgba(255,255,255,.97); --lg-card: rgba(255,255,255,.98); }
+  .lg-pop { background-color: #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-drop, .lg-card, .lg-btn, .lg-field { transition: none !important; }
+  .lg-rise, .lg-orb::before { animation: none !important; }
+}
+

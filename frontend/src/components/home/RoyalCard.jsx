@@ -3,17 +3,17 @@ import { ChevronRight } from 'lucide-react';
 import { activate } from './HomeKit';
 import { folderPath, useBox } from './royalShape';
 
-// Jewel themes of the Home showcase: body, edge light, glow (rgb), title metal, full-stop colour, tab text.
+// Jewel glass themes of the Home showcase (see-through over the aurora): body, edge light, glow (rgb), title metal, full-stop colour, tab text.
 export const ROYAL = {
-  amethyst: { body: 'linear-gradient(152deg, #3D1D72 0%, #24114A 42%, #0E0619 100%)', edge: ['#F5F2FB', '#A898D2'], glow: '150,96,255',
+  amethyst: { body: 'linear-gradient(152deg, rgba(110,60,200,0.55) 0%, rgba(36,17,74,0.64) 42%, rgba(14,6,25,0.8) 100%)', edge: ['#F5F2FB', '#A898D2'], glow: '150,96,255',
     metal: 'linear-gradient(180deg, #FFFFFF 0%, #ECE8F6 48%, #B3AACB 100%)', dot: '#D8CCF4', tab: '#D9CEF3' },
-  emerald: { body: 'linear-gradient(152deg, #0F4D38 0%, #082B1F 46%, #03100B 100%)', edge: ['#F6DE9C', '#B48C3F'], glow: '34,170,112',
+  emerald: { body: 'linear-gradient(152deg, rgba(20,120,86,0.52) 0%, rgba(8,43,31,0.64) 46%, rgba(3,16,11,0.8) 100%)', edge: ['#F6DE9C', '#B48C3F'], glow: '34,170,112',
     metal: 'linear-gradient(180deg, #FFF8E6 0%, #F2E2B6 48%, #C9A55B 100%)', dot: '#E9C46A', tab: '#EBD39A' },
-  sapphire: { body: 'linear-gradient(152deg, #183E94 0%, #0D2152 46%, #050B1D 100%)', edge: ['#F2F5FB', '#93A7D6'], glow: '74,124,255',
+  sapphire: { body: 'linear-gradient(152deg, rgba(40,90,210,0.52) 0%, rgba(13,33,82,0.64) 46%, rgba(5,11,29,0.8) 100%)', edge: ['#F2F5FB', '#93A7D6'], glow: '74,124,255',
     metal: 'linear-gradient(180deg, #FFFFFF 0%, #E6ECF7 48%, #A9B6D2 100%)', dot: '#C9D6F2', tab: '#CCD8F4' },
-  copper: { body: 'linear-gradient(152deg, #2E1C12 0%, #160E09 46%, #070504 100%)', edge: ['#F6C29A', '#A65A2E'], glow: '222,126,62',
+  copper: { body: 'linear-gradient(152deg, rgba(160,86,44,0.46) 0%, rgba(22,14,9,0.68) 46%, rgba(7,5,4,0.82) 100%)', edge: ['#F6C29A', '#A65A2E'], glow: '222,126,62',
     metal: 'linear-gradient(180deg, #FFF1E6 0%, #F3CDAE 48%, #C27A4A 100%)', dot: '#E9965C', tab: '#EFC09C' },
-  ruby: { body: 'linear-gradient(152deg, #5C0D18 0%, #33070F 46%, #110306 100%)', edge: ['#F6DE9C', '#B48C3F'], glow: '196,30,58',
+  ruby: { body: 'linear-gradient(152deg, rgba(170,25,50,0.52) 0%, rgba(51,7,15,0.66) 46%, rgba(17,3,6,0.82) 100%)', edge: ['#F6DE9C', '#B48C3F'], glow: '196,30,58',
     metal: 'linear-gradient(180deg, #FFF8E6 0%, #F2E2B6 48%, #C9A55B 100%)', dot: '#E9C46A', tab: '#EBD39A' },
 };
 

@@ -9,9 +9,9 @@ export const RoyalStyles = () => <style>{`
   .royal-card:hover, .royal-card:has(.royal-body:focus-visible) { transform: translateY(-5px); filter: drop-shadow(0 22px 30px rgba(var(--glow),0.5)) drop-shadow(0 0 26px rgba(var(--glow),0.32)); }
   .royal-card:active { transform: translateY(-2px) scale(.992); transition-duration: .15s; }
   .royal-body { position: relative; height: 100%; min-width: 0; cursor: pointer; overflow: hidden; outline: none; box-sizing: border-box;
-    display: flex; flex-direction: column; gap: 20px; padding: 48px 24px 46px; color: #F5F3FA; font-family: ${FONT_SANS}; }
-  .royal-edge { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-  .royal-edge path { transition: stroke-width .4s ease; }
+    display: flex; flex-direction: column; gap: 20px; padding: 48px 24px 46px; color: #F5F3FA; font-family: ${FONT_SANS}; -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
+  .royal-body::after { content: ''; position: absolute; left: 18%; right: 18%; top: 0; height: 7px; pointer-events: none; z-index: 3; background: radial-gradient(closest-side, rgba(255,255,255,0.7), transparent); }
+  .royal-edge { position: absolute; inset: 0; pointer-events: none; z-index: 3; } .royal-edge path { transition: stroke-width .4s ease; }
   .royal-card:hover .royal-edge path { stroke-width: 3.4; }
   .royal-body:focus-visible { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.85); }
   .royal-tab { position: absolute; top: 8px; right: 24px; z-index: 2; font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
