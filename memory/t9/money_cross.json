@@ -1,0 +1,202 @@
+{
+ "JO2026 /api/simple-reports/company/total-party-dues": {
+  "grand_total.count": 3,
+  "grand_total.bill_total": 337542.46,
+  "grand_total.tds_total": 0.0,
+  "grand_total.pay_total": 97400.0,
+  "grand_total.dues": 240142.46,
+  "grand_total.advance": 0.0,
+  "grand_total.dues_count": 3,
+  "grand_total.advance_count": 0,
+  "grand_total.settled_count": 0,
+  "grand_total.principal_due": 75000.0,
+  "grand_total.interest_due": 1942.46,
+  "grand_total.other_due": 0.0
+ },
+ "JO2026 /api/dues-advance-book": {
+  "summary.count": 3,
+  "summary.before": 0.0,
+  "summary.billed": 337542.46,
+  "summary.paid": 97400.0,
+  "summary.challan": 0.0,
+  "summary.dues": 240142.46,
+  "summary.advance": 0.0,
+  "summary.dues_count": 3,
+  "summary.advance_count": 0,
+  "summary.settled_count": 0,
+  "summary.jama": 0.0,
+  "summary.principal_due": 75000.0,
+  "summary.interest_due": 1942.46,
+  "summary.other_due": 0.0
+ },
+ "JO2026 /api/simple-reports/suppliers/due-summary": {},
+ "JO2026 /api/simple-reports/sites/due-snapshot": {},
+ "JO2026 /api/outstanding/payables": {
+  "summary.total_parties": 0,
+  "summary.total_pending": 0
+ },
+ "JO2026 /api/outstanding/receivables": {
+  "summary.total_entries": 1,
+  "summary.total_pending": 10000.0
+ },
+ "JO2026 /api/reports/financial/outstanding-payables": {},
+ "JO2026 /api/reports/financial/outstanding-receivables": {},
+ "JO2026 /api/reports/parties/outstanding-summary": {},
+ "JO2026 /api/p2-reports/pending": {
+  "incomplete_position_count": 0
+ },
+ "JO2026 /api/simple-reports/people/staff-advance": {},
+ "JO2026 /api/simple-reports/payments/due-vs-paid": {},
+ "JO2026 /api/salary-v2/reports/staff-ledger-summary": {},
+ "JO2026 /api/salary-v2/reports/payment-status": {},
+ "FU1750 /api/simple-reports/company/total-party-dues": {
+  "grand_total.count": 6,
+  "grand_total.bill_total": 238900.44,
+  "grand_total.tds_total": 0.0,
+  "grand_total.pay_total": 10760.08,
+  "grand_total.dues": 228140.36,
+  "grand_total.advance": 0.0,
+  "grand_total.dues_count": 6,
+  "grand_total.advance_count": 0,
+  "grand_total.settled_count": 0,
+  "grand_total.principal_due": 75800.0,
+  "grand_total.interest_due": 1066.86,
+  "grand_total.other_due": 0.0
+ },
+ "FU1750 /api/dues-advance-book": {
+  "summary.count": 6,
+  "summary.before": 0.0,
+  "summary.billed": 238900.44,
+  "summary.paid": 10760.08,
+  "summary.challan": 30000.0,
+  "summary.dues": 228140.36,
+  "summary.advance": 0.0,
+  "summary.dues_count": 6,
+  "summary.advance_count": 0,
+  "summary.settled_count": 0,
+  "summary.jama": 0.0,
+  "summary.principal_due": 75800.0,
+  "summary.interest_due": 1066.86,
+  "summary.other_due": 0.0
+ },
+ "FU1750 /api/simple-reports/suppliers/due-summary": {},
+ "FU1750 /api/simple-reports/sites/due-snapshot": {},
+ "FU1750 /api/outstanding/payables": {
+  "summary.total_parties": 1,
+  "summary.total_pending": 120000.0
+ },
+ "FU1750 /api/outstanding/receivables": {
+  "summary.total_entries": 0,
+  "summary.total_pending": 0
+ },
+ "FU1750 /api/reports/financial/outstanding-payables": {},
+ "FU1750 /api/reports/financial/outstanding-receivables": {},
+ "FU1750 /api/reports/parties/outstanding-summary": {},
+ "FU1750 /api/p2-reports/pending": {
+  "incomplete_position_count": 0
+ },
+ "FU1750 /api/simple-reports/people/staff-advance": {},
+ "FU1750 /api/simple-reports/payments/due-vs-paid": {},
+ "FU1750 /api/salary-v2/reports/staff-ledger-summary": {},
+ "FU1750 /api/salary-v2/reports/payment-status": {},
+ "ST7301 /api/simple-reports/company/total-party-dues": {
+  "grand_total.count": 692,
+  "grand_total.bill_total": 24627875.6,
+  "grand_total.tds_total": 64858.0,
+  "grand_total.pay_total": 7023328.58,
+  "grand_total.dues": 18526054.02,
+  "grand_total.advance": 986365.0,
+  "grand_total.dues_count": 630,
+  "grand_total.advance_count": 46,
+  "grand_total.settled_count": 16,
+  "grand_total.principal_due": 9200.0,
+  "grand_total.interest_due": 1000.0,
+  "grand_total.other_due": 0.0
+ },
+ "ST7301 /api/dues-advance-book": {
+  "summary.count": 692,
+  "summary.before": 0.0,
+  "summary.billed": 24627875.6,
+  "summary.paid": 7088186.58,
+  "summary.challan": 35490.82,
+  "summary.dues": 18526054.02,
+  "summary.advance": 986365.0,
+  "summary.dues_count": 630,
+  "summary.advance_count": 46,
+  "summary.settled_count": 16,
+  "summary.jama": 18010.5,
+  "summary.principal_due": 9200.0,
+  "summary.interest_due": 1000.0,
+  "summary.other_due": 0.0
+ },
+ "ST7301 /api/simple-reports/suppliers/due-summary": {},
+ "ST7301 /api/simple-reports/sites/due-snapshot": {},
+ "ST7301 /api/outstanding/payables": {
+  "summary.total_parties": 166,
+  "summary.total_pending": 6265929.030000002
+ },
+ "ST7301 /api/outstanding/receivables": {
+  "summary.total_entries": 52,
+  "summary.total_pending": 196200.0
+ },
+ "ST7301 /api/reports/financial/outstanding-payables": {},
+ "ST7301 /api/reports/financial/outstanding-receivables": {},
+ "ST7301 /api/reports/parties/outstanding-summary": {},
+ "ST7301 /api/p2-reports/pending": {
+  "incomplete_position_count": 0
+ },
+ "ST7301 /api/simple-reports/people/staff-advance": {},
+ "ST7301 /api/simple-reports/payments/due-vs-paid": {},
+ "ST7301 /api/salary-v2/reports/staff-ledger-summary": {},
+ "ST7301 /api/salary-v2/reports/payment-status": {},
+ "WA2606 /api/simple-reports/company/total-party-dues": {
+  "grand_total.count": 27,
+  "grand_total.bill_total": 90653.57,
+  "grand_total.tds_total": 0.0,
+  "grand_total.pay_total": 14658.0,
+  "grand_total.dues": 78285.57,
+  "grand_total.advance": 2290.0,
+  "grand_total.dues_count": 25,
+  "grand_total.advance_count": 2,
+  "grand_total.settled_count": 0,
+  "grand_total.principal_due": 40290.0,
+  "grand_total.interest_due": 275.57,
+  "grand_total.other_due": 0.0
+ },
+ "WA2606 /api/dues-advance-book": {
+  "summary.count": 27,
+  "summary.before": 0.0,
+  "summary.billed": 90653.57,
+  "summary.paid": 14658.0,
+  "summary.challan": 930.0,
+  "summary.dues": 78285.57,
+  "summary.advance": 2290.0,
+  "summary.dues_count": 25,
+  "summary.advance_count": 2,
+  "summary.settled_count": 0,
+  "summary.jama": 0.0,
+  "summary.principal_due": 40290.0,
+  "summary.interest_due": 275.57,
+  "summary.other_due": 0.0
+ },
+ "WA2606 /api/simple-reports/suppliers/due-summary": {},
+ "WA2606 /api/simple-reports/sites/due-snapshot": {},
+ "WA2606 /api/outstanding/payables": {
+  "summary.total_parties": 2,
+  "summary.total_pending": 36790.0
+ },
+ "WA2606 /api/outstanding/receivables": {
+  "summary.total_entries": 0,
+  "summary.total_pending": 0
+ },
+ "WA2606 /api/reports/financial/outstanding-payables": {},
+ "WA2606 /api/reports/financial/outstanding-receivables": {},
+ "WA2606 /api/reports/parties/outstanding-summary": {},
+ "WA2606 /api/p2-reports/pending": {
+  "incomplete_position_count": 0
+ },
+ "WA2606 /api/simple-reports/people/staff-advance": {},
+ "WA2606 /api/simple-reports/payments/due-vs-paid": {},
+ "WA2606 /api/salary-v2/reports/staff-ledger-summary": {},
+ "WA2606 /api/salary-v2/reports/payment-status": {}
+}

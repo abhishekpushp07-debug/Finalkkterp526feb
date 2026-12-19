@@ -11,7 +11,7 @@ const pct = key => ({ key, label: 'Margin', signed: true, get: r => (r[key] == n
 // ── Expense families (one exclusive cost population: E01 = sum of these) ──
 const FAMILIES = [['supplier_bills', 'Bills'], ['payments', 'Independent payments'], ['daily_kharch', 'Daily kharch'], ['salary', 'Salary (earned)'],
   ['wallet', 'Wallet spend'], ['commission', 'P2 commission'], ['bg_charges', 'BG charges'], ['government', 'Govt deductions'], ['fd_loss', 'FD loss'],
-  ['interest', 'Loan interest']];
+  ['interest', 'Loan interest'], ['advance', 'Staff advance (diya − wapsi)'], ['site_transfer', 'Site transfer kharcha'], ['pc', 'PC']];   // NC-15: every cost type of the total
 const familyCols = FAMILIES.map(([k, l]) => money(k, l));
 const costRows = [text('date', 'Date'), text('ref', 'Ref / doc no.'), text('family_label', 'Cost type'), text('category', 'Category'),
   text('party', 'Party'), text('site', 'Site'), money('amount', 'Amount'), chip('checked_status', 'Checking')];

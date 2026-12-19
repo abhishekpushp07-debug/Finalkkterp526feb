@@ -10,7 +10,7 @@ REVIEWED = {
     "dues-book:v1": "Per person (actor id + sites + owner/admin + rights in the key; India day too)",
     "dash:stats:mat": "Dashboard counts by the person's own site scope (sites in the key); no person-dependent column",
     "dash:stats:external:v3": "Dashboard counts by the person's own site scope (sites in the key); no person-dependent column",
-    "rpt:site-performance-v2": "Report module: ReportCacheProxy adds the person's report sites to the key",
+    "rpt:site-performance-v3": "Report module: ReportCacheProxy adds the person's report sites to the key",
     "rpt:site-profit-v6": "Report module: ReportCacheProxy adds the person's report sites to the key",
     "kpi:pack:connected-v2": "Per person (actor id in the key)",
     "bank-book-v168-gross-cash-history": "One bank account's book; whoever may open that bank sees the same book",

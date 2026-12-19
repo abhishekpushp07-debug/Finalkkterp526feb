@@ -28,7 +28,7 @@ def test_catalog_and_report_tie_to_the_website():
     section = _get(s, "/reports/subcontract.report", sites=site).json()
     web = s.get(f"{SC}/report", params={"site_ids": site, "date_to": TODAY}, timeout=60).json()
     t, w = _tiles(section), web["summary"]
-    for label, key in (("Subcontract ki kimat", "kimat"), ("Bill (net)", "bill_net"), ("Retention roka", "retention_held"), ("Baaki (kimat − ab tak bill)", "baaki"),
+    for label, key in (("Subcontract ki kimat", "kimat"), ("Bill (net)", "bill_net"), ("Retention roka", "retention_held"), ("Baaki (kimat − ab tak gross bill)", "baaki"),
                        ("Katauti", "katauti"), ("Subcontractor paid", "ledger_paid"), ("Payable now", "ledger_payable_now"), ("Subcontractor balance", "ledger_balance")):
         assert t[label] == w[key], label
     table = next(b for b in section["blocks"] if b["type"] == "table")

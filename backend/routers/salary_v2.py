@@ -158,14 +158,9 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
         if existing.get("party_type") != "staff":
             raise HTTPException(400, f"Party is type '{existing.get('party_type')}', expected 'staff'")
     else:
-        # Auto-create party in Masters with party_type=staff
-        # Check if same name+phone already exists
-        match_q = {"company_id": cid, "party_type": "staff", "status": "active"}
-        if req.phone:
-            match_q["phone"] = req.phone
-        else:
-            match_q["name"] = req.name
-        existing = await db.parties.find_one(match_q, {"_id": 0})
+        # Auto-create party in Masters with party_type=staff, unless the same person (same name, and same phone when given) is already there.
+        # NC-19: never by phone alone - two staff who share a phone are two people (one party would add up both salaries).
+        existing = await db.parties.find_one({"company_id": cid, "party_type": "staff", "status": "active", "name": req.name, **({"phone": req.phone} if req.phone else {})}, {"_id": 0})
         if existing:
             masters_party_id = existing["id"]
         else:

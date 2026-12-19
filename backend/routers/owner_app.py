@@ -7,7 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 
 from deps import get_current_user
-from owner_app import GUIDE_VERSION, PIPELINE, check, create, empty, files, forms, home, lists, masters, naye, photos, pins, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
+from owner_app import GUIDE_VERSION, PIPELINE, check, create, empty, files, forms, home, lists, marks, masters, naye, photos, pins, checking, registry, universal  # noqa: F401 (forms registers the 7 Create forms)
 from owner_app.inner import Reader
 from account_close import company_card
 
@@ -50,8 +50,8 @@ async def one_list(key: str, request: Request, user: dict = Depends(person)):
 async def one_report(report_id: str, request: Request, user: dict = Depends(person)):
     reader = Reader(request)
     section, ask = await registry.run(reader, user, report_id, dict(request.query_params))
-    spec = ask.spec
-    out = {**stamp(), "report": {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of"), "either": spec.get("either") or [], "files": spec.get("files") or []},
+    spec, section = ask.spec, marks.apply(report_id, section, ask)   # 5.7: the website's hero / open marks
+    out = {**stamp(), "as_of": datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(timespec="seconds"), "report": {"id": spec["id"], "name": spec["name"], "group": spec["group"], "level_of": spec.get("child_of"), "either": spec.get("either") or [], "files": spec.get("files") or []},
            "applied": {"filters": ask.words, "period": ask.period, "choices": ask.choices}, "levels": spec["levels"], **section}
     if ask.raw:   # for the milaan proof only: the website addresses this answer was read from
         out["sources"] = reader.sources

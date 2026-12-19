@@ -245,7 +245,7 @@ Har form ke box, list aur niyam: `07-CREATE.md` (apne-aap banti hai).
 | `GET /create` | Create button ki suchi: sirf woh types jinka is aadmi ko website par haq hai (`types[]`: `key`, `name`, `about`). Khaali suchi = Create button mat dikhao. |
 | `GET /create/{type}` | Form: `fields[]` (`key`, `label`, `kind`, `required`, `list` / `option` / `choices`, `when`, `default`, `about`, `columns`, `most`) aur `photos.most` = 10. |
 | `GET /create/{type}/options/{name}?box=value` | Form ki apni list (wallet, payment type, party ke bill, items, P2 deal ...). Jis box par list tiki hai (`party_id`, `site_id`) woh query me bhejo. Har item: `id`, `name` (+ kuch extra jaise `party_type`, `units`, `balance`). |
-| `POST /create/{type}/jaanch` `{"values": {...}}` | **Jaanch**: website ka apna save chalta hai aur usi pal poora wapas ho jaata hai (kuch save nahi hota, koi number nahi khata). Jawab `ok`, `errors[]`, `preview[]`, `warning`, `mode`. |
+| `POST /create/{type}/jaanch` `{"values": {...}}` | **Jaanch**: website ka apna save chalta hai aur usi pal poora wapas ho jaata hai (kuch save nahi hota, koi number nahi khata). Jawab `ok`, `errors[]`, `preview[]`, `warnings[]` (halki baatein, save nahi rukta; aksar khaali), `warning` (sirf tab, jab ruk kar "phir bhi save" poochna ho — neeche 4), `mode`. |
 | `POST /create/{type}` `{"values": {...}}` + header `Idempotency-Key` | **Save**: `ok: true` + `entry` (`type`, `id`, `number`, `module`, `checking: "unchecked"`) + `message`; ya `ok: false` + `errors[]` / `warning`. |
 
 Box (`values`) ke niyam:

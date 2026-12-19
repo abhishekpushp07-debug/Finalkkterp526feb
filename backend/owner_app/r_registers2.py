@@ -287,7 +287,7 @@ async def stock_ledger(ask):
     blocks = [] if ask["table"] else [b.tiles([b.tile("Items", data.get("items_count", len(items)), "count"), b.tile("Entries", data.get("total_entries", len(rows)), "count"),
                                                b.tile("In", round(sum(v[0] for v in moved.values()), 4), "count", "green"),
                                                b.tile("Out", round(sum(v[1] for v in moved.values()), 4), "count", "red"),
-                                               b.tile("Value", kit.paise_sum(rows, "amount") if rows else 0, M)])]
+                                               b.tile("Entries value (in + out)", kit.paise_sum(rows, "amount") if rows else 0, M)])]   # NC-12: a movement total, not stock value
     if ask.wants("items"):
         lines = [{"item": i.get("item_name"), "unit": i.get("unit"), "opening": i.get("opening_quantity"), "in": round(moved.get((i["item_id"], unit(i.get("unit"))), [0, 0])[0], 4),
                   "out": round(moved.get((i["item_id"], unit(i.get("unit"))), [0, 0])[1], 4), "closing": i.get("closing_quantity"), "stock": i.get("total_stock"),

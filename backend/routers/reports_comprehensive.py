@@ -329,7 +329,7 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
     """Report 26: Site Performance — CORRECTED with profit engine"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    ck = cache_key("rpt:site-performance-v2", cid, fd=sd.isoformat()[:10], td=ed.isoformat()[:10])
+    ck = cache_key("rpt:site-performance-v3", cid, fd=sd.isoformat()[:10], td=ed.isoformat()[:10])
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -337,7 +337,7 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
     keys = ("recognized_revenue", "other_income", "total_revenue", "supplier_bills", "non_supplier_payments", "daily_kharch", "salary", "roznamcha",
             "p2_commission", "bg_charges", "govt_expense", "fd_principal_loss", "interest", "total_expense", "gross_profit", "net_profit")
     perf = [{"name": s["site_name"], "site_id": s["site_id"], "revenue": s["recognized_revenue"], "net_receipts": s["revenue"],
-             **{k: s[k] for k in keys}, "margin": s["net_margin_pct"]} for s in site_data]
+             **{k: s[k] for k in keys}, "margin": s["net_margin_pct"] if s["total_revenue"] else None} for s in site_data]   # P-25: no revenue = no margin (not 0%)
 
     result = {
         "report_name": "Site Performance Report (Corrected)",

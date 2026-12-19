@@ -10,9 +10,9 @@ M = "money2"
 LOAN = (("principal_due", "Loan principal due"), ("interest_due", "Loan interest due"), ("other_due", "Other due (opening / other payments)"))
 HOW = ["Every figure is the party's own ledger, from the beginning to today — same as his Ledger and the Dues & Advance Book.",
        "Status = Paid − (Bill − TDS) · minus = DUE (we have to pay) · plus = ADVANCE (they hold our money)",
-       "Bill = bills + opening due + salary earned + loan principal + loan interest. Paid = money paid + advance + salary recovery + opening advance.",
+       "Bill = bills + challans not yet billed (maal aaya, bill baaki) + opening due + salary earned + loan principal + loan interest. Paid = money paid + advance + salary recovery + opening advance.",
        "TDS (to Govt) = Individual TDS cut on a bill, a payment or a salary. It goes to the Govt, not to the party, so it is not owed to him.",
-       "Lender: Due = loan principal due + loan interest due (+ other). Totals add dues and advance separately, never netted — Total Dues is the card."]
+       "Lender: Due = loan principal due + loan interest due (+ other). Totals add dues and advance separately, never netted — Total Dues is the card.", "Party Summary / Credit Analysis are a different basis: gross bill-wise payables (no un-billed challans, advance shown apart) — so their totals differ."]
 
 
 def words(count, one="party", more="parties"):

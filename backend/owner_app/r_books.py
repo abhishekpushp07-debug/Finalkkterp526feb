@@ -170,8 +170,8 @@ async def bank_book(ask):
 
 
 LOAN_VIEW = {
-    "tiles": [("period_interest_cost", "Interest earned (cost)"), ("period_interest_cash", "Interest cash paid"), ("closing_principal", "Closing principal"),
-              ("closing_prepaid", "Prepaid"), ("closing_accrued_unpaid", "Accrued unpaid"), ("excluded_legacy_count", "Legacy loans not included", "count")],
+    "tiles": [("period_interest_cost", "Interest earned (cost) · this page"), ("period_interest_cash", "Interest cash paid · this page"), ("closing_principal", "Closing principal · this page"),
+              ("closing_prepaid", "Prepaid · this page"), ("closing_accrued_unpaid", "Accrued unpaid · this page"), ("excluded_legacy_count", "Legacy loans not included", "count")],   # NC-5: page totals (25 loans)
     "columns": [views.c("loan_name", "Loan"), chip("status", "Status"), money("opening_principal", "Opening principal"), money("closing_principal", "Closing principal"),
                 money("period_interest_cost", "Interest earned (cost)"), money("period_interest_cash", "Interest cash paid"), money("closing_prepaid", "Prepaid"),
                 money("closing_accrued_unpaid", "Accrued unpaid"), money("closing_due", "Due now")],
@@ -540,7 +540,7 @@ async def check_loans(run, reader):
     start, end = f"{kit.today().year}-01-01", kit.today().isoformat()
     section = await run("loan-interest", {})
     site, c = await reader.get(f"{SOURCE}/loan-interest", {"from_date": start, "to_date": end}), kit.checked
-    tiles = {t["label"]: t["value"] for t in section["blocks"][0]["items"]}
+    tiles = {t["label"].removesuffix(" · this page"): t["value"] for t in section["blocks"][0]["items"]}
     table = next(x for x in section["blocks"] if x["type"] == "table")
     totals, add = site["page_totals"], lambda key: round(sum(r.get(key) or 0 for r in site["rows"]), 2)
     return [c("Interest earned (cost): pipeline = website", tiles["Interest earned (cost)"], totals["period_interest_cost"]),

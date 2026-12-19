@@ -475,7 +475,7 @@ const siteMovements = {
 };
 
 // ── Loans (Q15 D11) ──
-const loanPositions = [text('loan_no', 'Loan no.'), text('loan_name', 'Loan'), text('lender', 'Lender'), text('site', 'Site'), text('start_date', 'Start'), money('approved_principal', 'Approved'), money('opening_principal', 'Opening principal'), money('period_draws', 'Drawn'), money('period_principal_paid', 'Principal repaid'), money('principal_outstanding', 'Principal outstanding'), money('period_interest_accrued', 'Interest earned'), money('period_interest_paid', 'Interest paid'), money('interest_accrued_unpaid', 'Interest unpaid'), money('interest_due_unpaid', 'Interest due'), money('prepaid_interest', 'Prepaid'), chip('status_as_of', 'Status')];
+const loanPositions = [text('loan_no', 'Loan no.'), text('loan_name', 'Loan'), text('lender', 'Lender'), text('site', 'Site'), text('start_date', 'Start'), money('approved_principal', 'Approved'), money('opening_principal', 'Opening principal'), money('period_opening_introduced', 'Opening added'), money('period_draws', 'Drawn'), money('period_principal_paid', 'Principal repaid'), money('principal_outstanding', 'Principal outstanding'), money('period_interest_accrued', 'Interest earned'), money('period_interest_paid', 'Interest paid'), money('interest_accrued_unpaid', 'Interest unpaid'), money('interest_due_unpaid', 'Interest due'), money('prepaid_interest', 'Prepaid'), chip('status_as_of', 'Status')];
 const loanTables = {
   loans: 'positions',
   payments: 'period_payments',
@@ -527,7 +527,7 @@ const loanInterest = {
 };
 
 // ── FD / BG (D12 G01–G06) ──
-const fdPositions = [text('fd_no', 'FD no.'), text('site', 'Site'), text('bank', 'Bank'), text('start_date', 'Start'), text('maturity_date', 'Maturity'), count('days_to_maturity', 'Days left', null), human('funding_basis', 'Basis'), money('recorded_principal', 'Principal'), money('opening_funded_principal', 'Opening'), money('period_funding', 'Funded'), money('period_principal_released', 'Released'), money('funded_principal_remaining', 'Remaining'), money('held_lien', 'Under lien'), money('withdrawable_principal', 'Free'), money('period_cash_received', 'Cash back'), money('period_interest_received', 'Interest'), money('period_principal_loss', 'Loss'), chip('status_as_of', 'Status')];
+const fdPositions = [text('fd_no', 'FD no.'), text('site', 'Site'), text('bank', 'Bank'), text('start_date', 'Start'), text('maturity_date', 'Maturity'), count('days_to_maturity', 'Days left', null), human('funding_basis', 'Basis'), money('recorded_principal', 'Principal'), money('opening_funded_principal', 'Opening'), money('period_opening_introduced', 'Opening added'), money('period_funding', 'Funded'), money('period_principal_released', 'Released'), money('funded_principal_remaining', 'Remaining'), money('held_lien', 'Under lien'), money('withdrawable_principal', 'Free'), money('period_cash_received', 'Cash back'), money('period_interest_received', 'Interest'), money('period_principal_loss', 'Loss'), chip('status_as_of', 'Status')];
 const fdMoves = [text('date', 'Date'), text('fd_no', 'FD no.'), money('principal_released', 'Principal released'), money('interest', 'Interest'), money('principal_loss', 'Loss'), money('cash_received', 'Cash received'), chip('entry', 'Entry')];
 const bgPositions = [text('bg_no', 'BG no.'), text('site', 'Site'), text('issue_date', 'Issued'), text('expiry_date', 'Expiry'), money('recorded_amount', 'BG amount'), money('active_exposure', 'Active exposure'), money('held_lien', 'FD lien'), chip('status_as_of', 'Status')];
 const bgCharges = [text('date', 'Date'), text('bg_no', 'BG no.'), human('type', 'Charge'), money('charge_amount', 'Amount'), money('gst_amount', 'GST'), money('total_amount', 'Total')];
@@ -658,7 +658,7 @@ const pct = key => ({
 });
 
 // ── Expense families (one exclusive cost population: E01 = sum of these) ──
-const FAMILIES = [['supplier_bills', 'Bills'], ['payments', 'Independent payments'], ['daily_kharch', 'Daily kharch'], ['salary', 'Salary (earned)'], ['wallet', 'Wallet spend'], ['commission', 'P2 commission'], ['bg_charges', 'BG charges'], ['government', 'Govt deductions'], ['fd_loss', 'FD loss'], ['interest', 'Loan interest']];
+const FAMILIES = [['supplier_bills', 'Bills'], ['payments', 'Independent payments'], ['daily_kharch', 'Daily kharch'], ['salary', 'Salary (earned)'], ['wallet', 'Wallet spend'], ['commission', 'P2 commission'], ['bg_charges', 'BG charges'], ['government', 'Govt deductions'], ['fd_loss', 'FD loss'], ['interest', 'Loan interest'], ['advance', 'Staff advance (diya − wapsi)'], ['site_transfer', 'Site transfer kharcha'], ['pc', 'PC']]; // NC-15: every cost type of the total
 const familyCols = FAMILIES.map(([k, l]) => money(k, l));
 const costRows = [text('date', 'Date'), text('ref', 'Ref / doc no.'), text('family_label', 'Cost type'), text('category', 'Category'), text('party', 'Party'), text('site', 'Site'), money('amount', 'Amount'), chip('checked_status', 'Checking')];
 const expenseColumns = {
@@ -1276,7 +1276,7 @@ const CONTROL_VIEWS = exports.CONTROL_VIEWS = {
     waiting: [text('ref', 'Entry'), text('party', 'Party / route'), text('site', 'Site'), text('date', 'Date'), text('step', 'Next step'), text('decider', 'Who decides', {
       wrap: true
     }), days('waiting_days', 'Waiting (days)', 30), money('amount', 'Value'), chip('stage', 'Stage')]
-  }, [['waiting_count', 'Waiting for a decision', 'count'], ['oldest_days', 'Oldest wait (days)', 'count'], ['over_7_count', 'Waiting 7+ days', 'count', 'warn'], ['checking_count', 'To check', 'count', 'warn'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['rejected_count', 'Back for correction', 'count', 'bad'], ['billing_count', 'Challans to bill', 'count'], ['to_bill_amount', 'Value to bill'], ['transfer_count', 'Transfers mid-way', 'count'], ['stock_count_count', 'Stock counts', 'count'], ['opening_count', 'Openings to verify', 'count'], ['new_user_count', 'New users waiting', 'count', 'warn']], {
+  }, [['waiting_count', 'Waiting for a decision', 'count'], ['oldest_days', 'Oldest wait (days)', 'count'], ['over_7_count', 'Waiting 7+ days', 'count', 'warn'], ['checking_count', 'To check', 'count', 'warn'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['rejected_count', 'Back for correction', 'count', 'bad'], ['billing_count', 'Challans to bill', 'count'], ['to_bill_amount', 'Value to bill (bill-correction wale alag)'], ['transfer_count', 'Transfers mid-way', 'count'], ['stock_count_count', 'Stock counts', 'count'], ['opening_count', 'Openings to verify', 'count'], ['new_user_count', 'New users waiting', 'count', 'warn']], {
     tableLinks: ['waiting'],
     actions: {
       waiting: checkAction
@@ -1297,7 +1297,7 @@ const CONTROL_VIEWS = exports.CONTROL_VIEWS = {
     exceptions: [text('ref', 'Ref'), text('party', 'Party'), text('kind', 'Type'), text('date', 'Date'), text('site', 'Site'), text('entered_on', 'Entered on'), days('days_late', 'Days late', 30), money('amount', 'Amount', loose), text('reason', 'Why caught', {
       wrap: true
     }), chip('rule', 'Rule'), chip('checked_status', 'Checking')]
-  }, [['exception_count', 'Exceptions', 'count'], ['entry_count', 'Entries caught', 'count'], ['exception_amount', 'Value of caught entries'], ['duplicate_count', 'Possible duplicates', 'count', 'bad'], ['late_count', 'Late entries', 'count', 'warn'], ['biggest_count', 'Biggest 5%', 'count'], ['rejected_count', 'Rejected', 'count', 'bad'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['reversal_count', 'Cancelled / reversed', 'count', 'warn'], ['deleted_count', 'Deleted', 'count', 'bad'], ['checked_entry_count', 'Entries looked at', 'count']], {
+  }, [['exception_count', 'Exceptions', 'count'], ['entry_count', 'Entries caught', 'count'], ['exception_amount', 'Value of caught entries'], ['duplicate_count', 'Possible duplicates', 'count', 'bad'], ['late_count', 'Late entries', 'count', 'warn'], ['biggest_count', 'Biggest 5% (entries)', 'count'], ['rejected_count', 'Rejected', 'count', 'bad'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['reversal_count', 'Cancelled / reversed', 'count', 'warn'], ['deleted_count', 'Deleted', 'count', 'bad'], ['checked_entry_count', 'Entries looked at', 'count']], {
     tableLinks: ['exceptions']
   }),
   // ── Audit & users ──
@@ -1458,7 +1458,8 @@ const employer = [money('employer_pf', 'Employer PF'), money('employer_esi', 'Em
 const ctcColumns = first => [first, count('staff_count', 'Headcount', null), money('gross', 'Gross', 'total_gross'), money('employer_pf', 'Employer PF', 'total_employer_pf'), money('employer_esi', 'Employer ESI', 'total_employer_esi'), money('ctc', 'CTC', 'total_ctc'), count('missing_history_count', 'Missing history', 'missing_history_count')];
 const ctcTiles = [['total_gross', 'Gross salary'], ['total_employer_pf', 'Employer PF'], ['total_employer_esi', 'Employer ESI'], ['total_ctc', 'Total CTC'], ['staff_count', 'Staff', 'count'], ['missing_history_count', 'Missing history', 'count']];
 const staffBridge = [text('staff_name', 'Staff'), text('designation', 'Designation'), money('opening_salary_balance', 'Opening due', 'sum'), money('opening_arrears_introduced', 'Arrears opening', 'sum'), money('period_salary_entitlement_change', 'Net earned', 'sum'), money('period_salary_paid', 'Paid in period', 'sum'), money('balance', 'Closing due', 'total_balance'), money('advance_outstanding', 'Advance', 'total_advance'), money('combined_balance', 'Net (due − advance)', 'sum')];
-const balanceTiles = [['total_staff', 'Staff', 'count'], ['total_salary_due', 'Salary due (cumulative)'], ['total_salary_paid', 'Salary paid'], ['total_balance', 'Closing due'], ['total_advance', 'Advance outstanding'], ['period_salary_cost', 'Gross cost (period)'], ['total_ctc', 'CTC (period)'], ['missing_history_count', 'Missing history', 'count']];
+const balanceTiles = [['total_staff', 'Staff', 'count'], ['total_salary_due', 'Salary due (cumulative)'], ['total_salary_paid', 'Salary paid'], ['total_balance', 'Closing due'], ['total_advance', 'Advance outstanding'], ['period_salary_cost', 'Gross cost (period)'], ['total_ctc', 'CTC (period)'], ['missing_history_count', 'Missing history', 'count'], ['advance_outside_staff_list', 'Advance (Individuals not in Salary)']]; // NC-17
+
 const SALARY_REPORT_VIEWS = exports.SALARY_REPORT_VIEWS = {
   S01: {
     tables: ['salary_slips'],
@@ -1477,7 +1478,7 @@ const SALARY_REPORT_VIEWS = exports.SALARY_REPORT_VIEWS = {
   S02: {
     tables: ['sites'],
     columns: [text('site', 'Site'), count('staff_count', 'Staff', null), count('slip_count', 'Slips'), money('gross_salary_cost', 'Gross cost'), ...employer, money('entitlement', 'Entitlement'), money('advance_recovered', 'Advance recovered'), money('paid_through_cutoff', 'Paid'), money('salary_due', 'Due')],
-    tiles: [['total_sites', 'Sites', 'count'], ['staff_count', 'Staff', 'count'], ['gross_salary_cost', 'Gross cost'], ['ctc', 'CTC'], ['paid_through_cutoff', 'Paid'], ['salary_due', 'Due']]
+    tiles: [['total_sites', 'Sites', 'count'], ['staff_count', 'Staff', 'count'], ['gross_salary_cost', 'Gross cost'], ['ctc', 'CTC'], ['paid_through_cutoff', 'Paid (payslips)'], ['salary_due', 'Due (payslips; arrears not here)']] // NC-16 / NC-22: opening arrears are not site cost
   },
   S03: {
     tables: ['staff'],

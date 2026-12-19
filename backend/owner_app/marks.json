@@ -1,0 +1,1249 @@
+{
+ "hero": {
+  "total-party-dues": [
+   {
+    "table": "party types",
+    "key": "dues"
+   }
+  ],
+  "dues-advance-book": [
+   {
+    "table": "type-wise",
+    "key": "dues"
+   }
+  ],
+  "loan-interest": [
+   {
+    "table": "loans on this page",
+    "key": "closing_due"
+   }
+  ],
+  "register.loans": [
+   {
+    "table": "loans as of the end date",
+    "key": "principal_outstanding"
+   },
+   {
+    "table": "repayments in the period (minus rows = reversals / refunds)",
+    "key": "amount_total"
+   }
+  ],
+  "cash-day-book": [
+   {
+    "table": "wallet-wise hisaab",
+    "key": "closing"
+   },
+   {
+    "tile": "closing (wallets)"
+   }
+  ],
+  "lender-statements": [
+   {
+    "table": "loans",
+    "key": "closing"
+   },
+   {
+    "tile": "closing owed"
+   }
+  ],
+  "register.fd-bg": [
+   {
+    "table": "fixed deposits",
+    "key": "funded_principal_remaining"
+   },
+   {
+    "table": "bank guarantees",
+    "key": "active_exposure"
+   }
+  ],
+  "fdbg.fd-summary": [
+   {
+    "table": "positions as of the end date",
+    "key": "funded_principal_remaining"
+   }
+  ],
+  "fdbg.fd-ledger": [
+   {
+    "table": "positions as of the end date",
+    "key": "funded_principal_remaining"
+   }
+  ],
+  "fdbg.fd-bg-linked": [
+   {
+    "table": "which fd backs which bg",
+    "key": "active_exposure"
+   }
+  ],
+  "fdbg.fd-maturity": [
+   {
+    "table": "open fds by maturity date",
+    "key": "funded_principal_remaining"
+   }
+  ],
+  "fdbg.bg-summary": [
+   {
+    "table": "positions as of the end date",
+    "key": "active_exposure"
+   }
+  ],
+  "fdbg.bg-charges": [
+   {
+    "table": "positions as of the end date",
+    "key": "active_exposure"
+   }
+  ],
+  "full.financial.profitability": [
+   {
+    "table": "by original site (company-only items are their own row)",
+    "key": "net_profit"
+   },
+   {
+    "table": "by month",
+    "key": "net_profit"
+   }
+  ],
+  "full.financial.bank-reconciliation": [
+   {
+    "table": "bank-wise reconciliation (opening + in − out = closing)",
+    "key": "balance"
+   }
+  ],
+  "quick.company.money-summary": [
+   {
+    "table": "every bank and cash wallet (opening + in − out ± transfers = closing)",
+    "key": "closing"
+   }
+  ],
+  "quick.company.gross-profit": [
+   {
+    "table": "by original site (company-only items are their own row)",
+    "key": "gross_profit"
+   }
+  ],
+  "quick.company.net-profit": [
+   {
+    "table": "by original site (company-only items are their own row)",
+    "key": "net_profit"
+   }
+  ],
+  "quick.company.where-money-went": [
+   {
+    "table": "money out by purpose",
+    "key": "amount"
+   },
+   {
+    "table": "every bank and cash wallet (opening + in − out ± transfers = closing)",
+    "key": "closing"
+   }
+  ],
+  "quick.company.cashflow": [
+   {
+    "table": "every bank and cash wallet (opening + in − out ± transfers = closing)",
+    "key": "closing"
+   },
+   {
+    "table": "money in by purpose",
+    "key": "amount"
+   },
+   {
+    "table": "money out by purpose",
+    "key": "amount"
+   }
+  ],
+  "full.financial.cash-flow": [
+   {
+    "table": "cash flow by group and purpose",
+    "key": "net"
+   },
+   {
+    "table": "by month",
+    "key": "net"
+   },
+   {
+    "table": "every bank and cash wallet (opening + in − out ± transfers = closing)",
+    "key": "closing"
+   }
+  ],
+  "quick.company.detailed-analysis": [
+   {
+    "table": "insights site summary (profit = revenue + other income + site transfers − total expense; last row = kharcha on no site)",
+    "key": "status_value"
+   }
+  ],
+  "outstanding.payables": [
+   {
+    "table": "parties",
+    "key": "pending"
+   }
+  ],
+  "outstanding.receivables": [
+   {
+    "table": "receivables",
+    "key": "pending"
+   },
+   {
+    "table": "govt bills (ra)",
+    "key": "pending"
+   }
+  ],
+  "subcontract.report": [
+   {
+    "table": "# subcontractor",
+    "key": "payable"
+   }
+  ],
+  "quick.people.labour-subcontract": [
+   {
+    "table": "table",
+    "key": "net_position"
+   },
+   {
+    "table": "invoice positions",
+    "key": "outstanding_amount"
+   },
+   {
+    "tile": "net position"
+   }
+  ],
+  "register.payments": [
+   {
+    "table": "bank-wise",
+    "key": "amount"
+   },
+   {
+    "tile": "total amount"
+   }
+  ],
+  "full.operations.mismatch-report": [
+   {
+    "table": "mismatched challan ↔ bill pairs",
+    "key": "difference_amount"
+   },
+   {
+    "table": "part billed (still to invoice)",
+    "key": "remaining_amount"
+   },
+   {
+    "table": "not billed yet",
+    "key": "remaining_amount"
+   }
+  ],
+  "register.other-income": [
+   {
+    "table": "other income entries",
+    "key": "amount"
+   },
+   {
+    "table": "by income source",
+    "key": "amount"
+   },
+   {
+    "table": "by site",
+    "key": "amount"
+   }
+  ],
+  "full.financial.bills-analysis": [
+   {
+    "table": "top bills",
+    "key": "amount"
+   },
+   {
+    "table": "bills",
+    "key": "amount"
+   }
+  ],
+  "full.financial.payments-analysis": [
+   {
+    "table": "by payment type",
+    "key": "amount"
+   },
+   {
+    "table": "by mode",
+    "key": "amount"
+   },
+   {
+    "table": "by party",
+    "key": "amount"
+   },
+   {
+    "table": "by site",
+    "key": "amount"
+   }
+  ],
+  "quick.payments.summary": [
+   {
+    "table": "by mode",
+    "key": "amount"
+   },
+   {
+    "table": "by party type",
+    "key": "amount"
+   },
+   {
+    "table": "by site",
+    "key": "amount"
+   }
+  ],
+  "quick.payments.by-bank": [
+   {
+    "table": "by bank account",
+    "key": "amount"
+   }
+  ],
+  "quick.payments.by-party-type": [
+   {
+    "table": "by party type",
+    "key": "amount"
+   },
+   {
+    "table": "by party",
+    "key": "amount"
+   }
+  ],
+  "quick.payments.due-vs-paid": [
+   {
+    "table": "table",
+    "key": "net_position"
+   },
+   {
+    "table": "invoice positions",
+    "key": "outstanding_amount"
+   },
+   {
+    "tile": "payable now"
+   }
+  ],
+  "full.parties.payment-history": [
+   {
+    "table": "by bank account",
+    "key": "amount"
+   },
+   {
+    "table": "by party",
+    "key": "amount"
+   }
+  ],
+  "full.parties.supplier-analysis": [
+   {
+    "table": "by supplier site",
+    "key": "net_position"
+   },
+   {
+    "table": "invoice positions",
+    "key": "outstanding_amount"
+   },
+   {
+    "tile": "net position"
+   }
+  ],
+  "full.parties.subcontractor-analysis": [
+   {
+    "table": "by supplier site",
+    "key": "net_position"
+   },
+   {
+    "table": "invoice positions",
+    "key": "outstanding_amount"
+   },
+   {
+    "tile": "net position"
+   }
+  ],
+  "full.parties.labour-contractor-analysis": [
+   {
+    "table": "by supplier site",
+    "key": "net_position"
+   },
+   {
+    "table": "invoice positions",
+    "key": "outstanding_amount"
+   },
+   {
+    "tile": "net position"
+   }
+  ],
+  "full.parties.rate-comparison": [
+   {
+    "table": "comparisons",
+    "key": "spread_pct"
+   },
+   {
+    "table": "supplier rates",
+    "key": "paid_above_best"
+   },
+   {
+    "table": "fees and charges",
+    "key": "paid_above_best"
+   }
+  ],
+  "full.operations.checking-status": [
+   {
+    "table": "by entry type",
+    "key": "pending_amount"
+   },
+   {
+    "table": "by site",
+    "key": "pending_amount"
+   },
+   {
+    "table": "month by month",
+    "key": "pending_amount"
+   }
+  ],
+  "quick.suppliers.due-summary": [
+   {
+    "table": "table",
+    "key": "net_position"
+   },
+   {
+    "table": "invoice positions",
+    "key": "outstanding_amount"
+   },
+   {
+    "tile": "payable now"
+   }
+  ],
+  "quick.suppliers.transactions": [
+   {
+    "table": "transactions",
+    "key": "supplier_liability"
+   }
+  ],
+  "owner-alerts": [
+   {
+    "table": "alerts",
+    "key": "amount_new"
+   }
+  ],
+  "full.operations.kpi-dashboard": [
+   {
+    "table": "month by month",
+    "key": "net_profit"
+   },
+   {
+    "table": "by site",
+    "key": "net_profit"
+   }
+  ],
+  "stock-ledger": [
+   {
+    "table": "item-wise: aaya, gaya, bacha",
+    "key": "closing"
+   },
+   {
+    "table": "ledger",
+    "key": "balance"
+   },
+   {
+    "tile": "entries value (in + out)"
+   }
+  ],
+  "full.inventory.movement-summary": [
+   {
+    "table": "by item",
+    "key": "net_value"
+   },
+   {
+    "tile": "opening value"
+   }
+  ],
+  "inventory.by-site": [
+   {
+    "table": "breakdown",
+    "key": "value"
+   },
+   {
+    "tile": "known value"
+   }
+  ],
+  "inventory.consumption": [
+   {
+    "table": "breakdown",
+    "key": "net_value"
+   },
+   {
+    "tile": "known value"
+   }
+  ],
+  "full.inventory.consumption-analysis": [
+   {
+    "table": "by site",
+    "key": "net_value"
+   },
+   {
+    "table": "by item",
+    "key": "net_value"
+   },
+   {
+    "table": "lines",
+    "key": "net_value"
+   },
+   {
+    "tile": "issued value"
+   }
+  ],
+  "transfer.in-transit": [
+   {
+    "table": "reconciliation",
+    "key": "closing"
+   },
+   {
+    "tile": "known dispatched value"
+   }
+  ],
+  "transfer.delayed-receipts": [
+   {
+    "table": "reconciliation",
+    "key": "closing"
+   },
+   {
+    "tile": "known dispatched value"
+   }
+  ],
+  "full.projects.site-performance": [
+   {
+    "table": "by site",
+    "key": "net_profit"
+   }
+  ],
+  "full.projects.overview": [
+   {
+    "table": "projects",
+    "key": "spent"
+   },
+   {
+    "tile": "total work orders"
+   }
+  ],
+  "full.projects.cost-analysis": [
+   {
+    "table": "by site",
+    "key": "total"
+   }
+  ],
+  "full.projects.material-consumption-vs-budget": [
+   {
+    "table": "site: budget (target) vs wp executed vs stock used",
+    "key": "variance_value"
+   },
+   {
+    "table": "item totals",
+    "key": "var_amt"
+   }
+  ],
+  "quick.sites.money-snapshot": [
+   {
+    "table": "sites",
+    "key": "total_cost"
+   },
+   {
+    "tile": "total cost"
+   }
+  ],
+  "quick.sites.cost-split": [
+   {
+    "table": "sites",
+    "key": "total"
+   },
+   {
+    "tile": "total"
+   }
+  ],
+  "quick.sites.material-summary": [
+   {
+    "table": "positions",
+    "key": "closing_value"
+   },
+   {
+    "tile": "opening value"
+   }
+  ],
+  "quick.sites.due-snapshot": [
+   {
+    "table": "table",
+    "key": "total_due"
+   },
+   {
+    "table": "invoice positions",
+    "key": "outstanding_amount"
+   },
+   {
+    "tile": "total due"
+   }
+  ],
+  "quick.sites.unchecked-control": [
+   {
+    "table": "table",
+    "key": "total"
+   }
+  ],
+  "p2.deal-summary": [
+   {
+    "table": "# records · totals cover the full filtered result",
+    "key": "pending"
+   },
+   {
+    "tile": "total bill"
+   }
+  ],
+  "p2.pending": [
+   {
+    "table": "# records · totals cover the full filtered result",
+    "key": "pending"
+   },
+   {
+    "tile": "total pending"
+   }
+  ],
+  "tds-register": [
+   {
+    "table": "all individuals",
+    "key": "to_deposit"
+   }
+  ],
+  "tax-summary": [
+   {
+    "table": "gst on purchase bills",
+    "key": "document_tax"
+   }
+  ],
+  "register.govt-receipts": [
+   {
+    "table": "receipt positions as of the end date",
+    "key": "recorded_net"
+   }
+  ],
+  "register.salary": [
+   {
+    "table": "every payslip",
+    "key": "residual_due"
+   },
+   {
+    "tile": "gross"
+   }
+  ],
+  "register.fee": [
+   {
+    "table": "fee register",
+    "key": "amount"
+   },
+   {
+    "tile": "fees"
+   }
+  ],
+  "register.kiraya": [
+   {
+    "table": "kiraya register",
+    "key": "amount"
+   },
+   {
+    "tile": "rakam"
+   }
+  ],
+  "register.trip": [
+   {
+    "table": "trip register",
+    "key": "amount"
+   },
+   {
+    "tile": "rakam"
+   }
+  ],
+  "register.other-expenses": [
+   {
+    "table": "by cost type",
+    "key": "amount"
+   },
+   {
+    "table": "by site (original site)",
+    "key": "total"
+   }
+  ],
+  "expense.summary": [
+   {
+    "table": "by cost type",
+    "key": "amount"
+   },
+   {
+    "table": "by site (original site)",
+    "key": "total"
+   }
+  ],
+  "expense.by-site": [
+   {
+    "table": "by site (original site)",
+    "key": "total"
+   },
+   {
+    "table": "by cost type",
+    "key": "amount"
+   }
+  ],
+  "expense.by-category": [
+   {
+    "table": "by cost type",
+    "key": "amount"
+   }
+  ],
+  "expense.monthly-trend": [
+   {
+    "table": "by month",
+    "key": "total"
+   },
+   {
+    "table": "by cost type",
+    "key": "amount"
+   }
+  ],
+  "expense.top-expenses": [
+   {
+    "table": "by cost type",
+    "key": "amount"
+   }
+  ],
+  "expense.by-party": [
+   {
+    "table": "by party (unlinked = no party on the entry)",
+    "key": "total"
+   },
+   {
+    "table": "by cost type",
+    "key": "amount"
+   }
+  ],
+  "expense.daily": [
+   {
+    "table": "by day (monthly salary / interest sit on their period date)",
+    "key": "total"
+   }
+  ],
+  "roznamcha.wallet-balances": [
+   {
+    "table": "breakdown",
+    "key": "current_balance"
+   },
+   {
+    "table": "reconciliation",
+    "key": "closing"
+   },
+   {
+    "tile": "total balance"
+   }
+  ],
+  "roznamcha.transfers-summary": [
+   {
+    "table": "reconciliation",
+    "key": "closing"
+   },
+   {
+    "tile": "total balance"
+   }
+  ],
+  "roznamcha.site-expenses": [
+   {
+    "table": "sites",
+    "key": "net_spent"
+   },
+   {
+    "tile": "gross spent"
+   }
+  ],
+  "roznamcha.pending-expenses": [
+   {
+    "table": "sites",
+    "key": "net_spent"
+   },
+   {
+    "tile": "gross spent"
+   }
+  ],
+  "full.financial.receipts-analysis": [
+   {
+    "table": "receipt positions as of the end date",
+    "key": "recorded_net"
+   }
+  ],
+  "salary.site-cost-summary": [
+   {
+    "table": "sites",
+    "key": "salary_due"
+   },
+   {
+    "tile": "gross cost"
+   }
+  ],
+  "salary.staff-ledger-summary": [
+   {
+    "table": "staff",
+    "key": "balance"
+   },
+   {
+    "tile": "salary due (cumulative)"
+   }
+  ],
+  "salary.payment-status": [
+   {
+    "table": "salary slips",
+    "key": "balance"
+   },
+   {
+    "table": "opening arrears",
+    "key": "balance"
+   },
+   {
+    "tile": "arrears due"
+   }
+  ],
+  "quick.people.staff-advance": [
+   {
+    "table": "table",
+    "key": "salary_due"
+   }
+  ],
+  "category-kharch": [
+   {
+    "table": "categories",
+    "key": "total"
+   }
+  ],
+  "quick.people.party-summary": [
+   {
+    "tile": "verified gross payables"
+   }
+  ],
+  "inventory.valuation": [
+   {
+    "tile": "known value"
+   }
+  ],
+  "register.bills": [
+   {
+    "tile": "total amount"
+   }
+  ],
+  "register.challans": [
+   {
+    "tile": "total amount"
+   }
+  ],
+  "register.site-transfers": [
+   {
+    "tile": "dispatched (period)"
+   }
+  ],
+  "register.roznamcha": [
+   {
+    "tile": "total amount"
+   }
+  ],
+  "register.p2-deals": [
+   {
+    "tile": "total amount"
+   }
+  ],
+  "register.inventory-transactions": [
+   {
+    "tile": "total amount"
+   }
+  ],
+  "inventory.movement": [
+   {
+    "tile": "known value"
+   }
+  ],
+  "inventory.low-stock": [
+   {
+    "tile": "known value"
+   }
+  ],
+  "inventory.rate-history": [
+   {
+    "tile": "known value"
+   }
+  ],
+  "inventory.dead-stock": [
+   {
+    "tile": "known value"
+   }
+  ],
+  "roznamcha.staff-expenses": [
+   {
+    "tile": "gross spent"
+   }
+  ],
+  "full.operations.approval-workflow": [
+   {
+    "tile": "value to bill (bill-correction wale alag)"
+   }
+  ],
+  "full.operations.document-aging": [
+   {
+    "tile": "waiting value"
+   }
+  ],
+  "full.operations.exception-report": [
+   {
+    "tile": "value of caught entries"
+   }
+  ],
+  "register.salary-payments": [
+   {
+    "tile": "total amount"
+   }
+  ],
+  "bank-book": [
+   {
+    "table": "bank book — every entry with running balance (minus rows = reversals / refunds)",
+    "key": "balance"
+   },
+   {
+    "table": "by bank",
+    "key": "closing"
+   },
+   {
+    "tile": "closing balance"
+   }
+  ],
+  "wallet-ledger": [
+   {
+    "table": "entries",
+    "key": "balance"
+   },
+   {
+    "tile": "closing balance"
+   }
+  ],
+  "staff-ledger": [
+   {
+    "table": "entries",
+    "key": "balance"
+   },
+   {
+    "tile": "closing balance"
+   }
+  ],
+  "work-programme": [
+   {
+    "table": "stages",
+    "key": "gap"
+   }
+  ],
+  "quick.people.transactions": [
+   {
+    "table": "parties",
+    "key": "closing_balance"
+   },
+   {
+    "table": "transactions",
+    "key": "party_balance"
+   }
+  ],
+  "current-status": [
+   {
+    "tile": "current status"
+   }
+  ]
+ },
+ "open": {
+  "real-stock-status": [
+   {
+    "table": "site-wise stock",
+    "report": "pc.site-wise"
+   },
+   {
+    "table": "stock movement",
+    "report": "inventory.movement"
+   }
+  ],
+  "tax-summary": [
+   {
+    "tile": "salary tds cut on slips",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "salary tds deposited",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "salary tds still to deposit",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "opening salary tds due",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "govt tds to recover",
+    "report": "salary-tds-pending"
+   }
+  ],
+  "expense.summary": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   },
+   {
+    "tile": "p# commission",
+    "report": "p2.commission-cost"
+   },
+   {
+    "tile": "loan interest",
+    "report": "loan-interest"
+   }
+  ],
+  "full.parties.rate-comparison": [
+   {
+    "tile": "supplier item pairs",
+    "report": "quick.suppliers.item-spend"
+   }
+  ],
+  "quick.people.party-summary": [
+   {
+    "tile": "staff advance amount",
+    "report": "quick.people.staff-advance"
+   },
+   {
+    "tile": "prepaid loan interest amount",
+    "report": "loan-interest"
+   }
+  ],
+  "quick.company.detailed-analysis": [
+   {
+    "table": "company insights cards",
+    "report": "company-insights"
+   },
+   {
+    "table": "insights site summary (profit = revenue + other income + site transfers − total expense; last row = kharcha on no site)",
+    "report": "register.other-income"
+   }
+  ],
+  "expense.by-site": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   },
+   {
+    "tile": "p# commission",
+    "report": "p2.commission-cost"
+   },
+   {
+    "tile": "loan interest",
+    "report": "loan-interest"
+   }
+  ],
+  "fdbg.fd-bg-linked": [
+   {
+    "table": "which fd backs which bg",
+    "report": "register.fd-bg"
+   }
+  ],
+  "outstanding.receivables": [
+   {
+    "table": "govt bills (ra)",
+    "report": "register.govt-receipts"
+   }
+  ],
+  "register.salary": [
+   {
+    "tile": "salary tds cut",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "salary tds deposited",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "salary tds to deposit",
+    "report": "salary-tds-pending"
+   }
+  ],
+  "full.financial.profitability": [
+   {
+    "tile": "other income + fd interest",
+    "report": "register.other-income"
+   },
+   {
+    "tile": "loan interest (earned)",
+    "report": "loan-interest"
+   },
+   {
+    "tile": "gross profit",
+    "report": "quick.company.gross-profit"
+   }
+  ],
+  "quick.company.net-profit": [
+   {
+    "tile": "other income + fd interest",
+    "report": "register.other-income"
+   },
+   {
+    "tile": "loan interest (earned)",
+    "report": "loan-interest"
+   },
+   {
+    "tile": "gross profit",
+    "report": "quick.company.gross-profit"
+   }
+  ],
+  "expense.by-category": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   },
+   {
+    "tile": "p# commission",
+    "report": "p2.commission-cost"
+   },
+   {
+    "tile": "loan interest",
+    "report": "loan-interest"
+   }
+  ],
+  "expense.by-party": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   },
+   {
+    "tile": "p# commission",
+    "report": "p2.commission-cost"
+   },
+   {
+    "tile": "loan interest",
+    "report": "loan-interest"
+   }
+  ],
+  "full.operations.kpi-dashboard": [
+   {
+    "tile": "gross profit",
+    "report": "quick.company.gross-profit"
+   }
+  ],
+  "tds-register": [
+   {
+    "tile": "govt tds",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "govt tds",
+    "report": "salary-tds-pending"
+   }
+  ],
+  "full.financial.bills-analysis": [
+   {
+    "table": "by payment status",
+    "report": "salary.payment-status"
+   }
+  ],
+  "quick.suppliers.rate-compare": [
+   {
+    "table": "by supplier item",
+    "report": "quick.suppliers.item-spend"
+   }
+  ],
+  "expense.monthly-trend": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   },
+   {
+    "tile": "p# commission",
+    "report": "p2.commission-cost"
+   },
+   {
+    "tile": "loan interest",
+    "report": "loan-interest"
+   }
+  ],
+  "expense.checking-status": [
+   {
+    "table": "by checking status",
+    "report": "full.operations.checking-status"
+   }
+  ],
+  "full.inventory.dead-stock": [
+   {
+    "tile": "dead stock value",
+    "report": "inventory.dead-stock"
+   }
+  ],
+  "register.other-expenses": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   },
+   {
+    "tile": "p# commission",
+    "report": "p2.commission-cost"
+   },
+   {
+    "tile": "loan interest",
+    "report": "loan-interest"
+   }
+  ],
+  "quick.sites.money-snapshot": [
+   {
+    "tile": "salary cost",
+    "report": "salary.site-cost-summary"
+   }
+  ],
+  "category-kharch": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   }
+  ],
+  "expense.cash-vs-accrual": [
+   {
+    "tile": "cost with no cash (p# govt, fd loss)",
+    "report": "p2.commission-cost"
+   }
+  ],
+  "expense.daily": [
+   {
+    "tile": "daily kharch",
+    "report": "register.daily-kharch"
+   },
+   {
+    "tile": "p# commission",
+    "report": "p2.commission-cost"
+   },
+   {
+    "tile": "loan interest",
+    "report": "loan-interest"
+   }
+  ],
+  "current-status": [
+   {
+    "tile": "salary tds jama (kharcha − paid)",
+    "report": "salary-tds-pending"
+   },
+   {
+    "table": "site transfer · har site ke saath",
+    "report": "register.site-transfers"
+   }
+  ],
+  "total-party-dues": [
+   {
+    "tile": "tds (to govt)",
+    "report": "salary-tds-pending"
+   },
+   {
+    "tile": "loan interest due",
+    "report": "loan-interest"
+   }
+  ],
+  "audit-book": [
+   {
+    "tile": "bank book check",
+    "report": "bank-book"
+   }
+  ],
+  "total-party-dues.type": [
+   {
+    "tile": "tds (to govt)",
+    "report": "salary-tds-pending"
+   }
+  ]
+ }
+}

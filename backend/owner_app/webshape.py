@@ -278,7 +278,7 @@ def general_table(ask, name, rows, money_all=False):
     for row in rows:
         line = {}
         for key in keys:
-            kind, value = (M, row.get(key)) if money_all and num(row.get(key)) else general_cell(key, row.get(key))
+            kind, value = (M, row.get(key)) if money_all and num(row.get(key)) and not key.endswith("_count") else general_cell(key, row.get(key))
             if kinds.setdefault(key, kind) != kind and row.get(key) is not None:
                 kinds[key] = "text"
             line[key] = value
@@ -303,7 +303,7 @@ def general_blocks(ask, data, money_all=False):
             if all(isinstance(v, dict) for v in value.values()):
                 out.append(general_table(ask, name, [{"type": k.replace("_", " "), **v} for k, v in value.items()], money_all))
             else:
-                items = [b.tile(label(k), *reversed((M, v) if money_all and num(v) else general_cell(k, v, table=False))) for k, v in value.items()]
+                items = [b.tile(label(k), *reversed((M, v) if money_all and num(v) and not k.endswith("_count") else general_cell(k, v, table=False))) for k, v in value.items()]   # P-23: a count stays a count
                 out.append(b.tiles(items, label(name).upper()))
         elif not ask.chosen.get("table"):
             out.append(b.note(f"{label(name)}: {value}"))

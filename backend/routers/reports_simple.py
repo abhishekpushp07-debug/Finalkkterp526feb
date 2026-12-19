@@ -1176,7 +1176,7 @@ async def company_detailed_analysis(
         "percent")
 
     # Group 9: FD / BG / Loans
-    add("Finance", f"Active Fixed Deposits ({fd_count} FDs)", fd_total_val, "finance_fd",
+    add("Finance", f"Active Fixed Deposits ({fd_count} FDs) · recorded principal", fd_total_val, "finance_fd",
         detail("COUNT + SUM(principal_amount) from FD Master WHERE status = 'ACTIVE'", "Fixed Deposit module",
                f"Company has {fd_count} active Fixed Deposit(s) with a total locked principal.", [],
                [section(f"{fd_count} Active FD(s)", *((f"FD #{i + 1}", f.get("principal_amount", 0)) for i, f in enumerate(active_fds)))]))

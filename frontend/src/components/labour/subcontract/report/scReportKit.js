@@ -50,7 +50,7 @@ export const exportScReport = (format, contractors, period, note) => {
     filename: `Subcontract_Report_${period.replace(/\s+/g, '_')}`, title: 'Subcontract Report (subcontract-wise + subcontractor ledger)', period, note: note && `Period: ${period} · ${note}`,
     summary: {
       totals: [['Subcontractors', contractors.length], ['Subcontracts', all.length], ['Subcontract ki kimat', tt.kimat], ['Bill (net)', tt.bill_net], ['Retention roka', tt.retention_held],
-        ['Baaki (kimat - ab tak bill)', tt.baaki], ['Subcontractor paid', lt.paid], ['Subcontractor balance', lt.balance]],
+        ['Baaki (kimat - ab tak gross bill)', tt.baaki], ['Subcontractor paid', lt.paid], ['Subcontractor balance', lt.balance]],
       head: ['Subcontractor', 'Subcontracts', 'Subcontract ki kimat', 'Bill (kaam + Fixed)', 'Katauti', 'GST', 'Bill (net)', 'Retention roka', 'Baaki (kimat - bill)', 'Bina-bill rakam',
         'Sab bills (ledger)', 'Paid', 'Payable now', 'Advance', 'Balance'],
       rows: contractors.map(c => [c.party_name, c.thekas.length, c.totals.kimat, c.totals.billed_gross, c.totals.katauti, c.totals.gst, c.totals.bill_net, c.totals.retention_held,

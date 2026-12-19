@@ -36,7 +36,7 @@ const siteMovements = { hero: true, sticky: true, tables: ['by_bank'], titles: {
 
 // ── Loans (Q15 D11) ──
 const loanPositions = [text('loan_no', 'Loan no.'), text('loan_name', 'Loan'), text('lender', 'Lender'), text('site', 'Site'), text('start_date', 'Start'),
-  money('approved_principal', 'Approved'), money('opening_principal', 'Opening principal'), money('period_draws', 'Drawn'), money('period_principal_paid', 'Principal repaid'),
+  money('approved_principal', 'Approved'), money('opening_principal', 'Opening principal'), money('period_opening_introduced', 'Opening added'), money('period_draws', 'Drawn'), money('period_principal_paid', 'Principal repaid'),
   money('principal_outstanding', 'Principal outstanding'), money('period_interest_accrued', 'Interest earned'), money('period_interest_paid', 'Interest paid'),
   money('interest_accrued_unpaid', 'Interest unpaid'), money('interest_due_unpaid', 'Interest due'), money('prepaid_interest', 'Prepaid'), chip('status_as_of', 'Status')];
 const loanTables = { loans: 'positions', payments: 'period_payments', disbursements: 'period_draws', schedule: 'schedule' };
@@ -71,7 +71,7 @@ const loanInterest = { hero: true, sticky: true, tables: ['rows'], tableLinks: [
 // ── FD / BG (D12 G01–G06) ──
 const fdPositions = [text('fd_no', 'FD no.'), text('site', 'Site'), text('bank', 'Bank'), text('start_date', 'Start'), text('maturity_date', 'Maturity'),
   count('days_to_maturity', 'Days left', null), human('funding_basis', 'Basis'), money('recorded_principal', 'Principal'), money('opening_funded_principal', 'Opening'),
-  money('period_funding', 'Funded'), money('period_principal_released', 'Released'), money('funded_principal_remaining', 'Remaining'), money('held_lien', 'Under lien'),
+  money('period_opening_introduced', 'Opening added'), money('period_funding', 'Funded'), money('period_principal_released', 'Released'), money('funded_principal_remaining', 'Remaining'), money('held_lien', 'Under lien'),
   money('withdrawable_principal', 'Free'), money('period_cash_received', 'Cash back'), money('period_interest_received', 'Interest'), money('period_principal_loss', 'Loss'), chip('status_as_of', 'Status')];
 const fdMoves = [text('date', 'Date'), text('fd_no', 'FD no.'), money('principal_released', 'Principal released'), money('interest', 'Interest'),
   money('principal_loss', 'Loss'), money('cash_received', 'Cash received'), chip('entry', 'Entry')];

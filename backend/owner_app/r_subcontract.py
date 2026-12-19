@@ -37,7 +37,7 @@ def top(ask, s, thekas):
     return [b.tiles([b.tile("Subcontract ki kimat", s["kimat"], W, "navy", f"{s['thekas']} subcontracts · {s['contractors']} subcontractor"),
                      b.tile("Bill (net)", s["bill_net"], W, "teal", f"Kaam + Fixed {r(s['billed_gross'])} · {span}"),
                      b.tile("Retention roka", s["retention_held"], W, "gold", f"{kit.day_text(to)} tak · abhi dena nahi"),
-                     b.tile("Baaki (kimat − ab tak bill)", s["baaki"], W, "green", f"Bina-bill entries {r(s['unbilled'])} ({unbilled(thekas)})")]),
+                     b.tile("Baaki (kimat − ab tak gross bill)", s["baaki"], W, "green", f"Bina-bill entries {r(s['unbilled'])} ({unbilled(thekas)})")]),
             b.tiles([b.tile("Katauti", s["katauti"], W, "slate", f"GST {r(s['gst'])}"),
                      b.tile("Subcontractor paid", s["ledger_paid"], W, "blue", f"{span} · ledger se"),
                      b.tile("Payable now", s["ledger_payable_now"], W, "rose", f"Advance {r(s['ledger_advance'])}"),
@@ -120,7 +120,7 @@ async def contractor(ask):
                        b.tile("Retention roka", led.get("retention_held"), W, "gold"), b.tile("Payable now", led.get("payable_now"), W, "rose"),
                        b.tile("Advance", led.get("advance"), W, "slate"), b.tile("Balance", led.get("balance"), W, "navy")], "Subcontractor ka ledger"),
               b.tiles([b.tile("Subcontract ki kimat", t["kimat"], W, "navy"), b.tile("Subcontract bills (net)", t["bill_net"], W, "teal"), b.tile("Katauti", t["katauti"], W, "rose"),
-                       b.tile("Subcontract retention roka", t["retention_held"], W, "gold"), b.tile("Baaki (kimat − bill)", t["baaki"], W, "green"),
+                       b.tile("Subcontract retention roka", t["retention_held"], W, "gold"), b.tile("Baaki (kimat − gross bill)", t["baaki"], W, "green"),
                        b.tile("Bina-bill entries", t["unbilled"], W, "gold", f"{unbilled(c['thekas'])} entries")], "Subcontracts")]
     file = statement_file(ask, c["party_id"], q)
     if file:

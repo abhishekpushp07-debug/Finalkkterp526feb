@@ -69,7 +69,7 @@ export const CONTROL_VIEWS = {
       text('decider', 'Who decides', { wrap: true }), days('waiting_days', 'Waiting (days)', 30), money('amount', 'Value'), chip('stage', 'Stage')] },
     [['waiting_count', 'Waiting for a decision', 'count'], ['oldest_days', 'Oldest wait (days)', 'count'], ['over_7_count', 'Waiting 7+ days', 'count', 'warn'],
       ['checking_count', 'To check', 'count', 'warn'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['rejected_count', 'Back for correction', 'count', 'bad'],
-      ['billing_count', 'Challans to bill', 'count'], ['to_bill_amount', 'Value to bill'], ['transfer_count', 'Transfers mid-way', 'count'], ['stock_count_count', 'Stock counts', 'count'],
+      ['billing_count', 'Challans to bill', 'count'], ['to_bill_amount', 'Value to bill (bill-correction wale alag)'], ['transfer_count', 'Transfers mid-way', 'count'], ['stock_count_count', 'Stock counts', 'count'],
       ['opening_count', 'Openings to verify', 'count'], ['new_user_count', 'New users waiting', 'count', 'warn']],
     { tableLinks: ['waiting'], actions: { waiting: checkAction }, actionLabels: { waiting: 'Check' } }),
   'Exception Report': base(['by_rule', 'exceptions', 'by_kind', 'by_site'],
@@ -78,7 +78,7 @@ export const CONTROL_VIEWS = {
       exceptions: [text('ref', 'Ref'), text('party', 'Party'), text('kind', 'Type'), text('date', 'Date'), text('site', 'Site'), text('entered_on', 'Entered on'),
         days('days_late', 'Days late', 30), money('amount', 'Amount', loose), text('reason', 'Why caught', { wrap: true }), chip('rule', 'Rule'), chip('checked_status', 'Checking')] },
     [['exception_count', 'Exceptions', 'count'], ['entry_count', 'Entries caught', 'count'], ['exception_amount', 'Value of caught entries'],
-      ['duplicate_count', 'Possible duplicates', 'count', 'bad'], ['late_count', 'Late entries', 'count', 'warn'], ['biggest_count', 'Biggest 5%', 'count'],
+      ['duplicate_count', 'Possible duplicates', 'count', 'bad'], ['late_count', 'Late entries', 'count', 'warn'], ['biggest_count', 'Biggest 5% (entries)', 'count'],
       ['rejected_count', 'Rejected', 'count', 'bad'], ['flagged_count', '2nd opinion', 'count', 'warn'], ['reversal_count', 'Cancelled / reversed', 'count', 'warn'],
       ['deleted_count', 'Deleted', 'count', 'bad'], ['checked_entry_count', 'Entries looked at', 'count']], { tableLinks: ['exceptions'] }),
 

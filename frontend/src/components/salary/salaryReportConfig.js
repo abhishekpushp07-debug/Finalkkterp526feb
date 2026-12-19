@@ -22,7 +22,7 @@ const staffBridge = [text('staff_name', 'Staff'), text('designation', 'Designati
   money('combined_balance', 'Net (due − advance)', 'sum')];
 const balanceTiles = [['total_staff', 'Staff', 'count'], ['total_salary_due', 'Salary due (cumulative)'], ['total_salary_paid', 'Salary paid'],
   ['total_balance', 'Closing due'], ['total_advance', 'Advance outstanding'], ['period_salary_cost', 'Gross cost (period)'],
-  ['total_ctc', 'CTC (period)'], ['missing_history_count', 'Missing history', 'count']];
+  ['total_ctc', 'CTC (period)'], ['missing_history_count', 'Missing history', 'count'], ['advance_outside_staff_list', 'Advance (Individuals not in Salary)']];   // NC-17
 
 export const SALARY_REPORT_VIEWS = {
   S01: {
@@ -41,7 +41,7 @@ export const SALARY_REPORT_VIEWS = {
       ...employer, money('entitlement', 'Entitlement'), money('advance_recovered', 'Advance recovered'),
       money('paid_through_cutoff', 'Paid'), money('salary_due', 'Due')],
     tiles: [['total_sites', 'Sites', 'count'], ['staff_count', 'Staff', 'count'], ['gross_salary_cost', 'Gross cost'], ['ctc', 'CTC'],
-      ['paid_through_cutoff', 'Paid'], ['salary_due', 'Due']],
+      ['paid_through_cutoff', 'Paid (payslips)'], ['salary_due', 'Due (payslips; arrears not here)']],   // NC-16 / NC-22: opening arrears are not site cost
   },
   S03: { tables: ['staff'], columns: [...staffBridge, status], tiles: balanceTiles, sources: ['salary_sources', 'advance_sources', 'missing_history'] },
   S04: {

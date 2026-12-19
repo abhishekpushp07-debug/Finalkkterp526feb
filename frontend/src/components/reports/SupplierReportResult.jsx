@@ -13,7 +13,7 @@ const Fields = ({ row, id }) => <dl className="grid grid-cols-1 sm:grid-cols-2 x
   {Object.entries(row).map(([key, value]) => <div key={key} className="min-w-0 border-b border-slate-100 pb-2">
     <dt className="text-xs capitalize text-slate-500">{title(key)}</dt>
     <dd className="text-sm font-medium text-slate-800 break-words [overflow-wrap:anywhere]" data-testid={`${id}-${key.replace(/_/g, '-')}`}>
-      {typeof value === 'number' ? money(value) : value == null ? 'Not available' : typeof value === 'boolean' ? (value ? 'Yes' : 'No') : String(value)}
+      {typeof value === 'number' ? (key.endsWith('_count') ? value.toLocaleString('en-IN') : money(value)) : value == null ? 'Not available' : typeof value === 'boolean' ? (value ? 'Yes' : 'No') : String(value)}
     </dd>
   </div>)}
 </dl>;
