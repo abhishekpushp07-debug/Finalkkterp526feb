@@ -77,4 +77,4 @@ naye columns `Opening added` (Loans, FD) · naye kharcha tiles `Staff advance (d
 
 - `expense.summary` par naya tile **Supplier advance (total me nahi)** (0 ho to nahi dikhta) aur nayi table **Supplier advance — total me nahi (bill aane par kharcha banega)**: har line ek payment (kis supplier ko, kab, kitna bacha), Total = tile.
 - Total cost wahi: supplier advance kabhi kharcha nahi. Purana switch (26 Nov rule, jisse advance kharcha ban jaata tha) website se hata diya — ab koi chalu nahi kar sakta.
-
+- Har line par **Din se pending** (`age_days`, aaj ke din tak; website 30 din se upar laal), purani line upar. Naya tile **Supplier advance 30+ din purana** (0 ho to nahi dikhta).

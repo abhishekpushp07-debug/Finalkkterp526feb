@@ -16,7 +16,7 @@ const familyCols = FAMILIES.map(([k, l]) => money(k, l));
 const costRows = [text('date', 'Date'), text('ref', 'Ref / doc no.'), text('family_label', 'Cost type'), text('category', 'Category'),
   text('party', 'Party'), text('site', 'Site'), money('amount', 'Amount'), chip('checked_status', 'Checking')];
 const expenseColumns = {
-  sources: costRows, top_expenses: costRows, supplier_advance_info: costRows,
+  sources: costRows, top_expenses: costRows, supplier_advance_info: [0, 1, 4, 5].map(i => costRows[i]).concat([money('amount', 'Advance baaki'), { key: 'age_days', label: 'Din se pending', count: true, over: 30 }, chip('checked_status', 'Checking')]),
   by_family: [text('family_label', 'Cost type'), count('count', 'Entries'), money('corrections', 'Minus rows'), money('amount', 'Amount')],
   by_site: [text('site', 'Site'), ...familyCols, count('count', 'Entries'), money('total', 'Total')],
   by_party: [text('party', 'Party'), ...familyCols, count('count', 'Entries'), money('total', 'Total')],
@@ -34,7 +34,7 @@ const expenseTitles = { sources: 'Every cost entry (minus rows = reversals / cor
   family_bridge: 'Cost vs money out, type by type', cash_not_cost: 'Money out that is not cost', cash_lines: 'Every money-out entry (bank + cash)' };
 const cashLine = [text('date', 'Date'), text('account', 'Bank / wallet'), text('purpose', 'Purpose'), text('party', 'Party'), text('reference', 'Ref / doc no.'),
   text('detail', 'Details', { wrap: true }), money('amount', 'Amount'), chip('entry', 'Entry')];
-const familyKeys = new Set([...FAMILIES.map(([k]) => k), 'supplier_advance_info']);
+const familyKeys = new Set([...FAMILIES.map(([k]) => k), 'supplier_advance_info', 'supplier_advance_old']);
 const expenseTiles = [['total_expense', 'Total cost'], ...FAMILIES, ['entry_count', 'Cost entries', 'count'], ['correction_amount', 'Minus rows (corrections)'],
   ['unchecked_amount', 'Not yet checked'], ['missing_history_count', 'Needs review', 'count']];
 // Zero families are hidden from the tiles (still in every table).
@@ -137,7 +137,7 @@ export const PROFIT_VIEWS = {
     ['net_cash', 'Net money (in − out)'], ['closing_liquid', 'Bank + cash at end'], ['disabled_wallet_cash', 'Disabled wallets (not in total)'], ['total_payables', 'You owe'], ['total_receivables', 'Owed to you'],
     ['fd_funded_principal', 'FD principal'], ['bg_active_exposure', 'BG exposure'], ['missing_history_count', 'Needs review', 'count']]),
   'Detailed Company Analysis': analysis,
-  'Total Expense Summary': expense(['by_family', 'by_site', 'sources', 'supplier_advance_info'], [['supplier_advance_info', 'Supplier advance (total me nahi)']]),   // owner 2026-12-20
+  'Total Expense Summary': expense(['by_family', 'by_site', 'sources', 'supplier_advance_info'], [['supplier_advance_info', 'Supplier advance (total me nahi)'], ['supplier_advance_old', 'Supplier advance 30+ din purana']]),   // owner 2026-12-20
   'Site-wise Comparison': expense(['by_site', 'by_family', 'sources']),
   'Category Breakdown': expense(['by_category', 'by_family', 'sources']),
   'Monthly Trend': expense(['monthly', 'by_family', 'sources']),

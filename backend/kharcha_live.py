@@ -6,7 +6,7 @@ kharcha (received more) or Site transfer income (sent more) — separate from In
 All reads are bounded by period, sites or parties (no whole-company scans)."""
 import asyncio
 from collections import defaultdict
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from deps import db
@@ -273,8 +273,8 @@ async def expense_rows(cid, start, end, scope, site_ids, names):
                 "party_id": e.get("party_id"), "ref": e.get("ref") or "", "amount": money(e["amount"]), "family": family,
                 "category": category, "checked_status": e.get("checked_status", "unchecked")}
     cost = [line(e, "supplier_bills", e["label"]) for e in events]
-    info = [{**line(a, "supplier_advance", "Advance to supplier"), "basis": "Supplier ko bill + challan se zyada diya (aaj tak); total me nahi, bill aane par bill ginega"}
-            for a in advances]   # owner 2026-12-07 + 2026-12-20: shown in its own tab, never in the total
+    info = [{**line(a, "supplier_advance", "Advance to supplier"), "basis": "Supplier ko bill + challan se zyada diya (aaj tak); total me nahi, bill aane par bill ginega",
+             "age_days": (datetime.now(IST).date() - date.fromisoformat(a["date"][:10])).days} for a in advances]   # own tab, never in the total; days pending
     pairs = transfer_pairs(moves, await site_names(cid, moves, names))
     income = []
     for p in boundary_pairs([{"site_id": sid, "site_name": names.get(sid, ""), "transfer_pairs": pairs.get(sid, [])} for sid in site_ids], site_ids):

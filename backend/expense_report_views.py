@@ -127,7 +127,8 @@ async def expense_view(view, user, filters):
                "correction_amount": money(sum(r["amount"] for r in rows if r["amount"] < 0)),
                "known_source_cost": values["total"], "missing_history_count": len(source["missing"]),
                "checked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") == "checked")),
-               "unchecked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") != "checked")), "supplier_advance_info": money(sum(r["amount"] for r in info))}
+               "unchecked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") != "checked")), "supplier_advance_info": money(sum(r["amount"] for r in info)),
+               "supplier_advance_old": money(sum(r["amount"] for r in info if r["age_days"] > 30))}
     summary["total_expense"] = None if source["missing"] else summary["total_expense"]
     site_data = [{"site_id": r["site_id"], "site": r["site"], **{k: v for k, v in r.items() if k not in ("site_id", "site")}}
                  for r in grouped(rows, "site_id", "site")]
@@ -143,8 +144,7 @@ async def expense_view(view, user, filters):
     elif view in ("daily", "monthly-trend", "analysis"):
         key = "month" if view != "daily" else "date"
         sections["monthly" if key == "month" else "daily"] = [{key: k, **totals(v)} for k, v in sorted(_group(rows, "date", 7 if key == "month" else 10).items())]
-        if view == "daily":
-            basis += " Monthly costs (salary, interest) sit on their period date, never spread evenly per day."
+        basis += " Monthly costs (salary, interest) sit on their period date, never spread evenly per day." if view == "daily" else ""
     elif view == "top-expenses":
         limit = filters.get("limit", 30)
         if not 1 <= limit <= 1000:
