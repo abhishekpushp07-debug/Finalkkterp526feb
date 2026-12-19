@@ -668,7 +668,7 @@ const expenseColumns = {
     key: 'age_days',
     label: 'Din se pending',
     count: true,
-    over: 30
+    over: 29
   }, chip('checked_status', 'Checking')]),
   by_family: [text('family_label', 'Cost type'), count('count', 'Entries'), money('corrections', 'Minus rows'), money('amount', 'Amount')],
   by_site: [text('site', 'Site'), ...familyCols, count('count', 'Entries'), money('total', 'Total')],

@@ -16,7 +16,7 @@ const familyCols = FAMILIES.map(([k, l]) => money(k, l));
 const costRows = [text('date', 'Date'), text('ref', 'Ref / doc no.'), text('family_label', 'Cost type'), text('category', 'Category'),
   text('party', 'Party'), text('site', 'Site'), money('amount', 'Amount'), chip('checked_status', 'Checking')];
 const expenseColumns = {
-  sources: costRows, top_expenses: costRows, supplier_advance_info: [0, 1, 4, 5].map(i => costRows[i]).concat([money('amount', 'Advance baaki'), { key: 'age_days', label: 'Din se pending', count: true, over: 30 }, chip('checked_status', 'Checking')]),
+  sources: costRows, top_expenses: costRows, supplier_advance_info: [0, 1, 4, 5].map(i => costRows[i]).concat([money('amount', 'Advance baaki'), { key: 'age_days', label: 'Din se pending', count: true, over: 29 }, chip('checked_status', 'Checking')]),
   by_family: [text('family_label', 'Cost type'), count('count', 'Entries'), money('corrections', 'Minus rows'), money('amount', 'Amount')],
   by_site: [text('site', 'Site'), ...familyCols, count('count', 'Entries'), money('total', 'Total')],
   by_party: [text('party', 'Party'), ...familyCols, count('count', 'Entries'), money('total', 'Total')],

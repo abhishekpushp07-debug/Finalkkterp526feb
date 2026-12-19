@@ -1,7 +1,7 @@
 // Settings > Account: Night / Day look for this device (Liquid Glass). Not saved with company data.
 import React from 'react';
 import { Moon, Sun, Check } from 'lucide-react';
-import { useLook } from '../../lib/look';
+import { useLook } from '../../services/look';
 
 const OPTIONS = [
   { id: 'night', label: 'Night', note: 'Dark glass, default', Icon: Moon, sky: '#0B0F17', card: 'rgba(17,24,39,.75)', ink: '#F8FAFC' },

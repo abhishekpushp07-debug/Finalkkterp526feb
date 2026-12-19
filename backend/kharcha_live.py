@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from access_control.report_reader import report_context, scope_ids
 from deps import db
 from opening_contracts import opening_signed
 from profit_rules import COST_MIRROR_MODULES, WALLET_SPEND
@@ -106,16 +107,15 @@ async def supplier_advances(cid, df, dt, site_ids):
     ids = list({p["party_id"] for p in in_period if p.get("party_id")} | {p["id"] for p in opening})
     if not ids:
         return []
-    today = datetime.now(IST).date().isoformat()
-    events, pays, parties = await asyncio.gather(
-        supplier_events(cid, {"party_id": {"$in": ids}}, {"party_id": {"$in": ids}}),
-        db.payments.find(counting({"company_id": cid, "party_id": {"$in": ids}}), {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1,
+    today, limited = datetime.now(IST).date().isoformat(), bool((ctx := report_context.get()) and scope_ids(ctx["user"]))
+    mine = {"party_id": {"$in": ids}, **({"site_id": {"$in": site_ids}} if limited else {})}   # R-BUG-652: no other site's bills or payments
+    events, pays, parties = await asyncio.gather(supplier_events(cid, mine, mine),
+        db.payments.find(counting({"company_id": cid, **mine}), {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1,
                          "payment_date": 1, "created_at": 1, "site_id": 1, "source_payment_id": 1, "checked_status": 1}).to_list(None),
         db.parties.find({"company_id": cid, "id": {"$in": ids}}, {"_id": 0}).to_list(None))
     incurred = defaultdict(float)
-    for e in events:
-        if e["date"] <= today:
-            incurred[e["party_id"]] += e["amount"]
+    for e in (e for e in events if e["date"] <= today):
+        incurred[e["party_id"]] += e["amount"]
     parties = {p["id"]: p for p in parties}
     paid, net = defaultdict(float), defaultdict(float)
     for p in pays:
@@ -124,7 +124,7 @@ async def supplier_advances(cid, df, dt, site_ids):
     rows = []
     for pid in ids:
         party = parties.get(pid) or {}
-        signed = opening_signed(party, today)
+        signed = opening_signed(party, today) if not limited or party.get("assigned_site_id") in site_ids else 0
         left = money(paid[pid] + max(-signed, 0) - incurred[pid] - max(signed, 0))
         for p in sorted((p for p in pays if p["party_id"] == pid and (p.get("amount") or 0) > 0),
                         key=lambda p: (p["payment_date"], p.get("created_at") or ""), reverse=True):

@@ -128,7 +128,7 @@ async def expense_view(view, user, filters):
                "known_source_cost": values["total"], "missing_history_count": len(source["missing"]),
                "checked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") == "checked")),
                "unchecked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") != "checked")), "supplier_advance_info": money(sum(r["amount"] for r in info)),
-               "supplier_advance_old": money(sum(r["amount"] for r in info if r["age_days"] > 30))}
+               "supplier_advance_old": money(sum(r["amount"] for r in info if r["age_days"] >= 30))}
     summary["total_expense"] = None if source["missing"] else summary["total_expense"]
     site_data = [{"site_id": r["site_id"], "site": r["site"], **{k: v for k, v in r.items() if k not in ("site_id", "site")}}
                  for r in grouped(rows, "site_id", "site")]

@@ -34,7 +34,7 @@ export const ACCENT = {
   amber: ['#F2A93B', '242,169,59'], violet: ['#9B7BFF', '155,123,255'], teal: ['#2CC6B8', '44,198,184'],
 };
 
-export { useHomeMode } from '../../lib/look';
+export { useHomeMode } from '../../services/look';
 
 export const hexRgb = hex => `${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)}`;
 

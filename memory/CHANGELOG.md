@@ -1667,3 +1667,7 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Checks: 232/240 phone report checks ok (8 need a selector). Testing iteration_40: fixed 647, 637, 638, 636. Open: 643 (old supplier-advance rule tile), 639/640 outside-Salary advance edge cases, 641 cached as_of, 642 Cash Day Book site-titled table hero, 644 index, 645 no company net-profit tile, 646 pins, 635 retry after 423, 602.
 - 2026-12-20 (Owner): Supplier advance = its own tab on Expense Summary (website + phone): tile 'Supplier advance (total me nahi)' + table of payments (ST7301 ₹1,90,453 = Total Party Dues supplier advance). Old switch KHARCHA_SUPPLIER_ADVANCE_INFO_V27 / advance_in_total removed everywhere (reports_simple, dashboard_widgets, site_trace, status/insights drilldowns, rule_v26, r_status, universal book); before/after snapshot of 8 money endpoints × 2 companies: 0 existing figures changed. Self-tested (no testing agent run).
 - 2026-12-20: Supplier advance ageing: `age_days` per line (IST today − payment date; kharcha_live.expense_rows), website column 'Din se pending' red over 30 days (oldest first), tile 'Supplier advance 30+ din purana' (summary.supplier_advance_old, hidden at 0). ST7301: 23 lines, all 22 days → tile hidden. Self-tested (API + phone check ok).
+
+## 2026-12-20 Liquid Glass redesign
+- glass.css tokens/classes, services/look.js, Droplet, LoginGlass, LookCard; Home/Insights tokens glass; FloatCard lg-float;
+  ui popups lg-pop; GLASS_PAGES in Layout. Fixes: R-BUG-648, R-BUG-652, R-BUG-649.

@@ -7,7 +7,7 @@ clear bubble icon row, glass bottom bar with centre bubble.
 Foundation
 - frontend/src/styles/glass.css (imported first in index.css): tokens per html[data-look], lg-card / lg-tint + k-* kinds,
   lg-pop (popups, light frosted both looks), lg-scrim, lg-drop (droplet), lg-gel, lg-orb, lg-bubble, lg-btn, lg-field, lg-sheet.
-- Look: frontend/src/lib/look.js (key sp-look, night default, event 'sp-look'); index.html sets data-look before paint;
+- Look: frontend/src/services/look.js (key sp-look, night default, event 'sp-look'); index.html sets data-look before paint;
   homeTheme.useHomeMode re-exported from look.js (Home/Insights 'dark'/'light'). Settings > Account has LookCard.
 - Droplet: components/ui/droplet.jsx (measures [data-drop-on="true"] inside a ref'd .lg-drop-host).
 

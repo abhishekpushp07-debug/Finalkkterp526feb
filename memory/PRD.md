@@ -206,3 +206,14 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Checks: 232/240 phone report checks ok (8 need a selector). Testing iteration_40: fixed 647, 637, 638, 636. Open: 643 (old supplier-advance rule tile), 639/640 outside-Salary advance edge cases, 641 cached as_of, 642 Cash Day Book site-titled table hero, 644 index, 645 no company net-profit tile, 646 pins, 635 retry after 423, 602.
 - 2026-12-20 (Owner): Supplier advance = its own tab on Expense Summary (website + phone): tile 'Supplier advance (total me nahi)' + table of payments (ST7301 ₹1,90,453 = Total Party Dues supplier advance). Old switch KHARCHA_SUPPLIER_ADVANCE_INFO_V27 / advance_in_total removed everywhere (reports_simple, dashboard_widgets, site_trace, status/insights drilldowns, rule_v26, r_status, universal book); before/after snapshot of 8 money endpoints × 2 companies: 0 existing figures changed. Self-tested (no testing agent run).
 - 2026-12-20: Supplier advance ageing: `age_days` per line (IST today − payment date; kharcha_live.expense_rows), website column 'Din se pending' red over 30 days (oldest first), tile 'Supplier advance 30+ din purana' (summary.supplier_advance_old, hidden at 0). ST7301: 23 lines, all 22 days → tile hidden. Self-tested (API + phone check ok).
+
+## 2026-12-20 — Liquid Glass redesign (plan /app/plan/plan.md), all 5 phases
+- Night (default) / Day look, per device (Settings > Account > Look; key sp-look). Aurora background, glass sidebar + mobile bar,
+  sliding droplet (sidebar, Home range chips), light frosted popups, liquid orbs, semantic money colours.
+- Login redesigned (single responsive layout); Home, Company Insights, Company Status (frosted crystal cards, aurora Grand Total),
+  Books (Dues, Universal, Cash Day, Audit, Bank) on the aurora. Data pages unchanged on a bright sheet. Print unchanged.
+- No accounting / API / permission / words changes. Details + gotchas: /app/memory/LIQUID_GLASS_PROGRESS.md.
+- Testing iteration_41 fixes: look module moved out of git-ignored lib/ (services/look.js); site-limited viewers' supplier
+  advance now uses only their sites (R-BUG-652); 30-day advances count in "30+" (R-BUG-649).
+- Open: R-BUG-651 (advance ageing ignores bill allocations of payments), R-BUG-655 (phone all-history drill to Daily Kharch
+  starts at FY), Home "All time" = 3650 days and period not kept on reload (pre-existing), salary staff lookup index.
