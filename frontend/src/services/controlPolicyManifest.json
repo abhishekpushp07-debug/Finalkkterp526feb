@@ -21781,11 +21781,11 @@
     "line": 227,
     "code": "onClick={() => { keepRange(d); setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() })); }}"
   },
-  "components/home/HomePanels.jsx:FiltersDrawer:Choice:3a4bda0c62b7": {
+  "components/home/HomePanels.jsx:FiltersDrawer:Choice:cb6e6f2a3df4": {
     "action": "local",
     "file": "components/home/HomePanels.jsx",
     "owner": "FiltersDrawer",
     "line": 94,
-    "code": "onClick={() => { keepRange(days); setFilters(f => ({ ...f, from_date: fd })); }}"
+    "code": "onClick={() => { keepRange(days); setFilters(f => ({ ...f, ...rangeDates(days) })); }}"
   }
 }

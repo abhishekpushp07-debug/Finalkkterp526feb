@@ -6,6 +6,7 @@ kharcha (received more) or Site transfer income (sent more) — separate from In
 All reads are bounded by period, sites or parties (no whole-company scans)."""
 import asyncio
 from collections import defaultdict
+from contextvars import ContextVar
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -18,9 +19,8 @@ from status_transfers import transfer_components
 from supplier_settlement import money, external_bill_query
 from rejected_rule import counting
 
-SUPPLIER = "supplier"
-IST = ZoneInfo("Asia/Kolkata")
-RULE = "kharcha_rule_v26"
+SUPPLIER, IST, RULE = "supplier", ZoneInfo("Asia/Kolkata"), "kharcha_rule_v26"
+VIEWER = ContextVar("kharcha_viewer", default=None)   # the person of a read outside /api/reports (expense reports): R-BUG-652
 CHALLAN_FIELDS = {"_id": 0, "id": 1, "challan_no": 1, "site_id": 1, "challan_date": 1, "grand_total": 1, "total_amount": 1, "status": 1,
                   "checked_status": 1, "document_type": 1, "party_id": 1, "party_type": 1, "is_deleted": 1,
                   "line_items.quantity": 1, "line_items.amount": 1, "line_items.rate": 1}
@@ -107,7 +107,7 @@ async def supplier_advances(cid, df, dt, site_ids):
     ids = list({p["party_id"] for p in in_period if p.get("party_id")} | {p["id"] for p in opening})
     if not ids:
         return []
-    today, limited = datetime.now(IST).date().isoformat(), bool((ctx := report_context.get()) and scope_ids(ctx["user"]))
+    today, limited = datetime.now(IST).date().isoformat(), bool((who := VIEWER.get() or (report_context.get() or {}).get("user")) and scope_ids(who))
     mine = {"party_id": {"$in": ids}, **({"site_id": {"$in": site_ids}} if limited else {})}   # R-BUG-652: no other site's bills or payments
     events, pays, parties = await asyncio.gather(supplier_events(cid, mine, mine),
         db.payments.find(counting({"company_id": cid, **mine}), {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1,

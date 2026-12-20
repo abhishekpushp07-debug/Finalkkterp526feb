@@ -30,3 +30,8 @@ async def test_a_returning_pin_is_never_hidden_behind_eight(monkeypatch: pytest.
     assert await pins.stored(OWNER) == rest
     monkeypatch.setattr(registry, "allowed", gone)                  # right back: what is stored is what is shown
     assert [r["id"] for r in (await pins.pinned(OWNER))["reports"]] == rest
+    monkeypatch.setattr(registry, "allowed", lambda user, spec: spec["id"] != rest[0] and gone(user, spec))
+    await pins.save(OWNER, [])                                      # R-BUG-657: an empty list clears hidden pins too
+    assert await pins.stored(OWNER) == []
+    await pins.PINS.update_one({"_id": f"{OWNER['company_id']}:{OWNER['id']}"}, {"$set": {"pins": nine}})   # a list from before the room rule
+    assert await pins.stored(OWNER) == nine[:8]

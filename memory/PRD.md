@@ -235,3 +235,9 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   checking_edits: RA bill GST fields are information (receipt_service.GST_INFO), not content;
   s9 subcontract: subcontract.cards is a दिखाओ of subcontract.report, not a catalog row.
   test_lean_money_checking_iter420.py 6/6, test_owner_app_s9_subcontract.py 4/4, pins tests 2/2.
+- iteration_42 fixes: R-BUG-652 (expense reports had no report_context -> kharcha_live.VIEWER ContextVar set in
+  expense_sources), R-BUG-646 (stored() reads at most 8, old 9th never hides), R-BUG-657 (PUT pins [] clears hidden too),
+  R-BUG-658 (drawer period chips end today, homeRange.rangeDates). Owner ST7301 advance table still 23 rows, total 9898410.27.
+- Open: R-BUG-651 (advance ageing vs bill allocations), R-BUG-660 (phone subcontract card order vs website),
+  R-BUG-659 (old KPI values flash while a new period loads), R-BUG-633 (two phones saving pins at once).
+- Note: scratch pin tests must run one file at a time (shared event loop).

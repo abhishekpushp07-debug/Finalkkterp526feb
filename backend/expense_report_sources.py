@@ -31,10 +31,9 @@ FAMILY = {"supplier_bills": "Supplier challans / bills", "supplier_advance": "Ad
 
 async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     end, _ = period_bounds(start, end)
+    kharcha_live.VIEWER.set(user)   # R-BUG-652: a site-limited person's supplier advance comes from their own sites only
     scope = scoped(user, sites)
-    site_query = {"company_id": user["company_id"]}
-    if "site_id" in scope:
-        site_query["id"] = scope["site_id"]
+    site_query = {"company_id": user["company_id"], **({"id": scope["site_id"]} if "site_id" in scope else {})}
     site_docs = await complete("sites", site_query)
     names = {s["id"]: s["name"] for s in site_docs}
     rows, cash, missing = [], [], []
