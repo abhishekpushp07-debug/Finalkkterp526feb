@@ -224,3 +224,5 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - NC-24: audit-book "Bank Book check" opens full.financial.bank-reconciliation; opener never links a target whose
   required filter it cannot fill. P-57: general_blocks order note → tiles → tables. P-56 left (website Universal Book uses tones).
 - Reply for App: docs/owner-app/21-JAWAB-5.6.md.
+- Owner decision 2026-12-20: Home "All time" = last 10 years (3650 days) is CORRECT as designed — do not change.
+  Still open from Home: chosen period not kept on reload.
