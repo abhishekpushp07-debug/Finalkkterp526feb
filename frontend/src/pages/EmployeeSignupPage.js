@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';
 import { PinField } from '../components/auth/PinField';
+import { BrandLogo } from '../components/BrandLogo';
 
 const EmployeeSignupPage = () => {
   const navigate = useNavigate();
@@ -251,9 +252,7 @@ const EmployeeSignupPage = () => {
       {/* Left — Brand */}
       <div style={{ flex: '0 0 44%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '56px 52px', position: 'relative', zIndex: 1 }}>
         <Link data-testid="employee-signup-brand-link" to="/login" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, marginBottom: 48 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#0d9488,#7c3aed,#ec4899)', padding: 3, boxShadow: '0 6px 20px rgba(13,148,136,0.3)' }}>
-            <img src="/sitepe-logo.png" alt="SitePe" style={{ width: '100%', height: '100%', borderRadius: 9, display: 'block' }} />
-          </div>
+          <BrandLogo testId="employee-signup-logo" style={{ width: 44, borderRadius: 12, boxShadow: '0 6px 20px rgba(234,88,12,0.3)' }} />
           <div>
             <div style={{ fontSize: 18, fontWeight: 900, letterSpacing: '-0.02em' }}>
               <span style={{ color: '#0f172a' }}>site</span>

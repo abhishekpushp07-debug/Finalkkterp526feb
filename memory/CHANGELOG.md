@@ -1671,3 +1671,8 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 ## 2026-12-20 Liquid Glass redesign
 - glass.css tokens/classes, services/look.js, Droplet, LoginGlass, LookCard; Home/Insights tokens glass; FloatCard lg-float;
   ui popups lg-pop; GLASS_PAGES in Layout. Fixes: R-BUG-648, R-BUG-652, R-BUG-649.
+
+## 2026-12-20 — New SitePe logo
+- User-supplied ruby/water "Sitepe" logo (public asset URL) via shared `frontend/src/components/BrandLogo.jsx` (CSS crop: `full` wordmark / `icon` ruby S).
+- Login (desktop + mobile top bar) shows full logo; page loader, company/employee signup, CEO sidebar show S icon. Company sidebar still shows customer company name (unchanged).
+- Login still one-screen (1440x800, 375x667 no scroll). Old public/sitepe-logo.png no longer referenced.

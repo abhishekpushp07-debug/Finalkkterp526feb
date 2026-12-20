@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { signOutHere } from '../services/signOut';
+import { BrandLogo } from './BrandLogo';
 import { LayoutDashboard, Building2, Bell, LogOut, Shield, Menu, Megaphone, MessageSquare, BarChart3 } from 'lucide-react';
 
 /* ── CEO Design Tokens ────────────────────────────────────────────────────
@@ -45,11 +46,7 @@ const CeoLayout = () => {
       {/* Logo */}
       <div style={{ padding:'22px 18px 16px', borderBottom:`1px solid ${C.divider}` }}>
         <div style={{ display:'flex', alignItems:'center', gap:9 }}>
-          <div style={{ width:32,height:32,borderRadius:9,
-            background:'#fff', display:'flex',alignItems:'center',justifyContent:'center',
-            boxShadow:'0 0 0 1px rgba(255,255,255,0.1)' }}>
-            <img src="/sitepe-logo.png" alt="" style={{ width:'100%',height:'100%',borderRadius:7,display:'block' }} />
-          </div>
+          <BrandLogo testId="ceo-sidebar-logo" style={{ width:32, borderRadius:9, boxShadow:'0 0 0 1px rgba(255,255,255,0.1)' }} />
           <div>
             <p style={{ fontSize:14,fontWeight:900,color:C.text,margin:0,letterSpacing:'-0.01em' }}>sitepe</p>
             <div style={{ display:'flex',alignItems:'center',gap:4 }}>

@@ -17,10 +17,7 @@ html[data-look="night"] .lgl-page { --lgl-label: #94A3B8; --lgl-ink: #F8FAFC; --
 .lgl-inner { width: 100%; max-width: 400px; margin: auto 0; }
 
 .lgl-mark { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
-.lgl-logo { width: 46px; height: 46px; border-radius: 14px !important; padding: 4px; display: inline-flex; box-sizing: border-box; }
-.lgl-logo img { width: 100%; height: 100%; border-radius: 10px; display: block; }
-.lgl-word { font-size: 22px; font-weight: 900; letter-spacing: -.03em; line-height: 1; color: var(--lg-text); }
-.lgl-kicker { font-size: 9px; letter-spacing: .2em; color: var(--lg-muted); font-weight: 700; text-transform: uppercase; margin-top: 3px; }
+.lgl-logo-full { width: 240px; border-radius: 20px; box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 22px 44px -20px rgba(234,88,12,.6); }
 .lgl-grad { background: linear-gradient(135deg, #22D3EE, #A78BFA 45%, #F472B6 75%, #FB923C); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 html[data-look="day"] .lgl-grad { background-image: linear-gradient(135deg, #0D9488, #7C3AED 45%, #DB2777 75%, #EA580C); }
 .lgl-badge { width: fit-content; margin-bottom: 16px; letter-spacing: .1em; font-size: 10px; }
@@ -93,6 +90,7 @@ html[data-look="day"] .lgl-demo-pop__panel .lgl-demo { background-color: rgba(25
 @media (max-width: 899px) {
   .lgl-col { padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(14px, env(safe-area-inset-bottom, 14px)); }
   .lgl-inner { max-width: 380px; }
+  .lgl-logo-full { width: 128px; border-radius: 12px; }
   .lgl-card { padding: 18px 18px 16px; }
   .lgl-card__head { margin-bottom: 12px; }
   .lgl-card__head h2 { font-size: 20px; }

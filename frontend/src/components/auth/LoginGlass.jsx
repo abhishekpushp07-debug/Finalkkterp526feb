@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, Check, CheckCircle, Crown, FlaskConical, HardHat, Shield, UserX } from 'lucide-react';
 import { Input } from '../ui/input';
+import { BrandLogo } from '../BrandLogo';
 import './LoginGlass.css';
 
 const STATS = [['500+', 'Companies', 'k-revenue'], ['50K+', 'Records', 'k-salary'], ['100+', 'Reports', 'k-expense'], ['99.9%', 'Uptime', 'k-fd']];
@@ -27,13 +28,7 @@ const DEMO_ACCOUNTS = [
 ];
 
 export const Wordmark = () => (
-  <div className="lgl-mark">
-    <span className="lgl-logo lg-card"><img src="/sitepe-logo.png" alt="SitePe" /></span>
-    <div>
-      <div className="lgl-word"><span>site</span><span className="lgl-grad">pe</span></div>
-      <div className="lgl-kicker">Construction ERP</div>
-    </div>
-  </div>
+  <div className="lgl-mark"><BrandLogo variant="full" className="lgl-logo-full" testId="login-brand-logo" /></div>
 );
 
 export const LoginBrand = ({ formData, onPick }) => (

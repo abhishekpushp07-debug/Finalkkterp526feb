@@ -210,6 +210,7 @@ if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/ceo'
   && (window.location.pathname.startsWith('/login') || window.localStorage.getItem('token'))) Layout.preload();
 import { PermissionGate } from './components/PermissionGate';
 import { DirectBillGate } from './components/bills/DirectBillSwitch';
+import { BrandLogo } from './components/BrandLogo';
 
 // ── Page loading skeleton ─────────────────────────────────────────────────
 const PageLoader = () => (
@@ -219,14 +220,7 @@ const PageLoader = () => (
     background:'linear-gradient(160deg,#f8fafc,#f1f5f9)',
     gap:16,
   }}>
-    <div style={{
-      width:44, height:44, borderRadius:12,
-      background:'linear-gradient(135deg,#0d9488,#7c3aed,#ec4899)',
-      padding:3, boxShadow:'0 8px 24px rgba(13,148,136,0.2)',
-      animation:'pulse 1.5s ease-in-out infinite',
-    }}>
-      <img src="/sitepe-logo.png" alt="" style={{ width:'100%',height:'100%',borderRadius:9,display:'block' }} />
-    </div>
+    <BrandLogo testId="page-loader-logo" style={{ width:44, borderRadius:12, boxShadow:'0 8px 24px rgba(234,88,12,0.3)', animation:'pulse 1.5s ease-in-out infinite' }} />
     <div style={{ display:'flex', gap:6 }}>
       {[0,1,2].map(i => (
         <div key={i} style={{
