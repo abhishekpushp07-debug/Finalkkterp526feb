@@ -241,3 +241,10 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Open: R-BUG-651 (advance ageing vs bill allocations), R-BUG-660 (phone subcontract card order vs website),
   R-BUG-659 (old KPI values flash while a new period loads), R-BUG-633 (two phones saving pins at once).
 - Note: scratch pin tests must run one file at a time (shared event loop).
+
+## 2026-12-20 — Login: one screen + 2×2 tiles (owner: "normal login page, 2×2 tab look")
+- Login fits one screen on desktop and phone (checked 1440×860, 1366×680, 390×844, 375×667: no scroll).
+- Below the form: 2×2 glass tiles Create Company / Join Team / Privacy Policy / Delete account (same test ids:
+  login-create-company, login-join-team, login-privacy-link, login-delete-account-link). Trust row and "New to SitePe" removed.
+- Preview demo IDs: desktop in the left column (instead of features); phone behind a "Demo IDs" pill (demo-login-toggle).
+- Removed unused CreateCompanyCard.jsx/.css and LegalLinks.jsx (only the login used them).

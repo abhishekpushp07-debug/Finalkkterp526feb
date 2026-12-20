@@ -12,7 +12,7 @@ Foundation
 - Droplet: components/ui/droplet.jsx (measures [data-drop-on="true"] inside a ref'd .lg-drop-host).
 
 Phases
-- P1 Login: LoginPage.js (logic only) + components/auth/LoginGlass.jsx/.css. All test ids kept.
+- P1 Login: LoginPage.js (logic only) + components/auth/LoginGlass.jsx/.css; one screen, 2×2 tiles (LoginTiles), DemoToggle on phone.
 - P2 Shell: Layout.js aside/header lg-bar lg-side, sidebar droplet, GLASS_PAGES (aurora) vs lg-sheet (data pages bright);
   ui/* popups -> lg-pop / lg-scrim (no !important so caller classes win).
 - P3 Home: HOME_TOKENS glass (canvas var(--lg-aurora), translucent surfaces, tk.blur), HomeKpiCard/Panel lg-card + blur,

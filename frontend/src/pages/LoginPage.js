@@ -4,11 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { Phone, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
-import { CreateCompanyCard } from '../components/auth/CreateCompanyCard';
 import { PinField } from '../components/auth/PinField';
 import { CreatePinScreen } from '../components/auth/CreatePinScreen';
-import { LegalLinks } from '../components/LegalLinks';
-import { CompanyIcon, DemoAccounts, GlassField, JoinTeamCard, LoginBrand, SignInButton, TrustRow, Wordmark } from '../components/auth/LoginGlass';
+import { CompanyIcon, DemoToggle, GlassField, LoginBrand, LoginTiles, SignInButton, Wordmark } from '../components/auth/LoginGlass';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';
 
 const PIN_LABEL = { fontSize: 10, fontWeight: 800, color: 'var(--lgl-label)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 7 };
@@ -90,10 +88,10 @@ const LoginPage = () => {
   return (
     <div data-testid="login-page" className="app-shell lg-aurora lgl-page">
       <div data-scroll-owner="true" className="scroll-owner lgl-scroll">
-        {!isMobile && <LoginBrand />}
+        {!isMobile && <LoginBrand formData={formData} onPick={pickDemo} />}
         <div className="lgl-col">
           <div className="lgl-inner">
-            {isMobile && <Wordmark big />}
+            {isMobile && <div className="lgl-top"><Wordmark /><DemoToggle formData={formData} onPick={pickDemo} /></div>}
             <form onSubmit={handleSubmit} data-testid="login-form" className="lg-pop lgl-card lg-rise">
               <CardHead mobile={isMobile} />
               <GlassField label="Company Code" icon={CompanyIcon} testId="login-company-code" type="text" placeholder="e.g. KK5524" className="lgl-code"
@@ -101,17 +99,13 @@ const LoginPage = () => {
                 onPaste={e => { e.preventDefault(); setCode(e.clipboardData.getData('text')); }} />
               <GlassField label="Phone Number" icon={Phone} testId="login-phone" type="tel" placeholder="Your registered phone"
                 value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
-              <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" accent="#0891b2" size={isMobile ? 52 : 46} maxLength={10}
-                style={{ marginBottom: 20 }} labelStyle={PIN_LABEL}
+              <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" accent="#0891b2" size={isMobile ? 48 : 46} maxLength={10}
+                style={{ marginBottom: 16 }} labelStyle={PIN_LABEL}
                 hint="First sign-in after this update? Leave it empty: you will create your PIN on the next screen." />
               <AuthError message={errorMessage} testId="login-error" />
               <SignInButton loading={loading} buttonRef={submitRef} Spinner={Loader2} />
             </form>
-            <DemoAccounts formData={formData} onPick={pickDemo} />
-            {!isMobile && <div className="lgl-new">New to SitePe?</div>}
-            <div className="lgl-cta"><CreateCompanyCard compact={isMobile} /><JoinTeamCard compact={isMobile} /></div>
-            <TrustRow />
-            <LegalLinks />
+            <LoginTiles />
           </div>
         </div>
       </div>

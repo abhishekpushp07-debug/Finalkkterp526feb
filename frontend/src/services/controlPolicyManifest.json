@@ -21787,5 +21787,12 @@
     "owner": "FiltersDrawer",
     "line": 94,
     "code": "onClick={() => { keepRange(days); setFilters(f => ({ ...f, ...rangeDates(days) })); }}"
+  },
+  "components/auth/LoginGlass.jsx:DemoToggle:button:788771695aa8": {
+    "action": "local",
+    "file": "components/auth/LoginGlass.jsx",
+    "owner": "DemoToggle",
+    "line": 117,
+    "code": "onClick={() => setOpen(o => !o)}"
   }
 }
