@@ -1,7 +1,6 @@
 import React from 'react';
-import { AlertCircle, ArrowRight, Clock, CreditCard, FileText, Receipt, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, X } from 'lucide-react';
 import { Input } from '../ui/input';
-import { formatCurrency } from '../../services/api';
 import { ACCENT, FONT_SANS } from './homeTheme';
 import { DotPill, GhostButton, Panel, PanelTitle } from './HomeKit';
 import { keepRange, RANGES, rangeDates, rangeFrom } from './homeRange';
@@ -52,23 +51,7 @@ export const QuickActions = ({ tk, actions, navigate }) => <Panel tk={tk} style=
   </div>
 </Panel>;
 
-const ACTIVITY = { bill: [Receipt, ACCENT.ember], payment: [CreditCard, ACCENT.emerald], challan: [FileText, ACCENT.teal] };
-
-export const RecentActivity = ({ tk, activities }) => <Panel tk={tk} style={{ padding: 18 }} testId="recent-activity">
-  <PanelTitle tk={tk} color={ACCENT.royal[0]} right={activities.length > 0 && <span style={{ fontFamily: FONT_SANS, fontSize: 11, color: tk.faint }}>{activities.length} latest</span>}>Recent activity</PanelTitle>
-  {activities.length === 0 ? <div style={{ textAlign: 'center', padding: '32px 0' }}>
-    <Clock style={{ width: 32, height: 32, color: tk.faint, margin: '0 auto 8px' }} />
-    <p style={{ color: tk.muted, fontSize: 12, fontFamily: FONT_SANS }}>No recent activity</p></div>
-    : <div style={{ display: 'flex', flexDirection: 'column' }}>{activities.map((a, i) => {
-      const [Icon, [hex, rgb]] = ACTIVITY[a.type] || ACTIVITY.challan;
-      return <div key={a.id || i} data-testid={`recent-activity-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 4px', borderTop: i ? `1px solid ${tk.border}` : 'none', fontFamily: FONT_SANS }}>
-        <span style={{ width: 30, height: 30, borderRadius: 10, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `rgba(${rgb},0.13)` }}>
-          <Icon style={{ width: 13, height: 13, color: hex }} /></span>
-        <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 13, fontWeight: 600, color: tk.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</p>
-        <span style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: a.amount < 0 ? ACCENT.ember[0] : tk.textSoft, whiteSpace: 'nowrap' }}>{a.amount ? formatCurrency(a.amount) : a.status}</span>
-      </div>;
-    })}</div>}
-</Panel>;
+export { RecentActivity } from './RecentActivity';
 
 const Label = ({ tk, children }) => <p style={{ fontFamily: FONT_SANS, fontSize: 10, fontWeight: 700, color: tk.muted, textTransform: 'uppercase', letterSpacing: '0.22em', margin: '0 0 10px' }}>{children}</p>;
 const Choice = ({ tk, active, children, ...rest }) => <button type="button" {...rest} className="sp-press" style={{ padding: '6px 12px', borderRadius: 999, fontFamily: FONT_SANS, fontSize: 11, fontWeight: 700, cursor: 'pointer',

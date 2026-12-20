@@ -10,13 +10,12 @@ import {
 } from 'recharts';
 import { formatCurrency } from '../services/api';
 import { Panel, PanelTitle } from './home/HomeKit';
+import { TopParties } from './home/TopParties';
 import { ACCENT, FONT_SANS, HOME_TOKENS } from './home/homeTheme';
 
 const CHART_COLORS = ['#e11d48', '#059669', '#0284c7', '#7c3aed', '#d97706', '#0891b2', '#dc2626', '#6366f1', '#84cc16', '#f472b6', '#14b8a6', '#a855f7'];
 
-const TOP = [ACCENT.teal, ACCENT.royal, ACCENT.violet, ACCENT.amber, ACCENT.ember, ACCENT.emerald];
-
-const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKENS.dark }) => {
+const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKENS.dark, sites }) => {
   if (!analytics) return null;
   const tip = { background: tk.tooltipBg, border: `1px solid ${tk.tooltipBorder}`, borderRadius: 12, color: '#fff', fontSize: 11, fontFamily: FONT_SANS };
   const tick = { fontSize: 10, fill: tk.axis, fontFamily: FONT_SANS };
@@ -107,23 +106,7 @@ const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKE
 
       {/* Top Parties */}
       {isWidgetVisible('top_parties') && analytics.top_parties?.length > 0 && (
-        <Panel tk={tk}>
-          <div style={{ padding: '20px' }} data-testid="top-parties">
-            <PanelTitle tk={tk} color={ACCENT.teal[0]}>Top parties by billing</PanelTitle>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
-              {analytics.top_parties.map((p, i) => {
-                const [hex, rgb] = TOP[i % TOP.length];
-                return (
-                  <div key={i} data-testid={`top-party-${i}`} style={{ background: `linear-gradient(140deg, rgba(${rgb},0.14), rgba(${rgb},0) 60%), ${tk.inset}`, borderRadius: 16, padding: '14px 16px', border: `1px solid ${tk.border}`, fontFamily: FONT_SANS, minWidth: 0 }}>
-                    <p style={{ fontSize: 12, fontWeight: 700, color: tk.textSoft, margin: '0 0 6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</p>
-                    <p style={{ fontSize: 18, fontWeight: 800, color: tk.text, margin: '0 0 2px', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(p.amount)}</p>
-                    <p style={{ fontSize: 10, color: hex, margin: 0, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>{p.bills} bills</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Panel>
+        <TopParties tk={tk} parties={analytics.top_parties} period={analytics.period} sites={sites} />
       )}
     </div>
   );

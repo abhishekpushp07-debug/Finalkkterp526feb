@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 const BASE = '/api/company/logo';
 const explain = (error, fallback) => (typeof error.response?.data?.detail === 'string' ? error.response.data.detail : fallback);
 
-const LogoDialog = ({ onClose }) => {
+export const LogoDialog = ({ onClose }) => {
   const [logo, setLogo] = useState(undefined);
   const [shown, setShown] = useState('');
   const [file, setFile] = useState(null);
@@ -40,13 +40,13 @@ const LogoDialog = ({ onClose }) => {
       const body = new FormData();
       body.append('file', file);
       const r = await api.put(BASE, body);
-      toast.success(r.data.message);
+      toast.success(r.data.message); window.dispatchEvent(new Event('sp-company-logo'));
       await show(r.data);
     } catch (e) { setError(explain(e, 'Logo save nahi hua. Dobara koshish karein.')); } finally { setBusy(''); }
   };
   const remove = async () => {
     setBusy('remove'); setError('');
-    try { const r = await api.delete(BASE); toast.success(r.data.message); await show(r.data); }
+    try { const r = await api.delete(BASE); toast.success(r.data.message); window.dispatchEvent(new Event('sp-company-logo')); await show(r.data); }
     catch (e) { setError(explain(e, 'Logo nahi hata. Dobara koshish karein.')); } finally { setBusy(''); }
   };
 
@@ -54,7 +54,7 @@ const LogoDialog = ({ onClose }) => {
     <Dialog open onOpenChange={open => !open && !busy && onClose()}>
       <DialogContent data-testid="company-logo-dialog" style={{ width: 'min(26rem, calc(100vw - 2rem))' }}>
         <DialogHeader><DialogTitle className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-amber-600" />Company logo</DialogTitle></DialogHeader>
-        <p className="text-xs text-slate-500">Yeh logo Salary Slip PDF me company ke naam ke upar chhapta hai. Logo na ho to sirf naam chhapta hai.</p>
+        <p className="text-xs text-slate-500">Yeh logo sidebar me sabse upar dikhta hai aur Salary Slip PDF me company ke naam ke upar chhapta hai. Logo na ho to sirf naam.</p>
         <div className="flex h-32 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3" data-testid="company-logo-preview">
           {logo === undefined ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
             : shown ? <img src={shown} alt="Company logo" className="max-h-full max-w-full object-contain" data-testid="company-logo-image" />

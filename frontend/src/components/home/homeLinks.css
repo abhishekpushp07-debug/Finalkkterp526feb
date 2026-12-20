@@ -1,0 +1,9 @@
+/* Home cards and lines that open something: a soft lift and a glow in their own colour (Liquid Glass "lens"). */
+.hl-card, .hl-row { cursor: pointer; transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease; }
+.hl-card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(var(--tint), .45), 0 18px 36px -18px rgba(var(--tint), .75); }
+.hl-row:hover { background-color: rgba(var(--tint), .08); box-shadow: inset 0 0 0 1px rgba(var(--tint), .25); }
+.hl-card:active, .hl-row:active { transform: scale(.98); }
+.hl-card:focus-visible, .hl-row:focus-visible { outline: 2px solid rgba(var(--tint), .9); outline-offset: 2px; }
+.hl-arrow { opacity: .55; transition: opacity .2s ease, transform .2s ease; }
+.hl-card:hover .hl-arrow, .hl-row:hover .hl-arrow { opacity: 1; transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .hl-card, .hl-row, .hl-arrow { transition: none; } .hl-card:hover { transform: none; } }

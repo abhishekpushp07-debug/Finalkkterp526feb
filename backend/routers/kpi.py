@@ -238,7 +238,7 @@ async def get_kpi_pack(
         pm = {}
         if pids:
             pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": pids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)}
-        return [{"name": pm.get(tp["_id"], "Unknown")[:18], "amount": tp["total"], "bills": tp["count"]} for tp in agg if tp["_id"]]
+        return [{"id": tp["_id"], "name": pm.get(tp["_id"], "Unknown")[:18], "amount": tp["total"], "bills": tp["count"]} for tp in agg if tp["_id"]]
 
     # ── Execute ALL in parallel ──────────────────────────────────────────
     stats, activity, site_spend, monthly, exp_cats, party_dist, top_p = await asyncio.gather(

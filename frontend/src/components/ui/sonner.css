@@ -1,0 +1,15 @@
+/* Toasts: Liquid Glass notes that rise from the bottom, always readable in Night and Day. */
+.sp-toaster[data-sonner-theme] .sp-toast { border-radius: 18px; padding: 14px 16px; gap: 10px; font-family: 'Manrope', 'Inter', sans-serif; font-size: 13.5px; font-weight: 600;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+.sp-toaster[data-sonner-theme="dark"] .sp-toast { background: rgba(15,21,38,.94); color: #F8FAFC; border: 1px solid rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 24px 50px -20px rgba(0,0,0,.85); }
+.sp-toaster[data-sonner-theme="dark"] .sp-toast .sp-toast__desc { color: #CBD5E1; }
+.sp-toaster[data-sonner-theme="light"] .sp-toast { background: rgba(255,255,255,.97); color: #0F172A; border: 1px solid rgba(15,23,42,.12);
+  box-shadow: inset 0 1px 0 #fff, 0 20px 44px -20px rgba(2,6,23,.4); }
+.sp-toaster[data-sonner-theme="light"] .sp-toast .sp-toast__desc { color: #475569; }
+.sp-toaster .sp-toast .sp-toast__action { background: #0D9488; color: #fff; border-radius: 10px; font-weight: 700; }
+.sp-toaster .sp-toast .sp-toast__cancel { background: rgba(148,163,184,.2); color: inherit; border-radius: 10px; }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .sp-toaster[data-sonner-theme="dark"] .sp-toast { background: #0F1526; }
+  .sp-toaster[data-sonner-theme="light"] .sp-toast { background: #fff; }
+}

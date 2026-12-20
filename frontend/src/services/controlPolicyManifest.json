@@ -21794,5 +21794,12 @@
     "owner": "DemoToggle",
     "line": 117,
     "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/nav/SidebarBrand.jsx:SidebarBrand:button:6be369a8b915": {
+    "action": "explicit",
+    "file": "components/nav/SidebarBrand.jsx",
+    "owner": "SidebarBrand",
+    "line": 21,
+    "code": "onClick={() => setOpen(true)}"
   }
 }

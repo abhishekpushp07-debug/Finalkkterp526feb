@@ -13,6 +13,7 @@ import { HaazriAlert } from './labour/HaazriAlert';
 import { OwnerAlertBanner } from './alerts/OwnerAlertBanner';
 import { AlertSlot } from './alerts/AlertSlot';
 import { NavSearch } from './nav/NavSearch';
+import { SidebarBrand } from './nav/SidebarBrand';
 import { LayoutDashboard, FileText, Receipt, CreditCard, Wallet, CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X, Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck, Shield, ClipboardList, Copy, Warehouse, IndianRupee, BadgeIndianRupee, Table2, Power, Timer, PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole, Globe2, Truck, Forklift, PencilRuler, ScrollText, UserX } from 'lucide-react';
 import { signOutHere } from '../services/signOut';
 import { Button } from '../components/ui/button';
@@ -428,12 +429,7 @@ const Layout = () => {
               <span className="rail-only h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-lg font-black text-white" title={company?.name} data-testid="sidebar-rail-badge">
                 {(company?.name || 'S').charAt(0)}
               </span>
-              <div className="rail-hide min-w-0">
-                <h1 data-testid="sidebar-company-name" className="break-words text-xl font-bold text-slate-800">
-                  {company?.name || 'Site Pe'}
-                </h1>
-                <p data-testid="sidebar-company-code" className="text-sm text-slate-500 mt-0.5">Code: {company?.code}</p>
-              </div>
+              <SidebarBrand company={company} />
               <button type="button" onClick={toggleRail} data-testid="sidebar-rail-toggle"
                 aria-label={rail ? 'Sidebar kholiye' : 'Sidebar chhota kijiye'} title={rail ? 'Sidebar kholiye' : 'Sidebar chhota kijiye'}
                 className="hidden lg:inline-flex shrink-0 p-2 rounded-lg text-slate-500 hover:bg-teal-50 hover:text-teal-700 transition-colors"

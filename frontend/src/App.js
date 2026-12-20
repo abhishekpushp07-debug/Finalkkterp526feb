@@ -547,14 +547,6 @@ function App() {
           position="bottom-right"
           offset={{ bottom: '96px', right: '24px' }}
           mobileOffset={{ bottom: '88px', left: '16px', right: '16px' }}
-          toastOptions={{
-            style: {
-              background: 'white',
-              border: '1px solid #e2e8f0',
-              borderRadius: '16px',
-              padding: '16px',
-            },
-          }}
         />
         {DEBUG_SCROLL && <Suspense fallback={null}><ScrollDebugBanner /></Suspense>}
         </BlankGate>

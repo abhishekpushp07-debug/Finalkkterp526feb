@@ -265,7 +265,7 @@ const DashboardPage = () => {
             <SectionHead tk={tk}>Analytics</SectionHead>
             <WhenVisible fallback={<div style={{ height: 300, borderRadius: 24, background: tk.surface, border: `1px solid ${tk.border}` }} />}>
               <Suspense fallback={<div style={{ height: 300, borderRadius: 24, background: tk.surface, border: `1px solid ${tk.border}` }} />}>
-                <DashboardCharts analytics={analytics} isWidgetVisible={isWidgetVisible} tk={tk} />
+                <DashboardCharts analytics={analytics} isWidgetVisible={isWidgetVisible} tk={tk} sites={filters.site_ids} />
               </Suspense>
             </WhenVisible>
           </section>
