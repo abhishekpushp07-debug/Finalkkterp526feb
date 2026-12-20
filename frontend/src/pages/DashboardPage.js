@@ -7,14 +7,14 @@ import { Receipt, CreditCard, Wallet, CheckCircle, Filter, X, Settings, Landmark
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { WhenVisible } from '../components/WhenVisible';
-import { Droplet } from '../components/ui/droplet';
 import { ACCENT, FONT_SANS, HOME_TOKENS, useHomeMode } from '../components/home/homeTheme';
 import { Eyebrow, GhostButton, HomeStyles, ModeToggle, SectionHead } from '../components/home/HomeKit';
 import { HomeKpiCard } from '../components/home/HomeKpiCard';
 import { RoyalShowcase } from '../components/home/RoyalShowcase';
 import { RoyalBlackStyles } from '../components/home/RoyalBlack';
 import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RecentActivity, WidgetSettings } from '../components/home/HomePanels';
-import { keepRange, RANGES, rangeFrom, savedRange } from '../components/home/homeRange';
+import { keepRange, rangeFrom, savedRange } from '../components/home/homeRange';
+import { PeriodLens } from '../components/home/PeriodLens';
 import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
 import { RetentionDueCard } from '../components/home/RetentionDueCard';
 import { JamaOverdueCard } from '../components/home/JamaOverdueCard';
@@ -223,10 +223,7 @@ const DashboardPage = () => {
                 {filtersOpen ? <X style={{ width: 14, height: 14 }} /> : <Filter style={{ width: 14, height: 14 }} />}{filtersOpen ? 'Close' : 'Filters'}</GhostButton>
             </div>
           </div>
-          <div className="lg-drop-host lg-round" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 24, width: 'fit-content', maxWidth: '100%', padding: 4, borderRadius: 24, border: `1px solid ${tk.border}`, background: tk.chipBg, backdropFilter: tk.blur, WebkitBackdropFilter: tk.blur }} data-testid="home-range-chips">
-            {RANGES.map(([label, d]) => { const fd = rangeFrom(d); return <GhostButton key={label} tk={tk} drop active={filters.from_date === fd}
-              onClick={() => { keepRange(d); setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() })); }} data-testid={`home-range-${label}`}>{label === 'All' ? 'All time' : label}</GhostButton>; })}<Droplet active={filters.from_date} testId="home-range-droplet" />
-          </div>
+          <PeriodLens tk={tk} from={filters.from_date} setFilters={setFilters} />
         </header>
 
         {widgetSettingsOpen && <WidgetSettings tk={tk} isVisible={isWidgetVisible} onToggle={toggleWidget} />}

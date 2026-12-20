@@ -220,7 +220,7 @@ const PageLoader = () => (
     background:'linear-gradient(160deg,#f8fafc,#f1f5f9)',
     gap:16,
   }}>
-    <BrandLogo testId="page-loader-logo" style={{ width:44, borderRadius:12, boxShadow:'0 8px 24px rgba(234,88,12,0.3)', animation:'pulse 1.5s ease-in-out infinite' }} />
+    <BrandLogo testId="page-loader-logo" style={{ width:44, animation:'pulse 1.5s ease-in-out infinite' }} />
     <div style={{ display:'flex', gap:6 }}>
       {[0,1,2].map(i => (
         <div key={i} style={{

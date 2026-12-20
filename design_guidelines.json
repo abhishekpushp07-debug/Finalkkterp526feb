@@ -1,26 +1,45 @@
 {
+  "project_name": "SitePe Construction ERP - Liquid Glass Home & Logo System",
+  "app_type": "saas_app_dashboard",
+  "design_framework": "Liquid Glass (Night Default + Day)",
+  "component_path": {
+    "glass_stylesheet": "/app/frontend/src/styles/glass.css",
+    "home_tokens": "/app/frontend/src/components/home/homeTheme.js",
+    "home_kpi_card": "/app/frontend/src/components/home/HomeKpiCard.jsx",
+    "home_kit": "/app/frontend/src/components/home/HomeKit.jsx",
+    "home_panels": "/app/frontend/src/components/home/HomePanels.jsx",
+    "droplet_indicator": "/app/frontend/src/components/ui/droplet.jsx",
+    "sidebar_brand": "/app/frontend/src/components/nav/SidebarBrand.jsx",
+    "sidebar_brand_css": "/app/frontend/src/components/nav/SidebarBrand.css",
+    "brand_logo": "/app/frontend/src/components/BrandLogo.jsx",
+    "login_glass_jsx": "/app/frontend/src/components/auth/LoginGlass.jsx",
+    "login_glass_css": "/app/frontend/src/components/auth/LoginGlass.css"
+  },
   "theme_tokens": {
     "night": {
-      "aurora_background": "radial-gradient(120% 80% at 15% -10%, rgba(34,211,238,0.12) 0%, transparent 50%), radial-gradient(100% 70% at 85% 5%, rgba(129,140,248,0.14) 0%, transparent 45%), radial-gradient(90% 60% at 50% 100%, rgba(16,185,129,0.08) 0%, transparent 50%), #0B0F17",
+      "aurora_background": "radial-gradient(60% 38% at 18% 42%, rgba(16,185,129,.20), transparent 70%), radial-gradient(48% 44% at 62% 18%, rgba(139,92,246,.24), transparent 70%), radial-gradient(40% 50% at 92% 56%, rgba(34,211,238,.16), transparent 70%), radial-gradient(70% 40% at 40% 100%, rgba(59,130,246,.14), transparent 70%), linear-gradient(180deg, #060A1F, #050816 60%, #04060F)",
+      "canvas": "var(--lg-aurora)",
       "glass_depths": {
         "bar": {
-          "background": "rgba(15, 23, 42, 0.65)",
-          "blur": "12px",
-          "border": "1px solid rgba(255, 255, 255, 0.08)",
-          "top_highlight": "inset 0 1px 0 0 rgba(255, 255, 255, 0.14)",
+          "background": "rgba(15, 23, 42, 0.55)",
+          "blur": "14px",
+          "border": "1px solid rgba(255, 255, 255, 0.10)",
+          "top_highlight": "inset 0 1px 0 0 rgba(255, 255, 255, 0.18)",
           "shadow": "0 8px 24px -4px rgba(0, 0, 0, 0.45)"
         },
         "card": {
-          "background": "rgba(17, 24, 39, 0.72)",
-          "blur": "20px",
+          "background": "radial-gradient(42% 5px at 50% 0, rgba(255,255,255,.75), transparent), rgba(15, 21, 38, 0.56)",
+          "surface": "rgba(15, 21, 38, 0.56)",
+          "surface_hi": "rgba(24, 32, 54, 0.66)",
+          "blur": "22px",
           "border": "1px solid rgba(255, 255, 255, 0.10)",
-          "top_highlight": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.22)",
+          "top_highlight": "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.22)",
           "rainbow_rim": "0 0 0 1px rgba(255,255,255,0.08), 0 1px 12px -2px rgba(56,189,248,0.15), inset 0 1px 0 0 rgba(255,255,255,0.25)",
-          "shadow": "0 12px 32px -6px rgba(0, 0, 0, 0.55)"
+          "shadow": "inset 0 1px 1px rgba(255,255,255,0.14), 0 24px 48px -28px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,0.35)"
         },
         "popup": {
           "background": "rgba(15, 23, 42, 0.88)",
-          "blur": "32px",
+          "blur": "28px",
           "border": "1px solid rgba(255, 255, 255, 0.16)",
           "top_highlight": "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.35)",
           "shadow": "0 24px 60px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.10)"
@@ -29,32 +48,36 @@
       "text_colors": {
         "primary": "#F8FAFC",
         "soft": "#CBD5E1",
-        "muted": "#64748B"
+        "muted": "#8A94A6",
+        "faint": "#5B6577"
       },
       "number_surface": "#0F172A",
       "number_surface_border": "1px solid rgba(255, 255, 255, 0.06)"
     },
     "day": {
-      "aurora_background": "radial-gradient(120% 80% at 15% -10%, rgba(6,182,212,0.10) 0%, transparent 50%), radial-gradient(100% 70% at 85% 5%, rgba(99,102,241,0.10) 0%, transparent 45%), radial-gradient(90% 60% at 50% 100%, rgba(16,185,129,0.08) 0%, transparent 50%), #F4F7FB",
+      "aurora_background": "radial-gradient(60% 38% at 18% 42%, rgba(16,185,129,.12), transparent 70%), radial-gradient(48% 44% at 62% 18%, rgba(139,92,246,.12), transparent 70%), radial-gradient(40% 50% at 92% 56%, rgba(34,211,238,.12), transparent 70%), linear-gradient(180deg, #F3F6FB, #EAF0F8)",
+      "canvas": "var(--lg-aurora)",
       "glass_depths": {
         "bar": {
-          "background": "rgba(255, 255, 255, 0.72)",
-          "blur": "12px",
-          "border": "1px solid rgba(255, 255, 255, 0.65)",
-          "top_highlight": "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+          "background": "rgba(255, 255, 255, 0.62)",
+          "blur": "14px",
+          "border": "1px solid rgba(15, 23, 42, 0.08)",
+          "top_highlight": "inset 0 1px 0 0 rgba(255, 255, 255, 0.85)",
           "shadow": "0 8px 24px -4px rgba(15, 23, 42, 0.06)"
         },
         "card": {
-          "background": "rgba(255, 255, 255, 0.78)",
-          "blur": "20px",
-          "border": "1px solid rgba(255, 255, 255, 0.85)",
-          "top_highlight": "inset 0 1.5px 1px 0 rgba(255, 255, 255, 1)",
+          "background": "radial-gradient(42% 5px at 50% 0, rgba(255,255,255,.95), transparent), rgba(255, 255, 255, 0.68)",
+          "surface": "rgba(255, 255, 255, 0.64)",
+          "surface_hi": "rgba(255, 255, 255, 0.80)",
+          "blur": "22px",
+          "border": "1px solid rgba(15, 23, 42, 0.08)",
+          "top_highlight": "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95)",
           "rainbow_rim": "0 0 0 1px rgba(255,255,255,0.9), 0 2px 14px -2px rgba(14,165,233,0.18), inset 0 1px 0 0 #FFFFFF",
-          "shadow": "0 12px 30px -6px rgba(15, 23, 42, 0.09)"
+          "shadow": "inset 0 1px 1px rgba(255,255,255,0.9), 0 18px 40px -28px rgba(15,23,42,0.35), 0 1px 3px rgba(15,23,42,0.06)"
         },
         "popup": {
           "background": "rgba(255, 255, 255, 0.92)",
-          "blur": "32px",
+          "blur": "28px",
           "border": "1px solid rgba(255, 255, 255, 0.95)",
           "top_highlight": "inset 0 2px 1px 0 #FFFFFF",
           "shadow": "0 24px 50px -10px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.05)"
@@ -63,11 +86,200 @@
       "text_colors": {
         "primary": "#0F172A",
         "soft": "#334155",
-        "muted": "#64748B"
+        "muted": "#64748B",
+        "faint": "#94A3B8"
       },
       "number_surface": "#FFFFFF",
       "number_surface_border": "1px solid #E2E8F0"
     }
+  },
+  "logo_presentation_spec": {
+    "problem_solved": "Eliminates the 'forcibly pasted opaque peach box' effect. Logos sit naturally on translucent liquid-glass with zero opaque border artifacts.",
+    "strategy": "Dual-layer optical mounting: The transparent cut-out logo sits inside a sculptured translucent liquid-glass plate (plinth) with an iridescent rim, soft underlying chromatic glow, subtle top specular sheen, and 2 micro-dewdrops on the plate perimeter.",
+    "sidebar_company_logo": {
+      "dimensions": "width: min(230px, 100%); height: 58px; padding: 6px 14px",
+      "container_classes": "sidebar-logo-glass-plate lg-drop-host",
+      "night": {
+        "background": "linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(15,23,42,0.40) 60%, rgba(255,255,255,0.04) 100%)",
+        "backdrop_filter": "blur(16px) saturate(180%)",
+        "border": "1px solid rgba(255,255,255,0.14)",
+        "box_shadow": "inset 0 1.5px 1.5px 0 rgba(255,255,255,0.30), inset 0 -1px 2px 0 rgba(0,0,0,0.25), 0 10px 24px -10px rgba(244,63,94,0.25), 0 4px 12px -2px rgba(0,0,0,0.50)",
+        "border_radius": "16px",
+        "wordmark_filter": "drop-shadow(0 2px 8px rgba(244,63,94,0.35)) drop-shadow(0 1px 2px rgba(0,0,0,0.4))",
+        "ambient_glow": "radial-gradient(80% 60% at 30% 50%, rgba(244,63,94,0.18), transparent 70%), radial-gradient(60% 60% at 75% 50%, rgba(56,189,248,0.15), transparent 70%)"
+      },
+      "day": {
+        "background": "linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(244,247,251,0.55) 60%, rgba(255,255,255,0.65) 100%)",
+        "backdrop_filter": "blur(16px) saturate(160%)",
+        "border": "1px solid rgba(255,255,255,0.85)",
+        "box_shadow": "inset 0 1.5px 1px 0 #FFFFFF, inset 0 -1px 2px 0 rgba(15,23,42,0.06), 0 12px 28px -12px rgba(225,29,72,0.18), 0 2px 6px rgba(15,23,42,0.06)",
+        "border_radius": "16px",
+        "wordmark_filter": "drop-shadow(0 2px 6px rgba(225,29,72,0.22))",
+        "ambient_glow": "radial-gradient(80% 60% at 30% 50%, rgba(244,63,94,0.12), transparent 70%), radial-gradient(60% 60% at 75% 50%, rgba(8,145,178,0.10), transparent 70%)"
+      },
+      "dewdrops": {
+        "count": 2,
+        "positions": "Top-right edge (x: 88%, y: -3px, size: 5px) and bottom-left edge (x: 8px, y: 78%, size: 4px)"
+      }
+    },
+    "login_brand_logo": {
+      "dimensions": "width: min(320px, 100%); max-width: 320px; padding: 12px 20px",
+      "container_classes": "login-logo-glass-pedestal",
+      "night": {
+        "background": "linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(15,21,38,0.50) 45%, rgba(255,255,255,0.05) 100%)",
+        "backdrop_filter": "blur(24px) saturate(190%)",
+        "border": "1px solid rgba(255,255,255,0.18)",
+        "box_shadow": "inset 0 2px 2px 0 rgba(255,255,255,0.42), inset 0 -2px 4px 0 rgba(0,0,0,0.35), 0 20px 48px -18px rgba(244,63,94,0.30), 0 12px 30px -10px rgba(56,189,248,0.22)",
+        "border_radius": "24px",
+        "wordmark_filter": "drop-shadow(0 4px 16px rgba(244,63,94,0.40)) drop-shadow(0 2px 8px rgba(56,189,248,0.30))",
+        "caustic_reflection": "linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 42%)"
+      },
+      "day": {
+        "background": "linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(241,245,249,0.68) 50%, rgba(255,255,255,0.75) 100%)",
+        "backdrop_filter": "blur(24px) saturate(160%)",
+        "border": "1px solid rgba(255,255,255,0.95)",
+        "box_shadow": "inset 0 2px 1.5px 0 #FFFFFF, inset 0 -1.5px 3px 0 rgba(15,23,42,0.08), 0 18px 40px -18px rgba(225,29,72,0.22), 0 8px 24px -8px rgba(8,145,178,0.16)",
+        "border_radius": "24px",
+        "wordmark_filter": "drop-shadow(0 4px 12px rgba(225,29,72,0.25)) drop-shadow(0 2px 6px rgba(8,145,178,0.20))",
+        "caustic_reflection": "linear-gradient(180deg, rgba(255,255,255,0.60) 0%, rgba(255,255,255,0) 45%)"
+      },
+      "dewdrops": {
+        "count": 3,
+        "positions": "Top-left shoulder (x: 14px, y: -4px, size: 7px), bottom-right flank (x: calc(100% - 22px), y: calc(100% - 6px), size: 6px), top-right specular bead (x: calc(100% - 40px), y: 4px, size: 3.5px)"
+      }
+    },
+    "square_icon_badge": {
+      "dimensions": "width: 40px; height: 40px; border-radius: 12px",
+      "night": {
+        "background": "linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(15,23,42,0.60) 100%)",
+        "border": "1px solid rgba(255,255,255,0.22)",
+        "box_shadow": "inset 0 1px 1.5px 0 rgba(255,255,255,0.45), 0 6px 16px -4px rgba(244,63,94,0.35)",
+        "icon_filter": "drop-shadow(0 2px 6px rgba(244,63,94,0.5))"
+      },
+      "day": {
+        "background": "linear-gradient(145deg, rgba(255,255,255,0.92) 0%, rgba(241,245,249,0.72) 100%)",
+        "border": "1px solid rgba(255,255,255,0.95)",
+        "box_shadow": "inset 0 1px 1px 0 #FFFFFF, 0 6px 14px -4px rgba(225,29,72,0.25)",
+        "icon_filter": "drop-shadow(0 2px 4px rgba(225,29,72,0.3))"
+      },
+      "dewdrops": {
+        "count": 1,
+        "position": "Top-right corner (top: -2px, right: -2px, size: 4.5px)"
+      }
+    }
+  },
+  "period_selector_sliding_lens_spec": {
+    "target_elements": "Hero period chips track (.lg-drop-host) with .lg-drop indicator (1M, 3M, 6M, 1Y, 2Y, All time)",
+    "shape": "Capsule / pill (border-radius: 9999px), exact fit matching the active button bounding box (data-drop-on='true')",
+    "optical_layers": [
+      {
+        "layer": "Base refractive volume",
+        "css": "background: radial-gradient(110% 85% at 35% 0%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 45%, rgba(255,255,255,0.06) 100%), var(--lg-drop)"
+      },
+      {
+        "layer": "Iridescent prism rim",
+        "css": "border: 1px solid rgba(255,255,255,0.45); box-shadow: inset 0 1.5px 1.5px 0 rgba(255,255,255,0.85), inset 3.5px 0 5px -2px rgba(56,189,248,0.70), inset -3.5px 0 5px -2px rgba(244,114,182,0.65), inset 0 -3px 6px -2px rgba(129,140,248,0.60), 0 8px 24px -6px rgba(0,0,0,0.45), 0 2px 8px -2px rgba(56,189,248,0.25)"
+      },
+      {
+        "layer": "Top-left specular highlight bead",
+        "css": "radial-gradient(circle at 22% 24%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 38%)"
+      },
+      {
+        "layer": "Backdrop refraction",
+        "css": "backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%)"
+      }
+    ],
+    "spring_curve": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+    "spring_duration": "440ms",
+    "dynamic_stretch_effect": {
+      "concept": "Subtle horizontal droplet elongation while in motion that springs back upon arrival",
+      "css_transition": "transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1), width 360ms cubic-bezier(0.25, 1, 0.5, 1), height 360ms ease",
+      "motion_keyframe": "@keyframes lgDropletPulse { 0% { transform: scale(1); } 40% { transform: scaleX(1.06) scaleY(0.95); } 80% { transform: scaleX(0.98) scaleY(1.02); } 100% { transform: scale(1); } }"
+    },
+    "night_token": {
+      "--lg-drop": "rgba(255, 255, 255, 0.18)",
+      "--lg-drop-rim": "rgba(255, 255, 255, 0.42)",
+      "text_color": "#FFFFFF"
+    },
+    "day_token": {
+      "--lg-drop": "rgba(255, 255, 255, 0.82)",
+      "--lg-drop-rim": "rgba(255, 255, 255, 0.98)",
+      "text_color": "#0F172A"
+    }
+  },
+  "soft_glass_cards_spec": {
+    "target_components": "HomeKpiCard.jsx, HomePanels.jsx, AlertBar, Royal showcase cards",
+    "corner_radius": "24px to 28px (KPI cards: 26px, Hero panel: 28px, Widget cards: 24px)",
+    "surface_treatment": {
+      "night": {
+        "background": "radial-gradient(42% 5px at 50% 0, rgba(255,255,255,0.72), transparent), var(--tint-gradient, linear-gradient(150deg, rgba(255,255,255,0.05), transparent 45%)), rgba(15, 21, 38, 0.54)",
+        "backdrop_filter": "blur(22px) saturate(175%)",
+        "border": "1px solid rgba(255, 255, 255, 0.08)",
+        "top_highlight": "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.20)",
+        "diffused_shadow": "inset 0 1px 1px rgba(255,255,255,0.12), 0 24px 48px -24px rgba(0,0,0,0.85), 0 4px 12px -2px rgba(0,0,0,0.40)",
+        "hover_shadow": "0 32px 64px -24px rgba(var(--tint-rgb, 56,189,248), 0.45), inset 0 1px 1px rgba(255,255,255,0.22)"
+      },
+      "day": {
+        "background": "radial-gradient(42% 5px at 50% 0, rgba(255,255,255,0.95), transparent), var(--tint-gradient, linear-gradient(150deg, rgba(255,255,255,0.50), transparent 45%)), rgba(255, 255, 255, 0.68)",
+        "backdrop_filter": "blur(22px) saturate(165%)",
+        "border": "1px solid rgba(15, 23, 42, 0.07)",
+        "top_highlight": "inset 0 1.5px 1px 0 #FFFFFF",
+        "diffused_shadow": "inset 0 1px 1px #FFFFFF, 0 18px 42px -24px rgba(15,23,42,0.25), 0 2px 6px rgba(15,23,42,0.05)",
+        "hover_shadow": "0 28px 52px -20px rgba(var(--tint-rgb, 8,145,178), 0.32), inset 0 1px 1px #FFFFFF"
+      }
+    },
+    "no_hard_border_rule": "Never use solid opaque border strokes (>0.15 opacity in night or >0.10 dark in day). Maintain boundary distinction solely through the 1.5px top specular highlight and smooth ambient shadow bleed.",
+    "kpi_tint_integration": "Each KPI card receives subtle color rising from the corner (Kamai=Teal, Kharcha=Coral, Profit=Emerald, Dues=Amber, Bank=Sky, Salary=Violet) blended at 12-22% opacity into the glass substrate."
+  },
+  "light_droplet_decoration_recipe": {
+    "owner_directive": "'Halki, kuch boondein' (light, only a few droplets on logos and key hero/KPI cards, never crowding text or numbers).",
+    "implementation": "Pure CSS decorative micro-elements with zero layout cost (absolute positioning, pointer-events: none).",
+    "droplet_css_rules": {
+      "base_class": ".lg-dewdrop",
+      "shape": "border-radius: 50% or organic rounded teardrop (border-radius: 54% 46% 50% 50% / 52% 48% 52% 48%)",
+      "night_spec": {
+        "background": "radial-gradient(circle at 32% 28%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.45) 28%, rgba(255,255,255,0.12) 65%, rgba(15,23,42,0.2) 100%)",
+        "border": "0.5px solid rgba(255,255,255,0.45)",
+        "box_shadow": "inset 0 1px 1px 0 rgba(255,255,255,0.85), inset -0.5px -1px 1.5px 0 rgba(0,0,0,0.35), 0 2px 5px -1px rgba(0,0,0,0.55), 0 1px 2px rgba(56,189,248,0.20)",
+        "backdrop_filter": "blur(4px)"
+      },
+      "day_spec": {
+        "background": "radial-gradient(circle at 30% 28%, #FFFFFF 0%, rgba(255,255,255,0.75) 30%, rgba(255,255,255,0.35) 70%, rgba(203,213,225,0.4) 100%)",
+        "border": "0.5px solid rgba(255,255,255,0.95)",
+        "box_shadow": "inset 0 1px 1px 0 #FFFFFF, inset -0.5px -1px 1.5px 0 rgba(15,23,42,0.14), 0 3px 6px -1px rgba(15,23,42,0.18), 0 1px 2px rgba(8,145,178,0.12)",
+        "backdrop_filter": "blur(4px)"
+      }
+    },
+    "size_variants": {
+      "dewdrop_sm": "width: 4px; height: 4px",
+      "dewdrop_md": "width: 6px; height: 6px",
+      "dewdrop_lg": "width: 8px; height: 8px"
+    },
+    "placement_protocol": [
+      "Sidebar brand logo plate: 2 micro-dewdrops (top-right 5px, bottom-left 4px).",
+      "Login brand logo pedestal: 3 dewdrops (top-left shoulder 7px, bottom-right 6px, top-right specular bead 3.5px).",
+      "Home Grand KPI / Royal card: 2 dewdrops on the top outer glass edge (left 18%, right 82%).",
+      "NEVER place dewdrops inside stat strips, charts, numbers, tables, or buttons.",
+      "Numbers must sit on pristine, uncluttered glass surfaces with high contrast."
+    ],
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .lg-dewdrop { animation: none !important; transition: none !important; } }"
+  },
+  "what_not_to_change": {
+    "data_integrity": [
+      "Do NOT redesign or touch data pages, accounting tables, voucher forms, ledger sheets, bill lists, or payment screens.",
+      "All ~130 data pages must keep their bright, solid, crisp sheet surfaces with pure legibility.",
+      "Numbers and monetary values must always sit on calm, non-distracting surfaces with crystal-clear contrast."
+    ],
+    "test_ids_and_logic": [
+      "Retain ALL existing data-testid attributes without exception (e.g. 'sidebar-company-logo', 'sidebar-company-code', 'login-brand-logo', 'home-theme-toggle', 'dashboard-widget-*', 'filter-*', etc.).",
+      "Keep the period selector chip names, logic, active state tracking, and range dates intact (1M, 3M, 6M, 1Y, 2Y, All time).",
+      "Keep Hindi / Hinglish terminology and labels unaltered (Kamai, Kharcha, Dues, Baaki, Maal, etc.)."
+    ],
+    "performance_and_architecture": [
+      "NO WebGL, Three.js, R3F, or heavy 3D canvas libraries. Keep the platform ultra-lightweight and performant using pure CSS.",
+      "No backdrop-filter inside scrollable large tables.",
+      "Always provide @supports not (backdrop-filter: blur(1px)) fallback with solid background."
+    ]
   },
   "money_kind_colors": {
     "kamai_revenue": {
@@ -120,15 +332,6 @@
       "night": { "hex": "#F472B6", "rgb": "244, 114, 182" },
       "day": { "hex": "#DB2777", "rgb": "219, 39, 119" }
     }
-  },
-  "droplet_recipe": {
-    "background": "linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%)",
-    "inner_highlight": "inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.12)",
-    "rainbow_rim": "0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 12px -1px rgba(168, 85, 247, 0.25), 0 0 8px -1px rgba(34, 211, 238, 0.25)",
-    "shadow": "0 8px 20px -3px rgba(0, 0, 0, 0.32), 0 2px 6px -1px rgba(0, 0, 0, 0.18)",
-    "spring_timing": "420ms cubic-bezier(0.34, 1.56, 0.64, 1)",
-    "magnify_scale": "scale(1.04)",
-    "backdrop_filter": "blur(8px) saturate(140%)"
   },
   "component_recipes": {
     "gel_pills": {
@@ -183,31 +386,6 @@
         "border": "1px solid rgba(255, 255, 255, 0.16)",
         "shadow": "0 4px 12px -2px rgba(0, 0, 0, 0.20)",
         "hover": "background: rgba(255, 255, 255, 0.20); border-color: rgba(255, 255, 255, 0.32)"
-      },
-      "danger": {
-        "bg": "linear-gradient(180deg, #F43F5E 0%, #E11D48 100%)",
-        "highlight": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.40)",
-        "border": "1px solid rgba(255, 255, 255, 0.22)",
-        "shadow": "0 4px 14px -2px rgba(225, 29, 72, 0.45)",
-        "hover": "filter: brightness(1.08); transform: translateY(-1px)"
-      }
-    },
-    "inputs": {
-      "base": {
-        "bg": "rgba(15, 23, 42, 0.60)",
-        "border": "1px solid rgba(255, 255, 255, 0.14)",
-        "highlight": "inset 0 1px 1px 0 rgba(0, 0, 0, 0.25)",
-        "text": "#F8FAFC"
-      },
-      "droplet_focus": {
-        "border": "1px solid rgba(56, 189, 248, 0.80)",
-        "glow": "0 0 0 3px rgba(56, 189, 248, 0.28), 0 0 20px -3px rgba(56, 189, 248, 0.35)",
-        "highlight": "inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.35)"
-      },
-      "error_state": {
-        "border": "1px solid rgba(244, 63, 94, 0.90)",
-        "glow": "0 0 0 3px rgba(244, 63, 94, 0.25), 0 0 16px -2px rgba(244, 63, 94, 0.35)",
-        "message_color": "#FB7185"
       }
     }
   },
@@ -232,24 +410,39 @@
       "lg": "16px",
       "xl": "20px",
       "2xl": "24px",
+      "3xl": "28px",
       "pill": "9999px"
     },
     "shadows": {
       "glass_bar": "0 8px 24px -4px rgba(0, 0, 0, 0.45)",
       "glass_card": "0 12px 32px -6px rgba(0, 0, 0, 0.55)",
       "glass_popup": "0 24px 60px -12px rgba(0, 0, 0, 0.75)",
-      "droplet": "0 8px 20px -3px rgba(0, 0, 0, 0.32), 0 2px 6px -1px rgba(0, 0, 0, 0.18)",
+      "droplet_lens": "0 8px 24px -6px rgba(0, 0, 0, 0.45), 0 2px 8px -2px rgba(56,189,248,0.25)",
       "subtle_inset": "inset 0 1px 0 0 rgba(255, 255, 255, 0.14)"
     }
   },
+  "image_urls": [
+    {
+      "category": "brand_logo",
+      "description": "SitePe official brand logo asset with ruby-red Site + water-blue pe wordmark",
+      "url": "https://customer-assets-0z36b82j.emergentagent.net/job_construction-books-5--6d50sbnr/artifacts/474d23d931301b09_IMG-20261220-WA0209.webp"
+    }
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "JavaScript (.js / .jsx) files are used throughout the frontend codebase; do NOT use TypeScript (.tsx).",
+    "All interactive and key informational elements MUST include a data-testid attribute in kebab-case for automated verification.",
+    "Do NOT use complete transparent backgrounds on headers, navbars, dropdowns, popups, or cards with content under them; always use translucent glass with blur and specular highlights.",
+    "Never apply universal 'transition: all'; specify transition targets explicitly (e.g. transform, opacity, background-color, border-color, box-shadow) to prevent breaking layout transforms.",
+    "Do NOT center-align the main app container (.App { text-align: center }); maintain natural reading flow.",
+    "Respect prefers-reduced-motion: disable spring overshoot and sliding droplet translations when reduced motion is preferred.",
+    "Preserve data integrity: keep accounting numbers, ledger sheets, and data tables on crisp, solid, uncluttered backgrounds.",
+    "Never use AI assistant emoji characters (🤖, 🧠, 💡, etc.) for UI icons; use Lucide-react SVGs."
+  ],
   "instructions_to_main_agent": [
-    "Use JavaScript (.js / .jsx), NOT TypeScript (.tsx) files.",
-    "Add data-testid attribute in kebab-case to every interactive and key informational element (buttons, tabs, inputs, dropdown triggers, summary cards, pills, modal close).",
-    "Glass scope restriction: ONLY apply glass styling to Login, sidebar, top bar, popups (dialog/menu/dropdown/date picker/sheet/toast/tooltip), and summary/KPI cards of Home, Company Status, Company Insights, and Books.",
-    "Data integrity: Tables, ledger entries, forms, and the remaining ~130 data pages must remain solid and bright with crystal-clear contrast. Numbers must sit on calm near-solid surfaces with strong contrast.",
-    "Default theme is Night mode. Save theme choice to localStorage ('sitepe_theme': 'night' | 'day').",
-    "Performance guardrails: Avoid backdrop-filter inside large scrollable tables. Provide @supports not (backdrop-filter: blur(1px)) fallback with solid background. In @media (prefers-reduced-motion), disable sliding springs and droplet animations.",
-    "Hindi and Hinglish labels must remain intact and unaltered.",
-    "Grand Total card displays multi-colour aurora ring; each Site card gets its designated light tint matching company status."
+    "1. LOGO PRESENTATION: Apply the .sidebar-logo-glass-plate and .login-logo-glass-pedestal styles to remove the pasted peach rectangle look. Place transparent ruby/water logos onto translucent liquid glass plinths with rainbow rims and ambient glow in Night and Day modes.",
+    "2. PERIOD SELECTOR LENS: Update .lg-drop in glass.css and droplet.jsx with thick translucent glass layers, iridescent cyan/violet/pink rim, top-left specular highlight bead, and spring timing '440ms cubic-bezier(0.34, 1.56, 0.64, 1)' with subtle horizontal stretch.",
+    "3. SOFT GLASS CARDS: Set Home KPI and panel cards to radius 24-28px, faint 1px translucent border, 1.5px top highlight, and soft diffused ambient shadow bleed matching card accent tints.",
+    "4. LIGHT DEWDROPS: Add pure CSS .lg-dewdrop micro-elements (2 on sidebar logo plate, 3 on login brand pedestal, 2 on Home Grand card). Keep all numbers and text surfaces completely free of droplets.",
+    "5. PRESERVE SCOPE: Strictly restrict glass styling changes to Home (/dashboard), LoginGlass, and SidebarBrand. Do not alter tables, forms, or data pages."
   ]
 }

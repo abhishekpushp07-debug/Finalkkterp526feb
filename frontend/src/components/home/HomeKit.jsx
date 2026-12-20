@@ -1,9 +1,10 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { Droplet } from '../ui/droplet';
 import { FONT_MONO, FONT_SANS } from './homeTheme';
+import './periodLens.css';
 
-// Enter / Space on the card itself (not on an inner chip) behaves like a click.
-export const activate = (e, fn) => { if (e.target !== e.currentTarget || !['Enter', ' '].includes(e.key)) return; e.preventDefault(); fn?.(); };
+export const activate = (e, fn) => { if (e.target !== e.currentTarget || !['Enter', ' '].includes(e.key)) return; e.preventDefault(); fn?.(); };   // Enter / Space on the card itself (not an inner chip) = click
 
 // Hover that also answers a finger: touch lights the card briefly.
 export const useGlow = () => {
@@ -48,7 +49,7 @@ export const Ring = ({ pct, color, track, label, text, testId, sub = 'checked', 
 
 export const StatStrip = ({ cells, tk, testId }) => <div data-testid={testId} style={{
   display: 'grid', gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))`, borderRadius: 16,
-  border: `1px solid ${tk.border}`, background: tk.inset, overflow: 'hidden' }}>
+  border: `1px solid ${tk.borderSoft}`, background: tk.inset, overflow: 'hidden' }}>
   {cells.map(([value, label, color], i) => <div key={label} style={{ padding: '12px 8px', textAlign: 'center', minWidth: 0, borderLeft: i ? `1px solid ${tk.border}` : 'none' }}>
     <p style={{ margin: 0, fontFamily: FONT_SANS, fontSize: 14, fontWeight: 800, color: color || tk.text, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</p>
     <p style={{ margin: '3px 0 0', fontFamily: FONT_SANS, fontSize: 10, color: tk.muted }}>{label}</p>
@@ -56,7 +57,7 @@ export const StatStrip = ({ cells, tk, testId }) => <div data-testid={testId} st
 </div>;
 
 export const Panel = ({ tk, children, style, testId, ...rest }) => <div data-testid={testId} {...rest} style={{ backdropFilter: tk.blur, WebkitBackdropFilter: tk.blur,
-  background: tk.surface, border: `1px solid ${tk.border}`, borderRadius: 24, boxShadow: tk.shadow, minWidth: 0, ...style }}>{children}</div>;
+  background: tk.panel, border: `1px solid ${tk.borderSoft}`, borderRadius: 26, boxShadow: tk.soft, minWidth: 0, ...style }}>{children}</div>;
 
 export const PanelTitle = ({ tk, color, children, right }) => <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
   <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontFamily: FONT_SANS, fontSize: 10, fontWeight: 700, letterSpacing: '0.24em', textTransform: 'uppercase', color: tk.muted }}>
@@ -70,15 +71,14 @@ export const SectionHead = ({ tk, children, right, testId }) => <div data-testid
 
 export const ModeToggle = ({ mode, onToggle, tk }) => <button type="button" onClick={onToggle} data-testid="home-theme-toggle"
   aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
-  className="sp-press" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: 4, borderRadius: 999, border: `1px solid ${tk.border}`, background: tk.inset, cursor: 'pointer' }}>
-  {[['dark', Moon], ['light', Sun]].map(([key, Icon]) => <span key={key} data-testid={`home-theme-${key}`} style={{
+  className="sp-press lg-drop-host hp-switch" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: 4, borderRadius: 999, border: `1px solid ${tk.borderSoft}`, background: tk.inset, cursor: 'pointer' }}>
+  {[['dark', Moon], ['light', Sun]].map(([key, Icon]) => <span key={key} data-testid={`home-theme-${key}`} data-drop-on={mode === key ? 'true' : undefined} style={{
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, borderRadius: 999,
-    background: mode === key ? tk.chipActiveBg : 'transparent', color: mode === key ? tk.chipActiveText : tk.muted, boxShadow: mode === key ? LENS : 'none',
-    transition: 'background-color .3s ease, color .3s ease' }}><Icon style={{ width: 14, height: 14 }} /></span>)}
+    color: mode === key ? tk.chipActiveText : tk.muted, transition: 'color .3s ease' }}><Icon style={{ width: 14, height: 14 }} /></span>)}
+  <Droplet active={mode} testId="home-theme-droplet" />
 </button>;
 
-// Chosen chip = a clear glass lens; inside a droplet track (drop) the sliding droplet draws the lens instead.
-export const LENS = 'inset 0 1px 1px rgba(255,255,255,.7), inset 3px 0 4px -2px rgba(56,189,248,.55), inset -3px 0 4px -2px rgba(244,114,182,.5), 0 6px 16px -8px rgba(0,0,0,.55)';
+export const LENS = 'inset 0 1px 1px rgba(255,255,255,.7), inset 3px 0 4px -2px rgba(56,189,248,.55), inset -3px 0 4px -2px rgba(244,114,182,.5), 0 6px 16px -8px rgba(0,0,0,.55)';   // chosen chip = a clear glass lens; in a droplet track the sliding droplet draws it
 const CHIP = { '': ['border', 'chipBg', 'textSoft', 'none'], On: ['chipActiveBg', 'chipActiveBg', 'chipActiveText', LENS], drop: [null, null, 'textSoft', 'none'], dropOn: [null, null, 'text', 'none'] };
 export const GhostButton = ({ tk, active, drop, children, ...rest }) => {
   const [line, fill, ink, shadow] = CHIP[`${drop ? 'drop' : ''}${active ? 'On' : ''}`];

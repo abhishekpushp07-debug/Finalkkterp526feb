@@ -54,7 +54,7 @@ export const LogoDialog = ({ onClose }) => {
     <Dialog open onOpenChange={open => !open && !busy && onClose()}>
       <DialogContent data-testid="company-logo-dialog" style={{ width: 'min(26rem, calc(100vw - 2rem))' }}>
         <DialogHeader><DialogTitle className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-amber-600" />Company logo</DialogTitle></DialogHeader>
-        <p className="text-xs text-slate-500">Yeh logo sidebar me sabse upar dikhta hai aur Salary Slip PDF me company ke naam ke upar chhapta hai. Logo na ho to sirf naam.</p>
+        <p className="text-xs text-slate-500">Yeh logo sidebar me sabse upar dikhta hai aur Salary Slip PDF me company ke naam ke upar chhapta hai. Logo na ho to sirf naam. See-through (PNG) logo glass par sabse sundar dikhta hai.</p>
         <div className="flex h-32 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3" data-testid="company-logo-preview">
           {logo === undefined ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
             : shown ? <img src={shown} alt="Company logo" className="max-h-full max-w-full object-contain" data-testid="company-logo-image" />

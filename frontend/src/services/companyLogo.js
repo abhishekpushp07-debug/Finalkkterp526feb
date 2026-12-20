@@ -5,15 +5,15 @@ import api from './managedAxios';
 export const LOGO_EVENT = 'sp-company-logo';
 const cache = new Map(), SIDE = 24;
 
-// A busy photo edge (a poster-like logo) is cropped to its middle band; a plain or see-through edge shows whole.
+// A see-through edge = a cut-out logo ('cut'); a busy photo edge (poster-like) is cropped to its middle band; a plain edge shows whole.
 const fitOf = (img) => {
-  if (img.naturalWidth / img.naturalHeight >= 2) return 'whole';
   const canvas = Object.assign(document.createElement('canvas'), { width: SIDE, height: SIDE });
   const pen = canvas.getContext('2d');
   pen.drawImage(img, 0, 0, SIDE, SIDE);
   const px = pen.getImageData(0, 0, SIDE, SIDE).data, edge = [];
   for (let i = 0; i < SIDE; i += 1) [[i, 0], [i, SIDE - 1], [0, i], [SIDE - 1, i]].forEach(([x, y]) => edge.push((y * SIDE + x) * 4));
-  if (edge.some(p => px[p + 3] < 200)) return 'whole';
+  if (edge.some(p => px[p + 3] < 200)) return 'cut';
+  if (img.naturalWidth / img.naturalHeight >= 2) return 'whole';
   const spread = [0, 1, 2].map((k) => {
     const mean = edge.reduce((s, p) => s + px[p + k], 0) / edge.length;
     return Math.sqrt(edge.reduce((s, p) => s + (px[p + k] - mean) ** 2, 0) / edge.length);

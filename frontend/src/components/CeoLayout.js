@@ -46,7 +46,7 @@ const CeoLayout = () => {
       {/* Logo */}
       <div style={{ padding:'22px 18px 16px', borderBottom:`1px solid ${C.divider}` }}>
         <div style={{ display:'flex', alignItems:'center', gap:9 }}>
-          <BrandLogo testId="ceo-sidebar-logo" style={{ width:32, borderRadius:9, boxShadow:'0 0 0 1px rgba(255,255,255,0.1)' }} />
+          <BrandLogo testId="ceo-sidebar-logo" style={{ width:32 }} />
           <div>
             <p style={{ fontSize:14,fontWeight:900,color:C.text,margin:0,letterSpacing:'-0.01em' }}>sitepe</p>
             <div style={{ display:'flex',alignItems:'center',gap:4 }}>

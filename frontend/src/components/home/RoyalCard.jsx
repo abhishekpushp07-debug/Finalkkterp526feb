@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
+import { Dew } from '../ui/Dew';
 import { activate } from './HomeKit';
 import { folderPath, useBox } from './royalShape';
 
@@ -24,8 +25,7 @@ const Edge = ({ id, box, path, edge }) => <svg className="royal-edge" width={box
     <stop offset="0.5" stopColor={edge[1]} stopOpacity="0.35" /><stop offset="1" stopColor={edge[1]} stopOpacity="0.12" /></linearGradient></defs>
   <path d={path} fill="none" stroke={`url(#${id})`} strokeWidth="2.4" /></svg>;
 
-// One showcase card: folder silhouette, silk art in an inner frame, a big metal title with its full stop.
-// Live figure line: a shimmer while it loads, then the number and what it is.
+// Showcase card: folder silhouette, silk art (a few water droplets on it) in an inner frame, a metal title; its live figure shimmers until it loads.
 const Figure = ({ testId, figure }) => <p className="royal-figure" data-testid={`${testId}-figure`}>
   {figure === 'loading' ? <span className="royal-skel" data-testid={`${testId}-figure-loading`} />
     : <><b data-testid={`${testId}-figure-value`}>{figure.value}</b><span data-testid={`${testId}-figure-caption`}>{figure.caption}</span>
@@ -41,7 +41,7 @@ export const RoyalCard = ({ testId, theme, tab, eyebrow, title, value, sub, cta,
         className="royal-body" style={{ background: t.body, clipPath: path ? `path('${path}')` : undefined, borderRadius: path ? 0 : 26 }}>
         {path && <Edge id={`${testId}-edge`} box={box} path={path} edge={t.edge} />}
         <span className="royal-tab" style={{ color: t.tab }} data-testid={`${testId}-tab`}>— {tab}</span>
-        <div className="royal-frame"><img src={image} alt={alt} loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} decoding="async" width={hero ? 1100 : 640} height={hero ? 738 : 640} /></div>
+        <div className="royal-frame"><img src={image} alt={alt} loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} decoding="async" width={hero ? 1100 : 640} height={hero ? 738 : 640} /><Dew drops={hero ? [['12%', '14%', 12], ['80%', '20%', 8], ['30%', '76%', 6]] : [['78%', '18%', 10], ['18%', '70%', 7], ['46%', '84%', 4]]} /></div>
         <div className="royal-copy">
           <p className="royal-eyebrow">{eyebrow}</p>
           {figure && <Figure testId={testId} figure={figure} />}

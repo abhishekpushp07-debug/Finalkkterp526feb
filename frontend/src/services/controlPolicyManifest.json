@@ -21774,11 +21774,11 @@
     "line": 28,
     "code": "onClick={() => setLook(o.id)}"
   },
-  "pages/DashboardPage.js:DashboardPage:GhostButton:9a5e6dd81c4e": {
+  "components/home/PeriodLens.jsx:PeriodLens:GhostButton:9a5e6dd81c4e": {
     "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 227,
+    "file": "components/home/PeriodLens.jsx",
+    "owner": "PeriodLens",
+    "line": 20,
     "code": "onClick={() => { keepRange(d); setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() })); }}"
   },
   "components/home/HomePanels.jsx:FiltersDrawer:Choice:cb6e6f2a3df4": {

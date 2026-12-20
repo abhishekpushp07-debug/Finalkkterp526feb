@@ -1,10 +1,12 @@
-/* Company logo at the sidebar top: a poster-like picture shows its middle band, a plain logo shows whole. */
-.sidebar-logo { display: block; overflow: hidden; border-radius: 16px; margin-bottom: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 16px 32px -18px rgba(234,88,12,.55); }
-.sidebar-logo img { display: block; width: 100%; height: 100%; }
-.sidebar-logo--banner { aspect-ratio: 2.4 / 1; }
-.sidebar-logo--banner img { object-fit: cover; object-position: 50% 50%; }
-.sidebar-logo--whole { max-height: 72px; width: fit-content; max-width: 100%; box-shadow: none; border-radius: 10px; }
-.sidebar-logo--whole img { max-height: 72px; width: auto; object-fit: contain; }
+/* Company logo at the sidebar top, on a glass plate (lg-plate in ui/dew.css): a see-through logo floats with its own colours glowing
+   through; a poster-like picture shows its middle band melting into the glass; a plain logo shows whole with soft corners. */
+.sidebar-logo { width: 100%; min-height: 56px; margin-bottom: 10px; padding: 8px 12px; border-radius: 16px; }
+.sidebar-logo img { max-height: 64px; width: auto; object-fit: contain; }
+.sidebar-logo--banner { padding: 0; aspect-ratio: 2.4 / 1; }
+.sidebar-logo--banner::before { opacity: .35; }
+.sidebar-logo--banner img { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 50%; border-radius: inherit; filter: none;
+  -webkit-mask-image: radial-gradient(ellipse 74% 70% at 50% 50%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 74% 70% at 50% 50%, #000 50%, transparent 100%); }
+.sidebar-logo--whole img { border-radius: 10px; }
 .sidebar-code { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sidebar-logo-edit { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
   border: 1px solid rgba(148,163,184,.35); background: rgba(148,163,184,.10); color: inherit; transition: background-color .2s ease, transform .2s ease; }

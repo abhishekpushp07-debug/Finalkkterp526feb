@@ -25,3 +25,12 @@ Phases
   rounded bg-white cards frosted. Mobile drawer uses --lg-bar-strong.
 - Droplet gotcha: parent ref is attached AFTER child layout effects -> Droplet measures via its own span's parentElement.
 - Build gotcha: new components with onClick/submit need controlPolicyManifest entries (scripts/missing-control-policies.cjs).
+- P6 Home glass + logos (2026-12-20 night, base 2f375e40): owner "logo forcibly pasted lagta hai -> glass + halki boondein, same colours, transparent".
+  Brand: public/brand/sitepe-wordmark.webp + sitepe-icon.webp = see-through cut-outs (rembg isnet, offline, script /tmp/brand_fix.py idea:
+  alpha<48 -> 0, crop, drop beige smudge under the left blade). BrandLogo = lg-plate (ui/dew.css) + Dew droplets; callers pass only width.
+  Company logo: companyLogo.fitOf -> 'cut' (see-through edge) | 'banner' (poster: feathered radial mask) | 'whole'; SidebarBrand = lg-plate + Dew,
+  --art = logo url glows through (blur). KKT see-through file: public/brand/kkt-logo-glass.png (owner uploads it via Logo pill); source in memory/brand/.
+  Home: PeriodLens.jsx (chips moved out of DashboardPage; spring lens .hp-lens + WAAPI `scale` stretch, reduced-motion off), ModeToggle = sliding lens
+  (.hp-switch, Droplet testid home-theme-droplet, also on Insights), soft cards (tokens borderSoft/soft/panel in homeTheme; Panel, StatStrip, KPI card),
+  Dew on KPI top rim, Royal silk frames, logo plates. CTA = gel. Local visual harness idea: playwright file:// page at DSF 2 (playwright chromium now in /pw-browsers).
+  Parity: ui_home_glass_before/after (0 diff), ui_glass_before/after (only sidebar-company-logo: ST7301 now has the KKT glass logo; + home-theme-droplet).
