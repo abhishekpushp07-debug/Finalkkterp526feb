@@ -1,0 +1,5 @@
+# Iteration — Phase 76 (visual hierarchy & finishing, presentation only)
+- Shared renderer: `src/report/tileLook.ts` (hero = website `hero` hint else first money tile in the page's first tiles block; count/number tiles → chip row; accent only by meaning — website green/rose/gold that breaks its 8-colour position rotation, else negative → rose), `src/report/TileChips.tsx` (count chips, same testIDs), `Tiles.tsx` (38 px full-width hero, negative hero rose glass, no min height, figures level, 12/16 padding), `format.ts` (`deIso`, `cap`, `periodLine`), header period "1 Apr – 20 Dec 2026", capital first letter on tile labels / column heads / second-line labels, ISO dates in tile labels/subs, chips, facts blocks, Hisse jump re-aim.
+- Harness mirror updated: `scripts/verify/fmt.py` (de_iso, cap), `anatomy65.py` (cap labels, de_iso subs). Unit p65 expectation → capitalised; new tests/unit/p76.test.ts.
+- Scripts: scripts/p76/shots76.mjs, scan76.mjs (+ screens76.json), look76.py. Critique: reports-check/audit76/CRITIQUE.md (30 shots, min 7.10, median 7.83 — plan 8.5 not met).
+- WEBSITE-FINAL P-56 (tone rotation), P-57 (unchecked-control tiles after table).

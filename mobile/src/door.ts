@@ -148,7 +148,7 @@ async function send<T>(path: string, body: object | undefined, read: (res: Respo
   }
   const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? "");
   if (!body && !extra.method && passing(res.status, detail)) {
-    if (extra.reasked) return { kind: "line", line: detail || BREAK, again: true, status: res.status, detail };
+    if (extra.reasked || detail.includes(BREAK)) return { kind: "line", line: detail || BREAK, again: true, status: res.status, detail };
     await pause(1000);
     return extra.signal?.aborted ? QUIET : send<T>(path, body, read, tries, { ...extra, reasked: true });
   }

@@ -1178,3 +1178,419 @@ Phones (07:35): ST7301 `[]`, WA2606 `[]`, TE3200 `[]`.
 4. Site 403 (FU1750 site_a_viewer, read-only; PIN from the credentials file's TEST_LOGIN_PIN line): `full.financial.bills-analysis?site=<Full175 Office>` → 403 "This report is not in your access: You don't have access to this site". The app shows that line calmly, with no rows and no Try again. Own site (Full175 Site A) → 200.
 5. Sign-out still uses `POST /owner-app/v1/sign-out` (`src/account/close.ts`), unchanged.
 - Test-side expectations updated for the new break line: `tests/unit/door.test.ts`, checks `p8-smoke-checking-filter-404` and `p23-report-check-errors-unknown-block`, `scripts/states` P2 and P16 (the app is 5.6.0, so the newer minor is now 5.7.0). Units 151/151, TSC 0, offline 75/0 (128 checks), p62 36/36, states green. Phones `[]` ×3 and pins `[]` ×4 at 16:15. Scripts: `scripts/verify/live623.py`, `core.py` (FU1750-viewer login row).
+
+## Phase 63 — Create foundation (built 2026-12-18; parked in Phase 64)
+- One schema-driven form (`src/create/*`) from `GET /create/{type}`; Jaanch → Save with one save key per form. Live runs 2026-12-18 ~17:20 UTC wrote these TEST entries (₹1–₹2, remarks `TEST app phase63`); none deleted or reversed:
+
+| company | type | number | amount | time (website `at`, UTC) | id |
+|---|---|---|---|---|---|
+| ST7301 | Daily Kharch | EXP00001/2026-27 | ₹1.00 | 2026-12-18 17:19:39 | 100d024a-36b9-4c7a-bfa7-7abfd9529cdd |
+| ST7301 | Daily Kharch | EXP00002/2026-27 | ₹2.00 | 2026-12-18 17:19:53 | c9ef0d78-bfc6-4f07-b5e7-fc38d2e9c130 |
+| WA2606 | Payment | PAY00173/2026-27 | ₹1.00 | 2026-12-18 17:20:50 | 4ff9487b-b700-474a-a15d-082b491cf9c1 |
+
+  Found read-only in each company's `GET /checking` (status unchecked, by the company Owner). Individual Bill was never saved (ST7301 has direct New Bill off; WA2606 has no bill items) — see WEBSITE-FINAL P63-1.
+
+## Phase 64 — report audit + "Entry coming soon" (2026-12-18/19; zero writes)
+1. "+" sheet (REQ-940…944): the bubble and the masters "Naya jodo" rows are unchanged. The entry-form rows are replaced by one muted row "Entry — coming soon" (`src/create/Soon.tsx` `EntrySoon`, testID `plus-entry-soon`). It is not a button, takes the tap and does nothing, and makes no `/create` call. The Phase 63 form screen moved to `src/create/FormScreen.tsx`; nothing imports it. `app/(shell)/create/[type].tsx` now only shows "Entry coming soon" (`create-soon`) and fetches nothing. Code is kept, not deleted. Sheet fix: the rising "+" sheet now stays inside 80 % of the screen and scrolls (`src/ui/Sheet.tsx`, same lines). Before, the taller list pushed its top under y = 80, and `settings-dark-theme-persists` failed. `scripts/verify/check64.py`: JRN-940, JRN-941 and Q-941 all pass (3/3) on the snapshot.
+2. Test entries from Phase 63: see the table in "Phase 63" above (3 entries: ST7301 EXP00001 and EXP00002, WA2606 PAY00173).
+3. Audit (REQ-945…947), live, read-only, ST7301 Owner, 390×844, light + dark: `scripts/verify/audit64.py` (+ `audit64.js` measure). It covered all 105 main reports, all 42 दिखाओ views and 25 first drill levels; the other 80 main reports give no card an `open`. That is 172 screens, with 344 pictures in `reports-check/audit64/{light,dark}/`. The harness request log shows 0 writes and 0 blocked. Report → `CARDS-AUDIT.md` (rule, findings, worst 10, every screen), built by `scripts/p64/audit_md.py`. 8 reports need a choice first (staff-ledger, work-programme, quick.people.transactions, ledger, wallet-ledger, bank-book, site-cost, and the view subcontract.cards). Their picture is the filter prompt. Auditing their cards with the first list item is coded (`FILL=`) but still has to run live: the preview went to sleep (404 on /version) before it could.
+4. `WEBSITE-FINAL.md` (draft, not sent) is now the one list for the whole programme. It has a new section "needs open target" with 148 report lines (report id + card labels; rows counted per table).
+5. Card anatomy (REQ-949): one label · one hero figure (never cut; the type shrinks) · at most one secondary line · optional chip · a chevron only with a website `open`, and a flat card without one. Mocks are test-side only (`scripts/p64/mock.py` + `mock.css`; live screens unchanged), in `reports-check/audit64/mocks/*.before-after.png`. Clutter before → after, same rule: current-status 13.0 → 12.0 (live answer), full.projects.site-performance 33.0 → 10.2, and register.other-income 19.0 → 13.9. The last two use the recorded answer on both sides because the preview was asleep.
+6. Checks: TSC 0 · units 159/159 · offline suite 76 pass / 0 fail (46 live-only, 10 need the website, of 132) · `check64.py` 3/3 on the snapshot · lint: no new problems; the 2 existing errors are in files this phase did not touch. Writes this phase: 0. The audit used the app's website sign-in only; every non-GET was blocked by the harness, and the log shows none sent.
+7. Still to do when the preview wakes: the live `FILL=` audit of the 8 choice-first reports, and the phones `[]` / pins `[]` check for ST7301, WA2606 and TE3200. This phase linked no phone and changed no pins.
+
+## Phase 65 — one card anatomy in the shared renderer + facts sheet (offline, snapshot answers; preview asleep, 404)
+1. Anatomy (REQ-960…962, 966, 967, 970), in the shared renderer only, so every report and view benefits:
+   - Tiles: label (≤ 2 lines) · one hero figure in ink · ≤ 1 secondary line. The hero is never cut: on web it shrinks down to 0.45 with 4 % slack (`Txt` fit). A card with no value has no hero slot. There is a teal chevron only when the website sends an `open` (and it is not locked).
+   - Rows: title + hero + chevron on one line, plus one secondary line. Hero = first money column in website order, else the first other figure. Secondary = the website's D-45 "below", else the next filled column.
+   - Rows are `memo`, so the sticky table name no longer redraws every row.
+   - New files: `src/report/anatomy.ts`, `src/report/FactsSheet.tsx`. Changed (none grew): `Tiles.tsx`, `Rows.tsx` (194 → 152 lines), `ReportBody.tsx` (gap), `Press.tsx` (`onLongPress`), `Txt.tsx` (fit floor).
+2. No figure lost (REQ-963, 964, 971): tapping a card or row without a website open, or long-pressing any card, opens the glass facts sheet. It shows every field the website sent, in website labels and order, formatted as today. A card with an open still drills (REQ-965). The sheet closes on swipe down, Back and tap outside, and the report keeps its place.
+3. Accents (REQ-968, 969): the material, silk, depth, per-tab palette and light + dark are unchanged. The 8 website tones fold into 5 accents (green, rose, gold, teal, and the neutral edge). Hero figures are ink, not tone.
+4. Clutter: the audit64 script was re-run with the same rule on the same recorded answers (`TAG=p65b` before, `p65v3` after):
+   - Median 14.22 → 8.00, 44 % lower (Must 40 %, Plan 60 %). The live Phase-64 median was 14.25.
+   - Worst 66.5 → 10.8 (`subcontract.report`; Must ≤ 20, Plan ≤ 12). Site Performance 33.0 → 6.2 (JRN-960).
+   - Worst-10 before/after pictures are in `reports-check/audit65/<id>.before-after.png`, with light + dark of every screen in `audit65/{before-snap,after-snap}/`. The table is in CARDS-AUDIT.md "Phase 65 re-run".
+5. Harness (`scripts/verify/check65.py`, `anatomy65.py`; `harness.py` now expects the anatomy), run on all 105 + 42 screens:
+   - Screens: 139 answered. The 8 choice-first screens have no recorded answer.
+   - Values: 19,090 cards, 18,906 drawn, 71,953 strings and values checked, **0 differ** (Q-961).
+   - Fields: 177,306 fields, **0 unreachable** (Q-960). 660 facts sheets were really opened (tap, or a long press on drill cards) and all equal the website's fields.
+   - Scroll kept: 658 of 660. The 2 misses are both at the very end of very long lists, where the list was still re-measuring.
+   - `check65b.py` 12/12 (JRN-963 chevrons + drill, JRN-964 ₹99,99,99,99,999.99 drawn whole, JRN-966 three ways to close with scroll kept, JRN-965 ≤ 5 accents in dark and light on 5 reports). Writes: 0.
+6. Speed (`scripts/look/fps65.mjs`, 500-row Payments Register, mouse-wheel scroll): CPU 1× 60 fps (worst frame 17 ms); CPU 4× 51.4 fps (worst 183 ms; Must 50, Plan 60). Before the memo it was 49.3 at 4×, both with the old and the new cards.
+7. `WEBSITE-FINAL.md` (draft, not sent) has a new "needs hero hint" section: 132 report lines (table → column the app chose), alongside "needs open target".
+8. Checks: TSC 0 · units 166/166 (`tests/unit/p65.test.ts` 7) · lint: the same 2 old errors in untouched files · offline suite 75 pass / 1 fail of 132. The fail is `p59-nav-safety`, by design: it taps the first row of a level report and then the header back-button. That row has no website open, so it now opens the facts sheet (REQ-963), whose scrim covers the back-button. The check needs Escape (or a tap outside) before Back. The tester's check is read-only, so it is left as is.
+9. Pending live (preview asleep, `/version` 404): the same audit and check65 on live answers, the 8 choice-first reports (`FILL=`), and the end-state check of phones `[]` / pins `[]` (this phase made no sign-in to the website, linked no phone and changed no pins).
+
+## Phase 66 — every tap answers; every website `open` kind; no invented links (offline, snapshot + fixtures; preview asleep, 404)
+1. Open kinds (REQ-981, 982; `src/report/route.ts`): one resolver for every kind the guide names, used by cards, rows, chips (tab tiles) and facts-sheet link lines.
+   - report + params, including the ledger views (only a report the catalog lists);
+   - entry (`/entries/…` path);
+   - Checking entry (`{checking:{module,id}}` or a `/checking/` path, opened read-only);
+   - master row (`{master:{key,id}}`, opens that master).
+   - Anything else stays on the report and says "Yeh rasta abhi phone par nahi hai". A card with a website open that does not lead anywhere here gets no chevron; a tap opens its facts sheet, whose first line is the link.
+   - Params are carried exactly as the website sent them (D-31, REQ-986).
+2. Feel (REQ-980): every card and row glows and scales (0.98) on press. Press → visible feedback is 81 ms median and 82 ms worst over 17 taps (`scripts/verify/tap66.py`; Must 150, Plan 80). RN-web holds a press for its 50 ms scroll guard first.
+3. Facts sheet (REQ-983…985):
+   - The card's own open is a tappable "Aage" line with a chevron.
+   - Ids (an `_id(s)` key or a uuid value, e.g. Staff Salary & Advance "source ids") go in a collapsed "Technical (n)" section at the bottom.
+   - A long press on any line copies the website-formatted value and shows "Copy ho gaya".
+4. Header (REQ-988): "N cards open aage" under the report name (`report-open-count`), counting tiles, whole tile blocks and rows that open here. Reports with none show nothing (e.g. Total Party Dues: "12 cards open aage").
+5. Harness:
+   - `check66.py` (100 drills from 11 reports: 73 report, 27 entry): **100/100 traced** to the open in the answer (report + exact params, only paging keys added, or the entry path) — Q-981 **0 invented**. **100/100** Back to the same card ± 1 row (Q-983); scrollTop is the same in 96. 46 taps on cards without a drill all opened the facts sheet with no report or entry request.
+   - `check66b.py` 21/21: each of the 5 kinds on a card, a chip, a row and a facts-sheet field. Unknown says the line and stays.
+   - `check65b.py` 13/13, including JRN-984: the site-filtered Current Status tile drill asks exactly the open's params, and Back returns to the same tile. The website leaves `sites` out of those opens; see WEBSITE-FINAL P66-1.
+   - `check65.py` on all screens: 139 answered, 71,949 values, **0 differ**; 179,016 fields, **0 unreachable**; 629 sheets opened and equal to the website (links + Technical included).
+   - fps65 4× 52 fps, 1× 60 fps.
+6. `WEBSITE-FINAL.md` (draft): "needs open target" regenerated by `scripts/p66/needs_open.py`. It has 148 report lines, 31 of them with a suggested target taken only from catalogue report names (≥ 2 shared words). A new section "open shapes and params" has P66-1…3.
+7. Checks: TSC 0 · units 176/176 (`tests/unit/p66.test.ts` 10: every kind, params as sent, unknown, header count, Technical, locked tile) · lint: the same 2 old errors · offline suite 75 pass / 1 fail of 132.
+   - The fail is again only `p59-nav-safety`, by design since Phase 65. The check taps a row without a website open, which now opens the facts sheet over the header back-button. The saved check is the tester's and is left alone. It would need an Escape before Back.
+   - Existing files did not grow (Rows 194 → 145, Tiles, ReportBody, drill.ts, Press, ReportScreen unchanged in size).
+8. Pending live (`/version` 404): the drill and value harness on live answers, the live press timing, and phones `[]` / pins `[]` for ST7301, WA2606 and TE3200. This phase made no website sign-in, linked no phone and changed no pins.
+
+## Phase 67 — tables & long lists (offline, snapshot answers; preview asleep, `/version` 404)
+1. Panel tables (REQ-1004): a report table is one frosted panel. The column line is its top, every line a part split by a hairline (no box per line, 2 % zebra kept), and the last line or the website total closes it. Lines keep the Phase 65 anatomy (title · hero · one secondary) and the Phase 66 taps. Entry lines outside reports keep their card.
+2. Figures (REQ-1000, 1006): right-aligned tabular digits. A table with any website open keeps the chevron's room on every line, so heroes share one right edge. Figures stay in ink: the website sends no column tone for debit / credit or in / out, so the app adds none (WEBSITE-FINAL P67-2).
+3. Head (REQ-1001, 1002, 1008): the table head and the sticky head show the column names (cards: the title column and the hero column; Table view: every column), "N of M lines" (lines received of the website's `page.total`), the Table view pill, and the pinned group. The website sends no group rows, so the pin is the top line's own website date (interpreted; P67-1). The sticky head redraws alone (`pin.ts` store), never the list.
+4. Website totals (REQ-1003) are in a quieter style: a muted caption title, a softer figure with the same metrics, and a stronger hairline. The app computes no total.
+5. Table view (REQ-1005): appears when there are more than 3 shown columns. It is a full grid, the first column frozen at 120 px, the rest sliding together (one shared offset per table, the head and sticky head included). A sideways drag is not a tap. Switching keeps the line under the sticky head at the same y, both ways. A cell the website did not send is blank (P67-4).
+6. Paging (REQ-1007): the next page loads under the last line with a small quiet spinner, and the line on screen stays put.
+7. Empty (REQ-1009): the website's note, else "Is filter me kuch nahi", with the active filter chips (each opens the filter panel at that filter).
+8. Measures:
+   - Q-1000 Audit Trail, 2,000 loaded lines, web export: **60 fps at 4×** (60 at 1×; worst frame 17 ms). The dev preview gives 46 fps at 4× and 60 at 1×; that is FlashList's own holder rendering in dev React.
+   - Q-1001 heap after 5,000 lines: **25.9 MB** on the web export (42.5 MB dev). Must ≤ 120.
+   - Q-1002: `check65.py` on all screens: 139 answered, 72,181 values, **0 differ**; 179,016 fields, 0 unreachable. Table view: 20,910 cells in 29 tables, **0 differ**.
+   - Q-1003: over 21 registers (29 card figure columns + 29 Table view tables) **0 misaligned** (decimal point x spread ≤ 1 px).
+   - JRN-1002: 8 inline pages: the line on screen moved 0 px; the head read "2,000 / 5,000 of 51,861 lines".
+9. Checks:
+   - `check67.py` 14/14 · `check66.py` 100/100 traced, back 100, invented 0 · `check66b.py` 21/21 · `check65b.py` 13/13 · `tap66.py` median 81 / worst 82 ms.
+   - Units 184/184 (`p67.test.ts` 8) · TSC 0 · lint: the same 2 old errors.
+   - Offline suite 75 pass / 1 fail of 132. The fail is again only `p59-nav-safety`, by design since Phase 65: a row without an open now opens the facts sheet over Back. The tester's saved check is left alone.
+   - Writes: 0.
+10. Files:
+    - New: `src/report/{grid.ts,segment.ts,Grid.tsx,TableParts.tsx,Sticky.tsx,pin.ts,keepToggle.ts,rowTap.ts,ReportParts.tsx}`, `tests/unit/p67.test.ts`, `scripts/verify/check67.py`, `scripts/p67/{fps67,prof67,shots67}.mjs`.
+    - Changed: `Rows.tsx` (145 → 62), `ReportBody.tsx` (366 → 273; its main function 116 → 111).
+    - Pictures: `reports-check/audit67/{before,after}/` (Bank Book, Salary Register cards + Table view + slid, Audit Trail, 2 empty states; light + dark).
+11. Pending live (`/version` 404):
+    - Bank Book with a real bank choice, and the value / alignment harness on live answers;
+    - phones `[]` / pins `[]` for ST7301, WA2606 and TE3200. This phase made no website sign-in, linked no phone and changed no pins.
+
+## Phase 68 — headline, facts, notes, headings + website-% bars (offline, snapshot answers; preview asleep, `/version` 404)
+1. No charts of the app's own (REQ-1026): the recordings carry only table / tiles / facts / headline / note / heading blocks. The app draws no chart, ratio or bar from other figures. WEBSITE-FINAL has a new section "charts and percents" (P68-1 chart block, optional, website decides; P68-2…5).
+2. Report explanation (REQ-1021): the about line (tagline) and the website notes before the first figure sit behind a collapsed "ⓘ Yeh report kya batata hai" row (`report-about`, texts `report-about-text-<i>`), on the Filters line; tapping it shows the website words whole, in order. Notes after the first figure stay in place. A report without any figure keeps its notes in place (`src/report/lead.ts`).
+3. Long notes (REQ-1020): note blocks, tile-block notes and table notes show 2 lines + "aur padho" and open in place (`src/report/Clamp.tsx`; the old about-line "aur" fold is gone).
+4. Headline (REQ-1022): one hero + label + the website sub line; no app colour. Facts (REQ-1023): a 2-column list with values on one right edge; more than 6 facts show 6 + "sab dekho" (`src/report/FactList.tsx`). Heading (REQ-1024): a quiet semibold title in the secondary ink with 24 px above.
+5. Percent bars (REQ-1025, 1028; `src/report/pct.ts`, `Bar.tsx`): a thin bar only for kind `pct`, or a "4.55%"-style text under a label ending in "%". The number is unchanged; the bar is capped 0–100 with a marker for negative / over 100. "Biggest 5%" (a count) gets none (P68-3). Bars are on tiles, headlines, facts, row heroes and Table view cells.
+6. Line `_note` (e.g. "Reverse hui entry"): it was drawn nowhere; it is now the last plain line of that line's facts sheet (`anatomy.ts`, mirrored in `anatomy65.py`; P68-5).
+7. Calmer spacing (for Q-1021): tiles min 120 px with 18 px padding and 16 px between rows; table lines min 68 px with 16 px padding.
+8. Measures (147 screens, 139 answered):
+   - Q-1020 explanation text above the first figure (`fold68.py`, union of text lines, cards / chips / buttons left out): median **17 px**. 146 screens are ≤ 60. Company Insights is **76 px**: the ⓘ row and "67 cards open aage" (34 px) plus two website section titles ("Financials · 31", "Revenue"). Explanation lines alone are ≤ 60 on all 147.
+   - Q-1021 median clutter (same rule, `scripts/p68/clutter68.py`): **8.00** (Must ≤ 8.0 met; Plan 6.5 not met; worst 12.0). Hiding the notes first raised it to 9.00, because more cards now fit above the fold. The calmer spacing brought it back to 8.00.
+   - Q-1022 `check65.py`: 72,181 values, **0 differ**; 179,144 fields (128 new `_note` lines), 0 unreachable, 629 sheets.
+   - Q-1023 expand-all: 387 website texts, **0 unreachable** after opening ⓘ, "aur padho" and "sab dekho" (151 opened).
+   - Bars: 4 drawn, **0 on non-percent fields**, 0 missing.
+9. Checks:
+   - `check68.py` 8/8: JRN-1020 light + dark, 2 notes hidden, 56 px of explanation text (the header → first-row distance is 179 px: the filter line, the table name and the column names); JRN-1021 34 → 153 px; JRN-1022 6 → 8 facts on one edge; JRN-1023 45 % / capped markers / none on count or money.
+   - Regression: `check67.py` 14/14 · `check66b.py` 21/21 · `check65b.py` 13/13 · Audit Trail fps (web export) 60 at 4×, heap 25.8 MB · offline suite 75 pass / 1 fail of 132 (only `p59-nav-safety`, by design since Phase 65; the tester's saved check is left alone).
+   - Units 191/191 (`p68.test.ts` 7) · TSC 0 · lint: the same 2 old errors · writes 0.
+10. Files:
+    - New: `src/report/{Clamp,Bar,Explain,FactList}.tsx`, `src/report/{pct,lead}.ts`, `tests/unit/p68.test.ts`, `scripts/verify/{fold68,check68}.py`, `scripts/p68/{sum68,clutter68}.py`, `scripts/p68/shot68.mjs`.
+    - Changed: Tiles 118 → 116, Simple 95 → 77, ReportParts → 61 (About moved into the ⓘ row), ReportBody 273 → 272, Rows 62, Grid 124, anatomy 60, OpenCount 22.
+    - Pictures: `reports-check/audit68/{light,dark}/` (every screen, from the audit), `audit68/journeys/` (Staff Salary & Advance closed / open, light + dark, long note, facts + bars), `audit68/company-insights.png`.
+    - No git checkout / reset was used.
+11. Pending live (`/version` 404): the same harnesses on live answers, and phones `[]` / pins `[]` for ST7301, WA2606 and TE3200. This phase made no website sign-in, linked no phone and changed no pins.
+
+## Phase 69 — report page structure (offline, snapshot answers; preview asleep, `/version` 404)
+1. Calm order (REQ-1041, 1043): every report draws, in order:
+   - header (name, period once, pin, files);
+   - the ⓘ / "N cards open aage" / Filters row;
+   - one line of filter chips;
+   - "Hisse" (when the report has sections);
+   - the website's blocks in the website's own order. The app only adds spacing, chips and the jump row.
+2. Chips (REQ-1040, `src/report/Chips.tsx`, `clear.ts`): the website's applied filters stay in one horizontal line, and a tap opens that filter's panel. × appears only where the rules allow: the person set the filter, it is not required or hidden, and it is not the last set one of an `either` group. × reads the report again without that filter, so the website's default shows. The chip text is unchanged ("Label: text"); the × testID is `report-chip-clear-<key>`.
+3. Hisse (REQ-1042, `Hisse.tsx`): a report with 3+ website headings gets a jump row of those headings. A tap lands that heading under the title bar (Company Insights: 4 sections).
+4. Skeleton (REQ-1044, `Skeleton.tsx`, `shape.ts`): the skeleton takes the report's last shape this session (headline / tile rows / facts / table rows / notes, in website order); the first open draws the plain shape.
+5. Failure (REQ-1045): the website's line, else "Thodi der baad dobara kholiye", with a "Dobara kholiye" button. The Filters pill stays, and after the website comes back the button reads the report again.
+6. "Abhi ka" (REQ-1046, `AsOf.tsx`): drawn at the end only from a website `as_of` / `generated_at`. No recorded answer carries one, so nothing is drawn today (WEBSITE-FINAL P69-1).
+7. Compact header (REQ-1048, `src/ui/headShrink.ts`): scrolling down folds the period and lowers the bar by 12 px (name, pin and files stay); scrolling up restores it. The sticky table head moves with the bar, and Table view's own place-keeping scrolls do not flip it.
+8. Measures:
+   - Q-1040 DOM order on 147 screens at 360×740 (139 answered): **0 deviations**. This covers header < filter row < chips < Hisse < first block, the period drawn once, Hisse iff 3+ headings, and website block order over 564 blocks.
+   - Q-1041 overlaps of back / title / period / pin / files / ⓘ / count / Filters / chips / × / दिखाओ / Hisse at 360×740: **0**.
+   - Q-1042 `check65.py`: 72,181 values, **0 differ**; 179,144 fields, 0 unreachable.
+   - Q-1043 first paint, 20 opens from All Reports with every answer held 1.5 s: median **73 ms**, worst 79 ms (Must 200, Plan 100).
+9. Checks:
+   - Offline suite (`node scripts/offline-checks/run.mjs`): **83 PASS / 0 FAIL** (live-only 46, needs-website 10, of 139). This includes p59-nav-safety (now passing with the tester's updated check) and the 7 new phase 64–68 checks (p64-plus-entry-soon, p65-calm-cards, p65-facts-sheet, p66-chevron-drill, p67-tables-sticky-grid, p68-notes-pct-bars, p68-dark-long-figures). None of the tester's checks were edited.
+   - `check69.py` 6/6 · `check68.py` 8/8 · `check67.py` 14/14 · `paint69.mjs` (first paint + failure) ok.
+   - Units 196/196 (`p69.test.ts` 5) · TSC 0 · lint: the same 2 old errors · writes 0.
+10. Files:
+    - New: `src/report/{Chips,Hisse,Skeleton,AsOf}.tsx`, `src/report/{clear,shape}.ts`, `src/ui/headShrink.ts`, `tests/unit/p69.test.ts`, `scripts/verify/{order69,check69}.py`, `scripts/p69/paint69.mjs`.
+    - Changed: ReportBody 272 → 263, ReportParts 61 → 45, Sticky 56 → 54, ReportScreen 205, Frame 248, Problem 49 (`again` label), keepToggle 38 → 41 (it holds the header during its own scrolls).
+    - Pictures (360×740): `reports-check/audit69/` (chips, Hisse jump, compact header, failure, Company Insights light + dark).
+    - No git checkout / reset was used.
+11. Pending live (`/version` 404):
+    - a read-only snapshot refresh with `record.py`, so the catalogue includes full.operations.summary-dashboard and the 8 choice-first reports;
+    - the same harnesses on live answers;
+    - phones `[]` / pins `[]` for ST7301, WA2606 and TE3200. This phase made no website sign-in, linked no phone and changed no pins.
+
+## Phase 70 — Finance reports one by one (offline, snapshot answers; preview asleep, `/version` 404)
+1. Groups (REQ-1060, `REPORT-GROUPS.md`, made by `scripts/p70/snap70.py`): 105 main reports + 42 दिखाओ views = **147 screens**.
+   - Finance 70: **30** (24 + 6) · Bills / Payments / Parties 71: **38** · Sites / Projects / Stock 72: **31** · Labour / Salary / Wallet / Kharch / P2 / Govt 73: **48**. 30 + 38 + 31 + 48 = 147.
+   - Groups come from the catalogue's own sections. The mixed sections (Books, Registers, Full, Quick, Outstanding) are split by each report's own name. A view goes with its main report; levels go with their parent.
+2. Review (REQ-1061/1062, `REPORTS-REVIEW.md` › Finance, made by `scripts/p70/review70.py`): one row per Finance screen (30/30 = 100 %). Each row gives the hero shown, why, whether the owner reads it first, the card hero per table and the fixes.
+   - Page heroes are the website's own (headline, else the first tile in website order). 25 of 30 are what an owner reads first. "Partly": Current Status, Company Insights, Cash Day Book. "No": Lender Statements. n/a: Universal Report.
+   - Card heroes (rule: first money column; the website sends no hint): 35 tables in 25 reports are weak. Examples: Bank Book entries show Money in (₹0.00 on 85 of 100 lines); By bank / wallets / bank-wise show Opening, not Closing; Party types show Bill, not Dues; profit tables show Revenue, not Profit. The rule is kept and every one is listed in WEBSITE-FINAL "needs hero hint" › **PRIORITY (Finance)**, with the exact column wanted. The app makes no business choice.
+3. Sense checks (REQ-1063/1064; test-side only, never in the app; read-only): `scripts/p70/sense70.py` + `cross70.py` on every Finance report's recorded answer, and on every recorded choice for choice-first reports (2 banks, 4 ledgers).
+   - Result: **102 pass · 11 fail · 5 skipped · 1 info · 1 n/a**.
+   - Total = sum of lines: 59 pass; 5 skipped (only 600–700 of 797–2,478 lines recorded).
+   - Opening + in − out = closing: rows, total lines and tiles; fails NC-1 Loans Register (10 loans: dated openings in no column), NC-2 FD positions (opening-balance FDs, Total −1,200.00) and NC-3 Ledger GST (Closing tile 300.00 without the sign; the proof says −300.00).
+   - Same figure across reports: 27 pass, e.g. bank balance Bank Book = Bank Reconciliation = Money Summary, and Net / Gross profit and Total expense across 4–5 reports. Fails: NC-4 party dues 1,85,26,054.02 (Total Party Dues = Dues & Advance Book) vs 2,35,02,248.57 (Party Summary = Money Summary "You owe"); NC-5 loan principal 9,200 / 8,000 / 33,600; NC-6 active FDs 13,20,150 vs Company Insights 14,78,050.
+   - n/a: Current Status sends no bank figure.
+   - Everything is in WEBSITE-FINAL "numbers to check" with report, block, figures and difference. Nothing on screen changed.
+4. Presentation fixes, shared renderer only (REQ-1065):
+   - Tile rows draw both figures at one size (`src/report/tileFit.ts`).
+   - Tile labels go to 3 lines (they were cut at 2).
+   - A long title wraps to 2 lines (`src/ui/HeadTitle.tsx`) and the period line fits.
+   - The Files pill is icon-only under 400 wide.
+   - A long fact sits under its label.
+   - "N cards open aage" is left-aligned when there is no ⓘ row.
+   - `Txt` web-fit measures again when its start size changes.
+5. Pictures (REQ-1066): `reports-check/review70/` has 31 screens × light + dark at 360×740 (`scripts/p70/shot70.mjs`). Probe: 0 hero figures cut, 0 elements past the right edge, 0 titles cut; no dark issue found.
+6. Measures and checks:
+   - Q-1060 Finance reviewed: 100 %.
+   - Q-1061 sense checks: run on every Finance report with totals (recordings; live is blocked).
+   - Q-1062 verify harness (`check65.py`, 147 screens): **72,181 values, 0 differ**; 179,144 fields, 0 unreachable. Facts sheets: 627 of 629 kept their place on close. `salary.staff-ledger-summary` total-b-5-total moved by one page (+13,868 px, a next page arrived while the sheet was open), with or without this phase's tile change (A/B). `quick.suppliers.unchecked` passed 7/7 on rerun.
+   - `order69.py`: 0 deviations, 0 overlaps (139 answered, 564 blocks).
+   - Offline suite: **83 PASS / 0 FAIL** (live-only 46, needs-website 10, of 139). p59-nav-safety and the 7 phase 64–68 checks pass; no tester check was edited.
+   - check69 6/6 · check68 8/8 · check67 14/14.
+   - Units 201/201 (`p70.test.ts` 5) · TSC 0 · lint `src app`: the same 2 old errors · writes 0.
+7. Files:
+   - New: `src/report/tileFit.ts`, `src/ui/HeadTitle.tsx`, `tests/unit/p70.test.ts`, `scripts/p70/{snap70,sense70,cross70,list70,review70}.py`, `scripts/p70/shot70.mjs`, `REPORT-GROUPS.md`, `REPORTS-REVIEW.md`.
+   - Changed, no growth: Tiles 116 → 116, Txt 83 → 83, OpenCount 22 → 22, FilesPill 48 → 48, Frame 248 → 246, FactList 66 → 65.
+   - No git checkout / reset was used.
+8. Pending live (`/version` 404):
+   - read-only `record.py` refresh (with full.operations.summary-dashboard and the 8 choice-first reports with a valid choice);
+   - the sense checks on live answers (same scripts, the 5 skipped tables with every page);
+   - phones `[]` / pins `[]` for ST7301, WA2606 and TE3200. No website sign-in, no phone linked, no PIN touched this phase.
+
+## Phase 71 — Bills / Payments / Parties reports one by one (offline, snapshot answers; preview asleep, `/version` 404)
+1. Review (REQ-1080/1081, `REPORTS-REVIEW.md` › Bills / Payments / Parties, `scripts/p71/review71.py`): 38 of 38 group-71 screens (100 %), each with hero, why, owner-first, card hero per table and fixes.
+   - Page hero is what an owner reads first on 18; partly on 8 (registers open with Count; Credit Analysis has They owe us before We owe); no on 8 (the 6 position reports open with basis sentences and opening 0.00; Party Summary and Supplier Transactions likewise); n/a on 4.
+   - 46 weak card heroes in 22 reports. Examples: payment tables show `paid_amount` (before reversals), not net `amount`; position tables show `opening_supplier_liability` / `invoice_amount`, not net position / outstanding; checking tables show `amount`, not `pending_amount`; Owner Alerts shows the old amount. The rule is kept; all are in WEBSITE-FINAL "needs hero hint" › PRIORITY (Phase 71).
+2. Sense checks (REQ-1082/1083; test-side only; read-only): `scripts/p71/sense71.py` + `cross71.py`. Result: **148 pass · 10 fail · 13 skipped · 6 info**.
+   - Pass: net paid 70,80,025.58 in 8 places; 14/14 banks; 263/263 party payments; 87/87 supplier dues (Total Party Dues › Supplier = Party Transactions); 3 ledgers = Credit Analysis; bill and payment tiles add up.
+   - NC-7 Subcontract "Baaki (kimat − ab tak bill)" −4,141.91.
+   - NC-8 Bills Analysis lines Invoice − Paid ≠ Outstanding by the TDS. **Likely by design**: the note says "TDS and held retention are shown separately".
+   - NC-9 retention / TDS 6,438.86 / 2,601.00 vs 7,388.86 / 1,173.00. **Maybe by design**: period vs all history.
+   - NC-10 Credit Analysis Net differs on 11 of 86 suppliers (S1 Supplier 33,299.62 vs 4,672.80). Possibly in part by design: the date is 18 Dec and Credit Analysis counts "gross positions".
+   - Info: challans to bill 35,490.82 vs 34,447.62; supplier dues vs closing differ by exactly the Advance (by design: "never netted"); gross payables per party (partial lines).
+   - Nothing on screen changed.
+3. Shared-renderer fixes (REQ-1084):
+   - A website sentence in a tile (kind text, over 24 letters) gets its own full-width row and wraps whole (`tileFit.ts` `tileRows`; it was cut).
+   - The title width estimate is safer: "Recent Payments" and 2 others were cut.
+   - Website asks P71-1 (count tiles sent as money) and P71-2 (send basis sentences as facts).
+4. Pictures: `reports-check/review71/` has 38 screens × light + dark at 360×740. Probe: 0 heroes cut, 0 past the edge, 0 titles cut.
+5. Measures and checks:
+   - Q-1080: 100 %. Q-1081: sense checks on all group-71 reports with totals / dues (34; the other 4 are counts or lists). Q-1082: `check65.py` **72,181 values, 0 differ**, 0 unreachable, 628 of 629 kept (the known `salary.staff-ledger-summary` page-load case).
+   - `order69.py`: 0 deviations, 0 overlaps.
+   - Units 205/205 · TSC 0 · lint `src app`: the same 2 old errors · writes 0 · no git checkout / reset.
+   - Offline suite: see 6.
+6. Offline suite (`node scripts/offline-checks/run.mjs`): **83 PASS / 0 FAIL** (live-only 46, needs-website 10, of 139). It includes p59-nav-safety and the 7 phase 64–68 checks; no tester check was edited. check69 6/6 · check68 8/8 · check67 14/14.
+7. Files:
+   - New: `scripts/p71/{sense71,cross71,review71}.py`, `tests/unit/p71.test.ts`.
+   - Changed: `src/report/tileFit.ts` (new in 70), `src/ui/HeadTitle.tsx` (new in 70), Tiles 116 → 116, `scripts/p70/shot70.mjs` (env LIST / DIR / SHOTS), `tests/unit/p70.test.ts` (floor case).
+8. Pending live (`/version` 404):
+   - read-only `record.py` refresh (with full.operations.summary-dashboard and the 8 choice-first reports);
+   - the Phase 70 + 71 sense checks live, marking which NC still hold;
+   - phones `[]` / pins `[]`. No sign-in, phone or PIN touched.
+
+## Phase 72 — Sites / Projects / Stock reports one by one (offline, snapshot answers; preview asleep, `/version` 404)
+1. Review (REQ-1100/1101, `REPORTS-REVIEW.md` › Sites / Projects / Stock, `scripts/p72/review72.py`): 31 of 31 group-72 screens (100 %).
+   - Page hero is what an owner reads first on 5; partly on 15 (a count before the money); no on 10 (the 7 inventory reports open with "total positions"; Site Performance has no profit tile; Due Snapshot opens with sentences); n/a on 1.
+   - 22 weak card heroes in 17 reports. Examples: Site Performance cards show revenue, not net profit; cost / money tables show material or bill cost, not the total; Material Summary shows opening, not closing value; consumption shows issued, not net. All are in WEBSITE-FINAL "needs hero hint" › PRIORITY (Phase 72); the rule is kept.
+2. Sense checks (REQ-1102…1104; test-side only, never in the app; read-only): `scripts/p72/sense72.py` + `cross72.py`. Result: **133 pass · 8 fail · 4 skipped · 2 info**.
+   - Pass:
+     - stock value 78,25,528.33 in 10 places;
+     - stock flows on tiles, all reconciliation lines and all 128 material positions;
+     - consumed 986.09 in 3 reports;
+     - revenue − expense = profit and the margins on all 7 sites;
+     - total cost 98,98,407.27 in 6 reports (incl. Current Status and Company Insights);
+     - per-site expense equal across 4 site reports;
+     - per-site closing stock equal across 3 reports.
+   - NC-11 Current Status site cards' Total Expense exceeds the site reports by exactly the "Site transfer kharcha" (115.42 / 159.90). Likely by design: "Transfers between the shown sites cancel on the Grand Total card".
+   - NC-12 Stock Ledger "Value" 78,76,773.19 is in + out lines, not stock value. Likely by design; it needs a label.
+   - NC-13 "other cost" / "bill cost" are grouped differently in Money Snapshot (labour + subcontract counted as other). By design; total cost is equal.
+   - NC-14 Due Snapshot's 4 due columns add up to the total due minus exactly the withholding due. Likely by design.
+   - Info: margin −25,877.4 % (S1 Site) and −87.1 %, and "0%" on 3 sites with no revenue, shown as sent. Also cost-analysis vs money-snapshot bill cost (different periods).
+   - Nothing on screen changed.
+3. Shared-renderer fix (REQ-1105): a table name over 22 letters takes its own line, with "N of M lines" and the pills under it (`TableParts.tsx`, 178 → 178 lines). Example: Stock Ledger "Item-wise: aaya, gaya, bacha (100)" was 3 narrow lines.
+4. Pictures: `reports-check/review72/` has 31 screens × light + dark at 360×740. Probe: 0 heroes cut, 0 past the edge, 0 titles cut.
+5. Measures:
+   - Q-1100: 100 %. Q-1101: results on every group-72 report with totals / stock / site figures (26; the other 5 are a search list, a single-site book, a work programme, a counts register and a project list, and are covered by the cross checks).
+   - Q-1102: `check65.py` **72,181 values, 0 differ**, 0 unreachable, 628 of 629 kept (the known `salary.staff-ledger-summary` page-load case).
+   - `order69.py`: 0 deviations, 0 overlaps.
+   - Offline suite: **83 PASS / 0 FAIL** (live-only 46, needs-website 10, of 139). It includes p59-nav-safety and the 7 phase 64–68 checks; no tester check was edited.
+   - check69 6/6 · check68 8/8 · check67 14/14 · units 205/205 · TSC 0 · lint `src app`: the same 2 old errors · writes 0 · no git checkout / reset.
+6. Pending live (`/version` 404):
+   - read-only `record.py` refresh (with full.operations.summary-dashboard and the 8 choice-first reports);
+   - the Phase 70–72 sense checks live, marking which of NC-1…14 still hold;
+   - phones `[]` / pins `[]`. No sign-in, phone or PIN touched.
+
+## Phase 73 — Labour / Salary / Wallet / Kharch / P2 / Govt reports one by one (+ live re-run: the preview woke at ~08:40 UTC)
+1. Review (REQ-1120/1121, `REPORTS-REVIEW.md` › Labour / Salary / Wallet / Kharch / P2 / Govt, `scripts/p73/review73.py`): 48 of 48 group-73 screens (100 %).
+   - Page hero is what an owner reads first on 26; partly on 20 (a count first); no on 1 (Staff Salary & Advance puts its tiles after a 481-line table); n/a on 1 (P2 Party Statement, choice-first).
+   - **36 weak card heroes in 29 reports** were added to WEBSITE-FINAL "needs hero hint" › PRIORITY (Phase 73). Examples: kharcha by site / month / party / day show supplier bills, not the total; payslips show gross, not residual due; Wallet Balances show opening, not current balance; Kiraya / Trip show the katauti, not the amount.
+2. Sense checks (REQ-1122/1123; test-side only, never in the app; read-only): `scripts/p73/sense73.py` + `cross73.py`. Recordings: **156 pass · 24 fail · 11 skipped · 4 info**.
+   - Pass:
+     - Staff Salary & Advance's own two formulas on every line;
+     - payslips (net payable, residual) and CTC in 5 reports;
+     - TDS lines (opening + TDS − deposited = to deposit);
+     - wallet (opening + aaya − gaya = closing), one wallet equal in 2 reports;
+     - total cost in 9 kharcha reports;
+     - P2 commission / pending / received;
+     - govt receipts;
+     - Kiraya / Trip / Labour bill baaki;
+     - "Category Kharch = Daily Kharch + Wallet Spend".
+   - New findings NC-15…NC-22:
+     - NC-15 kharcha "Staff advance" 65,400.00 is in Total cost but in no tile or column;
+     - NC-16 salary paid 11,87,916.08 vs 11,87,516.08;
+     - NC-17 advance outstanding 39,896.64 vs 41,096.64;
+     - NC-18 Staff Ledger Summary Total line off by the 2,100.00 arrears;
+     - NC-19 one staff 18,000.00 vs 54,000.00;
+     - NC-20 P2 pending vs excess (likely by design);
+     - NC-21 TDS to deposit includes an opening of 12,000.00 (by design: "Pehle ka ₹12,000.00 bhi shamil");
+     - NC-22 closing salary due −1,700.00 = arrears (likely by design: "Carry-forward arrears are liabilities…").
+   - Nothing on screen changed.
+3. Pictures: `reports-check/review73/` has 48 × light + dark at 360×740. Probe: 0 heroes cut, 0 past the edge, 0 titles cut. No new presentation issue, so no app code changed this phase.
+4. **Live** (`/version` 401 at the end of the phase):
+   - The snapshot was refreshed read-only. owner-core re-recorded 316 answers; owner-deep re-recorded 1,010 answers to 19 Dec. Also recorded: full.operations.summary-dashboard (default and `period=year`, plus its /check), `quick.people.transactions?party_types=supplier` and `p2.party-statement`. The 8 choice-first reports were recorded with their first valid choice.
+   - A recorder crash (manifest written while lanes added answers) cut `manifest.json` short. I rebuilt it from the answer files (`scripts/offline-checks/remanifest.py`: 3,652 answers, 0 lost; backup in `/tmp/p73/snapshot-before`). `record.py` `save()` now writes a copy atomically.
+   - The Phase 70–73 sense checks were re-run live. **All of NC-1…NC-22 still hold, with the same figures** (NC-15 is now 65,403.00 after total cost moved +3.00). On the common 19 Dec end date, the challans difference becomes **NC-23** (35,490.82 vs 34,447.62). Live results: 70: 101 / 10 fail · 71: 148 / 13 · 72: 133 / 8 · 73: 155 / 26.
+   - Phones: `GET /api/owner-app-links` → `phones: []` for ST7301, WA2606 and TE3200. Pins: `GET /pins` → `reports: []` for all three. No writes; FU1750 / JO2026 / LO2600 not touched.
+5. Measures and checks (on the refreshed snapshot):
+   - Q-1120: 100 %. Q-1121: results on every group-73 report with totals / ledgers (43; the other 5 are 3 P2 / roznamcha lists without a total line, a choice-first statement and an empty PC period — all covered by the cross checks), on recordings and live.
+   - Q-1122: `check65.py` **72,314 values, 0 differ**, 179,300 fields, 0 unreachable, 632 of 633 kept (the known `salary.staff-ledger-summary` page-load case).
+   - Units 205/205 · TSC 0 · lint `src app`: the same 2 old errors · no git checkout / reset · writes 0.
+   - Offline suite and order69: see 6.
+
+### Phase 73 — live follow-up corrections (19 Dec)
+- My `remanifest.py` first pointed `/catalog` at the archived `catalog-5.5.0.json` (two files carry that path). Fixed: when files share a path, the newest answer wins; `/catalog` → `catalog.json` (5.6.0). All checks below were re-run after the fix.
+- Two checks pin 17 Dec data, so these 17 Dec answers were put back (live copies kept in `/tmp/p73/live-kept/`): `full.operations.checking-status` default + `period=fy` (tester check p68-dark-long-figures looks for 3,90,77,572; live is 3,90,77,575.55, +3.00 cost on 19 Dec) and `register.daily-kharch` default (check67 REQ-1009 needs an empty day; live 19 Dec has 2 kharch lines). Every other answer is from 19 Dec.
+- After refresh: check65 72,314 values / 0 differ · order69 147 screens, dev [] over [], 6 WRITES [] BLOCKED [] · offline suite **83 PASS / 0 FAIL** (46 live-only, 10 needs-website, of 139) · check67 14/14 · check68 8/8 · check69 6/6 · phones [] and pins [] for ST7301, WA2606, TE3200.
+
+## F-73b — Privacy / Account delete links + 5.6 §6–7 live checks (19 Dec 2026, website awake)
+- Guide ZIP fetched again (200, 33.6 MB) → `.snapshot/guide/5.6.0c/`; `19-CHANGES-5.6.md` §6–7 read.
+- Settings (Profile): "Privacy Policy" → https://sitepe.app/privacy and "Account delete karein" → https://sitepe.app/delete-account, opened in the phone browser (`Linking.openURL`). URLs in one place: `LEGAL` in `src/brand.ts` (both brands). New `src/home/LegalLinks.tsx` (35 lines); `profile.tsx` +2 lines (import + use).
+- `PRIVACY.md` marked superseded (kept); STORE.md: policy + deletion URLs, Data safety = no contacts / SMS / call log / location; app.json `android.permissions` [], those permissions are in `blockedPermissions`, iOS has no usage strings, app.config.js adds none → nothing contradicts. HANDOVER.md points to the URLs.
+- Live, read-only (ST7301, WA2606): Category Kharch `categories` choices fill from `applied.choices` (ST7301 Food; WA2606 Diesel, Food), id = website category key; picking sends `categories=<key>` and the website answers 200 with the "Food" chip (app UI checked on the recorded live answer: choices, pick, apply request). Inactive Parties / Data Quality are "baad me" (not on the phone, not in the catalogue); the app hardcodes neither and draws From/To only from catalogue filters. From = To: `applied.period.text` "29 Nov 2026 (Sunday)" shown in the report. Pins: `most` 8, Home caps at 8 (`shownPins`); `/pins` reports [] for all three.
+- 502 re-ask: the app re-asks at most once (1 s); a 502 whose line already says "Thodi der baad dobara kholiye" (the website re-asked itself) is now shown at once, no app re-ask on top (`door.ts`, one condition, 0 lines grown; unit case added).
+- Noticed (not changed): a hand-made report URL with a non-JSON `p` shows the error screen (the app itself always writes JSON).
+- Results: units 205/205 · TSC 0 · lint the same 2 old errors · offline suite **83 PASS / 0 FAIL** · phones [] and pins [] for ST7301, WA2606, TE3200 · writes 0 (GETs + sign-in only) · FU1750 / JO2026 / LO2600 not touched · no git checkout / reset.
+
+## Phase 74 — logic & results wrap-up + the final website list (19 Dec 2026; website asleep, `/version` 404 → offline on the 19 Dec live recording)
+1. `/app/memory/product/WEBSITE-FINAL.md` rewritten by `scripts/p74/final74.py` (items in `items74.py` / `asks74.py`): a 10-line Hindi-English summary to paste, then
+   (1) **20** numbers that disagree (NC-1…NC-23 minus the 3 proven by-design; 7 high), each with report A / report B figures, difference, dates, the website's own words, live-confirmed 19 Dec 2026, priority, ask;
+   (2) **149** hero hints (93 table columns + 56 page-hero tiles: 16 named + 40 reports whose first tile is a count);
+   (3) **60** open targets (report → card → catalogue report); (4) **26** other asks P-1…P-26 (was P63–P72, P70-1 `hero: true`).
+   Explained by website text (kept, no ask): **6** (NC-8, NC-11, NC-21, E-1…E-3); not compared (different periods): 5; done (not asks): **10** (W-49…W-54, Category Kharch choices, As-on reports, one-day period text, pins ≤ 8, legal links).
+   The old Phase 63–73 list is kept whole as `WEBSITE-FINAL-sources-p63-73.md`; its full "no hero hint" and "no open" lists are appendices A / B.
+   Q-1140 `scripts/p74/lint74.py`: 261 items, **0 missing** report id / figures-or-target / priority (a mutated copy with 2 removed fields → 2 found).
+2. `CROSS-REPORT.md` (`scripts/p74/cross74.py` + `write74.py`, test-side): A — 54 shared figures × every report (value, period, recorded date, match, NC link; 11 differ, all linked: NC-4/5/6/9/12/13/16/17/22/23);
+   A2 — 31 per-name pairs (8 differ: NC-10, NC-11, NC-19); B (Q-1141) — **149 of 149** money tile labels that show in 2+ reports listed with every report's value (100 %).
+3. App fixes:
+   - REQ-1143: a hand-typed `/report/<id>?p=…` that is not a JSON object of plain values (`date_from=…`, `{bad`, `[1]`, `%`, `%E0%A4`) opens with default filters and the line "Link me galti thi, default filter lagaye"; no error screen (`src/report/linkParams.ts`, 8 unit cases; rig check 5 / 5, a good link shows no line).
+   - REQ-1144 / Q-1142: when the end of a list makes the next page load by itself, the first line below the title bar is noted and the list is put back so it stays where it was (`src/report/keepPlace.ts`; FlashList's built-in keep-position is off for the report list because it drifted about one line, 76–120 px, when a paged table sits above the place being read, e.g. Payments Register → By bank). Measured by `scripts/p74/jump74.py` on 6 lists × up to 3 load-mores (Staff Ledger Summary, Payments Register, Bills Register, Stock Ledger, Payment Status, Bank Book): see 5.
+4. Sense checks re-run on the latest recordings (19 Dec): Finance (p70) 101 pass / 10 fail / 5 skip / 3 info / 1 n/a · Bills-Payments-Parties (p71) 148 / 13 / 13 / 3 · Sites-Projects-Stock (p72) 133 / 8 / 4 / 2 · Labour-Salary-Wallet-Kharch-P2-Govt (p73) 155 / 26 / 11 / 3. Same as the 19 Dec live run; every fail maps to an NC or an explained item.
+
+## Phase 75 — dark, accessibility, speed, full regression, sign-off (started 19 Dec 2026; website asleep)
+- Phase 74 load-more measure (jump74.py, 6 lists × up to 3 loads): 6 / 6, max 1.4 px.
+- Fixes so far: chips' tap areas 44 tall (× 44 × 44; the 32 px pill looks the same) — `Chips.tsx` (REQ-1162); the facts sheet's scrim has role button + name "Close" — `Sheet.tsx` (REQ-1161); the header shrink is instant under reduce motion (`headShrink.ts`, `ReduceMotion.System`; press scale / glow already instant via `useReducedMotion`) (REQ-1164).
+- Scanners: `scripts/a11y/contrast.mjs --reports k/N` (147 screens: top, one screen lower, facts sheet; light / dark); `scripts/p75/names75.mjs` (roles, names with the figure, 44 px targets, cut heroes, chip overlap; `--scale 1.3`).
+- Note: the container restarted mid-run (all of /tmp wiped, runs killed); runs restarted.
+- Q-1160 contrast (`contrast.mjs --reports`, 4 shards per theme, snapshot answers, 390 × 844): 147 screens × (top + one screen lower + facts sheet) = 441 views per theme, 6,677 texts each; **below AA: light 0, dark 0** (lowest light 4.96:1 "Advance to Supplier" on Current Status; dark 5.65:1).
+- Q-1161 names / REQ-1162 targets (`names75.mjs`, 147 screens + facts sheet, light): tappables without role or name **0**; a card / line / chip whose name leaves out its shown figure **0**; under 44 px: "Yeh report kya batata hai" (189 × 32, 137 screens) and Table view (106 × 30, 95 tables) → fixed: `Explain.tsx` row 44 tall (line still 32: −6 margins), `TableParts.tsx` Table view pill inside a 44 tall tap area (+ name); chips' tap areas 44 (see above).
+- REQ-1163 large text 1.3× (10 worst-clutter reports): hero figures were cut ("₹1,37,44,9…") because the web fit measured before the bigger text was drawn → `Txt.tsx` measures again on the next frame; Salary Register at 1.3×: every figure whole (scrollWidth = clientWidth).
+- Regression found in Phase 74's keep-place (check65, 4 screens: facts sheet "never drawn" / place not kept): the putting-back fought the harness's own scrolling and pages loaded in a cascade at the end of a list. `keepPlace.ts` now: keeps the line in the middle of the screen (what is read), stops when the person scrolls, and one page per arrival at the end (the next waits for a scroll). check65 on the 4 screens: 3 / 4 at once, Payment Status line kept exactly (anchor 0 px).
+- Harness after the fixes (`check65.py`, 6 shards, snapshot): 147 screens, 139 answered, **72,302 values, 0 differ**, 179,281 fields, sheets 631 / 631 kept place, 0 unreachable, 0 bad, writes [].
+- Offline suite run 1 after the fixes: 82 / 1 — `p67-tables-sticky-grid` ("grid did not slide"): the pinned head's Table view tap area (44 px) hung over the first line, so the sideways drag started on the pill. Fixed: in the pinned head the extra area goes up (`hitUp`), never over the lines; the check passes alone.
+- Order / overlap (`order69.py`, 6 shards): first run flagged the ⓘ row's new 44 px area over a wrapped "N cards open aage" on 6+ screens → `Explain.tsx` rowGap 12; re-run: 147 screens, 139 answered, **order deviations [] · overlaps []**, 564 blocks, 6 WRITES [] BLOCKED [].
+- Q-1162 open speed (`scripts/p75/open75.mjs --prod`, the minified web export, CPU 4×, 20 reports, open → first figure drawn): **median 572 ms**, worst 994 ms (Must 900, Plan 500); Bank Book is choice-first (shows its bank prompt, no figure) so 19 counted. The dev preview at 4× is slower (median 1,693 ms; not a release measure).
+- Q-1163 scroll (`scripts/p67/fps67.mjs`, Audit Trail 2,000 lines): CPU 1× 60 fps; **CPU 4× median 53.6 fps** (51.1 / 53.6 / 54.3; Must 50, Plan 58 not met); paging keeps the place (0 px on 8 pages); heap after 5,000 lines 43.1 MB. Its "heads" line said WRONG only because the script had the 17 Dec total (51,861) written in; the 19 Dec recording says 52,079 — the script now reads the total from the recording.
+- REQ-1164 reduce motion (`scripts/p75/calm75.mjs`, Payments Register): header heights while folding — reduce motion **[52] (one step)** vs motion on 64 → 52 in 8 frames; a pressed line — reduce motion **2 states (1 → 0.98 at once)** vs 16 spring frames; the tap still opens the entry (/entry).
+- Names / targets re-run on the final code (`names75.mjs`, 147 screens + facts sheets): 4,495 tappable elements; **without role or name 0 · name without its figure 0 · under 44 px 0 · hero cut 0 · chips overlapping 0**. Large text 1.3× on the 10 most cluttered reports: the same five all 0.
+- REQ-1165 `SIGN-OFF-REPORTS.md` (`scripts/p75/signoff75.py`): 10 before / after pairs (the 10 most cluttered at Phase 64; light + dark; `reports-check/signoff75/{before,light,dark}`), clutter of those 10: median **20.0 → 8.7** (Staff Salary & Advance 66.5 → 12.0); what is tappable (facts sheet on every card / line; › with the website's `open`: 95 of 1,382 cards, 1,507 of 17,732 first-page lines); what waits for the website (WEBSITE-FINAL: 20 NC · 149 hero hints · 60 open targets · 26 asks; 6 explained, 10 done).
+- Final checks on the final code: units **213 / 213**; TypeScript 0; lint the same 2 old errors; offline suite **83 PASS / 0 FAIL** (46 live-only, 10 needs-website, of 139; no tester check edited).
+- Harness on the final code (`check65.py`): 147 screens, 139 answered, **72,302 values, 0 differ**, sheets 631 / 631 kept place, 0 unreachable, 0 bad, writes [].
+
+## F-75b — website list by URL (DEV / preview only)
+- `scripts/share_website_final.sh` copies WEBSITE-FINAL.md to `public/website-final.md` and zips it with CROSS-REPORT.md to `public/website-final.zip`; the Expo dev server serves both on the preview (curl: 200 text/markdown 145,821 B identical to source; 200 application/zip, 2 files).
+- `scripts/release_check.sh` moves `public/website-final.*` aside for its Android export, restores after, and FAILS if "website-final" appears anywhere in the export (ran: OK; guard proven by a planted file). No app code changed.
+- `/app/memory/product/WEBSITE-FINAL-PASTE.md` written (2,645 chars).
+
+## Phase 77 — tabs segmentation, filters & results, LIVE (started 20 Dec 2026 02:15 IST; website awake, /version 401)
+- Snapshot refreshed live: `record.py owner-core` (316 answers re-asked) + `wa2606`.
+- `scripts/p77/web77.py` (curl GETs): 147 screens (105 main + 42 views), 784 shown filters; default + one strong non-default value (+ a second when the first changed nothing). Dates go as the period panel sends them (both ends; As-on only To). 780 / 784 tried (Universal: 18 filters go with POST /universal/books — the website refuses them on GET, by design; not sent). WA2606 Category Kharch 5 / 5.
+- Lesson: the app's sign-out (POST /sign-out) ends every session of that person (the curl token turned 401) → phone runs do not sign out; one sign-out at the very end.
+- The website's answers changed during the run (columns gained `hero`, tiles gained `open` — WEBSITE-FINAL items being done), so phone77 compares the phone's answer with a website answer read at the same moment.
+- `scripts/p77/phone77.py` (live phone, 3 shards): per pair opens `/report/<id>?p=…`, checks asked params, answer = website's, first page drawn = answer, chip "Label: text"; per screen the panel rows = catalogue shown filters in order, gate card on choice-first reports.
+- TABS-MAP (`scripts/p77/tabs77.py`, live catalogue): Home 82 lines, Bill 6, Payment 5, Checking 1, All Reports 156, 13 stories. Found 2 and fixed: Payment tab had lost Outstanding Receivables (now a दिखाओ view; `src/Hub.tsx` → `specIndex`), Ledgers story had lost Loans Register (`src/content.ts storyReports`: a view alone when its report is not in the story). Re-run: 0 differences, 0 duplicates. Live phone: Payment shows the 5th tab and asks `/reports/outstanding.receivables` (200); Ledgers story shows Loans Register. Units 213 / 213.
+- Extra (`extra77.py`, live phone): 2 sites on 5 Site reports, period month / year / fy + a custom range on 5 dated reports (all match, chips "Period: This Month" …); panels: Project Overview only Site; As-on reports only To (+ their own filters).
+- One-end dates (`oneend77.py`, 260 asks): stock-ledger with only To → website 500 "Internal server error"; cash-day-book only To → 400 "Invalid ledger date range"; company-insights one end → 400 "choose both dates".
+- Phone pass (`phone77.py`, 3 shards live + WA2606): **785 of 789** (report, filter) pairs opened on the phone with a non-default value (99.5 %; not opened: Universal unit / sections / order and Roznamcha categories — no non-default value exists); **785 matched**: the phone asked exactly those params, its answer = the website's read at the same moment, first page drawn = answer (0 differ), chip = the website's "Label: text". 7 needed a second look: `outstanding.payables` and `full.operations.audit-trail` give lines of equal value / a row's site names in another order on every other read (the website's own order; 8 reads) → WEBSITE-FINAL P-55. Panels = catalogue on all 148 screens; 8 choice-first gates shown; 7 As-on reports only To.
+- Inert filters (`web77.py`): 50 (report, filter) pairs on 25 reports gave the default answer for both strong values; 24 reports listed as "inert filter" P-27…P-50 (ledger "Newest first" left out: 1 line cannot show an order). Also P-51 stock-ledger only-To 500, P-52 cash-day-book only-To line, P-53 company-insights one end, P-54 Roznamcha categories without choices, P-55 unstable order. WEBSITE-FINAL 26 → 55 asks; item lint 0 missing fields; `share_website_final.sh` re-run (URL 200, same file); WEBSITE-FINAL-PASTE counts updated (2,759 chars).
+- End: phones [] and pins [] on ST7301, WA2606, TE3200; every session of this phase signed out with POST /sign-out (all 4 tokens now 401).
+- Badge (`badge77.py`, live phone): one filter typed / toggled in the panel then Apply, on 24 reports: badge "1", chip = website's, asked = value, answer = website's on 23; Universal Report has no Filters pill (its book maker sends them by POST) — expected.
+- Offline suite (refreshed recording): 87 PASS, 1 FAIL, live-only + needs-website the rest; p74-bad-link-default not runnable (the tester's check has no .meta.json). FAIL p68-dark-long-figures looks for 3,90,77,572 on Checking Status; the refreshed recording has 3,90,77,575.55 (live data moved) — not an app change; tester check not edited.
+- Harness on the refreshed recording (`check65.py`, 6 shards): 147 screens, 139 answered, **72,318 values, 0 differ**, sheets 633 / 633 kept, 0 unreachable, 0 bad, writes []. Units 213 / 213, tsc clean, lint 2 errors (the same 2 as before).
+- End (again): phones [] and pins [] on ST7301 / WA2606 / TE3200; all sessions signed out (POST /sign-out 200).
+
+## Phase 76 — visual hierarchy & finishing (presentation only), started 20 Dec 2026
+- Before shots (snapshot, 390 × 844, light + dark): `reports-check/audit76/before/` via `scripts/p76/shots76.mjs` (10 reports + 7 tab screens + plus sheet, filter panel, facts sheet).
+- Website tile tones are its 8-colour rotation (navy, teal, blue, green, purple, rose, gold, slate by position: 195 of 240 tile blocks exactly) → position, not meaning.
+- Shared renderer: `src/report/tileLook.ts` (hero pick: website `hero` hint, else first money tile, in the page's first tiles block; count / number tiles → chip row; accent only by meaning: a website green / rose / gold that breaks the rotation, else negative → rose, else none; zero muted), `src/report/TileChips.tsx` (count chips, same testIDs and taps), `Tiles.tsx` (hero full width 34 px, no min height, figures level in a row, 4/8/12/16/24 spacing), `format.ts` (`deIso`, `cap`, `periodLine` "1 Apr – 20 Dec 2026"), header uses `periodLine`. Harness mirror: `fmt.py de_iso / cap`, anatomy65 tile label `cap`.
+- (/tmp was wiped mid-phase; `scripts/p76/screens76.json` now keeps the 147-screen list.)
+- DOM scan (`scan76.mjs` + `look76.py`, 147 screens, light): 136 screens with tiles; raw ISO dates 0 (also `deIso` on tile labels / subs, filter chips, facts blocks); accents not traceable to the answer 0 and negatives not toned 0 (count chips carry a small tone dot when they have meaning); hero not the largest figure above the fold: 1 — `quick.sites.unchecked-control`, where the website puts its tiles after the table (order kept).
+- Capital first letter also on card column heads, Table-view heads and a card's second-line label ("Net receipts: …"); unit test p65 updated for it, new `tests/unit/p76.test.ts` (hero / chips / meaning / cap / deIso / periodLine): units 216 / 216.
+- Dark DOM scan: same as light (0 ISO, 0 untraceable accents, 1 website-order hero case).
+- No hero when a page's first tiles block has no money tile (a lone count is a chip; Site Performance read as an empty card). Only a negative figure is rose; a website rose / green / gold stays on the edge; a negative hero gets the rose glass. Tiles 12 / 16 padding; long table titles one step smaller.
+- DOM scan on the final code (light): 147 screens, 136 with tiles — raw ISO 0, untraceable accents 0, negatives not toned 0, hero not largest 1 (`quick.sites.unchecked-control`: website tiles after its table → WEBSITE-FINAL P-57).
+- Critique (`reports-check/audit76/CRITIQUE.md`, anchored rubric, vision review): 30 shots, all ≥ 7 (lowest 7.10), median 7.83 — Plan 8.5 not met; Bank book light 6.75 → 7.10 (H 5 → 10), dark 8.50; Party Summary 9.17 / 8.70.
+- WEBSITE-FINAL: P-56 tile tones are a position rotation, P-57 unchecked-control tiles after table (57 asks, lint 0 missing); shared again.
+- Hisse jump: the long jump lands on its heading again now that tiles are shorter (`useJump` re-aims once after 700 ms; p69-hisse-compact-header PASS, "JUMP 0->3570 sec=Cumulative").
+- Final: harness 147 screens, 72,318 values, **0 differ**, sheets 633 / 633, writes []; DOM scan dark = light (0 ISO, 0 untraceable accents, 1 website-order hero case); units 216 / 216; tsc clean; lint 2 errors (unchanged); offline suite 87 PASS, 1 FAIL p68-dark-long-figures (data drift 3,90,77,572 → 3,90,77,575.55 in the recording, tester check not edited), p74-bad-link-default not runnable (the tester's own check has no .meta.json — not an app script, not created); phones [] / pins [] on ST7301 / WA2606 / TE3200, sessions signed out.
+
+## Phase 78 — website's answers used, re-check (20 Dec 2026)
+- Snapshot refreshed live first (owner-core + wa2606): answers now carry `as_of` (139 screens), 184 hero markers, 152 `open`s.
+- as_of → "Abhi ka · 20 Dec 2026, 2:05 PM" (12-hour, the website's IST wall clock) once, under the filter chips (moved from the footer) — `AsOf.tsx asOfText`.
+- Hero markers: `columns[i].hero` first in `anatomy.rowParts`; a tile `items[i].hero` wins in any tiles block (`tileLook`); harness mirror `anatomy65` uses the column marker.
+- Opens: whole-table `block.open` → every line opens that report with the open's params (`ReportBody` rows; mirror in anatomy65). `scripts/p78/open78.mjs` (snapshot phone, 147 screens): **152 opens (143 tiles + 9 tables), 151 open the target with exactly the open's params**; 1 = Audit Book "Bank book" tile → bank-book without `bank` (bank-book needs a bank: its choose-first card shows) → WEBSITE-NEXT.
+- expense.summary: the website's "Supplier advance — total me nahi (bill aane par kharcha banega)" table is its own section (a rule above, a "total me nahi" badge beside its name, `src/ui/Badge.tsx`); its `age_days` > 30 shows in the rose tone (table view); website order kept. `_note` is now the facts sheet's last line (after Technical); margin null → "—" and *_count chips already followed the website's kinds.
+- Hero markers: 184 in the 20 Dec answers; tiles 52 / 52 drawn as the hero (DOM scan, 38 px), columns via the harness (row figure = the marked column).
+- Live: the preview went to sleep (~14:40 IST, /version 404) during the cross-report source refresh; 121 of 128 cross-report sources already were 20 Dec answers. CROSS-REPORT regenerated: the same 11 places differ — each one the website explained. NC verdicts: resolved 4 (NC-1, 2, 15, 18 — arithmetic checked on the 20 Dec answers), explained 19; WEBSITE-FINAL gets an "Answered 20 Dec" state table (history kept); WEBSITE-NEXT.md: NC-24 (Audit Book → bank-book open without bank) + P-56 / P-57 still open + 2 not-checked 404s.
+- Final: harness 147 screens, 72,440 values, **0 differ**, sheets 634 kept (7 screens re-run after the mirror skipped block.open on Total lines — the app never opens a Total line), writes []; units 216 / 216; tsc clean; lint 2 errors (unchanged); offline suite 86 PASS, 2 FAIL — both from the website's new answers, not the app: p68-dark-long-figures (3,90,77,572 → 3,90,77,575.55) and p66-chevron-drill (Total Party Dues tiles "TDS (to Govt)" and "Loan interest due" now carry website opens, so their chevrons are right); p74-bad-link-default not runnable (tester's check without .meta.json).
+- Blocked: the preview went to sleep (/version 404) at ~14:40 IST → WA2606 Check everything and the p70–p77 live sense checks not re-run live; the record tokens (ST7301, WA2606) could not be signed out and phones / pins could not be read — run `python3 scripts/p77/end77.py --sign-out` when /version is 401 again.
+
+## Phase 79 — liquid-glass segments, orbs & cards (20 Dec 2026)
+- Live: preview asleep at start (`/version` = static preview page, 404 on the API) → no live step, no sign-in this phase.
+- Pockets 1–12 (presentation only): `glass/Droplet` (raised clear droplet lens: thick-edge body, upper-left specular arc, highlight blob, glow crescent, iris rim — SVG once, no blur); `glass/Mag` (label magnified 1.1× under the lens, instant on reduce-motion); `SlidingBubble` = droplet, one 280 ms glide + soft stretch (no spring tail) — used by दिखाओ, period presets, Checking views / types, every `Segmented`, the tab bar (its local Magnify → `Mag`); `LiquidTabs` now sit on one glass track with hairline cuts; `LensSwitch` (2-choice lens control, one tap flips, keeps the old testIDs) for Settings Light / Dark and Cards / Table; `GlossPill` (glossy meaning-colour pill) for the Naye "★ Important" heading; `LiquidOrb` (glass sphere + liquid + wave + bubbles + glow, wave drifts once 1.2 s then static) on Home grid cards, All Reports group head cards (`home/GroupHead`, group palette / existing icons via `home/groupLook`) and website-percent tiles (`report/TileBar`, level = the website value capped 0–100, number unchanged); Pinned = clear glass bubble row (max 8, sideways). Dark ground = one pre-rendered aurora still (`assets/silk/aurora_dark.webp`); Light other screens on sky silk.
+- Pockets 13–20: Naye Important cards get liquid orbs (palette / existing icons, 52 px); lens 12 px wider than its word; `useShown` (lens moves on the tap, the screen's change runs as a transition); droplet glint; dark aurora 0.6 under the 0.35 veil (p28 calm contrast back to ≥ 4.57); new testIDs never share an old prefix (`lens-<prefix>`, `orb-<id>`); Light / Dark = sun / moon segments (the "Light" / "Dark" word stays beside it, as p4 expects).
+- Measured: harness (check65, 6 shards, snapshot) 147 screens, 139 answered, **72,440 values, 0 differ**, sheets 635 / 635, 0 unreachable, 0 bad, writes []; units 216 / 216; tsc clean; lint app + src 2 errors (the same 2); offline suite: full run 82 checks — 9 failed on the first build of this phase, all re-run after the fixes PASS (p28-chips-calm-contrast, p28-reduce-motion, p37-dikhao-chooser, p37-live-grid-catalog-tiles, p37-live-roles-checker, p38-live-naye-section-story, p38-naye-fixtures, p4-dark-filter-shots, p62-live-reask-transient); still failing = the 2 known website-data ones (p66-chevron-drill, p68-dark-long-figures), checks not edited.
+- Contrast (contrast79.py on 30 word crops under the lens / on orb cards / glossy pill / group heads, light + dark): 0 below AA (lowest median 5.16).
+- NOT MET / NOT DONE at the 40-min stop: All Reports fps at 4× CPU = **37 / 38** (light / dark, Must 50) — no before-number taken, cause not isolated; lens settle (20 taps on Checking types, 1×) median **490 ms** (Must 350; the glide itself is 280 ms — the screen's re-render after the tap holds frames; period-preset taps not measured, the filter panel locator did not open); vision critique of the 8 side-by-side pairs not run (pairs in `reports-check/audit79/pairs/`, made before the last orb / lens tweaks).
+
+## F-79b — All Reports speed, lens settle, vision review (20 Dec 2026)
+- Preview asleep (API 404) → no live step, no sign-in.
+- fps at 4× CPU, scrolling All Reports (scripts/p79/measure79.mjs; flags were temporary, dev-only, `globalThis.__P79`, now removed): pre-79 rows + plain group words (the old look) **37**, Phase 79 **38** → the list was already below 50 before Phase 79. Cause found by elimination: the content of each cell (blank cells 59, one word per cell 57); group heads with the SVG orb cost ~6, line rows the rest; aurora, header blur, chevron, drawDistance ≈ 0.
+- Fixes: `home/ReportItem` (memoised cell; a line = plain Pressable with a static press look, no per-row Reanimated styles; Stagger only on the first 8 at first paint; the repeated group tag dropped — the head card names the group); `GroupHead` memoised, no gradient layer; its orb = `ui/OrbImage` (one pre-rendered PNG per tone × theme, `assets/orbs/`, made by `scripts/p79/orbs79.mjs`) + the existing icon; `LiquidOrb` without wave = one SVG, no animated view, memoised; `Txt` flattens its style only when it must fit. all-reports.tsx 226 → 197 lines.
+- **fps after: 47 light / 48 dark (Must 50 — not met).**
+- Lens: glide 260 ms (+ stretch 100 + 160); selection shows at once (`useShown`); a `heavy` change (Checking types / views, दिखाओ) starts after the glide as a transition; a cheap one (filter panel draft) lands at once (Apply right after a tap — p6-custom-compare-blocks caught the deferred version). 15 taps: **period presets median 325 ms (p90 358) ✓; Checking types median 358 ms (p90 390) — Must 350 not met** (the Checking screen's work after the glide still lands on the last frames).
+- Vision review (reports-check/audit79/CRITIQUE.md, 8 pairs): ref1 6.0 / 4.0, ref2 6.3 / 6.0, ref3 8.7 / 7.0, ref4 7.5 / 7.2 (dark / light) → **median 6.65; 4 of 8 ≥ 7** — Must / Plan not met; weakest = the light lens on pale silk and the ref2 pair (website percents negative → empty orbs). A small light-lens tweak (thicker cool edge, stronger shadow) went in after the review, not re-scored.
+- Regression: harness 147 screens, 139 answered, **72,440 values, 0 differ**, sheets 635 / 635, writes []; units 216 / 216; tsc clean; lint app + src 2 errors (same 2); offline suite: full run under load had 8 FAIL — re-run alone all PASS except the 2 known website-drift ones (p66-chevron-drill, p68-dark-long-figures; checks not edited).
+
+## F-79c — Phase 79 polish (20 Dec 2026)
+- Preview asleep (API 404) → no live step, no sign-in.
+- Lens (ref 1): Light segment track = cool teal-grey frost (`Track seg`); droplet = bright clear body, crisp white top highlight (+ soft shadow line under it in Light), inner refraction ring, white rim, stronger drop shadow, taller (58–60 over 42–44); Dark = thicker specular arc, white rim light, deeper shadow with a blue glow. Selected word 1.1× (Bold in fixed-width segments; every chip SemiBold in sliding rows so choosing never re-sizes a chip — that re-size was what held the Checking lens).
+- Orb (ref 2): drawn level 10–88 % (empty stays empty) so a full / capped value still shows its wave top; lighter wave band; 5 bubbles; pre-rendered list orbs re-made (`scripts/p79/orbs79.mjs`). Ref 2 pair now on a positive website percent ("Bills as % of Net Receipt").
+- All Reports rows: chevron = one view (no SVG), needs tag without its wrapper view. fps at 4× CPU: **45 light / 48 dark** (F-79b 47 / 48). Today's ceiling with every cell blank is only 47–49 (it was 59 in F-79b on the same code path) — the remaining cost is FlashList's own scroll work in the dev bundle (React dev `createElement`), not the rows; scrollEventThrottle, drawDistance, shadows, Pressable, chevron each ≈ 0. Must 50 not met.
+- Lens settle (15 taps): **period presets median 294 ms (p90 311) ✓; Checking types median 305 ms (p90 510 — one chip still re-lays out when its list lands) ✓ median.**
+- Vision review re-score (CRITIQUE.md): ref1 6.5 / 4.0, ref2 7.5 / 6.0, ref3 8.5 / 6.5, ref4 7.8 / 7.0 (dark / light) → **median 6.75, 4 of 8 ≥ 7** — Must / Plan not met; scorer drift ±0.5–2.5 on unchanged pairs.
+- Regression: harness 147 screens, 139 answered, **72,440 values, 0 differ**, sheets 635 / 635, 0 unreachable, writes []; units 216 / 216; tsc clean; lint app + src 2 (same); offline suite run alone: 82 checks, FAIL = p66-chevron-drill + p68-dark-long-figures (website drift, left) + p28-elastic-pull (pull-string fade timing) which passes re-run alone.

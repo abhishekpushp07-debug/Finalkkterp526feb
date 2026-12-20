@@ -165,8 +165,8 @@ export default function Checking() {
       below={
         refused ? undefined : (
           <View>
-            <Segmented testPrefix="checking-view" items={VIEWS} value={view} onChange={(k) => setView(k as Which)} />
-            <LiquidTabs testPrefix="checking-type" items={chips} value={type || "all"} onChange={(k) => setType(k === "all" ? "" : k)} />
+            <Segmented heavy testPrefix="checking-view" items={VIEWS} value={view} onChange={(k) => setView(k as Which)} />
+            <LiquidTabs heavy testPrefix="checking-type" items={chips} value={type || "all"} onChange={(k) => setType(k === "all" ? "" : k)} />
           </View>
         )
       }

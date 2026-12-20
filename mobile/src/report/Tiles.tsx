@@ -1,70 +1,85 @@
 import { ChevronRight, Lock } from "@/src/icons";
 import { StyleSheet, View } from "react-native";
 
-import { show } from "@/src/format";
-import { useDrill } from "@/src/report/drill";
-import type { Open, Tile } from "@/src/report/types";
+import { cap, deIso, show } from "@/src/format";
+import { tileFacts } from "@/src/report/anatomy";
+import { Clamp } from "@/src/report/Bar"; import { TileBar } from "@/src/report/TileBar";
+import { useDrill, useListed } from "@/src/report/drill";
+import { openFacts } from "@/src/report/FactsSheet";
+import { opensHere } from "@/src/report/route";
+import { CountChips } from "@/src/report/TileChips";
+import { useRowSizes } from "@/src/report/tileFit";
+import { isZero, meanings, tileLayout } from "@/src/report/tileLook";
+import type { Open, Tile, Tone } from "@/src/report/types";
 import { font, radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
-function TileCard({ tile, tabs, testID, plain }: { tile: Tile; tabs: boolean; testID: string; plain?: boolean }) {
-  const { colors, tone } = useTheme();
-  const drill = useDrill();
+type CardProps = { tile: Tile; tabs: boolean; testID: string; plain?: boolean; size?: number; accent?: Tone; hero?: boolean };
+
+/** Phase 65 anatomy (REQ-960, 966, 967, 970): label · figure (never cut) · one secondary line; a chevron only with a website open.
+ * Phase 76: the page's hero is wider and larger; the edge and figure colour only by meaning (REQ-1182/1183); a zero is muted (REQ-1184). */
+function TileCard({ tile, tabs, testID, plain, size, accent, hero }: CardProps) {
+  const [{ colors, tone }, drill] = [useTheme(), useDrill()];
   const info = tile.role === "info";
-  const edge = tile.tone ? tone[tile.tone] : colors.borderStrong;
-  const ink = info ? colors.muted : tile.tone ? tone[tile.tone] : colors.onSurface;
-  const open = !tile.lock && tile.open ? tile.open : null;
+  const edge = accent ? tone[accent] : colors.borderStrong;
+  const neg = typeof tile.value === "number" && tile.value < 0; // REQ-1183: only a negative figure takes the negative tone; a website tone stays on the edge
+  const ink = info || isZero(tile) ? colors.muted : neg ? tone.rose : colors.onSurface;
+  const listed = useListed();
+  const open = !tile.lock && opensHere(tile.open, listed) ? tile.open : null;
+  const facts = () => openFacts(tile.label, tileFacts(tile), drill);
   const look = [
-        s.tile,
-        {
-          backgroundColor: tile.on ? colors.bubble : info ? colors.border : colors.surfaceSecondary,
-          borderColor: tile.on ? colors.bubbleRim : colors.rim,
-          boxShadow: tile.on ? `0 0 16px ${colors.bubbleGlow}` : undefined,
-        },
-        tile.role === "sum" && { borderWidth: 1.5, borderColor: edge },
-      ];
+    s.tile,
+    hero && [s.hero, { boxShadow: `0 10px 28px ${colors.shadow}` }],
+    { backgroundColor: tile.on ? colors.bubble : info ? colors.border : colors.surfaceSecondary, borderColor: tile.on ? colors.bubbleRim : colors.rim },
+    tile.on && { boxShadow: `0 0 16px ${colors.bubbleGlow}` },
+    tile.role === "sum" && { borderWidth: 1.5, borderColor: edge },
+    hero && neg && { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }, // a negative hero reads as one at a glance
+  ];
   const inside = (
     <>
-      <View style={[s.stripe, { backgroundColor: info ? colors.borderStrong : edge }]} />
+      {accent ? <View testID={`${testID}-accent-${accent}`} style={[s.stripe, { backgroundColor: edge }]} /> : null}
       <View style={s.top}>
-        <Txt v="small" muted style={[s.grow, s.label]} lines={3}>
-          {tile.label}
+        <Txt v={hero ? "label" : "small"} muted style={[s.grow, s.label]} lines={3}>
+          {cap(deIso(tile.label))}
         </Txt>
         {tile.lock ? <Lock testID={`${testID}-lock`} size={13} color={colors.muted} /> : null}
+        {open && !plain ? <ChevronRight testID={`${testID}-chevron`} size={16} color={tone.teal} /> : null}
       </View>
-      <Txt v="card" color={ink} style={s.value} fit testID={`${testID}-value`}>
-        {show(tile.value, tile.kind)}
-      </Txt>
+      {tile.value !== null && tile.value !== undefined && tile.value !== "" ? (
+        <Txt v="card" color={ink} style={[s.value, hero ? s.big : size ? { fontSize: size, lineHeight: Math.round(size * 1.27) } : size === 0 ? s.prose : null]} fit={size !== 0} testID={`${testID}-value`}>
+          {show(tile.value, tile.kind)}
+        </Txt>
+      ) : null}
+      <TileBar tile={tile} testID={`${testID}-bar`} color={accent ? tone[accent] : undefined} />
       {tile.sub ? (
-        <Txt v="caption" muted>
-          {tile.sub}
+        <Txt v="caption" muted lines={plain ? undefined : 1}>
+          {deIso(tile.sub)}
         </Txt>
       ) : null}
     </>
   );
   // Inside a block that opens as a whole, the cards are plain so the block's own tap gets through.
-  if (plain)
-    return (
-      <View testID={testID} style={look}>
-        {inside}
-      </View>
-    );
+  if (plain) return <View testID={testID} style={look}>{inside}</View>;
   return (
-    <Press testID={testID} glow={open ? radius.md : undefined} onPress={open ? () => drill(open, tabs) : undefined} style={look}>
+    <Press testID={testID} glow={radius.md} onPress={open ? () => drill(open, tabs) : facts} onLongPress={facts} style={look}>
       {inside}
     </Press>
   );
 }
 
-type TilesProps = { items: Tile[]; title?: string; testID: string; open?: Open | null; role?: Tile["role"]; note?: string };
+type TilesProps = { items: Tile[]; title?: string; testID: string; open?: Open | null; role?: Tile["role"]; note?: string; hero?: boolean };
 
 /** A tiles block; the block itself may carry `open` (e.g. Current Status FD / BG → its level), `role` for every card and a `note`. */
-export function Tiles({ items, title, testID, open, role, note }: TilesProps) {
+export function Tiles({ items, title, testID, open, role, note, hero: lead }: TilesProps) {
   const { colors } = useTheme();
   const drill = useDrill();
-  const tabs = items.some((t) => t.on !== undefined);
-  const whole = open ?? null;
+  const [tabs, whole] = [items.some((t) => t.on !== undefined), open ?? null];
+  const [{ hero, grid, chips }, accents] = [tileLayout(items, !!lead), meanings(items)];
+  const { sizes, wide, onLayout } = useRowSizes(grid.map((i) => items[i])); // Phase 70: one figure size per tile row
+  const card = (i: number, big?: boolean, size?: number) => (
+    <TileCard tile={role && !items[i].role ? { ...items[i], role } : items[i]} tabs={tabs} testID={`${testID}-tile-${i}`} plain={!!whole} size={size} accent={accents[i]} hero={big} />
+  );
   const body = (
     <>
       {title || whole ? (
@@ -75,18 +90,16 @@ export function Tiles({ items, title, testID, open, role, note }: TilesProps) {
           {whole ? <ChevronRight size={16} color={colors.muted} /> : null}
         </View>
       ) : null}
-      <View style={s.grid}>
-        {items.map((t, i) => (
-          <View key={`${t.key ?? t.label}-${i}`} style={items.length % 2 === 1 && i === items.length - 1 ? s.full : s.half}>
-            <TileCard tile={role && !t.role ? { ...t, role } : t} tabs={tabs} testID={`${testID}-tile-${i}`} plain={!!whole} />
+      {hero >= 0 ? card(hero, true) : null}
+      <View style={s.grid} onLayout={onLayout}>
+        {grid.map((i, k) => (
+          <View key={`${items[i].key ?? items[i].label}-${i}`} style={wide.has(k) ? s.full : s.half}>
+            {card(i, false, sizes[k])}
           </View>
         ))}
       </View>
-      {note ? (
-        <Txt v="caption" muted testID={`${testID}-note`}>
-          {note}
-        </Txt>
-      ) : null}
+      <CountChips items={items} at={chips} accents={accents} testID={testID} tabs={tabs} plain={!!whole} />
+      {note ? <Clamp v="caption" text={note} testID={`${testID}-note`} /> : null}
     </>
   );
   return (
@@ -103,16 +116,17 @@ export function Tiles({ items, title, testID, open, role, note }: TilesProps) {
 }
 
 const s = StyleSheet.create({
-  wrap: { gap: space.sm },
+  wrap: { gap: space.md },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.md },
   half: { width: "48.6%" },
   full: { width: "100%" },
-  tile: { minHeight: 84, padding: 14, paddingLeft: 14 + 8, borderRadius: radius.md, borderWidth: 1, gap: 4, overflow: "hidden" },
-  // Softer tone stripe: 3 dp, 60 % opacity, inset from the edge.
-  stripe: { position: "absolute", left: 7, top: 16, bottom: 16, width: 3, borderRadius: 2, opacity: 0.6 },
-  label: { fontFamily: font("Medium") },
+  tile: { flexGrow: 1, justifyContent: "space-between", paddingVertical: space.md, paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: 1, gap: space.xs, overflow: "hidden" }, // Phase 76 REQ-1188: height = content; figures level in a row
+  hero: { paddingVertical: space.xl, gap: space.sm, borderRadius: radius.lg },
+  big: { fontSize: 38, lineHeight: 46, letterSpacing: -0.8 },
+  stripe: { position: "absolute", left: 0, top: space.lg, bottom: space.lg, width: 3, borderTopRightRadius: 2, borderBottomRightRadius: 2 },
+  label: { fontFamily: font("Medium") }, grow: { flex: 1 },
   top: { flexDirection: "row", alignItems: "flex-start", gap: space.xs },
-  grow: { flex: 1 },
-  value: { fontSize: 18, lineHeight: 24, fontFamily: font("Bold"), fontVariant: ["tabular-nums"], letterSpacing: -0.2 },
+  prose: { fontSize: 15, lineHeight: 20, fontFamily: font("SemiBold"), letterSpacing: 0 }, // Phase 71: a sentence value wraps, never shrinks
+  value: { fontSize: 22, lineHeight: 28, fontFamily: font("Bold"), fontVariant: ["tabular-nums"], letterSpacing: -0.2 },
 });

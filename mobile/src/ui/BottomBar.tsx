@@ -1,14 +1,14 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { usePathname, useRouter } from "expo-router";
 import { Banknote, House, ListChecks, type LucideIcon, ReceiptText } from "@/src/icons";
-import { type ReactNode, useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { indian } from "@/src/format";
-import { font, motion, space, useTheme } from "@/src/theme";
+import { font, space, useTheme } from "@/src/theme";
 import { type Frame, SlidingBubble } from "@/src/ui/Bubble";
+import { Mag } from "@/src/ui/glass/Mag";
 import { tintOf } from "@/src/ui/glass/Silk";
 import { GlassBar, type Target } from "@/src/ui/Glass";
 import { PlusBubble } from "@/src/ui/PlusBubble";
@@ -28,17 +28,6 @@ const RIGHT: Tab[] = [
 export const BAR_HEIGHT = 64;
 
 type Props = { badge: number; open: boolean; onPlus: () => void; target: Target };
-
-/** Lens Tabs: the selected icon magnifies (1.15×) as the lens arrives; reduce-motion = it jumps. */
-function Magnify({ on, children }: { on: boolean; children: ReactNode }) {
-  const still = useReducedMotion();
-  const k = useSharedValue(on ? 1.15 : 1);
-  useEffect(() => {
-    k.set(still ? (on ? 1.15 : 1) : withSpring(on ? 1.15 : 1, motion.spring));
-  }, [on, still, k]);
-  const look = useAnimatedStyle(() => ({ transform: [{ scale: k.value }] }));
-  return <Animated.View style={look}>{children}</Animated.View>;
-}
 
 export function BottomBar({ badge, open, onPlus, target }: Props) {
   const { colors } = useTheme();
@@ -68,9 +57,9 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
         style={s.tab}
       >
         <View>
-          <Magnify on={on}>
+          <Mag on={on} k={1.15}>
             <Icon size={24} color={colors.onSurface} opacity={on ? 1 : 0.6} />
-          </Magnify>
+          </Mag>
           {key === "checking" && badge > 0 ? (
             <View testID="tab-checking-badge" style={[s.badge, { backgroundColor: colors.badge, borderColor: colors.surface }]}>
               <Txt v="micro" color={colors.onBadge} style={s.badgeText}>

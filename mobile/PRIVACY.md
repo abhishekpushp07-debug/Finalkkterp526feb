@@ -1,3 +1,5 @@
+> **Superseded (F-73b, 19 Dec 2026):** the live policy is https://sitepe.app/privacy (account deletion: https://sitepe.app/delete-account). This draft is kept for reference only.
+
 # Privacy policy (draft — the owner hosts it and puts its link in Play Console)
 
 _Draft for the धर्म and ContractPe apps. Replace [Owner / company name], [email] and [date] before hosting._

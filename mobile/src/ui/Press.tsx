@@ -8,6 +8,7 @@ const Pressing = Animated.createAnimatedComponent(Pressable);
 
 type Props = {
   onPress?: () => void;
+  onLongPress?: () => void; // Phase 65: every report card's facts sheet, also on cards that drill
   style?: StyleProp<ViewStyle>;
   testID?: string;
   label?: string;
@@ -21,13 +22,13 @@ type Props = {
   squish?: boolean;
   /** Announced state: a chip that is on (selected) or a button that does nothing right now (disabled). */
   state?: { selected?: boolean; disabled?: boolean };
-  /** D-70: a light sheen while pressed. On by default for glowing cards; `flat` = none (table rows); `sheen` adds it to a plain line. */
+  /** D-70: press sheen; on for glowing cards, `flat` = none (rows), `sheen` adds it to a plain line. */
   flat?: boolean;
   sheen?: number;
   children: ReactNode;
 };
 
-export function Press({ onPress, style, testID, label, slop, glow, onPressIn, onPressOut, squish, state, flat, sheen, children }: Props) {
+export function Press({ onPress, onLongPress, style, testID, label, slop, glow, onPressIn, onPressOut, squish, state, flat, sheen, children }: Props) {
   const { colors, scheme } = useTheme();
   const still = useReducedMotion();
   const shine = flat || LITE ? undefined : (sheen ?? glow);
@@ -47,11 +48,10 @@ export function Press({ onPress, style, testID, label, slop, glow, onPressIn, on
       accessibilityState={state}
       aria-pressed={state?.selected}
       aria-disabled={state?.disabled}
-      // F-55-1: react-native-web's Pressable writes aria-disabled only from `disabled`, so a shut Flag / Reject
-      // (offline, sending) was announced as an active button on web. The callers already pass no onPress when shut.
-      disabled={state?.disabled}
+      disabled={state?.disabled} // F-55-1: RN-web writes aria-disabled only from `disabled`; callers pass no onPress when shut
       hitSlop={slop}
       onPress={onPress}
+      onLongPress={onLongPress}
       onPressIn={() => {
         to(motion.press);
         onPressIn?.();

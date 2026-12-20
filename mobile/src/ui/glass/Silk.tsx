@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { type ThemeColors, useTheme } from "@/src/theme";
 
-/** M-5 silk ground: each main tab has its own silk; every other screen pearl (Light) / champagne (Dark). */
+/** M-5 silk ground: each main tab has its own silk; every other screen sky silk (Light, Phase 79 REQ-1248) / aurora (Dark). */
 export type Place = "home" | "bill" | "payment" | "checking" | "other";
 
 const LIGHT: Record<Place, number> = {
@@ -12,10 +12,11 @@ const LIGHT: Record<Place, number> = {
   bill: require("@/assets/silk/silk_bill_sky.webp"),
   payment: require("@/assets/silk/silk_payment_mint.webp"),
   checking: require("@/assets/silk/silk_checking_lavender.webp"),
-  other: require("@/assets/silk/silk_pearl_neutral.webp"),
+  other: require("@/assets/silk/silk_bill_sky.webp"),
 };
 
 const TABS = ["home", "bill", "payment", "checking"] as const;
+const AURORA = require("@/assets/silk/aurora_dark.webp"); // Phase 79 REQ-1248: Dark's aurora depth, one still image under the veil
 
 export function placeOf(path: string): Place {
   const first = path.split("/").filter(Boolean)[0] ?? "home";
@@ -44,8 +45,7 @@ export function Silk() {
   const { image, faint } = useSilk();
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}>
-      <Image source={image} contentFit="cover" style={[StyleSheet.absoluteFill, { opacity: faint }]} transition={250} />
-      {/* Light: the veil keeps text at 4.5:1. Flux Dark: a near-black veil keeps the faint tint close to #05060A. */}
+      <Image source={faint === 1 ? image : AURORA} contentFit="cover" style={[StyleSheet.absoluteFill, { opacity: faint === 1 ? 1 : 0.6 }]} transition={250} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: faint === 1 ? colors.silkVeil : "rgba(5,6,10,0.35)" }]} />
     </View>
   );

@@ -89,6 +89,9 @@ Roadmap after the owner Accepts Guide Phase 0 + 1 (each phase ≤ 25 pockets, wr
 67. Phase 67 — APK / AAB: release build via Emergent publish (needs the publish error fixed by Emergent support), phone test → F-31
 All website asks found during 63–67 go into ONE list `WEBSITE-FINAL.md`, sent once at the end (owner: no back-and-forth).
 
+### Reports perfection programme (owner 18 Dec 2026: cards cluttered/ugly, cards not tappable; 12 phases × 25 pockets; "+" stays with "Entry coming soon")
+64 Audit every report + "Entry coming soon" → `phase64/` · 65 Card anatomy + redesign · 66 Every card tappable (website open → drill; else facts sheet) · 67 Tables & lists · 68 Charts/bars/progress · 69 Report page structure · 70 Finance reports · 71 Bills/Payments/Parties · 72 Sites/Projects/Stock · 73 Labour/Salary/Wallet/Kharch/P2/Govt · 74 Logic & results audit (totals, cross-report, website page match; mismatches → WEBSITE-FINAL) · 75 Dark, a11y, speed, independent full regression, sign-off. APK (old 67) follows when owner is ready.
+
 ## UI/UX Rules
 - Beauty first, website numbers always. Owner inspiration: Apple "Liquid Glass" kit (pastel mesh, frosted cards, liquid toggles / segmented control where the selection is a glossy lens-bubble that slides with a spring, glowing multi-select chips, wheel date picker, rounded pill buttons).
 - Palette Light (default): mesh of very light teal (~#E6FAF6) and very light sky blue (~#E7F3FE) on near-white (#F8FCFF); ink navy (~#0F2733); accent teal (~#3BB8AC) and sky (~#5AB4F0) used sparingly. Selection bubble = white glass with teal→sky inner sheen + a very faint red hint (rose rim / glow ~8–12 % opacity). Dark = deep navy with smoky glass, same accents slightly brighter. Exact tokens decided by the builder, documented in the app.
@@ -126,3 +129,7 @@ Status (16 Dec 2026, clean pause): Phases 12–23 (reports 240 + 25 new/6 views;
 Status (17 Dec 2026): Phase 56 (guides 5.3/5.4: account close, sign-out, company name, jobs, files, late tag, above columns) DONE (offline 9/9 iteration_14 + live builder) · Phase 24 app ↔ website sync DONE (7 + 11 checks, iterations 15–16, 0 fails) · Phase 25 final verification DONE live: 75 reports + 19 levels + 34 views, 616,858 values, 0 differ; Checking 38/38; Check everything 3×109; files 20/20; fixes F-25-1..3; SIGN-OFF.md written. Waiting on owner: SIGN-OFF review, phone test (PHONE-TEST.md), Accept for entry forms.
 
 Status (17–18 Dec 2026 night): Phase 57 (app pipeline for next 30 reports, website 5.5.0) DONE — live 216,143 values 0 differ; independent 7/7 (iteration_17) · Phase 58 elegance DONE (look/v5) · Phase 59 motion DONE (look/v6) · Phase 60 finishing DONE (keypad digits contrast fixed, theme crossfade removed for readability, morph defer with unchanged request timing) · independent offline regression iteration_18 pass (nav-safety check fixed later). Live regression of 58–60 pending website wake.
+
+Status 19 Dec 2026: phases 64–75 BUILT (offline + partial live). Independent tester: 64–68 offline 7 pass; 69–75 live run blocked (website asleep) — pending. WEBSITE-FINAL ready (paste: WEBSITE-FINAL-PASTE.md; full via expo preview /website-final.md).
+
+Phase 76 (visual hierarchy, offline) + Phase 77 (tabs/filters/results LIVE) added 19 Dec; 77 runs first while website awake.

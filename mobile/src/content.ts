@@ -101,7 +101,10 @@ export function specIndex(catalog: Catalog): Map<string, Report> {
 
 export function storyReports(story: Story, catalog: Catalog, index: Map<string, Report>): Report[] {
   const fromGroups = catalog.groups.filter((g) => story.groups.includes(g.key)).flatMap((g) => g.reports.filter((r) => r.available && !r.level_of));
-  const all = [...story.ids.flatMap((id) => index.get(id) ?? []), ...fromGroups];
+  const spec = specIndex(catalog);
+  const has = (id?: string | null) => !!id && (index.has(id) && story.ids.includes(id) || fromGroups.some((r) => r.id === id));
+  // Phase 77: a story id that is now a दिखाओ view is its own card only when its report is not in this story (else that report's chooser has it)
+  const all = [...story.ids.flatMap((id) => index.get(id) ?? (has(spec.get(id)?.form_of) ? [] : (spec.get(id) ?? []))), ...fromGroups];
   return all.filter((r, i) => all.findIndex((x) => x.id === r.id) === i);
 }
 

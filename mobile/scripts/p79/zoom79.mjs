@@ -1,0 +1,11 @@
+import { open } from "/app/mobile/scripts/a11y/rig.mjs";
+const dark = process.argv.includes("--dark");
+const { browser, page } = await open({ dark });
+const go = async (p) => { await page.evaluate((p) => { history.pushState({}, "", p); dispatchEvent(new PopStateEvent("popstate")); }, p); await page.waitForTimeout(3500); };
+await go("/home");
+const pill = page.locator('[data-testid="naye-important-pill"]:visible').first();
+await pill.evaluate((e) => e.scrollIntoView({ block: "center" }));
+await page.waitForTimeout(800);
+console.log(await pill.evaluate((e) => e.outerHTML.slice(0, 1500)));
+await pill.screenshot({ path: "/tmp/pill.png", scale: "device" });
+await browser.close();

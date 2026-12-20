@@ -160,7 +160,17 @@ Expected rating: **Everyone / 3+**.
 
 ## Privacy policy
 
-Draft text for the owner to host (Play needs a public URL): `PRIVACY.md`.
+Privacy Policy URL (Play Console): **https://sitepe.app/privacy**. Account deletion URL: **https://sitepe.app/delete-account**.
+Both open in the phone's browser from Profile › Settings ("Privacy Policy", "Account delete karein"); both brands (धर्म,
+ContractPe) use the same pages (`LEGAL` in `src/brand.ts`). `PRIVACY.md` is **superseded** (kept as the old draft only).
+
+### Data safety — device data (F-73b)
+
+The app reads **no contacts, SMS, call log or location**. Checked in `app.json` / `app.config.js`:
+`android.permissions` is `[]`; `android.blockedPermissions` removes CAMERA, RECORD_AUDIO, ACCESS_FINE_LOCATION,
+ACCESS_COARSE_LOCATION, READ_CONTACTS, SYSTEM_ALERT_WINDOW, VIBRATE, READ/WRITE_EXTERNAL_STORAGE; `ios.infoPlist` has no
+usage strings; `app.config.js` adds no permission; no location / contacts / SMS / call-log / camera module is installed
+(only `expo-file-system` + `expo-sharing` for a book file the person shares). **No permission contradicts this.**
 
 ## How the screenshots are made (test-side only, offline)
 

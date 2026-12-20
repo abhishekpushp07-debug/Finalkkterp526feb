@@ -116,23 +116,10 @@ def cell(row, c):
 
 
 def row_strings(table, row):
-    main, amount, rest = split(table["columns"])
-    under = {c["above"] for c in table["columns"] if c.get("above")}  # D-45: drawn under their `above` column, no label
-    out = [cell(row, main)] + ([cell(row, amount)] if amount else [])
-    for c in rest:
-        if c["key"] in under or c["key"] not in row or row[c["key"]] == "":
-            continue
-        tgt = next((x for x in table["columns"] if x["key"] == c.get("above")), None)
-        if not tgt:
-            out.append(f"{c['label']}: {cell(row, c)}")
-            continue
-        # mirrors src/report/above.ts stacked(): only one written → that one on top; both the same → once
-        own = cell(row, c) if row.get(c["key"]) not in (None, "") else ""
-        below = cell(row, tgt) if row.get(tgt["key"]) not in (None, "") else ""
-        out.append(f"{c['label']}: {own or below or cell(row, c)}")
-        if own and below and below.strip().lower() != own.strip().lower():
-            out.append(below)
-    return out
+    """Phase 65: what the row card draws (title · hero · one second line); every other field is in its facts sheet (check65)."""
+    from anatomy65 import row_card
+    rc = row_card(row, table["columns"])
+    return [x for x in (rc["title"], rc["hero"], rc["second"]) if x]
 
 
 def expect(blocks, prefix):
@@ -166,8 +153,10 @@ def expect(blocks, prefix):
             locks = []
             for j, it in enumerate(b["items"]):
                 v = show(it.get("value"), it.get("kind"))
-                s += [it["label"], v] + ([it["sub"]] if it.get("sub") else [])
-                ex[f"{tid}-tile-{j}-value"] = v
+                has = it.get("value") not in (None, "")  # Phase 65 REQ-970: no figure → no hero slot
+                s += [it["label"]] + ([v] if has else []) + ([it["sub"]] if it.get("sub") else [])
+                if has:
+                    ex[f"{tid}-tile-{j}-value"] = v
                 if it.get("lock"):
                     locks.append(f"{tid}-tile-{j}-lock")
             fl["locks"] = locks

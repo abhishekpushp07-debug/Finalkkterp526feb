@@ -1,0 +1,124 @@
+{
+ "iteration": 25,
+ "passed": 14,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "severity": "low",
+   "item": "note_phone_sessions",
+   "detail": "The phone sessions the checks opened lived in throwaway browser contexts that closed after each run. Their tokens were never saved, so POST /api/owner-app/v1/sign-out could not be called for them. Pins and links are confirmed empty. Leftover sessions end when they expire."
+  },
+  {
+   "severity": "low",
+   "item": "note_test_harness",
+   "detail": "Changing the URL with history.pushState from one report to another (/report/A → /report/B) did not load the second report in the test harness. Each check therefore opens one report after sign-in. This was not checked through real UI navigation, so it is not counted as an app bug."
+  },
+  {
+   "severity": "info",
+   "item": "note",
+   "detail": "The site chip label from the website is 'Sites: S1 Site' (plural). On Payments Register, tapping a row opens the entry view (the row has an open target) instead of a facts sheet."
+  }
+ ],
+ "retest_needed": false,
+ "checks": [
+  {
+   "criterion": "Phase 64–68 live regression",
+   "name": "p64-plus-entry-soon",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "PLUS masters=17 creates=0"
+  },
+  {
+   "criterion": "Phase 64–68 live regression",
+   "name": "p65-calm-cards",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "staff-advance + site-performance cards: lines=3, 1 hero amount, ≤1 line below"
+  },
+  {
+   "criterion": "Phase 64–68 live regression",
+   "name": "p65-facts-sheet",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Staff Salary&Advance row → facts sheet 18 fields equal API values; Technical hides ids; scroll kept"
+  },
+  {
+   "criterion": "Phase 64–68 live regression",
+   "name": "p66-chevron-drill",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Total Party Dues rows=13 chevrons=12, drill asks /reports/total-party-dues.type?type=supplier"
+  },
+  {
+   "criterion": "Phase 64–68 live regression",
+   "name": "p67-tables-sticky-grid",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "100 of 481 lines, sticky head kept, grid 19 cols"
+  },
+  {
+   "criterion": "Phase 64–68 live regression",
+   "name": "p68-notes-pct-bars",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "about/note expand, pct -3885.3 %, bars present"
+  },
+  {
+   "criterion": "Group reports live (70–73)",
+   "name": "p72-payments-register-api-parity",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "register.payments: first 10 cards contain API ref + amount (e.g. REV01512/2026-27 -₹500.00, PAY01519 ₹1,00,000.00), no ellipsis cut; tap row → entry view shows ref/date/site/party/kind/amount. Party Dues/Site Perf/Staff Adv covered by p65/p66 rows above; Category Kharch by p62-live-category-kharch-picker-wa2606"
+  },
+  {
+   "criterion": "Category Kharch categories (5.6 §7)",
+   "name": "p62-live-category-kharch-picker-wa2606",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "WA2606 picker items=[Diesel,Food,Labour Work WK,Petty]; Diesel+Petty picked → API rows Diesel=23 Petty=6 total=29; UI 2 rows ₹23.00/₹6.00, total ₹29.00"
+  },
+  {
+   "criterion": "JRN-1040 filter chips",
+   "name": "p69-filter-chips-site",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "?p={site:A} → chips 'Period: Financial Year | Sites: S1 Site'; tap opens filter panel; × re-reads /reports/full.projects.site-performance without site; chip gone"
+  },
+  {
+   "criterion": "JRN-1041 Hisse + JRN-1044 compact header",
+   "name": "p69-hisse-compact-header",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Company Insights HISSE chips [Financials·31, Status·20, Ad-Hoc·14, Cumulative·2]; tap Cumulative scrolls 0→3915 and section in view. Screenshots: scrolled down = compact bar title only (period line hidden), scroll up = full header with period line"
+  },
+  {
+   "criterion": "Settings legal links",
+   "name": "p73-settings-legal-links",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Settings shows 'Privacy Policy' and 'Account delete karein'; taps open https://sitepe.app/privacy and https://sitepe.app/delete-account"
+  },
+  {
+   "criterion": "JRN-1142 malformed link + JRN-1143 load-more place",
+   "name": "p74-bad-link-default",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "/report/full.projects.site-performance?p={bad → toast 'Link me galti thi, default filter lagaye', report renders, request sent with no params"
+  },
+  {
+   "criterion": "JRN-1142 malformed link + JRN-1143 load-more place",
+   "name": "p74-loadmore-keeps-place",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Staff Ledger Summary Show more → GET ?table=staff&offset=100; anchor row-b-3-r99-below top 281 → 281 (0 px)"
+  },
+  {
+   "criterion": "Cleanup",
+   "name": "p62-live-cleanup-pins-links",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "ST7301 /pins reports=[]; /api/owner-app-links phones=[] for ST7301, WA2606, TE3200"
+  }
+ ]
+}

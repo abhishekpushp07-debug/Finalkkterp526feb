@@ -18,10 +18,12 @@ export type Tile = {
   role?: "info" | "sum";
   lock?: boolean;
   on?: boolean;
+  /** Phase 76 REQ-1180: the website's hero hint for a tile (else the first money tile is the hero). */
+  hero?: boolean;
 };
 
 /** 5.3 §3 `above`: this column draws the named column under its own value (D-45). */
-export type Column = { key: string; label: string; kind: Kind; above?: string | null };
+export type Column = { key: string; label: string; kind: Kind; above?: string | null; hero?: boolean };
 export type Row = Record<string, unknown> & { _open?: RowOpen | null };
 export type Page = {
   offset?: number;
@@ -37,7 +39,7 @@ export type Block =
   | { type: "heading"; text: string }
   | { type: "headline"; label: string; value: Value; kind: Kind; sub?: string }
   | { type: "tiles"; title?: string; items: Tile[]; open?: Open | null; role?: Tile["role"]; note?: string }
-  | { type: "table"; title?: string; name?: string; columns: Column[]; rows: Row[]; total?: Row | null; note?: string; page?: Page }
+  | { type: "table"; title?: string; name?: string; columns: Column[]; rows: Row[]; total?: Row | null; note?: string; page?: Page; open?: Open | null }
   | { type: "facts"; title?: string; items: [string, string][] }
   | { type: "bullets"; items: string[] }
   | { type: "note"; text: string }
@@ -66,7 +68,7 @@ export type ReportAnswer = {
   report: { id: string; name: string; group: string; level_of: string | null };
   applied: {
     filters: { key: string; label: string; text: string }[];
-    period: { kind: string; text: string } | null;
+    period: { kind: string; text: string; from?: string | null; to?: string | null } | null;
     choices: Record<string, { id: string; name: string }[]>;
   };
   levels: string[];

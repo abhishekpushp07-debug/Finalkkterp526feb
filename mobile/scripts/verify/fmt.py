@@ -37,6 +37,19 @@ def js_round(v: float) -> float:
     return float(Decimal(v).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
+ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?(?![\d-])")
+
+
+def de_iso(text):
+    """src/format.ts deIso (Phase 76): an ISO date inside website text shown as a date, words unchanged."""
+    return ISO.sub(lambda m: f"{m[3]} {MONTHS[int(m[2]) - 1]} {m[1]}" + (f", {m[4]}:{m[5]}" if m[4] else ""), text)
+
+
+def cap(label):
+    """src/format.ts cap (Phase 76): a capital first letter, words unchanged."""
+    return label[:1].upper() + label[1:] if label else label
+
+
 def show(value, kind) -> str:
     if value is None:
         return "—"
@@ -70,7 +83,7 @@ def show(value, kind) -> str:
             return f"{fixed(value, 1)} %"
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    return str(value)
+    return de_iso(value) if isinstance(value, str) else str(value)
 
 
 def num(v) -> str:

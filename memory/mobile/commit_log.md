@@ -251,3 +251,116 @@
 - **Commit**: a1f31b92b0caf3becfca379e45297f8f5345367d
 - **Date**: 2026-12-18T16:33:35Z
 - **Files modified**: src/door.ts, src/pins.ts, tests/unit/{door,p62}.test.ts, scripts/verify/{live623,core}.py, scripts/states/states.mjs, PROGRESS.md; checks: p8-smoke-checking-filter-404, p23-report-check-errors-unknown-block
+
+## Iteration Phase 64 — report audit + "Entry coming soon" (zero writes)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79
+- **Date**: 2026-12-18T21:25:34Z
+- **Changes**: "+" sheet entry rows → one muted "Entry — coming soon" row; /create/* shows "Entry coming soon", no /create call; Phase 63 form kept as src/create/FormScreen.tsx (unreachable); rising sheet capped to 80 % (scrolls); live read-only cards audit (172 screens, light+dark) → CARDS-AUDIT.md; WEBSITE-FINAL.md "needs open target"; 3 before/after anatomy mocks (test-side)
+- **Files modified**: src/PlusSheet.tsx, src/ui/Sheet.tsx, src/create/Soon.tsx (new), app/(shell)/create/[type].tsx, src/create/FormScreen.tsx (moved), CARDS-AUDIT.md, PROGRESS.md, scripts/verify/{audit64.py,audit64.js,check64.py}, scripts/p64/*, scripts/offline-checks/run.mjs
+- **Web files referenced**: none (website answers only)
+
+## Iteration Phase 65 — card anatomy app-wide + facts sheet (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79
+- **Date**: 2026-12-18T23:04:49Z
+- **Changes**: shared renderer anatomy (tiles + rows), facts sheet for every field (tap without open / long press), chevron only with open, 5 accents, hero never cut (fit floor 0.45), RowCard memo; clutter median 14.22 → 8.00, worst 10.8; check65 0 differ / 0 unreachable; fps65 4× 51.4
+- **Files modified**: src/report/{anatomy.ts,FactsSheet.tsx (new),Tiles.tsx,Rows.tsx,ReportBody.tsx}, src/ui/{Press.tsx,Txt.tsx}, tests/unit/p65.test.ts, scripts/verify/{anatomy65.py,check65.py,check65b.py,harness.py,audit64.py}, scripts/look/fps65.mjs, scripts/p65/report65.py, CARDS-AUDIT.md, PROGRESS.md
+- **Web files referenced**: none (website answers only)
+
+## Iteration Phase 66 — every open kind, facts-sheet links/Technical/copy, open count (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79
+- **Date**: 2026-12-19T00:09:55Z
+- **Changes**: route.ts resolver (report/ledger, entry, checking, master, unknown → "Yeh rasta abhi phone par nahi hai"); chevron/drill only when the open leads here; facts sheet link line, Technical section, long-press copy; "N cards open aage"; glow on every row; harness: 100 drills traced/back 100/100, 0 invented; WEBSITE-FINAL needs-open regenerated with catalogue suggestions + P66-1..3
+- **Files modified**: src/report/{route.ts,OpenCount.tsx (new),drill.ts,anatomy.ts,FactsSheet.tsx,Tiles.tsx,Rows.tsx,ReportBody.tsx,ReportScreen.tsx}, tests/unit/p66.test.ts, scripts/verify/{check66.py,check66b.py,tap66.py,anatomy65.py,check65.py,check65b.py}, scripts/p66/needs_open.py, reports-check/audit64/needs-open.json, PROGRESS.md
+- **Web files referenced**: none
+
+## Iteration Phase 67 — tables & long lists: panel lines, sticky column head + pinned date, Table view (frozen first column), N of M lines, quiet totals, empty state (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (phases 64–67 still uncommitted on top of it)
+- **Date**: 2026-12-19T01:43:00Z
+- **Changes**: see iteration_phase67.md; check67 14/14, 0 differ (72,181 card values + 20,910 grid cells), 0 misaligned over 21 registers, Audit Trail 2,000 lines 60 fps at 4× (web export), heap 25.9 MB after 5,000 lines; ReportScreen Phase 66 line restored by hand after an accidental git checkout
+- **Files modified**: src/report/{Rows.tsx,ReportBody.tsx} + new src/report/{grid.ts,segment.ts,Grid.tsx,TableParts.tsx,Sticky.tsx,pin.ts,keepToggle.ts,rowTap.ts,ReportParts.tsx}, tests/unit/p67.test.ts, scripts/verify/check67.py, scripts/p67/*, PROGRESS.md, memory/product/WEBSITE-FINAL.md (P67-1…5)
+- **Web files referenced**: none (website answers only)
+
+## Iteration Phase 68 — ⓘ report explanation row, aur padho notes, facts list + sab dekho, quiet headings, website-% bars, row _note in facts sheet (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (phases 64–68 uncommitted on top; no git checkout/reset used)
+- **Date**: 2026-12-19
+- **Changes**: see iteration_phase68.md; fold median 17 px (146/147 ≤ 60), clutter median 8.00, 0 differ, 0 lost text, 0 wrong bars
+- **Files modified**: src/report/{Tiles,Rows,Simple,ReportBody,ReportParts,TableParts,Grid,anatomy,OpenCount}.tsx/ts + new src/report/{Clamp,Bar,Explain,FactList}.tsx, {pct,lead}.ts; tests/unit/p68.test.ts; scripts/verify/{fold68,check68,anatomy65}.py; scripts/p68/*; PROGRESS.md; WEBSITE-FINAL.md (P68-1…5)
+- **Web files referenced**: none
+
+## Iteration Phase 69 — report page structure: one-line chips with ×, Hisse jump row, shaped skeleton, Dobara kholiye, Abhi ka (website time only), compact header (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (phases 64–69 uncommitted on top; no git checkout/reset used)
+- **Date**: 2026-12-19
+- **Changes**: see iteration_phase69.md; order 0 deviations, overlap 0 at 360×740, 0 differ, first paint median 73 ms, offline suite 83/0
+- **Files modified**: src/report/{ReportBody,ReportScreen,ReportParts,Sticky,keepToggle}.ts(x), src/ui/{Frame,Problem}.tsx + new src/report/{Chips,Hisse,Skeleton,AsOf}.tsx, {clear,shape}.ts, src/ui/headShrink.ts; tests/unit/p69.test.ts; scripts/verify/{order69,check69}.py; scripts/p69/paint69.mjs; scripts/p68/shot68.mjs (W/H/OUTDIR); PROGRESS.md; WEBSITE-FINAL.md (P69-1…4)
+- **Web files referenced**: none
+
+## Iteration Phase 70 — Finance reports one by one: groups, review, sense checks (test-side), shared presentation fixes (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (phases 64–70 uncommitted on top; no git checkout/reset used)
+- **Date**: 2026-12-19
+- **Changes**: see iteration_phase70.md; groups 30/38/31/48 = 147; Finance reviewed 30/30, 35 weak card heroes → PRIORITY hints; sense checks 102 pass / 11 fail (NC-1…6) / 5 skip; 0 differ; order 0/0; offline 83/0; units 201
+- **Files modified**: src/report/{Tiles,OpenCount,FactList,FilesPill}.tsx, src/ui/{Frame,Txt}.tsx + new src/report/tileFit.ts, src/ui/HeadTitle.tsx; tests/unit/p70.test.ts; scripts/p70/*; REPORT-GROUPS.md; REPORTS-REVIEW.md; PROGRESS.md; WEBSITE-FINAL.md (needs hero hint › PRIORITY Finance; numbers to check NC-1…6)
+- **Web files referenced**: none (website answers only)
+
+## Iteration Phase 71 — Bills / Payments / Parties: review 38/38, sense checks (test-side), sentence tiles full width (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (phases 64–71 uncommitted on top; no git checkout/reset used)
+- **Date**: 2026-12-19
+- **Changes**: see iteration_phase71.md; 46 weak heroes → PRIORITY; sense 148 pass / 10 fail (NC-7…10) / 13 skip / 6 info; 0 differ; order 0/0; units 205
+- **Files modified**: src/report/{tileFit.ts,Tiles.tsx}, src/ui/HeadTitle.tsx; tests/unit/{p70,p71}.test.ts; scripts/p71/*; scripts/p70/shot70.mjs; REPORTS-REVIEW.md; PROGRESS.md; WEBSITE-FINAL.md
+- **Web files referenced**: none
+
+## Iteration Phase 72 — Sites / Projects / Stock: review 31/31, sense checks (test-side), long table names on their own line (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (phases 64–72 uncommitted on top; no git checkout/reset used)
+- **Date**: 2026-12-19
+- **Changes**: see iteration_phase72.md; 22 weak heroes → PRIORITY; sense 133 pass / 8 fail (NC-11…14, likely by design) / 4 skip / 2 info
+- **Files modified**: src/report/TableParts.tsx; scripts/p72/*; REPORTS-REVIEW.md; PROGRESS.md; WEBSITE-FINAL.md
+- **Web files referenced**: none
+
+## Iteration Phase 73 — Labour / Salary / Wallet / Kharch / P2 / Govt: review 48/48, sense checks (test-side) (offline)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (phases 64–73 uncommitted on top; no git checkout/reset used)
+- **Date**: 2026-12-19
+- **Changes**: see iteration_phase73.md; 36 weak heroes → PRIORITY; sense 156 pass / 24 fail (NC-15…22) / 11 skip / 4 info; no app code change
+- **Files modified**: scripts/p73/*; REPORTS-REVIEW.md; PROGRESS.md; WEBSITE-FINAL.md
+- **Web files referenced**: none
+- **Phase 73 live addendum**: snapshot refreshed (guide 5.6.0, 19 Dec); remanifest.py + atomic manifest save in record.py; NC-1…22 hold live, NC-23 new; 2 checking-status answers kept at 17 Dec for tester check p68-dark-long-figures; phones []/pins [] verified.
+- **Phase 73 live fix**: commit 5fc66bed · remanifest newest-wins (catalog path clash) · daily-kharch 17 Dec answer kept for check67 · offline 83/0, check65 0 differ.
+
+## F-73b — legal links + 5.6 §6–7 live
+- **Commit**: 5fc66bed
+- **Date**: 2026-12-19
+- **Changes**: Settings Privacy Policy / Account delete links (LEGAL in src/brand.ts, src/home/LegalLinks.tsx); door.ts shows a website 502 BREAK line without an app re-ask; STORE/HANDOVER/PRIVACY docs.
+- **Files modified**: src/brand.ts, src/home/LegalLinks.tsx, app/(shell)/profile.tsx, src/door.ts, tests/unit/door.test.ts, STORE.md, HANDOVER.md, PRIVACY.md, PROGRESS.md
+
+## Phase 74 — website list wrap-up, cross-report, link + load-more fixes
+- **Commit**: 5fc66bed
+- **Date**: 2026-12-19
+- **Changes**: WEBSITE-FINAL rewrite (generator + lint), CROSS-REPORT.md, linkParams (malformed p), footShown (no jump on load-more), jump74 measure.
+- **Files modified**: src/report/linkParams.ts, app/(shell)/report/[id].tsx, src/report/ReportBody.tsx, tests/unit/linkParams.test.ts, scripts/p74/*, CROSS-REPORT.md, PROGRESS.md
+
+## Phase 75 — a11y, speed, regression, sign-off
+- **Commit**: 5fc66bed
+- **Date**: 2026-12-19
+- **Changes**: 44 px targets (Chips/Explain/TableParts/Sticky), scrim role, reduce-motion header, web fit re-measure, keepPlace rework; SIGN-OFF-REPORTS.md; scripts/p75/*, contrast.mjs --reports.
+
+## F-75b — website-final served on preview (dev only)
+- **Commit**: 5fc66bed
+- **Changes**: scripts/share_website_final.sh, public/website-final.{md,zip}, release_check.sh guard, WEBSITE-FINAL-PASTE.md
+
+## Phase 77 — tabs map, filters live
+- **Commit**: 5fc66bed (uncommitted work on top)
+- **Changes**: Hub specIndex (Outstanding Receivables tab), storyReports view-alone rule (Loans Register in Ledgers), scripts/p77/*, TABS-MAP.md, FILTERS-LIVE.md, WEBSITE-FINAL P-27..P-55
+- **Files modified**: src/Hub.tsx, src/content.ts, scripts/p77/*, TABS-MAP.md, FILTERS-LIVE.md, PROGRESS.md
+
+## Phase 76 — visual hierarchy
+- **Commit**: 5fc66bed (uncommitted on top)
+- **Files**: src/report/{tileLook.ts,TileChips.tsx,Tiles.tsx,ReportBody.tsx,ReportScreen.tsx,Chips.tsx,FactList.tsx,TableParts.tsx,Grid.tsx,anatomy.ts,Hisse.tsx,types.ts}, src/format.ts, tests/unit/{p65,p76}.test.ts, scripts/verify/{fmt.py,anatomy65.py}, scripts/p76/*
+
+## Phase 78 — website answers used
+- **Commit**: 5fc66bed (uncommitted on top)
+- **Files**: src/report/{AsOf,ReportBody,ReportParts,anatomy,tileLook,FactsSheet,TableParts,Grid,types}.ts(x), src/ui/Badge.tsx, scripts/verify/anatomy65.py, scripts/p78/*, scripts/p76/scan76.mjs
+
+## Iteration 79 — Phase 79 liquid-glass segments, orbs & cards (partial, stopped at 40 min)
+- **Commit**: 5fc66bedbcccf7b9a57caa9e80cf078518cf7a79 (HEAD at the time; working tree ahead)
+- **Date**: 2026-12-20 01:35 UTC
+- **Changes**: droplet lens (SlidingBubble) + Mag + useShown; LiquidTabs on a glass track; LensSwitch (Light/Dark, Cards/Table); GlossPill (Naye Important); LiquidOrb (Home grid, Naye cards, All Reports GroupHead, percent TileBar); Pinned glass bubble row; dark aurora still; light other screens on sky silk.
+- **Files modified**: src/ui/{Bubble,BottomBar}.tsx, src/ui/glass/Silk.tsx, src/home/{Grid,Pinned,Naye}.tsx, src/report/{Bar,Tiles,TableParts}.tsx, app/(shell)/{all-reports,profile}.tsx; new src/ui/{GlossPill,LiquidOrb,LensSwitch,orbTone}.ts(x), src/ui/glass/{Droplet,Mag,useShown}.ts(x), src/home/{GroupHead,groupLook}.ts(x), src/report/TileBar.tsx, assets/silk/aurora_dark.webp, scripts/p79/*
+- **Web files referenced**: none (presentation only)

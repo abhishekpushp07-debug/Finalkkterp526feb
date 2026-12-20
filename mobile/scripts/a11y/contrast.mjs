@@ -1,4 +1,6 @@
-// usage: node scripts/a11y/contrast.mjs [--dark] [--door]  → /tmp/contrast-[door-]<mode>.json
+// usage: node scripts/a11y/contrast.mjs [--dark] [--door] [--reports [k/N]]  → /tmp/contrast-[door-|reports-k-]<mode>.json
+// --reports (Phase 75 REQ-1160): the 147 report screens of /tmp/p75/screens.json (main + दिखाओ views; shard k of N), each at
+// its top (header, chips, Hisse) and one screen lower, plus the facts sheet of the first card or line that opens one.
 // --door (Phase 60 pocket 2): signed out: the Welcome sheet (3 tabs), the link-code keypad and the PIN lock screen.
 // Contrast re-sweep on snapshot data: every visible text leaf, its colour (alpha-blended) against the background
 // actually painted behind it (the most common screen pixel inside its box, read from a screenshot). Gradient-clipped
@@ -8,7 +10,8 @@ import { open } from "./rig.mjs";
 
 const dark = process.argv.includes("--dark");
 const door = process.argv.includes("--door");
-const tag = (door ? "door-" : "") + (dark ? "dark" : "light");
+const rep = process.argv.includes("--reports") ? (process.argv[process.argv.indexOf("--reports") + 1] ?? "0/1").split("/").map(Number) : null;
+const tag = (door ? "door-" : rep ? `reports-${rep[0]}-` : "") + (dark ? "dark" : "light");
 const { browser, page } = await open({ dark, signIn: !door });
 const wait = (ms) => page.waitForTimeout(ms);
 const go = async (p, ms = 3000) => { await page.evaluate((p) => { history.pushState({}, "", p); dispatchEvent(new PopStateEvent("popstate", { state: history.state })); }, p); await wait(ms); };
@@ -36,8 +39,14 @@ const tap = async (id) => { await page.locator(`[data-testid="${id}"]:visible`).
 const DOOR = [["welcome-signin", async () => { await hold(); await page.getByTestId("welcome").waitFor({ state: "visible" }); await wait(800); }], ["welcome-new", () => tap("welcome-tab-new")], ["welcome-join", () => tap("welcome-tab-join")], ["link-code", () => tap("welcome-link-code")],
   ["lock", async () => { await page.evaluate(() => sessionStorage.setItem("sign_in", JSON.stringify({ code: "ST7301", phone: "9111107301" }))); await page.reload(); await hold(); await page.getByTestId("keypad").waitFor({ state: "visible" }); }],
   ["lock-typed", async () => { await tap("keypad-key-4"); await tap("keypad-key-6"); }]];
+const REPORTS = rep ? JSON.parse(fs.readFileSync("/tmp/p75/screens.json", "utf8")).filter((_, i) => i % rep[1] === rep[0]).flatMap(([kind, rid, base]) => {
+  const open = async () => { await page.keyboard.press("Escape"); await go("/all-reports", 400); await go(`/report/${base ?? rid}`, 3500); if (kind === "view") await tap(`dikhao-chip-${rid}`); await wait(1500); };
+  const lower = async () => { await page.evaluate(() => { const l = document.querySelector('[data-testid="report-list"]'); let e = l; while (e && !(e.scrollHeight > e.clientHeight + 10 && getComputedStyle(e).overflowY !== "visible")) e = e.firstElementChild; if (e) e.scrollTop += innerHeight * 0.8; }); await wait(900); };
+  const sheet = async () => { const c = page.locator('[data-testid^="row-b-"]:visible, [data-testid*="-tile-"]:visible').first(); if (await c.count()) { await c.click().catch(() => {}); await wait(1500); } };
+  return [[`${kind}:${rid}`, open], [`${kind}:${rid}#lower`, lower], [`${kind}:${rid}#sheet`, sheet]];
+}) : null;
 const out = {};
-for (const [name, path] of door ? DOOR : SCREENS) {
+for (const [name, path] of door ? DOOR : REPORTS ?? SCREENS) {
   if (typeof path === "function") await path(); else if (path) await go(path); else await wait(2500);
   if (name === "filter-sheet") { await page.locator('[data-testid="report-filters"]:visible').first().click(); await wait(2000); }
   if (name === "entry-sheet") { await page.locator('[data-testid="checking-card-0"]:visible').first().click(); await wait(3500); }

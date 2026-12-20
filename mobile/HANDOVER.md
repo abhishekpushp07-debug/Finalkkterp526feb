@@ -27,7 +27,8 @@ The older way still works: on your website go to **Settings → Android app**, m
 - Problems and website-side items found during testing are listed in `/app/memory/product/pending.md`.
 
 ## Before a public listing (needs the website)
-- **W-26 account deletion.** The app can now create accounts (New company, Join company), so Google Play requires an account deletion request inside the app and on a web page. The website does not have it yet; until it does, keep the app on internal / closed testing. The Data safety answers are ready in `STORE.md` (personal info: name and phone, sent to your website; account creation: yes).
+- **Privacy + account deletion (F-73b):** Settings links to https://sitepe.app/privacy and https://sitepe.app/delete-account; use these URLs in the Play Console. `PRIVACY.md` is superseded (old draft, kept).
+- **W-26 account deletion (old note).** The app can now create accounts (New company, Join company), so Google Play requires an account deletion request inside the app and on a web page. The website does not have it yet; until it does, keep the app on internal / closed testing. The Data safety answers are ready in `STORE.md` (personal info: name and phone, sent to your website; account creation: yes).
 
 ## Before you publish, please check (on a real phone)
 - Follow `PHONE-TEST.md` (a short numbered checklist with OK / Not OK boxes).

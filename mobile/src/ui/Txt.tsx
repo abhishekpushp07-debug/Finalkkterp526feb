@@ -34,21 +34,24 @@ type Props = {
 };
 
 /** F-23-1: react-native-web ignores adjustsFontSizeToFit, so a long tile figure showed "₹1,37,44,957...." at 360
- * wide. On web the font shrinks (down to the same 0.6 floor) until the whole figure fits; phones keep the native fit. */
+ * wide. On web the font shrinks (Phase 65: down to the same 0.45 floor, REQ-967) until the whole figure fits; phones keep the native fit. */
 function useWebFit(on: boolean, style: StyleProp<TextStyle>, text: ReactNode) {
   const ref = useRef<ComponentRef<typeof Text>>(null);
   const [scale, setScale] = useState(1);
-  const [seen, setSeen] = useState(text);
-  if (seen !== text) {
-    setSeen(text);
+  const size = on ? StyleSheet.flatten(style)?.fontSize : undefined; // F-79b: only a fitting text measures · Phase 70: a new start size (a tile row's shared size) measures again
+  const [seen, setSeen] = useState([text, size]);
+  if (seen[0] !== text || seen[1] !== size) {
+    setSeen([text, size]);
     setScale(1);
   }
   useLayoutEffect(() => {
     const el = ref.current as unknown as HTMLElement | null;
-    if (!on || !el?.clientWidth || el.scrollWidth <= el.clientWidth + 1 || scale <= 0.6) return;
-    setScale(Math.max(0.6, (scale * el.clientWidth) / el.scrollWidth - 0.01));
-  }, [on, scale, text]);
-  const size = StyleSheet.flatten(style)?.fontSize;
+    const check = () => el?.clientWidth && el.scrollWidth > el.clientWidth && scale > 0.45 && setScale(Math.max(0.45, ((scale * el.clientWidth) / el.scrollWidth) * 0.96));
+    if (!on || !el) return;
+    check();
+    const later = requestAnimationFrame(check); // Phase 75 REQ-1163: a size that changes after drawing (large text, a late font) is measured again
+    return () => cancelAnimationFrame(later);
+  }, [on, scale, text, size]);
   return { ref, shrink: on && scale < 1 && size ? { fontSize: size * scale } : null };
 }
 
@@ -66,7 +69,7 @@ export function Txt({ v = "body", color, muted, lines, fit, style, testID, child
       testID={testID}
       numberOfLines={fit ? 1 : lines}
       adjustsFontSizeToFit={fit}
-      minimumFontScale={fit ? 0.6 : undefined}
+      minimumFontScale={fit ? 0.45 : undefined}
       style={[look, shrink]}
     >
       {typeof children === "string" && RUPEE.test(children) ? (

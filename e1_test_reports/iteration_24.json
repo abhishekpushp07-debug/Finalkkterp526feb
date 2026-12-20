@@ -1,0 +1,21 @@
+{
+ "iteration": 24, "phase": "69-73", "passed": 0, "failed": 0, "retest_needed": true,
+ "bugs": [],
+ "action_items": [
+  {"severity":"high","type":"environment_blocked","detail":"Website preview https://construction-books-5--6d50sbnr.preview.emergentagent.com answers ingress '404 page not found' on /api/owner-app/v1/version, /api/ and /api/health (not the expected 401). The preview looks asleep or gone. Every live check stops after the PIN keypad: 4643 is entered on the Darshan keypad but 'home' never shows (screenshot: /root/.emergent/automation_output/20261219_104802_651/p65-facts-sheet-failure.png). Wake the website preview and run iteration 24 again. No PIN was guessed. Each account got one correct-PIN try per check (3 in total for ST7301)."},
+  {"severity":"medium","type":"cleanup_unverified","detail":"Pins, owner-app-links and sign-out cleanup could not be checked with the website down. Because no sign-in worked, the checks should have created no sessions or pins."}
+ ],
+ "checks": [
+  {"criterion":"Phase 64-68 live regression","name":"p64-plus-entry-soon","lane":"browser","status":"blocked","evidence":"home not visible after PIN; website API 404 page not found"},
+  {"criterion":"Phase 64-68 live regression","name":"p65-calm-cards","lane":"browser","status":"blocked","evidence":"same: website 404"},
+  {"criterion":"Phase 64-68 live regression","name":"p65-facts-sheet","lane":"browser","status":"blocked","evidence":"same: website 404"},
+  {"criterion":"Phase 64-68 live regression","name":"p66-chevron-drill / p67-tables-sticky-grid / p68-notes-pct-bars","lane":"browser","status":"blocked","evidence":"not run; website down"},
+  {"criterion":"JRN-1040 filter chips","name":"p69-filter-chips","lane":"browser","status":"blocked","evidence":"not written; website down"},
+  {"criterion":"JRN-1041 Hisse","name":"p70-hisse-jump","lane":"browser","status":"blocked","evidence":"website down"},
+  {"criterion":"JRN-1042/1044 skeleton + compact header","name":"p71-skeleton-compact-header","lane":"browser","status":"blocked","evidence":"website down"},
+  {"criterion":"JRN-1062/1081/1101/1121 group reports live","name":"p72-group-reports-live","lane":"browser","status":"blocked","evidence":"website down"},
+  {"criterion":"Category Kharch categories","name":"p72-category-kharch-diesel","lane":"browser","status":"blocked","evidence":"website down"},
+  {"criterion":"Settings legal links (F-73b)","name":"p73-settings-legal-links","lane":"browser","status":"blocked","evidence":"Settings needs a signed-in session; website down"},
+  {"criterion":"Cleanup","name":"cleanup","lane":"backend","status":"blocked","evidence":"website API 404"}
+ ]
+}

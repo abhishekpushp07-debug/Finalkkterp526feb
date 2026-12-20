@@ -16,7 +16,7 @@ export function Dikhao({ report, views, value, onChange }: { report: Report; vie
       <Txt v="label" muted style={s.title}>
         दिखाओ
       </Txt>
-      <LiquidTabs items={chips(report, views)} value={value} onChange={onChange} testPrefix="dikhao-chip" />
+      <LiquidTabs heavy items={chips(report, views)} value={value} onChange={onChange} testPrefix="dikhao-chip" />
       {roop ? (
         <Txt v="caption" muted style={s.title} testID="dikhao-form-of">
           {`${roop} ka roop`}

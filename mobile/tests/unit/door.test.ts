@@ -82,6 +82,11 @@ describe("status rules (pockets 3-5)", () => {
     queue = [{ status: 504 }, { status: 504 }, { status: 504 }];
     await run("/e9");
     expect(seen).toHaveLength(2); // never a loop
+    // F-73b: the website already re-asked; its 502 line shows at once, no app re-ask on top
+    seen.length = 0;
+    queue = [{ status: 502, body: { detail: "Website abhi jawab nahi de rahi. Thodi der baad dobara kholiye." } }];
+    expect(await run("/e10")).toMatchObject({ kind: "line", line: "Website abhi jawab nahi de rahi. Thodi der baad dobara kholiye.", status: 502 });
+    expect(seen).toHaveLength(1);
     jest.useRealTimers();
   });
   test("F-62-3: a refusal (4xx) and a save are never asked again", async () => {

@@ -1,16 +1,20 @@
-import { ChevronRight, Pin } from "@/src/icons";
-import { type ComponentRef, useRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pin } from "@/src/icons";
+import { type ComponentRef, createElement, useRef } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 
+import { iconOf } from "@/src/home/groupLook";
 import { useOpenOnce } from "@/src/openOnce";
 import { shownPins, usePins } from "@/src/pins";
 import type { Catalog, Report } from "@/src/pipeline";
-import { radius, space, useTheme } from "@/src/theme";
+import { gutter, space, useTheme } from "@/src/theme";
+import { Droplet } from "@/src/ui/glass/Droplet";
 import { morphFrom, tapped } from "@/src/ui/Morph";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
-/** 5.6 §3: "Pinned" at the very top of Home: this person's own pins, in the website's order (at most 8). None → nothing. */
+const SIZE = 60;
+
+/** 5.6 §3 + Phase 79 REQ-1244 (ref 4): "Pinned" at the very top of Home — a row of clear glass bubbles (icon + short name), the website's order, at most 8, sideways scroll. None → nothing. */
 export function Pinned({ catalog }: { catalog: Catalog }) {
   const push = useOpenOnce();
   const { colors } = useTheme();
@@ -24,37 +28,30 @@ export function Pinned({ catalog }: { catalog: Catalog }) {
           Pinned
         </Txt>
       </View>
-      <View style={[s.lines, { borderColor: colors.rim, backgroundColor: colors.bubble }]}>
-        {pins.map((r, i) => (
-          <Line key={r.id} r={r} first={i === 0} onPress={() => push(`/report/${r.id}`)} />
+      <ScrollView testID="pinned-row" horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.row}>
+        {pins.map((r) => (
+          <Bubble key={r.id} r={r} onPress={() => push(`/report/${r.id}`)} />
         ))}
-      </View>
+      </ScrollView>
     </View>
   );
 }
 
-/** One pinned line; its name flies into the report's title bar (D-65), like a Naye line. */
-function Line({ r, first, onPress }: { r: Report; first: boolean; onPress: () => void }) {
-  const { colors } = useTheme();
+/** One clear glass bubble; its name flies into the report's title bar (D-65). */
+function Bubble({ r, onPress }: { r: Report; onPress: () => void }) {
+  const { colors, scheme } = useTheme();
   const box = useRef<ComponentRef<typeof View>>(null);
   return (
-    <Press
-      testID={`pinned-line-${r.id}`}
-      label={r.name}
-      sheen={0}
-      onPressIn={() => morphFrom(box, r.name, 16)}
-      onPress={() => {
-        tapped();
-        onPress();
-      }}
-      style={[s.line, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}
-    >
-      <View ref={box} collapsable={false} style={s.grow}>
-        <Txt v="card" lines={2}>
+    <Press testID={`pinned-line-${r.id}`} label={r.name} sheen={0} onPressIn={() => morphFrom(box, r.name, 16)} onPress={() => (tapped(), onPress())} style={s.item}>
+      <View style={[s.ball, { backgroundColor: scheme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.42)", boxShadow: scheme === "dark" ? "0 8px 18px rgba(0,0,0,0.5), 0 0 14px rgba(150,200,255,0.16)" : "0 6px 14px rgba(15,39,51,0.14)" }]}>
+        <Droplet width={SIZE} height={SIZE} />
+        {createElement(iconOf(r.id), { size: 24, color: colors.onSurface })}
+      </View>
+      <View ref={box} collapsable={false}>
+        <Txt v="caption" lines={2} style={s.name}>
           {r.name}
         </Txt>
       </View>
-      <ChevronRight size={16} color={colors.muted} />
     </Press>
   );
 }
@@ -62,7 +59,9 @@ function Line({ r, first, onPress }: { r: Report; first: boolean; onPress: () =>
 const s = StyleSheet.create({
   section: { gap: space.sm },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  lines: { borderRadius: radius.lg, borderWidth: 1, overflow: "hidden" },
-  line: { minHeight: 52, paddingHorizontal: space.lg, paddingVertical: space.sm, flexDirection: "row", alignItems: "center", gap: space.sm },
-  grow: { flex: 1 },
+  bleed: { marginHorizontal: -gutter, flexGrow: 0 },
+  row: { paddingHorizontal: gutter, paddingVertical: space.xs, gap: space.md },
+  item: { width: 76, alignItems: "center", gap: space.xs },
+  ball: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: "center", justifyContent: "center" },
+  name: { textAlign: "center" },
 });

@@ -1,0 +1,4 @@
+# Iteration 79 — Phase 79 (partial)
+Done: droplet lens on every segmented choice (दिखाओ, filter choices, Checking, tab bar), LensSwitch for Light/Dark + Cards/Table, glossy Important pill, liquid orbs (Home grid, Naye Important cards, All Reports group heads, website-percent tiles), Pinned bubble row, dark aurora ground.
+Verified: harness 0 differ (72,440), units 216, tsc clean, lint 2 (pre-existing), offline re-runs pass except known p66/p68 data drift, contrast 0 below AA.
+Open: All Reports fps 37 at 4× (Must 50) — isolate (GroupHead orbs vs Stagger vs FlashList); lens settle 490 ms on Checking (glide 280 ms; re-render blocks) — measure period presets; vision critique of reports-check/audit79/pairs not run (re-shoot first: node scripts/p79/shots79.mjs [--dark] && python3 scripts/p79/pair79.py).

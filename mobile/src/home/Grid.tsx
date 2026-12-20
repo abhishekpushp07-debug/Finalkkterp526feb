@@ -9,7 +9,7 @@ import type { Catalog } from "@/src/pipeline";
 import { radius, space, useTheme } from "@/src/theme";
 import { GlassCard } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
-import { ToneBubble } from "@/src/ui/ToneBubble";
+import { LiquidOrb } from "@/src/ui/LiquidOrb";
 import { morphFrom, tapped } from "@/src/ui/Morph";
 import { Txt } from "@/src/ui/Txt";
 
@@ -30,7 +30,7 @@ export function Grid({ catalog }: { catalog: Catalog }) {
       </View>
       <Press testID="grid-all-reports" glow={radius.md} onPress={() => push("/all-reports")}>
         <GlassCard style={s.all}>
-          <ToneBubble icon={LayoutList} tone="teal" />
+          <LiquidOrb icon={LayoutList} tone="teal" level={0.68} size={44} />
           <Txt v="card" style={s.grow}>
             All reports
           </Txt>
@@ -56,7 +56,7 @@ function Tile({ t, onOpen, tint }: { t: (typeof GRID)[number]; onOpen: () => voi
       }}
     >
       <GlassCard style={[s.tile, { backgroundColor: tint }]}>
-        <ToneBubble icon={t.icon} tone={t.tone} />
+        <LiquidOrb icon={t.icon} tone={t.tone} level={0.68} size={46} testID={`orb-grid-${t.id}`} />
         <View ref={box} collapsable={false}>
           <Txt v="card" lines={2}>
             {t.name}

@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { ChevronRight, Library, UserX } from "@/src/icons";
+import { ChevronRight, Library, Moon, Sun, UserX } from "@/src/icons";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -9,13 +9,14 @@ import { forgetKey, forgetSignIn, readKey } from "@/src/keystore";
 import { GUIDE, newerMinor, PIPELINE } from "@/src/pipeline";
 import { signOutEverywhere, WORDS } from "@/src/account/close";
 import { Avatar } from "@/src/home/ProfileBubble";
+import { LegalLinks } from "@/src/home/LegalLinks";
 import { useShell } from "@/src/shell";
 import { chooseTheme, radius, space, useTheme } from "@/src/theme";
 import { Frame } from "@/src/ui/Frame";
 import { GlassCard } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
-import { Toggle } from "@/src/ui/Toggle";
+import { LensSwitch } from "@/src/ui/LensSwitch";
 import { ToneBubble } from "@/src/ui/ToneBubble";
 import { SectionLabel } from "@/src/ui/SectionLabel";
 import { Txt } from "@/src/ui/Txt";
@@ -80,7 +81,7 @@ export default function Profile() {
             <Txt v="label" style={s.grow}>
               {scheme === "dark" ? "Dark" : "Light"}
             </Txt>
-            <Toggle morph testID="settings-theme-switch" label="Light / Dark" on={scheme === "dark"} onChange={(on) => chooseTheme(on ? "dark" : "light")} />
+            <LensSwitch testID="settings-theme-switch" label="Light / Dark" on={scheme === "dark"} onChange={(on) => chooseTheme(on ? "dark" : "light")} off={{ text: "", Icon: Sun }} at={{ text: "", Icon: Moon }} />
           </View>
           <View style={[s.group, { borderTopColor: colors.divider }]}>
             <Press testID={signedIn ? "settings-signout" : "settings-unlink"} glow={radius.pill} onPress={() => setAsking(true)} style={[s.unlink, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
@@ -90,6 +91,7 @@ export default function Profile() {
               </Txt>
             </Press>
           </View>
+          <LegalLinks />
           <View style={[s.versions, { borderTopColor: colors.divider }]}>
             <Txt v="label" style={s.grow} testID="settings-guide">
               {`Guide ${server || GUIDE} · ${PIPELINE}`}

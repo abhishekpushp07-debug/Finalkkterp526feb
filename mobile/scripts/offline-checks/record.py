@@ -126,7 +126,10 @@ class Rec:
 
     def save(self):
         self.manifest["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
-        json.dump(self.manifest, open(f"{self.dir}/manifest.json", "w"), ensure_ascii=False, indent=0)
+        # Phase 73: a copy (lanes add answers while it writes) and an atomic replace (a crash never leaves half a manifest)
+        snap = dict(self.manifest, answers=dict(self.manifest["answers"]))
+        json.dump(snap, open(f"{self.dir}/manifest.json.tmp", "w"), ensure_ascii=False, indent=0)
+        os.replace(f"{self.dir}/manifest.json.tmp", f"{self.dir}/manifest.json")
 
     def many(self, paths, lanes=LANES):
         out = {}

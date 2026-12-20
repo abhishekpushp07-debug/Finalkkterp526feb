@@ -1,14 +1,14 @@
 import { useOpenOnce } from "@/src/openOnce";
-import { ChevronRight } from "@/src/icons";
+import { ChevronRight, Star } from "@/src/icons";
 import { useState, type ComponentRef, useRef } from "react";
 import { StyleSheet, type StyleProp, View, type ViewStyle } from "react-native";
 
-import { nayeOf } from "@/src/content";
+import { nayeOf } from "@/src/content"; import { groupLook } from "@/src/home/groupLook";
 import type { Catalog } from "@/src/pipeline";
 import { radius, space, useTheme } from "@/src/theme";
 import { IrisRim } from "@/src/ui/flux/Iris";
 import { Pane, Track } from "@/src/ui/glass/Material";
-import { Press } from "@/src/ui/Press";
+import { Press } from "@/src/ui/Press"; import { GlossPill } from "@/src/ui/GlossPill"; import { LiquidOrb } from "@/src/ui/LiquidOrb";
 import { SectionLabel } from "@/src/ui/SectionLabel";
 import { morphFrom, tapped } from "@/src/ui/Morph";
 import { Txt } from "@/src/ui/Txt";
@@ -36,11 +36,11 @@ export function Naye({ catalog }: { catalog: Catalog }) {
               {g.box}
             </Txt>
           ) : null}
-          <SectionLabel text={g.name} />
+          {g.key === "important" ? <GlossPill text={g.name} tone="rose" Icon={Star} testID="naye-important-pill" /> : <SectionLabel text={g.name} />}
           {gi === 0 && g.key === "important" ? (
             <View style={s.cards}>
-              {g.lines.map((l) => (
-                <Card key={l.report} id={`naye-card-${l.report}`} name={l.name} onPress={() => open(l.report)} />
+              {g.lines.map((l, i) => (
+                <Card key={l.report} id={`naye-card-${l.report}`} name={l.name} look={groupLook(l.report, i, [l.report])} onPress={() => open(l.report)} />
               ))}
             </View>
           ) : (
@@ -68,13 +68,12 @@ const boxStarts = (groups: { box: string | null }[], at: number, title: string) 
 function Line({ id, name, onPress, style }: { id: string; name: string; onPress: () => void; style: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
   const box = useRef<ComponentRef<typeof View>>(null);
-  const mark = () => morphFrom(box, name, 16);
   return (
     <Press
       testID={`naye-line-${id}`}
       label={name}
       sheen={0}
-      onPressIn={mark}
+      onPressIn={() => morphFrom(box, name, 16)}
       onPress={() => {
         tapped();
         onPress();
@@ -92,18 +91,17 @@ function Line({ id, name, onPress, style }: { id: string; name: string; onPress:
 }
 
 /** One raised Important card: thick glass with the iris rim, bigger than a line. */
-function Card({ id, name, onPress }: { id: string; name: string; onPress: () => void }) {
+function Card({ id, name, look, onPress }: { id: string; name: string; look: ReturnType<typeof groupLook>; onPress: () => void }) {
   const { colors } = useTheme();
   const [box, setBox] = useState({ w: 0, h: 0 });
   const titleBox = useRef<ComponentRef<typeof View>>(null);
-  const mark = () => morphFrom(titleBox, name, 16);
   return (
     <Press
       testID={id}
       label={name}
       squish
       glow={radius.lg}
-      onPressIn={mark}
+      onPressIn={() => morphFrom(titleBox, name, 16)}
       onPress={() => {
         tapped();
         onPress();
@@ -114,6 +112,7 @@ function Card({ id, name, onPress }: { id: string; name: string; onPress: () => 
       <Track radius={radius.lg} />
       <Pane radius={radius.lg} />
       {box.w ? <IrisRim width={box.w} height={box.h} radius={radius.lg} soft /> : null}
+      <LiquidOrb tone={look.tone} icon={look.icon} level={0.68} size={52} testID={`orb-${id}`} />
       <View ref={titleBox} collapsable={false}>
         <Txt v="card" lines={3}>
           {name}
@@ -128,7 +127,7 @@ const s = StyleSheet.create({
   gap: { gap: space.sm },
   box: { marginTop: space.sm },
   cards: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  card: { width: "48%", flexGrow: 1, minHeight: 96, padding: space.lg, borderRadius: radius.lg, justifyContent: "flex-end", overflow: "hidden" },
+  card: { width: "48%", flexGrow: 1, minHeight: 96, padding: space.lg, gap: space.sm, borderRadius: radius.lg, justifyContent: "flex-end", overflow: "hidden" },
   lines: { borderRadius: radius.lg, borderWidth: 1, overflow: "hidden" },
   line: { minHeight: 52, paddingHorizontal: space.lg, paddingVertical: space.sm, flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },

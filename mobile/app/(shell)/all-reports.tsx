@@ -1,9 +1,9 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { useOpenOnce } from "@/src/openOnce";
-import { Stagger, useFirstPaint } from "@/src/motion";
-import { ChevronRight, CircleCheck, Search, SearchX, X } from "@/src/icons";
-import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useFirstPaint } from "@/src/motion";
+import { CircleCheck, Search, SearchX, X } from "@/src/icons";
+import { type ComponentRef, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,7 +13,7 @@ import { CheckAllSheet } from "@/src/report/CheckAllSheet";
 import type { Params } from "@/src/report/types";
 import { useShell } from "@/src/shell";
 import { font, radius, space, useTheme, gutter } from "@/src/theme";
-import { Frame, useHeadHeight } from "@/src/ui/Frame";
+import { Frame, useHeadHeight } from "@/src/ui/Frame"; import { ReportItem } from "@/src/home/ReportItem";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Empty } from "@/src/ui/Empty";
 import { Press } from "@/src/ui/Press";
@@ -22,7 +22,7 @@ import { Txt } from "@/src/ui/Txt";
 
 type Group = { key: string; name: string };
 type Line = { kind: "line"; key: string; id: string | null; name: string; group: Group; query: Params; needs: string[]; find: string };
-type Row = { kind: "head"; key: string; group: Group } | Line;
+type Row = { kind: "head"; key: string; group: Group; at: number; ids: (string | null)[] } | Line;
 
 const BELOW = 52 + 56;
 
@@ -73,7 +73,9 @@ function lines(catalog: Catalog): Line[] {
 function rows(all: Line[], word: string): Row[] {
   const w = word.trim().toLowerCase();
   const kept = w ? all.filter((l) => l.find.includes(w)) : all;
-  return kept.flatMap((l, i): Row[] => (i === 0 || kept[i - 1].group.key !== l.group.key ? [{ kind: "head", key: `head-${l.group.key}`, group: l.group }, l] : [l]));
+  const ids = (g: string) => kept.filter((x) => x.group.key === g).map((x) => x.id); // Phase 79: a head card counts its lines
+  let at = -1;
+  return kept.flatMap((l, i): Row[] => (i === 0 || kept[i - 1].group.key !== l.group.key ? [{ kind: "head", key: `head-${l.group.key}`, group: l.group, at: ++at, ids: ids(l.group.key) }, l] : [l]));
 }
 
 export default function AllReports() {
@@ -102,7 +104,11 @@ export default function AllReports() {
     const index = data.findIndex((r) => r.kind === "head" && r.group.key === key);
     if (index >= 0) void list.current?.scrollToIndex({ index, animated: true, viewOffset: -(head + BELOW) });
   };
-  const open = (l: Line) => (l.id ? push({ pathname: "/report/[id]", params: { id: l.id, p: JSON.stringify(l.query) } }) : router.navigate("/checking"));
+  const open = useCallback((k: string) => {
+    const l = all.find((x) => x.key === k);
+    if (l?.id) push({ pathname: "/report/[id]", params: { id: l.id, p: JSON.stringify(l.query) } });
+    else if (l) router.navigate("/checking");
+  }, [all, push, router]);
 
   const below = (
     <View style={s.below}>
@@ -171,38 +177,7 @@ export default function AllReports() {
             )
           ) : null
         }
-        renderItem={({ item, index }) => (
-          <Stagger i={index} on={first}>
-          {item.kind === "head" ? (
-            <Txt v="micro" muted style={s.head} testID={`all-reports-${item.group.key}`}>
-              {item.group.name}
-            </Txt>
-          ) : (
-            <Press testID={`all-reports-line-${item.key}`} onPress={() => open(item)} style={[s.line, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}>
-              <View style={s.grow}>
-                <Txt v="label" lines={2}>
-                  {item.name}
-                </Txt>
-                <View style={s.tags}>
-                  <View style={[s.tag, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
-                    <Txt v="caption" muted lines={1}>
-                      {item.group.name}
-                    </Txt>
-                  </View>
-                  {item.needs.length ? (
-                    <View style={[s.tag, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
-                      <Txt v="caption" color={colors.roseInk} lines={1} testID={`all-reports-needs-${item.key}`}>
-                        {`needs ${item.needs.join(", ")}`}
-                      </Txt>
-                    </View>
-                  ) : null}
-                </View>
-              </View>
-              <ChevronRight size={16} color={colors.muted} />
-            </Press>
-          )}
-          </Stagger>
-        )}
+        renderItem={({ item, index }) => <ReportItem item={item} index={index} first={first} onOpen={open} />}
         ItemSeparatorComponent={() => <View style={s.sep} />}
       />
     </Frame>
@@ -217,11 +192,6 @@ const s = StyleSheet.create({
   chipRow: { height: 56, flexGrow: 0 },
   chips: { height: 56, alignItems: "center", gap: space.sm, paddingHorizontal: gutter },
   chip: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", flexShrink: 0 },
-  head: { paddingTop: space.lg, paddingBottom: space.xs },
-  line: { minHeight: 56, paddingHorizontal: space.lg, paddingVertical: space.sm, flexDirection: "row", alignItems: "center", gap: space.sm, borderRadius: 14, borderWidth: 1 },
-  grow: { flex: 1, gap: 4 },
-  tags: { flexDirection: "row", gap: space.xs, flexWrap: "wrap" },
-  tag: { height: 22, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", maxWidth: 220 },
   empty: { marginTop: space.xl },
   sep: { height: space.sm },
 });

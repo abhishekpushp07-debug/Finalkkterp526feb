@@ -13,6 +13,8 @@ import { useCalm, useEnter } from "@/src/motion";
 import { font, hindi, motion, space, useTheme, gutter } from "@/src/theme";
 import { ElasticString } from "@/src/ui/flux/ElasticString";
 import { GlassBar } from "@/src/ui/Glass";
+import { HeadTitle } from "@/src/ui/HeadTitle";
+import { headShrink, SHRINK } from "@/src/ui/headShrink";
 import { Silk } from "@/src/ui/glass/Silk";
 import { Press } from "@/src/ui/Press";
 import { Flying, MorphGhost, type Pending, takeMorph } from "@/src/ui/Morph";
@@ -75,11 +77,11 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
   }, [landed]);
   // Back to this screen: the page returns to the spot it was left at (a hidden web screen loses its scroll).
   const scroller = useAnimatedRef<Animated.ScrollView>();
-  // Home: the header folds into a frosted top bar as the page scrolls (REQ-206); nothing below it moves.
+  // Home: the header folds into a frosted top bar as the page scrolls (REQ-206); nothing below it moves. Reports: REQ-1048.
   const fold = !!brand && !fixed;
   const offset = useScrollOffset(fold ? scroller : null);
   const small = insets.top + 56;
-  const bar = useAnimatedStyle(() => (fold ? { height: interpolate(offset.value, [0, FOLD], [head, small], Extrapolation.CLAMP) } : {}));
+  const bar = useAnimatedStyle(() => (fold ? { height: interpolate(offset.value, [0, FOLD], [head, small], Extrapolation.CLAMP) } : fixed && back && !below ? { height: head - SHRINK * headShrink.value } : {}));
   // The wordmark shrinks from its left edge: scale about the middle, shifted left by half the width × (1 − scale) (no transformOrigin, F-28c).
   const markW = useSharedValue(0);
   const mark = useAnimatedStyle(() => {
@@ -87,7 +89,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
     const k = interpolate(offset.value, [0, FOLD], [1, 0.8], Extrapolation.CLAMP);
     return { transform: [{ translateX: -(markW.value / 2) * (1 - k) }, { scale: k }] };
   });
-  const fade = useAnimatedStyle(() => (fold ? { opacity: interpolate(offset.value, [0, FOLD * 0.6], [1, 0], Extrapolation.CLAMP), height: interpolate(offset.value, [0, FOLD], [30, 0], Extrapolation.CLAMP) } : {}));
+  const fade = useAnimatedStyle(() => (fold ? { opacity: interpolate(offset.value, [0, FOLD * 0.6], [1, 0], Extrapolation.CLAMP), height: interpolate(offset.value, [0, FOLD], [30, 0], Extrapolation.CLAMP) } : fixed && back && !below ? { opacity: 1 - headShrink.value, maxHeight: 30 * (1 - headShrink.value) } : {}));
   // Pull to refresh: the teal spinner stays while the re-read calls are out (REQ-207).
   const [pulled, setPulled] = useState(false);
   const [seen, setSeen] = useState(busy);
@@ -95,8 +97,7 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
     setSeen(busy);
     if (!busy) setPulled(false);
   }
-  // Phase 28 elastic string: follows the overscroll where the platform gives it (iOS), rests bent while the re-read is out,
-  // snaps back when it ends. Draw only — RefreshControl still decides when a pull counts.
+  // Phase 28 elastic string: follows the overscroll (iOS), rests bent while the re-read is out, snaps back; draw only.
   const rest = useSharedValue(0);
   const refreshing = pulled && !!busy;
   useEffect(() => {
@@ -192,14 +193,12 @@ export function Frame({ title, sub, testID, back, brand, right, busy, fixed, bel
                   })
                 }
               >
-                <Txt v="title" lines={1} testID={`${testID}-title`} style={compact ? s.compactTitle : undefined}>
-                  {title}
-                </Txt>
+                <HeadTitle title={title} testID={`${testID}-title`} compact={compact} />
               </View>
             )}
             {sub ? (
               <Animated.View style={[s.subBox, fade]}>
-                <Txt v="caption" muted lines={tall ? 2 : 1} testID={`${testID}-sub`} style={tall ? undefined : s.subSmall}>
+                <Txt v="caption" muted lines={tall ? 2 : 1} fit={!tall} testID={`${testID}-sub`} style={tall ? undefined : s.subSmall}>
                   {tall && sub.includes("\n") ? (
                     <>
                       <Txt v="caption" color={colors.onSurfaceSecondary} style={s.who}>
@@ -234,7 +233,6 @@ const s = StyleSheet.create({
   subBox: { overflow: "hidden" },
   hidden: { opacity: 0 },
   compactRow: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: 52 },
-  compactTitle: { fontSize: 22, lineHeight: 28 },
   headRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: gutter },
   back: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   titles: { flex: 1 },

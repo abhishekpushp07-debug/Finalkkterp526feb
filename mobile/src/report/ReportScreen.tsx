@@ -2,12 +2,13 @@ import { type ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { specIndex } from "@/src/content";
+import { periodLine } from "@/src/format";
 import { Empty } from "@/src/ui/Empty";
 import { call } from "@/src/door";
 import { FilterPanel } from "@/src/filters/FilterPanel";
 import { changedCount, eitherLine, eitherMet, shownFilters } from "@/src/filters/model";
 import { DrillProvider, ListedProvider, useMakeDrill } from "@/src/report/drill";
-import { ReportBody, Skeleton } from "@/src/report/ReportBody";
+import { clearWith, ReportBody, rememberShape, shapeOf, Skeleton } from "@/src/report/ReportBody";
 import type { Filter, Params, ReportAnswer } from "@/src/report/types";
 import { query, useReport } from "@/src/report/useReport";
 import { useShell } from "@/src/shell";
@@ -38,13 +39,12 @@ const partyRow = (filters: Filter[]) => shownFilters(filters).find((f) => f.list
 export function ReportScreen(props: Props) {
   const { catalog } = useShell();
   const index = useMemo(() => (catalog.kind === "ok" ? specIndex(catalog.data) : null), [catalog]);
-  // Phase 61: rows may open only a report this catalog lists (Rows.tsx drillable)
   const listed = useMemo(() => (id: string) => !index || index.has(id), [index]);
   const spec = index?.get(props.id);
   const filters = spec?.filters ?? [];
   const missing = filters.filter((f) => f.required && (props.params[f.key] === undefined || props.params[f.key] === ""));
   const either = spec?.either ?? [];
-  const drill = useMakeDrill(props.depth);
+  const drill = useMakeDrill(props.depth, listed);
   // F-57-1 (D-33, REQ-570): an address the catalog does not list (a report the website has not given this phone yet,
   // reached by a link) asks nothing and draws nothing; it opens by itself the day the catalog lists it
   // F-57-2: while the catalog is still on its way (a cold start on a report address), ask nothing yet: without the
@@ -53,7 +53,7 @@ export function ReportScreen(props: Props) {
     return (
       <View style={[s.wrap, { paddingTop: props.top }]}>
         {props.header}
-        <Skeleton />
+        <Skeleton shape={shapeOf(props.id)} />
       </View>
     );
   if (catalog.kind === "ok" && !spec)
@@ -71,7 +71,7 @@ export function ReportScreen(props: Props) {
         ) : !eitherMet(either, props.params) ? (
           <EitherGate {...props} filters={filters} either={either} />
         ) : (
-          <Loaded key={props.id} {...props} filters={filters} files={spec?.files ?? []} />
+          <Loaded key={props.id} {...props} filters={filters} files={spec?.files ?? []} either={either} />
         )}
       </ListedProvider>
     </DrillProvider>
@@ -124,7 +124,7 @@ function EitherGate({ params, onParams, header, top, filters, either }: Props & 
   );
 }
 
-function Loaded({ id, params, opened, depth, header, embedded, top, bottom, files, filters, onTitle, onParams }: Props & { files: string[]; filters: Filter[] }) {
+function Loaded({ id, params, opened, depth, header, embedded, top, bottom, files, filters, onTitle, onParams, either }: Props & { files: string[]; filters: Filter[]; either: string[] }) {
   // the request leaves here, on mount, exactly as before; only the drawing of the body waits for the flight
   const report = useReport(id, params);
   // Phase 60 pocket 1: while the tile's title flies into the title bar, only the skeleton draws; the body after it lands
@@ -132,8 +132,9 @@ function Loaded({ id, params, opened, depth, header, embedded, top, bottom, file
   const answer = report.state.kind === "ok" ? report.state.answer : null;
   const panel = usePanel(filters, params);
   useEffect(() => {
-    if (answer && onTitle) onTitle(answer.title || answer.report.name, answer.applied.period?.text ?? "");
-  }, [answer, onTitle]);
+    if (answer) rememberShape(id, answer); // Phase 69 REQ-1044: the skeleton takes this shape next time
+    if (answer && onTitle) onTitle(answer.title || answer.report.name, periodLine(answer.applied.period));
+  }, [answer, onTitle, id]);
   /** Reads the report with the new filters first; only a good answer replaces the shown one (REQ-140). */
   const tryFilters = async (next: Params): Promise<string | null> => {
     const ask = query({ ...next, ...(report.q ? { q: report.q } : {}) });
@@ -152,7 +153,7 @@ function Loaded({ id, params, opened, depth, header, embedded, top, bottom, file
     return (
       <View style={[s.wrap, { paddingTop: top }]}>
         {header}
-        <Skeleton />
+        <Skeleton shape={shapeOf(id)} />
       </View>
     );
   return (
@@ -167,7 +168,7 @@ function Loaded({ id, params, opened, depth, header, embedded, top, bottom, file
       embedded={embedded}
       top={top}
       bottom={bottom}
-      filters={{ shown, searchable: filters.some((f) => f.key === "q"), count: changedCount(filters, params, opened), refusedAt: partyRow(filters), open: (focus) => panel(focus, answer?.applied, tryFilters) }}
+      filters={{ shown, searchable: filters.some((f) => f.key === "q"), count: changedCount(filters, params, opened), refusedAt: partyRow(filters), open: (focus) => panel(focus, answer?.applied, tryFilters), clear: (key) => clearWith(filters, params, either, key, tryFilters) }}
     />
   );
 }

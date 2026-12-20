@@ -94,9 +94,9 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
   return (
     <View style={StyleSheet.absoluteFill} testID={testID}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, dim]}>
-        <Pressable testID={`${testID}-scrim`} style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" />
+        <Pressable testID={`${testID}-scrim`} style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel="Close" />
       </Animated.View>
-      <Animated.View onLayout={(e) => tallness.set(e.nativeEvent.layout.height)} style={[s.wrap, tall && s.tall, lift !== undefined && { bottom: lift }, slide]}>
+      <Animated.View onLayout={(e) => tallness.set(e.nativeEvent.layout.height)} style={[s.wrap, tall && s.tall, lift !== undefined && { bottom: lift, maxHeight: height * 0.8 - lift }, slide]}>
         <GlassBar kind="sheet" target={target} style={[s.panel, tall && s.fill, lift !== undefined && [s.floating, { backgroundColor: colors.sheet }], { borderColor: colors.rim, paddingBottom: lift !== undefined ? space.lg : insets.bottom + space.lg }]}>
           <IrisEdge />
           <GestureDetector gesture={pan}>
@@ -115,7 +115,7 @@ export function Sheet({ title, onClose, target, testID, tall, rise, lift, shut, 
 const s = StyleSheet.create({
   wrap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%" },
   floating: { marginHorizontal: space.sm, borderRadius: radius.lg + 4, borderBottomWidth: 1 },
-  panel: { borderTopLeftRadius: radius.lg + 4, borderTopRightRadius: radius.lg + 4, borderWidth: 1, borderBottomWidth: 0 },
+  panel: { flexShrink: 1, borderTopLeftRadius: radius.lg + 4, borderTopRightRadius: radius.lg + 4, borderWidth: 1, borderBottomWidth: 0 },
   grab: { paddingTop: space.sm, paddingBottom: space.md, paddingHorizontal: space.xl, gap: space.md },
   tall: { top: "14%", maxHeight: "86%" },
   fill: { flex: 1 },

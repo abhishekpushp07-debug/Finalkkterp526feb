@@ -1,0 +1,21 @@
+{"iteration":26,"mode":"retest","passed":6,"failed":0,"flaky":1,"retest_needed":true,
+"bugs":[],
+"notes":[
+ {"type":"environment","detail":"The website is asleep: POST construction-books-5--6d50sbnr.preview.emergentagent.com/api/auth/login returns 404. So run_browser_script cannot sign in, and the keypad just resets with no message. Even p77-lens-segments, which passed before, fails there now. All checks were run with the offline runner (node scripts/offline-checks/run.mjs), which answers from .snapshot/ST7301/owner."},
+ {"type":"note","criterion":"JRN-1221","detail":"Staff Salary & Advance: the website marks the 'salary due' column as hero, and there is no hero tile. The first figure on the page is that column in the row cards (row-b-2-r0-amount, 15px, ₹30,000.00). Further down, the TILES block (block 4) still gets its own 38px hero, because tileLayout picks the first money tile ('total salary') when no tile is marked. The hero is first, but it is not the largest figure on the whole page. Product should decide whether the tile fallback should be skipped when a column carries the website's hero."},
+ {"type":"note","criterion":"JRN-1242","detail":"The snapshot has 0 pins, so the pinned bubbles were not drawn. Orbs: 14 on Home (orb-grid-*), and the Important pill is present."},
+ {"type":"note","criterion":"suite","detail":"Full offline suite this run: 95 pass, 1 fail (p77-home-bubbles-orbs, flaky), 46 live-only, 10 need the website, of 152. The briefing's '89/0' is now 95/1-flaky."}
+],
+"action_items":[
+ {"type":"flaky","name":"p77-home-bubbles-orbs","detail":"Passed alone (14 orbs, Important pill true). Under 3 lanes in the full suite it found no orbs. Its Home wait is probably too short under load: add a wait for the orb-grid-* elements before counting."},
+ {"type":"environment","detail":"When the website wakes, re-run the 7 Phase 76-79 checks live through run_browser_script."}
+],
+"checks":[
+ {"criterion":"JRN-1180 Bank Book hierarchy","name":"p76-bankbook-hero","lane":"browser","status":"passed","evidence":"Offline runner, after a check fix: the bank is now picked through filter-picker-item 'S4T19358 Bank' + filter-apply. Closing balance -₹78,97,335.68: 38px, 350px wide, rose. Opening/Money in/Money out at 22/17.5px below it. Chip row: Entries 2,270 · Reversals 726 · Banks 1. No YYYY-MM-DD."},
+ {"criterion":"JRN-1181 Party Summary labels","name":"p76-party-summary-labels","lane":"browser","status":"passed","evidence":"After a check fix (the wait now looks for any block tile, since the tiles are in block b-2). Every label starts with a capital. Zero values ₹0.00 and 0 are muted (rgb(70,94,110) against rgb(15,39,51)). No -accent- side colours."},
+ {"criterion":"JRN-1221 hero Staff Salary & Advance + as-of","name":"p78-asof-hero","lane":"browser","status":"passed","evidence":"After a check fix (no tile visible → read the hero from the row cards' column). One 'Abhi ka · 20 Dec 2026, 5:10 AM' on each report. Total Party Dues hero ₹1,85,26,054.02 at 38px. Staff advance first figure row-b-2-r0-amount ₹30,000.00 (the salary due column). See notes."},
+ {"criterion":"JRN-1223 supplier advance section","name":"p78-supplier-advance-apart","lane":"browser","status":"passed","evidence":"After a check fix: the check now scrolls with the mouse wheel until the virtualised section appears. Tile 'Supplier advance (total me nahi)' is shown. Section 'Supplier advance — total me nahi (bill aane par kharcha banega) (23)' has the badge 'total me nahi', 23 of 23 lines."},
+ {"criterion":"JRN-1242/1244 Home bubbles + orbs","name":"p77-home-bubbles-orbs","lane":"browser","status":"flaky","evidence":"Targeted run PASS: pins 0, 14 orbs (orb-grid-current-status, company-insights, …), Important pill true, no bubbles (no pins). Full 3-lane suite: FAIL 'no orbs on home'."},
+ {"criterion":"Lens segments (phase 77)","name":"p77-lens-segments","lane":"browser","status":"passed","evidence":"Offline runner PASS: lens on lens-dikhao-chip; reduce-motion jump 491ms."},
+ {"criterion":"Website opens (phase 78)","name":"p78-website-opens","lane":"browser","status":"passed","evidence":"Offline runner PASS: tile Salary TDS → /reports/salary-tds-pending; row Supplier → /reports/total-party-dues.type?type=supplier."}
+]}

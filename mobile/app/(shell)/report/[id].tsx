@@ -7,6 +7,7 @@ import { specIndex, viewsOf } from "@/src/content";
 import { keepFilters, recallFilters } from "@/src/filters/model";
 import { Dikhao } from "@/src/report/Dikhao";
 import { FilesPill } from "@/src/report/FilesPill";
+import { linkParams } from "@/src/report/linkParams";
 import { PinToggle } from "@/src/report/PinToggle";
 import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
@@ -25,7 +26,7 @@ export default function ReportRoute() {
   const { catalog } = useShell();
   // The params this report was opened with (open.params as given); filters chosen here are kept while the app is open.
   const [memory] = useState(() => `${id}|${d ?? "0"}|${p ?? ""}`);
-  const [opened] = useState<Params>(() => (p ? (JSON.parse(p) as Params) : {}));
+  const [opened] = useState<Params>(() => linkParams(p));
   const index = catalog.kind === "ok" ? specIndex(catalog.data) : null;
   const views = viewsOf(index?.get(id));
   // D-30: a chosen view replaces the report in place (no new Back step); the opened report is always the first chip

@@ -30,6 +30,12 @@ from readiness import StartupReadiness
 app.state.readiness = StartupReadiness()
 
 
+@app.get("/health")
+async def root_health():
+    """Deploy health probe (platform calls GET /health on port 8001): no DB, no auth. /api/health is unchanged."""
+    return {"status": "ok"}
+
+
 from pymongo.errors import ConnectionFailure
 
 

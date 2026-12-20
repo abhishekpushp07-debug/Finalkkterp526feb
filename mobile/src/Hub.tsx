@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { reportIndex } from "@/src/content";
+import { specIndex } from "@/src/content";
 import { keepFilters, recallFilters } from "@/src/filters/model";
 import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
@@ -22,7 +22,8 @@ export function Hub({ title, testID, tabs }: Props) {
   const insets = useSafeAreaInsets();
   const head = useHeadHeight(true);
   const { catalog, reload } = useShell();
-  const index = catalog.kind === "ok" ? reportIndex(catalog.data) : null;
+  // Phase 77: a tab may be a दिखाओ view shown alone (Payment → Outstanding Receivables is now a view of Outstanding Payables)
+  const index = catalog.kind === "ok" ? specIndex(catalog.data) : null;
   const shown = tabs.filter((t) => index?.has(t.key));
   const [pick, setPick] = useState<string | null>(kept.get(testID) ?? null);
   const [params, setParams] = useState<Record<string, Params>>({});

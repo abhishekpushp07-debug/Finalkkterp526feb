@@ -13,7 +13,7 @@ import { Txt } from "@/src/ui/Txt";
 /** The door's own words for "no answer" (src/door.ts). */
 export const OFFLINE_LINE = "Internet nahi hai";
 
-export function Problem({ line, onAgain, testID }: { line: string; onAgain?: () => void; testID: string }) {
+export function Problem({ line, onAgain, testID, again = "Try again" }: { line: string; onAgain?: () => void; testID: string; again?: string }) {
   const { colors } = useTheme();
   // Phase 36 pocket 5: a read that failed with no internet asks again once by itself when the phone is back online
   // (the same Try again the person would tap); refusals and website lines never repeat by themselves.
@@ -33,7 +33,7 @@ export function Problem({ line, onAgain, testID }: { line: string; onAgain?: () 
         <Press testID={`${testID}-try-again`} onPress={onAgain} style={[s.again, { borderColor: colors.rim }]}>
           <LiquidFill round={20} />
           <Txt v="label" color={colors.ink}>
-            Try again
+            {again}
           </Txt>
         </Press>
       ) : null}
