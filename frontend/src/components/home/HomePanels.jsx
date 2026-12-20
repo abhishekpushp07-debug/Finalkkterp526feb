@@ -4,13 +4,11 @@ import { Input } from '../ui/input';
 import { formatCurrency } from '../../services/api';
 import { ACCENT, FONT_SANS } from './homeTheme';
 import { DotPill, GhostButton, Panel, PanelTitle } from './HomeKit';
-import { daysAgoIST } from '../../utils/istDate';
+import { keepRange, RANGES, rangeFrom } from './homeRange';
 
 export const WIDGETS = [['kpi_cards', 'KPI Cards'], ['monthly_trend', 'Monthly Trend'], ['site_spending', 'Site Spending'],
   ['party_distribution', 'Party Distribution'], ['expense_categories', 'Expense Categories'], ['top_parties', 'Top Parties'],
   ['quick_actions', 'Quick Actions'], ['recent_activity', 'Recent Activity']];
-export const RANGES = [['1M', 30], ['3M', 90], ['6M', 180], ['1Y', 365], ['2Y', 730], ['All', 3650]];
-export const rangeFrom = daysAgoIST;
 
 export const WidgetSettings = ({ tk, isVisible, onToggle }) => <Panel tk={tk} testId="widget-settings-panel" style={{ padding: 20 }} className="sp-rise">
   <PanelTitle tk={tk}>Toggle dashboard widgets</PanelTitle>
@@ -93,7 +91,7 @@ export const FiltersDrawer = ({ tk, filters, setFilters, sites, onClose, onToggl
   <div style={{ marginBottom: 22 }}>
     <Label tk={tk}>Time frame</Label>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
-      {RANGES.map(([label, days]) => { const fd = rangeFrom(days); return <Choice key={label} tk={tk} active={filters.from_date === fd} onClick={() => setFilters(f => ({ ...f, from_date: fd }))} data-testid={`filter-${label}`}>{label}</Choice>; })}
+      {RANGES.map(([label, days]) => { const fd = rangeFrom(days); return <Choice key={label} tk={tk} active={filters.from_date === fd} onClick={() => { keepRange(days); setFilters(f => ({ ...f, from_date: fd })); }} data-testid={`filter-${label}`}>{label}</Choice>; })}
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
       {[['from_date', 'From'], ['to_date', 'To']].map(([key, label]) => <div key={key} style={{ minWidth: 0 }}><label style={{ fontSize: 10, color: tk.muted }}>{label}</label>

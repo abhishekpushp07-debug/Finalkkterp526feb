@@ -1,7 +1,7 @@
 """Lean Phase 2 Checking audit (read-only): an Edit sends a decided entry back to Checking.
 For every entry now Checked / 2nd Opinion / Rejected (all modules with the Rejected rule), look in the history (audit v2) for a
 content change made AFTER that decision. If one exists, the entry should not still carry the old decision.
-Bookkeeping fields (check / flag / time stamps / links / status words) are not content. usage: checking_edits.py"""
+Bookkeeping fields (check / flag / time stamps / links / status words, RA bill GST info) are not content. usage: checking_edits.py"""
 import os
 import re
 import sys
@@ -18,7 +18,7 @@ load_dotenv("/app/backend/.env")
 BOOKKEEPING = re.compile(r"check|flag|updated|_at$|opened|viewed|revision|version|journal|lock|^status$|_bill_id|invoice|allocat|settle|"
                          r"linked|source_|mirror|sync|history|attachments|first_|last_|count$|seen|cache|ledger_|remark_html|_ids$|"
                          r"reversal|reversed|page_session|withdrawn|cancel|pending_amount|^active$|received_total|total_charges|"
-                         r"_name$|approved_by|approve_remarks|moved_since_count|balance|outstanding|closed|matured|renew|consumed|used_|legacy_rule_fix|retired|paid_amount|payment_status|remaining_amount")
+                         r"_name$|approved_by|approve_remarks|moved_since_count|balance|outstanding|closed|matured|renew|consumed|used_|legacy_rule_fix|retired|paid_amount|payment_status|remaining_amount|^ra_bill_gst$|^ra_gst_mode$|^ra_gst_rate$")
 
 
 def content_fields(changed):

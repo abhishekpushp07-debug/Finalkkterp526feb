@@ -1,6 +1,6 @@
-"""5.6 (Owner: "Report Pin Karna"): each person pins up to MOST of the phone's reports (and दिखाओ forms) to the top of Home. Pins are the
-person's own choice, not business data: one row per person in owner_app_pins. A pin whose right is gone is not shown and not deleted
-(it comes back with the right); a new list from the app keeps those hidden ones behind it."""
+"""5.6 (Owner: "Report Pin Karna"): each person pins up to MOST phone reports (and दिखाओ forms) to the top of Home; their own choice, not
+business data (one row per person in owner_app_pins). A pin whose right is gone is hidden, not deleted, and comes back with the right;
+a new list keeps hidden ones behind it only while all fit in MOST, so a pin that comes back is always shown (R-BUG-646)."""
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
@@ -41,7 +41,7 @@ async def save(user: dict, ids: object) -> dict:
         phone = bad[0] in {*first50.PHONE, *first50.FORMS} and registry.REPORTS.get(bad[0], {}).get("read")
         raise HTTPException(403 if phone else 400, f"Is report ka haq aapke paas nahi: {bad[0]}" if phone else f"Yeh report phone par nahi hai: {bad[0]}")
     old = await stored(user)
-    hidden = [r for r in old if r not in wanted and r not in mine_now(user, old)]   # a right that is gone: kept, not shown
+    hidden = [r for r in old if r not in wanted and r not in mine_now(user, old)][:MOST - len(wanted)]   # a right that is gone: kept while room
     await PINS.update_one({"_id": f"{user['company_id']}:{user['id']}"}, {"$set": {
         "company_id": user["company_id"], "user_id": user["id"], "pins": wanted + hidden, "updated_at": datetime.now(UTC).isoformat()}}, upsert=True)
     return await pinned(user)

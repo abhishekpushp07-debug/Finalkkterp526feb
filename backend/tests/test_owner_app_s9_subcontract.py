@@ -22,8 +22,8 @@ def _tiles(section):
 
 def test_catalog_and_report_tie_to_the_website():
     s = _login("9111107301")
-    group = next(g for g in _get(s, "/catalog").json()["groups"] if g["key"] == "subcontract")
-    assert [r["id"] for r in group["reports"]] == ["subcontract.report", "subcontract.contractor", "subcontract.cards"]
+    group = next(g for g in _get(s, "/catalog").json()["groups"] if g["key"] == "subcontract")   # cards = a दिखाओ of the report (first50)
+    assert [r["id"] for r in group["reports"]] == ["subcontract.report", "subcontract.contractor"] and "subcontract.cards" in [d["id"] for d in group["reports"][0]["dikhao"]]
     site = DB.sites.find_one({"name": "TEST P13 Photo Site"})["id"]
     section = _get(s, "/reports/subcontract.report", sites=site).json()
     web = s.get(f"{SC}/report", params={"site_ids": site, "date_to": TODAY}, timeout=60).json()

@@ -16,6 +16,8 @@
 7. **Supplier advance (naya, chhota):** site-limited person ka supplier advance ab sirf unki sites ke bills/payments
    se banta hai (doosri site ka andaza nahi lagta). Owner / sab-site wale ke number wahi (ST7301: 23 rows).
    "Supplier advance 30+ din purana" me ab theek 30 din wala bhi ginta hai.
-8. **P-2, P-4, P-6, P-8, P-13:** abhi baaki; hote hi bataya jaayega.
+8. **Pins (R-BUG-646):** chhupi pin (haq hata) ab sirf tab tak rakhi jaati hai jab tak dikhne wali + chhupi milakar 8 me aayein.
+   Nayi `PUT /pins` se 8 bhar jaye to purani chhupi pin hat jaati hai; isliye haq wapas aane par pin hamesha dikhti hai. App me kuch badalna nahi.
+9. **P-2, P-4, P-6, P-8, P-13:** abhi baaki; hote hi bataya jaayega.
 
 Jaanch sirf ST7301 par (padhna); FU1750, JO2026, LO2600 sirf padhne ke liye.

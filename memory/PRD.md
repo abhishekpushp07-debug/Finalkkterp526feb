@@ -226,3 +226,12 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Reply for App: docs/owner-app/21-JAWAB-5.6.md.
 - Owner decision 2026-12-20: Home "All time" = last 10 years (3650 days) is CORRECT as designed — do not change.
   Still open from Home: chosen period not kept on reload.
+
+## 2026-12-20 (night) — owner list: period, pins, old tests
+- Home period chip remembered per device (components/home/homeRange.js, key sp-home-range; Reset = 1Y). "All" = 10 years (owner OK).
+- R-BUG-646 pins: hidden (right-gone) pins kept only while all fit in 8 (owner_app/pins.py); test tests/test_owner_pins_room.py.
+- Old failing tests explained + fixed in the test tools (product unchanged):
+  money_sources: salary payout + reversal of a final Rejected slip count nowhere (3 ST7301 TEST staff pairs) -> skipped;
+  checking_edits: RA bill GST fields are information (receipt_service.GST_INFO), not content;
+  s9 subcontract: subcontract.cards is a दिखाओ of subcontract.report, not a catalog row.
+  test_lean_money_checking_iter420.py 6/6, test_owner_app_s9_subcontract.py 4/4, pins tests 2/2.

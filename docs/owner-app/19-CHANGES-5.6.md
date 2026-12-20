@@ -26,7 +26,8 @@ Category Kharch ki reverse line apni hi entry khole, aur har vyakti apni pasand 
 - `GET /catalog` me naya field **`pinned`**: `{"most": 8, "reports": [<report row>, ...]}` — row wahi jo `groups` me hota hai (id, title, filters, levels ...), pin ke kram me.
 - `GET /pins` → wahi `pinned`. `PUT /pins` body `{"pins": ["<report id>", ...]}` → nayi suchi (poori list bhejo, kram = Home ka kram). Khaali list = sab pin hata do.
 - Niyam: har vyakti ki **apni** pins (Owner ki alag, staff ki alag), **zyada se zyada 8**; sirf woh report jo phone par hai aur is vyakti ke haq me. 9 ya zyada, ya jo report phone par nahi = `400`; phone ki report jiska haq nahi = `403` (W-53a, baaki reports jaisa).
-- Haq hat jaye to pin **chhup jaata hai, mitta nahi**; haq wapas aaye to wapas dikhta hai. App ki `PUT` me chhupi pin nahi aati, website use rakhe rakhti hai.
+- Haq hat jaye to pin **chhup jaata hai, mitta nahi**; haq wapas aaye to wapas dikhta hai. App ki `PUT` me chhupi pin nahi aati, website use rakhe rakhti hai —
+  par sirf jab tak sab milakar 8 me aayein (R-BUG-646): nayi list se 8 bhar jaye to purani chhupi pin hat jaati hai, isliye wapas aayi pin hamesha dikhti hai.
 - App: Home par sabse upar "Pinned" khaana (khaali ho to nahi dikhana); report page par pin / unpin button. Baaki Home (35 lines) aur Important story wahi.
 
 ## 4. Website (sirf website, app ko kuch nahi karna)

@@ -13,7 +13,8 @@ import { Eyebrow, GhostButton, HomeStyles, ModeToggle, SectionHead } from '../co
 import { HomeKpiCard } from '../components/home/HomeKpiCard';
 import { RoyalShowcase } from '../components/home/RoyalShowcase';
 import { RoyalBlackStyles } from '../components/home/RoyalBlack';
-import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RANGES, RecentActivity, rangeFrom, WidgetSettings } from '../components/home/HomePanels';
+import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RecentActivity, WidgetSettings } from '../components/home/HomePanels';
+import { keepRange, RANGES, rangeFrom, savedRange } from '../components/home/homeRange';
 import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
 import { RetentionDueCard } from '../components/home/RetentionDueCard';
 import { JamaOverdueCard } from '../components/home/JamaOverdueCard';
@@ -60,12 +61,7 @@ const DashboardPage = () => {
     }
   }, [user, navigate]);
 
-  // Filter state - defaults to 1 year
-  const [filters, setFilters] = useState({
-    site_ids: [],
-    from_date: daysAgoIST(365),
-    to_date: todayIST(),
-  });
+  const [filters, setFilters] = useState({ site_ids: [], from_date: daysAgoIST(savedRange()), to_date: todayIST() });   // last period chip, this device
 
   const busy = useRef(false);
   const waiting = useRef(false);
@@ -229,7 +225,7 @@ const DashboardPage = () => {
           </div>
           <div className="lg-drop-host lg-round" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 24, width: 'fit-content', maxWidth: '100%', padding: 4, borderRadius: 24, border: `1px solid ${tk.border}`, background: tk.chipBg, backdropFilter: tk.blur, WebkitBackdropFilter: tk.blur }} data-testid="home-range-chips">
             {RANGES.map(([label, d]) => { const fd = rangeFrom(d); return <GhostButton key={label} tk={tk} drop active={filters.from_date === fd}
-              onClick={() => setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() }))} data-testid={`home-range-${label}`}>{label === 'All' ? 'All time' : label}</GhostButton>; })}<Droplet active={filters.from_date} testId="home-range-droplet" />
+              onClick={() => { keepRange(d); setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() })); }} data-testid={`home-range-${label}`}>{label === 'All' ? 'All time' : label}</GhostButton>; })}<Droplet active={filters.from_date} testId="home-range-droplet" />
           </div>
         </header>
 
@@ -286,7 +282,7 @@ const DashboardPage = () => {
 
       {filtersOpen && <FiltersDrawer tk={tk} filters={filters} setFilters={setFilters} sites={sites}
         onClose={() => setFiltersOpen(false)} onToggleSite={toggleSite} onAllSites={selectAllSites}
-        onReset={() => setFilters({ site_ids: [], from_date: rangeFrom(365), to_date: todayIST() })} />}
+        onReset={() => { keepRange(365); setFilters({ site_ids: [], from_date: rangeFrom(365), to_date: todayIST() }); }} />}
     </div>
   );
 };

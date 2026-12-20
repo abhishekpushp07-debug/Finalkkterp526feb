@@ -11339,13 +11339,6 @@
     "line": 103,
     "code": "onChange={() => onToggleSite(s.id)}"
   },
-  "components/home/HomePanels.jsx:FiltersDrawer:Choice:a4863c771fb7": {
-    "action": "local",
-    "file": "components/home/HomePanels.jsx",
-    "owner": "FiltersDrawer",
-    "line": 93,
-    "code": "onClick={() => setFilters(f => ({ ...f, from_date: fd }))}"
-  },
   "components/home/HomePanels.jsx:FiltersDrawer:Choice:aa64d53dae7b": {
     "action": "local",
     "file": "components/home/HomePanels.jsx",
@@ -11387,13 +11380,6 @@
     "owner": "WidgetSettings",
     "line": 21,
     "code": "onChange={() => onToggle(key)}"
-  },
-  "pages/DashboardPage.js:DashboardPage:GhostButton:5607b0e01853": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 195,
-    "code": "onClick={() => setFilters(f => ({ ...f, from_date: fd, to_date: new Date().toISOString().slice(0, 10) }))}"
   },
   "pages/DashboardPage.js:DashboardPage:GhostButton:c089bc4c1171": {
     "action": "local",
@@ -16265,13 +16251,6 @@
     "owner": "InvoiceGroupDone",
     "line": 24,
     "code": "onClick={onClose}"
-  },
-  "pages/DashboardPage.js:DashboardPage:GhostButton:d1424a3e5e0d": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 185,
-    "code": "onClick={() => setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() }))}"
   },
   "pages/OtherIncomePage.js:OtherIncomePage:Button:8c3e7c30189a": {
     "action": "create",
@@ -21794,5 +21773,19 @@
     "owner": "LookCard",
     "line": 28,
     "code": "onClick={() => setLook(o.id)}"
+  },
+  "pages/DashboardPage.js:DashboardPage:GhostButton:9a5e6dd81c4e": {
+    "action": "local",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 227,
+    "code": "onClick={() => { keepRange(d); setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() })); }}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:Choice:3a4bda0c62b7": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 94,
+    "code": "onClick={() => { keepRange(days); setFilters(f => ({ ...f, from_date: fd })); }}"
   }
 }

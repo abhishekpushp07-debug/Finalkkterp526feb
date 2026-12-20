@@ -20,12 +20,12 @@ load_dotenv("/app/backend/.env")
 LIVE = {"status": {"$nin": ["cancelled", "deleted", "CANCELLED"]}, "checked_status": {"$ne": "rejected"}}
 
 
-def sources(db, cid):
-    bills, pays = defaultdict(dict), defaultdict(dict)
+def sources(db, cid):   # salary lines of a final Rejected slip count nowhere (salary_rejects.py), like the slip itself
+    bills, pays, gone = defaultdict(dict), defaultdict(dict), {s["id"] for s in db.salary_slips.find({"company_id": cid, "checked_status": "rejected"}, {"id": 1})}
     for b in db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, **LIVE},
                            {"_id": 0, "id": 1, "party_id": 1, "grand_total": 1, "bill_no": 1}):
         bills[b.get("party_id")][b["id"]] = b
-    for p in db.payments.find({"company_id": cid, **LIVE}, {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1, "source_loan_payment_id": 1, "source_module": 1}):
+    for p in db.payments.find({"company_id": cid, "source_salary_slip_id": {"$nin": list(gone)}, **LIVE}, {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1, "source_loan_payment_id": 1, "source_module": 1}):
         pays[p.get("party_id")][p["id"]] = p
     return bills, pays
 
