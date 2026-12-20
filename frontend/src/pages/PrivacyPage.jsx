@@ -1,10 +1,10 @@
-// Public page (no sign-in), for the Play Store listing: the SitePe website and धर्म app privacy policy, Hinglish + English.
+// Public page (no sign-in), for the Play Store listing: the SitePe website and Android app privacy policy, Hinglish + English.
 import React from 'react';
 import { Link } from 'react-router-dom';
 
 const EMAIL = 'Abhishek@billpe.com';
 const PARTS = [
-  ['Hum kaun hain', 'Who we are', 'SitePe (sitepe.app) website aur धर्म Android app construction companies ka hisaab rakhte hain. Dono ek hi account aur ek hi data par chalte hain.', 'SitePe (sitepe.app) and the धर्म Android app keep the accounts of construction companies. Both use the same account and the same data.'],
+  ['Hum kaun hain', 'Who we are', 'SitePe (sitepe.app) website aur SitePe Android app construction companies ka hisaab rakhte hain. Dono ek hi account aur ek hi data par chalte hain.', 'SitePe (sitepe.app) and the SitePe Android app keep the accounts of construction companies. Both use the same account and the same data.'],
   ['Kya data lete hain', 'What we collect', 'Aapka naam, phone number, company code aur role; PIN (sirf surakshit hash, asli PIN nahi); company ki entries jo aap ya aapki company likhti hai (bill, challan, payment, kharcha, salary, party, site, photo aur file); kaun sa phone juda hai aur kab sign in hua; suraksha ke liye IP, samay aur galti ke logs.', 'Your name, phone number, company code and role; your PIN (only as a secure hash, never the PIN itself); the records you or your company enter (bills, challans, payments, expenses, salary, parties, sites, photos and files); which phone is linked and when you signed in; IP, time and error logs for security.'],
   ['Kyu lete hain', 'Why', 'Hisaab chalane, reports dikhane, sign-in aur account surakshit rakhne, aur kanoon / hisaab ke records ke liye. Hum aapka data bechte nahi aur vigyapan (ads) nahi dikhate.', 'To run your accounts, show reports, keep sign-in and your account safe, and keep legal and accounting records. We do not sell your data and we show no ads.'],
   ['Kaun dekh sakta hai', 'Who can see it', 'Sirf aapki company ke log, utna jitna Owner ne haq diya hai. SitePe team sirf support ya suraksha ke kaam me. Data rakhne aur email bhejne wali sevaayein (hosting) sirf hamare kaam ke liye. Kanoon maange to.', 'Only people of your company, as far as the Owner has given them rights. The SitePe team only for support or security. Hosting and email providers only to run the service for us. When the law requires it.'],
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10" data-testid="privacy-page">
       <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">SitePe · धर्म</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">SitePe · Website + Android app</p>
         <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl" data-testid="privacy-title">Privacy Policy</h1>
         <p className="mt-1 text-xs text-slate-500" data-testid="privacy-updated">Updated: 18 December 2026 · SitePe</p>
         <ol className="mt-6 space-y-4">{PARTS.map((part, i) => <Part key={part[1]} part={part} i={i} />)}</ol>

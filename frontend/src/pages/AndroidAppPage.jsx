@@ -1,4 +1,4 @@
-// Settings > Android app (Owner only): approve a phone for the "धर्म" app, see linked phones, unlink.
+// Settings > Android app (Owner only): approve a phone for the SitePe phone app, see linked phones, unlink.
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Loader2, LockKeyhole, RefreshCw, Smartphone, Unlink } from 'lucide-react';
@@ -68,7 +68,7 @@ export default function AndroidAppPage() {
     setBusy('guide');
     try {
       const res = await api.get('/api/owner-app-links/guide', { responseType: 'blob' });
-      const name = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '')?.[1] || 'dharm-app-guide.zip';
+      const name = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '')?.[1] || 'sitepe-app-guide.zip';
       const url = URL.createObjectURL(new Blob([res.data], { type: 'application/zip' }));
       const link = document.createElement('a');
       link.href = url; link.download = name; link.click();

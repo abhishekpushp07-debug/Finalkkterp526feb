@@ -1676,3 +1676,8 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - User-supplied ruby/water "Sitepe" logo (public asset URL) via shared `frontend/src/components/BrandLogo.jsx` (CSS crop: `full` wordmark / `icon` ruby S).
 - Login (desktop + mobile top bar) shows full logo; page loader, company/employee signup, CEO sidebar show S icon. Company sidebar still shows customer company name (unchanged).
 - Login still one-screen (1440x800, 375x667 no scroll). Old public/sitepe-logo.png no longer referenced.
+
+## 2026-12-20 — Login 2 tiles, blade scrollbar, no "धर्म" on website
+- Login: Privacy/Delete tiles removed (pages /privacy, /delete-account still public for Play Store); Create Company + Join Team tiles bigger; login scroller hidden; column top-safe (flex-start + auto margins); fits 1366x657, 1280x600, 390x700, 360x600 without scroll.
+- Global scrollbar (index.css): clear track, glowing blade thumb pointed at both ends (radial-gradient), Night cyan/violet, Day teal/violet; Firefox thin fallback.
+- Website text: "धर्म app" -> "SitePe Android/phone app" on Privacy, Delete account, Account pages; guide zip fallback name sitepe-app-guide.zip. App Agent guide zip contents/folder (dharm-app-guide-*, DHARM-GUIDE PDF) unchanged (tests + App Agent depend on it).

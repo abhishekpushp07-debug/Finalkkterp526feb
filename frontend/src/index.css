@@ -428,23 +428,13 @@ html [role="dialog"][data-state][data-drill-page] { transform: none !important; 
   animation: slideIn 0.3s ease-out;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-slate-100 rounded-full;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400;
-}
+/* Scrollbar: a thin glowing blade, pointed at both ends, on a clear track */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 999px; background: radial-gradient(closest-side, rgba(103,232,249,.95), rgba(167,139,250,.8) 60%, rgba(167,139,250,0) 100%); }
+::-webkit-scrollbar-thumb:hover { background: radial-gradient(closest-side, #fff, rgba(34,211,238,.95) 40%, rgba(244,114,182,.85) 72%, rgba(244,114,182,0) 100%); }
+html[data-look="day"]::-webkit-scrollbar-thumb, html[data-look="day"] ::-webkit-scrollbar-thumb { background: radial-gradient(closest-side, rgba(13,148,136,.95), rgba(124,58,237,.7) 60%, rgba(124,58,237,0) 100%); }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(167,139,250,.75) transparent; } }
 
 /* Number formatting */
 .currency {

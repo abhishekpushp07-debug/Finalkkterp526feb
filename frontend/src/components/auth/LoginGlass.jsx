@@ -1,7 +1,7 @@
 // Liquid Glass pieces of the sign-in page (one screen, no scrolling); sign-in logic stays in LoginPage.
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Check, CheckCircle, Crown, FlaskConical, HardHat, Shield, UserX } from 'lucide-react';
+import { ArrowRight, Building2, Check, CheckCircle, Crown, FlaskConical, HardHat } from 'lucide-react';
 import { Input } from '../ui/input';
 import { BrandLogo } from '../BrandLogo';
 import './LoginGlass.css';
@@ -10,10 +10,8 @@ const STATS = [['500+', 'Companies', 'k-revenue'], ['50K+', 'Records', 'k-salary
 const FEATURES = [['Real-time inventory tracking across all sites', 'k-revenue'], ['Complete bill, challan & payment management', 'k-salary'],
   ['100+ powerful reports & dashboards', 'k-expense'], ['Bank-grade security with role-based access', 'k-fd']];
 const TILES = [
-  ['login-create-company', '/signup/company', 'Create Company', 'Start free today', Building2, 'k-site'],
-  ['login-join-team', '/signup/employee', 'Join Team', 'Have an invite?', HardHat, 'k-fd'],
-  ['login-privacy-link', '/privacy', 'Privacy Policy', 'How we keep your data', Shield, 'k-bank'],
-  ['login-delete-account-link', '/delete-account', 'Delete account', 'Remove your account', UserX, 'k-expense'],
+  ['login-create-company', '/signup/company', 'Create Company', 'Start free', Building2, 'k-site'],
+  ['login-join-team', '/signup/employee', 'Join Team', 'Got an invite?', HardHat, 'k-fd'],
 ];
 
 // Fictional preview-only accounts; never shown outside preview/localhost hosts.
@@ -64,7 +62,7 @@ export const SignInButton = ({ loading, buttonRef, Spinner }) => (
   </button>
 );
 
-// The four ways out of the sign-in page, as one 2×2 block of glass tiles.
+// The two ways out of the sign-in page (new company, join a team), as two big glass tiles.
 export const LoginTiles = () => (
   <nav aria-label="More" className="lgl-tiles" data-testid="login-tiles">
     {TILES.map(([id, to, title, sub, Icon, kind]) => (
