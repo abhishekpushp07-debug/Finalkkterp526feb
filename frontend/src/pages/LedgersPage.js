@@ -346,7 +346,7 @@ const LedgersPage = () => {
     const query = new URLSearchParams(window.location.search), party = query.get('party');
     if (!party) return;
     const site = query.get('site'), from = query.get('from') || '', to = query.get('to') || '';
-    if (site) setSelectedSiteIds([site]);
+    if (site) setSelectedSiteIds(site.split(','));   // one site, or Home's several (comma list)
     setPreset('custom'); setCustomFrom(from); setCustomTo(to);
     loadLedger(party, 1, { include_links: true, paid_from: true, ...(from ? { from_date: from } : {}), ...(to ? { to_date: to } : {}), ...(site ? { site_ids: site } : {}) });
   }, [loadLedger]);

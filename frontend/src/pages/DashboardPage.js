@@ -102,7 +102,7 @@ const DashboardPage = () => {
         expense_categories: pack.expense_categories || [],
         party_distribution: pack.party_distribution || [],
         top_parties: pack.top_parties || [],
-        period: pack.period,
+        period: pack.period, sites: filters.site_ids,   // the sites these figures were read for (top-party ledger links)
       });
       if (widgetRes.data.widgets) setVisibleWidgets(widgetRes.data.widgets);
       waiting.current = false;
@@ -265,7 +265,7 @@ const DashboardPage = () => {
             <SectionHead tk={tk}>Analytics</SectionHead>
             <WhenVisible fallback={<div style={{ height: 300, borderRadius: 24, background: tk.surface, border: `1px solid ${tk.border}` }} />}>
               <Suspense fallback={<div style={{ height: 300, borderRadius: 24, background: tk.surface, border: `1px solid ${tk.border}` }} />}>
-                <DashboardCharts analytics={analytics} isWidgetVisible={isWidgetVisible} tk={tk} sites={filters.site_ids} />
+                <DashboardCharts analytics={analytics} isWidgetVisible={isWidgetVisible} tk={tk} />
               </Suspense>
             </WhenVisible>
           </section>

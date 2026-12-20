@@ -248,3 +248,9 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   login-create-company, login-join-team, login-privacy-link, login-delete-account-link). Trust row and "New to SitePe" removed.
 - Preview demo IDs: desktop in the left column (instead of features); phone behind a "Demo IDs" pill (demo-login-toggle).
 - Removed unused CreateCompanyCard.jsx/.css and LegalLinks.jsx (only the login used them).
+
+## 2026-12-20 — Brand logo, sign-in cleanup, Home links, readable toasts
+- SitePe logo (public asset) on login, signup, CEO shell, loading screen (components/BrandLogo.jsx).
+- Login: only Create Company + Join Team tiles (bigger); privacy/delete pages still live at their own links. No visible "dharm app" text left on website pages.
+- Sidebar shows company logo (Owner/Super Admin uploads via "Logo" pill); Top parties open party ledger with same dates + sites; Recent activity opens the exact challan/bill/payment; toasts readable in Night and Day.
+- Details + open findings: CHANGELOG.md (2026-12-20 company logo entry). Needs publish to reach production.

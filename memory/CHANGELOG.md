@@ -1681,3 +1681,11 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Login: Privacy/Delete tiles removed (pages /privacy, /delete-account still public for Play Store); Create Company + Join Team tiles bigger; login scroller hidden; column top-safe (flex-start + auto margins); fits 1366x657, 1280x600, 390x700, 360x600 without scroll.
 - Global scrollbar (index.css): clear track, glowing blade thumb pointed at both ends (radial-gradient), Night cyan/violet, Day teal/violet; Firefox thin fallback.
 - Website text: "धर्म app" -> "SitePe Android/phone app" on Privacy, Delete account, Account pages; guide zip fallback name sitepe-app-guide.zip. App Agent guide zip contents/folder (dharm-app-guide-*, DHARM-GUIDE PDF) unchanged (tests + App Agent depend on it).
+
+## 2026-12-20 — Company logo on sidebar, clickable Home lists, readable toasts
+- Sidebar top shows the company's own Company logo (existing /api/company/logo) instead of the name; poster-like pictures crop to middle band (services/companyLogo.js fitOf). Owner/Super Admin "Logo" pill opens the existing LogoDialog (now exported). Logo reads use own cancel group + fresh (no loss on page change, no stale after save); failed read keeps shown logo, 1 retry.
+- Home Top parties (components/home/TopParties.jsx) -> /ledgers?party=&name=&from=&to=&site=<comma list of the sites the figures were read for>; LedgersPage deep link accepts comma site list. kpi pack top_parties now carry id.
+- Home Recent activity (components/home/RecentActivity.jsx) -> /challans|/bills|/payments/<id>; links only when the person can open that page.
+- Toasts follow Night/Day (ui/sonner.jsx + sonner.css, selectors [data-sonner-theme]).
+- Testing iteration_43: fixed R-BUG-661/667 (ledger sites), R-BUG-665 (logo lost on page change), R-BUG-666 (stale logo). Open: R-BUG-664 (KKT must upload logo in production), R-BUG-662 (legal links removed from login on purpose by user), older R-BUG-646/651/652/633/663; R-BUG-654 is intended (All time = 10 years).
+- ST7301 left without a logo after tests.

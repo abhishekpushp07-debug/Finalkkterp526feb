@@ -15,7 +15,7 @@ import { ACCENT, FONT_SANS, HOME_TOKENS } from './home/homeTheme';
 
 const CHART_COLORS = ['#e11d48', '#059669', '#0284c7', '#7c3aed', '#d97706', '#0891b2', '#dc2626', '#6366f1', '#84cc16', '#f472b6', '#14b8a6', '#a855f7'];
 
-const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKENS.dark, sites }) => {
+const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKENS.dark }) => {
   if (!analytics) return null;
   const tip = { background: tk.tooltipBg, border: `1px solid ${tk.tooltipBorder}`, borderRadius: 12, color: '#fff', fontSize: 11, fontFamily: FONT_SANS };
   const tick = { fontSize: 10, fill: tk.axis, fontFamily: FONT_SANS };
@@ -106,7 +106,7 @@ const DashboardCharts = React.memo(({ analytics, isWidgetVisible, tk = HOME_TOKE
 
       {/* Top Parties */}
       {isWidgetVisible('top_parties') && analytics.top_parties?.length > 0 && (
-        <TopParties tk={tk} parties={analytics.top_parties} period={analytics.period} sites={sites} />
+        <TopParties tk={tk} parties={analytics.top_parties} period={analytics.period} sites={analytics.sites} />
       )}
     </div>
   );

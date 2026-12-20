@@ -1,4 +1,4 @@
-// Home "Top parties by billing": each card opens that party's ledger for the same dates (and site, when Home shows one site).
+// Home "Top parties by billing": each card opens that party's ledger for the same dates and sites the figures were read for.
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -14,7 +14,7 @@ const TOP = [ACCENT.teal, ACCENT.royal, ACCENT.violet, ACCENT.amber, ACCENT.embe
 const ledgerHref = (party, period, sites) => {
   const query = new URLSearchParams({ party: party.id, name: party.name, to: period?.to || '' });
   if (period?.from) query.set('from', period.from);
-  if (sites?.length === 1) query.set('site', sites[0]);
+  if (sites?.length) query.set('site', sites.join(','));
   return `/ledgers?${query.toString()}`;
 };
 
