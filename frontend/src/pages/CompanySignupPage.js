@@ -155,7 +155,7 @@ const CompanySignupPage = () => {
           <ArrowLeft style={{ width: 20, height: 20, color: '#1a3399' }} />
         </Link>
         <div style={{ textAlign: 'center', marginBottom: 28, position: 'relative', zIndex: 1 }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>🏗️</div>
+          <BrandLogo variant="full" testId="company-signup-logo" style={{ width: 168, margin: '0 auto 14px', borderRadius: 16, padding: '6px 12px' }} />
           <h1 style={{ fontSize: 26, fontWeight: 900, color: '#14277a', margin: '0 0 6px' }}>Create Company</h1>
           <p style={{ fontSize: 12, color: '#1a3399', margin: 0, opacity: 0.8 }}>Start your construction empire</p>
         </div>

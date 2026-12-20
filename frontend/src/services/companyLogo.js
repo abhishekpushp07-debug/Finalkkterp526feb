@@ -37,8 +37,8 @@ export const useCompanyLogo = (companyId) => {
   const [logo, setLogo] = useState(null);
   useEffect(() => {
     if (!companyId) return undefined;
-    let live = true, retry;
-    const pull = (tries = 2) => load().then(l => live && setLogo(l), () => { if (live && tries > 1) retry = setTimeout(() => pull(tries - 1), 3000); });   // a failed read keeps what is shown
+    let live = true, retry, asked = 0;   // only the newest read may paint (an older answer landing last never brings back the old logo)
+    const pull = (tries = 2, mine = ++asked) => load().then(l => live && mine === asked && setLogo(l), () => { if (live && tries > 1 && mine === asked) retry = setTimeout(() => pull(tries - 1), 3000); });   // a failed read keeps what is shown
     const onChange = () => pull();
     onChange();
     window.addEventListener(LOGO_EVENT, onChange);

@@ -1689,3 +1689,9 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Toasts follow Night/Day (ui/sonner.jsx + sonner.css, selectors [data-sonner-theme]).
 - Testing iteration_43: fixed R-BUG-661/667 (ledger sites), R-BUG-665 (logo lost on page change), R-BUG-666 (stale logo). Open: R-BUG-664 (KKT must upload logo in production), R-BUG-662 (legal links removed from login on purpose by user), older R-BUG-646/651/652/633/663; R-BUG-654 is intended (All time = 10 years).
 - ST7301 left without a logo after tests.
+
+## 2026-12-20 (night) — Home glass look + see-through logos
+- SitePe logo = see-through ruby/water wordmark on a glass plate with a few droplets (login, signup desktop+phone, loader, CEO). Company logo plate in sidebar: see-through logos float (glow in own colours), poster logos melt in with feathered edges.
+- Home: sliding glass lens for period chips (spring + stretch) and Night/Day switch (also Insights), soft glass cards/panels, gel CTA, light droplets on KPI rims, silk art and logos.
+- KKT see-through logo: /brand/kkt-logo-glass.png (installed on ST7301 preview; owner uploads it in production via Logo pill).
+- Testing iteration_44: fixed R-BUG-666 (old logo read could win), R-BUG-668 (chip lit for a custom To date), R-BUG-669 (phone signup emoji -> logo). Open: R-BUG-667 (top-party link during site reload, short race), R-BUG-664 (needs upload), R-BUG-654 intended (All time = 10 years).

@@ -254,3 +254,9 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Login: only Create Company + Join Team tiles (bigger); privacy/delete pages still live at their own links. No visible "dharm app" text left on website pages.
 - Sidebar shows company logo (Owner/Super Admin uploads via "Logo" pill); Top parties open party ledger with same dates + sites; Recent activity opens the exact challan/bill/payment; toasts readable in Night and Day.
 - Details + open findings: CHANGELOG.md (2026-12-20 company logo entry). Needs publish to reach production.
+
+## 2026-12-20 (night) — Home glass look + see-through logos
+- SitePe logo = see-through ruby/water wordmark on a glass plate with a few droplets (login, signup desktop+phone, loader, CEO). Company logo plate in sidebar: see-through logos float (glow in own colours), poster logos melt in with feathered edges.
+- Home: sliding glass lens for period chips (spring + stretch) and Night/Day switch (also Insights), soft glass cards/panels, gel CTA, light droplets on KPI rims, silk art and logos.
+- KKT see-through logo: /brand/kkt-logo-glass.png (installed on ST7301 preview; owner uploads it in production via Logo pill).
+- Testing iteration_44: fixed R-BUG-666 (old logo read could win), R-BUG-668 (chip lit for a custom To date), R-BUG-669 (phone signup emoji -> logo). Open: R-BUG-667 (top-party link during site reload, short race), R-BUG-664 (needs upload), R-BUG-654 intended (All time = 10 years).

@@ -223,7 +223,7 @@ const DashboardPage = () => {
                 {filtersOpen ? <X style={{ width: 14, height: 14 }} /> : <Filter style={{ width: 14, height: 14 }} />}{filtersOpen ? 'Close' : 'Filters'}</GhostButton>
             </div>
           </div>
-          <PeriodLens tk={tk} from={filters.from_date} setFilters={setFilters} />
+          <PeriodLens tk={tk} from={filters.from_date} to={filters.to_date} setFilters={setFilters} />
         </header>
 
         {widgetSettingsOpen && <WidgetSettings tk={tk} isVisible={isWidgetVisible} onToggle={toggleWidget} />}
