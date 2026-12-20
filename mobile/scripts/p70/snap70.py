@@ -6,7 +6,7 @@ import json
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-SNAP = os.path.join(ROOT, ".snapshot", "ST7301", "owner")
+SNAP = os.path.join(ROOT, ".snapshot", os.environ.get("SNAPCO", "ST7301"), "owner")  # F-80: SNAPCO=WA2606 = the second company
 NAMES = {70: "Finance", 71: "Bills / Payments / Parties", 72: "Sites / Projects / Stock", 73: "Labour / Salary / Wallet / Kharch / P2 / Govt"}
 
 # whole catalogue sections

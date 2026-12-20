@@ -64,7 +64,7 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
       return words.slice(0, MANY).join(", ") + (words.length > MANY ? ` +${words.length - MANY} more` : "");
     }
     if (f.kind === "one") return value ? (nameOf(f, value) ?? value) : f.required ? "—" : "All";
-    if (f.kind === "date") return value ? day(value) : "—";
+    if (f.kind === "date") return value ? (value.startsWith("1900-") ? "Shuru se" : day(value)) : "—"; // R-BUG-655: the website's "from the start" date
     return value || "—";
   };
 

@@ -1,14 +1,27 @@
-# WEBSITE-NEXT — after the 20 Dec answers (Phase 78, app side)
+# WEBSITE-NEXT — after the 21-JAWAB-5.6 answers (F-80, app side)
 
-Checked on the website's 20 Dec answers (ST7301 Owner; snapshot refreshed live at the start of Phase 78 — the preview went to sleep, /version 404, mid-phase).
-All 23 old NC items are resolved (4) or explained (19) — see WEBSITE-FINAL "Answered by the website, 20 Dec". New items:
+Checked live on 20 Dec 2026 (~10:13–10:25 UTC, guide 5.6.0, `21-JAWAB-5.6.md` read from the fresh guide ZIP), ST7301 Owner and WA2606 Owner, read-only GETs only.
 
-- **NC-24 · Audit Book "Bank book" tile opens Bank Book without a bank** · priority: medium
-  - report A: `audit-book` › tile 5 (block 0, tile 4) `open` = {report: `bank-book`, params: {date_from: 2026-04-01, date_to: 2026-12-20}}
-  - report B: `bank-book` needs `bank` (required filter) → the phone shows its "choose a bank" card, no figures
-  - figures: — (no answer) · difference: the open lacks the required `bank`
-  - dates: 1 Apr – 20 Dec 2026 · live-confirmed: 20 Dec 2026 (snapshot answer of that day)
-  - ask: send `bank` in the open (or open `full.financial.bank-reconciliation`)
-- **P-56 (still open) · tile tones are a position rotation** · priority: low — 20 Dec answers still give tiles navy, teal, blue, green, purple, rose, gold, slate by position (e.g. expense.summary); the app ignores the rotation and colours only negatives / non-rotation tones
-- **P-57 (still open) · `quick.sites.unchecked-control` tiles after the table** · priority: low
-- Not checked (website asleep): `company-insights.expenses`, `company-insights.loans` answered 404 at 20 Dec ~14:40 IST together with /version 404 — re-ask when awake; WA2606 Check everything not re-run live.
+## Resolved / confirmed
+- **NC-24 · resolved** — `audit-book` › tile "Bank Book check" now opens `full.financial.bank-reconciliation` {date_from 2026-04-01, date_to 2026-12-20} → 200 (live). The other Audit Book bank opens (`audit-book.section` received in / out) → 200.
+- **R-BUG-655 · confirmed** — `expense.summary` (All recorded history → 20 Dec 2026) › "Daily kharch" opens `register.daily-kharch` {date_from 1900-01-01, date_to 2026-12-20} → Daily kharch **3.0** = source 3.0; "P2 commission" opens `p2.commission-cost` (same dates) → Commission **7,290** = 7,290. The phone shows the period as "Shuru se – 20 Dec 2026" (never "1 Jan 1900"); params are sent unchanged.
+- **P-57 · resolved** — `quick.sites.unchecked-control` blocks now note → tiles → table (live). Its tiles are all counts (no hero marker), drawn as the count chip row above the table; the table's hero column `total` leads each line.
+- **P-56 · unchanged** (website's choice) — the app keeps ignoring position tones; meaning tones (rose = negative / alert) are kept.
+- `company-insights.expenses` 200 · `company-insights.loans` 200 (live).
+- Supplier advance (Owner ST7301): `expense.summary` › "Supplier advance — total me nahi …" **23 rows** (tile 1,90,453). The "exactly 30 days counts as 30+" change cannot be seen on ST7301 today: the oldest advance is 22 days.
+- Check everything (job, read-only): ST7301 147 / 147 done in 31 s, WA2606 147 / 147 done in 6 s, both `ok: true`; the not-ok lines are all "nothing to compare". CROSS-REPORT (ST7301, refreshed): 54 shared figures, 11 differ — the same 11 as before, each explained earlier.
+
+## New
+- **NC-25 · a "from the start" target still says 1900** · priority: medium
+  - report A: `expense.summary` (period text "All recorded history → 2026-12-20") › opens with `date_from: "1900-01-01"`
+  - report B: `register.daily-kharch` answers `applied.period.text` = "01 Jan 1900 to 20 Dec 2026"; `p2.commission-cost` answers "1900-01-01 → 2026-12-20"
+  - figures: 3.0 = 3.0 · 7,290 = 7,290 (no figure differs) · difference: only the period words
+  - dates: start → 20 Dec 2026 · live-confirmed: 20 Dec 2026
+  - ask: when `date_from` is the 1900 marker, send the source's words ("All recorded history → 20 Dec 2026") in `applied.period.text`; the phone already shows "Shuru se – 20 Dec 2026" meanwhile
+- **NC-26 · Lender Statements: Repaid sign differs between lines and tiles** (WA2606) · priority: low
+  - report A: `lender-statements` table "Loans" › column `repaid` = −1,000.00 on `LOAN00001/2026-27` (its `check` says "Ties": 0 + 1,000 + (−1,000) = 0)
+  - report B: same answer › tile "Principal repaid" = 8,960.00 (positive); "Closing owed" 26,072.39 = 0 + 35,000 − 8,960 + 32.39 (interest this month)
+  - figures: line sign − vs tile sign + · difference: sign only
+  - dates: 20 Dec 2026 · live-confirmed: 20 Dec 2026
+  - ask: one sign for "repaid" in lines and tiles (or a note that lines show it as a minus and Closing owed includes this month's interest)
+- Still pending from the website (21-JAWAB §8): P-2, P-4, P-6, P-8, P-13.

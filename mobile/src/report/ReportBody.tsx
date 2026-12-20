@@ -15,7 +15,7 @@ import { type Pinned, useTopPin } from "@/src/report/pin";
 import { Explain, explainTexts, leadNotes } from "@/src/report/Explain";
 import { Entities, ReportFoot } from "@/src/report/ReportParts";
 import { Skeleton } from "@/src/report/Skeleton";
-import { FilterChips } from "@/src/report/Chips";
+import { FilterChips } from "@/src/report/Chips"; import { periodLine } from "@/src/format";
 import { Hisse, useJump } from "@/src/report/Hisse";
 import { AsOf } from "@/src/report/AsOf";
 import { shapeOf } from "@/src/report/shape";
@@ -235,7 +235,7 @@ function Top({ id, answer, state, header, embedded, again, filters, jump }: TopP
               </Txt>
               {answer.applied.period ? (
                 <Txt v="small" muted testID="report-period" style={s.period}>
-                  {answer.applied.period.text}
+                  {periodLine(answer.applied.period)}
                 </Txt>
               ) : null}
             </>

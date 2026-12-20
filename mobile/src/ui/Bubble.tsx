@@ -17,7 +17,7 @@ const grow = (f: Frame | undefined) => f && { x: f.x - 6, w: f.w + 12 }; // the 
 const stretch = (k: number) => withSequence(withTiming(k, { duration: 100 }), withTiming(1, { duration: 160 }));
 
 export function SlidingBubble({ frame, top, height, tint, round, testID }: { frame: Frame | undefined; top: number; height: number; tint?: string; round?: boolean; testID?: string }) {
-  const { colors, scheme } = useTheme();
+  const { scheme } = useTheme();
   const still = useReducedMotion();
   const x = useSharedValue(0);
   const w = useSharedValue(0);

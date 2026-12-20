@@ -69,12 +69,12 @@ export const deIso = (text: string) => text.replace(ISO, (_, y, mo, d, h, mi) =>
 /** REQ-1185: a label with a capital first letter, its words unchanged ("missing history count" → "Missing history count"). */
 export const cap = (label: string) => (label ? label.charAt(0).toUpperCase() + label.slice(1) : label);
 
-type Period = { from?: string | null; to?: string | null; text?: string | null } | null | undefined;
-const dayMonth = (m: RegExpExecArray) => `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}`;
+type Period = { from?: string | null; to?: string | null; text?: string | null } | null | undefined; const dayMonth = (m: RegExpExecArray) => `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}`;
 /** REQ-1186: a website range as "1 Apr – 19 Dec 2026" (one day: "19 Dec 2026"); any other period: the website's own text, its ISO dates shown as dates. */
 export function periodLine(p: Period): string {
   const [a, b] = [/^(\d{4})-(\d{2})-(\d{2})$/.exec(p?.from ?? ""), /^(\d{4})-(\d{2})-(\d{2})$/.exec(p?.to ?? "")];
   if (!a || !b) return deIso(p?.text ?? "");
+  if (a[1] === "1900") return p?.text && !p.text.includes("1900") ? deIso(p.text) : `Shuru se – ${dayMonth(b)} ${b[1]}`; // R-BUG-655: an open from "All recorded history" sends 1900-01-01
   if (p?.from === p?.to) return `${dayMonth(b)} ${b[1]}`;
   return a[1] === b[1] ? `${dayMonth(a)} – ${dayMonth(b)} ${b[1]}` : `${dayMonth(a)} ${a[1]} – ${dayMonth(b)} ${b[1]}`;
 }
