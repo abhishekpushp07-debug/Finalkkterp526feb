@@ -217,3 +217,10 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
   advance now uses only their sites (R-BUG-652); 30-day advances count in "30+" (R-BUG-649).
 - Open: R-BUG-651 (advance ageing ignores bill allocations of payments), R-BUG-655 (phone all-history drill to Daily Kharch
   starts at FY), Home "All time" = 3650 days and period not kept on reload (pre-existing), salary staff lookup index.
+
+## 2026-12-20 (later) — App follow-up
+- Book tabs droplet: Audit views + Audit in/out tabs + Dues Book Dikhana/Kram pills (navy gel lens, `.lg-gel-drop`).
+- R-BUG-655: marks.opener sends date_from 1900-01-01 when the source period is all history (non-ISO "from").
+- NC-24: audit-book "Bank Book check" opens full.financial.bank-reconciliation; opener never links a target whose
+  required filter it cannot fill. P-57: general_blocks order note → tiles → tables. P-56 left (website Universal Book uses tones).
+- Reply for App: docs/owner-app/21-JAWAB-5.6.md.

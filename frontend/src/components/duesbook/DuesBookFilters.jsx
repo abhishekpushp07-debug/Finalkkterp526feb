@@ -3,17 +3,18 @@ import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import { MultiSelectDropdown } from '../MultiSelectDropdown';
 import PeriodDropdown from '../PeriodDropdown';
+import { Droplet } from '../ui/droplet';
 
 const SHOW = [['all', 'Sab'], ['dues', 'Sirf Dues'], ['advance', 'Sirf Advance']];
 const SORT = [['amount', 'Badi rakam pehle'], ['name', 'Naam se']];
 const LABEL = 'mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500';
 
 const Pills = ({ options, value, onPick, testId }) => (
-  <div className="inline-flex flex-wrap gap-1 rounded-full bg-slate-100 p-1" data-testid={testId}>
+  <div className="lg-drop-host lg-round lg-gel-drop inline-flex flex-wrap gap-1 rounded-full bg-slate-100 p-1 shadow-inner" data-testid={testId}>
     {options.map(([key, label]) => (
-      <button key={key} type="button" onClick={() => onPick(key)} aria-pressed={value === key} data-testid={`${testId}-${key}`}
-        className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${value === key ? 'bg-[#101B3F] text-white' : 'text-slate-700 hover:bg-slate-200'}`}>{label}</button>
-    ))}
+      <button key={key} type="button" onClick={() => onPick(key)} aria-pressed={value === key} data-testid={`${testId}-${key}`} data-drop-on={value === key ? 'true' : undefined}
+        className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${value === key ? 'text-white' : 'text-slate-700 hover:bg-slate-200'}`}>{label}</button>
+    ))}<Droplet active={value} testId={`${testId}-droplet`} />
   </div>
 );
 
@@ -51,8 +52,7 @@ export const DuesBookFilters = ({ options, filters, changed, onPatch, onReset })
         <div className="flex items-center gap-2"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Dikhana</span>
           <Pills options={SHOW} value={filters.show} onPick={show => onPatch({ show })} testId="dues-filter-show" /></div>
         <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-800">
-          <input type="checkbox" checked={filters.hide_settled} onChange={e => onPatch({ hide_settled: e.target.checked })} data-testid="dues-filter-hide-settled" className="h-4 w-4 accent-[#101B3F]" />
-          Settled chhupao
+          <input type="checkbox" checked={filters.hide_settled} onChange={e => onPatch({ hide_settled: e.target.checked })} data-testid="dues-filter-hide-settled" className="h-4 w-4 accent-[#101B3F]" />Settled chhupao
         </label>
         <div className="flex items-center gap-2"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Kram</span>
           <Pills options={SORT} value={filters.sort} onPick={sort => onPatch({ sort })} testId="dues-filter-sort" /></div>

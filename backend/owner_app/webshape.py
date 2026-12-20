@@ -307,7 +307,7 @@ def general_blocks(ask, data, money_all=False):
                 out.append(b.tiles(items, label(name).upper()))
         elif not ask.chosen.get("table"):
             out.append(b.note(f"{label(name)}: {value}"))
-    return out
+    return sorted(out, key=lambda x: {"note": 0, "tiles": 1}.get((x or {}).get("type"), 2))   # P-57: notes, then tiles, then tables
 
 
 def blocks(ask, data, salary_code=None):

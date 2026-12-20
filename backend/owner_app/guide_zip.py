@@ -67,7 +67,7 @@ GUIDE5 = [f"guide-5/DHARM-GUIDE-{BOOK}.pdf", f"guide-5/GUIDE-{BOOK}.md", "guide-
           "guide-5/data/inventory.json", "guide-5/data/scorecard.json"]
 PARTS = ["## 1. Kahan hai", "## 2. Mission", "## 3. Intention", "## 4. Screenshots", "## 5. Definitions", "## 6. Example", "## 7. Rules", "## 8. Checklist"]
 DOCS = ["README.md", "01-PIPELINE.md", "02-REPORTS.md", "03-GLOBAL-LISTS.md", "04-MILAAN.md", "05-APP-RULES.md", "06-FINDINGS.md", "07-CREATE.md",
-        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "12-CHANGES-5.0.md", "13-CHANGES-5.0.1.md", "14-CHANGES-5.1.md", "15-CHANGES-5.2.md", "16-CHANGES-5.3.md", "17-CHANGES-5.4.md", "18-CHANGES-5.5.md", "19-CHANGES-5.6.md", "20-JAWAB-5.6.md", "REPORTS-50.md", "CHANGELOG.md", "look/design-4.2.json"]
+        "08-CHANGES-4.1.md", "09-CHANGES-4.2.md", "10-LOOK.md", "11-CHANGES-4.2.1.md", "12-CHANGES-5.0.md", "13-CHANGES-5.0.1.md", "14-CHANGES-5.1.md", "15-CHANGES-5.2.md", "16-CHANGES-5.3.md", "17-CHANGES-5.4.md", "18-CHANGES-5.5.md", "19-CHANGES-5.6.md", "20-JAWAB-5.6.md", "21-JAWAB-5.6.md", "REPORTS-50.md", "CHANGELOG.md", "look/design-4.2.json"]
 LOOKS = 10
 
 

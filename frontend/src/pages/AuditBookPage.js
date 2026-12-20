@@ -13,6 +13,7 @@ import { appSource } from '../components/ca/caApi';
 import { MasterBook } from '../components/ca/MasterBook';
 import { TallyPanel } from '../components/ca/TallyPanel';
 import { SharePanel } from '../components/ca/SharePanel';
+import { Droplet } from '../components/ui/droplet';
 
 const TABS = [['in', 'In Audit'], ['out', 'Left out']];
 // The last view is for the Owner and the Super Admin only.
@@ -61,13 +62,13 @@ export default function AuditBookPage() {
   return (
     <AuditShell actions={view === 'entries' && rights.export && <div data-access-permission={AUDIT.export}><ExportButtons testId="audit-export" disabled={!data || loading || exporting} onExport={download} /></div>}>
       {denied ? <NoAuditRight /> : <>
-        <div className="flex flex-wrap gap-2" role="tablist" data-testid="audit-views">
+        <div className="lg-drop-host lg-round lg-gel-drop flex flex-wrap gap-2" role="tablist" data-testid="audit-views">
           {views.map(([key, label, Icon]) => (
-            <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setParams(key === 'entries' ? {} : { view: key }, { replace: true })} data-testid={`audit-view-${key}`}
-              className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition-colors ${view === key ? 'border-[#101B3F] bg-[#101B3F] text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-teal-500'}`}>
+            <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setParams(key === 'entries' ? {} : { view: key }, { replace: true })} data-testid={`audit-view-${key}`} data-drop-on={view === key ? 'true' : undefined}
+              className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition-colors ${view === key ? 'border-transparent text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-teal-500'}`}>
               <Icon className="h-4 w-4" />{label}
             </button>
-          ))}
+          ))}<Droplet active={view} testId="audit-views-droplet" />
         </div>
 
         {view !== 'share' && <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid="audit-filters">
@@ -77,13 +78,11 @@ export default function AuditBookPage() {
               <MultiSelectDropdown options={siteOptions} selected={siteIds} onChange={setSiteIds} placeholder="All sites" allLabel="All sites" data-testid="audit-sites" />
             </div>
             {leftOut && view === 'entries' && (
-              <div className="flex gap-2" data-testid="audit-tabs">
+              <div className="lg-drop-host lg-round lg-gel-drop flex gap-2" data-testid="audit-tabs" style={{ '--drop-fill': shown === 'out' ? '217,119,6' : '15,23,42' }}>
                 {TABS.map(([key, label]) => (
-                  <button key={key} type="button" onClick={() => setPart(key)} aria-pressed={shown === key} data-testid={`audit-tab-${key}`}
-                    className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${shown === key ? (key === 'out' ? 'border-amber-600 bg-amber-600 text-white' : 'border-slate-900 bg-slate-900 text-white') : 'border-slate-300 bg-white text-slate-700 hover:border-teal-500'}`}>
-                    {label}
-                  </button>
-                ))}
+                  <button key={key} type="button" onClick={() => setPart(key)} aria-pressed={shown === key} data-testid={`audit-tab-${key}`} data-drop-on={shown === key ? 'true' : undefined}
+                    className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${shown === key ? 'border-transparent text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-teal-500'}`}>{label}</button>
+                ))}<Droplet active={shown} testId="audit-tabs-droplet" />
               </div>
             )}
           </div>

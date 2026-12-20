@@ -7,7 +7,7 @@ from pathlib import Path
 from . import registry
 from .kit import Ask, open_link
 
-ISO, MARKS = re.compile(r"\d{4}-\d{2}-\d{2}"), json.loads(Path(__file__).with_name("marks.json").read_text())
+ISO, MARKS, BEGINNING = re.compile(r"\d{4}-\d{2}-\d{2}"), json.loads(Path(__file__).with_name("marks.json").read_text()), "1900-01-01"
 
 
 def norm(text: object) -> str:
@@ -16,15 +16,15 @@ def norm(text: object) -> str:
 
 
 def opener(ask: Ask, target: str) -> dict | None:
-    """The target report with this report's own days and sites; none when the person may not open it or it cannot keep the chosen sites."""
+    """The target with this report's own days and sites (all history stays all history, R-BUG-655); none when the person may not open it, it cannot keep the chosen sites or it would still ask for a required choice such as a bank (NC-24)."""
     spec = registry.REPORTS.get(target)
     if not spec or not spec.get("read") or not registry.allowed(ask.user, spec):
         return None
     takes, period, chosen = {f["key"] for f in spec.get("filters", [])}, ask.period or {}, ask.chosen.get("sites") or ask.chosen.get("site")
     chosen = ",".join(chosen) if isinstance(chosen, list) else chosen
     places = {"sites": chosen, "site": chosen if chosen and "," not in chosen else None}
-    params = {k: v for k, v in {"date_from": period.get("from"), "date_to": period.get("to"), **places}.items() if k in takes and v and (k in places or ISO.fullmatch(v))}
-    return None if chosen and not ({"site", "sites"} & params.keys()) else open_link(target, spec["name"], **params)
+    params = {k: v for k, v in {"date_from": period.get("from") if ISO.fullmatch(str(period.get("from"))) else period.get("to") and BEGINNING, "date_to": period.get("to"), **places}.items() if k in takes and v and (k in places or ISO.fullmatch(v))}
+    return None if {f["key"] for f in spec.get("filters", []) if f.get("required")} - params.keys() or (chosen and not ({"site", "sites"} & params.keys())) else open_link(target, spec["name"], **params)
 
 
 def mark_table(block: dict, hero: list, opens: list, ask: Ask) -> None:
