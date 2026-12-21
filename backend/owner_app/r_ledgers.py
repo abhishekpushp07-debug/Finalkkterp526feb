@@ -137,8 +137,8 @@ async def statements(ask):
     return b.section("lender-statements", "Monthly Lender Statements", f"{data['label']} · every loan’s money in, money out and day-wise interest", [
         b.facts([(title, text)]),
         b.tiles([b.tile("Loans", t["loans"], "count", "teal", f"{t['verified']}/{t['loans']} tie to paise"), b.tile("Opening owed", t["opening_owed"], M),
-                 b.tile("Money received", t["principal_drawn"], M), b.tile("Principal repaid", t["principal_repaid"], M), b.tile("Interest this month", t["interest_for_month"], M),
-                 b.tile("Interest paid", t["interest_paid"], M), b.tile("Closing owed", t["closing_owed"], M, "rose")]),
+                 b.tile("Money received", t["principal_drawn"], M), b.tile("Principal repaid", -t["principal_repaid"] or 0, M), b.tile("Interest this month", t["interest_for_month"], M),
+                 b.tile("Interest paid", -t["interest_paid"] or 0, M), b.tile("Closing owed", t["closing_owed"], M, "rose")]),
         b.table("Loans", cols(("who", "Lender"), ("loan", "Loan"), ("rate", "Rate"), ("opening", "Opening owed", M), ("received", "Received", M), ("repaid", "Repaid", M),
                               ("interest", "Interest", M), ("interest_paid", "Interest paid", M), ("closing", "Closing owed", M), ("check", "Check"), ("note", "Note")), rows),
         b.note("Minus = paid off (reduces what you owe). Owed = principal + unpaid interest − prepaid interest credit."

@@ -5,9 +5,9 @@ import { money } from './lenderFormat';
 const CARDS = [
   ['opening', 'Opening owed', t => t.opening_owed, 'text-slate-900'],
   ['drawn', 'Money received', t => t.principal_drawn, 'text-indigo-700'],
-  ['repaid', 'Principal repaid', t => t.principal_repaid, 'text-emerald-700'],
+  ['repaid', 'Principal repaid', t => -t.principal_repaid || 0, 'text-emerald-700'],
   ['interest', 'Interest this month', t => t.interest_for_month, 'text-amber-700'],
-  ['interest-paid', 'Interest paid', t => t.interest_paid, 'text-emerald-700'],
+  ['interest-paid', 'Interest paid', t => -t.interest_paid || 0, 'text-emerald-700'],
   ['closing', 'Closing owed', t => t.closing_owed, 'text-rose-700'],
 ];
 
