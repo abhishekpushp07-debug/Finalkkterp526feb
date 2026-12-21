@@ -21,6 +21,8 @@ import { InvoiceGroupCard } from '../components/bills/InvoiceGroupCard';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { ChargeGstNote } from '../components/entry/PricingParts';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
+import { CheckHere } from '../components/checking/CheckHere';
+import { goBack } from '../hooks/useListState';
 import { BillSourceCard, billSourceUrl } from '../components/trips/BillSourceCard';
 
 const BillDetailPage = () => {
@@ -36,14 +38,12 @@ const BillDetailPage = () => {
 
   const loadBill = async () => {
     try {
-      const res = await billAPI.getBill(id);
-      setBill(res.data.bill);
+      setBill((await billAPI.getBill(id)).data.bill);
     } catch { toast.error('Failed to load bill'); navigate('/bills'); }
     finally { setLoading(false); }
   };
 
-  // FIX D045: Dynamic bill type labels using hook (fallback to hardcoded)
-  const { getLabel: dynBillLabel, getStyle: dynBillStyle } = useBillTypes();
+  const { getLabel: dynBillLabel, getStyle: dynBillStyle } = useBillTypes();   // FIX D045: dynamic bill type labels (fallback to hardcoded)
   const getTypeBadge = (t) => ({
     supplier_bill: { style: 'bg-sky-100 text-sky-700', label: 'Supplier Bill' },
     subcontractor_bill: { style: 'bg-pink-100 text-pink-700', label: 'Subcontractor Bill' },
@@ -63,13 +63,13 @@ const BillDetailPage = () => {
       <div className="max-w-5xl min-w-0 mx-auto px-3 sm:px-4 py-6">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
+          <Button variant="ghost" onClick={() => goBack(navigate, '/bills')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
           <div>
             <h1 className="text-2xl font-bold text-slate-800 break-all" data-testid="bill-no">{bill.bill_no}</h1>
             {bill.supplier_invoice_no && <p className="text-sm text-slate-600 break-all" data-testid="bill-supplier-invoice-no">Supplier invoice no: <b className="text-slate-800">{bill.supplier_invoice_no}</b></p>}
             <div className="flex items-center gap-3 mt-1">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeInfo.style}`}>{typeInfo.label}</span>
-              <CheckStatusBadge status={bill.checked_status} testId="bill-check-status" />
+              <CheckHere module="bills" entry={bill} testId="bill-check-status" onDone={loadBill}><CheckStatusBadge status={bill.checked_status} testId="bill-check-status" /></CheckHere>
             </div>
             <RejectedNote status={bill.checked_status} testId="bill-rejected-note" fix={bill.subcontract_bill ? 'Labour Register → Subcontract mein "Bill badlo" se' : undefined} />
           </div>

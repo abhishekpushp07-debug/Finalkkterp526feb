@@ -12,12 +12,12 @@ import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { FormPhotos, useFormPhotos } from '../documents/FormPhotos';
+import { EntryDocuments } from '../documents/EntryDocuments';
 import { KharchCategoryPicker, orderCategories } from '../wallet/KharchCategoryPicker';
 import { todayIST } from '../../utils/istDate';
 
 const today = () => todayIST();
-const fromExpense = e => ({ wallet_id: e.wallet_id || '', paid_to: e.paid_to || '', site_id: e.site_id || '', kharch_category_id: e.kharch_category_id || '',
-  amount: e.amount || '', expense_date: e.expense_date || today(), remarks: e.remarks || '', equipment_id: e.equipment_id || null });
+const fromExpense = e => ({ wallet_id: e.wallet_id || '', paid_to: e.paid_to || '', site_id: e.site_id || '', kharch_category_id: e.kharch_category_id || '', amount: e.amount || '', expense_date: e.expense_date || today(), remarks: e.remarks || '', equipment_id: e.equipment_id || null });
 const blank = () => fromExpense({});
 const WTYPE = { STAFF: 'Staff', SITE: 'Site', OFFICE: 'Office' };
 
@@ -107,6 +107,7 @@ export const DailyKharchForm = ({ expense }) => {
     <form onSubmit={submit} className="space-y-6" data-testid="daily-kharch-form">
       <div className="glass-card p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-4">Daily Kharch</h2>
+        <div className="mb-6">{locked ? <EntryDocuments module="expenses" entityId={expense.id} compact /> : <FormPhotos photos={photos} siteId={form.site_id} compact />}</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-2"><WalletField expense={frozen ? expense : null} opts={opts} value={form.wallet_id} onChange={v => set('wallet_id', v)} amount={form.amount} /></div>
           <div className="md:col-span-2 space-y-2"><Label>Naam (kisko diya / kis cheez par) *</Label>
@@ -131,7 +132,6 @@ export const DailyKharchForm = ({ expense }) => {
           <EquipmentChargeField value={form.equipment_id} onEquipmentChange={value => set('equipment_id', value)} />
         </div>
       </div>
-      {!locked && <FormPhotos photos={photos} siteId={form.site_id} />}
       <div className="flex items-center justify-end gap-4">
         <Button type="button" variant="outline" onClick={() => navigate(locked ? `/expenses/${expense.id}` : '/expenses')} data-testid="cancel-expense-btn">Cancel</Button>
         <Button type="submit" className="btn-glossy-accent" disabled={saving || opts.loading} data-testid="submit-expense-btn">

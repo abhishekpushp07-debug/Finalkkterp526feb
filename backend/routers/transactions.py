@@ -35,6 +35,7 @@ from supplier_settlement import PaymentAllocation, resolve_allocations, guard_al
 from material_movements import validate_stages
 from access_control.service import _none
 from challan_numbers import BillChallanRef, prepare_challan, prepare_bill_refs, attach_bill_refs, search_filter
+from list_filters import one_or_many, payment_search
 from late_entry import mark_late
 
 
@@ -405,10 +406,10 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if search and search.strip(): query.update(await search_filter("bills", user["company_id"], search))
     if party_id: query["party_id"] = party_id
-    if bill_type: query["bill_type"] = bill_type
-    if not include_internal and bill_type != "site_transfer_bill":
+    if bill_type: query["bill_type"] = one_or_many(bill_type)   # several types: comma-separated
+    if not include_internal and "site_transfer_bill" not in (bill_type or "").split(","):
         query.update(external_bill_query(with_rejected=True))
-        if bill_type: query["bill_type"] = bill_type
+        if bill_type: query["bill_type"] = one_or_many(bill_type)
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["bill_date"] = {"$gte": from_date}
     if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
@@ -694,11 +695,11 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
 async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
                        cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
                        include_total: bool = True, payment_kind: Optional[str] = None, payment_purpose: Optional[str] = None, oldest_first: bool = False,
-                       user: dict = Depends(require_permission("payment_view"))):
+                       search: Optional[str] = None, user: dict = Depends(require_permission("payment_view"))):
     from payment_tds import KINDS, PAYMENT
     if payment_kind and payment_kind not in KINDS:
         raise HTTPException(400, "payment_kind must be one of: " + ", ".join(KINDS))
-    query = {"company_id": user["company_id"], **site_scope(user, site_id)}
+    query = {"company_id": user["company_id"], **site_scope(user, site_id), **(await payment_search(user["company_id"], search))}
     if payment_kind:   # a plain Payment carries no kind field (old entries never got one)
         query["payment_kind"] = {"$nin": [k for k in KINDS if k != PAYMENT]} if payment_kind == PAYMENT else payment_kind
     if party_id: query["party_id"] = party_id
@@ -706,14 +707,13 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
         query["payment_purpose"] = payment_purpose
     elif payment_purpose:
         raise HTTPException(400, "payment_purpose must be advance or deposit")
-    if payment_type: query["payment_type"] = payment_type
+    if payment_type: query["payment_type"] = one_or_many(payment_type)   # several types: comma-separated
     if bank_account_id: query["bank_account_id"] = bank_account_id
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["payment_date"] = {"$gte": from_date}
     if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
     payments, meta = await transaction_page(db.payments, query, "payment_date", page, limit, cursor_date, cursor_id, include_total, oldest=oldest_first)
-    # Bulk prefetch sites + parties + banks (eliminates N+1)
-    site_ids_set = {p.get("site_id") for p in payments if p.get("site_id")}
+    site_ids_set = {p.get("site_id") for p in payments if p.get("site_id")}   # bulk prefetch sites + parties + banks (no N+1)
     party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
     bank_ids_set = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
     sites_rows, party_rows, bank_rows = await asyncio.gather(

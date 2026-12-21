@@ -89,6 +89,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
   return (
     <form onSubmit={submit} className="space-y-3" data-testid="wallet-expense-form">
       <SpendType value={form.spend_type} onChange={changeType} />
+      <PreSubmitAttachments files={photos} setFiles={setPhotos} siteId={form.site_id} compact />
       {individual ? (
         <div>
           <label className={label}>Party (Parties master se) *</label>
@@ -128,7 +129,6 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         <div><label className={label}>Bill Ref</label><Input value={form.bill_ref} onChange={e => set('bill_ref', e.target.value)} placeholder="Optional" data-testid="expense-bill-ref" /></div>
         <div><label className={label}>Challan Ref</label><Input value={form.challan_ref} onChange={e => set('challan_ref', e.target.value)} placeholder="Optional" data-testid="expense-challan-ref" /></div>
       </div>
-      <PreSubmitAttachments files={photos} setFiles={setPhotos} siteId={form.site_id} />
       <div className="flex justify-end gap-3 pt-2">
         <Button type="button" variant="outline" onClick={onCancel} data-testid="cancel-expense-btn">Cancel</Button>
         <Button type="submit" className="bg-red-600 hover:bg-red-700" disabled={saving || kharch.loading} data-testid="submit-expense-btn">

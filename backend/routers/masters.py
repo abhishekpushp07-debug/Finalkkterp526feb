@@ -1309,8 +1309,8 @@ async def smart_party_search(
     import re as re_mod
     cid = user["company_id"]
     base_query = {"company_id": cid, "status": "active"}
-    if party_type:
-        base_query["party_type"] = party_type
+    if party_type:   # several types: comma-separated (Bills list: the chosen bill types' parties)
+        base_query["party_type"] = {"$in": party_type.split(",")} if "," in party_type else party_type
     need = category_ids_param(category_ids)
     if need:
         base_query["item_category_ids"] = {"$all": need}

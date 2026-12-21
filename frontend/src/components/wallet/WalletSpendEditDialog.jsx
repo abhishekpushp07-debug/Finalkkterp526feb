@@ -9,6 +9,7 @@ import { Input } from '../ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { DealPick } from '../labour/subcontract/DealPick';
 import { PaymentPurposePick, purposeApplies, purposePayload } from '../payments/PaymentPurposePick';
+import { EntryDocuments } from '../documents/EntryDocuments';
 
 // Edit of a wallet spend: amount / date / wallet / site / note; the wallet line and the party's payment follow; back to Checking.
 export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
@@ -19,8 +20,7 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
     remarks: (entry.narration || '').startsWith('Expense:') ? '' : (entry.narration || ''), correction_reason: '', sc_deal_id: entry.sc_deal_id || '',
     payment_purpose: entry.payment_purpose || 'payment', deposit_kind: entry.deposit_kind || '' });
   const showPurpose = !!entry.linked_party_id && purposeApplies(entry.linked_party_type);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
   useEffect(() => { api.get('/api/roznamcha/wallets').then(r => setWallets(r.data.wallets || [])).catch(() => setError('Wallets could not be loaded')); }, []);
   const submit = async e => {
@@ -55,7 +55,7 @@ export const WalletSpendEditDialog = ({ entry, onClose, onDone }) => {
         <label className="block text-sm">Paid to<ScopedControl as={Input} policy={{ action: 'local' }} value={form.paid_to_name} onChange={e => set('paid_to_name', e.target.value)} data-testid="wallet-spend-edit-paid-to" /></label>
         <label className="block text-sm">Remarks<ScopedControl as={Input} policy={{ action: 'local' }} value={form.remarks} onChange={e => set('remarks', e.target.value)} data-testid="wallet-spend-edit-remarks" /></label>
         <label className="block text-sm">Correction reason<ScopedControl as={Input} policy={{ action: 'local' }} value={form.correction_reason} onChange={e => set('correction_reason', e.target.value)} placeholder="Kya badla aur kyon" data-testid="wallet-spend-edit-reason" /></label>
-        <p className="text-xs text-slate-500">Wallet line aur party ka payment saath badlenge; sab dobara Checking mein. Reject hua kharch Edit par wallet se phir nikalega (agar paisa hai).</p>
+        {entry.expense_id && <EntryDocuments module="roznamcha_expenses" entityId={entry.expense_id} compact />}<p className="text-xs text-slate-500">Wallet line aur party ka payment saath badlenge; sab dobara Checking mein. Reject hua kharch Edit par wallet se phir nikalega (agar paisa hai).</p>
         {error && <p role="alert" className="text-sm text-red-700" data-testid="wallet-spend-edit-error">{error}</p>}
         <div className="flex justify-end gap-2">
           <ScopedControl as={Button} policy={{ action: 'local' }} type="button" variant="outline" disabled={busy} onClick={onClose} data-testid="wallet-spend-edit-cancel">Cancel</ScopedControl>

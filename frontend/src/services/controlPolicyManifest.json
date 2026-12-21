@@ -519,14 +519,6 @@
     "line": 122,
     "code": "onClick={handleSave}"
   },
-  "pages/BillDetailPage.js:BillDetailPage:Button:39bba8bc5cd2": {
-    "action": "navigate",
-    "destination": "/bills",
-    "file": "pages/BillDetailPage.js",
-    "owner": "BillDetailPage",
-    "line": 56,
-    "code": "onClick={() => navigate('/bills')}"
-  },
   "pages/BillDetailPage.js:BillDetailPage:Button:ab00b1cc8949": {
     "action": "navigate",
     "destination": "/bills/new?adjustment_of=${id}",
@@ -1053,14 +1045,6 @@
     "owner": "CIDashboardPage",
     "line": 110,
     "code": "onClick={triggerRun}"
-  },
-  "pages/ChallanDetailPage.js:ChallanDetailPage:Button:df645971dc1d": {
-    "action": "navigate",
-    "destination": "/challans",
-    "file": "pages/ChallanDetailPage.js",
-    "owner": "ChallanDetailPage",
-    "line": 61,
-    "code": "onClick={() => navigate('/challans')}"
   },
   "pages/ChallanDetailPage.js:ChallanDetailPage:Button:fe9d44e9c85c": {
     "action": "navigate",
@@ -2485,14 +2469,6 @@
     "owner": "DetailedReportsPage",
     "line": 886,
     "code": "onClick={()=>openReport(rpt)}"
-  },
-  "pages/ExpenseDetailPage.js:ExpenseDetailPage:Button:42d1804e42e1": {
-    "action": "navigate",
-    "destination": "/expenses",
-    "file": "pages/ExpenseDetailPage.js",
-    "owner": "ExpenseDetailPage",
-    "line": 75,
-    "code": "onClick={() => navigate('/expenses')}"
   },
   "pages/ExpenseDetailPage.js:ExpenseDetailPage:Button:e9a7c5b62af8": {
     "action": "navigate",
@@ -5235,14 +5211,6 @@
     "owner": "PartiesPage",
     "line": 497,
     "code": "onClick={handleCreateType}"
-  },
-  "pages/PaymentDetailPage.js:PaymentDetailPage:Button:a16697d60080": {
-    "action": "navigate",
-    "destination": "/payments",
-    "file": "pages/PaymentDetailPage.js",
-    "owner": "PaymentDetailPage",
-    "line": 69,
-    "code": "onClick={() => navigate('/payments')}"
   },
   "pages/PaymentDetailPage.js:PaymentDetailPage:Button:6335f23a9e13": {
     "action": "navigate",
@@ -21801,5 +21769,58 @@
     "owner": "SidebarBrand",
     "line": 21,
     "code": "onClick={() => setOpen(true)}"
+  },
+  "components/checking/CheckHere.jsx:CheckHere:span:06e6ed4a4fc1": {
+    "action": "local",
+    "file": "components/checking/CheckHere.jsx",
+    "owner": "CheckHere",
+    "line": 20,
+    "code": "onClick={keep}|onKeyDown={keep}"
+  },
+  "components/checking/CheckHere.jsx:CheckHere:button:6be369a8b915": {
+    "action": "local",
+    "file": "components/checking/CheckHere.jsx",
+    "owner": "CheckHere",
+    "line": 22,
+    "code": "onClick={() => setOpen(true)}"
+  },
+  "components/filters/ListSearchBox.jsx:ListSearchBox:input:b84023298816": {
+    "action": "local",
+    "file": "components/filters/ListSearchBox.jsx",
+    "owner": "ListSearchBox",
+    "line": 14,
+    "code": "onChange={e => setText(e.target.value)}|onKeyDown={e => { if (e.key === 'Enter') send.current(text.trim()); }}"
+  },
+  "pages/PaymentDetailPage.js:PaymentDetailPage:Button:613e1fe8133e": {
+    "action": "navigate",
+    "destination": "/payments",
+    "file": "pages/PaymentDetailPage.js",
+    "owner": "PaymentDetailPage",
+    "line": 83,
+    "code": "onClick={() => goBack(navigate, '/payments')}"
+  },
+  "pages/BillDetailPage.js:BillDetailPage:Button:b9745c550162": {
+    "action": "navigate",
+    "destination": "/bills",
+    "file": "pages/BillDetailPage.js",
+    "owner": "BillDetailPage",
+    "line": 66,
+    "code": "onClick={() => goBack(navigate, '/bills')}"
+  },
+  "pages/ChallanDetailPage.js:ChallanDetailPage:Button:d81e91b8ecd5": {
+    "action": "navigate",
+    "destination": "/challans",
+    "file": "pages/ChallanDetailPage.js",
+    "owner": "ChallanDetailPage",
+    "line": 59,
+    "code": "onClick={() => goBack(navigate, '/challans')}"
+  },
+  "pages/ExpenseDetailPage.js:ExpenseDetailPage:Button:ee30f7e8356e": {
+    "action": "navigate",
+    "destination": "/expenses",
+    "file": "pages/ExpenseDetailPage.js",
+    "owner": "ExpenseDetailPage",
+    "line": 79,
+    "code": "onClick={() => goBack(navigate, '/expenses')}"
   }
 }

@@ -10,6 +10,8 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 import { ChargeGstNote } from '../components/entry/PricingParts';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
+import { CheckHere } from '../components/checking/CheckHere';
+import { goBack } from '../hooks/useListState';
 
 const ChallanDetailPage = () => {
   const { id } = useParams();
@@ -25,8 +27,7 @@ const ChallanDetailPage = () => {
 
   const loadChallan = async () => {
     try {
-      const res = await challanAPI.getChallan(id);
-      setChallan(res.data.challan);
+      setChallan((await challanAPI.getChallan(id)).data.challan);
     } catch { toast.error('Failed to load challan'); navigate('/challans'); }
     finally { setLoading(false); }
   };
@@ -35,8 +36,7 @@ const ChallanDetailPage = () => {
     setApproving(true);
     try {
       await challanAPI.approveChallan(id);
-      toast.success('Challan approved');
-      loadChallan();
+      toast.success('Challan approved'); loadChallan();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to approve'); }
     finally { setApproving(false); }
   };
@@ -56,12 +56,12 @@ const ChallanDetailPage = () => {
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => navigate('/challans')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
+          <Button variant="ghost" onClick={() => goBack(navigate, '/challans')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
           <div>
             <h1 className="text-2xl font-bold text-slate-800" data-testid="challan-no">{challan.challan_no}</h1>
             <div className="flex items-center gap-3 mt-1">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(challan.status)}`}>{challan.status}</span>
-              <CheckStatusBadge status={challan.checked_status} testId="challan-check-status" />
+              <CheckHere module="challans" entry={challan} testId="challan-check-status" onDone={loadChallan}><CheckStatusBadge status={challan.checked_status} testId="challan-check-status" /></CheckHere>
             </div>
             <RejectedNote status={challan.checked_status} testId="challan-rejected-note" />
           </div>

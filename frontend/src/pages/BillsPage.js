@@ -21,18 +21,15 @@ import { DirectBillSwitch } from '../components/bills/DirectBillSwitch';
 import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
 import { useDirectBill } from '../hooks/useDirectBill';
 import { todayIST } from '../utils/istDate';
-import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { CheckHere } from '../components/checking/CheckHere';
+import { useListState } from '../hooks/useListState';
 import { useRecentFirst } from '../hooks/useRecentFirst';
 import { RecentFirstButton } from '../components/RecentFirstButton';
 
-const BILL_TYPES = [
-  { value: 'supplier_bill',      label: 'Supplier' },
-  { value: 'subcontractor_bill', label: 'Subcontractor' },
-  { value: 'labour_bill',        label: 'Labour' },
-  { value: 'staff_claim',        label: 'Staff Claim' },
-  { value: 'office_expense',     label: 'Office' },
-  { value: 'site_transfer_bill', label: 'Site Transfer' },
-];
+const SITE_TRANSFER = { value: 'site_transfer_bill', label: 'Site Transfer' };   // between own sites, not a type of the master
+const typeOptions = types => [...types.filter(t => t.is_active !== false && t.code !== SITE_TRANSFER.value).map(t => ({ value: t.code, label: t.label })), SITE_TRANSFER];
+// The Party box follows the chosen bill types: only their parties (no type chosen = every party).
+const partyParams = (types, picked) => { const kinds = [...new Set(picked.map(code => types.find(t => t.code === code)?.party_type).filter(Boolean))]; return kinds.length ? { limit: 80, party_type: kinds.join(',') } : { limit: 80 }; };
 
 const today = () => todayIST();
 const fyStart = () => {
@@ -56,7 +53,7 @@ const BillsPage = () => {
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filters, setFilters] = useState(() => ({
+  const [filters, setFilters] = useListState('bills', () => ({
     site_ids: [],
     bill_types: [],
     checked_status: '',
@@ -66,14 +63,14 @@ const BillsPage = () => {
     search: '',
     ...rejectedFromUrl(),
   }));
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(filters.search || '');
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [nextCursor, setNextCursor] = useState(null); // cursor for O(1) next-page
   const [initialLoad, setInitialLoad] = useState(true); // For page-level skeleton
   const [invoiceOpen, setInvoiceOpen] = useState(false);
 
   // FIX CM-C002: Dynamic bill type labels from API - MUST be called before any early return
-  const { getLabel: getBillLabel, getStyle: getBillStyle } = useBillTypes();
+  const { getLabel: getBillLabel, getStyle: getBillStyle, billTypes } = useBillTypes();
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // Bills already open newest first (server pages); Recent First off = the same pages from the oldest.
@@ -93,7 +90,7 @@ const BillsPage = () => {
         params.page = pagination.page;
       }
       if (filters.site_ids.length)  params.site_id  = filters.site_ids.join(',');
-      if (filters.bill_types.length === 1) params.bill_type = filters.bill_types[0];
+      if (filters.bill_types.length) params.bill_type = filters.bill_types.join(',');   // several types at once
       if (filters.checked_status)   params.checked_status = filters.checked_status;
       if (filters.party_id)         params.party_id = filters.party_id;
       if (filters.from_date)        params.from_date = filters.from_date;
@@ -166,7 +163,7 @@ const BillsPage = () => {
         {r.vehicle_nos && <p className="text-slate-500 break-words" title="Vehicle No">{r.vehicle_nos}</p>}
       </div>
     ) },
-    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckStatusText status={r.checked_status} testId={`bill-check-${r.id}`} /> },
+    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="bills" entry={r} testId={`bill-check-${r.id}`} onDone={() => loadBills()} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="bill" entityId={r.id} count={(r.attachments || []).length} />
@@ -239,7 +236,7 @@ const BillsPage = () => {
 
               {/* Bill Type multi-select */}
               <MultiSelectDropdown
-                options={BILL_TYPES}
+                options={typeOptions(billTypes)}
                 selected={filters.bill_types}
                 onChange={v => setFilters(f => ({ ...f, bill_types: v }))}
                 placeholder="All Types" allLabel="All Types"
@@ -250,7 +247,7 @@ const BillsPage = () => {
               <div className="relative">
                 <ServerSelect
                   endpoint="/api/masters/smart/parties"
-                  params={{ limit: 80 }}
+                  params={partyParams(billTypes, filters.bill_types)}
                   responseKey="parties"
                   value={filters.party_id}
                   onValueChange={v => setFilters(f => ({ ...f, party_id: v }))}
@@ -332,13 +329,6 @@ const BillsPage = () => {
                   </button>
                 )}
               </div>
-            )}
-
-            {/* Multiple bill types note */}
-            {filters.bill_types.length > 1 && (
-              <p style={{ fontSize: 9, color: '#f59e0b', marginTop: 6, fontWeight: 600 }}>
-                Multiple types selected — showing all bills (select one type to filter)
-              </p>
             )}
           </div>
         </FloatCard>

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { paymentAPI, formatDate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { isSettlementParty } from '../components/ledger/settlementParty';
-import { ArrowLeft, Edit, MapPin, User, Calendar, Landmark, Banknote, Loader2, FileText } from 'lucide-react';
+import { ArrowLeft, Edit, MapPin, User, Calendar, Landmark, Banknote, Loader2, FileText, Undo2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
@@ -14,12 +14,13 @@ import { CashWalletCard } from '../components/wallet/CashWalletCard';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { CancelPaymentDialog } from '../components/wallet/CancelPaymentDialog';
 import { PaymentCancelState } from '../components/wallet/PaymentCancelState';
-import { Undo2 } from 'lucide-react';
 import { usePaymentTypes } from '../hooks/useMasterTypes';
 import { TdsPartsCard } from '../components/payments/TdsPartsCard';
 import { TdsChip, kindOf } from '../components/payments/TdsChip';
 import { purposeText } from '../components/payments/PaymentPurposePick';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
+import { CheckHere } from '../components/checking/CheckHere';
+import { goBack } from '../hooks/useListState';
 import { taxPeriodLabel } from '../components/tax/taxPeriod';
 
 const PaymentDetailPage = () => {
@@ -79,9 +80,7 @@ const PaymentDetailPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4 min-w-0">
-          <Button variant="ghost" onClick={() => navigate('/payments')} data-testid="back-btn">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
+          <Button variant="ghost" onClick={() => goBack(navigate, '/payments')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
           <div className="min-w-0">
             <h1 className="text-2xl font-bold text-slate-800" data-testid="payment-no">
               {payment.payment_no}
@@ -92,7 +91,7 @@ const PaymentDetailPage = () => {
               </span>
               {kindOf(payment) !== 'payment' && <TdsChip kind={kindOf(payment)} testId="payment-kind-chip" />}
               {purposeText(payment) && <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800" data-testid="payment-purpose-chip">{purposeText(payment)}</span>}
-              <CheckStatusBadge status={payment.checked_status} testId="payment-check-status" />
+              <CheckHere module="payments" entry={payment} testId="payment-check-status" onDone={loadPayment}><CheckStatusBadge status={payment.checked_status} testId="payment-check-status" /></CheckHere>
             </div>
             <RejectedNote status={payment.checked_status} testId="payment-rejected-note" />
           </div>

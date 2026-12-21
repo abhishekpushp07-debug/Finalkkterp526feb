@@ -5,9 +5,10 @@ import { ACCEPT, PDF_ACCEPT, RAW_LIMIT, uploadDocument } from '../services/docum
 import { isInactiveSite, useSite } from '../context/SiteContext';
 
 const MAX_FILES = 10;
+const look = (compact, count) => (compact ? { pad: 'p-3', gap: count ? 'mb-3' : '', drop: 'hidden' } : { pad: 'p-5', gap: 'mb-3', drop: '' });
 
-/** Photos picked while filling a form; they are uploaded through the document pipeline right after the entry is saved. */
-const PreSubmitAttachments = ({ files = [], setFiles, siteId }) => {
+/** Photos picked while filling a form, uploaded right after the entry is saved; compact = one short row near the top of a form (no big drop box). */
+const PreSubmitAttachments = ({ files = [], setFiles, siteId, compact = false }) => {
   const { getSiteById } = useSite();
   const siteClosed = isInactiveSite(getSiteById(siteId));
   const cameraRef = useRef(null);
@@ -45,8 +46,8 @@ const PreSubmitAttachments = ({ files = [], setFiles, siteId }) => {
   );
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.05)]" data-testid="pre-submit-attachments">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div className={`rounded-2xl border border-slate-200/90 bg-white ${look(compact).pad} shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.05)]`} data-testid="pre-submit-attachments">
+      <div className={`${look(compact, files.length).gap} flex flex-wrap items-center justify-between gap-2`}>
         <div className="flex items-center gap-2">
           <Camera className="h-5 w-5 text-teal-700" />
           <h3 className="text-base font-semibold text-slate-800">Photos &amp; documents</h3>
@@ -62,13 +63,13 @@ const PreSubmitAttachments = ({ files = [], setFiles, siteId }) => {
         </div>}
       </div>
       {files.length === 0 ? (
-        <button type="button" onClick={() => pickRef.current?.click()} data-testid="attachment-dropzone" className="w-full rounded-xl border-2 border-dashed border-slate-200 p-6 text-center transition-colors hover:border-teal-300 hover:bg-teal-50/30">
+        <button type="button" onClick={() => pickRef.current?.click()} data-testid="attachment-dropzone" className={`${look(compact).drop} w-full rounded-xl border-2 border-dashed border-slate-200 p-6 text-center transition-colors hover:border-teal-300 hover:bg-teal-50/30`}>
           <ImagePlus className="mx-auto mb-2 h-8 w-8 text-slate-300" />
           <p className="text-sm text-slate-500">Tap to add the bill / challan photo</p>
           <p className="mt-1 text-xs text-slate-400">Big phone photos are made light automatically · PDF up to 15 MB</p>
         </button>
       ) : (
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-2 sm:grid-cols-5 sm:gap-3">
           {previews.map((p, i) => (
             <div key={`${p.name}-${i}`} className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100" data-testid={`preview-${i}`}>
               {p.url ? <img src={p.url} alt={p.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full flex-col items-center justify-center p-2"><FileText className="mb-1 h-6 w-6 text-rose-500" /><span className="w-full truncate text-center text-xs text-slate-500">{p.name}</span></div>}
@@ -84,8 +85,7 @@ const PreSubmitAttachments = ({ files = [], setFiles, siteId }) => {
 
 /** Upload queued files to an entry after it is created. Returns { success, failed }. */
 export const uploadQueuedFiles = async (module, entityId, files, onProgress) => {
-  let success = 0;
-  let failed = 0;
+  let success = 0, failed = 0;
   for (let i = 0; i < files.length; i += 1) {
     if (onProgress) onProgress(i + 1, files.length);
     try { await uploadDocument({ module, entityId, file: files[i] }); success += 1; } catch { failed += 1; }

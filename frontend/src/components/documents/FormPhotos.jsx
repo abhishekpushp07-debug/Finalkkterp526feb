@@ -21,9 +21,9 @@ export function useFormPhotos() {
   return { files, setFiles, progress, saveTo };
 }
 
-export const FormPhotos = ({ photos, siteId }) => (
+export const FormPhotos = ({ photos, siteId, compact }) => (
   <>
-    <PreSubmitAttachments files={photos.files} setFiles={photos.setFiles} siteId={siteId} />
+    <PreSubmitAttachments files={photos.files} setFiles={photos.setFiles} siteId={siteId} compact={compact} />
     {photos.progress && (
       <div className="fixed inset-0 z-[10060] flex items-center justify-center bg-black/50" data-testid="form-photos-progress">
         <div className="mx-4 w-full max-w-xs rounded-2xl bg-white p-8 text-center shadow-2xl">

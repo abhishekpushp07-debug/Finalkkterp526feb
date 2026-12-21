@@ -22,19 +22,14 @@ import { KIND_LABEL, TdsChip, kindOf, rupees } from '../components/payments/TdsC
 import { PaymentPurposeFilter, purposeText } from '../components/payments/PaymentPurposePick';
 import { PaymentKindFilter } from '../components/payments/PaymentKindFilter';
 import { DepositDateButton, DepositRefundButton, canRefund } from '../components/payments/DepositRefundDialog';
-import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { CheckHere } from '../components/checking/CheckHere';
+import { ListSearchBox } from '../components/filters/ListSearchBox';
+import { useListState } from '../hooks/useListState';
 import { useRecentFirst } from '../hooks/useRecentFirst';
 import { RecentFirstButton } from '../components/RecentFirstButton';
 
-const PAYMENT_TYPES = [
-  { value: 'supplier_payment',      label: 'Supplier' },
-  { value: 'subcontractor_payment', label: 'Subcontractor' },
-  { value: 'labour_payment',        label: 'Labour' },
-  { value: 'staff_salary',          label: 'Salary' },
-  { value: 'staff_advance',         label: 'Advance' },
-  { value: 'interest_payment',      label: 'Interest' },
-  { value: 'loan_repayment',        label: 'Loan Repayment' },
-];
+const WALLET_SPEND = { value: 'wallet_spend', label: 'Wallet Spend' };   // made by a wallet spend, not a type of the master
+const typeOptions = types => [...types.filter(t => t.is_active !== false).map(t => ({ value: t.code, label: t.label })), WALLET_SPEND];
 
 const today = () => todayIST();
 const fyStart = () => {
@@ -57,7 +52,7 @@ const PaymentsPage = () => {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filters, setFilters] = useState(() => ({
+  const [filters, setFilters] = useListState('payments', () => ({
     site_ids: [],
     payment_types: [],
     checked_status: '',
@@ -65,14 +60,14 @@ const PaymentsPage = () => {
     from_date: '',
     to_date: '',
     kind: '',
-    purpose: '',
+    purpose: '', search: '',
     ...rejectedFromUrl(),
   }));
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
 
   // FIX CM-C002: Dynamic payment type labels from API - MUST be called before any early return
-  const { getLabel: getPayLabel } = usePaymentTypes();
+  const { getLabel: getPayLabel, paymentTypes } = usePaymentTypes();
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // Payments already open newest first (server pages); Recent First off = the same pages from the oldest.
@@ -85,13 +80,14 @@ const PaymentsPage = () => {
     try {
       const params = { page: pagination.page, limit: pagination.limit };
       if (filters.site_ids?.length)       params.site_id      = filters.site_ids.join(',');
-      if (filters.payment_types.length === 1) params.payment_type = filters.payment_types[0];
+      if (filters.payment_types.length)   params.payment_type = filters.payment_types.join(',');   // several types at once
       if (filters.checked_status)         params.checked_status = filters.checked_status;
       if (filters.party_id)               params.party_id     = filters.party_id;
       if (filters.from_date)              params.from_date    = filters.from_date;
       if (filters.to_date)                params.to_date      = filters.to_date;
       if (filters.kind)                   params.payment_kind = filters.kind;
       if (filters.purpose)                params.payment_purpose = filters.purpose;
+      if (filters.search)                 params.search       = filters.search;
       if (!newest)                        params.oldest_first = true;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await paymentAPI.getPayments(params);
@@ -114,7 +110,7 @@ const PaymentsPage = () => {
   };
 
   const resetFilters = () => {
-    setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', kind: '', purpose: '' });
+    setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', kind: '', purpose: '', search: '' });
     setPagination(p => ({ ...p, page: 1 }));
   };
 
@@ -125,7 +121,7 @@ const PaymentsPage = () => {
     !!filters.party_id,
     !!(filters.from_date || filters.to_date),
     !!filters.kind,
-    !!filters.purpose,
+    !!filters.purpose, !!filters.search,
   ].filter(Boolean).length;
 
   // FIX CM-C002: Type label helper (hook already called above, before early return)
@@ -148,7 +144,7 @@ const PaymentsPage = () => {
     { key: 'payment_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.payment_date)}</span> },
     { key: 'payment_type', label: 'Type', priority: 2, render: r => (
       <div className="flex flex-col gap-0.5">
-        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">{typeLabels[r.payment_type] || r.payment_type}</span>
+        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">{typeLabels[r.payment_type] || getPayLabel(r.payment_type)}</span>
         {kindOf(r) !== 'payment' && <TdsChip kind={kindOf(r)} testId={`payment-kind-chip-${r.id}`} />}
         {purposeText(r) && <span className="w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800" data-testid={`payment-purpose-chip-${r.id}`}>{purposeText(r)}</span>}
         {r.source_module === 'loan' && <span className="text-[9px] font-bold text-blue-600">Loan Linked</span>}
@@ -158,7 +154,7 @@ const PaymentsPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'mode', label: 'Mode', priority: 3, render: r => <span className="text-xs text-slate-500">{r.is_cash ? 'Cash' : (r.bank_name || 'Bank')}</span> },
-    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckStatusText status={r.checked_status} testId={`payment-check-${r.id}`} /> },
+    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="payments" entry={r} testId={`payment-check-${r.id}`} onDone={loadPayments} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="payment" entityId={r.id} count={(r.attachments || []).length} />
@@ -210,6 +206,8 @@ const PaymentsPage = () => {
           style={{ overflow: 'visible' }}>
           <div style={{ padding: '14px 16px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+              <ListSearchBox value={filters.search} onSearch={search => { setFilters(f => ({ ...f, search })); setPagination(p => ({ ...p, page: 1 })); }}
+                placeholder="Payment No / UTR / party / remarks" label="Payment No, UTR, party ya remarks se dhoondho" testId="filter-search" />
               {/* Site multi-select */}
               <MultiSelectDropdown
                 options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))}
@@ -218,10 +216,9 @@ const PaymentsPage = () => {
                 placeholder="All Sites" allLabel="All Sites"
                 data-testid="filter-site"
               />
-
               {/* Payment Type multi-select */}
               <MultiSelectDropdown
-                options={PAYMENT_TYPES}
+                options={typeOptions(paymentTypes)}
                 selected={filters.payment_types}
                 onChange={v => setFilters(f => ({ ...f, payment_types: v }))}
                 placeholder="All Types" allLabel="All Types"
@@ -318,11 +315,6 @@ const PaymentsPage = () => {
               </div>
             )}
 
-            {filters.payment_types.length > 1 && (
-              <p style={{ fontSize: 9, color: '#f59e0b', marginTop: 6, fontWeight: 600 }}>
-                Multiple types selected — showing all payments (select one type to filter)
-              </p>
-            )}
           </div>
         </FloatCard>
 

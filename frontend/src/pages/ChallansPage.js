@@ -18,7 +18,8 @@ import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
-import { CheckStatusText } from '../components/checking/CheckStatusBadge';
+import { CheckHere } from '../components/checking/CheckHere';
+import { useListState } from '../hooks/useListState';
 import { useRecentFirst } from '../hooks/useRecentFirst';
 import { RecentFirstButton } from '../components/RecentFirstButton';
 import { todayIST } from '../utils/istDate';
@@ -48,7 +49,7 @@ const ChallansPage = () => {
   const [challans, setChallans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filters, setFilters] = useState(() => ({
+  const [filters, setFilters] = useListState('challans', () => ({
     site_ids: [],
     statuses: [],
     checked_status: '',
@@ -58,7 +59,7 @@ const ChallansPage = () => {
     search: '',
     ...rejectedFromUrl(),
   }));
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(filters.search || '');
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
   const [conversionTarget, setConversionTarget] = useState(null);
@@ -114,8 +115,7 @@ const ChallansPage = () => {
 
   const resetFilters = () => {
     setFilters({ site_ids: [], statuses: [], checked_status: '', party_id: '', from_date: '', to_date: '', search: '' });
-    setSearchText('');
-    setPagination(p => ({ ...p, page: 1 }));
+    setSearchText(''); setPagination(p => ({ ...p, page: 1 }));
   };
 
   const activeFilterCount = [
@@ -149,7 +149,7 @@ const ChallansPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'vehicle_no', label: 'Vehicle No', priority: 3, render: r => <span data-testid={`challan-vehicle-no-${r.id}`} className="inline-block min-w-[5rem] max-w-[10rem] break-words text-slate-600 text-xs">{r.vehicle_no || '—'}</span> },
-    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckStatusText status={r.checked_status} testId={`challan-check-col-${r.id}`} /> },
+    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckHere module="challans" entry={r} testId={`challan-check-col-${r.id}`} onDone={loadChallans} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex flex-wrap items-center justify-end gap-1">
         <AttachmentHeartBadge entityType="challan" entityId={r.id} count={(r.attachments || []).length} />
@@ -178,7 +178,7 @@ const ChallansPage = () => {
     { key: 'status_check', label: 'Status / Check', width: '12%', render: r => (
       <div className="min-w-0 space-y-1">
         <span data-testid={`challan-status-${r.id}`} className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span>
-        <p><CheckStatusText status={r.checked_status} testId={`challan-check-${r.id}`} /></p>
+        <p><CheckHere module="challans" entry={r} testId={`challan-check-${r.id}`} onDone={loadChallans} /></p>
       </div>) },
     { key: 'actions', label: '', width: '16%', render: byKey.actions.render },
   ];

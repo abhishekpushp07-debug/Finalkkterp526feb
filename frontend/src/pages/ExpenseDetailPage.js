@@ -9,6 +9,8 @@ import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
+import { CheckHere } from '../components/checking/CheckHere';
+import { goBack } from '../hooks/useListState';
 
 const ExpenseDetailPage = () => {
   const { id } = useParams();
@@ -74,9 +76,7 @@ const ExpenseDetailPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => navigate('/expenses')} data-testid="back-btn">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
+          <Button variant="ghost" onClick={() => goBack(navigate, '/expenses')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
           <div>
             <h1 className="text-2xl font-bold text-slate-800" data-testid="expense-no">
               {expense.expense_no}
@@ -85,7 +85,7 @@ const ExpenseDetailPage = () => {
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCategoryBadge(expense.category)}`}>
                 {formatCategory(expense.category)}
               </span>
-              <CheckStatusBadge status={expense.checked_status} testId="expense-check-status" />
+              <CheckHere module="expenses" entry={expense} testId="expense-check-status" onDone={loadExpense}><CheckStatusBadge status={expense.checked_status} testId="expense-check-status" /></CheckHere>
               {reversed && <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700" data-testid="expense-reversed-badge">Reversed {formatDate(expense.reversal_date)}</span>}
               {isReversal && <button type="button" onClick={() => navigate(`/expenses/${expense.reverses_expense_id}`)} className="px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 hover:bg-teal-200" data-testid="expense-reversal-of">Reverse entry · asli entry dekhiye</button>}
             </div>
