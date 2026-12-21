@@ -149,7 +149,7 @@ const ChallansPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'vehicle_no', label: 'Vehicle No', priority: 3, render: r => <span data-testid={`challan-vehicle-no-${r.id}`} className="inline-block min-w-[5rem] max-w-[10rem] break-words text-slate-600 text-xs">{r.vehicle_no || '—'}</span> },
-    { key: 'checked_status', label: 'Check', priority: 3, render: r => <CheckHere module="challans" entry={r} rows={challans} testId={`challan-check-col-${r.id}`} onDone={loadChallans} /> },
+    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="challans" entry={r} rows={challans} testId={`challan-check-col-${r.id}`} onDone={loadChallans} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex flex-wrap items-center justify-end gap-1">
         <AttachmentHeartBadge entityType="challan" entityId={r.id} count={(r.attachments || []).length} />
