@@ -60,7 +60,7 @@ const ChallansPage = () => {
     ...rejectedFromUrl(),
   }));
   const [searchText, setSearchText] = useState(filters.search || '');
-  const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
+  const [pagination, setPagination] = useListState('challans-page', () => ({ page: 1, limit: 100, total: 0, pages: 0 }));
   const [initialLoad, setInitialLoad] = useState(true);
   const [conversionTarget, setConversionTarget] = useState(null);
   const [conversionLoadingId, setConversionLoadingId] = useState(null);

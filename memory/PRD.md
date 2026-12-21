@@ -260,3 +260,11 @@ Dashboard fresh refresh, Net Profit drilldown match (all 9 companies), Salary TD
 - Home: sliding glass lens for period chips (spring + stretch) and Night/Day switch (also Insights), soft glass cards/panels, gel CTA, light droplets on KPI rims, silk art and logos.
 - KKT see-through logo: /brand/kkt-logo-glass.png (installed on ST7301 preview; owner uploads it in production via Logo pill).
 - Testing iteration_44: fixed R-BUG-666 (old logo read could win), R-BUG-668 (chip lit for a custom To date), R-BUG-669 (phone signup emoji -> logo). Open: R-BUG-667 (top-party link during site reload, short race), R-BUG-664 (needs upload), R-BUG-654 intended (All time = 10 years).
+
+## 2026-12-21 — Lists: payment search, check on the list, back to the list, wallet/kharch photos, bill party filter
+- Payments list: search box (payment no / UTR / party / remarks / exact amount); Type menu uses the company's own payment types + Wallet Spend; several types really filter (backend comma lists, backend/list_filters.py).
+- Bills list: several types filter together; Party menu shows only the chosen types' parties (masters smart party_type comma list); changing Type clears the Party.
+- Payments/Bills/Challans/Daily Kharch lists + entry pages: red "Check" button opens the Checking window right there (components/checking/CheckHere.jsx, maker-checker kept); phone cards show it too.
+- Entry page Back (and Daily Kharch edit Save/Cancel) goes back to where you came from; lists remember filters, search AND page on Back (hooks/useListState.js, sessionStorage sp-list:*).
+- Wallet Spend (Individual + Category) and Daily Kharch: compact "Photos & documents" strip near the top; edit dialogs show/add the entry's photos. Payment checking window also shows a wallet-spend payment's receipts (components/checking/PopupPhotos.jsx).
+- Testing iteration_45: fixed R-BUG-670 (page not remembered), 673 (party kept after type change), 674 (wallet receipts missing in payment check), 681 (Daily Kharch edit Back returned to form). Open for discussion: 671 (fast typing overlapping results), 672 (unmapped type -> all parties), 686 (?query lists don't restore), 677/678/680/682/683 and smaller items.

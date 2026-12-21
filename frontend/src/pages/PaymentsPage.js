@@ -63,7 +63,7 @@ const PaymentsPage = () => {
     purpose: '', search: '',
     ...rejectedFromUrl(),
   }));
-  const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
+  const [pagination, setPagination] = useListState('payments-page', () => ({ page: 1, limit: 100, total: 0, pages: 0 }));
   const [initialLoad, setInitialLoad] = useState(true);
 
   // FIX CM-C002: Dynamic payment type labels from API - MUST be called before any early return

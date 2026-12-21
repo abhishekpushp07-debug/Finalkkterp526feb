@@ -42,7 +42,7 @@ const ExpensesPage = () => {
     to_date: '',
     ...rejectedFromUrl(),
   }));
-  const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
+  const [pagination, setPagination] = useListState('expenses-page', () => ({ page: 1, limit: 100, total: 0, pages: 0 }));
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadExpenses(); }, [filters, pagination.page]);

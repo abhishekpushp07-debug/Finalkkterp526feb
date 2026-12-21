@@ -794,13 +794,6 @@
     "line": 183,
     "code": "onChange={v => setFilters(f => ({ ...f, site_ids: v }))}"
   },
-  "pages/BillsPage.js:BillsPage:MultiSelectDropdown:876933de9741": {
-    "action": "local",
-    "file": "pages/BillsPage.js",
-    "owner": "BillsPage",
-    "line": 192,
-    "code": "onChange={v => setFilters(f => ({ ...f, bill_types: v }))}"
-  },
   "pages/BillsPage.js:BillsPage:ServerSelect:1ed41f2f380c": {
     "action": "local",
     "file": "pages/BillsPage.js",
@@ -13608,13 +13601,6 @@
     "line": 126,
     "code": "onChange={e => set('remarks', e.target.value)}"
   },
-  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Button:7d3a9e84e888": {
-    "action": "navigate",
-    "file": "components/expenses/DailyKharchForm.jsx",
-    "owner": "DailyKharchForm",
-    "line": 132,
-    "code": "onClick={() => navigate(locked ? `/expenses/${expense.id}` : '/expenses')}"
-  },
   "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Button:bbf00c748144": {
     "action": "submit",
     "file": "components/expenses/DailyKharchForm.jsx",
@@ -21822,5 +21808,19 @@
     "owner": "ExpenseDetailPage",
     "line": 79,
     "code": "onClick={() => goBack(navigate, '/expenses')}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Button:46d80bd9f7e8": {
+    "action": "navigate",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 136,
+    "code": "onClick={() => goBack(navigate, locked ? `/expenses/${expense.id}` : '/expenses')}"
+  },
+  "pages/BillsPage.js:BillsPage:MultiSelectDropdown:b93fea153a62": {
+    "action": "local",
+    "file": "pages/BillsPage.js",
+    "owner": "BillsPage",
+    "line": 238,
+    "code": "onChange={v => setFilters(f => ({ ...f, bill_types: v, party_id: '' }))}"
   }
 }

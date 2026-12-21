@@ -15,6 +15,7 @@ import { FormPhotos, useFormPhotos } from '../documents/FormPhotos';
 import { EntryDocuments } from '../documents/EntryDocuments';
 import { KharchCategoryPicker, orderCategories } from '../wallet/KharchCategoryPicker';
 import { todayIST } from '../../utils/istDate';
+import { goBack } from '../../hooks/useListState';
 
 const today = () => todayIST();
 const fromExpense = e => ({ wallet_id: e.wallet_id || '', paid_to: e.paid_to || '', site_id: e.site_id || '', kharch_category_id: e.kharch_category_id || '', amount: e.amount || '', expense_date: e.expense_date || today(), remarks: e.remarks || '', equipment_id: e.equipment_id || null });
@@ -92,12 +93,11 @@ export const DailyKharchForm = ({ expense }) => {
       remarks: form.remarks.trim(), is_cash: true, bank_account_id: null, party_id: null, equipment_id: form.equipment_id || null };
     setSaving(true);
     try {
-      if (locked) { await expenseAPI.updateExpense(expense.id, payload); toast.success('Daily Kharch badal gayi'); navigate(`/expenses/${expense.id}`); }
+      if (locked) { await expenseAPI.updateExpense(expense.id, payload); toast.success('Daily Kharch badal gayi'); goBack(navigate, `/expenses/${expense.id}`); }
       else {
         const res = await expenseAPI.createExpense(payload);
         toast.success(`Daily Kharch ${res.data?.expense?.expense_no || ''} save ho gayi`);
-        await photos.saveTo('expenses', res.data?.expense?.id);
-        navigate('/expenses');
+        await photos.saveTo('expenses', res.data?.expense?.id); navigate('/expenses');
       }
     } catch (err) { toast.error(err.response?.data?.detail || 'Daily Kharch save nahi hui'); }
     finally { setSaving(false); }
@@ -133,7 +133,7 @@ export const DailyKharchForm = ({ expense }) => {
         </div>
       </div>
       <div className="flex items-center justify-end gap-4">
-        <Button type="button" variant="outline" onClick={() => navigate(locked ? `/expenses/${expense.id}` : '/expenses')} data-testid="cancel-expense-btn">Cancel</Button>
+        <Button type="button" variant="outline" onClick={() => goBack(navigate, locked ? `/expenses/${expense.id}` : '/expenses')} data-testid="cancel-expense-btn">Cancel</Button>
         <Button type="submit" className="btn-glossy-accent" disabled={saving || opts.loading} data-testid="submit-expense-btn">
           {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{locked ? 'Badlav Save' : 'Daily Kharch Save'}</>}
         </Button>

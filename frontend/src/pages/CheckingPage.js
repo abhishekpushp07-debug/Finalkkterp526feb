@@ -22,8 +22,7 @@ import { useSite } from '../context/SiteContext';
 import { Input } from '../components/ui/input';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
-import { EntryDocuments } from '../components/documents/EntryDocuments';
-import { PHOTO_MODULES } from '../services/documentPipeline';
+import { PopupPhotos } from '../components/checking/PopupPhotos';
 import { DriveFilePeek } from '../components/drive/DriveFilePeek';
 import { isMyEntry, MAKER_NOTE, FIRST_NOTE, isFirstChecker } from '../services/makerChecker';
 import { FirstOpinion } from '../components/checking/FirstOpinion';
@@ -319,7 +318,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module==='salary_slips' && detail?.id && <div data-testid="popup-salary-slip"><p className="mb-2 text-xs font-semibold text-slate-700">{detail.staff_name} · {detail.month}{detail.haazri ? ` · Haazri ${detail.haazri.p} P + ${detail.haazri.h} Aadha = ${detail.haazri.days} din` : ''}</p><SlipLines slip={detail} prefix="popup-" /></div>}
               {!entry._generic && !['bills','challans','payments','govt_receipts','salary_slips','staff_advances'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
               {entry._module !== 'uploaded_files' && <EntryChanges module={entry._module} entryId={entry.id} />}
-              {PHOTO_MODULES.includes(entry._module) && <div data-testid="popup-entry-photos"><EntryDocuments module={entry._module} entityId={entry.id} compact title="Photos" /></div>}
+              <PopupPhotos entry={entry} detail={detail} />
               {(entry.remarks||detail?.remarks) && (
                 <div style={{ padding:'8px 10px',background:'#f8fafc',borderRadius:9,borderLeft:'3px solid #cbd5e1' }}>
                   <p style={{ fontSize:9,fontWeight:700,color:'#94a3b8',margin:'0 0 2px',textTransform:'uppercase' }}>Remarks</p>

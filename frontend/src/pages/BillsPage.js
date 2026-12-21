@@ -64,7 +64,7 @@ const BillsPage = () => {
     ...rejectedFromUrl(),
   }));
   const [searchText, setSearchText] = useState(filters.search || '');
-  const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
+  const [pagination, setPagination] = useListState('bills-page', () => ({ page: 1, limit: 100, total: 0, pages: 0 }));
   const [nextCursor, setNextCursor] = useState(null); // cursor for O(1) next-page
   const [initialLoad, setInitialLoad] = useState(true); // For page-level skeleton
   const [invoiceOpen, setInvoiceOpen] = useState(false);
@@ -238,7 +238,7 @@ const BillsPage = () => {
               <MultiSelectDropdown
                 options={typeOptions(billTypes)}
                 selected={filters.bill_types}
-                onChange={v => setFilters(f => ({ ...f, bill_types: v }))}
+                onChange={v => setFilters(f => ({ ...f, bill_types: v, party_id: '' }))}
                 placeholder="All Types" allLabel="All Types"
                 data-testid="filter-bill-type"
               />
