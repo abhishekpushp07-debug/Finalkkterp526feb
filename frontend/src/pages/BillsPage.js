@@ -163,7 +163,7 @@ const BillsPage = () => {
         {r.vehicle_nos && <p className="text-slate-500 break-words" title="Vehicle No">{r.vehicle_nos}</p>}
       </div>
     ) },
-    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="bills" entry={r} testId={`bill-check-${r.id}`} onDone={() => loadBills()} /> },
+    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="bills" entry={r} rows={bills} testId={`bill-check-${r.id}`} onDone={() => loadBills()} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="bill" entityId={r.id} count={(r.attachments || []).length} />

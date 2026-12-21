@@ -1,7 +1,6 @@
 """List filters of the Bills and Payments lists: several types at once, and the Payments search box."""
-import re
-
 from deps import db
+from text_search import contains, matches
 
 
 def one_or_many(value: str) -> str | dict:
@@ -15,12 +14,8 @@ async def payment_search(company_id: str, text: str | None) -> dict:
     text = (text or "").strip()[:80]
     if not text:
         return {}
-    pattern = {"$regex": re.escape(text), "$options": "i"}
-    ors = [{"payment_no": pattern}, {"reference_no": pattern}, {"remarks": pattern}]
-    parties = await db.parties.find({"company_id": company_id, "name": pattern}, {"_id": 0, "id": 1}).limit(500).to_list(500)
+    ors = matches(text, ["payment_no", "reference_no", "remarks"])
+    parties = await db.parties.find({"company_id": company_id, "name": contains(text)}, {"_id": 0, "id": 1}).limit(500).to_list(500)
     if parties:
         ors.append({"party_id": {"$in": [p["id"] for p in parties]}})
-    amount = text.replace(",", "").replace("₹", "").strip()
-    if re.fullmatch(r"\d+(\.\d+)?", amount):
-        ors.append({"amount": float(amount)})
     return {"$or": ors}

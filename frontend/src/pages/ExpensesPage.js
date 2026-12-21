@@ -15,6 +15,7 @@ import { RejectedBadge, rejectedFromUrl } from '../components/RejectedBadge';
 import { todayIST } from '../utils/istDate';
 import { CheckHere } from '../components/checking/CheckHere';
 import { useListState } from '../hooks/useListState';
+import { ListSearchBox } from '../components/filters/ListSearchBox';
 
 const today = () => todayIST();
 const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
@@ -39,7 +40,7 @@ const ExpensesPage = () => {
     categories: [],
     checked_status: '',
     from_date: '',
-    to_date: '',
+    to_date: '', search: '',
     ...rejectedFromUrl(),
   }));
   const [pagination, setPagination] = useListState('expenses-page', () => ({ page: 1, limit: 100, total: 0, pages: 0 }));
@@ -57,6 +58,7 @@ const ExpensesPage = () => {
       if (filters.checked_status)         params.checked_status = filters.checked_status;
       if (filters.from_date)              params.from_date = filters.from_date;
       if (filters.to_date)               params.to_date   = filters.to_date;
+      if (filters.search)                params.search    = filters.search;
       Object.keys(params).forEach(k => { if (!params[k]) delete params[k]; });
       const response = await expenseAPI.getExpenses(params);
       setExpenses(response.data.expenses || []);
@@ -71,14 +73,14 @@ const ExpensesPage = () => {
   };
 
   const resetFilters = () => {
-    setFilters({ site_ids: [], categories: [], checked_status: '', from_date: '', to_date: '' });
+    setFilters({ site_ids: [], categories: [], checked_status: '', from_date: '', to_date: '', search: '' });
     setPagination(p => ({ ...p, page: 1 }));
   };
 
   const activeFilterCount = [
     filters.site_ids.length > 0,
     filters.categories.length > 0,
-    !!filters.checked_status,
+    !!filters.checked_status, !!filters.search,
     !!(filters.from_date || filters.to_date),
   ].filter(Boolean).length;
 
@@ -100,7 +102,7 @@ const ExpensesPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.site_name || '-'}</span> },
     { key: 'paid_to', label: 'Naam', priority: 2, render: r => <span className="text-slate-700 text-xs truncate max-w-[160px] block">{r.paid_to || r.description}{r.reverses_expense_id && <span className="ml-1 rounded bg-teal-100 px-1 text-[10px] font-bold text-teal-800">REVERSE</span>}{r.reversal_id && <span className="ml-1 rounded bg-red-100 px-1 text-[10px] font-bold text-red-700">REVERSED</span>}</span> },
     { key: 'wallet_name', label: 'Wallet', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.wallet_name || (r.is_cash ? 'Cash' : 'Bank')}</span> },
-    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="expenses" entry={r} testId={`expense-check-${r.id}`} onDone={loadExpenses} /> },
+    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="expenses" entry={r} rows={expenses} testId={`expense-check-${r.id}`} onDone={loadExpenses} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex gap-1">
         <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/expenses/${r.id}`); }}><Eye className="w-4 h-4" /></Button>
@@ -144,7 +146,8 @@ const ExpensesPage = () => {
         {/* Filters */}
         <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(100,116,139,0.12)', boxShadow: '0 2px 4px rgba(100,116,139,0.08),0 8px 20px rgba(100,116,139,0.10)', overflow: 'visible', padding: '14px 16px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
-            {/* Site multi-select */}
+            <ListSearchBox value={filters.search} onSearch={search => { setFilters(f => ({ ...f, search })); setPagination(p => ({ ...p, page: 1 })); }}
+              placeholder="Kharch No / naam / category / remarks" label="Kharch No, naam, category, wallet ya remarks se dhoondho" testId="filter-search" />
             <MultiSelectDropdown
               options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))}
               selected={filters.site_ids}
@@ -152,7 +155,6 @@ const ExpensesPage = () => {
               placeholder="All Sites" allLabel="All Sites"
               data-testid="filter-site"
             />
-            {/* Category multi-select */}
             <MultiSelectDropdown
               options={CAT_OPTS}
               selected={filters.categories}
@@ -160,7 +162,6 @@ const ExpensesPage = () => {
               placeholder="All Categories" allLabel="All Categories"
               data-testid="filter-category"
             />
-            {/* Checked status */}
             <select
               value={filters.checked_status || 'all'}
               onChange={e => setFilters(f => ({ ...f, checked_status: e.target.value === 'all' ? '' : e.target.value }))}
@@ -173,7 +174,6 @@ const ExpensesPage = () => {
               <option value="flagged">2nd Opinion</option>
               <option value="rejected">Rejected</option>
             </select>
-            {/* Date toggle */}
             <button onClick={() => setFiltersExpanded(e => !e)} data-testid="toggle-advanced-filters"
               style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: filtersExpanded ? 'rgba(124,58,237,0.08)' : 'transparent', border: '1px solid rgba(124,58,237,0.2)' }}>
               <Calendar style={{ width: 12, height: 12 }} />Date {filtersExpanded ? '▲' : '▼'}
@@ -186,7 +186,6 @@ const ExpensesPage = () => {
               <SavedFilters page="expenses" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page:1})); }} />
             </div>
           </div>
-          {/* Date range */}
           {filtersExpanded && (
             <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f1f5f9', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
               <div style={{ display: 'flex', gap: 6 }}>

@@ -154,7 +154,7 @@ const PaymentsPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'mode', label: 'Mode', priority: 3, render: r => <span className="text-xs text-slate-500">{r.is_cash ? 'Cash' : (r.bank_name || 'Bank')}</span> },
-    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="payments" entry={r} testId={`payment-check-${r.id}`} onDone={loadPayments} /> },
+    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="payments" entry={r} rows={payments} testId={`payment-check-${r.id}`} onDone={loadPayments} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="payment" entityId={r.id} count={(r.attachments || []).length} />

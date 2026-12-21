@@ -36,6 +36,7 @@ from material_movements import validate_stages
 from access_control.service import _none
 from challan_numbers import BillChallanRef, prepare_challan, prepare_bill_refs, attach_bill_refs, search_filter
 from list_filters import one_or_many, payment_search
+from text_search import kharch_search
 from late_entry import mark_late
 
 
@@ -993,14 +994,13 @@ async def undo_deposit_forfeit(payment_id: str, forfeit_id: str, request: Forfei
 # ═══ EXPENSES ═══
 
 @router.get("/expenses")
-async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, include_total: bool = True, user: dict = Depends(require_permission("expense_view"))):
-    query = {"company_id": user["company_id"], **site_scope(user, site_id)}
+async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, include_total: bool = True, search: Optional[str] = None, user: dict = Depends(require_permission("expense_view"))):
+    query = {"company_id": user["company_id"], **site_scope(user, site_id), **kharch_search(search)}
     if category: query["category"] = category
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["expense_date"] = {"$gte": from_date}
     if to_date: query.setdefault("expense_date", {})["$lte"] = to_date
     expenses, meta = await transaction_page(db.expenses, query, "expense_date", page, limit, cursor_date, cursor_id, include_total)
-    # Bulk prefetch sites (eliminates N+1)
     site_ids_set = {e.get("site_id") for e in expenses if e.get("site_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
     for expense in expenses:
