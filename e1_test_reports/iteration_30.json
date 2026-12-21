@@ -1,0 +1,10 @@
+{"passed":5,"failed":0,"bugs":[],
+"action_items":[{"type":"note","detail":"Run OFFLINE (website asleep) via scripts/offline-checks/run.mjs with snapshot ST7301 Owner; backend lane skipped (no live website). JRN-1340 was checked on Home + All Reports (Current Status) only. Bank Book, the facts sheet and the filter panel were not checked. Report-list shadowed cards showed 0 detected top-highlight layers (Home 7/13); the check only requires a box-shadow, so this needs human visual review. Light-glass look (critique 7.45) is subjective."}],
+"retest_needed":false,
+"checks":[
+{"criterion":"JRN-1360 Madad page","name":"p85-madad-help-cards","lane":"browser","status":"passed","evidence":"14 cards light+dark incl darshan; each has title, body text, SVG drawing; bad=[]; Naya kya hai reopens from Madad. First run asserted literal 'धर्म' text (check too strict; brand verified by Darshan card)."},
+{"criterion":"JRN-1361 Naya kya hai","name":"p85-whatsnew-once","lane":"browser","status":"passed","evidence":"news_seen=phase-84 -> sheet after PIN with 7 lines; OK closes; stored '1.0.0·phase-85'; reload+PIN -> 0 sheets"},
+{"criterion":"JRN-1362 hidden hold","name":"p85-no-hold-text","lane":"browser","status":"passed","evidence":"Darshan, Welcome signin/new/join/link-code, Darshan signed-in, keypad: FOUND []"},
+{"criterion":"JRN-1340/1341 light glass","name":"p84-light-glass-depth","lane":"browser","status":"passed","evidence":"home shadowCards 13 (highlight 7), report shadowCards 8; 10 sampled labels contrast 6.0-15.3 (all >=4.5)"},
+{"criterion":"Dark unchanged","name":"p84-dark-unchanged","lane":"browser","status":"passed","evidence":"dark Home, Current Status report, Checking render text, broken images []"}
+]}

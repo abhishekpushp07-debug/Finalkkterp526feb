@@ -1,0 +1,412 @@
+{
+ "before": {
+  "screens": {
+   "home": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 6,
+    "typography": 7,
+    "consistency": 7
+   },
+   "bill": {
+    "overall": 7.5,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 7
+   },
+   "payment": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 6,
+    "typography": 7,
+    "consistency": 7
+   },
+   "checking": {
+    "overall": 8,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7
+   },
+   "all-reports": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7
+   },
+   "settings": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 6,
+    "typography": 8,
+    "consistency": 7
+   },
+   "plus-sheet": {
+    "overall": 7.7,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "filter-panel": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 6,
+    "typography": 8,
+    "consistency": 7
+   },
+   "facts-sheet": {
+    "overall": 8,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "keypad": {
+    "overall": 4.5,
+    "runs": 2,
+    "hierarchy": 4.5,
+    "material": 4.0,
+    "depth": 5.0,
+    "colour": 4.0,
+    "typography": 4.5,
+    "consistency": 4.0
+   },
+   "bank-book": {
+    "overall": 7.0,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 6,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7
+   },
+   "party-summary": {
+    "overall": 8.0,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 8,
+    "colour": 8,
+    "typography": 8,
+    "consistency": 8
+   },
+   "site-performance": {
+    "overall": 7.0,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 6,
+    "typography": 7,
+    "consistency": 7
+   },
+   "total-party-dues": {
+    "overall": 8.0,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 8,
+    "colour": 8,
+    "typography": 8,
+    "consistency": 8
+   },
+   "current-status": {
+    "overall": 7.5,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "payments-register": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 6,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7
+   },
+   "cash-flow": {
+    "overall": 8.0,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 8,
+    "colour": 8,
+    "typography": 8,
+    "consistency": 8
+   },
+   "staff-salary-advance": {
+    "overall": 7.5,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "credit-analysis": {
+    "overall": 8.0,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 8,
+    "colour": 8,
+    "typography": 8,
+    "consistency": 8
+   },
+   "company-insights": {
+    "overall": 7.5,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   }
+  },
+  "median": 7.5
+ },
+ "after": {
+  "screens": {
+   "home": {
+    "overall": 7.5,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7.5
+   },
+   "bill": {
+    "overall": 7.7,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 7,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 7.5
+   },
+   "payment": {
+    "overall": 7.7,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 7,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 7.5
+   },
+   "checking": {
+    "overall": 7.0,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7.5
+   },
+   "all-reports": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7.0
+   },
+   "settings": {
+    "overall": 7,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7.0
+   },
+   "plus-sheet": {
+    "overall": 8.0,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 8,
+    "colour": 8,
+    "typography": 8,
+    "consistency": 8.0
+   },
+   "filter-panel": {
+    "overall": 7.0,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7.5
+   },
+   "facts-sheet": {
+    "overall": 7.7,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 8,
+    "depth": 7,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 7.5
+   },
+   "keypad": {
+    "overall": 4.8,
+    "runs": 3,
+    "hierarchy": 5,
+    "material": 5,
+    "depth": 5,
+    "colour": 4,
+    "typography": 3,
+    "consistency": 5
+   },
+   "bank-book": {
+    "overall": 7.4,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 6,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 7
+   },
+   "party-summary": {
+    "overall": 7.7,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "site-performance": {
+    "overall": 6.9,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 6,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7
+   },
+   "total-party-dues": {
+    "overall": 7.6,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "current-status": {
+    "overall": 8.0,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "payments-register": {
+    "overall": 7.0,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 6,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7
+   },
+   "cash-flow": {
+    "overall": 8.0,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   },
+   "staff-salary-advance": {
+    "overall": 7.1,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 7,
+    "depth": 7,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 7
+   },
+   "credit-analysis": {
+    "overall": 7.0,
+    "runs": 3,
+    "hierarchy": 7,
+    "material": 6,
+    "depth": 7,
+    "colour": 7,
+    "typography": 7,
+    "consistency": 7
+   },
+   "company-insights": {
+    "overall": 7.7,
+    "runs": 3,
+    "hierarchy": 8,
+    "material": 7,
+    "depth": 8,
+    "colour": 7,
+    "typography": 8,
+    "consistency": 8
+   }
+  },
+  "median": 7.45
+ }
+}

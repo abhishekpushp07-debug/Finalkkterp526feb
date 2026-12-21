@@ -8,10 +8,10 @@ import { SlowLine } from "@/src/ui/SlowLine";
 /** D-60 + Phase 69 REQ-1044: the shape of what comes: the report's own last shape (shape.ts), else two tile rows and a table. */
 const PLAIN: Shape[] = [{ k: "note" }, { k: "tiles", n: 2 }, { k: "table" }];
 
-export function Skeleton({ shape }: { shape?: Shape[] }) {
+export function Skeleton({ shape, onAgain }: { shape?: Shape[]; onAgain?: () => void }) {
   return (
     <View style={s.top} testID="report-skeleton">
-      <SlowLine testID="report-skeleton-slow" />
+      <SlowLine testID="report-skeleton-slow" onAgain={onAgain} />
       {(shape?.length ? shape : PLAIN).map((b, i) => (
         <BoneOf key={`${b.k}-${i}`} b={b} />
       ))}

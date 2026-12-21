@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Defs, Ellipse, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 
 import { useTheme } from "@/src/theme";
-import { IrisRim, svgId } from "@/src/ui/flux/Iris";
+import { IrisRim, svgId } from "@/src/ui/flux/Iris"; import { crescent, DropletLight } from "@/src/ui/glass/DropletLight";
 
 type Props = { width: number; height: number; tint?: string };
 
@@ -13,13 +13,14 @@ type Props = { width: number; height: number; tint?: string };
  * highlight blob, a coloured glow crescent on the lower rim and the iridescent rim. No live blur. Absolute-fills its parent.
  */
 export function Droplet({ width, height, tint }: Props) {
-  const { colors, scheme } = useTheme();
+  const { scheme } = useTheme();
   const dark = scheme === "dark";
   const id = svgId(useId());
   const h = height;
   const r = h / 2;
   const w = Math.max(width, h);
-  const glow = dark ? "#6FB8FF" : colors.teal;
+  const glow = "#6FB8FF";
+  if (!dark) return <DropletLight width={w} height={h} tint={tint} />; // Phase 80: Light has its own clear droplet
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: r, overflow: "hidden" }]}>
       {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tint, opacity: 0.55 }]} /> : null}
@@ -37,7 +38,6 @@ export function Droplet({ width, height, tint }: Props) {
         </Defs>
         <Rect x={0} y={0} width={w} height={h} rx={r} fill={`url(#${id}b)`} />
         <Rect x={h * 0.11} y={h * 0.11} width={w - h * 0.22} height={h * 0.78} rx={r - h * 0.11} stroke={dark ? "#9FD0FF" : "#5F8E9E"} strokeOpacity={dark ? 0.3 : 0.32} strokeWidth={1.2} fill="none" />
-        {dark ? null : <Path d={arc(w, h)} transform="translate(0 1.6)" stroke="#2E5662" strokeOpacity={0.22} strokeWidth={Math.max(1.4, h * 0.07)} strokeLinecap="round" fill="none" />}
         <Path d={arc(w, h)} stroke="#FFFFFF" strokeOpacity={1} strokeWidth={Math.max(1.6, h * (dark ? 0.085 : 0.07))} strokeLinecap="round" fill="none" />
         <Rect x={0.75} y={0.75} width={w - 1.5} height={h - 1.5} rx={r - 0.75} stroke="#FFFFFF" strokeOpacity={dark ? 0.4 : 0.9} strokeWidth={1.5} fill="none" />
         <Ellipse cx={Math.min(r * 0.95, w * 0.3)} cy={h * 0.3} rx={Math.min(r * 0.55, w * 0.2)} ry={h * 0.14} fill={`url(#${id}h)`} />
@@ -58,13 +58,4 @@ function arc(w: number, h: number): string {
   const k = r - h * 0.12;
   const a = Math.PI * 0.84;
   return `M ${r + Math.cos(a) * k} ${r - Math.sin(a) * k} A ${k} ${k} 0 0 1 ${r} ${r - k} L ${Math.max(r, Math.min(w - r, r + w * 0.14))} ${r - k}`;
-}
-
-/** The glow crescent on the lower rim (lower-left arc → bottom edge → lower-right arc). */
-function crescent(w: number, h: number): string {
-  const r = h / 2;
-  const k = r - Math.max(1.6, h * 0.08);
-  const c = Math.cos(Math.PI / 3.4) * k;
-  const d = Math.sin(Math.PI / 3.4) * k;
-  return `M ${r - c} ${r + d} A ${k} ${k} 0 0 0 ${r} ${r + k} L ${w - r} ${r + k} A ${k} ${k} 0 0 0 ${w - r + c} ${r + d}`;
 }

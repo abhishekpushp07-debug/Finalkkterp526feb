@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { ChevronRight, Library, Moon, Sun, UserX } from "@/src/icons";
+import { BookOpen, ChevronRight, Library, Moon, Sun, UserX } from "@/src/icons";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -20,6 +20,12 @@ import { LensSwitch } from "@/src/ui/LensSwitch";
 import { ToneBubble } from "@/src/ui/ToneBubble";
 import { SectionLabel } from "@/src/ui/SectionLabel";
 import { Txt } from "@/src/ui/Txt";
+
+const ROWS = [
+  { id: "profile-help", to: "/help", icon: BookOpen, tone: "blue", text: "Madad · App kaise chalayein" },
+  { id: "profile-masters", to: "/masters", icon: Library, tone: "teal", text: "Masters" },
+  { id: "profile-account", to: "/account", icon: UserX, tone: "rose", text: "Account band karo" },
+] as const;
 
 async function unlink() {
   const key = await readKey();
@@ -103,25 +109,18 @@ export default function Profile() {
           </View>
         </GlassCard>
 
-        <Press testID="profile-masters" glow={radius.md} onPress={() => router.push("/masters")}>
-          <GlassCard style={[s.card, s.controls]}>
-            <ToneBubble icon={Library} tone="teal" size={36} shadow={false} />
-            <Txt v="card" style={s.grow}>
-              Masters
-            </Txt>
-            <ChevronRight size={18} color={colors.muted} />
-          </GlassCard>
-        </Press>
-
-        <Press testID="profile-account" glow={radius.md} onPress={() => router.push("/account")}>
-          <GlassCard style={[s.card, s.controls]}>
-            <ToneBubble icon={UserX} tone="rose" size={36} shadow={false} />
-            <Txt v="card" style={s.grow}>
-              Account band karo
-            </Txt>
-            <ChevronRight size={18} color={colors.muted} />
-          </GlassCard>
-        </Press>
+        {/* Phase 85 REQ-1360: Madad (help + "Naya kya hai") sits with Masters and Account. */}
+        {ROWS.map((r) => (
+          <Press key={r.id} testID={r.id} glow={radius.md} onPress={() => router.push(r.to as never)}>
+            <GlassCard style={[s.card, s.controls]}>
+              <ToneBubble icon={r.icon} tone={r.tone} size={36} shadow={false} />
+              <Txt v="card" style={s.grow}>
+                {r.text}
+              </Txt>
+              <ChevronRight size={18} color={colors.muted} />
+            </GlassCard>
+          </Press>
+        ))}
       </Frame>
       {asking ? (
         <Sheet testID={signedIn ? "signout-sheet" : "unlink-sheet"} title={signedIn ? "Sign out of this phone?" : "Unlink this phone?"} onClose={close}>

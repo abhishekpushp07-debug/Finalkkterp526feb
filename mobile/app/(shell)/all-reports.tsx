@@ -90,7 +90,7 @@ export default function AllReports() {
   const [text, setText] = useState("");
   const word = useDeferredValue(text);
   const list = useRef<FlashListRef<Row>>(null);
-  const scrolled = useKeptPlace(list);
+  const scrolled = useKeptPlace(list, "/all-reports");
   const chipRow = useRef<ComponentRef<typeof ScrollView>>(null);
   const all = useMemo(() => (catalog.kind === "ok" ? lines(catalog.data) : []), [catalog]);
   const data = useMemo(() => rows(all, word), [all, word]);
@@ -171,9 +171,9 @@ export default function AllReports() {
             // D-42: a person with no report at all gets the calm role line, not the search-miss line
             // D-49: the website's own empty lines (text + fix) replace the app's line when the catalog sends them
             reportIndex(catalog.data).size === 0 ? (
-              <Empty testID="all-reports-none" icon={SearchX} line={catalog.data.empty?.text || "Aapke liye abhi koi report nahi"} fix={catalog.data.empty?.text ? catalog.data.empty.fix : null} style={s.empty} />
+              <Empty testID="all-reports-none" art={SearchX} kind="Thodi der baad dobara dekhiye" line={catalog.data.empty?.text || "Aapke liye abhi koi report nahi"} fix={catalog.data.empty?.text ? catalog.data.empty.fix : null} style={s.empty} />
             ) : (
-              <Empty testID="all-reports-empty" icon={SearchX} line="Koi report nahi mili" style={s.empty} />
+              <Empty testID="all-reports-empty" art={SearchX} line="Koi report nahi mili" kind="Koi baat nahi — doosra shabd likh kar dekhiye" style={s.empty} />
             )
           ) : null
         }

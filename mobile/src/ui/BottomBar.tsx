@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { tick } from "@/src/delight/haptic";
 import { indian } from "@/src/format";
 import { font, space, useTheme } from "@/src/theme";
 import { type Frame, SlidingBubble } from "@/src/ui/Bubble";
@@ -46,10 +47,7 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
         accessibilityState={{ selected: on }}
         aria-selected={on}
         accessibilityLabel={label}
-        onPress={() => {
-          if (open) onPlus();
-          router.navigate(`/${key}`);
-        }}
+        onPress={() => (tick(), open && onPlus(), router.navigate(`/${key}`))}
         onLayout={(e) => {
           const { x, width } = e.nativeEvent.layout;
           setFrames((f) => ({ ...f, [key]: { x: x + 4, w: width - 8 } }));
@@ -57,7 +55,7 @@ export function BottomBar({ badge, open, onPlus, target }: Props) {
         style={s.tab}
       >
         <View>
-          <Mag on={on} k={1.15}>
+          <Mag on={on} k={1.15} spring>
             <Icon size={24} color={colors.onSurface} opacity={on ? 1 : 0.6} />
           </Mag>
           {key === "checking" && badge > 0 ? (

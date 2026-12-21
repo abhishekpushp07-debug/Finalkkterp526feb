@@ -1,81 +1,95 @@
-# धर्म — Phone test (Android)
+# धर्म — Phone test (Android) · phases 64–85
 
 APK install karne ke baad yeh list ek-ek karke chalaiye. Har line ke aage **OK** ya **Not OK** par ✔ lagaiye.
-Kuch galat lage to neeche "Screen recording kaise bhejein" dekhiye.
+Kuch galat lage to neeche "Screen recording kaise bhejein" dekhiye. Kul **40 kadam**, 8 hisse.
 
 Phone: ____________  Android version: ____  Date: ________
 
-## A. Shuru
+## A. Shuru aur sign in
 
 | # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
 |---|---|---|---|---|
-| 1 | APK file par tap karke **install** kijiye (phone "unknown apps" ki permission maange to us baar ke liye de dijiye) | धर्म ka diya wala icon home screen par aa jata hai | ☐ | ☐ |
-| 2 | धर्म kholiye | 1–2 second me **Darshan** (shaant photo) dikhti hai; koi number ya naam nahi | ☐ | ☐ |
-| 3 | Photo par ungli **dabaye rakhiye** (lagbhag 2 second) | Neeche se halka **liquid** bharta hai, phir **Welcome** sheet khulti hai | ☐ | ☐ |
-| 4 | **Sign in**: apni asli company ka code, phone aur PIN (wahi jo **sitepe.app** par chalta hai) | **Home** khulta hai: aapka naam, company, stories, reports | ☐ | ☐ |
+| 1 | APK par tap karke **install** kijiye ("unknown apps" maange to ek baar de dijiye) | Phone par **धर्म** ka diya wala icon | ☐ | ☐ |
+| 2 | धर्म kholiye | 1–2 second me **Darshan** (shaant photo); koi number ya naam nahi | ☐ | ☐ |
+| 3 | Photo par ungli **2 second** rakhe rahiye | Halka liquid bharta hai, phir **Welcome** sheet | ☐ | ☐ |
+| 4 | **Sign in**: company code, phone, PIN (wahi jo sitepe.app par) | **Home** khulta hai, upar aapka naam aur company | ☐ | ☐ |
+| 5 | Pehli baar Home par | **"Naya kya hai"** sheet (7 chhoti lines); **Theek hai** se band | ☐ | ☐ |
+| 6 | App band karke 3 baar dobara kholiye (photo → PIN) | "Naya kya hai" **dobara nahi** aata | ☐ | ☐ |
 
-## B. Naya look
-
-| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
-|---|---|---|---|---|
-| 5 | Profile (upar daaye gola) → **Light / Dark switch** dabaiye | Knob moti jaisa phisalta hai, suraj ↔ chaand badalta hai, poora app Dark / Light ho jata hai | ☐ | ☐ |
-| 6 | Neeche ke **tabs** (Home, Bill, Payment, Checking) ek-ek karke dabaiye | Kaanch ka gol **lens** phisal kar theek usi tab ke neeche rukta hai | ☐ | ☐ |
-| 7 | Beech ka **"+"** dabaiye | "+" thoda dabta hai, **Naya jodo** sheet khulti hai; bahar tap karne par band | ☐ | ☐ |
-| 8 | Home par list ko **neeche kheenchiye** (pull) | Upar ek chamakti **dori** jhukti hai aur chhodne par wapas jhatke se seedhi hoti hai; data dobara aata hai | ☐ | ☐ |
-| 9 | App band karke dobara kholiye, photo dabaye rakhiye | Darshan **liquid** dobara bharta hai, phir **PIN** keypad | ☐ | ☐ |
-| 10 | Kaanch (blur) aur chalna dekhiye: scroll, tabs, sheets | Sab saaf aur **smooth**; atakna ya jhatke nahi | ☐ | ☐ |
-
-## C. Phone ki cheezein
+## B. Home aur tabs
 
 | # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
 |---|---|---|---|---|
-| 11 | Har screen par phone ka **Back** button (ya Back gesture): report, book, Checking entry, sheet, Settings | Ek kadam peeche jata hai; khuli sheet pehle band hoti hai; Home par Back = app band | ☐ | ☐ |
-| 12 | **Recent apps** (chaukor button / upar swipe) kholiye | धर्म ki jagah **Darshan** dikhti hai, koi number nahi | ☐ | ☐ |
-| 13 | Koi report kholiye → **PDF** aur **Excel** share kijiye (WhatsApp ya Gmail) | Share box khulta hai, file theek jaati hai aur khulti hai | ☐ | ☐ |
-| 14 | App ko **2 minute se zyada** chhod dijiye (doosra app kholiye), phir wapas aaiye | Darshan dikhti hai; photo dabane par **PIN** maangta hai | ☐ | ☐ |
-| 15 | Settings → **Sign out** → Yes | Darshan par wapas; photo dabane par **Welcome** sheet aati hai aur poora sign in (code, phone, PIN) dobara chahiye | ☐ | ☐ |
-| 16 | Phone ki Settings → Accessibility → **Remove animations** ON kijiye, app kholiye | Lens, switch, liquid sab **bina animation** turant badalte hain; sab kaam karta hai. (Test ke baad OFF kar dijiye) | ☐ | ☐ |
+| 7 | Home dekhiye | Subah / shaam ke hisaab se salaam; Checking ki patti; reports ke kaanch wale card | ☐ | ☐ |
+| 8 | Neeche ke tabs Home, Bill, Payment, Checking ek-ek karke | Kaanch ka gol **lens** phisal kar tab par rukta hai; har tab ka apna halka rang | ☐ | ☐ |
+| 9 | Beech ka **"+"** dabaiye, phir bahar tap | **Naya jodo** sheet khulti hai aur band hoti hai | ☐ | ☐ |
+| 10 | Home par list neeche **kheenchiye** (pull) | Chamakti dori jhukti hai; chhodne par Home taaza | ☐ | ☐ |
+| 11 | Profile → Light / Dark switch | Poora app Light ↔ Dark; Light me cards kaanch jaise (safed kinara, halki parchhai) | ☐ | ☐ |
 
-## D. Guide 5.2 / 5.3 ki cheezein (Phase 39)
-
-| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
-|---|---|---|---|---|
-| 14 | Home neeche scroll karke **Naye reports** dekhiye | Pehle **Important** wale bade kaanch ke card, phir baaki naye reports ki line; tap karne par wahi report khulti hai | ☐ | ☐ |
-| 15 | Home par **Important** story (stories ki line me) kholiye | Story chalti hai; har panna website ki report ka naam aur aankda dikhata hai | ☐ | ☐ |
-| 16 | Koi report kholiye jisme upar **दिखाओ** ho, aur doosra view chuniye | Wahi report doosre roop me khulti hai; aankde website jaise hi | ☐ | ☐ |
-| 17 | All Reports → **Check everything** dabaiye | Har report ek-ek karke jaanchi jaati hai; ant me "sab theek" ya kaunsi report me farq hai | ☐ | ☐ |
-| 18 | Profile me neeche **Guide** line dekhiye | "Guide 5.x · owner-app/v1"; website naya 5.x ho to chhota **dot**. **Naya app chahiye** wali screen sirf tab aati hai jab website bilkul naye (6.x) guide par chali jaaye | ☐ | ☐ |
-
-## E. Phase 25 ki do cheezein
+## C. Report padhna
 
 | # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
 |---|---|---|---|---|
-| 19 | **Payments Register** kholiye, list ke bilkul ant tak scroll kijiye, phir **PDF** dabaiye aur list ko upar-neeche kijiye | "Ban raha hai..." (badi file ho to "Badi file · ban rahi hai…"), phir share box khulta hai; list hilane se kaam nahi rukta | ☐ | ☐ |
-| 20 | **Salary Register** me neeche "Salary payments" table ke ant tak jaiye | Wahi rows baar-baar nahi aati; ant me saaf line "Website ne aage ki rows nahi bheji: … dikh rahi hain." (jab tak website W-38 theek na kare) | ☐ | ☐ |
+| 12 | **Company bank book** kholiye | Upar sabse bada figure (Closing balance); baaki card saaf: naam, figure, ek line | ☐ | ☐ |
+| 13 | Kisi bhi card par **tap** | Neeche sheet me us card ke **saare figures**; bahar tap / Back se band | ☐ | ☐ |
+| 14 | **›** wale card par tap (Current Status me) | Uski poori report khulti hai; Back se wapas wahi jagah | ☐ | ☐ |
+| 15 | Report ke upar **filter chips** dekhiye, ek par **×** | Filter hat-ta hai, report dobara padhi jaati hai | ☐ | ☐ |
+| 16 | **Filters** button → kuch badaliye → Apply | Wahi filter chip me dikhta hai | ☐ | ☐ |
+| 17 | **Company Insights** me **Hisse** ka chip | Report seedha us hisse par | ☐ | ☐ |
+| 18 | Kisi table par **Cards \| Table** → Table | Saari lines ek table me; bagal me khiskti hai | ☐ | ☐ |
+| 19 | **Site Performance** me **दिखाओ** → Project Overview | Wahi report doosre roop me | ☐ | ☐ |
+| 20 | Report ke upar **pin** dabaiye, Home par jaiye | Report Home ke Pinned me; dobara pin = hat jaati hai | ☐ | ☐ |
 
-## F. Phase 57: Aur kaam ki reports (30)
-
-| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
-|---|---|---|---|---|
-| 21 | Home par neeche tak scroll kijiye | "Naye reports" ke baad naya sirlekh **"Aur kaam ki reports"**, 6 group, 30 line; har line aaram se dabti hai | ☐ | ☐ |
-| 22 | **Party Transactions** kholiye | Pehle "Party type ya Party chuniye"; Supplier chunne par report khulti hai | ☐ | ☐ |
-| 23 | All Reports me "Dead Stock" khojiye, kholiye | Report khulti hai; दिखाओ me do chip ek hi naam ke (website W-47 tak) | ☐ | ☐ |
-| 24 | **Audit Trail** me Excel dabaiye (bina tareekh) | Saaf line "Is export me 10,000 se zyada entries hain…" | ☐ | ☐ |
-
-## G. Phase 58: naya roop (sirf dikhawat)
+## D. Files aur Check everything
 
 | # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
 |---|---|---|---|---|
-| 25 | **Audit Trail** kholiye, upar title ke saath **Files** dabaiye | Neeche ek sheet: Excel aur PDF; Excel (bina tareekh) par wahi line "Is export me 10,000 se zyada entries hain…" | ☐ | ☐ |
-| 26 | Bills Register kholiye, neeche scroll kijiye | Title ke neeche "Bills Register (568)" ek patti me ruka rehta hai; rows dabane par khulti hain | ☐ | ☐ |
-| 27 | Phone ki setting me font sabse bada kijiye, Home aur ek report dekhiye | Koi likhawat kati hui nahi; lambi line "aur" se khulti hai | ☐ | ☐ |
-| 28 | Dark mode me Home, Checking, ek report | Sab padhne me saaf; paise ke ank seedhi line me (₹ halka) | ☐ | ☐ |
+| 21 | Report me **Excel** chip | Sawaal: **Downloads me rakho** / **Share karo** | ☐ | ☐ |
+| 22 | "Downloads me rakho" | Folder screen Download par khulti hai; file sahi naam (.xlsx) se | ☐ | ☐ |
+| 23 | **PDF** → "Share karo" → WhatsApp | Share box; file theek khulti hai | ☐ | ☐ |
+| 24 | All Reports → **Check everything** | Ek-ek report jaanchi jaati hai; ant me "sab theek" ya farak ki list | ☐ | ☐ |
+
+## E. Checking
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 25 | **Checking** tab | Baaki entries ke kaanch wale card; upar Bill / Challan / Payment chips | ☐ | ☐ |
+| 26 | Bill chip dabaiye | Sirf bills; ginti chip par | ☐ | ☐ |
+| 27 | Ek entry kholiye, sirf dekhiye (kuch approve mat kijiye) aur Back | Poori entry; Back se list wahi jagah | ☐ | ☐ |
+
+## F. Madad (naya, Phase 85)
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 28 | Profile → **Madad · App kaise chalayein** | 14 chhote kaanch wale card, har ek me chhoti tasveer | ☐ | ☐ |
+| 29 | Madad ke card padhiye | Darshan, card tap, ›, pin, files, chips, Hisse, Table, दिखाओ, Check everything, Checking, lock, Back, internet — sab hain | ☐ | ☐ |
+| 30 | Madad → **Naya kya hai** | Wahi sheet dobara khulti hai | ☐ | ☐ |
+| 31 | Sign out ke baad Darshan / Welcome dekhiye | Kahin bhi "2 second" ya "dabaye rakhiye" ki baat **nahi** likhi | ☐ | ☐ |
+
+## G. Android ki baatein
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 32 | Har jagah phone ka **Back**: report, sheet, Checking entry, Settings | Ek kadam peeche; sheet khuli ho to pehle sheet band | ☐ | ☐ |
+| 33 | Home par Back do baar (2 second ke andar) | Pehle line "Band karne ke liye phir se…", phir **"App band karein?"** | ☐ | ☐ |
+| 34 | Report khuli ho, **Airplane mode** on, phir off | "Internet nahi hai" patti; report rehti hai; net aate hi patti jaati hai | ☐ | ☐ |
+| 35 | Report neeche tak scroll, app 3 minute background, wapas, PIN | **Wahi report, wahi jagah** | ☐ | ☐ |
+| 36 | **Recents** (chokor button) dekhiye | धर्म ke dabbe me koi number nahi (Darshan / saada parda) | ☐ | ☐ |
+| 37 | Phone ghumaiye | App seedha (portrait) rehta hai | ☐ | ☐ |
+
+## H. Dikhawat aur aaraam
+
+| # | Kya karna hai | Kya dikhna chahiye | OK | Not OK |
+|---|---|---|---|---|
+| 38 | Phone ki Settings → font aur Display size sabse bada | Home, Checking, ek report: koi likhawat kati nahi | ☐ | ☐ |
+| 39 | Settings → Accessibility → **Remove animations** ON | Lens, switch, liquid seedhe badalte hain; jashn chupchaap | ☐ | ☐ |
+| 40 | Settings → **Sign out** → Yes | Darshan par wapas; photo 2 second → Welcome; poora sign in phir se | ☐ | ☐ |
 
 ## Screen recording kaise bhejein (agar kuch Not OK ho)
 
 1. Upar se do baar neeche swipe kijiye → **Screen record** tile dabaiye (na dikhe to ✏️ edit dabakar tile jodiye).
 2. Recording shuru karke wahi kaam dobara kijiye jo galat hua.
 3. Upar se swipe karke recording **stop** kijiye. Video **Photos / Gallery** me milega.
-4. WhatsApp par bhejiye, saath me **line number** (jaise "11 Not OK") aur ek line me kya galat dikha.
+4. WhatsApp par bhejiye, saath me **line number** (jaise "13 Not OK") aur ek line me kya galat dikha.
 
 Shukriya!

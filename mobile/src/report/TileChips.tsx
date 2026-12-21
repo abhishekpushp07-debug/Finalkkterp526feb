@@ -7,7 +7,7 @@ import { useDrill, useListed } from "@/src/report/drill";
 import { openFacts } from "@/src/report/FactsSheet";
 import { opensHere } from "@/src/report/route";
 import type { Tile, Tone } from "@/src/report/types";
-import { radius, space, useTheme } from "@/src/theme";
+import { glassFace, radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
@@ -18,7 +18,7 @@ function CountChip({ tile, testID, accent, tabs, plain }: ChipProps) {
   const [{ colors, tone }, drill, listed] = [useTheme(), useDrill(), useListed()];
   const open = !tile.lock && opensHere(tile.open, listed) ? tile.open : null;
   const facts = () => openFacts(tile.label, tileFacts(tile), drill);
-  const look = [s.chip, { backgroundColor: colors.surfaceSecondary, borderColor: accent ? tone[accent] : colors.rim }];
+  const look = [s.chip, { ...glassFace(colors, colors.glassLine), ...(accent && { borderColor: tone[accent], borderTopColor: tone[accent] }) }];
   const inside = (
     <>
       {accent ? <View testID={`${testID}-accent-${accent}`} style={[s.dot, { backgroundColor: tone[accent] }]} /> : null}

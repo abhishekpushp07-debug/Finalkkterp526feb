@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { specIndex } from "@/src/content";
 import { keepFilters, recallFilters } from "@/src/filters/model";
-import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
 import { useShell } from "@/src/shell";
 import { space, gutter } from "@/src/theme";
@@ -17,6 +16,9 @@ type Props = { title: string; testID: string; tabs: { key: string; label: string
 
 const kept = new Map<string, string>();
 const memory = (tab: string, report: string) => `hub|${tab}|${report}`;
+
+// Phase 83 REQ-1323: the report renderers load with the first report shown (as on the report screen)
+const ReportScreen = lazy(() => import("@/src/report/ReportScreen").then((m) => ({ default: m.ReportScreen })));
 
 export function Hub({ title, testID, tabs }: Props) {
   const insets = useSafeAreaInsets();
@@ -49,16 +51,9 @@ export function Hub({ title, testID, tabs }: Props) {
         </View>
       ) : null}
       {value ? (
-        <ReportScreen
-          key={value}
-          id={value}
-          params={params[value] ?? recallFilters(memory(testID, value)) ?? EMPTY}
-          depth={0}
-          onParams={onParams}
-          embedded
-          top={head + 56 + space.sm}
-          bottom={BAR_HEIGHT + insets.bottom + space.xl}
-        />
+        <Suspense fallback={null}>
+          <ReportScreen key={value} id={value} params={params[value] ?? recallFilters(memory(testID, value)) ?? EMPTY} depth={0} onParams={onParams} embedded top={head + 56 + space.sm} bottom={BAR_HEIGHT + insets.bottom + space.xl} />
+        </Suspense>
       ) : null}
     </Frame>
   );

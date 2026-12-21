@@ -30,7 +30,7 @@ export function DecisionBar({ left, total, online, sending, errors, pending, onC
   return (
     <View style={s.bar} testID="decision-bar">
       {errors.length > 0 ? (
-        <View testID="decision-errors" style={[s.errors, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
+        <View testID="decision-errors" style={[s.errors, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim, borderTopColor: colors.rim, boxShadow: `0 0 18px ${colors.roseGlass}, 0 10px 22px -12px ${colors.roseRim}` }]}>
           {errors.map((line, i) => (
             <Txt key={`${i}-${line}`} v="label" color={colors.roseInk} testID={`decision-error-${i}`}>
               {line}
@@ -182,8 +182,8 @@ export function ReasonSheet({ verdict, onSend, onClose }: { verdict: "flagged" |
 const s = StyleSheet.create({
   bar: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.md },
   row: { flexDirection: "row", gap: space.sm },
-  errors: { borderRadius: radius.sm, borderWidth: 1, padding: space.md, gap: 4 },
-  retry: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, marginTop: 4 },
+  errors: { borderRadius: radius.md, borderWidth: 1, paddingVertical: space.md, paddingHorizontal: space.lg, gap: 4 }, // Phase 86: rose glass, website words unchanged
+  retry: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", height: 48, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, marginTop: 4 },
   offline: { flexDirection: "row", alignItems: "center", gap: 6, justifyContent: "center" },
   check: { flex: 1.5, height: 52, borderRadius: 26, borderWidth: 1, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
   side: { flex: 1, height: 52, borderRadius: 26, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },

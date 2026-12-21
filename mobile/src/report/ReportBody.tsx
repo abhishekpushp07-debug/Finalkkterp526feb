@@ -1,6 +1,6 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { StyleSheet, View } from "react-native";
 
 import { FilterPill } from "@/src/filters/FilterPill";
@@ -20,6 +20,8 @@ import { Hisse, useJump } from "@/src/report/Hisse";
 import { AsOf } from "@/src/report/AsOf";
 import { shapeOf } from "@/src/report/shape";
 import { shrinkOn } from "@/src/ui/headShrink";
+import { usePull } from "@/src/delight/usePull";
+import { ElasticString } from "@/src/ui/flux/ElasticString";
 import { RowCard } from "@/src/report/Rows";
 import { Sticky } from "@/src/report/Sticky";
 import { TableFoot, TableHead } from "@/src/report/TableParts";
@@ -110,10 +112,7 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
   const shown = useSharedValue(1);
   const was = useRef(state.kind);
   useEffect(() => {
-    if (was.current === "loading" && state.kind !== "loading" && !calm) {
-      shown.set(0.4);
-      shown.set(withTiming(1, fadeTiming));
-    }
+    if (was.current === "loading" && state.kind !== "loading" && !calm) shown.set(withSequence(withTiming(0.4, { duration: 0 }), withTiming(1, fadeTiming)));
     was.current = state.kind;
   }, [state.kind, calm, shown]);
   const settle = useAnimatedStyle(() => ({ opacity: shown.value }));
@@ -138,9 +137,10 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
   const listRef = useRef<FlashListRef<Item>>(null);
   // Phase 67 REQ-1005: Table view per table, kept place on switching (the line under the sticky head), one sideways offset each
   const { grid, onGrid, xOf } = useTableView(listRef, top + 3 * space.xl);
-  const scrolled = useKeptPlace(listRef);
+  const scrolled = useKeptPlace(listRef, `/report/${id}`);
   const jump = useJump(listRef, items, id, top); // Phase 69: Hisse → heading; a new report opens with the full header
   const paging = state.kind === "ok" ? state.paging : null;
+  const pull = usePull(state.kind === "ok" && !!state.busy, again, top); // Phase 81 REQ-1282: pull to refresh = the same re-read as "Dobara"
   const render = ({ item }: { item: Item }) => {
     switch (item.t) {
       case "top":
@@ -192,7 +192,8 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
     <FlashList
       ref={listRef}
       testID="report-list"
-      onScroll={(e) => [scrolled, shrinkOn].forEach((f) => f(e.nativeEvent.contentOffset.y))}
+      onScroll={(e) => [scrolled, shrinkOn, pull.onY].forEach((f) => f(e.nativeEvent.contentOffset.y))}
+      refreshControl={pull.control}
       scrollEventThrottle={32}
       data={items}
       keyExtractor={(it) => it.id}
@@ -209,6 +210,7 @@ export function ReportBody({ id, params, depth, files, report, header, embedded,
       viewabilityConfig={VIEW}
     />
     <Sticky pin={pin} top={top - space.md} grid={grid} xOf={xOf} onGrid={onGrid} />
+    <ElasticString pull={pull.pull} top={top - space.md} />
     </Animated.View>
   );
 }
@@ -230,13 +232,9 @@ function Top({ id, answer, state, header, embedded, again, filters, jump }: TopP
         <View style={s.grow}>
           {embedded && answer ? (
             <>
-              <Txt v="title" testID="report-name">
-                {answer.title || answer.report.name}
-              </Txt>
+              <Txt v="title" testID="report-name">{answer.title || answer.report.name}</Txt>
               {answer.applied.period ? (
-                <Txt v="small" muted testID="report-period" style={s.period}>
-                  {periodLine(answer.applied.period)}
-                </Txt>
+                <Txt v="small" muted testID="report-period" style={s.period}>{periodLine(answer.applied.period)}</Txt>
               ) : null}
             </>
           ) : null}
@@ -251,7 +249,7 @@ function Top({ id, answer, state, header, embedded, again, filters, jump }: TopP
       {answer ? <FilterChips chips={answer.applied.filters} open={filters.open} clear={filters.clear} /> : null}
       <AsOf answer={answer} />
       {answer ? <Hisse blocks={answer.blocks} onJump={jump} /> : null}
-      {state.kind === "loading" ? <Skeleton shape={shapeOf(id)} /> : null}
+      {state.kind === "loading" ? <Skeleton shape={shapeOf(id)} onAgain={again} /> : null}
       {/* REQ-1045: the website's line (else "Thodi der baad dobara kholiye", door.ts) + "Dobara kholiye"; the filters stay */}
       {state.kind === "line" ? <Problem testID="report-error" line={state.line} onAgain={state.again ? again : undefined} again="Dobara kholiye" /> : null}
     </View>

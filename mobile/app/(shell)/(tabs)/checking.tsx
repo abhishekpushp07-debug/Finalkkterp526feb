@@ -1,7 +1,8 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { LinearGradient } from "expo-linear-gradient";
+import { useLocalSearchParams } from "expo-router";
 import { Stagger, useFirstPaint } from "@/src/motion";
-import { Search, X } from "@/src/icons";
+import { ListChecks, Search, X } from "@/src/icons";
 import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, StyleSheet, TextInput, View } from "react-native";
 import { useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
@@ -32,7 +33,6 @@ import { Problem } from "@/src/ui/Problem";
 import { Bone } from "@/src/ui/Shimmer";
 import { Txt } from "@/src/ui/Txt";
 import { SlowLine } from "@/src/ui/SlowLine";
-
 const VIEWS: { key: Which; label: string; empty: string }[] = [
   { key: "unchecked", label: "All Pending", empty: "No unchecked entries pending verification." },
   { key: "flagged", label: "2nd Opinion", empty: "No entries need 2nd opinion right now." },
@@ -41,7 +41,6 @@ const BELOW = 52 + 56;
 // Page 035 parity rows that checking.waiting reads. `sites` choices come from the Checking report's applied.choices.sites (catalog note);
 // a person whose Checking report is refused gets no Sites row.
 const PANEL = ["sites", "date_from", "date_to"];
-
 export default function Checking() {
   // D-66: the first 8 lines rise in on the list's first paint only
   const first = useFirstPaint();
@@ -55,6 +54,9 @@ export default function Checking() {
   const sitesAsk = useMemo(() => (spec ? call<ReportAnswer>("/reports/checking").then((a) => (a.kind === "ok" ? a.data.applied : null)) : null), [spec]);
   const panelFilters = (spec?.filters ?? []).filter((f) => PANEL.includes(f.key));
   const [view, setView] = useState<Which>("unchecked");
+  const { all } = useLocalSearchParams<{ all?: string }>(); // Phase 87 REQ-1403: Home's Checking card opens All Pending
+  const [askedAll, setAskedAll] = useState(all);
+  if (all !== askedAll) { setAskedAll(all); setView("unchecked"); } // a fresh ask (adjusted while rendering, no effect)
   const [type, setType] = useState("");
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
@@ -78,7 +80,6 @@ export default function Checking() {
   const types = got?.kind === "ok" ? got.data.types : count.kind === "ok" ? count.data.types : [];
   const chips = [{ key: "all", label: "All" }, ...types.map((t) => ({ key: t.key, label: t.name, count: indian(t.count) }))];
   const shown = VIEWS.find((v) => v.key === view) ?? VIEWS[0];
-
   // Phase 28: the elastic string dips and snaps back with one overshoot when a pull refreshes (draw only).
   const kick = useSharedValue(0);
   const refresh = () => {
@@ -104,7 +105,6 @@ export default function Checking() {
       />,
     );
   const open = (card: Card) => showOverlay(<EntrySheet card={card} onClose={hideOverlay} onDecided={refresh} />);
-
   const header = (
     <View style={s.header}>
       <View testID="checking-hero" style={[s.hero, { borderColor: colors.rim, boxShadow: `0 10px 26px ${colors.bubbleGlow}` }]}>
@@ -180,18 +180,18 @@ export default function Checking() {
           ref={listRef}
           testID="checking-list"
           data={rows}
-          keyExtractor={(c) => `${c.module}:${c.id}`}
-          renderItem={({ item, index }) => (
-            <Stagger i={index} on={first}>
-              <EntryCard card={item} testID={`checking-card-${index}`} onOpen={() => open(item)} />
-            </Stagger>
-          )}
+          keyExtractor={keyOf}
+          drawDistance={250} // F-86b: web's default 500 px each side kept ~14 tall cards alive; every scroll event re-lays them all
+          maintainVisibleContentPosition={{ disabled: true }} // F-86b: as in ReportBody — no anchor correction pass per scroll (pages only add at the end)
+          renderItem={({ item, index }) => {
+            const card = <EntryCard card={item} testID={`checking-card-${index}`} onOpen={open} />; // Phase 86: only the first 8 rise in (like All Reports)
+            return first && index < 8 ? <Stagger i={index} on={first}>{card}</Stagger> : card;
+          }}
           ListHeaderComponent={header}
-          ItemSeparatorComponent={Gap}
           ListEmptyComponent={
             got === null ? (
               <View style={s.bones}>
-                <SlowLine testID="checking-slow" />
+                <SlowLine testID="checking-slow" onAgain={refresh} />
                 {[0, 1, 2].map((i) => (
                   <Bone key={i} style={s.bone} />
                 ))}
@@ -199,7 +199,7 @@ export default function Checking() {
             ) : got.kind === "line" ? (
               <Problem testID="checking-error" line={got.line} onAgain={refresh} />
             ) : (
-              <Empty testID="checking-empty" line={shown.empty} />
+              <Empty testID="checking-empty" art={ListChecks} line={shown.empty} kind="Sab saaf hai — aaram se chai pijiye" />
             )
           }
           ListFooterComponent={
@@ -213,6 +213,7 @@ export default function Checking() {
           }
           onEndReached={list.more}
           onEndReachedThreshold={0.5}
+          scrollEventThrottle={32} // F-86b: like All Reports — FlashList re-lays its cells per scroll event; 16 ms cost the frames
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} progressViewOffset={head + BELOW} tintColor={colors.teal} colors={[colors.teal]} />}
@@ -224,7 +225,7 @@ export default function Checking() {
   );
 }
 
-const Gap = () => <View style={s.gap} />;
+const keyOf = (c: Card) => `${c.module}:${c.id}`;
 
 type Applied = ReportAnswer["applied"];
 
@@ -251,7 +252,6 @@ const s = StyleSheet.create({
   search: { flex: 1, height: 46, borderRadius: radius.pill, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
   // minWidth 0: at Body size the input's own width squeezed the search icon to nothing (F-58-7)
   input: { flex: 1, minWidth: 0, height: 46, fontSize: 15, outlineWidth: 0 },
-  gap: { height: space.md },
   bones: { gap: space.md },
   bone: { height: 128 },
   more: { marginTop: space.md },

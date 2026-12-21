@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { ChevronDown, ChevronRight } from "@/src/icons";
 import type { Fact } from "@/src/report/anatomy";
-import { radius, space, useTheme } from "@/src/theme";
+import { glassFace, radius, space, useTheme } from "@/src/theme";
 import { hideOverlay, showOverlay } from "@/src/ui/Overlay";
 import { Press } from "@/src/ui/Press";
 import { Sheet } from "@/src/ui/Sheet";
@@ -25,7 +25,7 @@ function Item({ f, i, go }: { f: Fact; i: number; go?: Go }) {
   const copy = () => void Clipboard.setStringAsync(f.value).then(() => toast("Copy ho gaya"));
   const follow = f.open && go ? () => (hideOverlay(), go(f.open)) : undefined;
   return (
-    <Press testID={tid} glow={radius.md} flat onPress={follow} onLongPress={copy} style={[s.item, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim }]}>
+    <Press testID={tid} glow={radius.md} flat onPress={follow} onLongPress={copy} style={[s.item, glassFace(colors, colors.glassLine)]}>
       {f.label ? (
         <Txt v="small" muted style={s.label} testID={`${tid}-label`}>
           {f.label}

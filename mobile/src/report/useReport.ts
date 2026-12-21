@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { keepShown } from "@/src/android/backOnline";
 import { call } from "@/src/door";
 import type {
   Page,
@@ -132,13 +133,11 @@ export function useReport(id: string, params: Params, path = `/reports/${id}`) {
             state:
               h.state.kind === "ok" ? { ...h.state, busy: false } : h.state,
           }));
-        setHeld({
+        setHeld((h) => ({
           ask: want,
-          state:
-            a.kind === "ok"
-              ? { kind: "ok", answer: fill(a.data, id), busy: false, paging: null }
-              : { kind: "line", line: a.line, again: a.again },
-        });
+          // Phase 82 REQ-1303: the same ask again (pull / Dobara) with the network dropped keeps the shown answer
+          state: a.kind === "ok" ? { kind: "ok", answer: fill(a.data, id), busy: false, paging: null } : keepShown(a.dropped, h.state.kind === "ok" && h.ask.split("#")[0] === ask) ? { ...h.state, busy: false } as ReportState : { kind: "line", line: a.line, again: a.again },
+        }));
       },
     );
     return () => {

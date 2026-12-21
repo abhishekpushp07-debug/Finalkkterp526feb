@@ -22,8 +22,8 @@ export function StoryCard({ name, about, needs, onPress, testID }: Props) {
         s.card,
         {
           backgroundColor: colors.surfaceSecondary,
-          borderColor: pressed ? colors.roseRim : colors.rim,
-          boxShadow: pressed ? `0 0 18px ${colors.bubbleGlow}` : scheme === "dark" ? "0 8px 22px rgba(0,0,0,0.35)" : "0 8px 22px rgba(15,39,51,0.07)",
+          borderColor: pressed ? colors.roseRim : colors.glassEdge,
+          boxShadow: pressed ? `0 0 18px ${colors.bubbleGlow}` : scheme === "dark" ? "0 8px 22px rgba(0,0,0,0.35)" : colors.glassLift,
           transform: [{ scale: pressed ? 0.985 : 1 }],
         },
       ]}

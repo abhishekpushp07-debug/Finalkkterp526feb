@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { GroupHead } from "@/src/home/GroupHead";
 import { Stagger } from "@/src/motion";
-import { radius, space, useTheme } from "@/src/theme";
+import { glassFace, radius, space, useTheme } from "@/src/theme";
 import { Txt } from "@/src/ui/Txt";
 
 type Line = { kind: "line"; key: string; name: string; group: { key: string; name: string }; needs: string[] };
@@ -23,7 +23,7 @@ export const ReportItem = memo(function ReportItem({ item, index, first, onOpen 
 function ReportLine({ line, onOpen }: { line: Line; onOpen: (key: string) => void }) {
   const { colors } = useTheme();
   return (
-    <Pressable testID={`all-reports-line-${line.key}`} accessibilityRole="button" onPress={() => onOpen(line.key)} style={({ pressed }) => [s.line, { backgroundColor: colors.surfaceSecondary, borderColor: pressed ? colors.roseRim : colors.rim, opacity: pressed ? 0.85 : 1 }]}>
+    <Pressable testID={`all-reports-line-${line.key}`} accessibilityRole="button" onPress={() => onOpen(line.key)} style={({ pressed }) => [s.line, { ...glassFace(colors, colors.glassLine), ...(pressed && { borderColor: colors.roseRim, borderTopColor: colors.roseRim }), opacity: pressed ? 0.85 : 1 }]}>
       <View style={s.grow}>
         <Txt v="label" lines={2}>
           {line.name}

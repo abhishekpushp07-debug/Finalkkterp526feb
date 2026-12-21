@@ -11,7 +11,7 @@ import { CountChips } from "@/src/report/TileChips";
 import { useRowSizes } from "@/src/report/tileFit";
 import { isZero, meanings, tileLayout } from "@/src/report/tileLook";
 import type { Open, Tile, Tone } from "@/src/report/types";
-import { font, radius, space, useTheme } from "@/src/theme";
+import { font, glassFace, radius, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
@@ -30,11 +30,11 @@ function TileCard({ tile, tabs, testID, plain, size, accent, hero }: CardProps) 
   const facts = () => openFacts(tile.label, tileFacts(tile), drill);
   const look = [
     s.tile,
-    hero && [s.hero, { boxShadow: `0 10px 28px ${colors.shadow}` }],
-    { backgroundColor: tile.on ? colors.bubble : info ? colors.border : colors.surfaceSecondary, borderColor: tile.on ? colors.bubbleRim : colors.rim },
+    { ...glassFace(colors, hero ? colors.glassHero : colors.glassLine), ...(tile.on && { backgroundColor: colors.bubble, borderColor: colors.bubbleRim }), ...(info && { backgroundColor: colors.border }) },
+    hero && s.hero,
     tile.on && { boxShadow: `0 0 16px ${colors.bubbleGlow}` },
-    tile.role === "sum" && { borderWidth: 1.5, borderColor: edge },
-    hero && neg && { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }, // a negative hero reads as one at a glance
+    tile.role === "sum" && { borderWidth: 1.5, borderColor: edge, borderTopColor: edge },
+    hero && neg && { backgroundColor: colors.roseGlass, borderColor: colors.roseRim, borderTopColor: colors.rim }, // a negative hero reads as one at a glance
   ];
   const inside = (
     <>

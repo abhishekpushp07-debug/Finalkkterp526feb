@@ -9,13 +9,13 @@ export type Tone = "navy" | "teal" | "blue" | "green" | "purple" | "rose" | "gol
 const light = {
   surface: "#F8FCFF",
   onSurface: "#0F2733",
-  surfaceSecondary: "rgba(255,255,255,0.62)",
+  surfaceSecondary: "rgba(238,250,250,0.70)",
   onSurfaceSecondary: "#2B4654",
   surfaceTertiary: "rgba(255,255,255,0.74)",
   onSurfaceTertiary: "#4A6372",
   surfaceInverse: "#0F2733",
   onSurfaceInverse: "#F8FCFF",
-  muted: "#465E6E",
+  muted: "#3F5767",
 
   brand: "#3BB8AC",
   onBrand: "#FFFFFF",
@@ -32,7 +32,7 @@ const light = {
   onWarning: "#FFFFFF",
   error: "#C2410C",
   onError: "#FFFFFF",
-  info: "#1D6FB8",
+  info: "#1A64A8",
   onInfo: "#FFFFFF",
 
   border: "rgba(15,39,51,0.08)",
@@ -85,8 +85,9 @@ const light = {
   gapRing: "#FFFFFF",
   gloss: "rgba(255,255,255,0.85)",
   toneBase: "rgba(255,255,255,0.88)",
-  // Phase 27 Liquid Glass 2.0: silk ground veil, glass track / lens / pane, per-tab lens tint.
-  silkVeil: "rgba(255,255,255,0.30)",
+  glassEdge: "rgba(92,156,168,0.30)", glassLift: "inset 0 1px 0 rgba(255,255,255,1), inset 0 14px 18px -14px rgba(255,255,255,0.95), inset 0 -12px 18px -14px rgba(59,184,172,0.30), 0 1px 2px rgba(15,39,51,0.06), 0 10px 24px -8px rgba(47,150,160,0.30), 0 8px 20px -12px rgba(240,100,122,0.24)",
+  glassHero: "inset 0 1px 0 rgba(255,255,255,1), inset 0 14px 18px -14px rgba(255,255,255,0.95), inset 0 -12px 18px -14px rgba(59,184,172,0.30), 0 2px 4px rgba(15,39,51,0.08), 0 18px 36px -12px rgba(47,150,160,0.42), 0 12px 26px -14px rgba(240,100,122,0.34)", glassLine: "inset 0 1px 0 rgba(255,255,255,1), inset 0 -10px 14px -12px rgba(59,184,172,0.26), 0 4px 12px -6px rgba(47,150,160,0.26)", bloom: "rgba(240,100,122,0.13)", glassFoot: "0 14px 24px -12px rgba(47,150,160,0.34), 0 10px 22px -14px rgba(240,100,122,0.22)",
+  silkVeil: "rgba(226,246,250,0.50)",
   glassTrack: "rgba(255,255,255,0.32)",
   glassRimHi: "rgba(255,255,255,0.95)",
   glassRimLo: "rgba(15,39,51,0.10)",
@@ -106,17 +107,16 @@ const light = {
   // Phase 27 pocket 24: count badge (Checking tab) — deep rose fill, white text, ≥ 4.5:1.
   badge: "#C2185B",
   onBadge: "#FFFFFF",
-  // Phase 58 D-59: table zebra (2 %) and the frosted sticky table head.
-  zebra: "rgba(15,39,51,0.02)",
+  zebra: "rgba(15,39,51,0.02)", // Phase 58 D-59: table zebra (2 %)
   // Phase 58 pocket 21: inactive tab / segment labels on glass (muted measured 2.5–3.0:1 there)
-  inactive: "#33505F",
+  inactive: "#213B47",
   frost: "rgba(248,252,255,0.86)",
 };
 
 export type ThemeColors = typeof light;
 
 const dark: ThemeColors = {
-  // D-27 Flux Dark ground.
+  glassEdge: "rgba(255,255,255,0.08)", glassLift: "0 6px 18px rgba(0,0,0,0.35)", glassHero: "0 10px 28px #000000", glassLine: "", bloom: "transparent", glassFoot: "", // D-27 Flux Dark (glass* = before Phase 84)
   surface: "#05060A",
   onSurface: "#EAF4F8",
   surfaceSecondary: "rgba(22,40,62,0.58)",
@@ -220,7 +220,7 @@ const dark: ThemeColors = {
 };
 
 export const tones: Record<ColorScheme, Record<Tone, string>> = {
-  light: { navy: "#1E3A5F", teal: "#0A6A61", blue: "#1D6FB8", green: "#187243", purple: "#6D4BB3", rose: "#AD304B", gold: "#895E10", slate: "#4A5D6B" },
+  light: { navy: "#1E3A5F", teal: "#0A6A61", blue: "#1A64A8", green: "#187243", purple: "#6D4BB3", rose: "#AD304B", gold: "#895E10", slate: "#4A5D6B" },
   dark: { navy: "#9DB8DE", teal: "#5FD3C6", blue: "#7CC4F5", green: "#6EDB9C", purple: "#B9A2F0", rose: "#FF8A9C", gold: "#F2C46B", slate: "#A9BFCB" },
 };
 
@@ -231,8 +231,8 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xlg: 20, xl: 24, xxl: 32, s
 /** D-57: every screen's side padding: 16, or 20 on a phone 390 wide or more (read once at start). */
 export const gutter: number = Dimensions.get("window").width >= 390 ? space.xlg : space.lg;
 export const radius = { sm: 12, md: 18, lg: 24, pill: 999 } as const;
-/** One spring everywhere (damping 18, stiffness 220); timings stay within 150–250 ms. */
-/** `snap`: the elastic pull-to-refresh string's one overshoot (Phase 28), shared by Frame and Checking (Phase 35 P20). */
+/** Phase 84: a glass face from the tokens (frost, teal hairline sides, white top edge, tinted lift; Dark = the old look). */
+export const glassFace = (c: ThemeColors, lift = c.glassLift) => ({ backgroundColor: c.surfaceSecondary, borderColor: c.glassEdge, borderTopColor: c.rim, boxShadow: lift || undefined });
 /**
  * Phase 59 D-63: one motion system. spring A (UI) 18 / 220, spring B (sheets) 22 / 180, fades 180 ms ease-out; nothing
  * longer than 280 ms; nothing blocks input. `fast` / `base` / `slow` stay for the older callers (all ≤ 280 ms).
@@ -253,16 +253,7 @@ export const motion = {
 export const LITE: boolean = Platform.OS === "android" && Number(Platform.Version) < 31;
 
 type Weight = "Regular" | "Medium" | "SemiBold" | "Bold";
-export const fontFiles = {
-  "NotoSans-Regular": require("@/assets/fonts/NotoSans-Regular.ttf"),
-  "NotoSans-Medium": require("@/assets/fonts/NotoSans-Medium.ttf"),
-  "NotoSans-SemiBold": require("@/assets/fonts/NotoSans-SemiBold.ttf"),
-  "NotoSans-Bold": require("@/assets/fonts/NotoSans-Bold.ttf"),
-  "NotoSansDevanagari-Regular": require("@/assets/fonts/NotoSansDevanagari-Regular.ttf"),
-  "NotoSansDevanagari-Medium": require("@/assets/fonts/NotoSansDevanagari-Medium.ttf"),
-  "NotoSansDevanagari-SemiBold": require("@/assets/fonts/NotoSansDevanagari-SemiBold.ttf"),
-  "NotoSansDevanagari-Bold": require("@/assets/fonts/NotoSansDevanagari-Bold.ttf"),
-};
+export { fontFiles } from "@/src/fontFiles"; // Phase 83: per platform (a phone ships 5 faces, the web 8)
 export const font = (w: Weight) => (Platform.OS === "web" ? `NotoSans-${w}, NotoSansDevanagari-${w}` : `NotoSans-${w}`);
 export const hindi = (w: Weight) => `NotoSansDevanagari-${w}`;
 

@@ -1,0 +1,23 @@
+{
+ "iteration": 29, "mode": "retest", "phase": "82-83",
+ "environment": "/version answers the SPA HTML instead of the website, so the website is not reachable. Checks ran in OFFLINE/snapshot mode (ST7301 Owner, rig.mjs). Builder scripts scripts/p82/verify82.mjs and scripts/p83/resume83.mjs, plus an independent test-side script /tmp/t29.mjs.",
+ "passed": 5, "failed": 0,
+ "checks": [
+  {"criterion":"JRN-1300 Back order","name":"verify82-back","lane":"browser","status":"passed","evidence":"BACK wrong 0: facts sheet open on /report/total-party-dues.type -> Esc closes, same screen; filter panel Esc closes; back -> /report/total-party-dues; back -> /home; + sheet Esc closes, stays Home. The Home double-Back hint and 'App band karein?' are Android-only (Platform.OS check in useExitBack.ts), so they are not testable on web (see action item)."},
+  {"criterion":"JRN-1302 offline strip","name":"verify82-offline","lane":"browser","status":"passed","evidence":"20/20 screens: offline-strip visible, content kept (text >1100 chars), 0 crashes, 0 page errors. Run twice, same result. The script's summary says 'bad 1' only because a NEW screen opened while offline showed no report-error line (line 0); content came back on its own when online. That case is outside this criterion (see note)."},
+  {"criterion":"JRN-1303 slow network","name":"t29-slow","lane":"browser","status":"passed","evidence":"register.trip held 25 s: 'Thoda waqt lag raha hai…' at 3.3 s, then 'Thoda dheere chal raha hai…' and report-skeleton-slow-again (Dobara) at 8.6 s after the skeleton appeared. The builder's verify82 slow scene printed 'Dobara 0' because it checks 9 s after navigation and the lazy skeleton mounts late. That is a timing flaw in the test, not in the app."},
+  {"criterion":"JRN-1322 scroll place after PIN","name":"resume83","lane":"browser","status":"passed","evidence":"RESUME83 locked:true at /report/register.bills, before row-b-2-r15@140, after row-b-2-r15@140, samePlace:true"},
+  {"criterion":"Files share/download choice","name":"t29-files","lane":"browser","status":"blocked","evidence":"Files sheet shows Excel / PDF (files-sheet-excel). Clicking it downloaded 'report.json' because the snapshot answers the file job with a JSON sample, so the .xlsx name and type need the live website. Android Share / Downloads choice works on a phone only."},
+  {"criterion":"Looks unchanged after asset compression","name":"t29-assets","lane":"browser","status":"passed","evidence":"Light and dark: Darshan photo renders, 0 broken images. Home orbs silk_home_teal.webp / aurora_dark.webp naturalWidth 540. Screenshots i29-darshan-*.jpg, i29-home-*.jpg"}
+ ],
+ "bugs": [],
+ "notes": [
+  "A report opened while offline shows no 'report-error' line (verify82 'line 0'); content does appear once back online. Possibly worth a look, outside the matrix.",
+  "The verify82 'slow' scene has a wrong timing basis (9 s from push, not from skeleton mount). Suggest waiting for report-skeleton-slow-again with a timeout."
+ ],
+ "action_items": [
+  {"type":"blocked","item":"Files .xlsx name/MIME on web needs the live website (the snapshot returns report.json). Re-run t29-files when the preview website is awake."},
+  {"type":"phone_only","item":"Home double Back hint and 'App band karein?' (Android BackHandler), Android Share / Downloads picker, recents cover: check on a phone."}
+ ],
+ "retest_needed": true
+}

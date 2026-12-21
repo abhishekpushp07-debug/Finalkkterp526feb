@@ -3,6 +3,8 @@ import { type ComponentRef, createElement, useRef } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { iconOf } from "@/src/home/groupLook";
+import { NoPins } from "@/src/delight/NoPins";
+import { Landing } from "@/src/delight/Pop";
 import { useOpenOnce } from "@/src/openOnce";
 import { shownPins, usePins } from "@/src/pins";
 import type { Catalog, Report } from "@/src/pipeline";
@@ -14,23 +16,22 @@ import { Txt } from "@/src/ui/Txt";
 
 const SIZE = 60;
 
-/** 5.6 §3 + Phase 79 REQ-1244 (ref 4): "Pinned" at the very top of Home — a row of clear glass bubbles (icon + short name), the website's order, at most 8, sideways scroll. None → nothing. */
+/** 5.6 §3 + Phase 79 REQ-1244 (ref 4): "Pinned" at the very top of Home — a row of clear glass bubbles (icon + short name), the website's order, at most 8, sideways scroll. None → Phase 81 REQ-1285 glass empty state (a website without pins: nothing). */
 export function Pinned({ catalog }: { catalog: Catalog }) {
   const push = useOpenOnce();
   const { colors } = useTheme();
-  const pins = shownPins(usePins(catalog));
-  if (pins.length === 0) return null;
+  const told = usePins(catalog);
+  const pins = shownPins(told);
+  if (pins.length === 0) return told ? <NoPins /> : null;
   return (
     <View testID="pinned" style={s.section}>
       <View style={s.head}>
         <Pin size={16} color={colors.teal} />
-        <Txt v="title" testID="pinned-title">
-          Pinned
-        </Txt>
+        <Txt v="title" testID="pinned-title">Pinned</Txt>
       </View>
       <ScrollView testID="pinned-row" horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.row}>
         {pins.map((r) => (
-          <Bubble key={r.id} r={r} onPress={() => push(`/report/${r.id}`)} />
+          <Landing key={r.id} id={r.id}><Bubble r={r} onPress={() => push(`/report/${r.id}`)} /></Landing>
         ))}
       </ScrollView>
     </View>
@@ -48,9 +49,7 @@ function Bubble({ r, onPress }: { r: Report; onPress: () => void }) {
         {createElement(iconOf(r.id), { size: 24, color: colors.onSurface })}
       </View>
       <View ref={box} collapsable={false}>
-        <Txt v="caption" lines={2} style={s.name}>
-          {r.name}
-        </Txt>
+        <Txt v="caption" lines={2} style={s.name}>{r.name}</Txt>
       </View>
     </Press>
   );

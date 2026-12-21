@@ -1,10 +1,10 @@
 import * as Linking from "expo-linking";
 
-/**
- * F-62-2: a report address opened before sign-in (a web preview link `/report/<id>?p=…`, a cold-start link) is kept
- * here, in memory only, and opened once after the PIN, when the shell has its catalog. Only `/report/<id>` addresses are
- * kept; a report the catalog does not list shows the screen's own clean line ("Yeh report abhi aapki list me nahi hai").
- */
+import { armPlace } from "@/src/android/resumePlace";
+
+/** F-62-2: a report address opened before sign-in (a web preview link `/report/<id>?p=…`, a cold-start link) is kept here, in memory
+ * only, and opened once after the PIN, when the shell has its catalog. Only `/report/<id>` addresses are kept; a report the catalog
+ * does not list shows the screen's own clean line ("Yeh report abhi aapki list me nahi hai"). */
 let wanted: string | null = null;
 
 /** The `/report/<id>` part (with its query) of an address, else null. */
@@ -20,9 +20,7 @@ export async function keepOpenedWith(): Promise<void> {
   if (path) wanted = path;
 }
 
-/** The kept report address, given once (then forgotten). */
-export function takeWanted(): string | null {
-  const w = wanted;
-  wanted = null;
-  return w;
-}
+/** Phase 82 REQ-1305: the screen open when the app locks after > 2 min away (a report or a tab / All Reports), reopened after the PIN. */
+export const keepWhere = (path: string) => void ((wanted = reportPath(path) ?? (/^\/(all-reports|checking|bill|payment)$/.test(path) ? path : wanted)), armPlace(path.split("?")[0]));
+/** The kept address, given once (then forgotten). */
+export const takeWanted = (w = wanted): string | null => ((wanted = null), w);

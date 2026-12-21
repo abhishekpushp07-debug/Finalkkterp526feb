@@ -1,1 +1,12 @@
-{"passed":0,"failed":0,"bugs":[],"action_items":[],"retest_needed":true,"checks":[],"note":"in progress, offline mode (/version 200)"}
+{"iteration":27,"mode":"retest","passed":5,"failed":1,
+"bugs":[{"severity":"low","criterion":"JRN-1260 light lens visible","title":"Selected दिखाओ label is not bolder than unselected labels","evidence":"p81-lens: lens-dikhao-chip present; Checking lenses lens-checking-view, lens-checking-type present. But selected chip dikhao-chip-expense.summary (aria-selected=true) and unselected by-site have identical text class 'css-text-146c3p1 r-fontFamily-4ngnpv', computed fontWeight 400 for all 9 chips; selected differs only by transform scale(1.1) + color rgb(15,39,51). Frontend-only (offline snapshot answers, no backend involved)."}],
+"action_items":[{"type":"note","detail":"Website asleep: all checks run OFFLINE via scripts/offline-checks/run.mjs on snapshot ST7301 Owner; no backend lane (no API-bearing criterion new this phase)."},{"type":"note","detail":"Greeting name from website is 'Step1 Owner' which contains a digit; greeting itself carries no invented number (trust scan: 0 untraceable on Home and Checking)."}],
+"retest_needed":true,
+"checks":[
+{"criterion":"JRN-1280 greeting","name":"p81-greeting","lane":"browser","status":"passed","evidence":"clock 09:00 → 'Suprabhat, Step1 Owner'; 18:00 → 'Shubh sandhya, Step1 Owner'"},
+{"criterion":"JRN-1281 all checked celebration","name":"p81-cheer","lane":"browser","status":"passed","evidence":"open1 checking-total 4,457 no burst; route /checking?limit=1 → total 0, reopen → celebrate-line 'Sab check ho gaya', one celebrate, gone <8s; reopen still 0 → celebrate count 0"},
+{"criterion":"JRN-1285 empty states","name":"p81-empty","lane":"browser","status":"passed","evidence":"Home pinned-empty visible (1); All Reports 'zzzz' → all-reports-empty-line + kind 'Koi baat nahi…' + 1 glass-art"},
+{"criterion":"JRN-1287 reduce motion","name":"p81-reduce","lane":"browser","status":"passed","evidence":"reducedMotion=reduce: __cheer81 @50ms 0 partial-opacity drops, 0 running animations; dikhao lens x 14→190 at 50ms, settled 190 at 650ms (instant)"},
+{"criterion":"JRN-1260 light lens visible","name":"p81-lens","lane":"browser","status":"failed","evidence":"lens elements present (dikhao + checking-view/type) but selected label fontWeight 400 == others"},
+{"criterion":"Trust no invented numbers","name":"p81-trust","lane":"browser","status":"passed","evidence":"HOME bad [] ; CHECKING bad [] (every digit traced to /api answer bodies)"}
+]}

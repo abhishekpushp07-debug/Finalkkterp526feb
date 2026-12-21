@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
+import { tick } from "@/src/delight/haptic";
 import { motion, useTheme } from "@/src/theme";
 import { IrisRim, svgId } from "@/src/ui/flux/Iris";
 import { Lens } from "@/src/ui/glass/Lens";
@@ -18,8 +19,7 @@ export function PlusBubble({ onPress, open }: { onPress: () => void; open: boole
   const id = svgId(useId());
   const still = useReducedMotion();
   const turn = useSharedValue(open ? 1 : 0);
-  const sx = useSharedValue(1);
-  const sy = useSharedValue(1);
+  const [sx, sy] = [useSharedValue(1), useSharedValue(1)];
   useEffect(() => {
     turn.set(still ? (open ? 1 : 0) : withSpring(open ? 1 : 0, motion.spring));
   }, [open, still, turn]);
@@ -36,7 +36,7 @@ export function PlusBubble({ onPress, open }: { onPress: () => void; open: boole
     <Press
       testID="tab-plus"
       label={open ? "Close" : "Naya"}
-      onPress={onPress}
+      onPress={() => (tick(), onPress())}
       onPressIn={() => squish(true)}
       onPressOut={() => squish(false)}
       style={[s.ball, { boxShadow: `0 10px 24px ${dark ? "rgba(0,0,0,0.55)" : "rgba(15,39,51,0.16)"}, 0 0 10px 3px ${dark ? "rgba(165,112,240,0.32)" : "rgba(143,92,230,0.26)"}, 0 0 18px ${dark ? "rgba(150,224,255,0.22)" : "rgba(63,179,230,0.2)"}` }]}

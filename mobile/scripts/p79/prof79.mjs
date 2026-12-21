@@ -14,6 +14,11 @@ const self = new Map(); const dt = profile.timeDeltas; const byId = new Map(prof
 profile.samples.forEach((id, i) => { const n = byId.get(id); const k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop().split("?")[0]}:${n.callFrame.lineNumber}`; self.set(k, (self.get(k) ?? 0) + (dt[i] ?? 0)); });
 const tot = [...self.values()].reduce((a, b) => a + b, 0);
 console.log("total ms", Math.round(tot / 1000));
-[...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).forEach(([k, v]) => console.log(Math.round(v / 1000), k));
+[...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14).forEach(([k, v]) => console.log(Math.round(v / 1000), k));
+// Phase 80: who renders — total time under each function name (inclusive), top 20 named frames
+const parent = new Map(); profile.nodes.forEach((n) => (n.children ?? []).forEach((c) => parent.set(c, n.id)));
+const incl = new Map();
+profile.samples.forEach((id, i) => { const seen = new Set(); for (let x = id; x; x = parent.get(x)) { const n = byId.get(x); const k = `${n.callFrame.functionName}:${n.callFrame.lineNumber}`; if (!n.callFrame.functionName || seen.has(k)) continue; seen.add(k); incl.set(k, (incl.get(k) ?? 0) + (dt[i] ?? 0)); } });
+[...incl.entries()].filter(([k]) => /^[A-Z]/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 22).forEach(([k, v]) => console.log("incl", Math.round(v / 1000), k));
 [...msgs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([k, v]) => console.log("console", v, k));
 await browser.close();

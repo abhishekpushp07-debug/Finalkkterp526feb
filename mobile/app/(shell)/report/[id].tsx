@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,7 +9,6 @@ import { Dikhao } from "@/src/report/Dikhao";
 import { FilesPill } from "@/src/report/FilesPill";
 import { linkParams } from "@/src/report/linkParams";
 import { PinToggle } from "@/src/report/PinToggle";
-import { ReportScreen } from "@/src/report/ReportScreen";
 import type { Params } from "@/src/report/types";
 import { carry } from "@/src/report/views";
 import { useShell } from "@/src/shell";
@@ -18,6 +17,8 @@ import { Frame, useHeadHeight } from "@/src/ui/Frame";
 
 /** The "दिखाओ" view chosen per opened report, kept while the app is open (like the filters). */
 const chosen = new Map<string, string>();
+// Phase 83 REQ-1323: the report renderers load when a report first opens, not at app start (web: their own file)
+const ReportScreen = lazy(() => import("@/src/report/ReportScreen").then((m) => ({ default: m.ReportScreen })));
 
 export default function ReportRoute() {
   const { id, p, d } = useLocalSearchParams<{ id: string; p?: string; d?: string }>();
@@ -35,13 +36,7 @@ export default function ReportRoute() {
   const [params, setParams] = useState<Params>(() => recallFilters(at) ?? (view === id ? opened : {}));
   const [title, setTitle] = useState<{ title: string; period: string } | null>(null);
   const onTitle = useCallback((t: string, period: string) => setTitle({ title: t, period }), []);
-  const onParams = useCallback(
-    (next: Params) => {
-      keepFilters(at, next);
-      setParams(next);
-    },
-    [at],
-  );
+  const onParams = useCallback((next: Params) => (keepFilters(at, next), setParams(next)), [at]);
   const choose = (next: string) => {
     if (next === view || !index) return;
     // D-31: same-key filter values go along; the rest take the new view's defaults
@@ -62,7 +57,7 @@ export default function ReportRoute() {
           <FilesPill key={view} id={view} params={params} files={index?.get(view)?.files ?? []} />
         </View>
       }>
-      <ReportScreen key={view} id={view} params={params} opened={view === id ? opened : {}} depth={Number(d ?? 0)} onParams={onParams} onTitle={onTitle} header={header} top={head + space.md} bottom={insets.bottom + space.xxl} />
+      <Suspense fallback={null}><ReportScreen key={view} id={view} params={params} opened={view === id ? opened : {}} depth={Number(d ?? 0)} onParams={onParams} onTitle={onTitle} header={header} top={head + space.md} bottom={insets.bottom + space.xxl} /></Suspense>
     </Frame>
   );
 }

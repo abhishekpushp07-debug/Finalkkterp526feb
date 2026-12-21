@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { usePathname } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
@@ -15,8 +16,7 @@ const LIGHT: Record<Place, number> = {
   other: require("@/assets/silk/silk_bill_sky.webp"),
 };
 
-const TABS = ["home", "bill", "payment", "checking"] as const;
-const AURORA = require("@/assets/silk/aurora_dark.webp"); // Phase 79 REQ-1248: Dark's aurora depth, one still image under the veil
+const TABS = ["home", "bill", "payment", "checking"] as const, AURORA = require("@/assets/silk/aurora_dark.webp"); // Phase 79 REQ-1248: Dark's aurora depth, one still image under the veil
 
 export function placeOf(path: string): Place {
   const first = path.split("/").filter(Boolean)[0] ?? "home";
@@ -30,8 +30,7 @@ export function tintOf(colors: ThemeColors, place: Place | string): string {
   return colors.tintHome;
 }
 
-/** D-27 Flux Dark: the near-black ground (#05060A, `surface`) with the tab's own silk as a faint tint (12 %). */
-export const DARK_TINT = 0.12;
+export const DARK_TINT = 0.12; // D-27 Flux Dark: the near-black ground (#05060A, `surface`) with the tab's own silk as a faint tint (12 %)
 
 export function useSilk(): { image: number; place: Place; faint: number } {
   const { scheme } = useTheme();
@@ -39,7 +38,7 @@ export function useSilk(): { image: number; place: Place; faint: number } {
   return { image: LIGHT[place], place, faint: scheme === "dark" ? DARK_TINT : 1 };
 }
 
-/** The screen's silk, with a veil so text on it keeps 4.5:1. */
+/** The screen's silk, with a veil so text on it keeps 4.5:1; Light adds a gentle rose bloom from the top right (Phase 84). */
 export function Silk() {
   const { colors } = useTheme();
   const { image, faint } = useSilk();
@@ -47,6 +46,7 @@ export function Silk() {
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}>
       <Image source={faint === 1 ? image : AURORA} contentFit="cover" style={[StyleSheet.absoluteFill, { opacity: faint === 1 ? 1 : 0.6 }]} transition={250} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: faint === 1 ? colors.silkVeil : "rgba(5,6,10,0.35)" }]} />
+      {faint === 1 ? <LinearGradient colors={[colors.bloom, "transparent"]} start={{ x: 1, y: 0 }} end={{ x: 0.35, y: 0.45 }} style={StyleSheet.absoluteFill} /> : null}
     </View>
   );
 }

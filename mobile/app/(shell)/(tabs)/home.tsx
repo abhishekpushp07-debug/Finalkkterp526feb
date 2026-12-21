@@ -3,10 +3,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BRAND } from "@/src/brand";
 import { useSession } from "@/src/door";
+import { useExitBack } from "@/src/android/useExitBack";
+import { Greeting } from "@/src/delight/Greeting";
 import { day } from "@/src/format";
 import { Books } from "@/src/home/Books";
 import { CheckingStrip } from "@/src/home/CheckingStrip";
 import { Grid } from "@/src/home/Grid";
+import { HeroCard } from "@/src/home/HeroCard";
 import { Naye } from "@/src/home/Naye";
 import { Pinned } from "@/src/home/Pinned";
 import { ProfileBubble } from "@/src/home/ProfileBubble";
@@ -22,8 +25,8 @@ import { SlowLine } from "@/src/ui/SlowLine";
 import { Txt } from "@/src/ui/Txt";
 
 export default function Home() {
-  const insets = useSafeAreaInsets();
-  const session = useSession();
+  const [insets, session] = [useSafeAreaInsets(), useSession()];
+  useExitBack(); // Phase 82 REQ-1300: Back on Home twice within 2 s → "App band karein?"
   const { version, catalog, checking, options, reload } = useShell();
   const name = session?.person.name ?? "";
   // D-50 (5.4 §6): the company name from /version for everyone (a Checker has no /universal/options); the older source stays the fallback
@@ -35,15 +38,16 @@ export default function Home() {
   return (
     <Frame testID="home" title={BRAND.name} brand tall sub={sub} right={<ProfileBubble name={name} />} busy={busy} onRefresh={reload} bottom={BAR_HEIGHT + insets.bottom} gap={space.section}>
       {told?.closes_at ? <Closing day={told.closes_at} /> : null}
-      {/* 5.6 §3: this person's pins at the very top (none → nothing) */}
-      {catalog.kind === "ok" ? <Pinned catalog={catalog.data} /> : null}
-      {catalog.kind === "ok" ? <Stories catalog={catalog.data} /> : null}
+      <Greeting />
+      {/* Phase 87 REQ-1400: greeting → hero → pins (5.6 §3, none → nothing) → Checking → stories + orb grid → Naye */}
+      {catalog.kind === "ok" ? <><HeroCard catalog={catalog.data} /><Pinned catalog={catalog.data} /></> : null}
       <CheckingStrip />
       {failed && (failed.kind === "line" || failed.kind === "refused") ? <Problem testID="home-error" line={failed.line} onAgain={reload} /> : null}
-      {catalog.kind === "loading" ? <Skeleton /> : null}
+      {catalog.kind === "loading" ? <Skeleton onAgain={reload} /> : null}
       {catalog.kind === "ok" && catalog.data.empty?.text ? <Empty testID="home-empty" line={catalog.data.empty.text} fix={catalog.data.empty.fix} /> : null}
       {catalog.kind === "ok" ? (
         <>
+          <Stories catalog={catalog.data} />
           <Grid catalog={catalog.data} />
           <Books catalog={catalog.data} options={options} onAgain={reload} />
           <Naye catalog={catalog.data} />
@@ -53,35 +57,28 @@ export default function Home() {
   );
 }
 
-/** D-50: the Owner asked to close the company → one calm rose line with the website's day. */
-function Closing({ day: at }: { day: string }) {
+function Closing /* D-50: the Owner asked to close the company → one calm rose line with the website's day */({ day: at }: { day: string }) {
   const { colors } = useTheme();
-  return (
-    <View testID="home-closes" style={[s.closes, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}>
-      <Txt v="small" color={colors.roseInk}>{`Company ${day(at)} ko band hogi`}</Txt>
-    </View>
-  );
+  return <View testID="home-closes" style={[s.closes, { backgroundColor: colors.roseGlass, borderColor: colors.roseRim }]}><Txt v="small" color={colors.roseInk}>{`Company ${day(at)} ko band hogi`}</Txt></View>;
 }
 
-function Skeleton() {
-  return (
-    <View testID="home-skeleton" style={s.gap}>
-      <SlowLine testID="home-skeleton-slow" />
-      {/* D-60: the Home shapes: the report grid's tiles (100 high, two a row) */}
-      <View style={s.row}>
-        <Bone style={s.tile} />
-        <Bone style={s.tile} />
-      </View>
-      <View style={s.row}>
-        <Bone style={s.tile} />
-        <Bone style={s.tile} />
-      </View>
+function Skeleton({ onAgain }: { onAgain: () => void }) {
+  const ball = [s.bubble, { backgroundColor: useTheme().colors.surfaceSecondary }]; // still bubbles: 4 shimmers at most, as before (4× CPU)
+  return ( // Phase 87 REQ-1405: Home's own shape — hero, pinned bubbles, Checking card, the orb tiles
+    <View testID="home-skeleton" style={s.shape}>
+      <SlowLine testID="home-skeleton-slow" onAgain={onAgain} />
+      <Bone style={s.hero} />
+      <View style={s.row}>{[0, 1, 2, 3].map((i) => <View key={i} style={ball} />)}</View>
+      <Bone style={s.strip} />
+      <View style={s.row}><Bone style={s.tile} /><Bone style={s.tile} /></View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  gap: { gap: space.md },
+  shape: { gap: space.section },
+  hero: { height: 132, borderRadius: radius.lg }, strip: { height: 112, borderRadius: radius.lg },
+  bubble: { width: 64, height: 64, borderRadius: 32 },
   closes: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md },
   row: { flexDirection: "row", gap: space.md },
   tile: { flex: 1, height: 100 },

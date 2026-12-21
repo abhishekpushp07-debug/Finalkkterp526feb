@@ -1,14 +1,12 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { Flag, ShieldCheck } from "@/src/icons";
-import { StyleSheet, View } from "react-native";
+import { memo, useMemo } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { LateTag } from "@/src/checking/LateTag";
 import { lookOf } from "@/src/checking/look";
 import type { Card } from "@/src/checking/types";
-import { moment, show } from "@/src/format";
-import { font, radius, space, useTheme } from "@/src/theme";
-import { Press } from "@/src/ui/Press";
-import { ToneBubble } from "@/src/ui/ToneBubble";
+import { show } from "@/src/format";
+import { font, glassFace, radius, space, useTheme } from "@/src/theme";
 import { Txt } from "@/src/ui/Txt";
 
 export function StatusBadge({ status, testID }: { status: string | null | undefined; testID: string }) {
@@ -20,8 +18,7 @@ export function StatusBadge({ status, testID }: { status: string | null | undefi
   const fill = rejected ? colors.roseGlass : flagged ? colors.amberGlass : colors.tileSky;
   const rim = rejected ? colors.roseRim : flagged ? colors.amberRim : colors.rim;
   return (
-    <View testID={testID} style={[s.badge, { backgroundColor: fill, borderColor: rim }]}>
-      <LinearGradient pointerEvents="none" colors={[colors.rimSoft, "transparent"]} end={{ x: 0.5, y: 0.7 }} style={[StyleSheet.absoluteFill, s.pill]} />
+    <View testID={testID} style={[s.badge, { backgroundColor: fill, borderColor: rim, borderTopColor: colors.rimSoft }]}>
       <Txt v="micro" color={ink}>
         {status}
       </Txt>
@@ -29,102 +26,99 @@ export function StatusBadge({ status, testID }: { status: string | null | undefi
   );
 }
 
-export function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: () => void; testID: string }) {
-  const { colors, tone, scheme } = useTheme();
+/**
+ * Phase 86 REQ-1380: label (type · number) · hero amount · one line (party · site · date) · status chips; website fields
+ * only. Who / when it was written (and every other field) is in the entry itself.
+ */
+export const EntryCard = memo(function EntryCard({ card, onOpen, testID }: { card: Card; onOpen: (card: Card) => void; testID: string }) {
+  const { colors, tone, scheme } = useTheme(); // F-86b: a light bubble (no gradient / sheen layers) — each recycled cell re-draws cheaply
   const { Icon, tone: key } = lookOf(card.module);
   const tint = tone[key];
+  const glyph = useMemo(() => <Icon size={17} color={tint} />, [Icon, tint]); // a recycled cell of the same kind skips re-drawing the svg
   const where = [card.site, card.date ? show(card.date, "date") : null].filter(Boolean).join(" · ");
-  const who = [card.by, card.at ? moment(card.at) : null].filter(Boolean).join(" · ");
   return (
-    <Press
-      testID={testID}
-      glow={radius.md}
-      onPress={onOpen}
-      style={[
-        s.card,
-        { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim, boxShadow: scheme === "dark" ? "0 6px 18px rgba(0,0,0,0.35)" : "0 6px 18px rgba(15,39,51,0.07)" },
-      ]}
-    >
-      <LinearGradient pointerEvents="none" colors={[`${tint}14`, "transparent"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={[StyleSheet.absoluteFill, s.round]} />
+    <Pressable testID={testID} accessibilityRole="button" onPress={() => onOpen(card)} style={({ pressed }) => [s.card, glassFace(colors, colors.glassLine || colors.glassLift), pressed && { borderColor: colors.roseRim, borderTopColor: colors.roseRim, opacity: 0.85 }]}>
       <View style={s.top}>
-        <ToneBubble icon={Icon} tone={key} size={40} />
-        <View style={s.grow}>
-          <Txt v="caption" color={tint} lines={1}>
-            {card.type}
-          </Txt>
-          <Txt v="card" lines={2} testID={`${testID}-number`}>
+        <View style={[s.bubble, { backgroundColor: `${tint}${scheme === "light" ? "1F" : "33"}`, borderColor: `${tint}40`, borderTopColor: colors.rimSoft }]}>
+          {glyph}
+        </View>
+        <Txt v="small" color={tint} lines={1} style={s.grow}>
+          {`${card.type}\u00A0·\u00A0`}
+          <Txt v="small" color={colors.onSurfaceSecondary} testID={`${testID}-number`}>
             {card.number ?? card.party ?? card.type}
           </Txt>
-        </View>
-        <View style={s.right}>
-          <Txt v="card" style={s.amount} testID={`${testID}-amount`}>
-            {show(card.amount, "money2")}
-          </Txt>
-          <StatusBadge status={card.status} testID={`${testID}-status`} />
-        </View>
+        </Txt>
       </View>
-      {/* D-46: right under the status badge, on its own line so the number column keeps its width */}
-      {card.late ? (
-        <View style={s.late}>
-          <LateTag late={card.late} testID={`${testID}-late`} />
-        </View>
-      ) : null}
-      <View style={s.meta}>
+      <View style={s.hero}>
+        <Txt v="title" style={[s.amount, s.grow]} lines={1} testID={`${testID}-amount`}>
+          {show(card.amount, "money2")}
+        </Txt>
+        <StatusBadge status={card.status} testID={`${testID}-status`} />
+      </View>
+      <View style={s.line}>
         {card.party && card.number ? (
-          <Txt v="label" lines={1} testID={`${testID}-party`}>
+          <Txt v="small" lines={1} style={s.party} testID={`${testID}-party`}>
             {card.party}
           </Txt>
         ) : null}
         {where ? (
-          <Txt v="small" muted lines={1} testID={`${testID}-where`}>
-            {where}
+          <Txt v="small" muted lines={1} style={s.grow} testID={`${testID}-where`}>
+            {card.party && card.number ? `\u00A0·\u00A0${where}` : where}
           </Txt>
         ) : null}
-        <View style={s.foot}>
-          <Txt v="caption" muted lines={1} style={s.grow} testID={`${testID}-by`}>
-            {who}
-          </Txt>
-          {card.can_decide ? (
-            <View testID={`${testID}-can-decide`} style={[s.mark, { backgroundColor: colors.brandTertiary, borderColor: colors.bubbleRim }]}>
-              <ShieldCheck size={12} color={colors.teal} />
-              <Txt v="caption" color={colors.teal}>
-                Can decide
-              </Txt>
-            </View>
-          ) : null}
-        </View>
       </View>
-      {card.flag_reason ? (
-        <View testID={`${testID}-flag`} style={[s.flag, { backgroundColor: colors.amberGlass, borderColor: colors.amberRim }]}>
-          <Flag size={13} color={colors.amberInk} />
-          <View style={s.grow}>
-            <Txt v="small" color={colors.onSurface} lines={3}>
-              {card.flag_reason}
-            </Txt>
-            {card.flagged_by ? (
-              <Txt v="caption" color={colors.amberInk}>
-                {card.flagged_by}
-              </Txt>
-            ) : null}
-          </View>
+      {card.late || card.can_decide ? <Chips card={card} testID={testID} /> : null}
+      {card.flag_reason ? <FlagBox card={card} testID={testID} /> : null}
+    </Pressable>
+  );
+}); // F-86b: memoised like All Reports' ReportItem — a recycled cell re-draws only when its entry changes
+
+/** The website's late tag and "can decide" as one quiet chip row under the line (the status chip sits by the hero). */
+function Chips({ card, testID }: { card: Card; testID: string }) {
+  const { colors } = useTheme();
+  const shield = useMemo(() => <ShieldCheck size={12} color={colors.teal} />, [colors.teal]);
+  return (
+    <View style={s.chips}>
+      {card.late ? <LateTag late={card.late} testID={`${testID}-late`} /> : null}
+      {card.can_decide ? (
+        <View testID={`${testID}-can-decide`} accessibilityLabel="Can decide" style={[s.mark, { backgroundColor: colors.brandTertiary, borderColor: colors.bubbleRim }]}>
+          {shield}
         </View>
       ) : null}
-    </Press>
+    </View>
+  );
+}
+
+function FlagBox({ card, testID }: { card: Card; testID: string }) {
+  const { colors } = useTheme();
+  return (
+    <View testID={`${testID}-flag`} style={[s.flag, { backgroundColor: colors.amberGlass, borderColor: colors.amberRim }]}>
+      <Flag size={13} color={colors.amberInk} />
+      <View style={s.grow}>
+        <Txt v="small" color={colors.onSurface} lines={3}>
+          {card.flag_reason}
+        </Txt>
+        {card.flagged_by ? (
+          <Txt v="caption" color={colors.amberInk}>
+            {card.flagged_by}
+          </Txt>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  card: { borderRadius: radius.md, borderWidth: 1, padding: space.lg, gap: space.sm, overflow: "hidden" },
-  round: { borderRadius: radius.md },
-  top: { flexDirection: "row", alignItems: "center", gap: space.md },
-  grow: { flex: 1 },
-  right: { alignItems: "flex-end", gap: 4 },
-  late: { alignItems: "flex-end", marginTop: -space.xs },
-  amount: { fontFamily: font("Bold"), textAlign: "right", fontVariant: ["tabular-nums"] },
-  meta: { gap: 2, paddingLeft: 52 },
-  foot: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: 2 },
-  mark: { flexDirection: "row", alignItems: "center", gap: 4, height: 22, paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1 },
+  card: { borderRadius: radius.md, borderWidth: 1, padding: space.lg, gap: space.sm, overflow: "hidden", marginBottom: space.md }, // F-86b: the gap rides on the card (no separator view per cell)
+  bubble: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  top: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  grow: { flex: 1, flexShrink: 1 },
+  hero: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 34 },
+  chips: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
+  amount: { fontFamily: font("Bold"), fontVariant: ["tabular-nums"] },
+  line: { flexDirection: "row", alignItems: "center" },
+  party: { flexShrink: 1, maxWidth: "60%" },
+  mark: { flexDirection: "row", alignItems: "center", justifyContent: "center", width: 26, height: 22, borderRadius: radius.pill, borderWidth: 1 },
   badge: { height: 22, paddingHorizontal: space.sm + 2, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", overflow: "hidden" },
-  pill: { borderRadius: radius.pill },
-  flag: { flexDirection: "row", gap: space.sm, borderRadius: radius.sm, borderWidth: 1, padding: space.md, marginLeft: 52 },
+  flag: { flexDirection: "row", gap: space.sm, borderRadius: radius.sm, borderWidth: 1, padding: space.md },
 });

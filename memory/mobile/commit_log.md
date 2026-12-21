@@ -364,3 +364,53 @@
 - **Changes**: droplet lens (SlidingBubble) + Mag + useShown; LiquidTabs on a glass track; LensSwitch (Light/Dark, Cards/Table); GlossPill (Naye Important); LiquidOrb (Home grid, Naye cards, All Reports GroupHead, percent TileBar); Pinned glass bubble row; dark aurora still; light other screens on sky silk.
 - **Files modified**: src/ui/{Bubble,BottomBar}.tsx, src/ui/glass/Silk.tsx, src/home/{Grid,Pinned,Naye}.tsx, src/report/{Bar,Tiles,TableParts}.tsx, app/(shell)/{all-reports,profile}.tsx; new src/ui/{GlossPill,LiquidOrb,LensSwitch,orbTone}.ts(x), src/ui/glass/{Droplet,Mag,useShown}.ts(x), src/home/{GroupHead,groupLook}.ts(x), src/report/TileBar.tsx, assets/silk/aurora_dark.webp, scripts/p79/*
 - **Web files referenced**: none (presentation only)
+
+## Iteration 81 — Phase 81 delight moments
+- **Commit**: f1ed249e (HEAD at the time; working tree ahead)
+- **Date**: 2026-12-20
+- **Changes**: time-of-day greeting (website name); one-time "Sab check ho gaya" droplet burst (pending → 0, per company / website day, no count stored); pull droplet stretch + splash (Home + new report pull-to-refresh = report's own re-read, native); pin pop on report + bubble lands on Home; file chip ripple; glass empty states (search / nothing pending / no pins) with kind lines; Darshan → Home diya glow 850 ms once per sign-in; gentle tab spring; light haptics (expo-haptics) on tab, +, pin, file ready, cheer; reduce-motion = instant.
+- **Files modified**: new src/delight/{haptic,greeting,cheerStore}.ts, src/delight/{Greeting,Celebrate,Splash,Ripple,Pop,GlassArt,NoPins,DiyaGlow,usePull}.tsx, tests/unit/p81.test.ts, scripts/p81/*; changed (no line growth) app/(shell)/(tabs)/{home,_layout,checking}.tsx, app/(shell)/all-reports.tsx, src/ui/{Empty,BottomBar,PlusBubble}.tsx, src/ui/glass/Mag.tsx, src/ui/flux/ElasticString.tsx, src/home/Pinned.tsx, src/report/{PinToggle,Footer,ReportBody}.tsx; package: expo-haptics ~58.0.8
+- **Web files referenced**: none (presentation only)
+
+## Iteration 81b — F-81b lens label weight
+- **Commit**: f1ed249e (working tree ahead)
+- **Changes**: LensLabel (chosen Bold 700 / others Medium 500, reserved bold width, no layout shift); Bubble divider transparent instead of removed
+- **Files modified**: new src/ui/glass/LensLabel.tsx; src/ui/Bubble.tsx, src/ui/LensSwitch.tsx; scripts/p81/weight81b.mjs
+
+## Iteration 82 — Phase 82 Android readiness
+- **Commit**: f1ed249e (HEAD at the time; working tree ahead)
+- **Changes**: Home double-Back exit ask; offline strip + keep shown data on dropped re-reads + re-read on network return; VersionGate keeps screens on a later /version re-ask; 8 s slow line + Dobara; resume reopens the same screen after PIN; file MIME + Android "Downloads me rakho" / "Share karo"; VIBRATE unblocked (haptics); ANDROID-READY.md, PHONE-TEST.md §H
+- **Files modified**: new src/android/{useExitBack,backOnline,fileOut}.ts, src/android/OfflineStrip.tsx, tests/unit/p82.test.ts, scripts/p82/verify82.mjs, ANDROID-READY.md; app.json (blockedPermissions), app/_layout.tsx, app/(shell)/_layout.tsx, app/(shell)/(tabs)/{home,checking}.tsx, src/{shell,deepLink}.ts(x), src/report/{useReport,files}.ts, src/report/{Skeleton,ReportBody}.tsx, src/ui/SlowLine.tsx, PHONE-TEST.md
+
+## Iteration 83 — Phase 83 lightness + scroll place after PIN
+- **Commit**: f1ed249e (working tree ahead)
+- **Changes**: fonts subset (scripts/p83/subset83.sh) + phone ships 5 faces (src/fontFiles.ts / .web.ts); Darshan WebP q70; orbs PNG→WebP; 3 unused silk removed; production tree shaking env in .env; React.lazy ReportScreen (report route, Hub); sessionCache (memory, /catalog + Home count, kept over PIN lock); resumePlace + useKeptPlace key (scroll place after PIN); WEIGHT.md
+- **Files**: new src/android/{sessionCache,resumePlace}.ts, src/fontFiles(.web).ts, tests/unit/p83.test.ts, scripts/p83/*, WEIGHT.md; changed src/{shell,theme,deepLink,Hub}.ts(x), src/ui/{keptPlace,OrbImage}.ts(x), app/_layout.tsx, app/(shell)/report/[id].tsx, app/(shell)/all-reports.tsx, src/report/ReportBody.tsx, assets/{fonts,darshan,orbs,silk}, .env
+
+## Iteration Phase 84 — light theme glass polish
+- **Commit**: f1ed249e (base; work uncommitted on top)
+- **Date**: 2026-12-21
+- **Changes**: light glass tokens + glassFace, rose bloom silk, keypad glass, AA token fixes, lazy toast in fileOut
+- **Files modified**: src/theme.ts, src/ui/Glass.tsx, src/ui/glass/Silk.tsx, src/checking/EntryCard.tsx, src/home/GroupHead.tsx, src/home/ReportItem.tsx, src/report/{Tiles,TileChips,Rows,FactsSheet}.tsx, src/report/segment.ts, src/PlusSheet.tsx, src/filters/FilterPanel.tsx, src/stories/StoryCard.tsx, src/Keypad.tsx, src/android/fileOut.ts; scripts/p84/*
+- **Web files referenced**: none (presentation only)
+
+## Iteration Phase 85 — in-app help, "Naya kya hai", docs
+- **Commit**: f1ed249e base (work uncommitted on top)
+- **Changes**: Madad screen (14 cards, ContractPe 13), tiny theme SVG art, Naya kya hai once per version (news_seen; web: only on a real version change), Settings rows, HANDOVER / PHONE-TEST (40 steps) / STORE refreshed
+- **Files**: app/(shell)/help.tsx, src/help/{cards.ts,HelpArt.tsx,news.ts,WhatsNew.tsx}, app/(shell)/profile.tsx, app/(shell)/_layout.tsx, tests/unit/p85.test.ts, scripts/p85/help85.mjs
+
+## Iteration Phase 86 — Checking premium language
+- **Commit**: f1ed249e base (uncommitted on top)
+- **Changes**: EntryCard anatomy (type · number / hero / one line / chips), DoneDrop liquid done + haptic, refusal box glass, retry 48 px, first-8 stagger; p86 contract unit test; scripts/p86/check86.mjs fixtures (0 writes)
+- **Open**: Checking list fps 41–43 at 4× CPU (Must 50) — not the card look; profile the tab's scroll path
+
+## Iteration F-86b — Checking list fps
+- **Commit**: (uncommitted on top of f1ed249e)
+- **Changes**: EntryCard memo + Pressable + light bubble/badge + memo svgs + own gap; FlashList scrollEventThrottle 32, drawDistance 250, mVCP disabled. Probe flags in scripts/p86/check86.mjs (PROF86, CSS86, NOFX86, IDLE86)
+- **Result**: 41 → 52 fps (3-run median) at 4× CPU, 500 entries
+
+## Iteration Phase 87 — Home first impression
+- **Commit**: (uncommitted)
+- **Changes**: HeroCard (current-status hero tile + Abhi ka), Home order, Home-shaped skeleton, Checking card → All Pending (param)
+- **Files**: src/home/HeroCard.tsx (new), app/(shell)/(tabs)/home.tsx, src/home/CheckingStrip.tsx, app/(shell)/(tabs)/checking.tsx, scripts/p87/home87.mjs
+- **Open**: critique 7 (Must 7.5), ready +25 ms (noise)

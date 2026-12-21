@@ -16,7 +16,7 @@ export const GroupHead = memo(function GroupHead({ gkey, name, at, ids, testID }
   const { colors, scheme } = useTheme();
   const look = groupLook(gkey, at, ids);
   return (
-    <View style={[s.card, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim, borderTopColor: colors.gloss, boxShadow: scheme === "dark" ? "0 8px 20px rgba(0,0,0,0.35)" : "0 6px 16px rgba(15,39,51,0.08)" }]}>
+    <View style={[s.card, { backgroundColor: colors.surfaceSecondary, borderColor: colors.glassEdge, borderTopColor: colors.gloss, boxShadow: scheme === "dark" ? "0 8px 20px rgba(0,0,0,0.35)" : colors.glassLift }]}>
       <View pointerEvents="none" style={[s.edge, { backgroundColor: colors.gloss }]} />
       <OrbImage tone={look.tone} icon={look.icon} size={44} testID={`orb-${testID}`} />
       <View style={s.grow}>

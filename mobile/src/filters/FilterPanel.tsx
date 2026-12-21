@@ -9,7 +9,7 @@ import { WheelDate } from "@/src/filters/WheelDate";
 import { day } from "@/src/format";
 import { type Choice, Picker } from "@/src/Picker";
 import type { Filter, Params, ReportAnswer } from "@/src/report/types";
-import { font, radius, space, useTheme } from "@/src/theme";
+import { font, glassFace, radius, space, useTheme } from "@/src/theme";
 import { LiquidTabs, Segmented } from "@/src/ui/Bubble";
 import { LiquidFill } from "@/src/ui/Liquid";
 import { Press } from "@/src/ui/Press";
@@ -150,7 +150,7 @@ export function FilterPanel({ filters, params, applied, waiting, focus, today, o
                 onLayout={(e) => {
                   if (f.key === focus) scroll.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - space.md), animated: false });
                 }}
-                style={[s.row, { backgroundColor: colors.surfaceSecondary, borderColor: f.key === focus ? colors.roseRim : colors.rim }]}
+                style={[s.row, glassFace(colors, colors.glassLine), f.key === focus && { borderColor: colors.roseRim, borderTopColor: colors.roseRim }]}
               >
                 {f.kind !== "flag" ? (
                   <Txt v="caption" muted>

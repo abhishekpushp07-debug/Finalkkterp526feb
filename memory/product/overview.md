@@ -133,3 +133,5 @@ Status (17–18 Dec 2026 night): Phase 57 (app pipeline for next 30 reports, web
 Status 19 Dec 2026: phases 64–75 BUILT (offline + partial live). Independent tester: 64–68 offline 7 pass; 69–75 live run blocked (website asleep) — pending. WEBSITE-FINAL ready (paste: WEBSITE-FINAL-PASTE.md; full via expo preview /website-final.md).
 
 Phase 76 (visual hierarchy, offline) + Phase 77 (tabs/filters/results LIVE) added 19 Dec; 77 runs first while website awake.
+
+Overnight 20–21 Dec 2026 (owner asleep, full authority): phases 80–87 BUILT + independently tested offline (iterations 27–32 all pass after F-81b): 80 light lens + All Reports fps 56–58; 81 delight moments; 82 Android readiness (ANDROID-READY.md); 83 lightness (assets −50%); 84 light theme glass; 85 Madad + Naya kya hai + docs; 86 Checking premium (fps 52); 87 Home order + hero card. Known misses: light lens 6.0/6.5, Home critique 7/7.5, light refusal 6/7. Live-only pending: file name/type check, phases 76–79 live re-run.

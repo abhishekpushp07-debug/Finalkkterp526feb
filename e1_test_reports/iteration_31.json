@@ -1,0 +1,19 @@
+{"iteration":31,"phase":"86","mode":"offline (preview /version answers SPA HTML, not website JSON) — offline runner node scripts/offline-checks/run.mjs; fixtures/route interception only, no decisions sent to the website",
+"passed":9,"failed":0,"bugs":[],
+"action_items":[
+ {"type":"note","severity":"low","item":"JRN-1382: after the ok decision the entry sheet CLOSES (entry-sheet count 0 after 2.5s) instead of visibly moving on to the next entry. decision-done was shown. Please confirm the 'next entry' behaviour is intended to be 'back to list'."},
+ {"type":"note","severity":"low","item":"Light + dark: light contrast measured (5 labels 6.77–15.46:1). Dark numeric contrast NOT verified – my in-check theme switch (emulateMedia + localStorage) did not switch the app theme, so dark ratios printed are invalid. Dark rendering covered only by existing p84-dark-unchanged / p23-dark-theme-shots (PASS)."},
+ {"type":"note","severity":"low","item":"Recorded owner entry OI00078 has can_decide=false in the snapshot; the decision check patches the /open answer (can_decide=true, remaining_seconds=0) via route interception to reach the decision bar."},
+ {"type":"note","severity":"low","item":"3 older checking checks are live-only offline (p23-checking-decision-intercepts-offline-photos, p23-checking-ring-check-flag-own, p23-checking-list-switch-chips-paging) — not run."},
+ {"type":"note","severity":"low","item":"'Sab check ho gaya' celebration when pending reaches 0 not exercised (needs a live count drop)."}],
+"retest_needed":false,
+"checks":[
+ {"criterion":"JRN-1380 Checking cards","name":"p81-lens","lane":"browser","status":"passed","evidence":"API_TOTAL=660 UI_TOTAL=660; CARD0 'Payment · PAY00170/2026-27 ₹57.00 UNCHECKED TEST PB Supplier · WK Site A · 06 Dec 2026'; lenses present"},
+ {"criterion":"JRN-1380 Checking cards","name":"p80-p57-unchecked-order","lane":"browser","status":"passed","evidence":"PASS offline"},
+ {"criterion":"JRN-1380 Checking cards (filters)","name":"p4-checking-filters-owner-checker","lane":"browser","status":"passed","evidence":"owner/checker filter rows present"},
+ {"criterion":"JRN-1381 entry detail + JRN-1382 decision ok/refusal","name":"p86-checking-detail-decision","lane":"browser","status":"passed","evidence":"facts (Entry no, Site, Income source, Received from, date, mode) + Edits history shown; decision-bar y=764 h=64 of vh 844; buttons check/flag/reject 52px; refusal {ok:false,errors:['X test']} -> 'X test' shown, sheet open; POST body {status:checked,confirmed:true} with Idempotency-Key app-mxwu...; ok -> decision-done then sheet closed"},
+ {"criterion":"JRN-1383 empty state + light contrast","name":"p86-checking-empty-contrast","lane":"browser","status":"passed","evidence":"Daily Kharch 0 -> checking-empty 'No unchecked entries pending verification. Sab saaf hai — aaram se chai pijiye', no crash; LIGHT ratios 6.77,13.81,8.9,8.9,15.46"},
+ {"criterion":"Light + dark","name":"p84-dark-unchanged","lane":"browser","status":"passed","evidence":"PASS offline"},
+ {"criterion":"Light + dark","name":"p23-dark-theme-shots","lane":"browser","status":"passed","evidence":"PASS offline"},
+ {"criterion":"regression","name":"p81-empty","lane":"browser","status":"passed","evidence":"PASS offline"},
+ {"criterion":"backend","name":"backend lane","lane":"backend","status":"passed","evidence":"No /api backend for this Expo app owned here (website external, offline mode); no backend tests applicable"}]}

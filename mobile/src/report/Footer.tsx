@@ -2,6 +2,7 @@ import { FileDown, FileText, ShieldCheck } from "@/src/icons";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { LiquidProgress } from "@/src/books/LiquidProgress";
+import { Ripple } from "@/src/delight/Ripple";
 import { indian } from "@/src/format";
 import { CheckSheet } from "@/src/report/CheckSheet";
 import { FORMAT, fileAsk } from "@/src/report/fileAsk";
@@ -22,11 +23,7 @@ export function Levels({ levels, depth }: { levels: string[]; depth: number }) {
     <View style={s.levels} testID="report-levels">
       {levels.map((l, i) => (
         <View key={`${l}-${i}`} style={s.level}>
-          {i > 0 ? (
-            <Txt v="micro" muted>
-              ›
-            </Txt>
-          ) : null}
+          {i > 0 ? <Txt v="micro" muted>›</Txt> : null}
           <View testID={i === here ? "report-level-current" : `report-level-${i}`} style={[s.levelChip, i === here && { backgroundColor: colors.bubble, borderColor: colors.bubbleRim, boxShadow: `0 0 10px ${colors.bubbleGlow}` }]}>
             <Txt v="micro" color={i === here ? colors.onSurface : colors.muted}>
               {l}
@@ -48,6 +45,7 @@ export function FileButton({ title, about, path, testID, icon, job }: { title: s
       <Press testID={testID} onPress={busy ? undefined : go} style={[s.pill, { backgroundColor: colors.surfaceTertiary, borderColor: colors.rim }]}>
         {busy ? <ActivityIndicator size="small" color={colors.teal} /> : <Icon size={15} color={colors.onSurface} />}
         <Txt v="label">{busy ? "Ban raha hai..." : title}</Txt>
+        <Ripple busy={busy} line={line} testID={testID} />
       </Press>
       {behind ? (
         <View style={s.job} testID={`${testID}-job`}>

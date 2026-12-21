@@ -25,7 +25,7 @@ export function CheckingStrip() {
   const ink = colors.onSurface;
   const top = checking.kind === "ok" ? checking.data.types.filter((t) => t.count > 0).slice(0, 3) : [];
   return (
-    <Press testID="checking-strip" onPress={() => router.navigate("/checking")} style={[s.card, { borderColor: colors.rim, boxShadow: `0 8px 22px ${colors.bubbleGlow}` }]}>
+    <Press testID="checking-strip" onPress={() => router.navigate({ pathname: "/checking", params: { all: String(Date.now()) } })} style={[s.card, { borderColor: colors.rim, boxShadow: `0 8px 22px ${colors.bubbleGlow}` }]}>
       <LinearGradient
         colors={scheme === "light" ? [colors.meshTeal, colors.meshSky] : [colors.surfaceTertiary, colors.surfaceSecondary]}
         start={{ x: 0, y: 0 }}

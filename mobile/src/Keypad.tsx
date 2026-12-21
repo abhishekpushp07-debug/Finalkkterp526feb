@@ -42,7 +42,7 @@ function Key({ digit, size, onPress }: { digit: string; size: number; onPress: (
       onPress={onPress}
       style={({ pressed }) => [s.key, { width: size, height: size, borderRadius: size / 2 }, s.glass, pressed && s.pressed]}
     >
-      <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.1)", "rgba(255,255,255,0)"]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]} />
+      <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.24)", "rgba(255,255,255,0)", "rgba(127,220,207,0.16)"]} locations={[0, 0.55, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]} />
       <Sheen size={size - 2} />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }, s.ripple, ripple]} />
       <Txt color={glass.keyText} style={s.digit}>
@@ -113,7 +113,7 @@ export function Keypad({ onClose, signIn }: { onClose: () => void; signIn?: Sign
       {/* REQ-221: the keys sit in the lower 40 % on a soft frosted panel, so the deity's face and body above stay clear. */}
       <View testID="keypad-panel" style={[s.panel, { height: panel, paddingBottom: insets.bottom + space.md }]}>
         {Platform.OS === "android" ? null : <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />}
-        <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.14)", "rgba(10,22,38,0.30)"]} style={StyleSheet.absoluteFill} />
+        <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.30)", "rgba(170,225,225,0.12)", "rgba(10,22,38,0.34)"]} locations={[0, 0.3, 1]} style={StyleSheet.absoluteFill} />
       {ROWS.map((row) => (
         <View key={row.join()} style={[s.row, { gap: size * 0.5 }]}>
           {row.map((k) =>
@@ -155,15 +155,15 @@ const s = StyleSheet.create({
     paddingTop: space.md,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.35)",
-    overflow: "hidden",
+    borderTopWidth: 1, overflow: "hidden",
+    borderColor: "rgba(255,255,255,0.8)", // Phase 84: white top-edge highlight + soft teal / rose lift
+    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), 0 -12px 30px rgba(240,100,122,0.16), 0 -4px 16px rgba(59,184,172,0.18)",
   },
   row: { flexDirection: "row" },
   key: { alignItems: "center", justifyContent: "center" },
   // Phase 60 pocket 2: dark glass (was white 14 %) so the white digits keep ≥ 4.5:1 over the bright Darshan
-  glass: { backgroundColor: "rgba(10,22,38,0.46)", borderWidth: 1, borderColor: glass.keyRim, boxShadow: "0 6px 18px rgba(0,0,0,0.2)", overflow: "hidden" },
+  glass: { backgroundColor: "rgba(10,22,38,0.46)", borderWidth: 1, borderColor: glass.keyRim, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.5), 0 8px 20px rgba(8,30,48,0.26), 0 4px 14px -4px rgba(240,100,122,0.18)", overflow: "hidden" },
   pressed: { backgroundColor: "rgba(255,255,255,0.24)", transform: [{ scale: 0.97 }] },
   ripple: { backgroundColor: "rgba(255,255,255,0.7)" },
-  digit: { fontSize: 26, lineHeight: 32, fontFamily: font("Regular"), textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  digit: { fontSize: 27, lineHeight: 32, fontFamily: font("Medium"), textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
 });

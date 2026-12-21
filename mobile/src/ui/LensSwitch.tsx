@@ -2,11 +2,11 @@ import type { LucideIcon } from "@/src/icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { font, useTheme } from "@/src/theme";
+import { useTheme } from "@/src/theme";
 import { SlidingBubble } from "@/src/ui/Bubble";
+import { LensLabel } from "@/src/ui/glass/LensLabel";
 import { Mag } from "@/src/ui/glass/Mag";
 import { Track } from "@/src/ui/glass/Material";
-import { Txt } from "@/src/ui/Txt";
 
 type Side = { text: string; Icon?: LucideIcon };
 type Props = { on: boolean; onChange: (on: boolean) => void; off: Side; at: Side; testID: string; label: string; small?: boolean };
@@ -32,11 +32,7 @@ export function LensSwitch({ on, onChange, off, at, testID, label, small }: Prop
             <Mag on={here}>
               <View style={s.word}>
                 {side.Icon ? <side.Icon size={small ? 12 : 15} color={here ? colors.onSurface : colors.inactive} /> : null}
-                {side.text ? (
-                  <Txt v="caption" color={here ? colors.onSurface : colors.inactive} style={here ? s.onWord : undefined} lines={1}>
-                    {side.text}
-                  </Txt>
-                ) : null}
+                {side.text ? <LensLabel text={side.text} on={here} color={here ? colors.onSurface : colors.inactive} /> : null}
               </View>
             </Mag>
           </View>
@@ -50,5 +46,4 @@ const s = StyleSheet.create({
   track: { flexDirection: "row", alignItems: "center" },
   half: { flex: 1, alignItems: "center", justifyContent: "center" },
   word: { flexDirection: "row", alignItems: "center", gap: 5 },
-  onWord: { fontFamily: font("Bold") },
 });

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 
-import { font, radius, space, useTheme } from "@/src/theme";
+import { radius, space, useTheme } from "@/src/theme";
 import { Droplet } from "@/src/ui/glass/Droplet";
+import { LensLabel } from "@/src/ui/glass/LensLabel";
 import { Mag } from "@/src/ui/glass/Mag";
 import { Track } from "@/src/ui/glass/Material"; import { useShown } from "@/src/ui/glass/useShown";
 import { IrisRim } from "@/src/ui/flux/Iris";
@@ -70,12 +71,10 @@ export function LiquidTabs({ items, value: given, onChange, testPrefix, heavy }:
               aria-selected={on}
               onLayout={(e) => setFrames((f) => ({ ...f, [it.key]: { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width } }))}
               onPress={() => pick(it.key)}
-              style={[s.chip, cut && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.borderStrong }]}
+              style={[s.chip, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: cut ? colors.borderStrong : "transparent" }]} // the divider only hides, so no chip moves
             >
               <Mag on={on}>
-                <Txt v="caption" color={on ? colors.onSurface : colors.inactive} style={s.even}>
-                  {it.label}
-                </Txt>
+                <LensLabel text={it.label} on={on} color={on ? colors.onSurface : colors.inactive} reserve />
               </Mag>
               {it.count !== undefined ? (
                 <Txt v="label" color={on ? colors.teal : colors.onSurfaceTertiary} testID={`${testPrefix}-${it.key}-count`} style={s.count}>
@@ -116,9 +115,7 @@ export function Segmented({ items, value: given, onChange, testPrefix, heavy }: 
               style={s.segItem}
             >
               <Mag on={on}>
-                <Txt v="caption" color={on ? colors.onSurface : colors.inactive} style={on ? s.onLabel : undefined}>
-                  {it.label}
-                </Txt>
+                <LensLabel text={it.label} on={on} color={on ? colors.onSurface : colors.inactive} />
               </Mag>
             </Pressable>
           );
@@ -129,8 +126,6 @@ export function Segmented({ items, value: given, onChange, testPrefix, heavy }: 
 }
 
 const s = StyleSheet.create({
-  onLabel: { fontFamily: font("Bold") },
-  even: { fontFamily: font("SemiBold") }, // one weight for every chip of a sliding row: choosing never re-sizes a chip under the lens
   bubble: { position: "absolute", left: 0 },
   row: { height: 60, flexGrow: 0 },
   rowInner: { height: 60, alignItems: "center", paddingHorizontal: space.lg },

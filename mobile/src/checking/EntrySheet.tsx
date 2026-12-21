@@ -11,6 +11,7 @@ import { useOnline } from "@/src/checking/online";
 import { useCountdown } from "@/src/checking/Ring";
 import type { Card, Detail, Photo } from "@/src/checking/types";
 import { useDecision } from "@/src/checking/useDecision";
+import { DoneDrop } from "@/src/delight/Done";
 import { call } from "@/src/door";
 import { show } from "@/src/format";
 import type { Load } from "@/src/shell";
@@ -51,16 +52,10 @@ export function EntrySheet({ card, onClose, onDecided }: Props) {
     setTotal(seconds);
     start(seconds);
   };
-  const decision = useDecision(
-    card.module,
-    card.id,
-    (message) => {
-      toast(message);
-      onDecided();
-      onClose();
-    },
-    onWait,
-  );
+  // Phase 86 REQ-1383: ok → the liquid "done" + haptic, then the existing flow (website message, list re-read, next entry)
+  const [done, setDone] = useState<string | null>(null);
+  const decision = useDecision(card.module, card.id, setDone, onWait);
+  const finish = useCallback(() => { toast(done ?? ""); onDecided(); onClose(); }, [done, onDecided, onClose]);
 
   const detail = opened.kind === "ok" ? opened.data : null;
   const decides = !!detail?.can_decide && !detail.read_only;
@@ -126,6 +121,7 @@ export function EntrySheet({ card, onClose, onDecided }: Props) {
           }}
         />
       ) : null}
+      {done !== null ? <DoneDrop onEnd={finish} /> : null}
       {viewer ? <PhotoViewer photos={viewer.photos} start={viewer.index} onClose={() => setViewer(null)} /> : null}
     </View>
   );

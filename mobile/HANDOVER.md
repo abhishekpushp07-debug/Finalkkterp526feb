@@ -13,22 +13,31 @@ The package name `com.dharm.darshan` is permanent once the app is on the Play St
 
 ## First time on your phone
 1. Install धर्म from the Play Store (or the internal-testing link / APK).
-2. Open धर्म. Darshan (a calm photo) shows. **Long-press** the photo: the **Welcome** sheet opens.
+2. Open धर्म. Darshan (a calm photo) shows. **Hold** the photo for about 2 seconds: the **Welcome** sheet opens. (The app never says this on the screens before sign-in — the hidden door stays hidden. After sign-in it is explained in Settings → Madad.)
 3. **Sign in** with the same **company code, phone and PIN** as your SitePe website. (Or **New company** to start a company, or **Join company** to ask to join one; the Owner approves a join on the website.)
-4. Next time: long-press the photo and type your **4-digit PIN**. After more than 2 minutes away, the app asks for the PIN again.
-5. **Sign out**: Settings → Sign out. The phone then forgets the company code and phone.
+4. Next time: hold the photo and type your **4-digit PIN**. After more than 2 minutes away, the app asks for the PIN again and then reopens the same screen at the same place.
+5. After an update, **"Naya kya hai"** shows once after the PIN (7 short lines). It can be opened again from Settings → Madad.
+6. **Sign out**: Settings → Sign out. The phone then forgets the company code and phone.
 
 The older way still works: on your website go to **Settings → Android app**, make a link code, and on the Welcome sheet tap **"I have a link code"**. Such a phone is taken away with **Unlink** on the same website page; it stops at once. The website's Emergency Lock closes every phone until you lift it.
 
+## What changed in phases 64–85 (in plain words)
+- **Cards (64–67):** every card has a name, one big figure and one short line; tap any card for every figure; a card with › opens a fuller report.
+- **Reports (68–76):** filter chips under the title (× removes one), Hisse to jump inside long reports, Cards | Table, दिखाओ views, the page's main figure largest, colours only where they mean something.
+- **Look (76–80, 84):** liquid-glass tabs, switches and cards; each tab its own light colour; Light theme with frosted cards, a white top edge and soft shadows; text kept readable (AA).
+- **Little joys (81):** greeting by time of day, a small celebration when Checking is empty, a light vibration on taps (off with Remove animations).
+- **Android (82–83):** Back works step by step (Home asks before closing), "Internet nahi hai" strip, a slow line with Dobara, after the PIN the same screen and place, smaller and faster app.
+- **Help (85):** Settings → **Madad · App kaise chalayein** — 14 short cards (ContractPe: 13, no Darshan card) and "Naya kya hai".
+
 ## Good to know
-- Nothing about your business is kept on the phone, and there is no tracking or analytics. The phone keeps only the company code and phone (secure keystore), a link-code phone's device key, and the light / dark choice. **Never the PIN, never the session token.**
+- Nothing about your business is kept on the phone, and there is no tracking or analytics. The phone keeps only the company code and phone (secure keystore), a link-code phone's device key, the light / dark choice and the last "Naya kya hai" version seen. The report list and Home count stay in memory for the session only. **Never the PIN, never the session token.**
 - Every person sees exactly what the website allows them (the same rights).
-- A book or report file goes straight to the share box and is deleted from the phone after sharing.
+- A report file asks **Downloads me rakho** (Android's own folder picker, no storage permission) or **Share karo** (share box; the copy is deleted after sharing).
 - Problems and website-side items found during testing are listed in `/app/memory/product/pending.md`.
 
 ## Before a public listing (needs the website)
 - **Privacy + account deletion (F-73b):** Settings links to https://sitepe.app/privacy and https://sitepe.app/delete-account; use these URLs in the Play Console. `PRIVACY.md` is superseded (old draft, kept).
-- **W-26 account deletion (old note).** The app can now create accounts (New company, Join company), so Google Play requires an account deletion request inside the app and on a web page. The website does not have it yet; until it does, keep the app on internal / closed testing. The Data safety answers are ready in `STORE.md` (personal info: name and phone, sent to your website; account creation: yes).
+- **Account deletion** is in the app (Settings → Account band karo) and on the web (https://sitepe.app/delete-account). The Data safety answers are ready in `STORE.md` (personal info: name and phone, sent to your website; account creation: yes; no contacts, SMS, call log or location).
 
 ## Before you publish, please check (on a real phone)
 - Follow `PHONE-TEST.md` (a short numbered checklist with OK / Not OK boxes).

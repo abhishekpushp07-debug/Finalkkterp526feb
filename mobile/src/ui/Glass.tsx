@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import type { ComponentRef, ReactNode, RefObject } from "react";
 import { Platform, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 
-import { radius, useTheme } from "@/src/theme";
+import { glassFace, radius, useTheme } from "@/src/theme";
 
 export type Target = RefObject<ComponentRef<typeof View> | null>;
 
@@ -12,13 +12,13 @@ const REAL_BLUR = Platform.OS !== "android" || Number(Platform.Version) >= 31;
 type CardProps = { style?: StyleProp<ViewStyle>; testID?: string; children?: ReactNode };
 
 export function GlassCard({ style, testID, children }: CardProps) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   return (
     <View
       testID={testID}
       style={[
         s.card,
-        { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim, boxShadow: scheme === "dark" ? "0 6px 18px rgba(0,0,0,0.35)" : "0 6px 18px rgba(15,39,51,0.07)" },
+        glassFace(colors),
         style,
       ]}
     >

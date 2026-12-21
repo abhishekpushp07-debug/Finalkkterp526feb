@@ -1,6 +1,6 @@
 import { Directory, File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
 
+import { handOut } from "@/src/android/fileOut";
 import { call } from "@/src/door";
 
 type Got = { name: string; bytes: ArrayBuffer };
@@ -42,7 +42,7 @@ export async function fetchShare(path: string): Promise<Shared> {
   file.create();
   file.write(new Uint8Array(a.data.bytes));
   try {
-    await Sharing.shareAsync(file.uri);
+    await handOut(file.uri, a.data.name, a.data.bytes); // Phase 82 REQ-1309: share sheet or Downloads (Android), right name + type
   } finally {
     if (file.exists) file.delete();
   }

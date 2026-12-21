@@ -33,7 +33,7 @@ export function useLiquid() {
 export function Track({ radius, seg }: { radius: number; seg?: boolean }) {
   const { colors, scheme } = useTheme(); // F-79c: a segment track in Light is a cool teal-grey frost (ref 1), so the clear lens reads on pale silk
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.track, { borderRadius: radius, backgroundColor: seg && scheme === "light" ? "rgba(98,140,152,0.2)" : colors.glassTrack, boxShadow: colors.glassInset, borderTopColor: colors.glassRimHi, borderLeftColor: colors.glassRimHi, borderRightColor: colors.glassRimLo, borderBottomColor: colors.glassRimLo }]}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.track, { borderRadius: radius, backgroundColor: seg && scheme === "light" ? "rgba(86,128,142,0.3)" : colors.glassTrack, boxShadow: colors.glassInset, borderTopColor: colors.glassRimHi, borderLeftColor: colors.glassRimHi, borderRightColor: colors.glassRimLo, borderBottomColor: colors.glassRimLo }]}>
       <LinearGradient colors={[colors.paneGlow, "transparent"]} locations={[0, 0.5]} start={{ x: 0.2, y: 0 }} end={{ x: 0.5, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: radius, opacity: 0.35 }]} />
     </View>
   );

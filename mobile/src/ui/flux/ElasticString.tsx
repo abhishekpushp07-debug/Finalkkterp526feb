@@ -5,6 +5,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { useTheme } from "@/src/theme";
+import { Splash } from "@/src/delight/Splash";
 import { IrisRim, irisOf, svgId } from "@/src/ui/flux/Iris";
 import { Pearl } from "@/src/ui/flux/Pearl";
 
@@ -17,7 +18,7 @@ const DEMOS = new Set<(px: number) => void>();
 
 /**
  * Pocket 8: the elastic string under the header (Elastic Slider look). `pull` = px pulled; it bends live while the pull grows
- * and snaps back with one overshoot when it falls. Draw only — the refresh trigger and request stay the RefreshControl's.
+ * and snaps back with one overshoot when it falls; Phase 81 REQ-1282: the droplet stretches with the pull, splashes on release. Draw only — the refresh trigger and request stay the RefreshControl's.
  */
 export function ElasticString({ pull, top }: { pull: SharedValue<number>; top: number }) {
   const { scheme } = useTheme();
@@ -43,8 +44,7 @@ export function ElasticString({ pull, top }: { pull: SharedValue<number>; top: n
       else sag.set(to);
     },
   );
-  const a = 22;
-  const b = w - 22;
+  const [a, b] = [22, w - 22];
   const mid = w / 2;
   // Native: the path bends on the UI thread. Web (no animated SVG paths there): the same path from a JS copy of the sag.
   const [webSag, setWebSag] = useState(0);
@@ -58,7 +58,7 @@ export function ElasticString({ pull, top }: { pull: SharedValue<number>; top: n
   const bend = (v: number) => `M ${a} 6 Q ${mid} ${6 + v * 2} ${b} 6`;
   const line = useAnimatedProps(() => ({ d: `M ${a} 6 Q ${mid} ${6 + sag.value * 2} ${b} 6` }));
   const pathProps = WEB ? { d: bend(webSag) } : { animatedProps: line };
-  const drop = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.abs(sag.value) / 6), transform: [{ translateY: sag.value - DROP + 7 }] }));
+  const drop = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.abs(sag.value) / 6), transform: [{ translateY: sag.value - DROP + 7 }, { scaleY: 1 + sag.value / 60 }, { scaleX: 1 - sag.value / 180 }] }));
   const shown = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.abs(sag.value) / 4) }));
   const hues = irisOf(scheme === "dark");
   return (
@@ -76,17 +76,17 @@ export function ElasticString({ pull, top }: { pull: SharedValue<number>; top: n
             <APath {...pathProps} stroke={`url(#${id})`} strokeWidth={8} strokeOpacity={0.3} fill="none" strokeLinecap="round" />
             <APath {...pathProps} stroke={`url(#${id})`} strokeWidth={2} fill="none" strokeLinecap="round" />
           </Svg>
-          <View style={[s.anchor, { left: a - 4 }]}>
-            <Pearl size={8} />
-          </View>
-          <View style={[s.anchor, { left: b - 4 }]}>
-            <Pearl size={8} />
-          </View>
+          {[a, b].map((x, i) => (
+            <View key={i} style={[s.anchor, { left: x - 4 }]}>
+              <Pearl size={8} />
+            </View>
+          ))}
           <Animated.View style={[s.drop, { left: mid - DROP / 2 }, drop]}>
             <View style={[s.glass, scheme === "dark" ? s.glassDark : s.glassLight]} />
             <IrisRim width={DROP} height={DROP} radius={DROP / 2} stroke={1.4} />
             <View style={s.spec} />
           </Animated.View>
+          <Splash sag={sag} x={mid} still={still} />
         </Animated.View>
       ) : null}
     </View>

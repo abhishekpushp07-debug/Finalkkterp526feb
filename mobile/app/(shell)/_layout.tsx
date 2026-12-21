@@ -1,24 +1,21 @@
 import { Stack, useRouter } from "expo-router";
 import { Platform, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { takeWanted } from "@/src/deepLink";
 import { call } from "@/src/door";
 import { needsNewApp } from "@/src/pipeline";
 import { ShellProvider, useShell } from "@/src/shell";
 import { NewAppNeeded } from "@/src/ui/NewAppNeeded";
+import { WhatsNewOnce } from "@/src/help/WhatsNew";
 
 export const unstable_settings = { anchor: "(tabs)" };
-
 const ALIVE_MS = 60_000;
 
 export default function ShellLayout() {
   const still = useReducedMotion();
-  useEffect(() => {
-    const timer = setInterval(() => void call("/alive"), ALIVE_MS);
-    return () => clearInterval(timer);
-  }, []);
+  useEffect(() => { const t = setInterval(() => void call("/alive"), ALIVE_MS); return () => clearInterval(t); }, []);
   return (
     <ShellProvider>
       <VersionGate>
@@ -30,13 +27,13 @@ export default function ShellLayout() {
           <Stack.Screen name="story/[key]" options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack>
         <OpenWanted />
+        <WhatsNewOnce />
       </VersionGate>
     </ShellProvider>
   );
 }
 
-/** F-62-2: once the catalog has answered, the report link the app was opened with (before the PIN) opens over Home;
- * Back returns Home. An id the catalog does not list gets the report screen's clean "not in your list" line. */
+/** F-62-2: once the catalog has answered, the report link the app was opened with (before the PIN) opens over Home; Back returns Home. An id the catalog does not list gets the report screen's clean "not in your list" line. */
 function OpenWanted() {
   const router = useRouter();
   const { catalog } = useShell();
@@ -54,8 +51,10 @@ function OpenWanted() {
 function VersionGate({ children }: { children: ReactNode }) {
   const { version, reversion } = useShell();
   // Checked on Home open: until the first /version answer nothing of the shell mounts (so no report is asked); a
-  // refused / failed /version keeps the app as today.
-  if (version.kind === "loading") return <View testID="version-wait" style={{ flex: 1 }} />;
+  // refused / failed /version keeps the app as today. Phase 82: asked again later (back online) → the screens stay.
+  const [seen, setSeen] = useState(false);
+  if (version.kind !== "loading" && !seen) setSeen(true);
+  if (version.kind === "loading" && !seen) return <View testID="version-wait" style={{ flex: 1 }} />;
   const data = version.kind === "ok" ? version.data : null;
   if (!needsNewApp(data)) return children;
   const detail = (data as { detail?: string } | null)?.detail;

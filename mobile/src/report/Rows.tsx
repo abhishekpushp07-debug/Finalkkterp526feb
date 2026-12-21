@@ -8,7 +8,7 @@ import { slotted } from "@/src/report/grid";
 import { useRowTap } from "@/src/report/rowTap";
 import { segment } from "@/src/report/segment";
 import type { Row, TableBlock } from "@/src/report/types";
-import { font, space, useTheme } from "@/src/theme";
+import { font, glassFace, space, useTheme } from "@/src/theme";
 import { Press } from "@/src/ui/Press";
 import { Txt } from "@/src/ui/Txt";
 
@@ -22,7 +22,7 @@ export const RowCard = memo(function RowCard({ table, row, testID, total, alt, s
   const card = rowCard(row, table.columns);
   const tap = useRowTap(table, row, card.title);
   // Phase 67 REQ-1004: in a report a line is a part of its table's panel (hairline, no box); alone (entry lines) it stays a card
-  const look = seg ? segment(colors, seg === "last", total) : [s.box, { backgroundColor: colors.surfaceSecondary, borderColor: total ? colors.borderStrong : colors.rim }];
+  const look = seg ? segment(colors, seg === "last", total) : [s.box, glassFace(colors, colors.glassLine), total && { borderColor: colors.borderStrong, borderTopColor: colors.borderStrong }];
   return (
     <Press testID={testID} glow={seg ? 2 : 16} flat onPress={tap.press} onLongPress={tap.facts} style={[s.row, look]}>
       {alt && !total ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, !seg && s.round, { backgroundColor: colors.zebra }]} /> : null}

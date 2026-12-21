@@ -1,5 +1,7 @@
 # Play Store listing pack — धर्म and ContractPe
 
+_Refreshed for phases 64–85 (21 Dec 2026): data safety = no contacts, SMS, call log or location; privacy https://sitepe.app/privacy; deletion https://sitepe.app/delete-account; `PRIVACY.md` superseded._
+
 The Play Console pack, made offline. Nothing in this pack was built, uploaded or published. The धर्म listing from
 Phase 39 is kept at `store/old/STORE-phase39.md`.
 
@@ -131,13 +133,16 @@ the store set; the Welcome shot shows only the sky at the top of the photo, abov
 | Financial info, location, contacts, photos, files, app activity, device or other IDs | Not collected |
 
 What stays on the phone (secure keystore): the **company code and phone**, so the next sign-in only needs the PIN.
-Two small extras, so nothing here claims more than the app keeps: a phone linked the older way (a link code) keeps its
-device key, and the Light / Dark choice is kept. Business figures, PINs and sign-in tokens are never written to the
+Three small extras, so nothing here claims more than the app keeps: a phone linked the older way (a link code) keeps its
+device key, the Light / Dark choice is kept, and (Phase 85) the last app version whose "Naya kya hai" was seen
+(`news_seen`, a version string only). The report list and Home count are kept **in memory only** for the session
+(Phase 83) and are gone on sign-out or when the app closes. Business figures, PINs and sign-in tokens are never written to the
 phone; figures live in memory and are gone when the app closes. Shared files go through the share box and are deleted
 from the app's cache right after. No analytics, ads, crash reporting or tracking.
 
-Permissions: Internet and the network-state check that lets the app say "Internet nahi hai". Camera, microphone,
-location, contacts, storage and vibration are blocked in `app.json`.
+Permissions: Internet, the network-state check that lets the app say "Internet nahi hai", and vibration (Phase 81 light
+haptics; VIBRATE is a normal permission, no prompt). Camera, microphone, location, contacts and storage are blocked in
+`app.json`. A file kept with "Downloads me rakho" goes through Android's own folder picker (no storage permission).
 
 ## Content rating answers (IARC questionnaire)
 
@@ -168,7 +173,8 @@ ContractPe) use the same pages (`LEGAL` in `src/brand.ts`). `PRIVACY.md` is **su
 
 The app reads **no contacts, SMS, call log or location**. Checked in `app.json` / `app.config.js`:
 `android.permissions` is `[]`; `android.blockedPermissions` removes CAMERA, RECORD_AUDIO, ACCESS_FINE_LOCATION,
-ACCESS_COARSE_LOCATION, READ_CONTACTS, SYSTEM_ALERT_WINDOW, VIBRATE, READ/WRITE_EXTERNAL_STORAGE; `ios.infoPlist` has no
+ACCESS_COARSE_LOCATION, READ_CONTACTS, SYSTEM_ALERT_WINDOW, READ/WRITE_EXTERNAL_STORAGE (VIBRATE allowed since Phase 82,
+haptics; the Phase 82 prebuild lists INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, VIBRATE — 0 unneeded); `ios.infoPlist` has no
 usage strings; `app.config.js` adds no permission; no location / contacts / SMS / call-log / camera module is installed
 (only `expo-file-system` + `expo-sharing` for a book file the person shares). **No permission contradicts this.**
 

@@ -1,0 +1,9 @@
+{"passed":5,"failed":0,"bugs":[],
+"action_items":[{"type":"note","severity":"low","detail":"Run in OFFLINE mode (snapshot ST7301 owner) via mobile/scripts/offline-checks/run.mjs. Snapshot owner has no pins, so the Pinned area renders nothing (by design: pins none -> nothing); its position between hero and Checking card could not be observed. Light/dark only screenshot-verified (render, no layout assertion). Critique/fps (JRN-1403) not tested."}],
+"retest_needed":false,
+"checks":[
+{"criterion":"JRN-1400 Home order","name":"p87-home-order-hero","lane":"browser","status":"passed","evidence":"Y home-greeting-line=96 home-hero=148 checking-strip=411 stories-row=547 grid-all-reports=1029 books-section=1131 naye=1723; naye-important-pill visible; light+dark shots; PINNED false (no pins in snapshot)"},
+{"criterion":"Hero figure fidelity","name":"p87-home-order-hero","lane":"browser","status":"passed","evidence":"HERO -₹96,15,570.77 | Abhi ka · 20 Dec 2026, 3:46 PM == snapshot current-status hero tile -9615570.77; tap -> /report/current-status"},
+{"criterion":"JRN-1401 Checking card","name":"p87-checking-card-all-pending","lane":"browser","status":"passed","evidence":"Switched Checking to 2nd Opinion, back Home, tapped checking-strip -> checking-view-label 'All Pending'"},
+{"criterion":"JRN-1402 skeleton","name":"p87-home-skeleton","lane":"browser","status":"passed","evidence":"catalog delayed 3s: home-skeleton visible, SPINNERS 0, then grid shown and skeleton gone"},
+{"criterion":"Phase 81/85 intact","name":"p81-greeting + p85-whatsnew-once","lane":"browser","status":"passed","evidence":"GREET 'Suprabhat, Step1 Owner'; whats-new sheet once (7 lines) with stored phase-84, STORED 1.0.0·phase-85, none after reload"}]}

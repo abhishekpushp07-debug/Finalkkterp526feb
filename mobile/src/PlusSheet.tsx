@@ -6,7 +6,7 @@ import { EntrySoon } from "@/src/create/Soon";
 import { type MastersAnswer, ordered } from "@/src/masters/data";
 import { masterLook } from "@/src/masters/look";
 import { useLoad } from "@/src/shell";
-import { radius, space, useTheme } from "@/src/theme";
+import { glassFace, radius, space, useTheme } from "@/src/theme";
 import type { Target } from "@/src/ui/Glass";
 import { Press } from "@/src/ui/Press";
 import { Empty } from "@/src/ui/Empty";
@@ -58,7 +58,7 @@ export function PlusSheet({ target, onClose, lift, shut }: { target: Target; onC
                     router.push(`/master/${m.key}/form?plus=1`);
                   }}
                   glow={radius.md}
-                  style={[s.cell, { backgroundColor: colors.surfaceSecondary, borderColor: colors.rim, boxShadow: `0 0 10px ${colors.bubbleGlow}` }]}
+                  style={[s.cell, glassFace(colors, colors.glassLine || `0 0 10px ${colors.bubbleGlow}`)]}
                 >
                   <ToneBubble icon={look.Icon} tone={look.tone} size={30} shadow={false} />
                   <Txt v="label" lines={3} style={s.grow}>
