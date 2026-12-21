@@ -1,0 +1,18 @@
+{"passed":10,"failed":0,"retest_needed":true,
+"bugs":[],
+"action_items":[
+{"id":"p86-entry-detail-not-run","severity":"low","detail":"The existing check p86-checking-detail-decision clicks decision-check/confirm-yes. The briefing says no Checking decisions, so it was not run. Entry detail showing website fields is still unverified live. A read-only detail check is needed."},
+{"id":"cleanup-401","severity":"medium","detail":"end77.py --sign-out returned 401 for the phones, pins and sign-out calls of ST7301, WA2606 and TE3200 ('Aap sign out ho chuke hain ya PIN badla hai'). The phones lists came back [], but the pins calls also got 401, so pins [] could not be confirmed. The sign-outs did not return 200. The sessions look already signed out (each browser check probably signs out at its end). Confirm the pins with a fresh sign-in if it is needed."},
+{"id":"p86-dark-contrast-note","severity":"low","detail":"In the p86-checking-empty-contrast dark-attempt the contrast ratios were about 1-1.95 (e.g. Checking me baaki 1.95). The check passed anyway. This is probably a page caught mid-switch rather than a real dark render. Look at the dark-attempt screenshot."}],
+"checks":[
+{"criterion":"76 hierarchy live","name":"p76-bankbook-hero","lane":"browser","status":"passed","evidence":"Closing balance hero -₹78,97,335.68 fs38 w350 (full); counts 2,270/726/1 fs15 chips; 'Abhi ka · 21 Dec 2026, 2:33 PM'"},
+{"criterion":"76 hierarchy live","name":"p76-party-summary-labels","lane":"browser","status":"passed","evidence":"Labels capitalised: 'Verified gross payables', 'Supplier unapplied advance amount' etc."},
+{"criterion":"78 website answers live","name":"p78-asof-hero","lane":"browser","status":"passed","evidence":"Abhi ka line count 1 on total-party-dues and staff-advance; hero fs38"},
+{"criterion":"78 website answers live","name":"p78-website-opens","lane":"browser","status":"passed","evidence":"tile -> /reports/salary-tds-pending; row -> /reports/total-party-dues.type?type=supplier"},
+{"criterion":"78 website answers live","name":"p78-supplier-advance-apart","lane":"browser","status":"passed","evidence":"Section 'Supplier advance — total me nahi (bill aane par kharcha banega) (23)'"},
+{"criterion":"79 lens + orbs live","name":"p77-lens-segments","lane":"browser","status":"passed","evidence":"Lens segments render and switch"},
+{"criterion":"79 lens + orbs live","name":"p77-home-bubbles-orbs","lane":"browser","status":"passed","evidence":"orbs 14, important pill true, light+dark shots"},
+{"criterion":"86 Checking live","name":"p86-checking-empty-contrast","lane":"browser","status":"passed","evidence":"type counts listed (Bill 547, Payment 1,473 ...); All Pending 3,362; empty type shows 'Sab saaf hai'"},
+{"criterion":"87 Home live","name":"p87-home-order-hero","lane":"browser","status":"passed","evidence":"Y order greeting96<hero148<checking411<stories547<grid1029<books1131<naye1723; hero -₹96,15,570.77 opens /report/current-status"},
+{"criterion":"87 Home live","name":"p87-checking-card-all-pending","lane":"browser","status":"passed","evidence":"Checking card opens All Pending"},
+{"criterion":"Cleanup","name":"end77.py --sign-out","lane":"backend","status":"blocked","evidence":"phones 401 [], pins 401, sign-out 401 for all three"}]}

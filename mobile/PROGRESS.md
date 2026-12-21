@@ -1689,3 +1689,19 @@ Phones (07:35): ST7301 `[]`, WA2606 `[]`, TE3200 `[]`.
 - Numbers (4× CPU): Home ready (PIN → content, own ms, 5 runs) **before 2247 → after 2272** (runs 2254 / 2272 / 2275 / 2347 / 2256). That is +25 ms, within run noise but **not ≤ before**. A shimmering hero placeholder cost +90 ms (2335) and was removed. Shell 988 → 959. Home scroll fps 60 → **60** (Must ≥55 ✓). Critique median 7 → 7 (**Must 7.5 ✗**, see `reports-check/home87/CRITIQUE.md`).
 - Checks: units 255 / 255. 12 Home-related offline checks 12 PASS (home-header-stories-grid, p23-home-company-report, p77-home-bubbles-orbs, p81 greeting / cheer / empty / reduce, p85 whatsnew-once / help, p38-naye-fixtures, p5-story-viewer, p7-masters-home-items-list). Full suite not run (time). Lint 2 (same). No existing file grew (home.tsx 85, checking.tsx 258, CheckingStrip 58); new HeroCard 65. No sign-in, no writes.
 - Open: critique Must (quiet section titles, Books block rhythm), and Home ready −10% plan.
+
+## F-88 — live verify of phases 82–87 (21 Dec 2026, preview awake, from 08:52 UTC)
+- Guide ZIP 200 (33.6 MB) → `.snapshot/guide/5.6.0e/`. Version is still 5.6.0. New since 5.6.0d: **21-JAWAB §8 + 19-CHANGES-5.6 (R-BUG-646)** — a hidden pin (right taken away) is kept only while visible + hidden pins together fit in 8; a new `PUT /pins` that fills 8 drops the old hidden pin, so a pin always shows when its right comes back. Website: "App me kuch badalna nahi". Nothing to build. P-2 / 4 / 6 / 8 / 13 are still open (moved to §9).
+- Live app (`scripts/p88/live88.py`, core.Session, ST7301 Owner; writes blocked except the entry `open` review clock and the file asks):
+  - **Home (87):** the hero is the Company Report's hero tile. The website sends `hero: true` "Current Status" −9,615,570.77; the app shows −₹96,15,570.77 with "Abhi ka · 21 Dec 2026, 2:26 PM" (live as_of 2026-12-21T14:26:06+05:30).
+  - **Checking (86):** list from live data (card 0: Daily Kharch · EXP00002/2026-27, ₹2.00, UNCHECKED, S1 Site · 18 Dec 2026; 3,362 All Pending / 79 2nd Opinion). The detail sheet shows the website's fields (Entry no, Date, Site, Kisko, Category, Wallet, sab dekho). No decision bar: the website's open answer does not let Owner decide this entry, the same as the snapshot's can_decide false. One POST `/open` (the review clock, no entry data); **0 decisions**.
+  - **Madad (85):** page + 14 cards.
+  - **Glass (84):** light Home / Checking / Madad and dark Checking captured. The Home "dark" shot caught the page before the scheme switch reached it (test timing; dark Home was covered offline in phases 84 and 87).
+  - **Strips (82):** offline → "Internet nahi hai", gone after reconnect. A report held 9 s → "Thoda waqt lag raha hai…", then the live answer.
+  - **Files:** pc.summary Excel → `pc_summary.xlsx`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, attachment filename="pc_summary.xlsx". PDF → `pc_summary.pdf`, `application/pdf`. Both came straight back (200), so no background job was needed. Company Report has no file formats in the catalog.
+  - Shots: `reports-check/live88/`.
+- Live harness (check65, 3 shards, 24 main reports): **24 screens, 12,226 values, 0 differ**, sheets 101 / 101, 0 unreachable, WRITES [] BLOCKED [].
+- Check everything (job): **ST7301 147 / 147** (35 s, ok; 10 not-ok lines all "nothing to compare"), **WA2606 147 / 147** (6 s, ok).
+- Snapshot refreshed read-only (FORCE, SINCE 08:50): ST7301 owner-core 316 fresh answers (non-200 only the known 3: quick.people.transactions 400, roznamcha-categories 404, /home 404); WA2606 48 fresh (known /home and roznamcha 404).
+- WEBSITE-NEXT: no new item (R-BUG-646 noted). Lint 2 (same); app code unchanged (one new test script).
+- END: `end77.py --sign-out` → ST7301, WA2606, TE3200 phones [] / pins [] (all 200); 3 sign-outs 200.

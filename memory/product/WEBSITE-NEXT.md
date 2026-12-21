@@ -24,4 +24,5 @@ Checked live on 20 Dec 2026 (~10:13–10:25 UTC, guide 5.6.0, `21-JAWAB-5.6.md` 
   - figures: line sign − vs tile sign + · difference: sign only
   - dates: 20 Dec 2026 · live-confirmed: 20 Dec 2026
   - ask: one sign for "repaid" in lines and tiles (or a note that lines show it as a minus and Closing owed includes this month's interest)
-- Still pending from the website (21-JAWAB §8): P-2, P-4, P-6, P-8, P-13.
+- Still pending from the website (21-JAWAB §9, guide 5.6.0e of 21 Dec): P-2, P-4, P-6, P-8, P-13.
+- F-88 (21 Dec, live): no new website item. 21-JAWAB §8 / R-BUG-646 (hidden pins are kept only while they fit in 8): noted, nothing for the app to change.
