@@ -1712,3 +1712,14 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 ## 2026-12-21 (late) — App agent asks NC-25, NC-26
 - NC-25: owner-app period text for an "All recorded history" open (date_from 1900-01-01 or earlier) now reads "Shuru se – <to>" (owner_app/kit.py period_words; kind/from/to unchanged). Checked: bank-book 1900 -> 'Shuru se – 21 Dec 2026'.
 - NC-26: Monthly Lender Statements tiles "Principal repaid" and "Interest paid" now show minus like the loan lines (website LenderKpiStrip + owner_app r_ledgers tiles), matching the page note "Minus = paid off". PDF/Excel files unchanged. WA2606 Nov 2026: tile −8,960, lines −1,000 / −100.
+
+## 2026-12-22 — KKT office WhatsApp list (9 points)
+- Checking popup photo viewer buttons dead: Radix modal sets body pointer-events:none; DocumentLightbox now pointer-events:auto + data-keep-dialog (closeGuard keeps the popup open while a photo is open).
+- Browser tab title per page: hooks/usePageTitle.js ("Parties · SitePe").
+- Challan edit: Site can be changed (only active sites listed; backend challan_view.edited_site blocks moving to an inactive site; line stages cleared to null).
+- Site-transfer dispatch challans: list/detail show Company Challan No = transfer no and Party = "Sender → Receiver" (challan_view.name_transfers, display only).
+- Site transfer detail: Rate per line (book rate + "Aapka rate X · stock ka average rate laga"); form shows the source stock average rate dispatch will use. Valuation unchanged (carrying cost, by design: ST00013 typed 290, book 286.51).
+- Bill form: "Site Challan No" block (challan_refs) moved into Bill Details where Supplier invoice no was; Supplier invoice no (GST/Tally) kept after it.
+- Wallet-to-wallet transfer photos: Cash Transfer page + ledger Transfer modal (components/wallet/TransferPhotos.jsx); saved on both legs (roznamcha_entries, entry_ids from POST/GET transfer).
+- Bills party filter: production RCA (deployer, read-only) — EG5524 data correct; the 6 names in the screenshot are party_type=supplier; filter request carries party_type. No code change.
+- Testing iteration_47: fixed R-BUG-705, 711, 708. Open: 704 (wallet grant not checked on wallet photos), 702 (ledger rows don't show photos), 703, 706, 707, 709, 710, 712.

@@ -21816,11 +21816,11 @@
     "line": 238,
     "code": "onChange={v => setFilters(f => ({ ...f, bill_types: v, party_id: '' }))}"
   },
-  "pages/ChallanFormPage.js:ChallanFormPage:Select:7bce9692f1fd": {
+  "pages/ChallanFormPage.js:ChallanFormPage:Select:3b3321ef2542": {
     "action": "local",
     "file": "pages/ChallanFormPage.js",
     "owner": "ChallanFormPage",
     "line": 285,
-    "code": "onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v, line_items: v === prev.site_id ? prev.line_items : prev.line_items.map(l => ({ ...l, wp_stage_id: '' })) }))}"
+    "code": "onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v, line_items: v === prev.site_id ? prev.line_items : prev.line_items.map(l => ({ ...l, wp_stage_id: null })) }))}"
   }
 }

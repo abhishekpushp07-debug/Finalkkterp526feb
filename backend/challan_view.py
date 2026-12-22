@@ -1,5 +1,16 @@
-"""A site transfer's dispatch challan, shown like a supplier challan: the transfer no and the sender → receiver sites."""
+"""Challan helpers: a site transfer's dispatch challan shown with its transfer no and sites, and the site check on edit."""
+from fastapi import HTTPException
+
 from deps import db
+from routers.site_lifecycle import guard_site_active
+
+
+def edited_site(site, before):
+    """The site of an edited challan must exist; moving it needs an active site, as on create."""
+    if not site:
+        raise HTTPException(status_code=404, detail="Site not found")
+    if site["id"] != before.get("site_id"):
+        guard_site_active(site)
 
 
 async def name_transfers(company_id: str, challans: list[dict]) -> list[dict]:

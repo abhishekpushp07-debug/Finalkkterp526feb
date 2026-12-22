@@ -37,7 +37,7 @@ from access_control.service import _none
 from challan_numbers import BillChallanRef, prepare_challan, prepare_bill_refs, attach_bill_refs, search_filter
 from list_filters import one_or_many, payment_search
 from text_search import kharch_search
-from transfer_challans import name_transfers
+from challan_view import edited_site, name_transfers
 from late_entry import mark_late
 
 
@@ -366,7 +366,7 @@ async def update_challan(challan_id: str, request: ChallanRequest, user: dict = 
     await protect_used_receipt(before, request)
     await prepare_challan(request, user["company_id"], before)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    edited_site(site, before)
     total_amount = sum(line.amount for line in request.line_items)
     update_data = {"company_challan_no": request.company_challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     update_data["grand_total"] = request.grand_total

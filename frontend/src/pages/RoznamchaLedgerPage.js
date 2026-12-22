@@ -23,6 +23,7 @@ import { ScopedControl } from '../components/access/ScopedControl';
 import { todayIST } from '../utils/istDate';
 import { useRecentFirst } from '../hooks/useRecentFirst';
 import { RecentFirstButton } from '../components/RecentFirstButton';
+import { TransferPhotos, saveTransferPhotos } from '../components/wallet/TransferPhotos';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -58,6 +59,7 @@ const RoznamchaLedgerPage = () => {
 
   // Modal state
   const [showTransfer, setShowTransfer] = useState(false);
+  const [photos, setPhotos] = useState([]);
   // Back from "Category jodo" in Parties Master: the half-filled expense opens again.
   const [showExpense, setShowExpense] = useState(() => Boolean(entryDraft(walletExpenseDraftKey(walletId))));
   const [transferForm, setTransferForm] = useState({ to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' });
@@ -88,7 +90,6 @@ const RoznamchaLedgerPage = () => {
     api.get('/api/roznamcha/wallets').then(r => setWallets(r.data.wallets || [])).catch(() => {});
   }, []);
 
-  // Auto-open modal from query params (quick actions from wallet page)
   useEffect(() => {
     const action = searchParams.get('action');
     if (action === 'transfer') setShowTransfer(true);
@@ -99,13 +100,11 @@ const RoznamchaLedgerPage = () => {
     e.preventDefault();
     if (!transferForm.to_wallet_id || !transferForm.amount) { toast.error('Fill required fields'); return; }
     try {
-      const res = await api.post('/api/roznamcha/transfer', {
-        from_wallet_id: walletId, to_wallet_id: transferForm.to_wallet_id,
-        amount: parseFloat(transferForm.amount), entry_date: transferForm.entry_date,
-        narration: transferForm.narration,
-      });
+      const res = await api.post('/api/roznamcha/transfer', { from_wallet_id: walletId, to_wallet_id: transferForm.to_wallet_id, amount: parseFloat(transferForm.amount), entry_date: transferForm.entry_date, narration: transferForm.narration });
       toast.success(res.data.message);
-      setShowTransfer(false);
+      const sent = await saveTransferPhotos(res.data.entry_ids, photos);
+      if (sent?.failed) toast.warning(`${sent.success} photo save hui, ${sent.failed} nahi — Edit se dobara jodiye`);
+      setShowTransfer(false); setPhotos([]);
       setTransferForm({ to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' });
       load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Transfer failed'); }
@@ -240,7 +239,6 @@ const RoznamchaLedgerPage = () => {
         )}
       </div>
 
-      {/* Wallet Transfer Modal — ReportModal wrapper only, form unchanged */}
       <ReportModal
         open={showTransfer}
         onClose={() => setShowTransfer(false)}
@@ -265,6 +263,7 @@ const RoznamchaLedgerPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" entry value={transferForm.entry_date} onChange={e => setTransferForm(f => ({ ...f, entry_date: e.target.value }))} data-testid="transfer-date" /></div>
               </div>
               <div><label className="text-xs text-slate-500 block mb-1">Note</label><Input value={transferForm.narration} onChange={e => setTransferForm(f => ({ ...f, narration: e.target.value }))} placeholder="Optional note..." data-testid="transfer-note" /></div>
+              <TransferPhotos files={photos} setFiles={setPhotos} />
               <div className="flex justify-end gap-3 pt-2">
                 <Button type="button" variant="outline" onClick={() => setShowTransfer(false)}>Cancel</Button>
                 <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" data-testid="submit-transfer-btn">Transfer</Button>
