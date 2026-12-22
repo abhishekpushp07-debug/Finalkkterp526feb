@@ -24,6 +24,7 @@ import { todayIST } from '../utils/istDate';
 import { useRecentFirst } from '../hooks/useRecentFirst';
 import { RecentFirstButton } from '../components/RecentFirstButton';
 import { TransferPhotos, saveTransferPhotos } from '../components/wallet/TransferPhotos';
+import { LedgerPhotos } from '../components/wallet/LedgerPhotos';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -165,7 +166,6 @@ const RoznamchaLedgerPage = () => {
         </div>
       </div>}
 
-      {/* Filters */}
       <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-3">
         <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
         <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
@@ -199,7 +199,7 @@ const RoznamchaLedgerPage = () => {
               ) : entries.map((e, i) => (
                 <tr key={e.id} data-focus={Boolean(focus && (e.expense_id === focus || e.id === focus))} className={`border-b border-slate-100 hover:bg-slate-50 ${focus && (e.expense_id === focus || e.id === focus) ? 'bg-amber-100 ring-2 ring-inset ring-amber-400' : e.is_expense ? 'bg-red-50/30' : ''}`} data-testid={`ledger-row-${i}`}>
                   <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{formatDate(e.entry_date)}</td>
-                  <td className="py-2.5 px-3 font-mono text-xs text-slate-500">{e.entry_no}</td>
+                  <td className="py-2.5 px-3 font-mono text-xs text-slate-500 whitespace-nowrap">{e.entry_no}<LedgerPhotos photos={e.photos} entryNo={e.entry_no} testId={`ledger-photos-${i}`} /></td>
                   <td className="py-2.5 px-3 text-slate-700 max-w-[280px]">
                     <PayeeNarration payee={e.payee} narration={e.remarks || e.narration} onOpen={sourceLink(e) && (() => navigate(sourceLink(e)))} openTestId={`ledger-source-link-${i}`} testId={`ledger-line-${i}`}>
                       {e.is_expense && e.entry_type === 'DEBIT' && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">EXPENSE</span>}</PayeeNarration>

@@ -21822,5 +21822,12 @@
     "owner": "ChallanFormPage",
     "line": 285,
     "code": "onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v, line_items: v === prev.site_id ? prev.line_items : prev.line_items.map(l => ({ ...l, wp_stage_id: null })) }))}"
+  },
+  "components/wallet/LedgerPhotos.jsx:LedgerPhotos:button:6be369a8b915": {
+    "action": "local",
+    "file": "components/wallet/LedgerPhotos.jsx",
+    "owner": "LedgerPhotos",
+    "line": 11,
+    "code": "onClick={() => setOpen(true)}"
   }
 }

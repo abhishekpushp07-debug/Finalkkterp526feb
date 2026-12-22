@@ -7,6 +7,7 @@ from access_control.salary_scope import restricted_salary_sites, salary_payment_
 from deps import db
 from transaction_queries import assert_site_access
 from .drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, supabase_config, supabase_key_problem
+from .reach import fields_for, wallet_gate
 
 
 def kind(collection, perm, date, site="site_id", party="party_id", name=None, edit=True, parent=None, private=False):
@@ -74,15 +75,10 @@ async def load_entity(module, entity_id, user, need):
                                   "add": "You cannot add photos to this entry",
                                   "remove": "You cannot remove photos from this entry"}[need])
     cfg = MODULES[module]
-    fields = {"_id": 0, "id": 1, "checked_status": 1, "attachments": 1, "is_deleted": 1, cfg["date"]: 1, "site_id": 1}
-    for key in ("site", "party", "name"):
-        if cfg[key]:
-            fields[cfg[key]] = 1
-    if cfg["parent"]:
-        fields[cfg["parent"][1]] = 1
-    entity = await db[cfg["collection"]].find_one({"id": entity_id, "company_id": user["company_id"]}, fields)
+    entity = await db[cfg["collection"]].find_one({"id": entity_id, "company_id": user["company_id"]}, fields_for(cfg))
     if not entity or entity.get("is_deleted"):
         raise HTTPException(404, "Entry not found")
+    await wallet_gate(user, module, entity, need)
     if module == "salary_payments" and restricted_salary_sites(user):   # same wall as the Salary payments list: the whole parent slip
         if not await db.salary_payments.aggregate(salary_payment_pipeline(user, {"id": entity_id}) + [{"$limit": 1}]).to_list(1):
             raise HTTPException(403, "Salary record includes sites outside your access")

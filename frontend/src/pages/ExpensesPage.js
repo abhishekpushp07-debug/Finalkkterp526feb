@@ -102,7 +102,7 @@ const ExpensesPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.site_name || '-'}</span> },
     { key: 'paid_to', label: 'Naam', priority: 2, render: r => <span className="text-slate-700 text-xs truncate max-w-[160px] block">{r.paid_to || r.description}{r.reverses_expense_id && <span className="ml-1 rounded bg-teal-100 px-1 text-[10px] font-bold text-teal-800">REVERSE</span>}{r.reversal_id && <span className="ml-1 rounded bg-red-100 px-1 text-[10px] font-bold text-red-700">REVERSED</span>}</span> },
     { key: 'wallet_name', label: 'Wallet', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.wallet_name || (r.is_cash ? 'Cash' : 'Bank')}</span> },
-    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="expenses" entry={r} rows={expenses} testId={`expense-check-${r.id}`} onDone={loadExpenses} /> },
+    { key: 'checked_status', label: 'Check', priority: 1, render: r => <CheckHere module="expenses" entry={r} rows={expenses} more={pagination.page < pagination.pages && (() => setPagination(p => ({...p, page: p.page+1})))} testId={`expense-check-${r.id}`} onDone={loadExpenses} /> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex gap-1">
         <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/expenses/${r.id}`); }}><Eye className="w-4 h-4" /></Button>
