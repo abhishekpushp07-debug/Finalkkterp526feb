@@ -1723,3 +1723,10 @@ Next: optional LOW - chevrons/alert X/budget icons to 32 px wide; monthly-book i
 - Wallet-to-wallet transfer photos: Cash Transfer page + ledger Transfer modal (components/wallet/TransferPhotos.jsx); saved on both legs (roznamcha_entries, entry_ids from POST/GET transfer).
 - Bills party filter: production RCA (deployer, read-only) — EG5524 data correct; the 6 names in the screenshot are party_type=supplier; filter request carries party_type. No code change.
 - Testing iteration_47: fixed R-BUG-705, 711, 708. Open: 704 (wallet grant not checked on wallet photos), 702 (ledger rows don't show photos), 703, 706, 707, 709, 710, 712.
+
+## 2026-12-22 (eve) — Ledger photo icon, wallet photo wall, Check Next across pages
+- Wallet ledger: every line carries photos {module,id,count} (backend/wallet_photos.py; own photos for transfers/adjustments, else wallet spend / Daily Kharch / payment receipts; count 0 where the viewer lacks that module's view right); camera+count button opens a photo dialog (components/wallet/LedgerPhotos.jsx).
+- Wallet photo wall (backend/documents/reach.py wallet_gate, in load_entity for every /api/documents route): roznamcha_entries + roznamcha_expenses photos only for Owner/Super Admin, people given the wallet, or the maker (not in Factory Cash); checkers (workflow.checking.view) may view only; others 404. Add/Remove buttons follow the same wall (wallet_allows). Probe: backend/tests/wallet_photo_gate_probe.py.
+- Check Next: when a page has no more waiting entries and a next page exists, toast "Is page par sab check ho gayi" + "Agla page kholo" (check-next-page-btn) opens the next page and its first waiting entry (checkAsk.js first/not wish; CheckHere `more` prop).
+- Ledger Transfer modal closes before photos upload (no double transfer).
+- Testing iteration_48 fixed: R-BUG-713, 715, 716, 717. Open: 724 (GET /api/roznamcha/expenses lists all wallets' spends to roznamcha viewers), 714/718/725/726 (next-page timing with Unchecked filter / slow loads), 719 (count refresh after adding in dialog), 722, 711, 700, 699.

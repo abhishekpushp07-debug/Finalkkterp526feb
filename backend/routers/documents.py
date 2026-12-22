@@ -15,6 +15,7 @@ from pymongo import ReturnDocument
 from deps import db, get_current_user, raw_db
 from documents.drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, mark_down
 from documents.images import preview, sniff
+from documents.reach import wallet_allows
 from documents.service import (CHUNK_BYTES, MODULES, PER_ENTRY, can, files_of, load_entity, locked_for,
                                photo_block, site_of, storage_status, tags_for, thumbs)
 
@@ -141,8 +142,8 @@ async def list_documents(module: str, entity_id: str, user: dict = Depends(get_c
     return {"module": module, "entity_id": entity_id, "files": files + legacy, "count": len(files) + len(legacy) - len(notes),
             "gone_count": len(notes), "purge_due": await due_of(user["company_id"], site_of(module, entity)),
             "checked": entity.get("checked_status") == "checked", "locked": locked, "site_note": site_note,
-            "can_add": storage["ready"] and can(user, module, "add") and len(files) < PER_ENTRY and not site_note,
-            "can_remove": can(user, module, "remove") and not locked,
+            "can_add": storage["ready"] and can(user, module, "add") and len(files) < PER_ENTRY and not site_note and await wallet_allows(user, module, entity, "add"),
+            "can_remove": can(user, module, "remove") and not locked and await wallet_allows(user, module, entity, "remove"),
             "lock_note": "This entry is checked. Only the owner can remove its photos." if locked else None,
             "storage": storage}
 
@@ -302,7 +303,6 @@ async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)
 async def cancel_upload(upload_id: str, user: dict = Depends(get_current_user)):
     await own_session(upload_id, user)
     await raw_db.upload_sessions.update_one({"id": upload_id, "status": "open"}, {"$set": {"status": "cancelled"}})
-    # Staging parts are temporary copies of a file that was never attached.
     await raw_db.upload_chunks.delete_many({"upload_id": upload_id})
     return {"message": "Upload cancelled"}
 

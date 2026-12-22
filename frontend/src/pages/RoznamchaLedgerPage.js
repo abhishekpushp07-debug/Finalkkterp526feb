@@ -103,10 +103,10 @@ const RoznamchaLedgerPage = () => {
     try {
       const res = await api.post('/api/roznamcha/transfer', { from_wallet_id: walletId, to_wallet_id: transferForm.to_wallet_id, amount: parseFloat(transferForm.amount), entry_date: transferForm.entry_date, narration: transferForm.narration });
       toast.success(res.data.message);
-      const sent = await saveTransferPhotos(res.data.entry_ids, photos);
-      if (sent?.failed) toast.warning(`${sent.success} photo save hui, ${sent.failed} nahi — Edit se dobara jodiye`);
       setShowTransfer(false); setPhotos([]);
       setTransferForm({ to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' });
+      const sent = await saveTransferPhotos(res.data.entry_ids, photos);
+      if (sent?.failed) toast.warning(`${sent.success} photo save hui, ${sent.failed} nahi — Edit se dobara jodiye`);
       load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Transfer failed'); }
   };

@@ -54,7 +54,7 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit, n
         reversed_ids = set(await db.roznamcha_entries.distinct("reverses_entry_id", {**base, "reverses_entry_id": {"$in": page_ids}}))
         for e in body["entries"]:
             e["reversed"] = e["id"] in reversed_ids
-    await with_photos(user["company_id"], await with_payee(user["company_id"], body["entries"]))   # whom the cash went to; the receipts
+    await with_photos(user, await with_payee(user["company_id"], body["entries"]))   # whom the cash went to; the receipts
     totals = (body["summary"] or [{"total": 0, "credit": 0, "debit": 0, "expense": 0}])[0]
     closing = money(opening + introduced + totals["credit"] - totals["debit"])
     return {"wallet": wallet, "entries": body["entries"], "total": totals["total"], "page": page, "pages": (totals["total"] + limit - 1) // limit,
@@ -77,7 +77,7 @@ async def own_entries(user, wallet, date_from, date_to, page, limit, newest=Fals
                                                                                  "reverses_entry_id": {"$in": ids}})) if ids else set()
     for e in entries:
         e["reversed"], e["running_balance"] = e["id"] in reversed_ids, None
-    await with_photos(user["company_id"], await with_payee(user["company_id"], entries))
+    await with_photos(user, await with_payee(user["company_id"], entries))
     return {"wallet": wallet, "entries": entries, "total": total, "page": page, "pages": (total + limit - 1) // limit,
             "summary": {key: None for key in ("opening_balance", "opening_introduced", "total_credit", "total_debit", "total_expenses",
                                                "current_balance", "closing_balance")},
